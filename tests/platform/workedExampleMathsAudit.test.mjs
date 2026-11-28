@@ -302,11 +302,55 @@ export const lineStepProblems = (example, counts = { plane: 0 }) => {
   let current = null;
   const sideAt = (equation, x) => at(equation.split(/ = | [<>≤≥] /)[1], { x });
   const onLine = (equation, [x, y]) => { const [l, r] = equation.split(/ = | [<>≤≥] /); return agree(at(l, { x, y }), at(r, { x, y })); };
+  // A prompt that is one line in point-slope or vertical form (WE-E2): its steps are that line's.
+  const promptLine = /^Graph (x = -?[\d.]+|y [+-] [\d.]+ = [^.]+?)\.(?: Start at the point it names|$)/.exec(plain(example.prompt))?.[1] || null;
+  let plotted = null;
   for (const step of example.steps) {
     const t = plain(typeof step === 'string' ? step : step.show || '');
     const named = /^(?:Equation \d, |Inequality \d, |The line, |The inequality, |Graph )(y (?:=|<|>|≤|≥) [^:]+):/.exec(t);
     if (named) current = named[1];
-    if (!current || !current.startsWith('y ')) continue;
+    let m;
+    // "Check: put (2, 0) into y − 1 = −(1/4)(x + 2). Both sides are −1, so it is on the line."
+    if ((m = /^Check: put (\(.+?\)) into (.+? = .+?)\. Both sides are (-?[\d./()]+), so it is on the line\.$/.exec(t))) {
+      counts.plane += 1;
+      const [[x, y]] = pairsIn(m[1]);
+      const [l, r] = m[2].split(' = ');
+      if (!agree(at(l, { x, y }), num(m[3])) || !agree(at(r, { x, y }), num(m[3]))) out.push(`${example.where}: "${t}": the sides are ${at(l, { x, y })} and ${at(r, { x, y })}`);
+      if (promptLine && m[2] !== promptLine) out.push(`${example.where}: "${t}" checks a line that is not ${promptLine}`);
+    }
+    // "Check: (0, −3) and (3, −3) both have y = −3, so both are on y = −3."
+    if ((m = /^Check: (\(.+?\)) and (\(.+?\)) both have ([xy]) = (-?[\d.]+), so both are on ([xy]) = (-?[\d.]+)\.$/.exec(t))) {
+      counts.plane += 1;
+      const axis = m[3] === 'x' ? 0 : 1;
+      const k = num(m[4]);
+      if (m[5] !== m[3] || !agree(num(m[6]), k)) out.push(`${example.where}: "${t}": ${m[3]} = ${k} is not ${m[5]} = ${m[6]}`);
+      for (const point of pairsIn(`${m[1]} ${m[2]}`)) if (!agree(point[axis], k)) out.push(`${example.where}: "${t}": (${point}) does not have ${m[3]} = ${k}`);
+      if (promptLine?.startsWith('x') && promptLine !== `x = ${m[4]}`) out.push(`${example.where}: "${t}" is not ${promptLine}`);
+    }
+    // "Every point of x = 2 has x equal to 2. Plot (2, 0), where it crosses the x-axis."
+    if ((m = /^Every point of ([xy]) = (-?[\d.]+) has \1 equal to (-?[\d.]+)\. Plot (\(.+?\)), where it crosses the ([xy])-axis\.$/.exec(t))) {
+      counts.plane += 1;
+      const axis = m[1] === 'x' ? 0 : 1;
+      const [point] = pairsIn(m[4]);
+      if (!agree(num(m[2]), num(m[3])) || !agree(point[axis], num(m[2])) || !agree(point[1 - axis], 0) || m[5] !== m[1]) out.push(`${example.where}: "${t}": (${point}) is not where ${m[1]} = ${m[2]} crosses the ${m[5]}-axis`);
+      plotted = point;
+    }
+    // "Keep x at 2 and move up 3: plot (2, 3)."
+    if ((m = /^Keep ([xy]) at (-?[\d.]+) and move (up|down|right|left) (\d+): plot (\(.+?\))\.$/.exec(t))) {
+      counts.plane += 1;
+      const axis = m[1] === 'x' ? 0 : 1;
+      const [point] = pairsIn(m[5]);
+      const step = (m[3] === 'up' || m[3] === 'right' ? 1 : -1) * Number(m[4]);
+      if (!agree(point[axis], num(m[2])) || (plotted && (!agree(plotted[axis], num(m[2])) || !agree(point[1 - axis], plotted[1 - axis] + step)))) out.push(`${example.where}: "${t}": (${point}) is not ${m[4]} ${m[3]} from (${plotted}) with ${m[1]} kept at ${m[2]}`);
+      plotted = point;
+    }
+    // "y − 1 = −(1/4)(x + 2) names the point (−2, 1). Plot it."
+    if ((m = /^(.+? = .+?) names the point (\(.+?\))\. Plot it\.$/.exec(t))) {
+      counts.plane += 1;
+      if (!onLine(m[1], pairsIn(m[2])[0])) out.push(`${example.where}: "${t}": (${pairsIn(m[2])[0]}) is not on ${m[1]}`);
+    }
+    if (!current && promptLine) current = promptLine;
+    if (!current || !(current.startsWith('y ') || current.startsWith('x ='))) continue;
     const report = (detail) => out.push(`${example.where}: "${t}" ${detail} (${current})`);
     const intercept = /the y-intercept is (-?[\d./()]+)\. Plot (\(.+?\))\.$|start at its y-intercept, (-?[\d./()]+), and use the slope (-?[\d./()]+)\.$/.exec(t);
     if (intercept) {
@@ -856,7 +900,8 @@ const STARTS = [
     name: 'an inequality graphed on the plane: each form solved for y is the same inequality, each boundary is dashed exactly when it is strict and goes through its two points, each shading is the side the test point says, and each point checked is a solution exactly when it says so',
     test: (p) => /^Graph the (system of )?inequalit(y|ies) /.test(p),
     check: (example, p) => {
-      const given = (/^Graph the (?:system of )?inequalit(?:y|ies) (.+?): /.exec(p)?.[1] || '').split(' and ');
+      // Two inequalities read "A and B"; three read "A, B and C" (WE-E2).
+      const given = (/^Graph the (?:system of )?inequalit(?:y|ies) (.+?): /.exec(p)?.[1] || '').split(/, | and /);
       const holds = (inequality, x, y) => {
         const [left, op, right] = inequality.split(/ (<|>|≤|≥) /);
         return relationHolds(op, at(left, { x, y }), at(right, { x, y }));
@@ -1015,7 +1060,7 @@ const STARTS = [
   },
   {
     name: 'a line from points, a table, a graph or a standard form: every point the prompt gives and every point the answer names is on the answer\'s line, with the slope and intercepts it states',
-    test: (p) => /^(Write the equation y = mx \+ b for the table|You are given (two points|the standard form)|Graph (?!.*number line)(?!the inequality)(?!the system)[^,]*\.?$|Graph y = [^,]+\. Start at the y-intercept, then use the slope\.$|Graph the line through|Find the x-intercept and the y-intercept|Decide whether y changes)/.test(p),
+    test: (p) => /^(Write the equation y = mx \+ b for the table|You are given (two points|the standard form)|Graph (?!.*number line)(?!the inequality)(?!the system)[^,]*\.?$|Graph y = [^,]+\. Start at the y-intercept, then use the slope\.$|Graph y [+-] \d+ = [^,]+\. Start at the point it names, then use the slope\.$|Graph the line through|Find the x-intercept and the y-intercept|Decide whether y changes)/.test(p),
     check: (example, p) => {
       const answer = plain(example.answer);
       const out = [];
@@ -1023,7 +1068,7 @@ const STARTS = [
       const equationOf = (text) => (text.match(/(?:^|; |The line )(-?\d*x? ?[+-]? ?\d*y? ?= ?[^;,]+?)(?=;|,|$| through)/g) || [])
         .map((e) => e.replace(/^(; |The line )/, '').trim()).filter((e) => /[xy]/.test(e) && e.includes('='));
       let lines = equationOf(answer).filter((e) => !/^(slope|y-intercept|x-intercept)/.test(e));
-      const promptEquation = /(?:Graph|standard form equation|y-intercept of) (-?\d*x[^.]*?= -?\d+|y = [^.]+|x = -?\d+)\.?(?: Find| Start|$|\. Write)/.exec(p)?.[1];
+      const promptEquation = /(?:Graph|standard form equation|y-intercept of) (-?\d*x[^.]*?= -?\d+|y = [^.]+|y [+-] \d+ = [^.]+|x = -?\d+)\.?(?: Find| Start|$|\. Write)/.exec(p)?.[1];
       if (promptEquation) lines.push(promptEquation);
       if (p.startsWith('Decide whether')) {
         const points = pairsIn(p.split('table')[1]);
