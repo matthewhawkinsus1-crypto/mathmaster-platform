@@ -306,8 +306,12 @@ const FORMS = [
   ['planeaxis', 'classwork', 'two vertical boundaries', /^plotOnAxis (drawLine|drawDashed) testPoint shade plotOnAxis (drawLine|drawDashed) testPoint shade overlap( check)?$/],
   ['planethree', 'practice', 'three inequalities', /^(plotIntercept riseAndRun (drawLine|drawDashed)|plotOnAxis (drawLine|drawDashed)) testPoint shade .* overlap( check)?$/],
 ];
+// Every form on the desktop; on the phone only the widest boards (upright boundaries, three
+// inequalities), whose layout the phone can break. The student job runs close to its time limit.
+const PHONE_FORMS = new Set(['planeaxis', 'planethree']);
 for (const device of DEVICES) {
   for (const [q, role, name, expected] of FORMS) {
+    if (device === PHONE && !PHONE_FORMS.has(q)) continue;
     // eslint-disable-next-line no-await-in-loop
     const { page, context } = await open(device, `q=${q}&role=${role}`);
     const where = `${device.name} ${role}, ${name}`;
