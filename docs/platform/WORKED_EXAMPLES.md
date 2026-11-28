@@ -157,15 +157,23 @@ Where slice E lives, and what it plays:
 - **The replay:** `src/platform/supports/workedExample/planeReplay.js`. A
   question answered on the plane gets a sibling played as what its own tool
   records, one move per slide:
-  - `constructLine` (Graphing, y = mx + b): the y-intercept, rise and run to a
-    second point, the line, a check;
+  - `constructLine` (Graphing), in the form the item gives the line:
+    y = mx + b, the y-intercept, rise and run to a second point, the line, a
+    check; point-slope, the point it names, rise and run, the line, a check;
+    standard form, the x-intercept, the y-intercept, the line, a check (each
+    intercept found by putting the other variable at 0); x = a or y = b, two
+    points with that coordinate, the line, a check (WE-E2);
   - `graphSystem` (Systems Workspace, two lines the student draws): each line
     the same way, where they cross, the check in both equations;
   - `solveInequalitySystem` (the inequality builder, one or two inequalities):
     the y-intercept, rise and run, the boundary line **solid or dashed**, a
     test point, the shading; for two, the overlap; then the marked point
     checked. An inequality given in standard form is solved for y first, on a
-    slide of its own, the sign turning around where the y-term is negative.
+    slide of its own, the sign turning around where the y-term is negative. A
+    boundary x = a or y = b is drawn from its constant, as the builder records
+    it (`method: 'vertical' | 'horizontal'`), the side to the left or right,
+    below or above; its test point is the origin, or (1, 1) where the origin is
+    on the line. A system has two or three inequalities (WE-E2).
   These inequality questions had no example at all before.
 - **The example draws what the student's tool records.** Each replay builds
   the record the tool itself holds (the plotted points, the style, the shading
@@ -181,20 +189,28 @@ Where slice E lives, and what it plays:
   shading) and, under it, the same move as named lines. The picture has a name
   in words (`planeSummary`); nothing rests on it alone.
 - **The sibling** (`planeSiblingFor`), on a plain −10 to 10 plane: a line
-  keeps its slope's sign and whether it is whole or a fraction; an inequality
+  keeps its form and its slope's sign and whether it is whole or a fraction
+  (point-slope keeps clear of the numbers in the item's answer, its
+  intercepts; standard form keeps the signs of A, B and C; x = a or y = b keeps
+  its orientation and sign), and the item's construction rules travel with it,
+  so its grader marks the example as it marks the item; an inequality
   keeps its sign (so solid or dashed, above or below), whether it is in
-  standard form and the sign of its y-term, and whether a point is marked to
+  standard form and the sign of its y-term, whether its boundary is x = a or
+  y = b (an axis, 0, stays the axis), and whether a point is marked to
   check. **A system's example always crosses once:** how many solutions the
   student's own system has is part of its answer, so the example never says
   (the family's own text example does the same).
 - **Faded:** the first move only (the y-intercept); a faded example stops
   before the line is drawn.
-- **Not played** (such a question keeps what it had): a line in point-slope,
-  standard or vertical and horizontal form; a system the student does not
-  draw; an inequality with a vertical or horizontal boundary, three or more
-  inequalities, a model to write first, or no boundary to build. The example
-  does not classify the region or list its vertices, where the item asks that.
-- **Tests:** `tests/platform/planeReplay.test.mjs` and
+- **Not played** (such a question keeps what it had): a point-slope line
+  given only as parallel or perpendicular to another (`referenceLine`, which
+  prints no slope); a line in standard form whose intercepts are not whole
+  numbers on the plane, or with a zero coefficient; a system the student does
+  not draw; four or more inequalities, a model to write first, or no boundary
+  to build. The example does not classify the region or list its vertices,
+  where the item asks that.
+- **Tests:** `tests/platform/planeReplay.test.mjs`,
+  `tests/platform/planeReplayForms.test.mjs` (WE-E2) and
   `tests/browser/planeReplay.mjs`.
 
 Where slice F lives, and what it does:

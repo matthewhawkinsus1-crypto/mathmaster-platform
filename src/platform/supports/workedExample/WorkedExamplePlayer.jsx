@@ -239,14 +239,15 @@ function PlaneFigure({ plane }) {
       {plane.regions.map((region, index) => (
         <polygon key={`r${index}`} data-example-plane-region="" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="currentColor" fillOpacity={0.16} stroke="none" />
       ))}
+      {/* y = mx + b across the plane, or a vertical line x = a (WE-E2). */}
       {plane.lines.map((drawn, index) => (
         <line
           key={`l${index}`}
           data-example-plane-line={drawn.style}
-          x1={px(xMin)}
-          y1={py(drawn.m * xMin + drawn.b)}
-          x2={px(xMax)}
-          y2={py(drawn.m * xMax + drawn.b)}
+          x1={Number.isFinite(drawn.x) ? px(drawn.x) : px(xMin)}
+          y1={Number.isFinite(drawn.x) ? py(yMin) : py(drawn.m * xMin + drawn.b)}
+          x2={Number.isFinite(drawn.x) ? px(drawn.x) : px(xMax)}
+          y2={Number.isFinite(drawn.x) ? py(yMax) : py(drawn.m * xMax + drawn.b)}
           stroke="currentColor"
           strokeWidth={2.5}
           strokeDasharray={drawn.style === 'dashed' ? '7 5' : undefined}
