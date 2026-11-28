@@ -918,7 +918,9 @@ const feedbackLadder = async () => {
         check((await ladderLeaks(page)).length === 0, `${role} ${which}: nothing from the ladder in the document`, (await ladderLeaks(page)).join(' | '));
         if (which === 'feedback-family') {
           const prompt = await page.locator('.mathmaster-question-engine').first().textContent();
-          const match = prompt.match(/(−|-)?\s*(\d+)x\s*([+−-])\s*(\d+)\s*=\s*(−|-)?\s*(\d+)/);
+          // The text runs the printed equation into its spoken form ("= -3" then
+          // "3x plus 15 ..."), so c ends where the spoken "ax" begins: "-33x" is c = -3.
+          const match = prompt.match(/(−|-)?\s*(\d+)x\s*([+−-])\s*(\d+)\s*=\s*(−|-)?\s*(\d+?)(?=\2x|[^\dx]|$)/);
           check(Boolean(match), `${role} ${which}: the instance renders`, prompt.slice(0, 120));
           if (match) {
             const a = Number(match[2]) * (match[1] ? -1 : 1);
