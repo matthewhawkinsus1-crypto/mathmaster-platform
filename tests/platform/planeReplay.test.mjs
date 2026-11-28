@@ -249,7 +249,8 @@ test('a question the tool would not record as drawn is not played', () => {
   assert.match(refusal(systemQuestion(2, 1, 2, 1)), /the same line/);
   assert.match(refusal(systemQuestion(2, 1, -1, 3)), /do not cross at a grid point/);
   assert.match(refusal(inequalityQuestion([{ m: 2, b: 0, relation: '>' }])), /non-zero y-intercept/);
-  assert.match(refusal(inequalityQuestion([{ m: 1, b: 1, relation: '>' }, { m: 2, b: 2, relation: '>' }, { m: 3, b: 3, relation: '>' }])), /more than two/);
+  // Up to three inequalities are played (WE-E2): four are not.
+  assert.match(refusal(inequalityQuestion([{ m: 1, b: 1, relation: '>' }, { m: 2, b: 2, relation: '>' }, { m: 3, b: 3, relation: '>' }, { m: -1, b: 4, relation: '<' }])), /more than three/);
   assert.match(refusal(inequalityQuestion([{ m: 1, b: 1, relation: '>' }], { modeling: { variables: [] } })), /not a build-the-graph inequality question/);
   assert.match(refusal({ type: 'multiAnswer' }), /not a question answered on the plane/);
   // Two boundaries that cross on the plane's edge, (6, 10): their overlap is that one corner, and
@@ -282,7 +283,14 @@ test('every plane item that gets a replay gets a sibling: other numbers, the sam
       const sibling = planeSiblingFor(question, { seed });
       assert.ok(sibling, `${where}: a sibling for seed ${seed}`);
       assert.deepEqual(planeSiblingFor(question, { seed }), sibling, 'the same seed gives the same sibling');
-      if (tool === 'constructLine') {
+      if (tool === 'constructLine' && sibling.mode !== 'slopeIntercept') {
+        // The other forms (WE-E2): the sibling is in the item's form, and keeps its signs.
+        assert.equal(sibling.mode, question.mode, `${where}: the item's form`);
+        assert.notDeepEqual([sibling.point, sibling.standard, sibling.value], [question.point, question.standard, question.value], `${where}: other numbers`);
+        if (question.mode === 'pointSlope') assert.equal(Math.sign(sibling.slope), Math.sign(question.slope), where);
+        if (question.mode === 'standardForm') assert.deepEqual(['A', 'B', 'C'].map((key) => Math.sign(sibling.standard[key])), ['A', 'B', 'C'].map((key) => Math.sign(question.standard[key])), where);
+        if (question.mode === 'verticalHorizontal') assert.equal(sibling.orientation, question.orientation, where);
+      } else if (tool === 'constructLine') {
         assert.notEqual(sibling.line.m, question.line.m, where);
         assert.notEqual(sibling.line.b, question.line.b, where);
         assert.equal(Math.sign(sibling.line.m), Math.sign(question.line.m), `${where}: the slope keeps its sign`);
@@ -300,6 +308,15 @@ test('every plane item that gets a replay gets a sibling: other numbers, the sam
         assert.equal(sibling.expectedConstraints.length, itemConstraints.length, where);
         sibling.expectedConstraints.forEach((constraint, index) => {
           const item = itemConstraints[index];
+          if (item.orientation) {
+            // x or y compared with a number (WE-E2): the same orientation, sign and relation.
+            const c = (entry) => Number(entry.orientation === 'vertical' ? entry.x : entry.y);
+            assert.equal(constraint.orientation, item.orientation, where);
+            assert.equal(constraint.relation, relationOf(item), where);
+            assert.equal(Math.sign(c(constraint)), Math.sign(c(item)), where);
+            if (c(item) !== 0) assert.notEqual(c(constraint), c(item), `${where}: other numbers`);
+            return;
+          }
           // The item's own sign, read as y compared with mx + b.
           const itemRelation = item.B !== undefined && Number(item.B) < 0 ? { '<': '>', '<=': '>=', '>': '<', '>=': '<=' }[relationOf(item)] : relationOf(item);
           assert.equal(constraint.relation, itemRelation, `${where}: constraint ${index + 1} keeps its sign, so solid or dashed and its side`);

@@ -253,14 +253,15 @@ test('a question the example player plays a replay for is covered: the same less
   const replays = {};
   lessons.flatMap((lesson) => lesson.questions).filter(({ builtIn }) => builtIn === 'replay')
     .forEach(({ kind }) => { replays[kind] = (replays[kind] || 0) + 1; });
-  // The plane replay (WE-E) plays 20 of the 30 inequality systems; the Step
-  // Algebra replay (WE-C) 3 equations no family has a sibling for.
-  assert.deepEqual(replays, { solveInequalitySystem: 20, solveStepByStep: 3 });
+  // The plane replay plays 22 of the 30 inequality systems (20 with WE-E, and
+  // two with a boundary x = a with WE-E2); the Step Algebra replay (WE-C) 3
+  // equations no family has a sibling for.
+  assert.deepEqual(replays, { solveInequalitySystem: 22, solveStepByStep: 3 });
   // None of these lessons writes an example or an exemption (existing lessons
-  // are not back-filled), so the rest of the rule is the same-skill one: 103
+  // are not back-filled), so the rest of the rule is the same-skill one: 101
   // more questions follow an earlier covered question on their skill. With
-  // WE-I's siblings, 297 are built-in (274 siblings and 23 replays).
-  assert.deepEqual(summary.byStatus, { own: 0, earlierSameSkill: 103, builtIn: 297, exempt: 0, uncovered: 96 });
+  // WE-I's siblings, 299 are built-in (274 siblings and 25 replays).
+  assert.deepEqual(summary.byStatus, { own: 0, earlierSameSkill: 101, builtIn: 299, exempt: 0, uncovered: 96 });
   assert.equal(summary.covered, 400);
   assert.equal(lessonsWithNoBuiltIn, 2);
 });
