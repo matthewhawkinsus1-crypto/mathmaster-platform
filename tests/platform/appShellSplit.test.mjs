@@ -224,16 +224,21 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   // authoring code (app/teacher/authoringKitLoader.js) it hands
   // AppErrorBoundary, the idle prefetches once it has drawn (the panels drawn
   // closed and Home's math, app/teacher/teacherPanelPrefetch.js, then the
-  // authoring code), the Assignments list's wait for the authoring code, and
-  // the code of the Assignments screen (waited for the same way), the
-  // gradebook and Administration, which it asks for on demand
-  // (app/teacher/onDemandCode.js). The modules its JSX moved into
-  // (teacherWorkspaceSource) are render functions and call none.
+  // authoring code), the Assignments list's wait for the authoring code, the
+  // code of the Assignments screen (waited for the same way), the gradebook
+  // and Administration, which it asks for on demand
+  // (app/teacher/onDemandCode.js), and the TEAMS attendance bridge, installed
+  // once the workspace has drawn (app/teacher/useTeamsAttendanceBridge.js: a
+  // ref and effects, no state; it records through App's own handler, passed
+  // in by name). The modules its JSX moved into (teacherWorkspaceSource) are
+  // render functions and call none.
   const hooks = [...teacherWorkspaceCode.matchAll(/\b(use(?:[A-Z]\w*)?)\(/g)].map((match) => match[1]);
-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useOnDemandCode', 'useOnDemandCode', 'useState'], 'no other hook in the workspace');
+  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useOnDemandCode', 'useOnDemandCode', 'useState', 'useTeamsAttendanceBridge'], 'no other hook in the workspace');
   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
+  assert.match(teacherWorkspaceCode, /useTeamsAttendanceBridge\(\{ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent \}\);/);
+  assert.doesNotMatch(read('src/app/teacher/useTeamsAttendanceBridge.js'), /useState|useReducer|useContext/, 'the bridge keeps no state of App\'s');
   assert.match(teacherWorkspaceCode, /const \[authoringKitError, setAuthoringKitError\] = useState\(null\);/);
   assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);/);
   assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/);

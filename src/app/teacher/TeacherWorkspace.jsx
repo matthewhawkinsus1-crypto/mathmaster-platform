@@ -39,6 +39,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
 import { AssignmentHub, ClassroomSyncReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -316,6 +317,9 @@ export default function TeacherWorkspace({
   // The administrator's screen (./administrationView.jsx), asked for as soon
   // as the workspace draws for the one account that can open it.
   const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
+  // TEAMS attendance, mirrored by the MathMaster extension on any screen,
+  // through the one attendance handler.
+  useTeamsAttendanceBridge({ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent });
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {
