@@ -957,6 +957,9 @@ const inequalitySibling = (question, seed) => {
   if (!constraints.length || constraints.length > 3) return null;
   const items = constraints.map((constraint, index) => itemConstraint(constraint, list(question.sourceConstraints)[index]));
   if (items.some((item) => !item)) return null;
+  // Axes stay axes (x ≥ 0 stays x ≥ 0), so a system of axes alone would come back as the item
+  // itself, its own answer drawn and shaded: no sibling.
+  if (items.every((item) => item.orientation && item.c === 0)) return null;
   for (let turn = 0; turn < 24; turn += 1) {
     const used = [];
     const expected = [];

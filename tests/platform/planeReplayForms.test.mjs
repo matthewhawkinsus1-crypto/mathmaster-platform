@@ -126,6 +126,14 @@ test('a boundary x = a or y = b: the builder\'s record is its constant, solid or
   assert.equal(grade(systemsWorkspaceGrader, right, wrongStyle), false);
   assert.equal(grade(systemsWorkspaceGrader, right, wrongSide), false);
   assert.equal(replay.fadeLimit, 1, 'a faded example stops before the line is drawn');
+  // Axes stay axes in a sibling, so a system of axes alone has none: it would be the item itself.
+  const quadrant = inequalities([{ orientation: 'vertical', x: 0, relation: '>=' }, { orientation: 'horizontal', y: 0, relation: '>=' }]);
+  for (const seed of [0, 1, 2, 7]) assert.equal(planeSiblingFor(quadrant, { seed }), null, `seed ${seed}`);
+  const withALine = inequalities([{ orientation: 'vertical', x: 0, relation: '>=' }, { m: -1, b: 4, relation: '<=' }]);
+  const sibling = planeSiblingFor(withALine, { seed: 0 });
+  assert.ok(sibling, 'one axis beside a line still has a sibling');
+  assert.deepEqual(sibling.expectedConstraints[0], { orientation: 'vertical', x: 0, relation: '>=' });
+  assert.notDeepEqual(sibling.expectedConstraints[1], withALine.expectedConstraints[1]);
 });
 
 // ----------------------------------------------------- 3. three inequalities
