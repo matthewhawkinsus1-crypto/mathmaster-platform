@@ -55,6 +55,16 @@ A run is skipped, and the page says why, when:
 TEAMS signed out stops the run. **Run now** on the page runs it at once, at
 any hour.
 
+A due date changed in MathMaster moves the TEAMS assignment MathMaster made,
+on timed runs as on any other (TEAMS Sync 0.3.0, #625).
+
+**Remove from TEAMS is never done by the timer.** The teacher deletes the row
+with TEAMS's own Delete, after the extension marks it, so a timed run tells
+MathMaster nobody is watching (`unattended`). The server then holds the
+removal, sends nothing and uses none of its three attempts. Grade Export says
+it is waiting for you. **Run now**, or **Sync** on the class, with TEAMS
+open, carries it out.
+
 ## TEAMS: one class by hand
 
 **Load my classes**, then for each class: **Link TEAMS sections** (an

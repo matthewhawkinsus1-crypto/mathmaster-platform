@@ -60,10 +60,13 @@ const TEAMS_UNUSABLE = /signed out|Open TEAMS on|did not finish loading/i;
 /**
  * One timed run over every linked class. `bridge` is MathMaster's
  * window.mathmasterTeamsSync (listClasses, step); `teams` the TEAMS adapter.
+ * `unattended`: the timer, with nobody watching. MathMaster then leaves a
+ * Remove from TEAMS for a run the teacher starts (Run now), since the teacher
+ * deletes the row with TEAMS's own Delete.
  * Returns { status: 'ran' | 'nothingLinked', results: [{ classId, label,
  * status, applied, failed, reason }] }.
  */
-export const runTimedTeamsSync = async ({ bridge, teams, runnerId, log = () => {}, wait }) => {
+export const runTimedTeamsSync = async ({ bridge, teams, runnerId, log = () => {}, wait, unattended = false }) => {
   const linked = (await bridge.listClasses()).filter((entry) => entry.sections?.length);
   if (!linked.length) {
     log('No class is linked to a TEAMS section yet.');
@@ -79,7 +82,7 @@ export const runTimedTeamsSync = async ({ bridge, teams, runnerId, log = () => {
     try {
       // eslint-disable-next-line no-await-in-loop
       const result = await runTeamsSync({
-        mathmaster: { step: (payload) => bridge.step({ classId: entry.classId, runnerId, ...payload }) },
+        mathmaster: { step: (payload) => bridge.step({ classId: entry.classId, runnerId, ...payload, ...(unattended ? { unattended: true } : {}) }) },
         teams,
         sections: entry.sections.map((section) => section.sectionRef),
         log: (line) => log(`${entry.label}: ${line}`),

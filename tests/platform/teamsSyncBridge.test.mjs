@@ -97,6 +97,17 @@ test('a preview goes to the dry-run callable; a sync step carries the runner and
   assert.deepEqual(calls[1], ['step', { classId: 'c1', runnerId: 'ext-abc', readbacks: { '15041/01': {} }, outcomes: [{ opId: '1-0', ok: true }] }]);
 });
 
+test('a step from the extension\'s timer says nobody is watching; any other step does not', async () => {
+  const { api, calls } = recordingApi();
+  const bridge = createTeamsSyncBridge({ getContext: () => context(), api });
+  await bridge.step({ classId: 'c1', runnerId: 'ext-abc', readbacks: {}, unattended: true });
+  await bridge.step({ classId: 'c1', runnerId: 'ext-abc', readbacks: {}, unattended: 'yes' });
+  assert.deepEqual(calls[0], ['step', { classId: 'c1', runnerId: 'ext-abc', readbacks: {}, outcomes: [], unattended: true }]);
+  assert.deepEqual(calls[1], ['step', { classId: 'c1', runnerId: 'ext-abc', readbacks: {}, outcomes: [] }]);
+  const store = executableSourceOf(fs.readFileSync('src/platform/gradeTransfer/teamsSyncStore.js', 'utf8'));
+  assert.match(store, /call\('teamsSyncStep', \{ classId, runnerId, readbacks, outcomes, \.\.\.\(unattended === true \? \{ unattended: true \} : \{\}\) \}\)/, 'the store sends it on');
+});
+
 test('installing puts the bridge on the window, and the undo removes only that bridge', () => {
   const target = {};
   const bridge = createTeamsSyncBridge({ getContext: () => context(), api: recordingApi().api });

@@ -68,6 +68,8 @@ const runTeamsSyncFromBackground = async (trigger) => {
         teams: createTeamsAdapter({ run: runInTeams(teamsTab), log: appendLog }),
         runnerId: await runnerIdFor('teamsSyncRunnerId'),
         log: appendLog,
+        // Nobody is watching a timed run; Run now is the teacher's own.
+        unattended: trigger === 'timer',
       });
       await appendLog('Sync finished.');
       return record(result);

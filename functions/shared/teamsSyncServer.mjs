@@ -342,15 +342,20 @@ const compactPlans = (plans) => plans.map((plan) => ({
  * `readbacks`: { [sectionRef]: gradebook } as the extension read them
  * `outcomes`: [{ opId, ok, columnId?, errors?, error? }] for the last batch
  * `dryRun`: plan only. Nothing is recorded or leased (Grade Transfer's preview).
+ * `unattended`: nobody is watching this run (the MathMaster extension's
+ *   30-minute timer). A removal from TEAMS, which the teacher carries out
+ *   with TEAMS's own Delete, waits for a run the teacher starts. It applies
+ *   to this step's plan only and is never kept with the class.
  */
 export const teamsSyncStep = ({
-  classState = {}, targets = [], ledger = {}, readbacks = {}, outcomes = [], runnerId = '', now = Date.now(), dryRun = false,
+  classState = {}, targets = [], ledger = {}, readbacks = {}, outcomes = [], runnerId = '', now = Date.now(), dryRun = false, unattended = false,
 }) => {
   const sections = classState.sections || [];
   if (!sections.length) fail('Link this class to its TEAMS section first.');
   const runner = text(runnerId).slice(0, 80);
   if (!dryRun && !/^[A-Za-z0-9_-]{8,80}$/.test(runner)) fail('A sync runner id is required.');
   const capabilities = normalizeTeamsCapabilities(classState.capabilities);
+  const planCapabilities = unattended === true ? { ...capabilities, unattended: true } : capabilities;
   const issued = classState.issued || null;
   const atIso = new Date(now).toISOString();
 
@@ -388,9 +393,9 @@ export const teamsSyncStep = ({
     const removal = removalFor(classState.removals, target.key);
     return { ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) };
   });
-  const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities });
+  const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities });
   if (!dryRun) state = reconcileTeamsLedger({ units: first.units, plans: first.plans, ledger: state, gradebooks, at: atIso });
-  const { plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities });
+  const { plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities });
 
   const planned = plans.flatMap((plan) => plan.ops.map((op) => ({ op, plan })));
   const batch = planned.slice(0, TEAMS_SYNC_LIMITS.opsPerStep);

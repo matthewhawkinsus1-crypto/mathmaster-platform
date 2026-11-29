@@ -109,12 +109,12 @@ export const createTeamsSyncBridge = ({ getContext, api = null }) => {
     },
 
     /** One round trip of the sync, or a preview that records nothing. */
-    async step({ classId, runnerId, readbacks = {}, outcomes = [], dryRun = false }) {
+    async step({ classId, runnerId, readbacks = {}, outcomes = [], dryRun = false, unattended = false }) {
       authorized(classId);
       const api = await callables();
       return dryRun
         ? api.previewTeamsSync({ classId, readbacks })
-        : api.teamsSyncStep({ classId, runnerId, readbacks, outcomes });
+        : api.teamsSyncStep({ classId, runnerId, readbacks, outcomes, ...(unattended === true ? { unattended: true } : {}) });
     },
   });
 };

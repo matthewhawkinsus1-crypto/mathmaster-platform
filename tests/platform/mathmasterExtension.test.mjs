@@ -79,6 +79,18 @@ test('a timed run applies what MathMaster published, class by class, and never p
   assert.ok(lines.every((line) => line.startsWith('Algebra I 1st: ')), 'each line names its class');
 });
 
+test('a timed run tells MathMaster nobody is watching, so a removal waits for Run now', async () => {
+  const classes = [{ classId: 'c1', label: 'Algebra I 1st', sections: [{ sectionRef: '15001/01' }], targetCount: 8 }];
+  const timed = bridgeFor(classes);
+  await runTimedTeamsSync({ bridge: timed.bridge, teams: fakeTeams(), runnerId: 'ext-0123456789abcdef01234567', unattended: true });
+  assert.ok(timed.calls.length && timed.calls.every((call) => call.unattended === true));
+  const byHand = bridgeFor(classes);
+  await runTimedTeamsSync({ bridge: byHand.bridge, teams: fakeTeams(), runnerId: 'ext-0123456789abcdef01234567' });
+  assert.ok(byHand.calls.length && byHand.calls.every((call) => !('unattended' in call)));
+  const background = executableSource(read('extensions/mathmaster/background.js'));
+  assert.match(region(background, 'runTimedTeamsSync({', '});', 'the run'), /unattended: trigger === 'timer',/, 'the timer only, not Run now');
+});
+
 test('nothing linked, or TEAMS signed out: the run says so and stops', async () => {
   const none = await runTimedTeamsSync({ bridge: bridgeFor([]).bridge, teams: fakeTeams(), runnerId: 'ext-0123456789abcdef01234567' });
   assert.deepEqual(none, { status: 'nothingLinked', results: [] });

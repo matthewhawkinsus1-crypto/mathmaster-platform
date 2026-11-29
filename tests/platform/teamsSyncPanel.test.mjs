@@ -174,6 +174,12 @@ test('Remove from TEAMS: each removed lesson says where it stands in each TEAMS 
   assert.equal(dol.done, true);
   assert.match(dol.lines[1].text, /left there/);
   assert.deepEqual(warmup.lines.map((line) => line.state), ['waiting'], 'asked after the last sync: not seen yet');
+  const [timed] = describeTeamsRemovals({
+    removals: { c__nth__dol: { requestedAt: '2026-11-18T10:00:00Z' } },
+    lastStep: { at: '2026-11-18T12:00:00Z', removals: [{ targetKey: 'c__nth__dol', sectionRef: '15001/05', state: 'awaitingTeacher', gradeCount: 0 }] },
+  }, targets);
+  assert.equal(timed.lines[0].tone, 'warning');
+  assert.match(timed.lines[0].text, /automatic sync does not remove[\s\S]*Run now in the MathMaster extension/);
   assert.deepEqual(removableTeamsTargets(state, [...targets, { key: 'c__x__practice', name: 'X - Practice' }]).map((item) => item.key), ['c__x__practice']);
   assert.equal(removalConfirmationMatches('20', 20), true);
   assert.equal(removalConfirmationMatches(' 20 ', 20), true);

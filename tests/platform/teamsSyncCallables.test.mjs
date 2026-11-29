@@ -40,6 +40,7 @@ test('a sync step reads, plans and writes inside one transaction', () => {
   assert.match(inside, /transaction\.get\(classRef\)/, 'the lease is read inside the transaction');
   assert.match(inside, /transaction\.getAll\(\.\.\.refs\)/, 'the ledger is read inside the transaction');
   assert.match(inside, /module\.teamsSyncStep\(/, 'the pure step decides');
+  assert.match(inside, /unattended: request\.data\?\.unattended === true,/, 'only a literal true marks a run nobody is watching');
   assert.match(inside, /module\.changedTeamsLedgerKeys\(ledger, result\.ledger\)/, 'only changed entries are written');
   assert.match(inside, /if \(!result\.changed\) return result\.response;/, 'a dry run or a busy answer writes nothing');
   assert.doesNotMatch(inside, /\bbatch\(\)/, 'no write outside the transaction');

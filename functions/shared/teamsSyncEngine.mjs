@@ -284,6 +284,15 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       holdAll('Removal not taking in TEAMS');
       return result;
     }
+    // A run nobody is watching (the MathMaster extension's 30-minute timer)
+    // cannot carry out a guided delete: the teacher deletes the row with
+    // TEAMS's own Delete. It waits for a run the teacher starts, and uses
+    // none of the removal's attempts.
+    if (capabilities.unattended === true) {
+      result.removal = { state: 'awaitingTeacher', gradeCount };
+      holdAll('Waiting for you to remove it from TEAMS');
+      return result;
+    }
     result.ops.push({
       type: 'deleteColumn', key: target.key, sectionRef: target.teamsSectionRef, columnId: column.id,
       name: column.name, dueDate: column.dueDate || '', markingPeriod: column.markingPeriod || '', gradeCount,

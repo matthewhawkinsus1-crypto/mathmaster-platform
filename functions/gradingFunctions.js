@@ -4009,6 +4009,8 @@ exports.teamsSyncStep = onCall(async (request) => {
       runnerId: request.data?.runnerId,
       now: Date.now(),
       dryRun,
+      // The MathMaster extension's timer: a removal waits for the teacher.
+      unattended: request.data?.unattended === true,
     }));
     if (!result.changed) return result.response;
 
