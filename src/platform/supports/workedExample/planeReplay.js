@@ -5,8 +5,13 @@
  * A worked example for a question the student answers ON THE PLANE plays as
  * what their own tool records, one move per slide:
  *
- *   constructLine          (Graphing, y = mx + b): plot the y-intercept, rise
- *                          and run to a second point, the line, a check;
+ *   constructLine          (Graphing): the line in the form the item gives it.
+ *                          y = mx + b: plot the y-intercept, rise and run to a
+ *                          second point, the line, a check. Point-slope: the
+ *                          given point, rise and run, the line, a check.
+ *                          Standard form: the x-intercept, the y-intercept,
+ *                          the line, a check. x = a or y = b: two points with
+ *                          that coordinate, the line, a check (WE-E2);
  *   graphSystem            (Systems Workspace, two lines to draw): each line
  *                          the same way, where they cross (or why they never
  *                          do, or why they are one line), the check in both
@@ -16,7 +21,9 @@
  *                          or DASHED, a test point, the shading; for a system,
  *                          the overlap and a point checked in every inequality.
  *                          An inequality given in standard form is solved for
- *                          y first, on a slide of its own.
+ *                          y first, on a slide of its own. A boundary x = a or
+ *                          y = b is drawn from its constant, as the builder
+ *                          records it; a system has up to three (WE-E2).
  *
  * THE EXAMPLE DRAWS WHAT THE STUDENT'S TOOL RECORDS. Each replay builds the
  * record the tool itself would hold for a sibling question (the plotted
@@ -37,11 +44,14 @@
  * A step carries `board.plane`, the picture, and `board.lines`, the same move
  * in words and numbers (so nothing rests on the picture alone).
  */
-import { lineFromPoints, linesEquivalent } from '../../../../functions/shared/toolMath/graphing2/graphingMath.mjs';
+import { graphingModeOf, lineFromPoints, linesEquivalent } from '../../../../functions/shared/toolMath/graphing2/graphingMath.mjs';
 import { solveTwoLines } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
 import {
+  boundaryFromHorizontal,
   boundaryFromSlopeIntercept,
+  boundaryFromVertical,
   boundaryLinesMatch,
+  distanceToBoundaryLine,
   feasibleRegionPolygon,
   satisfiesBoundary,
   studentBoundaryLineFromEntry,
@@ -97,6 +107,19 @@ const lineRightLatex = ({ rise, run, b }) => `${slopeTermLatex(rise, run)}${b ==
 const RELATION_LATEX = Object.freeze({ '<': '<', '<=': '\\le', '>': '>', '>=': '\\ge' });
 const FLIP = Object.freeze({ '<': '>', '<=': '>=', '>': '<', '>=': '<=' });
 const pointLatex = ([x, y]) => `(${numberLatex(x)}, ${numberLatex(y)})`;
+// v − c, as an equation writes it: x − 2, x + 3, or x alone.
+const diffLatex = (variable, c) => (c === 0 ? variable : `${variable} ${c < 0 ? '+' : '-'} ${Math.abs(c)}`);
+// The slope written before a bracket: 2(…), −(…), \frac{1}{2}(…).
+const slopeFactorLatex = (rise, run) => (run === 1 && Math.abs(rise) === 1 ? (rise < 0 ? '-' : '') : fractionLatex(rise, run));
+const pointSlopeLatex = ([x1, y1], { rise, run }) => `${diffLatex('y', y1)} = ${slopeFactorLatex(rise, run)}${x1 === 0 ? 'x' : `(${diffLatex('x', x1)})`}`;
+const termLatex = (coefficient, variable, lead) => {
+  if (!coefficient) return '';
+  const size = Math.abs(coefficient) === 1 ? '' : Math.abs(coefficient);
+  return `${coefficient < 0 ? (lead ? '-' : ' - ') : (lead ? '' : ' + ')}${size}${variable}`;
+};
+// A·(x) + B·(y) with the point put in: 5(2) - 2(0).
+const substitutedStandard = ({ A, B }, [x, y]) => `${numberLatex(A)}(${numberLatex(x)}) ${B < 0 ? '-' : '+'} ${Math.abs(B)}(${numberLatex(y)})`;
+const standardLatex = ({ A, B, C }) => `${termLatex(A, 'x', true)}${termLatex(B, 'y', !A)} = ${numberLatex(C)}`;
 const valueOf = (line, x) => (line.rise / line.run) * x + line.b;
 const whole = (value) => Math.abs(value - Math.round(value)) < 1e-6;
 
@@ -130,6 +153,11 @@ export const PLANE_WHY = Object.freeze({
   shadeFalse: 'The test point makes the inequality false, so the other side of the line is the solution.',
   overlap: 'A solution of the system has to make every inequality true: it is in every shaded side at once.',
   member: 'A point is a solution of the system only if it makes every inequality true.',
+  given: 'Point-slope form names a point on the line: (x₁, y₁) in y − y₁ = m(x − x₁).',
+  xIntercept: 'The x-intercept is where the line crosses the x-axis, where y is 0.',
+  yIntercept: 'The y-intercept is where the line crosses the y-axis, where x is 0.',
+  vertical: 'Every point of the line x = a has the same x-coordinate, a: the line is vertical.',
+  horizontal: 'Every point of the line y = b has the same y-coordinate, b: the line is horizontal.',
 });
 
 // The three moves that draw y = mx + b from its intercept and its slope.
@@ -199,7 +227,7 @@ const graded = (grader, question, work) => {
 
 /* ----------------------------------------------------------- constructLine */
 
-const lineReplay = (question) => {
+const slopeInterceptReplay = (question) => {
   const frame = riseAndRun(question?.line?.m);
   const b = Number(question?.line?.b);
   if (!frame || !Number.isInteger(b)) return refused('its line is not y = mx + b with a slope that is a small fraction and a whole-number y-intercept.');
@@ -233,6 +261,176 @@ const lineReplay = (question) => {
     record: work,
     fadeLimit: 2,
   };
+};
+
+// The line through two points the Graphing tool records, as one move each and
+// the line, checked as the item's form reads it.
+const throughTwoPoints = ({ question, first, second, firstMove, secondMove, drawn, equationLatex, check, prompt }) => {
+  const through = lineFromPoints(first, second);
+  const expected = drawn.x !== undefined ? { kind: 'vertical', x: drawn.x } : { kind: 'slopeIntercept', m: drawn.m, b: drawn.b };
+  if (!through || !linesEquivalent(through, expected)) return refused('the two plotted points do not give the line.');
+  const work = { points: [first, second] };
+  if (!graded(graphing2Grader, question, work)) return refused('the Graphing tool does not mark its two points as the line.');
+  const points = [{ x: first[0], y: first[1], label: pointLatex(first), mark: 'p1' }, { x: second[0], y: second[1], label: pointLatex(second), mark: 'p2' }];
+  const steps = [
+    stepOf({ ...firstMove, plane: { points: points.slice(0, 1) } }),
+    stepOf({ ...secondMove, plane: { points, arrows: secondMove.arrows || [] } }),
+    stepOf({
+      op: 'drawLine',
+      label: 'The line: draw it through the two points',
+      why: PLANE_WHY.line,
+      show: `Draw the line through $${pointLatex(first)}$ and $${pointLatex(second)}$.`,
+      lines: [line('before', 'Through', `${pointLatex(first)} \\text{ and } ${pointLatex(second)}`), line('after', 'The line', equationLatex, true)],
+      plane: { lines: [{ ...drawn, style: 'solid', mark: 'l' }], points },
+    }),
+    stepOf({ ...check, op: 'check', kind: PLANE_BOARD.CHECK, plane: { lines: [{ ...drawn, style: 'solid', mark: 'l' }], points } }),
+  ];
+  return {
+    ok: true,
+    tool: PLANE_REPLAY_TOOL.LINE,
+    prompt,
+    steps,
+    answer: `The line $${equationLatex}$, through $${pointLatex(first)}$ and $${pointLatex(second)}$.`,
+    record: work,
+    fadeLimit: 2,
+  };
+};
+
+const pointSlopeReplay = (question) => {
+  const point = Array.isArray(question?.point) && question.point.length === 2 ? question.point.map(Number) : null;
+  const frame = riseAndRun(question?.slope);
+  if (!point || !point.every(Number.isInteger) || !frame || question?.referenceLine) return refused('its line is not a whole-number point and a slope that is a small fraction.');
+  const second = [point[0] + frame.run, point[1] + frame.rise];
+  if (!inBounds(point) || !inBounds(second)) return refused('its two points are off the plane.');
+  const equationLatex = pointSlopeLatex(point, frame);
+  const up = frame.rise > 0 ? `up $${frame.rise}$` : `down $${Math.abs(frame.rise)}$`;
+  return throughTwoPoints({
+    question,
+    first: point,
+    second,
+    equationLatex,
+    drawn: { m: frame.rise / frame.run, b: point[1] - (frame.rise / frame.run) * point[0] },
+    prompt: `Graph $${equationLatex}$. Start at the point it names, then use the slope.`,
+    firstMove: {
+      op: 'plotGivenPoint',
+      label: 'The line: plot the point it names',
+      why: PLANE_WHY.given,
+      show: `$${equationLatex}$ names the point $${pointLatex(point)}$. Plot it.`,
+      lines: [line('before', 'The equation', equationLatex), line('after', 'Plotted', pointLatex(point), true)],
+    },
+    secondMove: {
+      op: 'riseAndRun',
+      label: 'The line: use the slope to plot a second point',
+      why: PLANE_WHY.slope,
+      show: `The slope is $${fractionLatex(frame.rise, frame.run)}$: from $${pointLatex(point)}$ go ${up} and right $${frame.run}$. Plot $${pointLatex(second)}$.`,
+      lines: [
+        line('before', 'Start at', pointLatex(point)),
+        line('applied', 'Rise and run', `\\text{rise } ${numberLatex(frame.rise)},\\ \\text{run } ${frame.run}`),
+        line('after', 'Plotted', pointLatex(second), true),
+      ],
+      arrows: [{ from: point, to: [point[0], second[1]] }, { from: [point[0], second[1]], to: second }],
+    },
+    check: {
+      label: `Check $${pointLatex(second)}$ in the equation`,
+      why: PLANE_WHY.check,
+      show: `Check: put $${pointLatex(second)}$ into $${equationLatex}$. Both sides are $${numberLatex(frame.rise)}$, so it is on the line.`,
+      lines: [
+        line('before', 'The equation', equationLatex),
+        line('applied', 'With the point put in', `${diffLatex(numberLatex(second[1]), point[1])} = ${slopeFactorLatex(frame.rise, frame.run)}(${diffLatex(numberLatex(second[0]), point[0])})`),
+        line('after', 'The point is on the line', `${numberLatex(frame.rise)} = ${numberLatex(frame.rise)}`, true),
+      ],
+    },
+  });
+};
+
+const standardFormReplay = (question) => {
+  const { A, B, C } = isObject(question?.standard) ? question.standard : {};
+  if (![A, B, C].every(Number.isInteger) || !A || !B || !C) return refused('its line is not Ax + By = C with whole, non-zero A, B and C.');
+  const xIntercept = [C / A, 0];
+  const yIntercept = [0, C / B];
+  if (!whole(xIntercept[0]) || !whole(yIntercept[1])) return refused('its intercepts are not whole numbers.');
+  if (!inBounds(xIntercept) || !inBounds(yIntercept)) return refused('its intercepts are off the plane.');
+  const equationLatex = standardLatex({ A, B, C });
+  return throughTwoPoints({
+    question,
+    first: xIntercept,
+    second: yIntercept,
+    equationLatex,
+    drawn: { m: -A / B, b: C / B },
+    prompt: `Graph $${equationLatex}$. Find where it crosses each axis.`,
+    firstMove: {
+      op: 'plotXIntercept',
+      label: 'The line: plot the x-intercept',
+      why: PLANE_WHY.xIntercept,
+      show: `Put $y = 0$ into $${equationLatex}$: $${termLatex(A, 'x', true)} = ${numberLatex(C)}$, so $x = ${numberLatex(xIntercept[0])}$. Plot $${pointLatex(xIntercept)}$.`,
+      lines: [line('before', 'The equation', equationLatex), line('applied', 'With y = 0', `${termLatex(A, 'x', true)} = ${numberLatex(C)}`), line('after', 'Plotted', pointLatex(xIntercept), true)],
+    },
+    secondMove: {
+      op: 'plotYIntercept',
+      label: 'The line: plot the y-intercept',
+      why: PLANE_WHY.yIntercept,
+      show: `Put $x = 0$ into $${equationLatex}$: $${termLatex(B, 'y', true)} = ${numberLatex(C)}$, so $y = ${numberLatex(yIntercept[1])}$. Plot $${pointLatex(yIntercept)}$.`,
+      lines: [line('before', 'The equation', equationLatex), line('applied', 'With x = 0', `${termLatex(B, 'y', true)} = ${numberLatex(C)}`), line('after', 'Plotted', pointLatex(yIntercept), true)],
+    },
+    check: {
+      label: 'Check both points in the equation',
+      why: PLANE_WHY.check,
+      show: `Check: $${pointLatex(xIntercept)}$ and $${pointLatex(yIntercept)}$ each make $${equationLatex}$ true.`,
+      lines: [
+        line('before', 'The equation', equationLatex),
+        line('applied', `With ${pointLatex(xIntercept)}`, `${substitutedStandard({ A, B }, xIntercept)} = ${numberLatex(C)}`),
+        line('after', `With ${pointLatex(yIntercept)}`, `${substitutedStandard({ A, B }, yIntercept)} = ${numberLatex(C)}`, true),
+      ],
+    },
+  });
+};
+
+const verticalHorizontalReplay = (question) => {
+  const vertical = question?.orientation === 'vertical';
+  const c = Number(question?.value);
+  if (!Number.isInteger(c) || !['vertical', 'horizontal'].includes(question?.orientation)) return refused('its line is not x = a or y = b with a whole number.');
+  const first = vertical ? [c, 0] : [0, c];
+  const second = vertical ? [c, 3] : [3, c];
+  if (!inBounds(first) || !inBounds(second)) return refused('its points are off the plane.');
+  const variable = vertical ? 'x' : 'y';
+  const equationLatex = `${variable} = ${numberLatex(c)}`;
+  return throughTwoPoints({
+    question,
+    first,
+    second,
+    equationLatex,
+    drawn: vertical ? { x: c } : { m: 0, b: c },
+    prompt: `Graph $${equationLatex}$.`,
+    firstMove: {
+      op: 'plotOnAxis',
+      label: `The line: plot a point with $${equationLatex}$`,
+      why: vertical ? PLANE_WHY.vertical : PLANE_WHY.horizontal,
+      show: `Every point of $${equationLatex}$ has ${variable} equal to $${numberLatex(c)}$. Plot $${pointLatex(first)}$, where it crosses the ${vertical ? 'x' : 'y'}-axis.`,
+      lines: [line('before', 'The equation', equationLatex), line('after', 'Plotted', pointLatex(first), true)],
+    },
+    secondMove: {
+      op: 'plotSameCoordinate',
+      label: `The line: plot a second point with $${equationLatex}$`,
+      why: vertical ? PLANE_WHY.vertical : PLANE_WHY.horizontal,
+      show: `Keep ${variable} at $${numberLatex(c)}$ and move ${vertical ? 'up $3$' : 'right $3$'}: plot $${pointLatex(second)}$.`,
+      lines: [line('before', 'Start at', pointLatex(first)), line('after', 'Plotted', pointLatex(second), true)],
+      arrows: [{ from: first, to: second }],
+    },
+    check: {
+      label: 'Check both points in the equation',
+      why: PLANE_WHY.check,
+      show: `Check: $${pointLatex(first)}$ and $${pointLatex(second)}$ both have $${equationLatex}$, so both are on $${equationLatex}$.`,
+      lines: [line('before', 'The equation', equationLatex), line('after', 'Both points have', equationLatex, true)],
+    },
+  });
+};
+
+const lineReplay = (question) => {
+  const mode = graphingModeOf(question);
+  if (mode === 'pointSlope') return pointSlopeReplay(question);
+  if (mode === 'standardForm') return standardFormReplay(question);
+  if (mode === 'verticalHorizontal') return verticalHorizontalReplay(question);
+  return slopeInterceptReplay(question);
 };
 
 /* ------------------------------------------------------------- graphSystem */
@@ -343,9 +541,20 @@ const sameHalfPlane = (standard, boundary) => {
   return true;
 };
 
+// A boundary x = a or y = b, as the item gives it: { orientation, x | y, relation }.
+const axisConstraintOf = (constraint) => {
+  const orientation = constraint?.orientation;
+  if (orientation !== 'vertical' && orientation !== 'horizontal') return null;
+  const c = Number(orientation === 'vertical' ? constraint.x : constraint.y);
+  if (!Number.isInteger(c) || !RELATION_LATEX[constraint?.relation]) return null;
+  return { orientation, c, relation: constraint.relation, variable: orientation === 'vertical' ? 'x' : 'y' };
+};
+const SIDE_WORDS = Object.freeze({ above: 'above', below: 'below', right: 'to the right of', left: 'to the left of' });
+const listLatex = (texts) => (texts.length < 3 ? texts.map((text) => `$${text}$`).join(' and ') : `${texts.slice(0, -1).map((text) => `$${text}$`).join(', ')} and $${texts[texts.length - 1]}$`);
+
 const inequalityReplay = (question) => {
   const constraints = list(question?.expectedConstraints);
-  if (!constraints.length || constraints.length > 2) return refused('it has no inequality, or more than two.');
+  if (!constraints.length || constraints.length > 3) return refused('it has no inequality, or more than three.');
   if (!studentBuildInequalityEnabled(question) || question.modeling) return refused('it is not a build-the-graph inequality question.');
   const bounds = PLANE_BOUNDS;
   const steps = [];
@@ -353,57 +562,103 @@ const inequalityReplay = (question) => {
   let picture = { lines: [], points: [], regions: [] };
   const boundaries = [];
   const texts = [];
+  const sides = [];
+  let fadeLimit = null;
   for (let index = 0; index < constraints.length; index += 1) {
     const constraint = constraints[index];
-    const frame = riseAndRun(constraint?.m);
-    const b = Number(constraint?.b);
-    const relation = constraint?.relation;
-    if (!frame || !Number.isInteger(b) || !b || !RELATION_LATEX[relation]) return refused('an inequality is not y compared with mx + b, with a small-fraction slope and a whole, non-zero y-intercept.');
-    const target = lineOf(frame.rise, frame.run, b);
-    if (!inBounds([0, b]) || !inBounds(secondPointOf(target))) return refused('a plotted point is off the plane.');
-    const boundary = boundaryFromSlopeIntercept(target.m, target.b, relation);
     const name = constraints.length > 1 ? `Inequality ${index + 1}` : 'The inequality';
-    const yForm = `y ${RELATION_LATEX[relation]} ${lineRightLatex(target)}`;
-    const standard = standardFormOf(constraint);
-    texts.push(standard ? standard.latex : yForm);
-    if (standard) {
-      if (!sameHalfPlane(standard, boundary)) return refused('an inequality in standard form is not the same half-plane as its y-form.');
-      const flipped = standard.B < 0;
-      steps.push(stepOf({
-        op: 'rewrite',
-        label: `${name}: solve for y`,
-        why: PLANE_WHY.rewrite,
-        show: `${name}, $${standard.latex}$: solve for $y$${flipped ? ', turning the sign around when dividing by a negative' : ''}. It is $${yForm}$.`,
-        lines: [line('before', 'Start with', standard.latex), line('after', flipped ? 'Solved for y (the sign turns around)' : 'Solved for y', yForm, true)],
-        plane: picture,
-      }));
-    }
-    const included = relation.includes('=');
+    const relation = constraint?.relation;
+    const included = String(relation || '').includes('=');
     const style = included ? 'solid' : 'dashed';
-    const drawn = drawLineSteps({ target, name, equationLatex: yForm, before: picture, style, styleWhy: included ? PLANE_WHY.solid : PLANE_WHY.dashed, index: String(index + 1), given: 'The inequality' });
-    steps.push(...drawn.steps);
-    // What the builder records for this boundary: both plotted points, with the slope and intercept they were planned from.
-    const entry = {
-      method: 'slopeIntercept',
-      slope: String(target.m),
-      intercept: String(target.b),
-      x1: String(drawn.first[0]),
-      y1: String(drawn.first[1]),
-      x2: String(drawn.second[0]),
-      y2: String(drawn.second[1]),
-      point1Plotted: true,
-      point2Plotted: true,
-      style,
-      boundaryAttempts: 1,
-      styleAttempts: 1,
-      shadeAttempts: 1,
-    };
-    if (!boundaryLinesMatch(studentBoundaryLineFromEntry(entry), boundary, bounds)) return refused('the builder does not read its two points as the boundary.');
-    // The test point: the origin, which is never on a line with a non-zero y-intercept.
-    const test = [0, 0];
+    const styleWhy = included ? PLANE_WHY.solid : PLANE_WHY.dashed;
+    const axis = axisConstraintOf(constraint);
+    let boundary;
+    let yForm;
+    let entry;
+    let lineOnly;
+    let testLatexOf;
+    if (axis) {
+      // x = a or y = b: the builder records its constant (method 'vertical' or 'horizontal').
+      const vertical = axis.orientation === 'vertical';
+      boundary = vertical ? boundaryFromVertical(axis.c, relation) : boundaryFromHorizontal(axis.c, relation);
+      yForm = `${axis.variable} ${RELATION_LATEX[relation]} ${numberLatex(axis.c)}`;
+      texts.push(yForm);
+      const first = vertical ? [axis.c, 0] : [0, axis.c];
+      const second = vertical ? [axis.c, 3] : [3, axis.c];
+      if (!inBounds(first) || !inBounds(second)) return refused('a boundary is off the plane.');
+      const equation = `${axis.variable} = ${numberLatex(axis.c)}`;
+      const plotted = [{ x: first[0], y: first[1], label: pointLatex(first), mark: `p${index + 1}1` }, { x: second[0], y: second[1], label: pointLatex(second), mark: `p${index + 1}2` }];
+      steps.push(stepOf({
+        op: 'plotOnAxis',
+        label: `${name}: find the boundary line $${equation}$`,
+        why: vertical ? PLANE_WHY.vertical : PLANE_WHY.horizontal,
+        show: `${name}, $${yForm}$: its boundary is the ${axis.orientation} line $${equation}$. Every point of it has ${axis.variable} equal to $${numberLatex(axis.c)}$, like $${pointLatex(first)}$ and $${pointLatex(second)}$.`,
+        lines: [line('before', 'The inequality', yForm), line('after', 'The boundary line', equation, true)],
+        plane: { ...picture, points: plotted },
+      }));
+      const drawnLine = vertical ? { x: axis.c, style, mark: `l${index + 1}` } : { m: 0, b: axis.c, style, mark: `l${index + 1}` };
+      steps.push(stepOf({
+        op: style === 'dashed' ? 'drawDashed' : 'drawLine',
+        label: `${name}: draw the ${style} line $${equation}$`,
+        why: styleWhy,
+        show: `Draw the ${style} line $${equation}$ through $${pointLatex(first)}$ and $${pointLatex(second)}$.`,
+        lines: [line('before', 'Through', `${pointLatex(first)} \\text{ and } ${pointLatex(second)}`), line('after', `The line, ${style}`, equation, true)],
+        plane: { ...picture, lines: [...picture.lines, drawnLine], points: plotted },
+      }));
+      entry = { method: axis.orientation, constant: String(axis.c), style, boundaryAttempts: 1, styleAttempts: 1, shadeAttempts: 1 };
+      lineOnly = { lines: [...picture.lines, drawnLine], points: [], regions: picture.regions };
+      testLatexOf = ([x, y], rel = RELATION_LATEX[relation]) => `${numberLatex(vertical ? x : y)} ${rel} ${numberLatex(axis.c)}`;
+      if (fadeLimit === null) fadeLimit = 1;
+    } else {
+      const frame = riseAndRun(constraint?.m);
+      const b = Number(constraint?.b);
+      if (!frame || !Number.isInteger(b) || !b || !RELATION_LATEX[relation]) return refused('an inequality is not y compared with mx + b, with a small-fraction slope and a whole, non-zero y-intercept, nor x or y compared with a whole number.');
+      const target = lineOf(frame.rise, frame.run, b);
+      if (!inBounds([0, b]) || !inBounds(secondPointOf(target))) return refused('a plotted point is off the plane.');
+      boundary = boundaryFromSlopeIntercept(target.m, target.b, relation);
+      yForm = `y ${RELATION_LATEX[relation]} ${lineRightLatex(target)}`;
+      const standard = standardFormOf(constraint);
+      texts.push(standard ? standard.latex : yForm);
+      if (standard) {
+        if (!sameHalfPlane(standard, boundary)) return refused('an inequality in standard form is not the same half-plane as its y-form.');
+        const flipped = standard.B < 0;
+        steps.push(stepOf({
+          op: 'rewrite',
+          label: `${name}: solve for y`,
+          why: PLANE_WHY.rewrite,
+          show: `${name}, $${standard.latex}$: solve for $y$${flipped ? ', turning the sign around when dividing by a negative' : ''}. It is $${yForm}$.`,
+          lines: [line('before', 'Start with', standard.latex), line('after', flipped ? 'Solved for y (the sign turns around)' : 'Solved for y', yForm, true)],
+          plane: picture,
+        }));
+      }
+      const drawn = drawLineSteps({ target, name, equationLatex: yForm, before: picture, style, styleWhy, index: String(index + 1), given: 'The inequality' });
+      steps.push(...drawn.steps);
+      // What the builder records for this boundary: both plotted points, with the slope and intercept they were planned from.
+      entry = {
+        method: 'slopeIntercept',
+        slope: String(target.m),
+        intercept: String(target.b),
+        x1: String(drawn.first[0]),
+        y1: String(drawn.first[1]),
+        x2: String(drawn.second[0]),
+        y2: String(drawn.second[1]),
+        point1Plotted: true,
+        point2Plotted: true,
+        style,
+        boundaryAttempts: 1,
+        styleAttempts: 1,
+        shadeAttempts: 1,
+      };
+      lineOnly = { ...drawn.after };
+      testLatexOf = ([x, y], rel = RELATION_LATEX[relation], worked = false) => `${numberLatex(y)} ${rel} ${worked ? numberLatex(valueOf(target, x)) : substitutionLatex(target, x)}`;
+      if (fadeLimit === null) fadeLimit = (standard ? 1 : 0) + 2;
+    }
+    if (!boundaryLinesMatch(studentBoundaryLineFromEntry(entry), boundary, bounds)) return refused('the builder does not read its record as the boundary.');
+    // The test point: the origin, or (1, 1) where the origin is on the line.
+    const test = distanceToBoundaryLine(boundary, 0, 0) > 1e-6 ? [0, 0] : [1, 1];
+    if (distanceToBoundaryLine(boundary, test[0], test[1]) <= 1e-6) return refused('no test point is off its line.');
     const holds = satisfiesBoundary(boundary, test[0], test[1]);
-    const testLatex = `${numberLatex(test[1])} ${RELATION_LATEX[relation]} ${substitutionLatex(target, test[0])}`;
-    const lineOnly = { ...drawn.after };
+    const testLatex = testLatexOf(test);
     steps.push(stepOf({
       op: 'testPoint',
       label: `${name}: test the point $${pointLatex(test)}$`,
@@ -412,13 +667,23 @@ const inequalityReplay = (question) => {
       lines: [
         line('before', 'The inequality', yForm),
         line('applied', 'With the point put in', testLatex),
-        line('after', holds ? 'True' : 'False', `${numberLatex(test[1])} ${holds ? RELATION_LATEX[relation] : `\\not${RELATION_LATEX[relation]}`} ${numberLatex(target.b)}`, true),
+        line('after', holds ? 'True' : 'False', testLatexOf(test, holds ? RELATION_LATEX[relation] : `\\not${RELATION_LATEX[relation]}`, true), true),
       ],
       plane: { ...lineOnly, points: [{ x: test[0], y: test[1], label: pointLatex(test), mark: 'test' }] },
     }));
     // The shading point the builder records: a grid point on the solution side.
-    const above = satisfiesBoundary(boundary, 0, target.b + 3);
-    const shadePoint = [0, target.b + (above ? 3 : -3)];
+    let shadePoint;
+    let side;
+    if (axis && axis.orientation === 'vertical') {
+      const right = satisfiesBoundary(boundary, axis.c + 3, 1);
+      shadePoint = [axis.c + (right ? 3 : -3), 1];
+      side = right ? 'right' : 'left';
+    } else {
+      const b = axis ? axis.c : Number(constraint.b);
+      const above = satisfiesBoundary(boundary, axis ? 1 : 0, b + 3);
+      shadePoint = [axis ? 1 : 0, b + (above ? 3 : -3)];
+      side = above ? 'above' : 'below';
+    }
     if (!satisfiesBoundary(boundary, shadePoint[0], shadePoint[1]) || !inBounds(shadePoint)) return refused('no grid point marks its solution side.');
     const region = feasibleRegionPolygon([boundary], bounds).map((point) => (Array.isArray(point) ? [point[0], point[1]] : [point.x, point.y]));
     if (region.length < 3) return refused('its solution side is not on the plane.');
@@ -426,15 +691,16 @@ const inequalityReplay = (question) => {
       op: 'shade',
       label: `${name}: shade the side of solutions`,
       why: holds ? PLANE_WHY.shadeTrue : PLANE_WHY.shadeFalse,
-      show: `${holds ? `$${pointLatex(test)}$ makes it true, so shade the side with $${pointLatex(test)}$` : `$${pointLatex(test)}$ makes it false, so shade the side without $${pointLatex(test)}$`}: ${above ? 'above' : 'below'} the line.`,
+      show: `${holds ? `$${pointLatex(test)}$ makes it true, so shade the side with $${pointLatex(test)}$` : `$${pointLatex(test)}$ makes it false, so shade the side without $${pointLatex(test)}$`}: ${SIDE_WORDS[side]} the line.`,
       lines: [
         line('before', 'The test point', `${pointLatex(test)} \\text{ is ${holds ? 'a solution' : 'not a solution'}}`),
-        line('after', 'Shaded', `\\text{${above ? 'above' : 'below'} the ${style} line}`, true),
+        line('after', 'Shaded', `\\text{${SIDE_WORDS[side]} the ${style} line}`, true),
       ],
       plane: { ...lineOnly, regions: [...picture.regions, { points: region, mark: `r${index + 1}` }], points: [{ x: test[0], y: test[1], label: pointLatex(test), mark: 'test' }] },
     }));
     build.push({ ...entry, shadePoint });
     boundaries.push(boundary);
+    sides.push(side);
     picture = { lines: lineOnly.lines, points: [], regions: [...picture.regions, { points: region, mark: `r${index + 1}` }] };
   }
   // The marked point, answered for each inequality and for the system.
@@ -446,6 +712,7 @@ const inequalityReplay = (question) => {
     ...(marked ? { teacherPointResponse: { perInequality: membership.map((member) => (member ? 'yes' : 'no')), overall: membership.every(Boolean) ? 'yes' : 'no' } } : {}),
   };
   if (!graded(systemsWorkspaceGrader, question, work)) return refused('the inequality builder does not mark its record correct.');
+  const every = boundaries.length === 2 ? 'both' : 'all three';
   if (boundaries.length > 1) {
     const overlap = feasibleRegionPolygon(boundaries, bounds).map((point) => (Array.isArray(point) ? [point[0], point[1]] : [point.x, point.y]));
     // A corner the two lines meet at on the plane's edge is not an overlap a student can see:
@@ -455,8 +722,8 @@ const inequalityReplay = (question) => {
       op: 'overlap',
       label: 'Find where the shaded sides overlap',
       why: PLANE_WHY.overlap,
-      show: 'The solution of the system is the part of the plane shaded for both inequalities: where the two shaded sides overlap.',
-      lines: [line('before', 'Shaded for', texts.join(' \\text{ and } ')), line('after', 'The solution', '\\text{where both shaded sides overlap}', true)],
+      show: `The solution of the system is the part of the plane shaded for ${every} inequalities: where the ${boundaries.length === 2 ? 'two' : 'three'} shaded sides overlap.`,
+      lines: [line('before', 'Shaded for', texts.join(' \\text{ and } ')), line('after', 'The solution', `\\text{where ${every} shaded sides overlap}`, true)],
       plane: { lines: picture.lines, points: [], regions: [{ points: overlap, mark: 'overlap' }] },
     }));
     picture = { lines: picture.lines, points: [], regions: [{ points: overlap, mark: 'overlap' }] };
@@ -480,15 +747,15 @@ const inequalityReplay = (question) => {
     ok: true,
     tool: PLANE_REPLAY_TOOL.INEQUALITY,
     prompt: boundaries.length > 1
-      ? `Graph the system of inequalities $${texts[0]}$ and $${texts[1]}$: each boundary line, solid or dashed, and its shading. The solution is where the shadings overlap.`
+      ? `Graph the system of inequalities ${listLatex(texts)}: each boundary line, solid or dashed, and its shading. The solution is where the shadings overlap.`
       : `Graph the inequality $${texts[0]}$: the boundary line, solid or dashed, and the shading.`,
     steps,
     answer: boundaries.length > 1
-      ? 'The solution is the part of the plane where the two shaded sides overlap.'
-      : `The solution is the shaded side of the ${build[0].style} line, ${satisfiesBoundary(boundaries[0], 0, Number(constraints[0].b) + 3) ? 'above' : 'below'} it.`,
+      ? `The solution is the part of the plane where the ${boundaries.length === 2 ? 'two' : 'three'} shaded sides overlap.`
+      : `The solution is the shaded side of the ${build[0].style} line, ${SIDE_WORDS[sides[0]]} it.`,
     record: work,
-    // A faded example stops after the first boundary's two points: the line, its style and the shading are the student's.
-    fadeLimit: (standardFormOf(constraints[0]) ? 1 : 0) + 2,
+    // A faded example stops before the first boundary is drawn: the line, its style and the shading are the student's.
+    fadeLimit,
   };
 };
 
@@ -498,6 +765,10 @@ const toolOf = (question) => {
   const type = lower(question?.type);
   const mode = lower(question?.mode);
   if (type === 'graphing2' && (mode === 'slopeintercept' || (!mode && isObject(question?.line))) && isObject(question?.line)) return PLANE_REPLAY_TOOL.LINE;
+  // The other forms of a line the Graphing tool asks for (WE-E2).
+  if (type === 'graphing2' && mode === 'pointslope' && Array.isArray(question?.point) && question?.slope !== undefined) return PLANE_REPLAY_TOOL.LINE;
+  if (type === 'graphing2' && mode === 'standardform' && isObject(question?.standard)) return PLANE_REPLAY_TOOL.LINE;
+  if (type === 'graphing2' && mode === 'verticalhorizontal' && question?.value !== undefined) return PLANE_REPLAY_TOOL.LINE;
   if (type === 'systemsworkspace' && mode === 'linear' && question?.interaction === 'construct' && isObject(question?.system)) return PLANE_REPLAY_TOOL.SYSTEM;
   if (type === 'systemsworkspace' && mode === 'inequalities' && list(question?.expectedConstraints).length) return PLANE_REPLAY_TOOL.INEQUALITY;
   return null;
@@ -543,7 +814,69 @@ const slopesLike = (m) => {
 const pickFrom = (options, seed, offset = 0) => (options.length ? options[(((Number(seed) || 0) + offset) % options.length + options.length) % options.length] : null);
 const INTERCEPTS = Object.freeze([2, -3, 4, -1, 3, -4, 1, -2, 5, -5]);
 
+// The item's construction rules travel with the sibling, so its grader marks
+// the example as it marks the item.
+const ruled = (question, sibling) => (isObject(question.constructionPolicy) ? { ...sibling, constructionPolicy: { ...question.constructionPolicy } } : sibling);
+const POINTS = Object.freeze([[1, -3], [-2, 1], [2, 3], [-1, -2], [3, -1], [-3, 2], [1, 2], [-2, -3]]);
+// More small fractions for a point-slope sibling: its numbers must keep clear
+// of the item's answer (its intercepts), and the plain list is soon used up.
+const MORE_SLOPES = Object.freeze([[1, 4], [3, 4], [2, 5], [1, 5]]);
+const pointSlopeSibling = (question, seed) => {
+  if (question.referenceLine) return null;
+  const item = Array.isArray(question.point) ? question.point.map(Number) : null;
+  const kind = slopeKind(question.slope);
+  if (!item || !kind) return null;
+  // The item's answer numbers: where its line crosses each axis.
+  const m = Number(question.slope);
+  const b = item[1] - m * item[0];
+  const avoid = new Set([b, m ? -b / m : NaN].filter((value) => Number.isFinite(value) && whole(value)).map((value) => Math.abs(Math.round(value))));
+  const slopes = [...SLOPES, ...MORE_SLOPES].filter(([, run]) => (run !== 1) === kind.fraction)
+    .map(([rise, run]) => lineOf(kind.sign * rise, run, 0))
+    .filter((candidate) => !near(candidate.m, m));
+  const candidates = slopes.flatMap((slope) => POINTS.filter(([x, y]) => !(x === item[0] && y === item[1])).map((point) => ({ slope, point })))
+    .filter(({ slope, point }) => ![...point, point[0] + slope.run, point[1] + slope.rise, slope.rise, slope.run].some((value) => avoid.has(Math.abs(value))));
+  for (let turn = 0; turn < candidates.length; turn += 1) {
+    const { slope, point } = pickFrom(candidates, seed, turn);
+    const sibling = ruled(question, { type: 'graphing2', mode: 'pointSlope', point, slope: slope.m, graphBounds: { ...PLANE_BOUNDS } });
+    if (replayPlaneExample(sibling).ok) return sibling;
+  }
+  return null;
+};
+// The same signs of A, B and C as the item's, with whole intercepts on the plane.
+const standardFormSibling = (question, seed) => {
+  const { A, B, C } = isObject(question.standard) ? question.standard : {};
+  if (![A, B, C].every((value) => Number.isFinite(Number(value)) && Number(value) !== 0)) return null;
+  const [sA, sB, sC] = [A, B, C].map((value) => Math.sign(Number(value)));
+  const k = sC * sA * sB;
+  const sizes = [2, 3, 4, 6, 5];
+  for (let turn = 0; turn < 12; turn += 1) {
+    const p = sB * k * pickFrom(sizes, seed, turn);
+    const q = sA * k * pickFrom(sizes, seed + 1, turn + 2);
+    if (Math.abs(p) === Math.abs(q)) continue;
+    const divisor = gcd(Math.abs(p), Math.abs(q)) || 1;
+    const standard = { A: (k * q) / divisor, B: (k * p) / divisor, C: (k * p * q) / divisor };
+    if (near(standard.A * Number(B), standard.B * Number(A)) && near(standard.C * Number(A), standard.A * Number(C))) continue;
+    const sibling = ruled(question, { type: 'graphing2', mode: 'standardForm', standard, graphBounds: { ...PLANE_BOUNDS } });
+    if (replayPlaneExample(sibling).ok) return sibling;
+  }
+  return null;
+};
+const verticalHorizontalSibling = (question, seed) => {
+  const value = Number(question.value);
+  if (!Number.isFinite(value) || !['vertical', 'horizontal'].includes(question.orientation)) return null;
+  const options = INTERCEPTS.filter((candidate) => candidate !== value && (value === 0 || Math.sign(candidate) === Math.sign(value)));
+  for (let turn = 0; turn < options.length; turn += 1) {
+    const sibling = ruled(question, { type: 'graphing2', mode: 'verticalHorizontal', orientation: question.orientation, value: pickFrom(options, seed, turn), graphBounds: { ...PLANE_BOUNDS } });
+    if (replayPlaneExample(sibling).ok) return sibling;
+  }
+  return null;
+};
+
 const lineSibling = (question, seed) => {
+  const mode = graphingModeOf(question);
+  if (mode === 'pointSlope') return pointSlopeSibling(question, seed);
+  if (mode === 'standardForm') return standardFormSibling(question, seed);
+  if (mode === 'verticalHorizontal') return verticalHorizontalSibling(question, seed);
   const item = question.line;
   if (!Number.isFinite(Number(item?.m)) || !Number.isFinite(Number(item?.b))) return null;
   for (let turn = 0; turn < 12; turn += 1) {
@@ -591,6 +924,12 @@ const systemSibling = (question, seed) => {
 // An item's constraint as y compared with mx + b, and whether it is given in standard form (and the sign of its y-term).
 const itemConstraint = (constraint, source) => {
   if (!isObject(constraint)) return null;
+  // x or y compared with a number: it keeps its orientation, its sign and whether it is 0.
+  if (constraint.orientation === 'vertical' || constraint.orientation === 'horizontal') {
+    const relation = String(constraint.relation || '').replace('≤', '<=').replace('≥', '>=');
+    const c = Number(constraint.orientation === 'vertical' ? constraint.x : constraint.y);
+    return RELATION_LATEX[relation] && Number.isFinite(c) ? { orientation: constraint.orientation, c, relation } : null;
+  }
   const relation = String(constraint.relation || '').replace('≤', '<=').replace('≥', '>=');
   let m;
   let b;
@@ -615,14 +954,24 @@ const inequalitySibling = (question, seed) => {
   const build = isObject(question.studentBuild) ? question.studentBuild : {};
   if (build.boundary !== true || build.lineStyle !== true || build.shading !== true) return null;
   const constraints = list(question.expectedConstraints).length ? list(question.expectedConstraints) : list(question.inequalities);
-  if (!constraints.length || constraints.length > 2) return null;
+  if (!constraints.length || constraints.length > 3) return null;
   const items = constraints.map((constraint, index) => itemConstraint(constraint, list(question.sourceConstraints)[index]));
   if (items.some((item) => !item)) return null;
+  // Axes stay axes (x ≥ 0 stays x ≥ 0), so a system of axes alone would come back as the item
+  // itself, its own answer drawn and shaded: no sibling.
+  if (items.every((item) => item.orientation && item.c === 0)) return null;
   for (let turn = 0; turn < 24; turn += 1) {
     const used = [];
     const expected = [];
     for (let index = 0; index < items.length; index += 1) {
       const item = items[index];
+      if (item.orientation) {
+        // The same orientation and sign: x ≥ 0 stays x ≥ 0 (an axis), any other number moves.
+        const values = item.c === 0 ? [0] : INTERCEPTS.filter((value) => value !== item.c && Math.sign(value) === Math.sign(item.c));
+        const c = pickFrom(values, seed + index * 3, turn);
+        expected.push(item.orientation === 'vertical' ? { orientation: 'vertical', x: c, relation: item.relation } : { orientation: 'horizontal', y: c, relation: item.relation });
+        continue;
+      }
       const slope = pickFrom(slopesLike(item.m).filter((candidate) => !used.some((other) => near(other, candidate.m))), seed + index, turn);
       const b = pickFrom(INTERCEPTS.filter((value) => !near(value, item.b) && !expected.some((other) => other.b === value)), seed + index * 2, turn);
       if (!slope || b === null) return null;
@@ -639,15 +988,18 @@ const inequalitySibling = (question, seed) => {
       expected.push(constraint);
     }
     // A marked point, where the item marks one: a grid point off both lines, in the solution where there is one.
-    const boundaries = expected.map((constraint) => boundaryFromSlopeIntercept(constraint.m, constraint.b, constraint.relation));
-    const candidates = [[2, 1], [-2, 1], [1, -2], [-1, 3], [3, -1], [-3, -2], [2, 4], [-4, 2]].filter(([x, y]) => expected.every((constraint) => Math.abs(y - (constraint.m * x + constraint.b)) > 0.5));
+    const boundaries = expected.map((constraint) => (constraint.orientation === 'vertical' ? boundaryFromVertical(constraint.x, constraint.relation)
+      : constraint.orientation === 'horizontal' ? boundaryFromHorizontal(constraint.y, constraint.relation)
+        : boundaryFromSlopeIntercept(constraint.m, constraint.b, constraint.relation)));
+    const candidates = [[2, 1], [-2, 1], [1, -2], [-1, 3], [3, -1], [-3, -2], [2, 4], [-4, 2], [1, 2], [3, 3]].filter(([x, y]) => boundaries.every((boundary) => distanceToBoundaryLine(boundary, x, y) > 0.5));
     const inside = candidates.filter(([x, y]) => boundaries.every((boundary) => satisfiesBoundary(boundary, x, y)));
     const marked = question.testPoint || question.reasoning?.testPoint ? pickFrom(inside.length ? inside : candidates, seed, turn) : null;
     const sibling = {
       type: 'systemsWorkspace',
       mode: 'inequalities',
       expectedConstraints: expected,
-      sourceConstraints: expected.map((constraint) => `y ${constraint.relation} ${constraint.m}x + ${constraint.b}`),
+      sourceConstraints: expected.map((constraint) => (constraint.orientation === 'vertical' ? `x ${constraint.relation} ${constraint.x}`
+        : constraint.orientation === 'horizontal' ? `y ${constraint.relation} ${constraint.y}` : `y ${constraint.relation} ${constraint.m}x + ${constraint.b}`)),
       studentBuild: { rewrite: false, boundary: true, lineStyle: true, shading: true },
       reasoning: { testPoint: Boolean(marked), classifyRegion: false, vertices: false },
       ...(marked ? { testPoint: { x: marked[0], y: marked[1] } } : {}),

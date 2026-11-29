@@ -730,6 +730,54 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/referenceCards.mjs
+      # SP-4: a part's checkpoint opens one step in a tool (the plane, Step
+      # Algebra, a factor pair, a table's rows) before its answer box. The
+      # engine checks it; the DOL says nothing of right or wrong; the grade is
+      # the answers' alone.
+      - name: Show the step (a part's checkpoint, before its answer box)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/showTheStep.mjs
+      # Read aloud says the whole question (choices, matrices, parts heard
+      # again) and Translate shows Spanish or says why not (student pass 3, batch 6).
+      - name: Read aloud and Translate (heard and seen)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/readAloudTranslate.mjs
+      # Review My Work on a closed assignment (answers, outcomes, worked solutions).
+      - name: Review My Work
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/reviewMyWork.mjs
+      - name: Question Family pin containment, throttled Chromebook (nightly and on demand)
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/familyPinContainment.mjs --slow
+
+  # The worked-example replays, each on its own tool's engine (Step Algebra,
+  # the radical workspace, the plane, the Polynomial Workshop): out of the
+  # student job, which ran past its 35 minutes once the plane replay played
+  # every line form and three inequalities (WE-E2: 35:13 against main's 31:37).
+  student-replays:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the student harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/student-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5199/tests/browser/feedbackTeaches.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/student-harness.log; exit 1
       # WE-C: a Step Algebra example plays as the tool's own moves, faded on the
       # second question on the skill, on request on Practice, never on a DOL.
       - name: Step Algebra replay (the worked example on the board's engine)
@@ -766,37 +814,6 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/divisionReplay.mjs
-      # SP-4: a part's checkpoint opens one step in a tool (the plane, Step
-      # Algebra, a factor pair, a table's rows) before its answer box. The
-      # engine checks it; the DOL says nothing of right or wrong; the grade is
-      # the answers' alone.
-      - name: Show the step (a part's checkpoint, before its answer box)
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/showTheStep.mjs
-      # Read aloud says the whole question (choices, matrices, parts heard
-      # again) and Translate shows Spanish or says why not (student pass 3, batch 6).
-      - name: Read aloud and Translate (heard and seen)
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/readAloudTranslate.mjs
-      # Review My Work on a closed assignment (answers, outcomes, worked solutions).
-      - name: Review My Work
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/reviewMyWork.mjs
-      - name: Question Family pin containment, throttled Chromebook (nightly and on demand)
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/familyPinContainment.mjs --slow
 
   # Every question of every lesson in teacher-import-jsons/, compiled as a
   # teacher's import reaches a student and mounted in the real QuestionEngine

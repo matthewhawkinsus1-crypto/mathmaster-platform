@@ -67,6 +67,8 @@ const DRIVERS = [
   ['student-runtime-browser-gates.yml', 'student-runtime-3', 'plain', ['mathBoxFocus']],
   // FB10: after a miss, the hint opens under it and Check stays in view.
   ['student-teacher-journeys.yml', 'student', 'plain', ['feedbackTeachesHintPlace']],
+  // The worked-example replays, out of the student job and its 35 minutes (WE-E2).
+  ['student-teacher-journeys.yml', 'student-replays', 'plain', ['stepAlgebraReplay', 'radicalReplay', 'planeReplay', 'divisionReplay']],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'stubbed', ['secureAccessParity']],
   // The secure exam's reference sheet and graphing calculator stay in the
   // test's Tab round, in the real app (student-a11y-2).

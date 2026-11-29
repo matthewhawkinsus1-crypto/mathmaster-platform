@@ -88,6 +88,8 @@ import graphingSystemsLesson from '../../teacher-import-jsons/algebra1-module3/T
 import dividingPolynomialsLesson from '../../teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json';
 import remainderTheoremsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json';
 import rationalExponentsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json';
+import inequalitySystemsLesson from '../../teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json';
+import perpendicularLinesLesson from '../../teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { canonicalV5PersistencePatch, getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
 import '../../src/index.css';
@@ -300,7 +302,15 @@ const RADICAL_QUESTIONS = { radical: 'srh-cw-1', radical2: 'srh-cw-2', radicalpr
 //   ?q=planesys   Classwork, graph a system of two lines         (m3t2l1-cw-7)
 //   ?q=planeline  the warm-up, graph a line                      (m3t2l1-wu-2)
 const INEQUALITY_QUESTIONS = { plane: 'm3t2l4-cw-6', plane2: 'm3t2l4-cw-8', planerw: 'm3t2l4-p-3', planepr: 'm3t2l4-p-1', planedol: 'm3t2l4-dol-1' };
-const SYSTEM_QUESTIONS = { planesys: 'm3t2l1-cw-7', planeline: 'm3t2l1-wu-2' };
+const SYSTEM_QUESTIONS = { planesys: 'm3t2l1-cw-7', planeline: 'm3t2l1-wu-2', planestd: 'm3t2l1-cw-3' };
+// The forms WE-E left out (WE-E2):
+//   ?q=planestd    Classwork, a line in standard form            (m3t2l1-cw-3)
+//   ?q=planehz     Classwork, a horizontal line y = −2           (l3-cw-8)
+//   ?q=planeps     Practice, a line in point-slope form          (l3-pr-6)
+//   ?q=planeaxis   Classwork, x ≥ −5 and x ≥ 1                   (m3t2l5-cw-8)
+//   ?q=planethree  Practice, three inequalities                  (m3t2l5-p-6)
+const LINE_FORM_QUESTIONS = { planehz: 'l3-cw-8', planeps: 'l3-pr-6' };
+const INEQUALITY_SYSTEM_QUESTIONS = { planeaxis: 'm3t2l5-cw-8', planethree: 'm3t2l5-p-6' };
 // Two published Algebra II lessons answered in the Polynomial Workshop's
 // division views, for the division replay (WE-I):
 //   ?q=division      Classwork, synthetic division by x − 2     (dp-cw-8)
@@ -315,14 +325,16 @@ const SYSTEM_QUESTIONS = { planesys: 'm3t2l1-cw-7', planeline: 'm3t2l1-wu-2' };
 const DIVISION_QUESTIONS = { division: 'dp-cw-8', division2: 'dp-cw-9', divisionscale: 'dp-cw-10', divisionlong: 'dp-cw-3', divisionpr: 'dp-pr-4', divisiondol: 'dp-dol-3' };
 const THEOREM_QUESTIONS = { divisionthm: 'rf-cw-1' };
 const ANSWER_BOX_QUESTIONS = { a2box: 're-cw-1' };
-const REPLAY_QUESTIONS = { replay: 'ls-cw-2', replay2: 'ls-cw-3', replaypr: 'ls-pr-1', replaydol: 'ls-dol-1', ...RADICAL_QUESTIONS, ...INEQUALITY_QUESTIONS, ...SYSTEM_QUESTIONS, ...DIVISION_QUESTIONS, ...THEOREM_QUESTIONS, ...ANSWER_BOX_QUESTIONS };
+const REPLAY_QUESTIONS = { replay: 'ls-cw-2', replay2: 'ls-cw-3', replaypr: 'ls-pr-1', replaydol: 'ls-dol-1', ...RADICAL_QUESTIONS, ...INEQUALITY_QUESTIONS, ...SYSTEM_QUESTIONS, ...DIVISION_QUESTIONS, ...THEOREM_QUESTIONS, ...ANSWER_BOX_QUESTIONS, ...LINE_FORM_QUESTIONS, ...INEQUALITY_SYSTEM_QUESTIONS };
 const replayLessonSource = RADICAL_QUESTIONS[which] ? radicalEquationsLesson
   : INEQUALITY_QUESTIONS[which] ? graphingInequalitiesLesson
     : SYSTEM_QUESTIONS[which] ? graphingSystemsLesson
       : DIVISION_QUESTIONS[which] ? dividingPolynomialsLesson
         : THEOREM_QUESTIONS[which] ? remainderTheoremsLesson
           : ANSWER_BOX_QUESTIONS[which] ? rationalExponentsLesson
-            : learningSupportsLesson;
+            : LINE_FORM_QUESTIONS[which] ? perpendicularLinesLesson
+              : INEQUALITY_SYSTEM_QUESTIONS[which] ? inequalitySystemsLesson
+                : learningSupportsLesson;
 const replayLesson = REPLAY_QUESTIONS[which]
   ? { id: 'replay-lesson', ...canonicalV5PersistencePatch(parseAssignmentBlueprintText(JSON.stringify(replayLessonSource)).assignmentV5) }
   : null;
