@@ -322,19 +322,22 @@ exports.getDisciplineSettings = onCall(async (request) => {
 
 /*
  * The teacher says the principal report went out (they send it from Outlook;
- * MathMaster cannot see that). Kept in their own settings: the Action Center
- * stops asking about these students until one of them has a new violation.
+ * MathMaster cannot see that). Kept in their own settings, with each student
+ * the report listed and the time of the newest violation it listed for them
+ * (the report may be for an earlier day than today): the Action Center stops
+ * asking about a student until they have a violation after that.
  * Only the newest few are kept.
  */
 exports.recordPrincipalReportSent = onCall(async (request) => {
   await requireTeacher(request);
   const email = callerEmail(request);
-  const ids = Array.isArray(request.data?.studentIds) ? request.data.studentIds : [];
-  const studentIds = [...new Set(ids.map((id) => disciplineText(id, 320)).filter(Boolean))].slice(0, 200);
-  if (!studentIds.length) throw new HttpsError("invalid-argument", "The report lists no students.");
+  const { normalizePrincipalReportStudents } = await disciplineShared();
+  const sentAtMs = Date.now();
+  const students = normalizePrincipalReportStudents(request.data?.students, sentAtMs);
+  if (!students.length) throw new HttpsError("invalid-argument", "The report lists no students.");
   const db = getFirestore();
   const ref = db.collection("disciplineSettings").doc(email);
-  const report = { sentAtMs: Date.now(), studentIds };
+  const report = { sentAtMs, studentIds: students.map((entry) => entry.studentId), students };
   await db.runTransaction(async (transaction) => {
     const stored = (await transaction.get(ref)).data()?.principalReports;
     const reports = [...(Array.isArray(stored) ? stored : []), report].slice(-PRINCIPAL_REPORTS_KEPT);

@@ -11,6 +11,9 @@ import { readFileSync } from 'node:fs';
 import {
   DISCIPLINE_ACTION_WINDOW_DAYS, buildDisciplineActionItems, loadDisciplineActionItems, principalReportWeek,
 } from '../../src/platform/teacher/disciplineActionItems.js';
+import {
+  PRINCIPAL_REPORT_STUDENTS_MAX, normalizePrincipalReportStudents, principalReportCoverage, principalReportCovers, repeatOffenders,
+} from '../../functions/shared/disciplineTracker.mjs';
 import { TEACHER_ACTION_KIND, buildTeacherActionItems, openTeacherActionCount } from '../../src/platform/teacher/teacherActionCenter.js';
 import { otherDaysNeedingTeacher } from '../../src/platform/teacher/disciplineTrackerModel.js';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
@@ -95,19 +98,70 @@ test('the week\'s principal report lists the repeat offenders not in a report ma
   assert.deepEqual([report.title, report.status, report.dueAt, report.studentName], ['Send the principal report', 'open', '2026-11-20', '3 students']);
   assert.deepEqual(report.contextStudentIds, ['s1', 's4', 's3']);
   assert.match(report.summary, /^3 students meet the repeat rule \(3 or more violations in 10 school days, or the same one 2 times in 5\) and are not in a report you marked sent since\./);
-  // s3 was in a report sent after their last violation; s1's last came later, and s4 was not in it.
-  const sentAfterS3 = { sentAtMs: at('2026-11-19', 30), studentIds: ['s1', 's3'] };
+  // A report as Mark as sent records it: each student it listed, through the newest violation it listed.
+  const sentReport = (sentAtMs, asOfDateKey, ids) => {
+    const listed = repeatOffenders({ incidents: INCIDENTS, asOfDateKey }).filter((offender) => ids.includes(offender.studentId));
+    const students = normalizePrincipalReportStudents(principalReportCoverage(listed), sentAtMs);
+    return { sentAtMs, studentIds: students.map((entry) => entry.studentId), students };
+  };
+  // s3's report listed their last violation; s1's last came later, and s4 was not in it.
+  const sentAfterS3 = { sentAtMs: at('2026-11-19', 30), studentIds: ['s1', 's3'], students: [{ studentId: 's1', coveredThroughMs: at('2026-11-18') }, { studentId: 's3', coveredThroughMs: at('2026-11-19') }] };
   assert.deepEqual(byKind(build({ principalReports: [sentAfterS3] }), TEACHER_ACTION_KIND.PRINCIPAL_REPORT)[0].contextStudentIds, ['s1', 's4']);
   // All covered: the row says it went, and is done.
-  const sentAfterAll = { sentAtMs: at('2026-11-19', 120), studentIds: ['s1', 's3', 's4'] };
+  const sentAfterAll = sentReport(at('2026-11-19', 120), TODAY, ['s1', 's3', 's4']);
   const [done] = byKind(build({ principalReports: [sentAfterAll] }), TEACHER_ACTION_KIND.PRINCIPAL_REPORT);
-  assert.deepEqual([done.title, done.status, done.contextStudentIds], ['Principal report sent', 'completed', ['s1', 's3', 's4']]);
+  assert.deepEqual([done.title, done.status, done.contextStudentIds], ['Principal report sent', 'completed', ['s1', 's4', 's3']], 'in the report\'s order');
   assert.equal(done.summary, 'Marked sent Thu, 11/19 at 11:00 AM.');
   // A new violation after the report puts that student back on it.
   const again = build({ principalReports: [sentAfterAll], incidents: [...INCIDENTS, incident('z', 's3', 'tardy', '2026-11-19', { minutes: 300 })] });
   assert.deepEqual(byKind(again, TEACHER_ACTION_KIND.PRINCIPAL_REPORT)[0].contextStudentIds, ['s3']);
   // No repeat offender and no report this week: no row. An undone tap does not count.
   assert.deepEqual(byKind(build({ incidents: INCIDENTS.filter((item) => item.studentId === 's2') }), TEACHER_ACTION_KIND.PRINCIPAL_REPORT), []);
+});
+
+// Review of #629: a report for an earlier day, marked sent today, covers
+// only the violations it listed.
+test('a report for an earlier day, marked sent later, does not cover a violation after that day', () => {
+  // The tracker on 11/18: s1 (11/17, 11/18) and s3 (11/18) are not yet repeat offenders; s4 is.
+  const forNov18 = repeatOffenders({ incidents: INCIDENTS, asOfDateKey: '2026-11-18' });
+  assert.ok(forNov18.every((offender) => offender.incidents.every((item) => item.dateKey <= '2026-11-18')), 'the report lists nothing after its day');
+  const markedOnNov19 = at('2026-11-19', 240); // after every 11/19 violation
+  const students = normalizePrincipalReportStudents(principalReportCoverage(forNov18), markedOnNov19);
+  const report = { sentAtMs: markedOnNov19, studentIds: students.map((entry) => entry.studentId), students };
+  const [row] = byKind(build({ principalReports: [report] }), TEACHER_ACTION_KIND.PRINCIPAL_REPORT);
+  assert.equal(row.status, 'open');
+  // s4's violations were all listed; s1's and s3's 11/19 violations were not, so they still need the report.
+  assert.ok(report.studentIds.includes('s4'));
+  assert.deepEqual(row.contextStudentIds, ['s1', 's3']);
+  // Covering 11/19 too takes them off.
+  const nov19 = normalizePrincipalReportStudents(principalReportCoverage(repeatOffenders({ incidents: INCIDENTS, asOfDateKey: TODAY })), markedOnNov19);
+  const [done] = byKind(build({ principalReports: [report, { sentAtMs: markedOnNov19, studentIds: nov19.map((entry) => entry.studentId), students: nov19 }] }), TEACHER_ACTION_KIND.PRINCIPAL_REPORT);
+  assert.equal(done.status, 'completed');
+});
+
+test('what Mark as sent records is checked: one entry per student, a time never later than now, at most 200', () => {
+  const now = at('2026-11-19', 240);
+  assert.deepEqual(principalReportCoverage([{ studentId: 's1', incidents: [{ occurredAtMs: 5 }, { occurredAtMs: 9 }, { occurredAtMs: 7 }] }]), [{ studentId: 's1', coveredThroughMs: 9 }]);
+  assert.deepEqual(normalizePrincipalReportStudents([
+    { studentId: ' s1 ', coveredThroughMs: 100.7 },
+    { studentId: 's1', coveredThroughMs: 50 },
+    { studentId: 's2', coveredThroughMs: now + 86400000 },
+    { studentId: '', coveredThroughMs: 5 },
+    { studentId: 's3', coveredThroughMs: 'soon' },
+    { studentId: 's4', coveredThroughMs: 0 },
+    { studentId: 's5' },
+    null,
+  ], now), [{ studentId: 's1', coveredThroughMs: 100 }, { studentId: 's2', coveredThroughMs: now }]);
+  assert.deepEqual(normalizePrincipalReportStudents('s1', now), []);
+  const many = Array.from({ length: 250 }, (_, index) => ({ studentId: `s${index}`, coveredThroughMs: 1 }));
+  assert.equal(normalizePrincipalReportStudents(many, now).length, PRINCIPAL_REPORT_STUDENTS_MAX);
+  assert.equal(PRINCIPAL_REPORT_STUDENTS_MAX, 200);
+  // Only the student's own entry counts, and only through its time.
+  const report = { students: [{ studentId: 's1', coveredThroughMs: 100 }] };
+  assert.equal(principalReportCovers(report, 's1', 100), true);
+  assert.equal(principalReportCovers(report, 's1', 101), false);
+  assert.equal(principalReportCovers(report, 's2', 1), false);
+  assert.equal(principalReportCovers({ sentAtMs: 10 ** 15, studentIds: ['s1'] }, 's1', 1), false, 'a time of sending alone covers nothing');
 });
 
 test('the report is due on the week\'s last school day; on a weekend it is the week just past', () => {
@@ -183,13 +237,15 @@ test('the tracker shows the other days that need the teacher, one tap from each'
 
 test('the teacher marks the principal report sent; the record is theirs, and saving the address keeps it', () => {
   const tracker = executableSource(readFileSync('src/components/teacher/DisciplineTracker.jsx', 'utf8'));
-  assert.match(tracker, /await recordPrincipalReportSent\(\{ studentIds: report\.offenders\.map\(\(offender\) => offender\.studentId\) \}\)/);
+  assert.match(tracker, /await recordPrincipalReportSent\(\{ students: principalReportCoverage\(report\.offenders\) \}\)/, 'through what the report lists');
+  assert.match(executableSource(readFileSync('src/platform/teacher/disciplineStore.js', 'utf8')), /call\('recordPrincipalReportSent', \{ students \}\)/);
   assert.match(tracker, /\{report\.offenders\.length > 0 && <button type="button" className="tw-btn tw-btn--sm" onClick=\{markReportSent\}>Mark as sent<\/button>\}/);
   assert.match(tracker, /setSettings\(\(current\) => \(\{ \.\.\.current, \.\.\.saved \}\)\);/);
   const record = executableSource(functionsDeclaration('recordPrincipalReportSent'));
   assert.ok(record.indexOf('await requireTeacher(request)') > 0);
   assert.match(record, /const ref = db\.collection\("disciplineSettings"\)\.doc\(email\);/, 'the caller\'s own settings');
-  assert.match(record, /\.slice\(0, 200\);/);
+  assert.match(record, /const students = normalizePrincipalReportStudents\(request\.data\?\.students, sentAtMs\);/, 'checked on the server, against its own clock');
+  assert.match(record, /const report = \{ sentAtMs, studentIds: students\.map\(\(entry\) => entry\.studentId\), students \};/);
   assert.match(record, /\]\.slice\(-PRINCIPAL_REPORTS_KEPT\);/, 'only the newest are kept');
   assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /principalReports: Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\],/);
   assert.match(readFileSync('functions/disciplineFunctions.js', 'utf8'), /const PRINCIPAL_REPORTS_KEPT = 20;/);

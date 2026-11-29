@@ -8,6 +8,7 @@ import {
   disciplineTime,
   outlookComposeUrl,
   principalReport,
+  principalReportCoverage,
   repeatOffenders,
   schoolDaysEndingOn,
   violationLabel,
@@ -351,7 +352,8 @@ export default function DisciplineTracker({
   const lastReport = (settings.principalReports || []).at(-1) || null;
   const markReportSent = async () => {
     try {
-      const sent = await recordPrincipalReportSent({ studentIds: report.offenders.map((offender) => offender.studentId) });
+      // Through the newest violation the report lists for each student, not the time it was marked.
+      const sent = await recordPrincipalReportSent({ students: principalReportCoverage(report.offenders) });
       setSettings((current) => ({ ...current, principalReports: [...(current.principalReports || []), sent].slice(-20) }));
       setMessage({ tone: 'success', text: `Marked sent: the principal report for ${sent.studentIds.length} student${sent.studentIds.length === 1 ? '' : 's'}.` });
     } catch (error) {

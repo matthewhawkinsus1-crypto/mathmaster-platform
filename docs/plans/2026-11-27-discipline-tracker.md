@@ -105,13 +105,16 @@ callables each time the Action Center opens:
 - **A family message that did not go out, or may not have**: the newest
   message for that student's day decides.
 - **The week's principal report**:
-  - lists the students who meet the repeat rule and are not in a report the
-    teacher marked sent since their latest violation;
+  - lists the students who meet the repeat rule and whose latest violation
+    is not in a report the teacher marked sent;
   - is due on the week's last school day (Friday, or Thursday when the
     district closes Friday);
   - **Mark as sent**, beside Open in Outlook, records it in the teacher's own
-    settings (`recordPrincipalReportSent`, the newest 20 kept). The row then
-    moves to Completed, until a student in it has a new violation.
+    settings (`recordPrincipalReportSent`, the newest 20 kept), with each
+    student it listed and the time of the newest violation it listed for
+    them. A report for an earlier day, marked sent later, so covers only what
+    it listed (review of #629). The row then moves to Completed, until a
+    student in it has a violation after that.
 
 Each row opens the tracker on its class. The tracker lists the other days in
 its window that need the teacher, one tap from each.

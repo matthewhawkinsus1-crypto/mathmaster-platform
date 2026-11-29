@@ -20,6 +20,7 @@ import {
   formStudentName,
   isVoidedIncident,
   normalizeViolationInput,
+  normalizePrincipalReportStudents,
 } from '../../../functions/shared/disciplineTracker.mjs';
 import {
   FamilyMessageError,
@@ -804,12 +805,14 @@ const handlers = {
   },
   getDisciplineSettings: () => ({ principalEmail: '', principalName: '', teacherName: '', ...(harnessStore.get(`disciplineSettings/${lower(TEACHER_EMAIL)}`) || {}) }),
   // As the real callable: the teacher's own record of a principal report sent, the newest 20 kept.
-  recordPrincipalReportSent: ({ studentIds = [] } = {}) => {
-    const ids = [...new Set((Array.isArray(studentIds) ? studentIds : []).map((id) => String(id || '').trim()).filter(Boolean))].slice(0, 200);
-    if (!ids.length) throw rejection('invalid-argument', 'The report lists no students.');
+  recordPrincipalReportSent: ({ students = [] } = {}) => {
+    // As the real callable: each student through the newest violation the report listed.
+    const sentAtMs = Date.now();
+    const checked = normalizePrincipalReportStudents(students, sentAtMs);
+    if (!checked.length) throw rejection('invalid-argument', 'The report lists no students.');
     const path = `disciplineSettings/${lower(TEACHER_EMAIL)}`;
     const stored = harnessStore.get(path) || {};
-    const report = { sentAtMs: Date.now(), studentIds: ids };
+    const report = { sentAtMs, studentIds: checked.map((entry) => entry.studentId), students: checked };
     harnessStore.set(path, { ...stored, principalReports: [...(stored.principalReports || []), report].slice(-20) });
     return report;
   },

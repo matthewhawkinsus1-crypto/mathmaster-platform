@@ -12,9 +12,8 @@
  *   - the live district form changed, so violations wait in MathMaster;
  *   - a message to a family that did not go out through SchoolStatus, or may
  *     not have;
- *   - the week's principal report: students who meet the repeat rule and are
- *     not in a report the teacher has marked sent since their latest
- *     violation. Due on the week's last school day (Friday, unless the
+ *   - the week's principal report: students who meet the repeat rule and
+ *     whose latest violation is not in a report the teacher has marked sent. Due on the week's last school day (Friday, unless the
  *     district calendar closes it).
  *
  * Every row opens the Discipline Tracker on its class. Pure but for
@@ -22,8 +21,8 @@
  * the tracker's own, loaded then).
  */
 import {
-  REPEAT_RULE, disciplineDateKey, disciplineShortDay, disciplineTime, isVoidedIncident, repeatOffenders, schoolDaysEndingOn,
-  violationLabel,
+  REPEAT_RULE, disciplineDateKey, disciplineShortDay, disciplineTime, isVoidedIncident, principalReportCovers, repeatOffenders,
+  schoolDaysEndingOn, violationLabel,
 } from '../../../functions/shared/disciplineTracker.mjs';
 import { TEACHER_ACTION_KIND } from './teacherActionCenter.js';
 
@@ -120,8 +119,10 @@ const principalReportRows = ({ incidents, principalReports, todayDateKey }) => {
   const { weekStart, reportDay } = principalReportWeek(todayDateKey);
   const reports = list(principalReports).filter((report) => Number.isFinite(Number(report?.sentAtMs)));
   const latestOf = (offender) => Math.max(...offender.incidents.map((incident) => Number(incident.occurredAtMs) || 0));
-  // In a report sent after their latest violation: a new one puts them back on.
-  const reported = (offender) => reports.some((report) => Number(report.sentAtMs) >= latestOf(offender) && list(report.studentIds).includes(offender.studentId));
+  // In a report that listed their latest violation: a later one puts them
+  // back on, even when the report was marked sent after it (a report for an
+  // earlier day).
+  const reported = (offender) => reports.some((report) => principalReportCovers(report, offender.studentId, latestOf(offender)));
   const waiting = repeatOffenders({ incidents, asOfDateKey: todayDateKey }).filter((offender) => !reported(offender));
   if (waiting.length) {
     return [row({
