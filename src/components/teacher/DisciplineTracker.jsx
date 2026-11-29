@@ -391,8 +391,9 @@ export default function DisciplineTracker({
         The district form has changed, so nothing is being sent: {(formStatus.problems || []).join(' ')} Violations keep saving and go out once it is fixed.
       </div>
     )}
-    {message && <div role="status" className="tw-notice" data-tone={message.tone}>{message.text}</div>}
-    {!loaded && !message && <div role="status" className="tw-notice">Loading…</div>}
+    {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
+        text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
+    <div role="status" className={message || !loaded ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded ? 'Loading…' : ''}</div>
 
     <div className="tw-stack" style={{ gap: 0 }} role="list" aria-label={`${classLabel} roster`}>
       {visibleRoster.map((student) => {
@@ -430,6 +431,7 @@ export default function DisciplineTracker({
                     <li key={incident.id} data-discipline-incident={incident.id}>
                       <span className="tw-strong">{violationType(incident.type)?.label}</span>
                       <span className="tw-muted"> {disciplineTime(incident.occurredAtMs)}</span>
+                      {incident.source === 'teams' && <span className="tw-muted" data-discipline-from-teams> · from TEAMS</span>}
                       {details.length > 0 && (
                         <select className="tw-select" aria-label={`Detail for ${violationType(incident.type)?.label} at ${disciplineTime(incident.occurredAtMs)}`} value={incident.detail || ''} disabled={incident.saving} onChange={(event) => setDetail(incident, event.target.value)}>
                           <option value="">No detail</option>

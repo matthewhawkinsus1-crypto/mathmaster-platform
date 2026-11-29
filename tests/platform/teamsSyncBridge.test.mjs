@@ -138,11 +138,17 @@ test('from any teacher screen the bridge lists the classes and runs steps; publi
 });
 
 test('every teacher screen installs the bridge; Grade Transfer adds its context while it is open', () => {
-  const workspace = fs.readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(workspace, /import\('\.\.\/\.\.\/platform\/gradeTransfer\/teamsSyncBridge\.js'\)/, 'loaded lazily, off the first load');
-  assert.doesNotMatch(workspace, /^import .*teamsSyncBridge/m);
-  assert.match(workspace, /installTeamsSyncBridge\(createTeamsSyncBridge\(\{\s*getContext: layeredTeamsSyncContext\(\(\) => workspaceTeamsSyncContext\(teamsSyncWorkspace\.current \|\| \{\}\)\),/);
-  assert.match(workspace, /teamsSyncWorkspace\.current = \{ classes, teacherEmail: user\?\.email \|\| '', isRootAdmin: user\?\.isRootAdmin === true \};/);
+  const workspace = executableSourceOf(fs.readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
+  assert.match(workspace, /^import useTeamsSyncBridge from '\.\/useTeamsSyncBridge\.js';$/m);
+  assert.match(workspace, /\n {2}useTeamsSyncBridge\(\{ user, classes \}\);\n/, 'on every teacher screen');
+  assert.doesNotMatch(workspace, /teamsSyncBridge\.js/, 'the workspace itself loads none of it');
+  const hook = executableSourceOf(fs.readFileSync(new URL('../../src/app/teacher/useTeamsSyncBridge.js', import.meta.url), 'utf8'));
+  assert.match(hook, /import\('\.\.\/\.\.\/platform\/gradeTransfer\/teamsSyncBridge\.js'\)/, 'loaded lazily, off the first load');
+  assert.doesNotMatch(hook, /^import .*teamsSyncBridge/m);
+  assert.match(hook, /installTeamsSyncBridge\(createTeamsSyncBridge\(\{\s*getContext: layeredTeamsSyncContext\(\(\) => workspaceTeamsSyncContext\(workspace\.current \|\| \{\}\)\),/);
+  assert.match(hook, /workspace\.current = \{ classes, teacherEmail: user\?\.email \|\| '', isRootAdmin: user\?\.isRootAdmin === true \};/);
+  assert.match(hook, /return \(\) => \{ closed = true; undo\(\); \};\n {2}\}, \[\]\);/, 'installed once, removed when the workspace goes');
+  assert.doesNotMatch(hook, /useState|useReducer|useContext/, 'the bridge keeps no state of App\'s');
   const source = fs.readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8');
   assert.match(source, /import\('\.\.\/\.\.\/platform\/gradeTransfer\/teamsSyncBridge\.js'\)/, 'loaded lazily, off the first load');
   assert.doesNotMatch(source, /^import .*teamsSyncBridge/m);
