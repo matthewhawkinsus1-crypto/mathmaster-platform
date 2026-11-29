@@ -21,6 +21,11 @@
 //               own system has;
 //   a line      the warm-up's line: intercept, rise and run, the line, a check;
 //   never       on the DOL there is no example, no picture and none of its words;
+//   the forms   WE-E2: a line in standard form (the intercepts), y = b (two
+//               points with that y), point-slope (the given point, rise and
+//               run), x ≥ a boundaries drawn from their constant, and three
+//               inequalities with the overlap of all three; each picture draws
+//               its vertical lines upright;
 //   keyboard, Read aloud, 200% text, the dark theme, forced colours.
 //
 // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/planeReplay.
@@ -136,7 +141,7 @@ const picture = (page) => player(page).first().evaluate((root) => {
     role: svg.getAttribute('role'),
     name: svg.getAttribute('aria-label') || '',
     points: svg.querySelectorAll('[data-example-plane-point]').length,
-    lines: [...svg.querySelectorAll('[data-example-plane-line]')].map((line) => ({ style: line.dataset.examplePlaneLine, dashed: Boolean(line.getAttribute('stroke-dasharray')), width: parseFloat(getComputedStyle(line).strokeWidth) })),
+    lines: [...svg.querySelectorAll('[data-example-plane-line]')].map((line) => ({ style: line.dataset.examplePlaneLine, dashed: Boolean(line.getAttribute('stroke-dasharray')), width: parseFloat(getComputedStyle(line).strokeWidth), vertical: line.getAttribute('x1') === line.getAttribute('x2') })),
     regions: svg.querySelectorAll('[data-example-plane-region]').length,
     regionEdges: [...svg.querySelectorAll('[data-example-plane-region]')].filter((region) => getComputedStyle(region).stroke !== 'none').length,
     moves: svg.querySelectorAll('[data-example-plane-move]').length,
@@ -277,6 +282,57 @@ for (const device of DEVICES) {
     check(true, where + ': this warm-up offers no example (its section has no hints)');
   }
   await context.close();
+}
+
+/* ------------------------------------------------- the forms WE-E left out (WE-E2) */
+// Opened as a student meets it: by itself on Classwork, or on request
+// ("Try a similar one"). A faded example (the next question on a skill) is
+// checked for its first move only.
+const openExample = async (page) => {
+  await player(page).first().waitFor({ timeout: 6000 }).catch(() => {});
+  if (await player(page).count() === 0) {
+    await page.locator('[data-hint-control]').first().click().catch(() => {});
+    await page.waitForTimeout(300);
+    const offer = page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' });
+    if (await offer.count()) await offer.first().click();
+    await player(page).first().waitFor({ timeout: 6000 }).catch(() => {});
+  }
+  return player(page).count();
+};
+const FORMS = [
+  ['planestd', 'classwork', 'a line in standard form', /^plotXIntercept plotYIntercept drawLine check$/],
+  ['planehz', 'classwork', 'a horizontal line', /^plotOnAxis plotSameCoordinate drawLine check$/],
+  ['planeps', 'practice', 'a line in point-slope form', /^plotGivenPoint riseAndRun drawLine check$/],
+  ['planeaxis', 'classwork', 'two vertical boundaries', /^plotOnAxis (drawLine|drawDashed) testPoint shade plotOnAxis (drawLine|drawDashed) testPoint shade overlap( check)?$/],
+  ['planethree', 'practice', 'three inequalities', /^(plotIntercept riseAndRun (drawLine|drawDashed)|plotOnAxis (drawLine|drawDashed)) testPoint shade .* overlap( check)?$/],
+];
+for (const device of DEVICES) {
+  for (const [q, role, name, expected] of FORMS) {
+    // eslint-disable-next-line no-await-in-loop
+    const { page, context } = await open(device, `q=${q}&role=${role}`);
+    const where = `${device.name} ${role}, ${name}`;
+    // eslint-disable-next-line no-await-in-loop
+    check(await openExample(page) === 1, where + ': the replay is there');
+    // eslint-disable-next-line no-await-in-loop
+    if (await player(page).count() !== 1) { await context.close(); continue; }
+    // eslint-disable-next-line no-await-in-loop
+    const first = await slideState(page);
+    check(first.format === 'replay', where + ': it is played as the tool records it', first.format);
+    // eslint-disable-next-line no-await-in-loop
+    const seen = await walk(page, where, { shots: { drawLine: `${device.name}-${q}-line.png`, overlap: `${device.name}-${q}-overlap.png` } });
+    if (first.faded) {
+      check(seen.filter((state) => state.board).length >= 1, where + ': faded, its first move only', operations(seen));
+    } else {
+      check(expected.test(operations(seen)), where + ': its moves, in order', operations(seen));
+      const verticals = seen.flatMap((state) => state.picture?.lines || []).filter((line) => line.vertical);
+      if (q === 'planeaxis') check(verticals.length > 0, where + ': its boundaries are drawn upright', JSON.stringify(seen.at(-2)?.picture?.lines));
+      if (q === 'planethree') check(/all three/.test(seen.find((state) => state.board?.operation === 'overlap')?.text || ''), where + ': the overlap of all three');
+    }
+    // eslint-disable-next-line no-await-in-loop
+    await noSidewaysScroll(page, where);
+    // eslint-disable-next-line no-await-in-loop
+    await context.close();
+  }
 }
 
 /* ---------------------------------------------------------- the DOL: never */

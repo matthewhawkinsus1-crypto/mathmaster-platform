@@ -30,6 +30,12 @@ name: Student and Teacher Journeys
 #                          every Grade Export file — update, re-export, new
 #                          lesson — then carries the corrected ID; a second
 #                          student cannot take it; she signs in as before)
+#   remove from TEAMS      tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+#                          (in the district ID job: Grade Export's "Remove a
+#                          lesson from TEAMS" asks twice, waits for the sync,
+#                          removes an assignment with grades only once the
+#                          teacher types their number, never creates it again,
+#                          and "Send to TEAMS again" brings it back)
 #   extra time on the DOL  tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
 #                          (D7: a student with extra time keeps working after
 #                          the class's DOL closed and reads their own close;
@@ -466,6 +472,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1440x900,390x844"
         run: node tests/browser/teacherWorkflow/districtIdJourneys.mjs
+      - name: Remove a lesson from TEAMS in Grade Export, confirm its grades, and send it back
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1440x900,390x844"
+        run: node tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
 
   # Its own runner: the teacher job is near its time limit. About six
   # minutes: four journeys on desktop, Chromebook and phone.
@@ -707,32 +719,17 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/workedExamplePlayer.mjs
-      # WE-C: a Step Algebra example plays as the tool's own moves, faded on the
-      # second question on the skill, on request on Practice, never on a DOL.
-      - name: Step Algebra replay (the worked example on the board's engine)
+      # WE-H: a lesson's reference cards are pinned on Classwork and Practice,
+      # read aloud and translated, recorded only as a fact with the score
+      # unchanged, and never on a DOL, quiz or test (the chunk is not fetched).
+      # By keyboard, on a phone, at 200% text, in the dark theme and in forced
+      # colours.
+      - name: Reference cards (pinned on Classwork and Practice, never on assessments)
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/stepAlgebraReplay.mjs
-      # WE-D: a radical equation example plays on the relation workspace's own
-      # engine, with the factoring slides (in the sequence on Classwork, behind
-      # "Show how" on Practice); an extraneous root is rejected on its own slide.
-      - name: Radical equation replay (factoring slides, extraneous roots rejected)
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/radicalReplay.mjs
-      # WE-E: a question answered on the plane gets an example drawn as its own
-      # tool's record: the intercept, rise and run, the line solid or dashed,
-      # a test point, the shading, the check.
-      - name: Plane and inequality replay (what the student's tool records)
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/planeReplay.mjs
+        run: node tests/browser/referenceCards.mjs
       # SP-4: a part's checkpoint opens one step in a tool (the plane, Step
       # Algebra, a factor pair, a table's rows) before its answer box. The
       # engine checks it; the DOL says nothing of right or wrong; the grade is
@@ -764,6 +761,87 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/familyPinContainment.mjs --slow
+
+  # The worked-example replays, each on its own tool's engine (Step Algebra,
+  # the radical workspace, the plane, the Polynomial Workshop): out of the
+  # student job, which ran past its 35 minutes once the plane replay played
+  # every line form and three inequalities (WE-E2: 35:13 against main's 31:37).
+  student-replays:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the student harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/student-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5199/tests/browser/feedbackTeaches.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/student-harness.log; exit 1
+      # WE-C: a Step Algebra example plays as the tool's own moves, faded on the
+      # second question on the skill, on request on Practice, never on a DOL.
+      - name: Step Algebra replay (the worked example on the board's engine)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/stepAlgebraReplay.mjs
+      # WE-D: a radical equation example plays on the relation workspace's own
+      # engine, with the factoring slides (in the sequence on Classwork, behind
+      # "Show how" on Practice); an extraneous root is rejected on its own slide.
+      - name: Radical equation replay (factoring slides, extraneous roots rejected)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/radicalReplay.mjs
+      # WE-E: a question answered on the plane gets an example drawn as its own
+      # tool's record: the intercept, rise and run, the line solid or dashed,
+      # a test point, the shading, the check.
+      - name: Plane and inequality replay (what the student's tool records)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/planeReplay.mjs
+      # WE-I: synthetic and long division play as the Polynomial Workshop's
+      # own work (the table one column at a time, faded before the quotient,
+      # never on a DOL), and an Algebra II answer box gets a built-in sibling
+      # with a reason for every step.
+      - name: Division replay and the Algebra II answer-box examples
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/divisionReplay.mjs
+
+  # Every question of every lesson in teacher-import-jsons/, compiled as a
+  # teacher's import reaches a student and mounted in the real QuestionEngine
+  # at 1366x900 and on a 390x844 phone, light and dark: no error or boundary,
+  # no blank body, no raw LaTeX or stray $, no {name} slot, nothing wider than
+  # the screen, every control named, the answer box or tool mounted; 200% text
+  # on the phone for one question of each type. First its self-test (each
+  # check must see a fault put on screen), then a stratified sample: one
+  # question of each lesson x section x type, about 450 of 1,500, about 3
+  # minutes locally. The full run is local: npm run audit:every-question.
+  every-question-renders:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the student harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/student-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/student-harness.log; exit 1
+      - name: Every question renders (self-test, then a stratified sample of every lesson)
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+          EVERY_QUESTION_MODE: ci
+        run: node tests/browser/everyQuestionRenders.mjs
 
   # The representations board, and its Process Mode (see student).
   student-representations:
