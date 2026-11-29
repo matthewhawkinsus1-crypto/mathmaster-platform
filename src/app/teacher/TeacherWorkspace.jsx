@@ -1227,6 +1227,7 @@ export default function TeacherWorkspace({
               parentContacts={parentContacts}
               gradeTransferUnits={actionGradeScope.units}
               gradeExportsLoading={actionGradeScope.loading === true}
+              gradeExportsStale={actionGradeScope.stale === true}
               retestRecoveryActions={retestRecoveryActions}
               classSchedule={classSchedule}
               nonInstructionalKeys={SCHOOL_NON_INSTRUCTIONAL_KEYS}

@@ -57,15 +57,18 @@ test('ordinary teacher tabs do not keep the whole grade corpus subscribed', () =
   // The live grades effect itself is useTeacherRosterData since the App split:
   // App calls it here, where the effect was, and the hook holds the gate.
   assert.match(liveGradeEffect, /\n {2}useTeacherRosterData\(/);
+  // The gate is computed beside the effect (so moving between two full-data
+  // tabs keeps the listener) and the effect follows it: off every full-data
+  // tab, the listener stops and the roster is the summaries again.
   const rosterEffect = between(
     positionalHookSource('useTeacherRosterData'),
-    'useEffect(() => {',
+    'const needsFullStudentData = ',
     'SEATS FOR UNIQUE QUESTIONS',
     'teacher student data effect in useTeacherRosterData',
   );
-  assert.match(rosterEffect, /TEACHER_FULL_STUDENT_DATA_TABS\.has\(teacherTab\)/);
-  assert.match(rosterEffect, /setAllStudents\(teacherRosterSummaries\)/);
-  assert.match(rosterEffect, /setTeacherStudentDataMode\('summary'\)/);
+  assert.match(rosterEffect, /^const needsFullStudentData = teacherWorkspaceMode === 'teacher'\s*&& TEACHER_FULL_STUDENT_DATA_TABS\.has\(teacherTab\)\s*&& !teacherPreviewRuntimeActive;/);
+  assert.match(rosterEffect, /if \(!needsFullStudentData\) \{\s*setAllStudents\(teacherRosterSummaries\);\s*setTeacherStudentDataMode\('summary'\);\s*return undefined;\s*\}/);
+  assert.match(rosterEffect, /\n {2}\}, \[\s*user\?\.role, user\?\.email, user\?\.isRootAdmin, needsFullStudentData,\s*teacherRosterSummaries,\s*\]\);/);
 });
 
 test('whole-roster mastery/profile derivation is disabled while only compact roster data is resident', () => {

@@ -15,12 +15,21 @@ export function useTeacherRosterData(
   assignmentsRef, allStudents, setAllStudents, teacherRosterSummaries, setTeacherStudentDataMode,
   persistCurrentGraderCreditRepairs, collectStudentGradeSnapshot, studentGradeSourceForViewer,
 ) {
+  // Every tab that needs full records shares this one listener. Moving between
+  // them (Grade Export, Grades, the Action Center, ...) keeps it and its
+  // records: it starts when the first of them opens and stops when the
+  // teacher leaves them all. (It followed `teacherTab` itself until
+  // 2026-11-29, and every move between two of them read every student's
+  // grades document again: seconds each time.)
+  const needsFullStudentData = teacherWorkspaceMode === 'teacher'
+    && TEACHER_FULL_STUDENT_DATA_TABS.has(teacherTab)
+    && !teacherPreviewRuntimeActive;
+  // The newest full records, and whether every student's detail was in them:
+  // what the grader repair below runs on.
+  const latestFullRecordsRef = useRef(null);
+
   useEffect(() => {
     if (user?.role !== 'teacher') return undefined;
-
-    const needsFullStudentData = teacherWorkspaceMode === 'teacher'
-      && TEACHER_FULL_STUDENT_DATA_TABS.has(teacherTab)
-      && !teacherPreviewRuntimeActive;
 
     if (!needsFullStudentData) {
       setAllStudents(teacherRosterSummaries);
@@ -48,19 +57,9 @@ export function useTeacherRosterData(
         const detail = detailByStudent.get(String(student.id));
         return detail ? withResponseDetail(student, detail) : student;
       });
+      latestFullRecordsRef.current = { studentData, complete: !waiting.length && !detailFailed };
       setAllStudents(studentData);
       setTeacherStudentDataMode('full');
-
-      // The repair re-grades stored responses, so it waits until every
-      // student's detail has arrived; it never runs on a summary alone.
-      if (teacherTab === 'grades' && !teacherGraderRepairRanRef.current && !waiting.length && !detailFailed) {
-        teacherGraderRepairRanRef.current = true;
-        persistCurrentGraderCreditRepairs(studentData, assignmentsRef.current)
-          .catch((error) => {
-            teacherGraderRepairRanRef.current = false;
-            console.error('Could not apply deferred current-grader credit repairs:', error);
-          });
-      }
     };
     const stopGrades = onSnapshot(
       studentGradeSourceForViewer(viewer),
@@ -91,15 +90,33 @@ export function useTeacherRosterData(
     return () => {
       stopGrades();
       stopDetailRoster();
+      latestFullRecordsRef.current = null;
     };
-  // NOT `assignments`: the repair above runs once and reads the ref. Listing
+  // NOT `assignments`: the repair below runs once and reads the ref. Listing
   // the array tore this listener down on every write to ANY assignment —
   // another teacher's edit, a DOL unlock, a question-family seat — flipped the
   // gradebook to loading and re-read every student's grades document.
+  // NOT `teacherTab`: only whether some open tab needs full records.
   }, [
-    user?.role, user?.email, user?.isRootAdmin, teacherTab, teacherWorkspaceMode,
-    teacherPreviewRuntimeActive, teacherRosterSummaries,
+    user?.role, user?.email, user?.isRootAdmin, needsFullStudentData,
+    teacherRosterSummaries,
   ]);
+
+  // The repair re-grades stored responses, so it waits until every
+  // student's detail has arrived; it never runs on a summary alone. It runs
+  // on the Grades tab, whether the records arrive there or another tab had
+  // already loaded them (each arrival sets allStudents, which runs this).
+  useEffect(() => {
+    const { studentData, complete } = latestFullRecordsRef.current || {};
+    if (teacherTab === 'grades' && !teacherGraderRepairRanRef.current && complete) {
+      teacherGraderRepairRanRef.current = true;
+      persistCurrentGraderCreditRepairs(studentData, assignmentsRef.current)
+        .catch((error) => {
+          teacherGraderRepairRanRef.current = false;
+          console.error('Could not apply deferred current-grader credit repairs:', error);
+        });
+    }
+  }, [teacherTab, allStudents]);
 
   /*
    * SEATS FOR UNIQUE QUESTIONS, WRITTEN WITHOUT THE TEACHER DOING ANYTHING.

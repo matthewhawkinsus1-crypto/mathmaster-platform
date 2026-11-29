@@ -72,6 +72,22 @@ const priorityRank = (item, todayDateKey) => {
  * given here, their students are named from the roster by id, and they sort
  * with the rest.
  */
+// The grade-export units that make an Action Center row.
+const GRADE_UPLOAD_STATES = Object.freeze([TRANSFER_STATE.EXPORTED, TRANSFER_STATE.READY_TO_EXPORT, TRANSFER_STATE.UPDATE_REQUIRED]);
+
+/**
+ * What the Action Center keeps of a grade-export projection once it is
+ * closed, to show the next time it opens while it checks again
+ * (useTeacherActionCenterData): only the units that make a row, and only
+ * what a row reads from one. Not the students or their grades.
+ */
+export const gradeUploadRowUnits = (units) => list(units)
+  .filter((unit) => GRADE_UPLOAD_STATES.includes(unit?.state))
+  .map((unit) => ({
+    key: unit.key, classId: unit.classId, classRecordId: unit.classRecordId, classLabel: unit.classLabel,
+    assignmentId: unit.assignmentId, state: unit.state, createdAt: unit.createdAt, ordinaryDeadline: unit.ordinaryDeadline,
+  }));
+
 export const buildTeacherActionItems = ({
   students = [], classes = [], supportEvents = [], parentContacts = [],
   returnCheckIns = [], gradeTransferUnits = [], retestRecoveryActions = [], extraItems = [],
@@ -156,7 +172,7 @@ export const buildTeacherActionItems = ({
   });
 
   list(gradeTransferUnits).filter(authorized).forEach((unit) => {
-    if (![TRANSFER_STATE.EXPORTED, TRANSFER_STATE.READY_TO_EXPORT, TRANSFER_STATE.UPDATE_REQUIRED].includes(unit.state)) return;
+    if (!GRADE_UPLOAD_STATES.includes(unit.state)) return;
     items.push({ id: `upload:${unit.key || `${unit.classId}:${unit.assignmentId}`}`, kind: TEACHER_ACTION_KIND.GRADE_UPLOAD,
       studentId: null, studentName: '', classId: classIdOf(unit) || null,
       classLabel: text(unit.classLabel || classById.get(classIdOf(unit))?.name || classIdOf(unit)), assignmentId: text(unit.assignmentId) || null,
