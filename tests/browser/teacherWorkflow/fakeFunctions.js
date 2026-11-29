@@ -20,6 +20,7 @@ import {
   formStudentName,
   isVoidedIncident,
   normalizeViolationInput,
+  normalizePrincipalReportStudents,
 } from '../../../functions/shared/disciplineTracker.mjs';
 import {
   FamilyMessageError,
@@ -803,9 +804,22 @@ const handlers = {
     throw rejection('permission-denied', 'This action is restricted to the MathMaster root administrator.');
   },
   getDisciplineSettings: () => ({ principalEmail: '', principalName: '', teacherName: '', ...(harnessStore.get(`disciplineSettings/${lower(TEACHER_EMAIL)}`) || {}) }),
+  // As the real callable: the teacher's own record of a principal report sent, the newest 20 kept.
+  recordPrincipalReportSent: ({ students = [] } = {}) => {
+    // As the real callable: each student through the newest violation the report listed.
+    const sentAtMs = Date.now();
+    const checked = normalizePrincipalReportStudents(students, sentAtMs);
+    if (!checked.length) throw rejection('invalid-argument', 'The report lists no students.');
+    const path = `disciplineSettings/${lower(TEACHER_EMAIL)}`;
+    const stored = harnessStore.get(path) || {};
+    const report = { sentAtMs, studentIds: checked.map((entry) => entry.studentId), students: checked };
+    harnessStore.set(path, { ...stored, principalReports: [...(stored.principalReports || []), report].slice(-20) });
+    return report;
+  },
   saveDisciplineSettings: (settings = {}) => {
     const saved = { principalEmail: String(settings.principalEmail || ''), principalName: String(settings.principalName || ''), teacherName: String(settings.teacherName || '') };
-    harnessStore.set(`disciplineSettings/${lower(TEACHER_EMAIL)}`, saved);
+    // Merged, as the real callable's set(..., { merge: true }): the reports marked sent stay.
+    harnessStore.set(`disciplineSettings/${lower(TEACHER_EMAIL)}`, { ...(harnessStore.get(`disciplineSettings/${lower(TEACHER_EMAIL)}`) || {}), ...saved });
     return saved;
   },
   submitDisciplineFormsNow: ({ classId = '', dateKey = '' } = {}) => {

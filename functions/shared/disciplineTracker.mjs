@@ -405,6 +405,41 @@ export const repeatOffenders = ({ incidents = [], asOfDateKey, rule = REPEAT_RUL
   return offenders.sort((left, right) => right.total - left.total || String(left.studentId).localeCompare(String(right.studentId)));
 };
 
+/*
+ * WHAT A PRINCIPAL REPORT MARKED SENT COVERS. A report lists each repeat
+ * offender's violations up to the day it is for, which may be before the day
+ * the teacher marks it sent. So "sent" records, per student, the newest
+ * violation the report listed, and a student is back on the next report once
+ * a later violation exists, whatever day the report was marked sent.
+ */
+export const PRINCIPAL_REPORT_STUDENTS_MAX = 200;
+
+/** Each offender a report lists, with the time of the newest violation it lists for them. */
+export const principalReportCoverage = (offenders = []) => (offenders || []).map((offender) => ({
+  studentId: offender.studentId,
+  coveredThroughMs: Math.max(0, ...(offender.incidents || []).map((incident) => Number(incident.occurredAtMs) || 0)),
+}));
+
+/**
+ * The coverage a browser sent, checked: a student id and a time, never later
+ * than `nowMs`; one entry per student (the latest), at most
+ * PRINCIPAL_REPORT_STUDENTS_MAX. Anything else is dropped.
+ */
+export const normalizePrincipalReportStudents = (students, nowMs) => {
+  const latest = new Map();
+  (Array.isArray(students) ? students : []).forEach((entry) => {
+    const studentId = text(entry?.studentId).slice(0, 320);
+    const at = Number(entry?.coveredThroughMs);
+    if (!studentId || !Number.isFinite(at) || at <= 0) return;
+    latest.set(studentId, Math.max(latest.get(studentId) || 0, Math.min(Math.floor(at), nowMs)));
+  });
+  return [...latest].slice(0, PRINCIPAL_REPORT_STUDENTS_MAX).map(([studentId, coveredThroughMs]) => ({ studentId, coveredThroughMs }));
+};
+
+/** Whether a report marked sent covers this student's violations through `atMs`. */
+export const principalReportCovers = (report, studentId, atMs) => (Array.isArray(report?.students) ? report.students : [])
+  .some((entry) => entry?.studentId === studentId && Number(entry.coveredThroughMs) >= atMs);
+
 /* ------------------------------------------------------------ parent message */
 
 const firstNameOf = (student = {}) => {
