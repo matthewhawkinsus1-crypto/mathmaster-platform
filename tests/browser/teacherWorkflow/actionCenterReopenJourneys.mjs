@@ -15,12 +15,21 @@
 // filters.", and every move between two screens that need every student's
 // records read all of them again.
 //
-//   R1  First open, from Home: "Checking grade exports…" while it checks, never
-//       "No open actions…"; then the grade-export rows.
+//   R1  First open, from Home: whenever it shows no rows yet it says grade
+//       exports are being checked, and it never says "No open actions…"
+//       before its grade-export rows come.
 //   R2  Back to Home and in again: the same rows are on the screen the moment
 //       it opens, under "Updating grade exports…"; then the same rows, checked.
 //   R3  Grade Export -> Grades -> Action Center -> Students: the one listener
-//       on every student's grades is opened once, not once per screen.
+//       on every student's grades (useTeacherRosterData's, the only listener
+//       on the grades collection itself; screens follow grades/<id> paths)
+//       is opened once, not once per screen. Checked on the harness built as production
+//       (vite.production.config.mjs, served by scripts/serve-static-spa.mjs;
+//       TEACHER_HARNESS_ORIGIN at it). The dev server renders under
+//       StrictMode, which runs the app's mount effects again each time a
+//       screen that suspended shows again (sign-in's roster fetch among
+//       them), so there the count is reported, not checked
+//       (sessionReadsProbe.mjs does the same).
 //
 // At each size: nothing scrolls the page sideways, and no page error.
 // Exit code 1 on any finding. Screenshots in
@@ -84,13 +93,16 @@ const watchOpening = (page) => page.evaluate(() => {
       .map((row) => [...row.children].slice(1, 3).map((cell) => cell.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
     return { checking: status ? status.textContent.trim() : '', none, rows };
   };
-  const seen = { first: null, noneWhileChecking: false };
+  // first: the screen when its heading first appeared. none: it said "No open
+  // actions…" at some point. unexplained: no rows and no word of checking.
+  const seen = { first: null, none: false, unexplained: false };
   window.__mmActionCenterOpening = seen;
   const observer = new MutationObserver(() => {
     const now = read();
     if (!now) return;
     seen.first ??= now;
-    if (now.checking && now.none) seen.noneWhileChecking = true;
+    if (now.none) seen.none = true;
+    if (!now.rows.length && !now.checking) seen.unexplained = true;
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   window.__mmStopWatchingActionCenter = () => observer.disconnect();
@@ -110,16 +122,22 @@ const openActionCenter = async (page) => {
   });
 };
 const gradeRows = (rows) => rows.filter((row) => /Upload grade package|Prepare grade export/.test(row));
+// Listeners opened on the grades collection itself: the full-records one.
 const gradesListens = (page) => page.evaluate(() => window.__mmHarnessStore.stats().subscriptions.grades || 0);
 
+// The dev server serves its client and main.jsx as modules of their own
+// (main.jsx with ?t= once a file changed); a build serves neither.
+let devBuild = true;
+
 const run = async (page) => {
+  devBuild = await page.evaluate(() => Boolean(document.querySelector('script[type="module"][src^="/@vite/client"], script[type="module"][src^="/src/main.jsx"]')));
   // R1: the first opening, from Home.
   const first = await openActionCenter(page);
   await shot(page, 'r1-first-open');
-  expect('R1', first.first && /Checking grade exports…/.test(first.first.checking), `it says grade exports are being checked as it opens (it showed "${first.first?.checking}")`);
-  expect('R1', !first.noneWhileChecking, 'it never says "No open actions match these filters." while grade exports are being checked');
   const checked = gradeRows(first.rows);
   expect('R1', checked.length >= 5, `grade-export rows once checked (${checked.length})`);
+  expect('R1', !first.unexplained, 'whenever it shows no rows yet, it says grade exports are being checked');
+  expect('R1', !first.none, 'it never says "No open actions match these filters." before its grade-export rows come');
 
   // R2: back to Home, and in again.
   await sidebar(page, 'Home');
@@ -130,7 +148,7 @@ const run = async (page) => {
   const shownAtOnce = gradeRows(again.first?.rows || []);
   expect('R2', /Updating grade exports…/.test(again.first?.checking || ''), `it says the grade exports are being updated as it opens (it showed "${again.first?.checking}")`);
   expect('R2', shownAtOnce.length === checked.length && shownAtOnce.every((row, index) => row === checked[index]), `last time's ${checked.length} grade-export rows are there the moment it opens (${shownAtOnce.length} were)`);
-  expect('R2', !again.noneWhileChecking, 'it never says "No open actions match these filters." while updating');
+  expect('R2', !again.none && !again.unexplained, 'it never shows an empty Action Center while updating');
   const rechecked = gradeRows(again.rows);
   expect('R2', rechecked.length === checked.length && rechecked.every((row, index) => row === checked[index]), `then the same rows, checked (${rechecked.length} of ${checked.length})`);
 
@@ -144,7 +162,9 @@ const run = async (page) => {
     await settle(page, 1500);
   }
   const afterMoves = await gradesListens(page);
-  expect('R3', afterMoves === opened, `moving Grade Export -> Grades -> Action Center -> Students opened the grades listener ${afterMoves - opened} more time(s), not 0`);
+  const reopened = `moving Grade Export -> Grades -> Action Center -> Students opened the full-records grades listener ${afterMoves - opened} more time(s) (${opened} before)`;
+  if (devBuild) console.log(`[R3] development build, not checked: ${reopened}`);
+  else expect('R3', opened >= 1 && afterMoves === opened, `${reopened}, not 0`);
 
   const overflow = await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
   expect('R3', overflow <= 1, `no sideways scrolling at ${page.viewportSize().width}px (${overflow}px)`);
