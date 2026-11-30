@@ -53,8 +53,22 @@ export const describeMirrorCell = (cell, { chosen = true } = {}) => {
 
 const cellCounts = (cells = []) => cells.reduce((counts, cell) => ({ ...counts, [cell[STATUS]]: (counts[cell[STATUS]] || 0) + 1 }), {});
 
-/** One lesson section's state, from its mirror entries in every linked section. */
-export const describeMirrorLesson = (entries = []) => {
+// A removal across the lesson's linked sections, the one most needing the
+// teacher first: it is called removed only when every section's is done.
+const REMOVALS = Object.freeze([
+  ['confirm', { state: 'decide', tone: 'warning', text: 'Waiting for you to confirm removing it' }],
+  ['stuck', { state: 'decide', tone: 'danger', text: 'Still in TEAMS after several tries to remove it' }],
+  ['otherPeriod', { state: 'removing', tone: 'warning', text: 'Removal not checked: TEAMS showed another marking period' }],
+  ['removing', { state: 'removing', tone: 'primary', text: 'Being removed from TEAMS' }],
+  ['left', { state: 'removed', tone: 'neutral', text: 'Made in TEAMS, left there' }],
+  ['removed', { state: 'removed', tone: 'neutral', text: 'Removed from TEAMS' }],
+]);
+
+/**
+ * One lesson section's state, from its mirror entries in every linked section.
+ * `unrouted`: how many of its students no one linked section can take.
+ */
+export const describeMirrorLesson = (entries = [], { unrouted = 0 } = {}) => {
   const cells = entries.flatMap((entry) => entry.cells || []);
   const counts = cellCounts(cells);
   const ops = entries.reduce((sum, entry) => {
@@ -67,8 +81,12 @@ export const describeMirrorLesson = (entries = []) => {
   const own = entries.some((entry) => entry.own);
   const inTeams = entries.filter((entry) => entry.columnId).length;
   const result = { counts, ops, own, inTeams, exceptions: exceptions.length };
-  const removal = entries.find((entry) => entry.removal)?.removal;
-  if (removal) return { ...result, state: 'removed', tone: 'neutral', text: removal === 'left' ? 'Made in TEAMS, left there' : removal === 'confirm' ? 'Waiting for you to confirm removing it' : 'Removed from TEAMS' };
+  const removals = new Set(entries.map((entry) => entry.removal).filter(Boolean));
+  if (removals.size) {
+    const [, words] = REMOVALS.find(([state]) => removals.has(state)) || [null, { state: 'removing', tone: 'neutral', text: 'Waiting for the next sync to remove it' }];
+    return { ...result, removal: true, ...words };
+  }
+  const unsendable = unrouted ? `${plural(unrouted, "student's grade", "students' grades")} cannot be sent` : '';
   const sends = [];
   if (ops.newGrades) sends.push(plural(ops.newGrades, 'new grade'));
   if (ops.corrections) sends.push(plural(ops.corrections, 'correction'));
@@ -79,10 +97,11 @@ export const describeMirrorLesson = (entries = []) => {
     const makes = `A sync makes the TEAMS assignment${ops.createColumn > 1 ? ` in ${ops.createColumn} sections` : ''}`;
     // Its grades go once the assignment exists; another section's may already have changes.
     const grades = counts.queued ? [...sends.filter((item) => !/new grade/.test(item)), plural(counts.queued, 'grade')] : sends;
-    return { ...result, state: 'toSend', tone: 'primary', text: grades.length ? `${makes}, then sends: ${grades.join(', ')}` : makes };
+    return { ...result, state: 'toSend', tone: 'primary', text: `${grades.length ? `${makes}, then sends: ${grades.join(', ')}` : makes}${unsendable ? `. ${unsendable}` : ''}` };
   }
-  if (sends.length) return { ...result, state: 'toSend', tone: 'primary', text: `A sync sends: ${sends.join(', ')}` };
-  if (exceptions.length) return { ...result, state: 'decide', tone: 'warning', text: `${plural(exceptions.length, 'item')} ${exceptions.length === 1 ? 'needs' : 'need'} your decision` };
+  if (sends.length) return { ...result, state: 'toSend', tone: 'primary', text: `A sync sends: ${sends.join(', ')}${unsendable ? `. ${unsendable}` : ''}` };
+  if (exceptions.length) return { ...result, state: 'decide', tone: 'warning', text: `${plural(exceptions.length, 'item')} ${exceptions.length === 1 ? 'needs' : 'need'} your decision${unsendable ? `. ${unsendable}` : ''}` };
+  if (unsendable) return { ...result, state: 'decide', tone: 'warning', text: `${unsendable}: not in one linked TEAMS section` };
   if (counts.delivered) return { ...result, state: 'sent', tone: 'primary', text: `${plural(counts.delivered, 'grade')} sent, not yet seen in TEAMS` };
   if (inTeams && verified + (counts.preserved || 0) > 0) {
     return { ...result, state: 'synced', tone: 'success', text: `In TEAMS: ${plural(verified, 'grade')} matching${counts.preserved ? `, ${counts.preserved} kept as TEAMS has ${counts.preserved === 1 ? 'it' : 'them'}` : ''}${own ? ' (your own assignment)' : ''}` };
@@ -99,9 +118,10 @@ export const describeMirrorLesson = (entries = []) => {
  *   targets    the class's current sync targets (buildTargets)
  *   labelFor   ({ studentId, sisStudentId }) => the student's name
  *
- * { read, unreadSections, lessons, grids }: one row per lesson section (its
- * state across sections, whether it is chosen, and how many of its grades
- * changed in MathMaster since the reading), and one grid per TEAMS section.
+ * { read, unreadSections, lessons, grids, unrouted }: one row per lesson
+ * section (its state across sections, whether it is chosen, and how many of its
+ * grades changed in MathMaster since the reading), one grid per TEAMS section,
+ * and the students no one linked section could take, who are in no grid.
  */
 export const buildTeamsMirrorView = ({ sections = [], selection = null, targets = [], labelFor = (row) => row.sisStudentId || '' } = {}) => {
   const chosenKeys = selection?.mode === 'chosen' ? new Set(selection.targetKeys || []) : null;
@@ -112,6 +132,9 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, targets 
     if (!byTarget.has(lesson.targetKey)) byTarget.set(lesson.targetKey, []);
     byTarget.get(lesson.targetKey).push(lesson);
   }));
+  const isRemoved = (targetKey) => (byTarget.get(targetKey) || []).some((entry) => entry.removal);
+  const unroutedRows = read.flatMap((section) => section.mirror.unrouted || []).filter((row) => !isRemoved(row.targetKey));
+  const unroutedOf = (targetKey) => new Set(unroutedRows.filter((row) => row.targetKey === targetKey).map((row) => text(row.sisStudentId)));
   const targetOf = new Map((targets || []).map((target) => [target.key, target]));
   const keys = [...new Set([...(targets || []).map((target) => target.key), ...byTarget.keys()])];
   const lessons = keys.map((targetKey) => {
@@ -119,9 +142,12 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, targets 
     const target = targetOf.get(targetKey) || null;
     // What MathMaster would send now, against what it would send then.
     const seen = new Map(entries.flatMap((entry) => (entry.cells || []).filter((cell) => cell[MATHMASTER] !== null).map((cell) => [text(cell[SIS]), cell[MATHMASTER]])));
-    const changedSince = target && entries.length ? (target.rows || []).filter((row) => seen.get(text(row.sisStudentId)) !== row.grade).length : 0;
+    const unroutable = unroutedOf(targetKey);
+    const changedSince = target && entries.length
+      ? (target.rows || []).filter((row) => !unroutable.has(text(row.sisStudentId)) && seen.get(text(row.sisStudentId)) !== row.grade).length
+      : 0;
     const described = entries.length
-      ? describeMirrorLesson(entries)
+      ? describeMirrorLesson(entries, { unrouted: unroutable.size })
       : { state: 'unread', tone: 'neutral', text: 'Not read from TEAMS yet. Press Preview in the extension.', counts: {}, ops: {}, own: false, inTeams: 0, exceptions: 0 };
     return {
       targetKey,
@@ -155,7 +181,15 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, targets 
       rows,
     };
   });
+  // Each student once, with how many of the lessons they cannot be sent for.
+  const unrouted = new Map();
+  unroutedRows.forEach((row) => {
+    const sis = text(row.sisStudentId);
+    const found = unrouted.get(sis) || { sis, studentId: text(row.studentId), label: labelFor({ studentId: text(row.studentId), sisStudentId: sis }) || sis, lessons: 0, detail: text(row.detail) };
+    unrouted.set(sis, { ...found, lessons: found.lessons + 1 });
+  });
   return {
+    unrouted: [...unrouted.values()].sort((left, right) => left.label.localeCompare(right.label)),
     read: read.length > 0,
     unreadSections: (sections || []).filter((section) => !section.mirror).map((section) => ({ sectionRef: section.sectionRef, tooLarge: section.tooLarge === true })),
     readAt: read.map((section) => section.readAt || '').sort()[0] || null,

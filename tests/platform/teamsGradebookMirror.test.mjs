@@ -253,6 +253,46 @@ test('no mirror until every linked section has been read', () => {
   assert.equal(result.mirror, null);
 });
 
+test('students no one linked section can take are shown, and their lesson is not called synced', async () => {
+  const other = '15000-I/01';
+  const gradebook = createTeamsTestGradebook({
+    sections: Object.fromEntries([[SECTION, [students[0]]], [other, []]].map(([ref, roster]) => [ref, { markingPeriods: [{ id: 'MP3', start: '2026-11-02', end: '2026-12-18' }], categories: { Daily: 60 }, roster: roster.map(({ sisStudentId }) => ({ sisStudentId, enteredOn: '2026-08-13' })) }])),
+    importOnly: true,
+  });
+  const server = makeServer();
+  server.store.classState = { ...server.store.classState, sections: normalizeTeamsSections([{ sectionRef: SECTION }, { sectionRef: other }]) };
+  const list = makeTargets();
+  let outcomes = [];
+  for (let round = 0; round < 12; round += 1) {
+    const readbacks = { [SECTION]: await gradebook.readGradebook(SECTION), [other]: await gradebook.readGradebook(other) };
+    const response = server.step({ list, readbacks, outcomes });
+    if (response.status !== 'work') break;
+    outcomes = [];
+    for (const op of response.ops) outcomes.push(await applyOp(gradebook, op));
+  }
+  const screen = buildTeamsMirrorView({
+    sections: [SECTION, other].map((sectionRef) => ({ sectionRef, readAt: '2026-11-30T15:00:00Z', mirror: server.store.mirror[sectionRef] })),
+    selection: { mode: 'all', targetKeys: [] }, targets: list,
+    labelFor: ({ studentId }) => ({ 'u-ada': 'Ada', 'u-ben': 'Ben' }[studentId] || studentId),
+  });
+  assert.deepEqual(screen.unrouted.map((row) => [row.label, row.lessons]), [['Ben', 2]], 'Ben is on neither section, and is shown');
+  assert.match(screen.unrouted[0].detail, /Not on any linked TEAMS section/);
+  assert.equal(lesson(screen, ROOTS).state, 'decide', 'a lesson with a grade that cannot be sent is not called synced');
+  assert.match(lesson(screen, ROOTS).text, /1 student's grade cannot be sent/);
+  assert.equal(lesson(screen, ROOTS).changedSince, 0, 'and the unsendable grade is not counted as a change in MathMaster');
+});
+
+test('going back to every lesson drops what the chosen-only sync recorded', async () => {
+  const gradebook = makeGradebook();
+  const server = makeServer();
+  server.choose({ mode: 'chosen', targetKeys: [] });
+  await sync(server, gradebook, makeTargets());
+  server.choose({ mode: 'all' });
+  await sync(server, gradebook, makeTargets());
+  const { lastStep } = server.store.classState;
+  assert.deepEqual(['chosen' in lastStep, 'notChosen' in lastStep], [false, false]);
+});
+
 test('a choice is checked: its mode, its lessons, and only this class', () => {
   assert.deepEqual(normalizeTeamsSelectionRequest({ mode: 'all', targetKeys: [ROOTS] }, CLASS), { mode: 'all', targetKeys: [] });
   assert.deepEqual(normalizeTeamsSelectionRequest({ mode: 'chosen', targetKeys: [ROOTS] }, CLASS), { mode: 'chosen', targetKeys: [ROOTS] });
@@ -288,6 +328,13 @@ test('each state the screen can show is named in words', () => {
   assert.equal(describeMirrorLesson([entry({ removal: 'removed', ops: { deleteColumn: 1 } })]).state, 'removed');
   assert.equal(describeMirrorLesson([entry({ cells: [cell('delivered', '', 95)] })]).state, 'sent');
   assert.equal(describeMirrorLesson([entry({ columnId: '', cells: [cell('held', '', null)] })]).state, 'waiting');
+  // A removal is called done only when every section's is.
+  const removal = (...states) => describeMirrorLesson(states.map((state) => entry({ removal: state })));
+  assert.deepEqual(['removed', 'left', 'removing', 'otherPeriod', 'stuck', 'confirm'].map((state) => removal(state).state), ['removed', 'removed', 'removing', 'removing', 'decide', 'decide']);
+  assert.deepEqual([removal('removed', 'confirm').state, removal('removed', 'removing').state, removal('removed', 'stuck').state], ['decide', 'removing', 'decide'], 'a finished section does not hide one that is not');
+  for (const state of ['removing', 'otherPeriod', 'stuck', 'confirm']) assert.doesNotMatch(removal(state).text, /^Removed/, `${state} is not called removed`);
+  assert.equal(removal('removing').removal, true);
+  assert.match(removal('otherPeriod').text, /another marking period/, 'what could not be checked says why');
   assert.equal(buildTeamsMirrorView({ sections: [], targets: makeTargets() }).lessons[0].state, 'unread');
   assert.deepEqual(selectionToSave({ mode: 'all', checked: new Set([ROOTS]) }), { mode: 'all', targetKeys: [] });
   assert.equal(selectionSummary({ mode: 'all', targetKeys: [] }, 5), '');

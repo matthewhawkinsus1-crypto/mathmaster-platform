@@ -68,6 +68,11 @@ test('a sync step reads, plans and writes inside one transaction', () => {
   assert.match(unchanged, /if \(result\.teamsColumns\) \{[\s\S]*transaction\.update\(classRef, \{ teamsColumns: teamsSyncPlain\(result\.teamsColumns\) \}\);/);
   assert.equal((unchanged.match(/transaction\.(set|update)\(/g) || []).length, 2, 'one class-document write (and its timestamp), nothing else');
   assert.doesNotMatch(inside, /\bbatch\(\)/, 'no write outside the transaction');
+  // The last step is replaced whole: a merge would keep fields it no longer
+  // has (chosen, notChosen, unknownColumns), and Grade Export reads them.
+  const merged = region(inside, 'transaction.set(classRef, {\n      ...teamsSyncPlain({', '{ merge: true });', 'the merged class write');
+  assert.doesNotMatch(merged, /lastStep/);
+  assert.match(inside, /transaction\.update\(classRef, teamsSyncPlain\(\{\s*lastStep: result\.classState\.lastStep,/);
 });
 
 test('published grades are checked against the class roster on the server, by the button and the schedule alike', () => {

@@ -19,6 +19,8 @@ const GRID_MODES = [
   { id: 'changes', label: 'Changes only' },
 ];
 
+// The words stay beside their box on a phone, and wrap there.
+const labelStyle = { gap: 6, flexWrap: 'nowrap' };
 const cellStyle = { padding: '4px 8px', borderBottom: '1px solid #e2e8f0', textAlign: 'center', whiteSpace: 'nowrap' };
 const stickyStyle = { ...cellStyle, position: 'sticky', left: 0, background: '#fff', textAlign: 'left', zIndex: 1, whiteSpace: 'normal', minWidth: 120 };
 const markTone = { new: '#166534', change: '#9a3412', clear: '#9a3412', kept: '#5b21b6', blocked: '#b91c1c' };
@@ -104,11 +106,11 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
 
       <fieldset className="tw-stack" style={{ gap: 8, border: '1px solid #e2e8f0', borderRadius: 8, padding: 10, minWidth: 0 }}>
         <legend className="tw-small tw-strong">What the sync sends for {className}</legend>
-        <label className="tw-row" style={{ gap: 6 }}>
+        <label className="tw-row tw-small" style={labelStyle}>
           <input type="radio" name={`sync-mode-${classId}`} checked={mode === 'all'} disabled={saving} onChange={() => setMode('all')} />
           Every lesson
         </label>
-        <label className="tw-row" style={{ gap: 6 }}>
+        <label className="tw-row tw-small" style={labelStyle}>
           <input type="radio" name={`sync-mode-${classId}`} checked={mode === 'chosen'} disabled={saving} onChange={() => setMode('chosen')} />
           Only the lessons I check ({checkedCount} of {listed.length})
         </label>
@@ -128,7 +130,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone}>{notice?.text}</div>
       </fieldset>
 
-      <label className="tw-row tw-small" style={{ gap: 6 }}>
+      <label className="tw-row tw-small" style={labelStyle}>
         <input type="checkbox" checked={onlyChanges} onChange={(event) => setOnlyChanges(event.target.checked)} />
         Show only lessons with something to send or to decide
       </label>
@@ -141,13 +143,24 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
             <span className="tw-strong" style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>{lesson.name}</span>
             <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
             {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
-            {mode === 'chosen' && lesson.current && lesson.state !== 'removed' && (
+            {mode === 'chosen' && lesson.current && !lesson.removal && (
               <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => { setMode('chosen'); setChecked(new Set([lesson.targetKey])); save({ mode: 'chosen', targetKeys: [lesson.targetKey] }); }}>Sync only this</button>
             )}
           </li>
         ))}
       </ul>
       {shownLessons.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>{onlyChanges ? 'Nothing to send or to decide.' : 'No lessons in this marking period.'}</p>}
+
+      {view.unrouted.length > 0 && (
+        <div className="tw-notice tw-small" data-tone="warning" data-teams-mirror-unrouted>
+          <div className="tw-strong">Not in one linked TEAMS section, so these grades cannot be sent:</div>
+          <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+            {view.unrouted.map((row) => (
+              <li key={row.sis} style={{ overflowWrap: 'anywhere' }}>{row.label}: {row.lessons} lesson{row.lessons === 1 ? '' : 's'}. {row.detail}.</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {view.grids.length > 0 && (
         <div className="tw-row" role="group" aria-label="What the grades below show" style={{ gap: 6 }}>

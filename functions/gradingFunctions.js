@@ -4107,14 +4107,15 @@ exports.teamsSyncStep = onCall(async (request) => {
       ...teamsSyncPlain({
         stepCounter: result.classState.stepCounter,
         issued: result.classState.issued,
-        lastStep: result.classState.lastStep,
         capabilities: result.classState.capabilities,
       }),
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
     // Replaced whole, not merged: a lesson section that no longer writes to a
-    // TEAMS assignment must drop out of the map.
+    // TEAMS assignment must drop out of the map, and what one step recorded
+    // (a choice of lessons) must not outlive it in the next one's.
     transaction.update(classRef, teamsSyncPlain({
+      lastStep: result.classState.lastStep,
       teamsColumns: result.classState.teamsColumns || {},
       ...(result.classState.columnMap ? { columnMap: result.classState.columnMap } : {}),
     }));
