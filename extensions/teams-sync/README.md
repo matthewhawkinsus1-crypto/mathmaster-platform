@@ -67,6 +67,23 @@ would make a second one for each lesson and those grades would count twice.
   in a section that already has assignments the sync did not make. The panel
   says "Not synced: … Match lessons …".
 
+## See the gradebook first, and choose what to sync (0.3.2)
+
+Each **Preview** and each **Sync** keeps what TEAMS showed, so Grade Export can
+show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebook**.
+
+- It lists every lesson section (in TEAMS, to be made, changes to send, kept as
+  TEAMS has it, waiting, removed) and the gradebook by student: what TEAMS has
+  now, what it would have after a sync, or only what would change. It is the
+  last reading, with its time, and says how many grades changed in MathMaster
+  since.
+- **Every lesson**, or **only the lessons you check** (one, several, or
+  **Sync only this**). It is kept on the server, so any sync of the class (by
+  hand or on a timer) sends only what is checked; the others are read and
+  mirrored but not written. A lesson removed from TEAMS is removed either way.
+- MathMaster keeps grades in the mirror only for the lessons it sends and the
+  students it sends them for. Your other TEAMS assignments stay names and dates.
+
 ## Due dates and Remove from TEAMS (0.3.0)
 
 - **A due date changed in MathMaster** (Assignments → Dates & Classes) moves

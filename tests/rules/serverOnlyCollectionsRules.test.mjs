@@ -122,6 +122,17 @@ test('the server-only collections: no browser reads, lists, creates, edits or de
   }
 });
 
+test('the TEAMS gradebook mirror, a subcollection of grades, is server-only for everyone', async () => {
+  const path = 'teamsSyncClasses/seed/mirror/s1';
+  await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), path), { classId: 'seed', mirror: '{}', studentId: 'S_A' }); });
+  for (const [who, db] of everyone()) {
+    await refused(`${who} reading a mirror`, getDoc(doc(db, path)));
+    await refused(`${who} listing a class's mirrors`, getDocs(collection(db, 'teamsSyncClasses/seed/mirror')));
+    await refused(`${who} writing a mirror`, setDoc(doc(db, path), { mirror: 'forged' }));
+    await refused(`${who} deleting a mirror`, deleteDoc(doc(db, path)));
+  }
+});
+
 test("a teacher's active-game pointer is read by that teacher and the root administrator only, and written by no browser", async () => {
   const mine = `liveChallengeTeacherActive/${TEACHER_A}`;
   await allowed('the teacher reading their own pointer', getDoc(doc(teacherA(), mine)));

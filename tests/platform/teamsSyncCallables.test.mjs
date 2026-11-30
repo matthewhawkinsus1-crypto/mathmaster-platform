@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches'];
+const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS sync callable checks the teacher of record before it touches a collection', () => {
@@ -30,6 +30,25 @@ test('every TEAMS sync callable checks the teacher of record before it touches a
     const afterCheck = source.slice(authority + 'await gradeTransferClassAuthority(db, request, request.data?.classId)'.length);
     assert.doesNotMatch(afterCheck, /request\.data\??\.classId/, `${name} uses only the class id the authority check returned`);
   }
+});
+
+test('the gradebook mirror is written in the step\'s transaction, per linked section, and read back only for the class\'s own sections', () => {
+  const step = body('teamsSyncStep');
+  const inside = step.slice(step.indexOf('db.runTransaction(async (transaction) =>'));
+  assert.match(inside, /writeTeamsSyncMirror\(\{ transaction, module, classRef, classId: authority\.classId, mirror: result\.mirror, preview: dryRun \}\);\s*if \(!result\.changed\)/, 'a preview and a step alike keep it, before the unchanged answer returns');
+  const write = body('writeTeamsSyncMirror');
+  assert.match(write, /transaction\.set\(teamsSyncMirrorDoc\(classRef, classId, sectionRef\), \{/);
+  assert.match(write, /mirror: json \|\| "", tooLarge: !json/, 'a section too large to store says so');
+  const read = body('getTeamsSyncMirror');
+  assert.match(read, /db\.getAll\(\.\.\.sections\.map\(\(entry\) => teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\)\)\)/);
+  // A section unlinked from the class loses its mirror.
+  assert.match(body('setTeamsSyncSections'), /transaction\.delete\(teamsSyncMirrorDoc\(ref, authority\.classId, entry\.sectionRef\)\)/);
+});
+
+test('a choice of lessons replaces the class\'s whole choice', () => {
+  const source = body('setTeamsSyncSelection');
+  assert.match(source, /transaction\.update\(ref, \{ selection: teamsSyncPlain\(saved\) \}\);/);
+  assert.doesNotMatch(source, /merge: true \}\);\s*\}\);\s*return \{ classId: authority\.classId, selection \}/);
 });
 
 test('a sync step reads, plans and writes inside one transaction', () => {
