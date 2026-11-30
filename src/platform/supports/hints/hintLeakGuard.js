@@ -197,14 +197,58 @@ const quotedWhole = (shown, piece) => {
 // ("3x"). "a 3" is the word "a" and a number.
 const MATHEMATICS = /[=+\-*/^()·]|\d[a-z]|[a-z]\d/i;
 
-// The occurrence is part of something the student is shown, quoted whole.
+/*
+ * A NUMBER QUOTED FROM THE PROMPT IN WORDS (the Thanksgiving packets,
+ * "Dropped hints are silent"). "It charges $3 plus $2 per mile" repeats the
+ * prompt's own sentence; the student reads it there already, so its 3 is not
+ * stated even when 3 is the intercept the item asks for. The quotation is
+ * read around the number, as far as it runs on in the prompt word for word
+ * (spaces and case aside, every other character the same), and it counts as a
+ * quotation only when it holds two content words: words of three letters or
+ * more that are not "the", "and", "is" and the like. So "the slope is 3",
+ * "x is 3" and "3 and the" never quote anything, whatever the prompt says,
+ * while "a pass costs $14 after 4 visits" does where the prompt says it.
+ */
+const PHRASE_TOKEN = /[a-z]+|\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?|\.\d+/gi;
+const STOP_WORDS = new Set(['the', 'and', 'are', 'was', 'were', 'has', 'had', 'have', 'its', 'for', 'with', 'from', 'that', 'this', 'than', 'then', 'into', 'onto', 'your', 'you', 'what', 'which', 'when', 'where', 'there', 'their', 'each', 'every', 'both', 'but', 'not', 'all', 'any', 'one', 'two', 'equals', 'equal', 'answer', 'value', 'gives', 'makes', 'becomes']);
+const isContentWord = (token) => /^[a-z]{3,}$/i.test(token) && !STOP_WORDS.has(token.toLowerCase());
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The hint's text from `from` to `to` as a pattern: each run of spaces may be
+// any run of spaces (or none, beside a symbol), every other character as written.
+const phrasePattern = (haystack, from, to) => {
+  const pattern = haystack.slice(from, to).split(/(\s+)/).map((part, index, parts) => {
+    if (!/^\s+$/.test(part)) return escapeRegExp(part);
+    const between = /[a-z0-9]$/i.test(parts[index - 1] || '') && /^[a-z0-9]/i.test(parts[index + 1] || '');
+    return between ? '\\s+' : '\\s*';
+  }).join('');
+  return new RegExp(`(?<![a-z0-9.]|\\d,)${pattern}(?![a-z0-9]|[.,]\\d)`, 'i');
+};
+const quotedPhrase = (haystack, { start, end }, shown) => {
+  if (!shown) return false;
+  const tokens = [...haystack.matchAll(PHRASE_TOKEN)].map((match) => ({ start: match.index, end: match.index + match[0].length, word: match[0] }));
+  const at = tokens.findIndex((token) => token.start < end && token.end > start);
+  if (at < 0) return false;
+  let low = at;
+  let high = at;
+  const found = (from, to) => phrasePattern(haystack, Math.min(tokens[from].start, start), Math.max(tokens[to].end, end)).test(shown);
+  if (!found(low, high)) return false;
+  for (let grown = true; grown;) {
+    grown = false;
+    if (high + 1 < tokens.length && found(low, high + 1)) { high += 1; grown = true; }
+    if (low > 0 && found(low - 1, high)) { low -= 1; grown = true; }
+  }
+  return tokens.slice(low, high + 1).filter((token) => isContentWord(token.word)).length >= 2;
+};
+
+// The occurrence is part of something the student is shown, quoted whole: a
+// point, an expression, or a phrase of the prompt in words (quotedPhrase).
 const quotedAt = (haystack, { start, end }, shown) => {
   for (const match of haystack.matchAll(POINT)) {
-    if (match.index <= start && end <= match.index + match[0].length) return quotedWhole(shown, match[0]);
+    if (match.index <= start && end <= match.index + match[0].length && quotedWhole(shown, match[0])) return true;
   }
   const expression = expressionAround(haystack, start, end);
-  if (!/[a-z]/i.test(expression) || !MATHEMATICS.test(expression)) return false;
-  return quotedWhole(shown, expression);
+  if (/[a-z]/i.test(expression) && MATHEMATICS.test(expression) && quotedWhole(shown, expression)) return true;
+  return quotedPhrase(haystack, { start, end }, shown);
 };
 
 /*

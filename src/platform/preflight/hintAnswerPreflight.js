@@ -21,7 +21,10 @@
  * states an answer, silently: the student gets the next hint, the author was
  * never told. auditAssignmentHiddenHints lists every teacher-written hint the
  * guard drops, with its reason, on the activities that offer hints at all (a
- * DOL, quiz or test offers none, so nothing is listed there).
+ * DOL, quiz or test offers none, so nothing is listed there). Each line names
+ * the question (its number and id), the hint (its number and text) and the
+ * answer it names, and validate:authoring-v5 prints the same lines for an
+ * author's file, beside its PASS: a warning, never an error.
  *
  * ADVISORY, like attemptFeedbackPreflight.js: any warning in the readiness
  * diagnostics turns an assignment "Needs Review" and hides it from students,
@@ -86,6 +89,9 @@ export const auditAssignmentHintAnswers = (questions = [], { deliveredOnly = tru
 };
 
 const offersHints = (question) => getEffectiveActivityPolicy(question?.activityRole)?.hintsAllowed === true;
+// "Question 7", and its id where it has one ("Question 7 (tg-u3-q2)"), so an
+// author editing the JSON finds it (validate:authoring-v5 prints these).
+const questionLabel = (question, index) => `Question ${index + 1}${clean(question?.questionId) ? ` (${clean(question.questionId)})` : ''}`;
 const excerpt = (value) => (value.length > 90 ? `${value.slice(0, 87).trimEnd()}…` : value);
 
 export const auditAssignmentHiddenHints = (questions = [], { deliveredOnly = true } = {}) => {
@@ -99,7 +105,7 @@ export const auditAssignmentHiddenHints = (questions = [], { deliveredOnly = tru
       const advice = hint.repeat
         ? 'Remove it or write a different next step.'
         : 'A hint that states an answer is dropped. If the number only comes from the problem, write the expression the way the problem does (“3x − 8”), or name it without its value (“the number in front of x”).';
-      warnings.push(`Question ${index + 1}, hint ${hintIndex + 1} (“${excerpt(hint.text)}”) is never shown to students: ${hint.reason}. ${advice}`);
+      warnings.push(`${questionLabel(question, index)}, hint ${hintIndex + 1} (“${excerpt(hint.text)}”) is never shown to students: ${hint.reason}. ${advice}`);
     });
   });
   return { warnings };
