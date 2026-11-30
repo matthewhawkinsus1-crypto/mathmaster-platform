@@ -146,6 +146,10 @@ const toolChecks = [
   // src/tools/relationMapping/RelationMapping.jsx
   ['No arrows drawn yet.', 'Todavía no has dibujado flechas.'],
   ['Choose a value on the left, then the value on the right it maps to.', 'Elige un valor a la izquierda y luego el valor de la derecha al que corresponde.'],
+  // src/tools/sequenceExplorer/fullBridgeFeedback.js: the right family, a wrong common difference or ratio
+  ['Check the common difference: subtract a term from the term after it.', 'Revisa la diferencia común: resta un término del término que le sigue.'],
+  ['Check the common ratio: divide a term by the term before it.', 'Revisa la razón común: divide un término entre el término anterior.'],
+  ['It is the same for every pair.', 'Es la misma para cada par.'],
 ];
 
 // --- Generic hints (src/platform/supports/hints/questionHints.js) -----------

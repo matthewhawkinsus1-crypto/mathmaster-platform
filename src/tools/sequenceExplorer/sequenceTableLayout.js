@@ -43,3 +43,18 @@ export const sequenceTableWidth = (count) => TABLE_LABEL_COLUMN + Math.max(0, Ma
  * and its panel's padding, and never less than the usual column.
  */
 export const sequenceTableColumn = (count) => Math.max(COLUMN_FLOOR, sequenceTableWidth(count) + PANEL_PADDING);
+
+/*
+ * ON A PHONE THE TABLE STANDS UP (Thanksgiving packet tool check, 2026-11-21:
+ * at 390px the table showed terms 1 to 4 and the box for term 5 sat off the
+ * right side, behind a sideways scroll with nothing to show it was there).
+ * Where the screen is narrower than the row of boxes needs, the table is drawn
+ * as two columns, n and the term, one row per term, so every box is on screen.
+ */
+/** Page gutters around the panel on a phone (both sides). */
+export const PAGE_GUTTERS = 48;
+/** Whether the table is drawn as two columns (one row per term) at this viewport width. */
+export const sequenceTableStacks = (count, viewportWidth) => (
+  Number.isFinite(viewportWidth) && viewportWidth > 0
+    && viewportWidth < sequenceTableWidth(count) + PANEL_PADDING + PAGE_GUTTERS
+);
