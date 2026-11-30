@@ -121,7 +121,12 @@ test('a student\'s words name the days, the amount and the last day their other 
 });
 
 test('an accommodation\'s later deadline is the last day named, never the earlier extension', () => {
-  const supported = { ...lesson4, studentOverrides: { s1: { ...held['lesson-4'], supportFinalAt: '2026-11-26T05:59:00.000Z' } } };
+  // Middays: the sentence is in the device's own zone, as the card's date is,
+  // so the days must be the same wherever this runs (CI is UTC).
+  const supported = {
+    ...lesson4, dueAt: '2026-11-16T18:00:00.000Z', lateDueAt: '2026-11-16T18:00:00.000Z',
+    studentOverrides: { s1: { ...held['lesson-4'], supportFinalAt: '2026-11-25T18:00:00.000Z' } },
+  };
   const words = extensionWordsFor({ studentId: 's1', reasons: reasons(), assignments: [supported], byAssignmentId: held });
   assert.match(words['lesson-4'].when, /Wed, Nov 25 \(it was Mon, Nov 16\)/);
 });
