@@ -47,6 +47,10 @@ import {
   normalizeTeamsTargets,
   teamsRosterIndex,
   teamsSyncStep as runTeamsSyncStep,
+  normalizeTeamsSelectionRequest,
+  parseTeamsMirror,
+  serializeTeamsMirror,
+  teamsSelectionState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
   ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION,
@@ -873,6 +877,7 @@ const handlers = {
       matches: state.matches || {},
       matchesReviewedAt: state.matchesReviewedAt || null,
       columnMap: state.columnMap || {},
+      selection: teamsSelectionState(state.selection),
       batchLeasedUntil: state.issued?.leaseUntil ? new Date(Number(state.issued.leaseUntil)).toISOString() : null,
     };
   },
@@ -884,15 +889,36 @@ const handlers = {
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, matches, matchesReviewedAt });
     return { classId: cls, matches, matchesReviewedAt };
   },
+  setTeamsSyncSelection: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    const selection = { ...teamsSyncHarnessInput(() => normalizeTeamsSelectionRequest(data, cls)), at: new Date().toISOString() };
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, selection });
+    return { classId: cls, selection: teamsSelectionState(selection) };
+  },
+  getTeamsSyncMirror: ({ classId } = {}) => {
+    const cls = requireClassTeacher(classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    return {
+      classId: cls,
+      selection: teamsSelectionState(state.selection),
+      sections: (state.sections || []).map(({ sectionRef }) => {
+        const stored = state.mirror?.[sectionRef] || null;
+        return { sectionRef, readAt: stored?.readAt || null, preview: stored?.preview === true, tooLarge: false, mirror: stored ? parseTeamsMirror(stored.mirror) : null };
+      }),
+    };
+  },
   teamsSyncStep: ({ classId, runnerId, readbacks, outcomes, dryRun } = {}) => {
     const cls = requireClassTeacher(classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     const result = teamsSyncHarnessInput(() => runTeamsSyncStep({
       classState: state, targets: state.targets || [], ledger: state.ledger || {}, readbacks, outcomes, runnerId, now: Date.now(), dryRun: dryRun === true,
     }));
-    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
+    // The gradebook mirror, as the callable keeps it: one per section.
+    const mirrorDocs = result.mirror ? { mirror: Object.fromEntries(Object.entries(result.mirror).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, mirror: serializeTeamsMirror(value) || '' }])) } : {};
+    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
     // A preview keeps only what TEAMS showed, as the callable does.
-    else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
+    else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
     return result.response;
   },
   listGradeTransferState: ({ classIds = [] } = {}) => ({
