@@ -41,6 +41,6 @@ export default function useMyExtensionReasons({ studentId, controls, assignments
   // is never shown the last one's absences.
   return useMemo(() => {
     if (!loaded || loaded.owner !== owner || !signature) return NONE;
-    return loaded.wordsFor({ reasons: loaded.reasons, assignments, byAssignmentId: controls?.byAssignmentId });
+    return loaded.wordsFor({ studentId: owner, reasons: loaded.reasons, assignments, byAssignmentId: controls?.byAssignmentId });
   }, [loaded, owner, signature, assignments, controls]);
 }
