@@ -14,10 +14,11 @@
 //   - students who keep coming back are listed for the principal, with every
 //     date and time and how their family has been contacted.
 //
-// The district form asks only for Student ID, First Name and the violation
-// category. The tracker keeps more: the exact time, the class period, and a
-// detail for ID and dress code violations. Those stay in MathMaster (the form
-// is not being changed); "First Name" carries "First Last".
+// The district form asks for Student ID, First Name, Last Name, Class Period
+// ("1st period" … "8th period") and the violation category (Last Name and
+// Class Period were added to it by 2026-11-30). The tracker keeps more: the
+// exact time and a detail for ID and dress code violations. Those stay in
+// MathMaster.
 
 import { resolvePeriodWindow } from './classSchedule.mjs';
 import { zonedDateKey, zonedTimeOnDate } from './instructionalCalendar.mjs';
@@ -203,11 +204,23 @@ export const DISTRICT_VIOLATION_FORM = Object.freeze({
   title: 'Campus Violation Tracker',
   fields: Object.freeze({
     studentId: Object.freeze({ title: 'Student ID', entry: '53561676' }),
-    name: Object.freeze({ title: 'First Name', entry: '1778257346' }),
+    firstName: Object.freeze({ title: 'First Name', entry: '1778257346' }),
+    lastName: Object.freeze({ title: 'Last Name', entry: '516660125' }),
+    classPeriod: Object.freeze({ title: 'Class Period', entry: '601474741' }),
     violations: Object.freeze({ title: 'Violation Assigned', entry: '420745546' }),
   }),
   options: Object.freeze(['Dress Code', 'Tardy', 'ID Violation', 'Electronic Device Collected']),
+  periodOptions: Object.freeze(['1st period', '2nd period', '3rd period', '4th period', '5th period', '6th period', '7th period', '8th period']),
 });
+
+/**
+ * The form's Class Period answer for a MathMaster class period ("Period 5" ->
+ * "5th period"), or '' when the class has no period 1-8 on file.
+ */
+export const districtFormPeriod = (classPeriod, form = DISTRICT_VIOLATION_FORM) => {
+  const number = /^\s*period\s*([1-8])\s*$/i.exec(text(classPeriod))?.[1];
+  return number ? form.periodOptions[Number(number) - 1] : '';
+};
 export const districtFormViewUrl = (form = DISTRICT_VIOLATION_FORM) => `https://docs.google.com/forms/d/e/${form.formId}/viewform`;
 export const districtFormResponseUrl = (form = DISTRICT_VIOLATION_FORM) => `https://docs.google.com/forms/d/e/${form.formId}/formResponse`;
 
@@ -259,10 +272,9 @@ export const checkDistrictForm = (definition, form = DISTRICT_VIOLATION_FORM) =>
       continue;
     }
     entries[key] = found[0].entry;
-    if (key === 'violations') {
-      const missing = form.options.filter((option) => !found[0].options.includes(option));
-      if (missing.length) problems.push(`The district form no longer offers: ${missing.join(', ')}.`);
-    }
+    const offered = { violations: form.options, classPeriod: form.periodOptions }[key];
+    const missing = (offered || []).filter((option) => !found[0].options.includes(option));
+    if (missing.length) problems.push(`The district form no longer offers: ${missing.join(', ')}.`);
   }
   const known = new Set(Object.values(form.fields).map((field) => field.title.toLowerCase()));
   definition.questions
@@ -271,7 +283,7 @@ export const checkDistrictForm = (definition, form = DISTRICT_VIOLATION_FORM) =>
   return problems.length ? { ok: false, problems } : { ok: true, entries };
 };
 
-/** "First Last" for the form's First Name field, from MathMaster's name record. */
+/** "First Last", from MathMaster's name record (family messages, the teacher's screens). */
 export const formStudentName = (student = {}) => {
   const identity = resolveStudentIdentity(student);
   const parts = studentNamePartsFromIdentity(identity);
@@ -281,8 +293,10 @@ export const formStudentName = (student = {}) => {
 /**
  * Pending incidents as form responses: one per student per class per day,
  * checking every category that student had there, in the form's own order.
- * A student without a valid district ID cannot be submitted (the form's
- * Student ID would be wrong) and is returned in `blocked`.
+ * The form requires every answer, and a wrong one would land on the
+ * district's record, so nothing is guessed: a student without a valid
+ * district ID or without a first and last name, or a class without a period
+ * 1-8, waits in `blocked` and goes through once it is on file.
  */
 export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map() } = {}) => {
   const groups = new Map();
@@ -297,10 +311,18 @@ export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map(
   for (const group of groups.values()) {
     const student = studentsById.get(group.studentId) || {};
     const sisStudentId = effectiveDistrictStudentId({ id: group.studentId, ...student });
-    const name = formStudentName({ id: group.studentId, ...student });
+    const { firstName, lastName } = studentNamePartsFromIdentity(resolveStudentIdentity({ id: group.studentId, ...student }));
+    // The period the class had when the violation was recorded (the earliest tap's).
+    const earliest = group.incidents.slice().sort((a, b) => Number(a.occurredAtMs) - Number(b.occurredAtMs));
+    const classPeriod = districtFormPeriod(earliest.map((incident) => text(incident.classPeriod)).find(Boolean));
     const ids = group.incidents.map((incident) => incident.id);
-    if (!isValidDistrictStudentId(sisStudentId) || !name) {
-      blocked.push({ ...group, incidentIds: ids, reason: !name ? 'No student name on file' : 'Missing or invalid district student ID' });
+    const reason = !isValidDistrictStudentId(sisStudentId) ? 'Missing or invalid district student ID'
+      : !firstName && !lastName ? 'No student name on file'
+        : !firstName || !lastName ? 'No first and last name on file'
+          : !classPeriod ? 'No class period (1-8) on file for this class'
+            : '';
+    if (reason) {
+      blocked.push({ ...group, incidentIds: ids, reason });
       continue;
     }
     const categories = new Set(group.incidents.map((incident) => violationType(incident.type)?.formOption).filter(Boolean));
@@ -310,7 +332,9 @@ export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map(
       dateKey: group.dateKey,
       studentId: group.studentId,
       sisStudentId,
-      name,
+      firstName,
+      lastName,
+      classPeriod,
       options: DISTRICT_VIOLATION_FORM.options.filter((option) => categories.has(option)),
       incidentIds: ids,
       firstOccurredAtMs: Math.min(...group.incidents.map((incident) => Number(incident.occurredAtMs))),
@@ -321,10 +345,12 @@ export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map(
 };
 
 /** The POST body for one response: the form's own fields, one value per checked box. */
-export const formResponseBody = ({ entries, sisStudentId, name, options }) => {
+export const formResponseBody = ({ entries, sisStudentId, firstName, lastName, classPeriod, options }) => {
   const body = new URLSearchParams();
   body.append(`entry.${entries.studentId}`, text(sisStudentId));
-  body.append(`entry.${entries.name}`, text(name));
+  body.append(`entry.${entries.firstName}`, text(firstName));
+  body.append(`entry.${entries.lastName}`, text(lastName));
+  body.append(`entry.${entries.classPeriod}`, text(classPeriod));
   (options || []).forEach((option) => body.append(`entry.${entries.violations}`, option));
   body.append('fvv', '1');
   body.append('pageHistory', '0');

@@ -14,6 +14,7 @@ import {
   checkDistrictForm,
   classifyFormReply,
   disciplineDateKey,
+  districtFormPeriod,
   formResponseBody,
   formStudentName,
   normalizeViolationInput,
@@ -70,19 +71,25 @@ test('the catalog: four violations, one per district form checkbox, with ID and 
 test('the live district form is read and checked before anything is sent to it', () => {
   const definition = parseGoogleFormDefinition(FORM_PAGE);
   assert.equal(definition.title, 'Campus Violation Tracker');
-  assert.deepEqual(checkDistrictForm(definition), { ok: true, entries: { studentId: '53561676', name: '1778257346', violations: '420745546' } });
+  const ENTRIES = { studentId: '53561676', firstName: '1778257346', lastName: '516660125', classPeriod: '601474741', violations: '420745546' };
+  assert.deepEqual(checkDistrictForm(definition), { ok: true, entries: ENTRIES });
 
   const edited = (change) => {
     const copy = structuredClone(definition);
     change(copy);
     return checkDistrictForm(copy);
   };
-  assert.match(edited((form) => { form.questions[1].title = 'Student Name'; }).problems[0], /no "First Name" question/);
-  assert.match(edited((form) => { form.questions[2].options.pop(); }).problems[0], /no longer offers: Electronic Device Collected/);
+  const question = (form, title) => form.questions.find((entry) => entry.title.trim() === title);
+  assert.match(edited((form) => { question(form, 'First Name').title = 'Student Name'; }).problems[0], /no "First Name" question/);
+  assert.match(edited((form) => { question(form, 'Violation Assigned').options.pop(); }).problems[0], /no longer offers: Electronic Device Collected/);
+  assert.match(edited((form) => { question(form, 'Class Period').options.pop(); }).problems[0], /no longer offers: 8th period/);
   assert.match(edited((form) => { form.questions.push({ title: 'Location', entry: '9', required: true, options: [] }); }).problems[0], /new required question: "Location"/);
+  // The form as it was on 2026-11-27 (no Last Name or Class Period) is not the form any more.
+  const before = edited((form) => { form.questions = form.questions.filter((entry) => !['Last Name', 'Class Period'].includes(entry.title)); });
+  assert.deepEqual(before.problems, ['The district form has no "Last Name" question.', 'The district form has no "Class Period" question.']);
   // Questions found by title: a re-ordered form still works, with the live ids.
   const moved = edited((form) => { form.questions.reverse(); form.questions[0].entry = '777'; });
-  assert.deepEqual(moved, { ok: true, entries: { studentId: '53561676', name: '1778257346', violations: '777' } });
+  assert.deepEqual(moved, { ok: true, entries: { ...ENTRIES, violations: '777' } });
   assert.equal(parseGoogleFormDefinition('<html>Sign in to continue</html>'), null);
   assert.equal(checkDistrictForm(null).ok, false);
 });
@@ -102,17 +109,44 @@ test('one response per student per class per day, every category they had, in th
     ],
   });
   const ada = submissions.find((entry) => entry.key === 'alg1-p1|2026-11-30|u-ada');
-  assert.deepEqual([ada.sisStudentId, ada.name, ada.options, ada.incidentIds.length], ['1500101', 'Ada Lovelace', ['Tardy', 'ID Violation'], 2]);
-  assert.deepEqual(submissions.find((entry) => entry.studentId === 'u-ben').name, 'Ben Ortiz', 'a "Last, First" name reads First Last');
+  assert.deepEqual([ada.sisStudentId, ada.firstName, ada.lastName, ada.classPeriod, ada.options, ada.incidentIds.length], ['1500101', 'Ada', 'Lovelace', '1st period', ['Tardy', 'ID Violation'], 2]);
+  const ben = submissions.find((entry) => entry.studentId === 'u-ben');
+  assert.deepEqual([ben.firstName, ben.lastName], ['Ben', 'Ortiz'], 'a "Last, First" name is split the right way round');
   assert.deepEqual(submissions.find((entry) => entry.studentId === '1500103').sisStudentId, '1500103');
-  assert.ok(submissions.some((entry) => entry.key === 'alg1-p5|2026-11-30|u-ada'), 'each class is its own response');
+  assert.equal(submissions.find((entry) => entry.key === 'alg1-p5|2026-11-30|u-ada').classPeriod, '5th period', 'each class is its own response, with its own period');
   assert.deepEqual(blocked.map((entry) => [entry.studentId, entry.reason]), [['u-dee', 'Missing or invalid district student ID']]);
   assert.equal(formStudentName({ id: 'x', firstName: 'Ada', lastName: 'Lovelace' }), 'Ada Lovelace');
 });
 
+test('the form requires every answer, so a missing last name or class period waits instead of being guessed', () => {
+  const studentsById = new Map([...students, ['u-one', { displayName: 'Prince', sisStudentId: '1500105' }]]);
+  const { submissions, blocked } = pendingFormSubmissions({
+    studentsById,
+    incidents: [
+      incident({ studentId: 'u-one' }),
+      incident({ classId: 'advisory', classPeriod: '', studentId: 'u-ben' }),
+      incident({ classId: 'lunch', classPeriod: 'Advisory', studentId: 'u-ben' }),
+      // A period changed during the day: the earliest tap's period is the one on record.
+      incident({ classId: 'alg1-p7', classPeriod: 'Period 8', occurredAtMs: at('14:20') }),
+      incident({ classId: 'alg1-p7', classPeriod: 'Period 7', occurredAtMs: at('13:50') }),
+    ],
+  });
+  assert.deepEqual(blocked.map((entry) => [entry.key, entry.reason]), [
+    ['alg1-p1|2026-11-30|u-one', 'No first and last name on file'],
+    ['advisory|2026-11-30|u-ben', 'No class period (1-8) on file for this class'],
+    ['lunch|2026-11-30|u-ben', 'No class period (1-8) on file for this class'],
+  ]);
+  assert.deepEqual(submissions.map((entry) => [entry.key, entry.classPeriod]), [['alg1-p7|2026-11-30|u-ada', '7th period']]);
+  assert.deepEqual(['Period 1', 'Period 8', 'period 3', ' Period 2 ', 'Period 9', 'Period 0', '', 'Advisory', '5'].map((period) => districtFormPeriod(period)),
+    ['1st period', '8th period', '3rd period', '2nd period', '', '', '', '', '']);
+});
+
 test('the response body is exactly the form\'s fields, one value per checked box', () => {
-  const body = formResponseBody({ entries: { studentId: '53561676', name: '1778257346', violations: '420745546' }, sisStudentId: '1500101', name: 'Ada Lovelace', options: ['Tardy', 'ID Violation'] });
-  assert.equal(body, 'entry.53561676=1500101&entry.1778257346=Ada+Lovelace&entry.420745546=Tardy&entry.420745546=ID+Violation&fvv=1&pageHistory=0');
+  const body = formResponseBody({
+    entries: { studentId: '53561676', firstName: '1778257346', lastName: '516660125', classPeriod: '601474741', violations: '420745546' },
+    sisStudentId: '1500101', firstName: 'Ada', lastName: 'Lovelace', classPeriod: '1st period', options: ['Tardy', 'ID Violation'],
+  });
+  assert.equal(body, 'entry.53561676=1500101&entry.1778257346=Ada&entry.516660125=Lovelace&entry.601474741=1st+period&entry.420745546=Tardy&entry.420745546=ID+Violation&fvv=1&pageHistory=0');
 });
 
 test('a reply that never came is never sent again on its own: it could double a student\'s record', () => {
