@@ -280,6 +280,9 @@ export const CI_AREAS = {
     // student emulator, the scenarios it appends, the lesson it imports, and
     // the dev server's config (one mathjs for browser and server grading).
     'tests/browser/algebra2RadicalStepAlgebra*',
+    // The Radical Workshop's driver, its page, and the example items it imports.
+    'tests/browser/radicalWorkshop*',
+    'tests/platform/fixtures/radicalWorkshopItems.json',
     'tests/browser/radicalStepAlgebraDriver.mjs',
     'tests/browser/fixtures/radicalStepAlgebraScenarios.json',
     'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',

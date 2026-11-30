@@ -63,7 +63,7 @@ const slotStyle = {
   background: 'var(--mm-surface)',
   color: 'var(--mm-text)',
 };
-const smallSlotStyle = { ...slotStyle, width: '3.6em', textAlign: 'center' };
+const smallSlotStyle = { ...slotStyle, width: '3.2em', padding: '8px 4px', textAlign: 'center' };
 const rowStyle = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, rowGap: 10 };
 const symbolStyle = { fontSize: 'calc(24 * var(--mm-px))', fontWeight: 700, lineHeight: 1 };
 const noteStyle = { margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.45 };
@@ -105,13 +105,25 @@ function Slot({ label, value, onChange, small = false, hint = null }) {
   );
 }
 
-/** A radical sign drawn around its slot: the index (if any) sits in the notch. */
+/**
+ * A radical sign drawn around its slot: a hook that stretches to the slot's
+ * height, a bar over the radicand, and the index (if any) in the notch. Drawn,
+ * not typed: a √ glyph does not grow with a 44-px box.
+ */
 function RootSign({ index, children, indexSlot = null }) {
+  const shownIndex = indexSlot || (Number(index) === 2 ? null : (
+    <span aria-hidden="true" style={{ fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800, alignSelf: 'flex-start', marginRight: -6 }}>{index}</span>
+  ));
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 2 }}>
-      {indexSlot || (Number(index) === 2 ? null : <span aria-hidden="true" style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, marginBottom: 20 }}>{index}</span>)}
-      <span aria-hidden="true" style={{ ...symbolStyle, fontSize: 'calc(30 * var(--mm-px))' }}>√</span>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderTop: '2px solid var(--mm-text)', paddingTop: 4 }}>{children}</span>
+    <span style={{ display: 'inline-flex', alignItems: 'stretch' }}>
+      {shownIndex ? <span style={{ display: 'inline-flex', alignItems: 'flex-start', marginRight: 2 }}>{shownIndex}</span> : null}
+      {/* The hook takes the radicand's height: positioned in a box the row stretches, so its own viewBox never sizes the row. */}
+      <span aria-hidden="true" style={{ position: 'relative', width: 18, flex: '0 0 18px' }}>
+        <svg focusable="false" viewBox="0 0 20 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', color: 'var(--mm-text)', overflow: 'visible' }}>
+          <path d="M1 62 L6 56 L12 98 L20 0" fill="none" stroke="currentColor" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderTop: '2.2px solid var(--mm-text)', padding: '6px 4px 2px' }}>{children}</span>
     </span>
   );
 }
@@ -201,7 +213,7 @@ export default function RadicalWorkshop({ questionData = {}, onAction }) {
 function Given({ title, latex }) {
   return (
     <Panel title={title}>
-      <div aria-label={spokenMathValue(latex)} role="img" style={{ display: 'flex', justifyContent: 'center', fontSize: 'calc(24 * var(--mm-px))', padding: '4px 0' }}>
+      <div data-radical-given="" aria-label={spokenMathValue(latex)} role="img" style={{ display: 'flex', justifyContent: 'center', fontSize: 'calc(24 * var(--mm-px))', padding: '4px 0' }}>
         <MathText>{`$${latex}$`}</MathText>
       </div>
     </Panel>
@@ -372,7 +384,8 @@ function ToRadical({ questionData, model, onAction }) {
   const indexSlot = <Slot small label="Index of the root" value={index} onChange={edit(setIndex)} />;
   const powerSlot = <Slot small label="Power" value={power} onChange={edit(setPower)} />;
   const baseSlot = <Slot small label="Base" value={base} onChange={edit(setBase)} />;
-  const sup = (child) => <span style={{ alignSelf: 'flex-start' }}>{child}</span>;
+  // A power and an index sit raised, as they are written; the row keeps room for them (paddingTop).
+  const sup = (child) => <span style={{ alignSelf: 'flex-start', position: 'relative', top: -18 }}>{child}</span>;
   return (
     <>
       <TaskCard
@@ -390,7 +403,7 @@ function ToRadical({ questionData, model, onAction }) {
           ))}
         </div>
         {placement ? (
-          <div style={rowStyle} role="group" aria-label="The radical form">
+          <div style={{ ...rowStyle, paddingTop: 18 }} role="group" aria-label="The radical form">
             <MathText>{`$${model.givenLatex} =$`}</MathText>
             {askCoefficient ? <Slot small label="Coefficient" value={coefficient} onChange={edit(setCoefficient)} /> : null}
             {placement === 'inside' ? (
