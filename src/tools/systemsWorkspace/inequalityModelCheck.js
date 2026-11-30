@@ -22,8 +22,14 @@
  * (modelingEntryCorrect): never a second one. Grading is not changed.
  *
  * WHAT A WRONG ROW IS TOLD, in the item's own words where it has them:
- *   - the right line with the wrong symbol: what the situation's phrase means,
- *     and the symbol — “At least 20 points” means 20 points or more: ≥.
+ *   - the right line with the wrong symbol, the first time: a question that
+ *     sends the student back to the phrase, never the symbol — Read the phrase
+ *     again: does “at least” let the total equal 20, and which way does it
+ *     point? Naming the symbol after one miss gave the item away (Thanksgiving
+ *     packet check, 2026-11-21: `tg-u10-q4`, `tg-u10-h1`).
+ *   - the same row wrong a second time, or a question with no try left: what
+ *     the phrase means, and the symbol — “At least 20 points” means 20 points
+ *     or more: ≥.
  *   - anything else: that it does not match the situation yet; a second miss
  *     says whether the coefficients or the constant is off. Never the numbers.
  *
@@ -94,15 +100,22 @@ export const diagnoseModelRows = ({ entries = [], expectedConstraints = [], rowC
  * constraint's own symbol; otherwise the amount is named as the prompt writes
  * it ("800 pounds", "$50") without a quote it does not contain.
  */
-const PHRASES = Object.freeze([
-  // Longest first: "no more than 20" is not "more than 20".
-  ['no more than', '<='], ['not more than', '<='], ['no greater than', '<='], ['a maximum of', '<='], ['at most', '<='], ['up to', '<='],
-  ['no less than', '>='], ['not less than', '>='], ['no fewer than', '>='], ['a minimum of', '>='], ['at least', '>='],
-  ['more than', '>'], ['greater than', '>'],
-  ['less than', '<'], ['fewer than', '<'],
+export const STORY_PHRASES = Object.freeze([
+  // Longest first: "no more than 20" is not "more than 20", and "does not
+  // exceed 20" is not "exceed 20". Each one's Spanish is in the translation
+  // pack (packs/esSupport.js STORY_PHRASES_ES), for the lines below.
+  ['no more than', '<='], ['not more than', '<='], ['no greater than', '<='], ['not greater than', '<='],
+  ['a maximum of', '<='], ['maximum of', '<='], ['at most', '<='], ['up to', '<='],
+  ['does not exceed', '<='], ['not to exceed', '<='], ['not exceed', '<='],
+  ['no less than', '>='], ['not less than', '>='], ['no fewer than', '>='], ['not fewer than', '>='],
+  ['a minimum of', '>='], ['minimum of', '>='], ['at least', '>='],
+  ['more than', '>'], ['greater than', '>'], ['exceeds', '>'], ['exceed', '>'], ['above', '>'], ['over', '>'],
+  ['less than', '<'], ['fewer than', '<'], ['below', '<'], ['under', '<'],
 ]);
+const PHRASES = STORY_PHRASES;
 const PHRASE_RELATION = Object.freeze(Object.fromEntries(PHRASES));
-const NUMBER = '(\\$)?(\\d[\\d,]*(?:\\.\\d+)?)';
+// A thousands comma only between groups of three: "$30, or" ends at 30.
+const NUMBER = '(\\$)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)';
 const PHRASE_PATTERN = new RegExp(`\\b(${PHRASES.map(([words]) => words.replace(/ /g, '\\s+')).join('|')})\\s+${NUMBER}`, 'gi');
 const AMOUNT_PATTERN = new RegExp(`(?<![\\w.])${NUMBER}`, 'g');
 // A unit after the number is a plain plural word: points, pounds, hours, minutes.
@@ -184,23 +197,47 @@ const situationSubject = (question, expected) => {
   return `${xTerm}${linearTerm(B, second.symbol, !xTerm)}`.trim();
 };
 
+/*
+ * THE FIRST WRONG SYMBOL IS ASKED ABOUT, NOT ANSWERED. The question sends the
+ * student back to the situation's words and asks the two things a symbol
+ * says — whether the amount itself is allowed, and which way it goes — the
+ * same two whichever symbol was chosen and whichever is right, so it gives
+ * neither away. The amount is said without its unit ("$10", "20"), so one
+ * Spanish line serves every item (packs/esSupport.js).
+ */
+const bareAmount = (amount) => String(amount).replace(/\s+[a-z]+$/, '');
+export const symbolNudge = ({ question = {}, expected = {}, switched = false, label = '' } = {}) => {
+  const { phrase, amount } = situationWords(question, expected);
+  const subject = situationSubject(question, expected);
+  const bare = bareAmount(amount);
+  const asked = phrase
+    ? `Read the phrase again: does “${phrase.slice(0, phrase.length - amount.length).trim().toLowerCase()}” let ${subject} equal ${bare}, and which way does it point?`
+    : `Read the situation again: can ${subject} equal ${bare}, and must it be more or less than ${bare}?`;
+  return `${label}${asked}${switched ? ' Your row has every sign switched, so its symbol turns round too.' : ''}`;
+};
+
 /**
  * The line a wrong row is given. `diagnosis` is diagnoseModelRows' entry for
  * it, `row` the student's row, `expected` the constraint it was compared
  * with, `misses` how many times this row has been sent wrong, `label`
- * "Constraint 2: " in a system and '' for one constraint.
+ * "Constraint 2: " in a system and '' for one constraint. `finalTry` is true
+ * where the question allows no more tries (it is closed): the student cannot
+ * use a question any more, so the line says what the symbol is.
  */
-export const modelRowMessage = ({ diagnosis, row = {}, question = {}, expected = {}, misses = 1, label = '' } = {}) => {
+export const modelRowMessage = ({ diagnosis, row = {}, question = {}, expected = {}, misses = 1, label = '', finalTry = false } = {}) => {
   if (!diagnosis) return null;
   if (diagnosis.kind === 'relation') {
     const { relation: situationRelation } = situationConstraint(expected);
+    // A row with every sign switched needs the situation's symbol turned round.
+    const switched = diagnosis.relation !== situationRelation;
+    // Named only on a repeat, or where no try is left (a graduated nudge).
+    if (misses < 2 && !finalTry) return symbolNudge({ question, expected, switched, label });
     const { phrase, amount } = situationWords(question, expected);
     // ">" for "at least": the direction was right, the boundary is in.
     const boundaryOnly = sameDirection(row?.relation, diagnosis.relation) && inclusive(row?.relation) !== inclusive(diagnosis.relation);
     const meaning = `${MEANING[situationRelation](amount)}${boundaryOnly && inclusive(situationRelation) ? `, so exactly ${amount} counts too` : ''}`;
     const said = phrase ? `“${phrase}” means ${meaning}` : `In this situation ${situationSubject(question, expected)} must be ${meaning}`;
-    // A row with every sign switched needs the situation's symbol turned round.
-    return diagnosis.relation === situationRelation
+    return !switched
       ? `${label}${said}: ${displayRelation(diagnosis.relation)}.`
       : `${label}${said}. Your row has every sign switched, so it needs ${displayRelation(diagnosis.relation)}.`;
   }

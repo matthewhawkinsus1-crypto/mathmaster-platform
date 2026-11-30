@@ -159,7 +159,8 @@ const panels = executableSource(componentSource('src/tools/systemsWorkspace/Ineq
 
 test('the student-build screen feeds the gate the runtime policy and the work as it stands', () => {
   assert.match(mode, /import \{[^}]*\buseToolRuntimeContext\b[^}]*\} from '\.\.\/shared\/ToolRuntimeContext';/);
-  assert.match(mode, /\n\s*const \{ showImmediateFeedback \} = useToolRuntimeContext\(\);/);
+  // The policy is read from the host's runtime (other fields may be read beside it).
+  assert.match(mode, /\n\s*const \{ showImmediateFeedback(?:, \w+)* \} = useToolRuntimeContext\(\);/);
   const gate = region(mode, 'const buildGate = resolveInequalityBuildGate({', '});', 'build gate');
   for (const field of ['showImmediateFeedback', 'buildConfig', 'build', 'constraintCount', 'rewriteVerified', 'stepCorrect', 'stepFinished']) {
     assert.match(gate, new RegExp(`\\n\\s*${field},`), field);

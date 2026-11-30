@@ -58,6 +58,9 @@ export const ONE_CONSTRAINT_WORDS = Object.freeze({
   'Write each constraint, then graph them.': 'Write the inequality, then graph it.',
   'write each constraint.': 'write the inequality.',
   'Graph these constraints': 'Graph this inequality',
+  // The buttons that go back to a step (inequalityBuildFlow.js STEP_OBJECTS).
+  'the constraints': 'the inequality',
+  'the combined region': 'the region check',
   'Every constraint needs both coefficients, a relation and a constant.': 'The inequality needs both coefficients, a relation and a constant.',
   'Edit constraints': 'Edit the inequality',
   // The graph's name, which the browser drivers find it by.

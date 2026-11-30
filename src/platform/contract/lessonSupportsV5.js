@@ -55,7 +55,12 @@ const quotedList = (values) => {
   return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
 };
 
-export const LESSON_SUPPORT_KEYS = Object.freeze(['referenceCards', 'examples']);
+export const LESSON_SUPPORT_KEYS = Object.freeze(['referenceCards', 'examples', 'lineReadout']);
+// Graphing's "Your line: y = …" readout for the whole assignment: "hidden"
+// switches it off on every graphing item; "auto" (the default) leaves each
+// item to its own `lineReadout` and the tool's rule (tools/graphing2/
+// lineReadoutPolicy.js LINE_READOUT_VALUES; a test holds the two equal).
+export const LINE_READOUT_SETTINGS = Object.freeze(['auto', 'hidden']);
 export const REFERENCE_CARD_KEYS = Object.freeze(['id', 'skill', 'sections']);
 export const LESSON_EXAMPLE_SOURCES = Object.freeze(['builtIn', 'authored', 'generated']);
 export const LESSON_EXAMPLE_KEYS = Object.freeze([
@@ -455,8 +460,11 @@ export const validateLessonSupportsV5 = (input = {}) => {
       errors.push('lessonSupports must be an object: { "referenceCards": [...], "examples": [...] }.');
     } else {
       unknownKeys(supports, LESSON_SUPPORT_KEYS).forEach((key) => {
-        errors.push(`lessonSupports.${key} is not a lesson support. Use referenceCards or examples.`);
+        errors.push(`lessonSupports.${key} is not a lesson support. Use referenceCards, examples or lineReadout.`);
       });
+      if (supports.lineReadout !== undefined && !LINE_READOUT_SETTINGS.includes(supports.lineReadout)) {
+        errors.push(`lessonSupports.lineReadout ${shown(supports.lineReadout)} is not a setting. Use ${quotedList(LINE_READOUT_SETTINGS)}: "hidden" hides Graphing's "Your line: y = …" on every graphing question of the assignment.`);
+      }
       if (supports.referenceCards !== undefined) validateReferenceCards(supports.referenceCards, sections, errors);
       if (supports.examples !== undefined) examples = validateExamples(supports.examples, sections, errors);
     }

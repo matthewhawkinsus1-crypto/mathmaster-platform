@@ -118,7 +118,8 @@ compile exactly as before.
 
 | Field | Where | Shape |
 |---|---|---|
-| `lessonSupports` | the top level of the file, beside `sections` (not inside `assignment`) | `{ "referenceCards": [...], "examples": [...] }` |
+| `lessonSupports` | the top level of the file, beside `sections` (not inside `assignment`) | `{ "referenceCards": [...], "examples": [...], "lineReadout": "hidden" }` |
+| `lineReadout` | a Graphing question (`graphing2`) | `"hidden"` or `"auto"` (see "Graphing's Your line readout" below) |
 | `example` | a question | an example's `id`, or `{ "none": "setup" }` or `{ "none": "explain" }` |
 | `followThrough` | one entry of a question's `responses` | `{ "from": ["slope"], "answer": "y > {slope}x + 3" }` |
 | `checkpoint` | one entry of a question's `responses` | `{ "kind": "pickPoints", "count": 2, "of": "(0, -2) and (2, 4)" }` |
@@ -242,6 +243,31 @@ Where it is shown:
 
 It never changes a score. An attempt made with a card on the screen records
 that fact (`referenceCardShown`) for the teacher, and nothing else.
+
+
+## Graphing's "Your line" readout: `lineReadout`
+
+Graphing shows the student's line as an equation under the grid ("Your line:
+y = 2x + 3"). Where the question states the line, that is a free answer check,
+so the tool decides when to show it (`src/tools/graphing2/lineReadoutPolicy.js`):
+
+- **The task states the line** ("Graph y = 2x + 3", "Graph 2x + 3y = 12",
+  "Graph x = 4", a point and a slope): shown only after the student's first
+  Check (a miss is a Check).
+- **The task does not state it** (a story, a table, two given points, a line
+  parallel or perpendicular to another): shown as soon as two points are
+  placed, because there it teaches.
+- **A DOL, quiz or test**: never shown.
+
+Two switches hide it everywhere, whatever the task says:
+
+- on one question: `"lineReadout": "hidden"`;
+- on every graphing question of the assignment:
+  `"lessonSupports": { "lineReadout": "hidden" }`.
+
+`"auto"` (or leaving the field out) keeps the rule above. Any other value is
+refused, by the validator for `lessonSupports` and by the Graphing schema for
+a question.
 
 ## 5. A question's `example`
 

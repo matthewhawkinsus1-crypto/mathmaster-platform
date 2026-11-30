@@ -15,6 +15,7 @@ import { resolveSystemsWorkspaceMode } from './systemsWorkspace/systemsWorkspace
 import { axisLabelProblems } from './shared/planeAxisTitles.js';
 import { GRAPHING2_DEFAULT_BOUNDS, referenceLineOf, referenceLineProblem, targetLineFromQuestion } from './graphing2/graphingMath.js';
 import { formAwareAnchorsForMode, resolveConstructionPolicy } from './graphing2/constructionPolicy.js';
+import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
 import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
 import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
 const TOOL_IDS = new Set([
@@ -706,6 +707,8 @@ export const validateToolQuestion = (question = {}) => {
     // slope (graphingMath referenceLineProblem, TL20).
     const referenceProblem = referenceLineProblem(question);
     if (referenceProblem) errors.push(`graphing2 referenceLine: ${referenceProblem}`);
+    // The item's switch for the "Your line: y = …" readout (lineReadoutPolicy.js).
+    if (question.lineReadout !== undefined && !LINE_READOUT_VALUES.includes(question.lineReadout)) errors.push(`graphing2 lineReadout must be ${LINE_READOUT_VALUES.map((value) => `"${value}"`).join(' or ')}.`);
     if (mode === 'standardForm') {
       const standard = question.standard || {};
       if (![standard.A,standard.B,standard.C].every((value) => Number.isFinite(Number(value)))) errors.push('standardForm mode requires finite A, B, and C coefficients.');
