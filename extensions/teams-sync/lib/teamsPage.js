@@ -216,14 +216,15 @@ export async function teamsPage(action, args = {}) {
         if (onGradebook && sectionRefOf(document.querySelector('#selectedSectiontxt').value) === args.sectionRef) return { done: true };
         if (onGradebook) { one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button').click(); return { waiting: true }; }
         if (onAssignments) { one([...document.querySelectorAll('button')].filter((b) => visible(b) && norm(b.innerText) === 'Return to Gradebook'), 'Return to Gradebook button').click(); return { waiting: true }; }
-        if (!onSections) return { waiting: true };
+        // TEAMS binds the rows' click handlers (resultsTableOnClick) only once
+        // the page has loaded, which can be 15 s after the list shows: a click
+        // before that is lost (2026-11-29). So nothing is clicked until then.
+        if (!onSections || busy()) return { waiting: true };
         const [course, section] = String(args.sectionRef || '').split('/');
         const table = document.querySelector('#resultsTableTable');
         const row = one([...table.rows].slice(1).filter((r) => norm(r.cells[7]?.innerText) === course && norm(r.cells[8]?.innerText) === section), `TEAMS section ${args.sectionRef}`);
         row.cells[6].click();
-        // TEAMS marks the row chosen a moment after the click, at times later
-        // than 0.2 s (2026-11-29), so this waits up to 3 s for it.
-        for (let i = 0; i < 15 && !/tableSelected/.test(row.className); i += 1) await sleep(200);
+        for (let i = 0; i < 5 && !/tableSelected/.test(row.className); i += 1) await sleep(200);
         if (!/tableSelected/.test(row.className)) throw new Error(`TEAMS did not select section ${args.sectionRef}.`);
         one([...document.querySelectorAll('#select')].filter(visible), 'Select button').click();
         return { waiting: true };

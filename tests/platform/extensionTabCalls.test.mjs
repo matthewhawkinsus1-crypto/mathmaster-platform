@@ -8,8 +8,10 @@
 //     extension could load anything.
 //   - TEAMS filled a section's Assignments grid 4-8 s after the page; the
 //     extension believed an empty grid after 6 s and read no rows.
-//   - TEAMS marked the chosen section row later than the 0.2 s the extension
-//     waited, and the sync stopped with "TEAMS did not select section".
+//   - TEAMS binds the section list's row clicks only once the page has
+//     loaded, up to 15 s after the list shows. The extension clicked as soon
+//     as the list showed, the click was lost, and the sync stopped with
+//     "TEAMS did not select section".
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -61,7 +63,7 @@ test('a SchoolStatus call made with no input reaches the page, as an empty objec
 
 const COLS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaMaxValue', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
 const shown = { getClientRects: () => [1] };
-const installPage = ({ pathname, gridRows = () => [], sectionTable = null, onSelect = () => {} }) => {
+const installPage = ({ pathname, gridRows = () => [], sectionTable = null, onSelect = () => {}, readyState = 'complete' }) => {
   const grid = {
     getRowsNum: () => gridRows().length,
     getRowId: (index) => index,
@@ -70,7 +72,7 @@ const installPage = ({ pathname, gridRows = () => [], sectionTable = null, onSel
   };
   globalThis.location = { pathname };
   globalThis.document = {
-    readyState: 'complete',
+    readyState,
     documentElement: { dataset: {} },
     getElementById: (id) => (id === 'grid' && /GradebookSectionAssignmentsAction/.test(pathname) ? { grid } : null),
     querySelector: (selector) => (selector === '#resultsTableTable' ? sectionTable : null),
@@ -106,19 +108,25 @@ test('an Assignments grid that stays empty for 20 s is read as having no rows', 
   assert.deepEqual((await teamsPage('readAssignments', {})).value.assignments.rows, []);
 });
 
-test('a section row TEAMS marks chosen 0.6 s after the click is opened', async () => {
+test('a section list that has not finished loading is left alone until it has, then the section opens', async () => {
+  // As TEAMS: a row click does something only once the page has loaded.
+  const page = { loaded: false };
   const cell = (value) => ({ innerText: value, click: () => {} });
   const row = { className: '', cells: ['', '', '', '', '', '', 'Algebra I', '15000', '01', 'S1 , S2', '05', 'B', ''].map(cell) };
-  row.cells[6].click = () => setTimeout(() => { row.className = 'tableSelected'; }, 600);
+  row.cells[6].click = () => { if (page.loaded) row.className = 'tableSelected'; };
   let selected = 0;
-  installPage({
-    pathname: '/grading/EntryPointSectionGradingSearchResultsAction.do',
-    sectionTable: { rows: [{ cells: [] }, row] },
-    onSelect: () => { selected += 1; },
-  });
+  const table = { rows: [{ cells: [] }, row] };
+  installPage({ pathname: '/grading/SectionFinalGradesReturnAction.do', sectionTable: table, onSelect: () => { selected += 1; }, readyState: 'interactive' });
+  assert.deepEqual(await teamsPage('openSection', { sectionRef: '15000/01' }), { value: { waiting: true } });
+  assert.equal(row.className, '', 'nothing was clicked while TEAMS was loading');
+  assert.equal(selected, 0);
+
+  page.loaded = true;
+  globalThis.document.readyState = 'complete';
   const result = await teamsPage('openSection', { sectionRef: '15000/01' });
   assert.equal(result.error, undefined, result.error);
   assert.deepEqual(result.value, { waiting: true });
+  assert.equal(row.className, 'tableSelected');
   assert.equal(selected, 1, 'Select is pressed once the row is chosen');
 });
 
