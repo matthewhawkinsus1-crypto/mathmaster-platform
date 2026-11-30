@@ -470,7 +470,8 @@ export const teamsSyncStep = ({
   const planned = plans.flatMap((plan) => plan.ops.map((op) => ({ op, plan })));
   if (!dryRun && !classState.matchesReviewedAt && planned.some(({ op }) => op.type === 'createColumn')) {
     const known = new Set([
-      ...Object.values(state).map((entry) => text(entry?.columnId)),
+      // Including a teacher's assignment a removal left in TEAMS.
+      ...Object.values(state).flatMap((entry) => [text(entry?.columnId), text(entry?.leftColumnId)]),
       ...Object.values(matches).map((match) => text(match?.columnId)),
     ].filter(Boolean));
     const unknown = [...gradebooks.values()].flatMap((gradebook) => gradebook.columns || []).filter((column) => !known.has(column.id));
