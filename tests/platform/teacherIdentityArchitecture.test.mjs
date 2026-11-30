@@ -386,17 +386,22 @@ test('Test G: the full-data grades listener does not resubscribe on assignment e
     .flatMap((path) => code(path).match(/onSnapshot\(\s*studentGradeSourceForViewer\(/g) || []);
   assert.equal(fullDataListeners.length, 1, 'one full-data listener');
   const { body, deps } = effectAround(/onSnapshot\(\s*studentGradeSourceForViewer\(/, 'the full-data grades listener', executableSource(positionalHookSource('useTeacherRosterData')));
-  // What the listener is allowed to depend on: who the teacher is, which tab
-  // is open, and the compact roster it falls back to.
+  // What the listener is allowed to depend on: who the teacher is, whether an
+  // open tab needs full records, and the compact roster it falls back to.
+  // Not which tab: moving between two full-data tabs (Grade Export, Grades,
+  // the Action Center, ...) keeps it (2026-11-29: every move re-read every
+  // student's grades document, seconds each time).
   const allowed = new Set([
-    'user?.role', 'user?.email', 'user?.isRootAdmin', 'teacherTab', 'teacherWorkspaceMode',
-    'teacherPreviewRuntimeActive', 'teacherRosterSummaries',
+    'user?.role', 'user?.email', 'user?.isRootAdmin', 'needsFullStudentData', 'teacherRosterSummaries',
   ]);
-  assert.ok(deps.includes('teacherTab'), `unexpected dependency list: ${deps.join(', ')}`);
+  assert.ok(deps.includes('needsFullStudentData'), `unexpected dependency list: ${deps.join(', ')}`);
+  assert.match(executableSource(positionalHookSource('useTeacherRosterData')), /const needsFullStudentData = teacherWorkspaceMode === 'teacher'\s*&& TEACHER_FULL_STUDENT_DATA_TABS\.has\(teacherTab\)\s*&& !teacherPreviewRuntimeActive;/);
   deps.forEach((dep) => assert.ok(allowed.has(dep), `the full-data grades listener must not depend on ${dep}: every change re-reads every student's grades document`));
-  // It reads assignments through the ref, which is why `assignments` can stay out of the list.
-  assert.doesNotMatch(body, /\bassignments\b/);
-  assert.match(body, /assignmentsRef\.current/);
+  // It reads no assignment, which is why `assignments` can stay out of the
+  // list: the grader repair that needs them is its own effect since
+  // 2026-11-29, and reads them through the ref.
+  assert.doesNotMatch(body, /\bassignments\b|assignmentsRef/);
+  assert.match(executableSource(positionalHookSource('useTeacherRosterData')), /persistCurrentGraderCreditRepairs\(studentData, assignmentsRef\.current\)[\s\S]*?\}, \[teacherTab, allStudents\]\);/);
   // Grade snapshots never feed the roster the identity index is built from.
   assert.doesNotMatch(body, /teacherStudentIdentityIndex|setTeacherRosterSummaries\(/);
 });

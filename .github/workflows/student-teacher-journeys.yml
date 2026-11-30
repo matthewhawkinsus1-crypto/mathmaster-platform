@@ -36,6 +36,13 @@ name: Student and Teacher Journeys
 #                          removes an assignment with grades only once the
 #                          teacher types their number, never creates it again,
 #                          and "Send to TEAMS again" brings it back)
+#   action center reopen   tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+#                          (in the district ID job: reopened, the Action
+#                          Center shows last time's grade-export rows at once
+#                          under "Updating grade exports…", never "No open
+#                          actions" while it checks; moving between screens
+#                          that need every student's records keeps the one
+#                          grades listener)
 #   extra time on the DOL  tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
 #                          (D7: a student with extra time keeps working after
 #                          the class's DOL closed and reads their own close;
@@ -453,8 +460,9 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/enduranceJourneys.mjs
 
-  # Its own runner: the teacher job is near its time limit. About a minute:
-  # one journey, desktop and phone.
+  # Its own runner: the teacher job is near its time limit. A few minutes:
+  # district IDs, Remove from TEAMS and the Action Center reopened, each on
+  # desktop and phone.
   district-id:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -478,6 +486,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1440x900,390x844"
         run: node tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+      - name: Reopened, the Action Center shows its grade exports at once, and full records stay loaded between screens
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1440x900,390x844"
+        run: node tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 
   # Its own runner: the teacher job is near its time limit. About six
   # minutes: four journeys on desktop, Chromebook and phone.

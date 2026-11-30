@@ -29,6 +29,7 @@ import { resolveStudentFinalDeadlineFromAssignment } from '../../src/platform/gr
 import { projectSectionRecoveryForAssignment } from '../../src/platform/grading/sectionRecoveryGrades.js';
 import { isTestCycleAssignment } from '../../src/platform/assessment/testCycle.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { buildTeacherActionItems, gradeUploadRowUnits, TEACHER_ACTION_KIND } from '../../src/platform/teacher/teacherActionCenter.js';
 
 const NOW = Date.parse('2026-11-30T16:00:00Z');
 const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms), seconds: Math.floor(ms / 1000) }), now: () => Timestamp.fromMillis(NOW), fromDate: (d) => Timestamp.fromMillis(d.getTime()) };
@@ -119,7 +120,8 @@ test('the Action Center projects grade exports once: on full records, after the 
   const scope = region(hook, 'const actionGradeScope = useMemo(() => {', '\n  const actionReturnCheckIns', 'grade-transfer scope memo');
   assert.match(scope, /const historyAndRecordsReady = teacherStudentDataMode === 'full' && Array\.isArray\(actionGradeSnapshots\) && actionPracticePasses instanceof Set;/);
   const waiting = region(scope, 'if (!historyAndRecordsReady) {', '\n    }', 'not ready');
-  assert.match(waiting, /return \{ \.\.\.teacherKit\.projectGradeTransferUnits\(teacher\), units: \[\], loading: true \};/, 'only the classes, while it waits');
+  assert.match(waiting, /const scope = teacherKit\.projectGradeTransferUnits\(teacher\);/, 'only the classes, while it waits');
+  assert.match(waiting, /return \{ \.\.\.scope, units: \[\], loading: true \};/, 'no rows of its own while it waits');
   assert.match(scope, /const teacher = \{ classes, teacherEmail: user\?\.email \|\| '', isRootAdmin: user\?\.isRootAdmin === true \};/, 'no assignment or student in that one');
   assert.match(scope, /teacherStudentDataMode\]\);$/m, 'the memo follows the roster\'s data mode');
   // The history is null until loaded, and a late answer for a tab left behind is dropped.
@@ -135,5 +137,57 @@ test('while grade exports are checked, the screen says so and the badge keeps it
   assert.match(hook, /if \(teacherWorkspaceMode !== 'teacher' \|\| teacherTab !== 'actionCenter' \|\| gradeExportsLoading\) return;/);
   assert.match(executableSource(read('src/app/teacher/TeacherWorkspace.jsx')), /gradeExportsLoading=\{actionGradeScope\.loading === true\}/);
   const screen = read('src/components/teacher/TeacherActionCenter.jsx');
-  assert.match(screen, /\{gradeExportsLoading && <p role="status" data-action-grade-exports-loading[^>]*>Checking grade exports…<\/p>\}/);
+  assert.match(screen, /\{gradeExportsLoading && <p role="status" data-action-grade-exports-loading[^>]*>\{gradeExportsStale \? 'Updating grade exports…' : 'Checking grade exports…'\}<\/p>\}/);
+  assert.match(executableSource(read('src/app/teacher/TeacherWorkspace.jsx')), /gradeExportsStale=\{actionGradeScope\.stale === true\}/);
+  // It does not say there is nothing while grade exports may still add rows
+  // to what is filtered (open rows, of every kind or grade exports).
+  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
+});
+
+// Reopened (2026-11-29, live): leaving the Action Center lets its export
+// history go, so each return waited for it again, and from Home for every
+// student's grades too: 9-10 s on a 134-row roster, with an empty table.
+test('reopened, the Action Center shows the grade exports it projected last time until the new ones are in', () => {
+  const scope = region(hook, 'const actionGradeScope = useMemo(() => {', '\n  const actionReturnCheckIns', 'grade-transfer scope memo');
+  const waiting = region(scope, 'if (!historyAndRecordsReady) {', '\n    }', 'not ready');
+  // Last time's rows, only for this teacher and these classes, and marked as being updated.
+  assert.match(waiting, /const last = lastGradeExportsRef\.current;\s*if \(last && last\.key === gradeExportsKeyOf\(user\?\.uid, user\?\.email, scope\.authorizedClassIds\)\) return \{ \.\.\.scope, units: last\.units, loading: true, stale: true \};/);
+  assert.match(hook, /const gradeExportsKeyOf = \(uid, email, classIds\) => `\$\{uid \|\| ''\}\|\$\{email \|\| ''\}\|\$\{classIds\.join\('\|'\)\}`;/);
+  // What is kept: a whole projection made on the Action Center, cut to what
+  // its rows read; nothing once the teacher is signed out.
+  const keep = region(hook, "if (user?.role !== 'teacher') { lastGradeExportsRef.current = null; return; }", '\n  }, [', 'what is kept');
+  assert.match(hook, /useEffect\(\(\) => \{\s*if \(user\?\.role !== 'teacher'\) \{ lastGradeExportsRef\.current = null; return; \}/);
+  assert.match(keep, /if \(!actionCenterModel \|\| teacherTab !== 'actionCenter' \|\| actionGradeScope\.loading === true \|\| !actionGradeScope\.authorizedClassIds\?\.length\) return;/);
+  assert.match(keep, /key: gradeExportsKeyOf\(user\?\.uid, user\?\.email, actionGradeScope\.authorizedClassIds\),\s*units: actionCenterModel\.gradeUploadRowUnits\(actionGradeScope\.units\),/);
+});
+
+test('what is kept of a projection makes exactly the same Action Center rows, and holds no student', () => {
+  const projected = projectGradeTransferUnits({ classes, assignments, students, teacherEmail, snapshots: [], practicePasses: new Set(), now: NOW });
+  const kept = gradeUploadRowUnits(projected.units);
+  assert.ok(kept.length >= 5 && kept.length <= projected.units.length, `${kept.length} of ${projected.units.length} units make a row`);
+  const rows = (units) => buildTeacherActionItems({ classes, students, gradeTransferUnits: units, now: NOW, todayDateKey: '2026-11-30' })
+    .filter((item) => item.kind === TEACHER_ACTION_KIND.GRADE_UPLOAD);
+  assert.ok(rows(projected.units).length >= 5);
+  assert.deepEqual(rows(kept), rows(projected.units));
+  // Not one student id, name or grade in what is kept.
+  const keptText = JSON.stringify(kept);
+  const studentIds = students.map((student) => String(student.id)).filter((id) => id.length > 3);
+  assert.ok(studentIds.length >= 20);
+  assert.deepEqual(studentIds.filter((id) => keptText.includes(id)), []);
+  assert.deepEqual([...new Set(kept.flatMap((unit) => Object.keys(unit)))].sort(), ['assignmentId', 'classId', 'classLabel', 'classRecordId', 'createdAt', 'key', 'ordinaryDeadline', 'state']);
+});
+
+test('moving between two full-data tabs keeps the grades listener, and the grader repair still runs on Grades', () => {
+  const roster = executableSource(read('src/app/teacher/useTeacherRosterData.js'));
+  // The listener follows whether an open tab needs full records, not which tab.
+  const listener = region(roster, 'useEffect(() => {', '\n  ]);', 'the full-data grades listener');
+  assert.match(listener, /onSnapshot\(\s*studentGradeSourceForViewer\(viewer\)/);
+  assert.match(listener, /\}, \[\s*user\?\.role, user\?\.email, user\?\.isRootAdmin, needsFullStudentData,\s*teacherRosterSummaries,\s*$/);
+  // Each arrival records whether every student's detail is in; leaving lets it go.
+  assert.match(listener, /latestFullRecordsRef\.current = \{ studentData, complete: !waiting\.length && !detailFailed \};\s*setAllStudents\(studentData\);/);
+  assert.match(listener, /stopDetailRoster\(\);\s*latestFullRecordsRef\.current = null;/);
+  // The repair: on Grades, once, on complete records, whether they arrive on
+  // Grades or were loaded by another tab (each arrival sets allStudents).
+  const repair = region(roster, 'const { studentData, complete } = latestFullRecordsRef.current || {};', '}, [teacherTab, allStudents]);', 'the grader repair');
+  assert.match(repair, /if \(teacherTab === 'grades' && !teacherGraderRepairRanRef\.current && complete\) \{\s*teacherGraderRepairRanRef\.current = true;\s*persistCurrentGraderCreditRepairs\(studentData, assignmentsRef\.current\)/);
 });

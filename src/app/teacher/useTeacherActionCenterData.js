@@ -5,13 +5,17 @@
  *
  * Moved verbatim from App.jsx, which calls this where the code was and passes what it reads by position (tests/platform/appSplitTeacherLiveData.test.mjs holds the two sides to the same names in the same order). App owns the state these fill. Its hooks keep their place among App's hooks (scripts/app-hook-ledger.mjs).
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { db } from '../../firebase';
 import { TEACHER_PARENT_CONTACT_STREAM_TABS, TEACHER_SESSION_SUMMARY_TABS, TEACHER_SUPPORT_STREAM_TABS } from '../screenScopes.js';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 import { SCHOOL_NON_INSTRUCTIONAL_KEYS } from '../shell/schoolCalendarKeys.js';
 import { loadTeacherGradeTransferState } from '../../platform/gradeTransfer/gradeTransferStore.js';
+
+// Whose grade exports, for which classes: what the rows kept from the last
+// opening must match to be shown at the next.
+const gradeExportsKeyOf = (uid, email, classIds) => `${uid || ''}|${email || ''}|${classIds.join('|')}`;
 
 export function useTeacherActionCenterData(
   auth, user, teacherPreviewRuntimeActive, teacherTab, teacherWorkspaceMode, classes, assignments, allStudents,
@@ -73,6 +77,14 @@ export function useTeacherActionCenterData(
   // Practice Passes (null until loaded). So opening the Action Center draws
   // its other rows at once, says grade exports are being checked, and never
   // projects them on summaries or before the history that decides them.
+  //
+  // REOPENED, IT SHOWS THE LAST ONES AT ONCE. Leaving the Action Center lets
+  // its export history go, so coming back waits for it again (and, from a
+  // tab without full records, for every student's grades): about ten seconds
+  // on a full roster (2026-11-29). Until the new projection is in, the rows
+  // it projected last time for this teacher and these classes stay on the
+  // screen, marked as being updated (`stale`); then the new ones replace them.
+  const lastGradeExportsRef = useRef(null);
   const actionGradeScope = useMemo(() => {
     if (!teacherKit || teacherWorkspaceMode !== 'teacher' || teacherTab !== 'actionCenter') {
       return { units: [], authorizedClassIds: [] };
@@ -81,13 +93,27 @@ export function useTeacherActionCenterData(
     const historyAndRecordsReady = teacherStudentDataMode === 'full' && Array.isArray(actionGradeSnapshots) && actionPracticePasses instanceof Set;
     if (!historyAndRecordsReady) {
       // Only which classes' export history to load: no assignment or student is read.
-      return { ...teacherKit.projectGradeTransferUnits(teacher), units: [], loading: true };
+      const scope = teacherKit.projectGradeTransferUnits(teacher);
+      const last = lastGradeExportsRef.current;
+      if (last && last.key === gradeExportsKeyOf(user?.uid, user?.email, scope.authorizedClassIds)) return { ...scope, units: last.units, loading: true, stale: true };
+      return { ...scope, units: [], loading: true };
     }
     return teacherKit.projectGradeTransferUnits({
       ...teacher, assignments, students: allStudents,
       snapshots: actionGradeSnapshots, practicePasses: actionPracticePasses,
     });
-  }, [teacherKit, teacherWorkspaceMode, teacherTab, classes, assignments, allStudents, user?.email, user?.isRootAdmin, actionGradeSnapshots, actionPracticePasses, teacherStudentDataMode]);
+  }, [teacherKit, teacherWorkspaceMode, teacherTab, classes, assignments, allStudents, user?.uid, user?.email, user?.isRootAdmin, actionGradeSnapshots, actionPracticePasses, teacherStudentDataMode]);
+  // What the next opening shows while it checks: this projection, once it is a
+  // whole one, cut to what its rows read (the model's gradeUploadRowUnits).
+  // Signed out, nothing is kept.
+  useEffect(() => {
+    if (user?.role !== 'teacher') { lastGradeExportsRef.current = null; return; }
+    if (!actionCenterModel || teacherTab !== 'actionCenter' || actionGradeScope.loading === true || !actionGradeScope.authorizedClassIds?.length) return;
+    lastGradeExportsRef.current = {
+      key: gradeExportsKeyOf(user?.uid, user?.email, actionGradeScope.authorizedClassIds),
+      units: actionCenterModel.gradeUploadRowUnits(actionGradeScope.units),
+    };
+  }, [user?.role, user?.uid, user?.email, teacherTab, actionGradeScope, actionCenterModel]);
 
   const actionReturnCheckIns = useMemo(() => {
     if (!teacherKit || teacherWorkspaceMode !== 'teacher' || teacherTab !== 'actionCenter') return [];
