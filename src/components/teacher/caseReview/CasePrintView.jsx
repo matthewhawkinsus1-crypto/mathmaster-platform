@@ -1,3 +1,5 @@
+import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
+import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
 import { PRINT_SECTIONS, TEACHER_AUTHORED_LABEL, gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
 import { CASE_PROVENANCE_LABEL } from '../../../platform/caseReview/caseProvenance.js';
 import { day, pct, when } from './CaseReviewParts.jsx';
@@ -202,6 +204,24 @@ export default function CasePrintView({ model, nextSteps = '' }) {
             ))}
           </tbody>
         </table>
+        <h3>Extensions for absences</h3>
+        {extensionRowsFor(model.completion.assignments).length === 0 ? <p>No attendance extension is recorded in this period.</p> : (
+          <table>
+            <thead><tr><th>Assignment</th><th>Marked absent</th><th>Extended by</th><th>Last day before</th><th>Last day now</th><th>Finished</th></tr></thead>
+            <tbody>
+              {extensionRowsFor(model.completion.assignments).map((row) => (
+                <tr key={row.assignmentId}>
+                  <td>{row.title}</td>
+                  <td>{absenceDatesText(row) || 'Days not recorded'}</td>
+                  <td>{extensionAmountText(row) || 'Not recorded'}{row.shortenedAfterReview ? ' (shortened after the teacher\'s review)' : ''}</td>
+                  <td>{row.previousFinalAtMs !== null ? day(row.previousFinalAtMs) : 'Not recorded'}</td>
+                  <td>{row.finalAtMs !== null ? day(row.finalAtMs) : 'Not recorded'}</td>
+                  <td>{row.completed ? (row.usedAddedTime ? 'Yes, in the added time' : 'Yes') : 'No'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         <p>&quot;No open record&quot; is not &quot;never opened&quot;: MathMaster does not record every open. Practice Mode time is not recorded.</p>
       </section>
 

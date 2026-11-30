@@ -54,3 +54,51 @@ test('the newest grant stands, and one taken back to nothing is not shown as an 
   assert.deepEqual(extensionReasonsByAssignment([takenBack, first, second]), {});
   assert.deepEqual(Object.keys(extensionReasonsByAssignment([first, grant({ assignmentId: 'lesson-5' })])).sort(), ['lesson-4', 'lesson-5']);
 });
+
+/* ------------------------------------------------- the Academic Deep Dive */
+
+const { analyzeAssignmentCompletion, extensionRowsFor } = await import('../../src/platform/caseReview/completionAnalysis.js');
+const ms = (value) => Date.parse(value);
+const analyzed = ({ grants = [grant()], completedAt = null, override = { lateDueAt: '2026-11-21T05:59:00.000Z' } } = {}) => ({
+  ...analyzeAssignmentCompletion({
+    row: { assignmentId: 'lesson-4', title: 'Lesson 4', attendanceFinalAtMs: ms('2026-11-21T05:59:00Z'), effectiveFinalAtMs: ms('2026-11-21T05:59:00Z'), releaseAtMs: ms('2026-11-13T14:00:00Z'), classDueAtMs: ms('2026-11-17T05:59:00Z'), status: 'completed' },
+    questions: [], attemptEvents: [], ledgerDocs: [], supportEvidence: [], practice: null, receipts: null,
+    studentOverride: override, extensionGrants: grants, recovery: null, challenge: null, nowValue: ms('2026-11-30T18:00:00Z'),
+  }),
+  assignmentId: 'lesson-4', title: 'Lesson 4', completed: completedAt !== null, completedAt: completedAt === null ? null : { atMs: completedAt },
+});
+
+test('the Deep Dive lists each extension with its days, amount, dates and whether the added time was used', () => {
+  const [row] = extensionRowsFor([analyzed({ completedAt: ms('2026-11-19T20:00:00Z') })]);
+  assert.deepEqual(row.absenceDates, ['2026-11-16', '2026-11-18']);
+  assert.equal(row.meetings, 2);
+  assert.equal(row.previousFinalAtMs, ms('2026-11-17T05:59:00Z'));
+  assert.equal(row.finalAtMs, ms('2026-11-21T05:59:00Z'));
+  assert.equal(row.usedAddedTime, true);
+  assert.equal(extensionRowsFor([analyzed({ completedAt: ms('2026-11-16T20:00:00Z') })])[0].usedAddedTime, false, 'finished before the class\'s own last day');
+  assert.equal(extensionRowsFor([analyzed()])[0].usedAddedTime, null, 'no finishing time is not "no"');
+  assert.deepEqual(extensionRowsFor([analyzed({ grants: [], override: null })]), [], 'no extension, no row');
+});
+
+test('two grants read as one extension: the first moved the class date, the last is what stands', () => {
+  const first = grant({ grantedAtMs: 1, meetingsGranted: 1, sourceAbsenceDates: ['2026-11-16'], lateDueAt: '2026-11-19T05:59:00.000Z' });
+  const second = grant({ grantedAtMs: 2, previousCutoffMs: ms('2026-11-19T05:59:00Z') });
+  const [row] = extensionRowsFor([analyzed({ grants: [second, first] })]);
+  assert.deepEqual([row.grants, row.meetings, row.absenceDates.length], [2, 2, 2]);
+  assert.equal(row.previousFinalAtMs, ms('2026-11-17T05:59:00Z'), 'what it was before any extension');
+});
+
+test('an extension from before the grant history still shows the days its own copy kept', () => {
+  const [row] = extensionRowsFor([analyzed({ grants: [], override: { lateDueAt: '2026-11-21T05:59:00.000Z', extension: { dateKey: '2026-11-20', grantedAt: 5, meetingsGranted: 1, sourceAbsenceDates: ['2026-11-16'] } } })]);
+  assert.deepEqual([row.absenceDates, row.meetings], [['2026-11-16'], 1]);
+});
+
+test('a student reads their own extensions only: the id is the signed-in one, and the fields are the model\'s', async () => {
+  const { functionsDeclaration } = await import('./helpers/functionsBackendSource.mjs');
+  const { executableSource } = await import('./helpers/sourceContract.mjs');
+  const source = executableSource(functionsDeclaration('loadMyExtensionReasons'));
+  assert.match(source, /const \{ studentId \} = requireStudent\(request\);/);
+  assert.match(source, /collection\("grades"\)\.doc\(studentId\)\s*\.collection\(privacy\.ATTENDANCE_EXTENSION_GRANTS_COLLECTION\)/);
+  assert.doesNotMatch(source, /request\.data/, 'nothing the request says chooses whose record is read');
+  assert.match(source, /return \{ reasons: extensionReasonsByAssignment\(/, 'never the grants themselves');
+});

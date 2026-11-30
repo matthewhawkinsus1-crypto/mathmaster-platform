@@ -22,6 +22,7 @@
  * defend. Browser session summaries are listed beside them with their
  * client-clock caveat.
  */
+import { extensionReasonFromGrant } from '../../../functions/shared/extensionReasons.mjs';
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import { CASE_PROVENANCE, fromSupportProvenance } from './caseProvenance.js';
 import { QUESTION_OUTCOME, isRequiredQuestion } from './attemptAnalysis.js';
@@ -149,6 +150,10 @@ export const analyzeAssignmentCompletion = ({
       grantedAtMs: finite(grant.grantedAtMs) ?? millis(grant.grantedAt),
       meetingsGranted: finite(grant.meetingsGranted),
       finalAtMs: millis(grant.lateDueAt),
+      // Why: the days the student was marked absent, and the cutoff it moved.
+      absenceDates: extensionReasonFromGrant(grant)?.absenceDates || [],
+      previousFinalAtMs: finite(grant.previousCutoffMs),
+      shortenedAfterReview: grant.shortenedAfterReview === true,
     }))
     .sort((a, b) => (a.grantedAtMs ?? 0) - (b.grantedAtMs ?? 0));
   const latestGrant = grants.length ? grants[grants.length - 1] : null;
@@ -167,6 +172,10 @@ export const analyzeAssignmentCompletion = ({
         finalAtMs: finite(row?.attendanceFinalAtMs),
         grantedAtMs: latestGrant?.grantedAtMs ?? finite(extension?.grantedAt) ?? millis(extension?.grantedAt),
         meetingsGranted: latestGrant?.meetingsGranted ?? finite(extension?.meetingsGranted),
+        // The newest grant's reason; an extension from before the grant
+        // history may still carry its days on the assignment's own copy.
+        absenceDates: latestGrant?.absenceDates
+          ?? (extensionReasonFromGrant({ assignmentId: clean(row?.assignmentId), sourceAbsenceDates: extension?.sourceAbsenceDates })?.absenceDates || []),
         // Every recorded grant, oldest first; empty when the history was not
         // loaded or the extension predates it.
         grants,
@@ -261,6 +270,38 @@ export const analyzeAssignmentCompletion = ({
     nowMs: now,
   };
 };
+
+/**
+ * Every attendance extension in the period, one row per assignment: the days
+ * the student was marked absent, how much was added, the dates it moved
+ * between, and whether the work was finished in the added time. `completed`
+ * null means the finishing time is not recorded, never "no".
+ */
+export const extensionRowsFor = (assignments = []) => list(assignments)
+  .filter((row) => row.reopened?.attendanceExtension)
+  .map((row) => {
+    const extension = row.reopened.attendanceExtension;
+    const finalAtMs = extension.grants?.length ? extension.grants[extension.grants.length - 1].finalAtMs : extension.finalAtMs;
+    // The first grant moved the class's own cutoff; later ones moved an earlier extension.
+    const previousFinalAtMs = extension.grants?.[0]?.previousFinalAtMs ?? null;
+    const completedAtMs = row.completedAt?.atMs ?? null;
+    return {
+      assignmentId: row.assignmentId,
+      title: row.title,
+      absenceDates: list(extension.absenceDates),
+      meetings: extension.meetingsGranted ?? null,
+      previousFinalAtMs,
+      finalAtMs: finalAtMs ?? null,
+      grantedAtMs: extension.grantedAtMs ?? null,
+      grants: extension.grants?.length || 1,
+      shortenedAfterReview: Boolean(extension.grants?.length && extension.grants[extension.grants.length - 1].shortenedAfterReview),
+      completed: Boolean(row.completed),
+      completedAtMs,
+      usedAddedTime: completedAtMs === null || previousFinalAtMs === null || finalAtMs === null ? null : completedAtMs > previousFinalAtMs && completedAtMs <= finalAtMs,
+      provenance: extension.provenance,
+    };
+  })
+  .sort((left, right) => (left.grantedAtMs ?? 0) - (right.grantedAtMs ?? 0) || left.title.localeCompare(right.title));
 
 /** Period totals over the assignment analyses. */
 export const summarizeCompletion = (assignments = []) => {

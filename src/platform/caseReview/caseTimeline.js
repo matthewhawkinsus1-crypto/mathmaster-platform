@@ -15,6 +15,7 @@
  * Every entry carries a provenance category and, where there is more to see,
  * `details` for the teacher to expand.
  */
+import { absenceDatesText } from '../../../functions/shared/extensionReasons.mjs';
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import { CASE_PROVENANCE, fromSupportProvenance } from './caseProvenance.js';
 import { SECTION_ROLE_LABEL } from './attemptAnalysis.js';
@@ -129,7 +130,7 @@ export const buildCaseTimeline = ({
         atMs: grant.grantedAtMs,
         kind: 'attendance-extension',
         label: `Attendance extension recorded for ${assignment.title}`,
-        detail: [Number.isFinite(grant.finalAtMs) ? `last day to turn in ${dayText(grant.finalAtMs)}` : '', grant.meetingsGranted ? `${grant.meetingsGranted} class meeting${grant.meetingsGranted === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
+        detail: [absenceDatesText(grant) ? `marked absent ${absenceDatesText(grant)}` : '', Number.isFinite(grant.finalAtMs) ? `last day to turn in ${dayText(grant.finalAtMs)}` : '', grant.meetingsGranted ? `${grant.meetingsGranted} class meeting${grant.meetingsGranted === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
         provenance: CASE_PROVENANCE.DIRECT,
         assignmentId: row.assignmentId,
       }));
