@@ -48,7 +48,7 @@ test('the gradebook mirror is written in the step\'s transaction, per linked sec
 test('a choice of lessons replaces the class\'s whole choice', () => {
   const source = body('setTeamsSyncSelection');
   assert.match(source, /transaction\.update\(ref, \{ selection: teamsSyncPlain\(saved\) \}\);/);
-  assert.doesNotMatch(source, /merge: true \}\);\s*\}\);\s*return \{ classId: authority\.classId, selection \}/);
+  assert.doesNotMatch(source, /transaction\.set\([^;]*selection[^;]*merge: true/, 'a merge would keep an unchecked lesson');
 });
 
 test('a sync step reads, plans and writes inside one transaction', () => {
