@@ -12,6 +12,7 @@
  * is recorded in `window.__mmHarness.unimplementedCalls`, which every journey
  * reports as a finding. Give the harness a fake when a journey needs one.
  */
+import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import {
@@ -1233,6 +1234,11 @@ const handlers = {
       .filter((entry) => entry.data?.studentId === studentId);
     const { completions, inProgress } = collectWeeklyPathSessions({ sessions, weekKey: key });
     return { success: true, weekKey: key, completions, inProgress, truncated: false };
+  },
+  // Why the signed-in student's deadlines moved, by the callable's own reducer.
+  loadMyExtensionReasons: () => {
+    const studentId = requireStudent();
+    return { reasons: extensionReasonsByAssignment(harnessStore.paths(`grades/${studentId}/attendanceExtensionGrants/`).map((path) => harnessStore.get(path))) };
   },
   // The signed-in student's past weekly goals and grades (functions/index.js
   // getMyWeeklyPathHistory), built by the callable's own builder from the
