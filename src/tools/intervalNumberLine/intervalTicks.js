@@ -24,8 +24,21 @@ export const niceTickStep = (span, targetIntervals = 6) => {
 
 const isMultiple = (value, step) => Math.abs(value / step - Math.round(value / step)) < 1e-9;
 
-/** { major, minor } for a line of this span; `snapStep` only when the item authored one. */
-export const intervalTickSteps = (span, snapStep = null) => {
+/**
+ * { major, minor } for a line of this span; `snapStep` only when the item
+ * authored one. `labelStep` is the step a plain window was chosen by
+ * (intervalViewport.js: −10 to 10 by ones): it is labelled at that step, with a
+ * tick at every snap step between labels, unless the snap step does not fall
+ * on those labels.
+ */
+export const intervalTickSteps = (span, snapStep = null, labelStep = null) => {
+  if (labelStep > 0 && span > 0 && span / labelStep <= 40) {
+    const snap = snapStep > 0 ? snapStep : null;
+    if (!snap || isMultiple(labelStep, snap)) {
+      const minor = snap && snap < labelStep && span / snap <= 40 ? tidy(snap) : tidy(labelStep);
+      return { major: tidy(labelStep), minor };
+    }
+  }
   const major = niceTickStep(span);
   const nice = { major, minor: tidy(major / 2) };
   if (!(snapStep > 0) || !(span > 0) || isMultiple(nice.minor, snapStep)) return nice;
