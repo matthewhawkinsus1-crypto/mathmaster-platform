@@ -16,10 +16,16 @@ export const findTab = async (urls, what) => {
 // Chrome cannot run a script in a page that is loading or being replaced.
 const NAVIGATING = /frame (with id \d+ )?(was|is) removed|no frame with id|cannot access contents of url|the tab was closed|error page|document is not available|page has been navigated|cannot access a chrome/i;
 
+// Chrome refuses an argument that is `undefined` (Chrome 154: "Error at
+// property 'args': Error at index 1: Value is unserializable."), and a call
+// made with no input has one: listClasses, status, where. Every function run
+// here takes an object, so a missing one is sent as {}.
+const sendable = (args) => args.map((value) => (value === undefined ? {} : value));
+
 const execute = async (tabId, func, args) => {
   let frames;
   try {
-    frames = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args });
+    frames = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: sendable(args) });
   } catch (error) {
     if (NAVIGATING.test(String(error?.message || error))) throw Object.assign(new Error('navigating'), { navigating: true });
     throw error;

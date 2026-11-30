@@ -221,7 +221,9 @@ export async function teamsPage(action, args = {}) {
         const table = document.querySelector('#resultsTableTable');
         const row = one([...table.rows].slice(1).filter((r) => norm(r.cells[7]?.innerText) === course && norm(r.cells[8]?.innerText) === section), `TEAMS section ${args.sectionRef}`);
         row.cells[6].click();
-        await sleep(200);
+        // TEAMS marks the row chosen a moment after the click, at times later
+        // than 0.2 s (2026-11-29), so this waits up to 3 s for it.
+        for (let i = 0; i < 15 && !/tableSelected/.test(row.className); i += 1) await sleep(200);
         if (!/tableSelected/.test(row.className)) throw new Error(`TEAMS did not select section ${args.sectionRef}.`);
         one([...document.querySelectorAll('#select')].filter(visible), 'Select button').click();
         return { waiting: true };
@@ -281,12 +283,14 @@ export async function teamsPage(action, args = {}) {
 
       if (action === 'readAssignments') {
         if (!onAssignments || busy()) return { waiting: true };
-        // The grid object exists before its rows arrive. An empty grid is
-        // believed only after it has stayed empty for a few seconds.
+        // The grid object exists before its rows arrive: on 2026-11-29 a
+        // section's 20 rows came 4-8 s after the page, and the 6 s this used
+        // to wait read every section as having none. An empty grid is
+        // believed only after it has stayed empty for 20 s.
         if (!grid().getRowsNum()) {
           const since = Number(document.documentElement.dataset.mathmasterEmptySince || 0);
           if (!since) { document.documentElement.dataset.mathmasterEmptySince = String(Date.now()); return { waiting: true }; }
-          if (Date.now() - since < 6000) return { waiting: true };
+          if (Date.now() - since < 20000) return { waiting: true };
         }
         delete document.documentElement.dataset.mathmasterEmptySince;
         const hiddenCycle = document.querySelector('input[name="campusGradeTypeComboId"]')?.value || '';
