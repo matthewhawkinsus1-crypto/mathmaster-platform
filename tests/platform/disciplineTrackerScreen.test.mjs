@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
+  blockedWords,
   contactForDay,
   dayIncidentsByStudent,
   daySummary,
@@ -39,6 +40,19 @@ test('each tap says where it is with the district form', () => {
   assert.equal(formStateWords(tap({ form: { state: 'unknown' } })).tone, 'warning');
   assert.equal(formStateWords(tap({ form: { state: 'failed', reason: 'The form refused the response (400).' } })).label, 'Not sent: The form refused the response (400).');
   assert.equal(formStateWords(tap({ form: { state: 'testOnly' } })).label, 'Test student: not sent to the district form');
+});
+
+test('Send now says why each student it held back is waiting, not only a missing district ID', () => {
+  const held = (reason, n) => Array.from({ length: n }, (_, i) => ({ key: `${reason}-${i}`, reason }));
+  assert.equal(blockedWords(held('Missing or invalid district student ID', 2)), '2 still need a district student ID.');
+  assert.equal(
+    blockedWords([...held('Missing or invalid district student ID', 1), ...held('No first and last name on file', 2), ...held('No class period (1-8) on file for this class', 1)]),
+    '1 still need a district student ID. 2 not sent yet: No first and last name on file. 1 not sent yet: No class period (1-8) on file for this class.',
+  );
+  assert.equal(blockedWords([]), '');
+  const sendNow = region(screen(), 'const sendNow = async () => {', 'finally', 'Send now');
+  assert.match(sendNow, /result\.blocked\?\.length \? ` \$\{blockedWords\(result\.blocked\)\}` : ''/);
+  assert.doesNotMatch(sendNow, /still need a district student ID/, 'the screen does not word every hold-back as an ID');
 });
 
 test('the day view: this class, this day, oldest first, undone taps gone', () => {

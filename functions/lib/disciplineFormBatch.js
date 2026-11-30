@@ -179,7 +179,14 @@ async function submitDisciplineForms({
       const response = await fetchImpl(shared.districtFormResponseUrl(), {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: shared.formResponseBody({ entries: form.entries, sisStudentId: submission.sisStudentId, name: submission.name, options }),
+        body: shared.formResponseBody({
+          entries: form.entries,
+          sisStudentId: submission.sisStudentId,
+          firstName: submission.firstName,
+          lastName: submission.lastName,
+          classPeriod: submission.classPeriod,
+          options,
+        }),
         // Followed: a recorded response is never mistaken for a refusal
         // because Google answered it with a redirect.
         redirect: "follow",

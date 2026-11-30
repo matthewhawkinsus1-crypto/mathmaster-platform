@@ -42,6 +42,19 @@ export const undoNotice = ({ label, alreadySubmitted = false, maybeSubmitted = f
 };
 
 /**
+ * Why Send now left some students unsent, one sentence per reason (the
+ * backend's `blocked` list: [{ key, reason }]). Each waits and goes out once
+ * what is missing is on file.
+ */
+export const blockedWords = (blocked = []) => {
+  const counts = new Map();
+  (blocked || []).forEach((entry) => counts.set(text(entry?.reason), (counts.get(text(entry?.reason)) || 0) + 1));
+  return [...counts].map(([reason, count]) => (reason === 'Missing or invalid district student ID'
+    ? `${count} still need a district student ID.`
+    : `${count} not sent yet: ${reason || 'something the district form needs is missing'}.`)).join(' ');
+};
+
+/**
  * Whether the screen should look again for the backend's automatic sends:
  * a tap of today that waits for or is in the middle of its send to the form.
  * The batch runs after each class period, while the screen may stay open.

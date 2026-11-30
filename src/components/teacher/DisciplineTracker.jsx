@@ -15,6 +15,7 @@ import {
   violationType,
 } from '../../../functions/shared/disciplineTracker.mjs';
 import {
+  blockedWords,
   dayIncidentsByStudent,
   daySummary,
   draftsWithFamilyMessages,
@@ -228,7 +229,7 @@ export default function DisciplineTracker({
       const problems = result.formProblems || [];
       setMessage(problems.length
         ? { tone: 'danger', text: `Nothing was sent: ${problems.join(' ')}` }
-        : { tone: result.unknown?.length || result.failed?.length ? 'warning' : 'success', text: `Sent ${result.submitted?.length || 0} student${result.submitted?.length === 1 ? '' : 's'} to the district form.${result.blocked?.length ? ` ${result.blocked.length} still need a district student ID.` : ''}${result.unknown?.length || result.failed?.length ? ' Some need you: see below.' : ''}` });
+        : { tone: result.unknown?.length || result.failed?.length ? 'warning' : 'success', text: `Sent ${result.submitted?.length || 0} student${result.submitted?.length === 1 ? '' : 's'} to the district form.${result.blocked?.length ? ` ${blockedWords(result.blocked)}` : ''}${result.unknown?.length || result.failed?.length ? ' Some need you: see below.' : ''}` });
     } catch (error) {
       setMessage({ tone: 'danger', text: error.message });
     } finally {
