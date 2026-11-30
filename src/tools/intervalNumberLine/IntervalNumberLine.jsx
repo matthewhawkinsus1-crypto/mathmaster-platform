@@ -22,10 +22,12 @@ import { say } from '../../platform/language/figureSay.js';
 import { intervalTickSteps, niceTickStep } from './intervalTicks.js';
 import { intervalGraphMissMessage } from './intervalFeedback.js';
 import {
+  INFINITY_BRACKET_MESSAGE,
   intervalsToNotation,
   normalizeIntervals,
   parseExactNumberLineValue,
   resolveIntervalAsk,
+  squareBracketOnInfinity,
 } from './intervalMath';
 import {
   NUMBER_LINE_GEOMETRY,
@@ -583,6 +585,9 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
       return intervalGraphMissMessage({ built: feedback.response?.intervals ?? built, expected, methodWithheld });
     }
     if (stageMissed('interval')) {
+      // `[-1, ∞]` (tgp-u1-2): a square bracket on ∞ is never right, so say
+      // that first. Read from the notation the shared grader graded.
+      if (squareBracketOnInfinity(feedback.response?.notation ?? notation)) return INFINITY_BRACKET_MESSAGE;
       return 'The graph is right but the interval notation is not. Fractions are allowed; square brackets include endpoints and round brackets exclude them.';
     }
     if (stageMissed('inequality')) {

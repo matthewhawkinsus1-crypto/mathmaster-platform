@@ -17,6 +17,9 @@
  *   interval-notation-…  an inequality where interval notation is asked,
  *   inequality-…         and the reverse; "-right-value" when it names the
  *                        same numbers, "-asked" when it does not
+ *   interval-infinity-bracket
+ *                        interval notation with a square bracket on ∞,
+ *                        `[-1, ∞]`, which is never right (tgp-u1-2)
  *
  * Each message names the likely error and NEVER the answer: they are fixed
  * text, and no number from the question reaches them.
@@ -38,9 +41,11 @@
  * wrong (the caller decides that; a correct answer is never checked).
  */
 import {
+  INFINITY_BRACKET_MESSAGE,
   parseInequalityText,
   parseIntervalNotation,
   sameIntervals,
+  squareBracketOnInfinity,
 } from '../../../../functions/shared/toolMath/intervalNumberLine/intervalMath.mjs';
 
 const EPSILON = 1e-9;
@@ -97,6 +102,7 @@ export const GENERIC_MISS_MESSAGES = Object.freeze({
   'interval-notation-asked': 'This asks for interval notation, not an inequality.',
   'inequality-right-value': 'Your interval describes the right numbers, but this asks for an inequality.',
   'inequality-asked': 'This asks for an inequality, not interval notation.',
+  'interval-infinity-bracket': INFINITY_BRACKET_MESSAGE,
   'coordinates-swapped': 'Check the order of your coordinates. An ordered pair is written (x, y), with the x-coordinate first.',
   'sign-flipped': 'Your answer has the right size but the opposite sign. Look for a step where a negative sign was dropped or added — especially when subtracting or moving a term.',
   reciprocal: 'Your answer looks like it is upside down — the numerator and denominator may have traded places. Check which quantity goes on top.',
@@ -120,6 +126,9 @@ export const OPEN_ITEM_CHECKS = Object.freeze([
   'point-for-value', 'value-for-point',
   'interval-notation-right-value', 'interval-notation-asked',
   'inequality-right-value', 'inequality-asked',
+  // A rule of the notation, true of every interval: it names no value and no
+  // move toward one, only the bracket ∞ takes.
+  'interval-infinity-bracket',
 ]);
 
 // What a math box gives (\le, \infty, \cup), as the interval readers' text.
@@ -144,8 +153,10 @@ export const notationMiss = (student, expected) => {
   const typed = asPlainRelation(student);
   if (!key || !typed) return null;
   if (!RELATION.test(key)) {
-    const intervals = parseIntervalNotation(key);
-    if (!intervals || !RELATION.test(typed)) return null;
+    // The key as its author meant it, even with a square bracket on ∞.
+    const intervals = parseIntervalNotation(key, { infinityBrackets: 'round' });
+    if (!intervals) return null;
+    if (!RELATION.test(typed)) return squareBracketOnInfinity(typed) ? 'interval-infinity-bracket' : null;
     const read = readRelation(typed);
     return read && sameIntervals(read, intervals) ? 'interval-notation-right-value' : 'interval-notation-asked';
   }
