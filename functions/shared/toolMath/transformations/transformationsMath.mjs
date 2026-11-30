@@ -301,6 +301,35 @@ export const plottedPointCorrespondence = ({ plotted = [], images = [], spec = {
 };
 
 /*
+ * The default window of a plot-the-images question: every source point and
+ * every image inside it with two units to spare, the origin always in view,
+ * and at least 10 units across each way (−5..5 for small points, instead of
+ * the general −7..7). Integer edges, so the grid lands on whole units. Null
+ * when there is no finite point to fit.
+ */
+export const PLOT_WINDOW_MARGIN = 2;
+export const PLOT_WINDOW_MIN_SPAN = 10;
+export const plotTransformWindow = (sourcePoints = [], images = []) => {
+  const points = [...(Array.isArray(sourcePoints) ? sourcePoints : []), ...(Array.isArray(images) ? images : [])]
+    .map(pointCoordinates)
+    .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+  if (!points.length) return null;
+  const axis = (values) => {
+    let lo = Math.floor(Math.min(0, ...values)) - PLOT_WINDOW_MARGIN;
+    let hi = Math.ceil(Math.max(0, ...values)) + PLOT_WINDOW_MARGIN;
+    const short = PLOT_WINDOW_MIN_SPAN - (hi - lo);
+    if (short > 0) {
+      lo -= Math.floor(short / 2);
+      hi += Math.ceil(short / 2);
+    }
+    return [lo, hi];
+  };
+  const [xMin, xMax] = axis(points.map(([x]) => x));
+  const [yMin, yMax] = axis(points.map(([, y]) => y));
+  return { xMin, xMax, yMin, yMax };
+};
+
+/*
  * HOW THE TRANSFORMATIONS LAB READS ITS QUESTION — ONE DEFINITION.
  *
  * TransformationsLab.jsx draws from this and the shared grader
@@ -314,8 +343,27 @@ export const plottedPointCorrespondence = ({ plotted = [], images = [], spec = {
  *   investigationSpec  every other mode: { type: family, ...(function || target) }
  *   graphBounds        the drawn window (and match mode's sampling window)
  *   showB              whether the lab shows a `b` box at all
- *   startingValues     the parameter boxes' starting text (`initial`, else 1, 1, 0, 0)
+ *   startingValues     the parameter boxes' starting text: `initial`, else
+ *                      1, 1, 0, 0 — except in identify mode, where a box the
+ *                      author gave no `initial` starts EMPTY (a b that has no
+ *                      box stays 1)
  *   anchor / parentPoint / sourcePoints   the pointMap, anchor and plotTransform givens
+ *
+ * IDENTIFY STARTS EMPTY (packet tool check 2026-11-21, Transformations Lab).
+ * Reading a, h and k from a graph, the boxes started at 1, 0 and 0, so on a
+ * graph whose a is 1 one box was already right before the student read
+ * anything. The grader already reads a blank box as no answer (incomplete,
+ * never correct, never 0); "untouched" is now the empty start, so a student
+ * who types 1, 0, 0 has answered. Verdicts and scores of any typed values are
+ * unchanged. Match mode keeps its drawn starting graph.
+ *
+ * A PLOT-THE-IMAGES WINDOW FITS ITS POINTS (same check). With no authored
+ * `graphBounds`, plotTransform drew small source points on the general
+ * −7..7 window, close together with their S1… labels overlapping. Its
+ * default window is now fitted to the source points AND their images
+ * (plotTransformWindow), so it is smaller when they are small and never cuts
+ * an image off. An authored window always wins. Grading never reads the
+ * window in this mode.
  */
 export const resolveTransformationsQuestion = (question = {}) => {
   const source = question && typeof question === 'object' ? question : {};
@@ -324,24 +372,29 @@ export const resolveTransformationsQuestion = (question = {}) => {
   const targetSpec = normalizeTransformationSpec({ type: family, ...source.target }, family);
   const investigationSpec = normalizeTransformationSpec({ type: family, ...(source.function || source.target) }, family);
   const anchor = transformedAnchor(investigationSpec);
+  const showB = source.includeHorizontalScale === true
+    || source.target?.b != null
+    || source.function?.b != null
+    || source.initial?.b != null;
+  const blankStart = source.mode === 'identify';
+  const sourcePoints = Array.isArray(source.sourcePoints) ? source.sourcePoints : [];
   return {
     family,
     targetSpec,
     investigationSpec,
-    graphBounds: source.graphBounds || { xMin: -7, xMax: 7, yMin: -7, yMax: 9 },
-    showB: source.includeHorizontalScale === true
-      || source.target?.b != null
-      || source.function?.b != null
-      || source.initial?.b != null,
+    graphBounds: source.graphBounds
+      || (source.mode === 'plotTransform' ? plotTransformWindow(sourcePoints, transformedSourcePoints(sourcePoints, investigationSpec)) : null)
+      || { xMin: -7, xMax: 7, yMin: -7, yMax: 9 },
+    showB,
     startingValues: {
-      a: String(source.initial?.a ?? 1),
-      b: String(source.initial?.b ?? 1),
-      h: String(source.initial?.h ?? 0),
-      k: String(source.initial?.k ?? 0),
+      a: String(source.initial?.a ?? (blankStart ? '' : 1)),
+      b: String(source.initial?.b ?? (blankStart && showB ? '' : 1)),
+      h: String(source.initial?.h ?? (blankStart ? '' : 0)),
+      k: String(source.initial?.k ?? (blankStart ? '' : 0)),
     },
     anchor,
     parentPoint: source.parentPoint || anchor.parentPoint,
-    sourcePoints: Array.isArray(source.sourcePoints) ? source.sourcePoints : [],
+    sourcePoints,
   };
 };
 
