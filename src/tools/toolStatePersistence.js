@@ -184,6 +184,8 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
   // draft-backed. What stays transient is which control is picked up and what
   // the calculator last printed — the calculator only ever reads the
   // draft-backed matrices, so pressing its button again reproduces it.
+  // Every slot and the chosen layout are draft-backed; nothing is transient.
+  radicalWorkshop: entry(['radicalWorkshop/RadicalWorkshop.jsx']),
   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
     confirmed: 'Whether Check is asking "check the matrix as it was given?" after one press. A prompt, not work; it asks again after a reload.',
