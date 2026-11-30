@@ -21,9 +21,9 @@ const GRID_MODES = [
 
 // The words stay beside their box on a phone, and wrap there.
 const labelStyle = { gap: 6, flexWrap: 'nowrap' };
-const cellStyle = { padding: '4px 8px', borderBottom: '1px solid #e2e8f0', textAlign: 'center', whiteSpace: 'nowrap' };
-const stickyStyle = { ...cellStyle, position: 'sticky', left: 0, background: '#fff', textAlign: 'left', zIndex: 1, whiteSpace: 'normal', minWidth: 120 };
-const markTone = { new: '#166534', change: '#9a3412', clear: '#9a3412', kept: '#5b21b6', blocked: '#b91c1c' };
+const cellStyle = { padding: '4px 8px', borderBottom: '1px solid var(--mm-tint-border)', textAlign: 'center', whiteSpace: 'nowrap' };
+const stickyStyle = { ...cellStyle, position: 'sticky', left: 0, background: 'var(--mm-surface)', textAlign: 'left', zIndex: 1, whiteSpace: 'normal', minWidth: 120 };
+const markTone = { new: 'var(--mm-success-text)', change: 'var(--mm-warning-text)', clear: 'var(--mm-warning-text)', kept: 'var(--mm-accent-text)', blocked: 'var(--mm-error-text)' };
 
 export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, onSaved = () => {} }) {
   const [loaded, setLoaded] = useState(null);
@@ -104,7 +104,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         </div>
       ))}
 
-      <fieldset className="tw-stack" style={{ gap: 8, border: '1px solid #e2e8f0', borderRadius: 8, padding: 10, minWidth: 0 }}>
+      <fieldset className="tw-stack" style={{ gap: 8, border: '1px solid var(--mm-tint-border)', borderRadius: 8, padding: 10, minWidth: 0 }}>
         <legend className="tw-small tw-strong">What the sync sends for {className}</legend>
         <label className="tw-row tw-small" style={labelStyle}>
           <input type="radio" name={`sync-mode-${classId}`} checked={mode === 'all'} disabled={saving} onChange={() => setMode('all')} />
@@ -172,7 +172,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
       {view.grids.map((section) => (
         <div key={section.sectionRef} className="tw-stack" style={{ gap: 4, minWidth: 0 }}>
           <span className="tw-small tw-strong">TEAMS {section.sectionRef}</span>
-          <div tabIndex={0} role="region" aria-label={`TEAMS ${section.sectionRef} gradebook for ${className}`} style={{ overflowX: 'auto', maxWidth: '100%', border: '1px solid #e2e8f0', borderRadius: 8 }}>
+          <div tabIndex={0} role="region" aria-label={`TEAMS ${section.sectionRef} gradebook for ${className}`} style={{ overflowX: 'auto', maxWidth: '100%', border: '1px solid var(--mm-tint-border)', borderRadius: 8 }}>
             <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 'calc(13 * var(--mm-px))' }}>
               <caption className="tw-sr-only">Grades by student and lesson. Each cell says what TEAMS has or will have.</caption>
               <thead>
@@ -193,7 +193,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
                       <td key={section.columns[index].targetKey} style={cellStyle} title={cell ? cell.words : ''}>
                         {mirrorCellText(cell, grid) || (grid === 'changes' ? '' : '—')}
                         {cell && grid !== 'teams' && cell.mark !== 'ok' && (grid !== 'changes' || mirrorCellText(cell, 'changes')) && (
-                          <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: markTone[cell.mark] || '#475569' }}>{cell.mark}</span>
+                          <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: markTone[cell.mark] || 'var(--mm-text-muted)' }}>{cell.mark}</span>
                         )}
                       </td>
                     ))}
