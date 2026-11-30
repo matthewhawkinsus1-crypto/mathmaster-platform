@@ -76,6 +76,10 @@ export const describeTeamsSyncState = (state = null, { now = Date.now() } = {}) 
     details.push(`TEAMS section${step.unreadSections.length === 1 ? '' : 's'} ${listed(step.unreadSections)} could not be read in the last sync, so nothing in this class was written.`);
     return { tone: 'warning', headline: `Last sync ${ago}: a section was not read`, details };
   }
+  if (step.status === 'needsMatching') {
+    details.push(`TEAMS already has ${step.unknownColumns || 'some'} assignment${step.unknownColumns === 1 ? '' : 's'} the sync did not make. Open "Match lessons to assignments already in TEAMS" below and save it once; until then the sync makes no new TEAMS assignment for this class, so none of your lessons is entered twice.`);
+    return { tone: 'warning', headline: 'Match lessons to your TEAMS assignments first', details };
+  }
   if (step.status === 'work') {
     details.push('The last sync stopped part way. The next one continues from what TEAMS shows.');
     return { tone: 'warning', headline: `Last sync ${ago}: not finished`, details };
@@ -103,7 +107,7 @@ const GROUPS = [
   { title: 'Removals from TEAMS', codes: [TEAMS_EXCEPTION.REMOVAL_NEEDS_CONFIRMATION, TEAMS_EXCEPTION.REMOVAL_NOT_PERSISTING, TEAMS_EXCEPTION.REMOVAL_LEFT_TEACHER_COLUMN] },
   {
     title: 'TEAMS assignments to check',
-    codes: [TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, TEAMS_EXCEPTION.CATEGORY_MISMATCH, TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, TEAMS_EXCEPTION.NO_MARKING_PERIOD, TEAMS_EXCEPTION.CLASS_NOT_MAPPED],
+    codes: [TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, TEAMS_EXCEPTION.MATCHED_COLUMN_MISSING, TEAMS_EXCEPTION.CATEGORY_MISMATCH, TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, TEAMS_EXCEPTION.NO_MARKING_PERIOD, TEAMS_EXCEPTION.CLASS_NOT_MAPPED],
   },
 ];
 

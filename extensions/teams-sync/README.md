@@ -47,6 +47,26 @@ Every step checks the page before acting and stops if anything is not as
 expected. A stopped run is safe to start again: the server wrote each
 operation's intent first, and the next read-back shows what landed.
 
+## Your own TEAMS assignments (match first)
+
+If you entered grades in TEAMS yourself before using the sync, TEAMS already
+has your own assignments for those lessons, under your own names ("1. Warm-up:
+Nth Roots"). The sync only recognises an assignment by its exact name, so it
+would make a second one for each lesson and those grades would count twice.
+
+- **Preview** a class once. It changes nothing in TEAMS, and MathMaster keeps
+  the list of assignments TEAMS showed (names and dates only).
+- In MathMaster, open **Grade Export → Automatic TEAMS sync → the class →
+  Match lessons to assignments already in TEAMS**. Each lesson section is
+  suggested its matching assignment where the names agree. Check each one,
+  change any, and press **Save matches**.
+- A matched lesson goes into your assignment: your #Count and dates stay,
+  only final grades are added, and a grade you entered is never changed. A
+  lesson left on "New TEAMS assignment" gets one from the sync.
+- Until a class's matches are saved once, **Sync** makes no TEAMS assignment
+  in a section that already has assignments the sync did not make. The panel
+  says "Not synced: … Match lessons …".
+
 ## Due dates and Remove from TEAMS (0.3.0)
 
 - **A due date changed in MathMaster** (Assignments → Dates & Classes) moves

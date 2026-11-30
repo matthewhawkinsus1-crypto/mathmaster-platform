@@ -4010,7 +4010,15 @@ exports.teamsSyncStep = onCall(async (request) => {
       now: Date.now(),
       dryRun,
     }));
-    if (!result.changed) return result.response;
+    if (!result.changed) {
+      // A preview records only the TEAMS assignments it read (names and
+      // dates), so Grade Export can match lessons to them before any sync.
+      if (result.teamsColumns) {
+        transaction.set(classRef, { updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        transaction.update(classRef, { teamsColumns: teamsSyncPlain(result.teamsColumns) });
+      }
+      return result.response;
+    }
 
     const changed = module.changedTeamsLedgerKeys(ledger, result.ledger);
     if (changed.length > 450) throw new HttpsError("resource-exhausted", "Too many lesson sections changed in one step. Publish fewer at once.");
@@ -4026,6 +4034,12 @@ exports.teamsSyncStep = onCall(async (request) => {
       }),
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
+    // Replaced whole, not merged: a lesson section that no longer writes to a
+    // TEAMS assignment must drop out of the map.
+    transaction.update(classRef, teamsSyncPlain({
+      teamsColumns: result.classState.teamsColumns || {},
+      ...(result.classState.columnMap ? { columnMap: result.classState.columnMap } : {}),
+    }));
     logger.info("TEAMS sync step", {
       classId: authority.classId, by: authority.email, status: result.response.status, ops: result.response.ops.length, changed: changed.length,
     });
@@ -4060,6 +4074,39 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
   return { classId: authority.classId, removals };
 });
 
+/*
+ * Which of the teacher's own TEAMS assignments each lesson section goes to
+ * (teamsSyncServer.mjs normalizeTeamsMatchRequest): Grade Export's "Match
+ * lessons to assignments already in TEAMS". The list replaces the class's
+ * matches, and saving it, even with no match, records that the teacher has
+ * reviewed them, which lets the sync create TEAMS assignments for the rest.
+ */
+exports.setTeamsSyncMatches = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const module = await teamsSyncServer();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const saved = await db.runTransaction(async (transaction) => {
+    const existing = (await transaction.get(ref)).data() || {};
+    if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
+    const { matches } = teamsSyncInput(module, () => module.normalizeTeamsMatchRequest(request.data || {}, authority.classId, {
+      sections: existing.sections,
+      teamsColumns: existing.teamsColumns || {},
+      columnMap: existing.columnMap || {},
+    }));
+    const at = new Date().toISOString();
+    transaction.set(ref, {
+      classId: authority.classId, matchesReviewedAt: at, matchesReviewedBy: authority.email, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
+    }, { merge: true });
+    // The whole map is replaced: a lesson set back to "a new TEAMS assignment" loses its match.
+    transaction.update(ref, { matches: teamsSyncPlain(matches) });
+    return { matches, matchesReviewedAt: at };
+  });
+  logger.info("TEAMS sync matches", { classId: authority.classId, by: authority.email, matched: Object.keys(saved.matches).length });
+  return { classId: authority.classId, ...saved };
+});
+
 exports.getTeamsSyncState = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
@@ -4075,6 +4122,12 @@ exports.getTeamsSyncState = onCall(async (request) => {
     targetsCheckedBy: classState.targetsCheckedBy || null,
     lastStep: classState.lastStep || null,
     removals: classState.removals || {},
+    // Grade Export's matching: what TEAMS showed per section, the teacher's
+    // matches, and which lesson sections already write to a TEAMS assignment.
+    teamsColumns: classState.teamsColumns || {},
+    matches: classState.matches || {},
+    matchesReviewedAt: classState.matchesReviewedAt || null,
+    columnMap: classState.columnMap || {},
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
   };
 });

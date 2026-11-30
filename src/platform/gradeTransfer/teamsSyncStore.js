@@ -25,6 +25,14 @@ export const setTeamsSyncRemoval = ({ classId, targetKey, action, confirmGradeCo
   call('setTeamsSyncRemoval', { classId, targetKey, action, ...(action === 'confirm' ? { confirmGradeCount } : {}) })
 );
 
+/**
+ * Which of the teacher's own TEAMS assignments each lesson section goes to:
+ * `matches` = [{ targetKey, sectionRef, columnId | null }] for every lesson
+ * section of the class (null: the sync makes a new TEAMS assignment). It
+ * replaces the class's matches and records that the teacher reviewed them.
+ */
+export const setTeamsSyncMatches = ({ classId, matches }) => call('setTeamsSyncMatches', { classId, matches });
+
 /** What a sync would do against these read-backs, recording nothing. */
 export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSyncStep', { classId, readbacks, dryRun: true });
 

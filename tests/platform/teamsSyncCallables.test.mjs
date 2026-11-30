@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
-import { executableSource } from './helpers/sourceContract.mjs';
+import { executableSource, region } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval'];
+const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS sync callable checks the teacher of record before it touches a collection', () => {
@@ -41,7 +41,13 @@ test('a sync step reads, plans and writes inside one transaction', () => {
   assert.match(inside, /transaction\.getAll\(\.\.\.refs\)/, 'the ledger is read inside the transaction');
   assert.match(inside, /module\.teamsSyncStep\(/, 'the pure step decides');
   assert.match(inside, /module\.changedTeamsLedgerKeys\(ledger, result\.ledger\)/, 'only changed entries are written');
-  assert.match(inside, /if \(!result\.changed\) return result\.response;/, 'a dry run or a busy answer writes nothing');
+  // A dry run or a busy answer never touches the ledger or the lease. A dry
+  // run (Preview) keeps only the TEAMS assignments it read, names and dates,
+  // so Grade Export can match lessons to them before any sync.
+  const unchanged = region(inside, 'if (!result.changed) {', 'return result.response;', 'the unchanged answer');
+  assert.doesNotMatch(unchanged, /teamsSyncLedger|issued|lastStep|stepCounter/, 'nothing but what TEAMS showed is written');
+  assert.match(unchanged, /if \(result\.teamsColumns\) \{[\s\S]*transaction\.update\(classRef, \{ teamsColumns: teamsSyncPlain\(result\.teamsColumns\) \}\);/);
+  assert.equal((unchanged.match(/transaction\.(set|update)\(/g) || []).length, 2, 'one class-document write (and its timestamp), nothing else');
   assert.doesNotMatch(inside, /\bbatch\(\)/, 'no write outside the transaction');
 });
 
