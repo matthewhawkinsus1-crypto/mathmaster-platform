@@ -116,6 +116,10 @@
           "studentActions": [
             "constructLine"
           ],
+          "line": {
+            "m": 0.75,
+            "b": -2
+          },
           "dok": 1,
           "difficultyBand": 2,
           "prompt": "Graph {{equation}}. Plot its y-intercept, then use the slope to plot a second point. In this lesson a line like this becomes the boundary of an inequality.",
