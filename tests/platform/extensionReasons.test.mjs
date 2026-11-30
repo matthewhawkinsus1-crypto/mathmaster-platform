@@ -102,3 +102,36 @@ test('a student reads their own extensions only: the id is the signed-in one, an
   assert.doesNotMatch(source, /request\.data/, 'nothing the request says chooses whose record is read');
   assert.match(source, /return \{ reasons: extensionReasonsByAssignment\(/, 'never the grants themselves');
 });
+
+/* -------------------------------------------------- the student's screens */
+
+const { extensionWordsFor } = await import('../../src/platform/student/extensionWords.js');
+const { buildWhatChanged } = await import('../../src/platform/student/whatChangedModel.js');
+const lesson4 = { id: 'lesson-4', title: 'Lesson 4', status: 'published', classId: 'c1', assignedClassIds: ['c1'], releaseAt: '2026-11-13T14:00:00Z', dueAt: '2026-11-17T05:59:00Z', lateDueAt: '2026-11-17T05:59:00Z' };
+const held = { 'lesson-4': { lateDueAt: '2026-11-21T05:59:00.000Z', extension: { dateKey: '2026-11-20', grantedAt: ms('2026-11-18T20:00:00Z') }, excused: false } };
+const reasons = () => extensionReasonsByAssignment([grant()]);
+
+test('a student\'s words name the days, the amount and the last day their other screens show', () => {
+  const words = extensionWordsFor({ reasons: reasons(), assignments: [lesson4], byAssignmentId: held });
+  assert.match(words['lesson-4'].why, /^You were marked absent on Mon, Nov 16 and Wed, Nov 18, so this assignment was extended by 2 class meetings\.$/);
+  assert.equal(words['lesson-4'].title, 'Lesson 4');
+  // A later control than the grant history's last day: the control is what they have.
+  const moved = extensionWordsFor({ reasons: reasons(), assignments: [lesson4], byAssignmentId: { 'lesson-4': { ...held['lesson-4'], lateDueAt: '2026-11-24T18:00:00.000Z' } } });
+  assert.match(moved['lesson-4'].when, /Tue, Nov 24/);
+});
+
+test('nothing is said for work with no extension now, or that is excused', () => {
+  assert.deepEqual(extensionWordsFor({ reasons: reasons(), assignments: [lesson4], byAssignmentId: {} }), {});
+  assert.deepEqual(extensionWordsFor({ reasons: reasons(), assignments: [lesson4], byAssignmentId: { 'lesson-4': { ...held['lesson-4'], excused: true } } }), {});
+  assert.deepEqual(extensionWordsFor({ reasons: {}, assignments: [lesson4], byAssignmentId: held }), {}, 'no reason is invented while they load');
+});
+
+test('What changed says why, and only for that extension', () => {
+  const input = { studentId: 's1', classId: 'c1', assignments: [lesson4], controlsByAssignmentId: held, nowValue: ms('2026-11-19T18:00:00Z') };
+  const item = (extra) => buildWhatChanged({ ...input, ...extra }).find((entry) => entry.kind === 'extended');
+  const words = extensionWordsFor({ reasons: reasons(), assignments: [lesson4], byAssignmentId: held });
+  assert.match(item({}).text, /You have more time on Lesson 4/);
+  assert.equal(item({}).whyText, undefined, 'the line stands on its own until the reason loads');
+  assert.equal(item({ extensionWordsByAssignmentId: words }).whyText, words['lesson-4'].why);
+  assert.equal(item({ extensionWordsByAssignmentId: { other: words['lesson-4'] } }).whyText, undefined);
+});
