@@ -2614,6 +2614,7 @@ function QuestionEngineBody({
           // Submit and what that costs (RUN-4, D9).
           // A closed question spends nothing: its inert button names no cost.
           submitCost={!locked && tryCost.phrase ? tryCost.phrase : null}
+          triesUnlimited={tryCost.kind === 'unlimited'}
           verdictsWithheld={!showOutcomeFeedback}
           teacherView={teacherPolicyView}
         >

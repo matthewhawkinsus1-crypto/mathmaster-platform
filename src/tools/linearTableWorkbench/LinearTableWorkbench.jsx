@@ -27,6 +27,10 @@ const button = { minHeight: 42, padding: '9px 13px', borderRadius: 9, border: '1
 const input = { width: '100%', boxSizing: 'border-box', minHeight: 42, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, fontSize: 'calc(15 * var(--mm-px))' };
 const formatCoord = (value) => (Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
 
+// Said above the rows: an interval is made by selecting two of them. Named
+// with its keyboard route, as every direction to click is (AX32).
+const TWO_ROWS_INSTRUCTION = 'Select two rows to compare them (click or tap, or Tab to a row and press Enter).';
+
 /*
  * WHAT A SAVED WORKBENCH MAY RESTORE (toolDraftShape.js). A recorded interval
  * is { i, j, dx, dy, rate }: two of this table's rows and the three boxes
@@ -311,6 +315,10 @@ export default function LinearTableWorkbench({ questionData = {}, onAction }) {
             {columnLabels.y ? <span style={{ display: 'block' }}><strong>y</strong>: {columnLabels.y}</span> : null}
           </p>
         ) : null}
+        {/* An interval is made by clicking two rows, and that was said only
+            under "How to do this": the one line a student needs, where the
+            rows are. */}
+        <p data-table-row-instruction="true" style={{ margin: '0 0 8px', color: 'var(--mm-text)', fontWeight: 600 }}>{TWO_ROWS_INSTRUCTION}</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
           {rows.map((row, index) => {
             const selected = selectedRows.includes(index);

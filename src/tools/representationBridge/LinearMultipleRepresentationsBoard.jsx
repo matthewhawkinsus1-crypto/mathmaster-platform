@@ -17,6 +17,7 @@ import MathText from '../../components/common/MathText.jsx';
 import UniversalUndoButton from '../../components/common/UniversalUndoButton.jsx';
 import Dialog from '../../ui/Dialog.jsx';
 import { isSingleLineAnswerTarget } from '../../platform/interaction/answerEntryUx.js';
+import { choiceSeed, stableShuffleChoices } from '../../platform/interaction/choiceOptions.js';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import './LinearMultipleRepresentationsBoard.css';
 import {
@@ -628,7 +629,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   const graphs = useMemo(() => titledGraphs(graphNames), [graphNames]);
   const meaningIdBase = useId();
   const tolerance = resolveGraphTolerance(questionData);
-  const { showImmediateFeedback, questionTerminal } = useToolRuntimeContext();
+  const { showImmediateFeedback, questionTerminal, triesUnlimited } = useToolRuntimeContext();
   const feedbackTiming = questionData.feedbackTiming === 'submitOnly' ? 'submitOnly' : 'guided';
   // Checking a card IS feedback. It exists only where the activity allows it.
   const canCheck = feedbackTiming === 'guided' && showImmediateFeedback;
@@ -796,13 +797,20 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   const contextFields = useMemo(() => CONTEXT_FIELDS.filter(({ key }) => (
     key === 'domain' ? (contextData.domain != null || questionData.domain != null) : contextData[key] != null
   )), [contextData, questionData.domain]);
+  // Each list of meanings in a stable shuffled order (choiceOptions.js), never
+  // the authored one: an author who wrote the right meaning first would
+  // otherwise show it first to every student. Seeded by the question and the
+  // field, so a reload and another device keep the order. A meaning is graded
+  // by its words, never by its place in the list, so the order changes no
+  // verdict.
+  const meaningsSeedOwner = questionData.questionId || questionData.id || questionData.prompt || '';
   const contextChoices = useMemo(() => {
     const banks = contextData.choiceBanks || contextData.choices || {};
-    return Object.fromEntries(CONTEXT_FIELDS.map(({ key }) => [
-      key,
-      Array.isArray(banks[key]) ? banks[key] : Array.isArray(contextData[key]?.choices) ? contextData[key].choices : null,
-    ]));
-  }, [contextData]);
+    return Object.fromEntries(CONTEXT_FIELDS.map(({ key }) => {
+      const authored = Array.isArray(banks[key]) ? banks[key] : Array.isArray(contextData[key]?.choices) ? contextData[key].choices : null;
+      return [key, authored ? stableShuffleChoices(authored, choiceSeed(meaningsSeedOwner, 'lmr-meaning', key)) : null];
+    }));
+  }, [contextData, meaningsSeedOwner]);
   // The score's own rule, so Check and Submit judge the domain against the same key.
   const expectedDomain = resolveExpectedDomain(questionData);
 
@@ -1951,7 +1959,10 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
               </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button type="button" onClick={() => setConfirmSubmit(false)} style={touchButton}>Keep working</button>
-                <button type="button" onClick={doSubmit} style={touchButton}>Submit anyway</button>
+                {/* With tries that never run out, a board the tool already
+                    knows is unfinished is not submitted: it could only be a
+                    miss, recorded for nothing. "Keep working" is the way on. */}
+                {triesUnlimited ? null : <button type="button" onClick={doSubmit} style={touchButton}>Submit anyway</button>}
               </div>
             </div>
           ) : null}
