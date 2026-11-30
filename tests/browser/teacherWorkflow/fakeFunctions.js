@@ -41,6 +41,7 @@ import {
 import {
   TeamsSyncInputError,
   applyTeamsRemovalRequest,
+  normalizeTeamsMatchRequest,
   normalizeTeamsRemovalRequest,
   normalizeTeamsSections,
   normalizeTeamsTargets,
@@ -868,8 +869,20 @@ const handlers = {
       targetsCheckedBy: state.targetsPublishedAt ? 'teacher' : null,
       lastStep: state.lastStep || null,
       removals: state.removals || {},
+      teamsColumns: state.teamsColumns || {},
+      matches: state.matches || {},
+      matchesReviewedAt: state.matchesReviewedAt || null,
+      columnMap: state.columnMap || {},
       batchLeasedUntil: state.issued?.leaseUntil ? new Date(Number(state.issued.leaseUntil)).toISOString() : null,
     };
+  },
+  setTeamsSyncMatches: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    const { matches } = teamsSyncHarnessInput(() => normalizeTeamsMatchRequest(data, cls, { sections: state.sections || [], teamsColumns: state.teamsColumns || {}, columnMap: state.columnMap || {} }));
+    const matchesReviewedAt = new Date().toISOString();
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, matches, matchesReviewedAt });
+    return { classId: cls, matches, matchesReviewedAt };
   },
   teamsSyncStep: ({ classId, runnerId, readbacks, outcomes, dryRun } = {}) => {
     const cls = requireClassTeacher(classId);
@@ -878,6 +891,8 @@ const handlers = {
       classState: state, targets: state.targets || [], ledger: state.ledger || {}, readbacks, outcomes, runnerId, now: Date.now(), dryRun: dryRun === true,
     }));
     if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
+    // A preview keeps only what TEAMS showed, as the callable does.
+    else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
     return result.response;
   },
   listGradeTransferState: ({ classIds = [] } = {}) => ({

@@ -50,6 +50,9 @@ const showResult = (card, result, dryRun) => {
     busy: 'Another TEAMS tab is syncing this class. Try again in a few minutes.',
     unfinished: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
     work: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
+    // The server makes no TEAMS assignment for a class until the teacher has
+    // matched its lessons to the assignments already in TEAMS (Grade Export).
+    needsMatching: 'Not synced: this class\'s TEAMS section already has assignments the sync did not make, so nothing was changed in TEAMS. In MathMaster, open Grade Export → Automatic TEAMS sync → this class → "Match lessons to assignments already in TEAMS", save it, then Sync again.',
   }[result.status] || `Sync status: ${result.status}`;
   box.append(el('p', { className: result.status === 'done' || dryRun ? 'ok' : 'warn' }, headline));
   if (!dryRun) box.append(el('p', {}, `${result.applied} change(s) applied in TEAMS${result.failed ? `, ${result.failed} failed` : ''}.`));

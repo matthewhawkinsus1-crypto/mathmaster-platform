@@ -188,3 +188,28 @@ test('the panel removes a lesson only after a second press, and confirms grades 
   assert.match(panel, /changeRemoval\(entry, item\.targetKey, 'restore'\)/);
   assert.match(panel, /await setTeamsSyncRemoval\(\{ classId: entry\.classId, targetKey, action, confirmGradeCount \}\)/);
 });
+
+test('a class waiting for its matches says so, and how to unblock it', () => {
+  const state = {
+    sections: [{ sectionRef: '15041/02' }], targetCount: 30, targetsPublishedAt: minutesAgo(5),
+    lastStep: { at: minutesAgo(2), status: 'needsMatching', unknownColumns: 20, exceptionCount: 0, unreadSections: [] },
+  };
+  const status = describeTeamsSyncState(state, { now: NOW });
+  assert.equal(status.headline, 'Match lessons to your TEAMS assignments first');
+  assert.equal(status.tone, 'warning');
+  assert.match(status.details.at(-1), /TEAMS already has 20 assignments the sync did not make/);
+  assert.match(status.details.at(-1), /Match lessons to assignments already in TEAMS/);
+});
+
+test('matching is built only when opened, saves every lesson section, and waits for every section to be read and each assignment to be used once', () => {
+  const panel = executableSource(componentSource('src/components/teacher/TeamsSyncPanel.jsx'));
+  const matching = region(panel, 'data-teams-sync-matches', 'data-teams-sync-removals', 'the matching section');
+  // Built from the class's own targets and what the server kept, only while open.
+  assert.match(matching, /\{matchOpen\[entry\.classId\] && \(\(\) => \{\s*const table = teamsMatchTable\(\{\s*targets: buildTargets\(entry\.classId\) \|\| \[\],\s*sections: state\.sections,\s*teamsColumns: state\.teamsColumns,\s*matches: state\.matches,\s*columnMap: state\.columnMap,\s*reviewed: Boolean\(state\.matchesReviewedAt\),/);
+  // Save is not offered until every linked section was read and no assignment is chosen twice.
+  assert.match(matching, /disabled=\{isWorking \|\| unread\.length > 0 \|\| conflicts\.length > 0\}[\s\S]*?onClick=\{\(\) => saveMatches\(entry, table, choices\)\}/);
+  // A lesson the sync already writes is shown, not offered.
+  assert.match(matching, /\{row\.synced \? \(/);
+  const save = region(panel, 'const saveMatches = async', 'return (', 'saveMatches');
+  assert.match(save, /const matches = teamsMatchPayload\(table, choices\);\s*const saved = await setTeamsSyncMatches\(\{ classId: entry\.classId, matches \}\);\s*await load\(entry\.classId\);/);
+});
