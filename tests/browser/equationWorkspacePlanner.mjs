@@ -101,7 +101,7 @@ const combineSide = async (page, host, side, variable, log) => {
  * left side" labels once a step has been taken. Inline modes (Combine like
  * terms, Rewrite) own the board while open, so they are closed first.
  */
-const balancedMove = async (page, host, label, operand) => {
+export const balancedMove = async (page, host, label, operand) => {
   await closeInlineModes(page, host);
   await host.locator(`button[aria-label="Choose ${label} operation"]:visible`).first().click();
   await settle(page, 150);
@@ -121,21 +121,33 @@ const leftBox = (host) => host.locator('.algebra-equation-box').nth(0);
  * tap on either opposite term crosses out both. `variable` picks the pair of
  * variable terms (x and −x), otherwise the pair of constants.
  */
-const cancelOn = async (page, host, side, variable, { variableTerms }, log) => {
+export const cancelOn = async (page, host, side, variable, { variableTerms }, log) => {
   const box = side === 'left' ? leftBox(host) : rightBox(host);
   // The opposite terms become tappable a moment after the move lands.
   await box.locator('[aria-label$="select to cancel"]:visible').first().waitFor({ timeout: 4000 }).catch(() => {});
   // Source text of each term (its accessible name is spoken words).
   const labels = await box.locator('[aria-label$="select to cancel"]:visible').evaluateAll((elements) => elements.map((element) => element.dataset.termText));
-  const wanted = labels.find((label) => new RegExp(variable).test(label) === variableTerms);
-  if (!wanted) {
+  const candidates = labels.filter((label) => new RegExp(variable).test(label) === variableTerms);
+  if (!candidates.length) {
     log(`nothing to cancel on ${side}: ${JSON.stringify(labels)} | all: ${JSON.stringify(await host.locator('[aria-label$="select to cancel"]:visible').evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-label'))))}`);
     return false;
   }
-  await box.locator(`[data-term-text="${wanted}"][aria-label$="select to cancel"]:visible`).first().click();
-  await settle(page, 800);
-  log(`cancel on ${side} (${wanted}): ${(await stateNow(host)) ?? '(closed)'}`);
-  return true;
+  // One tap on either term of the pair crosses out both. On a phone a side's
+  // terms can wrap so one sits over its partner; a finger then lands on the
+  // partner, which is the same move — so tap whichever of the pair is on top.
+  for (const [position, wanted] of candidates.entries()) {
+    const last = position === candidates.length - 1;
+    try {
+      await box.locator(`[data-term-text="${wanted}"][aria-label$="select to cancel"]:visible`).first().click(last ? {} : { timeout: 3000 });
+    } catch (error) {
+      if (last) throw error;
+      continue;
+    }
+    await settle(page, 800);
+    log(`cancel on ${side} (${wanted}): ${(await stateNow(host)) ?? '(closed)'}`);
+    return true;
+  }
+  return false;
 };
 
 /**
@@ -144,7 +156,7 @@ const cancelOn = async (page, host, side, variable, { variableTerms }, log) => {
  * (both read aria-pressed="true"); a tap that lands while the board is still
  * settling is simply made again.
  */
-const cancelMatchingFactors = async (page, host, log) => {
+export const cancelMatchingFactors = async (page, host, log) => {
   const open = page.locator('[aria-label$="mark this factor for cancellation"][aria-pressed="false"]:visible');
   await open.first().waitFor({ timeout: 2500 }).catch(() => {});
   let taps = 0;
@@ -157,7 +169,7 @@ const cancelMatchingFactors = async (page, host, log) => {
   return taps > 0;
 };
 
-const simplifyIfAsked = async (page, host, side, value, log) => {
+export const simplifyIfAsked = async (page, host, side, value, log) => {
   const field = host.locator(`math-field[aria-label="${side === 'left' ? 'Left side' : 'Right side'}: enter your simplification"]`);
   // The box opens a moment after the move's cancellations are done.
   await field.first().waitFor({ state: 'visible', timeout: 1500 }).catch(() => {});

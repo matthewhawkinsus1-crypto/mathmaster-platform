@@ -17,7 +17,7 @@ import { scrollMotion } from '../../motionPreference.js';
 import { spokenMathValue } from '../shared/spokenMathValue.js';
 import MathInput from '../../MathInput';
 import StepByStepAlgebraCore from '../../StepByStepAlgebraCore.jsx';
-import { latexToExpression, expressionToLatex, expressionIsSimplified } from '../../algebraAstEngine.js';
+import { latexToExpression, expressionToLatex } from '../../algebraAstEngine.js';
 import { ISOLATION_UNREADABLE_MESSAGE, judgeIsolationSimplification } from './isolationSimplification.js';
 import './AlgebraicSystemMode.css';
 import {
@@ -56,6 +56,10 @@ import {
   classroomEquationText,
   substitutedEquationLatex,
   separatedTwoByTwo,
+  solvedExpressionFor,
+  solvedNumberFor,
+  solvedRecordFor,
+  solvedRecordExpression,
 } from './algebraicSystemsEngine.js';
 import { checkSubstitutedStatement, emptyStatementWork, substitutedStatementSides } from './degenerateSubstitution.js';
 
@@ -335,46 +339,10 @@ export function SystemsWorkTrail({ stages = [] }) {
   );
 }
 
-/** Extracts the plain-expression value a solved Step Algebra equation isolated `variable` to. */
-export const solvedExpressionFor = (latexResponse, variable) => {
-  try {
-    const plain = latexToExpression(latexResponse);
-    const expression = isolatedExpressionFor(plain, variable);
-    return expression == null ? null : presentableExpression(expression);
-  } catch {
-    return null;
-  }
-};
-
-export const solvedNumberFor = (latexResponse, variable) => {
-  const expr = solvedExpressionFor(latexResponse, variable);
-  if (expr == null) return null;
-  try {
-    const value = Number(evaluate(expr));
-    return Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
-};
-
-export const solvedRecordFor = (latexResponse, variable) => {
-  const expression = solvedExpressionFor(latexResponse, variable);
-  if (expression == null) return null;
-  try {
-    const value = Number(evaluate(expression));
-    return Number.isFinite(value) ? { variable, value, expression } : null;
-  } catch {
-    return null;
-  }
-};
-
-export const solvedRecordExpression = (record) => {
-  const exact = String(record?.expression || '').trim();
-  if (exact && expressionIsSimplified(exact)) {
-    return presentableExpression(exact);
-  }
-  return exactNumberText(record?.value);
-};
+// What a finished embedded solve hands the workspace: the exact expression
+// and its numeric value, read by the shared engine (algebraicSystemsEngine.js)
+// so the step sweep (scripts/lib/systemsStepSweep.mjs) runs the same reading.
+export { solvedExpressionFor, solvedNumberFor, solvedRecordFor, solvedRecordExpression };
 
 /*
  * The one seam this feature opens into the existing, mature equation solver.
