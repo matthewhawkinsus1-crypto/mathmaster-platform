@@ -84,8 +84,16 @@ export const describeTeamsSyncState = (state = null, { now = Date.now() } = {}) 
     details.push('The last sync stopped part way. The next one continues from what TEAMS shows.');
     return { tone: 'warning', headline: `Last sync ${ago}: not finished`, details };
   }
+  // The teacher chose lessons (TeamsGradebookMirror): never called a full match.
+  const onlyChosen = step.chosen !== undefined && step.chosen !== null;
+  if (onlyChosen && Number(step.notChosen) > 0) details.push(`${step.notChosen} change${Number(step.notChosen) === 1 ? '' : 's'} for lessons you did not choose ${Number(step.notChosen) === 1 ? 'was' : 'were'} not sent.`);
   if (step.exceptionCount) {
     return { tone: 'warning', headline: `Last sync ${ago}: ${step.exceptionCount} need${step.exceptionCount === 1 ? 's' : ''} your decision`, details };
+  }
+  if (onlyChosen) {
+    return Number(step.chosen) === 0
+      ? { tone: 'neutral', headline: `Last sync ${ago}: no lessons were chosen, so nothing was sent`, details }
+      : { tone: 'success', headline: `Last sync ${ago}: the lessons you chose are in TEAMS`, details };
   }
   return { tone: 'success', headline: `Last sync ${ago}: TEAMS matches MathMaster`, details };
 };

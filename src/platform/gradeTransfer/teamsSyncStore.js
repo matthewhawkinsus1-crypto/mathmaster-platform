@@ -33,7 +33,21 @@ export const setTeamsSyncRemoval = ({ classId, targetKey, action, confirmGradeCo
  */
 export const setTeamsSyncMatches = ({ classId, matches }) => call('setTeamsSyncMatches', { classId, matches });
 
-/** What a sync would do against these read-backs, recording nothing. */
+/**
+ * The TEAMS gradebook as last read, per linked section, and what the teacher
+ * chose to sync (teamsGradebookMirror.js reads it).
+ */
+export const getTeamsSyncMirror = ({ classId }) => call('getTeamsSyncMirror', { classId });
+
+/**
+ * What a sync sends: every lesson ('all'), or only the lessons named
+ * ('chosen'). It replaces the class's choice; the server applies it.
+ */
+export const setTeamsSyncSelection = ({ classId, mode, targetKeys = [] }) => (
+  call('setTeamsSyncSelection', { classId, mode, targetKeys: mode === 'chosen' ? targetKeys : [] })
+);
+
+/** What a sync would do against these read-backs, recording nothing but what TEAMS showed. */
 export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSyncStep', { classId, readbacks, dryRun: true });
 
 /** One round trip for the TEAMS-side runner (the Chrome extension). */
