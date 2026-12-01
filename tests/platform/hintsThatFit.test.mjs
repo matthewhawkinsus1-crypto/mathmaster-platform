@@ -270,8 +270,8 @@ test('Pre-Flight lists every hint students will not see, with the reason, and on
   const warnings = l2.hiddenHints.warnings;
   assert.equal(warnings.length, 2, 'one line per dropped hint');
   const landsAt = warnings.find((warning) => warning.includes('lands at'));
-  assert.match(landsAt, /^Question \d+, hint 3 \(“S1 = \(−2, −2\) lands at \(−2, 4\)\.”\) is never shown to students: it names “−2”, “4”, “\(−2, 4\)”, which are answers to this question or parts of them\./);
-  assert.match(warnings.find((warning) => warning.includes('y-coordinate')), /^Question \d+, hint 1 \(“Multiply each y-coordinate by −2\.”\) is never shown to students: it names “−2”/);
+  assert.match(landsAt, /^Question \d+ \(l2-[a-z0-9-]+\), hint 3 \(“S1 = \(−2, −2\) lands at \(−2, 4\)\.”\) is never shown to students: it names “−2”, “4”, “\(−2, 4\)”, which are answers to this question or parts of them\./);
+  assert.match(warnings.find((warning) => warning.includes('y-coordinate')), /^Question \d+ \(l2-[a-z0-9-]+\), hint 1 \(“Multiply each y-coordinate by −2\.”\) is never shown to students: it names “−2”/);
   assert.ok(warnings.every((warning) => /is never shown to students: (it names .+|it repeats an earlier hint)\./.test(warning)), warnings.join('\n'));
   assert.ok(!warnings.some((warning) => warning.includes('Keep each x-coordinate') || warning.includes('solve 0 = 3x − 8')), 'a hint that is shown is not listed');
   // Advisory: never a readiness finding (assignmentAuthoringState reads diagnostics).
