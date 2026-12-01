@@ -36,6 +36,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -134,7 +135,8 @@ const serverAgrees = async (page, grade, label) => {
   return server;
 };
 
-const shot = (page, name) => page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`), fullPage: true });
+// A full-page shot drops a phone's touch emulation; the helper puts it back.
+const shot = (page, name) => screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${name}.png`), fullPage: true });
 
 /* ------------------------------------------------------------------ journeys */
 

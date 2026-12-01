@@ -43,7 +43,8 @@ import {
 // Every slot is the text the student typed (toolDraftShape.js): a value that
 // is not text comes back as an empty slot.
 const normalizeSlot = draftNormalizer(s.cell({ or: '' }));
-const normalizePlacement = draftNormalizer(s.oneOf(['inside', 'outside'], { or: '' }));
+// '' is a value too: no layout chosen yet, which a repaired value comes back as.
+const normalizePlacement = draftNormalizer(s.oneOf(['', 'inside', 'outside'], { or: '' }));
 
 const SHELL = {
   simplify: { title: 'Radical Workshop', subtitle: 'Simplify a radical: take out every perfect power.', badge: 'Algebra II · Radicals' },
