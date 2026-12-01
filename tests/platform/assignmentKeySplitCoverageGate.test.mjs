@@ -115,6 +115,10 @@ const EXAMPLES = Object.freeze([
   { type: 'functionOperationsLab', prompt: 'Combine f and g.', f: { type: 'linear', a: 2, h: 0, k: 1 }, g: { type: 'linear', a: 1, h: 2, k: 0 }, operations: ['sum', 'quotient'], composeOrder: 'fOfG' },
   { type: 'constraintFunctionBuilder', prompt: 'Build the function.', constraints: [{ kind: 'family', value: 'exponential' }, { kind: 'continuity', value: 'continuous' }, { kind: 'behavior', value: 'decreasing' }] },
   { type: 'regressionCalculator', prompt: 'Run the regression.', sourceData: [[1, 2], [2, 4.1], [3, 5.9], [4, 8.2]], sourceMode: 'scatterplot' },
+  // Its example items live under tests/ (tests/platform/fixtures/radicalWorkshopItems.json), which this gate does not read.
+  { type: 'radicalWorkshop', prompt: 'Simplify the radical.', mode: 'simplify', index: 2, coefficient: 3, radicand: '72x^5y^2' },
+  { type: 'radicalWorkshop', prompt: 'Write it with a rational exponent.', mode: 'toExponent', index: 4, coefficient: 5, base: 'x', power: 3, powerPlacement: 'inside', reduceExponent: true },
+  { type: 'radicalWorkshop', prompt: 'Write it as a radical.', mode: 'toRadical', coefficient: 7, base: 'm', numerator: 3, denominator: 2, radicalForm: 'outside' },
 ]);
 
 const isRawQuestion = (value) => isPlainObject(value) && (
@@ -316,6 +320,10 @@ const PUBLIC_GRADER_READS = Object.freeze({
     'studentBuild.rewrite', 'studentBuild.boundary', 'studentBuild.lineStyle', 'studentBuild.shading',
     'reasoning.testPoint', 'reasoning.boundaryProbe', 'reasoning.classifyRegion', 'reasoning.vertices',
     'askClassification', 'askVertices', 'allowStudentTestPoint',
+    // The Radical Workshop: whether variables are taken as positive, whether the
+    // factoring step is asked, whether an exponent must be in lowest terms, and
+    // where the prompt puts the power. The answer itself is never authored.
+    'assumePositive', 'factorStep', 'reduceExponent', 'radicalForm',
   ],
   /*
    * Design §1.1 "stimulus-derived keys" and R9: the student must see these to
@@ -348,6 +356,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
     // The inequalities of a Systems Workspace item as the student reads them,
     // and the variables (symbol and meaning) a student writes a model in.
     'sourceConstraints', 'modeling.variables', 'modeling.variables[].symbol', 'modeling.variables[].label',
+    // The Radical Workshop's given radical or power, as the screen draws it.
+    'radical.**', 'rationalExponent.**', 'radicand', 'index', 'coefficient', 'power', 'numerator', 'denominator', 'powerPlacement',
   ],
   /*
    * Supports a student is shown while answering. A grader first read them with

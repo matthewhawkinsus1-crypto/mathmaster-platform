@@ -68,8 +68,10 @@ Spanish support pack, and the shared grading result.
 | 4 | `exponentRules`, `evaluate` | exponent-rule steps with the fraction arithmetic shown, "root first, then power" evaluation, a negative exponent as a reciprocal move | follow-up |
 | 5 | answer boxes | the generic answer box reads radical and rational-exponent notation with the same model | follow-up |
 
-The mathematics module already reads any index; slice 1's schema accepts index
-2 and 3 only, and widening it is a schema change plus words ("fourth root").
+The mathematics module already reads any index. Slice 1's schema accepts index
+2 and 3 for simplifying (widening it is a schema change plus words, "fourth
+root", in English and Spanish) and 2 to 6 for the conversions, whose slots are
+numbers and whose messages name no root.
 
 ## 3. Authoring schema (Assignment V5 intent)
 
@@ -262,5 +264,5 @@ an exception; integers are capped so factoring stays bounded on the server.
 | 3 · multiply, divide, rationalize | outside×outside / inside×inside slots; a 2×2 area grid for binomials; the rationalizing multiplier chosen by the student (√n, ∛n², a conjugate); "no radical in a denominator, no fraction under a radical" conditions; rational coefficients in the model | ~1–2 PRs; the model needs rational coefficients and two-term sums (≈ 900 lines) |
 | 4 · exponent rules and evaluation | product, quotient and power rules on c·∏xʳ with the fraction arithmetic shown; "root first, then power" evaluation (8^(2/3)); negative exponents as a reciprocal move | ~1 PR (≈ 700 lines); reuses the exact model unchanged |
 | 5 · answer boxes read radicals | route the generic answer box's equivalence for radical/rational-exponent keys through `radicalMath.mjs` so `x√x`, `x^1.5` and `x^(3/2)` are equal, and `0.667` is refused for 2/3 with "write the exact value" | ~½ PR, but it changes a shared grader: needs `audit:grading-parity` and `audit:answer-acceptance` runs over real items |
-| Index 4 and 5 | schema allows 2–5; words for "fourth root" in English and Spanish | small |
+| Simplifying index 4 and 5 | schema allows 2–5 for `simplify`; message words for "fourth root" in English and Spanish | small |
 | Lesson conversion | Units 9 and 10 items moved from answer boxes to the tool | content work, owner's call; no existing lesson is changed by this PR |
