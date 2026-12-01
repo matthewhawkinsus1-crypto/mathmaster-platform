@@ -6,6 +6,7 @@
 // what an export of this marking period would.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   describeTeamsSyncState,
@@ -199,6 +200,25 @@ test('a class waiting for its matches says so, and how to unblock it', () => {
   assert.equal(status.tone, 'warning');
   assert.match(status.details.at(-1), /TEAMS already has 20 assignments the sync did not make/);
   assert.match(status.details.at(-1), /Match lessons to assignments already in TEAMS/);
+});
+
+test('the TEAMS gradebook opens in its own chunk, only when opened, and a choice reloads the class', () => {
+  const panel = executableSource(componentSource('src/components/teacher/TeamsSyncPanel.jsx'));
+  assert.match(panel, /const TeamsGradebookMirror = lazy\(\(\) => import\('\.\/TeamsGradebookMirror\.jsx'\)\);/, 'not in the panel\'s own chunk');
+  const mirror = region(panel, 'data-teams-sync-mirror', 'data-teams-sync-matches', 'the gradebook section');
+  assert.match(mirror, /\{mirrorOpen\[entry\.classId\] && \(\s*<Suspense/);
+  assert.match(mirror, /onSaved=\{\(\) => load\(entry\.classId\)\}/);
+  // The mirror never writes to TEAMS or starts a sync: it reads, and saves a choice.
+  const screen = executableSource(componentSource('src/components/teacher/TeamsGradebookMirror.jsx'));
+  assert.match(screen, /setTeamsSyncSelection\(\{ classId, \.\.\.next \}\)/);
+  assert.doesNotMatch(screen, /teamsSyncStep|previewTeamsSync|publishTeamsSyncTargets/);
+});
+
+test('the extension never says the class matches after a sync of chosen lessons', () => {
+  const source = executableSource(readFileSync(new URL('../../extensions/teams-sync/panel.js', import.meta.url), 'utf8'));
+  const headline = region(source, 'const doneHeadline = (response) => {', 'const showResult', 'the headline');
+  assert.match(headline, /if \(response\.chosen === undefined \|\| response\.chosen === null\) return 'Sync finished: TEAMS matches MathMaster for this class\.';/);
+  assert.match(source, /done: doneHeadline\(response\),/);
 });
 
 test('matching is built only when opened, saves every lesson section, and waits for every section to be read and each assignment to be used once', () => {
