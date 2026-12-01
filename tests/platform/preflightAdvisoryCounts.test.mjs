@@ -29,6 +29,10 @@ const READS = Object.freeze({
   attemptFeedback: ['1 Practice question with no attempt feedback', '2 Practice questions with no attempt feedback'],
   hintAnswers: ['1 hint that states the answer', '2 hints that state the answer'],
   hiddenHints: ['1 hint students will not see', '2 hints students will not see'],
+  // A lesson's worked examples the player refuses, and the graphing questions
+  // that print their slope (hiddenExamplePreflight.js, referenceLinePreflight.js).
+  hiddenExamples: ['1 worked example students will not see', '2 worked examples students will not see'],
+  referenceLines: ['1 graphing question that prints the slope it asks for', '2 graphing questions that print the slope they ask for'],
   // One note per choice box (choiceOptionPreflight.js), and a question can have several.
   choiceOptions: ['1 choice box with an option worth the same as the key', '2 choice boxes with options worth the same as the key'],
   spanishVersions: ['1 note on Spanish for hints and worked solutions', '2 notes on Spanish for hints and worked solutions'],

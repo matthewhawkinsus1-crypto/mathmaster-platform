@@ -110,7 +110,7 @@ test('Grade Export shows the panel and builds targets exactly as an export of th
   assert.match(rendered, /classes=\{syncClasses\}/);
   assert.match(rendered, /buildTargets=\{buildSyncTargets\}/);
   assert.match(rendered, /ready=\{stateLoaded\}/, 'nothing is sent before the export history loads');
-  const build = region(source, 'const buildSyncTargets = (classId) => buildTeamsSyncTargets({', '});', 'buildSyncTargets');
+  const build = region(source, 'const buildSyncTargets = useCallback((classId) => buildTeamsSyncTargets({', '});', 'buildSyncTargets');
   for (const input of ['students: projectedStudents', 'snapshots', 'practicePasses', 'resolveStudentFinalDeadline', 'teacherEmail', 'isRootAdmin']) {
     assert.ok(build.includes(input), `targets use the export's ${input}`);
   }
@@ -232,4 +232,15 @@ test('matching is built only when opened, saves every lesson section, and waits 
   assert.match(matching, /\{row\.synced \? \(/);
   const save = region(panel, 'const saveMatches = async', 'return (', 'saveMatches');
   assert.match(save, /const matches = teamsMatchPayload\(table, choices\);\s*const saved = await setTeamsSyncMatches\(\{ classId: entry\.classId, matches \}\);\s*await load\(entry\.classId\);/);
+});
+
+test('the open gradebook mirror counts a grade changed in MathMaster without a Refresh', () => {
+  const mirror = executableSource(readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8'));
+  assert.match(mirror, /const targets = useMemo\(\(\) => buildTargets\(classId\) \|\| \[\], \[loaded, classId, buildTargets\]\)/);
+  // ...which works only while buildTargets changes exactly when its inputs do.
+  const center = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
+  const build = region(center, 'const buildSyncTargets = useCallback(', ']);', 'the target builder');
+  for (const input of ['classes', 'assignments', 'projectedStudents', 'snapshots', 'practicePasses', 'resolveStudentFinalDeadline', 'gradingPeriodSettings']) {
+    assert.match(build.slice(build.lastIndexOf('[')), new RegExp(`\\b${input}\\b`), `${input} changes the targets`);
+  }
 });

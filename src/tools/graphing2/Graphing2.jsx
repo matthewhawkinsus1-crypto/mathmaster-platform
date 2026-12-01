@@ -8,12 +8,14 @@ import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
 import ToolShell, { Panel, ResultPill, TaskCard, HintPanel, ToolSplit } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useHintsAllowed, useHostSubmitLabel, useMethodWithheld, useOwnHintLadder, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { useHintsAllowed, useHostSubmitLabel, useMethodWithheld, useOwnHintLadder, useSubmitLabel, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import graphing2Grader, { readConstructionFeedback } from '../../../functions/shared/serverGrading/tools/graphing2.mjs';
 import { lineFromPoints, referenceLineOf, targetLineFromQuestion, withDefaultTargetLine } from './graphingMath';
 import { lineReadoutLatex, lineReadoutText, standardFormReadoutText } from './lineReadout.js';
+import { lineReadoutShown } from './lineReadoutPolicy.js';
+import { GIVEN_POINT_LABEL_PLACE, givenThroughPoint } from './givenPointMark.js';
 import { placePoint } from './placePoint.js';
 // What the form-aware policy will check, said before any point is checked;
 // on an assessment, only what is checked (anchorInstruction.js).
@@ -32,6 +34,7 @@ import { toFraction, formatFraction } from '../shared/linearEquations.js';
 // is not one (null, a number, a pair with a word in it) is dropped, and the
 // other points come back where the student put them.
 const normalizePlottedPoints = draftNormalizer(s.list(s.point()));
+const normalizeChecked = draftNormalizer(s.boolean());
 
 const formatSlopeForHint = (value) => {
   const number = Number(value);
@@ -213,6 +216,9 @@ export default function Graphing2({ questionData = {}, onAction }) {
   const policy = resolveConstructionPolicy(questionData);
   const requiredPointCount = requiredConstructionPointCount(questionData);
   const [points, setPoints] = usePersistentToolState('points', [], { normalize: normalizePlottedPoints });
+  // Whether Check has been pressed on this item: kept with the draft, so a
+  // reload does not hide a readout the student has already earned.
+  const [checkedOnce, setCheckedOnce] = usePersistentToolState('checkedOnce', false, { normalize: normalizeChecked });
   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
   const hintsAllowed = useHintsAllowed();
   // A ladder of the tool's own only where the host has none (HELP-10).
@@ -224,9 +230,14 @@ export default function Graphing2({ questionData = {}, onAction }) {
   // free check of the answer before it is submitted — MathMaster converting
   // the construction back into the target's own form. It follows the same
   // permission as every other self-check (QuestionEngine selfCheckAllowed):
-  // on in practice, absent on a DOL, quiz or secure Test. The plotted points
-  // themselves are always listed; they are the student's own construction.
-  const showLineReadout = hintsAllowed;
+  // absent on a DOL, quiz or secure Test. In practice, where the task states
+  // the line it waits for the first Check; where it does not (a story, a
+  // table, given points, a parallel line) it is shown as the points are
+  // placed; an item or assignment can switch it off (lineReadoutPolicy.js).
+  // The plotted points themselves are always listed; they are the student's
+  // own construction.
+  const { lineReadout: assignmentReadoutSwitch } = useToolRuntimeContext();
+  const showLineReadout = lineReadoutShown({ hintsAllowed, question: questionData, assignmentSwitch: assignmentReadoutSwitch, checked: checkedOnce });
   // The student's work, exactly as Check submits it and as a deadline would
   // carry it: the plotted points, plus the "Your line" readout they see. The
   // shared grader marks the points; nothing here is a verdict or a key.
@@ -266,6 +277,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
     // No verdict exists only for a question this tool cannot answer (see the
     // grader); Check has never recorded an attempt for one.
     if (!result.graded) return;
+    setCheckedOnce(true);
     submit(
       { isCorrect: result.isCorrect, score: result.score },
       work,
@@ -327,7 +339,27 @@ export default function Graphing2({ questionData = {}, onAction }) {
   // legend, so "given" never rests on colour alone (A11Y-4).
   const referenceLines = reference ? [{ m: reference.m, b: reference.b, stroke: '#5f6b7a', dash: '9 6' }] : [];
   const verticalStudentLine = studentLine?.kind === 'vertical'
-    ? ({ sx, pad, height }) => <line x1={sx(studentLine.x)} x2={sx(studentLine.x)} y1={pad} y2={height - pad} stroke="#1a73e8" strokeWidth="3" data-mm-plane-part="line" />
+    ? ({ sx, pad, height }) => <line key="vertical" x1={sx(studentLine.x)} x2={sx(studentLine.x)} y1={pad} y2={height - pad} stroke="#1a73e8" strokeWidth="3" data-mm-plane-part="line" />
+    : null;
+  // The point a parallel or perpendicular line must pass through: ringed and
+  // named, never plotted for the student (givenPointMark.js).
+  const givenThrough = givenThroughPoint(questionData);
+  const givenThroughLabels = givenThrough ? [{ ...givenThrough, ...GIVEN_POINT_LABEL_PLACE }] : [];
+  const givenThroughMark = givenThrough
+    ? ({ sx, sy }) => (
+      <g key="given-through" data-graphing-given-point={`${givenThrough.x},${givenThrough.y}`} pointerEvents="none">
+        <circle cx={sx(givenThrough.x)} cy={sy(givenThrough.y)} r={10} fill="none" stroke="#8a3ffc" strokeWidth={2.5} />
+        <text x={sx(givenThrough.x) + GIVEN_POINT_LABEL_PLACE.dx} y={sy(givenThrough.y) + GIVEN_POINT_LABEL_PLACE.dy} textAnchor={GIVEN_POINT_LABEL_PLACE.anchor} fontSize={12} fontWeight="800"
+          style={{ fill: 'var(--mm-graph-label)', paintOrder: 'stroke', stroke: 'var(--mm-graph-bg)', strokeWidth: 3 }}>
+          {givenThrough.label}
+        </text>
+      </g>
+    )
+    : null;
+  // What the tool draws itself on the plane, or nothing (an empty drawing
+  // would tell a screen reader there are marks it cannot list).
+  const planeDrawing = verticalStudentLine || givenThroughMark
+    ? (frame) => [verticalStudentLine?.(frame), givenThroughMark?.(frame)].filter(Boolean)
     : null;
 
   // Name what actually went wrong instead of restating the task. "Both points
@@ -452,6 +484,8 @@ export default function Graphing2({ questionData = {}, onAction }) {
             snapStep={snapStep}
             points={plottedPoints}
             lines={[...referenceLines, ...studentLines]}
+            toolLabels={givenThroughLabels}
+            toolMarks={givenThrough ? { kinds: `The ${givenThrough.label} is circled.` } : null}
             cursorLabel="Plot"
             ariaLabel="Coordinate plane for constructing your line"
             // This tool wraps its whole split in Work View, so a second enlarge
@@ -460,7 +494,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
             // and point editing to the shell around it instead.
             enlargeable={false}
           >
-            {verticalStudentLine}
+            {planeDrawing}
           </CoordinatePlane>
           {givenPoints.length ? (
             <p data-graphing-legend="" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginBottom: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 14px' }}>
@@ -471,6 +505,9 @@ export default function Graphing2({ questionData = {}, onAction }) {
           {reference ? (
             <p data-graphing-reference-legend="" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginBottom: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 14px' }}>
               <span><svg width="26" height="8" style={{ verticalAlign: 'middle', marginRight: 6 }} aria-hidden="true" data-mm-plane-key=""><line x1="0" y1="4" x2="26" y2="4" stroke="#5f6b7a" strokeWidth="3" strokeDasharray="9 6" /></svg>The dashed grey line is the given line, {lineReadoutText(reference)}.</span>
+              {givenThrough ? (
+                <span><svg width="14" height="14" style={{ verticalAlign: 'middle', marginRight: 6 }} aria-hidden="true" data-mm-plane-key=""><circle cx="7" cy="7" r="5.5" fill="none" stroke="#8a3ffc" strokeWidth="2.5" /></svg>The purple ring is the given point {formatPoint([givenThrough.x, givenThrough.y])}: your line must pass through it.</span>
+              ) : null}
               <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your blue points.</span>
             </p>
           ) : null}

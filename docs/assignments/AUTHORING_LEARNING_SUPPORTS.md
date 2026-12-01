@@ -22,12 +22,11 @@ The example player (WE-A) reads a question's `example` and
 - a **step card** (`steps`) plays for the question that names it, one step at
   a time with its `why`. On Classwork it opens by itself before the first
   question on a new skill; on Practice it plays when the student asks;
-- it plays only if it passes the guard every built-in example passes: its
-  problem, steps and whys may not state any answer of the question it covers.
-  A short answer such as `3` counts wherever it stands alone as a number, so
-  choose sibling numbers that share none of the question's answers. A card
-  that fails is not shown, and the question falls back to its built-in
-  example, if it has one;
+- it plays only if it does not give away the question it covers (the rules
+  are under "What gives a question away" in section 3). One that does is not
+  shown, the question falls back to its built-in example, if it has one, and
+  Pre-Flight and the validator say so, naming the question, the example and
+  the step;
 - `{ "none": ... }` opens no example by itself, and neither does a question
   with no skill to name (no `familyId`, no `studentActions`);
 - an example that opens by itself is recorded as shown, not as help the
@@ -118,7 +117,8 @@ compile exactly as before.
 
 | Field | Where | Shape |
 |---|---|---|
-| `lessonSupports` | the top level of the file, beside `sections` (not inside `assignment`) | `{ "referenceCards": [...], "examples": [...] }` |
+| `lessonSupports` | the top level of the file, beside `sections` (not inside `assignment`) | `{ "referenceCards": [...], "examples": [...], "lineReadout": "hidden" }` |
+| `lineReadout` | a Graphing question (`graphing2`) | `"hidden"` or `"auto"` (see "Graphing's Your line readout" below) |
 | `example` | a question | an example's `id`, or `{ "none": "setup" }` or `{ "none": "explain" }` |
 | `followThrough` | one entry of a question's `responses` | `{ "from": ["slope"], "answer": "y > {slope}x + 3" }` |
 | `checkpoint` | one entry of a question's `responses` | `{ "kind": "pickPoints", "count": 2, "of": "(0, -2) and (2, 4)" }` |
@@ -195,6 +195,35 @@ Multiply or divide by a number; add or subtract a variable term.
 }
 ```
 
+### What gives a question away
+
+An example is a sibling: the player refuses one that would answer the
+question it is shown on. It reads the problem, every step and every `why`:
+- **The question itself.** Its problem is the question's prompt, or states
+  one of the question's own equations or inequalities.
+- **The same final value.** Its answer (the last step of a step card) is one
+  of the question's answers, as text or as a value: `4`, `4.0`, `8/2` and
+  `x = 4` are all 4.
+- **A number answer stated as a result.** A number counts where a step states
+  it as a result: the last side of an equation or inequality it concludes
+  (`m = 6 / 2 = 3`, `x > 4`), the value after "is", "are", "equals", "gives",
+  "makes" or "becomes" ("the slope is 3"), a value standing alone (`48`,
+  `(2, 5)`), and any number in a clause about the student's own question
+  ("like yours"). A point stated as a result counts when it is the question's
+  point, or when both its coordinates are answers. The numbers of the
+  example's own problem never count, nor a step that only restates its
+  equation, nor an index (`f(2)`), a coordinate the example plots, or the
+  `1` of `1/2`.
+- **An equation, inequality, expression or point of the question's.** These
+  count anywhere, matched as whole tokens with spaces ignored: `y = 3x - 2`
+  is found in "Compare with y = 3x − 2", `(2, 5)` in "A(2, 5)"; `x = 4` is not
+  found in `x + 5x = 42`, nor `(2, 5)` in `(12, 5)`.
+- **The question's choice, on the question's data.** A word answer (a choice
+  label such as "function", "geometric" or "no solution") counts only when
+  the example works the question's own data: its problem states one of the
+  question's equations, or its numbers are the question's numbers or part of
+  them. A sibling with its own data may reach the same case.
+
 ## 4. Reference cards: `lessonSupports.referenceCards`
 
 A card shows a formula or pattern with its parts named (for example, the sum
@@ -242,6 +271,31 @@ Where it is shown:
 
 It never changes a score. An attempt made with a card on the screen records
 that fact (`referenceCardShown`) for the teacher, and nothing else.
+
+
+## Graphing's "Your line" readout: `lineReadout`
+
+Graphing shows the student's line as an equation under the grid ("Your line:
+y = 2x + 3"). Where the question states the line, that is a free answer check,
+so the tool decides when to show it (`src/tools/graphing2/lineReadoutPolicy.js`):
+
+- **The task states the line** ("Graph y = 2x + 3", "Graph 2x + 3y = 12",
+  "Graph x = 4", a point and a slope): shown only after the student's first
+  Check (a miss is a Check).
+- **The task does not state it** (a story, a table, two given points, a line
+  parallel or perpendicular to another): shown as soon as two points are
+  placed, because there it teaches.
+- **A DOL, quiz or test**: never shown.
+
+Two switches hide it everywhere, whatever the task says:
+
+- on one question: `"lineReadout": "hidden"`;
+- on every graphing question of the assignment:
+  `"lessonSupports": { "lineReadout": "hidden" }`.
+
+`"auto"` (or leaving the field out) keeps the rule above. Any other value is
+refused, by the validator for `lessonSupports` and by the Graphing schema for
+a question.
 
 ## 5. A question's `example`
 
@@ -421,6 +475,49 @@ What to know when you write one:
 In a step card, write the factoring as steps of their own, each with its
 `why`, not as one step that jumps to the factors.
 
+## 10. A parallel or perpendicular line: `referenceLine`
+
+A point-slope graphing question (`"studentActions": ["constructLine"]` with a
+`point` and a `slope`) is graded on that point and slope, and the graphing
+tool's task line prints them: "Graph the line through (1, −3) with slope 2."
+When the question asks for the line parallel or perpendicular to a given
+line, the slope is what the student has to find. Name the given line with
+`referenceLine` and the tool draws it, and asks for "the line through
+(1, −3) that is parallel to y = 2x + 5" instead, without the slope:
+
+```json
+{
+  "questionId": "tg-u5-q3",
+  "standard": "A.2F",
+  "dok": 2,
+  "studentActions": ["constructLine"],
+  "prompt": "Line p is parallel to y = 2x + 5 and passes through the point (1, -3). Graph line p.",
+  "point": [1, -3],
+  "slope": 2,
+  "referenceLine": { "m": 2, "b": 5, "relation": "parallel" }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `m`, `b` | The given line, y = mx + b. |
+| `relation` | `"parallel"` or `"perpendicular"`. |
+
+The question's own `point` and `slope` stay: they are still what is graded.
+They must agree with the reference line, or the file is refused:
+- a parallel line has the reference line's slope, and its point is not on the
+  reference line (that line is already drawn);
+- a perpendicular line's slope times the reference line's slope is −1, and a
+  horizontal reference line has no perpendicular point-slope line;
+- the reference line must cross the graph's window (`graphBounds`).
+
+Pre-Flight and the validator warn about a point-slope graphing question
+whose prompt says "parallel" or "perpendicular" and that has no
+`referenceLine`, unless its prompt already states the slope it grades ("so
+its slope is −1/2"):
+
+> Question 4 (tg-u5-q3) asks for a parallel line but has no referenceLine, so the graphing tool's task line reads “Graph the line through (1, −3) with slope 2.”: the slope the student is asked to find. Add "referenceLine": { "m": …, "b": …, "relation": "parallel" } with the given line y = mx + b, and the tool draws that line and asks for the parallel line through the point instead.
+
 ## A complete example lesson
 
 A small lesson that uses every field. The same file is
@@ -475,12 +572,12 @@ How it follows the rules:
         "id": "ex-line-two-points",
         "skill": "lines.equationFromTwoPoints",
         "source": "authored",
-        "problem": "A line passes through (1, 2) and (3, 8). Find its slope, its y-intercept and its equation.",
+        "problem": "A line passes through (1, 3) and (3, 11). Find its slope, its y-intercept and its equation.",
         "steps": [
-          { "show": "m = (8 - 2) / (3 - 1) = 6 / 2 = 3", "why": "Slope is the change in y over the change in x." },
-          { "show": "2 = 3(1) + b, so b = -1", "why": "Put one point and the slope into y = mx + b to find b." },
-          { "show": "y = 3x - 1", "why": "Write the slope and the y-intercept into y = mx + b." },
-          { "show": "8 = 3(3) - 1", "why": "Check with the other point." }
+          { "show": "m = (11 - 3) / (3 - 1) = 8 / 2 = 4", "why": "Slope is the change in y over the change in x." },
+          { "show": "3 = 4(1) + b, so b = -1", "why": "Put one point and the slope into y = mx + b to find b." },
+          { "show": "y = 4x - 1", "why": "Write the slope and the y-intercept into y = mx + b." },
+          { "show": "11 = 4(3) - 1", "why": "Check with the other point." }
         ],
         "fade": { "fromStep": 3 }
       }
@@ -644,11 +741,11 @@ stored assignment. The message leads with the question it is about.
 - **An authored example with nothing to play.**
 
   ```json
-  { "id": "ex-line-two-points", "source": "authored", "problem": "A line passes through (1, 2) and (3, 8)." }
+  { "id": "ex-line-two-points", "source": "authored", "problem": "A line passes through (1, 3) and (3, 11)." }
   ```
 
   > lessonSupports.examples[1] is authored but has nothing to play: give it steps ([{ "show", "why" }]) or moves (the tool's own actions).
-- **A step with no `why`.** `{ "show": "2 = 3(1) + b, so b = -1" }`:
+- **A step with no `why`.** `{ "show": "3 = 4(1) + b, so b = -1" }`:
 
   > lessonSupports.examples[1].steps[1].why is required: every step says why it is done.
 - **A follow-through from a later part.** On the intercept part:
@@ -682,6 +779,25 @@ Misspelt fields are refused too: `step` for `steps`, an unknown `source`, or
 `lessonSupports` inside `assignment`. Each message names the field and what it
 should be.
 
+## What Pre-Flight and the validator warn about
+
+These never stop a file importing. Each names the question by its number and
+its id, so you can find it in the file. Pre-Flight shows each kind in its own
+panel; the validator lists them as `warning:` lines under `PASS`.
+- **A hint students will not see.** A hint that names one of the question's
+  answers is never shown; the student gets the next hint. A number quoted from
+  the prompt does not count: inside the prompt's own expression ("solve
+  0 = 3x − 8"), point, or words ("it charges $3 plus $2 per mile", when the
+  prompt says so). "The slope is 3" states it:
+
+  > Question 4 (ls-cw-4), hint 1 (“The slope is 3.”) is never shown to students: it names “3”, which is an answer to this question or part of one. …
+- **A worked example students will not see.** An example the player refuses
+  on a question (section 3, "What gives a question away"), named with the step
+  or text that gave it away:
+
+  > Question 4 (ls-cw-4): its worked example “ex-line-two-points” is not shown to students: step 1 (“m = 6 / 2 = 3”), it states 3 as a result, and “3” is an answer to this question. Students get no example on it. …
+- **A graphing question that prints its slope** (section 10).
+
 ## Checking a file
 
 ```
@@ -692,7 +808,9 @@ This compiles the file as the Assignment Creator does. It judges the file
 with the compiler, the question validator and Pre-Flight, and prints `PASS` or
 `FAIL`:
 - every error fails the run;
-- warnings are listed under it.
+- warnings are listed under it, with their count beside `PASS`, among them
+  the hints and examples students will not see and the graphing questions
+  that print their slope (above).
 
 Pasting the file into the Assignment Creator gives the same errors in
 Pre-Flight, each on its question.

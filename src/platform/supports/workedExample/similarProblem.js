@@ -51,7 +51,7 @@ const caseWordsOf = (example) => (Array.isArray(example?.caseAnswers) ? example.
 // and remainder), read by this guard only: `exampleAnswers`, not
 // `expectedValues`, so the hint guard and what a lesson's hints show are
 // unchanged by a family that exists to build an example.
-const exampleOnlyAnswers = (question) => {
+export const exampleOnlyAnswers = (question) => {
   try {
     const family = familyFor(question);
     return typeof family?.exampleAnswers === 'function' ? (family.exampleAnswers(question) || []).map(text).filter(Boolean) : [];

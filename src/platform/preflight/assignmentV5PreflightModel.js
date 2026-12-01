@@ -19,6 +19,8 @@ import { auditAssignmentGraphAccessibility } from './graphAccessibilityPreflight
 import { auditAssignmentSolutionReviews } from './solutionReviewPreflight.js';
 import { auditAssignmentAttemptFeedback } from './attemptFeedbackPreflight.js';
 import { auditAssignmentHiddenHints, auditAssignmentHintAnswers } from './hintAnswerPreflight.js';
+import { auditAssignmentHiddenExamples } from './hiddenExamplePreflight.js';
+import { auditAssignmentReferenceLines } from './referenceLinePreflight.js';
 import { auditAssignmentChoiceOptions } from './choiceOptionPreflight.js';
 import { auditAssignmentSpanishVersions } from './spanishVersionPreflight.js';
 import { auditAssignmentAnswerKeys } from './answerKeyPreflight.js';
@@ -207,6 +209,13 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   // Teacher-written hints the runtime guard drops, with the reason (HELP-16):
   // advisory, like hintAnswers.
   const hiddenHints = auditAssignmentHiddenHints(questions, deliveredOnly);
+  // A lesson's own worked examples the player will not show, by the player's
+  // own decision (hiddenExamplePreflight.js): advisory, like hiddenHints.
+  const hiddenExamples = auditAssignmentHiddenExamples(questions, { lessonSupports: source.lessonSupports, ...deliveredOnly });
+  // Parallel and perpendicular graphing questions whose task line prints the
+  // slope they ask for, for want of a referenceLine (referenceLinePreflight.js):
+  // advisory, like hiddenHints.
+  const referenceLines = auditAssignmentReferenceLines(questions, deliveredOnly);
   // Choice options worth the same as the key (GR06): advisory, like hintAnswers.
   const choiceOptions = auditAssignmentChoiceOptions(questions, deliveredOnly);
   // The teacher's own hints and worked solutions with no Spanish version, or
@@ -328,11 +337,13 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
     questionValues,
     processMode,
     // Advisory only (see above): never in errors, warnings or diagnostics.
-    advisory: summarizeAdvisoryFindings({ solutionReviews, attemptFeedback, hintAnswers, hiddenHints, choiceOptions, spanishVersions, otherQuestionReferences, graphingCalculatorPrompts, answerKeys, impossibleItems }),
+    advisory: summarizeAdvisoryFindings({ solutionReviews, attemptFeedback, hintAnswers, hiddenHints, hiddenExamples, referenceLines, choiceOptions, spanishVersions, otherQuestionReferences, graphingCalculatorPrompts, answerKeys, impossibleItems }),
     solutionReviews,
     attemptFeedback,
     hintAnswers,
     hiddenHints,
+    hiddenExamples,
+    referenceLines,
     choiceOptions,
     spanishVersions,
     answerKeys,
@@ -363,6 +374,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
  * do the two panels the count used to leave out: the answer keys to check
  * (answerKeyPreflight.js) and the questions to double-check
  * (impossibleItemsPreflight.js), advice in their own panels like the rest.
+ * And so do a lesson's worked examples the player will not show
+ * (hiddenExamplePreflight.js) and the parallel and perpendicular graphing
+ * questions that print their slope (referenceLinePreflight.js).
  *
  * Each group is named for what one of its notes is, in the plural (`label`)
  * and the singular (`singular`): "1 prompt that needs another question's
@@ -376,6 +390,8 @@ export const ADVISORY_FINDING_GROUPS = Object.freeze([
   Object.freeze({ id: 'attemptFeedback', singular: 'Practice question with no attempt feedback', label: 'Practice questions with no attempt feedback' }),
   Object.freeze({ id: 'hintAnswers', singular: 'hint that states the answer', label: 'hints that state the answer' }),
   Object.freeze({ id: 'hiddenHints', singular: 'hint students will not see', label: 'hints students will not see' }),
+  Object.freeze({ id: 'hiddenExamples', singular: 'worked example students will not see', label: 'worked examples students will not see' }),
+  Object.freeze({ id: 'referenceLines', singular: 'graphing question that prints the slope it asks for', label: 'graphing questions that print the slope they ask for' }),
   Object.freeze({ id: 'choiceOptions', singular: 'choice box with an option worth the same as the key', label: 'choice boxes with options worth the same as the key' }),
   Object.freeze({ id: 'spanishVersions', singular: 'note on Spanish for hints and worked solutions', label: 'notes on Spanish for hints and worked solutions' }),
   Object.freeze({ id: 'otherQuestionReferences', singular: 'prompt that needs another question\'s answer', label: 'prompts that need another question\'s answer' }),

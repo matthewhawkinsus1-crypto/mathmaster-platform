@@ -86,10 +86,15 @@ const item = (id) => {
 const authored = (id) => HONORS.raw.sections.flatMap((section) => section.questions).find((question) => question.questionId === id);
 const failing = (result) => JSON.stringify((result.parts || []).filter((part) => !part.isCorrect).map((part) => part.id || part.label));
 
-// Later questions whose borrowed example meets their own answers (a term of
-// the sequence is 2, an image coordinate is 3 or 7): the player gives them the
-// platform's own sibling instead.
-const BORROWED_BUILT_IN = ['tg-u3-q2', 'tg-u4-h1'];
+// Later questions whose borrowed example meets their own answers: the player
+// gives them the platform's own sibling instead. There were two (tg-u3-q2, whose
+// term 2 is the index of the example's f(2); tg-u4-h1, whose answers 3 and 7
+// are only signs away from the example's images (5, −3) and (1, −7)) until the
+// guard on a lesson's own examples counted a number only where a step states
+// it as a result (authoredExampleGuard.js). Neither example states one of
+// those answers, so both now play their skill's example; a borrowed example
+// that did state one would be listed here again.
+const BORROWED_BUILT_IN = [];
 const REGULAR_COUNTS = [5, 8, 4, 4, 4, 7, 6, 5, 5, 6];
 const HONORS_COUNTS = [6, 9, 5, 5, 5, 8, 7, 6, 6, 8];
 const UNIT_TEKS = [
@@ -343,9 +348,10 @@ for (const [name, packet] of PACKETS) {
     assert.ok(compared >= 8, `${compared} equation and inequality examples compared`);
 
     // The player's own guard (examplePlayer.js workedExampleFor, guarded by
-    // similarExampleIsSafe): an authored example is not played where its
-    // problem, a step or a why holds one of the question's answers, and a
-    // short answer such as 3 counts wherever it stands alone as a number.
+    // authoredExampleGuard.js): an authored example is not played where its
+    // problem is the question's, or a step or a why states one of the
+    // question's answers: a number as a result, an equation or a point
+    // anywhere, a choice word on the question's own data.
     // Every question that NAMES an example is played that example. A later
     // question that borrows its skill's first example is played it too,
     // except where the borrowed numbers meet its own answers (BORROWED_BUILT_IN):

@@ -77,11 +77,16 @@ const DEFAULT_RUNTIME = {
   // or Recovery's own ("…this question then won't count toward unlocking").
   // Null outside a question; the tool then says the platform's sentence.
   hintCost: null,
+  // AN ASSIGNMENT'S SWITCH FOR GRAPHING'S "YOUR LINE: y = …" READOUT
+  // (lessonSupports.lineReadout; graphing2/lineReadoutPolicy.js): "hidden"
+  // hides it on every graphing item of the assignment. Null leaves each item
+  // to its own setting and the tool's rule.
+  lineReadout: null,
 };
 
 const ToolRuntimeContext = createContext(DEFAULT_RUNTIME);
 
-export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswers = false, questionTerminal = false, hintsAllowed = true, onHintUsed = null, publishHints = null, attemptOutcome = null, attemptOutcomeSlots = null, reportWork = null, submitLabel = null, submitCost = null, verdictsWithheld = false, teacherView = false, hintCost = null, children }) => (
+export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswers = false, questionTerminal = false, hintsAllowed = true, onHintUsed = null, publishHints = null, attemptOutcome = null, attemptOutcomeSlots = null, reportWork = null, submitLabel = null, submitCost = null, verdictsWithheld = false, teacherView = false, hintCost = null, lineReadout = null, children }) => (
   <ToolRuntimeContext.Provider value={{
     showImmediateFeedback: Boolean(showImmediateFeedback),
     revealAnswers: Boolean(revealAnswers),
@@ -99,6 +104,7 @@ export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswer
     verdictsWithheld: verdictsWithheld === true,
     teacherView: teacherView === true,
     hintCost: typeof hintCost === 'string' && hintCost.trim() ? hintCost.trim() : null,
+    lineReadout: lineReadout === 'hidden' ? 'hidden' : null,
   }}>
     {children}
   </ToolRuntimeContext.Provider>

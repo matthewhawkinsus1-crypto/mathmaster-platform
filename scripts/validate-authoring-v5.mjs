@@ -13,25 +13,42 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * It is compiled as the Assignment Creator compiles it and judged by the
  * compiler, the question validator and Pre-Flight; errors fail the run and
  * warnings are listed. (docs/assignments/AUTHORING_LEARNING_SUPPORTS.md)
+ *
+ * Pre-Flight's advice on what a student will never be shown is listed too,
+ * as warnings (AUTHOR_FILE_ADVICE): a hint the leak guard drops, a lesson's
+ * worked example the player refuses, and a parallel or perpendicular
+ * graphing question whose task line prints its slope. Each was silent here
+ * before: the file printed PASS while students lost the hint or the example.
+ * They stay warnings, never errors, so a file that imports today still does.
  */
-const authorFiles = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+const AUTHOR_FILE_ADVICE = Object.freeze(['hiddenHints', 'hiddenExamples', 'referenceLines']);
+
+const authorFileReport = (text) => {
+  let errors = [];
+  let warnings = [];
+  try {
+    const parsed = parseAssignmentBlueprintText(text);
+    validateAssignmentQuestions(parsed.questions);
+    const semantic = validateQuestionsSemantics(parsed.questions);
+    const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5);
+    errors = [...new Set([...semantic.errors, ...preflight.errors])];
+    const advice = AUTHOR_FILE_ADVICE.flatMap((id) => preflight[id]?.warnings || []);
+    warnings = [...new Set([...parsed.warnings, ...semantic.warnings, ...preflight.warnings, ...advice])];
+  } catch (error) {
+    errors = [String(error?.message || error)];
+  }
+  return { errors, warnings };
+};
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const authorFiles = isMain ? process.argv.slice(2).filter((arg) => !arg.startsWith('--')) : [];
 if (authorFiles.length) {
   let failed = 0;
   authorFiles.forEach((file) => {
-    let errors = [];
-    let warnings = [];
-    try {
-      const parsed = parseAssignmentBlueprintText(readFileSync(path.resolve(file), 'utf8'));
-      validateAssignmentQuestions(parsed.questions);
-      const semantic = validateQuestionsSemantics(parsed.questions);
-      const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5);
-      errors = [...new Set([...semantic.errors, ...preflight.errors])];
-      warnings = [...new Set([...parsed.warnings, ...semantic.warnings, ...preflight.warnings])];
-    } catch (error) {
-      errors = [String(error?.message || error)];
-    }
+    const { errors, warnings } = authorFileReport(readFileSync(path.resolve(file), 'utf8'));
     if (errors.length) failed += 1;
-    console.log(`${errors.length ? 'FAIL' : 'PASS'} ${file}`);
+    const counted = warnings.length ? ` (${warnings.length} warning${warnings.length === 1 ? '' : 's'})` : '';
+    console.log(`${errors.length ? 'FAIL' : 'PASS'} ${file}${errors.length ? '' : counted}`);
     errors.forEach((error) => console.log(`  error: ${error}`));
     warnings.forEach((warning) => console.log(`  warning: ${warning}`));
   });
@@ -141,4 +158,37 @@ try {
 }
 if (!dolExampleRefused) throw new Error('An example on a DOL question is supposed to be refused.');
 
-console.log(`MathMaster Assignment V5: PASS (${parsed.questions.length} sample questions; workflow ${kinds.join(' -> ')}; contract ${contract.length} chars; learning supports: ${fragment.questions.length}-question example lesson accepted, an example on DOL refused)`);
+// What a student is never shown is reported, as a warning (AUTHOR_FILE_ADVICE):
+// the guide's lesson with a hint that states CW 4's slope, an example step
+// that states it as a result, and a parallel-line graphing question with no
+// referenceLine. Each is named with its question, and the file still passes.
+const silent = JSON.parse(fragmentText);
+const classwork = silent.sections.find((section) => section.role === 'classwork');
+const lineQuestion = classwork.questions.find((question) => question.questionId === 'ls-cw-4');
+lineQuestion.hints = ['The slope is 3.', 'Subtract the y-values, then the x-values, in the same order.'];
+const lineExample = silent.lessonSupports.examples.find((example) => example.id === lineQuestion.example);
+lineExample.steps[0] = { ...lineExample.steps[0], show: 'm = 3', why: 'Like your line, the slope is 3.' };
+classwork.questions.push({
+  questionId: 'ls-cw-6',
+  standard: 'A.2E',
+  dok: 2,
+  studentActions: ['constructLine'],
+  prompt: 'Line p is parallel to y = 2x + 5 and passes through the point (1, -3). Graph line p.',
+  point: [1, -3],
+  slope: 2,
+  example: { none: 'setup' },
+});
+const silentReport = authorFileReport(JSON.stringify(silent));
+const expectedAdvice = [
+  /^Question \d+ \(ls-cw-4\), hint 1 \(“The slope is 3\.”\) is never shown to students: it names “3”/,
+  /^Question \d+ \(ls-cw-4\): its worked example “ex-line-two-points” is not shown to students: step 1 \(“m = 3”\)/,
+  /^Question \d+ \(ls-cw-6\) asks for a parallel line but has no referenceLine/,
+];
+if (silentReport.errors.length) throw new Error(`A lesson whose hints or examples are hidden must still pass:\n${silentReport.errors.join('\n')}`);
+expectedAdvice.forEach((pattern) => {
+  if (!silentReport.warnings.some((warning) => pattern.test(warning))) {
+    throw new Error(`The validator no longer reports what students will not see (${pattern}):\n${silentReport.warnings.join('\n')}`);
+  }
+});
+
+console.log(`MathMaster Assignment V5: PASS (${parsed.questions.length} sample questions; workflow ${kinds.join(' -> ')}; contract ${contract.length} chars; learning supports: ${fragment.questions.length}-question example lesson accepted, an example on DOL refused; a hidden hint, a hidden example and a missing referenceLine reported as warnings)`);

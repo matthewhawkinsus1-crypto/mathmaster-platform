@@ -64,8 +64,9 @@ Where slice G lives:
 - **Tests:** `tests/platform/workedExampleTeacherView.test.mjs`, and step T6
   of `tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs`.
 
-What slice A plays: the question family's sibling, or the step card a lesson
-wrote (`steps`), when it passes `similarExampleIsSafe`. A question no family
+What slice A plays: the question family's sibling, when it passes
+`similarExampleIsSafe`, or the step card a lesson wrote (`steps`), when it
+passes `authoredExampleGuard.js` (below, section 6). A question no family
 claims has none until a lesson writes one, or a WE-I generator claims it:
 WE-I's Algebra I batch (below) and its Algebra II batch (further on).
 
@@ -693,8 +694,25 @@ Pre-Flight checks:
 - **Error:** an `example` on a DOL, quiz or test question.
 - **Error:** an authored tool replay whose moves, run through the tool's own
   engine, do not reach the sibling's stated answer.
-- **Error:** a sibling that fails `similarExampleIsSafe`, in which the sibling
-  shares the question's answer, prompt or a step that states its answer.
+- **Warning (advisory, its own panel):** a lesson's example the player will
+  not show on a question (`hiddenExamplePreflight.js`). It asks the player's
+  own decision, `authoredExampleVerdict` in `examplePlayer.js`, which
+  `workedExampleFor` plays by, and names the question, the example and the
+  step or text that gave the question away. `validate:authoring-v5` prints it
+  too. Until 2026-11-30 such an example was hidden in silence.
+
+A lesson's own example is judged by `authoredExampleGuard.js`, not by
+`similarExampleIsSafe` (which the built-in families keep: they draw again
+when it refuses). A number answer counts only where a step states it as a
+result: the last side of a relation it concludes, a value after "is" or
+"equals", a value standing alone, the answer line, or a clause about the
+student's own question. An equation, inequality, expression or point answer
+counts anywhere, matched on token boundaries (`x = 4` is not in
+`x + 5x = 42`). A word answer (a choice label: "function", "geometric", "no
+solution") counts only when the example works the item's own data. The item's
+own prompt or equation, and its final value in any spelling, are refused as
+before. `tests/platform/authoringSilentWarnings.test.mjs` holds the
+give-aways it still refuses.
 
 ## 7. The assignment JSON
 

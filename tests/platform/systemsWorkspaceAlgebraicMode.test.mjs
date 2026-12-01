@@ -4,7 +4,7 @@ import { componentSource, executableSource, region } from './helpers/sourceContr
 import { TOOL_STATE_PERSISTENCE } from '../../src/tools/toolStatePersistence.js';
 import { validateToolQuestion } from '../../src/tools/toolSchemas.js';
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
-import { twoByTwoVerificationValid } from '../../src/tools/systemsWorkspace/algebraicSystemsEngine.js';
+import { solvedRecordExpression, solvedRecordFor, twoByTwoVerificationValid } from '../../src/tools/systemsWorkspace/algebraicSystemsEngine.js';
 
 const workspaceSource = executableSource(componentSource('src/tools/systemsWorkspace/SystemsWorkspace.jsx'));
 const modeSource = executableSource(componentSource('src/tools/systemsWorkspace/AlgebraicSystemMode.jsx'));
@@ -572,8 +572,15 @@ test('V5 solveSystem intent preserves the algebraic systemsWorkspace contract', 
 
 
 test('systems preserves the exact solved expression separately from its numeric grading value', () => {
-  assert.match(modeSource, /const solvedRecordFor = \(latexResponse, variable\) =>/);
-  assert.match(modeSource, /\{ variable, value, expression \}/);
+  // The record keeps the student's exact expression beside its number (the
+  // reader moved to the shared engine, where the step sweep runs it too).
+  const record = solvedRecordFor('y = \\frac{-5}{4}', 'y');
+  assert.equal(record.variable, 'y');
+  assert.equal(record.value, -1.25);
+  assert.equal(solvedRecordExpression(record), '-5 / 4');
+  assert.equal(solvedRecordExpression({ variable: 'y', value: 7 / 3, expression: '(14) / (6)' }), '7/3');
+  assert.match(modeSource, /solvedRecordFor\(latexResponse, survivingVariable\)/);
+  assert.match(modeSource, /solvedRecordFor\(latexResponse, removedVariable\)/);
   assert.match(modeSource, /firstSolvedExpression = firstSolvedDone \? solvedRecordExpression\(firstSolved\) : ''/);
   assert.match(modeSource, /substituteIntoEquation\(equations\[backSub\.equationIndex\], survivingVariable, firstSolvedExpression\)/);
   assert.doesNotMatch(modeSource, /substituteIntoEquation\(equations\[backSub\.equationIndex\], survivingVariable, String\(firstSolved\.value\)\)/);
@@ -587,7 +594,7 @@ test('back-substitution and verification tokens use exact expressions instead of
 });
 
 test('systems work trail renders mathematical summaries as MathDisplay instead of exposing machine syntax', () => {
-  const trail = region(modeSource, 'function SystemsWorkTrail', 'const solvedExpressionFor', 'SystemsWorkTrail');
+  const trail = region(modeSource, 'function SystemsWorkTrail', 'export { solvedExpressionFor', 'SystemsWorkTrail');
   assert.match(trail, /stage\.summaryMath \|\| stage\.summaryLatex/);
   assert.match(trail, /value=\{stage\.summaryLatex \|\| stage\.summaryMath\}/);
   assert.match(trail, /format=\{stage\.summaryLatex \? 'latex' : 'ascii-math'\}/);
@@ -616,13 +623,17 @@ test('completed systems history carries classroom LaTeX in addition to machine-s
   assert.match(modeSource, /classroomAssignmentLatex/);
   assert.match(modeSource, /summaryMath:/);
   assert.match(modeSource, /summaryLatex:/);
-  const trail = region(modeSource, 'function SystemsWorkTrail', 'const solvedExpressionFor', 'SystemsWorkTrail');
+  const trail = region(modeSource, 'function SystemsWorkTrail', 'export { solvedExpressionFor', 'SystemsWorkTrail');
   assert.match(trail, /format=\{stage\.summaryLatex \? 'latex' : 'ascii-math'\}/);
 });
 
 test('solvedRecordExpression falls back to clean exact number when raw expression contains unsimplified arithmetic', () => {
-  assert.match(modeSource, /expressionIsSimplified/);
-  assert.match(modeSource, /if\s*\(exact\s*&&\s*expressionIsSimplified\(exact\)\)\s*\{\s*return presentableExpression\(exact\);\s*\}\s*return exactNumberText\(record\?\.value\);/);
+  // A simplified expression is kept as written; one with arithmetic left in
+  // it is replaced by the clean exact number, never a float.
+  assert.equal(solvedRecordExpression({ variable: 'x', value: -6.25, expression: '-(25 / 4)' }), '-(25 / 4)');
+  assert.equal(solvedRecordExpression({ variable: 'x', value: -6.25, expression: '0 - 25 / 4' }), '-25/4');
+  assert.equal(solvedRecordExpression({ variable: 'x', value: 1 / 3, expression: '(20) / (60)' }), '1/3');
+  assert.match(modeSource, /firstSolvedExpression = firstSolvedDone \? solvedRecordExpression\(firstSolved\) : ''/);
 });
 
 test('scale editor clears default multiplier 1 when opened and restores 1 when kept as written', () => {
