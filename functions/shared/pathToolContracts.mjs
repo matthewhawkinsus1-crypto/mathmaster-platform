@@ -203,7 +203,7 @@ export const samePathIntervals = (left = [], right = [], tolerance = 1e-6) => {
   });
 };
 
-const parsePathIntervalNotation = (text) => {
+const parsePathIntervalNotation = (text, options = {}) => {
   // The notation box is a MathLive field, so what arrives is LaTeX:
   // `(-\infty, -3] \cup (2, \infty)`. The backslash-prefixed commands have to
   // be resolved BEFORE the bare-word rules, or `\infty` becomes `\∞` — a
@@ -213,7 +213,10 @@ const parsePathIntervalNotation = (text) => {
   // Character for character the same normalization as `parseIntervalNotation`
   // in src/tools/intervalNumberLine/intervalMath.js. A test asserts the two
   // agree on every spelling; keep them identical rather than merely equivalent.
-  const parsed = parseCanonicalIntervalNotation(text);
+  //
+  // A square bracket on ∞ is unreadable, so a student's `[-1, ∞]` is wrong
+  // (tgp-u1-2); an authored key is read with `infinityBrackets: 'round'`.
+  const parsed = parseCanonicalIntervalNotation(text, options);
   return parsed ? normalizePathIntervals(parsed) : null;
 };
 
@@ -277,7 +280,7 @@ const isAnyAllRealAnswer = (value) => (
   isAllRealText(value) || isLegacyAllRealInequality(value)
 );
 
-const intervalTextToPathIntervals = (value) => {
+const intervalTextToPathIntervals = (value, options = {}) => {
   if (isAllRealText(value)) {
     return [{
       min: -PATH_INFINITY,
@@ -286,7 +289,7 @@ const intervalTextToPathIntervals = (value) => {
       maxClosed: false,
     }];
   }
-  return parsePathIntervalNotation(value);
+  return parsePathIntervalNotation(value, options);
 };
 
 /*
@@ -328,10 +331,16 @@ export const pathAnalysisTextMatches = (
 
   if (resolvedNotation === 'interval') {
     const listed = INTERVAL_LIST_KINDS.has(String(kind || ''));
-    const readIntervals = (value) => intervalTextToPathIntervals(listed ? listedIntervalsAsUnion(value) : value);
+    const readIntervals = (value, options) => intervalTextToPathIntervals(listed ? listedIntervalsAsUnion(value) : value, options);
+    // The student's text strictly (a square bracket on ∞ is wrong); the key
+    // as its author meant it, so a key written `[-1, ∞]` keeps an answer.
     const studentIntervals = readIntervals(studentText);
+    // Interval notation with a square bracket on ∞ is wrong, and is never
+    // handed to the text fallback below: against a key written the same
+    // wrong way, that would match it character for character.
+    if (!studentIntervals && readIntervals(studentText, { infinityBrackets: 'round' })) return false;
     return list(candidates).some((candidate) => {
-      const expectedIntervals = readIntervals(candidate);
+      const expectedIntervals = readIntervals(candidate, { infinityBrackets: 'round' });
       if (studentIntervals && expectedIntervals) {
         return samePathIntervals(studentIntervals, expectedIntervals, tolerance);
       }

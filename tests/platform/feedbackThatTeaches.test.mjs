@@ -188,7 +188,7 @@ test('2. while attempts are left, a miss a generic check explains looks exactly 
     { answer: '-7', misses: { 'sign-flipped': '7', reciprocal: '-1/7', 'point-for-value': '(0, -7)', none: '5' } },
     { answer: '3/4', misses: { 'not-simplified': '6/8', 'sign-flipped': '-3/4', reciprocal: '4/3', none: '2' } },
     { answer: '(2, 5)', misses: { 'coordinates-swapped': '(5, 2)', 'sign-flipped': '(-2, -5)', 'value-for-point': '2', none: '(1, 1)' } },
-    { answer: '(-\\infty, -3]', misses: { 'interval-notation-right-value': 'x \\le -3', 'interval-notation-asked': 'x \\le -4', none: '(-\\infty, -4]' } },
+    { answer: '(-\\infty, -3]', misses: { 'interval-notation-right-value': 'x \\le -3', 'interval-notation-asked': 'x \\le -4', 'interval-infinity-bracket': '[-\\infty, -3]', none: '(-\\infty, -4]' } },
     { answer: 'x \\le -3', misses: { 'inequality-right-value': '(-\\infty, -3]', 'inequality-asked': '(-\\infty, -4]', none: 'x \\le -4' } },
   ];
   const fired = new Set();
