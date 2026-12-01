@@ -22,7 +22,7 @@
  * defend. Browser session summaries are listed beside them with their
  * client-clock caveat.
  */
-import { extensionReasonFromGrant } from '../../../functions/shared/extensionReasons.mjs';
+import { extensionReasonFromGrant, repeatsExtensionGrant } from '../../../functions/shared/extensionReasons.mjs';
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import { CASE_PROVENANCE, fromSupportProvenance } from './caseProvenance.js';
 import { QUESTION_OUTCOME, isRequiredQuestion } from './attemptAnalysis.js';
@@ -144,18 +144,21 @@ export const analyzeAssignmentCompletion = ({
   // granted before that, and not yet migrated, still has its details on the
   // stub, so those are the fallback.
   const extension = studentOverride?.extension || null;
+  const grantTime = (grant) => finite(grant.grantedAtMs) ?? millis(grant.grantedAt);
   const grants = list(extensionGrants)
     .filter((grant) => clean(grant?.assignmentId) === clean(row?.assignmentId))
+    .sort((a, b) => (grantTime(a) ?? 0) - (grantTime(b) ?? 0))
+    // The same grant saved twice is one: the first, with the cutoff it moved.
+    .filter((grant, index, all) => index === 0 || !repeatsExtensionGrant(all[index - 1], grant))
     .map((grant) => ({
-      grantedAtMs: finite(grant.grantedAtMs) ?? millis(grant.grantedAt),
+      grantedAtMs: grantTime(grant),
       meetingsGranted: finite(grant.meetingsGranted),
       finalAtMs: millis(grant.lateDueAt),
       // Why: the days the student was marked absent, and the cutoff it moved.
       absenceDates: extensionReasonFromGrant(grant)?.absenceDates || [],
       previousFinalAtMs: finite(grant.previousCutoffMs),
       shortenedAfterReview: grant.shortenedAfterReview === true,
-    }))
-    .sort((a, b) => (a.grantedAtMs ?? 0) - (b.grantedAtMs ?? 0));
+    }));
   const latestGrant = grants.length ? grants[grants.length - 1] : null;
   const recoveries = Object.entries(recovery || {})
     .filter(([section, entry]) => ['warmup', 'dol'].includes(section) && entry && typeof entry === 'object')

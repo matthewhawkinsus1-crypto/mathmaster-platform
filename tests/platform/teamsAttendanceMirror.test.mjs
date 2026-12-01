@@ -384,6 +384,34 @@ test('a tardy TEAMS took back is undone while it waits; one on the form is left 
   assert.equal(result.tardiesOnForm, 2, 'sent, or may have been: the teacher is told');
 });
 
+test('a student\'s deadline is worked out once, after the last record of their mark', async () => {
+  const asked = [];
+  const { deps } = harness();
+  await run({ ...deps, recordAttendance: async (event, options) => { asked.push({ studentId: event.studentId, kind: event.kind, ...options }); return { id: `r${asked.length}`, ...event }; } });
+  const byStudent = {};
+  asked.forEach((entry) => { (byStudent[entry.studentId] ||= []).push(entry); });
+  // Excused today: Live Classroom's absence, then what kind it was. Only the second knows both.
+  assert.deepEqual(byStudent['s-excused'].map((entry) => [entry.kind, entry.reconcile]), [['liveAttendance', false], ['attendanceHistory', true]]);
+  assert.deepEqual(byStudent['s-absent'].map((entry) => [entry.kind, entry.reconcile]), [['liveAttendance', true]]);
+  Object.values(byStudent).forEach((entries) => {
+    assert.deepEqual(entries.map((entry) => entry.reconcile), entries.map((_, index) => index === entries.length - 1));
+  });
+  // An earlier day is one record, and it reconciles.
+  const past = [];
+  await run({ ...deps, recordAttendance: async (event, options) => { past.push(options); return { id: 'p', ...event }; } }, report(MARKS, { dateKey: '2026-11-30' }));
+  assert.ok(past.length && past.every((options) => options.reconcile === true));
+});
+
+test('when the second record fails, the next read saves it and works the deadline out', async () => {
+  const { calls, deps } = harness({ failOn: (event) => event.studentId === 's-excused' && event.kind === 'attendanceHistory' });
+  const result = await run(deps);
+  assert.equal(result.failed, 1);
+  const stored = calls.attendance.filter((event) => !(event.studentId === 's-excused' && event.kind === 'attendanceHistory')).map((event, index) => ({ ...event, id: `x${index}` }));
+  const asked = [];
+  await run({ ...deps, fetchRecords: async () => [...HISTORY, ...stored], recordAttendance: async (event, options) => { asked.push([event.studentId, event.kind, options.reconcile]); return { id: 'y', ...event }; } });
+  assert.deepEqual(asked.filter(([studentId]) => studentId === 's-excused'), [['s-excused', 'attendanceHistory', true]]);
+});
+
 test('a mark that failed is not counted, and the next read records it again', async () => {
   const { calls, deps } = harness({ failOn: (event) => event.studentId === 's-tardy' });
   const result = await run(deps);
@@ -451,11 +479,13 @@ test('the bridge mirrors a linked section into its class, tardies tagged from TE
 
 test('the mirror records through App\'s one attendance handler, quietly, from every teacher screen', () => {
   const controls = executableSource(readFileSync('src/app/teacher/controls/attendanceExtensionControls.js', 'utf8'));
-  assert.match(controls, /const handleRecordStudentSupportEvent = async \(event, \{ quiet = false \} = \{\}\) => \{/);
+  assert.match(controls, /const handleRecordStudentSupportEvent = async \(event, \{ quiet = false, reconcile = true \} = \{\}\) => \{/);
+  // Every other caller's record still works the deadline out.
+  assert.match(controls, /if \(isAttendanceEvent && !reconcile\) return record;\s*if \(isAttendanceEvent\) \{/);
   // Quiet hides the success note only; a shortened-extension review is still shown.
   assert.match(controls, /if \(!quiet \|\| reviewCount > 0\) \{\s*toastSuccess\(/);
   const hook = executableSource(readFileSync('src/app/teacher/useTeamsAttendanceBridge.js', 'utf8'));
-  assert.match(hook, /recordAttendance: \(event\) => recordAttendance\(event, \{ quiet: true \}\),/);
+  assert.match(hook, /recordAttendance: \(event, options\) => recordAttendance\(event, \{ \.\.\.options, quiet: true \}\),/);
   assert.match(hook, /import\('\.\.\/\.\.\/platform\/attendance\/teamsAttendanceBridge\.js'\)/, 'loaded after the workspace draws');
   assert.match(hook, /fetchAttendanceForClassDateRange\(\{ db, teacherEmail, classId, fromDateKey, toDateKey \}\)/);
   const workspace = executableSource(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'));

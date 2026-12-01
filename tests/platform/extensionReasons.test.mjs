@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildExtensionGrantRecord } from '../../functions/shared/assignmentPrivacy.mjs';
-import { describeExtensionReason, extensionReasonFromGrant, extensionReasonsByAssignment } from '../../functions/shared/extensionReasons.mjs';
+import { describeExtensionReason, extensionReasonFromGrant, extensionReasonsByAssignment, repeatsExtensionGrant } from '../../functions/shared/extensionReasons.mjs';
 
 const TZ = 'America/Chicago';
 const grant = (extra = {}) => ({
@@ -86,6 +86,42 @@ test('two grants read as one extension: the first moved the class date, the last
   const [row] = extensionRowsFor([analyzed({ grants: [second, first] })]);
   assert.deepEqual([row.grants, row.meetings, row.absenceDates.length], [2, 2, 2]);
   assert.equal(row.previousFinalAtMs, ms('2026-11-17T05:59:00Z'), 'what it was before any extension');
+});
+
+test('a grant saved twice is one grant in the Deep Dive: its table and its timeline (2026-12-01)', async () => {
+  const { buildCaseTimeline } = await import('../../src/platform/caseReview/caseTimeline.js');
+  const first = grant({ grantedAtMs: 1000 });
+  // As the server stored it: the same last day, which is by then also the cutoff it "moved".
+  const again = grant({ grantedAtMs: 2000, previousCutoffMs: ms('2026-11-21T05:59:00Z') });
+  for (const grants of [[first, again], [again, first], [first, again, grant({ grantedAtMs: 3000, previousCutoffMs: ms('2026-11-21T05:59:00Z') })]]) {
+    const result = analyzed({ grants });
+    const [row] = extensionRowsFor([result]);
+    assert.deepEqual([row.grants, row.grantedAtMs, row.previousFinalAtMs], [1, 1000, ms('2026-11-17T05:59:00Z')], 'the first save, and what it moved');
+    const entries = buildCaseTimeline({ assignments: [{ row: { assignmentId: 'lesson-4', title: 'Lesson 4' }, completion: result }] }).entries;
+    assert.equal(entries.filter((entry) => entry.kind === 'attendance-extension').length, 1);
+  }
+  // A grant for another reason, between two alike, leaves all three: it was given again.
+  const other = grant({ grantedAtMs: 1500, sourceAbsenceDates: ['2026-11-18'], meetingsGranted: 1 });
+  assert.equal(extensionRowsFor([analyzed({ grants: [first, other, again] })])[0].grants, 3);
+  // Another assignment's grant is never the one it repeats.
+  assert.equal(extensionRowsFor([analyzed({ grants: [grant({ assignmentId: 'lesson-5' }), again] })])[0].grants, 1);
+});
+
+test('only the same last day, date, amount and days repeat a grant, and never one a review shortened', () => {
+  assert.equal(repeatsExtensionGrant(grant(), grant({ grantedAtMs: 9, previousCutoffMs: 5, grantedByEmail: 'other@school.org' })), true);
+  assert.equal(repeatsExtensionGrant(grant(), grant({ sourceAbsenceDates: ['2026-11-18', '2026-11-16'] })), true, 'the order of the days is not a difference');
+  assert.equal(repeatsExtensionGrant(grant({ sourceAbsenceDates: ['2026-11-18', '2026-11-16'] }), grant({ sourceAbsenceDates: ['2026-11-16', '2026-11-18'] })), true);
+  const differences = {
+    lateDueAt: '2026-11-22T05:59:00.000Z', dateKey: '2026-11-21', meetingsGranted: 3, meetingsRequested: 3,
+    sourceAbsenceDates: ['2026-11-16'], assignmentId: 'lesson-5', studentId: 's2', undetermined: ['2026-11-19'], resolved: false, shortenedAfterReview: true,
+  };
+  Object.entries(differences).forEach(([field, value]) => {
+    assert.equal(repeatsExtensionGrant(grant(), grant({ [field]: value })), false, `${field} differs`);
+    assert.equal(repeatsExtensionGrant(grant({ [field]: value }), grant()), false, `${field} differs, the other way`);
+  });
+  const shortened = grant({ shortenedAfterReview: true });
+  assert.equal(repeatsExtensionGrant(shortened, shortened), false, 'a teacher\'s review is always its own record');
+  [[null, grant()], [grant(), null], [undefined, undefined], [{}, {}], [grant({ lateDueAt: null }), grant({ lateDueAt: null })]].forEach(([a, b]) => assert.equal(repeatsExtensionGrant(a, b), false));
 });
 
 test('an extension from before the grant history still shows the days its own copy kept', () => {

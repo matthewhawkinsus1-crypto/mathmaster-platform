@@ -195,8 +195,9 @@ export function createAttendanceExtensionControls(
 
   // `quiet`: the TEAMS attendance mirror records a whole section at once
   // (platform/attendance/teamsAttendanceMirror.js) and reports it once; a
-  // failure is still shown.
-  const handleRecordStudentSupportEvent = async (event, { quiet = false } = {}) => {
+  // failure is still shown. `reconcile: false`: another record of the same mark
+  // follows, and the deadline is worked out after that one.
+  const handleRecordStudentSupportEvent = async (event, { quiet = false, reconcile = true } = {}) => {
     if (user?.role !== 'teacher' || !user.email) return null;
     const isAttendanceEvent = ATTENDANCE_EVENT_KINDS.includes(event?.kind);
     try {
@@ -206,6 +207,7 @@ export function createAttendanceExtensionControls(
         event,
       });
 
+      if (isAttendanceEvent && !reconcile) return record;
       if (isAttendanceEvent) {
         let reviewCount;
         try {

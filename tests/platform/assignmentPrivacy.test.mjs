@@ -317,8 +317,10 @@ test('the extension callable writes the deadline to the student\'s private contr
   assert.match(callable, /overrides\.planStudentOverrideChange\(\{[\s\S]*kind: overrides\.OVERRIDE_CHANGE\.ATTENDANCE_EXTENSION/);
   assert.match(callable, /transaction\.set\(overrideRef, \{ \.\.\.plan\.record/);
   assert.match(callable, /applySharedCopyWrites\(transaction, assignmentRef, plan\.sharedWrites\)/);
-  assert.match(callable, /gradeRef\.collection\(privacy\.ATTENDANCE_EXTENSION_GRANTS_COLLECTION\)\.doc\(\)/);
-  assert.match(callable, /privacy\.buildExtensionGrantRecord\(/);
+  // A new grant document under this student, holding only what the builder keeps.
+  assert.match(callable, /const grantsRef = gradeRef\.collection\(privacy\.ATTENDANCE_EXTENSION_GRANTS_COLLECTION\);/);
+  assert.match(callable, /const grant = privacy\.buildExtensionGrantRecord\(\{/);
+  assert.match(callable, /transaction\.set\(grantsRef\.doc\(\), \{ \.\.\.grant, grantedAt: FieldValue\.serverTimestamp\(\) \}\);/);
   // The browser's object is never spread onto any document.
   assert.doesNotMatch(callable, /\.\.\.extension,/);
 });
