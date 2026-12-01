@@ -61,6 +61,10 @@ test('the region says the tool\'s words with the outcome, and offers the hint, R
     assert.ok(!offered.startsWith(MISS.text), 'a miss does not lead with the generic sentence');
     assert.ok(offered.indexOf('Focus on: Domain restriction.') < offered.indexOf(MISS.text), 'the detail, then the outcome sentence');
     assert.ok(offered.indexOf(COACHING) < offered.indexOf(MISS.text), 'the coaching, then the outcome sentence');
+    // Read as one run of text (a screen reader, the live region), the detail
+    // and the outcome sentence stay two sentences, not "…restriction.Not quite".
+    const said = offered.replace(/<[^>]+>/g, '');
+    assert.ok(said.includes(`Focus on: Domain restriction. ${MISS.text}`), 'a space between the detail and the outcome sentence');
     const right = render({ ...MISS, text: 'Correct! This question is complete.', tone: 'correct' });
     assert.ok(right.startsWith('Correct! This question is complete.'), 'a correct outcome comes first');
     // The tool's coaching, for a screen reader only: the eye read it above.

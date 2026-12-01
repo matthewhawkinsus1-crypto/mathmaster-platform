@@ -383,7 +383,7 @@ export const AttemptOutcomeWords = ({ outcome, toolWords = '', detail = '', sayT
   const detailLine = detail ? <span data-attempt-outcome-detail="" style={{ display: 'block', ...(specificFirst ? { marginBottom: 4 } : { marginTop: 4 }), fontWeight: 700 }}>{detail}</span> : null;
   return (
     <>
-      {specificFirst ? <>{said}{detailLine}{outcome.text}</> : <>{outcome.text}{said}{detailLine}</>}
+      {specificFirst ? <>{said}{detailLine}{detailLine ? ' ' : null}{outcome.text}</> : <>{outcome.text}{said}{detailLine}</>}
       {readable ? <OutcomeTextActions outcome={outcome} text={readable} /> : null}
       <OutcomeHintOffer onShowHint={outcome.onShowHint} onShowSimilar={outcome.onShowSimilar} hintCost={outcome.hintCost} />
     </>
