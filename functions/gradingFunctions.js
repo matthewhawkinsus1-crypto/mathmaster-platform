@@ -3868,6 +3868,10 @@ exports.setTeamsSyncSections = onCall(async (request) => {
     if (pairs > module.TEAMS_SYNC_LIMITS.targetSectionPairs) {
       throw new HttpsError("failed-precondition", "Publish fewer lesson sections before linking another TEAMS section.");
     }
+    // A section no longer linked keeps no mirror of its grades.
+    const linked = new Set(sections.map((entry) => entry.sectionRef));
+    (existing.sections || []).filter((entry) => !linked.has(entry.sectionRef))
+      .forEach((entry) => transaction.delete(teamsSyncMirrorDoc(ref, authority.classId, entry.sectionRef)));
     transaction.set(ref, {
       classId: authority.classId,
       teacherOfRecord: authority.email,
@@ -3982,6 +3986,77 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   });
 });
 
+/*
+ * The gradebook mirror's documents: one per linked TEAMS section, in a
+ * server-only subcollection of the class, each replaced whole. Too large a
+ * section keeps no grades and says so, rather than failing the sync.
+ */
+const teamsSyncMirrorDoc = (classRef, classId, sectionRef) => classRef.collection("mirror").doc(teamsSyncDocId(classId, sectionRef));
+function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, preview }) {
+  Object.entries(mirror || {}).forEach(([sectionRef, value]) => {
+    const json = module.serializeTeamsMirror(value);
+    transaction.set(teamsSyncMirrorDoc(classRef, classId, sectionRef), {
+      classId, sectionRef, readAt: value.readAt, preview: preview === true,
+      mirror: json || "", tooLarge: !json, updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+}
+
+/*
+ * The gradebook mirror for Grade Export: what TEAMS showed for each linked
+ * section at the last preview or sync (teamsSyncMirror.mjs), and what the
+ * teacher chose to sync.
+ */
+exports.getTeamsSyncMirror = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const module = await teamsSyncServer();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
+  const classState = (await classRef.get()).data() || {};
+  const sections = classState.sections || [];
+  const snapshots = sections.length
+    ? await db.getAll(...sections.map((entry) => teamsSyncMirrorDoc(classRef, authority.classId, entry.sectionRef)))
+    : [];
+  return {
+    classId: authority.classId,
+    selection: module.teamsSelectionState(classState.selection),
+    sections: sections.map((entry, index) => {
+      const stored = snapshots[index]?.exists ? snapshots[index].data() || {} : null;
+      return {
+        sectionRef: entry.sectionRef,
+        readAt: stored?.readAt || null,
+        preview: stored?.preview === true,
+        tooLarge: stored?.tooLarge === true,
+        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
+      };
+    }),
+  };
+});
+
+/*
+ * What a sync sends for this class: every lesson, or only the ones the
+ * teacher checked (normalizeTeamsSelectionRequest). teamsSyncStep applies it.
+ */
+exports.setTeamsSyncSelection = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const module = await teamsSyncServer();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const selection = teamsSyncInput(module, () => module.normalizeTeamsSelectionRequest(request.data || {}, authority.classId));
+  const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const saved = { ...selection, at: new Date().toISOString(), by: authority.email };
+  // The whole choice is replaced, so a lesson unchecked is not merged back in.
+  await db.runTransaction(async (transaction) => {
+    const existing = (await transaction.get(ref)).data() || {};
+    if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
+    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.update(ref, { selection: teamsSyncPlain(saved) });
+  });
+  logger.info("TEAMS sync selection", { classId: authority.classId, by: authority.email, mode: selection.mode, lessons: selection.targetKeys.length });
+  return { classId: authority.classId, selection: module.teamsSelectionState(saved) };
+});
+
 exports.teamsSyncStep = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
@@ -4010,9 +4085,12 @@ exports.teamsSyncStep = onCall(async (request) => {
       now: Date.now(),
       dryRun,
     }));
+    // What TEAMS showed, for Grade Export's gradebook mirror (preview or step).
+    writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun });
     if (!result.changed) {
-      // A preview records only the TEAMS assignments it read (names and
-      // dates), so Grade Export can match lessons to them before any sync.
+      // Beside the mirror, a preview records only the TEAMS assignments it
+      // read (names and dates), so Grade Export can match lessons to them
+      // before any sync.
       if (result.teamsColumns) {
         transaction.set(classRef, { updatedAt: FieldValue.serverTimestamp() }, { merge: true });
         transaction.update(classRef, { teamsColumns: teamsSyncPlain(result.teamsColumns) });
@@ -4029,14 +4107,15 @@ exports.teamsSyncStep = onCall(async (request) => {
       ...teamsSyncPlain({
         stepCounter: result.classState.stepCounter,
         issued: result.classState.issued,
-        lastStep: result.classState.lastStep,
         capabilities: result.classState.capabilities,
       }),
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
     // Replaced whole, not merged: a lesson section that no longer writes to a
-    // TEAMS assignment must drop out of the map.
+    // TEAMS assignment must drop out of the map, and what one step recorded
+    // (a choice of lessons) must not outlive it in the next one's.
     transaction.update(classRef, teamsSyncPlain({
+      lastStep: result.classState.lastStep,
       teamsColumns: result.classState.teamsColumns || {},
       ...(result.classState.columnMap ? { columnMap: result.classState.columnMap } : {}),
     }));
@@ -4110,6 +4189,7 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
 exports.getTeamsSyncState = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
+  const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const classState = (await db.collection("teamsSyncClasses").doc(authority.classId).get()).data() || {};
   return {
@@ -4128,6 +4208,8 @@ exports.getTeamsSyncState = onCall(async (request) => {
     matches: classState.matches || {},
     matchesReviewedAt: classState.matchesReviewedAt || null,
     columnMap: classState.columnMap || {},
+    // Every lesson, or only those the teacher chose (setTeamsSyncSelection).
+    selection: module.teamsSelectionState(classState.selection),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
   };
 });
