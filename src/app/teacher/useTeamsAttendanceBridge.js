@@ -27,7 +27,7 @@ export default function useTeamsAttendanceBridge({ user, classes, students, reco
       students: students || [],
       fetchRecords: async ({ classId, fromDateKey, toDateKey }) => (await import('../../platform/teacher/studentSupportStore.js'))
         .fetchAttendanceForClassDateRange({ db, teacherEmail, classId, fromDateKey, toDateKey }),
-      recordAttendance: (event) => recordAttendance(event, { quiet: true }),
+      recordAttendance: (event, options) => recordAttendance(event, { ...options, quiet: true }),
       // As the attendance builders name a student on a record.
       nameOf: (student) => formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }) || null,
     };

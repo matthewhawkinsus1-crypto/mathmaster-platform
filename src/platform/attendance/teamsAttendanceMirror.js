@@ -117,7 +117,7 @@ const emptyResult = (report) => ({
  * Mirror one section's report into one MathMaster class.
  *
  *   fetchRecords({ classId, fromDateKey, toDateKey })  the class's attendance records
- *   recordAttendance(event)                           the one attendance handler; null when it failed
+ *   recordAttendance(event, { reconcile })            the one attendance handler; null when it failed
  *   recordTardy({ classId, studentId, tapId })         the tracker's recordDisciplineIncident
  *   listIncidents({ classId, dateKey })                the tracker's records for the class that day
  *   voidTardy({ incidentId })                          the tracker's undo
@@ -156,9 +156,10 @@ export const mirrorTeamsAttendance = async ({
     });
     clock += events.length;
     let saved = true;
-    for (const event of events) {
+    for (const [index, event] of events.entries()) {
+      // The deadline once, after the last: only then is the whole mark saved.
       // eslint-disable-next-line no-await-in-loop
-      if (!await recordAttendance(event)) { saved = false; break; }
+      if (!await recordAttendance(event, { reconcile: index === events.length - 1 })) { saved = false; break; }
     }
     if (saved) {
       result.recorded += 1;
