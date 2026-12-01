@@ -201,3 +201,6 @@ Nothing changes for a teacher until the extension calls the bridge.
 - Previewed live, nothing recorded: three posted lists, two seating charts and
   one ADA period (Period 2, 2026-11-30). Period 5's and 6's rosters were not
   posted that day, so they have not been read live.
+- **SU** was seen. The teacher: "SU is suspended so they get an extension". It is
+  recorded as EXC and UIL are, labelled with its code alone. Students and
+  families are shown only that a day was marked absent.
