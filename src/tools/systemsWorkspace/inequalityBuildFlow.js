@@ -51,6 +51,32 @@ export const STEP_LABELS = Object.freeze({
   vertices: 'Mark the vertices',
 });
 
+/*
+ * WHAT A STEP'S "CHANGE" OR "OPEN" BUTTON NAMES (Thanksgiving packet check,
+ * 2026-11-21). The button's name was its step's title lower-cased: "Change
+ * check your region", "Change write the inequality". A title is an
+ * instruction; the button names the thing it changes: "Change the region
+ * check", "Change the inequality". A one-constraint workspace says its own
+ * words for two of them (inequalitySystemWords.js), and the marked point is
+ * named with its coordinates (stepObject's `point`).
+ */
+export const STEP_OBJECTS = Object.freeze({
+  model: 'the constraints',
+  rewrite: 'the rewrite',
+  boundary: 'the boundary line',
+  lineStyle: 'the line style',
+  shading: 'the shading',
+  combine: 'the combined region',
+  classify: 'the region classification',
+  teacherPoint: 'the marked point test',
+  studentPoint: 'your own test point',
+  vertices: 'the vertices',
+});
+/** The thing a step's button changes or opens; `point` is the marked point's "(2, 3)". */
+export const stepObject = (step, { point = '' } = {}) => (
+  step === 'teacherPoint' && point ? `the test of the point ${point}` : STEP_OBJECTS[step] || 'this step'
+);
+
 export const NO_CURSOR = 'none';
 
 export const stepPosition = (index, step) => `c${index}:${step}`;

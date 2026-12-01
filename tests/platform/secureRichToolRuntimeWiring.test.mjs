@@ -25,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { lineReadoutShown } from '../../src/tools/graphing2/lineReadoutPolicy.js';
 import { ExamIntegrityLogger, INTEGRITY_EVENT_TYPES } from '../../src/platform/assessment/examIntegrityLogger.js';
 import { assessmentSupportProfile } from '../../src/studentSupport.js';
 import { resolveExamCalculatorPolicy } from '../../src/platform/policies/examPolicyResolver.js';
@@ -213,7 +214,17 @@ test('every certified registry tool names its final action through the runtime l
 
 test('Graphing\'s "Your line" readout is a self-check, withheld where help is', () => {
   const graphing = read('src/tools/graphing2/Graphing2.jsx');
-  assert.match(graphing, /const showLineReadout = hintsAllowed;/);
+  // The tool asks the readout policy with the activity's hint permission
+  // (lineReadoutPolicy.js: since the Thanksgiving packet check it also waits
+  // for the first Check where the task states the line)…
+  assert.match(graphing, /const hintsAllowed = useHintsAllowed\(\);/);
+  assert.match(graphing, /const showLineReadout = lineReadoutShown\(\{ hintsAllowed, /);
+  // …and the policy never shows it where help is withheld, whatever the item
+  // or the Checks so far.
+  for (const question of [{ mode: 'slopeIntercept', prompt: 'Graph y = 2x + 1.' }, { mode: 'throughPoints', givenPoints: [[0, 1], [2, 5]] }]) {
+    assert.equal(lineReadoutShown({ hintsAllowed: false, question, checked: true }), false, question.mode);
+    assert.equal(lineReadoutShown({ hintsAllowed: true, question, checked: true }), true, question.mode);
+  }
   assert.match(graphing, /\{showLineReadout \? \(\s*<>\s*<dt[^>]*>Your line<\/dt>/);
   // Pass 3 (TOOL-7): the readout is written by lineReadoutText; still gated the same way.
   assert.match(graphing, /label: studentLine && showLineReadout \? `Your line: \$\{lineReadoutText\(studentLine\)\}` : 'Your line'/);

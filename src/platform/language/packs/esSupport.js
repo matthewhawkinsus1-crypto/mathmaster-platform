@@ -2973,5 +2973,103 @@ const linearReasoningSiblings = [
   ['Answer: {1}; {2}; {3}', 'Respuesta: {1}; {2}; {3}'],
 ];
 
-export const supportSentences = [...attemptOutcome, ...matrixLabFixes, ...missMessages, ...toolChecks, ...genericHints, ...backUpSteps, ...familyHints, ...workedExamplePrompts, ...workedExampleAnswers, ...workedExampleSteps, ...platformFamilySentences, ...modelFormSiblings, ...supportFamilyWorkedSolutions, ...workedExampleChecks, ...linearReasoningSiblings];
+// --- Systems Workspace: a wrong symbol on a story inequality ---------------
+// (src/tools/systemsWorkspace/inequalityModelCheck.js symbolNudge and
+// modelRowMessage). The first miss asks about the situation's phrase, a
+// second names the symbol. One Spanish phrase per English one the tool knows
+// (its STORY_PHRASES; tests/platform/inequalityModelCheck.test.mjs holds the
+// two lists together). The amount is mathematics; a named line whose amount
+// carries a unit ("20 points") or is in dollars stays in English, since "$10”
+// means $10" reads to the masker as one span of mathematics.
+export const STORY_PHRASES_ES = Object.freeze({
+  'no more than': 'no más de', 'not more than': 'no más de', 'no greater than': 'no mayor que', 'not greater than': 'no mayor que',
+  'a maximum of': 'un máximo de', 'maximum of': 'máximo de', 'at most': 'como máximo', 'up to': 'hasta',
+  'does not exceed': 'no pasa de', 'not to exceed': 'sin pasar de', 'not exceed': 'no pasar de',
+  'no less than': 'no menos de', 'not less than': 'no menos de', 'no fewer than': 'no menos de', 'not fewer than': 'no menos de',
+  'a minimum of': 'un mínimo de', 'minimum of': 'mínimo de', 'at least': 'al menos',
+  'more than': 'más de', 'greater than': 'mayor que', exceeds: 'pasa de', exceed: 'pasar de', above: 'por encima de', over: 'más de',
+  'less than': 'menos de', 'fewer than': 'menos de', below: 'por debajo de', under: 'menos de',
+});
+const sentenceStart = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+// A slot list shifted by `by`: "{1} … {2}" → "{2} … {3}" after a "Constraint {1}: ".
+const shiftSlots = (text, by) => text.replace(/\{(\d+)\}/g, (whole, slot) => `{${Number(slot) + by}}`);
+const withConstraintLabel = (pairs) => pairs.flatMap(([english, spanish]) => [
+  [english, spanish],
+  [`Constraint {1}: ${shiftSlots(english, 1)}`, `Restricción {1}: ${shiftSlots(spanish, 1)}`],
+]);
+// The meaning of each symbol, as modelRowMessage says it of an amount {n}.
+const storyMeanings = [
+  ['{1} or more', '{1} o más'],
+  ['{1} or less', '{1} o menos'],
+  ['more than {1}, not {2} itself', 'más de {1}, pero no {2} exactamente'],
+  ['less than {1}, not {2} itself', 'menos de {1}, pero no {2} exactamente'],
+  ['{1} or more, so exactly {2} counts too', '{1} o más, así que exactamente {2} también cuenta'],
+  ['{1} or less, so exactly {2} counts too', '{1} o menos, así que exactamente {2} también cuenta'],
+];
+const slotCount = (text) => (text.match(/\{\d+\}/g) || []).length;
+const storySymbolLines = withConstraintLabel([
+  // The first miss: back to the phrase, or to the situation.
+  ...Object.entries(STORY_PHRASES_ES).flatMap(([words, palabras]) => [
+    [`Read the phrase again: does “${words}” let the total equal {1}, and which way does it point?`, `Lee la frase otra vez: ¿“${palabras}” permite que el total sea igual a {1}, y hacia qué lado apunta?`],
+    [`Read the phrase again: does “${words}” let {1} equal {2}, and which way does it point?`, `Lee la frase otra vez: ¿“${palabras}” permite que {1} sea igual a {2}, y hacia qué lado apunta?`],
+  ]),
+  ['Read the situation again: can the total equal {1}, and must it be more or less than {2}?', 'Lee la situación otra vez: ¿puede el total ser igual a {1}, y tiene que ser mayor o menor que {2}?'],
+  ['Read the situation again: can {1} equal {2}, and must it be more or less than {3}?', 'Lee la situación otra vez: ¿puede {1} ser igual a {2}, y tiene que ser mayor o menor que {3}?'],
+  // A later miss: what the phrase means, and the symbol ({last}).
+  ...Object.entries(STORY_PHRASES_ES).flatMap(([words, palabras]) => storyMeanings.flatMap(([meaning, significado]) => {
+    const said = shiftSlots(meaning, 1);
+    const dicho = shiftSlots(significado, 1);
+    const symbol = slotCount(said) + 2;
+    return [
+      [`“${sentenceStart(words)} {1}” means ${said}: {${symbol}}.`, `“${sentenceStart(palabras)} {1}” significa ${dicho}: {${symbol}}.`],
+      [`“${sentenceStart(words)} {1}” means ${said}.`, `“${sentenceStart(palabras)} {1}” significa ${dicho}.`],
+    ];
+  })),
+  ...storyMeanings.flatMap(([meaning, significado]) => {
+    const symbol = slotCount(meaning) + 1;
+    const withSubject = shiftSlots(meaning, 1);
+    const conSujeto = shiftSlots(significado, 1);
+    return [
+      [`In this situation the total must be ${meaning}: {${symbol}}.`, `En esta situación el total tiene que ser ${significado}: {${symbol}}.`],
+      [`In this situation the total must be ${meaning}.`, `En esta situación el total tiene que ser ${significado}.`],
+      [`In this situation {1} must be ${withSubject}: {${symbol + 1}}.`, `En esta situación {1} tiene que ser ${conSujeto}: {${symbol + 1}}.`],
+      [`In this situation {1} must be ${withSubject}.`, `En esta situación {1} tiene que ser ${conSujeto}.`],
+    ];
+  }),
+]);
+// The Systems Workspace's buttons back to a finished step: "Change the region
+// check", not "Change check your region" (inequalityBuildFlow.js STEP_OBJECTS,
+// and inequalitySystemWords.js for one inequality; tests/platform/
+// inequalityStepButtonNames.test.mjs holds the lists together).
+export const SYSTEMS_STEP_OBJECTS_ES = Object.freeze({
+  'the constraints': 'las restricciones',
+  'the inequality': 'la desigualdad',
+  'the rewrite': 'la reescritura',
+  'the boundary line': 'la recta frontera',
+  'the line style': 'el estilo de la línea',
+  'the shading': 'el sombreado',
+  'the combined region': 'la región combinada',
+  'the region check': 'la comprobación de la región',
+  'the region classification': 'la clasificación de la región',
+  'the marked point test': 'la prueba del punto marcado',
+  'the test of the point {1}': 'la prueba del punto {1}',
+  'your own test point': 'tu propio punto de prueba',
+  'the vertices': 'los vértices',
+});
+const systemsStepButtons = Object.entries(SYSTEMS_STEP_OBJECTS_ES).flatMap(([object, objeto]) => {
+  const next = (object.match(/\{\d+\}/g) || []).length + 1;
+  return [['Change', 'Cambiar'], ['Open', 'Abrir']].flatMap(([verb, verbo]) => [
+    [`${verb} ${object}`, `${verbo} ${objeto}`],
+    [`${verb} ${object} for constraint {${next}}`, `${verbo} ${objeto} de la restricción {${next}}`],
+  ]);
+});
+
+const storySymbolSentences = [
+  ...systemsStepButtons,
+  ...storySymbolLines,
+  ['Your row has every sign switched, so its symbol turns round too.', 'Tu fila tiene todos los signos cambiados, así que su símbolo también se invierte.'],
+  ['Your row has every sign switched, so it needs {1}.', 'Tu fila tiene todos los signos cambiados, así que necesita {1}.'],
+];
+
+export const supportSentences = [...attemptOutcome, ...matrixLabFixes, ...missMessages, ...toolChecks, ...genericHints, ...backUpSteps, ...familyHints, ...workedExamplePrompts, ...workedExampleAnswers, ...workedExampleSteps, ...platformFamilySentences, ...modelFormSiblings, ...supportFamilyWorkedSolutions, ...workedExampleChecks, ...linearReasoningSiblings, ...storySymbolSentences];
 export const supportChoices = [...backUpChoices, ...platformFamilyChoices];

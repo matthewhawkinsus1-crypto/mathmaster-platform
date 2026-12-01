@@ -155,7 +155,7 @@ export function ConstraintCard({
 }
 
 /** A step of the open constraint that is not the one being worked on: done, open or locked. */
-export function StepRow({ step, label, order, state, summary, doneMark, doneTone, verdictsShown, constraintNumber, onOpen }) {
+export function StepRow({ step, label, object, order, state, summary, doneMark, doneTone, verdictsShown, constraintNumber, onOpen }) {
   return (
     <li className="mm-ineq-step-row" data-build-step={step} data-step-state={state}>
       <span className="mm-ineq-step-mark" data-tone={state === 'done' ? doneTone : undefined} aria-hidden="true">
@@ -169,7 +169,8 @@ export function StepRow({ step, label, order, state, summary, doneMark, doneTone
       {state === 'done' || state === 'open' ? (
         <button type="button" className="mm-ineq-link" onClick={onOpen}>
           {state === 'done' ? 'Change' : 'Open'}
-          <span className="mm-ineq-visually-hidden"> {label.toLowerCase()} for constraint {constraintNumber}</span>
+          {/* "Change the boundary line for constraint 1": the thing, not the title (inequalityBuildFlow.js STEP_OBJECTS). */}
+          <span className="mm-ineq-visually-hidden"> {object} for constraint {constraintNumber}</span>
         </button>
       ) : null}
     </li>
@@ -177,7 +178,7 @@ export function StepRow({ step, label, order, state, summary, doneMark, doneTone
 }
 
 /** Combine, or a reasoning step: one row until it is the step being worked on. */
-export function PhaseCard({ phase, title, state, summary = '', doneMark, doneTone, onOpen, children }) {
+export function PhaseCard({ phase, title, object, state, summary = '', doneMark, doneTone, onOpen, children }) {
   const expanded = state === 'current';
   return (
     <section className="mm-ineq-card" data-active={expanded ? 'true' : 'false'} data-state={state} data-phase={phase}>
@@ -195,7 +196,7 @@ export function PhaseCard({ phase, title, state, summary = '', doneMark, doneTon
           </span>
           {state !== 'locked' ? (
             <button type="button" className="mm-ineq-link" onClick={onOpen}>
-              {state === 'done' ? 'Change' : 'Open'}<span className="mm-ineq-visually-hidden"> {title.toLowerCase()}</span>
+              {state === 'done' ? 'Change' : 'Open'}<span className="mm-ineq-visually-hidden"> {object}</span>
             </button>
           ) : null}
         </div>
