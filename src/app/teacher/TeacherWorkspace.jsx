@@ -40,6 +40,7 @@ import { AssignmentHub, ClassroomSyncReview, StudentProfileDrawer, SupportEviden
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
+import useTeamsSyncBridge from './useTeamsSyncBridge.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -320,6 +321,8 @@ export default function TeacherWorkspace({
   // TEAMS attendance, mirrored by the MathMaster extension on any screen,
   // through the one attendance handler.
   useTeamsAttendanceBridge({ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent });
+  // The MathMaster extension's TEAMS sync, through this tab on any screen.
+  useTeamsSyncBridge({ user, classes });
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {

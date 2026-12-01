@@ -59,6 +59,7 @@ test('a sync step reads, plans and writes inside one transaction', () => {
   assert.match(inside, /transaction\.get\(classRef\)/, 'the lease is read inside the transaction');
   assert.match(inside, /transaction\.getAll\(\.\.\.refs\)/, 'the ledger is read inside the transaction');
   assert.match(inside, /module\.teamsSyncStep\(/, 'the pure step decides');
+  assert.match(inside, /unattended: request\.data\?\.unattended === true,/, 'only a literal true marks a run nobody is watching');
   assert.match(inside, /module\.changedTeamsLedgerKeys\(ledger, result\.ledger\)/, 'only changed entries are written');
   // A dry run or a busy answer never touches the ledger or the lease. A dry
   // run (Preview) keeps only the TEAMS assignments it read, names and dates,

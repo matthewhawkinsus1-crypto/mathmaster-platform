@@ -230,15 +230,17 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   // (app/teacher/onDemandCode.js), and the TEAMS attendance bridge, installed
   // once the workspace has drawn (app/teacher/useTeamsAttendanceBridge.js: a
   // ref and effects, no state; it records through App's own handler, passed
-  // in by name). The modules its JSX moved into (teacherWorkspaceSource) are
+  // in by name), and the MathMaster extension's TEAMS sync bridge
+  // (app/teacher/useTeamsSyncBridge.js, the same shape). The modules its JSX moved into (teacherWorkspaceSource) are
   // render functions and call none.
   const hooks = [...teacherWorkspaceCode.matchAll(/\b(use(?:[A-Z]\w*)?)\(/g)].map((match) => match[1]);
-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useOnDemandCode', 'useOnDemandCode', 'useState', 'useTeamsAttendanceBridge'], 'no other hook in the workspace');
+  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useOnDemandCode', 'useOnDemandCode', 'useState', 'useTeamsAttendanceBridge', 'useTeamsSyncBridge'], 'no other hook in the workspace');
   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
   assert.match(teacherWorkspaceCode, /useTeamsAttendanceBridge\(\{ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent \}\);/);
   assert.doesNotMatch(read('src/app/teacher/useTeamsAttendanceBridge.js'), /useState|useReducer|useContext/, 'the bridge keeps no state of App\'s');
+  assert.match(teacherWorkspaceCode, /useTeamsSyncBridge\(\{ user, classes \}\);/);
   assert.match(teacherWorkspaceCode, /const \[authoringKitError, setAuthoringKitError\] = useState\(null\);/);
   assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);/);
   assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/);

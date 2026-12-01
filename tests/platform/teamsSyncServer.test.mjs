@@ -89,10 +89,10 @@ const applyWireOp = async (gradebook, op) => {
 // The callable, without Firestore: state in, state out.
 const makeServer = ({ sections = [{ sectionRef: P5 }, { sectionRef: P5_INC }], capabilities = null } = {}) => {
   const store = { classState: { sections: normalizeTeamsSections(sections), ...(capabilities ? { capabilities } : {}) }, ledger: {} };
-  const step = ({ targets, readbacks, outcomes = [], runnerId = 'runner-aaaaaaaa', now = Date.parse('2026-11-18T15:00:00Z'), dryRun = false }) => {
+  const step = ({ targets, readbacks, outcomes = [], runnerId = 'runner-aaaaaaaa', now = Date.parse('2026-11-18T15:00:00Z'), dryRun = false, unattended = false }) => {
     const keys = teamsLedgerKeysFor(targets, store.classState.sections);
     const ledger = Object.fromEntries(keys.filter((key) => store.ledger[key]).map((key) => [key, store.ledger[key]]));
-    const result = teamsSyncStep({ classState: store.classState, targets, ledger, readbacks, outcomes, runnerId, now, dryRun });
+    const result = teamsSyncStep({ classState: store.classState, targets, ledger, readbacks, outcomes, runnerId, now, dryRun, unattended });
     if (result.changed) {
       changedTeamsLedgerKeys(ledger, result.ledger).forEach((key) => { store.ledger[key] = JSON.parse(JSON.stringify(result.ledger[key])); });
       store.classState = JSON.parse(JSON.stringify(result.classState));
@@ -103,14 +103,14 @@ const makeServer = ({ sections = [{ sectionRef: P5 }, { sectionRef: P5_INC }], c
 };
 
 // The extension's loop: read back, step, apply, report, until done.
-const runExtension = async ({ server, gradebook, targets, runnerId = 'runner-aaaaaaaa', loseRepliesOnce = false, now }) => {
+const runExtension = async ({ server, gradebook, targets, runnerId = 'runner-aaaaaaaa', loseRepliesOnce = false, now, unattended = false }) => {
   let outcomes = [];
   let response;
   let lostOnce = false;
   for (let round = 0; round < 12; round += 1) {
     const readbacks = {};
     for (const { sectionRef } of server.store.classState.sections) readbacks[sectionRef] = await gradebook.readGradebook(sectionRef);
-    response = server.step({ targets, readbacks, outcomes, runnerId, now });
+    response = server.step({ targets, readbacks, outcomes, runnerId, now, unattended });
     if (response.status !== 'work') return response;
     outcomes = [];
     for (const op of response.ops) outcomes.push(await applyWireOp(gradebook, op));
@@ -413,6 +413,41 @@ test('Remove from TEAMS through the step: asks to confirm the grades, then the e
   server.store.classState.removals = applyTeamsRemovalRequest(server.store.classState.removals, { action: 'confirm', targetKey: key, confirmGradeCount: 2 }, { by: 't@x', at: 'later' });
   response = await runExtension({ server, gradebook, targets: published() });
   assert.equal(response.status, 'done');
+  assert.equal(gradebook.columnsIn(P5).length, 0);
+  assert.equal(gradebook.columnsIn(P5_INC).length, 0);
+  assert.deepEqual(server.store.classState.lastStep.removals.map((item) => item.state), ['removed', 'removed']);
+});
+
+test('the extension\'s timer (unattended) leaves Remove from TEAMS for the teacher\'s own run, and the flag is never kept', async () => {
+  const gradebook = testGradebook();
+  const server = makeServer();
+  const key = `${CLASS}__nth-roots__classwork`;
+  await runExtension({ server, gradebook, targets: published() });
+  server.store.classState.removals = applyTeamsRemovalRequest({}, { action: 'remove', targetKey: key }, { by: 't@x', at: 'now' });
+  server.store.classState.removals = applyTeamsRemovalRequest(server.store.classState.removals, { action: 'confirm', targetKey: key, confirmGradeCount: 2 }, { by: 't@x', at: 'later' });
+
+  const timed = await runExtension({ server, gradebook, targets: published(), unattended: true });
+  assert.equal(timed.status, 'done');
+  assert.ok(timed.ops.every((op) => op.type !== 'deleteColumn'));
+  assert.deepEqual(gradebook.calls.deleteColumn, [], 'nothing deleted by the timer');
+  assert.deepEqual(server.store.classState.lastStep.removals.map((item) => [item.sectionRef, item.state]), [[P5, 'awaitingTeacher'], [P5_INC, 'awaitingTeacher']]);
+  assert.ok(Object.values(server.store.ledger).every((entry) => !entry.pendingDelete), 'no attempt recorded');
+  assert.equal(server.store.classState.capabilities.unattended, undefined, 'the class keeps no trace of the flag');
+
+
+  // Grade Export's mirror is what the teacher's own Sync would do, whoever ran this step.
+  const readbacks = {};
+  for (const { sectionRef } of server.store.classState.sections) readbacks[sectionRef] = await gradebook.readGradebook(sectionRef);
+  const mirrorOf = (unattended) => teamsSyncStep({
+    classState: server.store.classState, targets: published(), ledger: server.store.ledger, readbacks,
+    runnerId: 'runner-aaaaaaaa', now: Date.parse('2026-11-18T15:00:00Z'), unattended,
+  }).mirror;
+  assert.ok(mirrorOf(true), 'a timed run still shows the gradebook');
+  assert.deepEqual(mirrorOf(true), mirrorOf(false));
+  assert.match(JSON.stringify(mirrorOf(true)), /"removal":"removing"/);
+  assert.doesNotMatch(JSON.stringify(mirrorOf(true)), /awaitingTeacher/);
+
+  await runExtension({ server, gradebook, targets: published() });
   assert.equal(gradebook.columnsIn(P5).length, 0);
   assert.equal(gradebook.columnsIn(P5_INC).length, 0);
   assert.deepEqual(server.store.classState.lastStep.removals.map((item) => item.state), ['removed', 'removed']);

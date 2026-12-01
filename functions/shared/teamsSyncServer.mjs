@@ -454,6 +454,11 @@ const compactPlans = (plans) => plans.map((plan) => ({
  *   except what each section showed: `teamsColumns` (names and dates only), which
  *   Grade Export's matching needs before any sync, and `mirror` (the gradebook
  *   as it stands and as a sync would leave it, teamsSyncMirror.mjs).
+ * `unattended`: nobody is watching this run (the MathMaster extension's
+ *   30-minute timer). A removal from TEAMS, which the teacher carries out
+ *   with TEAMS's own Delete, waits for a run the teacher starts. It applies
+ *   to this step's plan only and is never kept with the class; `mirror` is
+ *   still what the teacher's own Sync would do.
  *
  * `classState.selection` (normalizeTeamsSelectionRequest): when the teacher
  *   chose lessons, only theirs are written; `response.notChosen` counts the
@@ -465,13 +470,14 @@ const compactPlans = (plans) => plans.map((plan) => ({
  * nothing about: those may be the teacher's own for the same lessons.
  */
 export const teamsSyncStep = ({
-  classState = {}, targets = [], ledger = {}, readbacks = {}, outcomes = [], runnerId = '', now = Date.now(), dryRun = false,
+  classState = {}, targets = [], ledger = {}, readbacks = {}, outcomes = [], runnerId = '', now = Date.now(), dryRun = false, unattended = false,
 }) => {
   const sections = classState.sections || [];
   if (!sections.length) fail('Link this class to its TEAMS section first.');
   const runner = text(runnerId).slice(0, 80);
   if (!dryRun && !/^[A-Za-z0-9_-]{8,80}$/.test(runner)) fail('A sync runner id is required.');
   const capabilities = normalizeTeamsCapabilities(classState.capabilities);
+  const planCapabilities = unattended === true ? { ...capabilities, unattended: true } : capabilities;
   const issued = classState.issued || null;
   const atIso = new Date(now).toISOString();
   const matches = classState.matches && typeof classState.matches === 'object' ? classState.matches : {};
@@ -510,12 +516,14 @@ export const teamsSyncStep = ({
     const removal = removalFor(classState.removals, target.key);
     return { ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) };
   });
-  const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
+  const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });
   if (!dryRun) state = reconcileTeamsLedger({ units: first.units, plans: first.plans, ledger: state, gradebooks, at: atIso });
-  const { units, plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
+  const { units, plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });
   // Grade Export's mirror, once every linked section has been read: with one
   // missing, a student's section is not known and the mirror would be partial.
-  const mirror = linked.every((ref) => gradebooks.has(ref)) ? buildTeamsMirror({ plans, units, gradebooks, sectionRefs: linked, at: atIso }) : null;
+  // What the teacher's own Sync would do, whoever runs this one.
+  const own = planCapabilities === capabilities ? { units, plans } : planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
+  const mirror = linked.every((ref) => gradebooks.has(ref)) ? buildTeamsMirror({ plans: own.plans, units: own.units, gradebooks, sectionRefs: linked, at: atIso }) : null;
   const chosen = chosenTeamsTargets(classState.selection);
   const isChosen = (plan) => !chosen || chosen.has(plan.targetKey || plan.key);
   const teamsColumns = gradebooks.size ? teamsColumnsFromGradebooks(gradebooks, classState.teamsColumns, atIso) : (classState.teamsColumns || null);

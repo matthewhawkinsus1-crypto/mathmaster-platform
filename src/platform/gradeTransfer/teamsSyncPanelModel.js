@@ -162,6 +162,7 @@ export const publishResultMessage = ({ published = 0, droppedRows = 0 } = {}, cl
 const REMOVAL_STATES = Object.freeze({
   waiting: { tone: 'neutral', text: 'Waiting for the next sync in your TEAMS tab.' },
   removing: { tone: 'primary', text: 'Being removed: the extension marks it in TEAMS for you to delete with TEAMS\'s own Delete.' },
+  awaitingTeacher: { tone: 'warning', text: 'Waiting for you: the automatic sync does not remove assignments. With TEAMS open, press Run now in the MathMaster extension; it marks the assignment for you to delete with TEAMS\'s own Delete.' },
   confirm: { tone: 'warning', text: 'Has grades in TEAMS. Confirm below before it is removed.' },
   stuck: { tone: 'danger', text: 'Still in TEAMS after several tries. Delete it in TEAMS, or send it to TEAMS again.' },
   removed: { tone: 'success', text: 'Removed from TEAMS.' },

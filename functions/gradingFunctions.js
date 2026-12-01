@@ -4114,6 +4114,8 @@ exports.teamsSyncStep = onCall(async (request) => {
       runnerId: request.data?.runnerId,
       now: Date.now(),
       dryRun,
+      // The MathMaster extension's timer: a removal waits for the teacher.
+      unattended: request.data?.unattended === true,
     }));
     // What TEAMS showed, for Grade Export's gradebook mirror (preview or step).
     writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun });

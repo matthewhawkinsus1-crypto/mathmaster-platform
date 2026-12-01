@@ -203,6 +203,31 @@ test('a removal TEAMS does not carry out is tried three times, then reported', a
   assert.ok(codes(result).includes(TEAMS_EXCEPTION.REMOVAL_NOT_PERSISTING));
 });
 
+// The MathMaster extension's timer runs with nobody watching, and the
+// teacher deletes the row with TEAMS's own Delete: a timed run leaves the
+// removal for a run the teacher starts, and uses none of its three attempts.
+test('a run nobody is watching leaves a removal for the teacher, using none of its attempts', async () => {
+  const gradebook = book();
+  let result = await sync(gradebook, [target({ closed: false, rows: [] })]);
+  const column = only(gradebook);
+  const key = `${target().key}@${REF}`;
+  const removed = [target({ closed: false, rows: [], removal: { requestedAt: '2026-11-18' } })];
+  for (let run = 0; run < 4; run += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    result = await runTeamsSync({ targets: removed, ledger: result.ledger, adapter: gradebook, capabilities: { ...ZERO_WEIGHT, unattended: true }, now: clock() });
+    assert.deepEqual(gradebook.calls.deleteColumn, [], 'nothing is deleted');
+    assert.equal(result.plans[0].removal.state, 'awaitingTeacher');
+    assert.equal(result.ledger[key].pendingDelete, undefined, 'no attempt is recorded');
+    assert.ok(!codes(result).includes(TEAMS_EXCEPTION.REMOVAL_NOT_PERSISTING));
+  }
+  assert.ok(gradebook.columnById(column.id), 'still in TEAMS');
+  // The teacher's own run carries it out.
+  result = await sync(gradebook, removed, result.ledger);
+  assert.deepEqual(gradebook.calls.deleteColumn, [column.id]);
+  assert.equal(result.ledger[key].removed, true);
+  assert.equal(result.plans[0].removal.state, 'removed');
+});
+
 test('a lesson removed and then sent to TEAMS again gets one new assignment', async () => {
   const gradebook = book();
   let result = await sync(gradebook, [target({ rows: [] })]);

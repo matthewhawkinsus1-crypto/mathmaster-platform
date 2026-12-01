@@ -51,6 +51,6 @@ export const setTeamsSyncSelection = ({ classId, mode, targetKeys = [] }) => (
 export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSyncStep', { classId, readbacks, dryRun: true });
 
 /** One round trip for the TEAMS-side runner (the Chrome extension). */
-export const teamsSyncStep = ({ classId, runnerId, readbacks, outcomes = [] }) => (
-  call('teamsSyncStep', { classId, runnerId, readbacks, outcomes })
+export const teamsSyncStep = ({ classId, runnerId, readbacks, outcomes = [], unattended = false }) => (
+  call('teamsSyncStep', { classId, runnerId, readbacks, outcomes, ...(unattended === true ? { unattended: true } : {}) })
 );
