@@ -1,3 +1,5 @@
+import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
+import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
 import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
 import { Prov, Tile, day, when } from './CaseReviewParts.jsx';
 
@@ -12,6 +14,7 @@ const yes = (value) => (value === null || value === undefined ? 'Not determinabl
 
 export default function CaseCompletionTab({ model }) {
   const summary = model.completion.summary;
+  const extensions = extensionRowsFor(model.completion.assignments);
   return (
     <>
       <section className="cr-section" aria-labelledby="cr-completion">
@@ -40,6 +43,31 @@ export default function CaseCompletionTab({ model }) {
           Work sessions are runs of server-timed active minutes with no gap over 20 minutes. Elapsed time runs from the first to the last active minute;
           the assignment window runs from release to the student&apos;s own final cutoff. These are different numbers and are never combined.
         </p>
+      </section>
+      <section className="cr-section" aria-labelledby="cr-extensions">
+        <h2 id="cr-extensions">Extensions for absences</h2>
+        {extensions.length === 0 ? <p className="cr-note">No attendance extension is recorded in this period.</p> : (
+          <div className="cr-scroll-x" role="region" aria-label="Extensions for absences" tabIndex={0}>
+            <table className="cr-table" data-case-extensions>
+              <thead>
+                <tr><th>Assignment</th><th>Marked absent</th><th>Extended by</th><th>Last day before</th><th>Last day now</th><th>Granted</th><th>Finished</th></tr>
+              </thead>
+              <tbody>
+                {extensions.map((row) => (
+                  <tr key={row.assignmentId}>
+                    <td>{row.title}</td>
+                    <td>{absenceDatesText(row) || 'Days not recorded'}</td>
+                    <td>{extensionAmountText(row) || 'Not recorded'}{row.shortenedAfterReview ? ' (shortened after the teacher\'s review)' : ''}</td>
+                    <td>{row.previousFinalAtMs !== null ? day(row.previousFinalAtMs) : 'Not recorded'}</td>
+                    <td>{row.finalAtMs !== null ? day(row.finalAtMs) : 'Not recorded'}</td>
+                    <td>{row.grantedAtMs !== null ? when(row.grantedAtMs) : 'Not recorded'} <Prov level={row.provenance} />{row.grants > 1 ? <div className="cr-note">{row.grants} grants; the Timeline lists each</div> : null}</td>
+                    <td>{row.completed ? (row.usedAddedTime ? 'Yes, in the added time' : 'Yes') : 'No'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
       <section className="cr-section" aria-labelledby="cr-completion-table">
         <h2 id="cr-completion-table">By assignment</h2>

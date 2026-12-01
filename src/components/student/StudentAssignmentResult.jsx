@@ -9,6 +9,7 @@ import { LEVEL, resolveBack } from '../../platform/student/navigationModel.js';
 import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../platform/student/studentResultNextStep.js';
 import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
 import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
+import ExtensionNote from './ExtensionNote.jsx';
 
 /*
  * ONE ASSIGNMENT'S RESULT — AND WHAT TO DO NEXT.
@@ -79,6 +80,8 @@ export default function StudentAssignmentResult({
   // This assignment's "What changed" items (whatChangedModel.js), with a grade
   // change's fixed reason: shown here and on Grades, never on Home (NAV-7).
   changes = [],
+  // Why this student has more time on it (useMyExtensionReasons), or null.
+  extensionWords = null,
   onViewAllGrades = null,
   onViewAllAssignments = null,
   onBackToHome = null,
@@ -225,6 +228,7 @@ export default function StudentAssignmentResult({
           {entry.title}
         </h1>
         <div style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{statusLine}</div>
+        <ExtensionNote words={extensionWords} />
 
         {/* Why this opened here instead of the work (NAV-4, NAV-10): read
             right after the title, for as long as the student needs. */}

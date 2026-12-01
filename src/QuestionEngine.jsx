@@ -2619,6 +2619,9 @@ function QuestionEngineBody({
           triesUnlimited={tryCost.kind === 'unlimited'}
           verdictsWithheld={!showOutcomeFeedback}
           teacherView={teacherPolicyView}
+          // The assignment's switch for Graphing's "Your line" readout
+          // (lessonSupports.lineReadout, graphing2/lineReadoutPolicy.js).
+          lineReadout={lessonSupports?.lineReadout}
         >
           {/* THE REGISTRY TOOLS REACH THE PLATFORM UNDO BUTTON THROUGH HERE.
               Every other module is handed `onUndoStateChange` as a prop, but a
