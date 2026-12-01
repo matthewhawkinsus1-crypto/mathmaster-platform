@@ -13,7 +13,9 @@
 
 import { classIdsForTeacher } from '../../../functions/shared/classModel.mjs';
 
-export const TEAMS_ATTENDANCE_BRIDGE_VERSION = 1;
+// 2: mirror() takes `dryRun`. A tab from before it would ignore that and record
+// a Preview, so the extension refuses any other version.
+export const TEAMS_ATTENDANCE_BRIDGE_VERSION = 2;
 
 // Loaded on the extension's first call, so a teacher's first load carries none of it.
 const loadMirror = () => import('./teamsAttendanceMirror.js');
@@ -70,6 +72,7 @@ export const createTeamsAttendanceBridge = ({
     /**
      * Mirror one TEAMS section's attendance for one day into its MathMaster
      * class: { classId, sectionRef, dateKey, taken, marks: [{ districtId, code }] }.
+     * `dryRun: true` (the extension's Preview) records nothing.
      */
     async mirror(report = {}) {
       const context = getContext();
@@ -90,6 +93,7 @@ export const createTeamsAttendanceBridge = ({
         nameOf: context.nameOf,
         nowValue: now(),
         ...(codes ? { codes } : {}),
+        dryRun: report.dryRun === true,
         fetchRecords: context.fetchRecords,
         recordAttendance: context.recordAttendance,
         recordTardy: ({ classId, studentId, tapId }) => store.recordDisciplineIncident({ classId, studentId, type: 'tardy', tapId, source: 'teams' }),

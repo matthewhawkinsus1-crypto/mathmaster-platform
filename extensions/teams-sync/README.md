@@ -154,14 +154,31 @@ on the page.
   It switches once the final grade replaces the score, or once the teacher
   clears that cell in TEAMS; the sync shows which students it waits for.
 
-## Attendance (next: built in a session on the teacher's computer)
+## Attendance (0.4.0)
 
-MathMaster's side of mirroring TEAMS attendance is built. On every teacher
-screen, `window.mathmasterTeamsAttendance` takes one section's marks for a day
-and records them through the same handler as a Live Classroom mark: deadline
-extensions follow, and today's tardies go to the Discipline Tracker "from
-TEAMS". This extension does not read the TEAMS attendance screen yet. That
-needs a read-only look at the screen and its code legend in the teacher's
-signed-in TEAMS, and DeSoto's codes confirmed by the teacher
-(`DESOTO_TEAMS_ATTENDANCE_CODES`). The call, the rules and the steps are in
+**Preview attendance** and **Record in MathMaster** read the attendance you
+posted in TEAMS into MathMaster, for every class linked to a TEAMS section.
+
+- **It only reads TEAMS.** It opens a posted section, reads it and leaves with
+  the roster's own Cancel. It never marks a student and never posts
+  (`teamsAttendanceReader.test.mjs` holds it to that).
+- Open **Take Classroom Attendance** in TEAMS first. It starts only from that
+  list: with a roster open or unsaved changes it stops, so nothing you are
+  doing there is disturbed. MathMaster can be on any teacher screen.
+- **Nothing is recorded before a Preview of that day.** The preview says what
+  would be recorded, how many tardies would go to the Discipline Tracker, and
+  any code MathMaster does not know.
+- A section whose attendance is not posted is not opened: blank is not present.
+- A mark is its type and reason together (`ABS-EXC`, `TDY-TA`). What each means
+  is `DESOTO_TEAMS_ATTENDANCE_CODES` (`functions/shared/teamsAttendance.mjs`),
+  confirmed by the teacher. Any other, an absence or tardy with no reason among
+  them, leaves the student alone and is named.
+- A tardy read for **today** goes to the Discipline Tracker, and to the
+  district's form after the period. Undo one in the tracker before then.
+- TEAMS's list showed sections only for today and the last school day
+  (2026-11-30), so an office change later than that is not seen.
+- Reload MathMaster after this deploys: an older tab is refused, because it
+  would have recorded a Preview.
+
+Not built yet: reading on its own after you post. The rules are in
 `docs/plans/2026-11-27-teams-attendance-mirror.md`.

@@ -61,13 +61,23 @@ export const TEAMS_KIND_MARK = Object.freeze({
 });
 
 /**
- * DeSoto's TEAMS attendance codes, code -> { kind, label }. Filled in from the
- * live TEAMS attendance legend, with the teacher confirming what each code
- * means (the plan's "Before it runs"). Until a code is here, a student with it
- * is left as MathMaster has them and the code is reported; it is never
- * guessed at. A student with no code is present and needs no entry.
+ * DeSoto's TEAMS attendance codes, code -> { kind, label }, as the extension
+ * reads them: the mark and its reason together (attendanceReader.js
+ * attendanceCodeOf). Read from the live TEAMS attendance screens on 2026-11-30
+ * and confirmed by the teacher that day: UN is TEAMS's own "Unexcused
+ * Absence"; "EXC UIL means the student was absent and gets an extension";
+ * "Tardy means the student was in class", and TA is unexcused.
+ *
+ * A code not here (an absence or a tardy with no reason among them) leaves the
+ * student as MathMaster has them and is reported; it is never guessed at. A
+ * student with no code is present and needs no entry.
  */
-export const DESOTO_TEAMS_ATTENDANCE_CODES = Object.freeze({});
+export const DESOTO_TEAMS_ATTENDANCE_CODES = Object.freeze({
+  'ABS-UN': Object.freeze({ kind: 'absentUnexcused', label: 'Unexcused absence' }),
+  'ABS-EXC': Object.freeze({ kind: 'absentExcused', label: 'Excused absence' }),
+  'ABS-UIL': Object.freeze({ kind: 'absentExcused', label: 'Absent for UIL' }),
+  'TDY-TA': Object.freeze({ kind: 'tardy', label: 'Tardy' }),
+});
 
 export const TEAMS_ATTENDANCE_LIMITS = Object.freeze({
   maxMarks: 250,

@@ -145,6 +145,17 @@ await window.mathmasterTeamsAttendance.mirror({
 `marks` is every student TEAMS lists for the section that day, with `''` for
 no code.
 
+## Built 2026-11-30: the reader
+
+Extension `teams-sync` 0.4.0 reads it by hand, Preview first (its README).
+Steps 1 and 2 below are done: the screens were read on 2026-11-30, and the
+teacher confirmed the codes that day. Codes are keyed by mark and reason
+(`ABS-UN`, `ABS-EXC`, `ABS-UIL`, `TDY-TA`). The bridge is version 2: `mirror`
+takes `dryRun`. Step 4, a live test with one class and the teacher watching, is
+not done. Reading on its own after the teacher posts is not built, and the list
+showed no day before the last school day, so "re-read the last 10 school days"
+cannot work from that page.
+
 ## Before it runs: a session on the teacher's computer
 
 TEAMS is only visible in the teacher's signed-in browser, so these are done in a
