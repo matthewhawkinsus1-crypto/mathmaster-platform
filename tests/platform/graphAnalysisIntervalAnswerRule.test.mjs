@@ -71,9 +71,10 @@ test('L2 Day 1 WU 2: x² is increasing on [0, ∞) and decreasing on (−∞, 0]
   assert.deepEqual(x2.functionSpec, { type: 'quadratic', a: 1, h: 0, k: 0 });
   right(x2, 'increasing', ['[0, ∞)', '[0,\\infty)', '\\left[0,\\infty\\right)', '(0,\\infty)']);
   right(x2, 'decreasing', ['(−∞, 0]', '(-\\infty,0]', '(-\\infty,0)']);
-  // Not where it increases, a wrong end, the whole line. (A ] at ∞ is read
-  // as ), as for every interval answer, so [0, ∞] is this same answer.)
-  wrong(x2, 'increasing', ['(-\\infty,0]', '[1,\\infty)', '(-1,\\infty)', '(-\\infty,\\infty)', '[-0.5,\\infty)']);
+  // Not where it increases, a wrong end, the whole line. A ] at ∞ is wrong
+  // too: ∞ is never included (tgp-u1-2), so [0, ∞] is not this answer.
+  wrong(x2, 'increasing', ['(-\\infty,0]', '[1,\\infty)', '(-1,\\infty)', '(-\\infty,\\infty)', '[-0.5,\\infty)', '[0,\\infty]', '[0, ∞]']);
+  wrong(x2, 'decreasing', ['[-\\infty,0]', '[−∞, 0]']);
   wrong(x2, 'decreasing', ['[0,\\infty)', '(-\\infty,1]', '(-\\infty,0]\\cup[0,\\infty)']);
 });
 

@@ -219,6 +219,10 @@ export const MISCONCEPTION_FIXTURES = Object.freeze([
   toolCase('number line: open circle for ≥', 'intervalNumberLine', RAY, { intervals: [{ min: 3, max: Infinity, minClosed: false, maxClosed: false }], notation: '[3, inf)' }, ['endpoint-inclusion-error']),
   toolCase('number line: ray reversed', 'intervalNumberLine', RAY, { intervals: [{ min: -Infinity, max: 3, minClosed: false, maxClosed: true }], notation: '(-inf, 3]' }, ['inequality-direction-reversed']),
   toolCase('number line: the complement is not named', 'intervalNumberLine', RAY, { intervals: [{ min: -Infinity, max: 3, minClosed: false, maxClosed: false }], notation: '(-inf, 3)' }, []),
+  // A square bracket on ∞ is wrong by the grader (tgp-u1-2) and named by the
+  // tool's own message, not by a code; the numbers are still read as meant.
+  toolCase('number line: a square bracket on ∞, numbers right', 'intervalNumberLine', RAY, { intervals: [{ min: 3, max: Infinity, minClosed: true, maxClosed: false }], notation: '[3, ∞]' }, []),
+  toolCase('number line: a square bracket on −∞ does not hide a reversed ray', 'intervalNumberLine', RAY, { intervals: [{ min: 3, max: Infinity, minClosed: true, maxClosed: false }], notation: '[-∞, 3]' }, ['inequality-direction-reversed']),
   toolCase('number line: segment endpoint wrong', 'intervalNumberLine', SEGMENT, { intervals: [{ min: -3, max: 5, minClosed: true, maxClosed: true }] }, ['endpoint-inclusion-error']),
   toolCase('number line: a different segment is not named', 'intervalNumberLine', SEGMENT, { intervals: [{ min: -2, max: 5, minClosed: true, maxClosed: false }] }, []),
   // --- relationshipModel / standalone -----------------------------------------------------
