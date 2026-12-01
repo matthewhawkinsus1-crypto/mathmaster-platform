@@ -372,13 +372,18 @@ const OutcomeTextActions = ({ outcome, text }) => (
 // What the region says and offers once an outcome is handed to it. Apart from
 // the slot that decides whether it is shown, so it can be rendered on its own
 // (tests/platform/toolAttemptOutcomeOffers.test.mjs).
+// AFTER A MISS THE MOST SPECIFIC WORDS COME FIRST (browser check of the
+// Thanksgiving packets, 2026-11-21): the tool's coaching and the miss's own
+// detail lead, and the generic "Not quite. You can try again…" follows them.
+// A correct outcome keeps its sentence first.
 export const AttemptOutcomeWords = ({ outcome, toolWords = '', detail = '', sayToolWords = true }) => {
   const readable = [toolWords, detail].filter(Boolean).join(' ');
+  const specificFirst = outcome.tone !== 'correct';
+  const said = toolWords && sayToolWords ? <span data-attempt-outcome-tool-words="" style={SR_ONLY_STYLE}>{specificFirst ? `${toolWords} ` : ` ${toolWords}`}</span> : null;
+  const detailLine = detail ? <span data-attempt-outcome-detail="" style={{ display: 'block', ...(specificFirst ? { marginBottom: 4 } : { marginTop: 4 }), fontWeight: 700 }}>{detail}</span> : null;
   return (
     <>
-      {outcome.text}
-      {toolWords && sayToolWords ? <span data-attempt-outcome-tool-words="" style={SR_ONLY_STYLE}>{` ${toolWords}`}</span> : null}
-      {detail ? <span style={{ display: 'block', marginTop: 4, fontWeight: 700 }}>{detail}</span> : null}
+      {specificFirst ? <>{said}{detailLine}{outcome.text}</> : <>{outcome.text}{said}{detailLine}</>}
       {readable ? <OutcomeTextActions outcome={outcome} text={readable} /> : null}
       <OutcomeHintOffer onShowHint={outcome.onShowHint} onShowSimilar={outcome.onShowSimilar} hintCost={outcome.hintCost} />
     </>
@@ -423,7 +428,7 @@ export const AttemptOutcome = ({ inline = false, showDetail = true, showFocus = 
     // Inside the tool's own live region, which already says its words.
     return outcome ? (
       <span ref={regionRef} className="mathmaster-tool-attempt-outcome" data-attempt-outcome="shown" style={{ scrollMarginBottom: 12 }}>
-        {' '}{outcome.text}{detail ? ` ${detail}` : ''}
+        {' '}{outcome.tone !== 'correct' && detail ? `${detail} ${outcome.text}` : `${outcome.text}${detail ? ` ${detail}` : ''}`}
         {detail ? <OutcomeTextActions outcome={outcome} text={detail} /> : null}
         <OutcomeHintOffer onShowHint={outcome.onShowHint} onShowSimilar={outcome.onShowSimilar} hintCost={outcome.hintCost} />
       </span>

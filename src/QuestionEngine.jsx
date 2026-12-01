@@ -2462,6 +2462,8 @@ function QuestionEngineBody({
     ? focusOnText(feedback.incorrectParts)
     : '';
   const attemptOutcomeSpecific = missDetail?.message || '';
+  // A miss leads with its own message, ahead of the generic outcome sentence.
+  const missSpecificFirst = Boolean(feedback && !feedback.isCorrect && !feedback.blocked && attemptOutcomeSpecific);
   // THE HELP THE STUDENT HAS SEEN, for the Language tools' Vocabulary (AX43):
   // the hints they opened (never the rungs still waiting), "What might have
   // gone wrong" once asked for, and the outcome words where the screen shows
@@ -3336,6 +3338,15 @@ function QuestionEngineBody({
           A closed question says it once, in the closed card below (RUN-6). */}
       {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
         <div role="status" {...(isCorrect && sectionComplete ? {} : ATTEMPT_RESULT_FOCUS)} style={{ margin: '25px auto 0', padding: '15px', maxWidth: '700px', borderRadius: '8px', backgroundColor: feedback.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-error-bg)', color: feedback.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-danger)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold' }}>
+          {/* After a miss the most specific sentence comes first (browser
+              check of the Thanksgiving packets, 2026-11-21): the miss's own
+              message, then the generic "Not quite. You can try again…". */}
+          {missSpecificFirst ? (
+            <div data-miss-feedback={missDetail?.source || ''} data-miss-feedback-first="" style={{ marginBottom: '9px', paddingBottom: '9px', borderBottom: '1px solid rgba(197,34,31,0.24)', fontWeight: 600 }}>
+              {attemptOutcomeSpecific}
+              <SupportedTextActions text={attemptOutcomeSpecific} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} label="the feedback" onEvidence={reportSupportedTextUse} />
+            </div>
+          ) : null}
           {attemptOutcomeText}
           {sectionMilestoneWords ? <span style={VISUALLY_HIDDEN}> {sectionMilestoneWords}</span> : null}
           {!feedback.isCorrect && isComposed && workflowSubmissionReview?.parts?.some((part) => part?.graded !== false && !part?.isCorrect) && (
@@ -3343,7 +3354,7 @@ function QuestionEngineBody({
               The red steps above are the specific responses that need revision. MathMaster moved you to the first one.{composedReasonsNote(workflowSubmissionReview)}
             </div>
           )}
-          {attemptOutcomeSpecific && (
+          {attemptOutcomeSpecific && !missSpecificFirst && (
             <div data-miss-feedback={missDetail?.source || ''} style={{ marginTop: '9px', paddingTop: '9px', borderTop: '1px solid rgba(197,34,31,0.24)', fontWeight: 600 }}>
               {attemptOutcomeSpecific}
               <SupportedTextActions text={attemptOutcomeSpecific} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} label="the feedback" onEvidence={reportSupportedTextUse} />
@@ -3376,8 +3387,8 @@ function QuestionEngineBody({
       {!feedback && previousMiss && !locked && showOutcomeFeedback && (
         <div className="mathmaster-previous-miss" data-attempt-feedback="previous" style={{ margin: '25px auto 0', padding: '12px 15px', maxWidth: '700px', boxSizing: 'border-box', borderRadius: '8px', border: '1px dashed var(--mm-border-strong)', background: 'var(--mm-surface-tint)', color: 'var(--mm-text-muted)', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 700, textAlign: 'left' }}>
           <span style={{ display: 'block', marginBottom: '4px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Your last try</span>
+          {previousMiss.specific ? <div style={{ marginBottom: '6px' }}>{previousMiss.specific}</div> : null}
           {previousMiss.text}
-          {previousMiss.specific ? <div style={{ marginTop: '6px' }}>{previousMiss.specific}</div> : null}
           {previousMiss.focus ? <div style={{ marginTop: '6px' }}>{previousMiss.focus}</div> : null}
           {(previousMissHintOffered || similarOffered) && (
             <div style={{ marginTop: '8px' }}>

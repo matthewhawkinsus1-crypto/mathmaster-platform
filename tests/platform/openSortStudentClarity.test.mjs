@@ -64,10 +64,10 @@ test('a missed fixed-category sort marks its wrong cards only while the verdict 
   assert.match(placed, /const wrongCard = wrongShown\.includes\(String\(id\)\);/);
   assert.match(placed, /data-sort-card-wrong=\{wrongCard \? '' : undefined\}/);
   assert.match(placed, /Not in the right category yet/);
-  // Worked out at Check from the placements the grader scores, for a controlled sort only.
+  // Worked out at Check from the placements the grader scores, after a miss only.
   const check = region(board, 'const check = () => {', '\n  };', 'the check');
-  assert.match(check, /setWrongCardIds\(controlled && !result\.isCorrect \? misplacedCards\(\) : \[\]\);/);
-  assert.match(board, /const misplacedCards = \(\) => controlledSortWrongItems\(/);
+  assert.match(check, /setWrongCardIds\(!result\.isCorrect \? misplacedCards\(\) : \[\]\);/);
+  assert.match(board, /const misplacedCards = \(\) => \(controlled \? controlledSortWrongItems : openSortMisfitItems\)\(/);
   assert.doesNotMatch(check, /validSchemes/, 'the key never rides with the attempt');
   // The count replaces "Focus on: Mathematical grouping", which names nothing.
   assert.match(board, /<ResultPill ok=\{feedback\.isCorrect\} showFocus=\{!wrongShown\.length\}/);
@@ -84,4 +84,18 @@ test('a fixed-category sort shows a reason box per category with cards, only whe
   const field = region(board, 'const rationaleField = (', '\n  );', 'the reason box');
   assert.match(field, /data-rationale-audience/);
   assert.match(field, /It is not marked right or wrong\./);
+});
+
+// Packet tool check 2026-11-21, "Sorts": a wrong OPEN sort said only "Not every
+// group holds together yet" without saying which card. It now marks the cards
+// that do not fit their group, as the fixed-category board does, and keeps the
+// general sentence where no card can be named.
+test('a missed open sort marks the cards that do not fit their group', () => {
+  const placed = region(board, 'const placedCard = (', '\n  };', 'the placed card');
+  assert.match(placed, /inFixedCategory \? 'Not in the right category yet' : 'Does not fit this group yet'/);
+  const pill = region(board, '{feedback && <ResultPill', '</ResultPill>}', 'the verdict');
+  assert.match(pill, /controlled \? controlledMissMessage\(wrongShown\.length\) : openMissMessage\(wrongShown\.length\)/);
+  const message = region(board, 'const openMissMessage = (', '\n};', 'the open-sort miss message');
+  assert.match(message, /One card does not fit its group yet\. It is marked above\./);
+  assert.match(message, /return OPEN_MISS_GENERAL;/);
 });
