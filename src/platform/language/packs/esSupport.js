@@ -106,6 +106,9 @@ const missMessages = [
   ['This asks for interval notation, not an inequality.', 'Aquí se pide notación de intervalo, no una desigualdad.'],
   ['Your interval describes the right numbers, but this asks for an inequality.', 'Tu intervalo describe los números correctos, pero aquí se pide una desigualdad.'],
   ['This asks for an inequality, not interval notation.', 'Aquí se pide una desigualdad, no notación de intervalo.'],
+  // A square bracket on ∞ (tgp-u1-2): the generic check and the number line's
+  // own message (intervalMath.mjs INFINITY_BRACKET_MESSAGE).
+  ['Infinity always takes a round bracket.', 'El infinito siempre lleva paréntesis, nunca corchete.'],
 ];
 
 // --- The attempt outcome (QuestionEngine attemptOutcomeText, closedAttemptText)

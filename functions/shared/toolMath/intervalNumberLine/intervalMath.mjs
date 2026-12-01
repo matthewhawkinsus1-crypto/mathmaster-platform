@@ -88,9 +88,11 @@ export const sameIntervals = (left, right) => {
 
 // Accept the several ways a student may legitimately type interval notation:
 // different bracket spacing, "inf"/"infinity"/"∞", "U"/"∪" for union, and a
-// hyphen or minus sign.
-export const parseIntervalNotation = (text) => {
-  const parsed = parseCanonicalIntervalNotation(text);
+// hyphen or minus sign. A square bracket on ∞ is not one of them: it reads as
+// null unless `options.infinityBrackets` is 'round', which only an authored
+// key is read with (answerEquivalence.parseCanonicalIntervalNotation).
+export const parseIntervalNotation = (text, options = {}) => {
+  const parsed = parseCanonicalIntervalNotation(text, options);
   return parsed ? normalizeIntervals(parsed) : null;
 };
 
@@ -328,12 +330,14 @@ export const parseExactNumberLineValue = (raw) => {
   }
 };
 
-/**
- * The interval notation the tool's notation box accepts: MathLive LaTeX or
- * plain text, `∪`/`\cup`/`U` unions, `∞`/`\infty`/`inf`, and any endpoint
- * `parseExactNumberLineValue` reads. Returns normalized intervals or null.
+/*
+ * The tool's reader, one piece at a time. `squareOnInfinity` says whether any
+ * piece puts `[` next to −∞ or `]` next to ∞; the intervals are read as if
+ * that bracket were round. parseFlexibleIntervalNotation refuses such text,
+ * and squareBracketOnInfinity reports it, so the two can never disagree about
+ * what the student wrote.
  */
-export const parseFlexibleIntervalNotation = (text) => {
+const readFlexibleIntervalNotation = (text) => {
   const source = String(text || '')
     .replace(/[−–—]/g, '-')
     .replace(/\\left|\\right/g, '')
@@ -349,6 +353,7 @@ export const parseFlexibleIntervalNotation = (text) => {
   if (!source) return null;
   const pieces = source.split('∪').map((piece) => piece.trim()).filter(Boolean);
   const intervals = [];
+  let squareOnInfinity = false;
 
   for (const piece of pieces) {
     const open = piece[0];
@@ -377,6 +382,7 @@ export const parseFlexibleIntervalNotation = (text) => {
     const max = endpoint(upperText, 'upper');
     if (min == null || max == null || min > max) return null;
 
+    if ((open === '[' && !Number.isFinite(min)) || (close === ']' && !Number.isFinite(max))) squareOnInfinity = true;
     intervals.push({
       min,
       max,
@@ -385,8 +391,34 @@ export const parseFlexibleIntervalNotation = (text) => {
     });
   }
 
-  return normalizeIntervals(intervals);
+  return { intervals: normalizeIntervals(intervals), squareOnInfinity };
 };
+
+/**
+ * The interval notation the tool's notation box accepts: MathLive LaTeX or
+ * plain text, `∪`/`\cup`/`U` unions, `∞`/`\infty`/`inf`, and any endpoint
+ * `parseExactNumberLineValue` reads. Returns normalized intervals or null.
+ *
+ * A square bracket on ∞ — `[-1, ∞]`, `[-∞, 3)` — is null: ∞ is never an
+ * endpoint that is included, so that is not interval notation (tgp-u1-2).
+ * It used to be read as the round bracket, and marked right.
+ */
+export const parseFlexibleIntervalNotation = (text) => {
+  const read = readFlexibleIntervalNotation(text);
+  return read && !read.squareOnInfinity ? read.intervals : null;
+};
+
+/**
+ * Did the student put a square bracket on ∞? True only for text one of the
+ * two interval readers can otherwise read — the tool's, or the canonical one
+ * (which also takes a lowercase `u` for ∪) — so the message below is said
+ * about notation that is wrong for this reason, not unreadable for another.
+ */
+export const squareBracketOnInfinity = (text) => readFlexibleIntervalNotation(text)?.squareOnInfinity === true
+  || (parseCanonicalIntervalNotation(text) === null && parseCanonicalIntervalNotation(text, { infinityBrackets: 'round' }) !== null);
+
+/** What a student who wrote a square bracket on ∞ is told (Spanish: esSupport.js). */
+export const INFINITY_BRACKET_MESSAGE = 'Infinity always takes a round bracket.';
 
 /** The tool's notation stage: unreadable notation is wrong, never accepted. */
 export const notationMatchesFlexible = (text, expected) => {

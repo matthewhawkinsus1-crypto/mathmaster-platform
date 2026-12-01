@@ -763,6 +763,20 @@ test('relation: a literal absolute-value equation split on the workspace is corr
   assert.equal(parity({ ...LITERAL_ABS, equation: '|2x - a| = 6' }, relationWork('x = (6 + a) / 2 OR x = (a - 6) / 2'), 'numeric bound').isCorrect, true);
 });
 
+// tgp-u1-2: a square bracket on ∞ in the nested number line's notation is
+// wrong on both paths, as it is in the number line's own grader.
+test('relation: a square bracket on −∞ in the solution representation is wrong on both paths', () => {
+  const ray = [{ min: -Infinity, max: 2, minClosed: false, maxClosed: true }];
+  const work = (notation) => relationWork('x <= 2', { representation: { intervals: ray, notation, inequality: '' } });
+  assert.equal(parity(REPRESENT, work('(-\\infty, 2]'), 'round').isCorrect, true);
+  for (const notation of ['[-\\infty, 2]', '\\left[-\\infty,2\\right]', '[-∞, 2]', '[-inf, 2]', '\\lbrack -\\infty, 2]']) {
+    const result = parity(REPRESENT, work(notation), notation);
+    assert.equal(result.isComplete, true, notation);
+    assert.equal(result.isCorrect, false, notation);
+    assert.deepEqual(result.parts.map((part) => part.isCorrect), [true, false], `${notation}: only the representation is wrong`);
+  }
+});
+
 test('relation: solution representations are re-graded from the checked number line, exactly as the number line grades itself', () => {
   const graphed = (intervals, notation = '', inequality = '') => ({ intervals, notation, inequality });
   const ray = graphed([{ min: -Infinity, max: 2, minClosed: false, maxClosed: true }], '(-\\infty, 2]');

@@ -274,7 +274,6 @@ fixture('bounded, two pieces for one', BOUNDED, toolWork({ intervals: [segment(-
 fixture('rays, wrong direction', RAYS, toolWork({ intervals: [leftRay(2, false), leftRay(-3, true)], notation: '(-inf, -3] U (-inf, 2)' }));
 fixture('rays, plain-text notation', RAYS, toolWork({ intervals: [leftRay(-3, true), rightRay(2, false)], notation: '(-inf, -3] U (2, inf)' }));
 fixture('rays, unicode notation reversed', RAYS, toolWork({ intervals: [leftRay(-3, true), rightRay(2, false)], notation: '(2, ∞) ∪ (−∞, −3]' }));
-fixture('rays, closed infinity', RAYS, toolWork({ intervals: [leftRay(-3, true), rightRay(2, false)], notation: '[-∞, -3] ∪ (2, ∞]' }));
 fixture('fractions, latex', FRACTIONS, toolWork({ intervals: [segment(-1.625, 1.625, true, false)], notation: '\\left\\lbrack-\\frac{13}{8},\\frac{13}{8}\\right)' }));
 fixture('fractions, decimals', FRACTIONS, toolWork({ intervals: [segment(-1.625, 1.625, true, false)], notation: '[-1.625, 1.625)' }));
 fixture('fractions, wrong fraction', FRACTIONS, toolWork({ intervals: [segment(-1.625, 1.625, true, false)], notation: '[-13/6, 13/8)' }));
@@ -323,6 +322,25 @@ test('every fixture: the browser Check and the server ingestion agree exactly', 
   FIXTURES.forEach(({ name, question: questionData, work }) => {
     assert.doesNotThrow(() => gradeBothWays(questionData, work), name);
   });
+});
+
+/*
+ * THE ONE DELIBERATE DEPARTURE FROM THE LEGACY CHECK (tgp-u1-2). The tool
+ * read a square bracket on ∞ as a round one, so `[-∞, -3] ∪ (2, ∞]` was
+ * marked right. ∞ is never included, so that is not interval notation: both
+ * paths now mark the notation stage wrong, and the graph stage is untouched.
+ */
+test('a square bracket on ∞ is wrong on both paths, where the legacy check accepted it', () => {
+  const work = toolWork({ intervals: [leftRay(-3, true), rightRay(2, false)], notation: '[-∞, -3] ∪ (2, ∞]' });
+  assert.equal(legacyCheck(RAYS, work).isCorrect, true, 'the old tool accepted it: this is the change');
+  const shared = gradeBothWays(RAYS, work);
+  assert.equal(shared.isCorrect, false);
+  assert.equal(shared.parts.find((part) => part.id === 'graph').isCorrect, true, 'the graph is still right');
+  assert.equal(shared.parts.find((part) => part.id === 'interval').isCorrect, false);
+  ['[-∞, -3] ∪ (2, ∞)', '(-∞, -3] ∪ (2, ∞]', '(-\\infty,-3]\\cup(2,\\infty]', '\\left[-\\infty,-3\\right]\\cup(2,\\infty)', '(-inf, -3] U (2, inf]', '(-∞, -3] ∪ (2, +∞]', '(-∞, -3] ∪ (2, infinity]']
+    .forEach((notation) => {
+      assert.equal(gradeBothWays(RAYS, toolWork({ intervals: CORRECT.rays.intervals, notation })).isCorrect, false, notation);
+    });
 });
 
 test('every keyed fixture: the shared grader is the tool\'s own pre-extraction verdict', () => {
@@ -422,9 +440,6 @@ test('equivalent forms the tool accepts are accepted on both paths', () => {
   });
   [
     '(-\\infty, -3] \\cup (2, \\infty)', '(-inf, -3] U (2, inf)', '(-infinity,-3]∪(2,infinity)', '(2, ∞) ∪ (−∞, −3]', '(-∞, -3] ∪ (2, +∞)',
-    // The tool has always read a square bracket at ∞ as a round one (so do the
-    // canonical parser and My Math Path); parity keeps that leniency.
-    '[-∞, -3] ∪ (2, ∞]',
   ].forEach((notation) => {
     assert.equal(gradeBothWays(RAYS, toolWork({ intervals: CORRECT.rays.intervals, notation })).isCorrect, true, notation);
   });

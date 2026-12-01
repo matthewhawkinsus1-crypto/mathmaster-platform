@@ -585,8 +585,24 @@ const sameThousandsGroupedNumber = (student, key, tolerance) => {
   return sameNumber(plain, key, tolerance);
 };
 
+/*
+ * A SQUARE BRACKET ON ∞ IS WRONG (tgp-u1-2, docs/reviews/2026-11-21-
+ * thanksgiving-packet-tool-check.md). ∞ is not a number, so no interval can
+ * include it: `[-1, ∞]` is not interval notation. This reader used to turn
+ * that `]` into `)` silently, so a student who wrote it was marked right.
+ *
+ *   infinityBrackets: 'reject' (the default) — a `[` on −∞ or a `]` on ∞
+ *                     makes the text unreadable (null), so it never matches.
+ *                     Every reader of a STUDENT's typing uses this.
+ *                     'round' — read that bracket as the round one it must
+ *                     be. Only for an authored KEY, so a key written that way
+ *                     still has its one right answer rather than none.
+ */
+const INFINITY_BRACKET_MODES = new Set(['reject', 'round']);
+
 /** Parse interval notation only when a caller has declared interval semantics. */
-export const parseCanonicalIntervalNotation = (value) => {
+export const parseCanonicalIntervalNotation = (value, { infinityBrackets = 'reject' } = {}) => {
+  const squareOnInfinity = INFINITY_BRACKET_MODES.has(infinityBrackets) ? infinityBrackets : 'reject';
   const raw = normalizeStructuralMathLive(value)
     .replace(/\\infty|∞/g, '∞')
     .replace(/\\cup|∪/g, '∪')
@@ -619,14 +635,22 @@ export const parseCanonicalIntervalNotation = (value) => {
     const min = endpoint(match[2]);
     const max = endpoint(match[3]);
     if (Number.isNaN(min) || Number.isNaN(max) || min > max) return null;
+    const squareBracketOnInfinity = (match[1] === '[' && !Number.isFinite(min)) || (match[4] === ']' && !Number.isFinite(max));
+    if (squareBracketOnInfinity && squareOnInfinity === 'reject') return null;
     parsed.push({ min, max, minClosed: match[1] === '[' && Number.isFinite(min), maxClosed: match[4] === ']' && Number.isFinite(max) });
   }
   return parsed.sort((a, b) => a.min - b.min || a.max - b.max);
 };
 
+/**
+ * The student's interval notation (`left`) against a key (`right`). The
+ * student's is read strictly — a square bracket on ∞ is wrong — and the key's
+ * with `infinityBrackets: 'round'`, so a key written `[-1, ∞]` is still
+ * answered by `[-1, ∞)` and by nothing else.
+ */
 export const sameIntervalNotation = (left, right, tolerance = 1e-6) => {
   const a = parseCanonicalIntervalNotation(left);
-  const b = parseCanonicalIntervalNotation(right);
+  const b = parseCanonicalIntervalNotation(right, { infinityBrackets: 'round' });
   if (!a || !b || a.length !== b.length) return false;
   const endpointEqual = (x, y) => x === y || (Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= tolerance);
   return a.every((interval, index) => endpointEqual(interval.min, b[index].min)
