@@ -17,6 +17,7 @@
  * provided".
  */
 import { supportLabel } from '../../../functions/shared/supportCatalog.mjs';
+import { absenceDatesText, extensionAmountText } from '../../../functions/shared/extensionReasons.mjs';
 import { CASE_PROVENANCE, caseFact, caseSource, fromSupportProvenance } from './caseProvenance.js';
 import { renderNarrativeTemplate } from './narrativeGuard.js';
 import { RECOVERY_RECORDS_TRUNCATED } from './errorPatterns.js';
@@ -39,6 +40,7 @@ export const TEMPLATES = Object.freeze({
   individualizedDue: 'The student\'s individualized due date for {title} was {date}.',
   individualizedDueCount: 'Individualized due dates derived from the student\'s support profile applied to {count} {assignmentWord} in this period.',
   attendanceExtension: 'An attendance extension set the student\'s last day to turn in {title} to {date}.',
+  attendanceExtensionWhy: 'The student was marked absent on {days}, and {title} was extended by {amount}, to {date}.',
   calculatorRecorded: 'The platform records calculator use on {count} {assignmentWord}.',
   supportUsed: 'MathMaster records {support} as used {uses} {timesWord} during this period.',
   staffDocumented: 'Staff documented {support} {count} {timesWord} in MathMaster during this period.',
@@ -197,7 +199,11 @@ export const buildNarrativeFacts = (model) => {
         [caseSource({ label: 'Support profile extra-time rule (PR #401)', path: 'grades/{student}/supportProfileRevisions', detail: 'Individualized dates are derived from the profile; they are not stored.' })]);
     }
     if (entry.attendanceExtension?.finalAtMs) {
-      add(`deadline.attendance.${entry.assignmentId}`, 'deadlines', 'attendanceExtension', { title: entry.title, date: fmtDate(entry.attendanceExtension.finalAtMs) }, CASE_PROVENANCE.DIRECT,
+      const days = absenceDatesText(entry.attendanceExtension);
+      const amount = extensionAmountText({ meetings: entry.attendanceExtension.meetingsGranted });
+      const why = days && amount;
+      add(`deadline.attendance.${entry.assignmentId}`, 'deadlines', why ? 'attendanceExtensionWhy' : 'attendanceExtension',
+        { title: entry.title, date: fmtDate(entry.attendanceExtension.finalAtMs), ...(why ? { days, amount } : {}) }, CASE_PROVENANCE.DIRECT,
         [caseSource({
           label: 'Attendance extension',
           // Without the grant history, the date comes from the student's own
