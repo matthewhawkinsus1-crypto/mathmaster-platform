@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deriveInitialViewport, plainNumberLineWindow, tickLabelLayout } from '../../src/tools/intervalNumberLine/intervalViewport.js';
-import { intervalTickSteps } from '../../src/tools/intervalNumberLine/intervalTicks.js';
+import { intervalTickSteps, ticksFor } from '../../src/tools/intervalNumberLine/intervalTicks.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
 const ray = (min, max) => [{ min, max, minClosed: false, maxClosed: false }];
@@ -66,4 +66,20 @@ test('the line opens on deriveInitialViewport, keeps a plain window when it grow
   assert.doesNotMatch(code, /const deriveInitialViewport/, 'one window rule, in intervalViewport.js');
   assert.match(code, /const tickLabels = tickLabelLayout\(viewportWidth, majorTicks\.length\)/);
   assert.match(code, /fontSize=\{tickLabels\.fontSize\}/);
+});
+
+test('every plain window is labelled to both of its ends (no tick cap cuts the line short)', () => {
+  for (const values of [[0], [3], [-15, 3], [15], [-12], [200, 500], [0.4], [1000, 1050]]) {
+    const { min, max, labelStep } = plainNumberLineWindow(values);
+    const { major, minor } = intervalTickSteps(max - min, null, labelStep);
+    const labelled = ticksFor(min, max, major);
+    assert.equal(labelled[0], min, `${values}: labelled from ${min}`);
+    assert.equal(labelled.at(-1), max, `${values}: labelled to ${max}, got ${labelled.at(-1)}`);
+    assert.equal(ticksFor(min, max, minor).at(-1), max, `${values}: ticked to ${max}`);
+  }
+  // The component uses the same list with no smaller cap of its own.
+  const source = readFileSync(new URL('../../src/tools/intervalNumberLine/IntervalNumberLine.jsx', import.meta.url), 'utf8');
+  assert.match(source, /const majorTicks = useMemo\(\(\) => ticksFor\(min, max, majorStep\)/);
+  assert.match(source, /ticksFor\(min, max, minorStep\)\.filter/);
+  assert.doesNotMatch(source, /const ticksFor = /, 'one tick list, in intervalTicks.js');
 });

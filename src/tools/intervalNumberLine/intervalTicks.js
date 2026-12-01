@@ -50,3 +50,20 @@ export const intervalTickSteps = (span, snapStep = null, labelStep = null) => {
   const labelled = tidy(snapStep * factor);
   return { major: labelled, minor: factor > 1 ? tidy(snapStep) : labelled };
 };
+
+/*
+ * The tick values from min to max at a step. intervalTickSteps never chooses a
+ * step with more than 40 intervals on the line, so at most 41 ticks: the cap is
+ * only a guard. (It was 18 for the labelled ticks, which cut −10..10 by ones
+ * off at 7: the line's right end had no labels.)
+ */
+export const MAX_TICKS = 41;
+export const ticksFor = (min, max, step, limit = MAX_TICKS) => {
+  if (!(step > 0) || !(max > min)) return [];
+  const start = Math.ceil((min - 1e-10) / step) * step;
+  const out = [];
+  for (let value = start; value <= max + 1e-10 && out.length < limit; value += step) {
+    out.push(Number(Number(value).toFixed(10)));
+  }
+  return out;
+};

@@ -19,7 +19,7 @@ import { isAlgebraOneQuestion } from '../../platform/curriculum/inequalityRepres
 import { PublishFigureReading, describedContent, describedIn, useFigureWords } from '../../platform/language/figureReadings.js';
 import { FIGURE_NAME_WORDS, nameFrom, namedIn } from '../../platform/language/figureNames.js';
 import { say } from '../../platform/language/figureSay.js';
-import { intervalTickSteps } from './intervalTicks.js';
+import { intervalTickSteps, ticksFor } from './intervalTicks.js';
 import { deriveInitialViewport, plainNumberLineWindow, tickLabelLayout } from './intervalViewport.js';
 import { intervalGraphMissMessage } from './intervalFeedback.js';
 import {
@@ -130,18 +130,6 @@ const rationalLabel = (value, maxDenominator = 16) => {
   }
 
   return String(Number(rounded.toFixed(4))).replace('-', '−');
-};
-
-const ticksFor = (min, max, step, limit = 30) => {
-  if (!(step > 0) || !(max > min)) return [];
-  const start = Math.ceil((min - 1e-10) / step) * step;
-  const out = [];
-
-  for (let value = start; value <= max + 1e-10 && out.length < limit; value += step) {
-    out.push(tidyNumber(value));
-  }
-
-  return out;
 };
 
 // Only the number line that IS the question reports its live work. Embedded
@@ -276,13 +264,13 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
     () => intervalTickSteps(span, Number.isFinite(authoredStep) && authoredStep > 0 ? authoredStep : null, viewport.labelStep),
     [span, authoredStep, viewport.labelStep],
   );
-  const majorTicks = useMemo(() => ticksFor(min, max, majorStep, 18), [min, max, majorStep]);
+  const majorTicks = useMemo(() => ticksFor(min, max, majorStep), [min, max, majorStep]);
   // Larger labels at phone width, every other one where they would touch.
   const tickLabels = tickLabelLayout(viewportWidth, majorTicks.length);
   const labelledTick = (value) => tickLabels.labelEvery === 1
     || Math.abs(Math.round(value / majorStep) % tickLabels.labelEvery) === 0;
   const minorTicks = useMemo(
-    () => ticksFor(min, max, minorStep, 40).filter(
+    () => ticksFor(min, max, minorStep).filter(
       (value) => !majorTicks.some((major) => Math.abs(major - value) < 1e-9),
     ),
     [min, max, minorStep, majorTicks],
