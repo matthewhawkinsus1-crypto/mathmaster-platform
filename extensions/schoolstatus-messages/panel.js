@@ -46,7 +46,7 @@ const showStatus = (status) => {
   const mode = status?.mode || 'off';
   banner.className = `banner ${mode}`;
   banner.textContent = {
-    test: `TEST MODE: only test students (${(status.testDistrictIds || []).join(', ') || 'none listed'}), and you confirm every message here before it goes.`,
+    test: `TEST MODE: only test students (${(status?.testDistrictIds || []).join(', ') || 'none listed'}), and you confirm every message here before it goes.`,
     live: 'LIVE: messages go to families.',
     off: 'Sending to families is turned off in MathMaster (Discipline Tracker → Messages to families).',
   }[mode] || `Unknown mode: ${mode}`;
@@ -63,7 +63,7 @@ const refresh = async () => {
   } catch (error) {
     showStatus(null);
     $('#banner').className = 'banner off';
-    $('#banner').textContent = error.message;
+    $('#banner').textContent = error.navigating ? 'MathMaster is still loading. Wait a moment, then press Refresh.' : error.message;
   }
 };
 
