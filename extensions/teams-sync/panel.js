@@ -40,13 +40,21 @@ const teams = async () => createTeamsAdapter({ run: runInTeams(await findTab(TEA
 
 const STATUS_WORDS = { queued: 'queued', delivered: 'sent, not yet seen in TEAMS', verified: 'verified in TEAMS', preserved: 'kept as the teacher set it', held: 'held', excused: 'excused', blocked: 'blocked' };
 
+// A sync of chosen lessons (Grade Export's TEAMS gradebook) never claims the
+// whole class matches.
+const doneHeadline = (response) => {
+  if (response.chosen === undefined || response.chosen === null) return 'Sync finished: TEAMS matches MathMaster for this class.';
+  if (Number(response.chosen) === 0) return 'Nothing was sent: no lessons are chosen. In MathMaster, open Grade Export → Automatic TEAMS sync → this class → "TEAMS gradebook" and check the lessons to sync.';
+  return `Sync finished: the ${response.chosen} lesson${Number(response.chosen) === 1 ? '' : 's'} you chose ${Number(response.chosen) === 1 ? 'is' : 'are'} in TEAMS.${Number(response.notChosen) > 0 ? ` ${response.notChosen} change${Number(response.notChosen) === 1 ? '' : 's'} for the lessons you did not choose ${Number(response.notChosen) === 1 ? 'was' : 'were'} not sent.` : ''}`;
+};
+
 const showResult = (card, result, dryRun) => {
   card.querySelector('.result')?.remove();
   const box = el('div', { className: 'result' });
   const response = result.response || {};
   const headline = {
     preview: 'Preview: nothing was changed in TEAMS.',
-    done: 'Sync finished: TEAMS matches MathMaster for this class.',
+    done: doneHeadline(response),
     busy: 'Another TEAMS tab is syncing this class. Try again in a few minutes.',
     unfinished: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
     work: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
