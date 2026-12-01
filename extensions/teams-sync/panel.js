@@ -7,7 +7,7 @@ import { createAttendanceAdapter, readAttendance } from './lib/attendanceReader.
 import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
 import { createTeamsAdapter } from './lib/teamsAdapter.js';
 import { runTeamsSync } from './lib/runner.js';
-import { createTeamsLock, storageArea } from './lib/teamsLock.js';
+import { createTeamsLock, markReading, storageArea } from './lib/teamsLock.js';
 
 const $ = (selector) => document.querySelector(selector);
 const logBox = $('#log');
@@ -33,16 +33,17 @@ const runnerId = async () => {
 };
 
 const session = storageArea(chrome.storage.session);
-const lock = createTeamsLock({ session });
+const lock = createTeamsLock();
+let releaseTeams = null;
 // Not over an attendance read that started by itself.
-const takeTeams = async () => { if (!await lock.take('panel')) throw new Error('MathMaster is reading attendance in TEAMS. Try again in a moment.'); };
+const takeTeams = async () => { releaseTeams = await lock.take(); if (!releaseTeams) throw new Error('MathMaster is already using TEAMS. Try again in a moment.'); };
 let running = false;
 let previewedDay = '';
 const setRunning = (value) => {
   running = value;
   document.querySelectorAll('button').forEach((button) => { button.disabled = value; });
   // Record stays off until the day shown has been previewed.
-  if (!value) lock.release('panel');
+  if (!value) { releaseTeams?.(); releaseTeams = null; }
   if (!value) $('#attendance-record').disabled = !previewedDay || previewedDay !== $('#attendance-date').value;
 };
 
@@ -255,6 +256,7 @@ const runAttendance = async (dryRun) => {
   const dateKey = $('#attendance-date').value;
   if (!dateKey) { log('Choose the day to read.'); return; }
   setRunning(true);
+  let unmark = async () => {};
   try {
     await takeTeams();
     const call = callMathMasterAttendance(await findTab(MATHMASTER_URLS, 'MathMaster'));
@@ -263,7 +265,7 @@ const runAttendance = async (dryRun) => {
     if (!classes.some((entry) => entry.sections.length)) throw new Error('No class is linked to a TEAMS section yet. Link one above first.');
     log(`${dryRun ? 'Preview' : 'Record'} attendance for ${dateKey}.`);
     // The teacher's own clicks in TEAMS wait while its rosters are open (attendanceWatch.js).
-    await session.set('attendanceReading', { tabId: teamsTab, at: Date.now(), text: 'your classes' });
+    unmark = await markReading({ session, tabId: teamsTab, text: 'your classes' });
     const results = await readAttendance({
       classes, teams: createAttendanceAdapter({ run: runInTeamsAttendance(teamsTab) }), mirror: (report) => call('mirror', report), dateKey, dryRun, log,
     });
@@ -281,7 +283,8 @@ const runAttendance = async (dryRun) => {
     $('#attendance-result').textContent = '';
     $('#attendance-result').append(el('p', { className: 'bad' }, `Stopped: ${error.message}`));
   } finally {
-    await session.remove('attendanceReading');
+    // Only this run's own: before it lets TEAMS go.
+    await unmark();
     setRunning(false);
   }
 };

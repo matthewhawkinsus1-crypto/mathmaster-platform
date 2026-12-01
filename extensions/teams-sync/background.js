@@ -20,7 +20,7 @@ const today = () => { const now = new Date(); return `${now.getFullYear()}-${Str
 const auto = createAttendanceAuto({
   local: storageArea(chrome.storage.local),
   session,
-  lock: createTeamsLock({ session }),
+  lock: createTeamsLock(),
   today,
   run: async ({ tabId, refs, dateKey }) => {
     // Another TEAMS tab shares this one's sign-in, and could have a roster open.

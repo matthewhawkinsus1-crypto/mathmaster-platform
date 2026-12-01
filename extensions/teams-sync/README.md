@@ -193,6 +193,9 @@ on only after one **Record** has worked.
 - **While it reads, your clicks and keys on TEAMS wait** (a few seconds), by hand
   or by itself, from each page's first instant: nothing you press can reach Post
   on a roster it opened. Unsaved work, or another window in front, holds it off.
+- One thing at a time: a grade sync, a read by hand and a read by itself never
+  overlap (Chrome's own lock). If a read is cut off (its page closed) with a
+  roster open, the banner says to press Cancel there.
 - Keep one TEAMS tab and one MathMaster tab open. If MathMaster is not open, or
   a grade sync is running, it says so and offers again the next time.
 - It records without a Preview. Tardies go to the Discipline Tracker, then the

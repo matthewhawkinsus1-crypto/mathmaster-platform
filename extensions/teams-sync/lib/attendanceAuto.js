@@ -8,10 +8,10 @@
 // it posted and it was not read yet, or when the teacher has had its roster
 // open since it was read, which is how a later correction is picked up.
 
+import { markReading } from './teamsLock.js';
+
 const text = (value) => String(value ?? '').trim();
 export const MAX_TRIES = 2;
-// A read takes seconds. One that has not ended by now was cut off.
-export const READING_TTL_MS = 3 * 60 * 1000;
 
 /** The day's state; another day's is dropped. */
 export const dayState = (stored, dateKey) => (stored?.dateKey === dateKey
@@ -81,24 +81,41 @@ export const resultText = (results = []) => results.map((line) => {
 /**
  * Answers the watcher on the TEAMS pages.
  *   local, session   get(key) / set(key, value) / remove(key)
- *   lock             teamsLock.js: take('auto') / release('auto')
+ *   lock             teamsLock.js: take(), held()
  *   run              ({ tabId, refs, dateKey }) => { results, classes }
  */
 export const createAttendanceAuto = ({ local, session, lock, run, now = () => Date.now(), today }) => {
   const enabled = async () => (await local.get('attendanceAuto')) === true && (await local.get('attendanceRecordedOnce')) === true;
   const load = async () => dayState(await session.get('attendanceDay'), today());
   const save = (state) => session.set('attendanceDay', state);
+  // A read is running while its marker stands and somebody holds TEAMS. With
+  // nobody holding it, the read was cut off (its page closed): no page waits
+  // for it, and the roster it may have left open is the teacher's to cancel.
   const reading = async () => {
     const value = await session.get('attendanceReading');
-    return value && now() - value.at < READING_TTL_MS ? value : null;
+    return value && await lock.held() ? value : null;
+  };
+  const cutOff = async (tabId) => {
+    const value = await session.get('attendanceReading');
+    if (!value || value.tabId !== tabId || await lock.held()) return false;
+    await session.remove('attendanceReading');
+    return true;
   };
 
   // Two messages can arrive before either has stored anything.
   let starting = false;
   const start = async (tabId, refs) => {
     const links = (await local.get('attendanceLinks')) || {};
-    if (!await lock.take('auto')) return { action: 'notice', text: 'MathMaster is using TEAMS for something else. Attendance will be read the next time you open this list.' };
-    await session.set('attendanceReading', { tabId, at: now(), text: refs.map((ref) => links[ref]).join(', ') });
+    const release = await lock.take();
+    if (!release) return { action: 'notice', text: 'MathMaster is using TEAMS for something else. Attendance will be read the next time you open this list.' };
+    try {
+      return await read(tabId, refs, links);
+    } finally {
+      release();
+    }
+  };
+  const read = async (tabId, refs, links) => {
+    const unmark = await markReading({ session, tabId, text: refs.map((ref) => links[ref]).join(', ') });
     await session.remove('attendanceNotice');
     let results;
     try {
@@ -115,8 +132,7 @@ export const createAttendanceAuto = ({ local, session, lock, run, now = () => Da
     if (!results.some((line) => line.notStarted)) await session.set('attendanceNotice', notice);
     // Last: a page asking before this is still told it is being read, so it can
     // never find neither the read nor its result.
-    await session.remove('attendanceReading');
-    await lock.release('auto');
+    await unmark();
     return { action: 'notice', ...notice };
   };
 
@@ -126,6 +142,9 @@ export const createAttendanceAuto = ({ local, session, lock, run, now = () => Da
       const busy = await reading();
       // A read by hand too: its pages are held the same, whether or not this is on.
       if (busy && message.type === 'page') return busy.tabId === tabId ? { action: 'reading', text: busy.text } : { action: 'none' };
+      if (message.page === 'roster' && await cutOff(tabId)) {
+        return { action: 'notice', bad: true, text: 'A read of attendance was cut off, and it had opened this roster. Nothing was changed. Press Cancel in TEAMS.' };
+      }
       if (!await enabled()) return { action: 'none' };
       if (message.type === 'start') {
         if (busy || starting) return { action: 'none' };
