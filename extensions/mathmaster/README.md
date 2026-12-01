@@ -7,6 +7,8 @@ tabs:
   (`teamsSyncStep`), and the extension carries it out in the teacher's DeSoto
   TEAMS tab, through TEAMS's own pages. By hand, one class at a time, or
   **automatically every 30 minutes from 6 am to 10 pm Central**.
+- **TEAMS attendance**: the attendance the teacher posted, read into MathMaster
+  by hand (Preview, then Record) or **by itself after they post it**.
 - **SchoolStatus family messages**: the Discipline Tracker's messages, sent
   one at a time through the teacher's SchoolStatus tab while the teacher
   watches.
@@ -14,18 +16,23 @@ tabs:
 No password leaves the teacher's tabs, and the extension holds no sign-in of
 its own: it works through the open MathMaster tab, as the signed-in teacher.
 
-It joins `extensions/teams-sync` (the TEAMS Sync extension, live-checked on
-DeSoto's TEAMS on 2026-11-27) and the SchoolStatus work (#620). The owner's
-plan (2026-11-28): this replaces the TEAMS Sync extension once it has synced
-a real class correctly with the teacher watching. Until then its TEAMS code
-(`lib/teams/teamsPage.js`, `teamsAdapter.js`, `readback.js`, `runner.js`) is
-that extension's code byte for byte (`tests/platform/mathmasterExtension.test.mjs`),
-and TEAMS's page mechanics are described in `extensions/teams-sync/README.md`.
+It joins `extensions/teams-sync` (TEAMS Sync, live-checked on DeSoto's TEAMS on
+2026-11-27, attendance on 2026-12-01) and `extensions/schoolstatus-messages`
+(#620). The owner's plan (2026-11-28): this replaces them once it has synced a
+real class correctly with the teacher watching. **Until then both stay in the
+project, and their code here is theirs byte for byte**
+(`tests/platform/mathmasterExtension.test.mjs`): TEAMS's and attendance's page
+mechanics are described in `extensions/teams-sync/README.md`. Change them
+there first.
 
 ## Load it (teacher's Chrome)
 
 `chrome://extensions` → **Developer mode** → **Load unpacked** → this
 `extensions/mathmaster` folder. Its toolbar button opens its page.
+
+**Remove or turn off TEAMS Sync and SchoolStatus Messages first.** Extensions
+cannot see each other's lock, so two of them could both drive the TEAMS tab.
+Nothing set in the old ones carries over: both automatic switches start off.
 
 ## TEAMS: automatic sync
 
@@ -48,12 +55,20 @@ A run is skipped, and the page says why, when:
 
 - MathMaster or TEAMS is not open (or open twice);
 - **the teacher is looking at the TEAMS tab** (a run would navigate it under
-  them; the next run tries again);
-- another sync is still running (one lock for the timer and the page's
-  buttons, `lib/lock.js`).
+  them);
+- **what they left there must not be left**: a class roster, unsaved changes, an
+  import, or any page but **Enter Classroom Grading** (`whyNotTeams`). What is
+  not known to be safe is left alone;
+- something else of the extension's is using TEAMS: a sync by hand, linking
+  sections, or an attendance read. One lock, Chrome's own (`lib/lock.js`).
 
-TEAMS signed out stops the run. **Run now** on the page runs it at once, at
-any hour.
+All but the first are asked again before each class, and the run stops there
+if one is so. The next run tries again. TEAMS signed out stops the run. **Run
+now** on the page runs it at once, at any hour, with the teacher there.
+
+**Not checked live yet:** the timer. "Unsaved changes" is TEAMS's own message
+(`#changesMessage`), seen on its attendance pages; whether every grading page
+shows it is part of that check.
 
 A due date changed in MathMaster moves the TEAMS assignment MathMaster made,
 on timed runs as on any other (TEAMS Sync 0.3.0, #625).
@@ -72,6 +87,17 @@ inclusion class has two), **Preview**, then **Sync**. With Grade Export open,
 Sync sends its current grades first. On any other screen it uses what
 MathMaster last published, and says when that was. Leave the TEAMS tab on
 **Enter Classroom Grading**, and alone while a sync runs.
+
+A class whose TEAMS section has assignments the sync did not make is not
+synced until its lessons are matched in Grade Export, and a class whose
+teacher chose lessons is synced for those only, by hand or on the timer.
+
+## TEAMS attendance
+
+As TEAMS Sync 0.5.0 (`extensions/teams-sync/README.md`, "Attendance"): the same
+code, under the same lock as the syncs, so a timed sync and a read of
+attendance never overlap. The read after posting is off until one **Record**
+has worked in this extension.
 
 ## SchoolStatus: use
 

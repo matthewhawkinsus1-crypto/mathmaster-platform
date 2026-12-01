@@ -76,12 +76,24 @@ export const describeTeamsSyncState = (state = null, { now = Date.now() } = {}) 
     details.push(`TEAMS section${step.unreadSections.length === 1 ? '' : 's'} ${listed(step.unreadSections)} could not be read in the last sync, so nothing in this class was written.`);
     return { tone: 'warning', headline: `Last sync ${ago}: a section was not read`, details };
   }
+  if (step.status === 'needsMatching') {
+    details.push(`TEAMS already has ${step.unknownColumns || 'some'} assignment${step.unknownColumns === 1 ? '' : 's'} the sync did not make. Open "Match lessons to assignments already in TEAMS" below and save it once; until then the sync makes no new TEAMS assignment for this class, so none of your lessons is entered twice.`);
+    return { tone: 'warning', headline: 'Match lessons to your TEAMS assignments first', details };
+  }
   if (step.status === 'work') {
     details.push('The last sync stopped part way. The next one continues from what TEAMS shows.');
     return { tone: 'warning', headline: `Last sync ${ago}: not finished`, details };
   }
+  // The teacher chose lessons (TeamsGradebookMirror): never called a full match.
+  const onlyChosen = step.chosen !== undefined && step.chosen !== null;
+  if (onlyChosen && Number(step.notChosen) > 0) details.push(`${step.notChosen} change${Number(step.notChosen) === 1 ? '' : 's'} for lessons you did not choose ${Number(step.notChosen) === 1 ? 'was' : 'were'} not sent.`);
   if (step.exceptionCount) {
     return { tone: 'warning', headline: `Last sync ${ago}: ${step.exceptionCount} need${step.exceptionCount === 1 ? 's' : ''} your decision`, details };
+  }
+  if (onlyChosen) {
+    return Number(step.chosen) === 0
+      ? { tone: 'neutral', headline: `Last sync ${ago}: no lessons were chosen, so nothing was sent`, details }
+      : { tone: 'success', headline: `Last sync ${ago}: the lessons you chose are in TEAMS`, details };
   }
   return { tone: 'success', headline: `Last sync ${ago}: TEAMS matches MathMaster`, details };
 };
@@ -103,7 +115,7 @@ const GROUPS = [
   { title: 'Removals from TEAMS', codes: [TEAMS_EXCEPTION.REMOVAL_NEEDS_CONFIRMATION, TEAMS_EXCEPTION.REMOVAL_NOT_PERSISTING, TEAMS_EXCEPTION.REMOVAL_LEFT_TEACHER_COLUMN] },
   {
     title: 'TEAMS assignments to check',
-    codes: [TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, TEAMS_EXCEPTION.CATEGORY_MISMATCH, TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, TEAMS_EXCEPTION.NO_MARKING_PERIOD, TEAMS_EXCEPTION.CLASS_NOT_MAPPED],
+    codes: [TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, TEAMS_EXCEPTION.MATCHED_COLUMN_MISSING, TEAMS_EXCEPTION.CATEGORY_MISMATCH, TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, TEAMS_EXCEPTION.NO_MARKING_PERIOD, TEAMS_EXCEPTION.CLASS_NOT_MAPPED],
   },
 ];
 

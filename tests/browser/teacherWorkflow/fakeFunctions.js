@@ -12,6 +12,7 @@
  * is recorded in `window.__mmHarness.unimplementedCalls`, which every journey
  * reports as a finding. Give the harness a fake when a journey needs one.
  */
+import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import {
@@ -20,6 +21,7 @@ import {
   formStudentName,
   isVoidedIncident,
   normalizeViolationInput,
+  normalizePrincipalReportStudents,
 } from '../../../functions/shared/disciplineTracker.mjs';
 import {
   FamilyMessageError,
@@ -40,11 +42,16 @@ import {
 import {
   TeamsSyncInputError,
   applyTeamsRemovalRequest,
+  normalizeTeamsMatchRequest,
   normalizeTeamsRemovalRequest,
   normalizeTeamsSections,
   normalizeTeamsTargets,
   teamsRosterIndex,
   teamsSyncStep as runTeamsSyncStep,
+  normalizeTeamsSelectionRequest,
+  parseTeamsMirror,
+  serializeTeamsMirror,
+  teamsSelectionState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
   ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION,
@@ -803,9 +810,22 @@ const handlers = {
     throw rejection('permission-denied', 'This action is restricted to the MathMaster root administrator.');
   },
   getDisciplineSettings: () => ({ principalEmail: '', principalName: '', teacherName: '', ...(harnessStore.get(`disciplineSettings/${lower(TEACHER_EMAIL)}`) || {}) }),
+  // As the real callable: the teacher's own record of a principal report sent, the newest 20 kept.
+  recordPrincipalReportSent: ({ students = [] } = {}) => {
+    // As the real callable: each student through the newest violation the report listed.
+    const sentAtMs = Date.now();
+    const checked = normalizePrincipalReportStudents(students, sentAtMs);
+    if (!checked.length) throw rejection('invalid-argument', 'The report lists no students.');
+    const path = `disciplineSettings/${lower(TEACHER_EMAIL)}`;
+    const stored = harnessStore.get(path) || {};
+    const report = { sentAtMs, studentIds: checked.map((entry) => entry.studentId), students: checked };
+    harnessStore.set(path, { ...stored, principalReports: [...(stored.principalReports || []), report].slice(-20) });
+    return report;
+  },
   saveDisciplineSettings: (settings = {}) => {
     const saved = { principalEmail: String(settings.principalEmail || ''), principalName: String(settings.principalName || ''), teacherName: String(settings.teacherName || '') };
-    harnessStore.set(`disciplineSettings/${lower(TEACHER_EMAIL)}`, saved);
+    // Merged, as the real callable's set(..., { merge: true }): the reports marked sent stay.
+    harnessStore.set(`disciplineSettings/${lower(TEACHER_EMAIL)}`, { ...(harnessStore.get(`disciplineSettings/${lower(TEACHER_EMAIL)}`) || {}), ...saved });
     return saved;
   },
   submitDisciplineFormsNow: ({ classId = '', dateKey = '' } = {}) => {
@@ -854,7 +874,39 @@ const handlers = {
       targetsCheckedBy: state.targetsPublishedAt ? 'teacher' : null,
       lastStep: state.lastStep || null,
       removals: state.removals || {},
+      teamsColumns: state.teamsColumns || {},
+      matches: state.matches || {},
+      matchesReviewedAt: state.matchesReviewedAt || null,
+      columnMap: state.columnMap || {},
+      selection: teamsSelectionState(state.selection),
       batchLeasedUntil: state.issued?.leaseUntil ? new Date(Number(state.issued.leaseUntil)).toISOString() : null,
+    };
+  },
+  setTeamsSyncMatches: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    const { matches } = teamsSyncHarnessInput(() => normalizeTeamsMatchRequest(data, cls, { sections: state.sections || [], teamsColumns: state.teamsColumns || {}, columnMap: state.columnMap || {} }));
+    const matchesReviewedAt = new Date().toISOString();
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, matches, matchesReviewedAt });
+    return { classId: cls, matches, matchesReviewedAt };
+  },
+  setTeamsSyncSelection: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    const selection = { ...teamsSyncHarnessInput(() => normalizeTeamsSelectionRequest(data, cls)), at: new Date().toISOString() };
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, selection });
+    return { classId: cls, selection: teamsSelectionState(selection) };
+  },
+  getTeamsSyncMirror: ({ classId } = {}) => {
+    const cls = requireClassTeacher(classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    return {
+      classId: cls,
+      selection: teamsSelectionState(state.selection),
+      sections: (state.sections || []).map(({ sectionRef }) => {
+        const stored = state.mirror?.[sectionRef] || null;
+        return { sectionRef, readAt: stored?.readAt || null, preview: stored?.preview === true, tooLarge: false, mirror: stored ? parseTeamsMirror(stored.mirror) : null };
+      }),
     };
   },
   teamsSyncStep: ({ classId, runnerId, readbacks, outcomes, dryRun } = {}) => {
@@ -863,7 +915,11 @@ const handlers = {
     const result = teamsSyncHarnessInput(() => runTeamsSyncStep({
       classState: state, targets: state.targets || [], ledger: state.ledger || {}, readbacks, outcomes, runnerId, now: Date.now(), dryRun: dryRun === true,
     }));
-    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
+    // The gradebook mirror, as the callable keeps it: one per section.
+    const mirrorDocs = result.mirror ? { mirror: Object.fromEntries(Object.entries(result.mirror).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, mirror: serializeTeamsMirror(value) || '' }])) } : {};
+    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
+    // A preview keeps only what TEAMS showed, as the callable does.
+    else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
     return result.response;
   },
   listGradeTransferState: ({ classIds = [] } = {}) => ({
@@ -1178,6 +1234,11 @@ const handlers = {
       .filter((entry) => entry.data?.studentId === studentId);
     const { completions, inProgress } = collectWeeklyPathSessions({ sessions, weekKey: key });
     return { success: true, weekKey: key, completions, inProgress, truncated: false };
+  },
+  // Why the signed-in student's deadlines moved, by the callable's own reducer.
+  loadMyExtensionReasons: () => {
+    const studentId = requireStudent();
+    return { reasons: extensionReasonsByAssignment(harnessStore.paths(`grades/${studentId}/attendanceExtensionGrants/`).map((path) => harnessStore.get(path))) };
   },
   // The signed-in student's past weekly goals and grades (functions/index.js
   // getMyWeeklyPathHistory), built by the callable's own builder from the

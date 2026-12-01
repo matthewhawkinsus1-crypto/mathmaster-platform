@@ -30,9 +30,13 @@
  *   1. the example the lesson wrote for the question (`example` names an
  *      entry of `lessonSupports.examples`): a Step Algebra replay (`moves`),
  *      played through the tool's own engine (stepAlgebraReplay.js, WE-C), or
- *      a step card (`steps`); when it passes the same guard every built-in
- *      sibling passes (similarExampleIsSafe). A question that names none
- *      takes the one the first question on its skill named;
+ *      a step card (`steps`); when it does not give the item away
+ *      (authoredExampleGuard.js: a number counts where a step states it as a
+ *      result, text is matched on token boundaries, and a choice label counts
+ *      only on the item's own data). A question that names none takes the
+ *      one the first question on its skill named. authoredExampleVerdict is
+ *      that decision, and Pre-Flight asks it too (hiddenExamplePreflight.js),
+ *      so a lesson's example the player hides is never hidden in silence;
  *   2. otherwise the question family's sibling (buildSimilarWorkedExample):
  *      for a Step Algebra question as a replay of its equation, where the
  *      built-in moves cover it; otherwise as its text steps.
@@ -54,6 +58,7 @@
  * independent and mastery is unchanged (supportUseMemory.js).
  */
 import { buildSimilarWorkedExample, similarExampleIsSafe } from './similarProblem.js';
+import { authoredExampleLeak } from './authoredExampleGuard.js';
 import { exampleSkillOf } from './exampleSkill.js';
 import { familyFor } from '../families/index.js';
 import { isStepAlgebraReplayEntry, replayHandOver, replayStepAlgebra, stepAlgebraMovesFor } from './stepAlgebraReplay.js';
@@ -364,6 +369,28 @@ const divisionFamilyReplay = (question, { seed = 0, assignmentProblems = null, a
   return null;
 };
 
+/**
+ * The player's decision on the example a lesson wrote for this question, or
+ * null when it wrote none for this section:
+ *   { id, borrowed, example, shown: true }
+ *   { id, borrowed, example, shown: false, refusal: { where, step, text, value, reason } }
+ * `borrowed`: the question names none and takes its skill's first example
+ * (`coveringExample`). `where` is 'prompt', 'step', 'why', 'answer' or
+ * 'assignment' (its problem is an item on this assignment). workedExampleFor
+ * plays the example exactly when `shown` is true.
+ */
+export const authoredExampleVerdict = (question, { lessonSupports = null, sectionRole = null, assignmentProblems = null, coveringExample = null } = {}) => {
+  const options = { sectionRole, exampleId: coveringExample };
+  const example = authoredReplay(question, lessonSupports, options) || authoredStepCard(question, lessonSupports, options);
+  if (!example) return null;
+  const base = { id: example.id, borrowed: typeof question?.example !== 'string', example };
+  if (isAssignmentItem(example.prompt, assignmentProblems)) {
+    return { ...base, shown: false, refusal: { where: 'assignment', step: null, text: example.prompt, value: null, reason: 'its problem is an item on this assignment' } };
+  }
+  const refusal = authoredExampleLeak(question, example);
+  return refusal ? { ...base, shown: false, refusal } : { ...base, shown: true };
+};
+
 function safeFor(question, example) {
   return similarExampleIsSafe(question, {
   prompt: example.prompt,
@@ -394,9 +421,8 @@ const withSubSkillMode = (example, mode, sectionRole) => {
  */
 export const workedExampleFor = (question, { seed = 0, lessonSupports = null, sectionRole = null, assignmentProblems = null, coveringExample = null, asReplay = true, subSkills = null } = {}) => {
   try {
-    const authoredOptions = { sectionRole, exampleId: coveringExample };
-    const authored = authoredReplay(question, lessonSupports, authoredOptions) || authoredStepCard(question, lessonSupports, authoredOptions);
-    if (authored && !isAssignmentItem(authored.prompt, assignmentProblems) && safeFor(question, authored)) return withSubSkillMode(authored, subSkills, sectionRole);
+    const authored = authoredExampleVerdict(question, { lessonSupports, sectionRole, assignmentProblems, coveringExample });
+    if (authored?.shown) return withSubSkillMode(authored.example, subSkills, sectionRole);
     const radical = radicalFamilyReplay(question, { seed, assignmentProblems, asReplay });
     if (radical) return withSubSkillMode(radical, subSkills, sectionRole);
     const plane = planeFamilyReplay(question, { seed, assignmentProblems, asReplay });

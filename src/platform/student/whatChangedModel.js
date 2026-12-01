@@ -269,7 +269,7 @@ const gradeChanges = ({ assignment, overrides, tracker }) => {
   return items;
 };
 
-const controlChanges = ({ assignment, control, studentId, nowValue = Date.now() }) => {
+const controlChanges = ({ assignment, control, studentId, extensionWords = null, nowValue = Date.now() }) => {
   if (!isObject(control)) return [];
   const title = titleOf(assignment);
   if (control.excused === true) {
@@ -299,6 +299,9 @@ const controlChanges = ({ assignment, control, studentId, nowValue = Date.now() 
       kind: WHAT_CHANGED_KIND.EXTENDED,
       at: toMillis(control.extension?.grantedAt),
       text: extendedDueAt ? `You have more time on ${title} — now due ${formatDue(extendedDueAt.getTime())}` : `You have more time on ${title}`,
+      // Why, in the words every screen uses. On Home too (owner 2026-11-30),
+      // unlike a grade change's reason.
+      whyText: extensionWords?.why || null,
     });
   }
   if (control.dolAttemptGrant && Number(control.dolAttemptGrant.extraAttempts) > 0) {
@@ -350,6 +353,8 @@ export const buildWhatChanged = ({
   teacherGradeOverridesByAssignment = {},
   trackerByAssignment = {},
   controlsByAssignmentId = {},
+  // Why each extension was given (useMyExtensionReasons); empty until loaded.
+  extensionWordsByAssignmentId = {},
   nowValue = Date.now(),
   windowDays = 14,
   seenAt = 0,
@@ -374,7 +379,7 @@ export const buildWhatChanged = ({
         overrides: teacherGradeOverridesByAssignment?.[assignmentId],
         tracker: trackerByAssignment?.[assignmentId],
       }),
-      ...controlChanges({ assignment, control, studentId, nowValue: now }),
+      ...controlChanges({ assignment, control, studentId, extensionWords: extensionWordsByAssignmentId?.[assignmentId] || null, nowValue: now }),
       ...(control?.excused === true ? [] : newAssignment({ assignment, tracker: trackerByAssignment?.[assignmentId], studentId, control, nowValue: now })),
     ];
     events.forEach((event) => {
@@ -389,6 +394,7 @@ export const buildWhatChanged = ({
         at,
         text: event.text,
         reasonText: event.reasonText ?? null,
+        ...(event.whyText ? { whyText: event.whyText } : {}),
         unseen: at !== null && at > seen,
       };
       const existing = byKey.get(key);

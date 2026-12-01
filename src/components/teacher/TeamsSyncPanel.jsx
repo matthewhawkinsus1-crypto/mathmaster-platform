@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   describeTeamsRemovals,
   describeTeamsSyncState,
@@ -12,9 +12,15 @@ import {
 import {
   getTeamsSyncState,
   publishTeamsSyncTargets,
+  setTeamsSyncMatches,
   setTeamsSyncRemoval,
   setTeamsSyncSections,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import { teamsMatchConflicts, teamsMatchPayload, teamsMatchTable } from '../../platform/gradeTransfer/teamsSyncMatch.js';
+
+// The gradebook mirror is its own chunk: it is only for a teacher who opens it.
+const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
 
 /*
  * AUTOMATIC TEAMS SYNC (#612), inside Grade Export.
@@ -52,6 +58,12 @@ export default function TeamsSyncPanel({
   const [removalChoice, setRemovalChoice] = useState({});
   const [removalArmed, setRemovalArmed] = useState(null);
   const [confirmDrafts, setConfirmDrafts] = useState({});
+  // Match lessons to the teacher's own TEAMS assignments: which class's list
+  // is open (it is built only then), and the choices changed from it.
+  const [matchOpen, setMatchOpen] = useState({});
+  const [matchChoices, setMatchChoices] = useState({});
+  // The gradebook mirror: which class's is open (it loads only then).
+  const [mirrorOpen, setMirrorOpen] = useState({});
 
   const notice = (classId, value) => setNotices((current) => ({ ...current, [classId]: value }));
 
@@ -140,6 +152,26 @@ export default function TeamsSyncPanel({
     }
   };
 
+  // Save every lesson section's match for the class (teamsSyncMatch.js).
+  const saveMatches = async (entry, table, choices) => {
+    setWorking(entry.classId);
+    try {
+      const matches = teamsMatchPayload(table, choices);
+      const saved = await setTeamsSyncMatches({ classId: entry.classId, matches });
+      await load(entry.classId);
+      setMatchChoices((current) => ({ ...current, [entry.classId]: {} }));
+      const matched = Object.keys(saved.matches || {}).length;
+      notice(entry.classId, {
+        tone: 'success',
+        text: `Saved. ${matched} lesson section${matched === 1 ? '' : 's'} go${matched === 1 ? 'es' : ''} to your own TEAMS assignments; the sync makes a new TEAMS assignment for the other ${matches.length - matched}.`,
+      });
+    } catch (error) {
+      notice(entry.classId, { tone: 'danger', text: error.message });
+    } finally {
+      setWorking(null);
+    }
+  };
+
   return (
     <details className="tw-disclosure" data-teams-sync-panel onToggle={onToggle}>
       <summary>
@@ -205,6 +237,9 @@ export default function TeamsSyncPanel({
               {/* Always in the card, so a screen reader announces the text put in it: a status mounted with its text
                   already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
               <div role="status" className={notices[entry.classId] ? 'tw-notice' : 'tw-sr-only'} data-tone={notices[entry.classId]?.tone}>{notices[entry.classId]?.text}</div>
+              {selectionSummary(state?.selection, Number(state?.targetCount || 0)) && (
+                <div className="tw-small tw-strong">{selectionSummary(state.selection, Number(state.targetCount || 0))}</div>
+              )}
               {groups.length > 0 && (
                 <details data-teams-sync-decisions>
                   <summary className="tw-small tw-link" style={{ display: 'inline' }}>
@@ -225,6 +260,117 @@ export default function TeamsSyncPanel({
                   {state.lastStep.exceptionCount > (state.lastStep.exceptions || []).length && (
                     <div className="tw-small tw-muted">Showing the first {(state.lastStep.exceptions || []).length}.</div>
                   )}
+                </details>
+              )}
+              {linked && (
+                <details
+                  data-teams-sync-mirror
+                  onToggle={(event) => { const open = event.currentTarget.open; setMirrorOpen((current) => ({ ...current, [entry.classId]: open })); }}
+                >
+                  <summary className="tw-small tw-link" style={{ display: 'inline' }}>
+                    TEAMS gradebook: what has synced, and what to sync
+                  </summary>
+                  {mirrorOpen[entry.classId] && (
+                    <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
+                      <TeamsGradebookMirror classId={entry.classId} className={name} buildTargets={buildTargets} labelFor={labelFor} onSaved={() => load(entry.classId)} />
+                    </Suspense>
+                  )}
+                </details>
+              )}
+              {linked && (
+                <details
+                  data-teams-sync-matches
+                  onToggle={(event) => { const open = event.currentTarget.open; setMatchOpen((current) => ({ ...current, [entry.classId]: open })); }}
+                >
+                  <summary className="tw-small tw-link" style={{ display: 'inline' }}>
+                    Match lessons to assignments already in TEAMS{state?.matchesReviewedAt ? ` (${Object.keys(state.matches || {}).length} matched)` : ''}
+                  </summary>
+                  {matchOpen[entry.classId] && (() => {
+                    const table = teamsMatchTable({
+                      targets: buildTargets(entry.classId) || [],
+                      sections: state.sections,
+                      teamsColumns: state.teamsColumns,
+                      matches: state.matches,
+                      columnMap: state.columnMap,
+                      reviewed: Boolean(state.matchesReviewedAt),
+                    });
+                    const choices = matchChoices[entry.classId] || {};
+                    const unread = table.filter((section) => !section.readAt).map((section) => section.sectionRef);
+                    const conflicts = teamsMatchConflicts(table, choices);
+                    const conflicted = new Set(conflicts.flatMap((item) => item.keys));
+                    const choose = (key, value) => setMatchChoices((current) => ({ ...current, [entry.classId]: { ...current[entry.classId], [key]: value } }));
+                    return (
+                      <div className="tw-stack" style={{ gap: 8, marginTop: 6 }}>
+                        <p className="tw-small tw-muted" style={{ margin: 0 }}>
+                          If you made assignments in TEAMS yourself for some of these lessons, match each one here, so the sync writes into
+                          yours instead of making a second one (which would count those grades twice). A matched assignment keeps your
+                          #Count and dates; MathMaster adds only final grades and never changes a grade you entered. A lesson left on
+                          &quot;New TEAMS assignment&quot; gets one from the sync. Suggestions are marked; check each before you save.
+                        </p>
+                        {unread.length > 0 && (
+                          <div role="status" className="tw-notice" data-tone="warning">
+                            MathMaster has not read TEAMS {unread.join(', ')} yet. In the MathMaster TEAMS extension, press Preview for this
+                            class (it changes nothing in TEAMS), then open this again.
+                          </div>
+                        )}
+                        {table.filter((section) => section.readAt).map((section) => (
+                          <div key={section.sectionRef} className="tw-stack" style={{ gap: 6 }}>
+                            <span className="tw-small tw-strong">TEAMS {section.sectionRef}: {section.columns.length} assignment{section.columns.length === 1 ? '' : 's'} read</span>
+                            <ul className="tw-small" style={{ margin: 0, paddingLeft: 0, listStyle: 'none', display: 'grid', gap: 6 }} aria-label={`Lessons and TEAMS ${section.sectionRef} assignments for ${name}`}>
+                              {section.rows.map((row) => {
+                                const selectId = `teams-match-${entry.classId}-${row.key}`;
+                                const value = Object.prototype.hasOwnProperty.call(choices, row.key) ? choices[row.key] : row.choice;
+                                const syncedTo = row.synced ? section.columns.find((column) => column.id === row.synced) : null;
+                                return (
+                                  <li key={row.key} className="tw-stack" style={{ gap: 2 }} data-teams-match={row.key}>
+                                    <label htmlFor={selectId} className="tw-strong" style={{ overflowWrap: 'anywhere' }}>{row.lesson}</label>
+                                    {row.synced ? (
+                                      <span className="tw-muted">The sync already writes to {syncedTo ? `"${syncedTo.name}"` : 'its TEAMS assignment'}.</span>
+                                    ) : (
+                                      <span className="tw-row" style={{ gap: 6, alignItems: 'center' }}>
+                                        <select
+                                          id={selectId}
+                                          className="tw-input"
+                                          style={{ flex: '1 1 240px', minWidth: 0, maxWidth: 420, boxSizing: 'border-box' }}
+                                          value={value}
+                                          disabled={isWorking}
+                                          aria-invalid={conflicted.has(row.key) || undefined}
+                                          onChange={(event) => choose(row.key, event.target.value)}
+                                        >
+                                          <option value="">New TEAMS assignment (the sync makes it)</option>
+                                          {section.columns.map((column) => (
+                                            <option key={column.id} value={column.id}>{column.name}{column.dueDate ? ` · due ${column.dueDate.slice(5).replace('-', '/')}` : ''}</option>
+                                          ))}
+                                        </select>
+                                        {row.proposed && value === row.choice && <span className="tw-pill" data-tone="primary">Suggested</span>}
+                                      </span>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        ))}
+                        {conflicts.length > 0 && (
+                          <div role="status" className="tw-notice" data-tone="warning">
+                            {conflicts.length === 1 ? 'One TEAMS assignment is' : `${conflicts.length} TEAMS assignments are`} matched to two lessons. Choose one lesson for each.
+                          </div>
+                        )}
+                        <div className="tw-row">
+                          <button
+                            type="button"
+                            className="tw-btn tw-btn--sm tw-btn--primary"
+                            disabled={isWorking || unread.length > 0 || conflicts.length > 0}
+                            title={unread.length ? 'Preview this class in the extension first' : undefined}
+                            onClick={() => saveMatches(entry, table, choices)}
+                            data-teams-match-save
+                          >
+                            {isWorking ? 'Saving…' : 'Save matches'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </details>
               )}
               {linked && (

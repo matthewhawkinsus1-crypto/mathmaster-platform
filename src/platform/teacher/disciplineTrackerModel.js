@@ -42,6 +42,19 @@ export const undoNotice = ({ label, alreadySubmitted = false, maybeSubmitted = f
 };
 
 /**
+ * Why Send now left some students unsent, one sentence per reason (the
+ * backend's `blocked` list: [{ key, reason }]). Each waits and goes out once
+ * what is missing is on file.
+ */
+export const blockedWords = (blocked = []) => {
+  const counts = new Map();
+  (blocked || []).forEach((entry) => counts.set(text(entry?.reason), (counts.get(text(entry?.reason)) || 0) + 1));
+  return [...counts].map(([reason, count]) => (reason === 'Missing or invalid district student ID'
+    ? `${count} still need a district student ID.`
+    : `${count} not sent yet: ${reason || 'something the district form needs is missing'}.`)).join(' ');
+};
+
+/**
  * Whether the screen should look again for the backend's automatic sends:
  * a tap of today that waits for or is in the middle of its send to the form.
  * The batch runs after each class period, while the screen may stay open.
@@ -81,6 +94,30 @@ export const daySummary = (incidents = []) => {
     sent: count('submitted'),
     needsYou: count('unknown') + count('failed'),
   };
+};
+
+/**
+ * Other days in the loaded window, by class, where something waits on the
+ * teacher: a violation the district form refused or did not answer, or a
+ * family message that did not go out or may not have (the latest for that
+ * student's day). Newest first, so the Action Center's rows are one tap away.
+ */
+export const otherDaysNeedingTeacher = ({ incidents = [], familyMessages = [], dateKey, classId = '' } = {}) => {
+  const counts = new Map();
+  const add = (day, cls) => {
+    if (!day || (day === dateKey && cls === classId)) return;
+    const key = `${day}|${cls}`;
+    counts.set(key, { dateKey: day, classId: cls, count: (counts.get(key)?.count || 0) + 1 });
+  };
+  (incidents || []).filter((incident) => !isVoidedIncident(incident) && ['unknown', 'failed'].includes(incident.form?.state))
+    .forEach((incident) => add(incident.dateKey, incident.classId));
+  const latest = new Map();
+  (familyMessages || []).forEach((entry) => {
+    const key = entry.messageKey || `${entry.classId}|${entry.dateKey}|${entry.studentId}`;
+    if (!latest.has(key) || (Number(entry.sequence) || 1) > (Number(latest.get(key).sequence) || 1)) latest.set(key, entry);
+  });
+  [...latest.values()].filter((entry) => ['failed', 'unknown'].includes(entry.state)).forEach((entry) => add(entry.dateKey, entry.classId));
+  return [...counts.values()].sort((left, right) => right.dateKey.localeCompare(left.dateKey) || left.classId.localeCompare(right.classId));
 };
 
 /** A family contact logged on the same day, after the first violation, for this student. */

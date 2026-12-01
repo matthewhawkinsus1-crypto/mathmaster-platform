@@ -2,6 +2,7 @@
 // this file, background.js and panel.js touch chrome.*; the rest is plain
 // modules that node tests import.
 
+import { teamsAttendancePage } from './teams/teamsAttendancePage.js';
 import { teamsPage } from './teams/teamsPage.js';
 import { schoolStatusPage } from './schoolstatus/schoolStatusPage.js';
 
@@ -29,10 +30,16 @@ export const isTabInUse = async (tabId) => {
 // Chrome cannot run a script in a page that is loading or being replaced.
 const NAVIGATING = /frame (with id \d+ )?(was|is) removed|no frame with id|cannot access contents of url|the tab was closed|error page|document is not available|page has been navigated|cannot access a chrome/i;
 
+// Chrome refuses an argument that is `undefined` (Chrome 154: "Error at
+// property 'args': Error at index 1: Value is unserializable."), and a call
+// made with no input has one: listClasses, status, where. Every function run
+// here takes an object, so a missing one is sent as {}.
+const sendable = (args) => args.map((value) => (value === undefined ? {} : value));
+
 const execute = async (tabId, func, args) => {
   let frames;
   try {
-    frames = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args });
+    frames = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: sendable(args) });
   } catch (error) {
     if (NAVIGATING.test(String(error?.message || error))) throw Object.assign(new Error('navigating'), { navigating: true });
     throw error;
@@ -52,28 +59,50 @@ const pageStep = (pageFunction) => (tabId) => async (action, args) => {
 
 /** One teamsPage step in the TEAMS tab; errors from the page come back as throws. */
 export const runInTeams = pageStep(teamsPage);
+/** One teamsAttendancePage step (read only) in the TEAMS tab. */
+export const runInTeamsAttendance = pageStep(teamsAttendancePage);
 /** One schoolStatusPage step in the SchoolStatus tab. */
 export const runInSchoolStatus = pageStep(schoolStatusPage);
 
+/**
+ * What the TEAMS tab shows, read and nothing else, for schedule.js's whyNotTeams:
+ * { grading, attendance } as the two sets of page steps name it, or null while it loads.
+ */
+export const teamsTabState = async (tabId) => {
+  try {
+    return { grading: await runInTeams(tabId)('where'), attendance: await runInTeamsAttendance(tabId)('where') };
+  } catch (error) {
+    if (error?.navigating) return null;
+    throw error;
+  }
+};
+
 // One call to a MathMaster bridge in the MathMaster tab. Each runs as the
-// signed-in teacher, through MathMaster's own callables.
-const bridgeCall = (property, missing) => (tabId) => async (method, payload) => {
-  const result = await execute(tabId, async (name, input, key) => {
+// signed-in teacher, through MathMaster's own callables. A bridge of another
+// version is never called.
+const bridgeCall = (property, missing, { version = 1, other = missing } = {}) => (tabId) => async (method, payload) => {
+  const result = await execute(tabId, async (name, input, key, wanted) => {
     const api = window[key];
-    if (!api || api.version !== 1) return { missing: true };
+    if (!api) return { missing: true };
+    if (api.version !== wanted) return { other: true };
     try {
       return { value: await api[name](input) };
     } catch (error) {
       return { error: String(error?.message || error) };
     }
-  }, [method, payload, property]);
+  }, [method, payload, property, version]);
   if (result?.missing) throw new Error(missing);
+  if (result?.other) throw new Error(other);
   if (result?.error) throw new Error(result.error);
   return result?.value;
 };
 
 /** window.mathmasterTeamsSync: any teacher screen (TeacherWorkspace installs it). */
 export const callTeamsBridge = bridgeCall('mathmasterTeamsSync', 'Sign in to MathMaster as a teacher in that tab (any teacher screen will do), then try again.');
+/** window.mathmasterTeamsAttendance: any teacher screen. Before version 2 a Preview would have been recorded. */
+export const callAttendanceBridge = bridgeCall('mathmasterTeamsAttendance', 'Open MathMaster in a tab, signed in as a teacher, and leave it open while attendance is read.', {
+  version: 2, other: 'This MathMaster tab is from before attendance preview. Reload MathMaster and try again. Nothing was recorded.',
+});
 /** window.mathmasterFamilyMessages: the Discipline Tracker, while it is open. */
 export const callFamilyBridge = bridgeCall('mathmasterFamilyMessages', 'Open the Discipline Tracker in MathMaster (Teacher → Student Support → Discipline Tracker) and leave it open while messages send.');
 

@@ -434,6 +434,19 @@ test('the extension\'s timer (unattended) leaves Remove from TEAMS for the teach
   assert.ok(Object.values(server.store.ledger).every((entry) => !entry.pendingDelete), 'no attempt recorded');
   assert.equal(server.store.classState.capabilities.unattended, undefined, 'the class keeps no trace of the flag');
 
+
+  // Grade Export's mirror is what the teacher's own Sync would do, whoever ran this step.
+  const readbacks = {};
+  for (const { sectionRef } of server.store.classState.sections) readbacks[sectionRef] = await gradebook.readGradebook(sectionRef);
+  const mirrorOf = (unattended) => teamsSyncStep({
+    classState: server.store.classState, targets: published(), ledger: server.store.ledger, readbacks,
+    runnerId: 'runner-aaaaaaaa', now: Date.parse('2026-11-18T15:00:00Z'), unattended,
+  }).mirror;
+  assert.ok(mirrorOf(true), 'a timed run still shows the gradebook');
+  assert.deepEqual(mirrorOf(true), mirrorOf(false));
+  assert.match(JSON.stringify(mirrorOf(true)), /"removal":"removing"/);
+  assert.doesNotMatch(JSON.stringify(mirrorOf(true)), /awaitingTeacher/);
+
   await runExtension({ server, gradebook, targets: published() });
   assert.equal(gradebook.columnsIn(P5).length, 0);
   assert.equal(gradebook.columnsIn(P5_INC).length, 0);

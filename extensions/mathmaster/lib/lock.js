@@ -1,25 +1,22 @@
-// One TEAMS sync at a time across the extension: the timer (background.js)
-// and the page's buttons (panel.js) take this lock in chrome.storage.session,
-// which every part of the extension shares. The server's lease
-// (teamsSyncStep) is the real guard against two runners; this keeps the
-// extension from racing itself in the one TEAMS tab.
+// One thing at a time in the teacher's TEAMS tab: the timer and the automatic
+// attendance read (background.js) and the page's buttons (panel.js) take the
+// same lock, Chrome's own (teams/teamsLock.js). Taking it is one step, so two
+// can never both have it, and Chrome frees it when whoever held it is closed.
+// The server's lease (teamsSyncStep) does not tell them apart: they share one
+// runner id.
 
-import { lockHeld } from './teams/schedule.js';
+import { createTeamsLock } from './teams/teamsLock.js';
 
-const KEY = 'teamsSyncLock';
+/** Is anything of the extension's using TEAMS now? */
+export const teamsBusy = (lock = createTeamsLock()) => lock.held();
 
-export const readTeamsLock = async () => (await chrome.storage.session.get(KEY))[KEY] || null;
-
-/** Run `work` holding the lock, or return { locked: lock } without running it. */
-export const withTeamsLock = async (by, work) => {
-  const held = await readTeamsLock();
-  if (lockHeld(held, Date.now())) return { locked: held };
-  const mine = { by, startedAt: Date.now(), id: crypto.randomUUID() };
-  await chrome.storage.session.set({ [KEY]: mine });
+/** Run `work` holding TEAMS, or return { locked: true } without running it. */
+export const withTeamsLock = async (work, lock = createTeamsLock()) => {
+  const release = await lock.take();
+  if (!release) return { locked: true };
   try {
     return { value: await work() };
   } finally {
-    const now = await readTeamsLock();
-    if (now?.id === mine.id) await chrome.storage.session.remove(KEY);
+    release();
   }
 };

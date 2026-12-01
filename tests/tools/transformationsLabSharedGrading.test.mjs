@@ -16,6 +16,8 @@ import {
   mapParentPoint,
   mappedPointIsCorrect,
   normalizeTransformationSpec,
+  plotTransformWindow,
+  resolveTransformationsQuestion,
   transformationDescriptor,
   transformationGraphScore,
   transformationParameterScore,
@@ -364,15 +366,22 @@ test('match: a blank box is incomplete and never correct (was read as 0)', () =>
 });
 
 test('match / identify: untouched starting values are not complete, but an explicit Check is graded as before', () => {
-  // The boxes start at 1, 0, 0 (no `initial`). That work is what the student
+  // Match's boxes start at 1, 0, 0 (no `initial`). That work is what the student
   // was handed, so a deadline must not submit it on their behalf.
   const untouched = assertLegacyParity(MATCH, { a: '1', h: '0', k: '0' });
   assert.equal(untouched.isComplete, false);
   assert.equal(untouched.isCorrect, false);
+  // Identify's boxes start EMPTY (packet tool check 2026-11-21: a box that
+  // started at 1 was already right on a graph whose a is 1). Empty boxes are
+  // the untouched state, incomplete and never correct; typing 1, 0, 0 is an
+  // answer, graded with the same score as before.
   const identifyQuestion = q({ mode: 'identify', family: 'quadratic', function: { a: 3, h: 0, k: 0 } });
-  const identifyUntouched = assertLegacyParity(identifyQuestion, { a: '1', h: '0', k: '0' });
-  assert.equal(identifyUntouched.isComplete, false);
-  assert.equal(identifyUntouched.score, 0.75, 'the old partial credit for an explicit Check is kept');
+  const identifyEmpty = grade(identifyQuestion, { a: '', h: '', k: '' });
+  assert.equal(identifyEmpty.isComplete, false);
+  assert.equal(identifyEmpty.isCorrect, false);
+  const identifyTyped = assertLegacyParity(identifyQuestion, { a: '1', h: '0', k: '0' });
+  assert.equal(identifyTyped.isComplete, true, 'typed 1, 0, 0 is an answer now that the boxes start empty');
+  assert.equal(identifyTyped.score, 0.75, 'the partial credit for an explicit Check is unchanged');
   assert.equal(grade(identifyQuestion, { a: '3', h: '0', k: '0' }).isComplete, true);
 
   // Authored starting values are the untouched state instead.
@@ -380,7 +389,7 @@ test('match / identify: untouched starting values are not complete, but an expli
   assert.equal(grade(authored, { a: '3', h: '0', k: '0' }).isComplete, false);
   assert.equal(grade(authored, { a: '1', h: '0', k: '0' }).isComplete, true, 'changed from the authored start');
   // A b box that starts at its authored value is part of the untouched state.
-  const withB = q({ mode: 'identify', family: 'absolute', function: { a: 1, b: 2, h: 0, k: 0 }, initial: { b: 1 } });
+  const withB = q({ mode: 'identify', family: 'absolute', function: { a: 1, b: 2, h: 0, k: 0 }, initial: { a: 1, b: 1, h: 0, k: 0 } });
   assert.equal(grade(withB, { a: '1', b: '1', h: '0', k: '0' }).isComplete, false);
   assert.equal(grade(withB, { a: '1', b: '2', h: '0', k: '0' }).isCorrect, true);
   assert.equal(grade(withB, { a: '1', b: '2', h: '0', k: '0' }).isComplete, true);
@@ -717,6 +726,43 @@ test('anchor: the transformed defining feature of each family', () => {
 /* the question is read exactly as the old lab read it                 */
 /* ------------------------------------------------------------------ */
 
+// Packet tool check 2026-11-21, Transformations Lab: reading a, h and k from
+// a graph, the boxes started at 1, 0, 0, so on a graph whose a is 1 one box
+// was already right. Identify now starts every box the author left without
+// an `initial` empty; the lab's Check waits for a number in each.
+test('identify starts with empty boxes; an authored start and every other mode keep theirs', () => {
+  const start = (question) => resolveTransformationsQuestion(question).startingValues;
+  assert.deepEqual(start({ mode: 'identify', family: 'quadratic', function: { a: 1, h: 2, k: -3 } }), { a: '', b: '1', h: '', k: '' }, 'no b box: b stays 1');
+  assert.deepEqual(start({ mode: 'identify', family: 'absolute', function: { a: 1, b: 2, h: 0, k: 0 } }), { a: '', b: '', h: '', k: '' }, 'a shown b box starts empty too');
+  assert.deepEqual(start({ mode: 'identify', function: { a: 3, h: -1, k: 2 }, initial: { a: 3 } }), { a: '3', b: '1', h: '', k: '' }, 'an authored start wins');
+  assert.deepEqual(start({ mode: 'match', target: { a: 2, h: 1, k: 0 } }), { a: '1', b: '1', h: '0', k: '0' }, 'match keeps its drawn starting graph');
+  // The lab's Check is held while a box is blank, as the plot waits for its points.
+  assert.match(code, /const identifyIncomplete = mode === 'identify'\s*&& parameterValues\.some\(/);
+  assert.match(code, /<button type="button" onClick=\{check\} disabled=\{identifyIncomplete\}[^\n]*Check parameters/);
+});
+
+// Same check: on a plot-the-images question the small source points sat close
+// together on the general window and their labels overlapped. Without an
+// authored window, the default is fitted to the source points and their images.
+test('plotTransform: an unauthored window fits the source points and their images', () => {
+  const small = { mode: 'plotTransform', family: 'linear', function: { a: 1, h: 0, k: 4 }, sourcePoints: [[-2, -2], [0, 0], [2, 2]] };
+  const window = resolveTransformationsQuestion(small).graphBounds;
+  assert.deepEqual(window, { xMin: -5, xMax: 5, yMin: -4, yMax: 8 }, 'smaller than −7..7 across, and the images up to y = 6 fit');
+  const resolved = resolveTransformationsQuestion(small);
+  const images = resolved.sourcePoints.map((point) => mapParentPoint(point, resolved.investigationSpec));
+  [...resolved.sourcePoints, ...images].forEach(([x, y]) => {
+    assert.ok(x > window.xMin && x < window.xMax && y > window.yMin && y < window.yMax, `(${x}, ${y}) is inside, off the edge`);
+  });
+  // Large images are never cut off.
+  const large = resolveTransformationsQuestion({ ...small, function: { a: 3, h: 0, k: 0 }, sourcePoints: [[-4, -4], [4, 4]] }).graphBounds;
+  assert.ok(large.yMax >= 14 && large.yMin <= -14, JSON.stringify(large));
+  // Object points read too; an authored window always wins; other modes keep the general default.
+  assert.deepEqual(plotTransformWindow([{ x: 1, y: 1 }], []), { xMin: -4, xMax: 6, yMin: -4, yMax: 6 }, 'at least 10 units each way, the origin in view');
+  assert.deepEqual(resolveTransformationsQuestion({ ...small, graphBounds: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 } }).graphBounds, { xMin: -10, xMax: 10, yMin: -10, yMax: 10 });
+  assert.deepEqual(resolveTransformationsQuestion({ ...small, mode: 'identify' }).graphBounds, { xMin: -7, xMax: 7, yMin: -7, yMax: 9 });
+  assert.equal(plotTransformWindow([], []), null);
+});
+
 // The component and the grader share resolveTransformationsQuestion, so a
 // wrong reading there would move the screen and the server together and no
 // browser-vs-server check could see it. These pin each reading against the
@@ -829,7 +875,10 @@ test('a seeded sweep of questions and on-screen states matches the old Check, ex
     const targetSpec = normalizeTransformationSpec({ type: family, ...question.target }, family);
     const investigationSpec = normalizeTransformationSpec({ type: family, ...(question.function || question.target) }, family);
     const showB = question.includeHorizontalScale === true || question.target?.b != null || question.function?.b != null || question.initial?.b != null;
-    const start = { a: String(question.initial?.a ?? 1), b: String(question.initial?.b ?? 1), h: String(question.initial?.h ?? 0), k: String(question.initial?.k ?? 0) };
+    // Identify starts a box the author gave no `initial` EMPTY (packet tool
+    // check 2026-11-21); every other mode starts at 1, 1, 0, 0.
+    const blank = known === 'identify';
+    const start = { a: String(question.initial?.a ?? (blank ? '' : 1)), b: String(question.initial?.b ?? (blank && showB ? '' : 1)), h: String(question.initial?.h ?? (blank ? '' : 0)), k: String(question.initial?.k ?? (blank ? '' : 0)) };
     const anchor = transformedAnchor(investigationSpec);
     const images = (Array.isArray(question.sourcePoints) ? question.sourcePoints : []).map((point) => mapParentPoint(point, investigationSpec)).filter(Boolean);
 

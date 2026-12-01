@@ -1230,6 +1230,7 @@ export default function TeacherWorkspace({
               parentContacts={parentContacts}
               gradeTransferUnits={actionGradeScope.units}
               gradeExportsLoading={actionGradeScope.loading === true}
+              gradeExportsStale={actionGradeScope.stale === true}
               retestRecoveryActions={retestRecoveryActions}
               classSchedule={classSchedule}
               nonInstructionalKeys={SCHOOL_NON_INSTRUCTIONAL_KEYS}
@@ -1241,6 +1242,12 @@ export default function TeacherWorkspace({
                 // and assignment rather than the full list of every export.
                 if (item.sourceType === 'gradeTransfer') {
                   openGradeExport({ classIds: item.classId ? [item.classId] : [], assignmentId: item.assignmentId || null });
+                  return;
+                }
+                // A Discipline Tracker row opens the tracker on its class.
+                if (item.sourceType === 'discipline') {
+                  if (item.classId) setActiveClass({ classId: item.classId, classPeriod: classesById[item.classId]?.period || '' });
+                  setTeacherTab('discipline');
                   return;
                 }
                 setTeacherTab(item.sourceType === 'returnCheckIn' ? 'attendanceHistory' : item.sourceType === 'testCycle' ? 'exams' : 'parentContacts');

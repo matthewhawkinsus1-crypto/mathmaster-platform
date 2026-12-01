@@ -280,6 +280,9 @@ export const CI_AREAS = {
     // student emulator, the scenarios it appends, the lesson it imports, and
     // the dev server's config (one mathjs for browser and server grading).
     'tests/browser/algebra2RadicalStepAlgebra*',
+    // The Radical Workshop's driver, its page, and the example items it imports.
+    'tests/browser/radicalWorkshop*',
+    'tests/platform/fixtures/radicalWorkshopItems.json',
     'tests/browser/radicalStepAlgebraDriver.mjs',
     'tests/browser/fixtures/radicalStepAlgebraScenarios.json',
     'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
@@ -445,6 +448,19 @@ export const CI_AREAS = {
     'tests/browser/algebraicSystems3x3*',
     'tests/browser/stepAlgebraDriver.mjs',
     'tests/platform/fixtures/classworkQ2RuntimeCapture.json',
+    // A back-substitution ending on a negative fraction: the step's
+    // final-form check is the shared engine's, the question the family's.
+    'tests/browser/systemsBackSubstitution*',
+    'tests/browser/systemsWorkspaceDriver.mjs',
+    'tests/browser/equationWorkspacePlanner.mjs',
+    'tests/browser/relationWorkspaceDriver.mjs',
+    'tests/browser/support/touchEmulation.mjs',
+    'functions/shared/algebra/**',
+    'functions/shared/toolMath/systemsWorkspace/**',
+    'functions/shared/serverGrading/**',
+    'functions/shared/questionFamiliesSystemsAlgebraic.mjs',
+    'functions/shared/questionFamilyEngine.mjs',
+    'functions/shared/questionFamilyContract.mjs',
   ],
   'theme-certification': [
     'src/**',

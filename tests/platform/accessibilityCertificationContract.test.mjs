@@ -154,7 +154,8 @@ test('every tool of the Math Tools Lab but its first is a certified scene of its
   // The Lab lists every registry tool and opens on the Transformations Lab, which teacher-math-tools audits.
   assert.match(lab, /const \[toolId, setToolId\] = useState\('transformationsLab'\);/, 'the first tool is the one teacher-math-tools audits');
   assert.deepEqual(MATH_TOOLS_LAB_TOOLS.map((tool) => tool.toolId).sort(), Object.keys(TOOL_CATALOG).filter((id) => id !== 'transformationsLab').sort(), 'every other tool');
-  assert.equal(MATH_TOOLS_LAB_TOOLS.length, 24);
+  // 25 since the Radical Workshop joined the catalog.
+  assert.equal(MATH_TOOLS_LAB_TOOLS.length, 25);
   assert.deepEqual(MATH_TOOLS_LAB_SCREEN.scenes.map((scene) => scene.id), MATH_TOOLS_LAB_TOOLS.map((tool) => tool.toolId), 'a scene each, named for its tool');
   for (const tool of MATH_TOOLS_LAB_TOOLS) assert.equal(tool.label, TOOL_CATALOG[tool.toolId].label, `${tool.toolId} is chosen by the label the list shows`);
   for (const scene of MATH_TOOLS_LAB_SCREEN.scenes) assert.equal(typeof scene.run, 'function', `${sceneLabel(MATH_TOOLS_LAB_SCREEN, scene)} has a driver`);
@@ -182,7 +183,8 @@ test('every tool of the Math Tools Lab but its first is a certified scene of its
 test('every Work View the Math Tools Lab\'s tools open is a certified scene of its own, audited as the dialog', () => {
   const migrated = Object.keys(TOOL_CATALOG).filter((toolId) => WORK_VIEW_INVENTORY[toolId]?.status === 'migrated');
   assert.deepEqual(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.map((tool) => tool.toolId), migrated, 'each tool with a Work View, in the Lab\'s order');
-  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 24);
+  // 25 since the Radical Workshop (a migrated Work View) joined the catalog.
+  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 25);
   assert.ok(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.some((tool) => tool.toolId === 'transformationsLab'), 'the Lab\'s first tool\'s too');
   assert.ok(!MATH_TOOLS_LAB_WORK_VIEW_TOOLS.some((tool) => tool.toolId === 'solutionReview2'), 'not Solution Review, which has none');
   for (const tool of MATH_TOOLS_LAB_WORK_VIEW_TOOLS) assert.equal(tool.label, TOOL_CATALOG[tool.toolId].label, `${tool.toolId} is chosen by the label the list shows`);

@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { parseExactNumberLineValue } from '../../src/tools/intervalNumberLine/intervalMath.js';
 import intervalGrader from '../../functions/shared/serverGrading/tools/intervalNumberLine.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { deriveInitialViewport } from '../../src/tools/intervalNumberLine/intervalViewport.js';
+import { intervalTickSteps } from '../../src/tools/intervalNumberLine/intervalTicks.js';
 
 const src = fs.readFileSync(
   'src/tools/intervalNumberLine/IntervalNumberLine.jsx',
@@ -69,9 +71,12 @@ test('interval notation can be checked with exact fraction endpoints', () => {
 });
 
 test('viewport is chosen for readability rather than exposing every snap tick', () => {
-  assert.match(src, /deriveInitialViewport/);
-  assert.match(src, /autoViewport === false/);
-  assert.match(src, /niceTickStep/);
+  // The window rule moved to intervalViewport.js (a plain −10..10 by ones, not
+  // a window fitted around the answer): assert what it does, and that the line
+  // opens on it. tests/platform/intervalNumberLineWindow.test.mjs has the rest.
+  assert.match(executableSource(src), /useMemo\(\s*\(\) => deriveInitialViewport\(questionData, expected\)/);
+  assert.deepEqual(deriveInitialViewport({ autoViewport: false, min: 0, max: 600 }, [{ min: null, max: 420 }]), { min: 0, max: 600, labelStep: null });
+  assert.deepEqual(intervalTickSteps(600, 0.5, null), { major: 100, minor: 50 }, 'a very fine snap step is not one tick each');
 });
 
 

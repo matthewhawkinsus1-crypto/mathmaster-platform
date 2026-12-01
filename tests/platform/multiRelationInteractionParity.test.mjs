@@ -125,5 +125,7 @@ test('advanced workspace keeps student-authored Simplify instead of one-click au
 test('Other operations remains a stable menu', () => {
   const src = fs.readFileSync('src/MultiRelationAlgebraCore.jsx', 'utf8');
   assert.match(src, /Other operations/);
-  assert.match(src, /OTHER_ALGEBRA_OPERATIONS\.map/);
+  // The rail draws the operations this relation can use, read once from the
+  // question as given (never from progress), so it stays stable: otherOperationsFit.js.
+  assert.match(src, /const otherOperations = useMemo\(\(\) => otherOperationsFor\(pristine\), \[pristine\]\);[\s\S]*\{otherOperations\.map\(\(item\) =>/);
 });

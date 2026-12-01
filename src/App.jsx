@@ -64,6 +64,7 @@ import {
   mergeStudentAssignments,
   studentClassAssignmentsQuery,
 } from './platform/assignments/studentAssignmentScope.js';
+import useMyExtensionReasons from './platform/student/useMyExtensionReasons.js';
 import { EMPTY_STUDENT_CONTROLS, STUDENT_CONTROLS_STATUS, projectStudentAssignments } from './platform/assignments/studentAssignmentControls.js';
 import useStudentAssignmentControls from './platform/assignments/useStudentAssignmentControls.js';
 import {
@@ -580,6 +581,9 @@ function App() {
     return teacherKit;
   };
   const [retestRecoveryActions, setRetestRecoveryActions] = useState([]);
+  // The Action Center's model and its Discipline Tracker rows, loaded when it opens.
+  const [actionCenterModel, setActionCenterModel] = useState(null);
+  const [actionDisciplineItems, setActionDisciplineItems] = useState([]);
   const [parentContactSourceAction, setParentContactSourceAction] = useState(null);
   const [studentSessionSummaries, setStudentSessionSummaries] = useState([]);
   // Curriculum pacing and per-class skill overrides. Teacher-owned inputs to
@@ -1503,6 +1507,7 @@ function App() {
     // rather than after it; owner-checked on every projection.
     studentId: accountListenersReady && auth.status === 'ready' && auth.session?.role === 'student' ? auth.session.studentId : null,
   });
+  const extensionWords = useMyExtensionReasons({ studentId: user?.role === 'student' ? user.id : null, controls: studentAssignmentControls, assignments });
   const studentClassAssignmentsRef = useRef([]);
   const studentPriorWorkAssignmentsRef = useRef([]);
   // Whose lessons these are, for the projection: set from the session before
@@ -1539,12 +1544,13 @@ function App() {
       // a per-question change is listed only while it still applies.
       trackerByAssignment: tracker,
       controlsByAssignmentId: studentAssignmentControls?.byAssignmentId || {},
+      extensionWordsByAssignmentId: extensionWords,
       nowValue: whatChangedMinute * 60000,
       seenAt: whatChangedSeenAt,
     };
     const firstSeenByKey = rememberWhatChangedFirstSeen(user.id, untimedWhatChangedKeys(buildWhatChanged(input)), input.nowValue);
     return buildWhatChanged({ ...input, firstSeenByKey });
-  }, [user?.role, user?.id, user?.classId, user?.classPeriod, assignments, testCycleGrades, teacherGradeOverridesByAssignment, tracker, studentAssignmentControls, whatChangedMinute, whatChangedSeenAt]);
+  }, [user?.role, user?.id, user?.classId, user?.classPeriod, assignments, testCycleGrades, teacherGradeOverridesByAssignment, tracker, studentAssignmentControls, extensionWords, whatChangedMinute, whatChangedSeenAt]);
   // What was last projected into state, so re-running an effect with nothing
   // new projects nothing again (every projection makes new lesson objects).
   const lastPublishedRef = useRef(null);
@@ -3311,7 +3317,8 @@ function App() {
     setStudentSupportEvents, studentSupportEvents, parentContacts, setParentContacts, actionGradeSnapshots,
     setActionGradeSnapshots, actionPracticePasses, setActionPracticePasses, setTeacherActionOpenCountCache,
     teacherActionOpenCountCache, teacherKit, retestRecoveryActions, setRetestRecoveryActions,
-    setStudentSessionSummaries, now, classSchedule, teacherStudentDataMode,
+    setStudentSessionSummaries, now, classSchedule, actionCenterModel, setActionCenterModel,
+    actionDisciplineItems, setActionDisciplineItems, teacherStudentDataMode,
   );
 
   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
@@ -4330,6 +4337,7 @@ function App() {
           {renderStudentWarmupBanner()}
           {renderStudentLiveChallengeInvite()}
           <StudentAssignmentsCenter
+            extensionWordsByAssignmentId={extensionWords}
             dashboard={studentDashboard}
             gradeCenter={studentGradeCenterNow()}
             gradingPeriodSettings={gradingPeriodSettings}
@@ -4376,6 +4384,7 @@ function App() {
           {renderStudentWarmupBanner()}
           {renderStudentLiveChallengeInvite()}
           <StudentGradeCenter
+            extensionWordsByAssignmentId={extensionWords}
             gradeCenter={studentGradeCenterNow()}
             supportPresentation={getStudentSupportPresentation(user.profile)}
             onNavigate={navigateStudent}
@@ -4648,6 +4657,7 @@ function App() {
           } : null}
           notice={assignmentResultRoute.notice || null}
           changes={whatChangedItems.filter((item) => item.assignmentId === assignmentResultRoute.assignmentId)}
+          extensionWords={extensionWords[assignmentResultRoute.assignmentId] || null}
           onViewAllGrades={openStudentGradeCenter}
           onViewAllAssignments={openStudentAssignmentsCenter}
           // The printable worksheet lives with the results (NAV-20 review N3).

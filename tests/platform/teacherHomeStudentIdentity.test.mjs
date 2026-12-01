@@ -390,7 +390,9 @@ test('the identity fix adds no full-grades tab and leaves the full-grades listen
     ['students', 'weeklyPath', 'actionCenter', 'parentContacts', 'grades', 'gradeTransfer', 'standards', 'analytics', 'exams'],
   );
   // The full-grades listener is useTeacherRosterData since the App split.
-  assert.match(positionalHookSource('useTeacherRosterData'), /\}, \[\s*user\?\.role, user\?\.email, user\?\.isRootAdmin, teacherTab, teacherWorkspaceMode,\s*teacherPreviewRuntimeActive, teacherRosterSummaries,\s*\]\);/);
+  // Who the teacher is, whether an open tab needs full records (one gate for
+  // every full-data tab since 2026-11-29), and the summaries it falls back to.
+  assert.match(positionalHookSource('useTeacherRosterData'), /\}, \[\s*user\?\.role, user\?\.email, user\?\.isRootAdmin, needsFullStudentData,\s*teacherRosterSummaries,\s*\]\);/);
 });
 
 test('Live View never asks for an id as a name, and never shows one to the class', () => {

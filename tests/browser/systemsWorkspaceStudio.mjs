@@ -50,7 +50,8 @@
 //   workview   the enlarged Work View says what the graph is waiting for, and a
 //              tap there is the same work as a tap on the page
 //   modeling   a context item's model is checked when it is graphed: ≤ for
-//              "at least 20 points" is held and told why, the right model (and
+//              "at least 20 points" is held, asked about first ("Read the
+//              phrase again") and named on a second miss, the right model (and
 //              an equivalent one) is graphed; on a DOL nothing says whether
 //              the model is right and Submit grades it as before
 //              (F-SW-CHECKS-OWN-MODEL)
@@ -287,7 +288,8 @@ const reload = async () => {
   await page.locator('[data-constraint-index="0"] .mm-ineq-card-header').click();
   await settle(page, 300);
   check(await cursor(page) === 'c0', 'reload: a finished constraint opens as its summary');
-  await button(page, 'Change solid or dashed for constraint 1').click();
+  // The button names the thing it changes, not the step's title ("Change solid or dashed").
+  await button(page, 'Change the line style for constraint 1').click();
   await settle(page, 300);
   await choose(page, 'dashed');
   check(await status(page, 0) !== '✓ Done' && /Locked until every constraint above is correct\./.test(await bodyText(page)), 'reload: a changed style is not counted as checked', await status(page, 0));
@@ -623,7 +625,7 @@ const writeModel = async (page, [a, b, relation, c]) => {
   await settle(page, 200);
 };
 // Anything that would say whether the model, a step or a worked-out value is right.
-const MODEL_VERDICT = /means 20 points or more|match the situation|fit the situation|Check the coefficients|Check each coefficient|checks out|Correct|Recheck the value|Work out 2\(6\)/;
+const MODEL_VERDICT = /means 20 points or more|Read the phrase again|Read the situation again|match the situation|fit the situation|Check the coefficients|Check each coefficient|checks out|Correct|Recheck the value|Work out 2\(6\)/;
 const buildKai = async (page, shadeAt) => {
   await tapAt(page, [10, 0], KAI);
   await tapAt(page, [4, 4], KAI);
@@ -644,9 +646,16 @@ const modeling = async () => {
   check(await cursor(page) === 'model', 'modeling: the question opens on writing the model');
   await writeModel(page, [2, 3, '<=', 20]);
   await press(page, 'Graph this inequality');
+  // The first miss sends the student back to the phrase; it does not name the
+  // symbol (Thanksgiving packet check: one miss used to give it away).
+  const asked = await bodyText(page);
+  check(asked.includes('Read the phrase again: does “at least” let the total equal 20, and which way does it point?') && await cursor(page) === 'model',
+    'modeling: ≤ for "at least 20" is asked about in the situation\'s words, and the student stays on the model', await cursor(page));
+  check(!/means 20 points or more|≥\./.test(asked), 'modeling: a first miss does not name the symbol', (asked.match(/[^\n]*means 20 points[^\n]*/) || [''])[0]);
+  await press(page, 'Graph this inequality');
   const said = await bodyText(page);
   check(said.includes('“At least 20 points” means 20 points or more: ≥.') && await cursor(page) === 'model',
-    'modeling: ≤ for "at least 20" is called out in the situation\'s words, and the student stays on the model', await cursor(page));
+    'modeling: the same wrong symbol again is called out, and the symbol named', await cursor(page));
   check(!(await page.locator('[data-constraint-index]').count()) && !said.includes('✓'), 'modeling: nothing is graphed from the wrong model, and nothing ticks');
   await page.getByLabel('Constraint 1: relation', { exact: true }).selectOption('>=');
   await settle(page, 200);
@@ -658,6 +667,12 @@ const modeling = async () => {
   // F-SW-SYSTEM-WORDS: one inequality is not a system.
   check((await bodyText(page)).includes('Your inequality checks out. Check your region to see it on the graph.'), 'modeling: one inequality is checked as a region, not combined');
   await press(page, 'Check your region');
+  // A finished step's button names the thing it changes (Thanksgiving packet
+  // check: "Change check your region", "Change write the inequality").
+  for (const name of ['Change the inequality', 'Change the region check']) {
+    check(await page.getByRole('button', { name, exact: true }).count() === 1, `modeling: a done step's button is "${name}"`);
+  }
+  check(await page.getByRole('button', { name: /^Change (check|write) / }).count() === 0, 'modeling: no button names a step by its instruction');
   const side = await page.locator('.mm-ineq-side').innerText();
   check(side.includes('Is the point a solution?') && !/overlap|system|combine/i.test(side), 'modeling: and its words are one inequality\'s — no overlap, no system', (side.match(/[^\n]*(overlap|system|combine)[^\n]*/i) || [''])[0]);
   check(await page.getByText('Inequality in Two Variables', { exact: true }).count() === 1, 'modeling: the tool\'s badge says so too');

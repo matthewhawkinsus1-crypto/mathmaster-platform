@@ -20,6 +20,9 @@ export const listDisciplineIncidents = ({ fromDateKey, toDateKey, classId = '' }
 );
 export const getDisciplineSettings = () => call('getDisciplineSettings');
 export const saveDisciplineSettings = (settings) => call('saveDisciplineSettings', settings);
+// The teacher sent the principal report (from Outlook): each student it
+// listed, through its newest violation for them (principalReportCoverage).
+export const recordPrincipalReportSent = ({ students }) => call('recordPrincipalReportSent', { students });
 export const submitDisciplineFormsNow = ({ classId = '', dateKey = '' } = {}) => (
   call('submitDisciplineFormsNow', { ...(classId ? { classId } : {}), ...(dateKey ? { dateKey } : {}) })
 );

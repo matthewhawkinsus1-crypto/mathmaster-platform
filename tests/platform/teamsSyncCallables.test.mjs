@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
-import { executableSource } from './helpers/sourceContract.mjs';
+import { executableSource, region } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval'];
+const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS sync callable checks the teacher of record before it touches a collection', () => {
@@ -32,6 +32,25 @@ test('every TEAMS sync callable checks the teacher of record before it touches a
   }
 });
 
+test('the gradebook mirror is written in the step\'s transaction, per linked section, and read back only for the class\'s own sections', () => {
+  const step = body('teamsSyncStep');
+  const inside = step.slice(step.indexOf('db.runTransaction(async (transaction) =>'));
+  assert.match(inside, /writeTeamsSyncMirror\(\{ transaction, module, classRef, classId: authority\.classId, mirror: result\.mirror, preview: dryRun \}\);\s*if \(!result\.changed\)/, 'a preview and a step alike keep it, before the unchanged answer returns');
+  const write = body('writeTeamsSyncMirror');
+  assert.match(write, /transaction\.set\(teamsSyncMirrorDoc\(classRef, classId, sectionRef\), \{/);
+  assert.match(write, /mirror: json \|\| "", tooLarge: !json/, 'a section too large to store says so');
+  const read = body('getTeamsSyncMirror');
+  assert.match(read, /db\.getAll\(\.\.\.sections\.map\(\(entry\) => teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\)\)\)/);
+  // A section unlinked from the class loses its mirror.
+  assert.match(body('setTeamsSyncSections'), /transaction\.delete\(teamsSyncMirrorDoc\(ref, authority\.classId, entry\.sectionRef\)\)/);
+});
+
+test('a choice of lessons replaces the class\'s whole choice', () => {
+  const source = body('setTeamsSyncSelection');
+  assert.match(source, /transaction\.update\(ref, \{ selection: teamsSyncPlain\(saved\) \}\);/);
+  assert.doesNotMatch(source, /transaction\.set\([^;]*selection[^;]*merge: true/, 'a merge would keep an unchecked lesson');
+});
+
 test('a sync step reads, plans and writes inside one transaction', () => {
   const source = body('teamsSyncStep');
   const transaction = source.indexOf('db.runTransaction(async (transaction) =>');
@@ -42,8 +61,19 @@ test('a sync step reads, plans and writes inside one transaction', () => {
   assert.match(inside, /module\.teamsSyncStep\(/, 'the pure step decides');
   assert.match(inside, /unattended: request\.data\?\.unattended === true,/, 'only a literal true marks a run nobody is watching');
   assert.match(inside, /module\.changedTeamsLedgerKeys\(ledger, result\.ledger\)/, 'only changed entries are written');
-  assert.match(inside, /if \(!result\.changed\) return result\.response;/, 'a dry run or a busy answer writes nothing');
+  // A dry run or a busy answer never touches the ledger or the lease. A dry
+  // run (Preview) keeps only the TEAMS assignments it read, names and dates,
+  // so Grade Export can match lessons to them before any sync.
+  const unchanged = region(inside, 'if (!result.changed) {', 'return result.response;', 'the unchanged answer');
+  assert.doesNotMatch(unchanged, /teamsSyncLedger|issued|lastStep|stepCounter/, 'nothing but what TEAMS showed is written');
+  assert.match(unchanged, /if \(result\.teamsColumns\) \{[\s\S]*transaction\.update\(classRef, \{ teamsColumns: teamsSyncPlain\(result\.teamsColumns\) \}\);/);
+  assert.equal((unchanged.match(/transaction\.(set|update)\(/g) || []).length, 2, 'one class-document write (and its timestamp), nothing else');
   assert.doesNotMatch(inside, /\bbatch\(\)/, 'no write outside the transaction');
+  // The last step is replaced whole: a merge would keep fields it no longer
+  // has (chosen, notChosen, unknownColumns), and Grade Export reads them.
+  const merged = region(inside, 'transaction.set(classRef, {\n      ...teamsSyncPlain({', '{ merge: true });', 'the merged class write');
+  assert.doesNotMatch(merged, /lastStep/);
+  assert.match(inside, /transaction\.update\(classRef, teamsSyncPlain\(\{\s*lastStep: result\.classState\.lastStep,/);
 });
 
 test('published grades are checked against the class roster on the server, by the button and the schedule alike', () => {

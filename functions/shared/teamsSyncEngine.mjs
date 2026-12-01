@@ -84,6 +84,7 @@ export const TEAMS_EXCEPTION = Object.freeze({
   REMOVAL_NEEDS_CONFIRMATION: 'REMOVAL_NEEDS_CONFIRMATION',
   REMOVAL_LEFT_TEACHER_COLUMN: 'REMOVAL_LEFT_TEACHER_COLUMN',
   REMOVAL_NOT_PERSISTING: 'REMOVAL_NOT_PERSISTING',
+  MATCHED_COLUMN_MISSING: 'MATCHED_COLUMN_MISSING',
 });
 
 const EXCEPTION_MESSAGES = Object.freeze({
@@ -107,6 +108,7 @@ const EXCEPTION_MESSAGES = Object.freeze({
   REMOVAL_NEEDS_CONFIRMATION: 'This TEAMS assignment has grades in it. Confirm in Grade Export before MathMaster removes it from TEAMS.',
   REMOVAL_LEFT_TEACHER_COLUMN: 'This TEAMS assignment was made in TEAMS, not by MathMaster, so it was left there. MathMaster no longer sends grades to it.',
   REMOVAL_NOT_PERSISTING: 'MathMaster asked for this TEAMS assignment to be removed several times, but it is still in TEAMS.',
+  MATCHED_COLUMN_MISSING: 'The TEAMS assignment you matched this lesson to is not in TEAMS. Nothing was created for it. Match it again in Grade Export, or choose a new TEAMS assignment.',
 });
 
 const DEFAULT_MAX_ATTEMPTS = 3;
@@ -206,7 +208,13 @@ const enrolledOn = (gradebook, sisStudentId, date) => (gradebook.roster || []).s
  * ledger entry and read-back always give the same operations, so a retry
  * or an overlapping nightly run cannot do anything a first run would not.
  */
-export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilities = {}, claimedColumnIds = new Set() }) => {
+/*
+ * `match`: the teacher's own TEAMS assignment this lesson section goes to, as
+ * they confirmed it in Grade Export ({ columnId }). It counts only while the
+ * ledger holds no column for the lesson section; once a sync has used it, the
+ * ledger records it (created: false) like any matched column.
+ */
+export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilities = {}, claimedColumnIds = new Set(), match = null }) => {
   const mode = capabilities.provisional === PROVISIONAL_MODE.ASSIGNMENT_WEIGHT_ZERO
     ? PROVISIONAL_MODE.ASSIGNMENT_WEIGHT_ZERO
     : PROVISIONAL_MODE.NONE;
@@ -221,6 +229,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   };
   const exception = (code, detail = {}) => result.exceptions.push({ key: target.key, code, message: EXCEPTION_MESSAGES[code], ...detail });
   const removal = target.removal && typeof target.removal === 'object' ? target.removal : null;
+  const matchedId = !entry.columnId && match && typeof match === 'object' ? text(match.columnId) : '';
   const cell = (row, status, detail = '') => result.cells.push({
     studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail,
   });
@@ -241,14 +250,18 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       holdAll(entry.leftColumnId ? 'Removed from TEAMS (left in TEAMS)' : 'Removed from TEAMS');
       return result;
     }
-    const mapped = entry.columnId ? (gradebook.columns || []).find((item) => item.id === entry.columnId) || null : null;
+    // A lesson matched to the teacher's own column is never deleted: that
+    // column is the teacher's, and it is left in TEAMS.
+    const mapped = entry.columnId
+      ? (gradebook.columns || []).find((item) => item.id === entry.columnId) || null
+      : (matchedId ? (gradebook.columns || []).find((item) => item.id === matchedId) || null : null);
     const pendingName = entry.pendingColumn ? teamsAssignmentName(target.name) : '';
     const landed = !entry.columnId && pendingName
       ? (gradebook.columns || []).filter((item) => !claimedColumnIds.has(item.id) && sameName(item.name, pendingName))
       : [];
     if (landed.length > 1) { exception(TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, { columnIds: landed.map((item) => item.id) }); holdAll('Ambiguous TEAMS assignment'); return result; }
     const column = mapped || landed[0] || null;
-    const created = column && (mapped ? entry.created === true : true);
+    const created = Boolean(column) && (mapped ? Boolean(entry.columnId) && entry.created === true : true);
     if (!column && (entry.columnId || entry.pendingDelete) && !showsPeriodOf(gradebook, entry, target.dueDate)) {
       // TEAMS has another marking period open: the column was not read, so
       // nothing is known about it yet. Open its marking period in TEAMS.
@@ -320,6 +333,12 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     column = (gradebook.columns || []).find((item) => item.id === entry.columnId) || null;
     if (!column) { exception(TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, { columnId: entry.columnId }); holdAll('TEAMS assignment missing'); return result; }
     result.columnSource = entry.created ? 'created' : 'matched';
+  } else if (matchedId) {
+    // The teacher said which of their TEAMS assignments this is. Nothing is
+    // created in its place, even when it cannot be found.
+    column = (gradebook.columns || []).find((item) => item.id === matchedId && !claimedColumnIds.has(item.id)) || null;
+    if (!column) { exception(TEAMS_EXCEPTION.MATCHED_COLUMN_MISSING, { columnId: matchedId }); holdAll('Matched TEAMS assignment missing'); return result; }
+    result.columnSource = 'matched';
   } else {
     // A column another lesson section already maps to is never matched by
     // name, even when the names collide.
@@ -686,20 +705,26 @@ export const routeTeamsTargets = ({ targets = [], gradebooks = new Map() }) => {
   return { units, routingPlans };
 };
 
-const claimedColumns = (ledger, key) => new Set(Object.entries(ledger || {})
-  .filter(([other, entry]) => other !== key && entry?.columnId)
-  .map(([, entry]) => entry.columnId));
+// The columns other lesson sections already use: the ledger's, and the ones
+// the teacher matched to another lesson section that has none yet.
+const claimedColumns = (ledger, key, matches = {}) => new Set([
+  ...Object.entries(ledger || {}).filter(([other, entry]) => other !== key && entry?.columnId).map(([, entry]) => entry.columnId),
+  ...Object.entries(matches || {}).filter(([other, match]) => other !== key && !ledger?.[other]?.columnId && text(match?.columnId)).map(([, match]) => text(match.columnId)),
+]);
 
 /**
  * Plan every target against the read-backs. `units` are the per-section
- * targets the plans (other than routing reports) belong to.
+ * targets the plans (other than routing reports) belong to. `matches`:
+ * { [ledgerKey]: { columnId } }, the teacher's own TEAMS assignments they
+ * matched lesson sections to (Grade Export).
  */
-export const planTeamsSync = ({ targets = [], ledger = {}, gradebooks = new Map(), capabilities = {} }) => {
+export const planTeamsSync = ({ targets = [], ledger = {}, gradebooks = new Map(), capabilities = {}, matches = {} }) => {
   const { units, routingPlans } = routeTeamsTargets({ targets, gradebooks });
   const plans = units.map((unit) => ({
     ...planTeamsTarget({
       target: unit, ledgerEntry: ledger[unit.key], gradebook: gradebooks.get(unit.teamsSectionRef), capabilities,
-      claimedColumnIds: claimedColumns(ledger, unit.key),
+      claimedColumnIds: claimedColumns(ledger, unit.key, matches),
+      match: matches?.[unit.key] || null,
     }),
     targetKey: unit.targetKey,
     sectionRef: unit.teamsSectionRef,

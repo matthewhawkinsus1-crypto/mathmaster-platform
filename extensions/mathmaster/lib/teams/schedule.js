@@ -9,9 +9,11 @@
 // minutes after each publish (:05 and :35).
 //
 // A run is skipped, and says why, when the timer is off, outside the hours,
-// another run holds the lock, MathMaster or TEAMS is not open, or the teacher
-// is looking at the TEAMS tab (a run would navigate it under them; the next
-// one tries again).
+// something else is using TEAMS (lib/lock.js), MathMaster or TEAMS is not
+// open, the teacher is looking at the TEAMS tab (a run would navigate it under
+// them), or what they left there must not be left: a class roster, unsaved
+// changes, an open import. The last three are asked again before each class.
+// The next run tries again.
 
 import { runTeamsSync } from './runner.js';
 
@@ -21,8 +23,6 @@ export const TEAMS_TIMER = Object.freeze({
   endHour: 22,
   periodMinutes: 30,
   offsetMinutes: 5,
-  // A run that has not finished in this long is taken to have died.
-  lockStaleMs: 25 * 60 * 1000,
 });
 
 const partsAt = (nowMs, timeZone) => Object.fromEntries(new Intl.DateTimeFormat('en-US', {
@@ -43,14 +43,29 @@ export const nextSyncAt = (nowMs, timer = TEAMS_TIMER) => {
   return start > nowMs ? start : start + period;
 };
 
-/** Whether a lock taken at `lock.startedAt` still holds at `nowMs`. */
-export const lockHeld = (lock, nowMs, timer = TEAMS_TIMER) => Boolean(lock?.startedAt) && nowMs - Number(lock.startedAt) < timer.lockStaleMs;
-
-/** Why a timed run should not start now, or null. */
-export const skipReason = ({ enabled, nowMs, lock, timer = TEAMS_TIMER }) => {
+/** Why a timed run should not start now, or null. `busy`: something holds TEAMS (lib/lock.js). */
+export const skipReason = ({ enabled, nowMs, busy = false, timer = TEAMS_TIMER }) => {
   if (!enabled) return 'Automatic sync is off.';
   if (!withinSyncHours(nowMs, timer)) return 'Outside 6 am–10 pm.';
-  if (lockHeld(lock, nowMs, timer)) return 'Another sync is still running.';
+  if (busy) return 'Another sync or attendance read is still running.';
+  return null;
+};
+
+/**
+ * Why a run nobody is watching must leave this TEAMS tab alone, or null.
+ * `state` is what chromeTabs.js's teamsTabState read (null while it loads);
+ * `inUse`: the teacher is looking at it. Anything not known to be safe to
+ * leave is left alone.
+ */
+export const whyNotTeams = ({ state, inUse = false }) => {
+  if (inUse) return 'You were using the TEAMS tab, so it was left alone.';
+  const { grading, attendance } = state || {};
+  if (!grading?.page || !attendance?.page) return 'TEAMS was still loading a page.';
+  if (grading.page === 'signin' || attendance.page === 'signin') return 'TEAMS is signed out.';
+  if (attendance.page === 'roster') return 'A class roster is open in TEAMS, so it was left alone.';
+  if (attendance.unsaved !== false) return 'TEAMS has unsaved changes, so it was left alone.';
+  if (grading.importOpen) return 'An import is open in TEAMS, so it was left alone.';
+  if (!['sections', 'gradebook', 'assignments'].includes(grading.page)) return 'TEAMS is not on "Enter Classroom Grading".';
   return null;
 };
 
@@ -63,10 +78,11 @@ const TEAMS_UNUSABLE = /signed out|Open TEAMS on|did not finish loading/i;
  * `unattended`: the timer, with nobody watching. MathMaster then leaves a
  * Remove from TEAMS for a run the teacher starts (Run now), since the teacher
  * deletes the row with TEAMS's own Delete.
+ * `mayContinue()` is asked before each class: why not, or null.
  * Returns { status: 'ran' | 'nothingLinked', results: [{ classId, label,
- * status, applied, failed, reason }] }.
+ * status, applied, failed, reason }], stopped? }.
  */
-export const runTimedTeamsSync = async ({ bridge, teams, runnerId, log = () => {}, wait, unattended = false }) => {
+export const runTimedTeamsSync = async ({ bridge, teams, runnerId, log = () => {}, wait, unattended = false, mayContinue = async () => null }) => {
   const linked = (await bridge.listClasses()).filter((entry) => entry.sections?.length);
   if (!linked.length) {
     log('No class is linked to a TEAMS section yet.');
@@ -74,6 +90,12 @@ export const runTimedTeamsSync = async ({ bridge, teams, runnerId, log = () => {
   }
   const results = [];
   for (const entry of linked) {
+    // eslint-disable-next-line no-await-in-loop
+    const stopped = await mayContinue();
+    if (stopped) {
+      log(`Stopped before ${entry.label}. ${stopped}`);
+      return { status: 'ran', results, stopped };
+    }
     const base = { classId: entry.classId, label: entry.label };
     if (!Number(entry.targetCount)) {
       results.push({ ...base, status: 'noGrades', applied: 0, failed: 0, reason: 'MathMaster has published no grades for this class yet.' });
@@ -109,6 +131,13 @@ export const describeRun = (run) => {
   const results = run.results || [];
   const done = results.filter((result) => result.status === 'done').length;
   const changes = results.reduce((sum, result) => sum + (Number(result.applied) || 0), 0);
-  const trouble = results.filter((result) => !['done', 'noGrades'].includes(result.status));
-  return `${at}: ${done} of ${results.length} class${results.length === 1 ? '' : 'es'} in step with TEAMS, ${changes} change${changes === 1 ? '' : 's'} made${trouble.length ? `; ${trouble.length} need${trouble.length === 1 ? 's' : ''} a look` : ''}.`;
+  const trouble = results.filter((result) => !['done', 'noGrades', 'needsMatching'].includes(result.status));
+  const matching = results.filter((result) => result.status === 'needsMatching').length;
+  return [
+    // Not "in step": a class whose teacher chose lessons is synced for those only.
+    `${at}: ${done} of ${results.length} class${results.length === 1 ? '' : 'es'} synced, ${changes} change${changes === 1 ? '' : 's'} made`,
+    trouble.length ? `; ${trouble.length} need${trouble.length === 1 ? 's' : ''} a look` : '',
+    matching ? `; ${matching} need${matching === 1 ? 's' : ''} "Match lessons to assignments already in TEAMS" in Grade Export first` : '',
+    run.stopped ? `; then stopped. ${run.stopped}` : '.',
+  ].join('');
 };

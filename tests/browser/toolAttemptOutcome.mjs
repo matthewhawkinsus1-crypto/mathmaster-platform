@@ -175,8 +175,9 @@ for (const device of ['chromebook', 'phone']) {
     // named, and by names a student reads (toolSubmissionParts.js).
     check(/Focus on: [^.]*Domain restriction/.test(state.text) && !/\b(fog|gof)\b|∘/.test(state.text),
       `${device} practice inverse, wrong attempt ${attempt}: "Focus on" names only the asked parts, readably`, state.text);
-    // The tool's own words are said with the outcome (A11Y-1).
-    check(/tr(?:y|ies) left(?: — your last one)?\. (Neither composition|The arithmetic is right|The inverse value is off|\(g ∘ f\) is right|\(f ∘ g\) is right)/.test(state.liveText),
+    // The tool's own words are said with the outcome (A11Y-1), and after a
+    // miss they come first, ahead of the generic "Not quite" (packet tool check).
+    check(/^\s*(Neither composition|The arithmetic is right|The inverse value is off|\(g ∘ f\) is right|\(f ∘ g\) is right)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
       `${device} practice inverse, wrong attempt ${attempt}: the live region says the tool's coaching with the outcome`, state.liveText.slice(0, 220));
     // From the second miss the hint the platform has ready is offered here (HELP-7).
     check(state.hintOffer === (attempt >= 2), `${device} practice inverse, wrong attempt ${attempt}: the hint offer ${attempt >= 2 ? 'is' : 'is not yet'} in the tool`, `offer: ${state.hintOffer}`);
@@ -242,7 +243,7 @@ for (const device of ['chromebook', 'phone']) {
   await waitForOutcome(page);
   await page.waitForTimeout(300);
   const state = await outcomeState(page);
-  check(state.inTool && state.liveRegions === 1 && /tr(?:y|ies) left(?: — your last one)?\. \S/.test(state.liveText) && !/tr(?:y|ies) left(?: — your last one)?\.\s*$/.test(state.liveText),
+  check(state.inTool && state.liveRegions === 1 && /^\s*\S[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText) && !/^\s*Not quite/.test(state.liveText),
     `${device} graphing, a wrong line: the live region says the tool's coaching with the outcome`, state.liveText.slice(0, 220));
   // A third plot replaces the nearest point, keeps the other, and says which went.
   await plane.focus();

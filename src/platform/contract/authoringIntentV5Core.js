@@ -160,6 +160,10 @@ const ACTION_ALIASES = Object.freeze({
   writematrixequation: 'writeMatrixEquation', matrixequation: 'writeMatrixEquation',
   solvematrixequation: 'solveMatrixEquation', solvewithmatrices: 'solveMatrixEquation', solvesystemwithmatrices: 'solveMatrixEquation',
   completesingularsystem: 'completeSingularSystem', writethirdequation: 'completeSingularSystem', designsingularsystem: 'completeSingularSystem',
+  // The Radical Workshop (Algebra II, A2.7G; docs/platform/RADICAL_EXPRESSIONS_TOOL.md).
+  simplifyradical: 'simplifyRadical', simplifyradicals: 'simplifyRadical', simplifyradicalexpression: 'simplifyRadical',
+  radicaltoexponent: 'radicalToExponent', radicaltorationalexponent: 'radicalToExponent', writewithrationalexponent: 'radicalToExponent',
+  exponenttoradical: 'exponentToRadical', rationalexponenttoradical: 'exponentToRadical', writeasradical: 'exponentToRadical',
 });
 
 // Which Matrix Lab view each matrix action asks for. An authored `mode` wins.
@@ -173,6 +177,17 @@ const MATRIX_LAB_ACTION_MODES = Object.freeze({
 const matrixLabModeFor = (actions) => {
   const action = actions.find((candidate) => MATRIX_LAB_ACTION_MODES[candidate]);
   return action ? MATRIX_LAB_ACTION_MODES[action] : null;
+};
+
+// Which Radical Workshop view each radical action asks for. An authored `mode` wins.
+const RADICAL_WORKSHOP_ACTION_MODES = Object.freeze({
+  simplifyRadical: 'simplify',
+  radicalToExponent: 'toExponent',
+  exponentToRadical: 'toRadical',
+});
+const radicalWorkshopModeFor = (actions) => {
+  const action = actions.find((candidate) => RADICAL_WORKSHOP_ACTION_MODES[candidate]);
+  return action ? RADICAL_WORKSHOP_ACTION_MODES[action] : null;
 };
 
 const normalizeActions = (question = {}) => {
@@ -1166,6 +1181,10 @@ const resolveIntentType = (q, actions) => {
   // which would otherwise send a system written as A·X = B to the Systems
   // Workspace or to a symbolic answer box.
   if (matrixLabModeFor(actions)) return 'matrixLab';
+  // Radical expressions and rational exponents: the Radical Workshop. Decided
+  // here, before the polynomial and exponential rules, which would otherwise
+  // read a `radical` or an `exponent` as theirs.
+  if (radicalWorkshopModeFor(actions)) return 'radicalWorkshop';
   if (q.labDefinition || actions.includes('modelingLab')) return 'modelingLab';
   if (actions.includes('calculateCorrelation')) return 'regressionCalculator';
   if (q.data || q.points && actions.some((a) => ['analyzeData','fitDataModel','predictFromModel'].includes(a))) return 'dataModelingLab';
@@ -2285,6 +2304,28 @@ const compileOne = (q, index, repairs) => {
       if (out.justifySingular == null && asksSingularReasonByDefault(out)) out.justifySingular = true;
       break;
     }
+    case 'radicalWorkshop': {
+      const radical = isObject(q.radical) ? q.radical : {};
+      const power = isObject(q.rationalExponent) ? q.rationalExponent : {};
+      out = copyCommon(q, {
+        type,
+        mode: q.mode || radicalWorkshopModeFor(actions) || 'simplify',
+        index: q.index ?? radical.index,
+        coefficient: q.coefficient ?? radical.coefficient ?? power.coefficient,
+        radicand: q.radicand ?? radical.radicand,
+        assumePositive: q.assumePositive ?? radical.assumePositive,
+        factorStep: q.factorStep ?? radical.factorStep,
+        base: q.base ?? radical.base ?? power.base,
+        power: q.power ?? radical.power,
+        powerPlacement: q.powerPlacement ?? radical.powerPlacement,
+        reduceExponent: q.reduceExponent ?? radical.reduceExponent,
+        numerator: q.numerator ?? power.numerator,
+        denominator: q.denominator ?? power.denominator,
+        radicalForm: q.radicalForm ?? power.radicalForm,
+      });
+      Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
+      break;
+    }
     case 'expressionMeaning': {
       out = copyCommon(q, {
         type,
@@ -2335,7 +2376,7 @@ const compileOne = (q, index, repairs) => {
       const l = q.lineIntent || q.line || {};
       let mode = q.mode || l.mode;
       if (!mode) mode = q.givenPoints || l.givenPoints ? 'throughPoints' : q.point || l.point ? 'pointSlope' : q.standardForm || l.standard ? 'standardForm' : q.orientation || l.orientation ? 'verticalHorizontal' : 'slopeIntercept';
-      out = copyCommon(q, { type, mode, line: q.line || (mode === 'slopeIntercept' ? { m: q.m ?? l.m, b: q.b ?? l.b } : undefined), factored: q.factored || l.factored, givenPoints: q.givenPoints || l.givenPoints, point: q.point || l.point, slope: q.slope ?? l.slope, standard: q.standardForm || l.standard, orientation: q.orientation || l.orientation, value: q.value ?? l.value, constructionPolicy: q.constructionPolicy || l.constructionPolicy, graphBounds: q.graphBounds || l.graphBounds, snapStep: q.snapStep ?? l.snapStep, tolerance: q.tolerance ?? l.tolerance, referenceLine: q.referenceLine || l.referenceLine });
+      out = copyCommon(q, { type, mode, line: q.line || (mode === 'slopeIntercept' ? { m: q.m ?? l.m, b: q.b ?? l.b } : undefined), factored: q.factored || l.factored, givenPoints: q.givenPoints || l.givenPoints, point: q.point || l.point, slope: q.slope ?? l.slope, standard: q.standardForm || l.standard, orientation: q.orientation || l.orientation, value: q.value ?? l.value, constructionPolicy: q.constructionPolicy || l.constructionPolicy, graphBounds: q.graphBounds || l.graphBounds, snapStep: q.snapStep ?? l.snapStep, tolerance: q.tolerance ?? l.tolerance, referenceLine: q.referenceLine || l.referenceLine, lineReadout: q.lineReadout ?? l.lineReadout });
       break;
     }
     case 'stepAlgebra2':
@@ -2472,4 +2513,5 @@ export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
   'exponentialLogBridge','solveExponential','solveLogarithmic','analyzeTransformations','constructLine','modelingLab',
   'proveConstantRate','interpretExpressionMeaning','connectLinearRepresentations',
   'locateMatrixElements','operateOnMatrices','writeMatrixEquation','solveMatrixEquation','completeSingularSystem',
+  'simplifyRadical','radicalToExponent','exponentToRadical',
 ]);

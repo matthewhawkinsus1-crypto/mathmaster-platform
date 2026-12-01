@@ -23,6 +23,8 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
   { id: 'signSolutionAnalyzer-radicalSolve', type: 'signSolutionAnalyzer', mode: 'radicalSolve', radicalEquation: { variable: 'm', index: 6, coefficient: 7, radicand: { m: 5, b: 4 }, outside: -4, rhs: { m: 0, b: 10 } } },
   { id: 'sequenceExplorer-fullBridge', type: 'sequenceExplorer', mode: 'fullBridge', sequence: { kind: 'arithmetic', first: 3, difference: 2 }, displayCount: 5, targetN: 8 },
   { id: 'matrixLab-operate', type: 'matrixLab', mode: 'operate', operation: 'subtract', left: 'A', right: 'B', matrices: { A: { rows: [[1, 2], [3, 4]] }, B: { rows: [[0, 1], [1, 0]] } } },
+  { id: 'radicalWorkshop-toExponent', type: 'radicalWorkshop', mode: 'toExponent', index: 4, coefficient: 5, base: 'x', power: 3 },
+  { id: 'radicalWorkshop-toRadical', type: 'radicalWorkshop', mode: 'toRadical', coefficient: 7, base: 'm', numerator: 3, denominator: 2 },
   { id: 'matrixLab-completeSystem', type: 'matrixLab', mode: 'completeSystem', targets: [{ id: 'none', classification: 'none' }, { id: 'many', classification: 'many' }], equations: ['5x - 3y + z = -4', 'x + 2y - 3z = 0'] },
   { id: 'transformationsLab-identify', type: 'transformationsLab', mode: 'identify', family: 'exponential', function: { type: 'exponential', a: 2, h: 1, k: -3, base: 2 } },
   { id: 'transformationsLab-match', type: 'transformationsLab', mode: 'match', family: 'quadratic', target: { a: 2, h: -1, k: 3 }, initial: { a: 1, h: 0, k: 0 } },

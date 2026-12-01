@@ -80,6 +80,15 @@ export const SAMPLE_SPECS = {
     variables:['x','y','z'],
     technology:{operations:['inverse','inverseTimes']},
   },
+  // The Radical Workshop's simplify view: factor, then take the root.
+  radicalWorkshop: {
+    questionId:'preview-radical-workshop',
+    mode:'simplify',
+    prompt:'Simplify $3\\sqrt{72x^5y^2}$.',
+    index:2,
+    coefficient:3,
+    radicand:'72x^5y^2',
+  },
 };
 
 export default function MathToolsLab() {

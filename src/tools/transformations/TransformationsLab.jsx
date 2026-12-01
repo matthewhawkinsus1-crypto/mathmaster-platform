@@ -272,12 +272,17 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
    */
   const plotTransformIncomplete = !expectedTransformedPoints.length
     || plottedPoints.length !== expectedTransformedPoints.length;
+  // Identify starts with empty boxes (resolveTransformationsQuestion): its
+  // Check waits until every box holds a number, as the plot waits for its
+  // points, so a blank box is never sent as an answer.
+  const identifyIncomplete = mode === 'identify'
+    && parameterValues.some((value) => String(value ?? '').trim() === '' || !Number.isFinite(Number(value)));
   // One Check for every mode: the shared grader resolves the mode exactly as
   // this chain does (an unrecognised mode is the defining-feature check).
   const primaryAction = mode === 'match'
     ? { id: 'check-transformation', label: 'Check transformation', onAction: check }
     : mode === 'identify'
-      ? { id: 'check-parameters', label: 'Check parameters', onAction: check }
+      ? { id: 'check-parameters', label: 'Check parameters', onAction: check, disabled: identifyIncomplete }
       : mode === 'pointMap'
         ? { id: 'check-mapped-point', label: 'Check mapped point', onAction: check }
         : mode === 'plotTransform'
@@ -343,7 +348,8 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
           <p>Read the transformed graph and recover its <strong>{parameterKeys.join(', ')}</strong> parameters.</p>
           {graph([x => evaluateTransformedFunction(investigationSpec, x)])}
           <div style={{ marginTop: 14 }}>{parameterFields(parameterValues, parameterSetters, parameterKeys)}</div>
-          <button type="button" onClick={check} style={{ ...buttonStyle, marginTop: 12 }}><SubmitText>Check parameters</SubmitText></button>
+          <button type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
+          {identifyIncomplete ? <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Enter a number in every box to check.</p> : null}
         </> : null}
 
         {mode === 'pointMap' ? <>

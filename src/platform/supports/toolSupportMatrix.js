@@ -67,6 +67,8 @@ export const KEYBOARD_OPERABLE = Object.freeze([
   'functionInvestigation', 'stepAlgebra',
   // Typed-response graders. Nothing to point at in the first place.
   'multiAnswer', 'algebra', 'system',
+  // Typed slots only (the Radical Workshop): labelled inputs in reading order.
+  'radicalWorkshop',
 ]);
 
 /** Tools that draw their own mathematics and need their own contrast handling. */
@@ -77,7 +79,7 @@ const CANVAS_TOOLS = Object.freeze([
 ]);
 
 /** Tools where the computation IS the assessed construct often enough to matter. */
-const COMPUTATION_TOOLS = Object.freeze(['stepAlgebra', 'stepAlgebra2', 'polynomialWorkshop', 'complexPlaneLab']);
+const COMPUTATION_TOOLS = Object.freeze(['stepAlgebra', 'stepAlgebra2', 'polynomialWorkshop', 'complexPlaneLab', 'radicalWorkshop']);
 
 const has = (list, id) => list.includes(id);
 

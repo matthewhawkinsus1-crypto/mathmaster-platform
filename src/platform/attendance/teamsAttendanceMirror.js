@@ -104,8 +104,11 @@ const emptyResult = (report) => ({
   notOnRoster: 0,
   unknownCodes: [],
   tardies: 0,
+  tardiesNew: 0,
   tardiesRestored: 0,
   tardiesUndone: 0,
+  // How many marks of each kind were (or, in a preview, would be) recorded.
+  kinds: {},
   tardiesOnForm: 0,
   failed: 0,
 });
@@ -118,16 +121,22 @@ const emptyResult = (report) => ({
  *   recordTardy({ classId, studentId, tapId })         the tracker's recordDisciplineIncident
  *   listIncidents({ classId, dateKey })                the tracker's records for the class that day
  *   voidTardy({ incidentId })                          the tracker's undo
+ *
+ * `dryRun` (the extension's Preview) takes the same path with nothing written:
+ * the counts are what a real run would record, and undo, right now.
  */
 export const mirrorTeamsAttendance = async ({
   report: raw, classRecord, roster = [], sharedWith = [], codes, teacherEmail = '', nowValue = Date.now(),
   // Today as Live Classroom keeps it, so a mark mirrored today is the one it shows.
   todayKey = browserDateKey(nowValue),
   nameOf = () => null,
-  fetchRecords, recordAttendance, recordTardy, listIncidents, voidTardy,
+  fetchRecords, recordAttendance: saveAttendance, recordTardy: saveTardy, listIncidents, voidTardy: undoTardy, dryRun = false,
 } = {}) => {
+  const recordAttendance = dryRun ? async () => true : saveAttendance;
+  const recordTardy = dryRun ? async () => {} : saveTardy;
+  const voidTardy = dryRun ? async () => {} : undoTardy;
   const report = normalizeTeamsAttendanceReport(raw, { todayKey });
-  const result = emptyResult(report);
+  const result = { ...emptyResult(report), ...(dryRun ? { dryRun: true } : {}) };
   if (!report.taken) return result;
   const classId = classRecord.classId;
   const records = list(await fetchRecords({
@@ -151,7 +160,10 @@ export const mirrorTeamsAttendance = async ({
       // eslint-disable-next-line no-await-in-loop
       if (!await recordAttendance(event)) { saved = false; break; }
     }
-    if (saved) result.recorded += 1; else result.failed += 1;
+    if (saved) {
+      result.recorded += 1;
+      result.kinds[entry.kind] = (result.kinds[entry.kind] || 0) + 1;
+    } else result.failed += 1;
   }
 
   if (!plan.tardies.length && !plan.notTardy.length) return result;
@@ -176,7 +188,7 @@ export const mirrorTeamsAttendance = async ({
     try {
       // eslint-disable-next-line no-await-in-loop
       await recordTardy({ classId, studentId, tapId: teamsTardyTapId({ dateKey: report.dateKey, studentId, sequence: newest ? newest.sequence + 1 : 1 }) });
-      if (newest) result.tardiesRestored += 1;
+      if (newest) result.tardiesRestored += 1; else result.tardiesNew += 1;
     } catch {
       result.failed += 1;
     }

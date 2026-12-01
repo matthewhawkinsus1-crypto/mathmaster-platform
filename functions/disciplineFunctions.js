@@ -304,11 +304,46 @@ exports.loadStudentConductEvidence = onCall(async (request) => {
   });
 });
 
+// The principal reports kept per teacher (recordPrincipalReportSent).
+const PRINCIPAL_REPORTS_KEPT = 20;
+
 exports.getDisciplineSettings = onCall(async (request) => {
   await requireTeacher(request);
   const email = callerEmail(request);
   const data = (await getFirestore().collection("disciplineSettings").doc(email).get()).data() || {};
-  return { principalEmail: data.principalEmail || "", principalName: data.principalName || "", teacherName: data.teacherName || "" };
+  return {
+    principalEmail: data.principalEmail || "",
+    principalName: data.principalName || "",
+    teacherName: data.teacherName || "",
+    // The principal reports the teacher marked sent (recordPrincipalReportSent).
+    principalReports: Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [],
+  };
+});
+
+/*
+ * The teacher says the principal report went out (they send it from Outlook;
+ * MathMaster cannot see that). Kept in their own settings, with each student
+ * the report listed and the time of the newest violation it listed for them
+ * (the report may be for an earlier day than today): the Action Center stops
+ * asking about a student until they have a violation after that.
+ * Only the newest few are kept.
+ */
+exports.recordPrincipalReportSent = onCall(async (request) => {
+  await requireTeacher(request);
+  const email = callerEmail(request);
+  const { normalizePrincipalReportStudents } = await disciplineShared();
+  const sentAtMs = Date.now();
+  const students = normalizePrincipalReportStudents(request.data?.students, sentAtMs);
+  if (!students.length) throw new HttpsError("invalid-argument", "The report lists no students.");
+  const db = getFirestore();
+  const ref = db.collection("disciplineSettings").doc(email);
+  const report = { sentAtMs, studentIds: students.map((entry) => entry.studentId), students };
+  await db.runTransaction(async (transaction) => {
+    const stored = (await transaction.get(ref)).data()?.principalReports;
+    const reports = [...(Array.isArray(stored) ? stored : []), report].slice(-PRINCIPAL_REPORTS_KEPT);
+    transaction.set(ref, { principalReports: reports, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  });
+  return report;
 });
 
 exports.saveDisciplineSettings = onCall(async (request) => {

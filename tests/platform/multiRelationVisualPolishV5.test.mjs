@@ -27,7 +27,9 @@ test('Other operations is an inline rail rather than an overlay popup', () => {
 
   assert.match(src, /algebra-other-operations-inline/);
   assert.match(src, /Algebra tools/);
-  assert.match(src, /OTHER_ALGEBRA_OPERATIONS\.map/);
+  // The rail draws the operations this relation can use, read once from the
+  // question as given (never from progress), so it stays stable: otherOperationsFit.js.
+  assert.match(src, /const otherOperations = useMemo\(\(\) => otherOperationsFor\(pristine\), \[pristine\]\);[\s\S]*\{otherOperations\.map\(\(item\) =>/);
   assert.match(src, /These choices stay available from the beginning/);
   assert.doesNotMatch(src, /position: 'absolute'[\s\S]{0,500}algebra-other-operations-menu/);
 });

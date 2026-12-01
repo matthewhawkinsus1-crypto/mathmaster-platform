@@ -10,6 +10,17 @@ const kindLabels = {
   [TEACHER_ACTION_KIND.EXTENSION_RECONCILIATION]: 'Extension / reopen',
   [TEACHER_ACTION_KIND.GRADE_UPLOAD]: 'Grade export / upload',
   [TEACHER_ACTION_KIND.RETEST_RECOVERY]: 'Retest / recovery',
+  [TEACHER_ACTION_KIND.DISCIPLINE_FORM]: 'District violation form',
+  [TEACHER_ACTION_KIND.FAMILY_MESSAGE]: 'Family message',
+  [TEACHER_ACTION_KIND.PRINCIPAL_REPORT]: 'Principal report',
+};
+// Where each row's own workflow is.
+const workflowLabel = (item) => {
+  if (item.sourceType === 'discipline') return 'Open Discipline Tracker';
+  if (item.kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) return 'Open Grade Transfer';
+  if (item.kind === TEACHER_ACTION_KIND.RETURN_FROM_ABSENCE || item.kind === TEACHER_ACTION_KIND.EXTENSION_RECONCILIATION) return 'Open Attendance';
+  if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
+  return 'Open Parent Contacts';
 };
 const button = { padding: '7px 10px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
 const displayActionDate = (value) => {
@@ -23,7 +34,7 @@ const displayActionDate = (value) => {
   return new Date(value).toLocaleDateString();
 };
 
-export default function TeacherActionCenter({ students = [], classes = [], assignments = [], supportEvents = [], parentContacts = [], gradeTransferUnits = [], gradeExportsLoading = false, retestRecoveryActions = [], projectedItems = null, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), onResolveReturnCheckIn, onOpenWorkflow, onOpenCountChange }) {
+export default function TeacherActionCenter({ students = [], classes = [], assignments = [], supportEvents = [], parentContacts = [], gradeTransferUnits = [], gradeExportsLoading = false, gradeExportsStale = false, retestRecoveryActions = [], projectedItems = null, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), onResolveReturnCheckIn, onOpenWorkflow, onOpenCountChange }) {
   const [classId, setClassId] = useState('');
   const [kind, setKind] = useState('');
   const [status, setStatus] = useState('open');
@@ -54,20 +65,22 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
     <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
     {/* The other rows are here at once; grade exports follow when every
-        student's records and the export history have loaded. */}
-    {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>Checking grade exports…</p>}
+        student's records and the export history have loaded. Reopened, the
+        grade exports from last time show until then (gradeExportsStale). */}
+    {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
       <label style={{ maxWidth: '100%' }}>Class <select style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
       <label style={{ maxWidth: '100%' }}>Action type <select style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label style={{ maxWidth: '100%' }}>Status <select style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
     </div>
-    {!visible.length ? <p>No {status} actions match these filters.</p> : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    {/* Not "none" while grade exports may still add rows to these filters. */}
+    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
       <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
         <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
         <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
         <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
-        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{item.kind === TEACHER_ACTION_KIND.GRADE_UPLOAD ? 'Open Grade Transfer' : item.kind === TEACHER_ACTION_KIND.RETURN_FROM_ABSENCE || item.kind === TEACHER_ACTION_KIND.EXTENSION_RECONCILIATION ? 'Open Attendance' : item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY ? 'Open retest workflow' : 'Open Parent Contacts'}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
       </tr>)}</tbody>
     </table></div>}
   </section>;

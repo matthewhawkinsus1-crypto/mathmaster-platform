@@ -6,6 +6,7 @@
 // what an export of this marking period would.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   describeTeamsSyncState,
@@ -109,7 +110,7 @@ test('Grade Export shows the panel and builds targets exactly as an export of th
   assert.match(rendered, /classes=\{syncClasses\}/);
   assert.match(rendered, /buildTargets=\{buildSyncTargets\}/);
   assert.match(rendered, /ready=\{stateLoaded\}/, 'nothing is sent before the export history loads');
-  const build = region(source, 'const buildSyncTargets = (classId) => buildTeamsSyncTargets({', '});', 'buildSyncTargets');
+  const build = region(source, 'const buildSyncTargets = useCallback((classId) => buildTeamsSyncTargets({', '});', 'buildSyncTargets');
   for (const input of ['students: projectedStudents', 'snapshots', 'practicePasses', 'resolveStudentFinalDeadline', 'teacherEmail', 'isRootAdmin']) {
     assert.ok(build.includes(input), `targets use the export's ${input}`);
   }
@@ -193,4 +194,59 @@ test('the panel removes a lesson only after a second press, and confirms grades 
   assert.match(panel, /disabled=\{isWorking \|\| !removalConfirmationMatches\(typed, item\.confirmCount\)\}[\s\S]*?changeRemoval\(entry, item\.targetKey, 'confirm', item\.confirmCount\)/);
   assert.match(panel, /changeRemoval\(entry, item\.targetKey, 'restore'\)/);
   assert.match(panel, /await setTeamsSyncRemoval\(\{ classId: entry\.classId, targetKey, action, confirmGradeCount \}\)/);
+});
+
+test('a class waiting for its matches says so, and how to unblock it', () => {
+  const state = {
+    sections: [{ sectionRef: '15041/02' }], targetCount: 30, targetsPublishedAt: minutesAgo(5),
+    lastStep: { at: minutesAgo(2), status: 'needsMatching', unknownColumns: 20, exceptionCount: 0, unreadSections: [] },
+  };
+  const status = describeTeamsSyncState(state, { now: NOW });
+  assert.equal(status.headline, 'Match lessons to your TEAMS assignments first');
+  assert.equal(status.tone, 'warning');
+  assert.match(status.details.at(-1), /TEAMS already has 20 assignments the sync did not make/);
+  assert.match(status.details.at(-1), /Match lessons to assignments already in TEAMS/);
+});
+
+test('the TEAMS gradebook opens in its own chunk, only when opened, and a choice reloads the class', () => {
+  const panel = executableSource(componentSource('src/components/teacher/TeamsSyncPanel.jsx'));
+  assert.match(panel, /const TeamsGradebookMirror = lazy\(\(\) => import\('\.\/TeamsGradebookMirror\.jsx'\)\);/, 'not in the panel\'s own chunk');
+  const mirror = region(panel, 'data-teams-sync-mirror', 'data-teams-sync-matches', 'the gradebook section');
+  assert.match(mirror, /\{mirrorOpen\[entry\.classId\] && \(\s*<Suspense/);
+  assert.match(mirror, /onSaved=\{\(\) => load\(entry\.classId\)\}/);
+  // The mirror never writes to TEAMS or starts a sync: it reads, and saves a choice.
+  const screen = executableSource(componentSource('src/components/teacher/TeamsGradebookMirror.jsx'));
+  assert.match(screen, /setTeamsSyncSelection\(\{ classId, \.\.\.next \}\)/);
+  assert.doesNotMatch(screen, /teamsSyncStep|previewTeamsSync|publishTeamsSyncTargets/);
+});
+
+test('the extension never says the class matches after a sync of chosen lessons', () => {
+  const source = executableSource(readFileSync(new URL('../../extensions/teams-sync/panel.js', import.meta.url), 'utf8'));
+  const headline = region(source, 'const doneHeadline = (response) => {', 'const showResult', 'the headline');
+  assert.match(headline, /if \(response\.chosen === undefined \|\| response\.chosen === null\) return 'Sync finished: TEAMS matches MathMaster for this class\.';/);
+  assert.match(source, /done: doneHeadline\(response\),/);
+});
+
+test('matching is built only when opened, saves every lesson section, and waits for every section to be read and each assignment to be used once', () => {
+  const panel = executableSource(componentSource('src/components/teacher/TeamsSyncPanel.jsx'));
+  const matching = region(panel, 'data-teams-sync-matches', 'data-teams-sync-removals', 'the matching section');
+  // Built from the class's own targets and what the server kept, only while open.
+  assert.match(matching, /\{matchOpen\[entry\.classId\] && \(\(\) => \{\s*const table = teamsMatchTable\(\{\s*targets: buildTargets\(entry\.classId\) \|\| \[\],\s*sections: state\.sections,\s*teamsColumns: state\.teamsColumns,\s*matches: state\.matches,\s*columnMap: state\.columnMap,\s*reviewed: Boolean\(state\.matchesReviewedAt\),/);
+  // Save is not offered until every linked section was read and no assignment is chosen twice.
+  assert.match(matching, /disabled=\{isWorking \|\| unread\.length > 0 \|\| conflicts\.length > 0\}[\s\S]*?onClick=\{\(\) => saveMatches\(entry, table, choices\)\}/);
+  // A lesson the sync already writes is shown, not offered.
+  assert.match(matching, /\{row\.synced \? \(/);
+  const save = region(panel, 'const saveMatches = async', 'return (', 'saveMatches');
+  assert.match(save, /const matches = teamsMatchPayload\(table, choices\);\s*const saved = await setTeamsSyncMatches\(\{ classId: entry\.classId, matches \}\);\s*await load\(entry\.classId\);/);
+});
+
+test('the open gradebook mirror counts a grade changed in MathMaster without a Refresh', () => {
+  const mirror = executableSource(readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8'));
+  assert.match(mirror, /const targets = useMemo\(\(\) => buildTargets\(classId\) \|\| \[\], \[loaded, classId, buildTargets\]\)/);
+  // ...which works only while buildTargets changes exactly when its inputs do.
+  const center = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
+  const build = region(center, 'const buildSyncTargets = useCallback(', ']);', 'the target builder');
+  for (const input of ['classes', 'assignments', 'projectedStudents', 'snapshots', 'practicePasses', 'resolveStudentFinalDeadline', 'gradingPeriodSettings']) {
+    assert.match(build.slice(build.lastIndexOf('[')), new RegExp(`\\b${input}\\b`), `${input} changes the targets`);
+  }
 });

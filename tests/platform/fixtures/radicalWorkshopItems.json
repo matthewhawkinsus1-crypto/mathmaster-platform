@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Radical Workshop — example items",
+    "courseId": "algebra2",
+    "folder": "Algebra II/Radicals & Rational Exponents",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork",
+    "essentialQuestion": "When are two ways of writing a radical the same number, and which one is simplest?",
+    "teacherNotes": "Example items for the Radical Workshop (docs/platform/RADICAL_EXPRESSIONS_TOOL.md). They show every field an author writes for slice 1: simplifying square and cube roots with numeric and monomial radicands, and converting between radicals and rational exponents. The platform derives every answer; nothing about the answer is authored. Not a lesson: tests compile it through the teacher import chain and the browser driver plays it."
+  },
+  "variantPolicy": {
+    "mode": "shared",
+    "sectionModes": { "classwork": "shared", "practice": "shared", "dol": "shared" }
+  },
+  "sections": [
+    {
+      "id": "classwork",
+      "role": "classwork",
+      "title": "Classwork — Simplify and rewrite",
+      "recommendedMinutes": 20,
+      "questions": [
+        {
+          "questionId": "rw-cw-1",
+          "standard": "A2.7G",
+          "studentActions": ["simplifyRadical"],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Simplify $\\sqrt{72}$.",
+          "radical": { "index": 2, "radicand": "72" },
+          "hints": ["Look for the largest perfect square that divides the number."]
+        },
+        {
+          "questionId": "rw-cw-2",
+          "standard": "A2.7G",
+          "studentActions": ["simplifyRadical"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $3\\sqrt{72x^5y^2}$.",
+          "radical": { "index": 2, "coefficient": 3, "radicand": "72x^5y^2" },
+          "hints": ["Simplify the number and each variable on its own, then put the pieces together."]
+        },
+        {
+          "questionId": "rw-cw-3",
+          "standard": "A2.7G",
+          "studentActions": ["simplifyRadical"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt[3]{-54x^4}$.",
+          "radical": { "index": 3, "radicand": "-54x^4" },
+          "hints": ["A cube root of a negative number is negative."]
+        },
+        {
+          "questionId": "rw-cw-4",
+          "standard": "A2.7G",
+          "studentActions": ["radicalToExponent"],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Write $5\\sqrt[4]{x^3}$ with a rational exponent.",
+          "radical": { "index": 4, "coefficient": 5, "base": "x", "power": 3 },
+          "hints": ["The number in front is not under the root."]
+        },
+        {
+          "questionId": "rw-cw-5",
+          "standard": "A2.7G",
+          "studentActions": ["exponentToRadical"],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Write $x^{2/3}$ as a radical.",
+          "rationalExponent": { "base": "x", "numerator": 2, "denominator": 3 },
+          "hints": ["One part of the fraction names the root, the other the power."]
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "role": "practice",
+      "title": "Practice — Simplest form",
+      "recommendedMinutes": 15,
+      "questions": [
+        {
+          "questionId": "rw-pr-1",
+          "standard": "A2.7G",
+          "studentActions": ["simplifyRadical"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt{50a^3b^6}$. Assume every variable is positive.",
+          "radical": { "index": 2, "radicand": "50a^3b^6" },
+          "assumePositive": true
+        },
+        {
+          "questionId": "rw-pr-2",
+          "standard": "A2.7G",
+          "studentActions": ["radicalToExponent"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Write $\\sqrt[6]{y^4}$ with a rational exponent in lowest terms.",
+          "radical": { "index": 6, "base": "y", "power": 4 }
+        },
+        {
+          "questionId": "rw-pr-3",
+          "standard": "A2.7G",
+          "studentActions": ["exponentToRadical"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Write $7m^{3/2}$ as a radical, with the power on the root: $(\\sqrt{\\;})^{n}$.",
+          "rationalExponent": { "coefficient": 7, "base": "m", "numerator": 3, "denominator": 2 },
+          "radicalForm": "outside"
+        }
+      ]
+    },
+    {
+      "id": "dol",
+      "role": "dol",
+      "title": "DOL — Exit ticket",
+      "recommendedMinutes": 5,
+      "questions": [
+        {
+          "questionId": "rw-dol-1",
+          "standard": "A2.7G",
+          "studentActions": ["simplifyRadical"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt{48n^2}$.",
+          "radical": { "index": 2, "radicand": "48n^2" },
+          "factorStep": false
+        },
+        {
+          "questionId": "rw-dol-2",
+          "standard": "A2.7G",
+          "studentActions": ["radicalToExponent"],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Write $\\sqrt[3]{w^2}$ with a rational exponent.",
+          "radical": { "index": 3, "base": "w", "power": 2 }
+        }
+      ]
+    }
+  ]
+}

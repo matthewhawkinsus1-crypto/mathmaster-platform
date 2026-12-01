@@ -26,6 +26,8 @@ import {
   describeOperationToken,
   describePlacedOperation,
   expressionsEquivalent,
+  finalFormIssue,
+  finalFormIssueMessage,
   latexToExpression,
   parseEquationInput,
   parseOperationOperand,
@@ -37,6 +39,7 @@ import { boardTerms, committedCancellationModel, equationIsSolved, simplifyParts
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
 import { typedSideReadable, unreadableSidesMessage } from './platform/algebra/typedSide.js';
+import { simplificationSlipMessage } from './platform/algebra/simplificationSlipMessage.js';
 import {
   chooseSimplifyPart,
   openSimplify,
@@ -1169,6 +1172,10 @@ export default function StepByStepAlgebra({
           : resolveEquationAfterMove(move, supportLevel, resolvedCrossedSides);
       // Through the cache, so the render that shows this equation does not ask again.
       const nextSolved = equationIsSolved(nextEquation);
+      // Isolated but not yet in the final form the step requires (x = −50/8):
+      // say what is left instead of "Move applied", which reads as if the
+      // student should keep operating on a finished-looking equation.
+      const nextFinalFormIssue = nextSolved ? null : finalFormIssue(nextEquation);
 
       // Persist the equation the student actually sees. A refresh should never
       // silently replace their intentionally-unsimplified work with the engine's
@@ -1226,15 +1233,19 @@ export default function StepByStepAlgebra({
           tone: 'neutral',
           text: nextSolved
             ? 'The variable is isolated. Record your answer when you are ready.'
-            : 'Move applied. Continue from the equation shown.',
+            : nextFinalFormIssue
+              ? finalFormIssueMessage(nextFinalFormIssue)
+              : 'Move applied. Continue from the equation shown.',
         });
         return;
       }
       setMessage({
-        tone: nextSolved ? 'success' : move.productive ? 'success' : 'growth',
+        tone: nextSolved ? 'success' : nextFinalFormIssue ? 'growth' : move.productive ? 'success' : 'growth',
         text: nextSolved
           ? (equation.objective?.requireSimplifiedFinalForm ? 'The requested variable is isolated in simplified final form.' : 'The requested variable is isolated. The equation is solved; further simplification is optional.')
-          : resolution === 'keep'
+          : nextFinalFormIssue
+            ? finalFormIssueMessage(nextFinalFormIssue)
+            : resolution === 'keep'
             ? 'Balanced move kept as written. Continue solving from this equivalent equation.'
             : move.productive
               ? 'Balanced step complete. Continue from the equation shown.'
@@ -1888,17 +1899,19 @@ export default function StepByStepAlgebra({
     }
     const incorrect = targets.filter((target) => !expressionsEquivalent(simplificationAnswers[target.side], target.simplifiedExpression, equation.variable));
     if (incorrect.length) {
-      // TL41 (confirmed as built): this box names the side to revise, never a
-      // likely slip. It holds the arithmetic a move leaves on a side (15/3
-      // after dividing 3x = 15 by 3), usually the answer itself, so naming the
-      // slip would give the answer away. Simplify's whole-side route names one
-      // slip where that cannot happen (regionRewriteSlip).
+      // TL41 (confirmed as built): this box names what was being simplified,
+      // never a likely slip or the simpler form. It holds the arithmetic a move
+      // leaves on a side (15/3 after dividing 3x = 15 by 3), usually the answer
+      // itself, so naming the slip would give the answer away. The message
+      // names the expression already on the board ("That is not equal to
+      // 7 + 12.", simplificationSlipMessage.js). Simplify's whole-side route
+      // names one slip where that cannot happen (regionRewriteSlip).
       triggerShake();
       // An intermediate simplification is checked before it is committed, so a
       // wrong one is a slip to revise, not an answer: never a try (decision
       // D1). Levels that record slips keep one for the teacher.
       if (supportPolicy.recordsSlips && !embedded) await saveStep({ move: pendingMove, action: STEP_ACTIONS.REJECTED_MOVE });
-      setMessage({ tone: 'growth', text: `The balanced move remains available. Revise the ${incorrect.map((target) => target.label.toLowerCase()).join(' and ')} expression; equivalent algebraic forms are accepted.` });
+      setMessage({ tone: 'growth', text: simplificationSlipMessage(incorrect) });
       return;
     }
     const cancellationsComplete = pendingMove.requiredCancellationSides.every((side) => crossedSides.includes(side));
@@ -2308,11 +2321,15 @@ export default function StepByStepAlgebra({
     if (!publishHints || !strategicHint) return undefined;
     return publishHints([{ text: strategicHint, standing: true }]);
   }, [publishHints, strategicHint]);
+  // An isolated variable whose side is not yet the final form this step
+  // requires (finalFormIssue): what the board says in place of the idle rail.
+  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
   // Placed after the last hook, so hook order stays identical whether or not
   // the blueprint parsed, and before anything below reads the equation. A
   // student can't repair the JSON, so this states what happened and points at
   // the person who can.
   if (!equation) return <UnreadableEquationPanel parseError={parseError} teacherView={teacherView} />;
+  const finalFormProblemText = finalFormIssueMessage(finalFormProblem);
   const inlineToolActive = Boolean(
     (inlineExpressionTools && (distributionState || simplifyTool)) || structureTool,
   );
@@ -3224,7 +3241,13 @@ export default function StepByStepAlgebra({
         </div>
       )}
 
-      {!armedTile && !pendingMove && !inlineToolActive && <div className="algebra-operation-idle-hint">Choose an operation. The value field will activate automatically.</div>}
+      {!armedTile && !pendingMove && !inlineToolActive && (finalFormProblem
+        // The variable stands alone but the step requires final form: the
+        // rail waiting for an operation would leave the student stuck with
+        // work that looks finished. Name what is left (said once: the line
+        // under the board may already be saying it).
+        ? (message?.text === finalFormProblemText ? null : <div className="algebra-operation-idle-hint algebra-final-form-issue" role="status" data-final-form-issue={finalFormProblem.kind}>{finalFormProblemText}</div>)
+        : <div className="algebra-operation-idle-hint">Choose an operation. The value field will activate automatically.</div>)}
 
       {pendingMove && pendingMove.simplificationTargets?.length > 0
         && pendingMove.requiredCancellationSides.every((side) => crossedSides.includes(side)) && (

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import ToolShell, { Panel, ResultPill, ToolGrid, TaskCard, HintPanel, controlStep } from '../shared/ToolShell';
@@ -39,6 +39,9 @@ import { useHostSubmitLabel, useMethodWithheld, useRevealAnswers, useSubmitLabel
 // Every number box of the lab is an <input type="number">, which holds a number
 // or text that reads as one; other text drew NaN into the line it describes.
 const normalizeNumberBox = draftNormalizer(s.numberBox());
+// Said beside "Run linear regression" until the student has moved the line.
+const ESTIMATE_FIRST = 'Move the slope or the intercept first to make your own estimate.';
+
 const normalizeRegressionEstimate = draftNormalizer(s.nullable(s.record({ m: s.required(s.cell()), b: s.required(s.cell()) })));
 
 const Field = ({ label, children }) => (
@@ -202,6 +205,14 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
   // The student's own estimate, kept beside the regression line it is compared
   // with once running regression makes that line their model.
   const [regressionEstimate, setRegressionEstimate] = usePersistentToolState('regressionEstimate', null, { normalize: normalizeRegressionEstimate });
+  // FIT BY HAND FIRST. A line-fit question that offers regression asks for an
+  // estimate before it ("After making your estimate, run linear regression"),
+  // and the lab ran regression on the untouched starting line, so the estimate
+  // could be skipped. Regression now waits for one move of the slope or the
+  // intercept. Only the button waits: what is graded is unchanged.
+  const estimateMoved = Number(m) !== Number(startingLine.m) || Number(b) !== Number(startingLine.b);
+  const regressionWaitsForEstimate = lineFitRegressionTechnology && !regressionTechnologyRun && !estimateMoved;
+  const regressionGateId = useId();
   // Neutral defaults are deliberate. Initialising these fields from the
   // regression result would put most of the answer in the boxes before the
   // student used technology to calculate it.
@@ -477,9 +488,14 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
                         <div>
                           <strong style={{ color:'var(--mm-primary-text)' }}>Regression technology</strong>
                           <div style={{ marginTop:3, color:'var(--mm-text-muted)', fontSize:'calc(12 * var(--mm-px))' }}>After making your estimate, run linear regression on the full data set. Its line becomes your model.</div>
+                          {regressionWaitsForEstimate ? (
+                            <div id={regressionGateId} data-line-fit-estimate-first="true" style={{ marginTop:4, color:'var(--mm-text)', fontSize:'calc(12 * var(--mm-px))', fontWeight:600 }}>{ESTIMATE_FIRST}</div>
+                          ) : null}
                         </div>
                         <button
                           type="button"
+                          disabled={regressionWaitsForEstimate}
+                          aria-describedby={regressionWaitsForEstimate ? regressionGateId : undefined}
                           // RUNNING REGRESSION IS USING IT. The result used to
                           // sit beside a separate "Use regression model" button,
                           // so a student who ran regression and predicted from
@@ -494,7 +510,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
                             setRegressionTechnologyRun(true);
                             clearFeedback();
                           }}
-                          style={{ minHeight:42, border:'1px solid #174ea6', borderRadius:9, background:'#174ea6', color:'#fff', padding:'8px 12px', fontWeight:850 }}
+                          style={{ minHeight:42, border:'1px solid #174ea6', borderRadius:9, background:'#174ea6', color:'#fff', padding:'8px 12px', fontWeight:850, opacity: regressionWaitsForEstimate ? 0.55 : 1, cursor: regressionWaitsForEstimate ? 'not-allowed' : 'pointer' }}
                         >
                           Run linear regression
                         </button>

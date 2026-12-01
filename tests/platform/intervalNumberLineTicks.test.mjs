@@ -16,7 +16,7 @@ test('an authored step that misses the nice ticks becomes the ticks', () => {
   assert.deepEqual(intervalTickSteps(240, 12), { major: 24, minor: 12 });
 });
 
-test('integers on −10..10: still labelled at 5s, with a tick at every integer instead of at 2.5, which no click reaches', () => {
+test('an authored −10..10 (no plain-window label step): still labelled at 5s, with a tick at every integer instead of at 2.5, which no click reaches', () => {
   assert.deepEqual(intervalTickSteps(20, 1), { major: 5, minor: 1 });
 });
 
@@ -29,7 +29,8 @@ test('a step that already falls on the ticks, no step, or a very fine step keeps
 
 test('the line reads its tick steps from intervalTickSteps and says how a click moves', () => {
   const view = readFileSync(new URL('../../src/tools/intervalNumberLine/IntervalNumberLine.jsx', import.meta.url), 'utf8');
-  assert.match(view, /intervalTickSteps\(span, Number\.isFinite\(authoredStep\) && authoredStep > 0 \? authoredStep : null\)/);
+  // The authored step, and the step a plain window was chosen by (intervalViewport.js).
+  assert.match(view, /intervalTickSteps\(span, Number\.isFinite\(authoredStep\) && authoredStep > 0 \? authoredStep : null, viewport\.labelStep\)/);
   assert.doesNotMatch(view, /Click\/drag snap/);
 });
 

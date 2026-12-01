@@ -22,6 +22,7 @@ import intervalNumberLine from './tools/intervalNumberLine.mjs';
 import inverseCompositionLab from './tools/inverseCompositionLab.mjs';
 import linearTableWorkbench from './tools/linearTableWorkbench.mjs';
 import matrixLab from './tools/matrixLab.mjs';
+import radicalWorkshop from './tools/radicalWorkshop.mjs';
 import openSortBoard from './tools/openSortBoard.mjs';
 import parabolaGeometryLab from './tools/parabolaGeometryLab.mjs';
 import polynomialWorkshop from './tools/polynomialWorkshop.mjs';
@@ -71,6 +72,7 @@ export const REGISTRY_TOOL_GRADERS = Object.freeze({
   inverseCompositionLab,
   linearTableWorkbench,
   matrixLab,
+  radicalWorkshop,
   openSortBoard,
   parabolaGeometryLab,
   polynomialWorkshop,

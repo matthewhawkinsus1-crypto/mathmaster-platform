@@ -309,7 +309,7 @@ test('D9: Grades spells the exit ticket out on one row\'s breakdown, the first i
   assert.match(grades, /spellExitTicket=\{entry\.assignmentId === exitTicketSpelledOutOn\}/);
   assert.match(grades, /<GradeSectionBreakdown [^>]*spellExitTicket=\{spellExitTicket\} \/>/);
   // Rows default to the short word; only the chosen one spells it out.
-  assert.match(grades, /function GradeRow\(\{[^)]*spellExitTicket = false \}\)/);
+  assert.match(grades, /function GradeRow\(\{[^)]*\bspellExitTicket = false[,\s]/);
 });
 
 /* ---- D9 on Home: spelled out once ----------------------------------------- */

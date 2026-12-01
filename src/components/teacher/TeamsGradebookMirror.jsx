@@ -1,0 +1,211 @@
+import { useEffect, useMemo, useState } from 'react';
+import { buildTeamsMirrorView, mirrorCellText, selectionToSave } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import { getTeamsSyncMirror, setTeamsSyncSelection } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+
+/*
+ * THE TEAMS GRADEBOOK MIRROR, inside one class of Grade Export's "Automatic
+ * TEAMS sync" (owner 2026-11-30): each lesson's place in TEAMS, what a sync
+ * would send, which lessons to send, and the gradebook as TEAMS has it and as
+ * a sync would leave it.
+ *
+ * It shows the last reading (a Preview or a sync in the extension). It never
+ * touches TEAMS: choosing lessons only changes what the next sync sends. It
+ * loads when opened, and is its own chunk (TeamsSyncPanel lazy-loads it).
+ */
+const GRID_MODES = [
+  { id: 'after', label: 'After a sync' },
+  { id: 'teams', label: 'In TEAMS now' },
+  { id: 'changes', label: 'Changes only' },
+];
+
+// The words stay beside their box on a phone, and wrap there.
+const labelStyle = { gap: 6, flexWrap: 'nowrap' };
+const cellStyle = { padding: '4px 8px', borderBottom: '1px solid var(--mm-tint-border)', textAlign: 'center', whiteSpace: 'nowrap' };
+const stickyStyle = { ...cellStyle, position: 'sticky', left: 0, background: 'var(--mm-surface)', textAlign: 'left', zIndex: 1, whiteSpace: 'normal', minWidth: 120 };
+const markTone = { new: 'var(--mm-success-text)', change: 'var(--mm-warning-text)', clear: 'var(--mm-warning-text)', kept: 'var(--mm-accent-text)', blocked: 'var(--mm-error-text)' };
+
+export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, onSaved = () => {} }) {
+  const [loaded, setLoaded] = useState(null);
+  const [error, setError] = useState('');
+  const [mode, setMode] = useState('all');
+  const [checked, setChecked] = useState(() => new Set());
+  const [grid, setGrid] = useState('after');
+  const [onlyChanges, setOnlyChanges] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState(null);
+
+  const load = async ({ keepChoice = false } = {}) => {
+    try {
+      const value = await getTeamsSyncMirror({ classId });
+      setLoaded(value);
+      if (!keepChoice) {
+        setMode(value.selection?.mode === 'chosen' ? 'chosen' : 'all');
+        setChecked(new Set(value.selection?.targetKeys || []));
+      }
+      setError('');
+    } catch (failure) {
+      setError(`The TEAMS gradebook could not load: ${failure.message}`);
+    }
+  };
+  // Opening it reads it once; Refresh reads it again after a Preview or a sync.
+  useEffect(() => { load(); }, [classId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // TEAMS is as last read; MathMaster is as it is now, so a grade changed while
+  // this is open is counted at once (buildTargets changes with its inputs).
+  const targets = useMemo(() => buildTargets(classId) || [], [loaded, classId, buildTargets]);
+  const selection = selectionToSave({ mode, checked });
+  const view = useMemo(
+    () => (loaded ? buildTeamsMirrorView({ sections: loaded.sections, selection, targets, labelFor }) : null),
+    [loaded, mode, checked, targets], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  if (error && !loaded) return <div role="alert" className="tw-notice" data-tone="danger">{error}</div>;
+  if (!loaded || !view) return <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>;
+
+  const toggle = (targetKey) => setChecked((current) => {
+    const next = new Set(current);
+    if (next.has(targetKey)) next.delete(targetKey); else next.add(targetKey);
+    return next;
+  });
+  const saved = loaded.selection || { mode: 'all', targetKeys: [] };
+  const unsaved = saved.mode !== selection.mode || [...(saved.targetKeys || [])].sort().join('|') !== [...selection.targetKeys].sort().join('|');
+  const save = async (next = selection) => {
+    setSaving(true);
+    try {
+      const result = await setTeamsSyncSelection({ classId, ...next });
+      setLoaded((current) => ({ ...current, selection: result.selection }));
+      setNotice({ tone: 'success', text: result.selection.mode === 'chosen'
+        ? `Saved. The next sync sends only the ${result.selection.targetKeys.length} lesson${result.selection.targetKeys.length === 1 ? '' : 's'} you checked. Press Sync in the extension to send ${result.selection.targetKeys.length === 1 ? 'it' : 'them'}.`
+        : 'Saved. The next sync sends every lesson.' });
+      onSaved();
+    } catch (failure) {
+      setNotice({ tone: 'danger', text: failure.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+  const lessons = view.lessons.filter((lesson) => lesson.current || lesson.inTeams);
+  // A saved choice may name a lesson no longer in this marking period: it is
+  // kept, and not counted among the lessons listed here.
+  const listed = lessons.filter((lesson) => lesson.current);
+  const checkedCount = listed.filter((lesson) => checked.has(lesson.targetKey)).length;
+  const shownLessons = onlyChanges ? lessons.filter((lesson) => ['toSend', 'decide'].includes(lesson.state)) : lessons;
+
+  return (
+    <div className="tw-stack" style={{ gap: 10, marginTop: 6 }} data-teams-gradebook-mirror={classId}>
+      <p className="tw-small tw-muted" style={{ margin: 0 }}>
+        {view.read
+          ? `As TEAMS was read ${relativeTime(view.readAt)}. Press Preview (or Sync) in the extension to read it again.`
+          : 'TEAMS has not been read for this class yet. Press Preview in the MathMaster TEAMS extension; it changes nothing in TEAMS.'}
+        {view.changedSince > 0 && ` ${view.changedSince} grade${view.changedSince === 1 ? ' has' : 's have'} changed in MathMaster since, so a Preview will show ${view.changedSince === 1 ? 'it' : 'them'}.`}
+      </p>
+      {view.unreadSections.map((section) => (
+        <div key={section.sectionRef} role="status" className="tw-notice" data-tone="warning">
+          {section.tooLarge ? `TEAMS ${section.sectionRef} has too many grades to show here.` : `TEAMS ${section.sectionRef} has not been read yet.`}
+        </div>
+      ))}
+
+      <fieldset className="tw-stack" style={{ gap: 8, border: '1px solid var(--mm-tint-border)', borderRadius: 8, padding: 10, minWidth: 0 }}>
+        <legend className="tw-small tw-strong">What the sync sends for {className}</legend>
+        <label className="tw-row tw-small" style={labelStyle}>
+          <input type="radio" name={`sync-mode-${classId}`} checked={mode === 'all'} disabled={saving} onChange={() => setMode('all')} />
+          Every lesson
+        </label>
+        <label className="tw-row tw-small" style={labelStyle}>
+          <input type="radio" name={`sync-mode-${classId}`} checked={mode === 'chosen'} disabled={saving} onChange={() => setMode('chosen')} />
+          Only the lessons I check ({checkedCount} of {listed.length})
+        </label>
+        {mode === 'chosen' && (
+          <div className="tw-row" style={{ gap: 6 }}>
+            <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => setChecked(new Set(listed.map((lesson) => lesson.targetKey)))}>Check all</button>
+            <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => setChecked(new Set())}>Check none</button>
+            <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => setChecked(new Set(listed.filter((lesson) => lesson.state === 'toSend').map((lesson) => lesson.targetKey)))}>Check the ones with something to send</button>
+          </div>
+        )}
+        {mode === 'chosen' && checkedCount === 0 && <div className="tw-small" role="status">Nothing is checked, so a sync changes nothing for this class.</div>}
+        <div className="tw-row" style={{ gap: 6 }}>
+          <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={saving || !unsaved} onClick={() => save()}>{saving ? 'Saving…' : 'Save what to sync'}</button>
+          <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => load({ keepChoice: unsaved })}>Refresh</button>
+        </div>
+        {error && <div role="alert" className="tw-notice" data-tone="danger">{error}</div>}
+        <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone}>{notice?.text}</div>
+      </fieldset>
+
+      <label className="tw-row tw-small" style={labelStyle}>
+        <input type="checkbox" checked={onlyChanges} onChange={(event) => setOnlyChanges(event.target.checked)} />
+        Show only lessons with something to send or to decide
+      </label>
+      <ul className="tw-small" aria-label={`TEAMS sync state by lesson for ${className}`} style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
+        {shownLessons.map((lesson) => (
+          <li key={lesson.targetKey} data-teams-mirror-lesson={lesson.targetKey} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+            {mode === 'chosen' && lesson.current && (
+              <input type="checkbox" aria-label={`Sync ${lesson.name}`} checked={checked.has(lesson.targetKey)} disabled={saving} onChange={() => toggle(lesson.targetKey)} />
+            )}
+            <span className="tw-strong" style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>{lesson.name}</span>
+            <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
+            {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
+            {mode === 'chosen' && lesson.current && !lesson.removal && (
+              <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => { setMode('chosen'); setChecked(new Set([lesson.targetKey])); save({ mode: 'chosen', targetKeys: [lesson.targetKey] }); }}>Sync only this</button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {shownLessons.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>{onlyChanges ? 'Nothing to send or to decide.' : 'No lessons in this marking period.'}</p>}
+
+      {view.unrouted.length > 0 && (
+        <div className="tw-notice tw-small" data-tone="warning" data-teams-mirror-unrouted>
+          <div className="tw-strong">Not in one linked TEAMS section, so these grades cannot be sent:</div>
+          <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+            {view.unrouted.map((row) => (
+              <li key={row.sis} style={{ overflowWrap: 'anywhere' }}>{row.label}: {row.lessons} lesson{row.lessons === 1 ? '' : 's'}. {row.detail}.</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {view.grids.length > 0 && (
+        <div className="tw-row" role="group" aria-label="What the grades below show" style={{ gap: 6 }}>
+          {GRID_MODES.map((option) => (
+            <button key={option.id} type="button" className={`tw-btn tw-btn--sm${grid === option.id ? ' tw-btn--primary' : ''}`} aria-pressed={grid === option.id} onClick={() => setGrid(option.id)}>{option.label}</button>
+          ))}
+        </div>
+      )}
+      {view.grids.map((section) => (
+        <div key={section.sectionRef} className="tw-stack" style={{ gap: 4, minWidth: 0 }}>
+          <span className="tw-small tw-strong">TEAMS {section.sectionRef}</span>
+          <div tabIndex={0} role="region" aria-label={`TEAMS ${section.sectionRef} gradebook for ${className}`} style={{ overflowX: 'auto', maxWidth: '100%', border: '1px solid var(--mm-tint-border)', borderRadius: 8 }}>
+            <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 'calc(13 * var(--mm-px))' }}>
+              <caption className="tw-sr-only">Grades by student and lesson. Each cell says what TEAMS has or will have.</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ ...stickyStyle, zIndex: 2 }}>Student</th>
+                  {section.columns.map((column) => (
+                    <th key={column.targetKey} scope="col" style={{ ...cellStyle, maxWidth: 120, whiteSpace: 'normal' }} title={column.inTeams ? `In TEAMS as ${column.teamsName}${column.own ? ' (your own)' : ''}` : 'Not in TEAMS'}>
+                      {column.name}{column.inTeams ? '' : ' (not in TEAMS)'}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {section.rows.map((row) => (
+                  <tr key={row.sis}>
+                    <th scope="row" style={stickyStyle}>{row.label}</th>
+                    {row.cells.map((cell, index) => (
+                      <td key={section.columns[index].targetKey} style={cellStyle} title={cell ? cell.words : ''}>
+                        {mirrorCellText(cell, grid) || (grid === 'changes' ? '' : '—')}
+                        {cell && grid !== 'teams' && cell.mark !== 'ok' && (grid !== 'changes' || mirrorCellText(cell, 'changes')) && (
+                          <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: markTone[cell.mark] || 'var(--mm-text-muted)' }}>{cell.mark}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

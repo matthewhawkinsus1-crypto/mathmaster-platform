@@ -109,9 +109,10 @@ test('after the period ends, each student gets one response with every category 
   assert.deepEqual(summary.waiting.map((entry) => [entry.key, entry.dueAtMs]), [['alg1-p1|2026-11-30|u-ada', at('09:40')], ['alg1-p1|2026-11-30|u-ben', at('09:40')]]);
   // 9:41: sent.
   summary = await run(db, forms, at('09:41'));
+  // Every question the district form requires: ID, first name, last name, class period, categories.
   assert.deepEqual(forms.posts.map((post) => post.body), [
-    'entry.53561676=1500101&entry.1778257346=Ada+Lovelace&entry.420745546=Tardy&entry.420745546=ID+Violation&fvv=1&pageHistory=0',
-    'entry.53561676=1500102&entry.1778257346=Ben+Ortiz&entry.420745546=Electronic+Device+Collected&fvv=1&pageHistory=0',
+    'entry.53561676=1500101&entry.1778257346=Ada&entry.516660125=Lovelace&entry.601474741=1st+period&entry.420745546=Tardy&entry.420745546=ID+Violation&fvv=1&pageHistory=0',
+    'entry.53561676=1500102&entry.1778257346=Ben&entry.516660125=Ortiz&entry.601474741=1st+period&entry.420745546=Electronic+Device+Collected&fvv=1&pageHistory=0',
   ]);
   assert.ok(forms.posts.every((post) => post.url.endsWith('/1FAIpQLSfYSd6Z_xOg2btdwGG3RqzjZnQ0QTE0r2BkYcC77gbIQg2ZAw/formResponse')));
   assert.deepEqual(['t1', 't2', 't3'].map((id) => stateOf(db, id).state), ['submitted', 'submitted', 'submitted']);
@@ -198,7 +199,20 @@ test('a student with no district ID waits, and goes through once one is on file'
   assert.equal(forms.posts.length, 0);
   db.store.get('grades/u-dee').sisStudentId = '1500104';
   await run(db, forms, at('09:51'));
-  assert.match(forms.posts[0].body, /entry\.53561676=1500104&entry\.1778257346=Dee\+Park/);
+  assert.match(forms.posts[0].body, /entry\.53561676=1500104&entry\.1778257346=Dee&entry\.516660125=Park&entry\.601474741=1st\+period/);
+});
+
+test('the form as it was before Last Name and Class Period stops the batch: it is not the form the answers fit', async () => {
+  const before = FORM_PAGE
+    .replace(/\[289368738,"Last Name"[\s\S]*?\[null,"Last Name"\]\],/, '')
+    .replace(/\[127951486,"Class Period"[\s\S]*?\[null,"Class Period"\]\],/, '');
+  assert.ok(!before.includes('"Last Name"') && !before.includes('"Class Period"'), 'the fixture edit took');
+  const db = world({ t1: incident('t1') });
+  const forms = fakeForms({ page: before });
+  const summary = await run(db, forms, at('09:41'));
+  assert.equal(forms.posts.length, 0);
+  assert.deepEqual(summary.formProblems, ['The district form has no "Last Name" question.', 'The district form has no "Class Period" question.']);
+  assert.equal(stateOf(db, 't1').state, 'pending');
 });
 
 test('the scheduled run and Send now at the same moment post each response once', async () => {

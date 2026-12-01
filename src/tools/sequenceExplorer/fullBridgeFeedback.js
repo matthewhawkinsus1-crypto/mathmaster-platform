@@ -65,8 +65,15 @@ export const fullBridgeMissMessage = ({ parts = [], work = {}, spec = {}, target
       ? `Your table is right. Plot each pair (n, ${words.general}) from it as its own point, with n across and ${words.general} up.`
       : `Plot each pair (n, ${words.general}) as its own point, with n across and ${words.general} up.`);
   }
-  if (wrong.has('kind') || wrong.has('change')) {
+  if (wrong.has('kind')) {
     sentences.push('Classify from the table: equal differences make a sequence arithmetic; equal ratios make it geometric.');
+  } else if (wrong.has('change')) {
+    // The family is right (or not asked): the slip is the number, so the
+    // sentence is about the number, never its value (Thanksgiving packet tool
+    // check: a right family was told how to classify).
+    sentences.push(geometric
+      ? 'Check the common ratio: divide a term by the term before it. It is the same for every pair.'
+      : 'Check the common difference: subtract a term from the term after it. It is the same for every pair.');
   }
   const explicitWrong = wrong.has('explicit-rule');
   const recursiveWrong = wrong.has('recursive-first') || wrong.has('recursive-rule');

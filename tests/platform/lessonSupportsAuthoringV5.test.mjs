@@ -149,7 +149,7 @@ const MALFORMED = [
   {
     name: 'an unknown lesson support',
     edit: (s) => { s.lessonSupports.cards = []; },
-    message: 'lessonSupports.cards is not a lesson support. Use referenceCards or examples.',
+    message: 'lessonSupports.cards is not a lesson support. Use referenceCards, examples or lineReadout.',
   },
   {
     name: 'examples that are not a list',

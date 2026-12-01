@@ -13,6 +13,7 @@
  *   - Period 1 has a lesson ready to export that was never exported;
  *   - Period 5 has a student whose account key is not a numeric SIS id.
  */
+import { buildExtensionGrantRecord } from '../../../functions/shared/assignmentPrivacy.mjs';
 import { addRecoveryHoldScenario, addTargetedRecoveryScenario } from './recoveryFixture.js';
 import { addInnerScreensScenario } from './innerScreensFixture.js';
 import { projectGradeTransferUnits } from '../../../src/platform/gradeTransfer/gradeTransferProjection.js';
@@ -748,6 +749,12 @@ const addPrivateControlsScenario = ({ fixture, now, mode, classRecord }) => {
       gradesByAssignment: { ...extendedGrades.gradesByAssignment, 'a-lastweek': answered },
     };
   }
+  // Why 910001 has more time: the staff-only grant the callable writes beside it.
+  fixture[`grades/${PRIVATE_CONTROLS.extended}/attendanceExtensionGrants/g1`] = buildExtensionGrantRecord({
+    studentId: PRIVATE_CONTROLS.extended, classId: classRecord.classId, assignmentId: 'a-lastweek',
+    details: { dateKey: extension.dateKey, meetingsGranted: 2, meetingsRequested: 2, resolved: true, sourceAbsenceDates: [dateKey(now - 8 * DAY), dateKey(now - 6 * DAY)] },
+    lateDueAt: extendedTo, previousCutoffMs: now - 2 * DAY, grantedByEmail: TEACHER_EMAIL, teacherOfRecordEmail: TEACHER_EMAIL, grantedAtMs: extension.grantedAt,
+  });
   fixture[`platformFlags/${OVERRIDE_STORAGE_FLAG}`] = { sharedRetired: mode === 'retired' };
   fixture[`${PLATFORM_MIGRATIONS_COLLECTION}/${OVERRIDE_MIGRATION_ID}`] = {};
   if (mode === 'retired') return;

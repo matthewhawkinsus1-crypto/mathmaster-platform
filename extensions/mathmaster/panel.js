@@ -1,14 +1,18 @@
 // The MathMaster extension's page: TEAMS grades (automatic sync, and each
-// class by hand) and SchoolStatus family messages. Text only: nothing from
-// MathMaster, TEAMS or SchoolStatus is ever put into the page as HTML.
+// class by hand), TEAMS attendance, and SchoolStatus family messages. Text
+// only: nothing from MathMaster, TEAMS or SchoolStatus is ever put into the
+// page as HTML.
 
 import {
   MATHMASTER_URLS, SCHOOLSTATUS_URLS, TEAMS_URLS,
-  callFamilyBridge, callTeamsBridge, familyMessagesAdapter, findTab, runInSchoolStatus, runInTeams, runnerIdFor,
+  callAttendanceBridge, callFamilyBridge, callTeamsBridge, familyMessagesAdapter, findTab, runInSchoolStatus, runInTeams, runInTeamsAttendance, runnerIdFor,
 } from './lib/chromeTabs.js';
 import { withTeamsLock } from './lib/lock.js';
+import { afterRun, dayState, linksOf } from './lib/teams/attendanceAuto.js';
+import { createAttendanceAdapter, readAttendance } from './lib/teams/attendanceReader.js';
 import { describeRun } from './lib/teams/schedule.js';
 import { createTeamsAdapter } from './lib/teams/teamsAdapter.js';
+import { markReading, storageArea } from './lib/teams/teamsLock.js';
 import { runTeamsSync } from './lib/teams/runner.js';
 import { createSchoolStatusAdapter } from './lib/schoolstatus/schoolStatusAdapter.js';
 import { runFamilyMessages } from './lib/schoolstatus/runner.js';
@@ -39,14 +43,9 @@ $('#auto').onchange = async (event) => {
   showAuto();
 };
 $('#runNow').onclick = async () => {
-  $('#runNow').disabled = true;
   $('#last').textContent = 'Syncing every linked class now…';
-  try {
-    await chrome.runtime.sendMessage({ type: 'teamsSync.runNow' });
-  } finally {
-    $('#runNow').disabled = false;
-    showAuto();
-  }
+  const { error } = await chrome.runtime.sendMessage({ type: 'teamsSync.runNow' });
+  if (error) $('#last').textContent = `Stopped. ${error}`;
 };
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && (changes.teamsSyncLastRun || changes.teamsSyncLog || changes.teamsSyncAuto)) showAuto();
@@ -55,15 +54,33 @@ chrome.storage.onChanged.addListener((changes, area) => {
 /* ------------------------------------------------ TEAMS: each class */
 
 const log = logTo($('#log'));
+const session = storageArea(chrome.storage.session);
 let teamsBusy = false;
+let previewedDay = '';
 const setTeamsBusy = (value) => {
   teamsBusy = value;
-  document.querySelectorAll('#classes button, #refresh').forEach((button) => { button.disabled = value; });
+  document.querySelectorAll('#classes button, #refresh, #attendance button').forEach((button) => { button.disabled = value; });
+  // Record stays off until the day shown has been previewed.
+  if (!value) $('#attendance-record').disabled = !previewedDay || previewedDay !== $('#attendance-date').value;
+};
+/** Anything that moves the TEAMS tab: alone, or not at all. */
+const usingTeams = async (work) => {
+  const outcome = await withTeamsLock(work);
+  if (outcome.locked) throw new Error('MathMaster is already using TEAMS (a sync, or an attendance read). Try again when it finishes.');
+  return outcome.value;
 };
 const mathmaster = async () => callTeamsBridge(await findTab(MATHMASTER_URLS, 'MathMaster'));
 const teams = async () => createTeamsAdapter({ run: runInTeams(await findTab(TEAMS_URLS, 'DeSoto TEAMS')), log });
 
 const STATUS_WORDS = { queued: 'queued', delivered: 'sent, not yet seen in TEAMS', verified: 'verified in TEAMS', preserved: 'kept as the teacher set it', held: 'held', excused: 'excused', blocked: 'blocked' };
+
+// A sync of chosen lessons (Grade Export's TEAMS gradebook) never claims the
+// whole class matches.
+const doneHeadline = (response) => {
+  if (response.chosen === undefined || response.chosen === null) return 'Sync finished: TEAMS matches MathMaster for this class.';
+  if (Number(response.chosen) === 0) return 'Nothing was sent: no lessons are chosen. In MathMaster, open Grade Export → Automatic TEAMS sync → this class → "TEAMS gradebook" and check the lessons to sync.';
+  return `Sync finished: the ${response.chosen} lesson${Number(response.chosen) === 1 ? '' : 's'} you chose ${Number(response.chosen) === 1 ? 'is' : 'are'} in TEAMS.${Number(response.notChosen) > 0 ? ` ${response.notChosen} change${Number(response.notChosen) === 1 ? '' : 's'} for the lessons you did not choose ${Number(response.notChosen) === 1 ? 'was' : 'were'} not sent.` : ''}`;
+};
 
 const showResult = (card, result, dryRun) => {
   card.querySelector('.result')?.remove();
@@ -71,10 +88,13 @@ const showResult = (card, result, dryRun) => {
   const response = result.response || {};
   const headline = {
     preview: 'Preview: nothing was changed in TEAMS.',
-    done: 'Sync finished: TEAMS matches MathMaster for this class.',
+    done: doneHeadline(response),
     busy: 'Another TEAMS tab is syncing this class. Try again in a few minutes.',
     unfinished: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
     work: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
+    // The server makes no TEAMS assignment for a class until the teacher has
+    // matched its lessons to the assignments already in TEAMS (Grade Export).
+    needsMatching: 'Not synced: this class\'s TEAMS section already has assignments the sync did not make, so nothing was changed in TEAMS. In MathMaster, open Grade Export → Automatic TEAMS sync → this class → "Match lessons to assignments already in TEAMS", save it, then Sync again.',
   }[result.status] || `Sync status: ${result.status}`;
   box.append(el('p', { className: result.status === 'done' || dryRun ? 'ok' : 'warn' }, headline));
   if (!dryRun) box.append(el('p', {}, `${result.applied} change(s) applied in TEAMS${result.failed ? `, ${result.failed} failed` : ''}.`));
@@ -116,11 +136,17 @@ const syncClass = async (entry, card, dryRun) => {
   if (teamsBusy) return;
   setTeamsBusy(true);
   try {
-    const outcome = await withTeamsLock('page', async () => {
+    const result = await usingTeams(async () => {
       const sections = entry.sections.map((section) => section.sectionRef);
       log(`${dryRun ? 'Preview' : 'Sync'}: ${entry.label} (${sections.join(', ')})`);
       const call = await mathmaster();
       const adapter = await teams();
+      const readbacks = {};
+      for (const ref of sections) {
+        log(`Reading TEAMS section ${ref}…`);
+        // eslint-disable-next-line no-await-in-loop
+        readbacks[ref] = await adapter.readSection(ref);
+      }
       await publishIfGradeExportIsOpen(call, entry);
       const id = await runnerIdFor('teamsSyncRunnerId');
       return runTeamsSync({
@@ -128,12 +154,12 @@ const syncClass = async (entry, card, dryRun) => {
         teams: adapter,
         sections,
         dryRun,
+        initialReadbacks: readbacks,
         log,
       });
     });
-    if (outcome.locked) throw new Error('A sync is already running (automatic or from this page). Try again when it finishes.');
-    log(`${dryRun ? 'Preview' : 'Sync'} ${outcome.value.status}.`);
-    showResult(card, outcome.value, dryRun);
+    log(`${dryRun ? 'Preview' : 'Sync'} ${result.status}.`);
+    showResult(card, result, dryRun);
   } catch (error) {
     log(`Stopped: ${error.message}`);
     card.querySelector('.result')?.remove();
@@ -147,9 +173,10 @@ const linkSections = async (entry, card) => {
   if (teamsBusy) return;
   setTeamsBusy(true);
   try {
-    const adapter = await teams();
-    log('Reading your TEAMS course sections…');
-    const sections = await adapter.listSections();
+    const sections = await usingTeams(async () => {
+      log('Reading your TEAMS course sections…');
+      return (await teams()).listSections();
+    });
     card.querySelector('fieldset')?.remove();
     const linked = new Set(entry.sections.map((section) => section.sectionRef));
     const set = el('fieldset', {}, el('legend', {}, `TEAMS section(s) for ${entry.label}: an inclusion class has two`));
@@ -216,6 +243,113 @@ const loadClasses = async () => {
 };
 $('#refresh').onclick = () => { if (!teamsBusy) loadClasses(); };
 
+/* ------------------------------------------------ TEAMS: attendance */
+
+const KIND_WORDS = { present: 'back from an absence', tardy: 'tardy', tardyExcused: 'excused tardy', absent: 'absent', absentExcused: 'excused absence', absentUnexcused: 'unexcused absence' };
+const STATUS_LINES = {
+  notListed: 'TEAMS does not list this section for that day.',
+  listedTwice: 'TEAMS lists this section twice for that day, so it was not read.',
+  notTaken: 'Attendance is not posted in TEAMS yet.',
+};
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+const showAttendance = (results, dryRun) => {
+  const box = $('#attendance-result');
+  box.textContent = '';
+  box.append(el('p', { className: 'ok' }, dryRun ? 'Preview: nothing was recorded, and nothing was changed in TEAMS.' : 'Recorded in MathMaster. Nothing was changed in TEAMS.'));
+  const tardies = results.reduce((sum, line) => sum + (line.result?.tardiesNew || 0) + (line.result?.tardiesRestored || 0), 0);
+  if (tardies) {
+    box.append(el('p', { className: 'warn' }, dryRun
+      ? `Recording this would add ${plural(tardies, 'tardy').replace('tardys', 'tardies')} to the Discipline Tracker. After the period they go to the district's form; you can undo one in the tracker until then.`
+      : `${plural(tardies, 'tardy').replace('tardys', 'tardies')} added to the Discipline Tracker. After the period they go to the district's form; undo one in the tracker before then if it is wrong.`));
+  }
+  const table = el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Class'), el('th', {}, 'What MathMaster has'))));
+  const body = el('tbody');
+  results.forEach((line) => {
+    const said = [];
+    if (line.status === 'failed') said.push(`Not read: ${line.error}`);
+    else if (STATUS_LINES[line.status]) said.push(STATUS_LINES[line.status]);
+    else {
+      const kinds = Object.entries(line.result?.kinds || {}).map(([kind, n]) => `${n} ${KIND_WORDS[kind] || kind}`);
+      said.push(kinds.length ? `${dryRun ? 'Would record' : 'Recorded'}: ${kinds.join(', ')}.` : 'Nothing new.');
+      if (line.result?.unknownCodes?.length) said.push(`Left alone, code not known to MathMaster: ${line.result.unknownCodes.join(', ')}.`);
+      if (line.result?.notOnRoster) said.push(`${plural(line.result.notOnRoster, 'student')} in TEAMS not matched to this class.`);
+      if (line.result?.tardiesUndone) said.push(`${plural(line.result.tardiesUndone, 'earlier tardy').replace('tardys', 'tardies')} ${dryRun ? 'would be ' : ''}undone: TEAMS no longer shows ${line.result.tardiesUndone === 1 ? 'it' : 'them'}.`);
+      if (line.result?.tardiesOnForm) said.push(`${line.result.tardiesOnForm} no longer tardy in TEAMS but already on the district form: yours to correct.`);
+      if (line.result?.failed) said.push(`${line.result.failed} not saved. Run it again.`);
+    }
+    body.append(el('tr', {}, el('td', {}, `${line.label} (${line.sectionRef})`), el('td', { className: line.status === 'failed' || line.result?.failed ? 'bad' : '' }, said.join(' '))));
+  });
+  table.append(body);
+  box.append(table);
+};
+
+const readDay = async (dateKey, dryRun) => {
+  const call = callAttendanceBridge(await findTab(MATHMASTER_URLS, 'MathMaster'));
+  const teamsTab = await findTab(TEAMS_URLS, 'DeSoto TEAMS');
+  const classes = await call('listClasses');
+  if (!classes.some((entry) => entry.sections.length)) throw new Error('No class is linked to a TEAMS section yet. Link one above first.');
+  log(`${dryRun ? 'Preview' : 'Record'} attendance for ${dateKey}.`);
+  // The teacher's own clicks in TEAMS wait while its rosters are open (attendanceWatch.js).
+  const unmark = await markReading({ session, tabId: teamsTab, text: 'your classes' });
+  try {
+    const results = await readAttendance({
+      classes, teams: createAttendanceAdapter({ run: runInTeamsAttendance(teamsTab) }), mirror: (report) => call('mirror', report), dateKey, dryRun, log,
+    });
+    if (dryRun) previewedDay = dateKey;
+    // Recorded by hand: not offered again by the read after posting.
+    if (!dryRun && dateKey === localToday()) await session.set('attendanceDay', afterRun(dayState(await session.get('attendanceDay'), dateKey), results.filter((line) => line.status === 'recorded'), Date.now()));
+    // What the read after posting needs: the linked sections, and one Record that worked.
+    await chrome.storage.local.set({ attendanceLinks: linksOf(classes) });
+    if (!dryRun && results.some((line) => line.status === 'recorded' && !line.result?.failed)) await chrome.storage.local.set({ attendanceRecordedOnce: true });
+    return results;
+  } finally {
+    // Only this run's own, and before it lets TEAMS go.
+    await unmark();
+  }
+};
+
+const runAttendance = async (dryRun) => {
+  if (teamsBusy) return;
+  const dateKey = $('#attendance-date').value;
+  if (!dateKey) { log('Choose the day to read.'); return; }
+  setTeamsBusy(true);
+  try {
+    const results = await usingTeams(() => readDay(dateKey, dryRun));
+    await showAttendanceAuto();
+    showAttendance(results, dryRun);
+    log('Attendance read.');
+  } catch (error) {
+    log(`Stopped: ${error.message}`);
+    $('#attendance-result').textContent = '';
+    $('#attendance-result').append(el('p', { className: 'bad' }, `Stopped: ${error.message}`));
+  } finally {
+    setTeamsBusy(false);
+  }
+};
+
+const localToday = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; };
+
+// Off until one Record has worked, so the teacher has seen it right on live TEAMS.
+const showAttendanceAuto = async () => {
+  const { attendanceAuto = false, attendanceRecordedOnce = false } = await chrome.storage.local.get(['attendanceAuto', 'attendanceRecordedOnce']);
+  const box = $('#attendance-auto');
+  box.disabled = !attendanceRecordedOnce;
+  box.checked = attendanceRecordedOnce && attendanceAuto;
+  $('#attendance-auto-note').textContent = !attendanceRecordedOnce
+    ? 'You can turn this on after one Record has worked.'
+    : box.checked
+      ? 'On. When you are back on the attendance list, MathMaster waits 5 quiet seconds, then reads what you posted. Keep one TEAMS tab and one MathMaster tab open. Tardies go to the Discipline Tracker, then the district form after the period.'
+      : 'Off. Attendance is read only when you press Record.';
+};
+$('#attendance-auto').onchange = async (event) => { await chrome.storage.local.set({ attendanceAuto: event.target.checked }); await showAttendanceAuto(); };
+showAttendanceAuto();
+$('#attendance-date').value = localToday();
+$('#attendance-date').max = localToday();
+$('#attendance-date').onchange = () => { if (!teamsBusy) setTeamsBusy(false); };
+$('#attendance-preview').onclick = () => runAttendance(true);
+$('#attendance-record').onclick = () => runAttendance(false);
+
 /* ------------------------------------------------ SchoolStatus messages */
 
 const ssLog = logTo($('#ssLog'));
@@ -237,7 +371,7 @@ const showStatus = (status) => {
   const mode = status?.mode || 'off';
   banner.className = `banner ${mode}`;
   banner.textContent = {
-    test: `TEST MODE: only test students (${(status.testDistrictIds || []).join(', ') || 'none listed'}), and you confirm every message here before it goes.`,
+    test: `TEST MODE: only test students (${(status?.testDistrictIds || []).join(', ') || 'none listed'}), and you confirm every message here before it goes.`,
     live: 'LIVE: messages go to families.',
     off: 'Sending to families is turned off in MathMaster (Discipline Tracker → Messages to families).',
   }[mode] || `Unknown mode: ${mode}`;
@@ -252,7 +386,7 @@ const refreshMessages = async () => {
   } catch (error) {
     showStatus(null);
     $('#banner').className = 'banner off';
-    $('#banner').textContent = error.message;
+    $('#banner').textContent = error.navigating ? 'MathMaster is still loading. Wait a moment, then press Refresh.' : error.message;
   }
 };
 
