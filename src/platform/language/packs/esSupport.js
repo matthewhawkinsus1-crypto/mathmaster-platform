@@ -149,6 +149,10 @@ const toolChecks = [
   // src/tools/relationMapping/RelationMapping.jsx
   ['No arrows drawn yet.', 'Todavía no has dibujado flechas.'],
   ['Choose a value on the left, then the value on the right it maps to.', 'Elige un valor a la izquierda y luego el valor de la derecha al que corresponde.'],
+  // src/tools/linearTableWorkbench/LinearTableWorkbench.jsx, above the rows
+  ['Select two rows to compare them (click or tap, or Tab to a row and press Enter).', 'Selecciona dos filas para compararlas (haz clic o tócalas, o ve con Tab a una fila y pulsa Enter).'],
+  // src/tools/dataModeling/DataModelingLab.jsx, beside "Run linear regression"
+  ['Move the slope or the intercept first to make your own estimate.', 'Primero mueve la pendiente o la intersección para hacer tu propia estimación.'],
 ];
 
 // --- Generic hints (src/platform/supports/hints/questionHints.js) -----------

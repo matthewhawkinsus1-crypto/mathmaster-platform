@@ -148,6 +148,48 @@ export const controlledSortWrongItems = ({ items = [], responseGroups = [], vali
 };
 
 /*
+ * WHICH CARDS DO NOT FIT THEIR GROUP IN AN OPEN SORT (the open-sort side of
+ * F-SORT-WHICH-CARD; packet tool check 2026-11-21, "Sorts").
+ *
+ * An open sort has no fixed categories, so "the wrong group" is read against
+ * the closest accepted sort, the one the score is taken from (scoreOpenSort's
+ * `best`). Each of the student's groups stands for the accepted group it
+ * shares the most cards with (on a tie, the one holding the group's first
+ * card); a card in it from any other accepted group does not fit. A group that
+ * only splits an accepted group holds together, so a sort wrong only by
+ * splitting names no card and the board keeps its general sentence. Only
+ * placed cards are judged; empty for a right sort and without a key. Grading
+ * does not read this: it is only what the board says after a wrong try, where
+ * the verdict itself is shown, and like the fixed-category board it names
+ * cards, never the group they belong in.
+ */
+export const openSortMisfitItems = ({ items = [], responseGroups = [], validSchemes = [] }) => {
+  const { best } = scoreOpenSort({ items, responseGroups, validSchemes });
+  if (!best?.scheme || best.exact) return [];
+  const schemeGroupOf = new Map();
+  (best.scheme.groups || []).forEach((group, index) => {
+    (group?.itemIds || group?.items || []).forEach((itemId) => schemeGroupOf.set(String(itemId), index));
+  });
+  const misfits = new Set();
+  responseGroups.forEach((group) => {
+    const ids = (group?.itemIds || group?.items || []).map(String).filter((id) => schemeGroupOf.has(id));
+    if (ids.length < 2) return;
+    const counts = new Map();
+    ids.forEach((id) => {
+      const owner = schemeGroupOf.get(id);
+      counts.set(owner, (counts.get(owner) || 0) + 1);
+    });
+    const most = Math.max(...counts.values());
+    const firstOwner = schemeGroupOf.get(ids[0]);
+    const owner = counts.get(firstOwner) === most
+      ? firstOwner
+      : [...counts.keys()].find((key) => counts.get(key) === most);
+    ids.forEach((id) => { if (schemeGroupOf.get(id) !== owner) misfits.add(id); });
+  });
+  return items.map((item) => String(item?.id ?? '')).filter((id) => misfits.has(id));
+};
+
+/*
  * WHAT THE BOARD ASKS FOR, AND WHEN THE STUDENT HAS FINISHED IT.
  *
  * OpenSortBoard.jsx gates its Check button on `openSortProgress(...).ready`,
