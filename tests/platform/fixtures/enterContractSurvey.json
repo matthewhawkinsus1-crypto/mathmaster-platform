@@ -726,6 +726,57 @@
           }
         }
       ]
+    },
+    {
+      "toolId": "radicalWorkshop",
+      "typedFields": 4,
+      "otherAnswerControls": 0,
+      "ownsEnter": 0,
+      "declared": [
+        {
+          "kind": "submit",
+          "text": "Check the radical"
+        }
+      ],
+      "enters": [
+        {
+          "field": 0,
+          "submittedAttempt": false,
+          "actions": [],
+          "focus": {
+            "kind": "field",
+            "index": 1
+          }
+        },
+        {
+          "field": 1,
+          "submittedAttempt": false,
+          "actions": [],
+          "focus": {
+            "kind": "field",
+            "index": 2
+          }
+        },
+        {
+          "field": 2,
+          "submittedAttempt": false,
+          "actions": [],
+          "focus": {
+            "kind": "field",
+            "index": 3
+          }
+        },
+        {
+          "field": 3,
+          "submittedAttempt": false,
+          "actions": [],
+          "focus": {
+            "kind": "button",
+            "declared": "submit",
+            "text": "Check the radical"
+          }
+        }
+      ]
     }
   ]
 }

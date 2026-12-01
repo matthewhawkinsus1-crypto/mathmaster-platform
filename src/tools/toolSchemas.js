@@ -7,6 +7,7 @@ import { validateLinearTableWorkbenchQuestion } from './linearTableWorkbench/lin
 import { validateExpressionMeaningQuestion } from './expressionMeaning/expressionMeaningMath.js';
 import { validateRepresentationBridgeQuestion } from './representationBridge/representationBridgeMath.js';
 import { validateMatrixLabQuestion } from './matrixLab/matrixLabMath.js';
+import { validateRadicalWorkshopQuestion } from '../../functions/shared/toolMath/radicalWorkshop/radicalWorkshopModel.mjs';
 import { DIVISION_LIMITS, POLYNOMIAL_TEXT_LIMITS, addSubtractKey, areaModelKey, longDivisionKey, syntheticDivisionKey, syntheticRemainderDivisor } from './polynomialWorkshop/polynomialMath.js';
 import { normalizeLinearInequality } from './systemsWorkspace/linearInequalityEngine.js';
 import { studentBuildInequalityEnabled } from './systemsWorkspace/inequalityBuilderAdapter.js';
@@ -23,7 +24,7 @@ const TOOL_IDS = new Set([
   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
   'representationMatch','functionInvestigation2','graphing2','stepAlgebra2','solutionReview2',
   'intervalNumberLine','relationMapping','openSortBoard','constraintFunctionBuilder',
-  'linearTableWorkbench','expressionMeaning','representationBridge','matrixLab',
+  'linearTableWorkbench','expressionMeaning','representationBridge','matrixLab','radicalWorkshop',
 ]);
 
 const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
@@ -742,6 +743,7 @@ export const validateToolQuestion = (question = {}) => {
   if (toolId === 'expressionMeaning') errors.push(...validateExpressionMeaningQuestion(question));
   if (toolId === 'representationBridge') errors.push(...validateRepresentationBridgeQuestion(question));
   if (toolId === 'matrixLab') errors.push(...validateMatrixLabQuestion(question));
+  if (toolId === 'radicalWorkshop') errors.push(...validateRadicalWorkshopQuestion(question));
   if (toolId === 'relationMapping') {
     if (!Array.isArray(question.pairs) || question.pairs.length < 1) errors.push('relationMapping requires at least one pair.');
     else question.pairs.forEach((pair, index) => {

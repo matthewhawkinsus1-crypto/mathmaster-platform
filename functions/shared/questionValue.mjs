@@ -704,6 +704,16 @@ const SURFACE_WORK = Object.freeze({
     ? linearMultipleRepresentationsWork(question)
     : linearBridgeWork(question)),
   matrixLab: matrixLabWork,
+  // The Radical Workshop: one typed slot per thing graded
+  // (serverGrading/tools/radicalWorkshop.mjs).
+  radicalWorkshop: (question, mode) => {
+    const coefficient = Number(question?.coefficient ?? question?.radical?.coefficient ?? question?.rationalExponent?.coefficient ?? 1);
+    const front = Number.isFinite(coefficient) && coefficient !== 1 ? respond('Coefficient') : [];
+    if (mode === 'toExponent') return [...front, ...respond('Base'), ...respond('Exponent', 2)];
+    if (mode === 'toRadical') return [...front, ...respond('Index'), ...respond('Radicand', 2)];
+    const factorStep = (question?.factorStep ?? question?.radical?.factorStep) !== false;
+    return [...(factorStep ? respond('Factoring step', 2) : []), ...respond('Simplified radical', 2)];
+  },
 });
 
 /** Surfaces the profiles cover, for the coverage test. */

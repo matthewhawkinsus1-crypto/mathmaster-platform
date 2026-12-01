@@ -36,6 +36,7 @@ const TOOL_LOADERS = {
   expressionMeaning: () => import('./expressionMeaning/ExpressionMeaning.jsx'),
   representationBridge: () => import('./representationBridge/RepresentationBridge.jsx'),
   matrixLab: () => import('./matrixLab/MatrixLab.jsx'),
+  radicalWorkshop: () => import('./radicalWorkshop/RadicalWorkshop.jsx'),
 };
 
 const TOOL_COMPONENTS = Object.fromEntries(
