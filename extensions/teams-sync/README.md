@@ -154,7 +154,7 @@ on the page.
   It switches once the final grade replaces the score, or once the teacher
   clears that cell in TEAMS; the sync shows which students it waits for.
 
-## Attendance (0.5.0)
+## Attendance (0.5.1)
 
 **Preview attendance** and **Record in MathMaster** read the attendance you
 posted in TEAMS into MathMaster, for every class linked to a TEAMS section.
@@ -169,6 +169,15 @@ posted in TEAMS into MathMaster, for every class linked to a TEAMS section.
   would be recorded, how many tardies would go to the Discipline Tracker, and
   any code MathMaster does not know.
 - A section whose attendance is not posted is not opened: blank is not present.
+- **ADA periods** (DeSoto's 2nd and 5th) are on TEAMS's list only under **View
+  All**. When a linked section is not listed, it presses View All, and again
+  before opening such a section: every Cancel and Search hides them again.
+- **Seating charts.** A class TEAMS opens as a chart is read from its seats, and
+  one opened as a list from its rows. It never changes your View menu. A chart
+  that leaves out a student (no seat) is not read: seat everyone, or choose
+  **Class Roster in List View**.
+- The class TEAMS opened is checked by its section (the 6th part of
+  `#selectedSection`, not the 8th, which is the period).
 - A mark is its type and reason together (`ABS-EXC`, `TDY-TA`). What each means
   is `DESOTO_TEAMS_ATTENDANCE_CODES` (`functions/shared/teamsAttendance.mjs`),
   confirmed by the teacher. Any other, an absence or tardy with no reason among
@@ -190,6 +199,9 @@ on only after one **Record** has worked.
   again; **Not now** skips that class. It reads only that class, for today.
 - A class whose roster you open is read again when you come back, so a
   correction you post later is picked up. It does not look for TEAMS's Post.
+- An **ADA period** is not on the list TEAMS comes back to, so it is offered
+  after you had its roster open and did not leave it with Cancel. The read
+  presses View All and records it only if it is posted.
 - **While it reads, your clicks and keys on TEAMS wait** (a few seconds), by hand
   or by itself, from each page's first instant: nothing you press can reach Post
   on a roster it opened. Unsaved work, or another window in front, holds it off.

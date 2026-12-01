@@ -187,3 +187,17 @@ Claude session there:
   TEAMS record that is not a tardy.
 
 Nothing changes for a teacher until the extension calls the bridge.
+
+## Read live on 2026-12-01 (0.5.1)
+
+- **ADA periods** (2nd and 5th) are on the attendance list only under View All,
+  for the same day. Search and Cancel hide them again.
+- **Seating charts**: TEAMS opens a class that has one in the chart, where there
+  is no list table. The marks, reasons and Local IDs are on the seats.
+- **0.5.0 named the open class by its period instead of its section**, so it
+  refused every class whose section number is not its period number. Of the
+  linked classes it could read only Period 1 (and Period 2, had it been listed).
+  Nothing was recorded wrongly: a class it could not name was not read.
+- Previewed live, nothing recorded: three posted lists, two seating charts and
+  one ADA period (Period 2, 2026-11-30). Period 5's and 6's rosters were not
+  posted that day, so they have not been read live.

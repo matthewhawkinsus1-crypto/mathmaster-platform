@@ -39,14 +39,14 @@ export const createAttendanceAdapter = ({ run, wait = (ms) => new Promise((resol
     }
   };
   return {
-    /** The day's sections. Refuses to touch a page the teacher is working on. */
-    async list(dateKey) {
+    /** The day's sections; `all`: the ADA periods' too. Refuses to touch a page the teacher is working on. */
+    async list(dateKey, { all = false } = {}) {
       const here = await until('where');
       if (here.page === 'signin') throw new Error('TEAMS is signed out. Sign in to TEAMS in that tab first.');
       if (here.unsaved) throw new Error('TEAMS has unsaved changes. Post or cancel them in TEAMS first.');
       if (here.page === 'roster') throw new Error('A class roster is open in TEAMS. Post or cancel it first, so nothing you are doing there is disturbed.');
       if (here.page !== 'list') throw new Error('Open "Take Classroom Attendance" in TEAMS first.');
-      return until('readList', { dateKey });
+      return until('readList', { dateKey, all });
     },
     /** One posted section's marks. The roster is always left: read or not, and whichever one TEAMS opened. */
     async readSection(sectionRef, dateKey) {
@@ -79,8 +79,15 @@ export const createAttendanceAdapter = ({ run, wait = (ms) => new Promise((resol
  */
 export const readAttendance = async ({ classes = [], teams, mirror, dateKey, dryRun = true, log = () => {} }) => {
   const linked = classes.filter((entry) => (entry.sections || []).length);
-  const { rows, dateKey: shown } = await teams.list(dateKey);
-  if (shown !== dateKey) throw new Error('TEAMS did not show the day that was asked for. Nothing was read.');
+  const dayRows = async (options) => {
+    const { rows, dateKey: shown } = await teams.list(dateKey, options);
+    if (shown !== dateKey) throw new Error('TEAMS did not show the day that was asked for. Nothing was read.');
+    return rows;
+  };
+  let rows = await dayRows();
+  // TEAMS lists the ADA periods' sections only under View All.
+  const listed = new Set(rows.map((row) => row.sectionRef));
+  if (linked.some((entry) => entry.sections.some(({ sectionRef }) => !listed.has(sectionRef)))) rows = await dayRows({ all: true });
   const results = [];
   for (const entry of linked) {
     for (const { sectionRef } of entry.sections) {
