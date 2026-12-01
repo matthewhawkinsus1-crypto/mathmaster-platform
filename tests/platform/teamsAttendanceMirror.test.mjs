@@ -99,10 +99,15 @@ test('a report is one section, one day that has happened, and each student once'
 });
 
 test('a code means only what the table says, and DeSoto\'s table is filled from the live legend, never guessed', () => {
-  assert.deepEqual(DESOTO_TEAMS_ATTENDANCE_CODES, {});
+  // Read from TEAMS and confirmed by the teacher, 2026-11-30. A change here is
+  // a change to what reaches the district form: it needs their word again.
+  assert.deepEqual(Object.fromEntries(Object.entries(DESOTO_TEAMS_ATTENDANCE_CODES).map(([code, entry]) => [code, entry.kind])), {
+    'ABS-UN': 'absentUnexcused', 'ABS-EXC': 'absentExcused', 'ABS-UIL': 'absentExcused', 'TDY-TA': 'tardy',
+  });
+  assert.deepEqual(normalizeTeamsAttendanceCodes(DESOTO_TEAMS_ATTENDANCE_CODES), DESOTO_TEAMS_ATTENDANCE_CODES, 'every code is one a report can carry');
   assert.throws(() => normalizeTeamsAttendanceCodes({ X: { kind: 'skipped' } }), TeamsAttendanceInputError);
   assert.throws(() => normalizeTeamsAttendanceCodes({ 'two words': { kind: 'absent' } }), TeamsAttendanceInputError);
-  // With no table, a coded student is reported and left alone; a student with no code is still present.
+  // A code the table does not have: a coded student is reported and left alone; a student with no code is still present.
   const unknown = planTeamsAttendanceMirror({
     report: normalizeTeamsAttendanceReport(report(MARKS), { todayKey: TODAY }), classId: CLASS.classId, classPeriod: '2', roster: ROSTER, sharedWith: ROSTER, records: HISTORY, todayKey: TODAY,
   });

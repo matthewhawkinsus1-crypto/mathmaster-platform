@@ -1,6 +1,7 @@
 // Chrome glue: find the teacher's two tabs and run one function in each.
 // Only this file and panel.js touch chrome.*; the rest is plain modules.
 
+import { teamsAttendancePage } from './teamsAttendancePage.js';
 import { teamsPage } from './teamsPage.js';
 
 export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*', 'https://mathmasterlearning.com/*'];
@@ -42,6 +43,33 @@ export const runInTeams = (tabId) => async (action, args) => {
   if (result === null || result === undefined) throw Object.assign(new Error('navigating'), { navigating: true });
   if (result.error) throw new Error(result.error);
   return result.value;
+};
+
+/** One teamsAttendancePage step (read only) in the TEAMS tab. */
+export const runInTeamsAttendance = (tabId) => async (action, args) => {
+  const result = await execute(tabId, teamsAttendancePage, [action, args]);
+  if (result === null || result === undefined) throw Object.assign(new Error('navigating'), { navigating: true });
+  if (result.error) throw new Error(result.error);
+  return result.value;
+};
+
+/** One call to MathMaster's window.mathmasterTeamsAttendance, on any teacher screen. */
+export const callMathMasterAttendance = (tabId) => async (method, payload) => {
+  const result = await execute(tabId, async (name, input) => {
+    const api = window.mathmasterTeamsAttendance;
+    if (!api) return { missing: true };
+    // Before version 2 a Preview would have been recorded: never called.
+    if (api.version !== 2) return { old: true };
+    try {
+      return { value: await api[name](input) };
+    } catch (error) {
+      return { error: String(error?.message || error) };
+    }
+  }, [method, payload]);
+  if (result?.old) throw new Error('This MathMaster tab is from before attendance preview. Reload MathMaster and try again. Nothing was recorded.');
+  if (result?.missing) throw new Error('Open MathMaster in a tab, signed in as a teacher, and leave it open while attendance is read.');
+  if (result?.error) throw new Error(result.error);
+  return result?.value;
 };
 
 /** One call to Grade Transfer's window.mathmasterTeamsSync in the MathMaster tab. */

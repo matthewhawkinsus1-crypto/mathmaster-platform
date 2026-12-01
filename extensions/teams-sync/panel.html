@@ -30,6 +30,18 @@
 <p class="lede">Keep two tabs open: MathMaster on <strong>Grade Transfer</strong>, and DeSoto TEAMS on <strong>Enter Classroom Grading</strong>. Leave the TEAMS tab alone while a sync runs. Preview reads TEAMS and changes nothing there.</p>
 <div class="row"><button id="refresh" type="button">Load my classes</button></div>
 <div id="classes" aria-live="polite"></div>
+<section class="card" id="attendance">
+  <h2>Attendance</h2>
+  <p class="meta">Reads the attendance you posted in TEAMS into MathMaster. It never marks or posts anything in TEAMS. Open <strong>Take Classroom Attendance</strong> in TEAMS first, and leave that tab alone while it reads.</p>
+  <div class="row">
+    <label>Day <input id="attendance-date" type="date"></label>
+    <button id="attendance-preview" type="button">Preview attendance</button>
+    <button id="attendance-record" type="button" class="primary" disabled>Record in MathMaster</button>
+  </div>
+  <div id="attendance-result" aria-live="polite"></div>
+  <label><input id="attendance-auto" type="checkbox" disabled> Read attendance by itself after I post it in TEAMS</label>
+  <p class="meta" id="attendance-auto-note">You can turn this on after one Record has worked.</p>
+</section>
 <h2 style="font-size:1.1rem">Activity</h2>
 <div id="log" role="log" aria-live="polite"></div>
 <script type="module" src="panel.js"></script>

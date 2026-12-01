@@ -2,9 +2,12 @@
 // classes Grade Transfer can sync, links a class to its TEAMS section(s), and
 // runs a preview or a sync (lib/runner.js) while the teacher watches.
 
-import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, findTab, runInTeams } from './lib/chromeTabs.js';
+import { afterRun, dayState, linksOf } from './lib/attendanceAuto.js';
+import { createAttendanceAdapter, readAttendance } from './lib/attendanceReader.js';
+import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
 import { createTeamsAdapter } from './lib/teamsAdapter.js';
 import { runTeamsSync } from './lib/runner.js';
+import { createTeamsLock, markReading, storageArea } from './lib/teamsLock.js';
 
 const $ = (selector) => document.querySelector(selector);
 const logBox = $('#log');
@@ -29,10 +32,19 @@ const runnerId = async () => {
   return id;
 };
 
+const session = storageArea(chrome.storage.session);
+const lock = createTeamsLock();
+let releaseTeams = null;
+// Not over an attendance read that started by itself.
+const takeTeams = async () => { releaseTeams = await lock.take(); if (!releaseTeams) throw new Error('MathMaster is already using TEAMS. Try again in a moment.'); };
 let running = false;
+let previewedDay = '';
 const setRunning = (value) => {
   running = value;
   document.querySelectorAll('button').forEach((button) => { button.disabled = value; });
+  // Record stays off until the day shown has been previewed.
+  if (!value) { releaseTeams?.(); releaseTeams = null; }
+  if (!value) $('#attendance-record').disabled = !previewedDay || previewedDay !== $('#attendance-date').value;
 };
 
 const mathmaster = async () => callMathMaster(await findTab(MATHMASTER_URLS, 'MathMaster'));
@@ -90,6 +102,7 @@ const syncClass = async (entry, card, dryRun) => {
   if (running) return;
   setRunning(true);
   try {
+    await takeTeams();
     const sections = entry.sections.map((section) => section.sectionRef);
     log(`${dryRun ? 'Preview' : 'Sync'}: ${entry.label} (${sections.join(', ')})`);
     const call = await mathmaster();
@@ -126,6 +139,7 @@ const linkSections = async (entry, card) => {
   if (running) return;
   setRunning(true);
   try {
+    await takeTeams();
     const adapter = await teams();
     log('Reading your TEAMS course sections…');
     const sections = await adapter.listSections();
@@ -195,6 +209,107 @@ const loadClasses = async () => {
     list.append(el('p', { className: 'bad' }, error.message));
   }
 };
+
+/* ------------------------------------------------------------- attendance */
+
+const KIND_WORDS = { present: 'back from an absence', tardy: 'tardy', tardyExcused: 'excused tardy', absent: 'absent', absentExcused: 'excused absence', absentUnexcused: 'unexcused absence' };
+const STATUS_LINES = {
+  notListed: 'TEAMS does not list this section for that day.',
+  listedTwice: 'TEAMS lists this section twice for that day, so it was not read.',
+  notTaken: 'Attendance is not posted in TEAMS yet.',
+};
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+const showAttendance = (results, dryRun) => {
+  const box = $('#attendance-result');
+  box.textContent = '';
+  box.append(el('p', { className: 'ok' }, dryRun ? 'Preview: nothing was recorded, and nothing was changed in TEAMS.' : 'Recorded in MathMaster. Nothing was changed in TEAMS.'));
+  const tardies = results.reduce((sum, line) => sum + (line.result?.tardiesNew || 0) + (line.result?.tardiesRestored || 0), 0);
+  if (tardies) {
+    box.append(el('p', { className: 'warn' }, dryRun
+      ? `Recording this would add ${plural(tardies, 'tardy').replace('tardys', 'tardies')} to the Discipline Tracker. After the period they go to the district's form; you can undo one in the tracker until then.`
+      : `${plural(tardies, 'tardy').replace('tardys', 'tardies')} added to the Discipline Tracker. After the period they go to the district's form; undo one in the tracker before then if it is wrong.`));
+  }
+  const table = el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Class'), el('th', {}, 'What MathMaster has'))));
+  const body = el('tbody');
+  results.forEach((line) => {
+    const said = [];
+    if (line.status === 'failed') said.push(`Not read: ${line.error}`);
+    else if (STATUS_LINES[line.status]) said.push(STATUS_LINES[line.status]);
+    else {
+      const kinds = Object.entries(line.result?.kinds || {}).map(([kind, n]) => `${n} ${KIND_WORDS[kind] || kind}`);
+      said.push(kinds.length ? `${dryRun ? 'Would record' : 'Recorded'}: ${kinds.join(', ')}.` : 'Nothing new.');
+      if (line.result?.unknownCodes?.length) said.push(`Left alone, code not known to MathMaster: ${line.result.unknownCodes.join(', ')}.`);
+      if (line.result?.notOnRoster) said.push(`${plural(line.result.notOnRoster, 'student')} in TEAMS not matched to this class.`);
+      if (line.result?.tardiesUndone) said.push(`${plural(line.result.tardiesUndone, 'earlier tardy').replace('tardys', 'tardies')} ${dryRun ? 'would be ' : ''}undone: TEAMS no longer shows ${line.result.tardiesUndone === 1 ? 'it' : 'them'}.`);
+      if (line.result?.tardiesOnForm) said.push(`${line.result.tardiesOnForm} no longer tardy in TEAMS but already on the district form: yours to correct.`);
+      if (line.result?.failed) said.push(`${line.result.failed} not saved. Run it again.`);
+    }
+    body.append(el('tr', {}, el('td', {}, `${line.label} (${line.sectionRef})`), el('td', { className: line.status === 'failed' || line.result?.failed ? 'bad' : '' }, said.join(' '))));
+  });
+  table.append(body);
+  box.append(table);
+};
+
+const runAttendance = async (dryRun) => {
+  if (running) return;
+  const dateKey = $('#attendance-date').value;
+  if (!dateKey) { log('Choose the day to read.'); return; }
+  setRunning(true);
+  let unmark = async () => {};
+  try {
+    await takeTeams();
+    const call = callMathMasterAttendance(await findTab(MATHMASTER_URLS, 'MathMaster'));
+    const teamsTab = await findTab(TEAMS_URLS, 'DeSoto TEAMS');
+    const classes = await call('listClasses');
+    if (!classes.some((entry) => entry.sections.length)) throw new Error('No class is linked to a TEAMS section yet. Link one above first.');
+    log(`${dryRun ? 'Preview' : 'Record'} attendance for ${dateKey}.`);
+    // The teacher's own clicks in TEAMS wait while its rosters are open (attendanceWatch.js).
+    unmark = await markReading({ session, tabId: teamsTab, text: 'your classes' });
+    const results = await readAttendance({
+      classes, teams: createAttendanceAdapter({ run: runInTeamsAttendance(teamsTab) }), mirror: (report) => call('mirror', report), dateKey, dryRun, log,
+    });
+    if (dryRun) previewedDay = dateKey;
+    // Recorded by hand: not offered again by the read after posting.
+    if (!dryRun && dateKey === localToday()) await session.set('attendanceDay', afterRun(dayState(await session.get('attendanceDay'), dateKey), results.filter((line) => line.status === 'recorded'), Date.now()));
+    // What the read after posting needs: the linked sections, and one Record that worked.
+    await chrome.storage.local.set({ attendanceLinks: linksOf(classes) });
+    if (!dryRun && results.some((line) => line.status === 'recorded' && !line.result?.failed)) await chrome.storage.local.set({ attendanceRecordedOnce: true });
+    await showAuto();
+    showAttendance(results, dryRun);
+    log('Attendance read.');
+  } catch (error) {
+    log(`Stopped: ${error.message}`);
+    $('#attendance-result').textContent = '';
+    $('#attendance-result').append(el('p', { className: 'bad' }, `Stopped: ${error.message}`));
+  } finally {
+    // Only this run's own: before it lets TEAMS go.
+    await unmark();
+    setRunning(false);
+  }
+};
+
+const localToday = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; };
+
+// Off until one Record has worked, so the teacher has seen it right on live TEAMS.
+const showAuto = async () => {
+  const { attendanceAuto = false, attendanceRecordedOnce = false } = await chrome.storage.local.get(['attendanceAuto', 'attendanceRecordedOnce']);
+  const box = $('#attendance-auto');
+  box.disabled = !attendanceRecordedOnce;
+  box.checked = attendanceRecordedOnce && attendanceAuto;
+  $('#attendance-auto-note').textContent = !attendanceRecordedOnce
+    ? 'You can turn this on after one Record has worked.'
+    : box.checked
+      ? 'On. When you are back on the attendance list, MathMaster waits 5 quiet seconds, then reads what you posted. Keep one TEAMS tab and one MathMaster tab open. Tardies go to the Discipline Tracker, then the district form after the period.'
+      : 'Off. Attendance is read only when you press Record.';
+};
+$('#attendance-auto').onchange = async (event) => { await chrome.storage.local.set({ attendanceAuto: event.target.checked }); await showAuto(); };
+showAuto();
+$('#attendance-date').value = localToday();
+$('#attendance-date').max = localToday();
+$('#attendance-date').onchange = () => { if (!running) setRunning(false); };
+$('#attendance-preview').onclick = () => runAttendance(true);
+$('#attendance-record').onclick = () => runAttendance(false);
 
 $('#refresh').onclick = () => { if (!running) loadClasses(); };
 loadClasses();
