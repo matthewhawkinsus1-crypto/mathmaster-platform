@@ -30,6 +30,7 @@ const ALLOWED = Object.freeze({
   'src/components/student/CCMRReadinessWheel.jsx': { skipped: 2, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing' },
   'src/components/assessment/GraphingCalculatorPanel.jsx': { pragma: 1, why: 'JSXGraph tick labels: JSXGraph appends its own px unit to fontSize, so calc() would be invalid; the labels are part of the graph' },
   'src/components/teacher/caseReview/caseReview.css': { pragma: 1, why: 'the case-review print sheet (@media print): paper, like the PDF generators, not the screen' },
+  'src/tools/intervalNumberLine/intervalViewport.js': { pragma: 2, why: 'the number line\'s tick-label sizes (desktop and phone): SVG user units inside its viewBox, like its fontSize="12" labels, so they scale with the drawing' },
   'src/components/liveChallenge/ChallengeShellParts.jsx': { pattern: 2, why: 'the 3·2·1·GO countdown digit (its px bounds and its viewport term): aria-hidden, already 88–260px; the live region under it carries the text and scales' },
 });
 

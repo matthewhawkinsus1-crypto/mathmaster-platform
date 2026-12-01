@@ -91,6 +91,8 @@ export const deriveInitialViewport = (questionData = {}, expected = []) => {
 export const PHONE_LABEL_WIDTH = 620;
 export const tickLabelLayout = (viewportWidth, majorTickCount) => {
   const phone = Number.isFinite(viewportWidth) && viewportWidth > 0 && viewportWidth < PHONE_LABEL_WIDTH;
-  if (!phone) return { fontSize: 12, labelEvery: 1 };
-  return { fontSize: 18, labelEvery: majorTickCount > 11 ? 2 : 1 };
+  // SVG user units inside the line's viewBox, like the file's fontSize="12"
+  // labels: they scale with the drawing, not with CSS px.
+  if (!phone) return { fontSize: 12, labelEvery: 1 }; // px-to-rem-ignore: SVG user units
+  return { fontSize: 18, labelEvery: majorTickCount > 11 ? 2 : 1 }; // px-to-rem-ignore: SVG user units
 };
