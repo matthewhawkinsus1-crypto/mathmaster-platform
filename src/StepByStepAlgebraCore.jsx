@@ -39,6 +39,7 @@ import { boardTerms, committedCancellationModel, equationIsSolved, simplifyParts
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
 import { typedSideReadable, unreadableSidesMessage } from './platform/algebra/typedSide.js';
+import { simplificationSlipMessage } from './platform/algebra/simplificationSlipMessage.js';
 import {
   chooseSimplifyPart,
   openSimplify,
@@ -1898,17 +1899,19 @@ export default function StepByStepAlgebra({
     }
     const incorrect = targets.filter((target) => !expressionsEquivalent(simplificationAnswers[target.side], target.simplifiedExpression, equation.variable));
     if (incorrect.length) {
-      // TL41 (confirmed as built): this box names the side to revise, never a
-      // likely slip. It holds the arithmetic a move leaves on a side (15/3
-      // after dividing 3x = 15 by 3), usually the answer itself, so naming the
-      // slip would give the answer away. Simplify's whole-side route names one
-      // slip where that cannot happen (regionRewriteSlip).
+      // TL41 (confirmed as built): this box names what was being simplified,
+      // never a likely slip or the simpler form. It holds the arithmetic a move
+      // leaves on a side (15/3 after dividing 3x = 15 by 3), usually the answer
+      // itself, so naming the slip would give the answer away. The message
+      // names the expression already on the board ("That is not equal to
+      // 7 + 12.", simplificationSlipMessage.js). Simplify's whole-side route
+      // names one slip where that cannot happen (regionRewriteSlip).
       triggerShake();
       // An intermediate simplification is checked before it is committed, so a
       // wrong one is a slip to revise, not an answer: never a try (decision
       // D1). Levels that record slips keep one for the teacher.
       if (supportPolicy.recordsSlips && !embedded) await saveStep({ move: pendingMove, action: STEP_ACTIONS.REJECTED_MOVE });
-      setMessage({ tone: 'growth', text: `The balanced move remains available. Revise the ${incorrect.map((target) => target.label.toLowerCase()).join(' and ')} expression; equivalent algebraic forms are accepted.` });
+      setMessage({ tone: 'growth', text: simplificationSlipMessage(incorrect) });
       return;
     }
     const cancellationsComplete = pendingMove.requiredCancellationSides.every((side) => crossedSides.includes(side));

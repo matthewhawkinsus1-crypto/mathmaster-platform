@@ -97,5 +97,7 @@ test('UI requires explicit whole-region multiply divide placement', () => {
 test('Other operations stays a stable menu from the beginning', () => {
   const src = multiRelationSource();
   assert.match(src, /Other operations/);
-  assert.match(src, /OTHER_ALGEBRA_OPERATIONS\.map/);
+  // The rail draws the operations this relation can use, read once from the
+  // question as given (never from progress), so it stays stable: otherOperationsFit.js.
+  assert.match(src, /const otherOperations = useMemo\(\(\) => otherOperationsFor\(pristine\), \[pristine\]\);[\s\S]*\{otherOperations\.map\(\(item\) =>/);
 });

@@ -775,10 +775,9 @@ const pressKey = (element, key) => {
 // list is held exactly, so a fix, or a second one, is noticed.
 const CARRIED_SLICE_4 = [
   ['Step Algebra: the balance, its cancellation cue, the phone placement hints and the structure tools', ['src/StepByStepAlgebraCore.jsx', 'src/StepAlgebraStructureTools.jsx', 'src/platform/mobile/mobileInteractionFoundation.js'], 40, []],
-  // A branch's background is not a control (its own handler is a click on a <div>), so "click to
-  // work here" names no key. A keyboard acts on a term inside the branch, which makes it the active
-  // one (cancellationTokenPressed, onPlacement and chooseSimplifyFromTerm all set it); reported, not promised.
-  ['the relation workspace', ['src/MultiRelationAlgebraCore.jsx'], 40, ['· click to work here']],
+  // The other branch of a split was "· click to work here" on a <div>, which named no key. It is a
+  // button now ("Work on Branch B", thanksgiving packet tool check), so a keyboard reaches it too.
+  ['the relation workspace', ['src/MultiRelationAlgebraCore.jsx'], 40, []],
   ['the graph workspace', ['src/InteractiveGraphWorkspace.jsx'], 60, []],
   ['the Graph Axis Editor and the relationship model', ['src/GraphAxisEditor.jsx', 'src/RelationshipModel.jsx'], 10, []],
   ['Graph Scenario Match', ['src/GraphScenarioMatch.jsx'], 10, []],

@@ -257,26 +257,30 @@ test('QuestionEngine preserves stepAlgebra and internally routes advanced work',
 test('advanced workspace always exposes Other operations and reuses IntervalNumberLine', () => {
   const src = multiRelationSource();
   assert.match(src, /Other operations/);
-  assert.match(src, /OTHER_ALGEBRA_OPERATIONS\.map/);
+  // The rail draws the operations this relation can use, read once from the
+  // question as given (never from progress), so it stays stable: otherOperationsFit.js.
+  assert.match(src, /const otherOperations = useMemo\(\(\) => otherOperationsFor\(pristine\), \[pristine\]\);[\s\S]*\{otherOperations\.map\(\(item\) =>/);
   assert.match(src, /IntervalNumberLine/);
   assert.match(src, /inequalitySolutionRepresentationStages\(question\)/);
   assert.match(src, /ask: solutionRepresentationAsk/);
 });
 
-test('advanced solver opens Other operations by default on load and reset', () => {
+test('advanced solver opens Other operations by the same rule on load and reset', () => {
   const src = multiRelationSource();
-  // Open unless the host says otherwise, on load and on every reset alike.
-  assert.match(src, /\n\s*otherOperationsOpenByDefault = true,/);
-  assert.match(src, /const \[otherOpen, setOtherOpen\] = useState\(otherOperationsOpenByDefault\)/);
-  assert.match(src, /setSimplifyTool\(null\);\s*setStructurePanel\(null\);\s*setOtherOpen\(otherOperationsOpenByDefault\);\s*setCompleteSquareOpen\(false\);/);
+  // The host's word if it gives one, otherwise the relation's (open where it
+  // can use a tool beyond the two conclusions: otherOperationsFit.js, tested
+  // in stepAlgebraPacketPolish.test.mjs); on load and on every reset alike.
+  assert.match(src, /\n\s*otherOperationsOpenByDefault = null,/);
+  assert.match(src, /const otherOpenInitially = otherOperationsOpenByDefault \?\? \(otherOperationsOpenFor\(pristine\) \|\| radicalTools\.length > 0\);/);
+  assert.match(src, /const \[otherOpen, setOtherOpen\] = useState\(otherOpenInitially\)/);
+  assert.match(src, /setSimplifyTool\(null\);\s*setStructurePanel\(null\);\s*setOtherOpen\(otherOpenInitially\);\s*setCompleteSquareOpen\(false\);/);
   const resetStart = src.indexOf('const reset = () =>');
   const resetEnd = src.indexOf('const active =', resetStart);
   assert.ok(resetStart >= 0 && resetEnd > resetStart);
-  assert.match(src.slice(resetStart, resetEnd), /setOtherOpen\(otherOperationsOpenByDefault\)/);
+  assert.match(src.slice(resetStart, resetEnd), /setOtherOpen\(otherOpenInitially\)/);
   assert.doesNotMatch(src, /setOtherOpen\(true\)/, 'no reset reopens it behind the host\'s back');
-  // The one host that starts it closed: the Systems Workspace rewrite to
-  // y = mx + b, which only ever needs + − × ÷. The absolute-value lessons the
-  // solver was built for keep it open.
+  // The one host that says closed whatever the relation: the Systems Workspace
+  // rewrite to y = mx + b, which only ever needs + − × ÷.
   const root = new URL('../../src/', import.meta.url);
   const sources = (dir) => fs.readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((entry) => (
     entry.isDirectory() ? sources(`${dir}${entry.name}/`) : /\.(jsx|js)$/.test(entry.name) ? [`${dir}${entry.name}`] : []

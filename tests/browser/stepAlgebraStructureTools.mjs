@@ -1073,6 +1073,9 @@ async function directionsStructureTools(context) {
 async function directionsRelation(context) {
   const journey = 'directions-relation';
   const page = await open(context, 12);
+  // The cancellation directions are folded behind "How to do this": open them as a student does.
+  await page.locator('details[data-cancellation-directions] > summary:visible').first().click();
+  await settle(page, 200);
   const cue = (await page.locator('div', { hasText: /^Cancellation works directly/ }).last().innerText()).replace(/\s+/g, ' ').trim();
   expect(journey, /Select two items \(click or tap, or Tab to each and press Enter\), or press and drag from one item into its matching partner\./.test(cue), `the cancellation line: ${cue}`);
   expect(journey, await tabUntil(page, (now) => /Subtract/.test(now.text) && !now.cls, { limit: 80 }), 'Tab never reached Subtract');

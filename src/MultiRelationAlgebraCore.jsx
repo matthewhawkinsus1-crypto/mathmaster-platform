@@ -18,7 +18,6 @@ import {
 } from './algebraAstEngine';
 import { expressionLatexOrText } from './platform/math/typedMathLatex.js';
 import {
-  OTHER_ALGEBRA_OPERATIONS,
   absoluteValueSplitInputModel,
   applyBalancedOperationToBranches,
   applyBalancedOperationToRelation,
@@ -87,6 +86,7 @@ import { persistablePendingFlip, restoredPendingFlip } from './relationPendingFl
 import { isStepNotQueued } from './platform/student/submissionNotQueued.js';
 import { SR_ONLY_STYLE } from './ui/srOnly.js';
 import { START_OVER } from './platform/student/studentWords.js';
+import { branchesSolvedCount, branchesSolvedText, otherOperationsFor, otherOperationsOpenFor } from './platform/algebra/otherOperationsFit.js';
 
 const BASIC_OPERATIONS = [
   { id: 'add', symbol: '+', label: 'Add' },
@@ -654,13 +654,14 @@ export default function MultiRelationAlgebra({
   draftKey = null,
   denseWorkspace = false,
   // Whether "Other operations" (square root, absolute value, completing the
-  // square, the no-solution / all-reals conclusions) starts open. It does for
-  // the absolute-value lessons this solver was built for; a host whose
-  // relation only ever needs + − × ÷ (the Systems Workspace rewrite to
-  // y = mx + b) starts it closed, so the tools stay one press away without
-  // taking a third of the panel. Never a hint either way: the same tools are
-  // offered.
-  otherOperationsOpenByDefault = true,
+  // square, the no-solution / all-reals conclusions) starts open. Unset, the
+  // relation decides (otherOperationsFit.js): open for the absolute-value,
+  // quadratic and radical lessons this solver was built for, closed for a
+  // linear equation or inequality, whose "Other operations" are only the two
+  // conclusions. A host whose relation only ever needs + − × ÷ (the Systems
+  // Workspace rewrite to y = mx + b) says false. Either way the tools stay one
+  // press away.
+  otherOperationsOpenByDefault = null,
   // Whether the solver teaches its direct cancelling: the "Cancellation hints"
   // toggle, the "can be cancelled directly" tooltip on a term, and the sentence
   // under the work about clicking two items. The absolute-value lessons it was
@@ -669,7 +670,7 @@ export default function MultiRelationAlgebra({
   // cues were extra reading: its students cancel through Simplify (TL34, finding
   // A2-55). So it follows that flag unless a host says otherwise. Cancelling by
   // clicking two matching items still works everywhere; only the teaching goes.
-  showCancellationCues = otherOperationsOpenByDefault,
+  showCancellationCues = otherOperationsOpenByDefault !== false,
   // Classroom LaTeX of every committed relation, for the Work View history.
   // Kept off the grading payload on purpose: `relation-work` still sends the
   // raw mathematics graders and checkpoints already read.
@@ -721,7 +722,15 @@ export default function MultiRelationAlgebra({
   // (RelationStructureTools.jsx).
   const [structurePanel, setStructurePanel] = useState(null);
 
-  const [otherOpen, setOtherOpen] = useState(otherOperationsOpenByDefault);
+  // The "Other operations" this relation can use, read once from the question
+  // as given (never from the student's progress), and whether the panel starts
+  // open: see otherOperationsFit.js.
+  const otherOperations = useMemo(() => otherOperationsFor(pristine), [pristine]);
+  // The radical / quadratic tools a lesson turned on (relationToolsFor) live
+  // in the same panel, so they open it too.
+  const radicalTools = useMemo(() => relationToolsFor(question, pristine), [question, pristine]);
+  const otherOpenInitially = otherOperationsOpenByDefault ?? (otherOperationsOpenFor(pristine) || radicalTools.length > 0);
+  const [otherOpen, setOtherOpen] = useState(otherOpenInitially);
 
   const [completeSquareOpen, setCompleteSquareOpen] = useState(false);
   const [completeSquareValue, setCompleteSquareValue] = useState('');
@@ -797,7 +806,7 @@ export default function MultiRelationAlgebra({
     setPlacementByKey({});
     setSimplifyTool(null);
     setStructurePanel(null);
-    setOtherOpen(otherOperationsOpenByDefault);
+    setOtherOpen(otherOpenInitially);
     setCompleteSquareOpen(false);
     setCompleteSquareValue('');
     setCancellationSelection({});
@@ -854,7 +863,6 @@ export default function MultiRelationAlgebra({
   // A radical equation the lesson verifies (raise both sides, factor, check each
   // candidate): the exact shape and solution of the ORIGINAL relation.
   const radicalContext = useMemo(() => radicalContextOf(pristine), [pristine]);
-  const radicalTools = useMemo(() => relationToolsFor(question, pristine), [question, pristine]);
   const candidateVerification = useMemo(() => {
     if (summary.kind !== 'values') return [];
     if (radicalContext) {
@@ -1846,7 +1854,7 @@ export default function MultiRelationAlgebra({
     setOperand('');
     setPlacementByKey({});
     setSimplifyTool(null);
-    setOtherOpen(otherOperationsOpenByDefault);
+    setOtherOpen(otherOpenInitially);
     setCompleteSquareOpen(false);
     setCompleteSquareValue('');
     setCancellationSelection({});
@@ -2228,7 +2236,7 @@ export default function MultiRelationAlgebra({
             Algebra tools
           </span>
 
-          {OTHER_ALGEBRA_OPERATIONS.map((item) => (
+          {otherOperations.map((item) => (
             <button
               type="button"
               key={item.id}
@@ -2588,6 +2596,14 @@ export default function MultiRelationAlgebra({
           )}
           {denseWorkspace && relationState.branches.length > 1 && operationDock}
 
+          {/* How far a split has got, so the second branch is not missed: a
+              branch counts once it reads x = value or x < value on its own. */}
+          {relationState.branches.length > 1 && (
+            <div data-branches-solved="" role="status" style={{ textAlign: 'center', fontWeight: 800, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+              {branchesSolvedText(branchesSolvedCount(relationState), relationState.branches.length)}
+            </div>
+          )}
+
           {relationState.branches.map((branch, branchIndex) => (
             <div key={branchIndex} className="multi-relation-branch-slot">
               {!denseWorkspace && branchIndex > 0 && relationState.connective === 'OR' && (
@@ -2840,9 +2856,24 @@ export default function MultiRelationAlgebra({
                   className={`multi-relation-branch-status${denseWorkspace ? ' multi-relation-branch-status--dense' : ''}`}
                   style={{ textAlign: 'center', fontSize: 'calc(11 * var(--mm-px))', color: activeBranch === branchIndex ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', marginTop: 3 }}
                 >
-                  {denseWorkspace
-                    ? <>Branch {branchLabel(branchIndex)}{activeBranch === branchIndex ? ' · active' : ''}</>
-                    : <>Branch {branchLabel(branchIndex)}{activeBranch === branchIndex ? ' · active' : ' · click to work here'}</>}
+                  {/* The other branch is a real button, so a student (and a
+                      keyboard) can find it: a line of muted text was easy to miss. */}
+                  {activeBranch === branchIndex
+                    ? <>Branch {branchLabel(branchIndex)} · active</>
+                    : (
+                      <button
+                        type="button"
+                        data-work-on-branch={branchIndex}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setActiveBranch(branchIndex);
+                        }}
+                        disabled={disabled}
+                        style={{ ...buttonStyle(false), minHeight: 32, fontSize: 'calc(12 * var(--mm-px))' }}
+                      >
+                        Work on Branch {branchLabel(branchIndex)}
+                      </button>
+                    )}
                 </div>
               )}
             </div>
@@ -2852,11 +2883,17 @@ export default function MultiRelationAlgebra({
 
       {relationState.branches.length === 1 && operationDock}
 
+      {/* The method, not the question: folded behind "How to do this" so it
+          is not a paragraph of reading under every equation (thanksgiving
+          packet tool check). One press opens it; nothing in it is withheld. */}
       {showCancellationCues && (
-        <div style={{ marginTop: 6, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', lineHeight: 1.35 }}>
-          Cancellation works directly on visible matching opposite terms and common numerator/denominator factors.
-          Select two items (click or tap, or Tab to each and press Enter), or press and drag from one item into its matching partner. Turn on Cancellation hints only when you want visual cues.
-        </div>
+        <details data-cancellation-directions="" style={{ marginTop: 6, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', lineHeight: 1.35 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, minHeight: 24 }}>How to do this</summary>
+          <div>
+            Cancellation works directly on visible matching opposite terms and common numerator/denominator factors.
+            Select two items (click or tap, or Tab to each and press Enter), or press and drag from one item into its matching partner. Turn on Cancellation hints only when you want visual cues.
+          </div>
+        </details>
       )}
 
       {message && (

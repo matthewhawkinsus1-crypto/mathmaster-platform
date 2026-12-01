@@ -66,3 +66,22 @@ test('the tool shows the computed message, not the old consistency sentence', as
   assert.doesNotMatch(source, /Keep every representation consistent/);
   assert.match(source, /setMissMessage\(result\.isCorrect \? '' : fullBridgeMissMessage\(/);
 });
+
+// Thanksgiving packet tool check (tg-u3-q1): a wrong common difference with the
+// right family was told "Classify from the table…", about the part that was right.
+test('a right family with a wrong common difference or ratio is told about the number, never its value', () => {
+  const analyze = { ...question, studentActions: ['analyzeSequence'] };
+  const result = gradeToolCheck(sequenceExplorerGrader, analyze, { kindAnswer: 'arithmetic', changeAnswer: '5' });
+  assert.deepEqual(result.parts.map((part) => [part.id, part.isCorrect]), [['kind', true], ['change', false]]);
+  const message = fullBridgeMissMessage({ parts: result.parts, work: {}, spec });
+  assert.match(message, /^Check the common difference: subtract a term from the term after it\./);
+  assert.doesNotMatch(message, /Classify/);
+  assert.doesNotMatch(message, /\b4\b/);
+  const ratio = fullBridgeMissMessage({ parts: [{ id: 'kind', isCorrect: true }, { id: 'change', isCorrect: false }], work: {}, spec: { kind: 'geometric', ratio: 3 } });
+  assert.match(ratio, /^Check the common ratio: divide a term by the term before it\./);
+  assert.doesNotMatch(ratio, /\b3\b/);
+  // A wrong family is still told how to classify, once.
+  const both = fullBridgeMissMessage({ parts: [{ id: 'kind', isCorrect: false }, { id: 'change', isCorrect: false }], work: {}, spec });
+  assert.match(both, /^Classify from the table/);
+  assert.doesNotMatch(both, /Check the common difference/);
+});

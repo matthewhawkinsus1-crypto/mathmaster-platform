@@ -26,7 +26,8 @@ import {
 import { FRACTION_ENTRY_PROPS } from '../../platform/interaction/numberEntry.js';
 import { SubmitText } from '../shared/ToolRuntimeContext';
 import { fullBridgeMissMessage } from './fullBridgeFeedback.js';
-import { TABLE_BOX_MIN_WIDTH, TABLE_CELL_SIDE, sequenceTableColumn, sequenceTableWidth } from './sequenceTableLayout.js';
+import { TABLE_BOX_MIN_WIDTH, TABLE_CELL_SIDE, sequenceTableColumn, sequenceTableStacks, sequenceTableWidth } from './sequenceTableLayout.js';
+import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
 import { A_N_WORDS, sequenceWords } from './sequenceNotation.js';
 import { sequenceTable } from '../shared/toolTableReading.js';
 import { PublishFigureReading } from '../../platform/language/figureReadings.js';
@@ -111,6 +112,11 @@ function SequenceVisual({ spec, count = 7, title = 'Table + discrete graph', wor
   </Panel>;
 }
 
+// One label for the box, whichever family is chosen: it used to read "Common
+// change" until a family was picked, then "Common difference" or "Common
+// ratio" (Thanksgiving packet tool check). The grader names the part the same.
+export const COMMON_CHANGE_LABEL = 'Common difference or ratio';
+
 export default function SequenceExplorer({ questionData = {}, onAction }) {
   const mode = questionData.mode || 'analyze';
   const { feedback, submit } = useToolSubmission(onAction);
@@ -146,7 +152,7 @@ function AnalyzeSequence({ questionData, feedback, submit, onAction }) {
       <SequenceVisual spec={spec} words={words} count={sequenceEvidenceCount(questionData.displayCount ?? 7, targetN, { revealTarget: questionData.revealTargetTerm === true })} />
       <Panel title="Analyze the pattern">
         <label>Sequence family<select value={kindAnswer} onChange={(event) => setKindAnswer(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="arithmetic">Arithmetic</option><option value="geometric">Geometric</option></select></label>
-        <label style={{ display: 'block', marginTop: 10 }}>Common {kindAnswer === 'arithmetic' ? 'difference' : kindAnswer === 'geometric' ? 'ratio' : 'change'}<input value={changeAnswer} onChange={(event) => setChangeAnswer(event.target.value)} {...FRACTION_ENTRY_PROPS} style={inputStyle} /></label>
+        <label style={{ display: 'block', marginTop: 10 }}>{COMMON_CHANGE_LABEL}<input value={changeAnswer} onChange={(event) => setChangeAnswer(event.target.value)} {...FRACTION_ENTRY_PROPS} style={inputStyle} /></label>
         <label style={{ display: 'block', marginTop: 10 }}><TermName words={words} n={targetN} /><input value={termAnswer} onChange={(event) => setTermAnswer(event.target.value)} {...FRACTION_ENTRY_PROPS} style={inputStyle} /></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check analysis</SubmitText></button>
         {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Pattern, common change, and target term all agree.' : 'Use equal differences for arithmetic sequences and equal ratios for geometric sequences.'}</ResultPill></div> : null}
@@ -185,6 +191,23 @@ function FullSequenceBridge({ questionData, feedback, submit, onAction }) {
   const [tableValues, setTableValues] = usePersistentToolState('tableValues', () => rows.map(() => ''), { normalize: normalizeTableValues });
   const [plottedPoints, setPlottedPoints] = usePersistentToolState('plottedPoints', [], { normalize: normalizePlottedPoints });
   const [plotMessage, setPlotMessage] = useState('');
+  // Where the row of boxes is wider than the screen, the table stands up (sequenceTableLayout.js).
+  const stacked = sequenceTableStacks(count, useViewportWidth());
+  const tableInput = (row, index) => (
+    <input
+      aria-label={`Sequence output ${words.term(row.n)}`}
+      value={tableValues[index] ?? ''}
+      // One entry per row on screen: a draft saved when the
+      // table had fewer rows still lets every box be filled,
+      // and the grader reads every row.
+      onChange={(event) => setTableValues((current) => rows.map((_row, valueIndex) => (
+        valueIndex === index ? event.target.value : (current?.[valueIndex] ?? '')
+      )))}
+      {...FRACTION_ENTRY_PROPS}
+      style={{ ...inputStyle, minWidth: TABLE_BOX_MIN_WIDTH, padding: '9px 3px', textAlign: 'center' }}
+      disabled={!requireTable}
+    />
+  );
   const [kindAnswer, setKindAnswer] = usePersistentToolState('kindAnswer', '');
   const [changeAnswer, setChangeAnswer] = usePersistentToolState('changeAnswer', '');
   const [explicitRule, setExplicitRule] = usePersistentToolState('explicitRule', '');
@@ -290,7 +313,26 @@ function FullSequenceBridge({ questionData, feedback, submit, onAction }) {
         {/* Read aloud reads each term number and what the student typed for
             it, or blank — never the term itself (AX10). */}
         <PublishFigureReading entry={{ kind: 'table', label: 'Sequence table', table: sequenceTable(rows, { termHeader: words.general, names: { input: 'domain input', term: 'output' }, termCell: (row, index) => ({ entered: String(tableValues[index] ?? '') }) }) }} />
-        <div style={{ overflowX: 'auto', marginBottom: 12 }}>
+        <div style={{ overflowX: stacked ? 'visible' : 'auto', marginBottom: 12 }}>
+          {stacked ? (
+            // A phone: two columns, one row per term, so no box is off the side.
+            <table data-sequence-table="stacked" style={{ borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ padding: 7, textAlign: 'left' }}>Domain input n</th>
+                  <th scope="col" style={{ padding: 7, textAlign: 'left' }}>{`Output ${words.general}`}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr key={row.n}>
+                    <th scope="row" style={{ padding: 7, textAlign: 'left' }}>{row.n}</th>
+                    <td style={{ padding: `5px ${TABLE_CELL_SIDE}px` }}>{tableInput(row, index)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: sequenceTableWidth(count) }}>
             <thead>
               <tr>
@@ -303,24 +345,13 @@ function FullSequenceBridge({ questionData, feedback, submit, onAction }) {
                 <th style={{ padding: 7, textAlign: 'left' }}>{`Output ${words.general}`}</th>
                 {rows.map((row, index) => (
                   <td key={row.n} style={{ padding: `5px ${TABLE_CELL_SIDE}px` }}>
-                    <input
-                      aria-label={`Sequence output ${words.term(row.n)}`}
-                      value={tableValues[index] ?? ''}
-                      // One entry per row on screen: a draft saved when the
-                      // table had fewer rows still lets every box be filled,
-                      // and the grader reads every row.
-                      onChange={(event) => setTableValues((current) => rows.map((_row, valueIndex) => (
-                        valueIndex === index ? event.target.value : (current?.[valueIndex] ?? '')
-                      )))}
-                      {...FRACTION_ENTRY_PROPS}
-                      style={{ ...inputStyle, minWidth: TABLE_BOX_MIN_WIDTH, padding: '9px 3px', textAlign: 'center' }}
-                      disabled={!requireTable}
-                    />
+                    {tableInput(row, index)}
                   </td>
                 ))}
               </tr>
             </tbody>
           </table>
+          )}
         </div>
         <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>
           The term number <strong>n is the domain input</strong>
@@ -370,7 +401,7 @@ function FullSequenceBridge({ questionData, feedback, submit, onAction }) {
             </select>
           </label>
           <label style={{ display: 'block', marginTop: 10 }}>
-            Common {kindAnswer === 'arithmetic' ? 'difference' : kindAnswer === 'geometric' ? 'ratio' : 'change'}
+            {COMMON_CHANGE_LABEL}
             <input value={changeAnswer} onChange={(event) => setChangeAnswer(event.target.value)} {...FRACTION_ENTRY_PROPS} style={inputStyle} />
           </label>
         </>}

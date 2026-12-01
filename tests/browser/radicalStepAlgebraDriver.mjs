@@ -82,7 +82,8 @@ export const openTool = async (page, id) => {
 /** Activate a split branch (A = 0, B = 1) the way a student does: click it. */
 export const activateBranch = async (page, branchIndex) => {
   const letter = String.fromCharCode(65 + branchIndex);
-  const label = page.getByText(new RegExp(`^Branch ${letter} · click to work here$`)).first();
+  // The other branch is a button ("Work on Branch B"); the active one says "· active".
+  const label = page.locator('button:visible').filter({ hasText: new RegExp(`^Work on Branch ${letter}$`) }).first();
   if (await label.count()) {
     await label.click();
     await settle(page, 500);

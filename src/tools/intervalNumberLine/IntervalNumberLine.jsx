@@ -19,7 +19,8 @@ import { isAlgebraOneQuestion } from '../../platform/curriculum/inequalityRepres
 import { PublishFigureReading, describedContent, describedIn, useFigureWords } from '../../platform/language/figureReadings.js';
 import { FIGURE_NAME_WORDS, nameFrom, namedIn } from '../../platform/language/figureNames.js';
 import { say } from '../../platform/language/figureSay.js';
-import { intervalTickSteps, niceTickStep } from './intervalTicks.js';
+import { intervalTickSteps, ticksFor } from './intervalTicks.js';
+import { deriveInitialViewport, plainNumberLineWindow, tickLabelLayout } from './intervalViewport.js';
 import { intervalGraphMissMessage } from './intervalFeedback.js';
 import {
   INFINITY_BRACKET_MESSAGE,
@@ -133,56 +134,6 @@ const rationalLabel = (value, maxDenominator = 16) => {
   return String(Number(rounded.toFixed(4))).replace('-', '−');
 };
 
-const ticksFor = (min, max, step, limit = 30) => {
-  if (!(step > 0) || !(max > min)) return [];
-  const start = Math.ceil((min - 1e-10) / step) * step;
-  const out = [];
-
-  for (let value = start; value <= max + 1e-10 && out.length < limit; value += step) {
-    out.push(tidyNumber(value));
-  }
-
-  return out;
-};
-
-const deriveInitialViewport = (questionData, expected, snapStep) => {
-  const authoredMin = Number.isFinite(Number(questionData.min)) ? Number(questionData.min) : -10;
-  const authoredMax = Number.isFinite(Number(questionData.max)) ? Number(questionData.max) : 10;
-
-  if (questionData.autoViewport === false) {
-    return authoredMax > authoredMin
-      ? { min: authoredMin, max: authoredMax }
-      : { min: -10, max: 10 };
-  }
-
-  const finite = expected.flatMap((interval) => [interval.min, interval.max]).filter(Number.isFinite);
-  if (!finite.length) {
-    return authoredMax > authoredMin
-      ? { min: authoredMin, max: authoredMax }
-      : { min: -10, max: 10 };
-  }
-
-  const low = Math.min(...finite);
-  const high = Math.max(...finite);
-  const spread = high - low;
-  const padding = spread > 0
-    ? Math.max(1, spread * 0.35, snapStep * 3)
-    : Math.max(2, Math.abs(low) * 0.2, snapStep * 5);
-
-  let rawMin = low - padding;
-  let rawMax = high + padding;
-  if (!(rawMax > rawMin)) {
-    rawMin = low - 2;
-    rawMax = high + 2;
-  }
-
-  const major = niceTickStep(rawMax - rawMin);
-  const min = tidyNumber(Math.floor(rawMin / major) * major);
-  const max = tidyNumber(Math.ceil(rawMax / major) * major);
-
-  return max > min ? { min, max } : { min: low - 2, max: high + 2 };
-};
-
 // Only the number line that IS the question reports its live work. Embedded
 // copies (a workflow stage, the Step Algebra representation check — which can
 // sit inside another registry tool) must not overwrite their host's work.
@@ -203,9 +154,9 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
   const snapStep = Number.isFinite(authoredStep) && authoredStep > 0 ? authoredStep : 1;
 
   const initialViewport = useMemo(
-    () => deriveInitialViewport(questionData, expected, snapStep),
+    () => deriveInitialViewport(questionData, expected),
     // questionData is intentionally treated as the authored item envelope.
-    [questionData, expected, snapStep],
+    [questionData, expected],
   );
 
   const [viewport, setViewport] = useState(initialViewport);
@@ -312,12 +263,16 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
 
   // Ticks fall where a click or drag lands (intervalTicks.js).
   const { major: majorStep, minor: minorStep } = useMemo(
-    () => intervalTickSteps(span, Number.isFinite(authoredStep) && authoredStep > 0 ? authoredStep : null),
-    [span, authoredStep],
+    () => intervalTickSteps(span, Number.isFinite(authoredStep) && authoredStep > 0 ? authoredStep : null, viewport.labelStep),
+    [span, authoredStep, viewport.labelStep],
   );
-  const majorTicks = useMemo(() => ticksFor(min, max, majorStep, 18), [min, max, majorStep]);
+  const majorTicks = useMemo(() => ticksFor(min, max, majorStep), [min, max, majorStep]);
+  // Larger labels at phone width, every other one where they would touch.
+  const tickLabels = tickLabelLayout(viewportWidth, majorTicks.length);
+  const labelledTick = (value) => tickLabels.labelEvery === 1
+    || Math.abs(Math.round(value / majorStep) % tickLabels.labelEvery) === 0;
   const minorTicks = useMemo(
-    () => ticksFor(min, max, minorStep, 40).filter(
+    () => ticksFor(min, max, minorStep).filter(
       (value) => !majorTicks.some((major) => Math.abs(major - value) < 1e-9),
     ),
     [min, max, minorStep, majorTicks],
@@ -326,19 +281,9 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
   const ensureVisible = (value) => {
     if (value >= min && value <= max) return;
 
-    setViewport((current) => {
-      const nextLow = Math.min(current.min, value);
-      const nextHigh = Math.max(current.max, value);
-      const pad = Math.max(1, (nextHigh - nextLow) * 0.15);
-      const roughMin = nextLow - pad;
-      const roughMax = nextHigh + pad;
-      const step = niceTickStep(roughMax - roughMin);
-
-      return {
-        min: tidyNumber(Math.floor(roughMin / step) * step),
-        max: tidyNumber(Math.ceil(roughMax / step) * step),
-      };
-    });
+    // The next plain window that holds the old one and the new value
+    // (intervalViewport.js), never one fitted around the value.
+    setViewport((current) => plainNumberLineWindow([current.min, current.max, value]));
   };
 
   const chooseEndpointMode = (closed) => {
@@ -820,16 +765,19 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
                 />
                 {/* The graph's label colour in each theme: a fixed #4f5b6b read 2.4:1 on the dark
                     theme's plane (the contrast review, the Math Tools Lab's scenes, student-keyboard-ci). */}
-                <text
-                  pointerEvents="none"
-                  x={sx(value)}
-                  y={HEIGHT / 2 + 27}
-                  textAnchor="middle"
-                  fontSize="12"
-                  style={{ fill: 'var(--mm-graph-label)' }}
-                >
-                  {String(Number(value.toFixed(6))).replace('-', '−')}
-                </text>
+                {labelledTick(value) && (
+                  <text
+                    pointerEvents="none"
+                    x={sx(value)}
+                    y={HEIGHT / 2 + 27}
+                    textAnchor="middle"
+                    fontSize={tickLabels.fontSize}
+                    data-number-line-tick-label=""
+                    style={{ fill: 'var(--mm-graph-label)' }}
+                  >
+                    {String(Number(value.toFixed(6))).replace('-', '−')}
+                  </text>
+                )}
               </g>
             ))}
 

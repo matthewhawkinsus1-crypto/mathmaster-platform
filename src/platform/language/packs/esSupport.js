@@ -149,6 +149,16 @@ const toolChecks = [
   // src/tools/relationMapping/RelationMapping.jsx
   ['No arrows drawn yet.', 'Todavía no has dibujado flechas.'],
   ['Choose a value on the left, then the value on the right it maps to.', 'Elige un valor a la izquierda y luego el valor de la derecha al que corresponde.'],
+  // src/platform/algebra/simplificationSlipMessage.js (Step Algebra, a wrong simplification)
+  ['That is not equal to {1}.', 'Eso no es igual a {1}.'],
+  ['Your left side is not equal to {1}, and your right side is not equal to {2}.', 'Tu lado izquierdo no es igual a {1}, y tu lado derecho no es igual a {2}.'],
+  ['Try the arithmetic again.', 'Vuelve a intentar la aritmética.'],
+  // src/platform/algebra/otherOperationsFit.js (the relation solver's split)
+  ['{1} of {2} branches solved.', '{1} de {2} ramas resueltas.'],
+  // src/tools/sequenceExplorer/fullBridgeFeedback.js: the right family, a wrong common difference or ratio
+  ['Check the common difference: subtract a term from the term after it.', 'Revisa la diferencia común: resta un término del término que le sigue.'],
+  ['Check the common ratio: divide a term by the term before it.', 'Revisa la razón común: divide un término entre el término anterior.'],
+  ['It is the same for every pair.', 'Es la misma para cada par.'],
   // src/tools/linearTableWorkbench/LinearTableWorkbench.jsx, above the rows
   ['Select two rows to compare them (click or tap, or Tab to a row and press Enter).', 'Selecciona dos filas para compararlas (haz clic o tócalas, o ve con Tab a una fila y pulsa Enter).'],
   // src/tools/dataModeling/DataModelingLab.jsx, beside "Run linear regression"
