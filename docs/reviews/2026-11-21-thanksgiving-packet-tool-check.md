@@ -124,7 +124,7 @@ Severity: **high** stops a student, **medium** teaches or allows something wrong
 
 | Severity | Where | What a student sees | Why it was left |
 |---|---|---|---|
-| Medium | Number line with interval notation (`tgp-u1-2`, and any ray) | `[−1, ∞]`, a square bracket on infinity, is marked correct. | It is grading. Grading was not to be changed here. |
+| Medium | Number line with interval notation (`tgp-u1-2`, and any ray) | `[−1, ∞]`, a square bracket on infinity, is marked correct. | It is grading. Grading was not to be changed here. Fixed since: `docs/audits/2026-11-30-interval-infinity-bracket.md`. |
 | Medium | Inequality written from a story (`tg-u10-q4`, `tg-u10-h1`) | Choose the wrong symbol and the tool answers: "“At most $10” means $10 or less: ≤." The right symbol is given after one miss. | It is the tool's own teaching message, used by other lessons. A design decision for the owner. |
 | Low | Every "Graph y = …" question (Graphing) | As soon as two points are plotted the panel shows "Your line: y = 2x + 3". A student can drag a point until it reads the equation in the prompt. | Deliberate in practice sections, by a comment in the code. Worth a second look for unlimited tries. |
 | Low | Inequalities in Step Algebra (seen on `tg-u7-q4`; `tg-u7-q6` and `tg-u7-h1` use the same tool) | After dividing by a negative number the tool says "Update the relation symbol(s) yourself before continuing" and waits. It does not say this after dividing by a positive number, so it tells the student the symbol must change. | Tool behaviour; it still does not say which symbol. |

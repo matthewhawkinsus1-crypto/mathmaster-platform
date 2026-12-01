@@ -473,7 +473,10 @@ const TOOL_CLASSIFIERS = {
       byPart.push(['graph', normalizeIntervals(work.intervals)]);
     }
     if (wrongPart(parts, 'interval') && typeof work.notation === 'string') {
-      const parsed = parseIntervalNotation(work.notation);
+      // Read as the student meant it: a square bracket on ∞ is already wrong
+      // by the grader (tgp-u1-2) and the tool says so itself; what this
+      // names is the mistake in the numbers, which that bracket does not hide.
+      const parsed = parseIntervalNotation(work.notation, { infinityBrackets: 'round' });
       if (parsed) byPart.push(['interval', parsed]);
     }
     const codes = new Map();
