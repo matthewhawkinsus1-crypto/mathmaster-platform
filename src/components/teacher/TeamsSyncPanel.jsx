@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   describeTeamsRemovals,
   describeTeamsSyncState,
@@ -16,7 +16,11 @@ import {
   setTeamsSyncRemoval,
   setTeamsSyncSections,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import { teamsMatchConflicts, teamsMatchPayload, teamsMatchTable } from '../../platform/gradeTransfer/teamsSyncMatch.js';
+
+// The gradebook mirror is its own chunk: it is only for a teacher who opens it.
+const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
 
 /*
  * AUTOMATIC TEAMS SYNC (#612), inside Grade Export.
@@ -58,6 +62,8 @@ export default function TeamsSyncPanel({
   // is open (it is built only then), and the choices changed from it.
   const [matchOpen, setMatchOpen] = useState({});
   const [matchChoices, setMatchChoices] = useState({});
+  // The gradebook mirror: which class's is open (it loads only then).
+  const [mirrorOpen, setMirrorOpen] = useState({});
 
   const notice = (classId, value) => setNotices((current) => ({ ...current, [classId]: value }));
 
@@ -231,6 +237,9 @@ export default function TeamsSyncPanel({
               {/* Always in the card, so a screen reader announces the text put in it: a status mounted with its text
                   already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
               <div role="status" className={notices[entry.classId] ? 'tw-notice' : 'tw-sr-only'} data-tone={notices[entry.classId]?.tone}>{notices[entry.classId]?.text}</div>
+              {selectionSummary(state?.selection, Number(state?.targetCount || 0)) && (
+                <div className="tw-small tw-strong">{selectionSummary(state.selection, Number(state.targetCount || 0))}</div>
+              )}
               {groups.length > 0 && (
                 <details data-teams-sync-decisions>
                   <summary className="tw-small tw-link" style={{ display: 'inline' }}>
@@ -250,6 +259,21 @@ export default function TeamsSyncPanel({
                   ))}
                   {state.lastStep.exceptionCount > (state.lastStep.exceptions || []).length && (
                     <div className="tw-small tw-muted">Showing the first {(state.lastStep.exceptions || []).length}.</div>
+                  )}
+                </details>
+              )}
+              {linked && (
+                <details
+                  data-teams-sync-mirror
+                  onToggle={(event) => { const open = event.currentTarget.open; setMirrorOpen((current) => ({ ...current, [entry.classId]: open })); }}
+                >
+                  <summary className="tw-small tw-link" style={{ display: 'inline' }}>
+                    TEAMS gradebook: what has synced, and what to sync
+                  </summary>
+                  {mirrorOpen[entry.classId] && (
+                    <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
+                      <TeamsGradebookMirror classId={entry.classId} className={name} buildTargets={buildTargets} labelFor={labelFor} onSaved={() => load(entry.classId)} />
+                    </Suspense>
                   )}
                 </details>
               )}
