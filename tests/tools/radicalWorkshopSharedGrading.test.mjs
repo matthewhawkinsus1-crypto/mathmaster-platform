@@ -15,7 +15,7 @@ import { gradeServerResponse } from '../../functions/shared/serverGrading/server
 import { attemptInputsFromGrading } from '../../functions/shared/serverGrading/gradingResult.mjs';
 import { boundToolWork, buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
 import { recordQuestionAttempt } from '../../functions/shared/attemptPolicy.mjs';
-import { RADICAL_WORKSHOP_MODES, emptyRadicalWork, validateRadicalWorkshopQuestion } from '../../functions/shared/toolMath/radicalWorkshop/radicalWorkshopModel.mjs';
+import { RADICAL_WORKSHOP_MODES, emptyRadicalWork, readRadicalWorkshopQuestion, validateRadicalWorkshopQuestion } from '../../functions/shared/toolMath/radicalWorkshop/radicalWorkshopModel.mjs';
 import { readMonomial, sameValue, simplestRadical } from '../../functions/shared/toolMath/radicalWorkshop/radicalMath.mjs';
 import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
 import { executableSource, region } from '../platform/helpers/sourceContract.mjs';
@@ -229,6 +229,44 @@ test('simplify: the grader agrees with an independent search for the simplest fo
   }
 });
 
+test('simplify: absolute values follow the radicand\'s joint domain, not each exponent alone (review, PR #656)', () => {
+  const sq = (radicand) => q({ mode: 'simplify', index: 2, radicand, factorStep: false });
+  const cases = [
+    // √(x³y) is defined at x = y = −1 (value 1), where x√(xy) is −1: x needs bars.
+    [sq('x^3y'), { outside: '|x|', inside: 'xy' }, true],
+    [sq('x^3y'), { outside: 'x', inside: 'xy' }, 'absMissing'],
+    // √(x³y³): x and y together carry the radicand's sign, so both unbarred is right.
+    [sq('x^3y^3'), { outside: 'xy', inside: 'xy' }, true],
+    [sq('x^3y^3'), { outside: '|x|y', inside: 'xy' }, 'absMissing'],
+    [sq('x^3y^3'), { outside: '|xy|', inside: 'xy' }, 'absExtra'],
+    // √(x³y⁵): y comes out squared, so x alone would be signed.
+    [sq('x^3y^5'), { outside: '|x|y^2', inside: 'xy' }, true],
+    [sq('x^3y^5'), { outside: 'xy^2', inside: 'xy' }, 'absMissing'],
+    // One odd variable: x ≥ 0 wherever √(x³) is defined.
+    [sq('x^3'), { outside: 'x', inside: 'x' }, true],
+    [sq('x^2y'), { outside: '|x|', inside: 'y' }, true],
+    [sq('x^2y'), { outside: 'x', inside: 'y' }, 'absMissing'],
+  ];
+  for (const [question, work, expected] of cases) {
+    const result = grade(question, work);
+    if (expected === true) { assert.equal(result.isCorrect, true, `${question.radicand} ${JSON.stringify(work)}: ${fixKeys(question, work)}`); continue; }
+    assert.equal(result.isCorrect, false, `${question.radicand} ${JSON.stringify(work)}`);
+    assert.ok(fixKeys(question, work).includes(expected), `${question.radicand} ${JSON.stringify(work)} → ${fixKeys(question, work)}`);
+  }
+  // The stated simplest answers agree.
+  assert.equal(radicalWorkshopAnswer(sq('x^3y')).outside, '|x|');
+  assert.equal(radicalWorkshopAnswer(sq('x^3y^3')).outside, 'xy');
+});
+
+test('simplify: a barred and an unbarred copy of one variable keep the unbarred one\'s sign (review, PR #656)', () => {
+  const question = q({ mode: 'simplify', index: 2, radicand: 'x^6', factorStep: false });
+  for (const outside of ['|x^3|', '|x|^3', 'x^2|x|', '|x|x^2']) assert.equal(grade(question, { outside, inside: '1' }).isCorrect, true, outside);
+  for (const outside of ['x|x^2|', '|x^2|x', 'x^3']) {
+    assert.equal(grade(question, { outside, inside: '1' }).isCorrect, false, outside);
+    assert.ok(fixKeys(question, { outside, inside: '1' }).includes('absMissing'), outside);
+  }
+});
+
 /* ------------------------------------------------------------------ */
 /* toExponent and toRadical                                            */
 /* ------------------------------------------------------------------ */
@@ -266,6 +304,30 @@ test('toExponent: a numeric base may be written another way with the same value'
   assert.equal(grade(question, { base: '3', numerator: '3', denominator: '2' }).isCorrect, true, '9^(3/4) = 3^(3/2)');
   assert.equal(grade(question, { base: '3', numerator: '6', denominator: '4' }).isCorrect, false, 'equal, not lowest terms');
   assert.equal(grade(question, { base: '3', numerator: '3', denominator: '4' }).isCorrect, false);
+});
+
+test('toExponent: an even power under an even root needs "assumePositive" for a letter base (review, PR #656)', () => {
+  // ∜(x²) = |x|^(1/2), defined for every x; x^(1/2) only for x ≥ 0.
+  assert.ok(validateRadicalWorkshopQuestion(q({ mode: 'toExponent', index: 4, base: 'x', power: 2 })).some((error) => /domain/.test(error)));
+  assert.equal(grade(q({ mode: 'toExponent', index: 4, base: 'x', power: 2 }), { base: 'x', numerator: '1', denominator: '2' }).graded, false);
+  const positive = q({ mode: 'toExponent', index: 4, base: 'x', power: 2, assumePositive: true });
+  assert.deepEqual(validateRadicalWorkshopQuestion(positive), []);
+  assert.equal(grade(positive, { base: 'x', numerator: '1', denominator: '2' }).isCorrect, true);
+  // The domain is kept when the reduced denominator is odd (⁶√y⁴ = y^(2/3)), the power is odd, or the base is a number.
+  for (const question of [
+    q({ mode: 'toExponent', index: 6, base: 'y', power: 4 }),
+    q({ mode: 'toExponent', index: 4, base: 'x', power: 3 }),
+    q({ mode: 'toExponent', index: 4, base: '9', power: 2 }),
+  ]) assert.deepEqual(validateRadicalWorkshopQuestion(question), [], JSON.stringify(question));
+});
+
+test('a coefficient before a numeric base is written with a dot (review, PR #656)', () => {
+  const toRadical = q({ mode: 'toRadical', coefficient: 5, base: '9', numerator: 3, denominator: 4 });
+  assert.match(readRadicalWorkshopQuestion(toRadical).givenLatex, /^5 \\cdot 9\^\{3\/4\}$/);
+  assert.match(readRadicalWorkshopQuestion(q({ mode: 'toRadical', coefficient: 5, base: 'x', numerator: 3, denominator: 4 })).givenLatex, /^5x\^/);
+  const toExponent = q({ mode: 'toExponent', index: 4, coefficient: 5, base: '9', power: 3 });
+  assert.match(radicalWorkshopAnswer(toExponent).latex, /^5 \\cdot 9\^/);
+  assert.match(radicalWorkshopAnswer(q({ mode: 'toExponent', index: 4, coefficient: -1, base: '9', power: 3 })).latex, /^-9\^/);
 });
 
 const TO_RADICAL = q({ mode: 'toRadical', coefficient: 5, base: 'x', numerator: 2, denominator: 3 });

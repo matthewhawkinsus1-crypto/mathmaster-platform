@@ -40,11 +40,12 @@ import {
   rootLatex,
   rootWord,
   sameValue,
+  signedVariables,
   simplestRadical,
   variablePart,
   variablesOf,
 } from '../../toolMath/radicalWorkshop/radicalMath.mjs';
-import { readRadicalWorkshopQuestion } from '../../toolMath/radicalWorkshop/radicalWorkshopModel.mjs';
+import { coefficientBeside, readRadicalWorkshopQuestion } from '../../toolMath/radicalWorkshop/radicalWorkshopModel.mjs';
 
 /* ---------------------------------------------------------------- messages */
 
@@ -173,10 +174,17 @@ const resultDiagnosis = (model, outsideText, insideText) => {
     const original = model.radicand.vars[letter]?.[0] || 0;
     return { complete: true, message: say('variableMismatch', [powerLatex(letter, original), n], word) };
   }
-  // Equal on the map. Absolute value next: √(x²) is |x|, not x.
+  // Equal on the map. Absolute value next: √(x²) is |x|, not x. The variables
+  // left signed outside must be none, or exactly the radicand's odd-exponent
+  // variables (simplestRadical): any other choice is negative somewhere the
+  // radical is defined.
   const required = expected.absVars;
-  const missing = required.find((letter) => !O.abs.includes(letter));
-  if (missing) {
+  const signed = signedVariables(O);
+  const oddVars = expected.oddVars;
+  const signedAllowed = !expected.signsMatter || signed.length === 0
+    || (signed.length === oddVars.length && signed.every((letter) => oddVars.includes(letter)));
+  if (!signedAllowed) {
+    const missing = signed.find((letter) => !oddVars.includes(letter)) || signed[0];
     const q = expected.outside.vars[missing]?.[0] || 1;
     return { complete: true, message: say('absMissing', [powerLatex(missing, q)]) };
   }
@@ -360,7 +368,7 @@ export const radicalWorkshopAnswer = (question) => {
   }
   const c = model.coefficient === 1 ? '' : String(model.coefficient);
   if (model.mode === 'toExponent') {
-    return { latex: `${c}${model.base.text}^{${model.exponent[0]}/${model.exponent[1]}}`, base: model.base.text, numerator: model.exponent[0], denominator: model.exponent[1] };
+    return { latex: `${coefficientBeside(model.coefficient, model.base)}${model.base.text}^{${model.exponent[0]}/${model.exponent[1]}}`, base: model.base.text, numerator: model.exponent[0], denominator: model.exponent[1] };
   }
   const inner = model.numerator === 1 ? model.base.text : `${model.base.text}^{${model.numerator}}`;
   return { latex: `${c}${rootLatex(model.denominator, inner)}`, index: model.denominator, base: model.base.text, power: model.numerator };

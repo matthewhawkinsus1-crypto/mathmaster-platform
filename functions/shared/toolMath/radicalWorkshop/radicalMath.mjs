@@ -13,7 +13,9 @@
  * never depends on how the answer was written (factor order, ·, ×, *, a space,
  * superscripts, |x| or abs(x)) and never on rounding. Absolute values are kept
  * per variable BESIDE the map: on the real line √(x²) is |x|, which the map
- * alone (x^1) cannot say.
+ * alone (x^1) cannot say. So is each variable's UNBARRED exponent (`plain`):
+ * x·|x²| has the value map of |x³| but the sign of x, and only the unbarred
+ * part decides whether a factor can be negative.
  *
  * Pure: no mathjs, no floats in a verdict, no clock. Integers are capped
  * (MAX_INTEGER) so factoring a hostile number stays bounded on the server.
@@ -68,18 +70,22 @@ export const primeFactors = (value) => {
 
 /* ---------------------------------------------------------------- monomials */
 
-// { sign: -1 | 0 | 1, primes: { p: [n, d] }, vars: { x: [n, d] }, abs: [letters] }
-const ZERO = Object.freeze({ sign: 0, primes: {}, vars: {}, abs: [] });
-export const ONE = Object.freeze({ sign: 1, primes: {}, vars: {}, abs: [] });
+// { sign: -1 | 0 | 1, primes: { p: [n, d] }, vars: { x: [n, d] }, abs: [letters], plain: { x: [n, d] } }
+// `vars` is each variable's whole exponent (the value); `plain` is the part of
+// it written outside absolute-value bars (the sign); `abs` lists the
+// variables with a barred part.
+const ZERO = Object.freeze({ sign: 0, primes: {}, vars: {}, abs: [], plain: {} });
+export const ONE = Object.freeze({ sign: 1, primes: {}, vars: {}, abs: [], plain: {} });
 
 const clean = (map) => Object.fromEntries(Object.entries(map).filter(([, r]) => !isZeroR(r)));
 
 export const fromInteger = (value) => {
   if (value === 0) return ZERO;
   const primes = Object.fromEntries(Object.entries(primeFactors(value)).map(([p, e]) => [p, [e, 1]]));
-  return { sign: value < 0 ? -1 : 1, primes, vars: {}, abs: [] };
+  return { sign: value < 0 ? -1 : 1, primes, vars: {}, abs: [], plain: {} };
 };
-const fromVariable = (letter) => ({ sign: 1, primes: {}, vars: { [letter]: [1, 1] }, abs: [] });
+const fromVariable = (letter) => ({ sign: 1, primes: {}, vars: { [letter]: [1, 1] }, abs: [], plain: { [letter]: [1, 1] } });
+const plainOf = (m) => m?.plain || {};
 
 const mergeMaps = (a, b) => {
   const out = { ...a };
@@ -94,6 +100,7 @@ export const multiply = (a, b) => {
     primes: mergeMaps(a.primes, b.primes),
     vars: mergeMaps(a.vars, b.vars),
     abs: [...new Set([...a.abs, ...b.abs])].sort(),
+    plain: mergeMaps(plainOf(a), plainOf(b)),
   };
 };
 
@@ -110,10 +117,19 @@ export const raise = (m, r) => {
     sign = Math.abs(r[0]) % 2 === 1 ? -1 : 1;
   }
   const scale = (map) => clean(Object.fromEntries(Object.entries(map).map(([key, e]) => [key, mulR(e, r)])));
-  return { sign, primes: scale(m.primes), vars: scale(m.vars), abs: [...m.abs] };
+  return { sign, primes: scale(m.primes), vars: scale(m.vars), abs: [...m.abs], plain: scale(plainOf(m)) };
 };
 
-const withAbs = (m) => (m.sign === 0 ? m : { ...m, sign: 1, abs: [...new Set([...m.abs, ...Object.keys(m.vars)])].sort() });
+const withAbs = (m) => (m.sign === 0 ? m : { ...m, sign: 1, abs: [...new Set([...m.abs, ...Object.keys(m.vars)])].sort(), plain: {} });
+
+/**
+ * The variables that make a monomial's sign depend on theirs: an odd whole
+ * unbarred exponent (x, x³, x·|x²|), or one that is not whole.
+ */
+export const signedVariables = (m) => Object.entries(plainOf(m))
+  .filter(([, e]) => !isWholeR(e) || Math.abs(e[0]) % 2 === 1)
+  .map(([letter]) => letter)
+  .sort();
 
 /** A canonical key for the VALUE, ignoring absolute-value bars. */
 export const valueKey = (m) => {
@@ -136,8 +152,8 @@ export const integerOf = (m) => {
   }
   return m.sign * value;
 };
-export const numericPart = (m) => (m ? { sign: m.sign, primes: m.primes, vars: {}, abs: [] } : null);
-export const variablePart = (m, letter) => (m && m.vars[letter] ? { sign: 1, primes: {}, vars: { [letter]: m.vars[letter] }, abs: [] } : ONE);
+export const numericPart = (m) => (m ? { sign: m.sign, primes: m.primes, vars: {}, abs: [], plain: {} } : null);
+export const variablePart = (m, letter) => (m && m.vars[letter] ? { sign: 1, primes: {}, vars: { [letter]: m.vars[letter] }, abs: [], plain: {} } : ONE);
 export const variablesOf = (...monomials) => [...new Set(monomials.filter(Boolean).flatMap((m) => Object.keys(m.vars)))].sort();
 
 /** Every exponent a whole number ≥ 0 (a monomial a slot may hold). */
@@ -342,10 +358,14 @@ export const monomialLatex = (m) => {
   if (!m) return '';
   if (m.sign === 0) return '0';
   const number = Object.entries(m.primes).reduce((value, [p, e]) => (isWholeR(e) && e[0] >= 0 ? value * Number(p) ** e[0] : value), 1);
+  const powerOf = (letter, e) => (isWholeR(e) ? (e[0] === 1 ? letter : `${letter}^{${e[0]}}`) : `${letter}^{${rText(e)}}`);
   const letters = Object.keys(m.vars).sort().map((letter) => {
     const e = m.vars[letter];
-    const power = isWholeR(e) ? (e[0] === 1 ? letter : `${letter}^{${e[0]}}`) : `${letter}^{${rText(e)}}`;
-    return m.abs.includes(letter) ? `\\left|${power}\\right|` : power;
+    if (!m.abs.includes(letter)) return powerOf(letter, e);
+    // The unbarred part first, then the barred part in bars: x|x^{2}|.
+    const plain = plainOf(m)[letter] || [0, 1];
+    const barred = addR(e, [-plain[0], plain[1]]);
+    return `${isZeroR(plain) ? '' : powerOf(letter, plain)}${isZeroR(barred) ? '' : `\\left|${powerOf(letter, barred)}\\right|`}`;
   }).join('');
   const lead = number === 1 && letters ? '' : String(number);
   return `${m.sign < 0 ? '-' : ''}${lead}${letters}`;
@@ -372,17 +392,31 @@ export const rootWord = (index) => ROOT_WORDS[index] || `${index}th`;
  *   leftover  R ÷ perfect
  *   absVars   variables the outside must show in absolute value
  *
- * A negative radicand under an odd root gives its sign to the outside. Under
- * an even root (unless the question says every variable is positive), a
- * variable whose exponent in R is EVEN and whose extracted exponent is ODD is
- * written |x^q|: x^e ≥ 0 for every x, while x^q is negative for negative x.
- * A variable with an ODD exponent under an even root is non-negative wherever
- * the radical is defined, so it needs no bars.
+ *   oddVars   the variables with an odd exponent in R (see below)
+ *
+ * A negative radicand under an odd root gives its sign to the outside.
+ *
+ * ABSOLUTE VALUE UNDER AN EVEN ROOT (unless every variable is positive). The
+ * root is never negative, so the outside's sign must not depend on any
+ * variable's sign where the radical is defined. The radicand is ≥ 0 there,
+ * which says only that the PRODUCT of the signs of its odd-exponent variables
+ * (oddVars) is not negative — never one variable's sign on its own when there
+ * are two (√(x³y) is defined at x = y = −1, where x√(xy) would be −1). So the
+ * variables an odd extracted power leaves signed outside must be either none
+ * or exactly oddVars (whose product of signs is that of the radicand):
+ *
+ *   √(x²y)  → |x|√y        (x is not in oddVars)
+ *   √(x³)   → x√x          (oddVars = {x}: x ≥ 0 wherever it is defined)
+ *   √(x³y³) → xy√(xy)      (oddVars = {x, y}, both left signed)
+ *   √(x³y)  → |x|√(xy)     (y comes out with an even power: x alone is signed)
+ *
+ * The simplest form uses the fewest bars: oddVars unbarred when every one of
+ * them comes out with an odd power, otherwise every odd extracted power barred.
  */
 export const simplestRadical = ({ index, coefficient = 1, radicand, assumePositive = false }) => {
   const n = Number(index);
   if (!radicand || !Number.isInteger(n) || n < 2 || !hasWholeExponents(radicand)) return null;
-  if (radicand.sign === 0) return { outside: ZERO, inside: ONE, perfect: ZERO, leftover: ONE, absVars: [] };
+  if (radicand.sign === 0) return { outside: ZERO, inside: ONE, perfect: ZERO, leftover: ONE, absVars: [], oddVars: [], signsMatter: false };
   if (radicand.sign < 0 && n % 2 === 0) return null;
   const perfectPrimes = {};
   const insidePrimes = {};
@@ -393,19 +427,33 @@ export const simplestRadical = ({ index, coefficient = 1, radicand, assumePositi
   });
   const perfectVars = {};
   const insideVars = {};
-  const absVars = [];
+  const oddPower = [];
+  const oddVars = [];
   Object.entries(radicand.vars).forEach(([letter, e]) => {
     const q = Math.floor(e[0] / n);
     if (q) perfectVars[letter] = [q * n, 1];
     if (e[0] % n) insideVars[letter] = [e[0] % n, 1];
-    if (n % 2 === 0 && !assumePositive && e[0] % 2 === 0 && q % 2 === 1) absVars.push(letter);
+    if (q % 2 === 1) oddPower.push(letter);
+    if (e[0] % 2 === 1) oddVars.push(letter);
   });
+  const signsMatter = n % 2 === 0 && !assumePositive;
+  const oddVarsStaySigned = oddVars.length > 0 && oddVars.every((letter) => oddPower.includes(letter));
+  const absVars = !signsMatter ? [] : oddPower.filter((letter) => !(oddVarsStaySigned && oddVars.includes(letter)));
   const negativeOut = radicand.sign < 0;
-  const perfect = { sign: negativeOut ? -1 : 1, primes: perfectPrimes, vars: perfectVars, abs: [] };
-  const leftover = { sign: 1, primes: insidePrimes, vars: insideVars, abs: [] };
+  const perfect = { sign: negativeOut ? -1 : 1, primes: perfectPrimes, vars: perfectVars, abs: [], plain: { ...perfectVars } };
+  const leftover = { sign: 1, primes: insidePrimes, vars: insideVars, abs: [], plain: { ...insideVars } };
   const root = raise(perfect, rational(1, n));
-  const outside = multiply(fromInteger(coefficient), { ...root, abs: absVars.sort() });
-  return { outside, inside: leftover, perfect, leftover, absVars: outside.sign === 0 ? [] : absVars };
+  const barred = { ...root, abs: [...absVars].sort(), plain: Object.fromEntries(Object.entries(root.plain).filter(([letter]) => !absVars.includes(letter))) };
+  const outside = multiply(fromInteger(coefficient), barred);
+  return {
+    outside,
+    inside: leftover,
+    perfect,
+    leftover,
+    absVars: outside.sign === 0 ? [] : [...absVars].sort(),
+    oddVars: signsMatter ? oddVars.sort() : [],
+    signsMatter,
+  };
 };
 
 /** Whether a monomial is a perfect nth power (every exponent a multiple of n; negative only for odd n). */

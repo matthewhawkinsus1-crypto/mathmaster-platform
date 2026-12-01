@@ -94,6 +94,15 @@ export const readRadicalWorkshopQuestion = (question = {}) => {
     if (!model.base) model.errors.push('radicalWorkshop base must be one letter or a whole number 2 or more.');
     if (!Number.isInteger(model.power) || model.power < 1 || model.power > 20) model.errors.push('radicalWorkshop power must be a whole number from 1 to 20.');
     else if (Number.isInteger(model.index) && model.power % model.index === 0) model.errors.push('radicalWorkshop toExponent needs a power that is not a multiple of the index (the exponent would be a whole number).');
+    // ∜(x²) is defined for every x and equals |x|^(1/2); x^(1/2) is defined only
+    // for x ≥ 0. An even power under an even root whose exponent reduces to an
+    // even denominator changes the domain, so a letter base needs the prompt's
+    // "every variable is positive" (assumePositive) there.
+    model.assumePositive = pick(q.assumePositive, radical.assumePositive) === true;
+    if (!model.errors.length && model.base?.kind === 'variable' && !model.assumePositive
+      && model.power % 2 === 0 && model.index % 2 === 0 && rational(model.power, model.index)[1] % 2 === 0) {
+      model.errors.push('radicalWorkshop toExponent: an even power of a variable under an even root changes the domain when the exponent is reduced (the fourth root of x² is |x|^(1/2)). Set "assumePositive": true when the prompt says the variable is positive.');
+    }
     if (!model.errors.length) {
       model.exponent = rational(model.power, model.index);
       const baseLatex = model.base.text;
@@ -121,10 +130,19 @@ export const readRadicalWorkshopQuestion = (question = {}) => {
   if (!model.errors.length) {
     model.index = model.denominator;
     model.exponent = rational(model.numerator, model.denominator);
-    model.givenLatex = `${coefficientLatex(model.coefficient)}${model.base.text}^{${model.numerator}/${model.denominator}}`;
+    model.givenLatex = `${coefficientBeside(model.coefficient, model.base)}${model.base.text}^{${model.numerator}/${model.denominator}}`;
   }
   return model;
 };
+
+/**
+ * A coefficient written before a base: a numeric base needs a dot, or 5·9^(3/4)
+ * would read as 59^(3/4).
+ */
+export function coefficientBeside(coefficient, base) {
+  const lead = coefficientLatex(coefficient);
+  return lead && lead !== '-' && base?.kind === 'number' ? `${lead} \\cdot ` : lead;
+}
 
 export function coefficientLatex(coefficient) {
   if (coefficient === 1) return '';

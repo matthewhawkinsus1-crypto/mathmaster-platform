@@ -13,7 +13,7 @@ import { RADICAL_WORKSHOP_MESSAGES, radicalWorkshopFixList } from '../../functio
 
 const simplify = (extra) => ({ type: 'radicalWorkshop', mode: 'simplify', index: 2, radicand: '72x^5y^2', coefficient: 3, ...extra });
 const cube = (extra) => ({ type: 'radicalWorkshop', mode: 'simplify', index: 3, radicand: '-54x^4', ...extra });
-const toExponent = { type: 'radicalWorkshop', mode: 'toExponent', index: 4, base: 'x', power: 2, coefficient: 5 };
+const toExponent = { type: 'radicalWorkshop', mode: 'toExponent', index: 4, base: 'x', power: 2, coefficient: 5, assumePositive: true };
 const toRadical = (extra) => ({ type: 'radicalWorkshop', mode: 'toRadical', base: 'x', numerator: 2, denominator: 3, coefficient: 5, ...extra });
 
 // [question, work] — together they reach every key in RADICAL_WORKSHOP_MESSAGES.

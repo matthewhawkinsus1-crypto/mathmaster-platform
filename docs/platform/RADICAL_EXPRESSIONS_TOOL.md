@@ -114,6 +114,10 @@ question. Nothing about the answer is authored: the platform derives it.
 `base` is a letter or a positive integer; `power` a whole number ≥ 1;
 `powerPlacement` is `inside` (ⁿ√(bᵐ), default) or `outside` ((ⁿ√b)ᵐ).
 `reduceExponent: false` accepts an equal exponent not in lowest terms (x^(4/6)).
+An even power of a letter under an even root whose exponent reduces to an even
+denominator changes the domain (∜(x²) = |x|^(1/2), while x^(1/2) needs x ≥ 0),
+so such an item needs `"assumePositive": true` (the prompt says the variable
+is positive); the validator refuses it otherwise.
 
 ### `exponentToRadical` → mode `toRadical`
 
@@ -174,7 +178,7 @@ given radical **and** every condition holds:
 | S1 | equal to the given radical | names the slot that is off and the likely reason (below) |
 | S2 | the inside has no perfect nth-power factor | "Not simplest yet: {inside} still has a perfect square factor. Take it out too." |
 | S3 | every variable inside has an exponent below the index | "Not simplest yet: x^3 under a square root still holds x^2." |
-| S4 | an even root that takes out an odd power of a variable whose power under the root was even shows it in absolute value | "√(x²) is \|x\|, not x: when an even root takes out an odd power, write it in absolute value." |
+| S4 | under an even root, the variables an odd extracted power leaves *unbarred* are either none or exactly the radicand's odd-exponent variables (their product's sign is the radicand's; any other choice is negative somewhere the radical is defined: √(x³y) → \|x\|√(xy), √(x³y³) → xy√(xy), √(x³) → x√x). A barred and an unbarred copy of one variable keep the unbarred copy's sign (x·\|x²\| ≠ \|x³\|) | "An even root is never negative, but x can be. Write it in absolute value bars." |
 | S5 | no absolute value where none is needed (an even power, an odd root, a variable forced non-negative, or `assumePositive`) | "Not simplest yet: x² is never negative, so it needs no absolute value." |
 
 The **factoring step** is right when *perfect × leftover = radicand*, the perfect
