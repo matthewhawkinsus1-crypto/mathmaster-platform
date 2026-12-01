@@ -154,7 +154,7 @@ on the page.
   It switches once the final grade replaces the score, or once the teacher
   clears that cell in TEAMS; the sync shows which students it waits for.
 
-## Attendance (0.4.0)
+## Attendance (0.5.0)
 
 **Preview attendance** and **Record in MathMaster** read the attendance you
 posted in TEAMS into MathMaster, for every class linked to a TEAMS section.
@@ -180,5 +180,22 @@ posted in TEAMS into MathMaster, for every class linked to a TEAMS section.
 - Reload MathMaster after this deploys: an older tab is refused, because it
   would have recorded a Preview.
 
-Not built yet: reading on its own after you post. The rules are in
-`docs/plans/2026-11-27-teams-attendance-mirror.md`.
+### By itself, after you post
+
+**Read attendance by itself after I post it in TEAMS** is off, and can be turned
+on only after one **Record** has worked.
+
+- When you are back on the attendance list and a linked class is newly posted,
+  a banner counts down 5 seconds. Any click, key or scroll starts the count
+  again; **Not now** skips that class. It reads only that class, for today.
+- A class whose roster you open is read again when you come back, so a
+  correction you post later is picked up. It does not look for TEAMS's Post.
+- **While it reads, your clicks and keys on TEAMS wait** (a few seconds), by hand
+  or by itself, from each page's first instant: nothing you press can reach Post
+  on a roster it opened. Unsaved work, or another window in front, holds it off.
+- Keep one TEAMS tab and one MathMaster tab open. If MathMaster is not open, or
+  a grade sync is running, it says so and offers again the next time.
+- It records without a Preview. Tardies go to the Discipline Tracker, then the
+  district's form after the period: undo one in the tracker before then.
+
+The rules are in `docs/plans/2026-11-27-teams-attendance-mirror.md`.

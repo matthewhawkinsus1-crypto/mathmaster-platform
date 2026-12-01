@@ -152,7 +152,8 @@ Steps 1 and 2 below are done: the screens were read on 2026-11-30, and the
 teacher confirmed the codes that day. Codes are keyed by mark and reason
 (`ABS-UN`, `ABS-EXC`, `ABS-UIL`, `TDY-TA`). The bridge is version 2: `mirror`
 takes `dryRun`. Step 4, a live test with one class and the teacher watching, is
-not done. Reading on its own after the teacher posts is not built, and the list
+not done. 0.5.0 also reads by itself after the teacher posts
+(off until they turn it on; its README). The list
 showed no day before the last school day, so "re-read the last 10 school days"
 cannot work from that page.
 

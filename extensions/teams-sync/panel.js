@@ -2,10 +2,12 @@
 // classes Grade Transfer can sync, links a class to its TEAMS section(s), and
 // runs a preview or a sync (lib/runner.js) while the teacher watches.
 
+import { afterRun, dayState, linksOf } from './lib/attendanceAuto.js';
 import { createAttendanceAdapter, readAttendance } from './lib/attendanceReader.js';
 import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
 import { createTeamsAdapter } from './lib/teamsAdapter.js';
 import { runTeamsSync } from './lib/runner.js';
+import { createTeamsLock, storageArea } from './lib/teamsLock.js';
 
 const $ = (selector) => document.querySelector(selector);
 const logBox = $('#log');
@@ -30,12 +32,17 @@ const runnerId = async () => {
   return id;
 };
 
+const session = storageArea(chrome.storage.session);
+const lock = createTeamsLock({ session });
+// Not over an attendance read that started by itself.
+const takeTeams = async () => { if (!await lock.take('panel')) throw new Error('MathMaster is reading attendance in TEAMS. Try again in a moment.'); };
 let running = false;
 let previewedDay = '';
 const setRunning = (value) => {
   running = value;
   document.querySelectorAll('button').forEach((button) => { button.disabled = value; });
   // Record stays off until the day shown has been previewed.
+  if (!value) lock.release('panel');
   if (!value) $('#attendance-record').disabled = !previewedDay || previewedDay !== $('#attendance-date').value;
 };
 
@@ -94,6 +101,7 @@ const syncClass = async (entry, card, dryRun) => {
   if (running) return;
   setRunning(true);
   try {
+    await takeTeams();
     const sections = entry.sections.map((section) => section.sectionRef);
     log(`${dryRun ? 'Preview' : 'Sync'}: ${entry.label} (${sections.join(', ')})`);
     const call = await mathmaster();
@@ -130,6 +138,7 @@ const linkSections = async (entry, card) => {
   if (running) return;
   setRunning(true);
   try {
+    await takeTeams();
     const adapter = await teams();
     log('Reading your TEAMS course sections…');
     const sections = await adapter.listSections();
@@ -247,15 +256,24 @@ const runAttendance = async (dryRun) => {
   if (!dateKey) { log('Choose the day to read.'); return; }
   setRunning(true);
   try {
+    await takeTeams();
     const call = callMathMasterAttendance(await findTab(MATHMASTER_URLS, 'MathMaster'));
     const teamsTab = await findTab(TEAMS_URLS, 'DeSoto TEAMS');
     const classes = await call('listClasses');
     if (!classes.some((entry) => entry.sections.length)) throw new Error('No class is linked to a TEAMS section yet. Link one above first.');
     log(`${dryRun ? 'Preview' : 'Record'} attendance for ${dateKey}.`);
+    // The teacher's own clicks in TEAMS wait while its rosters are open (attendanceWatch.js).
+    await session.set('attendanceReading', { tabId: teamsTab, at: Date.now(), text: 'your classes' });
     const results = await readAttendance({
       classes, teams: createAttendanceAdapter({ run: runInTeamsAttendance(teamsTab) }), mirror: (report) => call('mirror', report), dateKey, dryRun, log,
     });
     if (dryRun) previewedDay = dateKey;
+    // Recorded by hand: not offered again by the read after posting.
+    if (!dryRun && dateKey === localToday()) await session.set('attendanceDay', afterRun(dayState(await session.get('attendanceDay'), dateKey), results.filter((line) => line.status === 'recorded'), Date.now()));
+    // What the read after posting needs: the linked sections, and one Record that worked.
+    await chrome.storage.local.set({ attendanceLinks: linksOf(classes) });
+    if (!dryRun && results.some((line) => line.status === 'recorded' && !line.result?.failed)) await chrome.storage.local.set({ attendanceRecordedOnce: true });
+    await showAuto();
     showAttendance(results, dryRun);
     log('Attendance read.');
   } catch (error) {
@@ -263,11 +281,27 @@ const runAttendance = async (dryRun) => {
     $('#attendance-result').textContent = '';
     $('#attendance-result').append(el('p', { className: 'bad' }, `Stopped: ${error.message}`));
   } finally {
+    await session.remove('attendanceReading');
     setRunning(false);
   }
 };
 
 const localToday = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; };
+
+// Off until one Record has worked, so the teacher has seen it right on live TEAMS.
+const showAuto = async () => {
+  const { attendanceAuto = false, attendanceRecordedOnce = false } = await chrome.storage.local.get(['attendanceAuto', 'attendanceRecordedOnce']);
+  const box = $('#attendance-auto');
+  box.disabled = !attendanceRecordedOnce;
+  box.checked = attendanceRecordedOnce && attendanceAuto;
+  $('#attendance-auto-note').textContent = !attendanceRecordedOnce
+    ? 'You can turn this on after one Record has worked.'
+    : box.checked
+      ? 'On. When you are back on the attendance list, MathMaster waits 5 quiet seconds, then reads what you posted. Keep one TEAMS tab and one MathMaster tab open. Tardies go to the Discipline Tracker, then the district form after the period.'
+      : 'Off. Attendance is read only when you press Record.';
+};
+$('#attendance-auto').onchange = async (event) => { await chrome.storage.local.set({ attendanceAuto: event.target.checked }); await showAuto(); };
+showAuto();
 $('#attendance-date').value = localToday();
 $('#attendance-date').max = localToday();
 $('#attendance-date').onchange = () => { if (!running) setRunning(false); };
