@@ -241,7 +241,7 @@ const CORE = executableSource(readFileSync(new URL('../../src/MultiRelationAlgeb
 test('the workspace offers the tools only where relationToolsFor names them, and keeps the absolute-value stage for absolute value', () => {
   assert.match(region(CORE, 'const radicalTools = useMemo', ';\n', 'the tools'), /relationToolsFor\(question, pristine\)/);
   // The five existing operations are rendered exactly as before; the opted-in tools are an additive block after them.
-  const rail = region(CORE, 'OTHER_ALGEBRA_OPERATIONS.map((item)', 'These choices stay available from the beginning', 'the tools rail');
+  const rail = region(CORE, 'otherOperations.map((item)', 'These choices stay available from the beginning', 'the tools rail');
   assert.ok(rail.indexOf('radicalTools.map((item)') > rail.indexOf('chooseOtherOperation(item.id)'), 'the radical tools follow the existing operations in the rail');
   assert.match(region(rail, 'radicalTools.map((item)', '</button>', 'a radical tool button'), /chooseOtherOperation\(item\.id\)/);
   // The menu is never reopened by code: it is the host's and the student's to open.

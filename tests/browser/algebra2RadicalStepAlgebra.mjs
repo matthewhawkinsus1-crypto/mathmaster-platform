@@ -409,7 +409,8 @@ journeys.regression = async (browser) => {
       await settle(page, 400);
     }
     const tools = await page.locator('[data-algebra-tool]').evaluateAll((els) => els.map((e) => e.getAttribute('data-algebra-tool')));
-    check(['squareRoot', 'reverseAbsolute', 'completeSquare', 'noSolution', 'allReals'].every((tool) => tools.includes(tool)), `the five existing tools are still offered (${tools.join(',')})`);
+    // An absolute value relation lists what it can use: Reverse absolute value and the two conclusions (otherOperationsFit.js).
+    check(['reverseAbsolute', 'noSolution', 'allReals'].every((tool) => tools.includes(tool)), `the absolute-value tools are still offered (${tools.join(',')})`);
     check(!tools.some((tool) => ['raisePower', 'factor', 'zeroProduct'].includes(tool)), 'an absolute-value item gains no radical tool');
 
     // Split |x - 2| = 3 as the student writes it.

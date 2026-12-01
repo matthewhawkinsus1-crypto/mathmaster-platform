@@ -146,6 +146,12 @@ const toolChecks = [
   // src/tools/relationMapping/RelationMapping.jsx
   ['No arrows drawn yet.', 'Todavía no has dibujado flechas.'],
   ['Choose a value on the left, then the value on the right it maps to.', 'Elige un valor a la izquierda y luego el valor de la derecha al que corresponde.'],
+  // src/platform/algebra/simplificationSlipMessage.js (Step Algebra, a wrong simplification)
+  ['That is not equal to {1}.', 'Eso no es igual a {1}.'],
+  ['Your left side is not equal to {1}, and your right side is not equal to {2}.', 'Tu lado izquierdo no es igual a {1}, y tu lado derecho no es igual a {2}.'],
+  ['Try the arithmetic again.', 'Vuelve a intentar la aritmética.'],
+  // src/platform/algebra/otherOperationsFit.js (the relation solver's split)
+  ['{1} of {2} branches solved.', '{1} de {2} ramas resueltas.'],
 ];
 
 // --- Generic hints (src/platform/supports/hints/questionHints.js) -----------
