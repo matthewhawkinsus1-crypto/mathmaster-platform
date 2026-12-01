@@ -73,8 +73,8 @@ const primaryStyle = (enabled) => ({
   padding: '10px 16px',
   border: 0,
   borderRadius: 8,
-  background: enabled ? 'var(--mm-primary)' : 'var(--mm-disabled-bg, #c7cbd1)',
-  color: enabled ? 'var(--mm-on-primary)' : 'var(--mm-disabled-text, #4b5563)',
+  background: enabled ? 'var(--mm-primary)' : 'var(--mm-surface-control)',
+  color: enabled ? 'var(--mm-on-primary)' : 'var(--mm-text-muted)',
   fontWeight: 800,
   cursor: enabled ? 'pointer' : 'not-allowed',
 });
