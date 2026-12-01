@@ -31,6 +31,8 @@ export const TOOL_CATALOG = Object.freeze({
   expressionMeaning: { label: 'Expression Meaning', courses: ['Algebra I', 'Algebra II'] },
   representationBridge: { label: 'Representation Bridge', courses: ['Algebra I', 'Algebra II'] },
   matrixLab: { label: 'Matrix Lab', courses: ['Algebra II'] },
+  // Radicals and rational exponents (docs/platform/RADICAL_EXPRESSIONS_TOOL.md).
+  radicalWorkshop: { label: 'Radical Workshop', courses: ['Algebra II'] },
 });
 
 export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));

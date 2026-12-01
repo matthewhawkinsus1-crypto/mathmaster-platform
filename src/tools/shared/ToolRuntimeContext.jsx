@@ -59,6 +59,10 @@ const DEFAULT_RUNTIME = {
   // uses 1 of 3 tries". A composed question's stage check records nothing, so
   // it is given no cost and keeps its own "Check …". A host label wins.
   submitCost: null,
+  // Whether this question's tries never run out (an assignment that declares
+  // unlimited attempts, or a host whose tries do not expire). A tool reads it
+  // only to stop offering an action that could just record a sure miss.
+  triesUnlimited: false,
   // WHETHER THE ACTIVITY WITHHOLDS VERDICTS, as the activity says it.
   //
   // `showImmediateFeedback` above is false for two different reasons: the
@@ -86,7 +90,7 @@ const DEFAULT_RUNTIME = {
 
 const ToolRuntimeContext = createContext(DEFAULT_RUNTIME);
 
-export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswers = false, questionTerminal = false, hintsAllowed = true, onHintUsed = null, publishHints = null, attemptOutcome = null, attemptOutcomeSlots = null, reportWork = null, submitLabel = null, submitCost = null, verdictsWithheld = false, teacherView = false, hintCost = null, lineReadout = null, children }) => (
+export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswers = false, questionTerminal = false, hintsAllowed = true, onHintUsed = null, publishHints = null, attemptOutcome = null, attemptOutcomeSlots = null, reportWork = null, submitLabel = null, submitCost = null, triesUnlimited = false, verdictsWithheld = false, teacherView = false, hintCost = null, lineReadout = null, children }) => (
   <ToolRuntimeContext.Provider value={{
     showImmediateFeedback: Boolean(showImmediateFeedback),
     revealAnswers: Boolean(revealAnswers),
@@ -101,6 +105,7 @@ export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswer
     reportWork: typeof reportWork === 'function' ? reportWork : null,
     submitLabel: typeof submitLabel === 'string' && submitLabel.trim() ? submitLabel.trim() : null,
     submitCost: typeof submitCost === 'string' && submitCost.trim() ? submitCost.trim() : null,
+    triesUnlimited: triesUnlimited === true,
     verdictsWithheld: verdictsWithheld === true,
     teacherView: teacherView === true,
     hintCost: typeof hintCost === 'string' && hintCost.trim() ? hintCost.trim() : null,

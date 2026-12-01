@@ -8,7 +8,7 @@ import { GRADING_AUTHORITY, GRADING_MANIFEST } from '../../functions/shared/serv
 import { resolveToolMode } from '../../functions/shared/serverGrading/toolGraderDefinition.mjs';
 import { gradeServerResponse, serverResponseGradingSupport } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { TOOL_RESPONSE_LIMITS, boundToolWork, canonicalToolWorkJson } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
-import { controlledSortWrongItems, openSortSettings } from '../../functions/shared/toolMath/openSortBoard/openSortMath.mjs';
+import { controlledSortWrongItems, openSortMisfitItems, openSortSettings } from '../../functions/shared/toolMath/openSortBoard/openSortMath.mjs';
 import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
 import { executableSource, region } from '../platform/helpers/sourceContract.mjs';
 
@@ -357,6 +357,27 @@ test('controlled: the cards in the wrong category are named, and only those', ()
     { id: 'none', itemIds: ['F'] },
   ] }];
   assert.deepEqual(wrong({ positive: ['A', 'D', 'C'], negative: ['B', 'E', 'F'] }, twoSorts), ['F']);
+});
+
+// Packet tool check 2026-11-21, "Sorts": a wrong open sort marks the cards
+// that do not fit their group, read against the closest accepted sort. Which
+// cards is a pure function of the work and the key; grading never reads it.
+test('open: the cards that do not fit their group are named, and only those', () => {
+  const misfits = (partition, schemes = SCHEMES) => openSortMisfitItems({
+    items: ITEMS,
+    responseGroups: board(...partition).groups,
+    validSchemes: schemes,
+  });
+  // Closest to "family" (A B | C D | E F): C sits with A and B.
+  assert.deepEqual(misfits([['A', 'B', 'C'], ['D'], ['E', 'F']]), ['C'], 'one card out of place names that card');
+  assert.deepEqual(misfits([['A', 'B'], ['C', 'D'], ['E', 'F']]), [], 'a right sort names nothing');
+  assert.deepEqual(misfits([['A', 'B', 'C'], ['D', 'E', 'F']]), ['C', 'D'], 'each group judged by the accepted group most of it comes from');
+  // A sort wrong only by splitting an accepted group: every group holds together.
+  assert.deepEqual(misfits([['A'], ['B'], ['C', 'D'], ['E', 'F']]), [], 'a split names no card');
+  assert.deepEqual(misfits([['A', 'B', 'C']]), ['C'], 'a card still to place is not named');
+  assert.deepEqual(misfits([['A', 'B', 'C'], ['D'], ['E', 'F']], []), [], 'no key, nothing named');
+  // The verdict is the grader's and is unchanged by the marks.
+  assert.equal(grade(openQuestion(), board(['A', 'B', 'C'], ['D'], ['E', 'F'])).isCorrect, false);
 });
 
 /* ------------------------------------------------------------------ */

@@ -351,6 +351,7 @@ const TOOL_LABELS_FALLBACK = Object.freeze({
   stepAlgebra2: 'Solving Equations Step by Step',
   functionInvestigation2: 'Function Investigation',
   matrixLab: 'Matrix Lab',
+  radicalWorkshop: 'Radical Workshop',
 });
 
 export const secureToolLabel = (toolId) => (

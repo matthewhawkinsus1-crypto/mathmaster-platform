@@ -159,6 +159,10 @@ const toolChecks = [
   ['Check the common difference: subtract a term from the term after it.', 'Revisa la diferencia común: resta un término del término que le sigue.'],
   ['Check the common ratio: divide a term by the term before it.', 'Revisa la razón común: divide un término entre el término anterior.'],
   ['It is the same for every pair.', 'Es la misma para cada par.'],
+  // src/tools/linearTableWorkbench/LinearTableWorkbench.jsx, above the rows
+  ['Select two rows to compare them (click or tap, or Tab to a row and press Enter).', 'Selecciona dos filas para compararlas (haz clic o tócalas, o ve con Tab a una fila y pulsa Enter).'],
+  // src/tools/dataModeling/DataModelingLab.jsx, beside "Run linear regression"
+  ['Move the slope or the intercept first to make your own estimate.', 'Primero mueve la pendiente o la intersección para hacer tu propia estimación.'],
 ];
 
 // --- Generic hints (src/platform/supports/hints/questionHints.js) -----------
@@ -2983,6 +2987,61 @@ const linearReasoningSiblings = [
   ['Answer: {1}; {2}; {3}', 'Respuesta: {1}; {2}; {3}'],
 ];
 
+// --- Radical Workshop: what to fix ----------------------------------------
+// (functions/shared/serverGrading/tools/radicalWorkshop.mjs,
+// RADICAL_WORKSHOP_MESSAGES; tests/platform/radicalWorkshopLanguage.test.mjs
+// translates every one). A message that names the root comes in a square and a
+// cube version; the mathematics is in the slots.
+const radicalRootWords = [
+  { en: 'square', perfecto: 'cuadrado perfecto', raiz: 'raíz cuadrada', potencia: 'cuadrado' },
+  { en: 'cube', perfecto: 'cubo perfecto', raiz: 'raíz cúbica', potencia: 'cubo' },
+];
+const radicalWorkshopFixes = [
+  ['Write each factor with whole-number exponents.', 'Escribe cada factor con exponentes enteros.'],
+  ['Your two factors do not multiply back to {1}.', 'Tus dos factores no dan {1} al multiplicarlos.'],
+  ['Use positive factors under a square root.', 'Usa factores positivos dentro de una raíz cuadrada.'],
+  ...radicalRootWords.flatMap((w) => [
+    [`The first factor must be a perfect ${w.en}, and {1} is not one.`, `El primer factor debe ser un ${w.perfecto}, y {1} no lo es.`],
+    [`The first factor must be a perfect ${w.en}: the exponent of {1} is not a multiple of {2}.`, `El primer factor debe ser un ${w.perfecto}: el exponente de {1} no es múltiplo de {2}.`],
+    [`A larger perfect ${w.en} fits: the leftover {1} still holds one.`, `Cabe un ${w.perfecto} más grande: lo que sobra, {1}, todavía contiene uno.`],
+    [`The ${w.en} root of a number is the number whose ${w.en} it is, not a part of it.`, `La ${w.raiz} de un número es el número cuyo ${w.potencia} es ese número, no una parte de él.`],
+    [`For {1} under a ${w.en} root, divide the exponent by {2}: the whole-number quotient comes out, and the remainder stays inside.`, `Para {1} dentro de una ${w.raiz}, divide el exponente entre {2}: el cociente entero sale, y el residuo se queda adentro.`],
+    [`Not simplest yet: {1} still has a perfect ${w.en} factor.`, `Todavía no está en su forma más simple: {1} todavía tiene un factor que es ${w.perfecto}.`],
+    [`Not simplest yet: {1} under a ${w.en} root still holds {2}.`, `Todavía no está en su forma más simple: {1} dentro de una ${w.raiz} todavía contiene {2}.`],
+  ]),
+  // Translation goes sentence by sentence: a message of two sentences is two entries.
+  ['Take it out too.', 'Sácalo también.'],
+  ['Write the result with whole-number exponents: what stays under the root goes inside.', 'Escribe el resultado con exponentes enteros: lo que se queda bajo la raíz va adentro.'],
+  ['A square root of a negative number is not a real number.', 'La raíz cuadrada de un número negativo no es un número real.'],
+  ['The {1} that was already outside the root multiplies what comes out too.', 'El {1} que ya estaba fuera de la raíz también multiplica lo que sale.'],
+  ['This is a cube root: look for a perfect cube factor, such as {1}, {2} or {3}.', 'Esta es una raíz cúbica: busca un factor que sea cubo perfecto, como {1}, {2} o {3}.'],
+  ['The number part is not equal yet.', 'La parte numérica todavía no es igual.'],
+  ['Multiply back to check: the number outside to the power {1}, times the number inside, should give {2}.', 'Multiplica para comprobar: el número de afuera elevado a la potencia {1}, por el número de adentro, debe dar {2}.'],
+  ['An even root is never negative, but {1} can be.', 'Una raíz par nunca es negativa, pero {1} sí puede serlo.'],
+  ['Write it in absolute value bars.', 'Escríbelo entre barras de valor absoluto.'],
+  ['Not simplest yet: take the negative sign out of the cube root.', 'Todavía no está en su forma más simple: saca el signo negativo de la raíz cúbica.'],
+  ['Not simplest yet: {1} needs no absolute value bars here.', 'Todavía no está en su forma más simple: aquí {1} no necesita barras de valor absoluto.'],
+  ['The {1} in front stays in front: rewriting the root does not change it.', 'El {1} de adelante se queda adelante: reescribir la raíz no lo cambia.'],
+  ['The {1} is outside the root, so it is not raised to the power.', 'El {1} está fuera de la raíz, así que no se eleva a la potencia.'],
+  ['Keep it in front.', 'Déjalo adelante.'],
+  ['The base of the power is what is under the root.', 'La base de la potencia es lo que está bajo la raíz.'],
+  ['An exponent cannot have a denominator of {1}.', 'Un exponente no puede tener un denominador de {1}.'],
+  ['Not simplest yet: {1} is right, but it is not in lowest terms.', 'Todavía no está en su forma más simple: {1} es correcto, pero no está en su mínima expresión.'],
+  ['The index of the root is the denominator of the exponent, and the power is the numerator.', 'El índice de la raíz es el denominador del exponente, y la potencia es el numerador.'],
+  ['A root is a fractional exponent: the index divides the power, it does not multiply it.', 'Una raíz es un exponente fraccionario: el índice divide a la potencia, no la multiplica.'],
+  ['Keep the power: it is the numerator of the exponent.', 'Conserva la potencia: es el numerador del exponente.'],
+  ['The index of the root belongs in the denominator of the exponent.', 'El índice de la raíz va en el denominador del exponente.'],
+  ['The exponent is the power over the index.', 'El exponente es la potencia sobre el índice.'],
+  ['The denominator of the exponent is the index of the root, and the numerator is the power.', 'El denominador del exponente es el índice de la raíz, y el numerador es la potencia.'],
+  ['Not simplest yet: the index and the power share a factor.', 'Todavía no está en su forma más simple: el índice y la potencia tienen un factor común.'],
+  ['Use the exponent in lowest terms.', 'Usa el exponente en su mínima expresión.'],
+  ['The index of the root is the denominator of the exponent.', 'El índice de la raíz es el denominador del exponente.'],
+  ['The {1} is not raised to the exponent, so it stays outside the root.', 'El {1} no se eleva al exponente, así que se queda fuera de la raíz.'],
+  ['Under the root goes the base, raised to the numerator of the exponent.', 'Bajo la raíz va la base, elevada al numerador del exponente.'],
+  ['The question asks for the power inside the root.', 'La pregunta pide la potencia dentro de la raíz.'],
+  ['The question asks for the power outside the root, on the root.', 'La pregunta pide la potencia fuera de la raíz, sobre la raíz.'],
+];
+
 // --- Systems Workspace: a wrong symbol on a story inequality ---------------
 // (src/tools/systemsWorkspace/inequalityModelCheck.js symbolNudge and
 // modelRowMessage). The first miss asks about the situation's phrase, a
@@ -3081,5 +3140,5 @@ const storySymbolSentences = [
   ['Your row has every sign switched, so it needs {1}.', 'Tu fila tiene todos los signos cambiados, así que necesita {1}.'],
 ];
 
-export const supportSentences = [...attemptOutcome, ...matrixLabFixes, ...missMessages, ...toolChecks, ...genericHints, ...backUpSteps, ...familyHints, ...workedExamplePrompts, ...workedExampleAnswers, ...workedExampleSteps, ...platformFamilySentences, ...modelFormSiblings, ...supportFamilyWorkedSolutions, ...workedExampleChecks, ...linearReasoningSiblings, ...storySymbolSentences];
+export const supportSentences = [...attemptOutcome, ...matrixLabFixes, ...radicalWorkshopFixes, ...missMessages, ...toolChecks, ...genericHints, ...backUpSteps, ...familyHints, ...workedExamplePrompts, ...workedExampleAnswers, ...workedExampleSteps, ...platformFamilySentences, ...modelFormSiblings, ...supportFamilyWorkedSolutions, ...workedExampleChecks, ...linearReasoningSiblings, ...storySymbolSentences];
 export const supportChoices = [...backUpChoices, ...platformFamilyChoices];

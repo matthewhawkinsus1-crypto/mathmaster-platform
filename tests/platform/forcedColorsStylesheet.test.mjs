@@ -502,6 +502,7 @@ const NOT_A_DRAWING = [
   ['src/tools/regressionCalculator/RegressionCalculator.jsx', 'viewBox="0 0 28 28"', 'the add-regression icon, in currentColor'],
   ['src/tools/systemsWorkspace/InequalityControls.jsx', 'viewBox="0 0 30 10"', 'a line style\'s icon, in currentColor'],
   ['src/tools/systemsWorkspace/InequalityControls.jsx', 'viewBox="0 0 24 24"', 'the show and hide icon, in currentColor'],
+  ['src/tools/radicalWorkshop/RadicalWorkshop.jsx', 'viewBox="0 0 20 100"', 'the radical sign\'s hook beside its slot, in currentColor'],
 ];
 
 test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {

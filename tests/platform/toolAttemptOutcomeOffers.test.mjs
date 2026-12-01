@@ -55,9 +55,20 @@ test('the region says the tool\'s words with the outcome, and offers the hint, R
   await withToolShell(({ AttemptOutcomeWords }) => {
     const render = (outcome, props = {}) => renderToStaticMarkup(React.createElement(AttemptOutcomeWords, { outcome, toolWords: COACHING, detail: outcome.detail, ...props }));
     const offered = render({ ...MISS, readAloud: { language: 'en' }, translation: { language: 'es' }, onEvidence: () => {}, onShowHint: () => {} });
-    assert.ok(offered.startsWith(MISS.text), 'the outcome comes first, as before');
+    // After a miss the most specific words come first, and the generic
+    // outcome sentence follows them (Thanksgiving packets browser check,
+    // 2026-11-21); a correct outcome still leads with its sentence.
+    assert.ok(!offered.startsWith(MISS.text), 'a miss does not lead with the generic sentence');
+    assert.ok(offered.indexOf('Focus on: Domain restriction.') < offered.indexOf(MISS.text), 'the detail, then the outcome sentence');
+    assert.ok(offered.indexOf(COACHING) < offered.indexOf(MISS.text), 'the coaching, then the outcome sentence');
+    // Read as one run of text (a screen reader, the live region), the detail
+    // and the outcome sentence stay two sentences, not "…restriction.Not quite".
+    const said = offered.replace(/<[^>]+>/g, '');
+    assert.ok(said.includes(`Focus on: Domain restriction. ${MISS.text}`), 'a space between the detail and the outcome sentence');
+    const right = render({ ...MISS, text: 'Correct! This question is complete.', tone: 'correct' });
+    assert.ok(right.startsWith('Correct! This question is complete.'), 'a correct outcome comes first');
     // The tool's coaching, for a screen reader only: the eye read it above.
-    assert.match(offered, /<span data-attempt-outcome-tool-words=""[^>]*position:absolute[^>]*> Point P1 is on the line, but the other one is not\. Keep the good point and move the other\.<\/span>/);
+    assert.match(offered, /<span data-attempt-outcome-tool-words=""[^>]*position:absolute[^>]*>Point P1 is on the line, but the other one is not\. Keep the good point and move the other\. <\/span>/);
     assert.ok(offered.indexOf(COACHING) < offered.indexOf('Focus on: Domain restriction.'), 'why, then what to focus on');
     assert.match(offered, /aria-label="Read the feedback aloud"/);
     // The tool's own coaching is English-only text (H-114): Translate says so

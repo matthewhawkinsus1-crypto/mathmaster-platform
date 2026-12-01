@@ -697,3 +697,30 @@ jobs:
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
           ONLY: ${{ matrix.shard.only }}
         run: node tests/browser/algebra2RadicalStepAlgebra.mjs
+  # The Radical Workshop (radicals and rational exponents): its example items
+  # solved, missed and graded through rendered controls, on a laptop and a
+  # phone, every attempt graded again by the server's grader.
+  radical-workshop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/radical-workshop-vite.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/radicalWorkshop.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/radical-workshop-vite.log; exit 1
+      - name: Radical Workshop items solved, missed and graded through the tool's slots, laptop and phone
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/radicalWorkshop.mjs
+      - name: Upload Radical Workshop artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: radical-workshop
+          path: tests/browser/artifacts/radicalWorkshop
+          if-no-files-found: ignore

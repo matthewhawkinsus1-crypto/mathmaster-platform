@@ -21,6 +21,7 @@ import * as linearTableWorkbenchReview from './linearTableWorkbenchReview.js';
 import * as expressionMeaningReview from './expressionMeaningReview.js';
 import * as representationBridgeReview from './representationBridgeReview.js';
 import * as matrixLabReview from './matrixLabReview.js';
+import * as radicalWorkshopReview from './radicalWorkshopReview.js';
 
 const MODULES = [
   ['dataModelingLab', dataModelingLabReview],
@@ -41,6 +42,7 @@ const MODULES = [
   ['expressionMeaning', expressionMeaningReview],
   ['representationBridge', representationBridgeReview],
   ['matrixLab', matrixLabReview],
+  ['radicalWorkshop', radicalWorkshopReview],
 ];
 
 const builderOf = (module) => Object.values(module).find((value) => typeof value === 'function') || null;
