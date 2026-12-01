@@ -2355,6 +2355,7 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
   }
 
   const privacy = await import("./shared/assignmentPrivacy.mjs");
+  const { repeatsExtensionGrant } = await import("./shared/extensionReasons.mjs");
   const overrides = await studentOverrides();
   const { zonedDateKey } = await import("./shared/instructionalCalendar.mjs");
   const { SCHOOL_TIME_ZONE } = await import("./shared/sectionDeadline.mjs");
@@ -2415,6 +2416,32 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
      */
     const details = privacy.sanitizeExtensionDetails(extension);
     const dateKey = details.dateKey || zonedDateKey(proposedLateDueAtMs, SCHOOL_TIME_ZONE);
+    const grantsRef = gradeRef.collection(privacy.ATTENDANCE_EXTENSION_GRANTS_COLLECTION);
+    const grant = privacy.buildExtensionGrantRecord({
+      studentId,
+      classId,
+      assignmentId,
+      details: { ...details, dateKey },
+      lateDueAt: lateDueAtIso,
+      previousCutoffMs: currentEffectiveCutoffMs,
+      grantedByEmail: teacherEmail,
+      teacherOfRecordEmail: classRecord?.teacherOfRecord || studentRecord?.assignedTeacherEmail || null,
+      grantedAtMs,
+      shortenedAfterReview: reviewedShortening,
+    });
+    /*
+     * ASKED FOR AGAIN: what stands already says exactly this, so there is
+     * nothing to save. A browser works an extension out from its own copy of
+     * the assignment, which may not show the last one yet (two attendance
+     * records saved together), or any private one at all. Only when the
+     * newest grant, the private record and the cutoff itself all agree.
+     */
+    if (currentEffectiveCutoffMs === proposedLateDueAtMs && existingPrivate?.extension?.dateKey === dateKey) {
+      const stored = await transaction.get(grantsRef.where("assignmentId", "==", assignmentId));
+      const newest = stored.docs.map((entry) => entry.data())
+        .reduce((held, entry) => (held && Number(held.grantedAtMs) >= Number(entry.grantedAtMs) ? held : entry), null);
+      if (repeatsExtensionGrant(newest, grant)) return { assignmentId, studentId, lateDueAt: lateDueAtIso, unchanged: true };
+    }
     const plan = overrides.planStudentOverrideChange({
       assignmentId,
       assignment,
@@ -2435,21 +2462,7 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
     transaction.set(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() });
     transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() });
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
-    transaction.set(gradeRef.collection(privacy.ATTENDANCE_EXTENSION_GRANTS_COLLECTION).doc(), {
-      ...privacy.buildExtensionGrantRecord({
-        studentId,
-        classId,
-        assignmentId,
-        details: { ...details, dateKey },
-        lateDueAt: lateDueAtIso,
-        previousCutoffMs: currentEffectiveCutoffMs,
-        grantedByEmail: teacherEmail,
-        teacherOfRecordEmail: classRecord?.teacherOfRecord || studentRecord?.assignedTeacherEmail || null,
-        grantedAtMs,
-        shortenedAfterReview: reviewedShortening,
-      }),
-      grantedAt: FieldValue.serverTimestamp(),
-    });
+    transaction.set(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() });
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });

@@ -44,6 +44,27 @@ export const extensionReasonFromGrant = (grant) => {
   };
 };
 
+const REPEATED_FIELDS = ['studentId', 'assignmentId', 'lateDueAt', 'dateKey', 'meetingsGranted', 'meetingsRequested', 'resolved'];
+const REPEATED_LISTS = ['sourceAbsenceDates', 'undetermined'];
+const sortedText = (value) => JSON.stringify((Array.isArray(value) ? value : []).map(text).sort());
+
+/**
+ * `grant` says nothing `earlier` did not: the same student and assignment, last
+ * day, amount and absence days. When it was saved, by whom and the cutoff it
+ * found are not part of what it says. A teacher's review that shortened one is
+ * always its own record.
+ *
+ * One absence read from TEAMS saved its extension twice (2026-12-01): the
+ * server no longer stores a repeat, and the Deep Dive shows those once.
+ */
+export const repeatsExtensionGrant = (earlier, grant) => (
+  isObject(earlier) && isObject(grant)
+  && Boolean(text(grant.assignmentId)) && Boolean(text(grant.lateDueAt))
+  && earlier.shortenedAfterReview !== true && grant.shortenedAfterReview !== true
+  && REPEATED_FIELDS.every((field) => (earlier[field] ?? null) === (grant[field] ?? null))
+  && REPEATED_LISTS.every((field) => sortedText(earlier[field]) === sortedText(grant[field]))
+);
+
 /**
  * The extension that stands on each assignment: the newest grant. One that a
  * teacher's review took back to no meetings is no longer an extension, and is

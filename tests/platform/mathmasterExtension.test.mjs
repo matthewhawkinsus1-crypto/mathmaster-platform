@@ -237,7 +237,7 @@ test('on the page, everything that moves the TEAMS tab holds TEAMS: a sync, link
 
 let loaded = 0;
 /** Runs background.js as Chrome does, against stand-ins. `teams` answers the page steps' `where`. */
-const openBackground = async ({ auto = false, now = '2026-12-01T18:05:00Z', teams = pageState('gradebook'), tabActive = false, focused = true, tabs = {}, lockedBy = null, classes = [] } = {}) => {
+const openBackground = async ({ auto = false, now = '2026-12-01T18:05:00Z', teams = pageState('gradebook'), tabActive = false, focused = true, tabs = {}, lockedBy = null, classes = [], bridgeHangs = false } = {}) => {
   const local = new Map([['teamsSyncAuto', auto], ['teamsSyncRunnerId', 'ext-0123456789abcdef01234567']]);
   const seen = { steps: [], bridge: [], logged: () => local.get('teamsSyncLog') || [], run: () => local.get('teamsSyncLastRun') };
   const listeners = {};
@@ -259,7 +259,7 @@ const openBackground = async ({ auto = false, now = '2026-12-01T18:05:00Z', team
     windows: { get: async () => ({ focused }) },
     scripting: {
       executeScript: async ({ target, args }) => {
-        if (target.tabId === 1) { seen.bridge.push(args[0]); return [{ result: { value: args[0] === 'listClasses' ? classes : { status: 'done' } } }]; }
+        if (target.tabId === 1) { seen.bridge.push(args[0]); if (bridgeHangs) return new Promise(() => {}); return [{ result: { value: args[0] === 'listClasses' ? classes : { status: 'done' } } }]; }
         const which = seen.steps.filter((step) => step === 'where').length % 2 === 0 ? 'grading' : 'attendance';
         seen.steps.push(args[0]);
         const state = typeof teams === 'function' ? teams(seen) : teams;
@@ -356,6 +356,23 @@ test('Run now is the teacher\'s own: any hour, with the timer off, answered at o
   await settle();
   assert.deepEqual([seen.run().trigger, seen.run().status], ['now', 'nothingLinked']);
 }));
+
+test('Run now answers before the run is over, and says so when something else is using TEAMS', async () => {
+  const page = { id: 'mm-extension', url: 'chrome-extension://mm-extension/panel.html' };
+  // A run of several classes: Chrome ends a background that is still answering after five minutes.
+  await withBackground({ bridgeHangs: true }, async ({ message, settle, seen }) => {
+    const answered = await Promise.race([message({ type: 'teamsSync.runNow' }, page), settle().then(() => 'no answer')]);
+    assert.deepEqual(answered, { answer: { started: true } });
+    await settle();
+    assert.deepEqual(seen.bridge, ['listClasses'], 'still running');
+  });
+  await withBackground({ lockedBy: 'attendance' }, async ({ message, settle, seen }) => {
+    await message({ type: 'teamsSync.runNow' }, page);
+    await settle();
+    assert.match(seen.run()?.skipped || '', /Another sync or attendance read is still running/);
+    assert.deepEqual([seen.steps, seen.bridge], [[], []]);
+  });
+});
 
 test('only the extension\'s own page turns the timer on or starts a run; a web page or another extension cannot', async () => {
   const page = { id: 'mm-extension', url: 'chrome-extension://mm-extension/panel.html' };

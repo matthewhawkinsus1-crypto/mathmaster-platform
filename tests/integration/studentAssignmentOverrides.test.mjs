@@ -272,6 +272,99 @@ test('7. the teacher of record grants an extension: the private record holds it,
   assert.deepEqual(grants.docs[0].data().sourceAbsenceDates, ['2026-09-01']);
 });
 
+// Its own student and assignment, removed afterward: later tests count what is under this file's prefix.
+const withRepeatCase = async (name, body) => {
+  const student = `${P}repeat-${name}`;
+  const lesson = `${P}repeat-lesson-${name}`;
+  const gradeRef = db.collection('grades').doc(student);
+  await gradeRef.set({ displayName: student, classId: CLASS_A, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_A, status: 'active', gradesByAssignment: {} });
+  await db.collection('assignments').doc(lesson).set(openAssignment(lesson));
+  try {
+    await body({
+      student,
+      lesson,
+      grants: gradeRef.collection('attendanceExtensionGrants'),
+      ask: (proposedLateDueAtMs, extension, teacher = TEACHER_A) => fns.applyStudentAttendanceExtension.run(teacherRequest({
+        classId: CLASS_A, studentId: student, assignmentId: lesson, proposedLateDueAtMs, extension,
+      }, teacher)),
+    });
+  } finally {
+    await overrideDoc(student, lesson).delete();
+    await db.collection('assignments').doc(lesson).delete();
+    await db.recursiveDelete(gradeRef);
+  }
+};
+
+test('7b. the same extension asked for again is not saved again; another reason or a later day is', () => withRepeatCase('b', async ({ student, lesson, grants, ask }) => {
+  const count = async () => (await grants.get()).size;
+  const first = NOW + 12 * DAY;
+  const one = { dateKey: '2099-02-01', meetingsGranted: 1, meetingsRequested: 1, resolved: true, sourceAbsenceDates: ['2026-12-01'] };
+
+  // Two requests that arrive together (2026-12-01: one absence, two saved records).
+  const together = await Promise.all([ask(first, one), ask(first, one)]);
+  assert.equal(await count(), 1);
+  assert.deepEqual(together.map((result) => result.unchanged === true).sort(), [false, true]);
+  assert.ok(together.every((result) => result.lateDueAt === new Date(first).toISOString()), 'both are told the day that stands');
+  // And one after the other.
+  const before = await readOverride(student, lesson);
+  assert.equal((await ask(first, one)).unchanged, true);
+  assert.equal(await count(), 1);
+  assert.equal((await events(student)).length, 1);
+  assert.deepEqual(await readOverride(student, lesson), before, 'the record is untouched');
+
+  // Another absence behind the same last day is its own grant: the family is told both days.
+  const two = { ...one, sourceAbsenceDates: ['2026-12-01', '2026-12-03'] };
+  assert.equal((await ask(first, two)).unchanged, undefined);
+  assert.equal(await count(), 2);
+  // Back to the first reason: not what stands now, so it is saved.
+  assert.equal((await ask(first, one)).unchanged, undefined);
+  assert.equal(await count(), 3);
+  // More meetings, the same day.
+  assert.equal((await ask(first, { ...one, meetingsGranted: 2 })).unchanged, undefined);
+  assert.equal(await count(), 4);
+  // A later day.
+  const later = NOW + 14 * DAY;
+  const longer = { ...one, dateKey: '2099-02-03', meetingsGranted: 2 };
+  assert.equal((await ask(later, longer)).unchanged, undefined);
+  assert.equal(await count(), 5);
+  assert.equal((await readOverride(student, lesson)).lateDueAt, new Date(later).toISOString());
+  // An earlier one is still refused, and another teacher still may not ask, repeat or not.
+  assert.equal((await refusal(ask(first, one)))?.code, 'failed-precondition');
+  assert.equal((await refusal(ask(later, longer, TEACHER_B)))?.code, 'permission-denied');
+  assert.equal(await count(), 5);
+}));
+
+test('7c. an extension on file without its grant, or with another date key, is saved', () => withRepeatCase('c', async ({ student, lesson, grants, ask }) => {
+  const until = NOW + 12 * DAY;
+  const why = { dateKey: '2099-02-01', meetingsGranted: 1, sourceAbsenceDates: ['2026-12-01'] };
+  await ask(until, why);
+  // The history is gone: the reason must not stay missing.
+  await Promise.all((await grants.get()).docs.map((doc) => doc.ref.delete()));
+  assert.equal((await ask(until, why)).unchanged, undefined);
+  assert.equal((await grants.get()).size, 1);
+  // The same grant on another assignment says nothing about this one.
+  await Promise.all((await grants.get()).docs.map((doc) => doc.ref.update({ assignmentId: CLOSED })));
+  assert.equal((await ask(until, why)).unchanged, undefined);
+  // The stub reconciliation compares: another date key is written.
+  assert.equal((await ask(until, { ...why, dateKey: '2099-02-02' })).unchanged, undefined);
+  assert.equal((await readOverride(student, lesson)).extension.dateKey, '2099-02-02');
+  // A newer grant on another assignment does not hide this one: still a repeat.
+  const size = (await grants.get()).size;
+  await grants.doc('other').set({ ...(await grants.get()).docs[0].data(), assignmentId: CLOSED, grantedAtMs: Date.now() + DAY });
+  assert.equal((await ask(until, { ...why, dateKey: '2099-02-02' })).unchanged, true);
+  assert.equal((await grants.get()).size, size + 1);
+  // Their last day was moved earlier since: asking again gives it back.
+  await overrideDoc(student, lesson).update({ lateDueAt: new Date(until - 3 * DAY).toISOString() });
+  await db.collection('assignments').doc(lesson).update({ studentOverrides: {} });
+  assert.equal((await ask(until, { ...why, dateKey: '2099-02-02' })).unchanged, undefined);
+  assert.equal((await readOverride(student, lesson)).lateDueAt, new Date(until).toISOString());
+  // Only the private record decides: a cutoff that is the class's own is still granted.
+  await overrideDoc(student, lesson).delete();
+  await db.collection('assignments').doc(lesson).update({ lateDueAt: new Date(until).toISOString(), studentOverrides: {} });
+  assert.equal((await ask(until, { ...why, dateKey: '2099-02-02' })).unchanged, undefined);
+  assert.equal((await readOverride(student, lesson)).extension.dateKey, '2099-02-02');
+}));
+
 test('4. nobody but the teacher of record (or the root admin) can grant one', async () => {
   const proposal = { classId: CLASS_A, studentId: S2, assignmentId: CLOSED, proposedLateDueAtMs: NOW + 9 * DAY, extension: {} };
   assert.equal((await refusal(fns.applyStudentAttendanceExtension.run(teacherRequest(proposal, TEACHER_B))))?.code, 'permission-denied');
