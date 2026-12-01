@@ -51,7 +51,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // Opening it reads it once; Refresh reads it again after a Preview or a sync.
   useEffect(() => { load(); }, [classId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const targets = useMemo(() => buildTargets(classId) || [], [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  // TEAMS is as last read; MathMaster is as it is now, so a grade changed while
+  // this is open is counted at once (buildTargets changes with its inputs).
+  const targets = useMemo(() => buildTargets(classId) || [], [loaded, classId, buildTargets]);
   const selection = selectionToSave({ mode, checked });
   const view = useMemo(
     () => (loaded ? buildTeamsMirrorView({ sections: loaded.sections, selection, targets, labelFor }) : null),

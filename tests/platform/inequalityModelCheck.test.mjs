@@ -9,7 +9,9 @@
  *
  *   - each row's verdict is the shared grader's "Modeled constraint N" part,
  *     so every model the grader accepts passes here and no other does;
- *   - a wrong symbol is told what the situation's words mean, and the symbol;
+ *   - a wrong symbol is first asked about — read the phrase again — and the
+ *     symbol is named only on a second miss, or where no try is left
+ *     (Thanksgiving packet check, `tg-u10-q4`: one miss used to give it away);
  *   - wrong coefficients or a wrong constant get an honest line, never the
  *     numbers;
  *   - a DOL, quiz or test is unchanged: the model is sent as written;
@@ -23,10 +25,13 @@ import {
   modelRowVerdicts,
   situationConstraint,
   situationWords,
+  STORY_PHRASES,
 } from '../../src/tools/systemsWorkspace/inequalityModelCheck.js';
 import { resolveInequalityBuildGate } from '../../src/tools/systemsWorkspace/inequalityBuildPolicy.js';
 import systemsWorkspaceGrader from '../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+import { STORY_PHRASES_ES } from '../../src/platform/language/packs/esSupport.js';
+import { loadLanguagePack, translateWithPack, TRANSLATION_COVERAGE } from '../../src/platform/language/translationProviders.js';
 
 // The walkthrough's item (L4 CW 2) and two systems, as the lessons author them.
 const KAI = {
@@ -62,7 +67,7 @@ const graderRows = (question, entries) => modelRowVerdicts(
   entries.length,
 );
 // What the step says about each row, as the workspace builds it.
-const lines = (question, entries, misses = 1) => {
+const lines = (question, entries, misses = 1, finalTry = false) => {
   const expectedConstraints = question.modeling.expectedConstraints;
   const rowCorrect = graderRows(question, entries);
   return diagnoseModelRows({ entries, expectedConstraints, rowCorrect }).map((diagnosis, index) => modelRowMessage({
@@ -71,6 +76,7 @@ const lines = (question, entries, misses = 1) => {
     question,
     expected: expectedConstraints[diagnosis?.kind === 'relation' ? diagnosis.expectedIndex : index],
     misses,
+    finalTry,
     label: entries.length > 1 ? `Constraint ${index + 1}: ` : '',
   }));
 };
@@ -110,19 +116,76 @@ test('the model rows that are wrong are the rows the grader turns down — never
   assert.deepEqual(graderRows(NOAH, [row(200, 100, '<=', 800), row(200, 100, '<=', 800)]), [true, false]);
 });
 
-test('a wrong symbol is told what the situation means, in the item’s own words, and the symbol', () => {
-  assert.deepEqual(lines(KAI, [row(2, 3, '<=', 20)]), ['“At least 20 points” means 20 points or more: ≥.']);
+// The packet's item (tg-u10-q4) where one miss used to give the symbol away.
+const AVA = {
+  type: 'systemsWorkspace',
+  mode: 'inequalities',
+  prompt: 'Notebooks cost $2 each and pens cost $1 each. Ava can spend at most $10. Let x be the number of notebooks and y be the number of pens. Enter the inequality in the tool: its coefficients, its symbol and the $10. Then graph it and test the point (3, 2).',
+  modeling: { variables: [{ symbol: 'x', label: 'notebooks' }, { symbol: 'y', label: 'pens' }], expectedConstraints: [{ A: 2, B: 1, C: -10, relation: '<=' }] },
+  studentBuild: { rewrite: false, boundary: true, lineStyle: true, shading: true },
+};
+// Anything that names a symbol, or says which way the amount goes.
+const NAMES_A_SYMBOL = /[≤≥<>]|\d(?: [a-z]+)? or (?:more|less)|or equal|counts too|it needs/;
+
+test('a first wrong symbol is asked about: back to the phrase, never the symbol', () => {
+  assert.deepEqual(lines(AVA, [row(2, 1, '>=', 10)]), ['Read the phrase again: does “at most” let the total equal $10, and which way does it point?']);
+  assert.deepEqual(lines(KAI, [row(2, 3, '<=', 20)]), ['Read the phrase again: does “at least” let the total equal 20, and which way does it point?']);
+  // The same question whichever wrong symbol was chosen: it does not say which half was right.
+  for (const relation of ['<=', '<', '>']) {
+    assert.deepEqual(lines(KAI, [row(2, 3, relation, 20)]), lines(KAI, [row(2, 3, '<=', 20)]), relation);
+  }
   // Scaled, the line is the same: the symbol is about the situation, not the numbers.
-  assert.deepEqual(lines(KAI, [row(4, 6, '<', 40)]), ['“At least 20 points” means 20 points or more: ≥.']);
-  // The boundary itself is what ">" leaves out.
-  assert.deepEqual(lines(KAI, [row(2, 3, '>', 20)]), ['“At least 20 points” means 20 points or more, so exactly 20 points counts too: ≥.']);
-  // A row with every sign switched needs the situation's symbol turned round — said so.
-  assert.deepEqual(lines(KAI, [row(-2, -3, '>=', -20)]), ['“At least 20 points” means 20 points or more. Your row has every sign switched, so it needs ≤.']);
-  // In a system, each wrong row is named; a right one says nothing.
-  assert.deepEqual(lines(KIM, [row(1, 1, '>=', 20), row(15, 10, '>=', 240)]), ['Constraint 1: “At most 20 hours” means 20 hours or less: ≤.', null]);
-  assert.deepEqual(lines(KIM, [row(15, 10, '<=', 240), row(1, 1, '<=', 20)]), ['Constraint 1: “At least $240” means $240 or more: ≥.', null], 'matched to its own constraint, in any order');
-  // Where the prompt has no phrase for it ("His raft holds 800 pounds"), the amount is named as the prompt writes it, unquoted.
-  assert.deepEqual(lines(NOAH, [row(200, 100, '>=', 800), row(75, 50, '>=', 150)]), ['Constraint 1: In this situation the total must be 800 pounds or less: ≤.', null]);
+  assert.deepEqual(lines(KAI, [row(4, 6, '<', 40)]), lines(KAI, [row(2, 3, '<=', 20)]));
+  // A row with every sign switched is told so, still without the symbol.
+  assert.deepEqual(lines(KAI, [row(-2, -3, '>=', -20)]), ['Read the phrase again: does “at least” let the total equal 20, and which way does it point? Your row has every sign switched, so its symbol turns round too.']);
+  // In a system, each wrong row is asked about; a right one says nothing.
+  assert.deepEqual(lines(KIM, [row(1, 1, '>=', 20), row(15, 10, '>=', 240)]), ['Constraint 1: Read the phrase again: does “at most” let the total equal 20, and which way does it point?', null]);
+  // Where the prompt has no phrase for it ("His raft holds 800 pounds"), the situation is asked about.
+  assert.deepEqual(lines(NOAH, [row(200, 100, '>=', 800), row(75, 50, '>=', 150)]), ['Constraint 1: Read the situation again: can the total equal 800, and must it be more or less than 800?', null]);
+  for (const [question, entries] of [[AVA, [row(2, 1, '>', 10)]], [KAI, [row(2, 3, '>', 20)]], [KIM, [row(1, 1, '>=', 20), row(15, 10, '<', 240)]], [NOAH, [row(200, 100, '>', 800), row(75, 50, '<=', 150)]]]) {
+    for (const text of lines(question, entries).filter(Boolean)) assert.doesNotMatch(text, NAMES_A_SYMBOL, text);
+  }
+});
+
+test('the symbol is named on a second miss, or where the question allows no more tries', () => {
+  for (const [misses, finalTry] of [[2, false], [3, false], [1, true]]) {
+    const when = `misses ${misses}, final try ${finalTry}`;
+    assert.deepEqual(lines(AVA, [row(2, 1, '>=', 10)], misses, finalTry), ['“At most $10” means $10 or less: ≤.'], when);
+    assert.deepEqual(lines(KAI, [row(2, 3, '<=', 20)], misses, finalTry), ['“At least 20 points” means 20 points or more: ≥.'], when);
+    // Scaled, the line is the same: the symbol is about the situation, not the numbers.
+    assert.deepEqual(lines(KAI, [row(4, 6, '<', 40)], misses, finalTry), ['“At least 20 points” means 20 points or more: ≥.'], when);
+    // The boundary itself is what ">" leaves out.
+    assert.deepEqual(lines(KAI, [row(2, 3, '>', 20)], misses, finalTry), ['“At least 20 points” means 20 points or more, so exactly 20 points counts too: ≥.'], when);
+    // A row with every sign switched needs the situation's symbol turned round — said so.
+    assert.deepEqual(lines(KAI, [row(-2, -3, '>=', -20)], misses, finalTry), ['“At least 20 points” means 20 points or more. Your row has every sign switched, so it needs ≤.'], when);
+    // In a system, each wrong row is named; a right one says nothing.
+    assert.deepEqual(lines(KIM, [row(1, 1, '>=', 20), row(15, 10, '>=', 240)], misses, finalTry), ['Constraint 1: “At most 20 hours” means 20 hours or less: ≤.', null], when);
+    assert.deepEqual(lines(KIM, [row(15, 10, '<=', 240), row(1, 1, '<=', 20)], misses, finalTry), ['Constraint 1: “At least $240” means $240 or more: ≥.', null], `${when}: matched to its own constraint, in any order`);
+    // Where the prompt has no phrase for it ("His raft holds 800 pounds"), the amount is named as the prompt writes it, unquoted.
+    assert.deepEqual(lines(NOAH, [row(200, 100, '>=', 800), row(75, 50, '>=', 150)], misses, finalTry), ['Constraint 1: In this situation the total must be 800 pounds or less: ≤.', null], when);
+  }
+});
+
+test('every phrase family the tool knows is asked about first and named after', () => {
+  const symbolOf = { '<=': '≤', '>=': '≥', '<': '<', '>': '>' };
+  const wrongFor = { '<=': '>=', '>=': '<=', '<': '>', '>': '<' };
+  for (const [words, relation] of STORY_PHRASES) {
+    const question = {
+      type: 'systemsWorkspace',
+      mode: 'inequalities',
+      prompt: `Pencils cost $2 and pens cost $3. The total is ${words} $30. Let x be the pencils and y the pens.`,
+      modeling: { variables: [{ symbol: 'x', label: 'pencils' }, { symbol: 'y', label: 'pens' }], expectedConstraints: [{ A: 2, B: 3, C: -30, relation }] },
+      studentBuild: { rewrite: false, boundary: true, lineStyle: true, shading: true },
+    };
+    const wrong = [row(2, 3, wrongFor[relation], 30)];
+    const [first] = lines(question, wrong);
+    assert.equal(first, `Read the phrase again: does “${words}” let the total equal $30, and which way does it point?`, words);
+    assert.doesNotMatch(first, NAMES_A_SYMBOL, words);
+    const [named] = lines(question, wrong, 2);
+    assert.ok(named.startsWith(`“${words.charAt(0).toUpperCase()}${words.slice(1)} $30” means `), named);
+    assert.ok(named.endsWith(`: ${symbolOf[relation]}.`), named);
+    assert.deepEqual(lines(question, [row(2, 3, relation, 30)]), [null], `${words}: the right symbol passes`);
+  }
 });
 
 test('wrong coefficients or a wrong constant get an honest line that gives no number away', () => {
@@ -179,6 +242,9 @@ test('the situation’s words: a phrase only where the prompt says it and it mea
   assert.deepEqual(situationWords({ prompt: 'Test the point (40, 20). Each call costs $0.50, and the card holds $50.' }, { A: 0.2, B: 0.5, C: -50, relation: '<=' }), { phrase: null, amount: '$50' });
   assert.deepEqual(situationWords({ prompt: 'Test the point (40, 20) first. The bus holds 20 riders.' }, { A: 1, B: 1, C: -20, relation: '<=' }), { phrase: null, amount: '20 riders' });
   assert.deepEqual(situationWords({ prompt: 'Test the point (40, 20).' }, { A: 1, B: 1, C: -20, relation: '<=' }), { phrase: null, amount: '20' }, 'the bare number when the prompt has no amount');
+  // A comma after the amount ends it; one between groups of three is part of it.
+  assert.deepEqual(situationWords({ prompt: 'Spend at most $30, then stop.' }, { A: 3, B: 5, C: -30, relation: '<=' }), { phrase: 'At most $30', amount: '$30' });
+  assert.deepEqual(situationWords({ prompt: 'Raise at least $1,200 in all.' }, { A: 3, B: 5, C: -1200, relation: '>=' }), { phrase: 'At least $1,200', amount: '$1,200' });
   // A constraint stored with every sign switched still reads the situation's way.
   assert.deepEqual(situationConstraint({ A: -2, B: -3, C: 20, relation: '<=' }), { A: 2, B: 3, constant: 20, relation: '>=' });
   assert.deepEqual(situationWords(KAI, { A: -2, B: -3, C: 20, relation: '<=' }).phrase, 'At least 20 points');
@@ -227,3 +293,55 @@ test('the screen asks the shared grader, only where outcomes are shown, and grap
   const said = region(mode, 'const modelLines = (() => {', '\n  })();', 'model lines');
   assert.ok(said.indexOf('if (!modeling || !buildGate.verdictsShown) return [];') === said.indexOf('if ('), 'nothing is said about the model where outcomes are withheld');
 });
+
+test('the screen counts each row’s misses and names the symbol once the question allows no more tries', () => {
+  const said = region(mode, 'const modelLines = (() => {', '\n  })();', 'model lines');
+  assert.match(said, /misses: Math\.max\(1, Number\(modelCheck\?\.misses\?\.\[index\]\) \|\| 0\),/, 'each row is told by its own count of misses');
+  assert.match(said, /finalTry: questionTerminal,/, 'a closed question names the symbol');
+  assert.match(mode, /const \{ showImmediateFeedback, questionTerminal \} = useToolRuntimeContext\(\);/, 'read from the host, which sets it when no try is left');
+  const send = region(mode, 'const sendModel = () => {', '\n  };', 'sendModel');
+  assert.match(send, /misses: modelVerdicts\.map\(\(verdict, index\) => \(Number\(current\?\.misses\?\.\[index\]\) \|\| 0\) \+ \(verdict === false \? 1 : 0\)\),/, 'each Check adds one miss to each row the grader turns down');
+});
+
+test('Spanish: every phrase the tool knows has its pair, and every nudge reads in Spanish', async () => {
+  assert.deepEqual(Object.keys(STORY_PHRASES_ES).sort(), STORY_PHRASES.map(([words]) => words).sort(), 'one Spanish phrase per English one');
+  const pack = await loadLanguagePack('es');
+  const spanish = (text) => translateWithPack(text, pack, { language: 'es' });
+  const wrongFor = { '<=': '>=', '>=': '<=', '<': '>', '>': '<' };
+  let checked = 0;
+  for (const [words, relation] of STORY_PHRASES) {
+    for (const [A, B, subject] of [[2, 3, 'el total'], [2, -3, '2x − 3y']]) {
+      const question = {
+        prompt: `The total is ${words} $30, or ${words} 30.`,
+        modeling: { variables: [{ symbol: 'x', label: 'pencils' }, { symbol: 'y', label: 'pens' }], expectedConstraints: [{ A, B, C: -30, relation }] },
+      };
+      const entries = [row(A, B, wrongFor[relation], 30), row(A, B, relation, 30)];
+      const [diagnosis] = diagnoseModelRows({ entries: entries.slice(0, 1), expectedConstraints: question.modeling.expectedConstraints, rowCorrect: [false] });
+      for (const label of ['', 'Constraint 2: ']) {
+        for (const finalTry of [false, true]) {
+          const english = modelRowMessage({ diagnosis, row: entries[0], question, expected: question.modeling.expectedConstraints[0], misses: 1, label, finalTry });
+          // A named line in dollars stays English (one $…$ span to the masker): its amount here is "30".
+          const said = finalTry ? english.replace(/\$30/g, '30') : english;
+          const result = spanish(said);
+          assert.equal(result.coverage, TRANSLATION_COVERAGE.FULL, `${said} → ${result.text}`);
+          assert.ok(result.text.includes(`${sentenceCaseFor(STORY_PHRASES_ES[words], finalTry)}`), `${words}: ${result.text}`);
+          if (!finalTry) assert.ok(result.text.includes(subject === 'el total' ? 'el total' : '2x − 3y'), result.text);
+          checked += 1;
+        }
+      }
+    }
+  }
+  // The situation without a phrase, and a row with every sign switched.
+  for (const text of [
+    'Read the situation again: can the total equal 800, and must it be more or less than 800?',
+    'Constraint 1: Read the situation again: can x − y equal 5, and must it be more or less than 5?',
+    'Read the phrase again: does “at least” let the total equal 20, and which way does it point? Your row has every sign switched, so its symbol turns round too.',
+    'In this situation the total must be 800 or less: ≤.',
+    '“At least 20” means 20 or more. Your row has every sign switched, so it needs ≤.',
+  ]) {
+    assert.equal(spanish(text).coverage, TRANSLATION_COVERAGE.FULL, `${text} → ${spanish(text).text}`);
+    checked += 1;
+  }
+  assert.ok(checked > 200, `${checked} lines read in Spanish`);
+});
+const sentenceCaseFor = (words, named) => (named ? `${words.charAt(0).toUpperCase()}${words.slice(1)}` : words);

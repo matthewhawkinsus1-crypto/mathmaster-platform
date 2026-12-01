@@ -184,7 +184,10 @@ test('the teacher controls and the server are wired to the one model', () => {
   // App calls once: they are counted across App and every module it moved into.)
   appFactorySource('createGradingControls');
   const appAndModules = [app, ...appModulePaths().map((path) => fs.readFileSync(path, 'utf8'))].join('\n');
-  assert.equal((appAndModules.match(/studentId: user\?\.role === 'student' \? user\.id : null,/g) || []).length, 4);
+  // Counted inside the calls themselves, not wherever the line appears.
+  const maximums = appAndModules.split('resolveTeacherGrantedExtraAttempts({').slice(1).map((after) => after.slice(0, after.indexOf('})')));
+  const own = maximums.filter((call) => /studentId: user\?\.role === 'student' \? user\.id : null,/.test(call));
+  assert.equal(own.length, 4);
 
   const ingestion = fs.readFileSync('functions/shared/submissionIngestion.mjs', 'utf8');
   assert.match(region(ingestion, 'const teacherGrantedExtraAttempts = resolveTeacherGrantedExtraAttempts({', '});'), /studentId: envelope\?\.studentId/);

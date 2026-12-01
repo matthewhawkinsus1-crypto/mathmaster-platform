@@ -13,6 +13,7 @@ import { formatDateTime, formatRemainingTime, studentDueText } from '../../assig
 import { RecoveryInlineNotice } from './RecoveryOpportunities.jsx';
 import { readAssignmentsView, writeAssignmentsView } from '../../platform/student/assignmentsCenterMemory.js';
 import { SEE_RESULTS } from '../../platform/student/studentWords.js';
+import ExtensionNote from './ExtensionNote.jsx';
 
 /*
  * THE ASSIGNMENTS CENTER.
@@ -53,7 +54,7 @@ const control = (primary) => ({
   color: primary ? 'var(--mm-on-primary)' : 'var(--mm-text)',
 });
 
-function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery }) {
+function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery, extensionWords = null }) {
   const tone = STATUS_TONE[row.status] || STATUS_TONE.notStarted;
   return (
     <article
@@ -90,6 +91,7 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
                 every period at once and a row then has to say where it is. */}
             {row.gradingPeriod?.label ? ` · ${row.gradingPeriod.label}` : ''}
           </div>
+          <ExtensionNote words={extensionWords} />
         </div>
         <div style={{ textAlign: 'right', minWidth: 0 }}>
           {row.displayGrade !== null && (
@@ -182,6 +184,8 @@ export default function StudentAssignmentsCenter({
   recoveryByAssignment = {},
   studentId = null,
   onOpenRecovery = null,
+  // Why each extension was given, by assignment id (useMyExtensionReasons).
+  extensionWordsByAssignmentId = {},
 }) {
   // As the student left them, when they come Back (assignmentsCenterMemory.js).
   const [remembered] = useState(() => readAssignmentsView(studentId));
@@ -382,6 +386,7 @@ export default function StudentAssignmentsCenter({
             <AssignmentRow
               key={row.assignmentId}
               row={row}
+              extensionWords={extensionWordsByAssignmentId[row.assignmentId] || null}
               onContinue={onContinue}
               onOpenResult={onOpenResult}
               onPractice={onPractice}

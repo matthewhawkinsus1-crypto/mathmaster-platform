@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   authoritativeSisStudentId,
   createExportSnapshot,
@@ -215,7 +215,9 @@ export default function GradeTransferCenter({
   // Passes and per-student deadlines. "Send now", the TEAMS Sync extension and
   // the server's 30-minute publish (buildTeamsSyncTargetsFromRecords) all
   // send this one set; each publish replaces the class's set, so they must.
-  const buildSyncTargets = (classId) => buildTeamsSyncTargets({
+  // The same function until something it reads changes: the open gradebook
+  // mirror rebuilds its targets when it does, and not on every draw.
+  const buildSyncTargets = useCallback((classId) => buildTeamsSyncTargets({
     classId,
     classes,
     assignments,
@@ -226,7 +228,7 @@ export default function GradeTransferCenter({
     practicePasses,
     resolveStudentFinalDeadline,
     includeAssignment: (assignment) => resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {}).isCurrent,
-  });
+  }), [classes, assignments, projectedStudents, teacherEmail, isRootAdmin, snapshots, practicePasses, resolveStudentFinalDeadline, gradingPeriodSettings]);
 
   // The TEAMS Sync extension (extensions/teams-sync) works through this
   // screen while it is open: window.mathmasterTeamsSync publishes

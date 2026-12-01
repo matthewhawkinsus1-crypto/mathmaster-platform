@@ -2259,6 +2259,42 @@ export const LessonPreflightModal = ({
         </div>
       )}
 
+      {/* Advice, not a readiness finding (hiddenExamplePreflight.js): a
+          lesson's own worked examples the player refuses, so the question
+          gets the platform's example or none, and the step that refused it. */}
+      {preflightModel.hiddenExamples?.warnings?.length > 0 && (
+        <div data-hidden-example-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+          <strong style={{ color: 'var(--mm-info-text)' }}>Worked examples students will not see</strong>
+          <p style={{ margin: '5px 0 9px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+            MathMaster never shows a worked example that states the answer to the question it is shown on, so these examples are skipped on these questions. Each line names the step that gives the answer away. Reword it and it will be shown. This does not stop you publishing.
+          </p>
+          <details>
+            <summary style={{ cursor: 'pointer', minHeight: 24, fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>{preflightModel.hiddenExamples.warnings.length === 1 ? '1 example' : `${preflightModel.hiddenExamples.warnings.length} examples`}</summary>
+            <ul data-hidden-example-warnings="true" style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-warning-text)' }}>
+              {preflightModel.hiddenExamples.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+            </ul>
+          </details>
+        </div>
+      )}
+
+      {/* Advice, not a readiness finding (referenceLinePreflight.js): a
+          parallel or perpendicular graphing question with no referenceLine,
+          whose task line prints the slope the student is asked to find. */}
+      {preflightModel.referenceLines?.warnings?.length > 0 && (
+        <div data-reference-line-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+          <strong style={{ color: 'var(--mm-info-text)' }}>Graphing questions that print their slope</strong>
+          <p style={{ margin: '5px 0 9px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+            These questions ask for a parallel or perpendicular line, but the graphing tool tells the student the slope to use. Give each one a referenceLine and the tool draws the given line instead. This does not stop you publishing.
+          </p>
+          <details>
+            <summary style={{ cursor: 'pointer', minHeight: 24, fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>{preflightModel.referenceLines.warnings.length === 1 ? '1 question' : `${preflightModel.referenceLines.warnings.length} questions`}</summary>
+            <ul data-reference-line-warnings="true" style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-warning-text)' }}>
+              {preflightModel.referenceLines.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+            </ul>
+          </details>
+        </div>
+      )}
+
       {/* Advice, not a readiness finding (spanishVersionPreflight.js, TT22): the
           teacher's own hints and worked solutions can be translated only by the
           teacher, as translations.es on the question. */}

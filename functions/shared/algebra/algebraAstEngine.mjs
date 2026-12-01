@@ -845,9 +845,36 @@ const expressionIsVariable = (expression, variable) => {
   try { return simplifyExpression(expression) === variable; } catch { return false; }
 };
 const containsVariable = (expression, variable) => symbolsIn(expression).includes(variable);
+/*
+ * −(a/b) and (−a)/b are the same written number, and both are a simplified
+ * final form. A student who types −\frac{25}{4} sends −((25)/(4)) — the minus
+ * outside the fraction bar — while mathjs prints the simplified value as
+ * −25 / 4, with the minus on the numerator. Compared as text, the student's
+ * correct, finished −25/4 never matched, so a step that requires simplified
+ * final form (the Systems Workspace's back-substitution) stayed open with
+ * nothing left to do. Only a minus over a fraction of two whole numbers is
+ * moved: −(50/8) still reads −50 / 8 and is still not in lowest terms, and
+ * nothing symbolic is rewritten.
+ */
+const isWholeNumberConstant = (node) => {
+  const current = unwrapExpressionParens(node);
+  return current?.type === 'ConstantNode'
+    && typeof current.value === 'number'
+    && Number.isInteger(current.value)
+    && current.value >= 0;
+};
+const minusOnNumerator = (node) => node.transform((current) => {
+  if (current?.type !== 'OperatorNode' || current.fn !== 'unaryMinus' || current.args.length !== 1) return current;
+  const inner = unwrapExpressionParens(current.args[0]);
+  if (inner?.type !== 'OperatorNode' || inner.fn !== 'divide' || inner.args.length !== 2) return current;
+  const [numerator, denominator] = inner.args.map(unwrapExpressionParens);
+  if (!isWholeNumberConstant(numerator) || !isWholeNumberConstant(denominator)) return current;
+  return new OperatorNode('/', 'divide', [new OperatorNode('-', 'unaryMinus', [numerator]), denominator]);
+});
+
 export const expressionIsSimplified = (expression) => {
   try {
-    const original = parse(String(expression)).toString({ parenthesis: 'auto', implicit: 'hide' });
+    const original = minusOnNumerator(parse(String(expression))).toString({ parenthesis: 'auto', implicit: 'hide' });
     return original.replace(/\s+/g, '') === simplifyExpression(expression).replace(/\s+/g, '');
   } catch {
     return false;
@@ -1124,6 +1151,68 @@ export const isSolvedEquation = (equationState) => {
       && (!strictSimplification || isSimplifiedSlopeInterceptExpression(equationState.right, 'x'));
   }
   return (leftSolved || rightSolved) && simplificationSatisfied;
+};
+
+/*
+ * WHY AN ISOLATED VARIABLE IS NOT FINISHED YET.
+ *
+ * A step that requires simplified final form refuses x = −50/8 and
+ * x = 5(−5/4) even though x stands alone. Nothing on the board says so on its
+ * own: the operation rail just waits ("Choose an operation"), and a student
+ * whose work looks finished has no way to tell what is left. This names it —
+ * which side, written how, and what kind of simplification it still needs —
+ * without computing the answer. Null whenever the equation is solved, the
+ * variable is not yet isolated, or the step does not require final form.
+ *
+ *   { variable, side, expression, kind: 'decimal' | 'unsimplified' }
+ */
+export const finalFormIssue = (equationState) => {
+  const objective = equationState?.objective;
+  if (!objective || objective.requireSimplifiedFinalForm !== true) return null;
+  if (objective.kind && objective.kind !== 'isolate') return null;
+  try {
+    if (isSolvedEquation(equationState)) return null;
+    const variable = objective.variable || equationState.variable || 'x';
+    const leftSolved = expressionIsVariable(equationState.left, variable) && !containsVariable(equationState.right, variable);
+    const rightSolved = !leftSolved && expressionIsVariable(equationState.right, variable) && !containsVariable(equationState.left, variable);
+    if (!leftSolved && !rightSolved) return null;
+    const side = leftSolved ? 'right' : 'left';
+    const expression = String(equationState[side]);
+    const decimal = /\d\.\d|^\s*\.\d|[^\d]\.\d/.test(expression);
+    return { variable, side, expression, kind: decimal ? 'decimal' : 'unsimplified' };
+  } catch {
+    return null;
+  }
+};
+
+/** What the student reads for a finalFormIssue: what is left, never the answer. */
+export const finalFormIssueMessage = (issue) => {
+  if (!issue) return '';
+  let written = issue.expression;
+  try {
+    written = parse(issue.expression).toString({ parenthesis: 'keep', implicit: 'hide' });
+    // Bookkeeping brackets around a bare number go; a grouping that means
+    // something, like (−5/4) in 5(−5/4), stays.
+    let previous;
+    do {
+      previous = written;
+      written = written.replace(/\(\s*(-?\d+(?:\.\d+)?)\s*\)/g, '$1');
+    } while (written !== previous);
+    written = written
+      .replace(/\s*\/\s*/g, '/')
+      // −(50/8) is written −50/8.
+      .replace(/-\((\d+(?:\.\d+)?\/\d+(?:\.\d+)?)\)/g, '-$1')
+      .replace(/\s*\*\s*/g, ' · ')
+      .replace(/-/g, '−');
+  } catch {
+    // Show it as stored.
+  }
+  if (issue.kind === 'decimal') {
+    return `${issue.variable} is isolated, but ${written} is a decimal. This step needs simplified final form: use Simplify to write the value as an exact fraction in lowest terms (or an integer).`;
+  }
+  return symbolsIn(issue.expression).length
+    ? `${issue.variable} is isolated, but ${written} is not in simplified final form yet. Use Simplify to combine what is left.`
+    : `${issue.variable} is isolated, but ${written} is not in simplified final form yet. Use Simplify to finish the arithmetic and write it as one number in lowest terms.`;
 };
 
 // MathLive reports LaTeX. Everything downstream of the operand field speaks

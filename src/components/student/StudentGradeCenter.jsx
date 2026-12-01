@@ -11,6 +11,8 @@ import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoun
 import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import { CLOSED_WORK, SEE_RESULTS, firstExitTicketMention } from '../../platform/student/studentWords.js';
 import { scrollMotion } from '../../motionPreference.js';
+import ExtensionNote from './ExtensionNote.jsx';
+import MyExtensions from './MyExtensions.jsx';
 
 /*
  * THE STUDENT GRADE CENTER.
@@ -250,7 +252,7 @@ function WaysToRaise({ ways, onWayAction }) {
   );
 }
 
-function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = null, headingLevel = 3, spellExitTicket = false }) {
+function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = null, headingLevel = 3, spellExitTicket = false, extensionWords = null }) {
   const Title = `h${headingLevel}`;
   const titleId = `grade-row-${String(entry.assignmentId || '').replace(/[^A-Za-z0-9_-]/g, '_')}`;
   const tone = TONE[entry.status] || TONE[GRADE_STATUS.NOT_STARTED];
@@ -282,6 +284,7 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
             {studentDueText(entry.dueAt)}
             {entry.frozen ? ` · Closed ${formatDateTime(entry.lateDueAt)}` : ''}
           </div>
+          <ExtensionNote words={extensionWords} />
         </div>
         <div style={{ textAlign: 'right', minWidth: 0 }}>
           <div style={{ fontSize: 'clamp(calc(18 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(24 * var(--mm-px)))', fontWeight: 1000, color: 'var(--mm-text-strong)' }}>
@@ -347,7 +350,7 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
  * counts presses of the summary's "N missing →": each opens the group and moves
  * focus to its first missing row (NAV-2).
  */
-function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayByAssignment = null, headingLevel = 2, revealMissing = 0, exitTicketSpelledOutOn = null }) {
+function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayByAssignment = null, headingLevel = 2, revealMissing = 0, exitTicketSpelledOutOn = null, extensionWordsByAssignmentId = {} }) {
   const [open, setOpen] = useState(group.defaultOpen === true);
   const bodyRef = useRef(null);
   const focusMissing = useRef(false);
@@ -414,6 +417,7 @@ function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayBy
               onPractice={onPractice}
               onStart={onStart}
               today={todayByAssignment?.[entry.assignmentId] || null}
+              extensionWords={extensionWordsByAssignmentId[entry.assignmentId] || null}
               headingLevel={Math.min(6, headingLevel + 1)}
               spellExitTicket={entry.assignmentId === exitTicketSpelledOutOn}
             />
@@ -443,6 +447,8 @@ export default function StudentGradeCenter({
   onWayAction = null,
   // The read-only "What changed" panel, rendered right after the summary.
   whatChangedPanel = null,
+  // Why each extension was given, by assignment id (useMyExtensionReasons).
+  extensionWordsByAssignmentId = {},
   // The shared student destinations, Home among them. Grades used to offer
   // only a "← Home" control, which made it a cul-de-sac: a student checking a grade and then
   // wanting the assignment behind it had to go up to Home and back down.
@@ -495,11 +501,12 @@ export default function StudentGradeCenter({
         />
 
         {whatChangedPanel || null}
+        <MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />
 
         <WaysToRaise ways={waysToRaise} onWayAction={onWayAction} />
 
         {currentGroup && (
-          <PeriodGroup group={currentGroup} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} />
+          <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} />
         )}
 
         {pastPeriodGroups.length > 0 && (
@@ -507,6 +514,7 @@ export default function StudentGradeCenter({
             <h2 style={{ margin: '22px 0 6px', fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text)' }}>Past Marking Periods</h2>
             {pastPeriodGroups.map((group) => (
               <PeriodGroup
+                extensionWordsByAssignmentId={extensionWordsByAssignmentId}
                 key={group.period.id}
                 group={group}
                 exitTicketSpelledOutOn={exitTicketSpelledOutOn}

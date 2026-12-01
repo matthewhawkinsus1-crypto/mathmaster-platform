@@ -36,10 +36,20 @@ const DRAFT_KEY = params.get('draft')
 window.__TOOL_DRAFT_KEY__ = DRAFT_KEY;
 window.__DRAFT_SYNC_REJECTIONS__ = () => listDraftSyncRejections();
 
+// ?variant=NAME: a second question for the same tool, where a driver needs one
+// (plotInteraction.mjs: a parallel line, whose given point is ringed and whose
+// "Your line" readout is shown while the points are placed).
+const VARIANTS = {
+  graphing2: {
+    parallel: { mode: 'pointSlope', prompt: 'Line p is parallel to y = 2x + 5 and passes through the point (1, -3). Graph line p.', point: [1, -3], slope: 2, referenceLine: { m: 2, b: 5, relation: 'parallel' } },
+  },
+};
+const questionData = VARIANTS[toolId]?.[params.get('variant')] || SAMPLE_SPECS[toolId] || {};
+
 function Harness() {
   if (!definition?.component) return <div data-audit-error="unknown tool">Unknown tool {toolId}</div>;
   const Tool = definition.component;
-  const tool = <Tool questionData={SAMPLE_SPECS[toolId] || {}} onAction={recordAction} attemptRecord={null} />;
+  const tool = <Tool questionData={questionData} onAction={recordAction} attemptRecord={null} />;
   return (
     <div data-audit-root="true">
       <ToolRuntimeProvider>

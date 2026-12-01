@@ -1740,6 +1740,23 @@ exports.loadMyReviewWork = onCall((request) => require("./lib/reviewMyWork").loa
   db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
 }));
 
+/*
+ * Why a student's deadlines moved (student, read-only): the caller's OWN
+ * attendance extensions, for their screens. The grants name the teacher who
+ * gave them and stay staff-only under firestore.rules; the student gets only
+ * what extensionReasons.mjs keeps (days marked absent, class meetings added,
+ * the dates). The id is the token's, never the request's.
+ */
+exports.loadMyExtensionReasons = onCall(async (request) => {
+  const { studentId } = requireStudent(request);
+  const privacy = await import("./shared/assignmentPrivacy.mjs");
+  const { extensionReasonsByAssignment } = await import("./shared/extensionReasons.mjs");
+  const snapshot = await getFirestore().collection("grades").doc(studentId)
+    .collection(privacy.ATTENDANCE_EXTENSION_GRANTS_COLLECTION)
+    .orderBy("grantedAtMs", "desc").limit(300).get();
+  return { reasons: extensionReasonsByAssignment(snapshot.docs.map((entry) => entry.data() || {})) };
+});
+
 /**
  * Student Case Review (teacher, read-only): the records a case review needs
  * that no teacher browser may read under firestore.rules — one event per

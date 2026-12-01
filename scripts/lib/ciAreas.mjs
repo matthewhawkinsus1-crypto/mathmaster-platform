@@ -448,6 +448,19 @@ export const CI_AREAS = {
     'tests/browser/algebraicSystems3x3*',
     'tests/browser/stepAlgebraDriver.mjs',
     'tests/platform/fixtures/classworkQ2RuntimeCapture.json',
+    // A back-substitution ending on a negative fraction: the step's
+    // final-form check is the shared engine's, the question the family's.
+    'tests/browser/systemsBackSubstitution*',
+    'tests/browser/systemsWorkspaceDriver.mjs',
+    'tests/browser/equationWorkspacePlanner.mjs',
+    'tests/browser/relationWorkspaceDriver.mjs',
+    'tests/browser/support/touchEmulation.mjs',
+    'functions/shared/algebra/**',
+    'functions/shared/toolMath/systemsWorkspace/**',
+    'functions/shared/serverGrading/**',
+    'functions/shared/questionFamiliesSystemsAlgebraic.mjs',
+    'functions/shared/questionFamilyEngine.mjs',
+    'functions/shared/questionFamilyContract.mjs',
   ],
   'theme-certification': [
     'src/**',

@@ -25,7 +25,8 @@ jobs:
           npx vite --host 127.0.0.1 --port 5199 --strictPort > /tmp/mathmaster-vite.log 2>&1 &
           for i in {1..60}; do
             if curl --fail --silent http://127.0.0.1:5199/tests/browser/algebraicSubstitutionHandoff.html >/dev/null \
-              && curl --fail --silent http://127.0.0.1:5199/tests/browser/algebraicSystems3x3.html >/dev/null; then
+              && curl --fail --silent http://127.0.0.1:5199/tests/browser/algebraicSystems3x3.html >/dev/null \
+              && curl --fail --silent http://127.0.0.1:5199/tests/browser/systemsBackSubstitution.html >/dev/null; then
               exit 0
             fi
             sleep 1
@@ -50,6 +51,17 @@ jobs:
           AUDIT_ORIGIN: http://127.0.0.1:5199
         run: node tests/browser/algebraicSystems3x3.mjs
 
+      # An exit ticket's back-substitution ended on x = −25/4 and never
+      # finished: the step refused −\frac{25}{4} as unsimplified. The exact
+      # instance reaches Verify and submits (Teacher Preview at 1366×768,
+      # Student View on a phone), and x = −50/8 holds the step and says why.
+      - name: Drive a back-substitution that ends on a negative fraction
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: http://127.0.0.1:5199
+        run: node tests/browser/systemsBackSubstitution.mjs
+
       - name: Publish browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,5 +70,6 @@ jobs:
           path: |
             tests/browser/artifacts/algebraicSubstitutionHandoff
             tests/browser/artifacts/algebraicSystems3x3
+            tests/browser/artifacts/systemsBackSubstitution
           if-no-files-found: error
           retention-days: 14

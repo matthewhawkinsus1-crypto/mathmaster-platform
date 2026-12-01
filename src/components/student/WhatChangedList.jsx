@@ -101,6 +101,11 @@ export default function WhatChangedList({ items = [], onOpenAssignment = null, o
               )}
               <span style={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
                 <span style={{ display: 'block', fontWeight: item.unseen ? 800 : 600 }}>{item.text}</span>
+                {item.whyText && (
+                  <span data-what-changed-why style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+                    {item.whyText}
+                  </span>
+                )}
                 {item.reasonText && !compact && (
                   <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
                     Reason: {item.reasonText}

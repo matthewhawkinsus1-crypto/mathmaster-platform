@@ -15,6 +15,11 @@
 //   4. An existing point can be picked up and dragged somewhere else.
 //   5. The zoom buttons change the window, and a point still lands where it
 //      was aimed; a two-finger pinch leaves the window alone.
+//   8. "Your line: y = …" waits for the first Check where the task states the
+//      line, and is shown after it.
+//   9. A parallel line's given point is ringed and named, a click on the ring
+//      plots the student's own point there, and "Your line" is shown while
+//      the points are placed.
 //
 // Graphing 2 opens in Work View on a Chromebook-width screen, so the plane a
 // student works on there is the one inside it: every check finds the plane by
@@ -283,7 +288,60 @@ for (const [device, config] of Object.entries(DEVICES)) {
     else note(device, `pinching changed the points (${pointsBefore} -> ${pointsAfter})`);
   }
 
+  // 8. "YOUR LINE: y = …" WAITS FOR THE FIRST CHECK where the task states the
+  //    line (this one: Graph 2x + y = 4): two points are on the plane now, and
+  //    dragging them must not read the answer back (Thanksgiving packet check).
+  const readout = () => page.locator('[data-line-readout]').count();
+  if ((await readStudentPoints(page)).length >= 2) {
+    if (await readout() === 0) console.log('  ok   with two points placed, "Your line" is not shown before a Check');
+    else note(device, '"Your line" is shown before the first Check on a task that states the line');
+    // Inside an open Work View the press is its rail's. From the keyboard: after
+    // the pinch above, the phone's rail can sit under the page's panel.
+    const rail = page.locator('.mathmaster-work-view-host[data-open="true"] aside[aria-label="Work View controls"]');
+    const checkButton = ((await rail.count()) ? rail : page).getByRole('button', { name: 'Check construction' }).first();
+    await checkButton.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    if (await readout() === 1) console.log('  ok   after the first Check, "Your line" is shown');
+    else note(device, '"Your line" is not shown after the first Check');
+  } else note(device, 'fewer than two points to check "Your line" with');
+
   if (errors.length) note(device, `page errors: ${[...new Set(errors)].slice(0, 2).join(' | ')}`);
+  await context.close();
+}
+
+// 9. A PARALLEL LINE: the point it must pass through is ringed and named, the
+//    student still plots it (a click on the ring places their P1 there), and
+//    "Your line" is shown as the points are placed, since the task gives
+//    another line, not this one.
+for (const [device, config] of Object.entries(DEVICES)) {
+  console.log(`\n=== ${device}: a parallel line ===`);
+  const context = await browser.newContext(config);
+  const page = await context.newPage();
+  await page.goto(`${ORIGIN}/tests/browser/toolOpenAudit.html?tool=graphing2&variant=parallel`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const scope = (await page.locator('.mathmaster-work-view-host[data-open="true"]').count()) ? '.mathmaster-work-view-host[data-open="true"] ' : '';
+  const ring = page.locator(`${scope}[data-graphing-given-point="1,-3"] circle`).first();
+  if (await ring.count()) console.log('  ok   the given point (1, -3) is ringed on the plane');
+  else note(device, 'the given point is not marked on the plane');
+  const named = await page.locator(`${scope}[data-graphing-given-point="1,-3"] text`).first().textContent().catch(() => '');
+  if (named === 'given point (1, -3)') console.log('  ok   and named');
+  else note(device, `the given point is named "${named}"`);
+  const at = await ring.boundingBox().catch(() => null);
+  if (at) {
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await page.waitForTimeout(240);
+    const [first] = await readStudentPoints(page);
+    const ringAt = await ring.evaluate((circle) => `${circle.getAttribute('cx')},${circle.getAttribute('cy')}`);
+    if (first?.at === ringAt) console.log('  ok   a click on the ring plots the student\'s own point there');
+    else note(device, `a click on the ring placed ${first ? first.at : 'nothing'}, not ${ringAt}`);
+    const plane = await (await activePlane(page)).boundingBox();
+    await page.mouse.click(plane.x + plane.width * 0.7, plane.y + plane.height * 0.3);
+    await page.waitForTimeout(240);
+    if (await page.locator('[data-line-readout]').count() === 1 && (await page.locator('[data-line-readout]').first().getAttribute('data-line-readout'))) {
+      console.log('  ok   "Your line" is shown as the points are placed');
+    } else note(device, '"Your line" is not shown while the points are placed on a parallel line');
+  }
   await context.close();
 }
 

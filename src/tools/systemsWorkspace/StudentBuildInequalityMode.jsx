@@ -42,6 +42,7 @@ import { formatSlopeInterceptInequality } from './linearInequalityEngine.js';
 import { formatInequality, formatModelingConstraint, formatPoint, vertexCoverageMessage } from './inequalityFormat.js';
 import {
   STEP_LABELS,
+  stepObject,
   buildFlowPlan,
   constraintPosition,
   cursorAfterCheck,
@@ -246,7 +247,9 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
   const submitActionLabel = useSubmitLabel('Check my work');
   // False on a DOL, quiz or test: there every check below says only whether
   // the work is finished (resolveInequalityBuildGate).
-  const { showImmediateFeedback } = useToolRuntimeContext();
+  // `questionTerminal`: the question allows no more tries, so a wrong symbol on
+  // the model is named rather than asked about (inequalityModelCheck.js).
+  const { showImmediateFeedback, questionTerminal } = useToolRuntimeContext();
 
   const mathState = useMemo(() => ({
     modelingEntries, modelingSent, rewriteEntries, build, combined, regionClassification, regionClassificationAttempts,
@@ -378,6 +381,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
       question: questionData,
       expected: expectedConstraints[diagnosis?.kind === 'relation' ? diagnosis.expectedIndex : index],
       misses: Math.max(1, Number(modelCheck?.misses?.[index]) || 0),
+      finalTry: questionTerminal,
       label: constraintCount > 1 ? `Constraint ${index + 1}: ` : '',
     })).filter(Boolean);
   })();
@@ -917,6 +921,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
                   key={step}
                   step={step}
                   label={STEP_LABELS[step]}
+                  object={stepObject(step)}
                   order={plan.constraintSteps.indexOf(step) + 1}
                   state={state}
                   summary={state === 'done' ? stepSummary(index, step) : ''}
@@ -940,6 +945,8 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
       key={phase}
       phase={phase}
       title={title}
+      // What its Change / Open button names: "Change the region check", not "Change check your region".
+      object={said(stepObject(phase, { point: teacherTestPoint ? formatPoint(teacherTestPoint.x, teacherTestPoint.y) : '' }))}
       state={flow.positionState(phase)}
       summary={summary}
       doneMark={doneMark}
