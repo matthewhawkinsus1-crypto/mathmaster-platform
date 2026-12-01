@@ -111,7 +111,11 @@ for (const screen of wants('tl40') ? SCREENS : []) {
         // The question this item came from keeps the table beside the analysis.
         if (count === 6) check(fit.besideTheAnalysis, `${label}: the table still sits beside the analysis`);
       } else {
-        // A phone's column is one row of the screen: a wide table scrolls there, and each box must still be reachable.
+        // A phone's column is one row of the screen: there the table stands up
+        // (n and the term in two columns), so it never scrolls sideways and no
+        // box is behind the edge (Thanksgiving packet tool check: term 5 was).
+        check(!fit.scrolls, `${label}: the table needs no sideways scroll`, `table ${fit.table}px in a ${fit.column}px column`);
+        check(fit.behindTheEdge.length === 0, `${label}: no box is behind the column's edge`, fit.behindTheEdge.join(', '));
         const unreachable = [];
         for (let index = 0; index < count; index += 1) {
           await page.locator(BOXES).nth(index).focus();

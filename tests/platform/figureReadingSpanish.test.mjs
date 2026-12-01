@@ -973,7 +973,8 @@ test('each figure is named in Spanish, marked lang="es", under a translation; in
     ['the pick-a-point line', React.createElement(NumberLine, { question: { target: 5, choices: [-10, -5, 0, 5, 10] }, onStateChange: () => {}, feedback: null }), /<div\b[^>]*\brole="group"[^>]*\bdata-number-line-choices=""[^>]*>/,
       { label: 'Number line' }, { label: 'Recta numérica' }],
     ['the interval number line', React.createElement(IntervalNumberLine, { questionData: { type: 'intervalNumberLine', toolId: 'intervalNumberLine', prompt: 'Graph x ≥ −3.', min: -8, max: 8, step: 1, variable: 'x', ask: ['graph'], intervals: [{ min: -3, max: Infinity, minClosed: true, maxClosed: false }] }, onAction: () => {} }), SVG_APP,
-      { label: 'Number line from −8 to 2' }, { label: 'Recta numérica de −8 a 2' }],
+      // The authored −8..8 window, which holds the answer (intervalViewport.js); it was a window fitted around −3.
+      { label: 'Number line from −8 to 8' }, { label: 'Recta numérica de −8 a 8' }],
     ['the 3D model', React.createElement(ThreePlaneWorkspace, { questionData: planes, onAction: () => {} }), SVG_APP,
       { label: 'Three planes in 3D' }, { label: 'Tres planos en 3D' }],
     ['the 3D model\'s drawing', React.createElement(ThreePlaneWorkspace, { questionData: planes, onAction: () => {} }), /<g\b[^>]*\brole="img"[^>]*>/,

@@ -165,8 +165,13 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
     await mouse.goto(URL, { waitUntil: 'networkidle' });
     const svg = mouse.locator(LINE).first();
     await svg.scrollIntoViewIfNeeded();
-    // The viewBox x of a value on this line (min -7.5, max 10; PAD 42 of 620).
-    const vbX = (v) => 42 + ((v + 7.5) / 17.5) * (620 - 84);
+    // The viewBox x of a value on this line (PAD 42 of 620), read from the
+    // line's own name ("Number line from −10 to 10"): the window is the tool's
+    // (intervalViewport.js), not this test's.
+    const [lineMin, lineMax] = ((await svg.getAttribute('aria-label')).match(/from (\S+) to (\S+?)(?:[.\s]|$)/) || [])
+      .slice(1).map((end) => Number(end.replace('−', '-')));
+    assert.ok(Number.isFinite(lineMin) && lineMax > lineMin, `${at}: the line names its ends`);
+    const vbX = (v) => 42 + ((v - lineMin) / (lineMax - lineMin)) * (620 - 84);
     const clickAt = async (v) => {
       const box = await svg.boundingBox();
       await mouse.mouse.click(box.x + (vbX(v) / 620) * box.width, box.y + box.height / 2);

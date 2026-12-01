@@ -152,6 +152,10 @@ const toolChecks = [
   ['Try the arithmetic again.', 'Vuelve a intentar la aritmética.'],
   // src/platform/algebra/otherOperationsFit.js (the relation solver's split)
   ['{1} of {2} branches solved.', '{1} de {2} ramas resueltas.'],
+  // src/tools/sequenceExplorer/fullBridgeFeedback.js: the right family, a wrong common difference or ratio
+  ['Check the common difference: subtract a term from the term after it.', 'Revisa la diferencia común: resta un término del término que le sigue.'],
+  ['Check the common ratio: divide a term by the term before it.', 'Revisa la razón común: divide un término entre el término anterior.'],
+  ['It is the same for every pair.', 'Es la misma para cada par.'],
 ];
 
 // --- Generic hints (src/platform/supports/hints/questionHints.js) -----------
