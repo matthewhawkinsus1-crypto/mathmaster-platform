@@ -34,6 +34,8 @@ import {
   teamsLedgerKey,
   teamsOpFile,
 } from './teamsSyncEngine.mjs';
+import { buildTeamsMirror } from './teamsSyncMirror.mjs';
+export { parseTeamsMirror, serializeTeamsMirror } from './teamsSyncMirror.mjs';
 import { canonicalDistrictStudentId, effectiveDistrictStudentId, isValidDistrictStudentId } from './studentDistrictId.mjs';
 
 export const TEAMS_SYNC_LIMITS = Object.freeze({
@@ -233,6 +235,47 @@ const removalFor = (removals, key) => {
 };
 
 /*
+ * CHOOSING WHAT TO SYNC (owner 2026-11-30). A teacher sends every lesson, or
+ * only the lesson sections they checked in Grade Export's gradebook mirror:
+ * one, several, or all but a few. It is kept on the class and applied here,
+ * on the server, so a sync from any extension (by hand or on a timer) sends
+ * only what was chosen. A lesson not chosen is still read and mirrored; no
+ * change is made to it. A removal is its own explicit choice (Remove from
+ * TEAMS), so it goes whatever is checked here.
+ */
+export const TEAMS_SELECTION_MODES = Object.freeze({ ALL: 'all', CHOSEN: 'chosen' });
+
+/** What "Sync everything" / "Sync only what I check" sends, checked. */
+export const normalizeTeamsSelectionRequest = (input = {}, classId = '') => {
+  const mode = text(input?.mode);
+  if (!Object.values(TEAMS_SELECTION_MODES).includes(mode)) fail('Choose to sync every lesson or only the ones you check.');
+  if (mode === TEAMS_SELECTION_MODES.ALL) return { mode, targetKeys: [] };
+  const seen = new Set();
+  const keys = array(input?.targetKeys, TEAMS_SYNC_LIMITS.targetSectionPairs, 'lessons to sync').map((entry) => {
+    const targetKey = text(entry);
+    if (!TARGET_KEY.test(targetKey) || !targetKey.startsWith(`${text(classId)}__`)) fail('That lesson does not belong to this class.');
+    if (seen.has(targetKey)) fail('A lesson is listed twice.');
+    seen.add(targetKey);
+    return targetKey;
+  });
+  return { mode, targetKeys: keys };
+};
+
+/** The stored choice as Grade Export reads it. */
+export const teamsSelectionState = (selection = null) => ({
+  mode: selection?.mode === TEAMS_SELECTION_MODES.CHOSEN ? TEAMS_SELECTION_MODES.CHOSEN : TEAMS_SELECTION_MODES.ALL,
+  targetKeys: selection?.mode === TEAMS_SELECTION_MODES.CHOSEN && Array.isArray(selection.targetKeys) ? selection.targetKeys.map(text) : [],
+  at: text(selection?.at) || null,
+});
+
+/** The chosen lesson sections, or null when every lesson is synced. */
+export const chosenTeamsTargets = (selection = null) => (
+  selection && typeof selection === 'object' && selection.mode === TEAMS_SELECTION_MODES.CHOSEN
+    ? new Set((Array.isArray(selection.targetKeys) ? selection.targetKeys : []).map(text))
+    : null
+);
+
+/*
  * MATCHING LESSONS TO THE TEACHER'S OWN TEAMS ASSIGNMENTS (Grade Export).
  *
  * A teacher who entered grades in TEAMS by hand before the sync has their own
@@ -408,8 +451,13 @@ const compactPlans = (plans) => plans.map((plan) => ({
  * `readbacks`: { [sectionRef]: gradebook } as the extension read them
  * `outcomes`: [{ opId, ok, columnId?, errors?, error? }] for the last batch
  * `dryRun`: plan only. Nothing is recorded or leased (Grade Transfer's preview),
- *   except the TEAMS assignments each section showed (`teamsColumns`, names and
- *   dates only), which Grade Export's matching needs before any sync.
+ *   except what each section showed: `teamsColumns` (names and dates only), which
+ *   Grade Export's matching needs before any sync, and `mirror` (the gradebook
+ *   as it stands and as a sync would leave it, teamsSyncMirror.mjs).
+ *
+ * `classState.selection` (normalizeTeamsSelectionRequest): when the teacher
+ *   chose lessons, only theirs are written; `response.notChosen` counts the
+ *   changes the other lessons would have had.
  *
  * A class whose matches the teacher has not reviewed yet (no
  * `matchesReviewedAt`) gets `needsMatching` instead of a batch that would
@@ -464,10 +512,20 @@ export const teamsSyncStep = ({
   });
   const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
   if (!dryRun) state = reconcileTeamsLedger({ units: first.units, plans: first.plans, ledger: state, gradebooks, at: atIso });
-  const { plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
+  const { units, plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
+  // Grade Export's mirror, once every linked section has been read: with one
+  // missing, a student's section is not known and the mirror would be partial.
+  const mirror = linked.every((ref) => gradebooks.has(ref)) ? buildTeamsMirror({ plans, units, gradebooks, sectionRefs: linked, at: atIso }) : null;
+  const chosen = chosenTeamsTargets(classState.selection);
+  const isChosen = (plan) => !chosen || chosen.has(plan.targetKey || plan.key);
   const teamsColumns = gradebooks.size ? teamsColumnsFromGradebooks(gradebooks, classState.teamsColumns, atIso) : (classState.teamsColumns || null);
 
-  const planned = plans.flatMap((plan) => plan.ops.map((op) => ({ op, plan })));
+  const everything = plans.flatMap((plan) => plan.ops.map((op) => ({ op, plan })));
+  // Only the lessons the teacher chose are written (selection). A removal was
+  // asked for on its own, so it is never left out.
+  const planned = everything.filter(({ op, plan }) => op.type === 'deleteColumn' || isChosen(plan));
+  const notChosen = everything.length - planned.length;
+  const shown = plans.filter(isChosen);
   if (!dryRun && !classState.matchesReviewedAt && planned.some(({ op }) => op.type === 'createColumn')) {
     const known = new Set([
       // Including a teacher's assignment a removal left in TEAMS.
@@ -484,13 +542,15 @@ export const teamsSyncStep = ({
         remainingOps: 0,
         unknownColumns: unknown.length,
         unreadSections: linked.filter((ref) => !gradebooks.has(ref)),
-        summary: summarizeTeamsPlans(plans),
+        ...(chosen ? { chosen: chosen.size, notChosen } : {}),
+        summary: summarizeTeamsPlans(shown),
         exceptions: [],
         plans: [],
       };
       return {
         ledger: state,
         changed: true,
+        mirror,
         response,
         classState: {
           ...classState,
@@ -515,7 +575,9 @@ export const teamsSyncStep = ({
   // "needs your decision" knows where to look in TEAMS.
   const lessonOf = new Map(routed.map((target) => [target.key, target.name]));
   const sectionOfPlan = new Map(plans.map((plan) => [plan.key, { targetKey: plan.targetKey || plan.key, sectionRef: plan.sectionRef || null }]));
-  const exceptions = plans.flatMap((plan) => plan.exceptions).map((item) => {
+  // What a removal asks of the teacher is reported whatever is chosen: the
+  // removal goes either way, and it waits on their answer.
+  const exceptions = plans.filter((plan) => isChosen(plan) || plan.removal).flatMap((plan) => plan.exceptions).map((item) => {
     const where = sectionOfPlan.get(item.key) || { targetKey: item.key, sectionRef: null };
     return { ...item, targetKey: where.targetKey, sectionRef: where.sectionRef, lesson: lessonOf.get(where.targetKey) || '' };
   });
@@ -526,11 +588,12 @@ export const teamsSyncStep = ({
     ops: ops.map((entry) => entry.wire),
     remainingOps: Math.max(0, planned.length - batch.length),
     unreadSections: linked.filter((ref) => !gradebooks.has(ref)),
-    summary: summarizeTeamsPlans(plans),
+    ...(chosen ? { chosen: chosen.size, notChosen } : {}),
+    summary: summarizeTeamsPlans(shown),
     exceptions,
     plans: compactPlans(plans),
   };
-  if (dryRun) return { classState, ledger, changed: false, teamsColumns, response };
+  if (dryRun) return { classState, ledger, changed: false, teamsColumns, mirror, response };
 
   const nextClassState = {
     ...classState,
@@ -546,6 +609,7 @@ export const teamsSyncStep = ({
       at: atIso,
       runnerId: runner,
       status: response.status,
+      ...(chosen ? { chosen: chosen.size, notChosen } : {}),
       summary: response.summary,
       exceptionCount: response.exceptions.length,
       // What Grade Transfer shows as "needs your decision": the first 60,
@@ -575,7 +639,7 @@ export const teamsSyncStep = ({
       unreadSections: response.unreadSections,
     },
   };
-  return { classState: nextClassState, ledger: state, changed: true, response };
+  return { classState: nextClassState, ledger: state, changed: true, mirror, response };
 };
 
 /** Which ledger entries a step changed, so only those are written. */
