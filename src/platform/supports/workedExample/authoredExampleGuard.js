@@ -58,10 +58,15 @@ const close = (a, b) => Math.abs(a - b) < 1e-9;
 
 const SUPERSCRIPT = Object.freeze({ '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' });
 
-// Mathematics as a student reads it: LaTeX unwrapped, one minus sign, ≤ and ≥
-// for <= and >=, powers as ^, and no spaces around operators or brackets.
+// Mathematics as a student reads it: LaTeX unwrapped (every delimiter MathText
+// draws: $…$, \(…\), \[…\]; \text{}, \boxed{} and their kin read as their
+// contents), one minus sign, ± for \pm and +/-, ≤ and ≥ for <= and >=, powers
+// as ^, and no spaces around operators or brackets.
+const WRAPPERS = /\\(?:text|textrm|textbf|mathrm|mathbf|mathit|operatorname|boxed|fbox|mbox)\s*\{([^{}]*)\}/g;
 const plainMath = (value) => {
-  let out = text(value).replace(/\$/g, '').replace(/\\(?:left|right)\s*/g, '').replace(/\\[,;!]/g, '');
+  let out = text(value).replace(/\$/g, '').replace(/\\[()[\]]/g, ' ').replace(/\\(?:left|right)\s*/g, '').replace(/\\[,;:!]|\\q?quad\b/g, ' ');
+  for (let pass = 0; pass < 3; pass += 1) out = out.replace(WRAPPERS, ' $1 ');
+  out = out.replace(/\\pm\b|\+\s*\/\s*-/g, '±').replace(/\{\s*([-+±]?\s*[\d.]+)\s*\}/g, '$1');
   for (let pass = 0; pass < 4; pass += 1) {
     out = out.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (match, top, bottom) => (
       /^\s*-?[\d.]+\s*$/.test(top) && /^\s*[\d.]+\s*$/.test(bottom) ? `${top.trim()}/${bottom.trim()}` : `(${top})/(${bottom})`));
@@ -85,13 +90,14 @@ const squashMath = (value) => plainMath(value).toLowerCase()
   .trim();
 
 // A number: −3, 2.5, .5, 4/3, $14, 25%.
-const NUMBER_AT = /^([-+]?)\s*\$?\s*(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+(?:\.\d+)?))?(?:\s*%)?/;
+const NUMBER_AT = /^([-+±]?)\s*\$?\s*(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+(?:\.\d+)?))?(?:\s*%)?/;
 const readNumber = (value) => {
   const match = NUMBER_AT.exec(value);
   if (!match) return null;
   const size = Number(match[2]) / (match[3] === undefined ? 1 : Number(match[3]));
   if (!Number.isFinite(size)) return null;
-  return { value: match[1] === '-' ? -size : size, length: match[0].length };
+  // ±4 is 4 and −4: `both` says so.
+  return { value: match[1] === '-' ? -size : size, length: match[0].length, ...(match[1] === '±' ? { both: true } : {}) };
 };
 const POINT_AT = /^\(\s*([-+]?\s*[\d./]+)\s*,\s*([-+]?\s*[\d./]+)\s*\)/;
 
@@ -118,7 +124,7 @@ const leadingValue = (piece) => {
   const number = readNumber(value);
   if (!number) return null;
   const rest = value.slice(number.length);
-  return standsAlone(rest) ? { number: number.value, rest } : null;
+  return standsAlone(rest) ? { number: number.value, rest, ...(number.both ? { both: true } : {}) } : null;
 };
 
 // Every number a piece writes, with its sign (a minus after an operand is subtraction).
@@ -138,9 +144,9 @@ const numbersIn = (piece) => {
 
 /* ------------------------------------------------------ what a step states */
 
-// A step in clauses: a sentence, a semicolon, "so", "then", "and", "because"…,
-// or a comma outside brackets.
-const CLAUSE_WORDS = /\b(?:so|then|and|because|since|which|giving|therefore|thus|hence|where|while)\b/gi;
+// A step in clauses: a sentence, a semicolon, "so", "then", "and", "or",
+// "because"…, or a comma outside brackets. "x = 4 or x = −4" states both.
+const CLAUSE_WORDS = /\b(?:so|then|and|or|nor|because|since|which|giving|therefore|thus|hence|where|while)\b/gi;
 const clausesOf = (value) => {
   const out = [];
   let depth = 0;
@@ -193,12 +199,12 @@ const statedResults = (clause, givens) => {
   // A clause that is only a value, with at most a unit: "48", "(2, 5)", "$14".
   const alone = leadingValue(clause);
   if (alone && /^\s*(?:[a-z]+)?\s*[.!?]?\s*$/i.test(alone.rest)) out.push(alone);
-  return out;
+  return out.flatMap((result) => (result.both ? [result, { number: -result.number }] : [result]));
 };
 
 /* ----------------------------------------------------- the item's answers */
 
-const NUMBER_ONLY = /^[-+]?\s*\$?\s*(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*\d+(?:\.\d+)?)?\s*%?$/;
+const NUMBER_ONLY = /^[-+±]?\s*\$?\s*(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*\d+(?:\.\d+)?)?\s*%?$/;
 const LABEL = /^[\p{L}][\p{L}\s'’-]*$/u;
 
 /** The item's answers, sorted by how a step could give each away. */
@@ -213,6 +219,7 @@ const answersOf = (question) => {
     if (NUMBER_ONLY.test(plain)) {
       const number = readNumber(plain);
       if (number) numbers.push({ value: number.value, shown: value });
+      if (number?.both) numbers.push({ value: -number.value, shown: value });
       return;
     }
     if (LABEL.test(plain)) {

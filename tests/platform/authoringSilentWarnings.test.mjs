@@ -286,3 +286,19 @@ test('validate:authoring-v5 prints the hidden hint, the hidden example and the m
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('every alternative of a conclusion counts, in every delimiter MathText draws (#655 review)', () => {
+  const solve = item('Solve x² = 1 and 4x = 16.', ['1', '4']);
+  const squares = (last) => card('Solve x² = 16.', [['x² = 16', 'The equation.'], ['Take the square root of both sides.', 'Both signs square to 16.'], [last, 'Two solutions.']]);
+  // "or" separates two conclusions, each stated as a result.
+  assert.equal(refusal(solve, squares('x = 4 or x = -4')).step, 3);
+  assert.equal(shown(solve, squares('x = -4 or x = -5')), true, 'neither is an answer');
+  assert.equal(shown(solve, squares('x = ±4')), false, '±4 is 4 and −4');
+  assert.equal(shown(solve, squares('x = \\pm 4')), false);
+  assert.equal(shown(item('Solve x + 9 = 5.', ['-4']), squares('x = ±4')), false, 'the minus of ±4 is the answer −4');
+  // LaTeX delimiters and wrappers are read as the student reads them.
+  ['\\(x = 4\\)', '\\[x = 4\\]', '$x = 4$', 'x = \\boxed{4}', 'x = 4 \\text{ or } x = -4', 'x = {4}'].forEach((last) => {
+    assert.equal(shown(solve, squares(last)), false, last);
+  });
+  assert.equal(shown(solve, card('Solve 2x = 6.', [['\\(2x = 6\\)', ''], ['\\(x = 3\\)', '']])), true, 'a delimiter alone states nothing');
+});
