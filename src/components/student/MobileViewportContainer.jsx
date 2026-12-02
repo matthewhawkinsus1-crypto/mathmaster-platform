@@ -16,6 +16,7 @@ import {
 } from '../../platform/mobile/mobileFocusViewport.js';
 import { isBrowserPinchZoomed, readStableViewportBox } from '../../platform/mobile/mobileInteractionFoundation.js';
 import { useQuestionLifecycle } from '../../platform/question/QuestionLifecycleContext.jsx';
+import { LANGUAGE_TOOLS } from '../../platform/student/studentWords.js';
 import { acceptsFractionEntry, applyNumberKey } from '../../platform/interaction/numberEntry.js';
 import { ACTION_BAR_HEIGHT_VAR, STICKY_TASK_HEIGHT_VAR, stickyHeightRef } from '../../platform/layout/stickyHeightRef.js';
 
@@ -554,7 +555,18 @@ export const MobileViewportContainer = ({
                   {taskContextPanel && <div className="mathmaster-question-task-context">{taskContextPanel}</div>}
                 </div>
               )}
-              {supportTray && <div className="mathmaster-question-support-tray">{supportTray}</div>}
+              {/* LANGUAGE TOOLS EVERY STUDENT HAS FOLD TO ONE BUTTON ON A PHONE
+                  (2026-12-02): the row took a line of the first screen on every
+                  question. A student whose own plan gives them a language tool
+                  keeps the row open, a tap nearer (`supportTrayAfterWork` is
+                  false for them): the same split a laptop makes when it moves
+                  the universal tools under the work. */}
+              {supportTray && (supportTrayAfterWork ? (
+                <details className="mathmaster-question-support-tray mathmaster-question-support-fold" data-language-tools-fold="">
+                  <summary>{LANGUAGE_TOOLS}</summary>
+                  {supportTray}
+                </details>
+              ) : <div className="mathmaster-question-support-tray">{supportTray}</div>)}
               {responseFields && <div className="response-inputs-section">{responseFields}</div>}
               {isLandscape && (actionButtons || workBar) && (
                 <div className="landscape-action-bar">{workBar}{actionButtons}</div>

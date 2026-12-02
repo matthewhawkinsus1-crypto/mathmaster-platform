@@ -368,7 +368,8 @@ if (wanted('statusChip')) {
   const chipText = await chip.innerText().catch(() => '');
   const chipBox = await chip.boundingBox();
   check(chipBox && chipBox.height >= 44, `${PHONE.name}: the status chip is 44px tall`, JSON.stringify(chipBox && Math.round(chipBox.height)));
-  check(/^Late · closes/.test(chipText), `${PHONE.name}: a late lesson says so in the status chip`, chipText);
+  // One word beside the navigator's controls (2026-12-02): the date it closes on is in the panel the chip opens.
+  check(/^Late$/.test(chipText.trim()), `${PHONE.name}: a late lesson says so in the status chip`, chipText);
   check(await chip.getAttribute('aria-expanded') === 'false', `${PHONE.name}: the chip says it opens something`);
   await chip.click();
   await late.page.waitForTimeout(300);

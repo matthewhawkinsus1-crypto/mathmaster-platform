@@ -331,15 +331,16 @@ test('the tool header leaves room for the floating Work View opener', () => {
 
 // Live QA round 2, 390×844: the four work-bar pills (446px) wrapped into a
 // 105px two-row bar.
-test('the phone work bar is one flexible row with a short Start over caption', () => {
+test('the phone work bar is one flexible row, with Start question over behind More', () => {
   const css = read('src/components/student/MathToolMobileLayout.css');
   assert.match(css, /\.mathmaster-question-container\.mode-portrait \.portrait-action-bar \{\s*display: flex;\s*flex-wrap: wrap;\s*gap: 6px;/);
   assert.match(css, /\.mathmaster-question-container\.mode-portrait \.mathmaster-action-label-long \{\s*display: none;/);
   const engine = read('src/QuestionEngine.jsx');
   assert.match(engine, /aria-label=\{resettingQuestion \? STARTING_OVER : START_QUESTION_OVER\}/);
-  // The word sits in a label span (a phone hides it, or since A11Y-10 keeps it
-  // as a caption under the icon: `mathmaster-action-label--kept`).
-  assert.match(engine, /<span aria-hidden="true">↺<\/span><span className="mathmaster-action-label(?: [\w-]+)*"> Start<span className="mathmaster-action-label-long"> question<\/span> over<\/span>/);
+  // On the bar it is one "More" button (an icon on a phone, its word in a label span); the action itself is in the
+  // menu that opens, under its whole name (2026-12-02).
+  assert.match(engine, /data-work-bar-more-toggle=""[\s\S]{0,900}<span aria-hidden="true">⋯<\/span><span className="mathmaster-action-label"> \{MORE_ACTIONS_LABEL\}<\/span>/);
+  assert.match(engine, /data-start-question-over=""/);
 });
 
 // Student UX pass (R-1), 390×844: with "Submit Answer" in the bar the four

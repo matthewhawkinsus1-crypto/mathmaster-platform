@@ -708,6 +708,8 @@ const runReset = async (context) => {
     // The harness mounts no ToastProvider, so the platform confirm falls back
     // to the native dialog; accept it the way a student confirms the reset.
     page.once('dialog', (dialog) => dialog.accept());
+    // Behind the work bar's "More" since 2026-12-02.
+    await page.locator('[data-work-bar-more-toggle]:visible').first().click();
     await page.locator('button:visible', { hasText: 'Start question over' }).first().click();
     await settle(page, 900);
     observed.after = await reduction(page);

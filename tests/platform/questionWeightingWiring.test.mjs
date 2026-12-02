@@ -35,8 +35,15 @@ test('app and server both use weighted assignment scoring', () => {
 });
 
 test('students are told when a question counts more than standard weight', () => {
-  assert.match(engine, /Grade weight ×\{questionGradeWeight\}/);
+  // Said beside the grade, not above the work (2026-12-02): in the assignment's overview and the phone's status
+  // panel, and in the question's Notes. Never as a chip in the page with the question.
+  const workspace = fs.readFileSync('src/app/student/assignmentWorkspaceView.jsx', 'utf8');
+  assert.match(workspace, /const currentQuestionWeight = normalizeQuestionWeight\(questions\[currentQuestionIndex\]\);/);
+  assert.match(workspace, /const questionWeightLine = currentQuestionWeight !== 1\s*\? `This question counts \$\{currentQuestionWeight\} times a standard-weight question/);
+  assert.equal((workspace.match(/\{questionWeightLine && <span data-grade-weight=""/g) || []).length, 2, 'the overview and the status panel');
   assert.match(engine, /times a standard-weight question/);
+  assert.match(engine, /data-notes-about=""[\s\S]{0,400}questionGradeWeight !== 1 \? <p data-grade-weight=""/);
+  assert.doesNotMatch(engine, /Grade weight ×/);
 });
 
 

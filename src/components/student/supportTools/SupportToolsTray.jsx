@@ -357,7 +357,7 @@ export default function SupportToolsTray({
     <div className={`mathmaster-support-tray${className ? ` ${className}` : ''}`} data-student-support-tray={surface} role="group" aria-label={LANGUAGE_TOOLS}>
       {allButtons.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-          <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{LANGUAGE_TOOLS}</span>
+          <span className="mathmaster-support-tray-name" style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{LANGUAGE_TOOLS}</span>
           {allButtons.map((tool) => (
             <button
               key={tool.tool}

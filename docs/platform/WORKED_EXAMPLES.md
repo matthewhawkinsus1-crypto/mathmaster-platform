@@ -26,6 +26,15 @@ page holds the question and the work, and the rest opens over it:
   down and keep them handy, and an "I wrote it down" button. On the first
   question on a new skill the button is marked until it has been opened.
   Where this page says a card is "pinned", read "in Notes".
+- **"Why this step?" has a screen of its own:** Next from the slide before
+  the step shows it; the example's first screen is the problem alone.
+- **Off the question screen** (same decision): the tries strip before a try
+  is used (Submit says the cost); the grade-weight chip (said beside the
+  grade, and in Notes); the standing "A hint is ready…" line (the work bar's
+  Hint is the offer); "Open Work View" at phone width; the learning goal
+  where a question has Notes (it is in them). "Start question over" is behind
+  the work bar's More; on a phone the language tools every student has fold
+  to one button, and "Late"/"Closed" are a word beside More.
 - **The teacher's View as Student draws the student's screen:** answer parts
   one at a time, the student's "Ask my teacher", and no teacher-only badges.
 

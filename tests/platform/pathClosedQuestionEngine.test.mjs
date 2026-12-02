@@ -188,7 +188,9 @@ test('a review held on needsNextQuestion alone closes the engine too', () => {
 
 test('a teacher simulator\'s forced outcome: the next question, beside the last one\'s grading, opens with all its tries', () => {
   const html = session({ attemptsAllowed: 3, attemptsUsed: 0, grading: { isCorrect: true, questionFinalized: true, attemptNumber: 1, attemptsRemaining: 2 } });
-  assert.equal(strip(html), '3 of 3 tries left');
+  // An untouched question draws no tries strip (2026-12-02): Submit says what a try costs, and nothing says the
+  // question is complete or closed.
+  assert.equal(strip(html), null);
   assert.equal(submitButton(html)?.name, 'Submit — uses 1 of 3 tries');
   assert.doesNotMatch(html, /data-work-read-only="true"/);
 });

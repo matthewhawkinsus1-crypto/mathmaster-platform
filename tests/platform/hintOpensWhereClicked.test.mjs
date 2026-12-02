@@ -92,8 +92,9 @@ test('the page moves only as far as needed, and the glide follows the motion pre
 });
 
 test('every offer under a miss asks for the results place; the notice at the top asks for the top', () => {
-  // The outcome box, "Your last try" and the first-hint offer: all in the
-  // results area, all beside the hint they offer.
+  // The outcome box and "Your last try": both in the results area, both
+  // beside the hint they offer. (The standing offer under an untouched
+  // question was withdrawn on 2026-12-02: the work bar's Hint is the offer.)
   const results = region(engine, 'const attemptResults = (', '\n  );\n', 'the results area');
   const outcome = region(results, '{feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (', '\n      )}', 'the outcome box');
   assert.match(outcome, /<button type="button" onClick=\{\(\) => revealNextHint\('results'\)\} style=\{HINT_OFFER_BUTTON_STYLE\}>Show a hint<\/button>/);
@@ -101,8 +102,7 @@ test('every offer under a miss asks for the results place; the notice at the top
   const previous = region(results, '{!feedback && previousMiss && !locked && showOutcomeFeedback && (', '\n      )}', 'your last try');
   assert.match(previous, /<button type="button" onClick=\{\(\) => revealNextHint\('results'\)\} style=\{HINT_OFFER_BUTTON_STYLE\}>Show a hint<\/button>/);
   assert.match(previous, /data-similar-offer="" onClick=\{\(\) => openSimilarExample\('results'\)\}/);
-  const first = region(results, '{firstHintOffered && (', '</p>', 'the first-hint offer');
-  assert.match(first, /onClick=\{\(\) => revealNextHint\('results'\)\}/);
+  assert.doesNotMatch(results, /firstHintOffered|data-first-hint-offer/);
   // A tool shows its miss in its own result area: its offers reveal under the tool.
   const handOver = region(engine, 'const toolAttemptOutcome = outcomeInTool ? {', '} : null;', 'the tool hand-over');
   assert.match(handOver, /onShowHint: attemptHintOffered \? \(\) => revealNextHint\('results'\) : null,/);

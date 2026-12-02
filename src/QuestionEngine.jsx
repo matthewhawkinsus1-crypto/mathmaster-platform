@@ -110,6 +110,10 @@ const NOTES_NUDGE_TEXT = 'New skill: open these and write them down first';
 const NOTES_SHEET_TITLE = 'Notes for this lesson';
 const NOTES_WRITE_DOWN_TEXT = 'Write these in your own notes, then keep them next to you while you work.';
 const NOTES_DONE_LABEL = 'I wrote it down';
+// What a weighted question counts, in one sentence (also the assignment's own line: assignmentWorkspaceView.jsx).
+const gradeWeightSentence = (weight) => `This question counts ${weight} times a standard-weight question in this section's grade and in the assignment grade.`;
+// The work bar's overflow menu, which holds "Start question over".
+const MORE_ACTIONS_LABEL = 'More';
 // The element in the results region that carries a submit's result (RUN-1).
 const ATTEMPT_RESULT_FOCUS = Object.freeze({ [ATTEMPT_RESULT_FOCUS_ATTRIBUTE]: '' });
 // Read by a screen reader, not shown.
@@ -1189,6 +1193,8 @@ function QuestionEngineBody({
   // Anything but the count of tries left: the strip shows it whatever
   // `showTriesCount` says.
   const stripNamesState = Boolean(terminalFeedbackHidden || record.status === 'correct' || isExpired || assignmentLocked);
+  // A try spent, or credit held: what the untouched question's Submit does not already say.
+  const triesStripHasNews = Number(record.attemptCount) > 0 || Number(record.bestPartialCredit) > 0;
   const lockReasonInAttemptStrip = Boolean(
     assignmentLocked && !supportPresentation.declutter && !terminalFeedbackHidden
       && record.status !== 'correct' && !isExpired,
@@ -2505,15 +2511,9 @@ function QuestionEngineBody({
   // sibling the Hint panel offers, while the question is open.
   const similarOffered = Boolean(similarExample && !similarOpen && !locked);
   const attemptSimilarOffered = Boolean(similarOffered && feedback && feedback.isCorrect === false && !feedback.blocked);
-  // THE FIRST HINT, OFFERED OPENLY BEFORE THE FIRST TRY (D5). On Classwork and
-  // Practice hint 1 was already there on request, behind the 💡 icon; now it
-  // is offered in words, with what it costs. Offered, never shown: a reveal
-  // records help, so it waits for the student to ask.
-  const firstHintOffered = Boolean(
-    ['classwork', 'practice'].includes(resolvedActivityPolicy?.role)
-      && hintState.canRevealNext && hintLadder.revealed === 0 && !hintPanelOpen
-      && !feedback && !locked && !(Number(record.attemptCount) > 0),
-  );
+  // The first hint is not offered in words under an untouched question any
+  // more (D5, withdrawn 2026-12-02): the work bar's Hint button is the offer,
+  // and the sentence with a second "Show a hint" was one more thing to read.
   // With the words, what the box offers beside them (student pass 3, HELP-7):
   // Read aloud and Translate for the student entitled to them, and the hint.
   const toolAttemptOutcome = outcomeInTool ? {
@@ -2932,6 +2932,17 @@ function QuestionEngineBody({
   // onNone): the button then goes, unless there are Guided Notes to show.
   const notesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;
   const [notesOpen, setNotesOpen] = useState(false);
+  // The work bar's "More" menu, and a press anywhere else closes it.
+  const [moreActionsOpen, setMoreActionsOpen] = useState(false);
+  const moreActionsRef = useRef(null);
+  const [moreActionsPlace, setMoreActionsPlace] = useState({ bottom: 72, right: 8 });
+  const notesLeadRef = useRef(null);
+  useEffect(() => {
+    if (!moreActionsOpen) return undefined;
+    const away = (event) => { if (!moreActionsRef.current?.contains(event.target)) setMoreActionsOpen(false); };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [moreActionsOpen]);
   const [notesSeen, setNotesSeen] = useLocalDraftState(draftKey ? `${draftKey}:notes-seen` : null, false);
   const notesNudge = notesAvailable && !notesSeen && !locked && workedExampleContext?.newSkill === true && record.totalAttempts === 0;
   const openNotes = () => { setNotesOpen(true); setNotesSeen(true); };
@@ -3032,21 +3043,6 @@ function QuestionEngineBody({
           accessible name. */}
       {/* No Undo for work that has no history (pass 3, TOOL-2): a greyed ↶ Undo that can never work is hidden, not shown. */}
       {!scratchpadOpen && undoController ? <UniversalUndoButton className="mm-button-neutral mathmaster-work-bar-tool" controller={undoController} disabled={undoUnavailable} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: undoController?.canUndo && !undoUnavailable ? 'pointer' : 'not-allowed', opacity: undoController?.canUndo && !undoUnavailable ? 1 : 0.45 }} /> : null}
-      {!scratchpadOpen ? (
-        <button
-          className="mm-button-neutral mathmaster-work-bar-tool"
-          type="button"
-          onClick={handleResetQuestion}
-          disabled={workspaceActions.reset.disabled}
-          title={workspaceActions.reset.title}
-          aria-label={resettingQuestion ? STARTING_OVER : START_QUESTION_OVER}
-          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: workspaceActions.reset.disabled ? 'not-allowed' : 'pointer', opacity: workspaceActions.reset.disabled ? 0.45 : 1 }}
-        >
-          {/* "question" drops on a phone so the work bar fits one row; "Start
-              over" stays as a caption under ↺ there, beside Undo's ↶ (A11Y-10). */}
-          {resettingQuestion ? STARTING_OVER : <><span aria-hidden="true">↺</span><span className="mathmaster-action-label mathmaster-action-label--kept"> Start<span className="mathmaster-action-label-long"> question</span> over</span></>}
-        </button>
-      ) : null}
       <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
         {scratchpadLoading ? 'Opening…' : <><span aria-hidden="true">✎</span><span className="mathmaster-action-label"> Scratchpad</span></>}
       </button>
@@ -3132,6 +3128,48 @@ function QuestionEngineBody({
       {readAloudOffered && (
         <button type="button" className="mathmaster-work-bar-tool" aria-label="Read aloud" onClick={() => { if (speakText(referenceSpeechText, readAloudLanguage)) reportSupportEvidence('text-to-speech', 'used'); }} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}><span aria-hidden="true">🔊</span><span className="mathmaster-action-label"> Read</span></button>
       )}
+      {/* "START QUESTION OVER" IS BEHIND "MORE" (2026-12-02). It sat beside
+          Undo on every question; it is rarely wanted and clears all the work,
+          so it is one press further away, at the end of the tools. A plain
+          disclosure: the button says whether it is open, Escape and a press
+          anywhere else close it, and the action inside keeps its own name. */}
+      {!scratchpadOpen ? (
+        <span ref={moreActionsRef} className="mathmaster-work-bar-more" data-work-bar-more="" style={{ position: 'relative', display: 'inline-flex' }} onKeyDown={(event) => { if (event.key === 'Escape' && moreActionsOpen) { event.stopPropagation(); setMoreActionsOpen(false); moreActionsRef.current?.querySelector('[data-work-bar-more-toggle]')?.focus(); } }}>
+          <button
+            type="button"
+            className="mm-button-neutral mathmaster-work-bar-tool"
+            data-work-bar-more-toggle=""
+            aria-expanded={moreActionsOpen}
+            aria-label={MORE_ACTIONS_LABEL}
+            title="More actions for this question"
+            onClick={(event) => {
+              const box = event.currentTarget.getBoundingClientRect();
+              setMoreActionsPlace({ bottom: Math.max(8, window.innerHeight - box.top + 8), right: Math.max(8, document.documentElement.clientWidth - box.right) });
+              setMoreActionsOpen((open) => !open);
+            }}
+            style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: moreActionsOpen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            <span aria-hidden="true">⋯</span><span className="mathmaster-action-label"> {MORE_ACTIONS_LABEL}</span>
+          </button>
+          {moreActionsOpen ? (
+            // Fixed to the screen, above the button: the bar clips what is drawn inside it on a phone.
+            <span data-work-bar-more-menu="" style={{ position: 'fixed', bottom: moreActionsPlace.bottom, right: moreActionsPlace.right, width: 'max-content', maxWidth: 'calc(100vw - 16px)', zIndex: 2147482000, display: 'grid', gap: 6, padding: 8, borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', boxShadow: '0 10px 30px rgba(0,0,0,0.22)', whiteSpace: 'nowrap' }}>
+              <button
+                className="mm-button-neutral"
+                type="button"
+                data-start-question-over=""
+                onClick={() => { setMoreActionsOpen(false); handleResetQuestion(); }}
+                disabled={workspaceActions.reset.disabled}
+                title={workspaceActions.reset.title}
+                aria-label={resettingQuestion ? STARTING_OVER : START_QUESTION_OVER}
+                style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: workspaceActions.reset.disabled ? 'not-allowed' : 'pointer', opacity: workspaceActions.reset.disabled ? 0.55 : 1 }}
+              >
+                {resettingQuestion ? STARTING_OVER : <><span aria-hidden="true">↺ </span>{START_QUESTION_OVER}</>}
+              </button>
+            </span>
+          ) : null}
+        </span>
+      ) : null}
     </>
   );
 
@@ -3262,7 +3300,12 @@ function QuestionEngineBody({
           is a content-authoring detail no student can act on, so it is gone from
           the student's view entirely; the remaining-attempts count is the part
           that changes their decision and is all that is left. */}
-      {!supportPresentation.declutter && (showTriesCount || stripNamesState) && (
+      {/* NOT BEFORE A TRY IS USED (2026-12-02). "3 of 3 tries left" stood above
+          every untouched question while Submit said the same ("uses 1 of 3
+          tries"). The strip is drawn once it has something Submit does not
+          say: a try is spent, partial credit is held, or the question's
+          state (complete, closed, locked, submitted). */}
+      {!supportPresentation.declutter && ((showTriesCount && triesStripHasNews) || stripNamesState) && (
         // Not a live region: the result of a submit is said once, by the
         // outcome (or the closed card), which carries the tries left. Up to
         // five regions changed together on one correct answer.
@@ -3309,17 +3352,10 @@ function QuestionEngineBody({
           grading vocabulary ("records the daily DOL grade during the active
           class window"), louder than the task it sat under. */}
       {dolMode && <div style={{ margin: '0 auto 12px', maxWidth: '860px', padding: '7px 12px', borderRadius: '10px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800 }}>Exit ticket · this question counts toward today&apos;s exit ticket grade.</div>}
-      {/* One short line that opens to the sentence: the full sentence sat above
-          the work on nearly every weighted item and wrapped to four lines on a
-          phone (walkthrough 2026-10-22). */}
-      {questionGradeWeight !== 1 && (
-        <div data-grade-weight="" style={{ margin: '0 auto 12px', maxWidth: '860px' }}>
-          <details style={{ display: 'inline-block', maxWidth: '100%', padding: '5px 11px', borderRadius: '10px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(14 * var(--mm-px))' }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 800 }}>Grade weight ×{questionGradeWeight}</summary>
-            <span style={{ display: 'block', marginTop: '4px', fontWeight: 600 }}>This question counts {questionGradeWeight} times a standard-weight question in this section&apos;s grade and in the assignment grade.</span>
-          </details>
-        </div>
-      )}
+      {/* The question's grade weight is not drawn above the work (2026-12-02):
+          nothing a student does on the question changes with it. The
+          assignment says it in its overview and in the phone's status panel
+          (assignmentWorkspaceView.jsx), and Notes says it here (below). */}
 
       {formulaAnchor && supportPresentation.inclusion && (
         <aside style={{ position: 'sticky', top: '8px', zIndex: 4, margin: '0 0 12px auto', width: 'fit-content', maxWidth: '100%', padding: '10px 14px', borderRadius: '10px', background: 'var(--mm-warning-soft)', border: '1px solid #f9ab00', color: 'var(--mm-warning-text)', boxShadow: '0 4px 12px rgba(95,68,0,0.12)' }}>
@@ -3363,12 +3399,6 @@ function QuestionEngineBody({
   const previousMissHintOffered = Boolean(previousMiss && hintOfferedAfterMiss({ attemptNumber: Number(previousMiss.attempt) || record.attemptCount, hintsAvailable: hintState.canRevealNext, open: !locked }));
   const attemptResults = (
     <div ref={attemptResultsRef} className="mathmaster-attempt-results" data-attempt-results="">
-      {firstHintOffered && (
-        <p data-first-hint-offer="" style={{ margin: '14px auto 0', maxWidth: '700px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, lineHeight: 1.5 }}>
-          <span aria-hidden="true">💡 </span>A hint is ready if you want one. {hintCostSentence(hintCostNote)}{' '}
-          <button type="button" onClick={() => revealNextHint('results')} style={HINT_OFFER_BUTTON_STYLE}>Show a hint</button>
-        </p>
-      )}
       {sameIncorrectResponse && !isMultipart && !locked && (
         <p style={{ marginTop: '10px', color: 'var(--mm-text-muted)', fontWeight: 'bold' }}>{sameAnswerAgainText({ maximumAttempts: resolvedMaximumAttempts })}</p>
       )}
@@ -3726,7 +3756,8 @@ function QuestionEngineBody({
       <MobileViewportContainer
         originalTaskPrompt={processedQuestion?.prompt || processedQuestion?.scenario || 'Complete the math task.'}
         currentStagePrompt={taskContextPresentation.currentStagePrompt}
-        taskMeta={questionAlignmentPanel}
+        // The learning goal is in the Notes where a question has them; beside the task otherwise.
+        taskMeta={notesAvailable ? null : questionAlignmentPanel}
         taskContextPanel={questionReferencePanel}
         contextPanel={solverWorkspaceActive ? null : questionContextPanel}
         supportTray={supportTrayFor('assignment')}
@@ -3756,6 +3787,8 @@ function QuestionEngineBody({
       }}>
       <EnlargeableFigure
         label="Question Work View"
+        // A phone gives the work the whole screen already: Work View adds nothing there (2026-12-02).
+        hideOpenerOnPhone
         presentationKey={processedQuestion?.questionId ?? processedQuestion?.id ?? processedQuestion?.prompt ?? null}
         forceClosed={locked}
         // A closed question can be enlarged to look at (TOOL-13): the area
@@ -4074,12 +4107,20 @@ function QuestionEngineBody({
           title={NOTES_SHEET_TITLE}
           tone="notes"
           onClose={closeNotes}
+          // Focus starts on the line at the top, whatever has loaded under it by then.
+          initialFocusRef={notesLeadRef}
           data-notes-sheet=""
           footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{NOTES_DONE_LABEL}</button>}
         >
-          <p data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{NOTES_WRITE_DOWN_TEXT}</p>
+          <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{NOTES_WRITE_DOWN_TEXT}</p>
           {referenceCards}
           {guidedNotesAvailable ? guidedCoach : null}
+          {questionAlignmentPanel || questionGradeWeight !== 1 ? (
+            <div data-notes-about="" style={{ display: 'grid', gap: 8, paddingTop: 10, borderTop: '1px solid var(--mm-tint-border)' }}>
+              {questionAlignmentPanel}
+              {questionGradeWeight !== 1 ? <p data-grade-weight="" style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>{gradeWeightSentence(questionGradeWeight)}</p> : null}
+            </div>
+          ) : null}
         </SupportSheet>
       ) : null}
 

@@ -1097,3 +1097,28 @@
    with its controls, as it already does inside Work View (WorkViewShell.css),
    and Enlarge gives a student who wants it large the whole screen.
    tests/browser/phoneToolPanelReach.mjs taps the panel's controls by touch. */
+
+/* Language tools every student has, folded to one button on a phone
+   (MobileViewportContainer.jsx). The fold's own name stands for the tray's. */
+.mathmaster-question-support-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mm-tint-border);
+  background: var(--mm-surface);
+  color: var(--mm-primary-text);
+  font-size: calc(13 * var(--mm-px));
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mathmaster-question-support-fold[open] > summary {
+  margin-bottom: 6px;
+  background: var(--mm-primary-subtle);
+}
+
+.mathmaster-question-support-fold .mathmaster-support-tray-name {
+  display: none;
+}

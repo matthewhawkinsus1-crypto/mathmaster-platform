@@ -706,12 +706,26 @@ for (const device of DEVICES) {
 
 /* ------------------------------ WE-F: Why this step?, on Classwork, before a step */
 const whyOf = (page) => player(page).locator('[data-why-this-step]');
+// The question has a screen of its own since 2026-12-02: Next from the slide before the step shows it.
+const askWhy = async (page) => {
+  await player(page).locator('[data-example-next]').click();
+  await page.waitForTimeout(450);
+};
 for (const device of DEVICES) {
   const { page, context } = await open(device, 'q=replay&role=classwork&support=read');
   const where = `${device.name} classwork, Why this step?`;
   await player(page).first().waitFor({ timeout: 8000 }).catch(() => {});
-  check(await whyOf(page).count() === 1 && (await slideState(page)).number === 1, `${where}: the slide before the first move asks for its reason`);
+  // The first screen is the problem alone; Next shows the question, on a screen of its own, before the step plays.
+  check(await whyOf(page).count() === 0 && (await slideState(page)).kind === 'problem', `${where}: the example opens on the problem alone`);
+  await askWhy(page);
+  const alone = await player(page).first().evaluate((root) => ({ slideHidden: root.querySelector('[data-example-slide]')?.hidden === true, problem: Boolean(root.querySelector('[data-example-problem]')), number: Number(root.dataset.exampleSlideNumber) }));
+  check(await whyOf(page).count() === 1 && alone.slideHidden && alone.problem && alone.number === 1, `${where}: Next from the problem asks for the first move's reason, on a screen of its own with the problem still in sight`, JSON.stringify(alone));
   if (await whyOf(page).count() !== 1) { await context.close(); continue; }
+  // Back from the question is the problem again, and Next asks again.
+  await player(page).locator('[data-example-back]').click();
+  await page.waitForTimeout(300);
+  check(await whyOf(page).count() === 0 && !(await player(page).locator('[data-example-slide]').evaluate((element) => element.hidden)), `${where}: Back from the question shows the problem again`);
+  await askWhy(page);
   const nextStep = (await whyOf(page).locator('[data-why-next-step]').innerText()).trim();
   check(nextStep.startsWith('The next step: Subtract'), `${where}: it names the move that comes next`, nextStep);
   const choices = await whyOf(page).locator('[data-why-choice]').allInnerTexts();
@@ -757,10 +771,11 @@ for (const device of DEVICES) {
   const { page, context } = await open(DESKTOP, 'q=replay&role=classwork');
   const where = 'desktop classwork, Why this step? skipped';
   await player(page).first().waitFor();
+  await askWhy(page);
   await whyOf(page).locator('[data-why-skip]').click();
-  await page.waitForTimeout(120);
-  const after = await player(page).first().evaluate((root) => ({ asked: root.querySelectorAll('[data-why-this-step]').length, onNext: root.contains(document.activeElement) && (document.activeElement?.hasAttribute('data-example-next') || false) }));
-  check(after.asked === 0 && after.onNext, `${where}: Skip takes it away and focus goes to Next`, JSON.stringify(after));
+  await page.waitForTimeout(300);
+  const after = await player(page).first().evaluate((root) => ({ asked: root.querySelectorAll('[data-why-this-step]').length, number: Number(root.dataset.exampleSlideNumber), onNext: root.contains(document.activeElement) && (document.activeElement?.hasAttribute('data-example-next') || false) }));
+  check(after.asked === 0 && after.number === 2 && after.onNext, `${where}: Skip goes straight on to the step, and focus goes to Next`, JSON.stringify(after));
   // Opened again by the student: the same example does not ask again.
   await toLastSlide(page);
   await player(page).locator('[data-example-your-turn]').click();
@@ -781,6 +796,7 @@ for (const device of DEVICES) {
 for (const device of [PHONE, { name: 'narrow', viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }]) {
   const { page, context } = await open(device, 'q=replay&role=classwork', { textScale: 2 });
   await player(page).first().waitFor();
+  await askWhy(page);
   await noSidewaysScroll(page, `${device.name} at 200% text, Why this step?`);
   await fitsItsBox(page, `${device.name} at 200% text, Why this step?`);
   await context.close();
@@ -795,6 +811,7 @@ for (const device of [PHONE, { name: 'narrow', viewport: { width: 320, height: 6
 for (const theme of ['light', 'dark']) {
   const why = await open(DESKTOP, 'q=replay&role=classwork', { contextOptions: { colorScheme: theme }, theme });
   await player(why.page).first().waitFor();
+  await askWhy(why.page);
   const whyProblems = await contrastProblems(why.page);
   check(whyProblems.length === 0, `desktop ${theme} theme, Why this step?: 4.5:1 contrast`, whyProblems.join('; '));
   await why.context.close();
@@ -814,6 +831,7 @@ for (const theme of ['light', 'dark']) {
   const visible = (edges) => edges.length >= 3 && edges.every((edge) => (edge.pressed ? edge.background !== edge.page : edge.style !== 'none' && edge.width >= 1 && edge.colour !== edge.background));
   const why = await open(DESKTOP, 'q=replay&role=classwork', { contextOptions: { forcedColors: 'active' } });
   await player(why.page).first().waitFor();
+  await askWhy(why.page);
   const whyEdges = await edgesOf(why.page, '[data-why-choice], [data-why-skip]');
   check(visible(whyEdges), 'desktop forced colours, Why this step?: every choice and Skip keeps an edge', JSON.stringify(whyEdges));
   await why.context.close();

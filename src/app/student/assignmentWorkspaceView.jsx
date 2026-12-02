@@ -19,6 +19,7 @@ import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
 import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
+import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
 import SectionTimeLeft from '../../components/student/SectionTimeLeft.jsx';
 import {
   outcomeWithheld, QUESTION_STATUS, SECTION_ACCESS, NAVIGATOR_PENDING_LABEL, describeNavigatorQuestion,
@@ -630,7 +631,8 @@ export function createAssignmentWorkspaceView(
       lifecycle.isLate && {
         key: 'late',
         tone: 'late',
-        chip: `Late · closes ${studentDueDateLines(assignment, lifecycle).finalText}`,
+        // One word beside "More" (2026-12-02): the date it closes on is in the panel the chip opens.
+        chip: 'Late',
         title: 'Late, still open',
         text: `The due date passed. You have ${formatRemainingTime(lifecycle.millisecondsRemaining)} before this assignment closes on ${studentDueDateLines(assignment, lifecycle).finalText}.`,
       },
@@ -642,6 +644,12 @@ export function createAssignmentWorkspaceView(
         text: CLOSED_WORK.bannerText,
       },
     ].filter(Boolean);
+    // What this question counts, where it counts double or more: beside the grade
+    // (the overview, and the phone's status panel), not above the work.
+    const currentQuestionWeight = normalizeQuestionWeight(questions[currentQuestionIndex]);
+    const questionWeightLine = currentQuestionWeight !== 1
+      ? `This question counts ${currentQuestionWeight} times a standard-weight question in this section's grade and in the assignment grade.`
+      : '';
     // Another lesson's open Warm-Up: the banner that offers it is hidden on a phone.
     const otherWarmup = preview ? null : studentActiveWarmup();
     if (otherWarmup && otherWarmup.assignment.id !== activeAssignmentId) {
@@ -1133,6 +1141,7 @@ export function createAssignmentWorkspaceView(
                 <div className="mathmaster-assignment-status-line is-grade">
                   <strong>{gradeSoFarLine}</strong>
                   {gradeDetailLine && <span>{gradeDetailLine}</span>}
+                  {questionWeightLine && <span data-grade-weight="">{questionWeightLine}</span>}
                 </div>
                 {/* The header's Support tools (a teacher's materials, a
                     formula sheet): the header is hidden where this panel
@@ -1166,6 +1175,7 @@ export function createAssignmentWorkspaceView(
                 {gradeSoFarLine}
               </strong>
               {gradeDetailLine && <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{gradeDetailLine}</span>}
+              {questionWeightLine && <span data-grade-weight="" style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{questionWeightLine}</span>}
             </section>
             {navigationSections.map((section) => {
               const sectionMeta = activitySectionMeta[section.role] || { label: section.role, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border-strong)' };

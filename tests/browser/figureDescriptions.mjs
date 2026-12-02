@@ -214,21 +214,26 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   });
 
   // A11Y-10: on a phone the work bar drops its words beside Submit, and Undo
-  // (↶) and Start over (↺) were two near-identical arrows. Each keeps its word
-  // as a caption under the icon; the other tools stay icon-only.
-  if (phone) await step(at, 'work bar: Undo and Start over keep a caption beside Submit', async () => {
+  // (↶) and Start over (↺) were two near-identical arrows, so each kept its
+  // word. Since 2026-12-02 Start question over is behind the bar's "More",
+  // under its whole name: Undo is the one arrow on the bar, and keeps its word.
+  if (phone) await step(at, 'work bar: Undo keeps a caption beside Submit, and Start question over is behind More', async () => {
     await open(page, 'numberLine');
     const captions = await page.evaluate(() => [...document.querySelectorAll('.portrait-action-bar[data-has-primary="true"] .mathmaster-action-label')].map((label) => {
       const box = label.getBoundingClientRect();
       return { text: label.textContent.trim(), shown: box.width > 8 && box.height > 6 };
     }));
-    // textContent still holds the " question" a phone hides: the visible
-    // caption is "Start over", the accessible name "Start question over".
-    const shown = captions.filter((caption) => caption.shown).map((caption) => caption.text.replace(/ question /, ' '));
-    assert.deepEqual(shown, ['Undo', 'Start over'], `only Undo and Start over show their word: ${JSON.stringify(captions)}`);
-    for (const name of ['Undo', 'Start question over']) {
-      assert.equal(await page.locator('.portrait-action-bar').getByRole('button', { name, exact: true }).count(), 1, `"${name}" keeps its accessible name`);
-    }
+    const shown = captions.filter((caption) => caption.shown).map((caption) => caption.text);
+    assert.deepEqual(shown, ['Undo'], `only Undo shows its word: ${JSON.stringify(captions)}`);
+    assert.equal(await page.locator('.portrait-action-bar').getByRole('button', { name: 'Undo', exact: true }).count(), 1, '"Undo" keeps its accessible name');
+    assert.equal(await page.getByRole('button', { name: 'Start question over', exact: true }).count(), 0, 'Start question over is not on the bar');
+    await page.locator('.portrait-action-bar').getByRole('button', { name: 'More', exact: true }).click();
+    const startOver = page.getByRole('button', { name: 'Start question over', exact: true });
+    assert.equal(await startOver.count(), 1, 'More holds it, under its whole name');
+    const fits = await startOver.evaluate((element) => { const box = element.getBoundingClientRect(); return box.left >= 0 && box.right <= document.documentElement.clientWidth && box.top >= 0 && box.bottom <= window.innerHeight; });
+    assert.ok(fits, 'and it is on the screen');
+    await page.keyboard.press('Escape');
+    assert.equal(await startOver.count(), 0, 'Escape closes the menu');
   });
 
   await step(at, 'static question graph: kinds while open, positions once closed', async () => {

@@ -143,6 +143,22 @@ export const workViewDialogName = (label) => {
   return /\bwork view\b/i.test(text) ? text : `${text}, Work View`;
 };
 
+// Phone width, as the stylesheets mean it (WorkViewShell.css, max-width 600px), kept current as the screen turns.
+const PHONE_WIDTH_QUERY = '(max-width: 600px)';
+const usePhoneWidth = () => {
+  const read = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_WIDTH_QUERY).matches;
+  const [phone, setPhone] = useState(read);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia(PHONE_WIDTH_QUERY);
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+  return phone;
+};
+
 export default function EnlargeableFigure({
   children,
   label = 'graph',
@@ -169,6 +185,12 @@ export default function EnlargeableFigure({
   // inline would put the same sentence on screen twice.
   taskText = '',
   capabilities = null,
+  // NO OPENER ON A PHONE (owner decision, 2026-12-02). A question on a phone
+  // already has the whole screen for its work, and Work View opened there
+  // showed the same work in the same room. A host that asks for this
+  // (QuestionEngine) draws no "Open Work View" at phone width; a Work View
+  // already open stays open, and wider screens are unchanged.
+  hideOpenerOnPhone = false,
 }) {
   const nestedWorkView = useHasParentWorkView();
   const nestedPublisherId = useId();
@@ -193,6 +215,9 @@ export default function EnlargeableFigure({
   const [drawer, setDrawer] = useState(null);
   const [viewport, setViewport] = useState(() => readWorkViewViewport());
   const openerRef = useRef(null);
+  const surfaceRef = useRef(null);
+  const phoneWidth = usePhoneWidth();
+  const openerHidden = hideOpenerOnPhone && phoneWidth;
   const closeRef = useRef(null);
   // Where the page was, and how much room the tool took, when the student
   // opened Work View. See workViewScrollHold.js.
@@ -474,6 +499,19 @@ export default function EnlargeableFigure({
     };
   }, [enlarged]);
 
+  // With no opener there is no room to keep clear for it: the stylesheet's
+  // fallbacks (176px beside it, 52px under it) must not stand in for one.
+  useLayoutEffect(() => {
+    const surface = surfaceRef.current;
+    if (!openerHidden || enlarged || !surface) return undefined;
+    surface.style.setProperty('--mm-work-view-opener-space', '0px');
+    surface.style.setProperty('--mm-work-view-opener-bottom', '0px');
+    return () => {
+      surface.style.removeProperty('--mm-work-view-opener-space');
+      surface.style.removeProperty('--mm-work-view-opener-bottom');
+    };
+  }, [openerHidden, enlarged]);
+
   /*
    * THE OPENER FLOATS OVER THE TOP-RIGHT CORNER, SO IT SAYS HOW WIDE IT IS.
    *
@@ -698,8 +736,10 @@ export default function EnlargeableFigure({
   // remounted and their mathematical React state remains the single owner.
   const figure = (
     <figure
+      ref={surfaceRef}
       className="mathmaster-work-view-surface"
       data-enlarged={enlarged ? 'true' : 'false'}
+      data-opener-hidden={openerHidden && !enlarged ? 'true' : undefined}
       style={enlarged
         ? {
           position: 'relative',
@@ -721,7 +761,7 @@ export default function EnlargeableFigure({
           View". It used to take a label per tool ("Enlarge graph", "Enlarge to
           plot", "Enlarge algebra workspace"…); a caller that still passes one
           is ignored, so no tool can name it another way. */}
-      {!enlarged ? (
+      {!enlarged && !openerHidden ? (
         <button ref={openerRef} className="mm-button-neutral mathmaster-work-view-opener" type="button" onClick={openWorkView} disabled={openerBlocked} data-work-view-review={reviewingClosed ? 'true' : undefined} style={CONTROL}>
           ⤢ {OPEN_WORK_VIEW}
         </button>

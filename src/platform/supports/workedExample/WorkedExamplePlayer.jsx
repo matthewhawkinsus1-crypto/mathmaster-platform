@@ -57,7 +57,8 @@ import {
  * its first moves and ends on "Your turn" with the rest left to the student.
  *
  * WHY THIS STEP? AND SPOT THE MISTAKE (WE-F). On Classwork (`whyThisStep`)
- * the slide before one step names that step's move and asks for its reason:
+ * Next from the slide before one step shows a screen of its own that names
+ * that step's move and asks for its reason:
  * three choices, all of them the example's own whys, and Skip. A choice is
  * answered in a polite region and the choices go (focus goes to Next); Skip
  * and Next go on without one; the step then plays with its reason, as every
@@ -386,6 +387,7 @@ export default function WorkedExamplePlayer({
   // Why this step? The question for this example's slides, and how it was answered.
   const whyCheck = useMemo(() => (whyThisStep === true ? whyThisStepFor(slides) : null), [whyThisStep, slides]);
   const [whyAnswer, setWhyAnswer] = useState(() => whyAnswers.get(exampleKey(example)) || null);
+  const [whyOpenAt, setWhyOpenAt] = useState(null);
   const [spotChosen, setSpotChosen] = useState(null);
   const nextRef = useRef(null);
   // The pop-up opens before this chunk is here, so its focus first lands on
@@ -406,7 +408,13 @@ export default function WorkedExamplePlayer({
   // Next; a choice stays to say whether it was the reason.
   const whyHere = Boolean(whyCheck) && at === whyCheck.askAt;
   const whyPending = whyHere && !whyAnswer && !whyAnswers.has(exampleKey(example));
-  const whyShown = whyPending || (whyHere && Boolean(whyAnswer?.choice));
+  // A SCREEN OF ITS OWN (2026-12-02). The question used to sit under the
+  // problem on the example's first screen: the problem, a note, three choices
+  // and Skip at once. It is now what Next from that slide shows, alone, before
+  // the step plays; Back returns to the slide. Coming back to the slide later
+  // shows how it was answered under it, as before.
+  const whyScreen = whyHere && whyOpenAt === at && (whyPending || Boolean(whyAnswer?.choice));
+  const whyShown = whyScreen || (whyHere && Boolean(whyAnswer?.choice));
   const whyFeedback = whyHere && whyAnswer?.choice ? (whyAnswer.choice.right ? WHY_THIS_STEP_RIGHT : WHY_THIS_STEP_OTHER) : '';
   const settleWhy = (answer) => {
     if (example) whyAnswers.set(exampleKey(example), answer);
@@ -415,6 +423,8 @@ export default function WorkedExamplePlayer({
   // A choice, or Skip: the choices go, so focus goes to Next.
   const answerWhy = (answer) => {
     settleWhy(answer);
+    // Skipped: straight on to the step. Answered: what was right is said here, and Next plays the step.
+    if (answer?.skipped) { setWhyOpenAt(null); setDirection('next'); setPosition(at + 1); }
     nextRef.current?.focus();
   };
   const spotShown = Boolean(spotTheMistake) && slide.last && example?.faded !== true;
@@ -423,17 +433,25 @@ export default function WorkedExamplePlayer({
     onSpotTheMistake?.();
   };
   // Read aloud and Translate take the question with the slide it is on.
-  const readingText = [slideReadingText(slide), whyPending ? whyThisStepReadingText(whyCheck) : '', whyFeedback].filter(Boolean).join(' ');
-  const translationText = [slideTranslationText(slide), whyPending ? whyThisStepTranslationText(whyCheck) : '', whyFeedback].filter(Boolean).join('\n');
-  const back = () => { if (!first) { setDirection('back'); setPosition(at - 1); } };
+  const whyAsking = whyScreen && whyPending;
+  const readingText = [whyScreen ? '' : slideReadingText(slide), whyAsking ? whyThisStepReadingText(whyCheck) : '', whyFeedback].filter(Boolean).join(' ');
+  const translationText = [whyScreen ? '' : slideTranslationText(slide), whyAsking ? whyThisStepTranslationText(whyCheck) : '', whyFeedback].filter(Boolean).join('\n');
+  const back = () => {
+    // From the question's own screen, Back is the slide it was asked from.
+    if (whyScreen) { setDirection('back'); setWhyOpenAt(null); return; }
+    if (!first) { setDirection('back'); setPosition(at - 1); }
+  };
   const showHow = () => {
     setDirection('next');
     setPosition(shownHowSlideIndex(example, slide.subSkill?.skill));
     setShownHow(true);
   };
   const next = () => {
+    // Next from the slide before the step shows the question, on a screen of its own.
+    if (whyPending && !whyScreen) { setDirection('next'); setWhyOpenAt(at); return; }
     // Next past an open "Why this step?" skips it.
     if (whyPending) settleWhy({ skipped: true });
+    setWhyOpenAt(null);
     if (slide.last) onYourTurn?.();
     else { setDirection('next'); setPosition(at + 1); }
   };
@@ -460,13 +478,15 @@ export default function WorkedExamplePlayer({
         </p>
       ) : null}
       {/* The problem stays in sight while its steps play. */}
-      {slide.kind !== EXAMPLE_SLIDE.PROBLEM ? (
+      {slide.kind !== EXAMPLE_SLIDE.PROBLEM || whyScreen ? (
         <p data-example-problem="" style={{ ...muted, overflowWrap: 'anywhere' }}><MathText>{example.prompt}</MathText></p>
       ) : null}
       <div
         aria-live="polite"
         aria-atomic="true"
         data-example-slide=""
+        // Kept in the page while the question has the screen (a live region that leaves is not read when it returns).
+        hidden={whyScreen ? true : undefined}
         style={{ padding: '14px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0, overflowWrap: 'anywhere', overflowX: 'hidden' }}
       >
         {/* Redrawn with each step, so it slides in; the live region around it stays. */}
@@ -495,7 +515,7 @@ export default function WorkedExamplePlayer({
       ) : null}
       {/* Keyed by slide: a translation shown for one step is not the next step's. */}
       <SupportedTextActions
-        key={`${at}${whyPending ? '-asking' : whyFeedback ? '-answered' : ''}`}
+        key={`${at}${whyAsking ? '-asking' : whyScreen ? '-answered-here' : whyFeedback ? '-answered' : ''}`}
         text={readingText}
         translationText={translationText}
         readAloud={readAloud}
@@ -519,9 +539,9 @@ export default function WorkedExamplePlayer({
         <button
           type="button"
           data-example-back=""
-          aria-disabled={first ? 'true' : undefined}
+          aria-disabled={first && !whyScreen ? 'true' : undefined}
           onClick={back}
-          style={first ? { ...button, opacity: 0.55, cursor: 'not-allowed', border: '1px dashed var(--mm-primary-border)' } : button}
+          style={first && !whyScreen ? { ...button, opacity: 0.55, cursor: 'not-allowed', border: '1px dashed var(--mm-primary-border)' } : button}
         >
           Back
         </button>
