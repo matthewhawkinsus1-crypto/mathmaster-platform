@@ -1092,17 +1092,22 @@ const referenceCards = async () => {
       page.on('request', (request) => { if (/ReferenceCards\.jsx|referenceCardLibrary\.js/.test(request.url())) fetched.push(request.url()); });
       await page.goto(`${ORIGIN}/tests/browser/assessmentLeakGates.html?role=${role}&q=feedback-ladder&card=1${section ? `&section=${section}` : ''}&run=${run}-${pageCount}`, { waitUntil: 'networkidle' });
       await page.locator('[data-leak-fixture]').waitFor();
-      if (pinned) await page.locator('[data-reference-card]').first().waitFor().catch(() => {});
+      // The cards are in the student's Notes (2026-12-02): the control opens them, where a section has them.
+      if (pinned) {
+        await page.locator('[data-notes-control]:visible').first().click().catch(() => {});
+        await page.locator('[data-reference-card]').first().waitFor().catch(() => {});
+      }
       await settle(page, 900);
       const cards = await page.locator('[data-reference-card]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-reference-card')));
       if (pinned) {
-        check(cards.join(' ') === 'leak-card-every-section leak-card-named-here', `${label}: both cards are pinned (the control: the negative cases below are not vacuous)`, cards.join(' '));
+        check(cards.join(' ') === 'leak-card-every-section leak-card-named-here', `${label}: both cards are in the Notes (the control: the negative cases below are not vacuous)`, cards.join(' '));
         check(fetched.length >= 1, `${label}: the card's chunk was fetched`);
       } else {
         check(cards.length === 0, `${label}: no reference card`, cards.join(' '));
         check((await leaksOf(page)).length === 0, `${label}: nothing of a card in the document before Submit`, (await leaksOf(page)).join(' | '));
         check(fetched.length === 0, `${label}: the card's chunk is never fetched`, fetched.join(' '));
       }
+      if (pinned) { await page.locator('[data-notes-done]').click().catch(() => {}); await settle(page, 300); }
       await typeAnswer(page, '\\frac{3}{4}');
       await submitAnswer(page);
       const grade = await lastGrade(page);
