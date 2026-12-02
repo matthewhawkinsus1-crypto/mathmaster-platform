@@ -15,6 +15,7 @@
  */
 import { buildExtensionGrantRecord } from '../../../functions/shared/assignmentPrivacy.mjs';
 import { addRecoveryHoldScenario, addTargetedRecoveryScenario } from './recoveryFixture.js';
+import { addSectionDoorScenario } from './sectionDoorFixture.js';
 import { addInnerScreensScenario } from './innerScreensFixture.js';
 import { projectGradeTransferUnits } from '../../../src/platform/gradeTransfer/gradeTransferProjection.js';
 import { createExportSnapshot, transferSnapshotId } from '../../../src/platform/gradeTransfer/gradeTransferModel.js';
@@ -533,6 +534,9 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   if (params?.get?.('recovery') === 'p0') addRecoveryHoldScenario({ fixture, now, teacherEmail: TEACHER_EMAIL });
   // Opt-in (`&recovery=targeted`): Practice targeted at a stored misconception.
   if (params?.get?.('recovery') === 'targeted') addTargetedRecoveryScenario({ fixture, now, teacherEmail: TEACHER_EMAIL });
+  // Opt-in (`&recovery=doors`): a closed Warm-Up and exit ticket whose tabs lead
+  // to their second try, locked, unlocked and started (sectionDoorJourneys.mjs).
+  if (params?.get?.('recovery') === 'doors') addSectionDoorScenario({ fixture, now, teacherEmail: TEACHER_EMAIL });
   // Opt-in (`&innerScreens=1`): a Test Cycle in Corrections and two practice
   // tests for Algebra I Period 1 (innerScreenBackJourneys.mjs, NV14).
   if (params?.get?.('innerScreens') === '1') addInnerScreensScenario({ fixture, now });

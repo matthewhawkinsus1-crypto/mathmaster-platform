@@ -38,6 +38,7 @@ import { assignmentIsArchived, assignmentIsUnpublished } from '../../../function
 import { RECOVERY_SECTIONS } from '../../../functions/shared/recoveryPolicy.mjs';
 import { ORIGINAL_OPPORTUNITY, resolveOriginalOpportunity } from '../../../functions/shared/sectionRecoveryEligibility.mjs';
 import { ASSIGNMENT_PRACTICE_ROLE, assignmentPracticeCountsSentence, buildStudentRecoverySummary } from './studentRecoveryModel.js';
+import { describeSectionRecoveryDoor } from './sectionRecoveryDoor.js';
 import {
   PHASE_PRIORITY,
   RECOVERY_ACTION_KIND,
@@ -177,6 +178,24 @@ const describeOpportunity = ({ assignment, entry }) => {
     // replacement question to it.
     notify: Boolean(noticePhase),
     replacementIssued: Boolean(noticePhase) && phase === RECOVERY_PHASE.IN_PROGRESS,
+    // What the closed section's own tab does about it inside the assignment
+    // (sectionRecoveryDoor.js): start it, continue it, or say what unlocks it
+    // and lead to the practice that counts.
+    door: describeSectionRecoveryDoor({
+      label: entry.label,
+      sectionName,
+      canStart: entry.canStart,
+      canContinue: entry.canContinue,
+      masteryCorrect: entry.masteryCorrect,
+      masteryRequired: entry.masteryRequired,
+      masteryWindow: entry.masteryWindow,
+      practiceRemaining: entry.practiceRemaining,
+      originalClosedLabel: entry.originalClosedLabel,
+      endsAtLabel: entry.endsAtLabel,
+      note: entry.note,
+      practice,
+      practiceHint: practiceHint(practice),
+    }),
   };
 };
 

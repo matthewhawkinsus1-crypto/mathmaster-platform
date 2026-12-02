@@ -25,6 +25,7 @@ import { buildSectionRecoveryGradeState } from '../../../functions/shared/sectio
 import { activeRecoveryPlanItems } from '../../../functions/shared/sectionRecoveryRecord.mjs';
 import { isGradedItemStatus } from '../../../functions/shared/sectionRecoveryEvidence.mjs';
 import { studentOmittedIndices } from '../../../functions/shared/reducedWorkload.mjs';
+import { ASSIGNMENT_PRACTICE_EXCLUSION } from '../../../functions/shared/assignmentPracticeEvidence.mjs';
 import { RECOVERY_NAME, exitTicketInSentence } from '../student/studentWords.js';
 
 export const SECTION_RECOVERY_LABEL = RECOVERY_NAME;
@@ -150,12 +151,18 @@ export const describeAssignmentPractice = (assignmentPractice = null, projection
   const role = !considered.length
     ? ASSIGNMENT_PRACTICE_ROLE.NONE
     : aligned.length ? ASSIGNMENT_PRACTICE_ROLE.COUNTS : ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS;
+  // Still to answer: a counting question the student has not finished can be
+  // answered in the assignment itself, so a closed section's tab leads there
+  // (sectionRecoveryDoor.js). One finished without counting (a hint, a miss)
+  // is not listed: answering it again is not new evidence.
+  const open = aligned.filter((entry) => entry.reason === ASSIGNMENT_PRACTICE_EXCLUSION.NOT_FINISHED);
   return {
     role,
     countingText: practiceQuestionsText(aligned.map(numberOf)),
     countingNumbers: aligned.map(numberOf).filter((n) => n !== null),
     // Already answered correctly on their own: in the meter now.
     countedCorrect,
+    openQuestions: open.map((entry) => ({ storageIndex: entry.storageIndex, number: numberOf(entry) })),
   };
 };
 
