@@ -217,7 +217,8 @@ export function SpotTheMistake({ MathText, SupportedTextActions, spot, chosen, o
   );
 }
 
-const boardLine = { display: 'grid', gap: 2, minWidth: 0 };
+// One column that may be narrower than its mathematics: the line's maths then scrolls inside the line (BoardMath).
+const boardLine = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2, minWidth: 0 };
 const boardName = { margin: 0, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' };
 const boardMath = { margin: 0, fontWeight: 700, lineHeight: 1.6, overflowWrap: 'anywhere' };
 
@@ -327,6 +328,42 @@ function SyntheticTable({ MathText, table }) {
   );
 }
 
+/*
+ * A LINE OF THE BOARD'S MATHEMATICS, WHOLE AT ANY TEXT SIZE. A formula does
+ * not wrap; in the pop-up at 200% text a long line ("x + 1 − (x + 1) = …") ran
+ * past the slide's edge and was cut off there. It scrolls inside its own line
+ * instead. While it is wider than its line, and only then, the line is a Tab
+ * stop and a region named for what it is, so a keyboard can bring the rest
+ * into view and a screen reader says why it stops there (the matrices' rule,
+ * components/common/matrixScrollRegion.js); a line that fits adds no stop.
+ */
+function BoardMath({ MathText, latex, name }) {
+  const ref = useRef(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const line = ref.current;
+    if (!line) return undefined;
+    const measure = () => setWide(line.scrollWidth - line.clientWidth > 1);
+    measure();
+    if (typeof ResizeObserver !== 'function') return undefined;
+    // The mathematics is drawn a moment after the line is: measured again when it, or the line, changes size.
+    const observer = new ResizeObserver(measure);
+    observer.observe(line);
+    if (line.firstElementChild) observer.observe(line.firstElementChild);
+    return () => observer.disconnect();
+  }, [latex]);
+  return (
+    <div
+      ref={ref}
+      data-example-board-math=""
+      {...(wide ? { role: 'region', tabIndex: 0, 'aria-label': `${name}, scrolls sideways` } : {})}
+      style={{ ...boardMath, minWidth: 0, maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden' }}
+    >
+      <MathText>{asMath(latex)}</MathText>
+    </div>
+  );
+}
+
 function ReplayBoard({ MathText, board }) {
   const check = board.kind === 'check';
   // A board that names its own lines (the radical replay) is drawn as given.
@@ -351,7 +388,7 @@ function ReplayBoard({ MathText, board }) {
             style={{ ...boardLine, padding: '6px 10px', borderLeft: (Array.isArray(board.lines) ? line.result === true : line.id === 'after') ? '4px solid var(--mm-primary)' : '3px dashed var(--mm-primary-border)' }}
           >
             <p style={boardName}>{line.name}</p>
-            <p style={boardMath}><MathText>{asMath(line.latex)}</MathText></p>
+            <BoardMath MathText={MathText} latex={line.latex} name={line.name} />
           </li>
         ))}
       </ol>
