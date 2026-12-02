@@ -79,6 +79,10 @@ const fieldCaption = { color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(-
 const latexOf = relationLatex;
 const equationLatex = (branch) => `${latexOf(branch?.expressions?.[0])} = ${latexOf(branch?.expressions?.[1])}`;
 
+// The problem's letters for a touch keypad (MultiRelationAlgebraCore passes them):
+// "2x + 1" after squaring, a factored form, x - 2 = 0. A stable empty default.
+const NO_SYMBOLS = Object.freeze([]);
+
 function PanelHeader({ title, onClose, children }) {
   return (
     <div style={rowStyle}>
@@ -91,7 +95,7 @@ function PanelHeader({ title, onClose, children }) {
 
 // --- Raise both sides to a power ----------------------------------------------------------
 
-export function RelationRaisePowerPanel({ state, branchIndex = 0, onCommit, onClose, notify, disabled = false }) {
+export function RelationRaisePowerPanel({ state, branchIndex = 0, onCommit, onClose, notify, disabled = false, contextSymbols = NO_SYMBOLS }) {
   const branch = state?.branches?.[branchIndex];
   const [power, setPower] = useState(null);
   const [left, setLeft] = useState('');
@@ -157,6 +161,7 @@ export function RelationRaisePowerPanel({ state, branchIndex = 0, onCommit, onCl
                 placeholder="Left side"
                 ariaLabel="Left side after raising to the power"
                 toolProfile="algebra-operation"
+                contextSymbols={contextSymbols}
                 compact
                 focusSignal={focusSignal}
               />
@@ -170,6 +175,7 @@ export function RelationRaisePowerPanel({ state, branchIndex = 0, onCommit, onCl
                 placeholder="Right side"
                 ariaLabel="Right side after raising to the power"
                 toolProfile="algebra-operation"
+                contextSymbols={contextSymbols}
                 compact
               />
             </label>
@@ -188,7 +194,7 @@ export function RelationRaisePowerPanel({ state, branchIndex = 0, onCommit, onCl
 
 // --- Factor ---------------------------------------------------------------------------------
 
-export function RelationFactorPanel({ state, branchIndex = 0, onCommit, onClose, notify, disabled = false }) {
+export function RelationFactorPanel({ state, branchIndex = 0, onCommit, onClose, notify, disabled = false, contextSymbols = NO_SYMBOLS }) {
   const branch = state?.branches?.[branchIndex];
   const target = useMemo(() => factorTargetOfBranch(branch, state?.variable || 'x'), [branch, state?.variable]);
   const [text, setText] = useState('');
@@ -226,6 +232,7 @@ export function RelationFactorPanel({ state, branchIndex = 0, onCommit, onClose,
               placeholder="Factored form"
               ariaLabel="Factored form"
               toolProfile="algebra-operation"
+              contextSymbols={contextSymbols}
               compact
               focusSignal={1}
             />
@@ -246,7 +253,7 @@ export function RelationFactorPanel({ state, branchIndex = 0, onCommit, onClose,
 
 const blankRows = () => [{ left: '', right: '' }, { left: '', right: '' }];
 
-export function RelationZeroProductPanel({ state, branchIndex = 0, onCommit, onClose, notify, disabled = false }) {
+export function RelationZeroProductPanel({ state, branchIndex = 0, onCommit, onClose, notify, disabled = false, contextSymbols = NO_SYMBOLS }) {
   const branch = state?.branches?.[branchIndex];
   const factors = useMemo(() => zeroProductFactors(state, branchIndex), [state, branchIndex]);
   const [rows, setRows] = useState(blankRows);
@@ -288,6 +295,7 @@ export function RelationZeroProductPanel({ state, branchIndex = 0, onCommit, onC
                 placeholder={`Equation ${index + 1}, left side`}
                 ariaLabel={`Equation ${index + 1} left side`}
                 toolProfile="algebra-operation"
+                contextSymbols={contextSymbols}
                 compact
                 focusSignal={index === 0 ? 1 : 0}
               />
@@ -298,6 +306,7 @@ export function RelationZeroProductPanel({ state, branchIndex = 0, onCommit, onC
                 placeholder={`Equation ${index + 1}, right side`}
                 ariaLabel={`Equation ${index + 1} right side`}
                 toolProfile="algebra-operation"
+                contextSymbols={contextSymbols}
                 compact
               />
             </div>

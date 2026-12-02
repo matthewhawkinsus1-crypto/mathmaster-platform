@@ -137,8 +137,12 @@ export const semanticPlacementFromTap = ({ operation, clientX, expressionRect } 
   return 'side';
 };
 
+// Function names, never variables: `abs(x + 1)`, `cbrt(...)` and
+// `nthRoot(2x + 3, 3)` are how authored sources write them, and split into
+// letters they gave a radical equation's keypad n, t, h, R and o keys.
 const RESERVED_SYMBOLS = new Set([
   'sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'pi', 'frac', 'left', 'right',
+  'abs', 'cbrt', 'nthRoot', 'exp',
 ]);
 
 // Pull only the variables actually present in the current equation/formula.

@@ -64,6 +64,7 @@ import {
 } from './relationRadicalToolsModel.js';
 import { radicalDomainText, radicalHoldsAt } from '../functions/shared/toolMath/algebra-relations/radicalEquationShape.mjs';
 import SimplifyPanel from './platform/algebra/simplify/SimplifyPanel.jsx';
+import { extractEquationSymbols } from './platform/mobile/mobileInteractionFoundation.js';
 import { highlightedTermIndices, partsForTerm } from './platform/algebra/simplify/simplifyEngine.js';
 import { simplifyPartsFor } from './platform/algebra/committedEquationFacts.js';
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
@@ -708,6 +709,20 @@ export default function MultiRelationAlgebra({
   const [operation, setOperation] = useState(null);
   const [operand, setOperand] = useState('');
   const [operationFocusSignal, setOperationFocusSignal] = useState(0);
+  // THE LETTERS OF THIS PROBLEM, FOR THE KEYPAD (touch devices).
+  // On a phone or tablet MathInput turns the device keyboard off for an
+  // algebra-operation field and shows MathMaster's keypad, whose only letter
+  // keys are the ones handed to it here. Without them a student could type
+  // 3 but never 3x: "subtract 2x from both sides" of 6x - 5 <= 2x + 11, or the
+  // "get y alone" rewrite of 4x - y < 20 in the inequality graphing builder,
+  // could not be entered at all (Thanksgiving packet and M3 T2 L4 practice,
+  // student reports 2026-12). StepByStepAlgebraCore does the same.
+  const operationContextSymbols = useMemo(() => extractEquationSymbols(
+    relationSourceFromQuestion(question),
+    question?.solveFor,
+    question?.variable,
+    relationState.variable,
+  ), [question, relationState.variable]);
   const [placementByKey, setPlacementByKey] = useState({});
 
   // THE ONE SIMPLIFY CONTROL (student push Q), the same panel and engine the
@@ -2031,6 +2046,7 @@ export default function MultiRelationAlgebra({
                   placeholder="Value"
                   ariaLabel={`${operation} value`}
                   toolProfile="algebra-operation"
+                  contextSymbols={operationContextSymbols}
                   compact
                   focusSignal={operationFocusSignal}
                 />
@@ -2317,6 +2333,7 @@ export default function MultiRelationAlgebra({
           }}
           disabled={disabled}
           host="relation"
+          contextSymbols={operationContextSymbols}
           regionCheck={relationRegionCheck}
           focusSignal={simplifyFocusSignal}
           onFocusConsumed={() => setSimplifyFocusSignal(0)}
@@ -2327,6 +2344,7 @@ export default function MultiRelationAlgebra({
       {radicalTool === 'raisePower' && active && !pendingRelationFlip && !summary.solved && (
         <RelationRaisePowerPanel
           state={relationState}
+          contextSymbols={operationContextSymbols}
           branchIndex={activeBranch}
           onCommit={commitRadicalStep}
           onClose={() => setRadicalTool(null)}
@@ -2337,6 +2355,7 @@ export default function MultiRelationAlgebra({
       {radicalTool === 'factor' && active && !pendingRelationFlip && !summary.solved && (
         <RelationFactorPanel
           state={relationState}
+          contextSymbols={operationContextSymbols}
           branchIndex={activeBranch}
           onCommit={commitRadicalStep}
           onClose={() => setRadicalTool(null)}
@@ -2347,6 +2366,7 @@ export default function MultiRelationAlgebra({
       {radicalTool === 'zeroProduct' && active && !pendingRelationFlip && !summary.solved && (
         <RelationZeroProductPanel
           state={relationState}
+          contextSymbols={operationContextSymbols}
           branchIndex={activeBranch}
           onCommit={commitRadicalStep}
           onClose={() => setRadicalTool(null)}
@@ -2480,6 +2500,7 @@ export default function MultiRelationAlgebra({
                         ? (index === 0 ? 'Branch A right-side value' : 'Branch B right-side value')
                         : (index === 0 ? 'Branch A bound' : 'Branch B bound')}
                       toolProfile="algebra-operation"
+                      contextSymbols={operationContextSymbols}
                       compact
                       focusSignal={index === 0 ? absoluteSplitFocusSignal : 0}
                     />
@@ -2503,6 +2524,7 @@ export default function MultiRelationAlgebra({
                     placeholder="Left bound"
                     ariaLabel="Left bound of compound inequality"
                     toolProfile="algebra-operation"
+                    contextSymbols={operationContextSymbols}
                     compact
                     focusSignal={absoluteSplitFocusSignal}
                   />
@@ -2537,6 +2559,7 @@ export default function MultiRelationAlgebra({
                     placeholder="Right bound"
                     ariaLabel="Right bound of compound inequality"
                     toolProfile="algebra-operation"
+                    contextSymbols={operationContextSymbols}
                     compact
                   />
                 </div>
