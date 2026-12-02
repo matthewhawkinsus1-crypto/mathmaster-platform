@@ -35,7 +35,9 @@ import {
   teamsOpFile,
 } from './teamsSyncEngine.mjs';
 import { buildTeamsMirror } from './teamsSyncMirror.mjs';
+import { buildTeamsGradebookCopies } from './teamsGradebookCopy.mjs';
 export { parseTeamsMirror, serializeTeamsMirror } from './teamsSyncMirror.mjs';
+export { parseTeamsGradebookCopy, serializeTeamsGradebookCopy } from './teamsGradebookCopy.mjs';
 import { canonicalDistrictStudentId, effectiveDistrictStudentId, isValidDistrictStudentId } from './studentDistrictId.mjs';
 
 export const TEAMS_SYNC_LIMITS = Object.freeze({
@@ -341,6 +343,11 @@ export const normalizeTeamsReadback = (input, sectionRef) => {
   const columns = array(input.columns, TEAMS_SYNC_LIMITS.columnsPerSection, 'TEAMS assignments').map((column) => {
     const weight = Number(column?.weight);
     if (!Number.isFinite(weight) || weight < 0 || weight > 100) fail('A TEAMS #Count must be a number from 0 to 100.');
+    // The Maximum Value ("100x1"), from extension 0.5.2 on. Without it an
+    // average built from this column cannot be checked, never guessed.
+    const hasMax = column?.max !== undefined && column?.max !== null;
+    const max = Number(column?.max);
+    if (hasMax && (!Number.isFinite(max) || max <= 0 || max > 1000)) fail('A TEAMS Maximum Value must be a number above 0, up to 1000.');
     return {
       id: id(column?.id, 'A TEAMS assignment'),
       name: text(column?.name).slice(0, TEAMS_ASSIGNMENT_NAME_MAX),
@@ -349,6 +356,7 @@ export const normalizeTeamsReadback = (input, sectionRef) => {
       assignedDate: day(column?.assignedDate, 'An assign date'),
       dueDate: day(column?.dueDate, 'A due date'),
       weight,
+      ...(hasMax ? { max } : {}),
     };
   });
   const columnIds = new Set(columns.map((column) => column.id));
@@ -363,7 +371,22 @@ export const normalizeTeamsReadback = (input, sectionRef) => {
       else if (typeof value === 'string' && value.trim().length <= 8) cells[columnId][sis] = value.trim();
     }
   }
-  return { sectionRef, markingPeriods, roster, columns, cells };
+  // TEAMS's own average per student (its Avg column), from extension 0.5.2
+  // on: a number, or TEAMS's word for none ("NG"). Absent means TEAMS's Avg
+  // was not read, which is not the same as no average.
+  let averages = null;
+  if (input.averages !== undefined && input.averages !== null) {
+    if (typeof input.averages !== 'object' || Array.isArray(input.averages)) fail('TEAMS averages must be a map of district IDs.');
+    const entries = Object.entries(input.averages);
+    if (entries.length > TEAMS_SYNC_LIMITS.rosterPerSection) fail('Too many TEAMS averages.');
+    averages = {};
+    for (const [sis, value] of entries) {
+      if (!isValidDistrictStudentId(sis)) continue;
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1000) averages[sis] = value;
+      else if (typeof value === 'string' && value.trim() && value.trim().length <= 8) averages[sis] = value.trim();
+    }
+  }
+  return { sectionRef, markingPeriods, roster, columns, cells, ...(averages ? { averages } : {}) };
 };
 
 /**
@@ -452,8 +475,9 @@ const compactPlans = (plans) => plans.map((plan) => ({
  * `outcomes`: [{ opId, ok, columnId?, errors?, error? }] for the last batch
  * `dryRun`: plan only. Nothing is recorded or leased (Grade Transfer's preview),
  *   except what each section showed: `teamsColumns` (names and dates only), which
- *   Grade Export's matching needs before any sync, and `mirror` (the gradebook
- *   as it stands and as a sync would leave it, teamsSyncMirror.mjs).
+ *   Grade Export's matching needs before any sync, `mirror` (the gradebook
+ *   as it stands and as a sync would leave it, teamsSyncMirror.mjs), and
+ *   `copies` (every read section's whole gradebook, teamsGradebookCopy.mjs).
  * `unattended`: nobody is watching this run (the MathMaster extension's
  *   30-minute timer). A removal from TEAMS, which the teacher carries out
  *   with TEAMS's own Delete, waits for a run the teacher starts. It applies
@@ -524,6 +548,9 @@ export const teamsSyncStep = ({
   // What the teacher's own Sync would do, whoever runs this one.
   const own = planCapabilities === capabilities ? { units, plans } : planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities, matches });
   const mirror = linked.every((ref) => gradebooks.has(ref)) ? buildTeamsMirror({ plans: own.plans, units: own.units, gradebooks, sectionRefs: linked, at: atIso }) : null;
+  // The whole TEAMS gradebook of every section read (teamsGradebookCopy.mjs):
+  // each section on its own, so one read section is never held for another.
+  const copies = buildTeamsGradebookCopies({ gradebooks, plans: own.plans, at: atIso });
   const chosen = chosenTeamsTargets(classState.selection);
   const isChosen = (plan) => !chosen || chosen.has(plan.targetKey || plan.key);
   const teamsColumns = gradebooks.size ? teamsColumnsFromGradebooks(gradebooks, classState.teamsColumns, atIso) : (classState.teamsColumns || null);
@@ -559,6 +586,7 @@ export const teamsSyncStep = ({
         ledger: state,
         changed: true,
         mirror,
+        copies,
         response,
         classState: {
           ...classState,
@@ -601,7 +629,7 @@ export const teamsSyncStep = ({
     exceptions,
     plans: compactPlans(plans),
   };
-  if (dryRun) return { classState, ledger, changed: false, teamsColumns, mirror, response };
+  if (dryRun) return { classState, ledger, changed: false, teamsColumns, mirror, copies, response };
 
   const nextClassState = {
     ...classState,
@@ -647,7 +675,7 @@ export const teamsSyncStep = ({
       unreadSections: response.unreadSections,
     },
   };
-  return { classState: nextClassState, ledger: state, changed: true, mirror, response };
+  return { classState: nextClassState, ledger: state, changed: true, mirror, copies, response };
 };
 
 /** Which ledger entries a step changed, so only those are written. */

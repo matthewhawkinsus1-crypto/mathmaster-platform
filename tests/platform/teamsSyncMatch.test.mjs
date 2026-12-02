@@ -323,3 +323,30 @@ test('a match request is checked against the class, its sections and what TEAMS 
   assert.throws(() => check([{ targetKey: NTH_ROOTS, sectionRef: SECTION, columnId: 'A9' }]), TeamsSyncInputError, 'an assignment another lesson already writes to');
   assert.throws(() => check([{ targetKey: NTH_ROOTS, sectionRef: SECTION, columnId: null }, { targetKey: NTH_ROOTS, sectionRef: SECTION, columnId: 'A1' }]), /listed twice/);
 });
+
+test('every preview and step keeps a copy of the whole TEAMS gradebook: the teacher\'s own assignment and grades, and TEAMS\'s average', async () => {
+  const { gradebook, own } = teacherTeams();
+  const server = makeServer();
+  // What the extension (0.5.2) adds from the roster's Avg column.
+  const readbacks = async () => ({ [SECTION]: { ...(await gradebook.readGradebook(SECTION)), averages: { 1504101: 90, 1504102: 'NG' } } });
+  const copiesOf = async ({ dryRun }) => teamsSyncStep({
+    classState: server.store.classState, targets: targets(), ledger: server.store.ledger, readbacks: await readbacks(),
+    runnerId: 'runner-aaaaaaaa', now: Date.parse('2026-11-30T15:00:00Z'), dryRun,
+  }).copies;
+
+  const preview = (await copiesOf({ dryRun: true }))[SECTION];
+  assert.deepEqual(preview.columns.map((column) => [column.id, column.name, column.source, column.lessonKey]), [[own, '2. Classwork: Nth Roots', 'teams', '']]);
+  assert.deepEqual(preview.students.map((student) => [student.sis, student.average, student.grades[own]]), [
+    ['1504101', 90, 90], ['1504102', 'NG', 70], ['1504103', null, undefined],
+  ]);
+  // A step that stops for matching still keeps what TEAMS showed.
+  const held = await copiesOf({ dryRun: false });
+  assert.equal(held[SECTION].columns.length, 1);
+
+  server.step({ list: targets(), readbacks: await readbacks(), dryRun: true }); // as the teacher's Preview, before matching
+  server.saveMatches([{ targetKey: NTH_ROOTS, sectionRef: SECTION, columnId: own }]);
+  await sync(server, gradebook, targets());
+  const after = (await copiesOf({ dryRun: false }))[SECTION];
+  assert.deepEqual(after.columns.map((column) => [column.id, column.source, column.lessonKey]), [[own, 'matched', NTH_ROOTS]]);
+  assert.deepEqual(after.students.map((student) => student.grades[own]), [90, 70, 85], 'their grades stay, the blank is filled');
+});

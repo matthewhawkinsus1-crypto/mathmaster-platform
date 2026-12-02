@@ -3,8 +3,9 @@
 //
 //   { markingPeriods: [{ id, start, end, locked }],
 //     roster: [{ sisStudentId, enteredOn, leftOn }],
-//     columns: [{ id, name, category, markingPeriod, assignedDate, dueDate, weight }],
-//     cells: { [columnId]: { [sisStudentId]: number | code } } }
+//     columns: [{ id, name, category, markingPeriod, assignedDate, dueDate, weight, max }],
+//     cells: { [columnId]: { [sisStudentId]: number | code } },
+//     averages: { [sisStudentId]: number | code } }   (only when TEAMS showed its Avg)
 //
 // Two TEAMS pages hold it (observed on DeSoto's TEAMS, 2026-11-27):
 //   - the gradebook ("Enter Classroom Grading", one marking-period tab): each
@@ -80,8 +81,9 @@ const SCHEDULED = /^Scheduled Students\b/i;
  * Build one section's read-back.
  *
  * `gradebook`: { sectionText, markingPeriod, columns: [{ id, name, maxCount,
- *   category, dueLabel }], roster: [{ label } | { id, group }] (one per
- *   gradebook row), cells: { [columnId]: [value per roster row] } }
+ *   category, dueLabel }], roster: [{ label } | { id, group, average }] (one
+ *   per gradebook row), cells: { [columnId]: [value per roster row] },
+ *   averagesShown } (`average` is the row's Avg, read when averagesShown)
  * `assignments`: { cycle: { id, start, end }, rows: [{ name, category,
  *   assignedDate, dueDate, maxValue, count, cycle }] } (dates MM-DD-YYYY), or
  *   null when the Assignments grid was not read.
@@ -142,6 +144,8 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
       assignedDate: isoFromTeamsDate(row?.assignedDate),
       dueDate: isoFromTeamsDate(row?.dueDate),
       weight,
+      // The gradebook's Maximum Value ("100x1"), so an average can be checked.
+      ...(header ? { max: header.max } : {}),
     });
   }
 
@@ -150,7 +154,7 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
   const rows = (gradebook.roster || []).map((entry) => {
     if (entry && typeof entry === 'object' && entry.label !== undefined) return { label: true, id: '' };
     return entry && typeof entry === 'object'
-      ? { id: text(entry.id), group: normalizeTeamsName(entry.group) }
+      ? { id: text(entry.id), group: normalizeTeamsName(entry.group), average: entry.average }
       : { id: text(entry), group: '' };
   });
   const ids = rows.map((row) => row.id);
@@ -158,7 +162,10 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
   const seen = new Set();
   let dropped = 0;
   let unusable = 0;
-  rows.forEach(({ label, id, group }) => {
+  // TEAMS's own average per scheduled student (the roster's Avg column): a
+  // number, or TEAMS's word for none ("NG"). Left out when TEAMS showed no Avg.
+  const averages = {};
+  rows.forEach(({ label, id, group, average }) => {
     if (label) return;
     if (!DISTRICT_ID.test(id) || seen.has(id)) { unusable += 1; return; }
     seen.add(id);
@@ -167,6 +174,8 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
     // the gradebook, so a dropped student is not routed here at all.
     if (group && !SCHEDULED.test(group)) { dropped += 1; return; }
     roster.push({ sisStudentId: id, enteredOn: '', leftOn: '' });
+    const value = cellValue(average);
+    if (value !== undefined) averages[id] = value;
   });
   if (dropped) notes.push(`${dropped} dropped student(s) are listed in TEAMS and were not counted as on this section.`);
   if (unusable) notes.push(`${unusable} roster row(s) had no usable Local ID or repeated one, and were left out.`);
@@ -184,7 +193,11 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
     cells[columnId] = out;
   }
 
-  return { sectionRef, readback: { markingPeriods, roster, columns, cells }, notes };
+  return {
+    sectionRef,
+    readback: { markingPeriods, roster, columns, cells, ...(gradebook.averagesShown === true ? { averages } : {}) },
+    notes,
+  };
 };
 
 /** The TEAMS id of a column just created: the one named `name` that was not there before. */

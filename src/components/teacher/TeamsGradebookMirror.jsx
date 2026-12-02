@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildTeamsMirrorView, mirrorCellText, selectionToSave } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import { buildTeamsCopyView } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import { getTeamsSyncMirror, setTeamsSyncSelection } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 
@@ -7,7 +8,8 @@ import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.j
  * THE TEAMS GRADEBOOK MIRROR, inside one class of Grade Export's "Automatic
  * TEAMS sync" (owner 2026-11-30): each lesson's place in TEAMS, what a sync
  * would send, which lessons to send, and the gradebook as TEAMS has it and as
- * a sync would leave it.
+ * a sync would leave it. First, the whole TEAMS gradebook (owner 2026-12-02):
+ * every assignment, the teacher's own too, and TEAMS's average.
  *
  * It shows the last reading (a Preview or a sync in the extension). It never
  * touches TEAMS: choosing lessons only changes what the next sync sends. It
@@ -25,7 +27,71 @@ const cellStyle = { padding: '4px 8px', borderBottom: '1px solid var(--mm-tint-b
 const stickyStyle = { ...cellStyle, position: 'sticky', left: 0, background: 'var(--mm-surface)', textAlign: 'left', zIndex: 1, whiteSpace: 'normal', minWidth: 120 };
 const markTone = { new: 'var(--mm-success-text)', change: 'var(--mm-warning-text)', clear: 'var(--mm-warning-text)', kept: 'var(--mm-accent-text)', blocked: 'var(--mm-error-text)' };
 
-export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, onSaved = () => {} }) {
+const SOURCE_WORDS = { created: 'MathMaster', matched: 'MathMaster (your assignment)' };
+
+/*
+ * The whole TEAMS gradebook, as TEAMS had it (teamsGradebookCopyView.js):
+ * every assignment, including the teacher's own, every grade, and TEAMS's
+ * own average, which is the grade that counts.
+ */
+export function TeamsGradebookCopy({ section, className }) {
+  if (!section.read) {
+    return (
+      <div role="status" className="tw-notice tw-small" data-tone="warning">
+        {section.tooLarge ? `TEAMS ${section.sectionRef} has too many grades to keep a copy of.` : `TEAMS ${section.sectionRef}: no copy yet. Press Preview in the MathMaster TEAMS extension; it changes nothing in TEAMS.`}
+      </div>
+    );
+  }
+  const { counts } = section;
+  return (
+    <div className="tw-stack" style={{ gap: 4, minWidth: 0 }} data-teams-gradebook-copy={section.sectionRef}>
+      <span className="tw-small tw-strong">
+        TEAMS {section.sectionRef}{section.markingPeriod ? `, marking period ${section.markingPeriod}` : ''}: {counts.students} student{counts.students === 1 ? '' : 's'}, {section.columns.length} assignment{section.columns.length === 1 ? '' : 's'} ({counts.created + counts.matched} from MathMaster, {counts.teams} only in TEAMS)
+      </span>
+      {!section.averagesRead && (
+        <span className="tw-small tw-muted">TEAMS's averages were not read. Update the MathMaster TEAMS extension to 0.5.2 and press Preview.</span>
+      )}
+      {counts.notInMathMaster > 0 && (
+        <span className="tw-small tw-muted">{counts.notInMathMaster} student{counts.notInMathMaster === 1 ? ' is' : 's are'} in TEAMS but not in this MathMaster class (listed last, by district ID).</span>
+      )}
+      <div tabIndex={0} role="region" aria-label={`Whole TEAMS gradebook ${section.sectionRef} for ${className}`} style={{ overflowX: 'auto', maxWidth: '100%', border: '1px solid var(--mm-tint-border)', borderRadius: 8 }}>
+        <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 'calc(13 * var(--mm-px))' }}>
+          <caption className="tw-sr-only">Every TEAMS assignment and grade by student, and the TEAMS average, as TEAMS had them.</caption>
+          <thead>
+            <tr>
+              <th scope="col" style={{ ...stickyStyle, zIndex: 2 }}>Student</th>
+              <th scope="col" style={{ ...cellStyle, fontWeight: 700 }} title="TEAMS's own average for this marking period">TEAMS average</th>
+              {section.columns.map((column) => (
+                <th key={column.id} scope="col" style={{ ...cellStyle, maxWidth: 120, whiteSpace: 'normal' }} title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
+                  {column.name}
+                  <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 400 }}>
+                    {[column.category, column.due].filter(Boolean).join(' · ')}{column.count === 0 ? ' · not counted' : ''}
+                  </span>
+                  {SOURCE_WORDS[column.source] && (
+                    <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-accent-text)', fontWeight: 400 }}>{SOURCE_WORDS[column.source]}</span>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {section.rows.map((row) => (
+              <tr key={row.sis}>
+                <th scope="row" style={stickyStyle}>{row.label}</th>
+                <td style={{ ...cellStyle, fontWeight: 700 }}>{row.average || (section.averagesRead ? '—' : '')}</td>
+                {row.cells.map((value, index) => (
+                  <td key={section.columns[index].id} style={cellStyle}>{value || '—'}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', onSaved = () => {} }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
   const [mode, setMode] = useState('all');
@@ -58,6 +124,11 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   const view = useMemo(
     () => (loaded ? buildTeamsMirrorView({ sections: loaded.sections, selection, targets, labelFor }) : null),
     [loaded, mode, checked, targets], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const copies = useMemo(
+    () => (loaded ? buildTeamsCopyView({ sections: loaded.sections, targets, studentIdFor, labelFor }) : []),
+    [loaded, targets], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   if (error && !loaded) return <div role="alert" className="tw-notice" data-tone="danger">{error}</div>;
@@ -100,6 +171,12 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
           : 'TEAMS has not been read for this class yet. Press Preview in the MathMaster TEAMS extension; it changes nothing in TEAMS.'}
         {view.changedSince > 0 && ` ${view.changedSince} grade${view.changedSince === 1 ? ' has' : 's have'} changed in MathMaster since, so a Preview will show ${view.changedSince === 1 ? 'it' : 'them'}.`}
       </p>
+      <section className="tw-stack" style={{ gap: 8, minWidth: 0 }} aria-label={`The whole TEAMS gradebook for ${className}`}>
+        <h4 className="tw-small tw-strong" style={{ margin: 0 }}>The whole TEAMS gradebook (a copy, as TEAMS had it)</h4>
+        {copies.map((section) => <TeamsGradebookCopy key={section.sectionRef} section={section} className={className} />)}
+      </section>
+
+      <h4 className="tw-small tw-strong" style={{ margin: 0 }}>MathMaster's lessons in TEAMS</h4>
       {view.unreadSections.map((section) => (
         <div key={section.sectionRef} role="status" className="tw-notice" data-tone="warning">
           {section.tooLarge ? `TEAMS ${section.sectionRef} has too many grades to show here.` : `TEAMS ${section.sectionRef} has not been read yet.`}

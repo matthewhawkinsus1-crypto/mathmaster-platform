@@ -43,6 +43,8 @@ export default function TeamsSyncPanel({
   buildTargets,
   // ({ studentId, sisStudentId }) => the student's name from the roster.
   labelFor = (row) => row.sisStudentId || '',
+  // (sisStudentId) => the MathMaster student with that district ID, or ''.
+  studentIdFor = () => '',
   ready = false,
 }) {
   const [opened, setOpened] = useState(false);
@@ -267,12 +269,12 @@ export default function TeamsSyncPanel({
                   data-teams-sync-mirror
                   onToggle={(event) => { const open = event.currentTarget.open; setMirrorOpen((current) => ({ ...current, [entry.classId]: open })); }}
                 >
-                  <summary className="tw-small tw-link" style={{ display: 'inline' }}>
-                    TEAMS gradebook: what has synced, and what to sync
+                  <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+                    TEAMS gradebook: every TEAMS grade and average, what has synced, and what to sync
                   </summary>
                   {mirrorOpen[entry.classId] && (
                     <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
-                      <TeamsGradebookMirror classId={entry.classId} className={name} buildTargets={buildTargets} labelFor={labelFor} onSaved={() => load(entry.classId)} />
+                      <TeamsGradebookMirror classId={entry.classId} className={name} buildTargets={buildTargets} labelFor={labelFor} studentIdFor={studentIdFor} onSaved={() => load(entry.classId)} />
                     </Suspense>
                   )}
                 </details>

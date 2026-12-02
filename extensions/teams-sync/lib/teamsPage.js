@@ -19,7 +19,10 @@
 //              link carries assignmentId=…), "100x1", category, "Nov 02";
 //              roster #tablebotLeft1 table (Local ID in cell 1); grades
 //              #tablebottomRight1 table, row for row. #assignments,
-//              #return ("Return to Search Results").
+//              #return ("Return to Search Results"). Read 2026-12-02: the
+//              roster's header #tabletopLeft1 is "# | Local ID | Student
+//              Name | GL | SCH | D | S | A | L | Avg"; Avg is TEAMS's own
+//              average for the open tab (whole numbers, "NG" with none).
 //   assignments /grading/GradebookSectionAssignmentsAction.do
 //              the grid object at #grid (.grid), columns by id:
 //              rfdDistGbacNm (Category, combo Daily/Test), lcstgbcaName,
@@ -247,10 +250,18 @@ export async function teamsPage(action, args = {}) {
         // Ownership", "Scheduled Students Without Ownership", "Dropped
         // Students Without Ownership" (plus "All" and "Class Average" rows at
         // the top). Every row is kept in order, so the grade grid lines up.
+        // TEAMS's own average for the open marking period: the roster's "Avg"
+        // column (DeSoto, 2026-12-02: "# | Local ID | Student Name | GL | SCH |
+        // D | S | A | L | Avg"), a whole number, or "NG" with no grades. Read
+        // only where its header is there once and a row has the header's
+        // cells, so a hidden column can never shift another value into it.
+        const leftHeader = [...(document.querySelector('#tabletopLeft1 table')?.rows[0]?.cells || [])].map((cell) => norm(cell.innerText));
+        const avgAt = leftHeader.filter((label) => label === 'Avg').length === 1 ? leftHeader.indexOf('Avg') : -1;
         let group = '';
         const roster = [...left.rows].map((row) => {
           if (row.cells.length === 1) { group = norm(row.cells[0].innerText); return { label: group }; }
-          return { id: norm(row.cells[1]?.innerText), group };
+          const average = avgAt >= 0 && row.cells.length === leftHeader.length ? { average: norm(row.cells[avgAt].innerText) } : {};
+          return { id: norm(row.cells[1]?.innerText), group, ...average };
         });
         const cells = {};
         columns.forEach((column) => {
@@ -264,6 +275,7 @@ export async function teamsPage(action, args = {}) {
             columns: columns.map(({ index: _index, ...column }) => column),
             roster,
             cells,
+            averagesShown: avgAt >= 0,
           },
         };
       }

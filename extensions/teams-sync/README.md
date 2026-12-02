@@ -82,7 +82,28 @@ show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebo
   hand or on a timer) sends only what is checked; the others are read and
   mirrored but not written. A lesson removed from TEAMS is removed either way.
 - MathMaster keeps grades in the mirror only for the lessons it sends and the
-  students it sends them for. Your other TEAMS assignments stay names and dates.
+  students it sends them for. Your other TEAMS assignments stay names and dates
+  there (but see the whole gradebook below).
+
+## The whole TEAMS gradebook, with TEAMS's average (0.5.2)
+
+The same **TEAMS gradebook** opens with **the whole TEAMS gradebook**: a copy of
+every TEAMS assignment in the open marking period, your own (a district test you
+entered by hand) as well as MathMaster's, every grade, and **TEAMS's own
+average** for each student. TEAMS's average is the grade that counts.
+
+- It is the last **Preview** or **Sync**, with its time. Each section is kept
+  on its own, so a section is copied as soon as it is read.
+- Each assignment says whether MathMaster writes it, it is your assignment a
+  lesson was matched to, or MathMaster has nothing to do with it. A #Count-0
+  assignment says "not counted".
+- The average is TEAMS's **Avg** column, read as TEAMS shows it (a whole
+  number, or "NG" with no grades). If your gradebook hides the column, no
+  average is read, and the copy says so.
+- Only students scheduled in the section are kept. A student TEAMS lists who is
+  not in the MathMaster class is listed last, by district ID.
+- Reading it changes nothing in TEAMS. MathMaster keeps it where only its
+  server can read it, and drops it when you unlink the section.
 
 ## Due dates and Remove from TEAMS (0.3.0)
 

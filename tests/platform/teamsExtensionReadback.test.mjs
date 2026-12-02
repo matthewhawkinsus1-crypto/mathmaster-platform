@@ -73,8 +73,9 @@ test('a section reads back in the shape the server accepts, with dates and #Coun
   assert.deepEqual(readback.markingPeriods, [{ id: '3', start: '2026-11-02', end: '2026-12-18', locked: false }]);
   assert.deepEqual(readback.columns[1], {
     id: '2919486', name: '2. Classwork: Nth Roots', category: 'Daily', markingPeriod: '3',
-    assignedDate: '2026-11-05', dueDate: '2026-11-09', weight: 1,
+    assignedDate: '2026-11-05', dueDate: '2026-11-09', weight: 1, max: 100,
   });
+  assert.equal(readback.averages, undefined, 'no Avg read: no averages, which is not "no average"');
   assert.equal(readback.columns[2].weight, 0, '#Count 0 reads as weight 0');
   assert.deepEqual(readback.roster.map((entry) => entry.sisStudentId), ['1500101', '1500102', '1500103']);
   // A blank is no value; a real zero and a TEAMS code are kept as they are.
@@ -170,4 +171,57 @@ test('only scheduled students are on the section: TEAMS lists dropped students u
   assert.deepEqual(readback.cells['2919485'], { 1500101: 95, 1500104: 77, 1500103: 60 });
   assert.match(notes.join(' '), /1 dropped student/);
   assert.doesNotMatch(notes.join(' '), /no usable Local ID/, 'label rows are not counted as bad rows');
+});
+
+test("TEAMS's own average (the roster's Avg) reads back for scheduled students only, as TEAMS shows it", () => {
+  // As DeSoto's gradebook showed it on 2026-12-02: a whole number, or "NG"
+  // for a student with no grades; the class average row has no Local ID.
+  const roster = [
+    { label: 'All' },
+    { label: 'Class Average' },
+    { label: 'Scheduled Students With Ownership' },
+    { id: '1500101', group: 'Scheduled Students With Ownership', average: '87' },
+    { id: '1500102', group: 'Scheduled Students With Ownership', average: 'NG' },
+    { id: '1500105', group: 'Scheduled Students With Ownership', average: '' },
+    { label: 'Dropped Students Without Ownership' },
+    { id: '1500103', group: 'Dropped Students Without Ownership', average: '64' },
+  ];
+  const cells = { 2919485: ['', '', '', '95', '', '80', '', '60'] };
+  const book = gradebook({ columns: [gradebook().columns[0]], roster, cells, averagesShown: true });
+  const { readback } = buildTeamsReadback({ gradebook: book, assignments: assignments() });
+  assert.deepEqual(readback.averages, { 1500101: 87, 1500102: 'NG' }, 'a blank Avg is no value; a dropped student is not on the section');
+  assert.equal(readback.columns[0].max, 100);
+  const checked = normalizeTeamsReadback(readback, '15041/01');
+  assert.deepEqual(checked.averages, readback.averages);
+  assert.equal(checked.columns[0].max, 100);
+});
+
+test("an Avg TEAMS did not show is not read, even when a row carries one", () => {
+  const roster = [{ id: '1500101', group: 'Scheduled Students With Ownership', average: '87' }];
+  const book = gradebook({ columns: [gradebook().columns[0]], roster, cells: {}, averagesShown: false });
+  const { readback } = buildTeamsReadback({ gradebook: book, assignments: assignments() });
+  assert.equal(readback.averages, undefined);
+  const shown = buildTeamsReadback({ gradebook: { ...book, averagesShown: true, roster: [{ id: '1500101', group: 'Scheduled Students With Ownership' }] }, assignments: assignments() });
+  assert.deepEqual(shown.readback.averages, {}, 'Avg shown but this row had none: read, and empty');
+});
+
+test('the server takes averages and Maximum Values only in their shape, and an older read-back without them', () => {
+  const base = buildTeamsReadback({ gradebook: gradebook(), assignments: assignments() }).readback;
+  const { max: _max, ...withoutMax } = base.columns[0];
+  const older = normalizeTeamsReadback({ ...base, columns: [withoutMax] }, '15041/01');
+  assert.equal(older.columns[0].max, undefined, 'extension 0.5.1 sends no max');
+  assert.equal(older.averages, undefined);
+  assert.throws(() => normalizeTeamsReadback({ ...base, columns: [{ ...base.columns[0], max: 0 }] }, '15041/01'), /Maximum Value/);
+  assert.throws(() => normalizeTeamsReadback({ ...base, columns: [{ ...base.columns[0], max: 1001 }] }, '15041/01'), /Maximum Value/);
+  assert.throws(() => normalizeTeamsReadback({ ...base, columns: [{ ...base.columns[0], max: 'x' }] }, '15041/01'), /Maximum Value/);
+  assert.throws(() => normalizeTeamsReadback({ ...base, averages: [87] }, '15041/01'), /map of district IDs/);
+  assert.throws(() => normalizeTeamsReadback({ ...base, averages: 'NG' }, '15041/01'), /map of district IDs/);
+  const many = Object.fromEntries(Array.from({ length: 401 }, (_, index) => [String(1500000 + index), 80]));
+  assert.throws(() => normalizeTeamsReadback({ ...base, averages: many }, '15041/01'), /Too many TEAMS averages/);
+  const checked = normalizeTeamsReadback({
+    ...base,
+    averages: { 1500101: 87, 1500102: 'NG', 1500103: -1, 1500104: 1001, abc: 90, 1500105: ' ', 1500106: 'TOOLONGCODE', 1500107: { x: 1 }, 1500108: 1000, 1500109: 0 },
+  }, '15041/01');
+  assert.deepEqual(checked.averages, { 1500101: 87, 1500102: 'NG', 1500108: 1000, 1500109: 0 });
+  assert.deepEqual(normalizeTeamsReadback({ ...base, averages: null }, '15041/01').averages, undefined);
 });

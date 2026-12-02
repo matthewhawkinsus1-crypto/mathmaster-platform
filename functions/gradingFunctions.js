@@ -3898,10 +3898,13 @@ exports.setTeamsSyncSections = onCall(async (request) => {
     if (pairs > module.TEAMS_SYNC_LIMITS.targetSectionPairs) {
       throw new HttpsError("failed-precondition", "Publish fewer lesson sections before linking another TEAMS section.");
     }
-    // A section no longer linked keeps no mirror of its grades.
+    // A section no longer linked keeps no mirror or copy of its grades.
     const linked = new Set(sections.map((entry) => entry.sectionRef));
     (existing.sections || []).filter((entry) => !linked.has(entry.sectionRef))
-      .forEach((entry) => transaction.delete(teamsSyncMirrorDoc(ref, authority.classId, entry.sectionRef)));
+      .forEach((entry) => {
+        transaction.delete(teamsSyncMirrorDoc(ref, authority.classId, entry.sectionRef));
+        transaction.delete(teamsGradebookCopyDoc(ref, authority.classId, entry.sectionRef));
+      });
     transaction.set(ref, {
       classId: authority.classId,
       teacherOfRecord: authority.email,
@@ -4033,6 +4036,22 @@ function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, 
 }
 
 /*
+ * The TEAMS gradebook copy (teamsGradebookCopy.mjs): every assignment, grade
+ * and TEAMS average one section showed, beside the mirror in the same
+ * server-only place, one document per section, replaced whole.
+ */
+const teamsGradebookCopyDoc = (classRef, classId, sectionRef) => classRef.collection("gradebook").doc(teamsSyncDocId(classId, sectionRef));
+function writeTeamsGradebookCopies({ transaction, module, classRef, classId, copies, preview }) {
+  Object.entries(copies || {}).forEach(([sectionRef, value]) => {
+    const json = module.serializeTeamsGradebookCopy(value);
+    transaction.set(teamsGradebookCopyDoc(classRef, classId, sectionRef), {
+      classId, sectionRef, readAt: value.readAt, preview: preview === true,
+      copy: json || "", tooLarge: !json, updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+}
+
+/*
  * The gradebook mirror for Grade Export: what TEAMS showed for each linked
  * section at the last preview or sync (teamsSyncMirror.mjs), and what the
  * teacher chose to sync.
@@ -4046,19 +4065,31 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
   const classState = (await classRef.get()).data() || {};
   const sections = classState.sections || [];
   const snapshots = sections.length
-    ? await db.getAll(...sections.map((entry) => teamsSyncMirrorDoc(classRef, authority.classId, entry.sectionRef)))
+    ? await db.getAll(...sections.flatMap((entry) => [
+      teamsSyncMirrorDoc(classRef, authority.classId, entry.sectionRef),
+      teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
+    ]))
     : [];
   return {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
     sections: sections.map((entry, index) => {
-      const stored = snapshots[index]?.exists ? snapshots[index].data() || {} : null;
+      const stored = snapshots[index * 2]?.exists ? snapshots[index * 2].data() || {} : null;
+      const copy = snapshots[index * 2 + 1]?.exists ? snapshots[index * 2 + 1].data() || {} : null;
       return {
         sectionRef: entry.sectionRef,
         readAt: stored?.readAt || null,
         preview: stored?.preview === true,
         tooLarge: stored?.tooLarge === true,
         mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
+        // The whole TEAMS gradebook, as last read (it may be newer than the
+        // mirror: a copy needs only its own section read).
+        copy: copy ? {
+          readAt: copy.readAt || null,
+          preview: copy.preview === true,
+          tooLarge: copy.tooLarge === true,
+          gradebook: module.parseTeamsGradebookCopy(copy.copy),
+        } : null,
       };
     }),
   };
@@ -4117,8 +4148,10 @@ exports.teamsSyncStep = onCall(async (request) => {
       // The MathMaster extension's timer: a removal waits for the teacher.
       unattended: request.data?.unattended === true,
     }));
-    // What TEAMS showed, for Grade Export's gradebook mirror (preview or step).
+    // What TEAMS showed, for Grade Export's gradebook mirror and the whole
+    // gradebook copy (preview or step).
     writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun });
+    writeTeamsGradebookCopies({ transaction, module, classRef, classId: authority.classId, copies: result.copies, preview: dryRun });
     if (!result.changed) {
       // Beside the mirror, a preview records only the TEAMS assignments it
       // read (names and dates), so Grade Export can match lessons to them

@@ -32,17 +32,29 @@ test('every TEAMS sync callable checks the teacher of record before it touches a
   }
 });
 
-test('the gradebook mirror is written in the step\'s transaction, per linked section, and read back only for the class\'s own sections', () => {
+test('the gradebook mirror and copy are written in the step\'s transaction, per section, and read back only for the class\'s own sections', () => {
   const step = body('teamsSyncStep');
   const inside = step.slice(step.indexOf('db.runTransaction(async (transaction) =>'));
-  assert.match(inside, /writeTeamsSyncMirror\(\{ transaction, module, classRef, classId: authority\.classId, mirror: result\.mirror, preview: dryRun \}\);\s*if \(!result\.changed\)/, 'a preview and a step alike keep it, before the unchanged answer returns');
+  assert.match(
+    inside,
+    /writeTeamsSyncMirror\(\{ transaction, module, classRef, classId: authority\.classId, mirror: result\.mirror, preview: dryRun \}\);\s*writeTeamsGradebookCopies\(\{ transaction, module, classRef, classId: authority\.classId, copies: result\.copies, preview: dryRun \}\);\s*if \(!result\.changed\)/,
+    'a preview and a step alike keep both, before the unchanged answer returns',
+  );
   const write = body('writeTeamsSyncMirror');
   assert.match(write, /transaction\.set\(teamsSyncMirrorDoc\(classRef, classId, sectionRef\), \{/);
   assert.match(write, /mirror: json \|\| "", tooLarge: !json/, 'a section too large to store says so');
+  const copies = body('writeTeamsGradebookCopies');
+  assert.match(copies, /transaction\.set\(teamsGradebookCopyDoc\(classRef, classId, sectionRef\), \{/);
+  assert.match(copies, /copy: json \|\| "", tooLarge: !json/, 'a copy too large to store says so');
+  // Server-only: under teamsSyncClasses, which no client may read.
+  assert.match(readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8'), /const teamsGradebookCopyDoc = \(classRef, classId, sectionRef\) => classRef\.collection\("gradebook"\)\.doc\(teamsSyncDocId\(classId, sectionRef\)\);/);
   const read = body('getTeamsSyncMirror');
-  assert.match(read, /db\.getAll\(\.\.\.sections\.map\(\(entry\) => teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\)\)\)/);
-  // A section unlinked from the class loses its mirror.
-  assert.match(body('setTeamsSyncSections'), /transaction\.delete\(teamsSyncMirrorDoc\(ref, authority\.classId, entry\.sectionRef\)\)/);
+  assert.match(read, /db\.getAll\(\.\.\.sections\.flatMap\(\(entry\) => \[\s*teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*teamsGradebookCopyDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*\]\)\)/);
+  assert.match(read, /gradebook: module\.parseTeamsGradebookCopy\(copy\.copy\)/);
+  // A section unlinked from the class loses its mirror and its copy.
+  const unlink = body('setTeamsSyncSections');
+  assert.match(unlink, /transaction\.delete\(teamsSyncMirrorDoc\(ref, authority\.classId, entry\.sectionRef\)\);/);
+  assert.match(unlink, /transaction\.delete\(teamsGradebookCopyDoc\(ref, authority\.classId, entry\.sectionRef\)\);/);
 });
 
 test('a choice of lessons replaces the class\'s whole choice', () => {

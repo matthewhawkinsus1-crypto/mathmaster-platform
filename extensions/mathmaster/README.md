@@ -92,6 +92,10 @@ A class whose TEAMS section has assignments the sync did not make is not
 synced until its lessons are matched in Grade Export, and a class whose
 teacher chose lessons is synced for those only, by hand or on the timer.
 
+Every sync, timed or not, also keeps Grade Export's copy of the whole TEAMS
+gradebook with TEAMS's own averages, as TEAMS Sync 0.5.2 does
+(`extensions/teams-sync/README.md`, "The whole TEAMS gradebook").
+
 ## TEAMS attendance
 
 As TEAMS Sync 0.5.1 (`extensions/teams-sync/README.md`, "Attendance"): the same
