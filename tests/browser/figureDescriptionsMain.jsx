@@ -110,7 +110,9 @@ const question = FIXTURES[which] ? { questionId: `figure-description-${which}`, 
 function Harness() {
   if (!question) return <p role="alert">Unknown fixture {which}.</p>;
   return (
-    <main style={{ maxWidth: 1360, margin: '0 auto', padding: 12, fontFamily: 'system-ui' }} data-figure-fixture={which}>
+    // The whole width of the screen, as the assignment's stage is: without `width` this shrank to its content
+    // (the page centres it), and a phone question with no Work View button is narrower than the screen.
+    <main style={{ width: '100%', boxSizing: 'border-box', maxWidth: 1360, margin: '0 auto', padding: 12, fontFamily: 'system-ui' }} data-figure-fixture={which}>
       <QuestionEngine
         key={`${which}-${role}-${closed}-${locked}-${released}-${readOut}`}
         studentProfile={readOut ? { accommodations: ['graph-read-out'] } : null}
