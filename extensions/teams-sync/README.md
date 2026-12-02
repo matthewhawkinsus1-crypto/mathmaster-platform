@@ -81,6 +81,10 @@ show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebo
   **Sync only this**). It is kept on the server, so any sync of the class (by
   hand or on a timer) sends only what is checked; the others are read and
   mirrored but not written. A lesson removed from TEAMS is removed either way.
+- **Send this one now** (each lesson) is the one-time version: the next sync
+  sends only that lesson, and once it is in TEAMS your choice applies again.
+  It is not kept as your choice, can be cancelled, and lapses after a day if no
+  sync comes.
 - MathMaster keeps grades in the mirror only for the lessons it sends and the
   students it sends them for. Your other TEAMS assignments stay names and dates
   there (but see the whole gradebook below).
@@ -104,6 +108,11 @@ average** for each student. TEAMS's average is the grade that counts.
   not in the MathMaster class is listed last, by district ID.
 - Reading it changes nothing in TEAMS. MathMaster keeps it where only its
   server can read it, and drops it when you unlink the section.
+- **Make-ups for grades below 70**: under the gradebook, choose the MathMaster
+  assignment that makes up each TEAMS assignment, Daily or Test, yours too.
+  One choice covers that assignment in each of the class's TEAMS sections. It
+  must be an assignment of this class. Students are sent to it from their own
+  TEAMS grades once those are on their screen.
 
 ## Due dates and Remove from TEAMS (0.3.0)
 

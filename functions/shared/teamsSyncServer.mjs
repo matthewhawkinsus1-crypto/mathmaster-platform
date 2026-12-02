@@ -278,6 +278,92 @@ export const chosenTeamsTargets = (selection = null) => (
 );
 
 /*
+ * SEND ONE LESSON NOW (owner 2026-12-02: send grades from MathMaster one
+ * assignment at a time). "Sync only this" changes the class's saved choice, so
+ * every later sync, the timer's too, sends only that lesson until the teacher
+ * switches back. This is the one-time version: the next sync sends only this
+ * lesson section, and once it has nothing left to send, the class's own choice
+ * applies again. It lapses after a day, so a send never made does not hold
+ * back every later sync. A removal still goes, as with any choice.
+ *
+ * Stored on the class: `sendOnce = { targetKey, at, until, by }`.
+ */
+export const TEAMS_SEND_ONCE_MS = 24 * 60 * 60 * 1000;
+
+/** { targetKey } to send once, or null to cancel one (`sendOnce: null`). */
+export const normalizeTeamsSendOnceRequest = (input = {}, classId = '') => {
+  if (input?.sendOnce === null) return null;
+  const targetKey = text(input?.sendOnce);
+  if (!TARGET_KEY.test(targetKey) || !targetKey.startsWith(`${text(classId)}__`)) fail('That lesson does not belong to this class.');
+  return { targetKey };
+};
+
+/** The one-time send still waiting, or null (none, unreadable, or lapsed). */
+export const activeTeamsSendOnce = (sendOnce = null, now = Date.now()) => {
+  if (!sendOnce || typeof sendOnce !== 'object') return null;
+  const targetKey = text(sendOnce.targetKey);
+  const until = Date.parse(text(sendOnce.until));
+  if (!TARGET_KEY.test(targetKey) || !Number.isFinite(until) || now >= until) return null;
+  return { targetKey, at: text(sendOnce.at) || null, until: text(sendOnce.until) };
+};
+
+/*
+ * A MAKE-UP FOR A TEAMS GRADE (owner 2026-12-02). A student with a grade
+ * below 70 on a TEAMS assignment, Daily or Test, is linked to the work that
+ * makes it up; MathMaster usually provides it, even for a grade entered in
+ * TEAMS by hand. The teacher chooses it per TEAMS assignment: one save can
+ * cover the same assignment in each of the class's linked sections.
+ *
+ * Stored on the class: `makeups["<sectionRef>|<columnId>"] = { assignmentId,
+ * title, at, by }`. The callable checks the assignment is this class's.
+ */
+export const TEAMS_MAKEUP_LIMIT = 400;
+const TEAMS_COLUMN_ID = /^[A-Za-z0-9_.:/-]{1,80}$/;
+const ASSIGNMENT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+export const teamsMakeupKey = (sectionRef, columnId) => `${text(sectionRef)}|${text(columnId)}`;
+
+/** { columns: [{ sectionRef, columnId }], assignmentId } (null clears), checked. */
+export const normalizeTeamsMakeupRequest = (input = {}, { sections = [] } = {}) => {
+  const linked = new Set((sections || []).map((entry) => text(entry?.sectionRef)));
+  const seen = new Set();
+  const columns = array(input?.columns, TEAMS_SYNC_LIMITS.sectionsPerClass, 'TEAMS assignments').map((entry) => {
+    const sectionRef = text(entry?.sectionRef);
+    const columnId = text(entry?.columnId);
+    if (!linked.has(sectionRef)) fail('That TEAMS section is not linked to this class.');
+    if (!TEAMS_COLUMN_ID.test(columnId)) fail('That is not a TEAMS assignment.');
+    const key = teamsMakeupKey(sectionRef, columnId);
+    if (seen.has(key)) fail('A TEAMS assignment is listed twice.');
+    seen.add(key);
+    return { sectionRef, columnId };
+  });
+  if (!columns.length) fail('Choose the TEAMS assignment to set a make-up for.');
+  if (input?.assignmentId === null) return { columns, assignmentId: null };
+  const assignmentId = text(input?.assignmentId);
+  if (!ASSIGNMENT_ID.test(assignmentId)) fail('That is not a MathMaster assignment.');
+  return { columns, assignmentId };
+};
+
+/** The class's make-ups after one request: set (or cleared) for each column named. */
+export const applyTeamsMakeupRequest = (makeups = {}, request = {}, { title = '', by = '', at = '' } = {}) => {
+  const next = { ...(makeups && typeof makeups === 'object' ? makeups : {}) };
+  (request.columns || []).forEach(({ sectionRef, columnId }) => {
+    const key = teamsMakeupKey(sectionRef, columnId);
+    if (request.assignmentId) next[key] = { assignmentId: request.assignmentId, title: text(title).slice(0, 200), at: text(at), by: text(by) };
+    else delete next[key];
+  });
+  if (Object.keys(next).length > TEAMS_MAKEUP_LIMIT) fail(`A class can have at most ${TEAMS_MAKEUP_LIMIT} make-ups.`);
+  return next;
+};
+
+/** The make-ups as Grade Export reads them: { key: { assignmentId, title } }. */
+export const teamsMakeupState = (makeups = {}) => Object.fromEntries(
+  Object.entries(makeups && typeof makeups === 'object' ? makeups : {})
+    .filter(([, value]) => value && ASSIGNMENT_ID.test(text(value.assignmentId)))
+    .map(([key, value]) => [key, { assignmentId: text(value.assignmentId), title: text(value.title) }]),
+);
+
+/*
  * MATCHING LESSONS TO THE TEACHER'S OWN TEAMS ASSIGNMENTS (Grade Export).
  *
  * A teacher who entered grades in TEAMS by hand before the sync has their own
@@ -486,7 +572,9 @@ const compactPlans = (plans) => plans.map((plan) => ({
  *
  * `classState.selection` (normalizeTeamsSelectionRequest): when the teacher
  *   chose lessons, only theirs are written; `response.notChosen` counts the
- *   changes the other lessons would have had.
+ *   changes the other lessons would have had. `classState.sendOnce`
+ *   (normalizeTeamsSendOnceRequest) outranks it: only that lesson is written,
+ *   and the step that finds it done spends it.
  *
  * A class whose matches the teacher has not reviewed yet (no
  * `matchesReviewedAt`) gets `needsMatching` instead of a batch that would
@@ -551,7 +639,10 @@ export const teamsSyncStep = ({
   // The whole TEAMS gradebook of every section read (teamsGradebookCopy.mjs):
   // each section on its own, so one read section is never held for another.
   const copies = buildTeamsGradebookCopies({ gradebooks, plans: own.plans, at: atIso });
-  const chosen = chosenTeamsTargets(classState.selection);
+  // A one-time send (Grade Export's "Send this one now") outranks the saved
+  // choice until that lesson has nothing left to send.
+  const once = activeTeamsSendOnce(classState.sendOnce, now);
+  const chosen = once ? new Set([once.targetKey]) : chosenTeamsTargets(classState.selection);
   const isChosen = (plan) => !chosen || chosen.has(plan.targetKey || plan.key);
   const teamsColumns = gradebooks.size ? teamsColumnsFromGradebooks(gradebooks, classState.teamsColumns, atIso) : (classState.teamsColumns || null);
 
@@ -578,6 +669,7 @@ export const teamsSyncStep = ({
         unknownColumns: unknown.length,
         unreadSections: linked.filter((ref) => !gradebooks.has(ref)),
         ...(chosen ? { chosen: chosen.size, notChosen } : {}),
+        ...(once ? { sendOnce: once.targetKey } : {}),
         summary: summarizeTeamsPlans(shown),
         exceptions: [],
         plans: [],
@@ -625,6 +717,7 @@ export const teamsSyncStep = ({
     remainingOps: Math.max(0, planned.length - batch.length),
     unreadSections: linked.filter((ref) => !gradebooks.has(ref)),
     ...(chosen ? { chosen: chosen.size, notChosen } : {}),
+    ...(once ? { sendOnce: once.targetKey } : {}),
     summary: summarizeTeamsPlans(shown),
     exceptions,
     plans: compactPlans(plans),
@@ -635,6 +728,9 @@ export const teamsSyncStep = ({
     ...classState,
     capabilities,
     teamsColumns,
+    // A one-time send is spent once its lesson has nothing left to send (and
+    // a lapsed one is dropped); until then it stays for the next step.
+    sendOnce: once && ops.length ? classState.sendOnce : null,
     // Which TEAMS assignment each lesson section writes to, for Grade Export.
     columnMap: Object.fromEntries(Object.entries(state).filter(([, entry]) => text(entry?.columnId)).map(([key, entry]) => [key, text(entry.columnId)])),
     stepCounter: stepId,
@@ -646,6 +742,7 @@ export const teamsSyncStep = ({
       runnerId: runner,
       status: response.status,
       ...(chosen ? { chosen: chosen.size, notChosen } : {}),
+      ...(once ? { sendOnce: once.targetKey } : {}),
       summary: response.summary,
       exceptionCount: response.exceptions.length,
       // What Grade Transfer shows as "needs your decision": the first 60,

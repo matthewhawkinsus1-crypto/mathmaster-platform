@@ -74,14 +74,20 @@ Approved by the owner. A TEAMS grade is missing for a student, and counts as
    - Grade Export → Automatic TEAMS sync → a class → TEAMS gradebook shows it
      first, with TEAMS's average.
 2. **"Send this one now" and make-ups.**
-   - A one-time send of one lesson that does not change the saved choice of
-     lessons.
-   - On each TEAMS column, the teacher chooses its make-up assignment.
+   - **Send once:** a one-time send of one lesson that does not change the saved
+     choice of lessons. It is stored as `sendOnce` on the class; it is spent by
+     the step that finds its lesson done, and it lapses after 24 hours.
+   - **Make-ups:** on each TEAMS column, the teacher chooses its make-up
+     assignment (`setTeamsSyncMakeup`, `makeups["<sectionRef>|<columnId>"]`).
+     It must be an assignment of the class. One choice covers same-named
+     columns in the class's sections.
 3. **The student's "My TEAMS grade".**
    - Their own TEAMS average, "as of" the last read.
    - Every TEAMS grade, with links to the assignment and to the make-up below 70.
    - What is not counted yet.
-   - It is stored per student, readable only by that student and their teacher.
+   - A callable, `getMyTeamsGrades`, reads the server-only copies and returns
+     only the signed-in student's own row. No security rule changes, and no
+     student can read another student's row.
 4. **The projected average.**
    - It counts missing work as 0, and adds MathMaster grades not yet in TEAMS.
    - It is shown only when MathMaster's recompute of the current average matches
@@ -90,6 +96,41 @@ Approved by the owner. A TEAMS grade is missing for a student, and counts as
      matching.
 5. **What-if.** Hypothetical scores, limited to what the student can still
    earn under MathMaster's own rules (retest caps, closed work, Recovery).
+6. **Reopening the marking period.** See below.
+
+## Reopening the marking period
+
+Approved by the owner on 2026-12-02: "keep the higher grade, cap at 50, tests
+reopen too. The district does and late work if accept has a maximum grade of
+50."
+
+- **What reopens:** the marking period's assignments, from its first day,
+  tests included.
+- **The cap:** a reopened attempt is recorded at 50 at most. That is the
+  district's maximum for accepted late work. It is a cap, not half credit.
+- **Which grade counts:** the higher of the original grade and the reopened
+  one.
+- **When it closes:** a few days before report-card grades are posted.
+- **Absences:** work extended for an absence keeps full credit; it is not a
+  reopen.
+- **TEAMS:** MathMaster may raise its own earlier grade in a matched TEAMS
+  column. It never changes a column the teacher has not matched.
+- **Fairness:** a reopen gives fresh question versions and has an attempt
+  limit.
+- **Control:** every change is kept in an audit trail, and the teacher can turn
+  reopening off for a class or for one student.
+- **Families:** a SchoolStatus heads-up, sent only after the owner approves a
+  preview of it.
+- **Before it runs on its own:** a test day with the timer on, then a daily
+  summary of what changed. The TEAMS category weights are checked again each
+  marking period.
+
+**What it changes.** With the higher grade kept and a cap of 50, a reopen only
+raises grades below 50 (missing work counts as 0). Grades from 50 to 69 still
+rise through Recovery, retests and make-ups.
+
+**What it needs first.** Each class's lessons must be matched to their TEAMS
+columns in Grade Export, so a raised grade lands in the right column.
 
 **Refresh.** TEAMS can only be read from a Chrome signed in to TEAMS, and
 MathMaster never keeps the TEAMS password. So the copy is as fresh as the last

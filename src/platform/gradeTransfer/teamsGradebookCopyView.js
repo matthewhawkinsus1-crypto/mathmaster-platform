@@ -6,6 +6,8 @@
 //
 // Pure: no Firestore, no clock.
 
+import { assignmentIsArchived } from '../../../functions/shared/assessmentAvailability.mjs';
+
 const text = (value) => String(value ?? '').trim();
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -86,4 +88,44 @@ export const studentIdsBySis = (students = [], sisOf = () => '') => {
     found.set(sis, found.has(sis) && found.get(sis) !== id ? '' : id);
   });
   return found;
+};
+
+/**
+ * The make-up list (owner 2026-12-02: below 70, Daily or Test): one row per
+ * TEAMS assignment name, covering that assignment in each of the class's read
+ * sections (an inclusion class has two), with the make-up chosen for it.
+ *
+ *   copies       buildTeamsCopyView's sections
+ *   makeups      getTeamsSyncMirror's makeups: { "<sectionRef>|<columnId>": { assignmentId, title } }
+ *
+ * `current` is the chosen make-up, null for none, or 'mixed' when the
+ * sections were given different ones.
+ */
+export const buildTeamsMakeupRows = ({ copies = [], makeups = {} } = {}) => {
+  const rows = new Map();
+  (copies || []).filter((section) => section.read).forEach((section) => section.columns.forEach((column) => {
+    const key = `${column.name.toLowerCase()}|${column.category.toLowerCase()}`;
+    const row = rows.get(key) || { key, name: column.name, category: column.category, due: column.due, mathmaster: false, columns: [] };
+    row.mathmaster = row.mathmaster || column.source !== 'teams';
+    row.columns.push({ sectionRef: section.sectionRef, columnId: column.id });
+    rows.set(key, row);
+  }));
+  return [...rows.values()].map((row) => {
+    const chosen = row.columns.map(({ sectionRef, columnId }) => makeups?.[`${sectionRef}|${columnId}`] || null);
+    const ids = new Set(chosen.map((entry) => entry?.assignmentId || ''));
+    const first = chosen.find(Boolean) || null;
+    return { ...row, current: ids.size > 1 ? 'mixed' : (first ? { assignmentId: first.assignmentId, title: first.title } : null) };
+  });
+};
+
+/**
+ * The assignments a make-up can be: the class's own (assigned to it, not
+ * archived), by title. The server checks the same assignment list.
+ */
+export const teamsMakeupOptions = (assignments = [], classId = '') => {
+  const wanted = text(classId);
+  return (assignments || [])
+    .filter((assignment) => assignment?.id && !assignmentIsArchived(assignment) && (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds.map(text) : []).includes(wanted))
+    .map((assignment) => ({ id: text(assignment.id), title: text(assignment.title) || 'Untitled' }))
+    .sort((left, right) => left.title.localeCompare(right.title));
 };

@@ -54,6 +54,12 @@ import {
   parseTeamsGradebookCopy,
   serializeTeamsGradebookCopy,
   teamsSelectionState,
+  TEAMS_SEND_ONCE_MS,
+  activeTeamsSendOnce,
+  applyTeamsMakeupRequest,
+  normalizeTeamsMakeupRequest,
+  normalizeTeamsSendOnceRequest,
+  teamsMakeupState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
   ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION,
@@ -895,9 +901,32 @@ const handlers = {
   setTeamsSyncSelection: (data = {}) => {
     const cls = requireClassTeacher(data.classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    // "Send this one now", as the callable keeps it: the saved choice stays.
+    if (Object.prototype.hasOwnProperty.call(data, 'sendOnce')) {
+      const once = teamsSyncHarnessInput(() => normalizeTeamsSendOnceRequest(data, cls));
+      const now = Date.now();
+      const sendOnce = once ? { targetKey: once.targetKey, at: new Date(now).toISOString(), until: new Date(now + TEAMS_SEND_ONCE_MS).toISOString() } : null;
+      harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, sendOnce });
+      return { classId: cls, selection: teamsSelectionState(state.selection), sendOnce: activeTeamsSendOnce(sendOnce, now) };
+    }
     const selection = { ...teamsSyncHarnessInput(() => normalizeTeamsSelectionRequest(data, cls)), at: new Date().toISOString() };
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, selection });
     return { classId: cls, selection: teamsSelectionState(selection) };
+  },
+  setTeamsSyncMakeup: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    if (!(state.sections || []).length) throw rejection('failed-precondition', 'Link this class to its TEAMS section first.');
+    const asked = teamsSyncHarnessInput(() => normalizeTeamsMakeupRequest(data, { sections: state.sections }));
+    let title = '';
+    if (asked.assignmentId) {
+      const assignment = harnessStore.get(`assignments/${asked.assignmentId}`);
+      if (!assignment || !(assignment.assignedClassIds || []).includes(cls)) throw rejection('failed-precondition', 'That MathMaster assignment is not assigned to this class. Assign it first.');
+      title = String(assignment.title || '');
+    }
+    const makeups = teamsSyncHarnessInput(() => applyTeamsMakeupRequest(state.makeups, asked, { title, by: 'teacher', at: new Date().toISOString() }));
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, makeups });
+    return { classId: cls, makeups: teamsMakeupState(makeups) };
   },
   getTeamsSyncMirror: ({ classId } = {}) => {
     const cls = requireClassTeacher(classId);
@@ -905,6 +934,8 @@ const handlers = {
     return {
       classId: cls,
       selection: teamsSelectionState(state.selection),
+      sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
+      makeups: teamsMakeupState(state.makeups),
       sections: (state.sections || []).map(({ sectionRef }) => {
         const stored = state.mirror?.[sectionRef] || null;
         const copy = state.copies?.[sectionRef] || null;

@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror'];
+const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror', 'setTeamsSyncMakeup'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS sync callable checks the teacher of record before it touches a collection', () => {
@@ -112,4 +112,24 @@ test('the TEAMS sync collections are server-only in the rules', () => {
   for (const collection of ['teamsSyncClasses', 'teamsSyncTargets', 'teamsSyncLedger']) {
     assert.match(rules, new RegExp(`match /${collection}/\\{[A-Za-z]+\\} \\{ allow read, write: if false; \\}`), collection);
   }
+});
+
+test('a one-time send leaves the saved choice alone, and a step keeps it until its lesson is done', () => {
+  const source = body('setTeamsSyncSelection');
+  const once = source.slice(source.indexOf('if (request.data && Object.prototype.hasOwnProperty.call(request.data, "sendOnce"))'), source.indexOf('const selection = teamsSyncInput(module, () => module.normalizeTeamsSelectionRequest'));
+  assert.ok(once.length > 0, 'the send-once branch comes before the choice is read');
+  assert.match(once, /transaction\.update\(ref, \{ sendOnce: sendOnce \? teamsSyncPlain\(sendOnce\) : null \}\);/);
+  assert.doesNotMatch(once, /transaction\.(update|set)\(ref, \{[^}]*selection/, 'the saved choice is not written');
+  assert.match(once, /return \{ classId: authority\.classId, selection: module\.teamsSelectionState\(selection\), sendOnce: module\.activeTeamsSendOnce\(sendOnce, now\) \};/);
+  assert.match(once, /until: new Date\(now \+ module\.TEAMS_SEND_ONCE_MS\)\.toISOString\(\)/);
+  assert.match(body('teamsSyncStep'), /sendOnce: result\.classState\.sendOnce \|\| null,/);
+});
+
+test('a make-up must be one of the class\'s own assignments, read inside the transaction', () => {
+  const source = body('setTeamsSyncMakeup');
+  const inside = source.slice(source.indexOf('db.runTransaction(async (transaction) =>'));
+  assert.match(inside, /transaction\.get\(db\.collection\("assignments"\)\.doc\(asked\.assignmentId\)\)/);
+  assert.match(inside, /if \(!assignment \|\| !classIds\.includes\(authority\.classId\)\) \{\s*throw new HttpsError\("failed-precondition"/);
+  assert.match(inside, /transaction\.update\(ref, \{ makeups: teamsSyncPlain\(next\) \}\);/);
+  assert.match(body('getTeamsSyncMirror'), /makeups: module\.teamsMakeupState\(classState\.makeups\),/, 'returned without who set it');
 });
