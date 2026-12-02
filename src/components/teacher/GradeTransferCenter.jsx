@@ -44,6 +44,7 @@ import {
 } from '../../platform/gradeTransfer/gradeTransferHistory.js';
 import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPeriods.js';
 import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js';
+import { studentIdsBySis } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import TeamsSyncPanel from './TeamsSyncPanel.jsx';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import './teacherWorkspace.css';
@@ -304,6 +305,9 @@ export default function GradeTransferCenter({
   // ID 101410" rather than the bare id.
   const identityIndex = useMemo(() => studentIdentityIndexFor(students || []), [students]);
   const personLabel = (row) => transferStudentLabel(row, identityIndex);
+  // The TEAMS gradebook copy names its students by district ID only.
+  const studentIdBySis = useMemo(() => studentIdsBySis(projectedStudents, authoritativeSisStudentId), [projectedStudents]);
+  const studentIdForSis = useCallback((sis) => studentIdBySis.get(String(sis ?? '').trim()) || '', [studentIdBySis]);
 
   // District IDs more than one student carries: their rows are held back
   // (gradeTransferModel.js), so they are listed for repair here too.
@@ -657,7 +661,7 @@ export default function GradeTransferCenter({
     )}
 
     {syncClasses.length > 0 && (
-      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} labelFor={personLabel} ready={stateLoaded} />
+      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} labelFor={personLabel} studentIdFor={studentIdForSis} ready={stateLoaded} />
     )}
 
     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its

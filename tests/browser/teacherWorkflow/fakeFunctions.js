@@ -51,6 +51,8 @@ import {
   normalizeTeamsSelectionRequest,
   parseTeamsMirror,
   serializeTeamsMirror,
+  parseTeamsGradebookCopy,
+  serializeTeamsGradebookCopy,
   teamsSelectionState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
@@ -905,7 +907,11 @@ const handlers = {
       selection: teamsSelectionState(state.selection),
       sections: (state.sections || []).map(({ sectionRef }) => {
         const stored = state.mirror?.[sectionRef] || null;
-        return { sectionRef, readAt: stored?.readAt || null, preview: stored?.preview === true, tooLarge: false, mirror: stored ? parseTeamsMirror(stored.mirror) : null };
+        const copy = state.copies?.[sectionRef] || null;
+        return {
+          sectionRef, readAt: stored?.readAt || null, preview: stored?.preview === true, tooLarge: false, mirror: stored ? parseTeamsMirror(stored.mirror) : null,
+          copy: copy ? { readAt: copy.readAt, preview: copy.preview, tooLarge: !copy.copy, gradebook: parseTeamsGradebookCopy(copy.copy) } : null,
+        };
       }),
     };
   },
@@ -916,7 +922,11 @@ const handlers = {
       classState: state, targets: state.targets || [], ledger: state.ledger || {}, readbacks, outcomes, runnerId, now: Date.now(), dryRun: dryRun === true,
     }));
     // The gradebook mirror, as the callable keeps it: one per section.
-    const mirrorDocs = result.mirror ? { mirror: Object.fromEntries(Object.entries(result.mirror).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, mirror: serializeTeamsMirror(value) || '' }])) } : {};
+    const mirrorDocs = {
+      ...(result.mirror ? { mirror: Object.fromEntries(Object.entries(result.mirror).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, mirror: serializeTeamsMirror(value) || '' }])) } : {}),
+      // The whole-gradebook copy, one per section read, beside the mirror.
+      ...(result.copies ? { copies: { ...state.copies, ...Object.fromEntries(Object.entries(result.copies).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, copy: serializeTeamsGradebookCopy(value) || '' }])) } } : {}),
+    };
     if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
     // A preview keeps only what TEAMS showed, as the callable does.
     else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
