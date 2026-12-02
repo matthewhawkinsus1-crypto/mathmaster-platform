@@ -94,7 +94,7 @@ teacher chose lessons is synced for those only, by hand or on the timer.
 
 ## TEAMS attendance
 
-As TEAMS Sync 0.5.0 (`extensions/teams-sync/README.md`, "Attendance"): the same
+As TEAMS Sync 0.5.1 (`extensions/teams-sync/README.md`, "Attendance"): the same
 code, under the same lock as the syncs, so a timed sync and a read of
 attendance never overlap. The read after posting is off until one **Record**
 has worked in this extension.

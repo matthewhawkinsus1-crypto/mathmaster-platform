@@ -11,9 +11,12 @@
 
   const look = () => {
     const selected = document.querySelector('#selectedSection');
-    if (document.querySelector('#table2BodyTable') && selected) {
+    // A roster is the class as a list, or a seating chart (the View menu).
+    const view = norm(document.querySelector('#navCombo')?.value);
+    if (selected && (document.querySelector('#table2BodyTable') || (view && view !== 'listView'))) {
+      // Course, year, 1, term, campus, SECTION, day, period.
       const parts = norm(selected.value).split('^');
-      return { page: 'roster', sectionRef: parts.length >= 2 ? `${parts[0]}/${parts[parts.length - 1]}` : '' };
+      return { page: 'roster', sectionRef: parts.length === 8 ? `${parts[0]}/${parts[5]}` : '' };
     }
     const date = document.querySelector('#selectedAttendanceDateResults');
     const table = document.querySelector('#tableTable');
@@ -22,7 +25,8 @@
       sectionRef: `${norm(row.cells[5].innerText)}/${norm(row.cells[6].innerText)}`,
       posted: /check-grey/.test(row.cells[2].innerHTML),
     }));
-    return { page: 'list', dateKey: iso(date.value), rows };
+    // Whether TEAMS is showing every section, and whether a roster was just left with Cancel.
+    return { page: 'list', dateKey: iso(date.value), rows, all: location.pathname.endsWith('ViewAllAction.do'), cancelled: location.pathname.endsWith('CancelAction.do') };
   };
 
   const ask = async (message) => {

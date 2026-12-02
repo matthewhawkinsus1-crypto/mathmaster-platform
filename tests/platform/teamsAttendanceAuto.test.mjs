@@ -4,8 +4,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
-import { MAX_TRIES, afterRun, createAttendanceAuto, dayState, pendingSections, resultText, rosterOpened, skipSections } from '../../extensions/teams-sync/lib/attendanceAuto.js';
+import { MAX_TRIES, afterRun, createAttendanceAuto, dayState, pendingSections, resultText, rosterOpened, skipSections, unlistedSections } from '../../extensions/teams-sync/lib/attendanceAuto.js';
 import { TEAMS_LOCK, createTeamsLock, markReading } from '../../extensions/teams-sync/lib/teamsLock.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -46,6 +47,30 @@ test('"Not now" holds until the teacher opens that roster; a section that keeps 
   let notOpen = dayState(null, DAY);
   for (let i = 0; i < 5; i += 1) notOpen = afterRun(notOpen, [{ sectionRef: REF, status: 'failed', notStarted: true }], 1);
   assert.deepEqual(pending({ state: notOpen }), [REF], 'MathMaster not open is not the section failing');
+});
+
+const ADA = '15041/02';
+const WITH_ADA = { ...LINKS, [ADA]: 'ADA period' };
+const unlisted = (extra = {}) => unlistedSections({ state: rosterOpened(dayState(null, DAY), ADA), rows: ROWS, dateKey: DAY, todayKey: DAY, links: WITH_ADA, ...extra });
+
+test('an ADA period, not on the list after Post, is asked about once the teacher had its roster open', () => {
+  assert.deepEqual(unlisted(), [ADA]);
+  assert.deepEqual(unlisted({ state: dayState(null, DAY) }), [], 'never opened: nothing to read');
+  assert.deepEqual(unlisted({ cancelled: true }), [], 'left with Cancel: nothing was posted');
+  assert.deepEqual(unlisted({ all: true }), [], 'under View All the list itself says what is posted');
+  assert.deepEqual(unlisted({ links: LINKS }), [], 'not linked');
+  assert.deepEqual(unlisted({ rows: [...ROWS, { sectionRef: ADA, posted: false }] }), [], 'listed and not posted');
+  for (const dateKey of ['', '2026-12-01']) assert.deepEqual(unlisted({ dateKey }), [], 'only today');
+  assert.deepEqual(unlisted({ state: rosterOpened(dayState(null, '2026-12-01'), ADA) }), [], 'another day\'s state says nothing about today');
+  assert.deepEqual(unlisted({ state: skipSections(rosterOpened(dayState(null, DAY), ADA), [ADA]) }), []);
+  const opened = rosterOpened(dayState(null, DAY), ADA);
+  for (const status of ['notTaken', 'notListed']) assert.deepEqual(unlisted({ state: afterRun(opened, [{ sectionRef: ADA, status }], 1) }), [], `${status}: not asked again until it is opened again`);
+  assert.deepEqual(unlisted({ state: afterRun(opened, [recorded(ADA)], 1) }), []);
+  const failed = afterRun(opened, [{ sectionRef: ADA, status: 'failed' }], 1);
+  assert.deepEqual(unlisted({ state: failed }), [ADA]);
+  assert.deepEqual(unlisted({ state: afterRun(failed, [{ sectionRef: ADA, status: 'failed' }], 1) }), [], `${MAX_TRIES} tries`);
+  // A section the list shows is never this rule's to offer.
+  assert.deepEqual(unlisted({ state: rosterOpened(dayState(null, DAY), REF) }), []);
 });
 
 /* ------------------------------------------------------------ the background */
@@ -103,6 +128,21 @@ test('the list offers, the countdown starts it, and the next page says what was 
   assert.deepEqual(await b.page(), { action: 'none' }, 'said once, and not read again');
   await settle();
   assert.equal(b.locks.held.size, 0, 'TEAMS is let go');
+});
+
+test('after Post on an ADA period it is offered and read; after Cancel it is not', async () => {
+  const b = background({ local: { ...ON, attendanceLinks: WITH_ADA }, run: ({ refs }) => ({ results: refs.map((ref) => (ref === ADA ? { sectionRef: ADA, label: 'ADA period', status: 'notTaken' } : recorded(ref))), classes: [] }) });
+  const rows = [{ sectionRef: REF, posted: false }];
+  await b.page({ page: 'roster', sectionRef: ADA });
+  assert.deepEqual(await b.page({ rows, cancelled: true }), { action: 'none' });
+  assert.deepEqual(await b.start({ rows, cancelled: true }), { action: 'none' }, 'nor started by a message');
+  assert.deepEqual(await b.page({ rows, all: true }), { action: 'none' }, 'nor when the list shows every section and not this one');
+  assert.deepEqual(await b.page({ rows }), { action: 'offer', refs: [ADA], text: 'ADA period' });
+  const said = await b.start({ rows });
+  assert.deepEqual(b.runs, [{ tabId: 7, refs: [ADA], dateKey: DAY }]);
+  assert.deepEqual([said.text, said.bad], ['ADA period: not posted in TEAMS yet, so nothing was read.', false]);
+  await b.page({ rows });
+  assert.deepEqual(await b.page({ rows }), { action: 'none' }, 'not asked again until its roster is opened again');
 });
 
 test('a start reads what the list shows posted, never what the message asks for', async () => {
@@ -225,6 +265,47 @@ test('the banner says counts, never a student', () => {
 });
 
 /* ------------------------------------------------------------ the pages */
+
+// The watcher itself, on a page with these parts: what it tells the extension that page is.
+const watched = async ({ section = null, view = null, listTable = false, list = null, pathname = '/studattend/x.do' }) => {
+  const sent = [];
+  const cell = (innerText = '', innerHTML = innerText) => ({ innerText, innerHTML });
+  const parts = {
+    '#selectedSection': section === null ? null : { value: section },
+    '#navCombo': view === null ? null : { value: view },
+    '#table2BodyTable': listTable ? {} : null,
+    '#selectedAttendanceDateResults': list ? { value: '12-02-2026' } : null,
+    '#tableTable': list ? { rows: [{ cells: [] }, ...list.map(([ref, posted]) => ({ cells: Array.from({ length: 11 }, (_, i) => (i === 2 ? cell('', posted ? 'check-grey' : 'close-red') : cell(i === 5 ? ref.split('/')[0] : i === 6 ? ref.split('/')[1] : ''))) }))] } : null,
+  };
+  const context = {
+    chrome: { runtime: { sendMessage: async (message) => { sent.push(message); return { action: 'none' }; } } },
+    document: { readyState: 'complete', querySelector: (selector) => parts[selector] ?? null, getElementById: () => null, hidden: false, body: {} },
+    location: { pathname }, setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+  };
+  context.window = { addEventListener: () => {}, removeEventListener: () => {} };
+  runInNewContext(file('attendanceWatch.js'), context);
+  for (let i = 0; i < 4; i += 1) await settle();
+  return JSON.parse(JSON.stringify(sent.at(-1)));
+};
+
+test('the watcher knows the open class by its section, as a list or as a seating chart', async () => {
+  const list = { section: '15041^2027^1^S1^001^01^A^03', view: 'listView', listTable: true };
+  const roster = { from: 'attendanceWatch', type: 'page', page: 'roster' };
+  assert.deepEqual(await watched(list), { ...roster, sectionRef: '15041/01' }, 'the section, not the period');
+  assert.deepEqual(await watched({ ...list, section: '15000^2027^1^S1^001^09^B^07', view: '4144', listTable: false }), { ...roster, sectionRef: '15000/09' });
+  assert.deepEqual(await watched({ ...list, section: '15041^03' }), { ...roster, sectionRef: '' }, 'a value not shaped as TEAMS\'s names no class');
+  assert.equal((await watched({ ...list, listTable: false })).page, 'other', 'a list still loading is not a chart');
+  assert.equal((await watched({ view: '4144' })).page, 'other');
+});
+
+test('the watcher says whether every section is shown, and whether a roster was left with Cancel', async () => {
+  const on = async (name) => { const { page, dateKey, rows, all, cancelled } = await watched({ list: [['15000/02', true], ['15000/09', false]], pathname: `/studattend/${name}.do` }); assert.deepEqual([page, dateKey, rows], ['list', DAY, [{ sectionRef: '15000/02', posted: true }, { sectionRef: '15000/09', posted: false }]]); return [all, cancelled]; };
+  assert.deepEqual(await on('StudentAttendanceConfirmationOkAction'), [false, false], 'after Post');
+  assert.deepEqual(await on('EntryPointSectionAttendanceSearchResultsAction'), [false, false]);
+  assert.deepEqual(await on('SectionAttendanceSearchResultsViewAllAction'), [true, false]);
+  assert.deepEqual(await on('ClassRosterListCancelAction'), [false, true]);
+  assert.deepEqual(await on('ClassRosterSeatingChartCancelAction'), [false, true]);
+});
 
 test('the watcher presses nothing in TEAMS, reads no student, and runs only on its attendance pages', () => {
   const source = executableSource(file('attendanceWatch.js'));

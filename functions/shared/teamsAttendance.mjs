@@ -66,7 +66,10 @@ export const TEAMS_KIND_MARK = Object.freeze({
  * attendanceCodeOf). Read from the live TEAMS attendance screens on 2026-11-30
  * and confirmed by the teacher that day: UN is TEAMS's own "Unexcused
  * Absence"; "EXC UIL means the student was absent and gets an extension";
- * "Tardy means the student was in class", and TA is unexcused.
+ * "Tardy means the student was in class", and TA is unexcused. SU was seen on
+ * 2026-12-01: "SU is suspended so they get an extension". It is recorded as EXC
+ * and UIL are, so the extension never waits on the unexcused setting, and its
+ * label is the code alone: why a student was out is not MathMaster's to say.
  *
  * A code not here (an absence or a tardy with no reason among them) leaves the
  * student as MathMaster has them and is reported; it is never guessed at. A
@@ -76,6 +79,7 @@ export const DESOTO_TEAMS_ATTENDANCE_CODES = Object.freeze({
   'ABS-UN': Object.freeze({ kind: 'absentUnexcused', label: 'Unexcused absence' }),
   'ABS-EXC': Object.freeze({ kind: 'absentExcused', label: 'Excused absence' }),
   'ABS-UIL': Object.freeze({ kind: 'absentExcused', label: 'Absent for UIL' }),
+  'ABS-SU': Object.freeze({ kind: 'absentExcused', label: 'Absent, code SU' }),
   'TDY-TA': Object.freeze({ kind: 'tardy', label: 'Tardy' }),
 });
 

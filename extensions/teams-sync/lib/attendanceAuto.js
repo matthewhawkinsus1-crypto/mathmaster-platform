@@ -38,6 +38,18 @@ export const pendingSections = ({ state, rows = [], dateKey, todayKey, links = {
     .filter((ref) => (!state.read[ref] || state.dirty[ref]) && !state.skipped[ref] && (state.tries[ref] || 0) < MAX_TRIES);
 };
 
+/**
+ * An ADA period's section is not on the list TEAMS comes back to after Post, so
+ * the list cannot say it is posted. It is asked about once, after the teacher
+ * had its roster open and did not leave it with Cancel; the read presses View
+ * All, and records only one it finds posted.
+ */
+export const unlistedSections = ({ state, rows = [], dateKey, todayKey, links = {}, all = false, cancelled = false }) => {
+  if (all || cancelled || dateKey !== todayKey || state.dateKey !== todayKey) return [];
+  const listed = new Set(rows.map((row) => row.sectionRef));
+  return Object.keys(state.dirty).filter((ref) => links[ref] && !listed.has(ref) && !state.skipped[ref] && (state.tries[ref] || 0) < MAX_TRIES);
+};
+
 /** "Not now": not offered again until the teacher opens that roster. */
 export const skipSections = (state, refs) => ({ ...state, skipped: { ...state.skipped, ...Object.fromEntries(refs.map((ref) => [ref, true])) } });
 
@@ -49,6 +61,9 @@ export const afterRun = (state, results, at) => {
       next.read[line.sectionRef] = at;
       delete next.dirty[line.sectionRef];
       delete next.tries[line.sectionRef];
+    // Opened and not posted, or not today's: nothing to read until it is opened again.
+    } else if (line.status === 'notTaken' || line.status === 'notListed') {
+      delete next.dirty[line.sectionRef];
     // Nothing was opened (MathMaster not open, TEAMS signed out): not the
     // section's failure, so it is offered again the next time the list opens.
     } else if (!line.notStarted) {
@@ -65,6 +80,7 @@ const KIND_WORDS = { present: 'back', tardy: 'tardy', tardyExcused: 'excused tar
 
 /** What the banner says afterwards: counts only, never a student. */
 export const resultText = (results = []) => results.map((line) => {
+  if (line.status === 'notTaken') return `${line.label}: not posted in TEAMS yet, so nothing was read.`;
   if (line.status !== 'recorded') return `${line.label}: not read. ${line.error || 'Use Preview attendance in the extension.'}`;
   const kinds = Object.entries(line.result?.kinds || {}).map(([kind, n]) => `${n} ${KIND_WORDS[kind] || kind}`);
   const tardies = (line.result?.tardiesNew || 0) + (line.result?.tardiesRestored || 0);
@@ -104,6 +120,10 @@ export const createAttendanceAuto = ({ local, session, lock, run, now = () => Da
 
   // Two messages can arrive before either has stored anything.
   let starting = false;
+  const due = async (message) => {
+    const asked = { state: await load(), rows: message.rows, dateKey: message.dateKey, todayKey: today(), links: (await local.get('attendanceLinks')) || {} };
+    return [...pendingSections(asked), ...unlistedSections({ ...asked, all: message.all === true, cancelled: message.cancelled === true })];
+  };
   const start = async (tabId, refs) => {
     const links = (await local.get('attendanceLinks')) || {};
     const release = await lock.take();
@@ -126,7 +146,7 @@ export const createAttendanceAuto = ({ local, session, lock, run, now = () => Da
       results = refs.map((sectionRef) => ({ sectionRef, label: links[sectionRef] || sectionRef, status: 'failed', notStarted: true, error: String(error?.message || error) }));
     }
     await save(afterRun(await load(), results, now()));
-    const notice = { tabId, text: resultText(results), bad: results.some((line) => line.status !== 'recorded' || line.result?.failed > 0) };
+    const notice = { tabId, text: resultText(results), bad: results.some((line) => !['recorded', 'notTaken'].includes(line.status) || line.result?.failed > 0) };
     // For the page TEAMS is on by now. A read that opened nothing is still on the
     // page that asked, which is told below.
     if (!results.some((line) => line.notStarted)) await session.set('attendanceNotice', notice);
@@ -150,9 +170,8 @@ export const createAttendanceAuto = ({ local, session, lock, run, now = () => Da
         if (busy || starting) return { action: 'none' };
         starting = true;
         try {
-          const state = await load();
           // Checked again here: the page's list is what is offered, never what the message claims.
-          const refs = pendingSections({ state, rows: message.rows, dateKey: message.dateKey, todayKey: today(), links: (await local.get('attendanceLinks')) || {} });
+          const refs = await due(message);
           return refs.length ? await start(tabId, refs) : { action: 'none' };
         } finally {
           starting = false;
@@ -174,7 +193,7 @@ export const createAttendanceAuto = ({ local, session, lock, run, now = () => Da
         return { action: 'notice', text: notice.text, bad: notice.bad };
       }
       const links = (await local.get('attendanceLinks')) || {};
-      const refs = pendingSections({ state: await load(), rows: message.rows, dateKey: message.dateKey, todayKey: today(), links });
+      const refs = await due(message);
       return refs.length ? { action: 'offer', refs, text: refs.map((ref) => links[ref]).join(', ') } : { action: 'none' };
     },
   };
