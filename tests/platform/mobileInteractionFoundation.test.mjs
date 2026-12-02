@@ -45,6 +45,14 @@ test('literal-equation keypad symbols come from the equation instead of a global
   assert.deepEqual(extractEquationSymbols('F = (9/5)*C + 32'), ['F', 'C']);
 });
 
+test('keypad symbols leave function names out: abs, cbrt and nthRoot are not variables', () => {
+  assert.deepEqual(extractEquationSymbols('2 nthRoot(3x + 1, 3) - 4 = 2'), ['x']);
+  assert.deepEqual(extractEquationSymbols('abs(x + 1) < 4'), ['x']);
+  assert.deepEqual(extractEquationSymbols('cbrt(2t - 5) = 3', 't'), ['t']);
+  // The inequality graphing rewrite needs both letters.
+  assert.deepEqual(extractEquationSymbols('4x - y < 20', 'y'), ['x', 'y']);
+});
+
 test('tap placement preserves mathematical position choices', () => {
   const rect = { left: 100, width: 200 };
   assert.equal(semanticPlacementFromTap({ operation: 'divide', clientX: 120, expressionRect: rect }), 'below');
