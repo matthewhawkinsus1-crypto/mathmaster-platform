@@ -56,7 +56,7 @@ test('padding moves the figure, not the button, and the button\'s bottom edge is
   assert.match(control, /position: 'absolute',\s*top: 8,\s*right: 8,/);
   assert.match(control, /minHeight: 44,/, 'its 44 px target');
   // Measured wherever there is a button, a question's or a figure's own: nothing in the effect asks which.
-  const effect = region(figure, 'const publishSpace = () => {', '}, [enlarged]);', 'the opener measurement');
+  const effect = region(figure, 'const publishSpace = () => {', '}, [enlarged, openerHidden]);', 'the opener measurement');
   assert.match(effect, /'--mm-work-view-opener-bottom', stacked \? '0px' :/);
   assert.match(figure, /const surface = opener\?\.parentElement;\n\s*if \(enlarged \|\| !opener \|\| !surface\) return undefined;/);
   // At the sizes the sweep measured, the stimulus plane's figure shares the button's row (so the lane applies):

@@ -573,7 +573,9 @@ export default function EnlargeableFigure({
       surface.style.removeProperty('--mm-work-view-opener-space');
       surface.style.removeProperty('--mm-work-view-opener-bottom');
     };
-  }, [enlarged]);
+    // Again when the opener comes or goes with the screen's width (a phone turned on its side draws one):
+    // the button drawn then is a new one, and must be measured and watched like the first.
+  }, [enlarged, openerHidden]);
 
   // Where the shell's own chrome goes, for descendants that place theirs
   // around it (workViewPresentation.js). Presentation only.
