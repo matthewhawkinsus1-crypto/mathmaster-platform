@@ -813,7 +813,7 @@ const feedbackLadder = async () => {
     const page = await open('practice', 'feedback-ladder');
     await page.locator('[data-hint-control]').click();
     await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click();
-    const player = page.locator('.mathmaster-hint-panel [data-worked-example-player]').first();
+    const player = page.locator('[data-example-dialog] [data-worked-example-player]').first();
     await player.waitFor();
     check(await player.locator('[data-spot-the-mistake]').count() === 0, 'practice feedback-ladder: Spot the mistake waits for the last slide');
     const count = Number(await player.getAttribute('data-example-slide-count'));

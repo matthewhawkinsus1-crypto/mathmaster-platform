@@ -35,6 +35,8 @@ import { focusAfterYourTurn } from './platform/supports/workedExample/yourTurnFo
 import { spotTheMistakeFor } from './platform/supports/workedExample/spotTheMistake.js';
 import { SR_ONLY_STYLE } from './ui/srOnly.js';
 import PracticeLikeThis from './platform/supports/workedExample/PracticeLikeThis.jsx';
+import ExampleDialog from './platform/supports/workedExample/ExampleDialog.jsx';
+import SupportSheet from './platform/supports/SupportSheet.jsx';
 import { chosenOptionReasons, oneTryNotice } from './platform/supports/feedback/oneTryChoice.js';
 import { focusOnText, missOutcomeText, sameAnswerAgainText, submitActionLabel, submitTryCost, triesLeftText } from './platform/student/submitCost.js';
 import { LANGUAGE_TOOLS, START_OVER, START_QUESTION_OVER, STARTING_OVER } from './platform/student/studentWords.js';
@@ -58,6 +60,8 @@ import { isReplacementNotQueued, isSubmissionNotQueued } from './platform/studen
 import { parseFamilyGenerationKey } from './problemGenerator';
 import { clearDraftSaveProblemsForFamily } from './platform/persistence/draftSaveHealth.js';
 import GuidedClassworkCoach from './GuidedClassworkCoach';
+import { resolveGuidedNotes } from './guidedNotes';
+import useLocalDraftState from './useLocalDraftState';
 import RelationshipModel from './RelationshipModel';
 import WorkflowRunner from './platform/workflow/WorkflowRunner';
 import { readComposedQuestion } from './platform/workflow/questionWorkflow';
@@ -99,6 +103,13 @@ import Dialog from './ui/Dialog.jsx';
 // floating calculator (2147483400): at 12000 it opened BEHIND Work View and
 // took focus there, invisible (review of #463).
 const UNCHANGED_CONFIRM_Z_INDEX = 2147483450;
+// The Notes pop-up's words (the work bar's Notes button, SupportSheet).
+const NOTES_BUTTON_LABEL = 'Notes';
+const NOTES_BUTTON_TITLE = 'Open the notes for this lesson';
+const NOTES_NUDGE_TEXT = 'New skill: open these and write them down first';
+const NOTES_SHEET_TITLE = 'Notes for this lesson';
+const NOTES_WRITE_DOWN_TEXT = 'Write these in your own notes, then keep them next to you while you work.';
+const NOTES_DONE_LABEL = 'I wrote it down';
 // The element in the results region that carries a submit's result (RUN-1).
 const ATTEMPT_RESULT_FOCUS = Object.freeze({ [ATTEMPT_RESULT_FOCUS_ATTRIBUTE]: '' });
 // Read by a screen reader, not shown.
@@ -401,6 +412,8 @@ function QuestionEngineBody({
   // for it; every other host (a teacher's preview or review, Path, Live
   // Challenge, Recovery) draws every part at once, as before.
   partByPart = false,
+  // The teacher's View as Student: the screen is drawn as the student's own.
+  viewAsStudent = false,
   // Supplied by the QuestionEngine wrapper: prepare this question again from
   // scratch (a remount). Offered only for a failure a retry can clear.
   onResolutionRetry = null,
@@ -990,8 +1003,10 @@ function QuestionEngineBody({
     assignmentLocked,
   });
   // A teacher's lesson or test preview: tools may show the teacher policy copy
-  // a student never reads (pass 3, Q-12).
-  const teacherPolicyView = executionScope === 'teacherPreview' || executionScope === 'teacherRepairPreview';
+  // a student never reads (pass 3, Q-12). Not in View as Student
+  // (`viewAsStudent`): that preview is the student's screen, and no teacher
+  // badge or sentence is drawn into it.
+  const teacherPolicyView = (executionScope === 'teacherPreview' && viewAsStudent !== true) || executionScope === 'teacherRepairPreview';
   const supplementResetKey = `${generationKey}|${record.variantIndex}|reset-${questionResetVersion}`;
   const sameIncorrectResponse =
     record.status === 'attempted' &&
@@ -2165,24 +2180,24 @@ function QuestionEngineBody({
     placeHintPanel(place);
     setHintPanelOpen(true);
   };
-  // Offered from the Hint panel, and after a miss beside "Show a hint" (HELP-9):
-  // the example lives in the panel, so the panel opens with it.
-  const openSimilarExample = (place) => {
+  // Offered from the Hint panel, and after a miss beside "Show a hint" (HELP-9).
+  // The example plays in a pop-up of its own (ExampleDialog.jsx), which takes
+  // focus: the panel and the page under it stay as they are.
+  const openSimilarExample = () => {
     if (!similarExample) return;
-    requestHintFocus('example', place);
     setExampleOpenedByItself(false);
     setSimilarOpen(true);
     setWorkedExampleUsed(true);
-    placeHintPanel(place);
-    setHintPanelOpen(true);
   };
   // CLASSWORK OPENS IT BEFORE THE FIRST QUESTION ON A NEW SKILL, once: a
   // question the student has been shown or has opened an example on, tried or
   // closed never opens one again (exampleOpensByItself). Nobody asked for
   // this one, so it is recorded apart (workedExampleShown) and the attempt
   // that follows stays independent: only an example the student asks for, or
-  // opens again, is workedExampleUsed. Focus stays where the question put it,
-  // and a screen reader is told it opened; "Your turn" brings focus to the work.
+  // opens again, is workedExampleUsed. It opens as a pop-up over the question
+  // (owner decision 2026-12-02): the page under it holds the question alone.
+  // Its close button is "Skip to my question"; that, "Your turn" and Escape
+  // all bring focus to the student's own work.
   const [exampleOpenedByItself, setExampleOpenedByItself] = useState(false);
   const [exampleAnnouncement, setExampleAnnouncement] = useState('');
   const exampleOpensNow = exampleOpensByItself({
@@ -2202,8 +2217,6 @@ function QuestionEngineBody({
     setSimilarOpen(true);
     setWorkedExampleShown(true);
     setExampleAnnouncement(EXAMPLE_OPENED_ANNOUNCEMENT);
-    setHintPanelPlace('top');
-    setHintPanelOpen(true);
   }, [exampleOpensNow]);
   // The second Classwork question on a skill is shown a FADED example: its
   // first moves only, the rest left to the student (fadedExample). One the
@@ -2266,6 +2279,7 @@ function QuestionEngineBody({
     ? { language: languageTools.language }
     : null;
   const reportSupportedTextUse = (supportId, eventType, details = null) => reportSupportEvidence(supportId, eventType, details);
+  const [noBuiltInCards, setNoBuiltInCards] = useState(false);
   const referenceCards = pinnedCards.length ? (
     <div className="mathmaster-top-panel-row" data-reference-cards-row="">
       <Suspense fallback={null}>
@@ -2278,6 +2292,7 @@ function QuestionEngineBody({
             translation={supportedTextTranslation}
             onSupportEvidence={reportSupportedTextUse}
             onShown={() => setReferenceCardShown(true)}
+            onNone={() => setNoBuiltInCards(true)}
           />
         </QuestionSupplementBoundary>
       </Suspense>
@@ -2292,12 +2307,6 @@ function QuestionEngineBody({
       similar={shownExample}
       similarOpen={similarOpen}
       onOpenSimilar={openSimilarExample}
-      onYourTurn={exampleYourTurn}
-      similarOpenedByItself={exampleOpenedByItself}
-      whyThisStep={exampleRule.whyThisStep}
-      spotTheMistake={shownExample?.faded === true ? null : spotTheMistake}
-      onSpotTheMistake={() => setSpotTheMistakeUsed(true)}
-      exampleFailure={exampleFailure}
       askTeacher={askTeacher}
       readAloud={supportedTextReadAloud}
       translation={supportedTextTranslation}
@@ -2888,6 +2897,7 @@ function QuestionEngineBody({
     && (guidedMode || supportPresentation.visualChunking);
   // Guided Notes reads the question and its own saved step outside the
   // module's boundary: if it cannot render, the question goes on without it.
+  // Drawn in the Notes pop-up only (notesOpen, below).
   const guidedCoach = (
     <QuestionSupplementBoundary stage="guided-notes" context={failureContext} draftKey={draftKey} resetKey={supplementResetKey}>
       <GuidedClassworkCoach
@@ -2904,6 +2914,28 @@ function QuestionEngineBody({
       />
     </QuestionSupplementBoundary>
   );
+  /*
+   * NOTES (owner decision 2026-12-02). One button on the work bar opens the
+   * lesson's reference cards and this question's Guided Notes in a pop-up
+   * (SupportSheet), with a line asking the student to write them down and
+   * keep them handy. Neither is drawn in the page any more: students met a
+   * card, a notes bar, the hint panel and an example before the answer box.
+   * On the first question on a new skill the button carries a mark until the
+   * notes have been opened once (kept with the question's draft).
+   */
+  const guidedNotesAvailable = useMemo(
+    () => guidedCoachEnabled && resolveGuidedNotes(processedQuestion, { mode: guidedNotesMode }).length > 0,
+    [guidedCoachEnabled, processedQuestion, guidedNotesMode],
+  );
+  // What a card says loads with the card, so a lesson whose cards name no
+  // built-in card is only known once the Notes have been opened (ReferenceCards
+  // onNone): the button then goes, unless there are Guided Notes to show.
+  const notesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [notesSeen, setNotesSeen] = useLocalDraftState(draftKey ? `${draftKey}:notes-seen` : null, false);
+  const notesNudge = notesAvailable && !notesSeen && !locked && workedExampleContext?.newSkill === true && record.totalAttempts === 0;
+  const openNotes = () => { setNotesOpen(true); setNotesSeen(true); };
+  const closeNotes = () => setNotesOpen(false);
   // ONE VERB, AND WHAT IT COSTS (RUN-4, D9). "Submit" always spends a try and
   // says how many: "Submit — uses 1 of 3 tries", "Submit — last try", "Submit
   // — your only try" (submitCost.js). It replaces "Submit Answer", "Submit
@@ -2951,11 +2983,11 @@ function QuestionEngineBody({
       title: calculatorPolicy?.available ? `Open the ${calculatorName.toLowerCase()}` : calculatorUnavailableReason,
       unavailable: !calculatorPolicy?.available,
     },
-    // Work View's Help drawer carries the same Hint panel as the work bar,
-    // with Guided Notes under it where they are on.
-    help: guidedCoachEnabled || helpControlAvailable ? {
+    // Work View's Help drawer carries the same Hint panel as the work bar.
+    // Guided Notes are in the Notes pop-up, which the rail opens too.
+    help: helpControlAvailable ? {
       label: hintState.allowed ? 'Hints' : 'Help',
-      content: <>{hintPanel}{guidedCoachEnabled ? guidedCoach : null}</>,
+      content: hintPanel,
     } : null,
     submit: !locked && shouldShowSubmit ? {
       label: submitLabel,
@@ -3052,6 +3084,23 @@ function QuestionEngineBody({
           style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: referenceSheetOpen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
         >
           <span aria-hidden="true">📐</span><span className="mathmaster-action-label"> {referenceSheet.buttonLabel || 'Reference sheet'}</span>
+        </button>
+      ) : null}
+      {notesAvailable ? (
+        <button
+          type="button"
+          className="mathmaster-work-bar-tool"
+          data-notes-control=""
+          data-notes-nudge={notesNudge ? '' : undefined}
+          aria-haspopup="dialog"
+          aria-expanded={notesOpen}
+          aria-label={notesNudge ? `${NOTES_BUTTON_LABEL}. ${NOTES_NUDGE_TEXT}` : NOTES_BUTTON_LABEL}
+          title={notesNudge ? NOTES_NUDGE_TEXT : NOTES_BUTTON_TITLE}
+          onClick={openNotes}
+          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+        >
+          <span aria-hidden="true">📓</span><span className="mathmaster-action-label"> {NOTES_BUTTON_LABEL}</span>
+          {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
         </button>
       ) : null}
       {helpControlAvailable && (
@@ -3701,6 +3750,8 @@ function QuestionEngineBody({
           { ...workspaceActions.reset, onAction:workspaceActions.reset.onClick },
           { ...workspaceActions.scratchpad, onAction:workspaceActions.scratchpad.onClick },
           ...(workspaceActions.calculator ? [{ ...workspaceActions.calculator, onAction:workspaceActions.calculator.onClick }] : []),
+          // The Notes pop-up opens over Work View too, so an enlarged tool keeps the lesson's cards.
+          ...(notesAvailable ? [{ id: 'notes', label: `📓 ${NOTES_BUTTON_LABEL}`, onAction: openNotes, disabled: false, title: NOTES_BUTTON_TITLE }] : []),
         ],
       }}>
       <EnlargeableFigure
@@ -3759,13 +3810,13 @@ function QuestionEngineBody({
             </div>
           </div>
         )}
-        {!solverWorkspaceActive && guidedCoach}
+        {/* The reference cards and Guided Notes are not drawn here: they open
+            from the work bar's Notes button, in a pop-up (notesOpen). */}
         {/* Inside the work area, not after the question container: on a
             phone that container is a fixed full-height box and anything after
             it is clipped (see the Next-question note in the action bar). */}
-        {/* Each in a row of its own, which keeps the Enlarge button clear when
+        {/* In a row of its own, which keeps the Enlarge button clear when
             it starts the work (WorkViewShell.css, student pass 3 HELP-21). */}
-        {referenceCards}
         {hintPanelOpen && hintPanelPlace === 'top' && hintPanel ? (
           <div className="mathmaster-top-panel-row">
             <div ref={hintPanelRef} className="mathmaster-hint-panel" style={{ padding: '14px 16px', borderRadius: 12, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', boxShadow: '0 4px 14px rgba(26,115,232,0.10)' }}>
@@ -3996,6 +4047,40 @@ function QuestionEngineBody({
         <Suspense fallback={null}>
           <AssignmentReferenceSheet sheet={referenceSheet} open={referenceSheetOpen} onOpenChange={setReferenceSheetOpen} roomRef={questionEngineRef} />
         </Suspense>
+      ) : null}
+
+      {/* THE WORKED EXAMPLE, IN A POP-UP OVER THE QUESTION (ExampleDialog.jsx).
+          Only where the section offers one and the question is still open. */}
+      {similarOpen && shownExample && helpControlAvailable ? (
+        <ExampleDialog
+          example={shownExample}
+          openedByItself={exampleOpenedByItself}
+          onDone={exampleYourTurn}
+          whyThisStep={exampleRule.whyThisStep}
+          spotTheMistake={shownExample?.faded === true ? null : spotTheMistake}
+          onSpotTheMistake={() => setSpotTheMistakeUsed(true)}
+          failure={exampleFailure}
+          readAloud={supportedTextReadAloud}
+          translation={supportedTextTranslation}
+          onSupportEvidence={reportSupportedTextUse}
+        />
+      ) : null}
+
+      {/* THE STUDENT'S NOTES, IN A POP-UP (owner decision 2026-12-02): the
+          lesson's reference cards and Guided Notes, which used to sit in the
+          page above the work. */}
+      {notesOpen && notesAvailable ? (
+        <SupportSheet
+          title={NOTES_SHEET_TITLE}
+          tone="notes"
+          onClose={closeNotes}
+          data-notes-sheet=""
+          footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{NOTES_DONE_LABEL}</button>}
+        >
+          <p data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{NOTES_WRITE_DOWN_TEXT}</p>
+          {referenceCards}
+          {guidedNotesAvailable ? guidedCoach : null}
+        </SupportSheet>
       ) : null}
 
       {unchangedConfirmOpen && (

@@ -73,13 +73,18 @@ test('V5 compiler preserves authored referenceInfo', () => {
   assert.equal(compiled.package.sections[0].questions[0].referenceInfo.statements[0], 'Tickets cost $5 each.');
 });
 
-test('QuestionEngine keeps reference facts with Your Task and Guided Notes inside the work area', async () => {
+test('QuestionEngine keeps reference facts with Your Task, and Guided Notes in the Notes pop-up', async () => {
   const engine = await read('src/QuestionEngine.jsx');
   const viewport = await read('src/components/student/MobileViewportContainer.jsx');
   const referenceIndex = engine.indexOf('<ReferenceInfoCard referenceInfo={referenceInfo} />');
   const workspaceIndex = engine.indexOf('className="mathmaster-question-tool-workspace"');
   const guidedDeclarationIndex = engine.indexOf('const guidedCoach = (');
-  const guidedIndex = engine.indexOf('{!solverWorkspaceActive && guidedCoach}', workspaceIndex);
+  // Guided Notes left the page on 2026-12-02 (students met too much before the answer box): they are drawn
+  // in the Notes pop-up, which the work bar's Notes button opens, and nowhere in the work area.
+  const notesSheetIndex = engine.indexOf('data-notes-sheet=""');
+  const guidedIndex = engine.indexOf('{guidedNotesAvailable ? guidedCoach : null}', notesSheetIndex);
+  assert.ok(notesSheetIndex > workspaceIndex);
+  assert.equal((engine.match(/\{[^{}]*\bguidedCoach\b[^{}]*\}/g) || []).length, 1, 'drawn in one place');
   assert.ok(referenceIndex > 0);
   assert.ok(workspaceIndex > referenceIndex);
   assert.ok(guidedDeclarationIndex > 0);
@@ -101,8 +106,16 @@ test('desktop assignments keep Your Task as the persistent prompt instead of dup
   assert.match(css, /top:\s*var\(--mm-sticky-task-top\)/);
 });
 
-test('Guided Notes are collapsed by default and offered as optional help', async () => {
+test('Guided Notes are optional help: off the page until the student opens Notes', async () => {
+  // Folded by default until 2026-12-02; now not in the page at all. The note is whole where it is shown,
+  // and the Notes button is offered only where there is something to show.
   const coach = await read('src/GuidedClassworkCoach.jsx');
-  assert.match(coach, /guided-collapsed` : null, true/);
-  assert.match(coach, /Need help\? Guided Notes/);
+  assert.doesNotMatch(coach, /guided-collapsed|aria-expanded/);
+  assert.match(coach, /Guided Notes · Step/);
+  const engine = await read('src/QuestionEngine.jsx');
+  assert.match(engine, /const \[notesOpen, setNotesOpen\] = useState\(false\);/, 'closed until asked for');
+  // Something to show: a card of the lesson's (unless none of them has a built-in card), or a note for this question.
+  assert.match(engine, /const notesAvailable = \(pinnedCards\.length > 0 && !noBuiltInCards\) \|\| guidedNotesAvailable;/);
+  assert.match(engine, /\{notesOpen && notesAvailable \? \(\s*<SupportSheet/);
+  assert.match(engine, /\{notesAvailable \? \(\s*<button[\s\S]{0,200}data-notes-control=""[\s\S]{0,600}onClick=\{openNotes\}/);
 });

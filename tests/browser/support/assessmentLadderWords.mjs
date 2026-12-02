@@ -84,7 +84,7 @@ export const LADDER_WORDS = Object.freeze(['LEAKCHECK', 'A hint is ready', 'Show
  * page's document, drawn or hidden.
  */
 export const EXAMPLE_CONTROL_SELECTORS = Object.freeze([
-  '[data-similar-example]', '[data-worked-example-player]', '[data-similar-offer]', '[data-example-opened-by-itself]', '[data-example-next]', '[data-example-your-turn]',
+  '[data-example-dialog]', '[data-similar-example]', '[data-worked-example-player]', '[data-similar-offer]', '[data-example-opened-by-itself]', '[data-example-next]', '[data-example-your-turn]',
   '[data-example-announcement]', '[data-example-whole]',
   // WE-C: a replayed move's board, and a faded example.
   '[data-example-board]', '[data-example-board-line]', '[data-example-faded]', '[data-example-show-how]', '[data-example-plane]',
@@ -98,6 +98,8 @@ export const EXAMPLE_CONTROL_SELECTORS = Object.freeze([
  * may be in a DOL, quiz or test page's document, drawn or hidden.
  */
 export const REFERENCE_CARD_SELECTORS = Object.freeze([
+  // The Notes pop-up the cards open in (2026-12-02), drawn or not.
+  '[data-notes-sheet]', '[data-notes-lead]', '[data-notes-done]',
   '[data-reference-cards-row]', '[data-reference-cards]', '[data-reference-card]', '[data-reference-card-skill]', '[data-reference-card-note]', '[data-reference-card-name]',
   '[data-reference-card-title]', '[data-reference-card-formulas]', '[data-reference-card-formula]', '[data-reference-card-conditions]', '[data-reference-card-condition]', '[data-reference-card-parts]', '[data-reference-card-part]',
 ]);

@@ -73,7 +73,7 @@ const stepOf = (step) => (step && typeof step === 'object' && !Array.isArray(ste
   : { show: typeof step === 'string' ? step.trim() : '', why: '' });
 
 /** Said to a screen reader when Classwork opens an example by itself. */
-export const EXAMPLE_OPENED_ANNOUNCEMENT = 'A worked example opened above your question: a problem like yours, one step at a time. Your answer box is still where you are.';
+export const EXAMPLE_OPENED_ANNOUNCEMENT = 'A worked example opened over your question: a problem like yours, one step at a time. Skip to my question closes it.';
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 const lower = (value) => text(value).toLowerCase();

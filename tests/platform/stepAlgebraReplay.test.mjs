@@ -457,7 +457,7 @@ test('QuestionEngine fades only the example it opened by itself on the faded tur
   const opens = region(engine, 'const exampleOpensNow = exampleOpensByItself({', '});', 'when it opens by itself');
   assert.match(opens, /fadeTurn: workedExampleContext\?\.fadeTurn === true,/);
   // Asking for the example clears "opened by itself", so the whole example plays and is recorded as asked for.
-  const asked = region(engine, 'const openSimilarExample = (place) => {', '};', 'opening on request');
+  const asked = region(engine, 'const openSimilarExample = () => {', '};', 'opening on request');
   assert.match(asked, /setExampleOpenedByItself\(false\);/);
   assert.match(asked, /setWorkedExampleUsed\(true\);/);
   assert.match(region(engine, 'const similarExample = useMemo(', ');', 'the example'), /coveringExample: workedExampleContext\?\.coveringExample,/);

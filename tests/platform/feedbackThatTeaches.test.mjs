@@ -486,7 +486,7 @@ test('5. what counts as help: a hint, a worked example, a problem-specific back-
   const reveal = region(engine, 'const revealNextHint = (place) => {', '};', 'revealing a hint');
   assert.match(reveal, /recordHintUse\(\);/, 'every hint revealed is recorded');
   assert.match(engine, /const recordHintUse = \(\) => setHintUsed\(true\);/);
-  const similar = region(engine, 'const openSimilarExample = (place) => {', '};', 'opening a worked example');
+  const similar = region(engine, 'const openSimilarExample = () => {', '};', 'opening a worked example');
   assert.match(similar, /setWorkedExampleUsed\(true\);/);
 });
 
@@ -605,7 +605,9 @@ test('6. "Ask my teacher" adds a time and a question position to the student\'s 
   // (Drawn by the workspace view, which App hands the hand's setter.)
   const engineHandlers = region(workspace, '{...stableCallbacks({', '})}', "QuestionEngine's handlers");
   assert.ok(appFactorySeam('createAssignmentWorkspaceView').parameters.includes('setHelpRequest'), 'App hands the workspace view the setter of the one hand');
-  assert.match(engineHandlers, /\n\s*onAskTeacher: preview \|\| lifecycle\.isPracticeOnly \|\| user\?\.role !== 'student'\s*\? null\s*: \(requested\) => setHelpRequest\(nextHelpRequest\(\{ requested, assignmentId: activeAssignmentId, questionIndex: currentQuestionIndex \}\)\),\n/);
+  // A teacher's View as Student shows the button too (2026-12-02): there the hand is that screen's own state, for no
+  // student (useAskMyTeacher's studentId is null, so nothing is stored), and presence above is a student's alone.
+  assert.match(engineHandlers, /\n\s*onAskTeacher: \(!preview && \(lifecycle\.isPracticeOnly \|\| user\?\.role !== 'student'\)\)\s*\? null\s*: \(requested\) => setHelpRequest\(nextHelpRequest\(\{ requested, assignmentId: activeAssignmentId, questionIndex: currentQuestionIndex \}\)\),\n/);
   // Published only after the stale document is deleted (a write before it
   // would be deleted and archived as a session of its own).
   const start = region(app, 'const startPresence = async () => {', '};', 'starting presence');

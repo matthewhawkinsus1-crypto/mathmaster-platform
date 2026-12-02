@@ -75,7 +75,7 @@ const open = async (device, file, question = '', extra = '') => {
 };
 
 // The player on screen: the one in the work, not the copy Work View keeps in its closed Help drawer.
-const playerOf = (page) => page.locator('.mathmaster-hint-panel [data-worked-example-player]');
+const playerOf = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
 
 // What reaches past the right edge without being inside a sideways scroller or a clipping box of its own.
 const sideways = (page) => page.evaluate(() => {

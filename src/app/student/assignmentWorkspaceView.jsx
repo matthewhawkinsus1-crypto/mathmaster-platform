@@ -13,7 +13,7 @@ import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, reso
 import { buildQuestionDraftKey } from '../../questionDraftStorage';
 import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
 import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
-import { questionFor } from '../../platform/supports/askTeacher.js';
+import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
 import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
@@ -563,9 +563,10 @@ export function createAssignmentWorkspaceView(
         })
         : null,
     });
-    const askTeacherContext = renderMemo('askTeacherContext', [askMyTeacher.mode, askMyTeacher.acknowledgement, askTeacherQuestion, onSendQuestion], () => ({
-      mode: askMyTeacher.mode,
-      acknowledgement: askMyTeacher.acknowledgement,
+    const askTeacherContext = renderMemo('askTeacherContext', [preview, askMyTeacher.mode, askMyTeacher.acknowledgement, askTeacherQuestion, onSendQuestion], () => ({
+      // A preview shows the hand a student raises in class.
+      mode: preview ? ASK_MODE.HAND : askMyTeacher.mode,
+      acknowledgement: preview ? null : askMyTeacher.acknowledgement,
       question: askTeacherQuestion,
       onSendQuestion,
     }));
@@ -1251,7 +1252,8 @@ export function createAssignmentWorkspaceView(
           />
           <main ref={assignmentQuestionStageRef} className="mathmaster-question-stage" style={{ background: 'var(--mm-surface)', borderRadius: '12px', padding: '10px', minHeight: '500px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             {questions[currentQuestionIndex]?.instructionalPhase
-              && (preview || assignment.showInstructionalPhaseLabelsToStudents === true)
+              // Only where students are shown it: View as Student shows what they see.
+              && assignment.showInstructionalPhaseLabelsToStudents === true
               && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
             {/* "Ask my teacher" answers, on any question of this assignment —
                 one closed since it was asked keeps its answer here. */}
@@ -1293,7 +1295,11 @@ export function createAssignmentWorkspaceView(
                     };
                     void import('../../platform/signals/attemptSignalWriter.js').then((writer) => writer.recordAttemptSignal(signal), () => {});
                   },
-                onAskTeacher: preview || lifecycle.isPracticeOnly || user?.role !== 'student'
+                // View as Student shows the student's "Ask my teacher" too. A
+                // teacher's press goes nowhere: with no student signed in the
+                // request is this screen's own state, never stored or sent
+                // (useAskMyTeacher), and presence is a student's alone.
+                onAskTeacher: (!preview && (lifecycle.isPracticeOnly || user?.role !== 'student'))
                   ? null
                   : (requested) => setHelpRequest(nextHelpRequest({ requested, assignmentId: activeAssignmentId, questionIndex: currentQuestionIndex })),
               })}
@@ -1312,9 +1318,11 @@ export function createAssignmentWorkspaceView(
               adaptation={currentAdaptation}
               // Rebuilt with every tracker change (the mastery profile under
               // it); kept while it says the same.
-              // A multi-part answer opens one part at a time for the student
-              // (MultiAnswerGrader); the teacher's preview shows every part.
-              partByPart={!preview}
+              // A multi-part answer opens one part at a time (MultiAnswerGrader),
+              // for the student and in the teacher's View as Student alike:
+              // the preview shows the screen the student gets.
+              partByPart={true}
+              viewAsStudent={preview}
               studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}

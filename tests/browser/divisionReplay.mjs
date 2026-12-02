@@ -73,7 +73,7 @@ const open = async (device, query, { contextOptions = {}, textScale = 1, theme =
   return { page, context };
 };
 
-const player = (page) => page.locator('.mathmaster-hint-panel [data-worked-example-player]');
+const player = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
 const slideState = (page) => player(page).first().evaluate((root) => {
   const words = (element) => (element?.innerText || '').replace(/\s+/g, ' ').trim();
   const board = root.querySelector('[data-example-board]');

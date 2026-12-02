@@ -373,7 +373,7 @@ test('QuestionEngine pins the cards by the rule, with the hint control\'s own pe
   assert.match(gate, /sectionRole: isActivityRole\(question\?\.activityRole\) \? question\.activityRole : null,/, 'the section\'s OWN role');
   assert.match(gate, /activityRole: resolvedActivityPolicy\?\.role,/, 'and the role it runs under');
   assert.match(gate, /hintsAllowed: hintControlAllowed,/, 'where the hint control is allowed');
-  // Drawn only when one is pinned, above the work, in a boundary of its own.
+  // Built only when one is pinned, in a boundary of its own.
   const cards = region(engine, 'const referenceCards = pinnedCards.length ? (', ') : null;', 'the cards');
   assert.match(cards, /<QuestionSupplementBoundary stage="reference-cards"/);
   assert.match(cards, /readAloud=\{supportedTextReadAloud\}\s*translation=\{supportedTextTranslation\}/);
@@ -381,7 +381,11 @@ test('QuestionEngine pins the cards by the rule, with the hint control\'s own pe
   // The card's chunk imports React and its library, and nothing the question's chunk holds.
   const imports = [...read('src/platform/supports/referenceCards/ReferenceCards.jsx').matchAll(/^import[^;]*from '([^']+)';$/gm)].map((match) => match[1]);
   assert.deepEqual(imports, ['react', './referenceCardLibrary.js']);
-  assert.match(engine, /\{referenceCards\}\s*\{hintPanelOpen && hintPanelPlace === 'top' && hintPanel \? \(/);
+  // Drawn in the student's Notes pop-up, which the work bar's Notes button opens (2026-12-02): never in the page
+  // with the question, and so its chunk is not fetched until the student asks.
+  const notes = region(engine, '{notesOpen && notesAvailable ? (', ') : null}', 'the Notes pop-up');
+  assert.match(notes, /<SupportSheet[\s\S]*\{referenceCards\}/);
+  assert.equal([...engine.matchAll(/\{referenceCards\}/g)].length, 1, 'and nowhere else');
   // The rule knows nothing of what a card says.
   assert.doesNotMatch(executableSource(read('src/platform/supports/referenceCards/referenceCardRule.js')), /import/);
 });

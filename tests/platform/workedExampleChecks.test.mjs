@@ -594,14 +594,15 @@ test('QuestionEngine builds Spot the mistake only where the rule offers it, and 
   const built = region(engine, 'const spotTheMistake = useMemo(', ');', 'Spot the mistake');
   assert.match(built, /\(\) => \(exampleRule\.spotTheMistake && similarExample \? spotTheMistakeFor\(processedQuestion, \{ seed: Number\(record\.variantIndex\) \|\| 0, assignmentQuestions: lessonQuestions \}\) : null\)/);
   assert.match(built, /\[exampleRule\.spotTheMistake, similarExample, processedQuestion, record\.variantIndex, lessonQuestions\]/);
-  const panel = region(engine, 'const hintPanel = helpControlAvailable ? (', ') : null;', 'the hint panel');
+  // The example plays in a pop-up of its own (ExampleDialog.jsx, 2026-12-02): the engine hands the checks to it.
+  const panel = region(engine, '<ExampleDialog', '/>', 'the example pop-up');
   assert.match(panel, /whyThisStep=\{exampleRule\.whyThisStep\}/);
   assert.match(panel, /spotTheMistake=\{shownExample\?\.faded === true \? null : spotTheMistake\}/, 'a faded example hands over without one');
   assert.match(panel, /onSpotTheMistake=\{\(\) => setSpotTheMistakeUsed\(true\)\}/);
   assert.match(region(engine, 'const attemptSupportUsage = () => attemptSupportUsageFrom({', '});', 'what an attempt records'), /spotTheMistakeUsed,/);
   assert.match(engine, /rememberSupportUse\(draftKey, \{[^}]*spotTheMistakeUsed[^}]*\}\);/);
-  // The panel hands both to the player, and builds neither itself.
-  const hintPanel = executableSource(read('src/platform/supports/hints/HintPanel.jsx'));
+  // The pop-up hands both to the player, and builds neither itself.
+  const hintPanel = executableSource(read('src/platform/supports/workedExample/ExampleDialog.jsx'));
   const opened = region(hintPanel, '<WorkedExamplePlayer', '/>', 'the player');
   for (const prop of [/whyThisStep=\{whyThisStep\}/, /spotTheMistake=\{spotTheMistake\}/, /onSpotTheMistake=\{onSpotTheMistake\}/]) assert.match(opened, prop);
   assert.doesNotMatch(hintPanel, /spotTheMistakeFor|whyThisStepFor/);

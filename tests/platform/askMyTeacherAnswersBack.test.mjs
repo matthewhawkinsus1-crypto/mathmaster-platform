@@ -301,8 +301,10 @@ test('the hook owns the hand: restored on entering an assignment, forgotten on l
   const context = region(workspace, 'const askTeacherQuestion = questionFor(', '}));', 'the ask context');
   assert.match(context, /^const askTeacherQuestion = questionFor\(askMyTeacher\.questions, \{ assignmentId: activeAssignmentId, questionIndex: currentQuestionIndex \}\);/);
   assert.match(context, /onSendQuestion: askMyTeacher\.canLeaveQuestion\s*\? \(\{ existing, text \}\) => askMyTeacher\.sendQuestion\(\{[^}]*questionIndex: currentQuestionIndex,/);
-  assert.match(context, /mode: askMyTeacher\.mode,/);
-  assert.match(context, /acknowledgement: askMyTeacher\.acknowledgement,/);
+  // The student's own state; a teacher's View as Student shows the in-class hand, with no teacher's reply to it
+  // (2026-12-02: the preview draws the button a student has).
+  assert.match(context, /mode: preview \? ASK_MODE\.HAND : askMyTeacher\.mode,/);
+  assert.match(context, /acknowledgement: preview \? null : askMyTeacher\.acknowledgement,/);
   assert.match(context, /question: askTeacherQuestion,/);
   assert.match(context, /onSendQuestion,\s*$/);
   assert.match(workspace, /\n\s*askTeacherContext=\{askTeacherContext\}\n/);

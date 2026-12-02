@@ -67,30 +67,28 @@ const HINTS = [{ text: 'Find a number that divides 6 and 8.', source: 'authored'
 const SIMILAR = { prompt: 'Write 10/15 in lowest terms.', steps: ['5 divides 10 and 15.', '10 ÷ 5 = 2 and 15 ÷ 5 = 3.'], answer: '2/3' };
 const RELEASE = { canRevealNext: true, waitingForAttempt: false };
 
-test('with the worked example open, the hints read before it fold to one line', async () => {
+test('the worked example plays in a pop-up of its own: the panel offers it and draws none of it', async () => {
+  // Until 2026-12-02 the example played inside the panel, which is why the hints read before it folded to one
+  // line (HELP-21: the answer box was pushed to y≈916 on a 768px Chromebook). It now plays in ExampleDialog, over
+  // the page, so the panel keeps its hints as they are and never holds the player.
   await withHintPanel((HintPanel) => {
     const render = (props) => renderToStaticMarkup(React.createElement(HintPanel, { hints: HINTS, release: RELEASE, similar: SIMILAR, onReveal: () => {}, onOpenSimilar: () => {}, ...props }));
     // The example closed: the hints read are shown, and the example offered.
     const before = render({ revealed: 1, similarOpen: false });
     assert.match(before, /<ol start="1"[^>]*><li data-hint-source="authored"[^>]*>/);
-    assert.doesNotMatch(before, /data-hints-folded/);
     assert.match(before, />Try a similar one<\/button>/);
-    // The example open: the hint read before it is one line, folded; the
-    // example is open and can be folded once read.
-    const after = render({ revealed: 1, similarOpen: true });
-    assert.match(after, /<details data-hints-folded=""><summary[^>]*>The hint you read<\/summary>/);
-    assert.doesNotMatch(after, /<details data-hints-folded="" open/, 'folded, not open');
-    assert.match(after, /<details open="" data-similar-example=""[^>]*><summary[^>]*>A similar problem, worked out<\/summary>/);
-    assert.doesNotMatch(after, />Try a similar one<\/button>/);
-    assert.match(render({ revealed: 2, similarOpen: true }), /<summary[^>]*>The 2 hints you read<\/summary>/);
-    // Nothing to fold, nothing folded.
-    assert.doesNotMatch(render({ revealed: 0, similarOpen: true }), /data-hints-folded/);
+    // The example playing: the hints stay as they were, it is not offered twice, and none of it is in the panel.
+    for (const revealed of [0, 1, 2]) {
+      const during = render({ revealed, similarOpen: true });
+      assert.equal((during.match(/<li data-hint-source="authored"/g) || []).length, revealed, 'every hint read is still shown');
+      assert.doesNotMatch(during, /<details/, 'nothing folds');
+      assert.doesNotMatch(during, />Try a similar one<\/button>/);
+      assert.doesNotMatch(during, /data-similar-example|data-worked-example-player|10\/15/);
+    }
   });
-  // A hint revealed after the example opened is new: it shows, numbered on.
   const panel = executableSource(read('src/platform/supports/hints/HintPanel.jsx'));
-  assert.match(panel, /if \(fold\.exampleOpen !== exampleOpen\) setFold\(\{ exampleOpen, before: exampleOpen \? revealed : 0 \}\);/);
-  assert.match(panel, /const folded = exampleOpen \? shown\.slice\(0, fold\.before\) : \[\];/);
-  assert.match(panel, /const fresh = shown\.slice\(folded\.length\);/);
-  assert.match(panel, /\{fresh\.length \? hintList\(fresh, folded\.length\) : null\}/);
-  assert.match(panel, /<ol start=\{start \+ 1\}/);
+  assert.doesNotMatch(panel, /WorkedExamplePlayer|lazy\(/, 'the panel loads no player');
+  const dialog = executableSource(read('src/platform/supports/workedExample/ExampleDialog.jsx'));
+  assert.match(dialog, /const WorkedExamplePlayer = lazy\(\(\) => import\('\.\/WorkedExamplePlayer\.jsx'\)\);/, 'the pop-up does, when it opens');
+  assert.match(region(dialog, '<SupportSheet', '>', 'the pop-up'), /onClose=\{onDone\}/);
 });

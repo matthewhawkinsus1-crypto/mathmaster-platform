@@ -75,7 +75,7 @@ const open = async (device, query, { contextOptions = {}, textScale = 1, theme =
   return { page, context };
 };
 
-const player = (page) => page.locator('.mathmaster-hint-panel [data-worked-example-player]');
+const player = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
 const slideState = (page) => player(page).first().evaluate((root) => {
   const words = (element) => (element?.innerText || '').replace(/\s+/g, ' ').trim();
   const board = root.querySelector('[data-example-board]');
@@ -143,7 +143,7 @@ for (const device of DEVICES) {
   check(state.kind === 'problem' && state.count === 6 && !state.board, `${where}: the problem, four moves and the answer`, JSON.stringify({ kind: state.kind, count: state.count }));
   check(/New skill/.test(state.openedText), `${where}: it says why it opened`, state.openedText);
   check(/Target: isolate x/.test(await ownBoard(page)), `${where}: the student's own board is on the same screen`);
-  check(await page.locator('.mathmaster-top-panel-row .mathmaster-hint-panel [data-similar-example]').count() === 1, `${where}: the example is above the student's board`);
+  check(await page.locator('[data-example-dialog][role="dialog"][aria-modal="true"]').count() === 1 && await page.locator('.mathmaster-question-tool-workspace [data-worked-example-player]').count() === 0, `${where}: the example is in a pop-up over the student's board, not in the page with it`);
   const moves = [];
   for (let slide = 2; slide <= 5; slide += 1) {
     await next(page);

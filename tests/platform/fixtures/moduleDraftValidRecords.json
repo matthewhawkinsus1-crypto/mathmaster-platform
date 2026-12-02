@@ -3,7 +3,6 @@
  "scenes": {
   "guided-coach": [
    {
-    ":guided-collapsed": true,
     ":guided-step": 0
    }
   ],

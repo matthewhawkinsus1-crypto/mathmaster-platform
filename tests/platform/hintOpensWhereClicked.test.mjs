@@ -128,8 +128,11 @@ test('the panel is drawn in one place at a time: under the miss, or at the top',
   assert.match(engine, /onOpenSimilar=\{openSimilarExample\}/);
   const reveal = region(engine, 'const revealNextHint = (place) => {', '};', 'revealing a hint');
   assert.match(reveal, /placeHintPanel\(place\);\s*setHintPanelOpen\(true\);/);
-  const similar = region(engine, 'const openSimilarExample = (place) => {', '};', 'opening the example');
-  assert.match(similar, /placeHintPanel\(place\);\s*setHintPanelOpen\(true\);/);
+  // The worked example plays in a pop-up of its own (ExampleDialog.jsx, 2026-12-02): asking for it opens
+  // the pop-up and leaves the panel where it is, open or closed.
+  const similar = region(engine, 'const openSimilarExample = () => {', '};', 'opening the example');
+  assert.match(similar, /setSimilarOpen\(true\);/);
+  assert.doesNotMatch(similar, /placeHintPanel|setHintPanelOpen|setHintPanelPlace/);
 });
 
 test('the work bar\'s Hint control opens the panel at the top, and closing it leaves it', () => {
@@ -337,8 +340,10 @@ test('a press that reveals a hint or opens the example sends focus there once it
   // notice, a tool's result area and the panel's own "Show the next hint" all go through these two.
   const reveal = region(engine, 'const revealNextHint = (place) => {', '};', 'revealing a hint');
   assert.match(reveal, /if \(!hintState\.canRevealNext \|\| !hintLadder\.next\) return;\s*requestHintFocus\('hint', place\);/);
-  const similar = region(engine, 'const openSimilarExample = (place) => {', '};', 'opening the example');
-  assert.match(similar, /if \(!similarExample\) return;\s*requestHintFocus\('example', place\);/);
+  const similar = region(engine, 'const openSimilarExample = () => {', '};', 'opening the example');
+  // The example's pop-up is a modal dialog and takes focus itself (ui/Dialog.jsx): the press asks for none.
+  assert.match(similar, /if \(!similarExample\) return;/);
+  assert.doesNotMatch(similar, /requestHintFocus/);
   // "What might have gone wrong?" asks too, after its guard, and counts the press: the reveal follows a press of it,
   // never a new miss replacing the rung (a Submit brings its own result into view), so the rung itself is no dependency.
   const diagnosis = region(engine, 'const showMissDiagnosis = (from) => {', '\n  };', 'reading the rung');

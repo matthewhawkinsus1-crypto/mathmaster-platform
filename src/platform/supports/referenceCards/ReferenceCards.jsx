@@ -121,7 +121,7 @@ function ReferenceCard({ MathText, SupportedTextActions, entry, card, openParts,
   );
 }
 
-export default function ReferenceCards({ MathText, SupportedTextActions, cards = [], readAloud = null, translation = null, onSupportEvidence = null, onShown = null }) {
+export default function ReferenceCards({ MathText, SupportedTextActions, cards = [], readAloud = null, translation = null, onSupportEvidence = null, onShown = null, onNone = null }) {
   const shown = (Array.isArray(cards) ? cards : [])
     .map((entry) => ({ entry, card: referenceCardFor(entry?.skill) }))
     .filter(({ card }) => Boolean(card));
@@ -129,6 +129,9 @@ export default function ReferenceCards({ MathText, SupportedTextActions, cards =
   const anyShown = shown.length > 0;
   useEffect(() => {
     if (anyShown) onShown?.();
+    // No card of the lesson's has a built-in card: the caller is told, so the
+    // Notes pop-up it opened does not stand empty.
+    else onNone?.();
   }, [anyShown]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!anyShown) return null;
   const words = REFERENCE_CARD_TEXT.en;

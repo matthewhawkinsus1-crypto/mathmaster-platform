@@ -405,9 +405,14 @@ test('the engine walks the parts only where its host asks, and never for a stude
   assert.match(engine, /reportSupportEvidence\('every-part-at-once', 'provided'\)/, 'recorded where it changed the question');
 });
 
-test('the hosts: the student\'s assignment, a secure item and Recovery walk the parts; previews, reviews, Path and Live Challenge do not', () => {
+test('the hosts: the student\'s assignment, View as Student, a secure item and Recovery walk the parts; reviews, Path and Live Challenge do not', () => {
   const workspace = executableSource(read('src/app/student/assignmentWorkspaceView.jsx'));
-  assert.match(workspace, /partByPart=\{!preview\}/, 'the student answering a classroom item; a teacher preview sees every part');
+  // View as Student is the student's screen (2026-12-02): the assignment's
+  // engine walks the parts whoever is looking, so the prop reads no `preview`.
+  const lessonEngine = region(workspace, '<QuestionEngine', 'askTeacherContext={askTeacherContext}', 'the assignment engine');
+  const partsProp = lessonEngine.match(/\bpartByPart(?:=\{([^}]*)\})?/);
+  assert.ok(partsProp, 'the student answering a classroom item walks the parts');
+  assert.ok(!partsProp[1] || !/preview|false/.test(partsProp[1]), 'and so does the teacher\'s View as Student');
   const rich = executableSource(read('src/components/question/RichQuestionRuntime.jsx'));
   assert.match(rich, /partByPart=\{policy\.secure && executionScope === 'student'\}/, 'a secure Test item; Corrections and the teacher\'s Test preview see every part');
   const recovery = executableSource(read('src/components/student/SectionRecoveryRunner.jsx'));

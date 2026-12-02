@@ -261,7 +261,7 @@ test('App hands QuestionEngine no function or object made in its render', () => 
   assert.match(workspace, /const runtimeQuestionActivityPolicy = [^;]*\? runtimeActivityPolicy\s*: renderMemo\('activityPolicy', \[runtimeActivityPolicy, currentReplacementAllowed\]/);
   assert.equal(props.get('askTeacherContext'), 'askTeacherContext');
   assert.match(workspace, /const \{ onSendQuestion \} = stableCallbacks\(\{\s*onSendQuestion: /);
-  assert.match(workspace, /const askTeacherContext = renderMemo\('askTeacherContext', \[askMyTeacher\.mode, askMyTeacher\.acknowledgement, askTeacherQuestion, onSendQuestion\], /);
+  assert.match(workspace, /const askTeacherContext = renderMemo\('askTeacherContext', \[preview, askMyTeacher\.mode, askMyTeacher\.acknowledgement, askTeacherQuestion, onSendQuestion\], /);
   assert.match(props.get('studentProfile'), /^preview \? null : renderMemo\('studentProfile', /);
   // Made once per App, among its hooks, before any render path can return.
   // (Up to where App builds the workspace view, createAssignmentWorkspaceView's call.)

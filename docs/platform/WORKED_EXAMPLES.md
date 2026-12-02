@@ -8,6 +8,27 @@ so are the division replay and the Algebra II answer-box generators of WE-I
 (build plan). Of
 slice F, Spot the mistake and Why this step? are built; the model answer is
 not, because no field holds one yet (below). H is not built.**
+**How it is presented (owner decision, 2026-12-02).** Students said a
+question opened with words everywhere: a reference card, the Hint panel, the
+example and Guided Notes all sat in the page above the answer box (about 300
+words; the box was nearly two screens down on a Chromebook). Since then the
+page holds the question and the work, and the rest opens over it:
+- **The example plays in a pop-up** (`ExampleDialog.jsx`, in a
+  `SupportSheet`): a card in the middle of a Chromebook or tablet, the whole
+  screen on a phone. One step a screen, a row of dots for the place, colour
+  for the kind of step, and each step slides in (nothing moves with "reduce
+  motion" on). On Classwork it still opens by itself before the first
+  question on a new skill; its close button is then "Skip to my question".
+  Your turn, Skip, Close and Escape all put the cursor in the student's own
+  work.
+- **Reference cards and Guided Notes open from the work bar's Notes button**
+  (also on Work View's rail), with a line asking the student to write them
+  down and keep them handy, and an "I wrote it down" button. On the first
+  question on a new skill the button is marked until it has been opened.
+  Where this page says a card is "pinned", read "in Notes".
+- **The teacher's View as Student draws the student's screen:** answer parts
+  one at a time, the student's "Ask my teacher", and no teacher-only badges.
+
 This page is the spec. The build is split into slices that can ship in any
 order (section 9). Its companion, `docs/platform/SHOWING_THE_PROCESS.md`,
 covers answer boxes that one screenshot cannot answer.
@@ -16,8 +37,9 @@ Where slice A lives:
 - **The rules and the slides:** `src/platform/supports/workedExample/examplePlayer.js`
   (which sections show an example, which example a question gets, when it
   opens by itself, what each slide says).
-- **The player:** `WorkedExamplePlayer.jsx`, loaded on demand by the Hint panel
-  (`HintPanel.jsx`), so a page that shows no example never fetches it.
+- **The player:** `WorkedExamplePlayer.jsx`, loaded on demand by the example's
+  pop-up (`ExampleDialog.jsx`), so a page that shows no example never fetches
+  it. The Hint panel (`HintPanel.jsx`) offers it and draws none of it.
 - **Opening and recording:** `QuestionEngine.jsx`. The student's assignment
   (`assignmentWorkspaceView.jsx`) hands it the section's own role and the
   lesson around the question (`workedExampleLesson`); every other host gets
@@ -126,8 +148,8 @@ Where slice C lives, and what it plays:
   numbers, then the coefficient, then the check). The built-in moves cover an
   equation whose sides are plain (`ax + b`, whole numbers, one solution); any
   other keeps its family's text example.
-- **Where it is drawn:** in the example player, above the student's own
-  board, one move per slide, each line named in words
+- **Where it is drawn:** in the example player, in its pop-up over the
+  student's own board, one move per slide, each line named in words
   (`WorkedExamplePlayer.jsx`). It is not drawn on the student's live board:
   that board keeps the student's own equation throughout.
 - **The faded example:** on the second Classwork question on a skill the
@@ -853,6 +875,6 @@ Every slide:
 - is reached with Next and Back from the keyboard;
 - announces its move and its "why" in a polite live region;
 - is read aloud and translated through the same text pipeline as Solution Review;
-- respects reduced motion (slides change without animation);
+- respects reduced motion (with it on, slides change without animation);
 - never uses colour alone, so the a and b roles are also named in words;
 - fits a phone at 200% text.
