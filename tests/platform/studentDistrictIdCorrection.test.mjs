@@ -381,6 +381,35 @@ test('9. a second student cannot be given 222222 — by correction or by a new a
   assert.equal(db.data('grades', '777777').sisStudentId, '777777');
 });
 
+test('a number held only by an account combined into another one is free: by correction, and by a new account', async () => {
+  // Her second account 222222 was combined into 111111 (combineStudentAccounts):
+  // deactivated, out of its class, marked mergedInto. It keeps its account ID
+  // and stored district ID for the record, but no longer answers to either.
+  const db = seed();
+  db.docsOf('grades').set(DISTRICT_ID, {
+    firstName: 'Marisol', lastName: 'Testerling', sisStudentId: DISTRICT_ID, status: 'disabled',
+    classId: null, classPeriod: 'Unassigned', assignedTeacherEmail: null, mergedInto: ACCOUNT_ID, mergedBy: ROOT_ADMIN_EMAIL,
+  });
+  const saved = await correct(db);
+  assert.equal(saved.sisStudentId, DISTRICT_ID);
+  assert.equal(db.data('grades', ACCOUNT_ID).sisStudentId, DISTRICT_ID);
+
+  // A leading-zero spelling of a combined account's number makes a new account.
+  const freed = seed();
+  freed.docsOf('grades').set('333333', { sisStudentId: '333333', status: 'disabled', mergedInto: ACCOUNT_ID });
+  const created = await runServerCallable('createStudentAccount', {
+    db: freed,
+    request: teacherRequest(ROOT_ADMIN_EMAIL, { studentId: '0333333', firstName: 'Fourth', lastName: 'Student', classId: 'class-alg1' }, { rootAdmin: true }),
+  });
+  assert.equal(created.studentId, '0333333');
+
+  // The same records without the mark still block, exactly as before.
+  const live = seed();
+  live.docsOf('grades').set(DISTRICT_ID, { sisStudentId: DISTRICT_ID, status: 'disabled' });
+  await assert.rejects(correct(live), (error) => error.code === 'already-exists');
+  assert.equal(live.data('grades', ACCOUNT_ID).sisStudentId, ACCOUNT_ID);
+});
+
 test('the mistyped number is refused for anyone else while it is still her account ID, and she can be corrected back', async () => {
   const db = seed();
   await correct(db);

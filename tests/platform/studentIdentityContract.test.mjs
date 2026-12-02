@@ -264,6 +264,9 @@ const HISTORY_FIELDS = Object.freeze([
 const ROSTER_ROW_KEYS = Object.freeze([
   'studentId', 'firstName', 'lastName', 'displayName', 'nameSource', 'nameMissing', 'classId', 'classPeriod',
   'status', 'assignedTeacherEmail', 'sisStudentId', 'profile', 'hasPasscode', 'resetRequired', 'linkedEmail',
+  // Account state too: the account this one was combined into
+  // (combineStudentAccounts), so Sign-in Access can say so. Null for everyone else.
+  'mergedInto',
 ]);
 
 const history = (seed) => ({

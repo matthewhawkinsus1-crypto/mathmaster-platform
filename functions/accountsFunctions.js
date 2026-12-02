@@ -13,6 +13,9 @@ const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
+const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
+const { gradeEntryStorage } = require("./lib/gradeDetailStore");
+const { readPracticeWaiver } = require("./lib/retroactiveAccommodation");
 const {
   CLASS_COLLECTION,
   CLASS_POINT_ACCOUNTS_COLLECTION,
@@ -26,6 +29,7 @@ const {
   LIVE_CHALLENGE_REPORTS,
   LIVE_CHALLENGE_ROOMS,
   LIVE_CHALLENGE_TEACHER_ACTIVE,
+  activeAssignmentGradeOverride,
   assignClaims,
   authorizationContext,
   callerEmail,
@@ -42,6 +46,7 @@ const {
   requireTeacher,
   resolveJoinCodeMembership,
   serializableDate,
+  serverAssignmentTrackerGrade,
   studentDeletionMark,
   studentIdentity,
   studentOverrides,
@@ -855,7 +860,9 @@ exports.createStudentAccount = onCall(async (request) => {
 
   const [aliasSnapshot, rosterSnapshot] = await Promise.all([
     db.collection(authLib.ALIAS_COLLECTION).doc(studentKey).get(),
-    db.collection("grades").select().get(),
+    // Ids, and whether each was combined into another account (a combined
+    // record holds no number; studentDistrictId.mjs isMergedStudentRecord).
+    db.collection("grades").select("mergedInto").get(),
   ]);
   const caseInsensitiveExisting = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === studentKey);
   if (aliasSnapshot.exists || caseInsensitiveExisting) {
@@ -867,14 +874,16 @@ exports.createStudentAccount = onCall(async (request) => {
   const districtIds = await studentDistrictIds();
   const districtIdHolders = await db.collection("grades")
     .where("sisStudentId", "in", districtIds.districtStudentIdVariants(studentId))
-    .select("sisStudentId")
-    .limit(5)
+    .select("sisStudentId", "mergedInto")
+    .limit(10)
     .get();
   const districtConflict = districtIds.findDistrictStudentIdConflict({
     studentId,
     districtId: studentId,
-    districtIdHolders: districtIdHolders.docs.map((entry) => entry.id),
-    accountIdHolders: rosterSnapshot.docs.map((entry) => entry.id).filter((id) => districtIds.sameDistrictStudentId(id, studentId)),
+    districtIdHolders: districtIdHolders.docs.map((entry) => ({ id: entry.id, ...entry.data() })),
+    accountIdHolders: rosterSnapshot.docs
+      .filter((entry) => districtIds.sameDistrictStudentId(entry.id, studentId))
+      .map((entry) => ({ id: entry.id, ...entry.data() })),
     creating: true,
   });
   if (districtConflict) throw new HttpsError("already-exists", districtConflict.message);
@@ -2981,16 +2990,17 @@ exports.setStudentSisId = onCall(async (request) => {
     if (!authorized) throw new HttpsError("permission-denied", "Only this student's teacher of record can change the student's district ID.");
 
     // Every other record that already answers to this number — as its stored
-    // district ID, or as its account ID. Ids and one field only.
+    // district ID, or as its account ID. Ids and two fields only: a record
+    // combined into another account (mergedInto) holds no number.
     const [districtIdHolders, accountIdHolders] = await Promise.all([
-      transaction.get(db.collection("grades").where("sisStudentId", "in", variants).select("sisStudentId").limit(5)),
-      transaction.getAll(...variants.map((variant) => db.collection("grades").doc(variant)), { fieldMask: ["sisStudentId"] }),
+      transaction.get(db.collection("grades").where("sisStudentId", "in", variants).select("sisStudentId", "mergedInto").limit(10)),
+      transaction.getAll(...variants.map((variant) => db.collection("grades").doc(variant)), { fieldMask: ["sisStudentId", "mergedInto"] }),
     ]);
     const conflict = districtIds.findDistrictStudentIdConflict({
       studentId,
       districtId: sisStudentId,
-      districtIdHolders: districtIdHolders.docs.map((entry) => entry.id),
-      accountIdHolders: accountIdHolders.filter((entry) => entry.exists).map((entry) => entry.id),
+      districtIdHolders: districtIdHolders.docs.map((entry) => ({ id: entry.id, ...entry.data() })),
+      accountIdHolders: accountIdHolders.filter((entry) => entry.exists).map((entry) => ({ id: entry.id, ...entry.data() })),
     });
     if (conflict) throw new HttpsError("already-exists", conflict.message);
 
@@ -3090,4 +3100,472 @@ exports.setStudentName = onCall(async (request) => {
     });
     return { studentId, ...next };
   });
+});
+
+/*
+ * ROOT-ADMIN ACTION: COMBINE TWO ACCOUNTS THAT BELONG TO ONE STUDENT.
+ *
+ * { keepStudentId, retireStudentId, districtId, dryRun, planDigest }
+ *
+ * KEEP is the account the student signs into every day; RETIRE is the one
+ * they barely used, whose account ID is often their real district number.
+ * What moves, what stays and whose work wins is decided by
+ * functions/shared/studentAccountMerge.mjs (read its header); each account's
+ * grade on an assignment is the server's own (serverAssignmentTrackerGrade,
+ * or a whole-assignment teacher grade, which replaces it everywhere).
+ *
+ * A DRY RUN (the default: anything but `dryRun: false`) reads and plans and
+ * writes nothing. It returns the plan and its `planDigest`. A real run must
+ * pass that digest back: it plans again inside its transaction and refuses,
+ * changing nothing, when the plan is not the one the administrator reviewed
+ * (the student did more work, a grade moved, a record appeared).
+ *
+ * ONE TRANSACTION. The work copied to KEEP, KEEP's district ID, RETIRE's
+ * retirement (deactivated, out of its class, marked mergedInto/mergedAt/
+ * mergedBy/mergeId), the snapshot of everything on KEEP it overwrote
+ * (studentAccountMerges/{mergeId} and its parts) and the admin audit entry
+ * commit together or not at all. A merge too large for one commit is refused,
+ * never split. Two steps follow the commit and are idempotent: RETIRE's
+ * sign-in sessions are revoked (as setStudentAccountStatus does) and its
+ * records' teacher access is moved off its old class (as setStudentClass with
+ * no class does). Calling again with the same two accounts after a commit
+ * repeats only those two steps, so an interrupted run is finished by running
+ * it again.
+ *
+ * RETIRE is never deleted and its records are never rewritten (only their
+ * teacher access list leaves its old class): undoing the merge needs only the
+ * snapshot and two existing callables (UNDO_STEPS in the module, stored with
+ * the merge record; the emulator suite follows them).
+ */
+let studentAccountMergeModule = null;
+async function studentAccountMerge() {
+  if (!studentAccountMergeModule) studentAccountMergeModule = await import("./shared/studentAccountMerge.mjs");
+  return studentAccountMergeModule;
+}
+
+// Firestore's `in` filter takes at most 30 values.
+const MERGE_IN_FILTER_LIMIT = 30;
+const inChunks = (values, size = MERGE_IN_FILTER_LIMIT) => {
+  const out = [];
+  for (let index = 0; index < values.length; index += size) out.push(values.slice(index, index + size));
+  return out;
+};
+
+/** Reads in the transaction when there is one, else directly. */
+function mergeReader(db, transaction) {
+  return {
+    get: (refOrQuery) => (transaction ? transaction.get(refOrQuery) : refOrQuery.get()),
+    getAll: async (refs) => {
+      if (!refs.length) return [];
+      return transaction ? transaction.getAll(...refs) : db.getAll(...refs);
+    },
+  };
+}
+
+/*
+ * The per-assignment subcollection documents of one account: every one
+ * RETIRE has, and KEEP's for the assignments RETIRE has work on, plus any KEEP
+ * document at an id a copy of RETIRE's would take (so a collision is seen).
+ */
+async function readMergeSubcollections({ reader, gradeRef, merge, assignmentIds = null, alsoIds = {} }) {
+  const docs = {};
+  for (const sub of merge.ASSIGNMENT_WORK_SUBCOLLECTIONS) {
+    const collection = gradeRef.collection(sub.name);
+    const found = new Map();
+    if (assignmentIds === null) {
+      // eslint-disable-next-line no-await-in-loop
+      (await reader.get(collection)).docs.forEach((entry) => found.set(entry.id, entry.data() || {}));
+    } else if (!sub.assignmentField) {
+      // eslint-disable-next-line no-await-in-loop
+      (await reader.getAll(assignmentIds.map((id) => collection.doc(id))))
+        .filter((entry) => entry.exists).forEach((entry) => found.set(entry.id, entry.data() || {}));
+    } else {
+      for (const chunk of inChunks(assignmentIds)) {
+        // eslint-disable-next-line no-await-in-loop
+        (await reader.get(collection.where(sub.assignmentField, "in", chunk))).docs.forEach((entry) => found.set(entry.id, entry.data() || {}));
+      }
+    }
+    const extra = (alsoIds[sub.name] || []).filter((id) => !found.has(id));
+    // eslint-disable-next-line no-await-in-loop
+    (await reader.getAll(extra.map((id) => collection.doc(id))))
+      .filter((entry) => entry.exists).forEach((entry) => found.set(entry.id, entry.data() || {}));
+    docs[sub.name] = [...found].map(([id, data]) => ({ id, data }));
+  }
+  return docs;
+}
+
+/*
+ * One account's final grade on one assignment, as MathMaster grades it: a
+ * whole-assignment teacher grade when one is active (every surface shows that
+ * one), else the server's grade over the account's own required items, with
+ * that account's Practice Pass and accommodations.
+ */
+async function accountAssignmentGrade({ db, transaction, studentId, gradeData, assignment }) {
+  if (!assignment) return null;
+  const override = activeAssignmentGradeOverride(gradeData.teacherGradeOverridesByAssignment?.[assignment.id] || {});
+  if (override) return override.score;
+  const practiceWaived = await readPracticeWaiver({ db, transaction, studentId, gradeData, assignment });
+  return serverAssignmentTrackerGrade({ assignment, gradeData, practiceWaived });
+}
+
+async function buildAccountMergePlan({ db, transaction = null, keepId, retireId, districtId }) {
+  const merge = await studentAccountMerge();
+  const districtIds = await studentDistrictIds();
+  const storage = await gradeEntryStorage();
+  const auth = await authorizationContext();
+  const reader = mergeReader(db, transaction);
+  const keepRef = db.collection("grades").doc(keepId);
+  const retireRef = db.collection("grades").doc(retireId);
+  const [keepSnapshot, retireSnapshot] = await reader.getAll([keepRef, retireRef]);
+  if (!keepSnapshot.exists) throw new HttpsError("not-found", `There is no MathMaster account ${keepId}.`);
+  if (!retireSnapshot.exists) throw new HttpsError("not-found", `There is no MathMaster account ${retireId}.`);
+  const keepData = keepSnapshot.data() || {};
+  const retireData = retireSnapshot.data() || {};
+
+  const retireDocs = await readMergeSubcollections({ reader, gradeRef: retireRef, merge });
+  const retireAssignmentIds = merge.assignmentsWithWork(retireData, retireDocs);
+  const keepDocs = await readMergeSubcollections({
+    reader,
+    gradeRef: keepRef,
+    merge,
+    assignmentIds: retireAssignmentIds,
+    alsoIds: Object.fromEntries(Object.entries(retireDocs).map(([name, entries]) => [name, entries.map((entry) => entry.id)])),
+  });
+  const assignmentSnapshots = await reader.getAll(retireAssignmentIds.map((id) => db.collection("assignments").doc(id)));
+  const assignments = Object.fromEntries(assignmentSnapshots.map((entry) => [entry.id, entry.exists ? { id: entry.id, ...entry.data() } : null]));
+
+  // Who answers to the district number now: ids and two fields only.
+  const variants = districtIds.districtStudentIdVariants(districtId);
+  const [districtIdHolders, accountIdHolders] = await Promise.all([
+    reader.get(db.collection("grades").where("sisStudentId", "in", variants).select("sisStudentId", "mergedInto").limit(10)),
+    reader.getAll(variants.map((variant) => db.collection("grades").doc(variant))),
+  ]);
+  const holderRecord = (entry) => ({ id: entry.id, mergedInto: entry.get("mergedInto") ?? null, sisStudentId: entry.get("sisStudentId") ?? null });
+
+  const keepClassId = String(keepData.classId || "").trim();
+  const keepClassSnapshot = keepClassId ? await reader.get(db.collection(CLASS_COLLECTION).doc(keepClassId)) : null;
+  const keepClass = keepClassSnapshot?.exists ? { classId: keepClassId, ...keepClassSnapshot.data() } : null;
+
+  // Each account's records joined to their stored detail, for grading only;
+  // what is copied is the records as stored, summary and detail together.
+  const detailOf = (docs) => Object.fromEntries((docs.responseDetail || []).map((entry) => [entry.id, entry.data]));
+  const keepJoined = storage.hydrateGradeDocument(keepData, detailOf(keepDocs));
+  const retireJoined = storage.hydrateGradeDocument(retireData, detailOf(retireDocs));
+  const keepAssignmentIds = new Set(merge.assignmentsWithWork(keepData, keepDocs));
+  const grades = {};
+  for (const assignmentId of retireAssignmentIds) {
+    const assignment = assignments[assignmentId];
+    if (!assignment || merge.isTestCycleWork({ assignment, keep: keepData, retire: retireData, assignmentId })) continue;
+    const moved = merge.withAssignmentBundle(keepJoined, merge.assignmentBundle(retireJoined, {}, assignmentId), assignmentId);
+    const grade = (studentId, gradeData) => accountAssignmentGrade({ db, transaction, studentId, gradeData, assignment });
+    grades[assignmentId] = {
+      // eslint-disable-next-line no-await-in-loop
+      keep: keepAssignmentIds.has(assignmentId) ? await grade(keepId, keepJoined) : null,
+      // eslint-disable-next-line no-await-in-loop
+      retire: await grade(retireId, retireJoined),
+      // eslint-disable-next-line no-await-in-loop
+      moved: await grade(keepId, moved),
+    };
+  }
+
+  const plan = merge.planStudentAccountMerge({
+    keep: { id: keepId, data: keepData, docs: keepDocs },
+    retire: { id: retireId, data: retireData, docs: retireDocs },
+    districtId,
+    grades,
+    assignments,
+    holders: {
+      districtIdHolders: districtIdHolders.docs.map(holderRecord),
+      accountIdHolders: accountIdHolders.filter((entry) => entry.exists).map(holderRecord),
+    },
+    measure: firestoreDocumentBytes,
+    reauthorize: (data) => auth.reauthorizeContext(data, { classRecord: keepClass }),
+  });
+  return { plan, keepRef, retireRef, keepData, retireData };
+}
+
+const accountMergeDigest = (plan) => crypto.createHash("sha256").update(plan.decisionKey).digest("hex").slice(0, 32);
+
+const accountSummary = (studentId, data, identity) => ({
+  studentId,
+  name: identity.studentNameForStorage({ ...data, studentId }) || null,
+  classId: data.classId || null,
+  classPeriod: data.classPeriod || null,
+  status: data.status || "active",
+  sisStudentId: data.sisStudentId || null,
+});
+
+/* What stays with RETIRE that a person may want to know about: sign-in identity, and work still on its way. */
+async function retiredAccountFacts(db, retireId) {
+  let key = null;
+  try { key = authLib.studentIdKey(retireId); } catch { key = null; }
+  const [aliases, credential, directory, rosterLinks, checkpoints] = await Promise.all([
+    db.collection(authLib.ALIAS_COLLECTION).where("studentId", "==", retireId).select().get(),
+    key ? db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get() : Promise.resolve(null),
+    db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", retireId).select().get(),
+    db.collection("classroomRosterLinks").where("studentId", "==", retireId).select().get(),
+    db.collection("studentResponseCheckpoints").where("studentId", "==", retireId).select("status").limit(200).get(),
+  ]);
+  return {
+    signInAliases: aliases.size,
+    pinSet: Boolean(credential?.exists && credential.data()?.hash),
+    googleSignIn: directory.docs.map((entry) => entry.id),
+    classroomRosterLinks: rosterLinks.size,
+    unfinishedAnswers: checkpoints.docs.filter((entry) => entry.get("status") === "active").length,
+  };
+}
+
+/*
+ * After the commit: RETIRE stops working now, not when a token expires, and its
+ * records leave its old teacher's view. Idempotent; a re-run repeats it.
+ */
+async function finishAccountMerge(db, { retireId, mergeRef }) {
+  const failures = [];
+  const directory = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", retireId).limit(5).get();
+  const googleUids = [...new Set(directory.docs.map((entry) => entry.data()?.uid).filter(Boolean))];
+  let sessionsRevoked = 0;
+  for (const uid of googleUids) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await getAuth().updateUser(uid, { disabled: true });
+      // eslint-disable-next-line no-await-in-loop
+      await getAuth().revokeRefreshTokens(uid);
+      sessionsRevoked += 1;
+    } catch (error) {
+      if (error?.code !== "auth/user-not-found") failures.push(`Google sign-in user: ${error?.code || error?.message || "failed"}`);
+    }
+  }
+  // The PIN sign-in user is revoked but NOT disabled: studentSignIn already
+  // refuses a deactivated account, and setStudentAccountStatus could not
+  // re-enable this user if the merge is ever undone.
+  let key = null;
+  try { key = authLib.studentIdKey(retireId); } catch { key = null; }
+  if (key) {
+    try {
+      await getAuth().revokeRefreshTokens(`student:${key}`);
+      sessionsRevoked += 1;
+    } catch (error) {
+      if (error?.code !== "auth/user-not-found") failures.push(`PIN sign-in user: ${error?.code || error?.message || "failed"}`);
+    }
+  }
+  let reauthorized = null;
+  try {
+    reauthorized = await reauthorizeStudentRecords(db, retireId, null);
+  } catch (error) {
+    failures.push(`Teacher access to the retired account's records: ${error?.message || "failed"}`);
+  }
+  const afterCommit = {
+    sessionsRevoked,
+    googleUsersDisabled: googleUids.length,
+    reauthorized,
+    failures,
+    finishedAt: FieldValue.serverTimestamp(),
+  };
+  await mergeRef.set({ afterCommit }, { merge: true });
+  return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, failures };
+}
+
+exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request) => {
+  const actor = await requireRootAdmin(request);
+  const db = getFirestore();
+  const districtIds = await studentDistrictIds();
+  const merge = await studentAccountMerge();
+  const identity = await studentIdentity();
+  const model = await classModel();
+
+  const keepId = String(request.data?.keepStudentId || "").trim();
+  const retireId = String(request.data?.retireStudentId || "").trim();
+  if (!merge.validAccountId(keepId) || !merge.validAccountId(retireId)) {
+    throw new HttpsError("invalid-argument", "Enter both MathMaster account IDs: the account the student uses (kept) and the one to retire.");
+  }
+  if (keepId === retireId) throw new HttpsError("invalid-argument", "The two account IDs are the same account.");
+  const checked = districtIds.validateDistrictStudentIdInput(request.data?.districtId);
+  if (!checked.ok) throw new HttpsError("invalid-argument", checked.error);
+  const districtId = checked.value;
+  const dryRun = request.data?.dryRun !== false;
+  const expectedDigest = String(request.data?.planDigest || "").trim();
+  if (!dryRun && !expectedDigest) {
+    throw new HttpsError("failed-precondition", "Run the dry run first, review it, and send its plan with the request to combine. Nothing was changed.");
+  }
+
+  // Already combined: a real run finishes the steps after the commit again.
+  const retireNow = await db.collection("grades").doc(retireId).get();
+  const retireMergedInto = String(retireNow.data()?.mergedInto || "").trim();
+  if (retireNow.exists && retireMergedInto === keepId) {
+    const mergeId = String(retireNow.data()?.mergeId || "").trim() || null;
+    if (dryRun || !mergeId) return { dryRun, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId };
+    const afterCommit = await finishAccountMerge(db, { retireId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
+    return { dryRun: false, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId, afterCommit };
+  }
+
+  if (dryRun) {
+    const { plan, keepData, retireData } = await buildAccountMergePlan({ db, keepId, retireId, districtId });
+    return {
+      dryRun: true,
+      planDigest: accountMergeDigest(plan),
+      ok: plan.ok,
+      blocking: plan.blocking,
+      warnings: plan.warnings,
+      keep: accountSummary(keepId, keepData, identity),
+      retire: accountSummary(retireId, retireData, identity),
+      districtId: { from: districtIds.effectiveDistrictStudentId({ ...keepData, studentId: keepId }) || null, to: districtId },
+      assignments: plan.assignments,
+      copiedAssignmentCount: plan.copiedAssignmentCount,
+      keepOnlyAssignmentCount: plan.keepOnlyAssignmentCount,
+      documentsWritten: plan.writes.keepDocs.length,
+      retiredAccount: {
+        changes: [
+          "Deactivated: it can no longer sign in, and its open sessions are signed out.",
+          "Taken out of its class and away from its teacher.",
+          `Marked as combined into ${keepId}. It no longer holds its district number, or its account ID as one.`,
+          "Kept, never deleted. Its records are not rewritten; its old teacher stops seeing them, as when a student leaves a class.",
+        ],
+        stays: await retiredAccountFacts(db, retireId),
+      },
+      subcollectionsThatStay: merge.ACCOUNT_SUBCOLLECTIONS_THAT_STAY,
+      collectionsThatStay: merge.COLLECTIONS_THAT_STAY,
+    };
+  }
+
+  const mergeRef = db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc();
+  const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+  let committed;
+  try {
+    committed = await db.runTransaction(async (transaction) => {
+      const { plan, keepRef, retireRef, keepData, retireData } = await buildAccountMergePlan({ db, transaction, keepId, retireId, districtId });
+      if (!plan.ok) throw new HttpsError("failed-precondition", `${plan.blocking.join(" ")} Nothing was changed.`);
+      const planDigest = accountMergeDigest(plan);
+      if (planDigest !== expectedDigest) {
+        throw new HttpsError(
+          "failed-precondition",
+          "The two accounts changed since the dry run (for example, the student did more work), so this is not the plan that was reviewed. Nothing was changed. Run the dry run again and review it.",
+        );
+      }
+
+      const keepBefore = merge.fieldsBefore(keepData, merge.KEEP_FIELDS_CHANGED);
+      const retireBefore = merge.fieldsBefore(retireData, merge.RETIRE_FIELDS_CHANGED);
+      const previousSisStudentId = keepData.sisStudentId ?? null;
+      const parts = merge.snapshotParts(merge.mergeSnapshotPayload({ plan, keepBefore, retireBefore }));
+
+      // One commit: refused, not split, when Firestore could not take it.
+      const docSets = plan.writes.keepDocs.filter((write) => !write.delete);
+      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3;
+      const writeBytes = firestoreDocumentBytes(keepRef.path, plan.keepAfter)
+        + parts.reduce((total, part) => total + Buffer.byteLength(part, "utf8") + 200, 0)
+        + docSets.reduce((total, write) => total + firestoreDocumentBytes(`${keepRef.path}/${write.collection}/${write.id}`, write.data), 0);
+      if (writeCount > merge.MERGE_MAX_WRITES || writeBytes > merge.MERGE_MAX_WRITE_BYTES) {
+        throw new HttpsError(
+          "failed-precondition",
+          `This merge would write ${writeCount} documents (${Math.round(writeBytes / 1024)} KB), more than one safe step allows. Nothing was changed.`,
+        );
+      }
+
+      const copied = plan.assignments.filter((row) => row.copied);
+      transaction.set(mergeRef, {
+        format: merge.ACCOUNT_MERGE_SNAPSHOT_FORMAT,
+        status: "combined",
+        keepStudentId: keepId,
+        retireStudentId: retireId,
+        districtId,
+        previousKeepSisStudentId: previousSisStudentId,
+        planDigest,
+        assignments: plan.assignments.map((row) => ({
+          assignmentId: row.assignmentId,
+          title: row.title,
+          holders: row.holders,
+          winner: row.winner,
+          copied: row.copied,
+          keepGrade: row.keepGrade,
+          retireGrade: row.retireGrade,
+          movedGrade: row.movedGrade,
+          reason: row.reason,
+        })),
+        keepFieldsWritten: plan.writes.keepRoot.map((write) => write.path.join(".")),
+        keepDocumentsWritten: docSets.map((write) => `${write.collection}/${write.id}`),
+        keepDocumentsDeleted: plan.writes.keepDocs.filter((write) => write.delete).map((write) => `${write.collection}/${write.id}`),
+        partCount: parts.length,
+        undoSteps: merge.UNDO_STEPS,
+        createdAt: FieldValue.serverTimestamp(),
+        createdBy: actor.email,
+        createdByUid: actor.uid,
+        afterCommit: null,
+      });
+      parts.forEach((text, index) => {
+        transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text });
+      });
+
+      // KEEP: each copied assignment's work, as one unit, and the district ID.
+      const keepUpdates = [];
+      plan.writes.keepRoot.forEach((write) => {
+        keepUpdates.push(new FieldPath(...write.path), write.delete ? FieldValue.delete() : write.value);
+      });
+      keepUpdates.push(
+        "sisStudentId", districtId,
+        "sisStudentIdVerifiedAt", FieldValue.serverTimestamp(),
+        "sisStudentIdVerifiedBy", actor.email,
+        "updatedAt", FieldValue.serverTimestamp(),
+      );
+      transaction.update(keepRef, ...keepUpdates);
+      plan.writes.keepDocs.forEach((write) => {
+        const ref = keepRef.collection(write.collection).doc(write.id);
+        if (write.delete) transaction.delete(ref);
+        else transaction.set(ref, write.data);
+      });
+
+      // RETIRE: deactivated, out of its class, and no longer holding a number.
+      transaction.update(retireRef, {
+        ...model.membershipFieldsFor(null),
+        status: model.ACCOUNT_STATUS.DISABLED,
+        deactivatedAt: FieldValue.serverTimestamp(),
+        [districtIds.MERGED_INTO_FIELD]: keepId,
+        mergedAt: FieldValue.serverTimestamp(),
+        mergedBy: actor.email,
+        mergeId: mergeRef.id,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+
+      transaction.set(auditRef, {
+        actorUid: actor.uid,
+        actorEmail: actor.email,
+        action: "student_accounts_combined",
+        target: keepId,
+        details: {
+          retireStudentId: retireId,
+          mergeId: mergeRef.id,
+          sisStudentId: districtId,
+          previousSisStudentId,
+          retiredFromClassId: retireData.classId ?? null,
+          copiedAssignments: copied.map((row) => row.assignmentId),
+          replacedAssignments: copied.filter((row) => row.holders === "both").map((row) => row.assignmentId),
+          keptAssignments: plan.assignments.filter((row) => !row.copied).map((row) => row.assignmentId),
+        },
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      return { planDigest, previousSisStudentId, assignments: plan.assignments, copiedAssignmentCount: copied.length };
+    });
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    logger.error("combineStudentAccounts commit failed", { keepId, retireId, code: error?.code || null, message: error?.message || String(error) });
+    throw new HttpsError("internal", "The two accounts could not be combined, and nothing was changed. The server logged the exact cause.");
+  }
+
+  // The merge is committed: a failure from here on is reported, not thrown,
+  // and calling again finishes it.
+  let afterCommit;
+  try {
+    afterCommit = await finishAccountMerge(db, { retireId, mergeRef });
+  } catch (error) {
+    logger.error("combineStudentAccounts after-commit steps failed", { keepId, retireId, message: error?.message || String(error) });
+    afterCommit = { failures: [`Signing out the retired account and moving its records' access: ${error?.message || "failed"}. Run Combine again to finish.`] };
+  }
+  return {
+    dryRun: false,
+    combined: true,
+    mergeId: mergeRef.id,
+    keepStudentId: keepId,
+    retireStudentId: retireId,
+    sisStudentId: districtId,
+    ...committed,
+    afterCommit,
+  };
 });

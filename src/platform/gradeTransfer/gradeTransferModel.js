@@ -2,6 +2,7 @@ import { studentNameForStorage } from '../../../functions/shared/studentIdentity
 import {
   canonicalDistrictStudentId,
   effectiveDistrictStudentId,
+  isMergedStudentRecord,
   isValidDistrictStudentId,
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { teamsImportCsv } from '../../../functions/shared/teamsImportFile.mjs';
@@ -111,12 +112,21 @@ const ROSTER_ID_PROBLEM_REASONS = new Set([MISSING_SIS_TRANSFER_REASON, SHARED_S
 // ids without one remain a safe compatibility fallback, while legacy
 // email/alphanumeric account keys must be repaired by storing a verified
 // sisStudentId. The rule lives in functions/shared/studentDistrictId.mjs.
-export const authoritativeSisStudentId = (student) => effectiveDistrictStudentId(student);
+//
+// A record combined into another account (mergedInto) exports under no
+// number at all: its work was copied into the account the student uses, and
+// that account exports it. Were it ever put back on a roster, its rows are
+// held back, and it never makes the other account's number "shared".
+export const authoritativeSisStudentId = (student) => (
+  isMergedStudentRecord(student) ? '' : effectiveDistrictStudentId(student)
+);
 
 /**
  * The district IDs (canonical: leading zeros ignored) that more than one
  * student in `students` would export under. Grade Export holds those rows back
- * rather than send two children's grades to one district record.
+ * rather than send two children's grades to one district record. A record
+ * combined into another account holds no number (authoritativeSisStudentId),
+ * so it never makes the number of the account it was combined into "shared".
  */
 export const sharedSisStudentIds = (students = []) => {
   const seen = new Set();

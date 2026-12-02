@@ -35,7 +35,9 @@
  *
  * Pure: no Firestore, no clock (today's date is passed in).
  */
-import { canonicalDistrictStudentId, effectiveDistrictStudentId, isValidDistrictStudentId } from './studentDistrictId.mjs';
+import {
+  canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
+} from './studentDistrictId.mjs';
 import { LIVE_ATTENDANCE_EVENT_KIND, effectiveAttendanceForStudentDay, eventMatchesClass } from './attendanceDay.mjs';
 
 /** What a TEAMS code means, in MathMaster's terms. */
@@ -180,15 +182,17 @@ export const normalizeTeamsAttendanceReport = (report = {}, { todayKey } = {}) =
  */
 export const districtIdRosterIndex = (roster = [], { sharedWith = [] } = {}) => {
   const idOf = (student) => text(student?.id ?? student?.studentId);
+  // A record combined into another account holds no number (studentDistrictId.mjs).
+  const holding = districtIdHoldingRecords(list(roster));
   const holders = new Map();
-  [...list(roster), ...list(sharedWith)].forEach((student) => {
+  [...holding, ...districtIdHoldingRecords(list(sharedWith))].forEach((student) => {
     const canonical = canonicalDistrictStudentId(effectiveDistrictStudentId(student || {}));
     if (!canonical || !idOf(student)) return;
     if (!holders.has(canonical)) holders.set(canonical, new Set());
     holders.get(canonical).add(idOf(student));
   });
   const index = new Map();
-  list(roster).forEach((student) => {
+  holding.forEach((student) => {
     const districtId = effectiveDistrictStudentId(student || {});
     const canonical = canonicalDistrictStudentId(districtId);
     if (idOf(student) && isValidDistrictStudentId(districtId) && holders.get(canonical)?.size === 1) index.set(canonical, idOf(student));

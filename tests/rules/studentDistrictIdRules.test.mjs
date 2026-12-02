@@ -110,6 +110,38 @@ test('no client can change, add or remove a district ID or its verification — 
   await assertFails(setDoc(doc(teacherA(), 'grades/111111'), withoutDistrictId));
 });
 
+// The marker that a record was combined into another account. A combined
+// record no longer holds its district number (studentDistrictId.mjs
+// isMergedStudentRecord), so setting or clearing it from a browser would move
+// a TEAMS number between students. Only combineStudentAccounts writes it.
+const MERGE_FIELDS = ['mergedInto', 'mergedAt', 'mergedBy', 'mergeId'];
+
+test('no client can mark a record as combined into another account, or clear the mark', async () => {
+  for (const studentId of ['111111', '444444']) {
+    for (const field of MERGE_FIELDS) {
+      for (const [who, client] of writers(studentId)) {
+        await assertFails(updateDoc(doc(client(), `grades/${studentId}`), { [field]: field === 'mergedAt' ? serverTimestamp() : '444444' }), `${who}: setting ${field} on ${studentId}`);
+      }
+    }
+  }
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'grades/666666'), {
+      ...LEGACY, status: 'disabled', mergedInto: '111111', mergedAt: 'stamped-by-server', mergedBy: ROOT, mergeId: 'merge-1',
+    });
+  });
+  for (const field of MERGE_FIELDS) {
+    for (const [who, client] of [['their teacher of record', teacherA], ['the root admin', admin]]) {
+      await assertFails(updateDoc(doc(client(), 'grades/666666'), { [field]: deleteField() }), `${who}: clearing ${field}`);
+      await assertFails(updateDoc(doc(client(), 'grades/666666'), { [field]: 'changed' }), `${who}: changing ${field}`);
+    }
+  }
+  // Ordinary teacher work on a combined record still saves, the mark untouched.
+  await assertSucceeds(setDoc(doc(teacherA(), 'grades/666666'), { teacherNoteMarker: 'allowed' }, { merge: true }));
+  for (const field of MERGE_FIELDS) {
+    await assertFails(setDoc(doc(teacherA(), 'grades/777777'), { ...membership, gradesByAssignment: {}, [field]: 'forged' }), `creating a row carrying ${field}`);
+  }
+});
+
 test('no client can create a roster row that already carries a district ID', async () => {
   const base = { ...membership, gradesByAssignment: {} };
   for (const field of DISTRICT_ID_FIELDS) {

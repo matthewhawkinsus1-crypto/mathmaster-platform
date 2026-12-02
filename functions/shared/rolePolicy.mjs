@@ -86,6 +86,8 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   'createStudentAccount',
   'setStudentClass',
   'setStudentAccountStatus',
+  // Combining a student's two accounts into the one they use (studentAccountMerge.mjs).
+  'combineStudentAccounts',
   'permanentlyDeleteStudent',
   'assignStudentToTeacher',
   'setTeacherAccess',

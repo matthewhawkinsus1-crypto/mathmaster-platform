@@ -67,6 +67,8 @@ export const TEACHER_ROSTER_SELECT_FIELDS = Object.freeze([
   'linkedEmail',
   'assignedTeacherEmail',
   'sisStudentId',
+  // Set when this account was combined into another (combineStudentAccounts).
+  'mergedInto',
   'profile',
   ...STUDENT_IDENTITY_FIELDS,
 ]);
@@ -394,6 +396,8 @@ export const buildTeacherRosterSummaryRow = (studentId, data = {}, { credential 
     status: value.status === ACCOUNT_STATUS.DISABLED ? ACCOUNT_STATUS.DISABLED : ACCOUNT_STATUS.ACTIVE,
     assignedTeacherEmail: value.assignedTeacherEmail || null,
     sisStudentId: value.sisStudentId || null,
+    // The account this one was combined into, so Sign-in Access says so.
+    mergedInto: typeof value.mergedInto === 'string' && value.mergedInto.trim() ? value.mergedInto.trim() : null,
     profile: asRecord(value.profile),
     hasPasscode: Boolean(credential?.hash) && credential?.resetRequired !== true,
     resetRequired: credential?.resetRequired === true,
