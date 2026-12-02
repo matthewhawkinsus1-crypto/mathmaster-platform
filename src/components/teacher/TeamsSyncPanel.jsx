@@ -45,6 +45,8 @@ export default function TeamsSyncPanel({
   labelFor = (row) => row.sisStudentId || '',
   // (sisStudentId) => the MathMaster student with that district ID, or ''.
   studentIdFor = () => '',
+  // (classId) => [{ id, title }]: the class's assignments, to choose make-ups from.
+  makeupOptionsFor = () => [],
   ready = false,
 }) {
   const [opened, setOpened] = useState(false);
@@ -274,7 +276,7 @@ export default function TeamsSyncPanel({
                   </summary>
                   {mirrorOpen[entry.classId] && (
                     <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
-                      <TeamsGradebookMirror classId={entry.classId} className={name} buildTargets={buildTargets} labelFor={labelFor} studentIdFor={studentIdFor} onSaved={() => load(entry.classId)} />
+                      <TeamsGradebookMirror classId={entry.classId} className={name} buildTargets={buildTargets} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={() => load(entry.classId)} />
                     </Suspense>
                   )}
                 </details>

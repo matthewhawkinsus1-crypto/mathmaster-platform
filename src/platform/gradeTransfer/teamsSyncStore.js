@@ -47,6 +47,19 @@ export const setTeamsSyncSelection = ({ classId, mode, targetKeys = [] }) => (
   call('setTeamsSyncSelection', { classId, mode, targetKeys: mode === 'chosen' ? targetKeys : [] })
 );
 
+/**
+ * "Send this one now": the next sync sends only this lesson section, then the
+ * saved choice applies again. `targetKey: null` cancels it.
+ */
+export const setTeamsSyncSendOnce = ({ classId, targetKey }) => call('setTeamsSyncSelection', { classId, sendOnce: targetKey || null });
+
+/**
+ * The MathMaster assignment that makes up a TEAMS assignment, in each linked
+ * section named (`columns: [{ sectionRef, columnId }]`); `assignmentId: null`
+ * clears it.
+ */
+export const setTeamsSyncMakeup = ({ classId, columns, assignmentId }) => call('setTeamsSyncMakeup', { classId, columns, assignmentId: assignmentId || null });
+
 /** What a sync would do against these read-backs, recording nothing but what TEAMS showed. */
 export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSyncStep', { classId, readbacks, dryRun: true });
 

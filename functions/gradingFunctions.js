@@ -4073,6 +4073,8 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
   return {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
+    sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
+    makeups: module.teamsMakeupState(classState.makeups),
     sections: sections.map((entry, index) => {
       const stored = snapshots[index * 2]?.exists ? snapshots[index * 2].data() || {} : null;
       const copy = snapshots[index * 2 + 1]?.exists ? snapshots[index * 2 + 1].data() || {} : null;
@@ -4104,8 +4106,26 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   const db = getFirestore();
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
-  const selection = teamsSyncInput(module, () => module.normalizeTeamsSelectionRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  // "Send this one now": one lesson, the next sync only; the saved choice is
+  // left as it is (teamsSyncServer.mjs normalizeTeamsSendOnceRequest).
+  if (request.data && Object.prototype.hasOwnProperty.call(request.data, "sendOnce")) {
+    const once = teamsSyncInput(module, () => module.normalizeTeamsSendOnceRequest(request.data, authority.classId));
+    const now = Date.now();
+    const sendOnce = once ? {
+      targetKey: once.targetKey, at: new Date(now).toISOString(), until: new Date(now + module.TEAMS_SEND_ONCE_MS).toISOString(), by: authority.email,
+    } : null;
+    const selection = await db.runTransaction(async (transaction) => {
+      const existing = (await transaction.get(ref)).data() || {};
+      if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
+      transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+      transaction.update(ref, { sendOnce: sendOnce ? teamsSyncPlain(sendOnce) : null });
+      return existing.selection;
+    });
+    logger.info("TEAMS sync send once", { classId: authority.classId, by: authority.email, cancel: !sendOnce });
+    return { classId: authority.classId, selection: module.teamsSelectionState(selection), sendOnce: module.activeTeamsSendOnce(sendOnce, now) };
+  }
+  const selection = teamsSyncInput(module, () => module.normalizeTeamsSelectionRequest(request.data || {}, authority.classId));
   const saved = { ...selection, at: new Date().toISOString(), by: authority.email };
   // The whole choice is replaced, so a lesson unchecked is not merged back in.
   await db.runTransaction(async (transaction) => {
@@ -4116,6 +4136,41 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   });
   logger.info("TEAMS sync selection", { classId: authority.classId, by: authority.email, mode: selection.mode, lessons: selection.targetKeys.length });
   return { classId: authority.classId, selection: module.teamsSelectionState(saved) };
+});
+
+/*
+ * The make-up for a TEAMS grade (teamsSyncServer.mjs normalizeTeamsMakeupRequest):
+ * which MathMaster assignment makes up one TEAMS assignment, in one or more of
+ * the class's linked sections. The assignment must be this class's.
+ */
+exports.setTeamsSyncMakeup = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const module = await teamsSyncServer();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const makeups = await db.runTransaction(async (transaction) => {
+    const existing = (await transaction.get(ref)).data() || {};
+    if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
+    const asked = teamsSyncInput(module, () => module.normalizeTeamsMakeupRequest(request.data || {}, { sections: existing.sections }));
+    let title = "";
+    if (asked.assignmentId) {
+      const assignment = (await transaction.get(db.collection("assignments").doc(asked.assignmentId))).data();
+      const classIds = Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds.map((value) => String(value || "").trim()) : [];
+      if (!assignment || !classIds.includes(authority.classId)) {
+        throw new HttpsError("failed-precondition", "That MathMaster assignment is not assigned to this class. Assign it first.");
+      }
+      title = String(assignment.title || "");
+    }
+    const next = teamsSyncInput(module, () => module.applyTeamsMakeupRequest(existing.makeups, asked, {
+      title, by: authority.email, at: new Date().toISOString(),
+    }));
+    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.update(ref, { makeups: teamsSyncPlain(next) });
+    return next;
+  });
+  logger.info("TEAMS sync make-up", { classId: authority.classId, by: authority.email, columns: (request.data?.columns || []).length });
+  return { classId: authority.classId, makeups: module.teamsMakeupState(makeups) };
 });
 
 exports.teamsSyncStep = onCall(async (request) => {
@@ -4183,6 +4238,8 @@ exports.teamsSyncStep = onCall(async (request) => {
       lastStep: result.classState.lastStep,
       teamsColumns: result.classState.teamsColumns || {},
       ...(result.classState.columnMap ? { columnMap: result.classState.columnMap } : {}),
+      // A one-time send stays until its lesson is done (teamsSyncServer.mjs).
+      sendOnce: result.classState.sendOnce || null,
     }));
     logger.info("TEAMS sync step", {
       classId: authority.classId, by: authority.email, status: result.response.status, ops: result.response.ops.length, changed: changed.length,
@@ -4273,8 +4330,10 @@ exports.getTeamsSyncState = onCall(async (request) => {
     matches: classState.matches || {},
     matchesReviewedAt: classState.matchesReviewedAt || null,
     columnMap: classState.columnMap || {},
-    // Every lesson, or only those the teacher chose (setTeamsSyncSelection).
+    // Every lesson, or only those the teacher chose (setTeamsSyncSelection),
+    // and a one-time send that outranks it.
     selection: module.teamsSelectionState(classState.selection),
+    sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
   };
 });

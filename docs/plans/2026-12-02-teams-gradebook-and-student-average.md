@@ -74,9 +74,13 @@ Approved by the owner. A TEAMS grade is missing for a student, and counts as
    - Grade Export → Automatic TEAMS sync → a class → TEAMS gradebook shows it
      first, with TEAMS's average.
 2. **"Send this one now" and make-ups.**
-   - A one-time send of one lesson that does not change the saved choice of
-     lessons.
-   - On each TEAMS column, the teacher chooses its make-up assignment.
+   - **Send once:** a one-time send of one lesson that does not change the saved
+     choice of lessons. It is stored as `sendOnce` on the class; it is spent by
+     the step that finds its lesson done, and it lapses after 24 hours.
+   - **Make-ups:** on each TEAMS column, the teacher chooses its make-up
+     assignment (`setTeamsSyncMakeup`, `makeups["<sectionRef>|<columnId>"]`).
+     It must be an assignment of the class. One choice covers same-named
+     columns in the class's sections.
 3. **The student's "My TEAMS grade".**
    - Their own TEAMS average, "as of" the last read.
    - Every TEAMS grade, with links to the assignment and to the make-up below 70.
