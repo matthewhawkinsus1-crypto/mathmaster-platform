@@ -1908,6 +1908,18 @@
   padding: 4px 2px 2px;
 }
 
+.mathmaster-assignment-status-close {
+  justify-self: end;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--mm-border-strong);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .mathmaster-assignment-status-line {
   display: grid;
   gap: 4px;

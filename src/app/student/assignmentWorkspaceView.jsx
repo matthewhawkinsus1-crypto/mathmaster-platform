@@ -18,6 +18,7 @@ import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
+import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
 import SectionTimeLeft from '../../components/student/SectionTimeLeft.jsx';
 import {
   outcomeWithheld, QUESTION_STATUS, SECTION_ACCESS, NAVIGATOR_PENDING_LABEL, describeNavigatorQuestion,
@@ -842,18 +843,19 @@ export function createAssignmentWorkspaceView(
               <button type="button" onClick={joinLiveChallenge} style={{ minHeight: 44, padding: '10px 16px', border: 0, borderRadius: 10, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: 'pointer' }}>Enter Challenge Lobby</button>
             </section>
           )}
+          {/* One compact strip each, which the student can put away
+              (AssignmentNotice.jsx): they were two-line banners above every
+              question with nothing to close them. */}
           {lifecycle.isLate && !preview && (
-            <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '18px 22px', borderRadius: '13px', background: 'var(--mm-warning-soft)', border: '2px solid #f9ab00', color: 'var(--mm-warning-text)', textAlign: 'left' }}>
-              <strong style={{ display: 'block', fontSize: 'calc(20 * var(--mm-px))' }}>Late submission window</strong>
-              <span>The regular deadline passed. You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes permanently on {studentDueDateLines(assignment, lifecycle).finalText}.</span>
-            </section>
+            <AssignmentNotice assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
+              You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes on {studentDueDateLines(assignment, lifecycle).finalText}.
+            </AssignmentNotice>
           )}
 
           {lifecycle.isPracticeOnly && !preview && (
-            <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '18px 22px', borderRadius: '13px', background: 'var(--mm-surface-control)', border: '2px solid #5f6368', color: 'var(--mm-text)', textAlign: 'left' }}>
-              <strong style={{ display: 'block', fontSize: 'calc(20 * var(--mm-px))' }}>{CLOSED_WORK.bannerTitle}</strong>
-              <span>{CLOSED_WORK.bannerText}</span>
-            </section>
+            <AssignmentNotice assignmentId={assignment.id} kind="practice" tone="practice" title={CLOSED_WORK.bannerTitle}>
+              {CLOSED_WORK.bannerText}
+            </AssignmentNotice>
           )}
 
           {!preview && dolState.status === 'active' && (dolState.questionIndices || [dolState.questionIndex]).some((index) => questionRecordView(workingTracker?.[index]).totalAttempts === 0) && (
@@ -1118,6 +1120,9 @@ export function createAssignmentWorkspaceView(
             )}
             {assignmentStatusOpen && (
               <div id="mathmaster-assignment-status-panel" className="mathmaster-assignment-status-panel">
+                {/* Closed from inside it too: the chip that opened it can be a
+                    row away, and the panel stayed open over every question. */}
+                <button type="button" className="mathmaster-assignment-status-close" data-status-panel-close="" onClick={() => setAssignmentStatusOpenFor(null)}>Close <span aria-hidden="true">×</span></button>
                 {assignmentStatusLines.map((line) => (
                   <div key={line.key} className={`mathmaster-assignment-status-line is-${line.tone}`}>
                     <strong>{line.title}</strong>

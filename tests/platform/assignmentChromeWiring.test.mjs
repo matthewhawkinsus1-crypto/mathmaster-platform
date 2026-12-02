@@ -198,3 +198,30 @@ test('a toast never covers the action bar: it rises above where the bar actually
   const rule = region(css, '@media (min-width: 641px) {\n  body:has(.mathmaster-assignment-screen) .mm-toast-viewport {', '}\n}', 'the toast rule');
   assert.match(rule, /bottom: calc\(max\(18px, env\(safe-area-inset-bottom\)\) \+ var\(--mm-action-bar-clearance, var\(--mm-action-bar-height, 0px\)\)\);/);
 });
+
+/*
+ * THE LATE AND CLOSED NOTICES CAN BE PUT AWAY (2026-12-02). They were two-line
+ * banners above every question with nothing to close them: a student showed
+ * about a fifth of the screen taken by one. Each is one strip with a button
+ * that hides it for this assignment; the phone rules that hide every banner
+ * above the work still reach it (it keeps the banner's class).
+ */
+test('the late and closed notices are one strip each, with a button that puts it away', () => {
+  const view = executableSource(readFileSync(new URL('../../src/app/student/assignmentWorkspaceView.jsx', import.meta.url), 'utf8'));
+  for (const [gate, kind] of [['lifecycle.isLate && !preview && (', 'late'], ['lifecycle.isPracticeOnly && !preview && (', 'practice']]) {
+    const drawn = region(view, `{${gate}`, '</AssignmentNotice>', `the ${kind} notice`);
+    assert.match(drawn, new RegExp(`<AssignmentNotice assignmentId=\\{assignment\\.id\\} kind="${kind}"`));
+  }
+  assert.doesNotMatch(view, /<section className="mathmaster-assignment-banner"[^>]*>\s*<strong[^>]*>(Late|\{CLOSED_WORK)/, 'neither is drawn as a banner that cannot be closed');
+  const notice = executableSource(readFileSync(new URL('../../src/components/student/AssignmentNotice.jsx', import.meta.url), 'utf8'));
+  assert.match(notice, /className="mathmaster-assignment-banner"/, 'still hidden where a phone hides the banners');
+  assert.match(notice, /if \(hidden\) return null;/);
+  const hide = region(notice, 'const hide = () => {', '};', 'putting it away');
+  assert.match(hide, /sessionStorage\.setItem\(key, '1'\)/);
+  assert.match(hide, /setState\(\{ key, hidden: true \}\)/);
+  assert.match(notice, /<button[\s\S]{0,200}onClick=\{hide\}/);
+  // Kept per assignment and per notice: putting one away hides no other.
+  assert.match(notice, /const storageKey = \(assignmentId, kind\) => `mm:assignment-notice-hidden:\$\{assignmentId\}:\$\{kind\}`;/);
+  // The phone's status panel is closed from inside it too.
+  assert.match(region(view, '<div id="mathmaster-assignment-status-panel"', '</div>\n            )}', 'the chip panel'), /data-status-panel-close="" onClick=\{\(\) => setAssignmentStatusOpenFor\(null\)\}/);
+});
