@@ -372,7 +372,9 @@ test('HELP-24: the same answer again says what Submit costs; a partial result sa
 test('HELP-17: every "A hint is ready" offer is followed by the one cost sentence', () => {
   const engine = executableSource(read('src/QuestionEngine.jsx'));
   const offers = engine.split('A hint is ready if you want one.').slice(1);
-  assert.ok(offers.length >= 3, `found ${offers.length} offers in QuestionEngine`);
+  // After a miss: the outcome box and "Your last try". (The standing offer under an untouched question, the
+  // third, was withdrawn on 2026-12-02.)
+  assert.ok(offers.length >= 2, `found ${offers.length} offers in QuestionEngine`);
   offers.forEach((after, index) => assert.match(after.slice(0, 60), /^ \{hintCostSentence\(hintCostNote\)\}/, `QuestionEngine offer ${index + 1}`));
   // The one-try line's hint button carries it too.
   const oneTry = region(engine, '{oneTryLine}', '</p>', 'one-try line');

@@ -151,7 +151,15 @@ const openQuestion = async (page, studentId) => {
   await settle(page, 1500);
 };
 // "3 of 3 tries left": the tries the question gives, before any is used.
-const triesGiven = async (page) => Number((squash(await page.locator('body').innerText()).match(/\d+ of (\d+) tries? left/) || [])[1]) || null;
+// Before a try is used the question says it on Submit alone ("uses 1 of 3 tries": the strip above an untouched
+// question was withdrawn on 2026-12-02); after one, on the strip too.
+const triesGiven = async (page) => {
+  const strip = (squash(await page.locator('body').innerText()).match(/\d+ of (\d+) tries? left/) || [])[1];
+  if (strip) return Number(strip);
+  const names = await page.getByRole('button', { name: /^Submit/ }).evaluateAll((buttons) => buttons.map((button) => `${button.getAttribute('aria-label') || ''} ${button.textContent || ''}`));
+  const cost = names.map((name) => (name.match(/uses 1 of (\d+) tries/) || [])[1]).find(Boolean);
+  return cost ? Number(cost) : null;
+};
 // The running score the workspace shows beside Start over.
 const stepCreditShown = async (page) => {
   const text = squash(await page.locator('text=/Step credit \\d+%/').first().textContent({ timeout: 2_000 }).catch(() => ''));

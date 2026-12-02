@@ -20,18 +20,19 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-test('A11Y-10: Undo and Start over keep their word under the icon where the bar drops words', () => {
+test('A11Y-10: Undo keeps its word under the icon where the bar drops words, and Start question over is not an arrow beside it', () => {
   const undo = executableSource(read('src/components/common/UniversalUndoButton.jsx'));
   assert.match(undo, /<span aria-hidden="true">↶<\/span><span className="mathmaster-action-label mathmaster-action-label--kept"> Undo<\/span>/);
   const engine = executableSource(read('src/QuestionEngine.jsx'));
-  // The platform's one word for beginning again (studentWords.js): "Start
-  // question over" where there is room, "Start over" kept as the caption on a
-  // phone. It is the control that throws work away.
-  assert.match(engine, /<span aria-hidden="true">↺<\/span><span className="mathmaster-action-label mathmaster-action-label--kept"> Start<span className="mathmaster-action-label-long"> question<\/span> over<\/span>/);
-  // No other bar tool keeps its word: ✎, the calculator and 💡 are distinct.
-  // The one other kept caption is a state, not a tool's name: "Hand up" on
+  // ↶ and ↺ were two near-identical arrows on the bar, so each kept its word. Since 2026-12-02 the control that
+  // throws work away is behind the bar's "More", under its whole name (studentWords.js: "Start question over"),
+  // so the bar has one arrow and the two cannot be mistaken for each other.
+  assert.doesNotMatch(region(engine, 'const questionWorkBar = (', 'data-work-bar-more-toggle=""', 'the bar before More'), /↺/);
+  assert.match(region(engine, 'data-work-bar-more-menu=""', '</span>\n          ) : null}', 'the More menu'), /<span aria-hidden="true">↺ <\/span>\{START_QUESTION_OVER\}/);
+  // No other bar tool keeps its word: ✎, the calculator, 💡 and ⋯ are distinct.
+  // The one kept caption in the engine is a state, not a tool's name: "Hand up" on
   // the Hint/Ask button while the student's hand is raised (FB18).
-  assert.equal((engine.match(/mathmaster-action-label--kept/g) || []).length, 2, 'Start over, and the raised hand, in the engine');
+  assert.equal((engine.match(/mathmaster-action-label--kept/g) || []).length, 1, 'the raised hand, in the engine');
   assert.match(engine, /\{handRaised\s*\? <span className="mathmaster-action-label mathmaster-action-label--kept"> Hand up<\/span>/);
   const css = executableSource(read('src/components/student/MathToolMobileLayout.css'));
   const phone = region(css, '@media (max-width: 768px) and (orientation: portrait) {', '\n}\n', 'the phone portrait rules');
