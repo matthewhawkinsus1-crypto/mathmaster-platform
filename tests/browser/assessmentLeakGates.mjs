@@ -622,7 +622,7 @@ const relation = async () => {
     // rungs are in the platform's Hint panel, offered before the first try,
     // not a second tap-through ladder of its own.
     check(!(await hasButton(page, 'Stuck? Show a hint')), 'practice relation: the number line shows no ladder of its own');
-    check(await page.locator('[data-first-hint-offer]').getByRole('button', { name: 'Show a hint' }).count() === 1, 'practice relation: its hint is offered through the platform ladder');
+    check(await page.locator('[data-hint-control][aria-label^="Hint"]:visible').count() === 1, 'practice relation: its hint is offered through the platform ladder');
     await graphRay(page, 'closed');
     check(/Not yet/.test(await bodyText(page)), 'practice relation: a wrong graph is still called out');
     check(await page.getByRole('button', { name: /^Submit/ }).count() === 0, 'practice relation: and Submit still waits for a right graph');
@@ -817,7 +817,12 @@ const feedbackLadder = async () => {
     await player.waitFor();
     check(await player.locator('[data-spot-the-mistake]').count() === 0, 'practice feedback-ladder: Spot the mistake waits for the last slide');
     const count = Number(await player.getAttribute('data-example-slide-count'));
-    for (let step = 1; step < count; step += 1) { await player.locator('[data-example-next]').click(); await settle(page, 80); }
+    for (let step = 1; step < count; step += 1) {
+      await player.locator('[data-example-next]').click();
+      await settle(page, 80);
+      const skip = player.locator('[data-why-skip]');
+      if (await skip.count()) { await skip.click(); await settle(page, 80); }
+    }
     const spot = player.locator('[data-spot-the-mistake]');
     check(await spot.count() === 1, 'practice feedback-ladder: Spot the mistake follows the last slide');
     check(/Dividing the change in x by the change in y/.test(await spot.locator('[data-spot-line]').innerText().catch(() => '')), 'practice feedback-ladder: its step is the item\'s own common error');

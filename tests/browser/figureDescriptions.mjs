@@ -152,24 +152,23 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   // x ≤ 4" ended at the second ≤), and the "0" at the origin was drawn through
   // the "-1" under it.
   if (phone) {
-    await step(at, 'Path stimulus on a phone: the title is clear of the button, the example fits, no two numbers touch', async () => {
+    await step(at, 'Path stimulus on a phone: no Work View button over the title, the example fits, no two numbers touch', async () => {
       await open(page, 'pathBoundary');
       const PLANE = 'svg[role="img"][aria-label="Question graph"]';
       await page.locator(PLANE).waitFor();
       await page.locator('math-field').first().waitFor();
       await page.waitForTimeout(400);
+      // A phone draws no "Open Work View" on a question (2026-12-02): the button that covered the title is not
+      // there, and no row is kept empty for it.
       const cover = await readOpenerCover(page);
-      assert.ok(cover.opener, 'the Work View button is on the page');
-      assert.deepEqual(cover.covered, [], `the button covers ${cover.covered.join(', ')}`);
-      // The title is drawn, and below the button: the row under the heading
-      // starts where the button ends.
+      assert.equal(cover.opener, null, 'no Work View button on a phone');
+      assert.deepEqual(cover.covered, []);
       const title = await page.evaluate(() => {
         const span = [...document.querySelectorAll('span, div, h3, p')].find((element) => /^graph of the boundaries$/i.test((element.textContent || '').trim()) && element.children.length === 0);
         const box = span?.getBoundingClientRect();
         return box ? { top: box.top, bottom: box.bottom } : null;
       });
       assert.ok(title, 'the stimulus title is on the page');
-      assert.ok(title.top >= cover.opener.bottom - 1, `the title starts at ${Math.round(title.top)}, under the button that ends at ${Math.round(cover.opener.bottom)}`);
       // The example, whole: MathLive draws it in a part of the box that clips.
       const example = await page.locator('math-field').first().evaluate((field) => {
         const content = field.shadowRoot.querySelector('.ML__content');

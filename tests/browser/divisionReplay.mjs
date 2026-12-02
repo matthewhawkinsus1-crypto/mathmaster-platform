@@ -105,7 +105,13 @@ const slideState = (page) => player(page).first().evaluate((root) => {
     focusOn: document.activeElement?.hasAttribute('data-example-next') ? 'next' : 'elsewhere',
   };
 });
-const next = async (page) => { await player(page).locator('[data-example-next]').click(); await page.waitForTimeout(140); };
+// "Why this step?" has a screen of its own since 2026-12-02 (tests/browser/workedExamplePlayer.mjs drives it).
+// Here it is skipped where it comes up, so `next` is always the next slide.
+const pastWhy = async (page) => {
+  const skip = player(page).locator('[data-why-skip]');
+  if (await skip.count()) { await skip.click(); await page.waitForTimeout(140); }
+};
+const next = async (page) => { await player(page).locator('[data-example-next]').click(); await page.waitForTimeout(140); await pastWhy(page); };
 const noSidewaysScroll = async (page, where) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(overflow <= 1, `${where}: nothing scrolls sideways`, `${overflow}px`);
@@ -284,6 +290,8 @@ for (const device of DEVICES) {
   check(reached, `${where}: Tab reaches Next`);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
+  // Where the first Enter brought up "Why this step?" (a screen of its own), focus is still on Next: Enter goes past it.
+  if (await player(page).locator('[data-why-skip]').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(150); }
   const state = await slideState(page);
   check(state.number === 2 && state.focusOn === 'next' && Boolean(state.table), `${where}: Enter plays the set-up, its table drawn, and focus stays on Next`, JSON.stringify({ number: state.number, focusOn: state.focusOn }));
   const live = await player(page).locator('[data-example-slide]').evaluate((region) => ({ live: region.getAttribute('aria-live'), holdsTable: Boolean(region.querySelector('[data-example-synthetic]')) }));

@@ -637,8 +637,15 @@ for (const scheme of ['light', 'dark']) {
 /* -------------------------- WE-F: Spot the mistake, after the example's last slide */
 const spotOf = (page) => player(page).locator('[data-spot-the-mistake]');
 const toLastSlide = async (page) => {
-  const { count } = await slideState(page);
-  for (let step = 1; step < count; step += 1) { await player(page).locator('[data-example-next]').click(); await page.waitForTimeout(80); }
+  // Until the last slide is the one on screen, wherever it starts; past "Why this step?" where its screen comes up.
+  for (let presses = 0; presses < 40; presses += 1) {
+    const state = await slideState(page);
+    if (state.number >= state.count) break;
+    await player(page).locator('[data-example-next]').click();
+    await page.waitForTimeout(80);
+    const skip = player(page).locator('[data-why-skip]');
+    if (await skip.count()) { await skip.click(); await page.waitForTimeout(80); }
+  }
 };
 const openOnRequest = async (page) => {
   await page.locator('[data-hint-control]').click();

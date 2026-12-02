@@ -802,15 +802,10 @@ const JOURNEYS = {
       await shot(page, `staged-sideways-${width}x${height}`);
     }
 
-    // Still on its side: the first hint, offered under the step before the
-    // first try (D5), folds into Help, and Help opens the Hint panel with the
-    // same words and button.
-    const offer = await page.evaluate(() => {
-      const element = document.querySelector('.mathmaster-work-view-host[data-open="true"] [data-first-hint-offer]');
-      return { present: Boolean(element), shown: Boolean(element?.getClientRects().length) };
-    });
-    check(offer.present, 'sideways: no first-hint offer to fold (the question should offer its first hint before the first try)');
-    check(!offer.shown, 'sideways: the first-hint offer still takes the step\'s height under it');
+    // Still on its side: nothing stands under the step offering a hint (the
+    // standing offer was withdrawn on 2026-12-02), and Help opens the Hint
+    // panel with its words and button.
+    check(await page.locator('.mathmaster-work-view-host[data-open="true"] [data-first-hint-offer]').count() === 0, 'sideways: a hint offer still takes the step\'s height under it');
     const helpButton = page.locator('.mathmaster-work-view-host[data-open="true"] .mathmaster-work-view-header button', { hasText: /^Help$/ });
     await helpButton.tap();
     await settle(page, 500);
