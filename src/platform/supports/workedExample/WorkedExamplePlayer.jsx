@@ -345,12 +345,18 @@ function BoardMath({ MathText, latex, name }) {
     if (!line) return undefined;
     const measure = () => setWide(line.scrollWidth - line.clientWidth > 1);
     measure();
-    if (typeof ResizeObserver !== 'function') return undefined;
-    // The mathematics is drawn a moment after the line is: measured again when it, or the line, changes size.
-    const observer = new ResizeObserver(measure);
-    observer.observe(line);
-    if (line.firstElementChild) observer.observe(line.firstElementChild);
-    return () => observer.disconnect();
+    // The mathematics is drawn a moment after the line is, and may be redrawn (its own element replaces the text
+    // first put there): measured again whenever the line changes size or what is inside it changes.
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    resized?.observe(line);
+    // Every element inside is watched: the wrapper is inline (no box of its own to resize), the formula inside it is not.
+    const watchInside = () => line.querySelectorAll('*').forEach((inside) => resized?.observe(inside));
+    const redrawn = typeof MutationObserver === 'function' ? new MutationObserver(() => { measure(); watchInside(); }) : null;
+    redrawn?.observe(line, { childList: true, subtree: true, attributes: true });
+    watchInside();
+    // And once more when the formula has had time to draw, for a browser that reports neither.
+    const later = [setTimeout(measure, 120), setTimeout(measure, 600)];
+    return () => { resized?.disconnect(); redrawn?.disconnect(); later.forEach(clearTimeout); };
   }, [latex]);
   return (
     <div
