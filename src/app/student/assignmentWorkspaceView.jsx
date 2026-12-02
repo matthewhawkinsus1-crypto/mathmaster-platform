@@ -45,8 +45,12 @@ import {
   shouldShowWarmupWaitingPanel,
 } from '../../platform/liveChallenge/warmupChallengeLink.js';
 import { NO_RECORDS } from './noRecords.js';
+import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
 import { db } from '../../firebase.js';
 import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
+
+// No Recovery is open on this assignment: no closed section's tab leads anywhere.
+const NO_SECTION_DOORS = Object.freeze([]);
 
 export function createAssignmentWorkspaceView(
   user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute, activeClassroomSectionKey,
@@ -472,6 +476,44 @@ export function createAssignmentWorkspaceView(
       });
       section.allCorrect = section.progress.allCorrect;
     });
+    /*
+     * A CLOSED WARM-UP OR EXIT TICKET IS THE WAY INTO ITS SECOND TRY
+     * (platform/recovery/sectionRecoveryDoor.js).
+     *
+     * A student working in Practice had to back out of the assignment to reach
+     * a Recovery: the closed section's tab said only that it had closed, and
+     * on a phone the header that carries the Recovery notice is hidden. The
+     * tab, the question list and the phone's status chip now lead to it.
+     *
+     * Nothing is unlocked here. A door exists only for a Recovery in the list
+     * App built with the server's own decision (studentRecoveryByAssignment,
+     * from buildStudentRecoverySummary), and only while its section cannot be
+     * worked: an open Warm-Up or exit ticket is its own way in. Start and
+     * Continue go through openStudentRecovery, where the server decides again.
+     */
+    const recoveryDoors = (!preview && user?.role === 'student' && studentRecoveryByAssignment[assignment.id]) || NO_SECTION_DOORS;
+    const sectionDoorFor = (section) => {
+      if (!recoveryDoors.length || !section?.entries?.length || sectionAccessFor(section.entries[0]).workable) return null;
+      const opportunity = recoveryDoors.find((entry) => entry.section === section.role && entry.door);
+      if (!opportunity) return null;
+      // Still locked: the assignment's own Practice question that counts
+      // toward the unlock and can be answered this minute, if there is one.
+      const question = opportunity.door.practiceQuestions.find((candidate) => {
+        const entry = visibleByStorageIndex.get(candidate.storageIndex);
+        return entry && entryIsWorkableNow(entry) && !sectionQuestionIsComplete(entry.index);
+      }) || null;
+      return { opportunity, door: opportunity.door, question };
+    };
+    const navigatorDoors = navigationSections.map((section) => sectionDoorFor(section)).filter(Boolean);
+    // A second try that can start or continue opens (the server re-checks a
+    // start); one still locked says what unlocks it, under the tabs.
+    const openSectionDoor = (found) => (found.door.direct
+      ? openStudentRecovery(found.opportunity)
+      : setSectionLockNote({ assignmentId: activeAssignmentId, role: found.opportunity.section, text: '' }));
+    const chooseNavigatorOption = (value) => {
+      const door = String(value).startsWith('door:') ? navigatorDoors.find((found) => `door:${found.opportunity.section}` === value) : null;
+      return door ? openSectionDoor(door) : changeQuestion(Number(value));
+    };
     const findNeighbor = (direction) => {
       for (let position = currentVisibleEntryPosition + direction; position >= 0 && position < visibleQuestionEntries.length; position += direction) {
         if (entryIsAvailable(visibleQuestionEntries[position])) return visibleQuestionEntries[position];
@@ -625,6 +667,18 @@ export function createAssignmentWorkspaceView(
         text: `It closes at ${warmupState.endsAt ? new Date(warmupState.endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'the end of its window'}.`,
         action: { label: 'Go to the Warm-Up', onClick: () => { setAssignmentStatusOpenFor(null); const first = visibleQuestionEntries.find((entry) => entry.role === 'warmup'); if (first) changeQuestion(first.index); } },
       },
+      // A closed section's second try (the header that offers it is hidden
+      // on a phone): what it is, and the button that opens its door. Only
+      // while the tabs are folded away: with "Show progress" open each closed
+      // tab says it itself, and the chip has no room beside them.
+      ...(assignmentNavigationCollapsed ? navigatorDoors : NO_SECTION_DOORS).map((found) => ({
+        key: `recovery-${found.opportunity.section}`,
+        tone: 'recovery',
+        chip: found.door.chip,
+        title: found.door.title,
+        text: found.door.summary,
+        action: { label: found.door.direct ? found.door.actionLabel : 'See how to unlock it', onClick: () => { setAssignmentStatusOpenFor(null); openSectionDoor(found); } },
+      })),
       lifecycle.isLate && {
         key: 'late',
         tone: 'late',
@@ -685,7 +739,10 @@ export function createAssignmentWorkspaceView(
     const lockNoteSection = sectionLockNote?.assignmentId === activeAssignmentId
       ? navigationSections.find((section) => section.role === sectionLockNote.role)
       : null;
-    const visibleSectionLockNote = lockNoteSection && !sectionNavigationTarget(lockNoteSection) ? sectionLockNote.text : '';
+    // A closed section with a second try shows its door instead (below).
+    const sectionDoorNote = lockNoteSection ? sectionDoorFor(lockNoteSection) : null;
+    const SectionDoorNote = sectionDoorNote ? loadedStudentRecoveryKit()?.SectionDoorNote : null;
+    const visibleSectionLockNote = lockNoteSection && !sectionDoorNote && !sectionNavigationTarget(lockNoteSection) ? sectionLockNote.text : '';
     const isLiveTeachingThisAssignment = preview
       && liveTeachingSession?.active
       && String(liveTeachingSession.assignmentId) === String(assignment.id);
@@ -963,19 +1020,29 @@ export function createAssignmentWorkspaceView(
                     const readOnly = sectionAvailable && access.state === SECTION_ACCESS.READ_ONLY;
                     const active = currentNavigationSection?.role === section.role;
                     const reasonId = `mathmaster-section-reason-${section.role}`;
+                    // Its second try, while the section is closed (above).
+                    const found = sectionDoorFor(section);
                     // A locked tab stays focusable (aria-disabled, not
                     // disabled) so a keyboard or screen-reader student reaches
-                    // its reason; pressing it shows the reason on screen.
+                    // its reason; pressing it shows the reason on screen. One
+                    // that leads to a second try is a button like any other.
                     return (
                       <Fragment key={`section-tab-${section.role}-${section.entries[0]?.index}`}>
                         <button
                           type="button"
-                          className={`mathmaster-section-tab${active ? ' is-active' : ''}${section.allCorrect ? ' is-complete' : ''}${sectionAvailable ? '' : ' is-locked'}${readOnly ? ' is-read-only' : ''}`}
+                          className={`mathmaster-section-tab${active ? ' is-active' : ''}${section.allCorrect ? ' is-complete' : ''}${sectionAvailable ? '' : ' is-locked'}${readOnly ? ' is-read-only' : ''}${found ? ' has-door' : ''}`}
                           style={{ '--section-color': meta.color, '--section-border': meta.border, '--section-bg': meta.background }}
-                          onClick={() => (targetEntry
-                            ? changeQuestion(targetEntry.index)
-                            : setSectionLockNote({ assignmentId: activeAssignmentId, role: section.role, text: access.reason }))}
-                          aria-disabled={sectionAvailable ? undefined : 'true'}
+                          data-section-door={found ? found.door.kind : undefined}
+                          onClick={() => {
+                            // Nothing of the section to look over, and a second
+                            // try the server would open: the tab opens it.
+                            if (found?.door.direct && !targetEntry) { openSectionDoor(found); return; }
+                            if (targetEntry) changeQuestion(targetEntry.index);
+                            // Why it cannot open — or, with a second try, what
+                            // unlocks it and the way to that practice.
+                            if (found || !targetEntry) setSectionLockNote({ assignmentId: activeAssignmentId, role: section.role, text: access.reason });
+                          }}
+                          aria-disabled={sectionAvailable || found ? undefined : 'true'}
                           aria-current={active ? 'page' : undefined}
                           aria-describedby={access.reason ? reasonId : undefined}
                           title={access.reason || `${compactSectionLabel(section)}: ${section.progress.pending ? NAVIGATOR_PENDING_LABEL : `${section.progress.done} of ${section.progress.total} done.`}`}
@@ -983,10 +1050,12 @@ export function createAssignmentWorkspaceView(
                           {section.allCorrect && <span className="mathmaster-section-complete-medallion" aria-hidden="true">✓</span>}
                           <span className="mathmaster-section-tab-copy">
                             <span className="mathmaster-section-tab-label">{compactSectionLabel(section)}</span>
-                            <small>{sectionAvailable && !readOnly ? section.progress.label : `${sectionAvailable ? '' : '🔒 '}${access.short}`}</small>
+                            <small>{found
+                              ? `${found.door.direct ? '' : '🔒 '}${found.door.short}`
+                              : sectionAvailable && !readOnly ? section.progress.label : `${sectionAvailable ? '' : '🔒 '}${access.short}`}</small>
                           </span>
                         </button>
-                        {access.reason && <span id={reasonId} style={SR_ONLY_STYLE}>{access.reason}</span>}
+                        {access.reason && <span id={reasonId} style={SR_ONLY_STYLE}>{access.reason}{found ? ` ${found.door.tabHint}` : ''}</span>}
                       </Fragment>
                     );
                   })}
@@ -1003,10 +1072,13 @@ export function createAssignmentWorkspaceView(
                     <select
                       aria-label="Choose a question"
                       value={currentQuestionIndex}
-                      onChange={(event) => changeQuestion(Number(event.target.value))}
+                      onChange={(event) => chooseNavigatorOption(event.target.value)}
                     >
                       {visibleQuestionEntries.map((entry) => (
                         <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
+                      ))}
+                      {navigatorDoors.map((found) => (
+                        <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
                       ))}
                     </select>
                     <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
@@ -1055,6 +1127,19 @@ export function createAssignmentWorkspaceView(
               </button>
             </div>
 
+            {/* A closed section's second try, right under its tab: what
+                unlocks it and the way to that practice, or the button that
+                starts or continues it (SectionDoorNote.js, which arrives
+                with the Recovery decisions). */}
+            {SectionDoorNote && (
+              <SectionDoorNote
+                door={sectionDoorNote.door}
+                practiceQuestion={sectionDoorNote.question}
+                onGoToPractice={() => { setSectionLockNote(null); changeQuestion(sectionDoorNote.question.storageIndex); }}
+                onOpenRecovery={() => { setSectionLockNote(null); openStudentRecovery(sectionDoorNote.opportunity); }}
+                onClose={() => setSectionLockNote(null)}
+              />
+            )}
             {!assignmentNavigationCollapsed && (
             <div className="mathmaster-assignment-unified-bottom">
               <div className={`mathmaster-current-section-inline${currentNavigationSection?.allCorrect ? ' is-complete' : ''}`}>
@@ -1099,10 +1184,13 @@ export function createAssignmentWorkspaceView(
                 <select
                   aria-label="Choose a question"
                   value={currentQuestionIndex}
-                  onChange={(event) => changeQuestion(Number(event.target.value))}
+                  onChange={(event) => chooseNavigatorOption(event.target.value)}
                 >
                   {visibleQuestionEntries.map((entry) => (
                     <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
+                  ))}
+                  {navigatorDoors.map((found) => (
+                    <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
                   ))}
                 </select>
                 <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
@@ -1175,6 +1263,7 @@ export function createAssignmentWorkspaceView(
                     ? `Section score ${sectionOfficialGrade?.score ?? 0}% (set) · practice ${sectionGrade?.score ?? 0}%`
                     : `Section score ${sectionGrade?.score ?? 0}% · ${sectionGrade?.attempted ?? 0}/${sectionGrade?.total ?? 0} answered`;
               const sectionAccess = sectionAccessFor(section.entries[0]);
+              const overviewDoor = sectionDoorFor(section);
               return (
                 <section key={`${section.role}-${section.entries[0]?.index}`} aria-label={`${sectionName} questions`} style={{ padding: '13px', borderRadius: '12px', border: `2px solid ${section.allCorrect ? '#188038' : sectionMeta.border}`, background: sectionMeta.background, boxShadow: section.allCorrect ? '0 0 0 3px rgba(24,128,56,0.12)' : 'none' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '10px', color: sectionMeta.color, flexWrap: 'wrap' }}>
@@ -1186,6 +1275,12 @@ export function createAssignmentWorkspaceView(
                     )}
                     <span style={{ flexBasis: '100%', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionScoreLine}</span>
                     {sectionAccess.reason && <span style={{ flexBasis: '100%', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' }}>{sectionAccess.reason}</span>}
+                    {/* Its second try, from the Overview too. */}
+                    {overviewDoor && (
+                      <button type="button" data-section-door={overviewDoor.door.kind} onClick={() => { setAssignmentOverviewExpanded(false); openSectionDoor(overviewDoor); }} style={{ minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '1px solid var(--mm-primary)', background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: 'pointer' }}>
+                        {overviewDoor.door.direct ? overviewDoor.door.actionLabel : overviewDoor.door.title}
+                      </button>
+                    )}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))', gap: '10px' }}>
                     {section.entries.map((entry) => {

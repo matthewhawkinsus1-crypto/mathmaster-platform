@@ -75,7 +75,11 @@ test('RUN-8: a closed section is viewable, and a locked one says why', () => {
   assert.match(workspace, /const entryIsAvailable = \(entry\) => sectionAccessFor\(entry\)\.viewable;\n/);
   const tab = region(nav, '<button\n                          type="button"\n                          className={`mathmaster-section-tab', '</button>', 'the section tab');
   assert.equal([...tab.matchAll(/changeQuestion\(/g)].length, 1, 'the tab opens one question');
-  assert.match(tab, /onClick=\{\(\) => \(targetEntry\s*\? changeQuestion\(targetEntry\.index\)\s*: setSectionLockNote\(/);
+  // Its landing question only, and never without one; with none (locked) its
+  // reason goes on screen. (A closed section's second try is the one other
+  // thing a tab opens: sectionDoorWiring.test.mjs.)
+  assert.match(tab, /if \(targetEntry\) changeQuestion\(targetEntry\.index\);/);
+  assert.match(tab, /if \(found \|\| !targetEntry\) setSectionLockNote\(/);
   const target = region(workspace, 'const sectionNavigationTarget = (section) => sectionLandingEntry({', 'currentIndex: currentQuestionIndex,', 'the tab target');
   assert.match(target, /viewable: entryIsAvailable\(entry\),/);
   assert.match(workspace, /if \(entryIsAvailable\(visibleQuestionEntries\[position\]\)\) return visibleQuestionEntries\[position\];/);

@@ -24,7 +24,8 @@ test('assignment navigation merges section tabs, numbered question jumps, and ne
   assert.match(target, /workable: entryIsWorkableNow\(entry\)/);
   assert.match(target, /status: navigatorQuestionFor\(entry\)\.status/);
   // A locked tab stays focusable and says why (RUN-8); a locked number is disabled.
-  assert.match(app, /aria-disabled=\{sectionAvailable \? undefined : 'true'\}/);
+  // (One that leads to a second try is not disabled: sectionDoorWiring.test.mjs.)
+  assert.match(app, /aria-disabled=\{sectionAvailable \|\| found \? undefined : 'true'\}/);
   assert.match(app, /aria-describedby=\{access\.reason \? reasonId : undefined\}/);
   assert.match(app, /disabled=\{!available\}/);
   assert.match(app, /mathmaster-unified-question-controls/);

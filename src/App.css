@@ -1476,6 +1476,16 @@
   opacity: 0.78;
 }
 
+/* A closed section whose tab leads to its second try (sectionRecoveryDoor.js):
+   a button like any other, never a greyed lock. */
+.mathmaster-section-tab.has-door {
+  border-color: var(--mm-success-border);
+  background: var(--mm-success-subtle);
+  color: var(--mm-success-text);
+  cursor: pointer;
+  opacity: 1;
+}
+
 .mathmaster-assignment-unified-bottom {
   justify-content: space-between;
   padding-top: 7px;
@@ -1894,6 +1904,12 @@
   border-color: var(--mm-border);
   background: var(--mm-surface);
   color: var(--mm-primary-text);
+}
+
+.mathmaster-assignment-status-chip.is-recovery {
+  border-color: var(--mm-success-border);
+  background: var(--mm-success-subtle);
+  color: var(--mm-success-text);
 }
 
 .mathmaster-assignment-status-chip.is-practice,

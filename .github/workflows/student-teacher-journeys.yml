@@ -201,7 +201,12 @@ name: Student and Teacher Journeys
 #                          desktop and phone; the review never scrolls
 #                          sideways), resizeLoopJourneys.mjs (no
 #                          ResizeObserver loop error on a phone in Work View
-#                          at 200% text or turned). Ask my teacher and the
+#                          at 200% text or turned), sectionDoorJourneys.mjs
+#                          (a closed Warm-Up or exit ticket's tab leads to its
+#                          Recovery: what unlocks it and the practice that
+#                          counts, one press to start a ready one, the
+#                          question list and a phone's status chip for a
+#                          started one). Ask my teacher and the
 #                          lobby's way into the game run on the accessibility
 #                          App harness, on port 5189
 #
@@ -952,3 +957,12 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/resizeLoopJourneys.mjs
+      # A closed Warm-Up or exit ticket's tab leads to its second try: a
+      # Recovery still locked says what unlocks it and leads to the practice
+      # that counts; one that is ready starts with one press, by the server's
+      # own decision; a started one continues. Chromebook and phone.
+      - name: A closed section's tab leads to its Recovery (locked, ready, started)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/sectionDoorJourneys.mjs

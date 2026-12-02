@@ -13,7 +13,12 @@
  * offers a Recovery before then.
  *
  * Only re-exports: the logic stays in its own module, where its tests are.
+ * (One component rides with them: see the last line.)
  */
 export { buildStudentRecoverySummary } from '../../platform/recovery/studentRecoveryModel.js';
 export { buildStudentRecoveryDiscovery, recoveryDiscoveryCandidates } from '../../platform/recovery/studentRecoveryDiscovery.js';
 export { buildRecoverySummariesByAssignment } from '../../platform/student/recoverySummaries.js';
+// What a closed section's tab draws inside the assignment. It shows only a
+// Recovery this kit decided, so it arrives with it: no assignment's first
+// load carries it (app/student/assignmentWorkspaceView.jsx).
+export { default as SectionDoorNote } from '../../components/student/SectionDoorNote.js';

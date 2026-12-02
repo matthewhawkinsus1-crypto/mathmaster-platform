@@ -38,6 +38,8 @@ for (const [file, why] of [
   ['src/platform/student/recoverySummaries.js', 'the dashboard\'s summaries are built by the kit'],
   ['functions/shared/sectionRecoveryService.mjs', 'the server\'s Recovery decision runs only inside the kit'],
   ['functions/shared/assignmentPracticeEvidence.mjs', 'the assignment-Practice evidence is part of that decision'],
+  ['src/platform/recovery/sectionRecoveryDoor.js', 'what a closed section\'s tab does is worded with the decision'],
+  ['src/components/student/SectionDoorNote.js', 'the note under the tabs arrives with the kit'],
   ['functions/shared/recoveryContentPlan.mjs', 'planning Recovery content is a teacher\'s (Pre-Flight, the assignment details)'],
   ['functions/shared/recoveryCertification.mjs', 'certifying a Recovery family is a teacher\'s and the server\'s'],
 ]) {
@@ -59,7 +61,12 @@ test('the kit loads once, is handed out at once after that, and App uses exactly
   const { buildStudentRecoveryDiscovery } = await import('../../src/platform/recovery/studentRecoveryDiscovery.js');
   assert.equal(kit.buildStudentRecoverySummary, buildStudentRecoverySummary);
   assert.equal(kit.buildStudentRecoveryDiscovery, buildStudentRecoveryDiscovery);
-  const used = [...new Set([...appCode.matchAll(/studentRecoveryKit\.(\w+)\(/g)].map((match) => match[1]))].sort();
+  // What a closed section's tab draws (SectionDoorNote.js) rides with the kit
+  // and is read from it by the open assignment's workspace, where it is drawn.
+  const workspaceCode = executableSource(read('src/app/student/assignmentWorkspaceView.jsx'));
+  const drawn = [...new Set([...workspaceCode.matchAll(/loadedStudentRecoveryKit\(\)\?\.(\w+)\b/g)].map((match) => match[1]))];
+  assert.deepEqual(drawn, ['SectionDoorNote'], 'the workspace takes only the note from the kit');
+  const used = [...new Set([...[...appCode.matchAll(/studentRecoveryKit\.(\w+)\(/g)].map((match) => match[1]), ...drawn])].sort();
   assert.deepEqual(used, Object.keys(kit).sort(), 'App calls every kit member, and only through the kit');
   for (const name of used) {
     assert.doesNotMatch(appCode, new RegExp(`^import [^;]*\\b${name}\\b[^;]*;$`, 'm'), `App imports ${name} statically again`);
