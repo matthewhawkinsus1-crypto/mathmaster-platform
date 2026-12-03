@@ -172,7 +172,8 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
             <div style={{padding:13,borderRadius:10,background:'var(--mm-primary-subtle)',fontWeight:800}}>{functionLabel(f,'f')}</div>
             {showComposition ? <div style={{padding:13,borderRadius:10,background:'var(--mm-accent-subtle)',fontWeight:800}}>{functionLabel(g,'g')}</div> : null}
           </div>
-          {showInverse && f.type === 'quadratic' ? <div style={{marginTop:12,padding:12,borderRadius:10,background:'var(--mm-warning-bg)',color:'var(--mm-warning-text)'}}><strong>Inverse condition:</strong> {restrictionDescription(f)}</div> : null}
+          {/* Not where the restriction is the question: this line is its answer. */}
+          {showInverse && f.type === 'quadratic' && !asksRestriction ? <div style={{marginTop:12,padding:12,borderRadius:10,background:'var(--mm-warning-bg)',color:'var(--mm-warning-text)'}}><strong>Inverse condition:</strong> {restrictionDescription(f)}</div> : null}
           {inputLocked
             ? <div style={{marginTop:12,padding:11,borderRadius:9,background:'var(--mm-surface-sunken)',border:'1px solid var(--mm-border)',fontSize:'calc(13 * var(--mm-px))',color:'var(--mm-text-muted)'}}><strong>Given input:</strong> x = {x}</div>
             : <Field label="Choose input x"><input type="number" step="0.1" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field>}
@@ -192,7 +193,6 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
             <div style={{padding:11,borderRadius:10,background:'var(--mm-primary-subtle)'}}>{x}</div><strong>→ f →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-accent-subtle)'}}>{Number.isFinite(fx)?round(fx,2):'undefined'}</div><strong>→ g →</strong><div style={{padding:11,borderRadius:10,background:'var(--mm-success-bg)',fontWeight:800}}>{revealAnswers?(Number.isFinite(gof)?round(gof,2):'undefined'):'?'}</div>
           </div>
           <Field label={`Enter (g ∘ f)(${x})`}><input type="number" step="0.1" value={gofAnswer} onChange={(e)=>setGofAnswer(e.target.value)} style={inputStyle}/></Field>
-          <p style={{fontSize:'calc(13 * var(--mm-px))',color:'var(--mm-text-muted)',marginBottom:0}}>Composition order matters: the function written closest to x acts first.</p>
           {mode === 'composition' ? <>
             <button data-mm-enter-action="submit" type="button" onClick={check} style={{marginTop:16,padding:'10px 16px',background:'#1a73e8',color:'#fff',border:0,borderRadius:8,fontWeight:800}}><SubmitText>Check compositions</SubmitText></button>
             {feedbackBlock}
@@ -215,16 +215,11 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
               {x:fx,y:inverseAtFx,label:'swapped',fill:'#d93025'},
             ] : []}
           />
-          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginTop:10,fontSize:'calc(12 * var(--mm-px))'}}>
-            <div style={{padding:8,borderRadius:8,background:'var(--mm-primary-subtle)'}}><strong>f</strong> — solid blue</div>
-            <div style={{padding:8,borderRadius:8,background:'var(--mm-error-bg)'}}><strong>f⁻¹</strong> — dashed red</div>
-            <div style={{padding:8,borderRadius:8,background:'var(--mm-surface-control)'}}><strong>y = x</strong> — grey mirror line</div>
-          </div>
+          {/* No legend: f, f⁻¹ and y = x are each named on the plane itself. */}
         </Panel> : null}
 
         {showInverse ? <Panel title={showComposition ? "4 · Verify the inverse" : "3 · Verify the inverse"}>
           {canInvert && Number.isFinite(fx) ? <>
-            <p style={{marginTop:0}}>Because f({x}) = <strong>{round(fx,3)}</strong>, the inverse should undo that output.</p>
             <Field label={`f⁻¹(${round(fx,3)}) =`}><input type="number" step="0.1" value={inverseAnswer} onChange={(e)=>setInverseAnswer(e.target.value)} style={inputStyle}/></Field>
           </> : <div style={{padding:12,borderRadius:10,background:'var(--mm-error-bg)',color:'var(--mm-error-text)'}}>On its full domain this function is not one-to-one, so it has no inverse function. Your teacher needs to restrict its domain before an inverse can be found.</div>}
 

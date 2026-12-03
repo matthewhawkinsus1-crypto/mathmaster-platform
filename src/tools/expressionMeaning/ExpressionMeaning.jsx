@@ -12,6 +12,7 @@ import expressionMeaningGrader, {
   expressionMeaningWork,
 } from '../../../functions/shared/serverGrading/tools/expressionMeaning.mjs';
 import { SubmitText } from '../shared/ToolRuntimeContext';
+import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
 
 // A saved row of meanings is a map of the choices made for one expression
 // (toolDraftShape.js): a choice that is not text is dropped, and a row that is
@@ -65,6 +66,7 @@ export default function ExpressionMeaning({ questionData = {}, onAction }) {
     }
   };
 
+  const phone = usePhoneWidth();
   const completedCount = expressions.filter((expr) => {
     const given = assignments[expr.id] || {};
     return EXPRESSION_MEANING_DIMENSIONS.every((dimension) => String(given[dimension] || '').trim());
@@ -114,7 +116,34 @@ export default function ExpressionMeaning({ questionData = {}, onAction }) {
         ]}
       />
 
-      <Panel title={`Meaning matrix (${completedCount}/${expressions.length} complete)`}>
+      <Panel title={`${phone ? 'Expressions' : 'Meaning matrix'} (${completedCount}/${expressions.length} complete)`}>
+        {phone ? (
+          // A phone has no room for the four-column matrix (its last heading was
+          // cut off): the expressions are a row of buttons, each saying how much
+          // of it is chosen. What was chosen shows as the pressed choices below.
+          <div role="group" aria-label="Expressions" data-expression-list="" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {expressions.map((expr) => {
+              const given = assignments[expr.id] || {};
+              const chosen = EXPRESSION_MEANING_DIMENSIONS.filter((dimension) => given[dimension]).length;
+              const total = EXPRESSION_MEANING_DIMENSIONS.length;
+              const isActive = activeExpression?.id === expr.id;
+              return (
+                <button
+                  key={expr.id}
+                  type="button"
+                  onClick={() => setActiveId(expr.id)}
+                  aria-pressed={isActive}
+                  aria-label={`Edit the meaning of ${expr.expression}`}
+                  aria-description={`${chosen} of ${total} chosen`}
+                  style={{ ...button, border: isActive ? '3px solid #1a73e8' : '1px solid var(--mm-tint-border)', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                >
+                  <span>{expr.expression}</span>
+                  <span aria-hidden="true" style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>{chosen === total ? '✓' : `${chosen}/${total}`}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -153,6 +182,7 @@ export default function ExpressionMeaning({ questionData = {}, onAction }) {
             </tbody>
           </table>
         </div>
+        )}
       </Panel>
 
       {activeExpression ? (

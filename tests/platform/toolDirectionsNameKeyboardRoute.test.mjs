@@ -343,7 +343,7 @@ for (const [role, runtime] of ROLES) {
       // move a marker and Enter places an endpoint there; typing a value is the other way.
       both(lines, /^Place an endpoint: .*\bTab\b.*arrow keys.*\bEnter\b.*exact value/);
       both(lines, /^A click, a drag or an arrow key moves in steps of /);
-      both(lines, /^Click or tap the line for a quick placement, or Tab to it and use the arrow keys and Enter/);
+      both(lines, /^Click or tap the line, or Tab to it and use the arrow keys and Enter/);
       assert.match(markup, /<svg\b(?=[^>]*\brole="application")(?=[^>]*\btabindex="0")/, `${view}: the line is a tab stop`);
       allReachable(controlsLabelled(markup, /^Exact endpoint value$/), 1, `${view}: the typed value box`);
     }

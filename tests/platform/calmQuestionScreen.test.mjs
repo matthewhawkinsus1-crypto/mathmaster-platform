@@ -88,3 +88,25 @@ test('a tool\'s "how to do this" steps are read in Notes, not drawn as a fold ab
   assert.match(phone, /clip-path: inset\(50%\)/);
   assert.doesNotMatch(phone, /\.mathmaster-tool-shell-header \{[^}]*display: none/, 'the title is still read aloud');
 });
+
+test('a tool does not print the answer or the idea it is asking for', () => {
+  const lab = executableSource(read('src/tools/inverseComposition/InverseCompositionLab.jsx'));
+  // The restriction is not stated where the restriction is the question.
+  assert.match(lab, /showInverse && f\.type === 'quadratic' && !asksRestriction \? <div[^\n]*<strong>Inverse condition:<\/strong>/);
+  assert.doesNotMatch(lab, /the inverse should undo that output/);
+  assert.doesNotMatch(lab, /the function written closest to x acts first/);
+  // The curves are named on the plane, so no colour legend repeats them.
+  assert.match(lab, /functionLabels=\{\['f', \.\.\.\(canInvert \? \['f⁻¹'\] : \[\]\)\]\}/);
+  assert.doesNotMatch(lab, /solid blue|dashed red|grey mirror line/);
+});
+
+test('Expression Meaning shows its expressions as buttons on a phone, not a four-column table', () => {
+  const tool = executableSource(read('src/tools/expressionMeaning/ExpressionMeaning.jsx'));
+  assert.match(tool, /const phone = usePhoneWidth\(\);/);
+  const list = region(tool, '{phone ? (', ') : (', 'the phone list');
+  assert.doesNotMatch(list, /<table/);
+  // Same name as the table's buttons (drivers and a screen reader find one name), and how much is chosen is said.
+  assert.match(list, /aria-label=\{`Edit the meaning of \$\{expr\.expression\}`\}/);
+  assert.match(list, /aria-description=\{`\$\{chosen\} of \$\{total\} chosen`\}/);
+  assert.match(list, /minHeight: 44/);
+});

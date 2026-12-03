@@ -95,7 +95,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
     if (inNotes) { await page.locator('[data-notes-done]').click(); await page.locator('[data-notes-sheet]').waitFor({ state: 'detached' }); }
     assert.match(directions, /Place an endpoint: click or tap the line, or Tab to it and use the arrow keys and Enter/, `${at}: the first step names the click and the keys`);
     assert.match(await page.locator('[data-endpoint-help]').first().textContent(), /click, a drag or an arrow key moves in steps of/, `${at}: the hint under the typed-value box names the arrow keys`);
-    assert.match(await page.locator('p[aria-live="polite"]:not([data-number-line-endpoint-announcement])').first().textContent(), /Click or tap the line .*Tab to it and use the arrow keys and Enter/, `${at}: so does the line under the number line`);
+    assert.match(await page.locator('p[aria-live="polite"]:not([data-number-line-endpoint-announcement])').first().textContent(), /Click or tap the line, or Tab to it and use the arrow keys and Enter/, `${at}: so does the line under the number line`);
 
     // The line: a tab stop in its own right, with a visible marker on keyboard focus.
     const line = await tabTo(page, (el) => el.tag === 'svg' && el.role === 'application', 'the number line');

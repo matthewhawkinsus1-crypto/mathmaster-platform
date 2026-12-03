@@ -986,7 +986,7 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
                   : readsGraphAsNotation
                     ? `Your graph: ${intervalsToNotation(drawn)}`
                     : `Your graph: ${drawn.map(describeNumberLinePiece).join(' ')}`
-                : 'Click or tap the line for a quick placement, or Tab to it and use the arrow keys and Enter, or type an exact endpoint above.'}
+                : 'Click or tap the line, or Tab to it and use the arrow keys and Enter.'}
           </p>
         </Panel>
 
