@@ -64,11 +64,31 @@ const REMOVALS = Object.freeze([
   ['removed', { state: 'removed', tone: 'neutral', text: 'Removed from TEAMS' }],
 ]);
 
+/** How a lesson section goes to TEAMS: 'zero', 'none', or '' for counted. */
+export const teamsRouteOf = (routes = null, targetKey = '') => {
+  const post = routes && typeof routes === 'object' ? routes[targetKey]?.post : '';
+  return post === 'zero' || post === 'none' ? post : '';
+};
+
+/** The three ways, as the teacher chooses them for each lesson. */
+export const TEAMS_ROUTE_CHOICES = Object.freeze([
+  { value: '', label: 'Counted' },
+  { value: 'zero', label: '#Count 0 (make-up, "MU:")' },
+  { value: 'none', label: 'Not sent' },
+]);
+
+/** What saving a lesson's route tells the teacher. */
+export const routeSavedText = (name, post) => {
+  if (post === 'zero') return `Saved. ${name} goes to TEAMS as a make-up with #Count 0: it does not count in the average, and parents can see it in TEAMS. A new TEAMS assignment for it is named "MU: ..."; one already in TEAMS keeps its name.`;
+  if (post === 'none') return `Saved. ${name} is not sent to TEAMS. Anything TEAMS already has for it stays as it is.`;
+  return `Saved. ${name} is sent to TEAMS and counts as usual.`;
+};
+
 /**
  * One lesson section's state, from its mirror entries in every linked section.
  * `unrouted`: how many of its students no one linked section can take.
  */
-export const describeMirrorLesson = (entries = [], { unrouted = 0 } = {}) => {
+export const describeMirrorLesson = (entries = [], { unrouted = 0, route = '' } = {}) => {
   const cells = entries.flatMap((entry) => entry.cells || []);
   const counts = cellCounts(cells);
   const ops = entries.reduce((sum, entry) => {
@@ -92,7 +112,8 @@ export const describeMirrorLesson = (entries = [], { unrouted = 0 } = {}) => {
   if (ops.corrections) sends.push(plural(ops.corrections, 'correction'));
   if (ops.clearScores) sends.push(plural(ops.clearScores, 'provisional score') + ' cleared');
   if (ops.setColumnDates) sends.push('a due date change');
-  if (ops.setWeight) sends.push('#Count to 1');
+  // A #Count 0 make-up is only ever set to 0 (teamsSyncEngine.mjs).
+  if (ops.setWeight) sends.push(route === 'zero' ? '#Count to 0' : '#Count to 1');
   if (ops.createColumn) {
     const makes = `A sync makes the TEAMS assignment${ops.createColumn > 1 ? ` in ${ops.createColumn} sections` : ''}`;
     // Its grades go once the assignment exists; another section's may already have changes.
@@ -115,6 +136,8 @@ export const describeMirrorLesson = (entries = [], { unrouted = 0 } = {}) => {
  *
  *   sections   getTeamsSyncMirror's sections
  *   selection  { mode, targetKeys } as saved, or the teacher's unsaved choice
+ *   routes     { [targetKey]: { post } } as saved: 'zero' (a make-up at
+ *              #Count 0) or 'none' (not sent); a lesson with none is counted
  *   targets    the class's current sync targets (buildTargets)
  *   labelFor   ({ studentId, sisStudentId }) => the student's name
  *
@@ -123,9 +146,11 @@ export const describeMirrorLesson = (entries = [], { unrouted = 0 } = {}) => {
  * grades changed in MathMaster since the reading), one grid per TEAMS section,
  * and the students no one linked section could take, who are in no grid.
  */
-export const buildTeamsMirrorView = ({ sections = [], selection = null, targets = [], labelFor = (row) => row.sisStudentId || '' } = {}) => {
+export const buildTeamsMirrorView = ({ sections = [], selection = null, routes = null, targets = [], labelFor = (row) => row.sisStudentId || '' } = {}) => {
   const chosenKeys = selection?.mode === 'chosen' ? new Set(selection.targetKeys || []) : null;
-  const chosen = (targetKey) => !chosenKeys || chosenKeys.has(targetKey);
+  const routeOf = (targetKey) => teamsRouteOf(routes, targetKey);
+  // A lesson that is not sent is never among the chosen: a sync skips it.
+  const chosen = (targetKey) => routeOf(targetKey) !== 'none' && (!chosenKeys || chosenKeys.has(targetKey));
   const read = (sections || []).filter((section) => section.mirror);
   const byTarget = new Map();
   read.forEach((section) => section.mirror.lessons.forEach((lesson) => {
@@ -133,7 +158,10 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, targets 
     byTarget.get(lesson.targetKey).push(lesson);
   }));
   const isRemoved = (targetKey) => (byTarget.get(targetKey) || []).some((entry) => entry.removal);
-  const unroutedRows = read.flatMap((section) => section.mirror.unrouted || []).filter((row) => !isRemoved(row.targetKey));
+  // Not sent, and not being removed: nothing of it is to send, missing or to
+  // decide, even where TEAMS was last read before the teacher said so.
+  const notSent = (targetKey) => routeOf(targetKey) === 'none' && !isRemoved(targetKey);
+  const unroutedRows = read.flatMap((section) => section.mirror.unrouted || []).filter((row) => !isRemoved(row.targetKey) && !notSent(row.targetKey));
   const unroutedOf = (targetKey) => new Set(unroutedRows.filter((row) => row.targetKey === targetKey).map((row) => text(row.sisStudentId)));
   const targetOf = new Map((targets || []).map((target) => [target.key, target]));
   const keys = [...new Set([...(targets || []).map((target) => target.key), ...byTarget.keys()])];
@@ -143,11 +171,15 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, targets 
     // What MathMaster would send now, against what it would send then.
     const seen = new Map(entries.flatMap((entry) => (entry.cells || []).filter((cell) => cell[MATHMASTER] !== null).map((cell) => [text(cell[SIS]), cell[MATHMASTER]])));
     const unroutable = unroutedOf(targetKey);
-    const changedSince = target && entries.length
+    const route = routeOf(targetKey);
+    const changedSince = target && entries.length && !notSent(targetKey)
       ? (target.rows || []).filter((row) => !unroutable.has(text(row.sisStudentId)) && seen.get(text(row.sisStudentId)) !== row.grade).length
       : 0;
-    const described = entries.length
-      ? describeMirrorLesson(entries, { unrouted: unroutable.size })
+    const inTeams = entries.filter((entry) => entry.columnId).length;
+    const described = notSent(targetKey)
+      ? { state: 'notSent', tone: 'neutral', text: inTeams ? 'Not sent to TEAMS. What TEAMS already has for it stays as it is.' : 'Not sent to TEAMS', counts: {}, ops: {}, own: entries.some((entry) => entry.own), inTeams, exceptions: 0 }
+      : entries.length
+      ? describeMirrorLesson(entries, { unrouted: unroutable.size, route })
       : { state: 'unread', tone: 'neutral', text: 'Not read from TEAMS yet. Press Preview in the extension.', counts: {}, ops: {}, own: false, inTeams: 0, exceptions: 0 };
     return {
       targetKey,
@@ -155,13 +187,14 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, targets 
       dueDate: text(target?.dueDate) || text(entries[0]?.dueDate),
       current: Boolean(target),
       chosen: chosen(targetKey),
+      route,
       changedSince,
       ...described,
     };
   }).sort((left, right) => (left.dueDate || '9').localeCompare(right.dueDate || '9') || left.name.localeCompare(right.name));
   const order = new Map(lessons.map((lesson, index) => [lesson.targetKey, index]));
   const grids = read.map((section) => {
-    const columns = [...section.mirror.lessons].sort((left, right) => order.get(left.targetKey) - order.get(right.targetKey));
+    const columns = section.mirror.lessons.filter((lesson) => !notSent(lesson.targetKey)).sort((left, right) => order.get(left.targetKey) - order.get(right.targetKey));
     const students = new Map();
     columns.forEach((lesson) => (lesson.cells || []).forEach((cell) => {
       const sis = text(cell[SIS]);

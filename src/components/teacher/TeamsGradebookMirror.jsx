@@ -1,7 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { buildTeamsMirrorView, mirrorCellText, selectionToSave } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import { buildTeamsMirrorView, mirrorCellText, routeSavedText, selectionToSave, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import { buildTeamsCopyView, buildTeamsMakeupRows } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
-import { getTeamsSyncMirror, setTeamsSyncMakeup, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { getTeamsSyncMirror, setTeamsSyncMakeup, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './gradeExport.css';
@@ -148,21 +148,29 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
 
 // One lesson section's line. Drawn again only when its own state changes: a
 // tick in one box used to draw every line and every grade of the class.
-const MirrorLesson = memo(function MirrorLesson({ lesson, choosing, checked, saving, sendingOnce, actions }) {
+const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions }) {
+  // `route` is the teacher's choice as just made; `lesson.route` as saved.
+  const notSent = route === 'none';
   return (
-    <li data-teams-mirror-lesson={lesson.targetKey} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
-      {choosing && lesson.current && (
+    <li data-teams-mirror-lesson={lesson.targetKey} data-teams-route={route || 'counted'} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+      {choosing && lesson.current && !notSent && (
         <input type="checkbox" aria-label={`Sync ${lesson.name}`} checked={checked} disabled={saving} onChange={() => actions.toggle(lesson.targetKey)} />
       )}
       <span className="tw-strong" style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>{lesson.name}</span>
       <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
       {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
+      {route === 'zero' && lesson.own && <span className="tw-pill" data-tone="neutral">Your own TEAMS assignment: its #Count and name stay as you set them</span>}
       {lesson.current && !lesson.removal && (
+        <select className="tw-input" style={{ flex: '0 1 220px', minWidth: 0, maxWidth: '100%' }} aria-label={`How ${lesson.name} goes to TEAMS`} value={route} disabled={saving} onChange={(event) => actions.setRoute(lesson.targetKey, event.target.value)}>
+          {TEAMS_ROUTE_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+        </select>
+      )}
+      {lesson.current && !lesson.removal && !notSent && (
         <button type="button" className="tw-btn tw-btn--sm" aria-label={`Send ${lesson.name} now, this once`} disabled={saving || sendingOnce} onClick={() => actions.sendOnce(lesson.targetKey)}>
           {sendingOnce ? 'Sending next sync' : 'Send this one now'}
         </button>
       )}
-      {choosing && lesson.current && !lesson.removal && (
+      {choosing && lesson.current && !lesson.removal && !notSent && (
         <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => actions.syncOnly(lesson.targetKey)}>Sync only this</button>
       )}
     </li>
@@ -223,6 +231,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // is shown at once, and the server's answer (or its refusal) settles it.
   const [pendingMakeups, setPendingMakeups] = useState({});
   const makeupQueue = useRef(Promise.resolve());
+  // The same for how a lesson goes to TEAMS (Counted, #Count 0, Not sent).
+  const [pendingRoutes, setPendingRoutes] = useState({});
+  const routeQueue = useRef(Promise.resolve());
 
   const load = async ({ keepChoice = false } = {}) => {
     try {
@@ -254,9 +265,10 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // follow, as soon as the browser is free.
   const shownMode = useDeferredValue(mode);
   const shownChecked = useDeferredValue(checked);
+  const routes = loaded?.routes;
   const view = useMemo(
-    () => (sections ? buildTeamsMirrorView({ sections, selection: selectionToSave({ mode: shownMode, checked: shownChecked }), targets, labelFor }) : null),
-    [sections, shownMode, shownChecked, targets], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (sections ? buildTeamsMirrorView({ sections, selection: selectionToSave({ mode: shownMode, checked: shownChecked }), routes, targets, labelFor }) : null),
+    [sections, shownMode, shownChecked, routes, targets], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const shownGrid = useDeferredValue(grid);
 
@@ -304,6 +316,30 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
     makeupQueue.current = makeupQueue.current.then(save, save);
   }, [classId, makeupOptions]);
 
+  // How one lesson goes to TEAMS: shown at once, saved one at a time in the
+  // order chosen. One the server refuses goes back to what it was.
+  const setRoute = (targetKey, post) => {
+    const name = view?.lessons.find((lesson) => lesson.targetKey === targetKey)?.name || 'That lesson';
+    setPendingRoutes((current) => ({ ...current, [targetKey]: post }));
+    setNotice(null);
+    const saveRoute = async () => {
+      try {
+        const result = await setTeamsSyncRoute({ classId, targetKey, post: post || null });
+        setLoaded((current) => ({ ...current, routes: result.routes || {} }));
+        setNotice({ tone: 'success', text: routeSavedText(name, post) });
+        onSaved();
+      } catch (failure) {
+        setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${name} goes to TEAMS as it did before.` });
+      } finally {
+        setPendingRoutes((current) => {
+          if (current[targetKey] !== post) return current;
+          const { [targetKey]: _settled, ...rest } = current;
+          return rest;
+        });
+      }
+    };
+    routeQueue.current = routeQueue.current.then(saveRoute, saveRoute);
+  };
   const toggle = (targetKey) => setChecked((current) => {
     const next = new Set(current);
     if (next.has(targetKey)) next.delete(targetKey); else next.add(targetKey);
@@ -349,8 +385,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
     toggle: (targetKey) => lessonHandlers.current.toggle(targetKey),
     sendOnce: (targetKey) => lessonHandlers.current.sendOnce(targetKey),
     syncOnly: (targetKey) => lessonHandlers.current.syncOnly(targetKey),
+    setRoute: (targetKey, post) => lessonHandlers.current.setRoute(targetKey, post),
   }), []);
-  useEffect(() => { lessonHandlers.current = { toggle, sendOnce, syncOnly }; });
+  useEffect(() => { lessonHandlers.current = { toggle, sendOnce, syncOnly, setRoute }; });
 
   if (error && !loaded) return <div role="alert" className="tw-notice" data-tone="danger">{error}</div>;
   if (!loaded || !view) return <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>;
@@ -361,7 +398,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   const lessons = view.lessons.filter((lesson) => lesson.current || lesson.inTeams);
   // A saved choice may name a lesson no longer in this marking period: it is
   // kept, and not counted among the lessons listed here.
-  const listed = lessons.filter((lesson) => lesson.current);
+  // A lesson that is not sent has no box to check: a sync skips it.
+  const routeShown = (lesson) => (Object.prototype.hasOwnProperty.call(pendingRoutes, lesson.targetKey) ? pendingRoutes[lesson.targetKey] : lesson.route);
+  const listed = lessons.filter((lesson) => lesson.current && routeShown(lesson) !== 'none');
   const checkedCount = listed.filter((lesson) => checked.has(lesson.targetKey)).length;
   const shownLessons = onlyChanges ? lessons.filter((lesson) => ['toSend', 'decide'].includes(lesson.state)) : lessons;
 
@@ -409,6 +448,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
             <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => setChecked(new Set(listed.filter((lesson) => lesson.state === 'toSend').map((lesson) => lesson.targetKey)))}>Check the ones with something to send</button>
           </div>
         )}
+        <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-note>
+          Each lesson below is Counted, #Count 0 or Not sent. A #Count 0 lesson is a make-up: a new TEAMS assignment for it is named "MU: ..." and never counts in the average, and parents can see it in TEAMS. A lesson that is Not sent stays in MathMaster only. To send every lesson except a few, choose Every lesson and set those few to Not sent.
+        </p>
         {mode === 'chosen' && checkedCount === 0 && <div className="tw-small" role="status">Nothing is checked, so a sync changes nothing for this class.</div>}
         <div className="tw-row" style={{ gap: 6 }}>
           <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={saving || !unsaved} onClick={() => save()}>{saving ? 'Saving…' : 'Save what to sync'}</button>
@@ -427,6 +469,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
           <MirrorLesson
             key={lesson.targetKey}
             lesson={lesson}
+            route={routeShown(lesson)}
             choosing={shownMode === 'chosen'}
             checked={checked.has(lesson.targetKey)}
             saving={saving}

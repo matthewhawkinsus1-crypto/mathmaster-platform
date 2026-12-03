@@ -360,6 +360,70 @@ export const activeTeamsSendOnce = (sendOnce = null, now = Date.now()) => {
 };
 
 /*
+ * HOW A LESSON GOES TO TEAMS (owner 2026-12-03). Each lesson section has a
+ * route, chosen in Grade Export:
+ *
+ *   counted (no route kept)  as before: #Count 0 while open, 1 on closure.
+ *   zero   a make-up that shows in TEAMS and never counts: made with
+ *          #Count 0 and a name starting "MU: ", and never switched to 1.
+ *   none   not sent: teamsSyncStep leaves the lesson out altogether. Nothing
+ *          is made, written, dated or counted for it, and it is in no mirror.
+ *
+ * Stored on the class: `routes["<targetKey>"] = { post, at, by }`. The routes
+ * are applied here on every step (applyTeamsRoutes), so a change holds from
+ * the next sync, by hand or on the timer, without the lessons being published
+ * again. A removal (Remove from TEAMS) is its own choice and still goes for
+ * a lesson that is not sent.
+ */
+export const TEAMS_ROUTE_POSTS = Object.freeze({ ZERO: 'zero', NONE: 'none' });
+const ROUTE_POSTS = Object.values(TEAMS_ROUTE_POSTS);
+
+/** { targetKey, post }: post is 'zero', 'none', or null for counted. */
+export const normalizeTeamsRouteRequest = (input = {}, classId = '') => {
+  const targetKey = text(input?.targetKey);
+  if (!TARGET_KEY.test(targetKey) || !text(classId) || !targetKey.startsWith(`${text(classId)}__`)) fail('That lesson does not belong to this class.');
+  const asked = input?.post === null || input?.post === undefined ? '' : text(input.post);
+  if (asked === '' || asked === 'counted') return { targetKey, post: null };
+  if (!ROUTE_POSTS.includes(asked)) fail('Choose Counted, #Count 0 or Not sent for this lesson.');
+  return { targetKey, post: asked };
+};
+
+/** The class's routes with one set or cleared. */
+export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '' } = {}) => {
+  const next = { ...(routes && typeof routes === 'object' ? routes : {}) };
+  if (!request.post) { delete next[request.targetKey]; return next; }
+  if (!next[request.targetKey] && Object.keys(next).length >= TEAMS_SYNC_LIMITS.targetSectionPairs) fail('Too many lessons have their own way of going to TEAMS for this class.');
+  next[request.targetKey] = { post: request.post, at: text(at), by: text(by).slice(0, 200) };
+  return next;
+};
+
+/** The stored routes as Grade Export reads them: { [targetKey]: { post, at } }. */
+export const teamsRouteState = (routes = null) => Object.fromEntries(
+  Object.entries(routes && typeof routes === 'object' ? routes : {})
+    .filter(([key, value]) => TARGET_KEY.test(key) && ROUTE_POSTS.includes(value?.post))
+    .map(([key, value]) => [key, { post: value.post, at: text(value.at) || null }]),
+);
+
+/** How one lesson section goes: 'zero', 'none', or '' for counted. */
+export const teamsRouteOf = (routes = null, targetKey = '') => {
+  const post = routes && typeof routes === 'object' ? routes[text(targetKey)]?.post : '';
+  return ROUTE_POSTS.includes(post) ? post : '';
+};
+
+/**
+ * The targets a step plans, with the class's routes applied: a lesson that is
+ * not sent is left out (unless it is being removed from TEAMS), and a #Count 0
+ * lesson is marked for the engine (`route`). This is the only place a
+ * target's `countedWeight` becomes 0.
+ */
+export const applyTeamsRoutes = (targets = [], routes = null) => (targets || []).flatMap((target) => {
+  const post = teamsRouteOf(routes, target.key);
+  if (post === TEAMS_ROUTE_POSTS.NONE) return target.removal ? [target] : [];
+  if (post === TEAMS_ROUTE_POSTS.ZERO) return [{ ...target, route: TEAMS_ROUTE_POSTS.ZERO, countedWeight: 0 }];
+  return [target];
+});
+
+/*
  * A MAKE-UP FOR A TEAMS GRADE (owner 2026-12-02). A student with a grade
  * below 70 on a TEAMS assignment, Daily or Test, is linked to the work that
  * makes it up; MathMaster usually provides it, even for a grade entered in
@@ -676,10 +740,12 @@ export const teamsSyncStep = ({
     if (readbacks && Object.prototype.hasOwnProperty.call(readbacks, ref)) gradebooks.set(ref, normalizeTeamsReadback(readbacks[ref], ref));
   }
   // A lesson the teacher removed from TEAMS carries its removal (see above).
-  const routed = targets.map((target) => {
+  // How each lesson goes (applyTeamsRoutes): one that is not sent is planned
+  // nowhere below, so it has no ops, no mirror entry and no count.
+  const routed = applyTeamsRoutes(targets.map((target) => {
     const removal = removalFor(classState.removals, target.key);
     return { ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) };
-  });
+  }), classState.routes);
   const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });
   if (!dryRun) state = reconcileTeamsLedger({ units: first.units, plans: first.plans, ledger: state, gradebooks, at: atIso });
   const { units, plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });

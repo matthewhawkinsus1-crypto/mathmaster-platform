@@ -61,6 +61,9 @@ import {
   activeTeamsSendOnce,
   applyTeamsMakeupRequest,
   normalizeTeamsMakeupRequest,
+  normalizeTeamsRouteRequest,
+  applyTeamsRouteRequest,
+  teamsRouteState,
   normalizeTeamsSendOnceRequest,
   teamsMakeupState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
@@ -938,6 +941,15 @@ const handlers = {
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, makeups });
     return { classId: cls, makeups: teamsMakeupState(makeups) };
   },
+  setTeamsSyncRoute: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    if (!(state.sections || []).length) throw rejection('failed-precondition', 'Link this class to its TEAMS section first.');
+    const asked = teamsSyncHarnessInput(() => normalizeTeamsRouteRequest(data, cls));
+    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString() }));
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, routes });
+    return { classId: cls, routes: teamsRouteState(routes) };
+  },
   getTeamsSyncMirror: ({ classId } = {}) => {
     const cls = requireClassTeacher(classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
@@ -946,6 +958,7 @@ const handlers = {
       selection: teamsSelectionState(state.selection),
       sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
       makeups: teamsMakeupState(state.makeups),
+      routes: teamsRouteState(state.routes),
       sections: (state.sections || []).map(({ sectionRef }) => {
         const stored = state.mirror?.[sectionRef] || null;
         const copy = state.copies?.[sectionRef] || null;
