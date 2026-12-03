@@ -170,6 +170,36 @@ on the page.
   blank grade in an Overwrite file is refused, so cells cannot be cleared
   through the Import on DeSoto's TEAMS.
 
+## Adding an assignment never writes into another (0.5.3)
+
+On 2026-12-03 a sync renamed a real TEAMS assignment. TEAMS shows the
+Assignments page 4-8 s before the grid's rows. The extension pressed Add in
+that gap, took a row that arrived late for the new blank row, and typed the
+new assignment's category, name, dates and #Count into it. From 0.5.3:
+
+- Nothing is looked up in, or added to, the Assignments grid until its rows
+  are there and have stopped changing (`gridLoaded` in `lib/teamsPage.js`):
+  at least as many rows as the gradebook just showed assignments, the same
+  rows after 1.5 s, and a grid with fewer believed only after 20 s. This
+  holds for Add, #Count, dates, Import and Remove.
+- After Add there must be exactly one row that was not there before, and it
+  must have no name. Otherwise the sync stops with "TEAMS did not add a blank
+  assignment row; nothing was changed" before typing anything.
+- A name is never typed into a row that has one.
+- After saving, the gradebook is read again. If an assignment that was there
+  before has another name, the sync stops and names it.
+- MathMaster's server also holds a lesson whose own TEAMS assignment (one the
+  sync made) now has another name: no dates, #Count, grades or removal go to
+  it ("The TEAMS assignment MathMaster made for this lesson now has another
+  name in TEAMS. Nothing was sent to it."). An assignment you matched
+  yourself is not affected.
+
+Checked on a fake of the two TEAMS pages that loads its rows late
+(`tests/platform/teamsExtensionAddAssignment.test.mjs`); the code before the
+fix renames an assignment there, as it did live. Not checked on live TEAMS:
+whether a blank row left behind by a stopped Add needs clearing by hand, and
+whether TEAMS ever shows more than one unsaved row.
+
 ## Known limits
 
 - One marking period per sync: the one TEAMS opens (the current one). The

@@ -6,7 +6,7 @@
 // step, so `run` may reject with `{ navigating: true }`; that counts as
 // "not there yet", like `{ waiting: true }`.
 
-import { buildTeamsReadback, newColumnId } from './readback.js';
+import { buildTeamsReadback, newColumnId, normalizeTeamsName } from './readback.js';
 
 export const PAGE_TIMEOUT_MS = 45000;
 // Remove from TEAMS waits for the teacher to press TEAMS's own Delete.
@@ -85,9 +85,20 @@ export const createTeamsAdapter = ({ run, wait = (ms) => new Promise((resolve) =
       await goToGradebook(sectionRef);
       const before = (await readGradebook()).columns;
       await until('openAssignments');
-      await until('addAssignment', { fields });
+      // `knownRows`: the Assignments grid is not touched until it shows at
+      // least the assignments the gradebook just did (teamsPage.js gridLoaded).
+      await until('addAssignment', { fields, knownRows: before.length });
       await until('returnToGradebook');
       const after = (await readGradebook()).columns;
+      // Adding an assignment changes no other. One that was there before and
+      // has another name now was written over (2026-12-03): say which, loudly.
+      const renamed = before.flatMap((was) => {
+        const now = was.id ? after.find((column) => column.id === was.id) : null;
+        return now && normalizeTeamsName(now.name).toLowerCase() !== normalizeTeamsName(was.name).toLowerCase() ? [`"${normalizeTeamsName(was.name)}" is now "${normalizeTeamsName(now.name)}"`] : [];
+      });
+      if (renamed.length) {
+        throw new Error(`STOP: adding "${fields['Assignment Name']}" changed another TEAMS assignment: ${renamed.join('; ')}. Rename it back in TEAMS and check its dates and #Count before syncing again.`);
+      }
       return newColumnId({ before, after, name: fields['Assignment Name'] });
     },
 
