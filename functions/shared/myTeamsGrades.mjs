@@ -28,7 +28,7 @@
 // Pure: no Firestore, no clock of its own. The caller hands in only the
 // signed-in student's id and district ID; nothing here reads another row.
 
-import { teamsDay, teamsLedgerKey } from './teamsSyncEngine.mjs';
+import { teamsDay } from './teamsSyncEngine.mjs';
 import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey } from './teamsSyncServer.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 
@@ -72,21 +72,11 @@ export const NOTHING_TO_SHOW = Object.freeze({
 
 export const SEND_REASONS = Object.freeze({
   NOTHING_TO_SEND: 'There is nothing to send to TEAMS for this grade right now.',
-  TEACHERS_GRADE: 'Your teacher entered this grade in TEAMS, so TEAMS keeps it. Ask your teacher if you think it should change.',
+  // One neutral sentence for a grade the teacher has decided, or is still
+  // reviewing. It gives no reason: the reason is the teacher's to tell.
+  NEEDS_REVIEW: 'Your teacher needs to review this grade.',
   NOT_FOUND: 'That grade is not in your TEAMS grades.',
 });
-
-/**
- * Is the number in a TEAMS cell one MathMaster wrote? `ledgerEntry` is the
- * sync's record for that lesson and TEAMS section (teamsSyncEngine.mjs keeps
- * each value it wrote, and one on its way, per district ID). A number that is
- * neither is the teacher's: the sync never overwrites it, so a request to
- * send over it could never be met.
- */
-export const teamsCellIsMathMasters = (ledgerEntry, sisStudentId, teamsScore) => {
-  const mine = ledgerEntry?.cells?.[text(sisStudentId)];
-  return [mine?.value, mine?.pending?.value].some((value) => isNumber(value) && value === teamsScore);
-};
 
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
 export const NO_GRADE_REASON = 'No finalized canonical grade';
@@ -136,7 +126,12 @@ const LESSON = Object.freeze({ FINAL: 'final', OPEN: 'open', EXTENDED: 'extended
 const lessonStateOf = (target, studentId) => {
   const mine = (list) => (Array.isArray(target?.[list]) ? target[list] : []).find((row) => text(row?.studentId) === studentId) || null;
   const row = mine('rows');
-  if (row && isNumber(Number(row.grade))) return { kind: target.closed === true ? LESSON.FINAL : LESSON.OPEN, grade: Number(row.grade) };
+  // `verdict`: the teacher's decision stands and nothing raises it.
+  // `holdRaise`: a lower grade typed in TEAMS is not raised while the teacher
+  // reviews. (The sync's own flags, teamsSyncEngine.mjs; yes or no only.)
+  if (row && isNumber(Number(row.grade))) {
+    return { kind: target.closed === true ? LESSON.FINAL : LESSON.OPEN, grade: Number(row.grade), verdict: row.verdict === true && Number(row.grade) === 0, holdRaise: row.holdRaise === true };
+  }
   if (mine('excused')) return { kind: LESSON.EXCUSED };
   // An extension or a reopen: their own date has not passed.
   if (mine('withheld')) return { kind: LESSON.EXTENDED };
@@ -272,8 +267,10 @@ export const planMyTeamsGrades = ({
 
     // The make-up: the teacher's choice for this TEAMS assignment, else the
     // lesson's own (a Warm-Up or DOL Recovery, a Test's retest).
+    // A grade the teacher decided is not one a make-up can raise.
+    const decided = state?.kind === LESSON.FINAL && state.verdict === true;
     let makeup = null;
-    if (low) {
+    if (low && !decided) {
       const picked = column ? makeups[teamsMakeupKey(sectionRef, column.id)] : null;
       if (picked && text(picked.assignmentId)) {
         makeup = { assignmentId: text(picked.assignmentId), section: null, kind: 'assignment', label: text(picked.title) || 'Make-up assignment' };
@@ -287,7 +284,7 @@ export const planMyTeamsGrades = ({
     }
 
     return {
-      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup,
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, decided, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
       // MathMaster's when a lesson stands behind it; else the teacher's own.
       source: target ? 'mathmaster' : 'teams',
@@ -363,21 +360,29 @@ export const planMyTeamsGrades = ({
       // What a low or missing grade is costing: how far the estimate would
       // rise with full marks on it.
       let impact = 0;
-      if (projectedRaw !== null && item.low && item.inBasis !== null && item.weighable) {
+      // (Nothing for a grade the teacher decided: no work raises it.)
+      if (projectedRaw !== null && item.low && item.inBasis !== null && item.weighable && !item.decided) {
         const withFull = teamsAverageOf(basis(new Map([[item.key, item.max]])));
         if (withFull !== null) impact = Math.max(0, withFull - projectedRaw);
       }
 
       // "LOCK IT IN": a final MathMaster grade TEAMS does not hold yet, or
-      // holds lower, on a lesson the sync has somewhere to put. `reason` stays
-      // null here: where there is nothing to ask for, nothing is said.
+      // holds lower (whoever entered it: the sync raises a lower grade typed
+      // by hand, owner 2026-12-03), on a lesson the sync has somewhere to
+      // put. Not when TEAMS already holds at least MathMaster's grade, when
+      // the grade is the teacher's decision, or when the teacher's review
+      // holds a raise: the last two say one neutral sentence. Elsewhere
+      // `reason` stays null: where there is nothing to ask for, nothing is said.
       let sendRequest = { ...NO_REQUEST };
       if (item.targetKey) {
         const teamsScore = isNumber(grades[item.column?.id]) ? grades[item.column.id] : null;
         const mathmaster = item.finalGrade !== null && isNumber(item.max) ? (item.finalGrade / 100) * item.max : null;
         const toSend = mathmaster !== null && typeof grades[item.column?.id] !== 'string' && (teamsScore === null || mathmaster > teamsScore);
+        const waitsOnTeacher = toSend && (item.decided || (item.holdRaise && teamsScore !== null));
         const request = findTeamsSendRequest(classState?.sendRequests, studentId, item.targetKey, now);
-        if (request && !toSend) {
+        if (waitsOnTeacher) {
+          sendRequest = { ...NO_REQUEST, reason: SEND_REASONS.NEEDS_REVIEW };
+        } else if (request && !toSend) {
           // TEAMS holds the grade now: the request has been met.
           sendRequest = { canRequest: false, status: 'sent', requestedAt: request.at, sentAt: request.sentAt || text(copy.readAt) || null, reason: null };
         } else if (request && !request.sentAt) {
@@ -435,14 +440,6 @@ export const planMyTeamsGrades = ({
     capAssignmentIds: [...capAssignmentIds],
     // The lesson behind one of the student's own items ('' when none).
     targetKeyOf: (key) => drafts.find((item) => item.key === text(key))?.targetKey || '',
-    // What "lock it in" must check before it records a request for an item
-    // whose TEAMS cell already holds a number: `{ ledgerKey, sisStudentId,
-    // teamsScore }`, or null when the cell is blank (nothing to check).
-    sendCheckOf: (key) => {
-      const item = drafts.find((entry) => entry.key === text(key));
-      const teamsScore = item?.column ? grades[item.column.id] : undefined;
-      return item?.targetKey && isNumber(teamsScore) ? { ledgerKey: teamsLedgerKey(item.targetKey, sectionRef), sisStudentId: sis, teamsScore } : null;
-    },
     finish,
   };
 };

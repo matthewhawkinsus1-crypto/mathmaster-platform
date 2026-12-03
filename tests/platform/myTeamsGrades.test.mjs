@@ -651,9 +651,7 @@ const schoolSeed = (extra = {}) => ({
   ...extra,
 });
 const call = (db, studentId, data = {}, { cache = lib.createMyTeamsGradesCache(), now = NOW } = {}) => lib.getMyTeamsGrades({ db, studentId, data, now, cache, modules, copyDoc });
-const ledgerPath = (classId, ledgerKey) => `teamsSyncLedger/${classId}~${ledgerKey.replace('/', '_')}`;
-const ledgerDoc = (db, classId, ledgerKey) => db.collection('teamsSyncLedger').doc(ledgerPath(classId, ledgerKey).split('/')[1]);
-const ask = (db, studentId, data = {}, { cache = lib.createMyTeamsGradesCache(), now = NOW } = {}) => lib.requestMyTeamsSend({ db, studentId, data, now, cache, modules, copyDoc, ledgerDoc });
+const ask = (db, studentId, data = {}, { cache = lib.createMyTeamsGradesCache(), now = NOW } = {}) => lib.requestMyTeamsSend({ db, studentId, data, now, cache, modules, copyDoc });
 
 test('the loader answers what the rules answer, from the student\'s own record', async () => {
   const db = createStore(schoolSeed());
@@ -813,40 +811,77 @@ test('a request that cannot be made is refused with a sentence, and nothing is w
   assert.match(source, /return \{ item: result\.item \};/);
 });
 
-test('a grade the teacher typed in TEAMS is not asked over: the student is told, and nothing waits', async () => {
-  // MathMaster has 72 for Ada's Warm-Up; TEAMS shows 50.
-  const higher = Object.fromEntries(targetsOf().map((entry, index) => [`teamsSyncTargets/t${index}`, { classId: CLASS, key: entry.key, target: entry.key === WARMUP ? { ...entry, rows: [person(ADA, { grade: 72 }), person(BEN, { grade: 92 })] } : entry }]));
+// The owner, 2026-12-03: the sync raises a lower grade typed into TEAMS by
+// hand, so asking over one is valid. Only three things stop a request: TEAMS
+// already holds at least MathMaster's grade; the grade is the teacher's
+// decision (the target row's `verdict`); the teacher's review holds a raise
+// (`holdRaise`). The last two say one neutral sentence.
+const withWarmup = (row, base = targetsOf()) => base.map((entry) => (entry.key === WARMUP ? { ...entry, rows: [person(ADA, row), person(BEN, { grade: 92 })] } : entry));
+const withDol = (row, base = targetsOf()) => base.map((entry) => (entry.key === DOL ? { ...entry, rows: [person(ADA, row), person(BEN, { grade: 91 })] } : entry));
+const NONE = { canRequest: false, status: 'none', requestedAt: null, sentAt: null, reason: null };
+
+test('a lower grade in TEAMS can be asked over, whoever typed it; a teacher\'s review or decision stops it, in one neutral sentence', () => {
+  const warmup = (targets, options = {}) => itemOf(answerFor(ADA, { targets, ...options }), 'Lesson 1 - Warm-Up');
+  const dol = (targets) => itemOf(answerFor(ADA, { targets }), 'Lesson 1 - DOL');
+  // TEAMS shows 50 for the Warm-Up; MathMaster has 72.
+  assert.deepEqual(warmup(withWarmup({ grade: 72 })).sendRequest, { ...NONE, canRequest: true });
+  // TEAMS already holds at least MathMaster's grade: nothing to ask, and nothing said.
+  assert.deepEqual(warmup(withWarmup({ grade: 50 })).sendRequest, NONE);
+  assert.deepEqual(warmup(withWarmup({ grade: 49, holdRaise: true })).sendRequest, NONE);
+
+  // The teacher's review holds the raise.
+  const held = warmup(withWarmup({ grade: 72, holdRaise: true }));
+  assert.deepEqual(held.sendRequest, { ...NONE, reason: model.SEND_REASONS.NEEDS_REVIEW });
+  assert.deepEqual({ ...held, sendRequest: null }, { ...warmup(withWarmup({ grade: 72 })), sendRequest: null }, 'a hold changes nothing else: the grade, its make-up and its impact are as they were');
+  // A hold is about a grade already in TEAMS. A blank is filled all the same, so it can be asked for.
+  assert.deepEqual(dol(withDol({ grade: 88, holdRaise: true })).sendRequest, { ...NONE, canRequest: true });
+  // A request made before the hold no longer shows as waiting.
+  const asked = classStateOf({ sendRequests: [{ studentId: ADA.studentId, targetKey: WARMUP, at: '2026-12-03T10:00:00.000Z', until: '2026-12-10T10:00:00.000Z' }] });
+  assert.equal(warmup(withWarmup({ grade: 72 }), { classState: asked }).sendRequest.status, 'requested');
+  assert.deepEqual(warmup(withWarmup({ grade: 72, holdRaise: true }), { classState: asked }).sendRequest, { ...NONE, reason: model.SEND_REASONS.NEEDS_REVIEW });
+
+  // The teacher's decision (a 0 that nothing raises), not in TEAMS yet.
+  assert.deepEqual(dol(withDol({ grade: 0, verdict: true })).sendRequest, { ...NONE, reason: model.SEND_REASONS.NEEDS_REVIEW });
+  assert.deepEqual(dol(withDol({ grade: 0 })).sendRequest, { ...NONE, canRequest: true }, 'an ordinary 0 is a grade like any other');
+  assert.deepEqual(dol(withDol({ grade: 88, verdict: true })).sendRequest, { ...NONE, canRequest: true }, 'only a 0 can be a decision');
+  // The same 0 once TEAMS holds it: no make-up is offered and no gain is promised, because no work raises it.
+  const zeroInTeams = copyOf({ students: [{ sis: ADA.sisStudentId, average: 50, grades: { A: 60, B: 80, F: 'EX', H: 0 } }] });
+  const decided = warmup(withWarmup({ grade: 0, verdict: true }), { copy: zeroInTeams });
+  const ordinary = warmup(withWarmup({ grade: 0 }), { copy: zeroInTeams });
+  assert.deepEqual([ordinary.makeup?.kind, ordinary.impact > 0, ordinary.whatIf], ['recovery', true, { min: 0, max: 85 }]);
+  assert.deepEqual([decided.makeup, decided.impact, decided.whatIf, decided.sendRequest], [null, 0, null, NONE]);
+  assert.deepEqual([decided.score, decided.status], [0, 'graded'], 'the grade itself is shown as TEAMS has it');
+  // The sentence gives no reason.
+  assert.doesNotMatch(model.SEND_REASONS.NEEDS_REVIEW, /cheat|integrity|dishonest|copied|phone/i);
+  assert.equal(model.SEND_REASONS.NEEDS_REVIEW, 'Your teacher needs to review this grade.');
+});
+
+test('requestMyTeamsSend follows the same rules, and reads no ledger', async () => {
+  const seedOf = (targets) => schoolSeed(Object.fromEntries(targets.map((entry, index) => [`teamsSyncTargets/t${index}`, { classId: CLASS, key: entry.key, target: entry }])));
   const key = `teams|${SECTION}|H`;
-  const ledger = ledgerPath(CLASS, `${WARMUP}@${SECTION}`);
-  const cellsOf = (cells) => ({ classId: CLASS, key: `${WARMUP}@${SECTION}`, entry: { columnId: 'H', cells } });
-  // The sync's ledger does not know the 50 (none, another student's, or another value): it is the teacher's.
-  for (const extra of [{}, { [ledger]: cellsOf({ 150002: { value: 50 } }) }, { [ledger]: cellsOf({ 150001: { value: 45, verifiedAt: 'x' } }) }, { [ledger]: { classId: CLASS } }]) {
-    const db = createStore(schoolSeed({ ...higher, ...extra }));
-    assert.deepEqual(await ask(db, 'u-ada', { classId: CLASS, key }), { refused: model.SEND_REASONS.TEACHERS_GRADE });
-    assert.equal(db.counters.writes, 0);
-    assert.equal(db.docs.get(`teamsSyncClasses/${CLASS}`).sendRequests, undefined, 'no request is left waiting');
-  }
-  // MathMaster wrote the 50 (confirmed, or still on its way): the higher grade can be asked for.
-  for (const cells of [{ 150001: { value: 50, verifiedAt: 'x' } }, { 150001: { value: 40, pending: { value: 50 } } }]) {
-    const db = createStore(schoolSeed({ ...higher, [ledger]: cellsOf(cells) }));
-    assert.equal((await ask(db, 'u-ada', { classId: CLASS, key })).added, true);
-    assert.equal(db.counters.writes, 1);
-  }
-  // The ledger is read for that one request only: not for a blank cell, and never while grades are listed.
-  const db = createStore(schoolSeed(higher));
+  // TEAMS shows a 50 nobody's ledger knows (typed by hand); MathMaster has 72. The request is recorded.
+  let db = createStore(seedOf(withWarmup({ grade: 72 })));
   const cache = lib.createMyTeamsGradesCache();
   await call(db, 'u-ada', {}, { cache });
-  const listed = db.counters.reads;
   db.counters.reads = 0;
-  await ask(db, 'u-ada', { classId: CLASS, key: `teams|${SECTION}|G` }, { cache });
-  assert.equal(db.counters.reads, 18 + 1, 'a blank cell: the student\'s own part, and the class once more inside the write');
-  db.counters.reads = 0;
-  await ask(db, 'u-ada', { classId: CLASS, key }, { cache, now: NOW + 10000 });
-  assert.equal(db.counters.reads, 18 + 1, 'a cell with a number: the ledger, and nothing written');
-  assert.equal(listed, 24);
-  assert.equal(model.teamsCellIsMathMasters(null, '150001', 50), false);
-  assert.equal(model.teamsCellIsMathMasters({ cells: { 150001: { value: 50 } } }, '150001', 50), true);
-  assert.equal(model.teamsCellIsMathMasters({ cells: { 150001: { value: '50' } } }, '150001', 50), false);
+  const asked = await ask(db, 'u-ada', { classId: CLASS, key }, { cache });
+  assert.equal(asked.added, true);
+  assert.equal(asked.item.sendRequest.status, 'requested');
+  assert.equal(db.counters.writes, 1);
+  assert.equal(db.counters.reads, 18 + 1, 'the student\'s own part, and the class once more inside the write: nothing else');
+  assert.ok(![...db.docs.keys()].some((path) => path.startsWith('teamsSyncLedger/')));
+  // Held for the teacher's review, or the teacher's decision: refused in the neutral sentence, nothing written.
+  for (const targets of [withWarmup({ grade: 72, holdRaise: true }), withDol({ grade: 0, verdict: true })]) {
+    db = createStore(seedOf(targets));
+    const item = targets.find((entry) => entry.key === DOL).rows[0].verdict ? `teams|${SECTION}|G` : key;
+    assert.deepEqual(await ask(db, 'u-ada', { classId: CLASS, key: item }), { refused: model.SEND_REASONS.NEEDS_REVIEW });
+    assert.equal(db.counters.writes, 0);
+    assert.equal(db.docs.get(`teamsSyncClasses/${CLASS}`).sendRequests, undefined);
+  }
+  // TEAMS already holds at least MathMaster's grade.
+  db = createStore(seedOf(withWarmup({ grade: 50 })));
+  assert.deepEqual(await ask(db, 'u-ada', { classId: CLASS, key }), { refused: model.SEND_REASONS.NOTHING_TO_SEND });
+  assert.equal(db.counters.writes, 0);
 });
 
 test('an assignment\'s own rules decide what its make-up can record', () => {

@@ -135,9 +135,15 @@ a separate change.
   a week.
 - **No TEAMS grades at all ("NG")** (owner, 2026-12-03): no projected average
   and no what-if, rather than a projected 0. The missing work is still listed.
-- **A grade the teacher typed in TEAMS** is never asked over. "Lock it in" on
-  it is refused with a sentence, and a request already waiting is dropped by
-  the sync step that finds the teacher's grade there.
+- **A grade typed in TEAMS by hand** (owner, 2026-12-03, with the sync's
+  rule that a lower hand-typed grade is raised): "lock it in" over one that
+  is lower than MathMaster's is valid. A request is refused only when TEAMS
+  already holds at least MathMaster's grade, when the grade is the teacher's
+  integrity decision (the target row's `verdict`), or when the teacher's
+  review holds a raise (`holdRaise`). The last two say "Your teacher needs to
+  review this grade." and never the reason. A decided grade gets no make-up,
+  no what-if and no impact: no work raises it. A request the sync cannot meet
+  (TEAMS kept its value) is dropped by that sync step.
 - **Teacher codes:** only EX (any letter case) is "excused". Any other code is
   sent as status `teacherCode` with the code as the score.
 - **Not built:** reading the category weights from TEAMS when the recompute

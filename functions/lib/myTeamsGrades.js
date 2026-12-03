@@ -24,9 +24,7 @@
  *            minute, so a class opening the page together reads them once.
  *   A        an assignment's Recovery or retest rules, for a low grade with
  *            that make-up. Kept for five minutes.
- * requestMyTeamsSend reads the same, then one read and ONE write of the class
- * (and, when TEAMS already holds a number for the grade, one read of the
- * sync's ledger to see whose number it is).
+ * requestMyTeamsSend reads the same, then one read and ONE write of the class.
  */
 
 const text = (value) => String(value ?? "").trim();
@@ -132,7 +130,7 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc }) 
       return capsOfAssignment(assignment.exists ? assignment.data() || {} : null, modules);
     });
   }));
-  return { classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, sendCheckOf: plan.sendCheckOf, finish: (options) => plan.finish(caps, options) };
+  return { classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options) };
 }
 
 /** getMyTeamsGrades: `{ classes: [...] }`, or `{ classes: [], reason }`. */
@@ -149,7 +147,7 @@ async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), ca
  * requestMyTeamsSend: `{ item }` as it stands after the request, or
  * `{ refused }`, a sentence the student can read. One write.
  */
-async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, ledgerDoc }) {
+async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc }) {
   const { model, server } = modules;
   const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc });
   if (plan.nothing) return { refused: plan.nothing };
@@ -162,15 +160,6 @@ async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), 
   if (!item.sendRequest.canRequest) return { refused: item.sendRequest.reason || model.SEND_REASONS.NOTHING_TO_SEND };
   // The lesson is the one the server found behind the student's own item.
   const targetKey = plan.targetKeyOf(key);
-  // TEAMS already holds a number there. If MathMaster did not write it, it is
-  // the teacher's, and the sync keeps it: say so now, and record nothing.
-  // (One read, only here: never while the grades are listed.)
-  const check = plan.sendCheckOf(key);
-  if (check) {
-    const ledger = await ledgerDoc(db, plan.classId, check.ledgerKey).get();
-    const entry = ledger.exists ? ledger.data()?.entry : null;
-    if (!model.teamsCellIsMathMasters(entry, check.sisStudentId, check.teamsScore)) return { refused: model.SEND_REASONS.TEACHERS_GRADE };
-  }
   const result = await db.runTransaction(async (transaction) => {
     const classState = (await transaction.get(plan.classRef)).data() || {};
     const applied = server.applyTeamsSendRequest(classState.sendRequests, { studentId: plan.studentId, targetKey }, plan.classId, now);

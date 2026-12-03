@@ -4249,7 +4249,6 @@ const myTeamsGradesContext = async (request) => {
   return {
     db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
     cache: myTeamsGradesCache, modules: myTeamsGradesModules, copyDoc: teamsGradebookCopyDoc,
-    ledgerDoc: (db, classId, ledgerKey) => db.collection("teamsSyncLedger").doc(teamsSyncDocId(classId, ledgerKey)),
   };
 };
 
