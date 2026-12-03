@@ -467,12 +467,29 @@ test('W6-4 review S2: the slope-intercept build sentence states what its grader 
 // Review N3: Data Modeling's teaching notes followed hints alone, so where
 // verdicts are withheld with hints on, "A good residual plot should look
 // randomly scattered…" still showed.
+//
+// Since 2026-12-03 the notes are not drawn under the panels at all: they are
+// rungs of the hint ladder (dataModelingTeachingNotes.js). N3 still holds, and
+// is asserted where it now lives: the lab draws no note under any policy, and
+// the ladder gains them only where the method is not withheld — never where
+// verdicts are withheld with hints on.
 test('W6-4 review N3: Data Modeling\'s teaching notes are withheld wherever the method is', async () => {
   const question = { type: 'dataModelingLab', mode: 'full', points: [[1, 2], [2, 3], [3, 5], [4, 5], [5, 7]], predictionX: 8, prompt: 'Model the data.' };
   await withVite(async (load) => {
-    const NOTE = 'A good residual plot should look randomly scattered';
-    assert.ok(words(await renderTool(load, '/src/tools/dataModeling/DataModelingLab.jsx', question, PRACTICE)).includes(NOTE));
-    assert.ok(!words(await renderTool(load, '/src/tools/dataModeling/DataModelingLab.jsx', question, { hintsAllowed: true, verdictsWithheld: true })).includes(NOTE), 'verdicts withheld, hints on');
-    assert.ok(!words(await renderTool(load, '/src/tools/dataModeling/DataModelingLab.jsx', question, DOL)).includes(NOTE));
+    const { RESIDUAL_NOTE, MODEL_CHOICE_NOTE, PREDICTION_NOTE, withTeachingNotes } = await load('/src/tools/dataModeling/dataModelingTeachingNotes.js');
+    // The gate the lab reads, read the way the lab reads it: the hook, inside the runtime.
+    const { ToolRuntimeProvider, useMethodWithheld } = await load('/src/tools/shared/ToolRuntimeContext.jsx');
+    const Probe = () => String(useMethodWithheld());
+    const methodWithheld = (runtime) => renderToStaticMarkup(React.createElement(ToolRuntimeProvider, runtime, React.createElement(Probe))) === 'true';
+    const HINTS_ON_VERDICTS_WITHHELD = { hintsAllowed: true, verdictsWithheld: true };
+    for (const runtime of [PRACTICE, HINTS_ON_VERDICTS_WITHHELD, DOL]) {
+      const drawn = words(await renderTool(load, '/src/tools/dataModeling/DataModelingLab.jsx', question, runtime));
+      // The lab rendered (its panels are there), and no note is on the page.
+      assert.ok(drawn.includes('Residual evidence') && drawn.includes('Compare model families'), 'the full lab is drawn');
+      for (const note of [RESIDUAL_NOTE, MODEL_CHOICE_NOTE, PREDICTION_NOTE, 'by itself, prove causation']) assert.ok(!drawn.includes(note), `${JSON.stringify(runtime)} draws: ${note}`);
+      // The ladder the lab builds for this policy (`teachingNotes = !methodWithheld`).
+      const rungs = withTeachingNotes(['a rung'], 'full', { teachingNotes: !methodWithheld(runtime), classifiesPrediction: true });
+      assert.deepEqual(rungs, runtime === PRACTICE ? ['a rung', MODEL_CHOICE_NOTE, PREDICTION_NOTE] : ['a rung'], JSON.stringify(runtime));
+    }
   });
 });
