@@ -39,7 +39,8 @@ test('QuestionEngine owns the shared solver workspace state and resets it per qu
   assert.match(source, /workspaceMode:\s*solverWorkspaceMode/);
   assert.match(source, /onWorkspaceModeChange:\s*setSolverWorkspaceMode/);
   assert.match(source, /workspaceMode=\{solverWorkspaceMode\}/);
-  assert.match(source, /!solverWorkspaceActive\s*&&\s*guidedCoach/);
+  // Guided Notes are no longer drawn in the work area in either mode: they open from the Notes button.
+  assert.doesNotMatch(source, /solverWorkspaceActive\s*&&\s*guidedCoach/);
 });
 
 test('Universal Work View reuses assignment Undo, Scratchpad, Help, and final Submit actions', async () => {
@@ -59,11 +60,12 @@ test('Universal Work View reuses assignment Undo, Scratchpad, Help, and final Su
   assert.match(workViewUndo, /onClick:\s*\(\) => \{?[^}]*undoController\?\.onUndo\?\.\(\)/);
   assert.match(question, /scratchpad:\s*\{/);
   assert.match(question, /onClick:\s*openScratchpad/);
-  // Work View's Help drawer carries Guided Notes where they are on — now
-  // under the platform Hint panel, which every question type has.
-  const help = region(question, '    help: guidedCoachEnabled', '} : null,', 'the Work View help action');
-  assert.match(help, /^ {4}help: guidedCoachEnabled \|\| helpControlAvailable \? \{/);
-  assert.match(help, /content: <>\{hintPanel\}\{guidedCoachEnabled \? guidedCoach : null\}<\/>/);
+  // Work View's Help drawer carries the platform Hint panel, which every
+  // question type has. Guided Notes are in the Notes pop-up, which the rail
+  // opens over Work View (2026-12-02).
+  const help = region(question, '    help: helpControlAvailable', '} : null,', 'the Work View help action');
+  assert.match(help, /content: hintPanel,/);
+  assert.match(question, /\.\.\.\(notesAvailable \? \[\{ id: 'notes', [^\]]*onAction: openNotes[^\]]*\}\] : \[\]\),/, 'Notes is on the Work View rail');
   assert.match(question, /submit:\s*!locked && shouldShowSubmit/);
   assert.match(question, /onClick:\s*handleSubmit/);
   assert.match(question, /disabled:\s*submitDisabled/);

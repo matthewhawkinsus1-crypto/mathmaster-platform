@@ -272,7 +272,10 @@ const journeyChoice = async (viewport, tag) => {
   const { context, page, unimplemented } = await openStudent(`choice ${tag}`, student, viewport);
   await page.goto(`${ORIGIN}/assignments/${ASSIGNMENT}/classwork/2?${studentQuery(student)}`, { timeout: 180000 });
   await page.locator('.mathmaster-question-stage [role=radiogroup]').first().waitFor({ timeout: 60000 });
-  check(/One try on this question/.test(await stageText(page)), `${tag}: Classwork 2 is dealt as choices, one try`);
+  // One try: Submit says so ("Submit — your only try"). The strip above an
+  // untouched question ("One try on this question") was withdrawn 2026-12-02.
+  const submitNames = await page.getByRole('button', { name: /^Submit/ }).evaluateAll((buttons) => buttons.map((button) => `${button.getAttribute('aria-label') || ''} ${button.textContent || ''}`));
+  check(submitNames.some((name) => /your only try/.test(name)), `${tag}: Classwork 2 is dealt as choices, one try`, JSON.stringify(submitNames));
   check(await missEveryStatement(page) === 4, `${tag}: four statements, each answered wrong`);
   await submit(page);
   const record = await serverRecord(page, student, 2, (value) => value?.status === 'expired' && value?.familyDelivery);

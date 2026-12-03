@@ -45,7 +45,8 @@ const open = async (context, lesson, q, role = '') => {
   page.on('pageerror', (error) => failures.push(`${lesson}/${q}/${role}: page error ${error.message}`));
   await page.goto(`${ORIGIN}/tests/browser/hintsThatFit.html?lesson=${lesson}&q=${q}${role ? `&role=${role}` : ''}&run=${run}`, { waitUntil: 'networkidle' });
   // Something the question renders in the same pass as the help controls.
-  await page.locator('button', { hasText: '↺ Start question over' }).first().waitFor({ state: 'attached', timeout: 20000 });
+  // (The work bar's "More", which holds Start question over since 2026-12-02.)
+  await page.locator('[data-work-bar-more-toggle]').first().waitFor({ state: 'attached', timeout: 20000 });
   return page;
 };
 const openHints = async (page) => {
@@ -146,7 +147,9 @@ const remembered = (page) => page.evaluate(() => {
   try { return JSON.parse(localStorage.getItem(`mathmaster:support-use:${draft}`) || 'null'); } catch { return null; }
 });
 const toolMounted = (page) => page.waitForFunction(() => !document.querySelector('.mathmaster-work-view-loading') && document.querySelector('[data-work-view-area]'), null, { timeout: 30000 });
-const offerButton = (page) => page.locator('[data-first-hint-offer]').getByRole('button', { name: /^Show a hint$/ });
+// The work bar's Hint opens the panel, whose "Show a hint" reveals the first rung. (The standing offer under an
+// untouched question, which this pressed until 2026-12-02, was withdrawn.)
+const offerButton = (page) => page.locator('.mathmaster-hint-panel').getByRole('button', { name: /^Show a hint$/ });
 const press = (page, touch) => (touch ? offerButton(page).tap() : offerButton(page).click());
 const firstRung = async (page) => {
   await firstSourceIs(page, { not: '' });
@@ -157,6 +160,8 @@ const pageFor = async (context, tool, label, hold = null) => {
   page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
   if (hold) await page.route(tool.module, hold);
   await page.goto(`${ORIGIN}/tests/browser/hintsThatFit.html?lesson=${tool.lesson}&q=${tool.q}&role=practice&run=${run}-${label.replace(/\W+/g, '-')}`, { waitUntil: hold ? 'domcontentloaded' : 'networkidle' });
+  await page.locator('[data-hint-control]:visible').first().waitFor({ timeout: 30000 });
+  await page.locator('[data-hint-control]:visible').first().click();
   await offerButton(page).waitFor({ timeout: 30000 });
   return page;
 };

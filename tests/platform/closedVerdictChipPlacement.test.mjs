@@ -59,8 +59,8 @@ test('the verdict chip is in the flow, never floated over the work', () => {
 });
 
 test('the verdict chip is the first row of the question workspace, above the work', () => {
-  const workspace = region(engine, 'className="mathmaster-question-tool-workspace"', '{!solverWorkspaceActive && guidedCoach}', 'the top of the question workspace');
-  assert.ok(workspace.includes(CHIP_LABEL), 'the chip opens the workspace, before the coach, hints and the tool');
+  const workspace = region(engine, 'className="mathmaster-question-tool-workspace"', "{hintPanelOpen && hintPanelPlace === 'top' && hintPanel ? (", 'the top of the question workspace');
+  assert.ok(workspace.includes(CHIP_LABEL), 'the chip opens the workspace, before the hints and the tool');
   // The space it reserves is the space EnlargeableFigure measures and publishes.
   const figure = executableSource(read('src/components/common/EnlargeableFigure.jsx'));
   // (0px for both when the button has a row of its own at large text, and the chip starts below it anyway.)

@@ -75,7 +75,7 @@ const open = async (device, query, { contextOptions = {}, textScale = 1, theme =
   return { page, context };
 };
 
-const player = (page) => page.locator('.mathmaster-hint-panel [data-worked-example-player]');
+const player = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
 const slideState = (page) => player(page).first().evaluate((root) => {
   const words = (element) => (element?.innerText || '').replace(/\s+/g, ' ').trim();
   const board = root.querySelector('[data-example-board]');
@@ -96,13 +96,19 @@ const slideState = (page) => player(page).first().evaluate((root) => {
       lines: [...board.querySelectorAll('[data-example-board-line]')].map((line) => ({
         id: line.dataset.exampleBoardLine,
         name: words(line.querySelector('p')),
-        math: line.querySelectorAll('p')[1]?.textContent.replace(/\s+/g, ' ').trim() || '',
+        math: line.querySelector('[data-example-board-math]')?.textContent.replace(/\s+/g, ' ').trim() || '',
       })),
     } : null,
     focusOn: document.activeElement?.hasAttribute('data-example-next') ? 'next' : 'elsewhere',
   };
 });
-const next = async (page) => { await player(page).locator('[data-example-next]').click(); await page.waitForTimeout(140); };
+// "Why this step?" has a screen of its own since 2026-12-02 (tests/browser/workedExamplePlayer.mjs drives it).
+// Here it is skipped where it comes up, so `next` is always the next slide.
+const pastWhy = async (page) => {
+  const skip = player(page).locator('[data-why-skip]');
+  if (await skip.count()) { await skip.click(); await page.waitForTimeout(140); }
+};
+const next = async (page) => { await player(page).locator('[data-example-next]').click(); await page.waitForTimeout(140); await pastWhy(page); };
 const noSidewaysScroll = async (page, where) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(overflow <= 1, `${where}: nothing scrolls sideways`, `${overflow}px`);
@@ -117,6 +123,16 @@ const fitsItsBox = async (page, where) => {
       if (rect.width === 0) return;
       if (rect.left < box.left - 1 || rect.right > box.right + 1) found.push(`${element.tagName} "${element.textContent.trim().slice(0, 30)}" leaves the player`);
       if (element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== 'visible') found.push(`${element.tagName} "${element.textContent.trim().slice(0, 30)}" is clipped`);
+    });
+    // A line's mathematics does not wrap: it stays inside its line, and where it is wider than the line it scrolls
+    // there, as a named Tab stop a keyboard can scroll (never cut off, never past the player's edge).
+    root.querySelectorAll('[data-example-board-math]').forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const said = element.textContent.trim().slice(0, 30);
+      if (rect.left < box.left - 1 || rect.right > box.right + 1) found.push(`the mathematics "${said}" leaves the player`);
+      const scrolls = element.scrollWidth > element.clientWidth + 1;
+      if (scrolls && !(element.tabIndex === 0 && element.getAttribute('role') === 'region' && /scrolls sideways$/.test(element.getAttribute('aria-label') || ''))) found.push(`the mathematics "${said}" is wider than its line and no keyboard can scroll it`);
     });
     return found;
   });
@@ -143,7 +159,7 @@ for (const device of DEVICES) {
   check(state.kind === 'problem' && state.count === 6 && !state.board, `${where}: the problem, four moves and the answer`, JSON.stringify({ kind: state.kind, count: state.count }));
   check(/New skill/.test(state.openedText), `${where}: it says why it opened`, state.openedText);
   check(/Target: isolate x/.test(await ownBoard(page)), `${where}: the student's own board is on the same screen`);
-  check(await page.locator('.mathmaster-top-panel-row .mathmaster-hint-panel [data-similar-example]').count() === 1, `${where}: the example is above the student's board`);
+  check(await page.locator('[data-example-dialog][role="dialog"][aria-modal="true"]').count() === 1 && await page.locator('.mathmaster-question-tool-workspace [data-worked-example-player]').count() === 0, `${where}: the example is in a pop-up over the student's board, not in the page with it`);
   const moves = [];
   for (let slide = 2; slide <= 5; slide += 1) {
     await next(page);
@@ -263,6 +279,8 @@ for (const device of DEVICES) {
   check(reached, `${where}: Tab reaches Next`);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
+  // Where the first Enter brought up "Why this step?" (a screen of its own), focus is still on Next: Enter goes past it.
+  if (await player(page).locator('[data-why-skip]').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(150); }
   const state = await slideState(page);
   check(state.number === 2 && state.focusOn === 'next' && Boolean(state.board), `${where}: Enter plays the first move, and focus stays on Next`, JSON.stringify({ number: state.number, focusOn: state.focusOn }));
   const live = await player(page).locator('[data-example-slide]').evaluate((region) => ({ live: region.getAttribute('aria-live'), atomic: region.getAttribute('aria-atomic'), holdsBoard: Boolean(region.querySelector('[data-example-board]')) }));

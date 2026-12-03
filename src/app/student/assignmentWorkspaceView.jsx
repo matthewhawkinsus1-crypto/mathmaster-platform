@@ -13,11 +13,13 @@ import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, reso
 import { buildQuestionDraftKey } from '../../questionDraftStorage';
 import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
 import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
-import { questionFor } from '../../platform/supports/askTeacher.js';
+import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
 import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
+import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
+import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
 import SectionTimeLeft from '../../components/student/SectionTimeLeft.jsx';
 import {
   outcomeWithheld, QUESTION_STATUS, SECTION_ACCESS, NAVIGATOR_PENDING_LABEL, describeNavigatorQuestion,
@@ -605,9 +607,10 @@ export function createAssignmentWorkspaceView(
         })
         : null,
     });
-    const askTeacherContext = renderMemo('askTeacherContext', [askMyTeacher.mode, askMyTeacher.acknowledgement, askTeacherQuestion, onSendQuestion], () => ({
-      mode: askMyTeacher.mode,
-      acknowledgement: askMyTeacher.acknowledgement,
+    const askTeacherContext = renderMemo('askTeacherContext', [preview, askMyTeacher.mode, askMyTeacher.acknowledgement, askTeacherQuestion, onSendQuestion], () => ({
+      // A preview shows the hand a student raises in class.
+      mode: preview ? ASK_MODE.HAND : askMyTeacher.mode,
+      acknowledgement: preview ? null : askMyTeacher.acknowledgement,
       question: askTeacherQuestion,
       onSendQuestion,
     }));
@@ -682,7 +685,8 @@ export function createAssignmentWorkspaceView(
       lifecycle.isLate && {
         key: 'late',
         tone: 'late',
-        chip: `Late · closes ${studentDueDateLines(assignment, lifecycle).finalText}`,
+        // One word beside "More" (2026-12-02): the date it closes on is in the panel the chip opens.
+        chip: 'Late',
         title: 'Late, still open',
         text: `The due date passed. You have ${formatRemainingTime(lifecycle.millisecondsRemaining)} before this assignment closes on ${studentDueDateLines(assignment, lifecycle).finalText}.`,
       },
@@ -694,6 +698,12 @@ export function createAssignmentWorkspaceView(
         text: CLOSED_WORK.bannerText,
       },
     ].filter(Boolean);
+    // What this question counts, where it counts double or more: beside the grade
+    // (the overview, and the phone's status panel), not above the work.
+    const currentQuestionWeight = normalizeQuestionWeight(questions[currentQuestionIndex]);
+    const questionWeightLine = currentQuestionWeight !== 1
+      ? `This question counts ${currentQuestionWeight} times a standard-weight question in this section's grade and in the assignment grade.`
+      : '';
     // Another lesson's open Warm-Up: the banner that offers it is hidden on a phone.
     const otherWarmup = preview ? null : studentActiveWarmup();
     if (otherWarmup && otherWarmup.assignment.id !== activeAssignmentId) {
@@ -898,18 +908,19 @@ export function createAssignmentWorkspaceView(
               <button type="button" onClick={joinLiveChallenge} style={{ minHeight: 44, padding: '10px 16px', border: 0, borderRadius: 10, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: 'pointer' }}>Enter Challenge Lobby</button>
             </section>
           )}
+          {/* One compact strip each, which the student can put away
+              (AssignmentNotice.jsx): they were two-line banners above every
+              question with nothing to close them. */}
           {lifecycle.isLate && !preview && (
-            <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '18px 22px', borderRadius: '13px', background: 'var(--mm-warning-soft)', border: '2px solid #f9ab00', color: 'var(--mm-warning-text)', textAlign: 'left' }}>
-              <strong style={{ display: 'block', fontSize: 'calc(20 * var(--mm-px))' }}>Late submission window</strong>
-              <span>The regular deadline passed. You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes permanently on {studentDueDateLines(assignment, lifecycle).finalText}.</span>
-            </section>
+            <AssignmentNotice assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
+              You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes on {studentDueDateLines(assignment, lifecycle).finalText}.
+            </AssignmentNotice>
           )}
 
           {lifecycle.isPracticeOnly && !preview && (
-            <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '18px 22px', borderRadius: '13px', background: 'var(--mm-surface-control)', border: '2px solid #5f6368', color: 'var(--mm-text)', textAlign: 'left' }}>
-              <strong style={{ display: 'block', fontSize: 'calc(20 * var(--mm-px))' }}>{CLOSED_WORK.bannerTitle}</strong>
-              <span>{CLOSED_WORK.bannerText}</span>
-            </section>
+            <AssignmentNotice assignmentId={assignment.id} kind="practice" tone="practice" title={CLOSED_WORK.bannerTitle}>
+              {CLOSED_WORK.bannerText}
+            </AssignmentNotice>
           )}
 
           {!preview && dolState.status === 'active' && (dolState.questionIndices || [dolState.questionIndex]).some((index) => questionRecordView(workingTracker?.[index]).totalAttempts === 0) && (
@@ -1205,6 +1216,9 @@ export function createAssignmentWorkspaceView(
             )}
             {assignmentStatusOpen && (
               <div id="mathmaster-assignment-status-panel" className="mathmaster-assignment-status-panel">
+                {/* Closed from inside it too: the chip that opened it can be a
+                    row away, and the panel stayed open over every question. */}
+                <button type="button" className="mathmaster-assignment-status-close" data-status-panel-close="" onClick={() => setAssignmentStatusOpenFor(null)}>Close <span aria-hidden="true">×</span></button>
                 {assignmentStatusLines.map((line) => (
                   <div key={line.key} className={`mathmaster-assignment-status-line is-${line.tone}`}>
                     <strong>{line.title}</strong>
@@ -1215,6 +1229,7 @@ export function createAssignmentWorkspaceView(
                 <div className="mathmaster-assignment-status-line is-grade">
                   <strong>{gradeSoFarLine}</strong>
                   {gradeDetailLine && <span>{gradeDetailLine}</span>}
+                  {questionWeightLine && <span data-grade-weight="">{questionWeightLine}</span>}
                 </div>
                 {/* The header's Support tools (a teacher's materials, a
                     formula sheet): the header is hidden where this panel
@@ -1248,6 +1263,7 @@ export function createAssignmentWorkspaceView(
                 {gradeSoFarLine}
               </strong>
               {gradeDetailLine && <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{gradeDetailLine}</span>}
+              {questionWeightLine && <span data-grade-weight="" style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{questionWeightLine}</span>}
             </section>
             {navigationSections.map((section) => {
               const sectionMeta = activitySectionMeta[section.role] || { label: section.role, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border-strong)' };
@@ -1346,7 +1362,8 @@ export function createAssignmentWorkspaceView(
           />
           <main ref={assignmentQuestionStageRef} className="mathmaster-question-stage" style={{ background: 'var(--mm-surface)', borderRadius: '12px', padding: '10px', minHeight: '500px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             {questions[currentQuestionIndex]?.instructionalPhase
-              && (preview || assignment.showInstructionalPhaseLabelsToStudents === true)
+              // Only where students are shown it: View as Student shows what they see.
+              && assignment.showInstructionalPhaseLabelsToStudents === true
               && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
             {/* "Ask my teacher" answers, on any question of this assignment —
                 one closed since it was asked keeps its answer here. */}
@@ -1388,7 +1405,11 @@ export function createAssignmentWorkspaceView(
                     };
                     void import('../../platform/signals/attemptSignalWriter.js').then((writer) => writer.recordAttemptSignal(signal), () => {});
                   },
-                onAskTeacher: preview || lifecycle.isPracticeOnly || user?.role !== 'student'
+                // View as Student shows the student's "Ask my teacher" too. A
+                // teacher's press goes nowhere: with no student signed in the
+                // request is this screen's own state, never stored or sent
+                // (useAskMyTeacher), and presence is a student's alone.
+                onAskTeacher: (!preview && (lifecycle.isPracticeOnly || user?.role !== 'student'))
                   ? null
                   : (requested) => setHelpRequest(nextHelpRequest({ requested, assignmentId: activeAssignmentId, questionIndex: currentQuestionIndex })),
               })}
@@ -1407,9 +1428,11 @@ export function createAssignmentWorkspaceView(
               adaptation={currentAdaptation}
               // Rebuilt with every tracker change (the mastery profile under
               // it); kept while it says the same.
-              // A multi-part answer opens one part at a time for the student
-              // (MultiAnswerGrader); the teacher's preview shows every part.
-              partByPart={!preview}
+              // A multi-part answer opens one part at a time (MultiAnswerGrader),
+              // for the student and in the teacher's View as Student alike:
+              // the preview shows the screen the student gets.
+              partByPart={true}
+              viewAsStudent={preview}
               studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}

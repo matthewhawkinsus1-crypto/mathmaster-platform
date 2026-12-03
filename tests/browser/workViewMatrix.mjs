@@ -868,6 +868,13 @@ for (const device of DEVICES) {
       findings.push({ device: device.id, scene: scene.id, problems });
       continue;
     }
+    if (!opened && device.width <= 600) {
+      // A PHONE DRAWS NO "OPEN WORK VIEW" ON A QUESTION (owner decision, 2026-12-02): the work already has the
+      // screen there. Nothing to open and nothing to measure in it: the standard view above is the tool on a
+      // phone, and a row says so. (A phone on its side is wider than 600px and is measured like the rest.)
+      rows.push({ device: device.id, scene: scene.id, opened: false, inlineOnPhone: true });
+      continue;
+    }
     if (!opened) {
       problems.push({ rule: 'controls', detail: 'no control opens Work View on this tool' });
       rows.push({ device: device.id, scene: scene.id, opened: false });

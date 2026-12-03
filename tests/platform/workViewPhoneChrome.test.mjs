@@ -147,7 +147,7 @@ test('what the view carries is a caption, not a column of disabled-looking butto
 /* ----------------------------------------------------------------- PQ-025 */
 
 test('the Enlarge button says how big it is, and the rows it floats over leave it room', () => {
-  const effect = region(figure, 'const publishSpace = () => {', '}, [enlarged]);', 'the opener measurement');
+  const effect = region(figure, 'const publishSpace = () => {', '}, [enlarged, openerHidden]);', 'the opener measurement');
   assert.match(effect, /opener\.offsetWidth/);
   assert.match(effect, /const bottomEdge = \(\) => Math\.ceil\(opener\.offsetTop \+ opener\.offsetHeight\);/);
   assert.match(effect, /'--mm-work-view-opener-bottom', stacked \? '0px' : `\$\{leavesItsRow \? bottomEdge\(\) : bottom\}px`/);

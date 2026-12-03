@@ -145,7 +145,7 @@ test('stopping drops the pending frame and the observer', () => {
 
 test('EnlargeableFigure measures the button through it', () => {
   const figure = executableSource(read('src/components/common/EnlargeableFigure.jsx'));
-  const effect = region(figure, 'const publishSpace = () => {', '}, [enlarged]);', 'the opener measurement');
+  const effect = region(figure, 'const publishSpace = () => {', '}, [enlarged, openerHidden]);', 'the opener measurement');
   assert.match(effect, /const stopObserving = observeOpenerRoom\(\{ opener, surface, publish: publishSpace \}\);/);
   assert.doesNotMatch(effect, /new ResizeObserver\(/, 'no observer of its own calls the measurement directly');
   assert.match(effect, /return \(\) => \{\s*stopObserving\(\);/);

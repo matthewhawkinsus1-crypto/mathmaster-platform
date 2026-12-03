@@ -336,8 +336,20 @@ const workViewQuestion = (questionId) => async (page, origins, state) => {
   await page.evaluate(() => [...document.querySelectorAll('[role="dialog"][aria-modal="true"] .mathmaster-work-view-header > button')]
     .find((button) => button.textContent.trim().startsWith('Close'))?.click());
   await toolQuestion(questionId)(page, origins, state);
+  // A phone held upright has no Open Work View button (2026-12-02). Work View is still reached there by opening
+  // it with the phone on its side and turning it back, where it stays open: so that is how it is opened here.
+  const held = page.viewportSize();
+  const upright = held && held.width <= 600;
+  if (upright) {
+    await page.setViewportSize({ width: Math.max(held.height, 640), height: held.width });
+    await page.waitForTimeout(900);
+  }
   await page.locator('button:visible', { hasText: /Open Work View/ }).first().click();
   await page.waitForSelector('[role="dialog"][aria-modal="true"] .mathmaster-work-view-header', { timeout: 30_000 });
+  if (upright) {
+    await page.setViewportSize(held);
+    await page.waitForTimeout(600);
+  }
   await page.waitForTimeout(800);
 };
 const sessionHost = (query) => async (page, origins) => {
@@ -434,13 +446,8 @@ const keypadTabToHint = async (page, origins, state) => {
   const setting = (page.viewportSize()?.width || 0) < 500 ? 'phone' : 'chromebook';
   const label = 'number-keypad/tab-from-last-box';
   await page.locator(`[data-question-id="${questionId}"] input[type="number"]`).first().focus();
-  let reached = false;
-  for (let step = 0; step < 8 && !reached; step += 1) {
-    await page.keyboard.press('Tab');
-    reached = await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Show a hint');
-  }
-  await page.waitForTimeout(400);
-  const reading = await page.evaluate(() => {
+  // Where focus is, how much of it something else is drawn over, and whether the number keypad is up.
+  const readStop = () => page.evaluate(() => {
     const el = document.activeElement;
     const rect = el.getBoundingClientRect();
     const inset = Math.min(6, rect.width / 4, rect.height / 4);
@@ -456,14 +463,37 @@ const keypadTabToHint = async (page, origins, state) => {
     }
     const keypad = document.querySelector('.mathmaster-mobile-numeric-keypad')?.getBoundingClientRect();
     return {
-      name: (el.textContent || '').trim(), top: Math.round(rect.top), bottom: Math.round(rect.bottom), sampled: points.length, covered, by,
+      name: (el.getAttribute('aria-label') || el.textContent || el.localName || '').trim().slice(0, 24), top: Math.round(rect.top), bottom: Math.round(rect.bottom), sampled: points.length, covered, by,
       keypad: keypad?.height ? `${Math.round(keypad.top)}-${Math.round(keypad.bottom)}` : 'none',
+      box: el.matches('input'),
+      hint: el.hasAttribute?.('data-hint-control') === true,
     };
   });
+  // THE WALK FROM THE LAST BOX TO HELP. The "Show a hint" sentence that stood under the work, the stop Tab handed
+  // over to, was withdrawn on 2026-12-02. On a phone Tab now leaves the last box for the keypad's own keys (15 and
+  // Done), then the work bar, where the keypad is put away and Hint is the third stop; on a Chromebook the work bar
+  // follows the boxes. Every stop on the way is judged, with the keypad up or down as it is at that stop: none may
+  // be under the keypad or anything else (WCAG 2.4.11), and the first stop after the boxes is met with the keypad up.
+  let reached = false;
+  let keypadUpAfterBoxes = false;
+  let leftBoxes = false;
+  let reading = null;
+  const obscured = [];
+  for (let step = 0; step < 32 && !reached; step += 1) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(step > 14 ? 400 : 120);
+    reading = await readStop();
+    if (!reading.box && !leftBoxes) {
+      leftBoxes = true;
+      keypadUpAfterBoxes = reading.keypad !== 'none';
+    }
+    if (!reading.box && (reading.covered >= 3 || reading.sampled < 3)) obscured.push(`"${reading.name}" (y ${reading.top} to ${reading.bottom}) is under ${reading.by || 'the screen\'s edge'}, the keypad at ${reading.keypad}`);
+    reached = reading.hint;
+  }
   const problems = [
-    ...(!reached ? ['Tab from the number boxes never reached "Show a hint"'] : []),
-    ...(setting === 'phone' && reading.keypad === 'none' ? ['the number keypad was not up, so the hand-over went untested'] : []),
-    ...(reached && (reading.covered >= 3 || reading.sampled < 3) ? [`"Show a hint" (y ${reading.top} to ${reading.bottom}) is under ${reading.by || 'the screen\'s edge'}, the keypad at ${reading.keypad} (WCAG 2.4.11)`] : []),
+    ...(!reached ? ['Tab from the number boxes never reached the Hint control'] : []),
+    ...(setting === 'phone' && !keypadUpAfterBoxes ? ['the number keypad was not up at the first stop after the boxes, so the hand-over went untested'] : []),
+    ...obscured.map((stop) => `on the way from the boxes to Hint, ${stop} (WCAG 2.4.11)`),
   ];
   console.log(`${problems.length ? 'FAIL' : 'ok  '} keypad   ${label.padEnd(40)} ${setting.padEnd(10)} hint=${reading.top}-${reading.bottom} keypad=${reading.keypad} covered=${reading.covered}/${reading.sampled}`);
   problems.forEach((problem) => failures.push(`${label} ${setting}: ${problem}`));
@@ -961,12 +991,15 @@ if (CHECKS.has('workviewheader')) {
   for (const setting of [
     { id: 'laptop-100%', width: 1366, height: 768, textScale: 1, expect: 'row' },
     { id: 'laptop-200%', width: 1366, height: 768, textScale: 2, expect: 'row' },
-    { id: 'phone-360-100%', width: 360, height: 640, mobile: true, textScale: 1, expect: 'row' },
-    { id: 'phone-390-100%', width: 390, height: 844, mobile: true, textScale: 1, expect: 'row' },
-    { id: 'phone-360-150%', width: 360, height: 640, mobile: true, textScale: 1.5, expect: 'wrapped' },
-    { id: 'phone-360-200%', width: 360, height: 640, mobile: true, textScale: 2, expect: 'wrapped' },
-    { id: 'phone-390-150%', width: 390, height: 844, mobile: true, textScale: 1.5, expect: 'wrapped' },
-    { id: 'phone-390-200%', width: 390, height: 844, mobile: true, textScale: 2, expect: 'wrapped' },
+    // The narrowest screens that have Work View. A phone draws no "Open Work View" on a question since
+    // 2026-12-02, so the header is measured just past phone width (601px is the first width with the button) and
+    // on a small tablet, at the text sizes a phone was measured at.
+    { id: 'narrow-610-100%', width: 610, height: 900, mobile: true, textScale: 1, expect: 'row' },
+    { id: 'narrow-640-100%', width: 640, height: 900, mobile: true, textScale: 1, expect: 'row' },
+    { id: 'narrow-610-150%', width: 610, height: 900, mobile: true, textScale: 1.5, expect: 'row', wholeLabels: true },
+    { id: 'narrow-610-200%', width: 610, height: 900, mobile: true, textScale: 2, expect: 'wrapped' },
+    { id: 'narrow-640-150%', width: 640, height: 900, mobile: true, textScale: 1.5, expect: 'row', wholeLabels: true },
+    { id: 'narrow-640-200%', width: 640, height: 900, mobile: true, textScale: 2, expect: 'wrapped' },
   ]) {
     if (ONLY.size && !ONLY.has('workviewheader')) continue;
     const { context, page } = await newPage(setting);
@@ -998,7 +1031,9 @@ if (CHECKS.has('workviewheader')) {
         // laptop and a 100% phone, they keep the squeeze they always had (a
         // label can run a few px past its box at 200% on a laptop): that row is
         // held to "nothing overlaps and nothing moved", not made roomier.
-        if (setting.expect === 'wrapped' && button.clippedX > 1) problems.push(`"${button.name}" label runs ${Math.round(button.clippedX)}px past its button`);
+        // ...and where the row is kept but the buttons may not be squeezed
+        // (wholeLabels: the narrowest Work View at 150% text, WorkViewShell.css).
+        if ((setting.expect === 'wrapped' || setting.wholeLabels) && button.clippedX > 1) problems.push(`"${button.name}" label runs ${Math.round(button.clippedX)}px past its button`);
         if (button.right > view.viewport + 0.5 || button.left < -0.5) problems.push(`"${button.name}" is past the screen edge`);
       });
       const under = view.buttons.every((button) => button.top >= view.heading.bottom - 1);

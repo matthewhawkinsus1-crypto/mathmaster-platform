@@ -168,9 +168,11 @@ for (const device of DEVICES) {
     await similar.scrollIntoViewIfNeeded();
     await similar.click();
     await page.waitForTimeout(900);
+    // The example plays in a pop-up over the page (ExampleDialog.jsx, 2026-12-02): the offer under the box opens
+    // it, and no hint panel opens or moves with it, at the top or under the miss.
     const place = await panelPlace(page);
-    const example = page.locator('.mathmaster-hint-panel [data-similar-example]');
-    check(place.inResults === 1 && place.atTop === 0 && await example.count() === 1, `${device.name} similar: the worked example opens under the box`, JSON.stringify(place));
+    const example = page.locator('[data-example-dialog]');
+    check(place.count === 0 && await example.count() === 1, `${device.name} similar: the worked example opens in its pop-up, and no panel opens with it`, JSON.stringify(place));
     check(await onScreen(page, example), `${device.name} similar: the example is on screen`);
     await context.close();
   }

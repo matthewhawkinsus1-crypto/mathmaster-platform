@@ -1,4 +1,5 @@
-// THE PINNED REFERENCE CARDS (WE-H; WORKED_EXAMPLES.md sections 4 and 5).
+// THE LESSON'S REFERENCE CARDS, IN THE STUDENT'S NOTES (WE-H; WORKED_EXAMPLES.md
+// sections 4 and 5; in the Notes pop-up since the owner decision of 2026-12-02).
 //
 //   npx vite --host 127.0.0.1 --port 5199 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/referenceCards.mjs
@@ -6,14 +7,18 @@
 // In the real QuestionEngine (the feedbackTeaches harness, ?card=), through
 // rendered controls only, at 1366×768 and on a 390×844 touch phone:
 //
-//   pinned      on Classwork and Practice the lesson's cards are above the
-//               work, before anything is pressed: each card's title, its
+//   in Notes    on Classwork and Practice nothing of a card is in the page
+//               with the question; the work bar's Notes button opens the
+//               lesson's cards in a pop-up (a modal dialog, with a line asking
+//               the student to write them down): each card's title, its
 //               formulas and its parts named (open on a laptop, one tap away
-//               on a phone). A card's `sections` decide which sections, by
-//               role or id; a skill with no built-in card shows nothing;
+//               on a phone). "I wrote it down" closes it. A card's `sections`
+//               decide which sections, by role or id; a skill with no
+//               built-in card shows nothing, and no Notes button;
 //   score       a right answer with a card is graded right with the same
-//               credit as without one, and the card is recorded only as a
-//               fact (referenceCardShown): never help, never independence;
+//               credit as without one, and a card the student opened is
+//               recorded only as a fact (referenceCardShown): never help,
+//               never independence. One never opened is not recorded;
 //   never       on a DOL, quiz or test, on a DOL practised after its due date,
 //               and on a card forged to name a DOL, no part of a card, none of
 //               its words, and its chunk is never fetched;
@@ -68,7 +73,20 @@ const SPEECH_RECORDER = () => {
 };
 
 let runs = 0;
-const open = async (device, query, { contextOptions = {}, textScale = 1, theme = null, expectCard = true } = {}) => {
+// The work bar's Notes button, and the pop-up it opens (QuestionEngine, SupportSheet).
+const notesButton = (page) => page.locator('[data-notes-control]:visible');
+const notesSheet = (page) => page.locator('[data-notes-sheet]');
+const openNotes = async (page) => {
+  await notesButton(page).first().click();
+  await page.locator('[data-notes-sheet] [data-reference-card]').first().waitFor({ timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(300);
+};
+const closeNotes = async (page) => {
+  await page.locator('[data-notes-done]').click();
+  await page.waitForTimeout(300);
+};
+// `expectCard` opens the Notes, where the cards are; `notes: false` leaves them shut.
+const open = async (device, query, { contextOptions = {}, textScale = 1, theme = null, expectCard = true, notes = expectCard } = {}) => {
   const context = await browser.newContext({
     viewport: device.viewport,
     isMobile: device.isMobile || false,
@@ -91,8 +109,8 @@ const open = async (device, query, { contextOptions = {}, textScale = 1, theme =
   await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?${query}&run=${Date.now()}-${runs}`, { waitUntil: 'networkidle' });
   if (theme) await page.evaluate((scheme) => { document.documentElement.dataset.theme = scheme; document.documentElement.style.colorScheme = scheme; }, theme);
   await page.locator('[data-feedback-fixture]').waitFor();
-  if (expectCard) await page.locator('[data-reference-card]').first().waitFor({ timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(700);
+  if (notes) await openNotes(page);
   return { page, context, fetched };
 };
 
@@ -148,36 +166,32 @@ const leaks = async (page) => {
   return [...CARD_WORDS.filter((text) => html.includes(text)), ...controls];
 };
 
-/* ------------------------------------- pinned on Classwork and on Practice */
+/* ----------------------------- in the Notes, on Classwork and on Practice */
 for (const device of DEVICES) {
   for (const section of ['classwork', 'practice']) {
-    const { page, context, fetched } = await open(device, `q=multi&role=${section}&section=${section}&${CARDS}`);
+    const { page, context, fetched } = await open(device, `q=multi&role=${section}&section=${section}&${CARDS}`, { notes: false });
     const where = `${device.name} ${section}`;
+    // Before anything is pressed: the question alone, and one Notes button.
+    check(await page.locator('[data-reference-card], [data-reference-cards-row]').count() === 0 && fetched.length === 0, `${where}: nothing of a card is in the page with the question`, fetched.join(' '));
+    check(await notesButton(page).count() === 1 && await notesButton(page).first().getAttribute('aria-haspopup') === 'dialog', `${where}: the work bar has one Notes button, which says it opens a dialog`);
+    const answerTop = await page.locator('.mathmaster-question-tool-workspace math-field').first().evaluate((element) => Math.round(element.getBoundingClientRect().top));
+    check(answerTop > 0 && answerTop < device.viewport.height, `${where}: the answer box is on the first screen`, `${answerTop}px of ${device.viewport.height}`);
+    await openNotes(page);
+    const sheet = await notesSheet(page).evaluate((element) => ({ role: element.getAttribute('role'), modal: element.getAttribute('aria-modal'), name: document.getElementById(element.getAttribute('aria-labelledby'))?.textContent.trim() || '', lead: element.querySelector('[data-notes-lead]')?.textContent.trim() || '', focusInside: element.contains(document.activeElement) }));
+    check(sheet.role === 'dialog' && sheet.modal === 'true' && sheet.name === 'Notes for this lesson' && sheet.focusInside, `${where}: Notes opens a modal dialog with a name, and focus goes into it`, JSON.stringify(sheet));
+    check(/Write these in your own notes/.test(sheet.lead), `${where}: it asks the student to write them down`, sheet.lead);
     const cards = await cardsOn(page);
-    check(cards.map((card) => card.id).join(' ') === 'card-1 card-2', `${where}: both cards are pinned before anything is pressed`, JSON.stringify(cards));
+    check(cards.map((card) => card.id).join(' ') === 'card-1 card-2', `${where}: both cards are in the Notes`, JSON.stringify(cards));
     check(cards[0]?.title === 'Sum and difference of cubes' && cards[0]?.formulas === 2 && cards[0]?.parts === 4, `${where}: the cubes card has its title, both formulas and its four parts`, JSON.stringify(cards[0]));
     check(cards[1]?.title === 'The slope formula' && cards[1]?.formulas === 1 && cards[1]?.parts === 3, `${where}: the slope card has its title, its formula and its parts`, JSON.stringify(cards[1]));
     check(cards[0]?.conditions === 2 && cards[1]?.conditions === 1, `${where}: each card says when its formulas hold, in sight without a tap`, JSON.stringify(cards.map((card) => card.conditions)));
     check(cards.every((card) => card.partsOpen === !device.isMobile), `${where}: the parts are ${device.isMobile ? 'one tap away on a phone' : 'open on a laptop'}`, JSON.stringify(cards.map((card) => card.partsOpen)));
     check(fetched.length >= 1, `${where}: the card's chunk was fetched`);
-    const place = await page.evaluate(() => {
-      const row = document.querySelector('[data-reference-cards-row]');
-      const field = document.querySelector('.mathmaster-question-tool-workspace math-field');
-      return { inTopRow: Boolean(row?.classList.contains('mathmaster-top-panel-row')), above: Boolean(row && field && row.getBoundingClientRect().top < field.getBoundingClientRect().top) };
-    });
-    check(place.inTopRow && place.above, `${where}: the cards are pinned at the top of the work, above the answer box`, JSON.stringify(place));
-    // Clear of the Open Work View button that starts the work (as the help panel is).
-    const overlap = await page.evaluate(() => {
-      const opener = [...document.querySelectorAll('button')].find((element) => /Open Work View/.test(element.textContent) && element.getBoundingClientRect().width > 0);
-      const cards = document.querySelector('[data-reference-cards]');
-      if (!opener || !cards) return 'none';
-      const a = opener.getBoundingClientRect();
-      return [...cards.querySelectorAll('p, li, summary, [data-reference-card]')].some((element) => {
-        const b = element.getBoundingClientRect();
-        return b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      }) ? 'overlaps' : 'clear';
-    });
-    check(overlap !== 'overlaps', `${where}: nothing of the cards is under the Open Work View button`, overlap);
+    const place = await page.evaluate(() => ({
+      inSheet: [...document.querySelectorAll('[data-reference-card]')].every((card) => card.closest('[data-notes-sheet]')),
+      inWork: document.querySelectorAll('.mathmaster-question-tool-workspace [data-reference-card]').length,
+    }));
+    check(place.inSheet && place.inWork === 0, `${where}: the cards are in the pop-up, and none is in the work`, JSON.stringify(place));
     const formula = await page.locator('[data-reference-card="card-1"] [data-reference-card-formula]').first().innerText();
     check(/Sum of cubes/.test(formula), `${where}: each formula carries its name`, formula.slice(0, 80));
     await noSidewaysScroll(page, where);
@@ -191,6 +205,10 @@ for (const device of DEVICES) {
       await fitsItsBox(page, `${where}, parts open`);
       await noSidewaysScroll(page, `${where}, parts open`);
     }
+    // "I wrote it down" closes the Notes, and focus goes back to the button that opened them.
+    await closeNotes(page);
+    check(await notesSheet(page).count() === 0 && await page.locator('[data-reference-card]').count() === 0, `${where}: "I wrote it down" closes the Notes`);
+    check(await page.evaluate(() => document.activeElement?.hasAttribute('data-notes-control') === true), `${where}: focus goes back to the Notes button`);
     // Graded as ever, and the card recorded only as a fact.
     await answer(page, '3/4');
     await submit(page);
@@ -198,15 +216,27 @@ for (const device of DEVICES) {
     check(graded.length === 1 && graded[0].isCorrect === true, `${where}: the right answer is graded right`, JSON.stringify(graded));
     check(graded[0]?.usage?.referenceCardShown === true && graded[0]?.usage?.isMathematicallyIndependent === true && graded[0]?.usage?.hintUsed === false && graded[0]?.usage?.workedExampleUsed === false,
       `${where}: the card is recorded as a fact; the attempt is independent and nothing counts as help`, JSON.stringify(graded[0]?.usage));
-    check(await page.locator('[data-reference-card]').count() === 2, `${where}: the cards stay pinned after the answer`);
+    await openNotes(page);
+    check(await page.locator('[data-reference-card]').count() === 2, `${where}: the Notes still open after the answer`);
     await context.close();
   }
+}
+
+/* ----------------------------- a card the student never opened is not recorded */
+{
+  const { page, context, fetched } = await open(DESKTOP, `q=multi&role=practice&section=practice&${CARDS}`, { notes: false });
+  await answer(page, '3/4');
+  await submit(page);
+  const graded = await grades(page);
+  check(graded.length === 1 && graded[0].isCorrect === true && graded[0]?.usage?.referenceCardShown !== true && fetched.length === 0, 'practice, Notes never opened: no card is recorded as shown, and its chunk is not fetched', JSON.stringify(graded[0]?.usage));
+  await context.close();
 }
 
 /* ------------------------------ the score: the same with a card as without */
 {
   const outcome = async (query) => {
     const { page, context } = await open(DESKTOP, query, { expectCard: query.includes('card=') });
+    if (query.includes('card=')) await closeNotes(page);
     await answer(page, '1/2');
     await submit(page);
     await answer(page, '3/4');
@@ -235,8 +265,11 @@ for (const device of DEVICES) {
   ];
   for (const { query, pinned, label } of cases) {
     const { page, context } = await open(DESKTOP, query, { expectCard: pinned > 0 });
+    // What a card says loads with the card: a lesson whose cards have no built-in card is known once Notes is pressed.
+    if (pinned === 0 && await notesButton(page).count()) { await notesButton(page).first().click(); await page.waitForTimeout(900); }
     check(await page.locator('[data-reference-card]').count() === pinned, `desktop: ${label}`, String(await page.locator('[data-reference-card]').count()));
     if (pinned === 0) {
+      check(await page.locator('[data-notes-control], [data-notes-sheet]').count() === 0, `desktop: ${label}, and no empty Notes are left open or on offer`);
       await answer(page, '3/4');
       await submit(page);
       const graded = await grades(page);
@@ -348,7 +381,7 @@ for (const device of DEVICES) {
 {
   const { page, context } = await open(PHONE, `q=multi&role=classwork&section=classwork&${CARDS}&support=translate`, { textScale: 2 });
   const where = 'phone at 200% text';
-  check(await page.locator('[data-reference-card]').count() === 2, `${where}: both cards are pinned`);
+  check(await page.locator('[data-reference-card]').count() === 2, `${where}: both cards are in the Notes`);
   for (const summary of await page.locator('[data-reference-card-parts] > summary').all()) { await summary.tap(); await page.waitForTimeout(80); }
   await page.locator('[data-reference-card="card-1"] [data-translate-ready]').tap().catch(() => {});
   await page.waitForTimeout(200);

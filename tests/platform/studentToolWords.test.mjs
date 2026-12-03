@@ -22,7 +22,7 @@ import React from 'react';
 
 import { closeEngine, loadEngine } from './helpers/actionBarRender.mjs';
 import { buttonsOf, render, withBrowser } from './helpers/studentToolRender.mjs';
-import { executableSource } from './helpers/sourceContract.mjs';
+import { executableSource, region } from './helpers/sourceContract.mjs';
 import { START_OVER, START_QUESTION_OVER, STARTING_OVER } from '../../src/platform/student/studentWords.js';
 
 after(closeEngine);
@@ -156,10 +156,12 @@ test('TOOL-4: the work bar restarts the question under the same phrase, and says
   assert.equal(START_OVER, 'Start over');
   assert.equal(START_QUESTION_OVER, 'Start question over');
   assert.equal(STARTING_OVER, 'Starting over…');
-  // The work bar's accessible name is the long form; a phone shows the short
-  // one, "Start over", under the icon (A11Y-10); the confirmation and its
-  // button use the phrase too.
+  // It is behind the work bar's "More" since 2026-12-02, one press further from Undo, and says the whole phrase
+  // there on every screen (there is room for it in the menu); the confirmation and its button use the phrase too.
   assert.match(engine, /aria-label=\{resettingQuestion \? STARTING_OVER : START_QUESTION_OVER\}/);
-  assert.match(engine, /> Start<span className="mathmaster-action-label-long"> question<\/span> over<\/span>/);
+  const menu = region(engine, 'data-work-bar-more-menu=""', '</span>\n          ) : null}', 'the More menu');
+  assert.match(menu, /data-start-question-over=""\s*onClick=\{\(\) => \{ setMoreActionsOpen\(false\); handleResetQuestion\(\); \}\}/);
+  assert.match(menu, /<span aria-hidden="true">↺ <\/span>\{START_QUESTION_OVER\}/);
+  assert.equal((engine.match(/onClick=\{handleResetQuestion\}/g) || []).length, 0, 'not a button of its own on the bar');
   assert.match(engine, /title: 'Start this question over\?',[\s\S]*confirmLabel: START_OVER,/);
 });

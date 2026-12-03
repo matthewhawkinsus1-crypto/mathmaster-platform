@@ -426,6 +426,8 @@ function Harness() {
           lessonGiven={lessonQuestions ? lessonQuestions.map((_, index) => index).join() : null}
           lessonSupports={lessonSupports}
           partByPart={params.get('parts') === '1'}
+          // ?guided=1: Guided Notes on, as the assignment turns them on for Classwork and Practice.
+          guidedMode={params.get('guided') === '1'}
           onGrade={onGrade}
           serverGrading={serverGrading}
           // The delivered family instance's own prompt, as plain text: the page

@@ -25,7 +25,9 @@ if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMI
 else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(launchOptions);
 
-for (const [width, height, mobile] of [[1366, 768, false], [390, 844, true]]) {
+// The touch screen is the narrowest that has Work View: a phone held upright
+// (600px and narrower) has no Open Work View button since 2026-12-02.
+for (const [width, height, mobile] of [[1366, 768, false], [640, 900, true]]) {
   const at = `${width}x${height}`;
   const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
   const page = await context.newPage();

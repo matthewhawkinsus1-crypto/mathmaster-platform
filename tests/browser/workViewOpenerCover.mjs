@@ -117,14 +117,33 @@ const openAssignment = async (page, origin) => {
   await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id]'), null, { timeout: 180_000 });
   return page.evaluate(() => window.__ux.ids());
 };
-const goToQuestion = async (page, id) => {
+/*
+ * A PHONE DRAWS NO "OPEN WORK VIEW" ON A QUESTION (owner decision, 2026-12-02): the work already has the screen
+ * there. At phone width (the stylesheets' 600px, EnlargeableFigure's PHONE_WIDTH_QUERY) the assignment's questions are
+ * read for having no opener and no room kept clear for one, and the checks that open Work View (scroll, staged in
+ * Work View, settle, hint) run only on the sizes that have one. Every other host (My Math Path, the secure field,
+ * the Lab, the stand-alone figures) keeps its opener at every size, and is read as before.
+ */
+export const PHONE_WIDTH_MAX = 600;
+export const hasWorkView = (size) => size.width > PHONE_WIDTH_MAX;
+
+const goToQuestion = async (page, id, { opener = true } = {}) => {
   await page.evaluate((qid) => window.__ux.go(qid), id);
-  // Mounted, its tool loaded (the "Opening Work View…" line gone) and its opener drawn.
-  await page.waitForFunction((qid) => {
+  // Mounted, its tool loaded (the "Opening Work View…" line gone) and, where the size has one, its opener drawn.
+  await page.waitForFunction(([qid, wantsOpener]) => {
     const question = document.querySelector(`[data-question-id="${qid}"]`);
-    return Boolean(question?.querySelector('button.mathmaster-work-view-opener')) && !question.querySelector('.mathmaster-work-view-loading');
-  }, id, { timeout: 60_000 });
+    if (!question?.querySelector('.mathmaster-work-view-surface') || question.querySelector('.mathmaster-work-view-loading')) return false;
+    return !wantsOpener || Boolean(question.querySelector('button.mathmaster-work-view-opener'));
+  }, [id, opener], { timeout: 60_000 });
   await settled(page, 700);
+};
+// What is left of an opener on a question at phone width: a button, or room kept clear for one.
+const READ_NO_OPENER = (qid) => {
+  const question = document.querySelector(`[data-question-id="${qid}"]`);
+  const openers = [...(question?.querySelectorAll('button.mathmaster-work-view-opener') || [])].filter((button) => button.getBoundingClientRect().width > 0).length;
+  const reserved = [...(question?.querySelectorAll('.mathmaster-work-view-surface[data-enlarged="false"]') || [])]
+    .map((surface) => getComputedStyle(surface).getPropertyValue('--mm-work-view-opener-space').trim()).filter((space) => space && space !== '0px');
+  return { openers, reserved };
 };
 
 /*
@@ -148,11 +167,21 @@ export const SURFACES = Object.freeze([
     id: 'assignment',
     server: 'audit',
     sizes: SIZES,
-    read: async (page, origins, record) => {
+    // At phone width a question has no opener (hasWorkView): read for that, not for what an opener covers.
+    noOpenerAtPhoneWidth: true,
+    read: async (page, origins, record, surface, size, note) => {
       const ids = await openAssignment(page, origins.audit);
       for (const id of ids) {
-        await goToQuestion(page, id);
-        record(id, await readOpenerCoverage(page));
+        if (hasWorkView(size)) {
+          await goToQuestion(page, id);
+          record(id, await readOpenerCoverage(page));
+        } else {
+          await goToQuestion(page, id, { opener: false });
+          const left = await page.evaluate(READ_NO_OPENER, id);
+          if (left.openers) note(`${id}: a phone still draws ${left.openers} Work View opener${left.openers === 1 ? '' : 's'}`);
+          if (left.reserved.length) note(`${id}: room is still kept clear for an opener that is not drawn (${left.reserved.join(', ')})`);
+          record(id, []);
+        }
       }
       return ids.length;
     },
@@ -264,12 +293,12 @@ const runCover = async (browser, origins, surface, size) => {
   const scenes = {};
   const problems = [];
   try {
-    const count = await surface.read(page, origins, (scene, readings) => { scenes[scene] = readings; }, surface);
+    const count = await surface.read(page, origins, (scene, readings) => { scenes[scene] = readings; }, surface, size, (problem) => problems.push(problem));
     if (size.textScale !== 1 && !(await textScaleApplied(page, size))) problems.push('the text-size setting did not apply');
     if (!count) problems.push('no scene was read');
     // A scene whose opener was not on the page was not read: it fails rather than passing as clear.
     const unread = [
-      ...Object.entries(scenes).filter(([scene, readings]) => !readings.length && !(surface.noOpener || []).includes(scene)).map(([scene]) => scene),
+      ...(surface.noOpenerAtPhoneWidth && !hasWorkView(size) ? [] : Object.entries(scenes).filter(([scene, readings]) => !readings.length && !(surface.noOpener || []).includes(scene)).map(([scene]) => scene)),
       ...(surface.expects || []).filter((scene) => !scenes[scene]),
     ];
     if (unread.length) problems.push(`no opener to read on ${unread.join(', ')}`);
@@ -438,11 +467,12 @@ const runBadges = async (browser, origins, size) => {
   const kinds = (state) => [...new Set((readings[state]?.items || []).map((item) => item.kind))];
   // The scenes must show what they are for, or they prove nothing.
   if (readings['progress shown'] && !kinds('progress shown').includes('completion medallion')) problems.push('the finished section\'s "Complete" is not on screen');
-  if (readings['progress shown'] && !kinds('progress shown').includes('tries')) problems.push('the question\'s tries are not on screen');
+  // (An untouched question draws no tries strip since 2026-12-02; the finished one below still says "Question complete".)
   for (const state of ['progress shown, a finished question', 'focus view, a finished question']) {
     if (readings[state] && !(readings[state].items || []).some((item) => item.kind === 'tries' && /Question complete/.test(item.text))) problems.push(`${state}: "Question complete" is not on screen`);
   }
-  if (readings['focus view, opener in view'] && !kinds('focus view, opener in view').includes('opener')) problems.push('the opener is not on screen');
+  if (hasWorkView(size) && readings['focus view, opener in view'] && !kinds('focus view, opener in view').includes('opener')) problems.push('the opener is not on screen');
+  if (!hasWorkView(size) && kinds('focus view, opener in view').includes('opener')) problems.push('a phone still draws the opener');
   return { check: 'badges', surface: 'assignment-screen', size: size.id, readings, workRoom, problems: [...problems, ...errors.map((message) => `page error: ${message}`)] };
 };
 
@@ -728,6 +758,8 @@ const runRoom = async (browser, origins, size) => {
         }
         if (room && room.seen < least) problems.push(`${where}: the question has ${room.seen}px of the screen for its work, under a fifth of it (${least}px)`);
         Object.entries(reach).forEach(([name, target]) => {
+          // Not there to reach: the tries strip on a question nobody has tried, and the opener at phone width.
+          if (!target.found && (name === 'tries' || (name === 'opener' && !hasWorkView(size)))) return;
           if (!target.found) problems.push(`${where}: no ${name} to reach`);
           else if (!target.reached) problems.push(`${where}: its ${name} cannot be reached (${!target.onScreen ? 'off the screen' : target.cutBy ? `cut by ${target.cutBy}` : `under ${target.under}`})`);
         });
@@ -735,7 +767,7 @@ const runRoom = async (browser, origins, size) => {
       // Focus view again, and Work View on the graph and the staged question.
       await page.locator('.mathmaster-focus-view-button').first().evaluate((button) => button.click());
       await page.locator('.mathmaster-assignment-unified-nav.is-collapsed').waitFor({ timeout: 30_000 });
-      if (scene.workView) {
+      if (scene.workView && hasWorkView(size)) {
         await page.locator(ROOM_REACH.opener).first().evaluate((button) => button.click());
         await page.locator('.mathmaster-work-view-host[data-open="true"]').waitFor({ timeout: 30_000 });
         await settled(page, 1200);
@@ -754,8 +786,10 @@ const runRoom = async (browser, origins, size) => {
       scenes[scene.kind] = reading;
     }
     // A plane at its floor and its zoom row together (the graph's plane shows the row), in each Work View.
-    if (zoomRow == null && !size.side) problems.push('Work View on the graph shows no plane with its zoom row');
-    for (const scene of ROOM_SCENES.filter((entry) => entry.workView)) {
+    // Only where there is a Work View to open (hasWorkView): an upright phone has none, and its question's own
+    // room, read above, is the whole of this check there.
+    if (hasWorkView(size) && zoomRow == null && !size.side) problems.push('Work View on the graph shows no plane with its zoom row');
+    for (const scene of ROOM_SCENES.filter((entry) => entry.workView && hasWorkView(size))) {
       const view = scenes[scene.kind]?.['work view'];
       if (!view) problems.push(`${scene.kind}: Work View did not open`);
       else if (zoomRow != null && !size.side && view.view < PLANE_MIN + zoomRow) problems.push(`${scene.kind}: Work View is ${view.view}px tall, too short for a plane at its ${PLANE_MIN}px floor and its ${zoomRow}px zoom row together`);
@@ -1033,17 +1067,24 @@ const runStaged = async (browser, origins, size) => {
     const ids = await openAssignment(page, origins.audit);
     if (size.textScale !== 1 && !(await textScaleApplied(page, size))) problems.push('the text-size setting did not apply');
     const elsewhere = ids.find((id) => !STAGED_SCENES.includes(id));
+    const opener = hasWorkView(size);
     for (const id of STAGED_SCENES) {
-      await goToQuestion(page, id);
+      await goToQuestion(page, id, { opener });
       const count = await page.evaluate((qid) => document.querySelectorAll(`[data-question-id="${qid}"] .workflow-focus__active-stage > *`).length, id);
       if (!count) { problems.push(`${id}: no staged steps to read`); continue; }
       for (let index = 0; index < count; index += 1) {
         // Mounted again on this step.
-        await goToQuestion(page, elsewhere);
+        await goToQuestion(page, elsewhere, { opener });
         await page.evaluate(([qid, at]) => window.__ux.atStep(qid, at), [id, index]);
-        await goToQuestion(page, id);
+        await goToQuestion(page, id, { opener });
         // Its heading on the page, as the question shows it before Work View opens.
         const headingOnPage = await page.evaluate(READ_STEP_HEADING, [`[data-question-id="${id}"] .mathmaster-work-view-host[data-open="false"]`, STEP_HEADING_ITEMS]);
+        if (!opener) {
+          // A phone: the step is on the page, with no Work View to open it in. Its heading row is held to the same rule.
+          steps[`${id}#${index + 1}`] = { headingRow: { page: headingOnPage, view: null } };
+          stepHeadingProblems(headingOnPage).forEach((problem) => problems.push(`${id} step ${index + 1}, on the page: ${problem}`));
+          continue;
+        }
         await page.locator(`[data-question-id="${id}"] .mathmaster-work-view-host[data-open="false"] > .mathmaster-work-view-body > .mathmaster-work-view-surface > button.mathmaster-work-view-opener`).first()
           .evaluate((button) => button.click());
         await page.locator('.mathmaster-work-view-host[data-open="true"]').waitFor({ timeout: 30_000 });
@@ -1224,9 +1265,13 @@ export const READ_HINT = () => {
   const surface = host?.querySelector('.mathmaster-work-view-surface');
   if (!root || !surface) return null;
   const s = surface.getBoundingClientRect();
-  const top = Math.max(0, s.top + surface.clientTop);
-  const bottom = Math.min(window.innerHeight, s.top + surface.clientTop + surface.clientHeight);
-  const panel = host.querySelector('.mathmaster-hint-panel');
+  // The Hint panel under a miss is in the step's own view; the one Help's drawer holds has the drawer for its view.
+  const drawer = host.querySelector('section[aria-label="Help and instructions"][data-open="true"]');
+  const panel = drawer?.querySelector('[data-hint-panel]') || host.querySelector('.mathmaster-hint-panel');
+  const inDrawer = Boolean(drawer && panel && drawer.contains(panel));
+  const d = inDrawer ? drawer.getBoundingClientRect() : null;
+  const top = inDrawer ? Math.max(0, d.top) : Math.max(0, s.top + surface.clientTop);
+  const bottom = inDrawer ? Math.min(window.innerHeight, d.bottom) : Math.min(window.innerHeight, s.top + surface.clientTop + surface.clientHeight);
   const hints = panel ? [...panel.querySelectorAll('li[data-hint-source]')] : [];
   const hint = hints[hints.length - 1] || null;
   const box = hint?.getBoundingClientRect();
@@ -1286,10 +1331,13 @@ const runHint = async (browser, origins, size) => {
         await settled(page, 1200);
         const heading = await page.evaluate((open) => document.querySelector(`${open} .workflow-focus__workspace-heading h4`)?.textContent.trim() || '', OPEN);
         const where = `${id} step ${index + 1}${heading ? ` (${heading.replace(/^Step \d+\.\s*/, '')})` : ''}`;
-        // The first-hint offer under the work, pressed as a student presses it: a tap on a phone, a click elsewhere.
-        const offer = page.locator(`${OPEN} .mathmaster-attempt-results [data-first-hint-offer] button`, { hasText: 'Show a hint' }).first();
+        // The first hint, asked for where Work View offers it: its header's Help, whose drawer holds the Hint panel.
+        // (The sentence that offered it under an untouched step was withdrawn on 2026-12-02.)
+        await page.locator(`${OPEN} .mathmaster-work-view-header > button`, { hasText: /^(Help|Hints)$/ }).first().evaluate((button) => button.click());
+        await settled(page, 500);
+        const offer = page.locator(`${OPEN} section[aria-label="Help and instructions"][data-open="true"] button`, { hasText: /^Show a hint$/ }).first();
         if (!(await offer.count())) {
-          problems.push(`${where}: no "Show a hint" offered under the step`);
+          problems.push(`${where}: Help offers no "Show a hint"`);
         } else {
           const before = await page.evaluate((open) => document.querySelector(`${open} .workflow-focus`)?.getAttribute('data-step-room') === 'flow', OPEN);
           if (size.phone) await offer.tap();
@@ -1385,16 +1433,16 @@ const main = async () => {
     for (const size of sized([...ROOM_SIZES, ...ROOM_SIDE_SIZES])) tasks.push(() => runRoom(browser, origins, size));
   }
   if (checks.has('scroll') && (!only.size || only.has('assignment'))) {
-    for (const size of sized(SCROLL_SIZES)) tasks.push(() => runScroll(browser, origins, size));
+    for (const size of sized(SCROLL_SIZES).filter(hasWorkView)) tasks.push(() => runScroll(browser, origins, size));
   }
   if (checks.has('staged') && (!only.size || only.has('assignment'))) {
     for (const size of sized(STAGED_SIZES)) tasks.push(() => runStaged(browser, origins, size));
   }
   if (checks.has('settle') && (!only.size || only.has('assignment'))) {
-    for (const size of sized(SETTLE_SIZES)) tasks.push(() => runSettle(browser, origins, size));
+    for (const size of sized(SETTLE_SIZES).filter(hasWorkView)) tasks.push(() => runSettle(browser, origins, size));
   }
   if (checks.has('hint') && (!only.size || only.has('assignment'))) {
-    for (const size of sized(HINT_SIZES)) tasks.push(() => runHint(browser, origins, size));
+    for (const size of sized(HINT_SIZES).filter(hasWorkView)) tasks.push(() => runHint(browser, origins, size));
   }
   let results = [];
   try {

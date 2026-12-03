@@ -152,24 +152,23 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   // x ≤ 4" ended at the second ≤), and the "0" at the origin was drawn through
   // the "-1" under it.
   if (phone) {
-    await step(at, 'Path stimulus on a phone: the title is clear of the button, the example fits, no two numbers touch', async () => {
+    await step(at, 'Path stimulus on a phone: no Work View button over the title, the example fits, no two numbers touch', async () => {
       await open(page, 'pathBoundary');
       const PLANE = 'svg[role="img"][aria-label="Question graph"]';
       await page.locator(PLANE).waitFor();
       await page.locator('math-field').first().waitFor();
       await page.waitForTimeout(400);
+      // A phone draws no "Open Work View" on a question (2026-12-02): the button that covered the title is not
+      // there, and no row is kept empty for it.
       const cover = await readOpenerCover(page);
-      assert.ok(cover.opener, 'the Work View button is on the page');
-      assert.deepEqual(cover.covered, [], `the button covers ${cover.covered.join(', ')}`);
-      // The title is drawn, and below the button: the row under the heading
-      // starts where the button ends.
+      assert.equal(cover.opener, null, 'no Work View button on a phone');
+      assert.deepEqual(cover.covered, []);
       const title = await page.evaluate(() => {
         const span = [...document.querySelectorAll('span, div, h3, p')].find((element) => /^graph of the boundaries$/i.test((element.textContent || '').trim()) && element.children.length === 0);
         const box = span?.getBoundingClientRect();
         return box ? { top: box.top, bottom: box.bottom } : null;
       });
       assert.ok(title, 'the stimulus title is on the page');
-      assert.ok(title.top >= cover.opener.bottom - 1, `the title starts at ${Math.round(title.top)}, under the button that ends at ${Math.round(cover.opener.bottom)}`);
       // The example, whole: MathLive draws it in a part of the box that clips.
       const example = await page.locator('math-field').first().evaluate((field) => {
         const content = field.shadowRoot.querySelector('.ML__content');
@@ -214,21 +213,26 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   });
 
   // A11Y-10: on a phone the work bar drops its words beside Submit, and Undo
-  // (↶) and Start over (↺) were two near-identical arrows. Each keeps its word
-  // as a caption under the icon; the other tools stay icon-only.
-  if (phone) await step(at, 'work bar: Undo and Start over keep a caption beside Submit', async () => {
+  // (↶) and Start over (↺) were two near-identical arrows, so each kept its
+  // word. Since 2026-12-02 Start question over is behind the bar's "More",
+  // under its whole name: Undo is the one arrow on the bar, and keeps its word.
+  if (phone) await step(at, 'work bar: Undo keeps a caption beside Submit, and Start question over is behind More', async () => {
     await open(page, 'numberLine');
     const captions = await page.evaluate(() => [...document.querySelectorAll('.portrait-action-bar[data-has-primary="true"] .mathmaster-action-label')].map((label) => {
       const box = label.getBoundingClientRect();
       return { text: label.textContent.trim(), shown: box.width > 8 && box.height > 6 };
     }));
-    // textContent still holds the " question" a phone hides: the visible
-    // caption is "Start over", the accessible name "Start question over".
-    const shown = captions.filter((caption) => caption.shown).map((caption) => caption.text.replace(/ question /, ' '));
-    assert.deepEqual(shown, ['Undo', 'Start over'], `only Undo and Start over show their word: ${JSON.stringify(captions)}`);
-    for (const name of ['Undo', 'Start question over']) {
-      assert.equal(await page.locator('.portrait-action-bar').getByRole('button', { name, exact: true }).count(), 1, `"${name}" keeps its accessible name`);
-    }
+    const shown = captions.filter((caption) => caption.shown).map((caption) => caption.text);
+    assert.deepEqual(shown, ['Undo'], `only Undo shows its word: ${JSON.stringify(captions)}`);
+    assert.equal(await page.locator('.portrait-action-bar').getByRole('button', { name: 'Undo', exact: true }).count(), 1, '"Undo" keeps its accessible name');
+    assert.equal(await page.getByRole('button', { name: 'Start question over', exact: true }).count(), 0, 'Start question over is not on the bar');
+    await page.locator('.portrait-action-bar').getByRole('button', { name: 'More', exact: true }).click();
+    const startOver = page.getByRole('button', { name: 'Start question over', exact: true });
+    assert.equal(await startOver.count(), 1, 'More holds it, under its whole name');
+    const fits = await startOver.evaluate((element) => { const box = element.getBoundingClientRect(); return box.left >= 0 && box.right <= document.documentElement.clientWidth && box.top >= 0 && box.bottom <= window.innerHeight; });
+    assert.ok(fits, 'and it is on the screen');
+    await page.keyboard.press('Escape');
+    assert.equal(await startOver.count(), 0, 'Escape closes the menu');
   });
 
   await step(at, 'static question graph: kinds while open, positions once closed', async () => {

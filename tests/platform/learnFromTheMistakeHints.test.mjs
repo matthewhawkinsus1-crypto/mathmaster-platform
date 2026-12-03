@@ -301,20 +301,16 @@ test('Function Investigation\'s rungs no longer read the hidden parameters or th
 });
 
 // ----------------------------------------------------- the first hint (D5)
-test('on Classwork and Practice the first hint is offered in words before the first try, never shown', () => {
+test('before the first try the hint is offered by the work bar alone: nothing is shown, and no sentence stands under the question', () => {
   const engine = code('src/QuestionEngine.jsx');
-  const rule = region(engine, 'const firstHintOffered = Boolean(', ');', 'the first-hint offer');
-  assert.match(rule, /\['classwork', 'practice'\]\.includes\(resolvedActivityPolicy\?\.role\)/);
-  assert.match(rule, /hintState\.canRevealNext && hintLadder\.revealed === 0 && !hintPanelOpen/);
-  assert.match(rule, /!feedback && !locked && !\(Number\(record\.attemptCount\) > 0\)/);
-  const offer = region(engine, '{firstHintOffered && (', '</p>', 'the offer');
-  assert.match(offer, /A hint is ready if you want one\. \{hintCostSentence\(hintCostNote\)\}/);
-  // The button reveals the hint, under the offer rather than at the top of the work (FB10).
-  assert.match(offer, /<button type="button" onClick=\{\(\) => revealNextHint\('results'\)\}[^>]*>Show a hint<\/button>/);
-  // On a short Work View (a phone on its side, or the keypad up) the offer
-  // folds into Help, which opens the same panel; under the step it took the
-  // step's height (studentUxPlatform "staged" and "keypad-short").
-  assert.match(code('src/components/common/WorkViewShell.css'), /\[data-open="true"\]\[data-height="short"\] \[data-first-hint-offer\] \{ display: none; \}/);
+  // D5 put "A hint is ready if you want one…" and a second "Show a hint" under every untouched Classwork and
+  // Practice question. Withdrawn on 2026-12-02 (students met too many words before the answer box): the work
+  // bar's Hint control is the offer, wherever help is allowed and the question is open.
+  assert.doesNotMatch(engine, /firstHintOffered|data-first-hint-offer/);
+  const results = region(engine, 'const attemptResults = (', '\n  );\n', 'the results area');
+  assert.equal((results.match(/A hint is ready if you want one/g) || []).length, 2, 'said only after a miss: the outcome box and "Your last try"');
+  const control = region(engine, '{helpControlAvailable && (', 'data-hint-control=""', 'the Hint control');
+  assert.match(control, /className="mathmaster-work-bar-tool"/);
   // Offered: nothing reveals or records a hint when the question opens.
   assert.doesNotMatch(engine, /useEffect\(\(\) => \{[^}]*revealNextHint\(\)/);
   // canRevealNext is false wherever hints are withheld, so a DOL, quiz or

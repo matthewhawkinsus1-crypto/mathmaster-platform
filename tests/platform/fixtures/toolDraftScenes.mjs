@@ -160,7 +160,7 @@ export const RESPONSE_MODULE_SCENES = Object.freeze([
     yIntercept: { __mathmasterWorkflowArtifact: 'feature-selection', feature: 'yIntercept', selections: [[0, 2]], none: false, isComplete: true },
     yInterceptValue: '2',
   }] } },
-  { id: 'guided-coach', module: '/src/GuidedClassworkCoach.jsx', question: { questionId: 'guided', prompt: 'Solve.', guidedNotes: { steps: [{ title: 'One', text: 'First.' }, { title: 'Two', text: 'Second.' }] } }, props: { enabled: true, mode: 'manual' }, valid: { ':guided-step': [1], ':guided-collapsed': [false] } },
+  { id: 'guided-coach', module: '/src/GuidedClassworkCoach.jsx', question: { questionId: 'guided', prompt: 'Solve.', guidedNotes: { steps: [{ title: 'One', text: 'First.' }, { title: 'Two', text: 'Second.' }] } }, props: { enabled: true, mode: 'manual' }, valid: { ':guided-step': [1] } },
   // The lab keeps its work in a tool scope (usePersistentToolState).
   { id: 'modeling-lab', module: '/src/components/labs/InteractiveModelingLabPlayer.jsx', kind: 'lab', question: { labId: 'lab-sweep', title: 'Growth', scenario: 'Explore growth.', parameters: [{ id: 'r', label: 'Rate', symbol: 'r', min: 1, max: 3, step: 1, defaultValue: 2 }, { id: 'k', label: 'Start', symbol: 'k', min: 0, max: 10, step: 1, defaultValue: 4 }], targets: [{ id: 't', prompt: 'Predict.' }] }, valid: { ':work:tool': [{ paramValues: { r: 3, k: 5 }, hypothesis: 'It doubles.', justification: 'Because the rate is 2.', trialHistory: [{ trialNumber: 1, recordedAt: 1700000000000, parameters: { r: 2, k: 4 } }, { trialNumber: 2, recordedAt: 1700000001000, parameters: { r: 3, k: 5 } }] }] } },
   // A secure field item's saved answer is its initial payload (the server's draft or this device's copy).

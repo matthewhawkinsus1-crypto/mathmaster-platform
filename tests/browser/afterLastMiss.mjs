@@ -427,7 +427,9 @@ for (const device of DEVICES) {
     const { page, context } = await open(device, 'q=inverse&role=classwork&attempts=unlimited');
     const strip = page.locator('.mathmaster-question-attempt-strip');
     const submitButton = page.locator('button:visible', { hasText: /^Submit/ }).first();
-    check((await strip.textContent()).includes('Unlimited tries on this question'), `${device.name} unlimited: the strip says the tries are unlimited`, await strip.textContent());
+    // Nothing about tries stands above an untouched question (2026-12-02);
+    // once a try is used the strip says they are unlimited (below, miss 1).
+    check(await strip.count() === 0, `${device.name} unlimited: no tries strip above an untouched question`);
     check((await submitButton.getAttribute('aria-label') || (await submitButton.innerText()).trim()) === 'Submit', `${device.name} unlimited: Submit names no cost`, await submitButton.innerText());
     await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${device.name}-unlimited-open.png`) });
     for (let miss = 1; miss <= 5; miss += 1) {
@@ -437,6 +439,10 @@ for (const device of DEVICES) {
       await submit(page);
       const body = await page.locator('body').innerText();
       check((await page.evaluate(() => window.__mmGrades.length)) === miss, `${device.name} unlimited: miss ${miss} is recorded as an attempt`);
+      if (miss === 1) {
+        const said = await strip.first().textContent({ timeout: 3000 }).catch(() => '');
+        check(said.includes('Unlimited tries on this question'), `${device.name} unlimited: after a miss the strip says the tries are unlimited`, said);
+      }
       check(!(await page.locator('[data-closed-question-card]').count()), `${device.name} unlimited: miss ${miss} does not close the item`);
       check(body.includes('Not quite. You can try again — tries are unlimited on this question.'), `${device.name} unlimited: miss ${miss} says to try again`);
       check(!COUNTED.test(body), `${device.name} unlimited: miss ${miss} counts nothing down`, (body.match(COUNTED) || [])[0]);

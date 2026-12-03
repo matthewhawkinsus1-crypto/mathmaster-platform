@@ -261,8 +261,10 @@ for (const device of DEVICES) {
     check(await reachable(page, family), `${device.name} explog: the hint is on screen`);
     // The family's worked sibling: other numbers, worked in full, and not this answer.
     await panel.getByRole('button', { name: 'Try a similar one' }).click();
-    const example = panel.locator('[data-similar-example]');
-    check(await example.count() === 1, `${device.name} explog: "Try a similar one" opens a worked sibling`);
+    // It plays in a pop-up of its own, over the page (ExampleDialog.jsx, 2026-12-02), not inside the panel.
+    const example = page.locator('[data-example-dialog]');
+    await example.waitFor();
+    check(await example.count() === 1 && await panel.locator('[data-worked-example-player]').count() === 0, `${device.name} explog: "Try a similar one" opens a worked sibling, in its pop-up`);
     // The example is a step-through (WE-A): one slide at a time, to its answer.
     const player = example.locator('[data-worked-example-player]');
     await player.waitFor();

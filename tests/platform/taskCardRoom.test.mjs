@@ -19,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { executableSource } from './helpers/sourceContract.mjs';
+import { executableSource, region } from './helpers/sourceContract.mjs';
 import { parseCss, declared } from './helpers/cssRules.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -52,7 +52,14 @@ test('the selector finds the panel the tray really draws', () => {
   assert.match(tray, /<div role="region" aria-label="Read a part" style=\{PANEL\}>/);
   // The card holds the tray: it is a child of the card's own element, so the card is the ancestor `:has` looks through.
   const container = executableSource(read('src/components/student/MobileViewportContainer.jsx'));
-  assert.match(container, /<section className="question-prompt-panel"[\s\S]*?\{supportTray && <div className="mathmaster-question-support-tray">\{supportTray\}<\/div>\}/);
+  // (Open in the card for a student whose plan gives them a language tool; folded to one button, still inside the
+  // card, where every tool is one every student has: 2026-12-02.)
+  const card = region(container, '<section className="question-prompt-panel"', '</section>', 'the task card');
+  assert.match(card, /<div className="mathmaster-question-support-tray">\{supportTray\}<\/div>/);
+  // Folded, the tray is not in the page at all: a closed <details> kept its buttons there, hidden, and a maths
+  // field's Shift+Tab could not get past them (a keyboard trap the phone keyboard sweep found).
+  assert.match(card, /data-language-tools-fold=""[\s\S]{0,400}aria-expanded=\{languageToolsOpen\}[\s\S]{0,300}\{languageToolsOpen \? supportTray : null\}/);
+  assert.doesNotMatch(card, /<details/);
 });
 
 test('a card that scrolls shows a soft edge on the side that has more, and one that fits shows neither', () => {

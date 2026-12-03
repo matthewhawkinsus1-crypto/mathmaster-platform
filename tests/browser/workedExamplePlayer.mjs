@@ -7,9 +7,13 @@
 // controls only, at 1366×768 and on a 390×844 touch phone:
 //
 //   classwork   on the first question on a new skill the example is open
-//               before anything is pressed, and says why; it does not take
-//               the cursor. One slide at a time: the problem, each step, the
-//               answer. It is announced to a screen reader, and recorded as shown
+//               before anything is pressed, in a pop-up over the question (a
+//               modal dialog: a card on a laptop, the whole screen on a phone),
+//               and says why; focus is on Next, and "Skip to my question"
+//               closes it and puts the cursor in the student's own answer.
+//               The page under it holds no example, no hint panel and no
+//               reference card. One slide at a time: the problem, each step,
+//               the answer. It is announced to a screen reader, and recorded as shown
 //               (workedExampleShown), not as help asked for: the attempt stays
 //               independent. Opened again by the student, it is workedExampleUsed.
 //               A later question on the skill opens none by itself;
@@ -28,6 +32,8 @@
 //               miss;
 //   supports    Read aloud is on every slide and Translate shows the step in
 //               Spanish, for the student entitled to them;
+//   movement    a step slides in, and with "reduce motion" asked for nothing
+//               animates;
 //   display     nothing scrolls sideways and no control is clipped on the
 //               phone, at 200% browser text, in the dark theme (text contrast
 //               4.5:1) and in forced colours (every control keeps a border,
@@ -92,8 +98,14 @@ const open = async (device, query, { contextOptions = {}, textScale = 1, theme =
   return { page, context };
 };
 
-// The player in the work (Work View's Help drawer keeps a panel of its own, closed here).
-const player = (page) => page.locator('.mathmaster-hint-panel [data-worked-example-player]');
+// The player, in the example's pop-up over the question (ExampleDialog.jsx, owner decision 2026-12-02).
+const dialog = (page) => page.locator('[data-example-dialog]');
+const player = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
+// Close the pop-up by its own button ("Skip to my question", or "Close" on one the student asked for).
+const closeExample = async (page) => {
+  await dialog(page).locator('[data-support-sheet-close]').click();
+  await page.waitForTimeout(400);
+};
 const slideState = (page) => player(page).first().evaluate((root) => ({
   number: Number(root.dataset.exampleSlideNumber),
   count: Number(root.dataset.exampleSlideCount),
@@ -146,7 +158,7 @@ const documentText = (page) => page.evaluate(() => [
   ...[...document.querySelectorAll('[aria-label], [title], [alt]')].flatMap((element) => [element.getAttribute('aria-label'), element.getAttribute('title'), element.getAttribute('alt')]),
   ...[...document.querySelectorAll('*')].filter((element) => element.children.length === 0).map((element) => element.textContent),
 ].filter(Boolean).join('\n'));
-const PLAYER_WORDS = ['A similar problem, worked out', 'Try a similar one', 'See a similar problem worked', 'Your turn', 'Worked example', 'New skill. Here is one like it', 'This problem is like yours', 'Loading the example'];
+const PLAYER_WORDS = ['Skip to my question', 'A similar problem, worked out', 'Try a similar one', 'See a similar problem worked', 'Your turn', 'Worked example', 'New skill. Here is one like it', 'This problem is like yours', 'Loading the example'];
 
 /* --------------------------------------------- classwork, a new skill: opens */
 for (const device of DEVICES) {
@@ -156,18 +168,30 @@ for (const device of DEVICES) {
   check(await player(page).count() === 1, `${where}: the example is open before anything is pressed`);
   if (await player(page).count() !== 1) { await context.close(); continue; }
   check(await player(page).locator('[data-example-opened-by-itself]').count() === 1, `${where}: it says why it opened`);
-  check(await page.locator('.mathmaster-top-panel-row .mathmaster-hint-panel [data-similar-example]').count() === 1, `${where}: it is at the top of the work, above the question`);
+  // A pop-up over the question, not in the page with it: a modal dialog with a name, and under it the
+  // question alone (no example in the work, and the Hint panel shut).
+  const sheet = await dialog(page).evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return { role: element.getAttribute('role'), modal: element.getAttribute('aria-modal'), name: document.getElementById(element.getAttribute('aria-labelledby'))?.textContent.trim() || '', left: Math.round(box.left), top: Math.round(box.top), right: Math.round(box.right), bottom: Math.round(box.bottom), vw: document.documentElement.clientWidth, vh: window.innerHeight, close: element.querySelector('[data-support-sheet-close]')?.textContent.trim() || '' };
+  });
+  check(sheet.role === 'dialog' && sheet.modal === 'true' && sheet.name === 'A similar problem, worked out', `${where}: it is a modal dialog with a name`, JSON.stringify(sheet));
+  check(await page.locator('.mathmaster-question-tool-workspace [data-worked-example-player], .mathmaster-hint-panel').count() === 0, `${where}: the page under it holds no example and no hint panel`);
+  check(sheet.close === 'Skip to my question', `${where}: its close button is "Skip to my question"`, sheet.close);
+  if (device.isMobile) check(sheet.left <= 0 && sheet.top <= 0 && sheet.right >= sheet.vw && sheet.bottom >= sheet.vh - 1, `${where}: on a phone the pop-up is the whole screen`, JSON.stringify(sheet));
+  else check(sheet.left > 0 && sheet.top > 0 && sheet.right < sheet.vw && sheet.bottom < sheet.vh && Math.abs((sheet.left + sheet.right) / 2 - sheet.vw / 2) <= 2, `${where}: on a laptop it is a card in the middle of the screen`, JSON.stringify(sheet));
+  const controlsAtBottom = await player(page).locator('[data-example-next]').evaluate((element) => window.innerHeight - element.getBoundingClientRect().bottom);
+  if (device.isMobile) check(controlsAtBottom >= 0 && controlsAtBottom <= 40, `${where}: Next is at the bottom of the screen, under the thumb`, `${Math.round(controlsAtBottom)}px above the edge`);
   let state = await slideState(page);
   check(state.number === 1 && state.kind === 'problem' && state.count >= 3, `${where}: it starts on the problem`, JSON.stringify(state));
   check(state.live === 'polite' && state.atomic === 'true', `${where}: the slide is a polite live region read whole`);
   check(state.backDisabled && state.next === 'Next', `${where}: Back is not available on the first slide; Next is`);
-  check(state.focusOn === 'elsewhere', `${where}: opening by itself does not take the cursor`);
+  check(state.focusOn === 'next', `${where}: focus is in the pop-up, on Next`, state.focusOn);
   // A screen reader is told: a polite region that was there, empty, before it opened.
   const announced = await page.locator('[data-example-announcement]').evaluateAll((regions) => regions.map((region) => ({ live: region.getAttribute('aria-live'), text: region.textContent.trim() })));
   check(announced.length === 1 && announced[0].live === 'polite' && /worked example opened/.test(announced[0].text), `${where}: the opening is announced in a polite live region`, JSON.stringify(announced));
   // The student's own question is on the same screen, not this problem.
   const own = await page.locator('.mathmaster-question-tool-workspace math-field').count();
-  check(own >= 1, `${where}: the student's own answer box is still there`);
+  check(own >= 1, `${where}: the student's own answer box is still there, under the pop-up`);
   check(!/\(1, 2\) and \(5, 5\)/.test(state.text), `${where}: the example is not the student's item`, state.text.slice(0, 120));
   await noSidewaysScroll(page, where);
   await fitsItsBox(page, where);
@@ -198,7 +222,7 @@ for (const device of DEVICES) {
   check((await slideState(page)).number === state.count - 1, `${where}: Back shows the slide before`);
   await player(page).locator('[data-example-next]').click();
   await page.waitForTimeout(120);
-  // Your turn: the example folds away and the student's work has the cursor (a laptop; a phone raises no keyboard unasked).
+  // Your turn: the pop-up closes and the student's work has the cursor (a laptop; a phone raises no keyboard unasked).
   await player(page).locator('[data-example-your-turn]').click();
   await page.waitForTimeout(500);
   check(await page.locator('[data-worked-example-player]').count() === 0 && await page.locator('[data-similar-example]').count() === 0, `${where}: "Your turn" folds the example away, everywhere`);
@@ -216,6 +240,57 @@ for (const device of DEVICES) {
   await context.close();
 }
 
+/* ------------- classwork: "Skip to my question", Escape, and a press outside */
+for (const device of DEVICES) {
+  for (const way of ['skip', 'escape', 'outside']) {
+    if (way === 'escape' && device.isMobile) continue;
+    const { page, context } = await open(device, 'q=multi&role=classwork&section=classwork&newskill=1');
+    const where = `${device.name} classwork, closed by ${way}`;
+    await player(page).first().waitFor();
+    if (way === 'skip') await closeExample(page);
+    else if (way === 'escape') { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    else {
+      if (device.isMobile) { await context.close(); continue; } // on a phone the pop-up is the whole screen: there is no outside
+      await page.mouse.click(8, 8);
+      await page.waitForTimeout(400);
+    }
+    check(await dialog(page).count() === 0 && await page.locator('[data-worked-example-player]').count() === 0, `${where}: the pop-up is gone`);
+    check(await page.locator('.mathmaster-hint-panel').count() === 0, `${where}: and the Hint panel is not left open in its place`);
+    if (!device.isMobile) {
+      const inWork = await page.evaluate(() => Boolean(document.activeElement?.closest('.mathmaster-question-tool-workspace')) && document.activeElement?.tagName.toLowerCase() === 'math-field');
+      check(inWork, `${where}: the cursor is in the student's own answer box`);
+    }
+    // The answer box is on the first screen: nothing is left above it.
+    const answerTop = await page.locator('.mathmaster-question-tool-workspace math-field').first().evaluate((element) => Math.round(element.getBoundingClientRect().top));
+    check(answerTop > 0 && answerTop < device.viewport.height, `${where}: the answer box is on the first screen`, `${answerTop}px of ${device.viewport.height}`);
+    await answer(page, '3/4');
+    await submit(page);
+    const graded = await page.evaluate(() => window.__mmGrades.map((entry) => ({ isCorrect: entry.isCorrect, used: entry.supportUsage?.workedExampleUsed, shown: entry.supportUsage?.workedExampleShown, independent: entry.supportUsage?.isMathematicallyIndependent })));
+    check(graded.length === 1 && graded[0].isCorrect === true && graded[0].shown === 'auto' && graded[0].used === false && graded[0].independent === true, `${where}: skipped, it is still recorded as shown by itself, and the attempt is independent`, JSON.stringify(graded));
+    await context.close();
+  }
+}
+
+/* ------------------------------- movement, and "reduce motion" turns it off */
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const { page, context } = await open(DESKTOP, 'q=multi&role=classwork&section=classwork&newskill=1', { contextOptions: { reducedMotion } });
+  const where = `desktop, reduced motion ${reducedMotion}`;
+  await player(page).first().waitFor();
+  await player(page).locator('[data-example-next]').click();
+  const moving = await page.evaluate(() => ({
+    step: getComputedStyle(document.querySelector('[data-example-dialog] .mm-example-step')).animationName,
+    sheet: getComputedStyle(document.querySelector('[data-example-dialog]')).animationName,
+    direction: document.querySelector('[data-example-dialog] .mm-example-step').dataset.stepDirection,
+  }));
+  if (reducedMotion === 'reduce') check(moving.step === 'none' && moving.sheet === 'none', `${where}: nothing animates`, JSON.stringify(moving));
+  else check(moving.step !== 'none' && moving.sheet !== 'none' && moving.direction === 'next', `${where}: the pop-up rises in and a step slides in`, JSON.stringify(moving));
+  // Either way the step is all there once it has arrived.
+  await page.waitForTimeout(500);
+  const settled = await page.evaluate(() => { const step = document.querySelector('[data-example-dialog] .mm-example-step'); const style = getComputedStyle(step); return { opacity: style.opacity, transform: style.transform }; });
+  check(settled.opacity === '1' && (settled.transform === 'none' || settled.transform === 'matrix(1, 0, 0, 1, 0, 0)'), `${where}: the step ends in place, fully shown`, JSON.stringify(settled));
+  await context.close();
+}
+
 /* ------------------ classwork: shown by itself, then opened again by the student */
 {
   const { page, context } = await open(DESKTOP, 'q=multi&role=classwork&section=classwork&newskill=1');
@@ -230,6 +305,9 @@ for (const device of DEVICES) {
   await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click();
   await player(page).first().waitFor();
   check(await player(page).locator('[data-example-opened-by-itself]').count() === 0, `${where}: asked for, it no longer says it opened by itself`);
+  check((await dialog(page).locator('[data-support-sheet-close]').innerText()).trim() === 'Close', `${where}: asked for, its close button is "Close"`);
+  await closeExample(page);
+  check(await dialog(page).count() === 0, `${where}: Close closes it`);
   await answer(page, '3/4');
   await submit(page);
   const graded = await page.evaluate(() => window.__mmGrades.map((entry) => ({ isCorrect: entry.isCorrect, used: entry.supportUsage?.workedExampleUsed, shown: entry.supportUsage?.workedExampleShown, independent: entry.supportUsage?.isMathematicallyIndependent })));
@@ -249,13 +327,14 @@ for (const device of DEVICES) {
   runs += 1;
   await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=multi&role=classwork&section=classwork&newskill=1&run=${Date.now()}-${runs}`, { waitUntil: 'networkidle' });
   await page.locator('[data-feedback-fixture]').waitFor();
-  const whole = page.locator('.mathmaster-hint-panel [data-example-whole]');
+  const whole = page.locator('[data-example-dialog] [data-example-whole]');
   await whole.first().waitFor({ timeout: 8000 }).catch(() => {});
   check(refused >= 1, `${where}: the chunk was asked for and refused`, String(refused));
   check(await whole.count() === 1 && await page.locator('[data-worked-example-player]').count() === 0, `${where}: the whole example is shown as a list in the player's place`);
   check(await whole.locator('ol li').count() >= 2 && /Answer:/.test(await whole.first().innerText().catch(() => '')), `${where}: every step and the answer are there`);
   const text = await page.evaluate(() => document.body.innerText);
   check(!/did not load/i.test(text) && await page.locator('.mathmaster-question-tool-workspace math-field').count() >= 1, `${where}: the question is still there, with its answer box`);
+  await closeExample(page);
   await answer(page, '3/4');
   await submit(page);
   const graded = await page.evaluate(() => window.__mmGrades.map((entry) => entry.isCorrect));
@@ -558,8 +637,15 @@ for (const scheme of ['light', 'dark']) {
 /* -------------------------- WE-F: Spot the mistake, after the example's last slide */
 const spotOf = (page) => player(page).locator('[data-spot-the-mistake]');
 const toLastSlide = async (page) => {
-  const { count } = await slideState(page);
-  for (let step = 1; step < count; step += 1) { await player(page).locator('[data-example-next]').click(); await page.waitForTimeout(80); }
+  // Until the last slide is the one on screen, wherever it starts; past "Why this step?" where its screen comes up.
+  for (let presses = 0; presses < 40; presses += 1) {
+    const state = await slideState(page);
+    if (state.number >= state.count) break;
+    await player(page).locator('[data-example-next]').click();
+    await page.waitForTimeout(80);
+    const skip = player(page).locator('[data-why-skip]');
+    if (await skip.count()) { await skip.click(); await page.waitForTimeout(80); }
+  }
 };
 const openOnRequest = async (page) => {
   await page.locator('[data-hint-control]').click();
@@ -627,12 +713,26 @@ for (const device of DEVICES) {
 
 /* ------------------------------ WE-F: Why this step?, on Classwork, before a step */
 const whyOf = (page) => player(page).locator('[data-why-this-step]');
+// The question has a screen of its own since 2026-12-02: Next from the slide before the step shows it.
+const askWhy = async (page) => {
+  await player(page).locator('[data-example-next]').click();
+  await page.waitForTimeout(450);
+};
 for (const device of DEVICES) {
   const { page, context } = await open(device, 'q=replay&role=classwork&support=read');
   const where = `${device.name} classwork, Why this step?`;
   await player(page).first().waitFor({ timeout: 8000 }).catch(() => {});
-  check(await whyOf(page).count() === 1 && (await slideState(page)).number === 1, `${where}: the slide before the first move asks for its reason`);
+  // The first screen is the problem alone; Next shows the question, on a screen of its own, before the step plays.
+  check(await whyOf(page).count() === 0 && (await slideState(page)).kind === 'problem', `${where}: the example opens on the problem alone`);
+  await askWhy(page);
+  const alone = await player(page).first().evaluate((root) => ({ slideHidden: root.querySelector('[data-example-slide]')?.hidden === true, problem: Boolean(root.querySelector('[data-example-problem]')), number: Number(root.dataset.exampleSlideNumber) }));
+  check(await whyOf(page).count() === 1 && alone.slideHidden && alone.problem && alone.number === 1, `${where}: Next from the problem asks for the first move's reason, on a screen of its own with the problem still in sight`, JSON.stringify(alone));
   if (await whyOf(page).count() !== 1) { await context.close(); continue; }
+  // Back from the question is the problem again, and Next asks again.
+  await player(page).locator('[data-example-back]').click();
+  await page.waitForTimeout(300);
+  check(await whyOf(page).count() === 0 && !(await player(page).locator('[data-example-slide]').evaluate((element) => element.hidden)), `${where}: Back from the question shows the problem again`);
+  await askWhy(page);
   const nextStep = (await whyOf(page).locator('[data-why-next-step]').innerText()).trim();
   check(nextStep.startsWith('The next step: Subtract'), `${where}: it names the move that comes next`, nextStep);
   const choices = await whyOf(page).locator('[data-why-choice]').allInnerTexts();
@@ -678,10 +778,11 @@ for (const device of DEVICES) {
   const { page, context } = await open(DESKTOP, 'q=replay&role=classwork');
   const where = 'desktop classwork, Why this step? skipped';
   await player(page).first().waitFor();
+  await askWhy(page);
   await whyOf(page).locator('[data-why-skip]').click();
-  await page.waitForTimeout(120);
-  const after = await player(page).first().evaluate((root) => ({ asked: root.querySelectorAll('[data-why-this-step]').length, onNext: root.contains(document.activeElement) && (document.activeElement?.hasAttribute('data-example-next') || false) }));
-  check(after.asked === 0 && after.onNext, `${where}: Skip takes it away and focus goes to Next`, JSON.stringify(after));
+  await page.waitForTimeout(300);
+  const after = await player(page).first().evaluate((root) => ({ asked: root.querySelectorAll('[data-why-this-step]').length, number: Number(root.dataset.exampleSlideNumber), onNext: root.contains(document.activeElement) && (document.activeElement?.hasAttribute('data-example-next') || false) }));
+  check(after.asked === 0 && after.number === 2 && after.onNext, `${where}: Skip goes straight on to the step, and focus goes to Next`, JSON.stringify(after));
   // Opened again by the student: the same example does not ask again.
   await toLastSlide(page);
   await player(page).locator('[data-example-your-turn]').click();
@@ -702,6 +803,7 @@ for (const device of DEVICES) {
 for (const device of [PHONE, { name: 'narrow', viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }]) {
   const { page, context } = await open(device, 'q=replay&role=classwork', { textScale: 2 });
   await player(page).first().waitFor();
+  await askWhy(page);
   await noSidewaysScroll(page, `${device.name} at 200% text, Why this step?`);
   await fitsItsBox(page, `${device.name} at 200% text, Why this step?`);
   await context.close();
@@ -716,6 +818,7 @@ for (const device of [PHONE, { name: 'narrow', viewport: { width: 320, height: 6
 for (const theme of ['light', 'dark']) {
   const why = await open(DESKTOP, 'q=replay&role=classwork', { contextOptions: { colorScheme: theme }, theme });
   await player(why.page).first().waitFor();
+  await askWhy(why.page);
   const whyProblems = await contrastProblems(why.page);
   check(whyProblems.length === 0, `desktop ${theme} theme, Why this step?: 4.5:1 contrast`, whyProblems.join('; '));
   await why.context.close();
@@ -735,6 +838,7 @@ for (const theme of ['light', 'dark']) {
   const visible = (edges) => edges.length >= 3 && edges.every((edge) => (edge.pressed ? edge.background !== edge.page : edge.style !== 'none' && edge.width >= 1 && edge.colour !== edge.background));
   const why = await open(DESKTOP, 'q=replay&role=classwork', { contextOptions: { forcedColors: 'active' } });
   await player(why.page).first().waitFor();
+  await askWhy(why.page);
   const whyEdges = await edgesOf(why.page, '[data-why-choice], [data-why-skip]');
   check(visible(whyEdges), 'desktop forced colours, Why this step?: every choice and Skip keeps an edge', JSON.stringify(whyEdges));
   await why.context.close();

@@ -145,7 +145,7 @@ test('where the section shows no example, QuestionEngine builds none and draws n
   const built = region(engine, 'const similarExample = useMemo(', ');', 'the example');
   assert.match(built, /\(\) => \(exampleRule\.offered \? workedExampleFor\(processedQuestion, \{[\s\S]*\}\) : null\)/);
   assert.match(engine, /const similarOffered = Boolean\(similarExample && !similarOpen && !locked\);/);
-  assert.match(region(engine, 'const openSimilarExample = (place) => {', '};', 'opening on request'), /if \(!similarExample\) return;/);
+  assert.match(region(engine, 'const openSimilarExample = () => {', '};', 'opening on request'), /if \(!similarExample\) return;/);
   // The panel is handed that example, whole or faded (WE-C): no example, nothing to fade, nothing handed over.
   assert.match(region(engine, 'const hintPanel = helpControlAvailable ? (', ') : null;', 'the hint panel'), /similar=\{shownExample\}/);
   assert.match(region(engine, 'const shownExample = useMemo(', ');', 'the example the panel is handed'), /\? fadedExample\(similarExample\) : similarExample\)/);
@@ -230,7 +230,15 @@ test('it opens by itself before the first Classwork question on a new skill, onc
   assert.match(effect, /setSimilarOpen\(true\);/);
   assert.match(effect, /setWorkedExampleShown\(true\);/);
   assert.doesNotMatch(effect, /setWorkedExampleUsed/, 'an example nobody asked for is not help asked for');
-  assert.match(effect, /setHintPanelOpen\(true\);/);
+  // It opens as a pop-up over the question (owner decision 2026-12-02), and leaves the Hint panel shut:
+  // the page under it holds the question alone.
+  assert.doesNotMatch(effect, /setHintPanelOpen|setHintPanelPlace/);
+  const popUp = region(engine, '{similarOpen && shownExample && helpControlAvailable ? (', ') : null}', 'the example pop-up');
+  assert.match(popUp, /<ExampleDialog\s+example=\{shownExample\}\s+openedByItself=\{exampleOpenedByItself\}\s+onDone=\{exampleYourTurn\}/);
+  // Its close button is "Skip to my question" when nobody asked for it; closing it any way is "Your turn".
+  const dialog = executableSource(read('src/platform/supports/workedExample/ExampleDialog.jsx'));
+  assert.match(dialog, /closeLabel=\{openedByItself \? EXAMPLE_SKIP_LABEL : 'Close'\}/);
+  assert.match(dialog, /export const EXAMPLE_SKIP_LABEL = 'Skip to my question';/);
   // A question with no skill to name is never a new skill: nothing says it is.
   const unnamed = [{ questionId: 'u1', activityRole: 'classwork', prompt: 'Find the slope of the line through (1, 2) and (5, 5).' }];
   assert.equal(exampleSkillOf(unnamed[0]), null);
@@ -363,13 +371,14 @@ test('an example that opens by itself is announced: a polite region, empty on mo
 });
 
 test('if the player cannot load, only it is replaced: the whole example as a list, and the question stays', async () => {
-  const panel = executableSource(read('src/platform/supports/hints/HintPanel.jsx'));
-  const opened = region(panel, '{similar && similarOpen && (', '</details>', 'the open example');
-  assert.match(opened, /<QuestionSupplementBoundary\s+stage="worked-example"\s+context=\{exampleFailure\?\.context\}\s+draftKey=\{exampleFailure\?\.draftKey\}\s+resetKey=\{exampleFailure\?\.resetKey\}\s+fallback=\{<WholeExample example=\{similar\}[^\n]*\/>\}\s*>\s*<Suspense/);
+  // The example's pop-up (ExampleDialog.jsx) holds the boundary: the sheet stays, and only the player is replaced.
+  const panel = executableSource(read('src/platform/supports/workedExample/ExampleDialog.jsx'));
+  const opened = region(panel, '<SupportSheet', '</SupportSheet>', 'the open example');
+  assert.match(opened, /<QuestionSupplementBoundary\s+stage="worked-example"\s+context=\{failure\?\.context\}\s+draftKey=\{failure\?\.draftKey\}\s+resetKey=\{failure\?\.resetKey\}\s+fallback=\{<WholeExample example=\{example\}[^\n]*\/>\}\s*>\s*<Suspense/);
   assert.match(opened, /<\/Suspense>\s*<\/QuestionSupplementBoundary>/);
   const engine = executableSource(read('src/QuestionEngine.jsx'));
   assert.match(engine, /const exampleFailure = \{ context: failureContext, draftKey, resetKey: supplementResetKey \};/);
-  assert.match(region(engine, 'const hintPanel = helpControlAvailable ? (', ') : null;', 'the hint panel'), /exampleFailure=\{exampleFailure\}/);
+  assert.match(region(engine, '<ExampleDialog', '/>', 'the example pop-up'), /failure=\{exampleFailure\}/);
   // The boundary contains a thrown load: its fallback is drawn in place of its children, and nothing above it sees the error.
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   try {
@@ -452,14 +461,14 @@ test('no grade reads workedExampleUsed, and opening an example uses no attempt',
   // Opening one, by itself or on request, sets the flag and grades nothing.
   const engine = executableSource(read('src/QuestionEngine.jsx'));
   for (const [start, end, label] of [
-    ['const openSimilarExample = (place) => {', '\n  };', 'on request'],
+    ['const openSimilarExample = () => {', '\n  };', 'on request'],
     ['if (!exampleOpensNow) return;', '}, [exampleOpensNow]);', 'by itself'],
     ['const exampleYourTurn = () => {', '\n  };', 'Your turn'],
   ]) {
     const body = region(engine, start, end, label);
     assert.doesNotMatch(body, /onGrade|handleSubmit|recordQuestionAttempt|setFeedback|attemptCount\s*[+=]/, `${label} grades nothing`);
   }
-  assert.match(region(engine, 'const openSimilarExample = (place) => {', '\n  };', 'on request'), /setWorkedExampleUsed\(true\);/);
+  assert.match(region(engine, 'const openSimilarExample = () => {', '\n  };', 'on request'), /setWorkedExampleUsed\(true\);/);
 });
 
 // ------------------------------------------------------------- 3. the example
@@ -643,7 +652,8 @@ test('the player draws one slide, with Back and Next, in a polite live region', 
     const first = render({});
     assert.match(first, /<div role="group" aria-label="Worked example" data-worked-example-player="" data-example-source="family" data-example-slide-number="1" data-example-slide-count="4" data-example-slide-kind="problem"/);
     // One slide: the problem, and none of the steps or the answer yet.
-    assert.match(first, /<div aria-live="polite" aria-atomic="true" data-example-slide=""[^>]*><p data-example-slide-label=""[^>]*>The problem<\/p>/);
+    // (The live region itself is never redrawn; the step inside it is, so it can slide in.)
+    assert.match(first, /<div aria-live="polite" aria-atomic="true" data-example-slide=""[^>]*><div class="mm-example-step"[^>]*><p data-example-slide-label=""[^>]*>The problem<\/p>/);
     assert.match(first, /<p data-example-show=""[^>]*><span>Write .* in lowest terms\.<\/span><\/p><p data-example-note=""[^>]*>This problem is like yours, with different numbers\./);
     assert.doesNotMatch(first, /data-example-why/, 'the problem has no why: its steps do');
     assert.doesNotMatch(first, /5 divides 10 and 15|2\/3|Answer:/, 'a step is not shown before its slide');
@@ -665,11 +675,21 @@ test('the player draws one slide, with Back and Next, in a polite live region', 
   // Next becomes "Your turn" in place on the last slide, and hands over.
   const player = executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'));
   const next = region(player, 'const next = () => {', '};', 'Next');
-  assert.match(next, /if \(slide\.last\) onYourTurn\?\.\(\);\s*else setPosition\(at \+ 1\);/);
+  assert.match(next, /if \(slide\.last\) onYourTurn\?\.\(\);\s*else \{ setDirection\('next'\); setPosition\(at \+ 1\); \}/);
   assert.match(player, /\{slide\.last \? EXAMPLE_YOUR_TURN_LABEL : 'Next'\}/);
-  assert.match(player, /const back = \(\) => \{ if \(!first\) setPosition\(at - 1\); \};/);
-  // Reduced motion: a slide replaces the last, with nothing to animate.
+  assert.match(region(player, 'const back = () => {', '\n  };', 'Back'), /if \(!first\) \{ setDirection\('back'\); setPosition\(at - 1\); \}/);
+  // MOVEMENT IS DECORATION, AND REDUCED MOTION TURNS ALL OF IT OFF (owner decision 2026-12-02: the pop-up has
+  // colour and movement). The player sets no animation itself: each one is a class styled in SupportSheet.css,
+  // and every class that animates there is named under prefers-reduced-motion with `animation: none`.
   assert.doesNotMatch(player, /transition|animation|@keyframes/);
+  const css = executableSource(read('src/platform/supports/SupportSheet.css'));
+  const reduced = region(css, '@media (prefers-reduced-motion: reduce) {', '\n}\n', 'reduced motion');
+  const animated = [...css.matchAll(/([^{}]+)\{[^{}]*\banimation(?:-name)?:\s*(?!none)[^;]+;[^{}]*\}/g)]
+    .map((match) => match[1].trim()).filter((selector) => !selector.startsWith('@') && !/^(from|to|\d)/.test(selector) && !reduced.includes(selector));
+  assert.deepEqual(animated.filter((selector) => !selector.includes('[data-step-direction="back"]')), [], 'every animated class is stilled');
+  assert.match(reduced, /animation:\s*none;/);
+  // The live region is not what moves: it would not be announced if it were redrawn with each step.
+  assert.match(player, /data-example-slide=""[\s\S]{0,400}<div key=\{at\} className="mm-example-step"/);
 });
 
 test('the Hint panel loads the player on demand, and draws nothing of it with no example', async () => {
@@ -681,17 +701,18 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
       const none = render(props);
       assert.doesNotMatch(none, /Try a similar one|data-similar-example|data-worked-example-player|A similar problem, worked out|Loading the example/);
     }
-    // Offered, then opened: the example's heading, and the player on its way.
+    // Offered; once it is playing (in its pop-up, ExampleDialog.jsx) it is not offered twice, and the panel draws none of it.
     assert.match(render({ similar: SIBLING }), />Try a similar one<\/button>/);
     const open = render({ similar: SIBLING, similarOpen: true });
-    assert.match(open, /<details open="" data-similar-example=""[^>]*><summary[^>]*>A similar problem, worked out<\/summary>/);
+    assert.doesNotMatch(open, /data-similar-example|data-worked-example-player|Loading the example/);
     assert.doesNotMatch(open, />Try a similar one<\/button>/);
   });
-  // The player is not in the question's own chunk: one dynamic import, in the panel.
-  const panel = executableSource(read('src/platform/supports/hints/HintPanel.jsx'));
-  assert.match(panel, /const WorkedExamplePlayer = lazy\(\(\) => import\('\.\.\/workedExample\/WorkedExamplePlayer\.jsx'\)\);/);
-  const opened = region(panel, '{similar && similarOpen && (', '</details>', 'the open example');
-  assert.match(opened, /<Suspense fallback=\{<p role="status"[^\n]*\}>\s*<WorkedExamplePlayer\s+MathText=\{MathText\}\s+SupportedTextActions=\{SupportedTextActions\}\s+example=\{similar\}[\s\S]*onYourTurn=\{onYourTurn\}\s+openedByItself=\{similarOpenedByItself\}\s*\/>\s*<\/Suspense>/);
+  // The player is not in the question's own chunk: one dynamic import, in the example's pop-up.
+  const panel = executableSource(read('src/platform/supports/workedExample/ExampleDialog.jsx'));
+  assert.match(panel, /const WorkedExamplePlayer = lazy\(\(\) => import\('\.\/WorkedExamplePlayer\.jsx'\)\);/);
+  assert.doesNotMatch(executableSource(read('src/platform/supports/hints/HintPanel.jsx')), /WorkedExamplePlayer/);
+  const opened = region(panel, '<SupportSheet', '</SupportSheet>', 'the open example');
+  assert.match(opened, /<Suspense fallback=\{<p role="status"[^\n]*\}>\s*<WorkedExamplePlayer\s+MathText=\{MathText\}\s+SupportedTextActions=\{SupportedTextActions\}\s+example=\{example\}[\s\S]*onYourTurn=\{onDone\}\s+openedByItself=\{openedByItself\}\s*\/>\s*<\/Suspense>/);
   for (const file of ['src/QuestionEngine.jsx', 'src/app/student/assignmentWorkspaceView.jsx', 'src/platform/supports/workedExample/examplePlayer.js']) {
     assert.doesNotMatch(executableSource(read(file)), /WorkedExamplePlayer\.jsx/, `${file} does not load the player itself`);
   }

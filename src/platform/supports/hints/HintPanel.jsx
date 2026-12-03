@@ -1,14 +1,9 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import MathText from '../../../components/common/MathText.jsx';
 import { SupportedTextActions } from '../SupportedText.jsx';
 import { useAskTeacherControl } from '../AskTeacherControl.jsx';
 import { authoredLineFor } from '../../language/authoredSupportText.js';
-import { EXAMPLE_COULD_NOT_LOAD_TEXT, EXAMPLE_USE_THE_STEPS_TEXT, PENDING_RUNG_TEXT, hintCostSentence } from './hintCopy.js';
-import QuestionSupplementBoundary from '../../../QuestionSupplementBoundary.jsx';
-
-// The step-through player, loaded when an example is opened: a page that
-// shows none (Home, a DOL, a quiz, a test) never fetches it.
-const WorkedExamplePlayer = lazy(() => import('../workedExample/WorkedExamplePlayer.jsx'));
+import { PENDING_RUNG_TEXT, hintCostSentence } from './hintCopy.js';
 
 /*
  * THE PLATFORM HINT PANEL — opened from the work bar's Hint control (and the
@@ -21,13 +16,14 @@ const WorkedExamplePlayer = lazy(() => import('../workedExample/WorkedExamplePla
  * recorded by the caller (QuestionEngine) as hintUsed / workedExampleUsed.
  * Rendered only where hints are allowed and the question is still open.
  *
- * THE WORKED EXAMPLE IS A STEP-THROUGH (WE-A, WORKED_EXAMPLES.md). Once
- * opened it plays one slide at a time in WorkedExamplePlayer (Next, Back, a
- * why, "Your turn"). `similar` is the example to play ({ prompt, steps,
- * answer }; examplePlayer.js workedExampleFor), or null wherever the section
- * shows none: the caller decides, and with null nothing of it is drawn.
- * `onYourTurn` hands the student their own question; `similarOpenedByItself`
- * says Classwork opened it before the first question on a new skill.
+ * THE WORKED EXAMPLE IS OFFERED HERE AND PLAYED IN A POP-UP (WE-A,
+ * WORKED_EXAMPLES.md; owner decision 2026-12-02). "Try a similar one" asks
+ * the caller for it (`onOpenSimilar`); the caller plays it in ExampleDialog,
+ * over the page, so the panel and the question under it stay as they were.
+ * `similar` is the example on offer ({ prompt, steps, answer };
+ * examplePlayer.js workedExampleFor), or null wherever the section shows
+ * none: the caller decides, and with null nothing of it is offered.
+ * `similarOpen` says it is playing now, so the offer is not made twice.
  *
  * WHAT IT COSTS, SAID ONCE (HELP-17): "Hints never lower your grade. Your
  * teacher can see you used one." — or the host's own sentence where a hint
@@ -55,7 +51,6 @@ const WorkedExamplePlayer = lazy(() => import('../workedExample/WorkedExamplePla
  * (`rungsPending`) the ladder is not known to be only fallbacks, so the
  * pointer above is not shown either.
  */
-const summaryStyle = { cursor: 'pointer', fontWeight: 800, color: 'var(--mm-primary-text)', minHeight: 32 };
 export const PENDING_RUNG_WAIT_MS = 4000;
 
 // The teacher's own words for this hint in the student's language, or null.
@@ -75,25 +70,6 @@ const button = {
   cursor: 'pointer',
 };
 
-// The example as one list, for when the step-through player cannot load.
-const stepText = (step) => (step && typeof step === 'object' ? [step.show, step.why].filter(Boolean).join(' ') : String(step ?? ''));
-function WholeExample({ example, readAloud, translation, onSupportEvidence }) {
-  const steps = (Array.isArray(example?.steps) ? example.steps : []).map(stepText).filter(Boolean);
-  const answer = example?.source === 'authored' ? '' : String(example?.answer ?? '');
-  return (
-    <div data-example-whole="" style={{ display: 'grid', gap: 8 }}>
-      <p role="status" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{EXAMPLE_COULD_NOT_LOAD_TEXT}</p>
-      <MathText as="p" style={{ margin: 0, fontWeight: 700 }}>{example?.prompt}</MathText>
-      <ol style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 6 }}>
-        {steps.map((step, index) => <li key={`ex-${index}`} style={{ lineHeight: 1.55 }}><MathText>{step}</MathText></li>)}
-      </ol>
-      {answer ? <p style={{ margin: 0, fontWeight: 800 }}>Answer: <MathText>{answer}</MathText></p> : null}
-      <p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{EXAMPLE_USE_THE_STEPS_TEXT}</p>
-      <SupportedTextActions text={[example?.prompt, ...steps, answer ? `Answer: ${answer}` : ''].filter(Boolean).join(' ')} readAloud={readAloud} translation={translation} label="the worked example" onEvidence={onSupportEvidence} />
-    </div>
-  );
-}
-
 export default function HintPanel({
   hints = [],
   revealed = 0,
@@ -102,17 +78,6 @@ export default function HintPanel({
   similar = null,
   similarOpen = false,
   onOpenSimilar = null,
-  onYourTurn = null,
-  similarOpenedByItself = false,
-  // WE-F, handed to the player: "Why this step?" (Classwork), and "Spot the
-  // mistake" after the example with what to call once it is answered. Null
-  // and false wherever the section shows no example.
-  whyThisStep = false,
-  spotTheMistake = null,
-  onSpotTheMistake = null,
-  // { context, draftKey, resetKey } for the record of a player that could not
-  // load (QuestionSupplementBoundary); the question goes on either way.
-  exampleFailure = null,
   askTeacher = null,
   readAloud = null,
   translation = null,
@@ -139,18 +104,9 @@ export default function HintPanel({
   const fallbackOnly = !rungsPending && hints.length > 0 && hints.every((hint) => hint.source === 'generic');
   const diagnosisShown = diagnosis?.shown?.text ? diagnosis.shown : null;
   const diagnosisOffered = !diagnosisShown && typeof diagnosis?.onShow === 'function';
-  /*
-   * ONE THING AT A TIME (student pass 3, HELP-21). A hint and then the worked
-   * example pushed the answer box to y≈916 on a 768px Chromebook. Once the
-   * example is open, the hints read before it fold to one line (a hint
-   * revealed after that is new, and shows), and the example itself folds
-   * away when the student has read it.
-   */
-  const exampleOpen = Boolean(similar && similarOpen);
-  const [fold, setFold] = useState(() => ({ exampleOpen, before: exampleOpen ? revealed : 0 }));
-  if (fold.exampleOpen !== exampleOpen) setFold({ exampleOpen, before: exampleOpen ? revealed : 0 });
-  const folded = exampleOpen ? shown.slice(0, fold.before) : [];
-  const fresh = shown.slice(folded.length);
+  // ONE THING AT A TIME (student pass 3, HELP-21). The worked example plays
+  // in a pop-up of its own (ExampleDialog.jsx), so the hints a student has
+  // read stay as they are under it: nothing here folds or moves when it opens.
   const hintList = (list, start) => (
     <ol start={start + 1} style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 10 }}>
       {list.map((hint, offset) => {
@@ -179,15 +135,7 @@ export default function HintPanel({
   return (
     <section aria-label="Hints" data-hint-panel="" data-hint-sources={hints.map((hint) => hint.source || '').join(' ')} tabIndex={-1} style={{ textAlign: 'left', color: 'var(--mm-text)', display: 'grid', gap: 12 }}>
       {shown.length ? (
-        <>
-          {folded.length ? (
-            <details data-hints-folded="">
-              <summary style={summaryStyle}>{folded.length === 1 ? 'The hint you read' : `The ${folded.length} hints you read`}</summary>
-              <div style={{ marginTop: 8 }}>{hintList(folded, 0)}</div>
-            </details>
-          ) : null}
-          {fresh.length ? hintList(fresh, folded.length) : null}
-        </>
+        hintList(shown, 0)
       ) : askOnly ? (
         <p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Stuck? Ask your teacher to come over. Asking does not change your score.</p>
       ) : (
@@ -226,37 +174,6 @@ export default function HintPanel({
         {ask.button}
       </div>
       {ask.status}
-      {similar && similarOpen && (
-        <details open data-similar-example="" style={{ padding: '12px 14px', borderRadius: 10, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)' }}>
-          <summary style={{ ...summaryStyle, marginBottom: 6 }}>A similar problem, worked out</summary>
-          {/* The player is a chunk of its own. If it cannot be fetched, or
-              cannot render, only it is replaced: the whole example as a list,
-              and the question stays as it is. */}
-          <QuestionSupplementBoundary
-            stage="worked-example"
-            context={exampleFailure?.context}
-            draftKey={exampleFailure?.draftKey}
-            resetKey={exampleFailure?.resetKey}
-            fallback={<WholeExample example={similar} readAloud={readAloud} translation={translation} onSupportEvidence={onSupportEvidence} />}
-          >
-            <Suspense fallback={<p role="status" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Loading the example…</p>}>
-              <WorkedExamplePlayer
-                MathText={MathText}
-                SupportedTextActions={SupportedTextActions}
-                example={similar}
-                readAloud={readAloud}
-                translation={translation}
-                onSupportEvidence={onSupportEvidence}
-                whyThisStep={whyThisStep}
-                spotTheMistake={spotTheMistake}
-                onSpotTheMistake={onSpotTheMistake}
-                onYourTurn={onYourTurn}
-                openedByItself={similarOpenedByItself}
-              />
-            </Suspense>
-          </QuestionSupplementBoundary>
-        </details>
-      )}
     </section>
   );
 }

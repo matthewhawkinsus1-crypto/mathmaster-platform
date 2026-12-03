@@ -151,7 +151,15 @@ const openQuestion = async (page, studentId) => {
   await settle(page, 1500);
 };
 // "3 of 3 tries left": the tries the question gives, before any is used.
-const triesGiven = async (page) => Number((squash(await page.locator('body').innerText()).match(/\d+ of (\d+) tries? left/) || [])[1]) || null;
+// Before a try is used the question says it on Submit alone ("uses 1 of 3 tries": the strip above an untouched
+// question was withdrawn on 2026-12-02); after one, on the strip too.
+const triesGiven = async (page) => {
+  const strip = (squash(await page.locator('body').innerText()).match(/\d+ of (\d+) tries? left/) || [])[1];
+  if (strip) return Number(strip);
+  const names = await page.getByRole('button', { name: /^Submit/ }).evaluateAll((buttons) => buttons.map((button) => `${button.getAttribute('aria-label') || ''} ${button.textContent || ''}`));
+  const cost = names.map((name) => (name.match(/uses 1 of (\d+) tries/) || [])[1]).find(Boolean);
+  return cost ? Number(cost) : null;
+};
 // The running score the workspace shows beside Start over.
 const stepCreditShown = async (page) => {
   const text = squash(await page.locator('text=/Step credit \\d+%/').first().textContent({ timeout: 2_000 }).catch(() => ''));
@@ -196,10 +204,11 @@ const solveAndSubmit = async ({ page, journey, studentId, tag, solve = {} }) => 
   expect(journey, questionIndex >= 0, `${QUESTION_ID} is not in today's lesson`);
   const equation = await relationState(page);
   expect(journey, /sqrt\(x \+ 4\) \+ 2/.test(equation || ''), `Classwork 1 is not √(x + 4) + 2 = x: ${equation}`);
+  await solveRadical(page, { ...solve });
+  // Read once the steps are done: a step-by-step question has no Submit, and
+  // so no "uses 1 of 3 tries", until then (the strip is withdrawn, above).
   const tries = await triesGiven(page);
   expect(journey, tries > 0, 'the question does not say how many tries it gives');
-
-  await solveRadical(page, { ...solve });
   const credit = await creditOnBothSides(page, studentId, questionIndex);
   expect(journey, credit.shown === credit.server,
     `the workspace shows "Step credit ${credit.shown}%" where the server holds ${credit.server}% for the ${credit.steps} step(s) it was handed`);
@@ -259,7 +268,7 @@ const run = async (viewport) => {
   const left = Number((kept.verdict.match(/^Not quite\. You have (\d+) tr(?:y|ies) left\./) || [])[1]);
   expect(R2, left === kept.tries - grading(server).totalAttempts,
     `the screen says ${left} tries left; the server has used ${grading(server).totalAttempts} of ${kept.tries}: "${kept.verdict}"`);
-  const focus = squash((kept.verdict.match(/Focus on: (.+?)\.?$/) || [])[1]).split(', ').filter(Boolean);
+  const focus = squash((kept.verdict.replace(/\s*See a similar problem worked$/, '').match(/Focus on: (.+?)\.?$/) || [])[1]).split(', ').filter(Boolean);
   const wrongParts = (server?.partGrades || []).filter((part) => part.isCorrect !== true).map((part) => part.label);
   expect(R2, focus.length > 0 && JSON.stringify(focus) === JSON.stringify(wrongParts),
     `the screen's "Focus on" (${focus.join(', ')}) is not the parts the server marked wrong (${wrongParts.join(', ')})`);

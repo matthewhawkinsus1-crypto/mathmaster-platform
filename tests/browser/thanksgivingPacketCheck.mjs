@@ -75,7 +75,7 @@ const open = async (device, file, question = '', extra = '') => {
 };
 
 // The player on screen: the one in the work, not the copy Work View keeps in its closed Help drawer.
-const playerOf = (page) => page.locator('.mathmaster-hint-panel [data-worked-example-player]');
+const playerOf = (page) => page.locator('[data-example-dialog] [data-worked-example-player]');
 
 // What reaches past the right edge without being inside a sideways scroller or a clipping box of its own.
 const sideways = (page) => page.evaluate(() => {
@@ -129,7 +129,13 @@ for (const file of files.length ? files : ['a1', 'a1h', 'a2h']) {
         // The example a student asks for is the whole one: fold a faded one away first.
         if (openedByItself && rule.faded) {
           const slides = Number(await player.getAttribute('data-example-slide-count'));
-          for (let step = 1; step < slides; step += 1) { await player.locator('[data-example-next]').click(); await page.waitForTimeout(100); }
+          // (Past "Why this step?", which has a screen of its own since 2026-12-02.)
+          for (let step = 1; step < slides; step += 1) {
+            await player.locator('[data-example-next]').click();
+            await page.waitForTimeout(100);
+            const skip = player.locator('[data-why-skip]');
+            if (await skip.count()) { await skip.click(); await page.waitForTimeout(100); }
+          }
           await player.locator('[data-example-your-turn]').click();
           await page.waitForTimeout(500);
         }

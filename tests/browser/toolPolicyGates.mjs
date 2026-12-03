@@ -73,11 +73,18 @@ const helpDrawerShows = (page, expected) => page.waitForFunction(
 ).then(() => true, () => false);
 // The tool's own ladder: inside a question there must be none (HELP-10).
 const hintButtons = (page) => page.getByRole('button', { name: /Stuck\? Show a hint/ }).count();
-// The platform's ladder, as a student meets it before the first try (D5):
-// the offer in words, and "Show a hint" opens hint 1 in the Hint panel.
-const firstHintOffer = (page) => page.locator('[data-first-hint-offer]');
+// The platform's ladder, as a student meets it before the first try: the work
+// bar's Hint opens the panel, which says what a hint costs, and its "Show a
+// hint" opens hint 1. (The standing sentence under the question was withdrawn
+// on 2026-12-02.)
+const hintOffered = (page) => page.locator('[data-hint-control][aria-label^="Hint"]:visible');
+const openHintPanel = async (page) => {
+  if (!(await page.locator('.mathmaster-hint-panel').count())) await hintOffered(page).first().click();
+  await page.waitForTimeout(200);
+  return page.locator('.mathmaster-hint-panel');
+};
 const platformHint = async (page) => {
-  await firstHintOffer(page).getByRole('button', { name: 'Show a hint' }).click();
+  await (await openHintPanel(page)).getByRole('button', { name: 'Show a hint' }).click();
   await page.waitForTimeout(200);
   return page.evaluate(() => [...document.querySelectorAll('[data-hint-panel] li[data-hint-source]')]
     .map((item) => `${item.dataset.hintSource}: ${item.textContent}`).join('\n'));
@@ -201,13 +208,13 @@ for (const role of ['practice', 'dol']) {
   const count = await hintButtons(page);
   check(count === 0, `${role} mapping: the tool shows no ladder of its own`, `${count} tool hint button(s)`);
   if (role === 'practice') {
-    check(/Hints never lower your grade\. Your teacher can see you used one\./.test(await firstHintOffer(page).textContent().catch(() => '')), 'practice mapping: the first hint is offered before the first try, with what it costs');
+    check(/Hints never lower your grade\. Your teacher can see you used one\./.test(await (await openHintPanel(page)).textContent().catch(() => '')), 'practice mapping: the first hint is offered before the first try, with what it costs');
     check(!/Each ordered pair \(x, y\) is one arrow/.test(await bodyText(page)), 'practice mapping: offered, not shown');
     const revealed = await platformHint(page);
     check(/^(family|authored|tool): /m.test(revealed), 'practice mapping: "Show a hint" opens hint 1 of the platform ladder', revealed);
     check(/\btool\b/.test(await ladderSources(page)), 'practice mapping: Relation Mapping\'s rungs are in that ladder', await ladderSources(page));
   } else {
-    check(await firstHintOffer(page).count() === 0, 'DOL mapping: no hint is offered');
+    check(await hintOffered(page).count() === 0 && await page.getByRole('button', { name: 'Show a hint' }).count() === 0, 'DOL mapping: no hint is offered');
     check(!/Each ordered pair \(x, y\) is one arrow/.test(await bodyText(page)), 'DOL mapping: no hint text anywhere');
   }
   await page.close();
@@ -227,7 +234,7 @@ for (const role of ['practice', 'dol']) {
     check(/^(family|authored|tool): /m.test(revealed), 'practice composed: "Show a hint" opens hint 1 of the platform ladder', revealed);
     check(/\btool\b/.test(await ladderSources(page)), 'practice composed: the mapping stage\'s rungs are in that ladder', await ladderSources(page));
   } else {
-    check(await firstHintOffer(page).count() === 0, 'DOL composed: the mapping stage offers no hint');
+    check(await hintOffered(page).count() === 0 && await page.getByRole('button', { name: 'Show a hint' }).count() === 0, 'DOL composed: the mapping stage offers no hint');
     check(!/Not yet|No arrows drawn yet|Correct — the diagram/.test(text), 'DOL composed: the mapping stage check names no verdict');
   }
   await page.close();

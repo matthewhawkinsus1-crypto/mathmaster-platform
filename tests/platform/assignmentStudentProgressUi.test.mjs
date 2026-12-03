@@ -40,7 +40,9 @@ test('Overview shows the live grade and attempted-work accuracy, in student word
 
 test('TEKS and CCMR alignment travel with the persistent YOUR TASK anchor', () => {
   assert.match(engine, /const questionAlignmentPanel = showStandardBadge/);
-  assert.match(engine, /taskMeta=\{questionAlignmentPanel\}/);
+  // Beside the task, unless the question has Notes: then the learning goal is in them (2026-12-02), one tap away.
+  assert.match(engine, /taskMeta=\{notesAvailable \? null : questionAlignmentPanel\}/);
+  assert.match(engine, /data-notes-about=""[^>]*>\s*\{questionAlignmentPanel\}/);
   assert.match(viewport, /taskMeta = null/);
   assert.match(viewport, /mathmaster-question-task-meta/);
   assert.match(viewport, /<QuestionPrompt[\s\S]*variant="task"[\s\S]*taskMeta/);

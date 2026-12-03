@@ -411,11 +411,26 @@ for (const device of certificationDevices) {
         const fallbackOpener = directOpeners.first();
         const opener = await visible(preferredOpener) ? preferredOpener : fallbackOpener;
         const alreadyOpen = toolRoot.locator('.mathmaster-work-view-host[data-open="true"]').first();
-        const openerProblem = await visible(alreadyOpen)
+        // A PHONE DRAWS NO "OPEN WORK VIEW" ON A QUESTION (owner decision, 2026-12-02): the work already has the
+        // screen there, and Work View showed the same work in the same room. At phone width (the stylesheets' 600px)
+        // a question with no opener, and no Work View open, is certified as what it is: its work is on the page,
+        // with controls to do it. A tool that still offers Work View there is certified through it, as before.
+        const inlineOnPhone = device.viewportWidth <= 600 && !(await visible(opener)) && !(await visible(alreadyOpen));
+        const openerProblem = inlineOnPhone || await visible(alreadyOpen)
           ? null
           : await clickIfReachable(opener, 'Work View opener');
 
-        if (openerProblem) {
+        if (inlineOnPhone) {
+          const inline = await toolRoot.evaluate((node) => ({
+            controls: [...node.querySelectorAll('button, input, select, textarea, math-field, [role="button"], svg[tabindex]')].filter((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }).length,
+            sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            reserved: [...node.querySelectorAll('.mathmaster-work-view-surface[data-enlarged="false"]')].map((surface) => getComputedStyle(surface).getPropertyValue('--mm-work-view-opener-space').trim()).filter((space) => space && space !== '0px'),
+          }));
+          if (!inline.controls) problems.push('with no Work View on a phone, the work has no control on the page');
+          if (inline.sideways > 1) problems.push(`with no Work View on a phone, the page scrolls ${inline.sideways}px sideways`);
+          if (inline.reserved.length) problems.push(`room is still kept clear for an opener that is not drawn: ${inline.reserved.join(', ')}`);
+          await page.screenshot({ path: path.join(familyDir, 'phone-inline.png') });
+        } else if (openerProblem) {
           problems.push(openerProblem);
           await page.screenshot({ path: path.join(familyDir, 'opener-blocked.png') });
         } else {

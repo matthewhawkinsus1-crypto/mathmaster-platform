@@ -1,4 +1,4 @@
-// ON A PHONE, WORK VIEW'S HELP HOLDS THE STEPS, THE HINTS AND "ASK MY TEACHER";
+// ON A NARROW SCREEN, WORK VIEW'S HELP HOLDS THE STEPS, THE HINTS AND "ASK MY TEACHER";
 // ON A DOL IT HOLDS NO HINT AND NO METHOD.
 //
 //   npx vite --host 127.0.0.1 --port 5199 --strictPort &
@@ -15,7 +15,7 @@
 // item measures — and Transformations Lab kept its mapping rule open beside
 // the graph.
 //
-// Checks, in the real QuestionEngine at 390x844 (tests/browser/workViewHelpReach.html):
+// Checks, in the real QuestionEngine at 640x900 (tests/browser/workViewHelpReach.html):
 //   matrix practice   Help = the steps, then "Show a hint" (which opens a
 //                     hint), then "✋ Ask my teacher" (which raises the hand)
 //   matrix DOL        the card offers no steps; Help = "Ask my teacher" and
@@ -53,7 +53,10 @@ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 const launch = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(launch);
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+// A SMALL TABLET, NOT A PHONE (2026-12-02). A phone no longer draws "Open Work View" on a question (the work
+// already has the screen there), so the narrowest screen a student can open Work View on is just past phone
+// width. Everything this file checks about Work View's Help holds there as it did at 390x844.
+const context = await browser.newContext({ viewport: { width: 640, height: 900 }, isMobile: true, hasTouch: true });
 
 const failures = [];
 const check = (ok, label, detail = '') => {

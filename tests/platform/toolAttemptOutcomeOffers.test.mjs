@@ -158,11 +158,11 @@ test('after a miss, the box and the tool offer the worked sibling beside the hin
   // "Your last try" keeps both offers while the student edits.
   const previous = region(engine, '{!feedback && previousMiss && !locked && showOutcomeFeedback && (', '</div>\n      )}', 'your last try');
   assert.match(previous, /\{similarOffered \? <button type="button" data-similar-offer="" onClick=\{\(\) => openSimilarExample\('results'\)\}/);
-  // The example lives in the Hint panel, so opening it opens the panel, and
-  // it is recorded as a worked example.
-  const opener = region(engine, 'const openSimilarExample = (place) => {', '};', 'opening the example');
+  // The example plays in a pop-up of its own (ExampleDialog.jsx): the offer
+  // opens it, and it is recorded as a worked example.
+  const opener = region(engine, 'const openSimilarExample = () => {', '};', 'opening the example');
   assert.match(opener, /setWorkedExampleUsed\(true\);/);
-  assert.match(opener, /setHintPanelOpen\(true\);/);
+  assert.match(opener, /setSimilarOpen\(true\);/);
 
   await withToolShell(({ AttemptOutcomeWords }) => {
     const render = (outcome) => renderToStaticMarkup(React.createElement(AttemptOutcomeWords, { outcome, toolWords: COACHING, detail: outcome.detail }));

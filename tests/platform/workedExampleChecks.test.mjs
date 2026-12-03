@@ -512,6 +512,7 @@ const withModules = async (run) => {
       SupportedTextActions: (await server.ssrLoadModule('/src/platform/supports/SupportedText.jsx')).SupportedTextActions,
       Player: player.default,
       SpotTheMistake: player.SpotTheMistake,
+      WhyThisStep: player.WhyThisStep,
     });
   } finally {
     await server.close();
@@ -520,19 +521,22 @@ const withModules = async (run) => {
 
 test('the player asks Why this step? on Classwork with buttons and Skip, and draws Spot the mistake with a polite answer', async () => {
   const example = classworkReplay();
-  await withModules(({ Player, SpotTheMistake, MathText, SupportedTextActions }) => {
+  await withModules(({ Player, SpotTheMistake, WhyThisStep, MathText, SupportedTextActions }) => {
     const render = (props) => renderToStaticMarkup(React.createElement(Player, { example, MathText, SupportedTextActions, ...props }));
-    // Classwork: the problem slide names the first move and asks for its reason, outside the slide's live region.
-    const asking = render({ whyThisStep: true, readAloud: { language: 'en' } });
-    assert.match(asking, /data-example-slide-kind="problem"/);
+    // Classwork: the example's first screen is the problem alone (2026-12-02). The question for the first move is
+    // what Next shows, on a screen of its own (below), so nothing of it is on the problem slide.
+    const opening = render({ whyThisStep: true, readAloud: { language: 'en' } });
+    assert.match(opening, /data-example-slide-kind="problem"/);
+    assert.doesNotMatch(opening, /data-why-this-step|data-why-choice/);
+    assert.equal((opening.match(/aria-label="Read the worked example, the problem aloud"/g) || []).length, 1);
+    // The question itself: the move named, three choices, Skip, and an answer region that is there before a choice.
+    const check = whyThisStepFor(exampleSlides(example));
+    const asking = renderToStaticMarkup(React.createElement(WhyThisStep, { MathText, check, answer: null, onChoose: () => {}, onSkip: () => {} }));
     assert.match(asking, /<fieldset data-why-this-step=""[^>]*><legend[^>]*>Why this step\? Pick the reason before it plays\.<\/legend>/);
     assert.equal((asking.match(/data-why-choice="/g) || []).length, 3);
     assert.match(asking, /<button type="button" data-why-skip=""[^>]*>Skip<\/button>/);
     assert.match(asking, /data-why-next-step=""/);
     assert.match(asking, /<p role="status" aria-live="polite" data-why-feedback=""[^>]*><\/p>/, 'the answer region is there, empty, before a choice');
-    assert.doesNotMatch(asking.slice(asking.indexOf('data-example-slide=""'), asking.indexOf('data-why-this-step')), /data-why-choice/, 'not inside the slide');
-    // One Read aloud for the slide, and its text holds the question.
-    assert.equal((asking.match(/aria-label="Read the worked example, the problem aloud"/g) || []).length, 1);
     // Practice (whyThisStep false), or an example with no whys: nothing asked.
     assert.doesNotMatch(render({ whyThisStep: false }), /data-why-this-step/);
     assert.doesNotMatch(render({ whyThisStep: true, example: { source: 'family', prompt: 'Write 10/15 in lowest terms.', steps: ['5 divides 10 and 15.', '10 ÷ 5 = 2.'], answer: '2/3' } }), /data-why-this-step/);
@@ -559,8 +563,13 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
   const player = executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'));
   assert.match(player, /const spotShown = Boolean\(spotTheMistake\) && slide\.last && example\?\.faded !== true;/);
   assert.match(player, /const whyCheck = useMemo\(\(\) => \(whyThisStep === true \? whyThisStepFor\(slides\) : null\), \[whyThisStep, slides\]\);/);
-  const next = region(player, 'const next = () => {', '};', 'Next');
-  assert.match(next, /if \(whyPending\) settleWhy\(\{ skipped: true \}\);/);
+  // Next from the slide before the step shows the question on a screen of its own; Next past it skips it; Back
+  // from it is the slide it was asked from. The slide's live region stays in the page under it, hidden.
+  const next = region(player, 'const next = () => {', '\n  };', 'Next');
+  assert.match(next, /if \(whyPending && !whyScreen\) \{ setDirection\('next'\); setWhyOpenAt\(at\); return; \}\s*(?:\/\/[^\n]*\s*)?if \(whyPending\) settleWhy\(\{ skipped: true \}\);/);
+  assert.match(region(player, 'const back = () => {', '\n  };', 'Back'), /if \(whyScreen\) \{ setDirection\('back'\); setWhyOpenAt\(null\); return; \}/);
+  assert.match(player, /const whyScreen = whyHere && whyOpenAt === at && \(whyPending \|\| Boolean\(whyAnswer\?\.choice\)\);/);
+  assert.match(player, /data-example-slide=""\s*hidden=\{whyScreen \? true : undefined\}/);
   const answer = region(player, 'const answerWhy = (answer) => {', '};', 'a choice or Skip');
   assert.match(answer, /nextRef\.current\?\.focus\(\);/, 'the choices go, so focus goes to Next');
   // Once per example.
@@ -594,14 +603,15 @@ test('QuestionEngine builds Spot the mistake only where the rule offers it, and 
   const built = region(engine, 'const spotTheMistake = useMemo(', ');', 'Spot the mistake');
   assert.match(built, /\(\) => \(exampleRule\.spotTheMistake && similarExample \? spotTheMistakeFor\(processedQuestion, \{ seed: Number\(record\.variantIndex\) \|\| 0, assignmentQuestions: lessonQuestions \}\) : null\)/);
   assert.match(built, /\[exampleRule\.spotTheMistake, similarExample, processedQuestion, record\.variantIndex, lessonQuestions\]/);
-  const panel = region(engine, 'const hintPanel = helpControlAvailable ? (', ') : null;', 'the hint panel');
+  // The example plays in a pop-up of its own (ExampleDialog.jsx, 2026-12-02): the engine hands the checks to it.
+  const panel = region(engine, '<ExampleDialog', '/>', 'the example pop-up');
   assert.match(panel, /whyThisStep=\{exampleRule\.whyThisStep\}/);
   assert.match(panel, /spotTheMistake=\{shownExample\?\.faded === true \? null : spotTheMistake\}/, 'a faded example hands over without one');
   assert.match(panel, /onSpotTheMistake=\{\(\) => setSpotTheMistakeUsed\(true\)\}/);
   assert.match(region(engine, 'const attemptSupportUsage = () => attemptSupportUsageFrom({', '});', 'what an attempt records'), /spotTheMistakeUsed,/);
   assert.match(engine, /rememberSupportUse\(draftKey, \{[^}]*spotTheMistakeUsed[^}]*\}\);/);
-  // The panel hands both to the player, and builds neither itself.
-  const hintPanel = executableSource(read('src/platform/supports/hints/HintPanel.jsx'));
+  // The pop-up hands both to the player, and builds neither itself.
+  const hintPanel = executableSource(read('src/platform/supports/workedExample/ExampleDialog.jsx'));
   const opened = region(hintPanel, '<WorkedExamplePlayer', '/>', 'the player');
   for (const prop of [/whyThisStep=\{whyThisStep\}/, /spotTheMistake=\{spotTheMistake\}/, /onSpotTheMistake=\{onSpotTheMistake\}/]) assert.match(opened, prop);
   assert.doesNotMatch(hintPanel, /spotTheMistakeFor|whyThisStepFor/);

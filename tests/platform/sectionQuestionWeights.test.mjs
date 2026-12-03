@@ -192,7 +192,10 @@ test('the Teacher Path Simulator grades a simulated student with the same weight
 });
 
 test('a student is told a weighted question counts in this section\'s grade, not only the assignment\'s', () => {
+  // Said beside the grade and in the question's Notes since 2026-12-02 (it was a chip above the work); the
+  // sentence names the section's grade first in both places.
   const engine = componentSource('src/QuestionEngine.jsx');
-  const note = region(engine, '{questionGradeWeight !== 1 && (', '</div>', 'student weight note');
-  assert.match(note, /times a standard-weight question in this section&apos;s grade and in the assignment grade/);
+  assert.match(engine, /const gradeWeightSentence = \(weight\) => `This question counts \$\{weight\} times a standard-weight question in this section's grade and in the assignment grade\.`;/);
+  const workspace = componentSource('src/app/student/assignmentWorkspaceView.jsx');
+  assert.match(region(workspace, 'const questionWeightLine = currentQuestionWeight !== 1', ';', 'the assignment\'s weight line'), /times a standard-weight question in this section's grade and in the assignment grade\./);
 });

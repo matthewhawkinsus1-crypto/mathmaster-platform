@@ -1924,6 +1924,18 @@
   padding: 4px 2px 2px;
 }
 
+.mathmaster-assignment-status-close {
+  justify-self: end;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--mm-border-strong);
+  border-radius: 999px;
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .mathmaster-assignment-status-line {
   display: grid;
   gap: 4px;
@@ -2035,13 +2047,18 @@
     line-height: 1.1;
   }
 
-  /* A status takes its own row; "More" stays in the row. */
-  .mathmaster-assignment-screen .mathmaster-assignment-status-chip:not(.is-more) {
+  /* A status that needs the student now (a live challenge, an open Exit
+     Ticket or Warm-Up) takes its own row. "More", and a state that only
+     describes the work ("Late", "Closed"), stay in the row: a chip on a row
+     of its own above every question was a banner by another name. */
+  .mathmaster-assignment-screen .mathmaster-assignment-status-chip:not(.is-more):not(.is-late):not(.is-practice) {
     order: 10;
     flex: 1 1 100%;
   }
 
-  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more {
+  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more,
+  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-late,
+  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-practice {
     flex: 0 0 auto;
     padding: 4px 10px;
   }

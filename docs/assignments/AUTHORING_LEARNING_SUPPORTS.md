@@ -241,7 +241,8 @@ and difference of cubes). It is pinned beside the questions.
 
 **What the card shows is MathMaster's own.** A card names only its skill: the
 platform supplies the card for it (its title, each formula, and its parts
-named, in English and Spanish), pins it above the work, and reads it aloud and
+named, in English and Spanish), keeps it in the student's Notes (the work
+bar's Notes button; it is no longer drawn in the page), and reads it aloud and
 translates it for the students entitled to that. The built-in cards:
 
 | `skill` | The card |

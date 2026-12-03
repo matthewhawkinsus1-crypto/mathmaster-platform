@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   EXAMPLE_FADED_OPENED_TEXT,
   EXAMPLE_OPENED_BY_ITSELF_TEXT,
@@ -42,10 +42,10 @@ import {
  * ACCESSIBILITY. The slide is a polite live region read whole, so a screen
  * reader hears each move and its why as it arrives. Back stays in the page on
  * the first slide (aria-disabled), and Next becomes "Your turn" in place, so
- * focus never falls off a button that went away. Nothing animates: a slide
- * replaces the last. The step, its why and the place in the example are
- * words, never colour alone; borders carry every edge, so forced colours draw
- * them. The row of buttons wraps, for a phone and for 200% text. Read aloud
+ * focus never falls off a button that went away. The step, its why and the
+ * place in the example are words, never colour alone; borders carry every
+ * edge, so forced colours draw them. The row of buttons wraps, for a phone
+ * and for 200% text. Read aloud
  * and Translate take the slide through the pipeline Solution Review uses
  * (SupportedTextActions).
  *
@@ -57,7 +57,8 @@ import {
  * its first moves and ends on "Your turn" with the rest left to the student.
  *
  * WHY THIS STEP? AND SPOT THE MISTAKE (WE-F). On Classwork (`whyThisStep`)
- * the slide before one step names that step's move and asks for its reason:
+ * Next from the slide before one step shows a screen of its own that names
+ * that step's move and asks for its reason:
  * three choices, all of them the example's own whys, and Skip. A choice is
  * answered in a polite region and the choices go (focus goes to Next); Skip
  * and Next go on without one; the step then plays with its reason, as every
@@ -71,7 +72,18 @@ import {
  * touches a score. Both read aloud and translate like the slide, and every
  * choice is a button of 44px or more with an edge of its own.
  *
- * Loaded on demand (HintPanel.jsx): nothing here is in a page that shows no
+ * IT PLAYS IN A POP-UP, WITH COLOUR AND MOVEMENT (owner decision,
+ * 2026-12-02; ExampleDialog.jsx, SupportSheet.css). One step fills the sheet:
+ * a row of dots shows the place, the step's name is a coloured chip (the
+ * problem, a step, the answer), the mathematics is large, the why sits in a
+ * callout of its own, and each step slides in from the side it came from.
+ * The movement is decoration: with "reduce motion" asked for a step simply
+ * appears, and the live region that announces it never moves or remounts
+ * (only what is inside it is redrawn). The classes are styled in
+ * SupportSheet.css, which the question's own chunk carries, so this chunk
+ * still brings no stylesheet.
+ *
+ * Loaded on demand (ExampleDialog.jsx): nothing here is in a page that shows no
  * example. This chunk imports only React and its own slides (exampleSlides.js)
  * and shares no module with the question's chunk, so opening an example adds
  * nothing to what a page loads first (scripts/check-first-load-budget.mjs).
@@ -87,7 +99,8 @@ const button = {
   fontWeight: 800,
   cursor: 'pointer',
 };
-const primaryButton = { ...button, border: '2px solid var(--mm-primary-text)' };
+// The way forward is the one filled button on the sheet.
+const primaryButton = { ...button, border: '2px solid var(--mm-primary-text)', background: 'var(--mm-primary-text)', color: 'var(--mm-on-primary)' };
 const muted = { margin: 0, color: 'var(--mm-text-muted)' };
 
 // A choice is a sentence: a full-width button that wraps, with an edge of its
@@ -204,7 +217,8 @@ export function SpotTheMistake({ MathText, SupportedTextActions, spot, chosen, o
   );
 }
 
-const boardLine = { display: 'grid', gap: 2, minWidth: 0 };
+// One column that may be narrower than its mathematics: the line's maths then scrolls inside the line (BoardMath).
+const boardLine = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2, minWidth: 0 };
 const boardName = { margin: 0, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' };
 const boardMath = { margin: 0, fontWeight: 700, lineHeight: 1.6, overflowWrap: 'anywhere' };
 
@@ -314,6 +328,47 @@ function SyntheticTable({ MathText, table }) {
   );
 }
 
+/*
+ * A LINE OF THE BOARD'S MATHEMATICS, WHOLE AT ANY TEXT SIZE. A formula does
+ * not wrap; in the pop-up at 200% text a long line ("x + 1 − (x + 1) = …") ran
+ * past the slide's edge and was cut off there. It scrolls inside its own line
+ * instead. While it is wider than its line, and only then, the line is a Tab
+ * stop and a region named for what it is, so a keyboard can bring the rest
+ * into view and a screen reader says why it stops there (the matrices' rule,
+ * components/common/matrixScrollRegion.js); a line that fits adds no stop.
+ */
+function BoardMath({ MathText, latex, name }) {
+  const ref = useRef(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const line = ref.current;
+    if (!line) return undefined;
+    const measure = () => setWide(line.scrollWidth - line.clientWidth > 1);
+    measure();
+    // The mathematics is drawn a moment after the line is, and may be redrawn (its own element replaces the text
+    // first put there): measured again whenever the line changes size or what is inside it changes.
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    resized?.observe(line);
+    // Every element inside is watched too: the wrapper is inline (no box of its own to resize), the formula in it is not.
+    for (const inside of line.querySelectorAll('*')) resized?.observe(inside);
+    const redrawn = typeof MutationObserver === 'function' ? new MutationObserver(measure) : null;
+    redrawn?.observe(line, { childList: true, subtree: true, attributes: true });
+    // And again once the formula has had time to draw, for one put there after this ran or a browser that reports neither.
+    const later = [setTimeout(measure, 120), setTimeout(measure, 600), setTimeout(measure, 1500)];
+    return () => { resized?.disconnect(); redrawn?.disconnect(); later.forEach(clearTimeout); };
+  }, [latex]);
+  return (
+    <div
+      ref={ref}
+      data-example-board-math=""
+      {...(wide ? { role: 'region', tabIndex: 0, 'aria-label': `${name}, scrolls sideways` } : {})}
+      style={{ ...boardMath, minWidth: 0, maxWidth: '100%', overflowX: 'auto', overflowY: 'hidden' }}
+    >
+      <MathText>{asMath(latex)}</MathText>
+    </div>
+  );
+}
+
 function ReplayBoard({ MathText, board }) {
   const check = board.kind === 'check';
   // A board that names its own lines (the radical replay) is drawn as given.
@@ -333,10 +388,12 @@ function ReplayBoard({ MathText, board }) {
           <li
             key={line.id}
             data-example-board-line={line.id}
-            style={{ ...boardLine, padding: '6px 10px', borderLeft: (Array.isArray(board.lines) ? line.result === true : line.id === 'after') ? '3px solid var(--mm-primary-border)' : '3px dashed var(--mm-primary-border)' }}
+            className="mm-example-board-line"
+            data-line-result={(Array.isArray(board.lines) ? line.result === true : line.id === 'after') ? 'true' : undefined}
+            style={{ ...boardLine, padding: '6px 10px', borderLeft: (Array.isArray(board.lines) ? line.result === true : line.id === 'after') ? '4px solid var(--mm-primary)' : '3px dashed var(--mm-primary-border)' }}
           >
             <p style={boardName}>{line.name}</p>
-            <p style={boardMath}><MathText>{asMath(line.latex)}</MathText></p>
+            <BoardMath MathText={MathText} latex={line.latex} name={line.name} />
           </li>
         ))}
       </ol>
@@ -367,11 +424,24 @@ export default function WorkedExamplePlayer({
   const [shownHow, setShownHow] = useState(false);
   const slides = useMemo(() => exampleSlides(example, { shownHow }), [example, shownHow]);
   const [position, setPosition] = useState(0);
+  // Which way the last press went: the step slides in from that side.
+  const [direction, setDirection] = useState('next');
   // Why this step? The question for this example's slides, and how it was answered.
   const whyCheck = useMemo(() => (whyThisStep === true ? whyThisStepFor(slides) : null), [whyThisStep, slides]);
   const [whyAnswer, setWhyAnswer] = useState(() => whyAnswers.get(exampleKey(example)) || null);
+  const [whyOpenAt, setWhyOpenAt] = useState(null);
   const [spotChosen, setSpotChosen] = useState(null);
   const nextRef = useRef(null);
+  // The pop-up opens before this chunk is here, so its focus first lands on
+  // the sheet's own close button. Once the player is drawn, the way forward
+  // takes it: Enter or Space plays the example. Only from there, never from
+  // somewhere the student has since put focus.
+  useEffect(() => {
+    const next = nextRef.current;
+    const sheet = next?.closest?.('[data-support-sheet]');
+    const active = sheet?.ownerDocument?.activeElement;
+    if (sheet && (active === sheet || active?.hasAttribute?.('data-support-sheet-close'))) next.focus({ preventScroll: true });
+  }, []);
   if (!slides.length) return null;
   const at = exampleSlideAt(slides, position);
   const slide = slides[at];
@@ -380,7 +450,13 @@ export default function WorkedExamplePlayer({
   // Next; a choice stays to say whether it was the reason.
   const whyHere = Boolean(whyCheck) && at === whyCheck.askAt;
   const whyPending = whyHere && !whyAnswer && !whyAnswers.has(exampleKey(example));
-  const whyShown = whyPending || (whyHere && Boolean(whyAnswer?.choice));
+  // A SCREEN OF ITS OWN (2026-12-02). The question used to sit under the
+  // problem on the example's first screen: the problem, a note, three choices
+  // and Skip at once. It is now what Next from that slide shows, alone, before
+  // the step plays; Back returns to the slide. Coming back to the slide later
+  // shows how it was answered under it, as before.
+  const whyScreen = whyHere && whyOpenAt === at && (whyPending || Boolean(whyAnswer?.choice));
+  const whyShown = whyScreen || (whyHere && Boolean(whyAnswer?.choice));
   const whyFeedback = whyHere && whyAnswer?.choice ? (whyAnswer.choice.right ? WHY_THIS_STEP_RIGHT : WHY_THIS_STEP_OTHER) : '';
   const settleWhy = (answer) => {
     if (example) whyAnswers.set(exampleKey(example), answer);
@@ -389,6 +465,8 @@ export default function WorkedExamplePlayer({
   // A choice, or Skip: the choices go, so focus goes to Next.
   const answerWhy = (answer) => {
     settleWhy(answer);
+    // Skipped: straight on to the step. Answered: what was right is said here, and Next plays the step.
+    if (answer?.skipped) { setWhyOpenAt(null); setDirection('next'); setPosition(at + 1); }
     nextRef.current?.focus();
   };
   const spotShown = Boolean(spotTheMistake) && slide.last && example?.faded !== true;
@@ -397,18 +475,27 @@ export default function WorkedExamplePlayer({
     onSpotTheMistake?.();
   };
   // Read aloud and Translate take the question with the slide it is on.
-  const readingText = [slideReadingText(slide), whyPending ? whyThisStepReadingText(whyCheck) : '', whyFeedback].filter(Boolean).join(' ');
-  const translationText = [slideTranslationText(slide), whyPending ? whyThisStepTranslationText(whyCheck) : '', whyFeedback].filter(Boolean).join('\n');
-  const back = () => { if (!first) setPosition(at - 1); };
+  const whyAsking = whyScreen && whyPending;
+  const readingText = [whyScreen ? '' : slideReadingText(slide), whyAsking ? whyThisStepReadingText(whyCheck) : '', whyFeedback].filter(Boolean).join(' ');
+  const translationText = [whyScreen ? '' : slideTranslationText(slide), whyAsking ? whyThisStepTranslationText(whyCheck) : '', whyFeedback].filter(Boolean).join('\n');
+  const back = () => {
+    // From the question's own screen, Back is the slide it was asked from.
+    if (whyScreen) { setDirection('back'); setWhyOpenAt(null); return; }
+    if (!first) { setDirection('back'); setPosition(at - 1); }
+  };
   const showHow = () => {
+    setDirection('next');
     setPosition(shownHowSlideIndex(example, slide.subSkill?.skill));
     setShownHow(true);
   };
   const next = () => {
+    // Next from the slide before the step shows the question, on a screen of its own.
+    if (whyPending && !whyScreen) { setDirection('next'); setWhyOpenAt(at); return; }
     // Next past an open "Why this step?" skips it.
     if (whyPending) settleWhy({ skipped: true });
+    setWhyOpenAt(null);
     if (slide.last) onYourTurn?.();
-    else setPosition(at + 1);
+    else { setDirection('next'); setPosition(at + 1); }
   };
   return (
     <div
@@ -421,31 +508,39 @@ export default function WorkedExamplePlayer({
       data-example-slide-kind={slide.kind}
       data-example-format={example?.format || ''}
       data-example-faded={example?.faded === true ? '' : undefined}
-      style={{ display: 'grid', gap: 10, minWidth: 0 }}
+      className="mm-example-player"
     >
+      {/* The place in the example, as a row of dots: decoration beside "2 of 5" in words below. */}
+      <ol className="mm-example-dots" data-example-dots="" aria-hidden="true">
+        {slides.map((_, index) => <li key={index} data-dot={index === at ? 'here' : index < at ? 'done' : 'ahead'} />)}
+      </ol>
       {openedByItself ? (
         <p data-example-opened-by-itself="" style={{ ...muted, fontWeight: 700 }}>
           {example?.faded === true ? EXAMPLE_FADED_OPENED_TEXT : EXAMPLE_OPENED_BY_ITSELF_TEXT}
         </p>
       ) : null}
       {/* The problem stays in sight while its steps play. */}
-      {slide.kind !== EXAMPLE_SLIDE.PROBLEM ? (
+      {slide.kind !== EXAMPLE_SLIDE.PROBLEM || whyScreen ? (
         <p data-example-problem="" style={{ ...muted, overflowWrap: 'anywhere' }}><MathText>{example.prompt}</MathText></p>
       ) : null}
       <div
         aria-live="polite"
         aria-atomic="true"
         data-example-slide=""
-        style={{ display: 'grid', gap: 6, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', minWidth: 0, overflowWrap: 'anywhere' }}
+        // Kept in the page while the question has the screen (a live region that leaves is not read when it returns).
+        hidden={whyScreen ? true : undefined}
+        style={{ padding: '14px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0, overflowWrap: 'anywhere', overflowX: 'hidden' }}
       >
-        <p data-example-slide-label="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>{slide.label}</p>
+        {/* Redrawn with each step, so it slides in; the live region around it stays. */}
+        <div key={at} className="mm-example-step" data-step-direction={direction}>
+        <p data-example-slide-label="" className="mm-example-chip" data-chip={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : slide.kind === EXAMPLE_SLIDE.STEP ? 'step' : 'problem'}>{slide.label}</p>
         {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : (
-          <p data-example-show="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55 }}>
+          <p data-example-show="" className="mm-example-show" data-show={slide.kind === EXAMPLE_SLIDE.ANSWER ? 'answer' : undefined}>
             {slide.kind === EXAMPLE_SLIDE.ANSWER ? 'Answer: ' : null}<MathText>{slide.show}</MathText>
           </p>
         )}
         {slide.why ? (
-          <p data-example-why="" style={{ margin: 0, lineHeight: 1.55 }}><strong>Why: </strong><MathText>{slide.why}</MathText></p>
+          <p data-example-why="" className="mm-example-why"><strong>Why: </strong><MathText>{slide.why}</MathText></p>
         ) : null}
         {slide.showHow ? (
           <div>
@@ -454,6 +549,7 @@ export default function WorkedExamplePlayer({
         ) : null}
         {slide.note ? <p data-example-note="" style={muted}>{slide.note}</p> : null}
         {slide.last ? <p data-example-your-turn-note="" style={muted}>{slideTurnText(slide)}</p> : null}
+        </div>
       </div>
       {/* Outside the slide's live region: the slide is announced as ever, and the answer in a region of its own. */}
       {whyShown ? (
@@ -461,7 +557,7 @@ export default function WorkedExamplePlayer({
       ) : null}
       {/* Keyed by slide: a translation shown for one step is not the next step's. */}
       <SupportedTextActions
-        key={`${at}${whyPending ? '-asking' : whyFeedback ? '-answered' : ''}`}
+        key={`${at}${whyAsking ? '-asking' : whyScreen ? '-answered-here' : whyFeedback ? '-answered' : ''}`}
         text={readingText}
         translationText={translationText}
         readAloud={readAloud}
@@ -481,13 +577,13 @@ export default function WorkedExamplePlayer({
           onSupportEvidence={onSupportEvidence}
         />
       ) : null}
-      <div data-example-controls="" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div data-example-controls="" className="mm-example-controls">
         <button
           type="button"
           data-example-back=""
-          aria-disabled={first ? 'true' : undefined}
+          aria-disabled={first && !whyScreen ? 'true' : undefined}
           onClick={back}
-          style={first ? { ...button, opacity: 0.55, cursor: 'not-allowed', border: '1px dashed var(--mm-primary-border)' } : button}
+          style={first && !whyScreen ? { ...button, opacity: 0.55, cursor: 'not-allowed', border: '1px dashed var(--mm-primary-border)' } : button}
         >
           Back
         </button>

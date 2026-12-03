@@ -134,8 +134,14 @@ try {
     await step(`${tag}: and comes back`, () => page.setViewportSize(UPRIGHT));
     await step(`${tag}: the navigator at 200%`, foldAndOpen);
     await step(`${tag}: 100% text`, () => textSize(1));
+    // A phone held upright has no Open Work View button (2026-12-02): it is
+    // opened with the phone on its side and turned back, where it stays open.
     await step(`${tag}: Work View opens`, async () => {
+      await page.setViewportSize(SIDEWAYS);
+      await settle(700);
       await page.locator('.mathmaster-work-view-opener:visible').first().click();
+      await settle(700);
+      await page.setViewportSize(UPRIGHT);
       await settle(700);
       if (await page.locator('.mathmaster-work-view-actions').count()) steps.workView += 1;
     });

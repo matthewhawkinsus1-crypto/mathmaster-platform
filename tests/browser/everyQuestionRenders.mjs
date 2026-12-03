@@ -268,7 +268,7 @@ const browser = await chromium.launch(launch);
 const findings = [];
 const seen = new Set();
 const consoleNotes = new Map();
-const counts = { hints: 0, workViews: 0, everyPart: 0 };
+const counts = { hints: 0, workViews: 0, everyPart: 0, examplesSkipped: 0 };
 // Questions with no prompt element on screen, whose tool still says enough not
 // to be blank: listed beside the findings so a person can look at them.
 const noPrompt = new Set();
@@ -367,6 +367,17 @@ const showQuestion = async (page, item, { everyPart = false } = {}) => {
     return failed || (workspace && !busy && !loading);
   }, null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(150);
+  // THE EXAMPLE THAT OPENS BY ITSELF (2026-12-02). On Classwork, before the
+  // first question on a new skill, the worked example opens in a pop-up over
+  // the question, as a modal. This driver is about the question under it, so
+  // it presses "Skip to my question" as a student who wants their question
+  // does. tests/browser/workedExamplePlayer.mjs drives the pop-up itself.
+  const skip = page.locator('[data-example-dialog] [data-support-sheet-close]', { hasText: /Skip to my question/ }).first();
+  if (await skip.count()) {
+    await skip.click();
+    await page.locator('[data-example-dialog]').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
+    counts.examplesSkipped += 1;
+  }
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 };
 
@@ -619,6 +630,7 @@ const summary = {
   hintsShown: counts.hints,
   workViewsOpened: counts.workViews,
   everyPartViews: counts.everyPart,
+  examplesSkipped: counts.examplesSkipped,
   roles: roleCounts,
   findings: findings.length,
   questionsWithFindings,
