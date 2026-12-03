@@ -57,7 +57,35 @@ export async function teamsPage(action, args = {}) {
       const onGradebook = !!document.querySelector('#tabletopRight1 table') && !!norm(document.querySelector('#selectedSectiontxt')?.value);
       const gridHost = document.getElementById('grid');
       const onAssignments = /GradebookSectionAssignmentsAction|TeacherGradebookAssignment/.test(path) && !!gridHost?.grid;
-      const busy = () => visible(document.querySelector('.blockUI, .blockOverlay')) || document.readyState !== 'complete';
+      // TEAMS posts every grid edit to its server (JSON-RPC) and redraws the
+      // row from the reply. On the afternoon of 2026-12-03 a reply took 1-2 s
+      // (0.1 s that morning), and a chosen Category showed about 5 s after the
+      // click, with no overlay on the page meanwhile. So TEAMS also counts as
+      // busy while one of its JSON-RPC requests is out. One out for more than
+      // a minute is not an edit's and is not waited on.
+      const rpc = (() => {
+        if (!globalThis.__mathmasterRpc && typeof XMLHttpRequest === 'function') {
+          const state = { out: 0, since: 0 };
+          const { open, send } = XMLHttpRequest.prototype;
+          XMLHttpRequest.prototype.open = function openTracked(method, url, ...rest) {
+            this.__mathmasterRpc = /JSON-RPC/i.test(String(url));
+            return open.call(this, method, url, ...rest);
+          };
+          XMLHttpRequest.prototype.send = function sendTracked(...rest) {
+            if (this.__mathmasterRpc) {
+              state.out += 1;
+              state.since = Date.now();
+              let done = false;
+              this.addEventListener('loadend', () => { if (!done) { done = true; state.out = Math.max(0, state.out - 1); } });
+            }
+            return send.apply(this, rest);
+          };
+          globalThis.__mathmasterRpc = state;
+        }
+        return globalThis.__mathmasterRpc || { out: 0, since: 0 };
+      })();
+      const busy = () => visible(document.querySelector('.blockUI, .blockOverlay')) || document.readyState !== 'complete'
+        || (rpc.out > 0 && Date.now() - rpc.since < 60000);
       const sectionRefOf = (selected) => (/^\s*([A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9]+)\b/.exec(norm(selected)) || [])[1] || '';
 
       const where = () => {
@@ -141,8 +169,19 @@ export async function teamsPage(action, args = {}) {
       const cellText = (rowId, colIndex) => norm(String(liveGrid().cells(rowId, colIndex).getValue()).replace(/<[^>]*>/g, ''));
       const settle = async () => {
         await sleep(300);
-        for (let i = 0; i < 40 && busy(); i += 1) await sleep(250);
+        for (let i = 0; i < 80 && busy(); i += 1) await sleep(250);
         await sleep(300);
+      };
+      // A value put in a cell is looked for until TEAMS shows it, for up to
+      // 20 s: TEAMS shows a chosen value only once its server has answered.
+      const shows = async (rowId, colIndex, value) => {
+        const wanted = norm(value);
+        for (let i = 0; i < 80; i += 1) {
+          if (!liveGrid().rowsAr[rowId]) throw new Error('The TEAMS assignment row is gone.');
+          if (cellText(rowId, colIndex) === wanted) return true;
+          await sleep(250);
+        }
+        return cellText(rowId, colIndex) === wanted;
       };
       const openEditor = async (rowId, colIndex) => {
         const td = cellOf(rowId, colIndex);
@@ -166,7 +205,7 @@ export async function teamsPage(action, args = {}) {
         // editor, so it is not used.
         liveGrid().editStop();
         await settle();
-        if (cellText(rowId, colIndex) !== norm(value)) throw new Error(`TEAMS did not take ${norm(value)} for ${liveGrid().getColumnId(colIndex)}.`);
+        if (!(await shows(rowId, colIndex, value))) throw new Error(`TEAMS did not take ${norm(value)} for ${liveGrid().getColumnId(colIndex)}.`);
       };
       const chooseCell = async (rowId, colIndex, value) => {
         await openEditor(rowId, colIndex);
@@ -175,7 +214,7 @@ export async function teamsPage(action, args = {}) {
         const item = one([...list.querySelectorAll('*')].filter((el) => visible(el) && !el.children.length && norm(el.textContent) === norm(value)), `"${norm(value)}" choice`);
         click(item);
         await settle();
-        if (cellText(rowId, colIndex) !== norm(value)) throw new Error(`TEAMS did not take ${norm(value)} for ${liveGrid().getColumnId(colIndex)}.`);
+        if (!(await shows(rowId, colIndex, value))) throw new Error(`TEAMS did not take ${norm(value)} for ${liveGrid().getColumnId(colIndex)}.`);
       };
       // HAS THE ASSIGNMENTS GRID FINISHED LOADING? The grid object exists
       // before its rows arrive: on 2026-11-29 a section's 20 rows came 4-8 s

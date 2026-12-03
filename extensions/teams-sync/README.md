@@ -200,6 +200,25 @@ fix renames an assignment there, as it did live. Not checked on live TEAMS:
 whether a blank row left behind by a stopped Add needs clearing by hand, and
 whether TEAMS ever shows more than one unsaved row.
 
+## Waiting for a slow TEAMS (0.5.4)
+
+On the afternoon of 2026-12-03 TEAMS answered each grid edit in 1-2 s
+instead of 0.1 s, and showed a chosen Category about 5 s after the click.
+The extension looked once, about half a second after choosing, found the
+cell still empty, and stopped every new assignment with "TEAMS did not take
+Daily for rfdDistGbacNm". TEAMS had taken it. From 0.5.4:
+
+- TEAMS counts as busy while one of its own JSON-RPC requests (the grid's
+  edits) is out, as well as while its overlay shows. A request out for more
+  than a minute is not waited on.
+- A value put in a cell is looked for until TEAMS shows it, for up to 20 s,
+  before the sync says TEAMS did not take it.
+
+Nothing a stopped attempt did was saved: TEAMS keeps a new row only once it
+has a name, and the stopped attempts had none. Checked on the fake TEAMS
+pages with every edit answered 5 s late; the code before the fix stops there
+with the same message as live.
+
 ## Known limits
 
 - One marking period per sync: the one TEAMS opens (the current one). The

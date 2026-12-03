@@ -100,6 +100,9 @@ From 1.1.3, adding an assignment never writes into another one, as TEAMS
 Sync 0.5.3 (`extensions/teams-sync/README.md`, "Adding an assignment never
 writes into another").
 
+From 1.1.4, it waits for a slow TEAMS to show each value it was given, as
+TEAMS Sync 0.5.4 ("Waiting for a slow TEAMS").
+
 ## TEAMS attendance
 
 As TEAMS Sync 0.5.1 (`extensions/teams-sync/README.md`, "Attendance"): the same

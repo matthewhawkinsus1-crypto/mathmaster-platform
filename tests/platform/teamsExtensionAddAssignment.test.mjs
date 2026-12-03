@@ -175,3 +175,25 @@ test('a renamed assignment can never pass silently: the adapter names it and sto
     assert.match(await adapterFor().createColumn(TEAMS_FAKE_SECTION, { spec: { teamsFields: fieldsOf('Lesson 5 - Warm-Up') } }), /^\d+$/);
   });
 });
+
+test('a slow TEAMS: each value shows 5 s after it is put in, and the new assignment is still made right', async () => {
+  // Seen live on 2026-12-03 afternoon: TEAMS took "Daily" but showed it about
+  // 5 s after the click, and the sync stopped with "TEAMS did not take Daily".
+  await withFake({ assignments: EXISTING, editReplyMs: 5000 }, async (world) => {
+    await run('openAssignments');
+    assert.deepEqual((await untilDone('addAssignment', { fields: fieldsOf('Lesson 5 - Warm-Up'), knownRows: 3 })).result, { done: true });
+    await run('returnToGradebook');
+    assert.deepEqual(namesOf(world), [...EXISTING.map((entry) => entry.name), 'Lesson 5 - Warm-Up']);
+    const made = world.assignments().at(-1);
+    assert.deepEqual([made.category, made.assignedDate, made.dueDate, made.count], ['Daily', '12-03-2026', '12-04-2026', '0']);
+    assert.deepEqual(world.typed.filter(([nameBefore]) => nameBefore && nameBefore !== 'Lesson 5 - Warm-Up'), [], 'nothing went into another row');
+  });
+});
+
+test('a value TEAMS never shows still stops the step, after 20 s', async () => {
+  await withFake({ assignments: EXISTING, editReplyMs: 25000 }, async (world) => {
+    await run('openAssignments');
+    await assert.rejects(untilDone('addAssignment', { fields: fieldsOf('Lesson 5 - Warm-Up'), knownRows: 3 }), /TEAMS did not take Daily for rfdDistGbacNm/);
+    assert.deepEqual(namesOf(world), EXISTING.map((entry) => entry.name), 'nothing was saved');
+  });
+});
