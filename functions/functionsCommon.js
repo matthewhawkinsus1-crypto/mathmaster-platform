@@ -13,8 +13,9 @@ const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
-const { runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
+const { runtimeIncludedQuestionIndices, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
+const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
 // The reduced-item-count accommodation, loaded once (lazily) by this lib.
 const studentWorkloadIndices = require("./lib/studentWorkloadIndices");
 const authLib = require("./lib/auth");
@@ -356,6 +357,62 @@ function assignmentGradeProgress(
     meaningfulProgress: attempted >= minimumProgressQuestions,
     minimumProgressQuestions,
   };
+}
+
+function calculateAssignmentGrade(
+  assignmentTracker,
+  questionIndices,
+  questions = [],
+  authoritativeOverrides = {},
+) {
+  const indices = Array.isArray(questionIndices) ? questionIndices : [];
+  if (!indices.length) return 0;
+  const weighted = weightedQuestionTotals({
+    tracker: assignmentTracker,
+    questions,
+    indices,
+    creditForRecord: (record, index) => getQuestionCredit(
+      record,
+      authoritativeOverrides?.[String(index)] ?? authoritativeOverrides?.[index] ?? null,
+    ),
+  });
+  return weighted.score ?? 0;
+}
+
+/*
+ * ONE STUDENT'S GRADE ON ONE ASSIGNMENT, FROM THEIR QUESTION RECORDS.
+ *
+ * The server's whole-assignment grade over the student's own required items:
+ * every included question, minus a Practice Pass waiver (`practiceWaived`, the
+ * waived indices) and the items a reduced-item-count accommodation omits, with
+ * the teacher's per-question overrides, a completed Section Recovery and a
+ * Live Challenge Warm-Up result applied (sectionRecoveryGrades). Null when
+ * nothing is required of the student, or when there is no record and no
+ * Recovery or Challenge credit to grade. `gradeData` is the grades document
+ * joined to its stored detail (gradeDetailStore.js hydrateGradeData).
+ *
+ * The retroactive accommodation review (gradingFunctions.js) grades with it,
+ * and its emulator test holds it equal to the browser's canonical grade
+ * (canonicalPresentedAssignmentGrade). Combining two accounts
+ * (accountsFunctions.js combineStudentAccounts) compares each account's grade
+ * with it. A whole-assignment teacher grade replaces this; see
+ * activeAssignmentGradeOverride.
+ */
+async function serverAssignmentTrackerGrade({ assignment, gradeData, practiceWaived = [] }) {
+  const originalTracker = gradeData.gradesByAssignment?.[assignment.id];
+  const omitted = await studentOmittedFor({ assignment, gradeData, assignmentId: assignment.id });
+  const questions = runtimeQuestionsFromAssignment(assignment);
+  const indices = runtimeIncludedQuestionIndices(assignment).filter((index) => !practiceWaived.includes(index) && !omitted.has(index));
+  if (!indices.length) return null;
+  const inputs = await sectionRecoveryGrades.projectRecoveredGradeInputs({
+    assignment, tracker: originalTracker || {}, questions,
+    overrides: gradeData.teacherGradeOverridesByAssignment?.[assignment.id] || {},
+    recoveryForAssignment: gradeData.sectionRecoveryByAssignment?.[assignment.id] || null,
+    challengeCredit: gradeData.warmupChallengeByAssignment?.[assignment.id] || null,
+    gradeProgress: assignmentGradeProgress, omittedIndices: omitted,
+  });
+  if (!originalTracker && !Object.keys(inputs.tracker).length) return null;
+  return calculateAssignmentGrade(inputs.tracker, indices, questions, inputs.overrides);
 }
 
 // ---------------------------------------------------------------------------
@@ -1347,6 +1404,7 @@ module.exports = {
   safeBuildTemplateIssuePlan,
   secureAssignmentMode,
   serializableDate,
+  serverAssignmentTrackerGrade,
   studentDeletionMark,
   studentIdentity,
   studentIdentityRecord,

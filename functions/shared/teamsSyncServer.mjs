@@ -38,7 +38,9 @@ import { buildTeamsMirror } from './teamsSyncMirror.mjs';
 import { buildTeamsGradebookCopies } from './teamsGradebookCopy.mjs';
 export { parseTeamsMirror, serializeTeamsMirror } from './teamsSyncMirror.mjs';
 export { parseTeamsGradebookCopy, serializeTeamsGradebookCopy } from './teamsGradebookCopy.mjs';
-import { canonicalDistrictStudentId, effectiveDistrictStudentId, isValidDistrictStudentId } from './studentDistrictId.mjs';
+import {
+  canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
+} from './studentDistrictId.mjs';
 
 export const TEAMS_SYNC_LIMITS = Object.freeze({
   sectionsPerClass: 3,
@@ -118,18 +120,24 @@ export const normalizeTeamsCapabilities = (input = null) => {
  * is left out of the index, so no grade is stored under it: two children
  * under one district ID collide in TEAMS whichever class each is in, and
  * Grade Export holds both back (gradeTransferModel.js sharedSisStudentIds).
+ *
+ * A record combined into another account (mergedInto, studentDistrictId.mjs
+ * isMergedStudentRecord) holds no number: it neither blocks another student's
+ * district ID nor gets a TEAMS grade of its own. The callers read `mergedInto`
+ * with `sisStudentId`.
  */
 export const teamsRosterIndex = (students = [], { sharedWith = [] } = {}) => {
   const idOf = (student) => text(student?.id ?? student?.studentId);
+  const holding = districtIdHoldingRecords(students || []);
   const holders = new Map();
-  [...(students || []), ...(sharedWith || [])].forEach((student) => {
+  [...holding, ...districtIdHoldingRecords(sharedWith || [])].forEach((student) => {
     const canonical = canonicalDistrictStudentId(effectiveDistrictStudentId(student || {}));
     const id = idOf(student);
     if (!canonical || !id) return;
     if (!holders.has(canonical)) holders.set(canonical, new Set());
     holders.get(canonical).add(id);
   });
-  return new Map((students || [])
+  return new Map(holding
     .map((student) => [idOf(student), effectiveDistrictStudentId(student || {})])
     .filter(([id, sis]) => id && isValidDistrictStudentId(sis))
     .filter(([, sis]) => (holders.get(canonicalDistrictStudentId(sis))?.size || 0) <= 1));

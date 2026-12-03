@@ -106,6 +106,16 @@ jobs:
         timeout-minutes: 10
         run: npm run test:identity-repair:emulator
 
+      # Combining a student's two accounts (combineStudentAccounts) against
+      # Firestore and Auth: a dry run writes nothing, a plan that changed is
+      # refused, the merge keeps the higher grade per assignment as one unit,
+      # the retired account stops holding its number and signing in, and the
+      # snapshot puts both accounts back exactly. Its own emulator run.
+      - name: Certify combining a student's two accounts against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:account-merge:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another

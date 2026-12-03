@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { describeAuthError, teacherAdmin } from './auth/authService';
 import { validateStudentNameInput } from '../functions/shared/studentIdentity.mjs';
 import {
@@ -16,6 +16,9 @@ import {
 } from './platform/teacher/studentDistrictIdModel.js';
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
 import Dialog from './ui/Dialog.jsx';
+
+// Root administrator only, and rarely: loaded when it is opened.
+const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
 
 const card = {
   border: '1px solid var(--mm-border)',
@@ -98,6 +101,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [nameEditor, setNameEditor] = useState(null);
   // The one row whose district ID is being added or corrected: { studentId, error }.
   const [districtEditor, setDistrictEditor] = useState(null);
+  // The student whose two accounts are being combined (the account they use).
+  const [combineTarget, setCombineTarget] = useState(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -465,6 +470,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>No PIN yet</span>
                   )}
                   {student.linkedEmail && <span style={pill('var(--mm-primary-soft)', 'var(--mm-primary-text)')}>Google linked</span>}
+                  {student.mergedInto && <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>Combined into {student.mergedInto}</span>}
 
                   <button
                     type="button"
@@ -518,6 +524,9 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     >
                       {unlinking ? 'Unlinking…' : 'Unlink Google'}
                     </button>
+                  )}
+                  {adminMode && isRootAdmin && !student.mergedInto && (
+                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
                   )}
                   {adminMode && isRootAdmin && (
                     <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
@@ -648,6 +657,23 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
         {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>No administrative actions recorded yet.</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
       </section>}
+
+      {combineTarget && adminMode && isRootAdmin && (
+        <Suspense fallback={null}>
+          <CombineAccountsDialog
+            keepStudent={combineTarget}
+            students={access.students}
+            onClose={() => setCombineTarget(null)}
+            onCombined={async (message) => {
+              setCombineTarget(null);
+              setError(null);
+              setStatus(message);
+              await refresh();
+              onStudentIdentityChanged?.();
+            }}
+          />
+        </Suspense>
+      )}
 
       {deleteTarget && adminMode && isRootAdmin && (
         <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 12000, display: 'grid', placeItems: 'center', padding: 20, background: 'rgba(32,33,36,.72)' }}>

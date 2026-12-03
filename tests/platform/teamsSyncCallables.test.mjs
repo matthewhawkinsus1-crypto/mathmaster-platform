@@ -93,7 +93,10 @@ test('published grades are checked against the class roster on the server, by th
   assert.match(write, /collection\("grades"\)\.where\("classId", "==", classId\)/);
   // ...and against every student the teacher holds: a district ID two of
   // them carry is left out of the index, so no grade is stored under it.
-  assert.match(write, /collection\("grades"\)\.where\("assignedTeacherEmail", "==", rosterEmail\)\.select\("sisStudentId"\)/);
+  assert.match(write, /collection\("grades"\)\.where\("assignedTeacherEmail", "==", rosterEmail\)\.select\("sisStudentId", "mergedInto"\)/);
+  // ...reading whether each was combined into another account, which holds no
+  // district ID (teamsRosterIndex skips it), in the class and on the roster.
+  assert.match(write, /collection\("grades"\)\.where\("classId", "==", classId\)\.select\("sisStudentId", "mergedInto"\)/);
   assert.match(write, /module\.teamsRosterIndex\(recordsOf\(members\), \{ sharedWith: recordsOf\(teacherRoster\) \}\)/);
   assert.match(write, /module\.normalizeTeamsTargets\(\{[\s\S]*roster,/);
   // Only changed targets are rewritten.

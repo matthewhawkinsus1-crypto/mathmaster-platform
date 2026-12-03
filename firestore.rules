@@ -433,16 +433,28 @@ service cloud.firestore {
     // SIS identity is an administrative/export identity, not student work.
     // Only audited Admin SDK callables may add or change it. This prevents a
     // student (or a normal grade update) from changing the TEAMS import key.
+    //
+    // The combined-account marker (mergedInto, mergedAt, mergedBy, mergeId)
+    // belongs with it: a record marked as combined into another account no
+    // longer holds its district number (functions/shared/studentDistrictId.mjs
+    // isMergedStudentRecord), so a browser that could set or clear it could
+    // move a TEAMS number between students. Only combineStudentAccounts writes it.
     function sisIdentityUnchanged() {
       return request.resource.data.get('sisStudentId', null) == resource.data.get('sisStudentId', null)
         && request.resource.data.get('sisStudentIdVerifiedAt', null) == resource.data.get('sisStudentIdVerifiedAt', null)
-        && request.resource.data.get('sisStudentIdVerifiedBy', null) == resource.data.get('sisStudentIdVerifiedBy', null);
+        && request.resource.data.get('sisStudentIdVerifiedBy', null) == resource.data.get('sisStudentIdVerifiedBy', null)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(accountMergeFields());
+    }
+
+    function accountMergeFields() {
+      return ['mergedInto', 'mergedAt', 'mergedBy', 'mergeId'];
     }
 
     function sisIdentityAbsentOnClientCreate() {
       return !request.resource.data.keys().hasAny([
         'sisStudentId', 'sisStudentIdVerifiedAt', 'sisStudentIdVerifiedBy'
-      ]);
+      ])
+        && !request.resource.data.keys().hasAny(accountMergeFields());
     }
 
     /*
@@ -2536,6 +2548,12 @@ service cloud.firestore {
     match /studentDirectory/{docId} { allow read, write: if false; }
     match /teacherDirectory/{docId} { allow read, write: if false; }
     match /adminAuditLog/{docId} { allow read, write: if false; }
+    // What combineStudentAccounts overwrote or copied when it combined a
+    // student's two accounts, kept so the change can be undone by hand
+    // (functions/shared/studentAccountMerge.mjs). It holds grade records and
+    // district IDs of two accounts: server only, no browser reads or writes it.
+    match /studentAccountMerges/{mergeId} { allow read, write: if false; }
+    match /studentAccountMerges/{mergeId}/{document=**} { allow read, write: if false; }
     // Full-audit actor metadata, question history and platform defect reports
     // are callable-only. /assignments is student-readable and must never carry
     // this private maintenance evidence.

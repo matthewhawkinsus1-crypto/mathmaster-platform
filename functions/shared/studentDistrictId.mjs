@@ -26,8 +26,9 @@
 //
 // This module is the single definition of those rules, shared by:
 //
-//   the server   setStudentSisId and createStudentAccount (format, the
-//                duplicate rule and its messages)
+//   the server   setStudentSisId, createStudentAccount and
+//                combineStudentAccounts (format, the duplicate rule and its
+//                messages, and which records hold a number at all)
 //   the browser  Grade Export (gradeTransferModel.js), Student Access, the
 //                case review's gradebook import, the Classroom identity bridge
 //   the tests    tests/platform/studentDistrictIdCorrection.test.mjs and
@@ -146,9 +147,12 @@ export const accountIdIsSupersededDistrictId = (record = {}) => {
  * The ids under which a row in an outside file (a district gradebook export, a
  * pasted roster list) may be matched to this student: the effective district
  * ID, then the account ID — unless the account ID is a superseded district
- * number, which may belong to another child.
+ * number, which may belong to another child. A record combined into another
+ * account is matched under neither (isMergedStudentRecord, below): its
+ * student's rows belong to the account they were combined into.
  */
 export const districtIdMatchKeys = (record = {}) => {
+  if (isMergedStudentRecord(record)) return [];
   const keys = [effectiveDistrictStudentId(record)];
   if (!accountIdIsSupersededDistrictId(record)) keys.push(studentAccountIdOf(record));
   return [...new Set(keys.filter(Boolean))];
@@ -170,8 +174,38 @@ export const districtIdMatchKeys = (record = {}) => {
 //
 // Leading zeros do not make a different number (canonicalDistrictStudentId).
 // A refusal names no other student: the teacher may not be allowed to see
-// them. Students are never merged, and nothing is written.
+// them. Nothing is written, and the duplicate rule itself never combines two
+// students: only the root administrator's combineStudentAccounts does that.
+//
+// A COMBINED ACCOUNT HOLDS NO NUMBER. When one student has two accounts,
+// combineStudentAccounts (functions/accountsFunctions.js) copies the work into
+// the account the student uses and retires the other one: it is disabled,
+// taken out of its class and marked { mergedInto, mergedAt, mergedBy, mergeId }.
+// The retired record is kept, account ID and stored district ID included, for
+// the audit trail and a way back, but it no longer answers to either number.
+// So everything that asks "who holds this district number?" skips it: the
+// duplicate rule below, the TEAMS roster index (teamsSyncServer.mjs), TEAMS
+// attendance (teamsAttendance.mjs), Grade Export (gradeTransferModel.js
+// authoritativeSisStudentId) and outside-file matching (districtIdMatchKeys,
+// above). Without this, the student's real district number,
+// which is often the retired account's ID, could never be given to the
+// account they use.
 // ---------------------------------------------------------------------------
+
+/** The field that marks a record as combined into another account. */
+export const MERGED_INTO_FIELD = 'mergedInto';
+
+/** True when this record was combined into another account (combineStudentAccounts). */
+export const isMergedStudentRecord = (record = {}) => Boolean(
+  record && typeof record === 'object' && text(record[MERGED_INTO_FIELD]),
+);
+
+/**
+ * The records that hold their numbers: every record except one marked as
+ * combined into another account. Anything that is not a record is dropped.
+ */
+export const districtIdHoldingRecords = (records = []) => (Array.isArray(records) ? records : [])
+  .filter((record) => record && typeof record === 'object' && !isMergedStudentRecord(record));
 
 export const DISTRICT_ID_CONFLICT = Object.freeze({
   DISTRICT_ID_IN_USE: 'district-id-in-use',
@@ -195,10 +229,15 @@ export const accountIdInUseMessage = (districtId, { creating = false } = {}) => 
 /**
  * `studentId`        the student being given the district ID
  * `districtId`       the candidate district ID
- * `districtIdHolders` ids of records whose stored sisStudentId is the
- *                    candidate (any leading-zero variant)
- * `accountIdHolders` ids of existing records whose account ID is the
- *                    candidate (any leading-zero variant)
+ * `districtIdHolders` records whose stored sisStudentId is the candidate (any
+ *                    leading-zero variant)
+ * `accountIdHolders` existing records whose account ID is the candidate (any
+ *                    leading-zero variant)
+ *
+ * A holder is a record { id, mergedInto } or, from an older caller, a bare
+ * id. A record marked as combined into another account is not a holder (see
+ * "A COMBINED ACCOUNT HOLDS NO NUMBER" above), so a caller must read
+ * `mergedInto` with the holders for that to apply.
  *
  * Returns null, or { kind, otherStudentId, message }. otherStudentId is for
  * tests and investigation — never shown to the teacher.
@@ -207,7 +246,11 @@ export const findDistrictStudentIdConflict = ({
   studentId = '', districtId = '', districtIdHolders = [], accountIdHolders = [], creating = false,
 } = {}) => {
   const self = text(studentId);
-  const others = (ids) => (Array.isArray(ids) ? ids : []).map(text).filter((id) => id && id !== self);
+  const holderId = (holder) => (holder && typeof holder === 'object' ? text(holder.id ?? holder.studentId) : text(holder));
+  const others = (holders) => (Array.isArray(holders) ? holders : [])
+    .filter((holder) => !isMergedStudentRecord(holder))
+    .map(holderId)
+    .filter((id) => id && id !== self);
   const [districtHolder] = others(districtIdHolders);
   if (districtHolder) {
     return { kind: DISTRICT_ID_CONFLICT.DISTRICT_ID_IN_USE, otherStudentId: districtHolder, message: districtIdInUseMessage(districtId, { creating }) };

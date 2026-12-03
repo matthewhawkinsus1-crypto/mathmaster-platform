@@ -127,8 +127,8 @@ already answers to it, leading zeros ignored (`0222222` is `222222`):
    a record whose district ID was corrected away from it, it is still the
    number that student signs in with, and earlier TEAMS files carry it.
 
-Students are never merged, and a refusal names no other student. The account
-ID part was reviewed and kept strict: relaxing it for a record whose district
+The rule never combines two students, and a refusal names no other student.
+The account ID part was reviewed and kept strict: relaxing it for a record whose district
 ID was corrected away would let the real holder of a mistyped number get it as
 a district ID, but would leave one number naming two students in two
 namespaces. That needs a person to look at both records.
@@ -136,6 +136,29 @@ namespaces. That needs a person to look at both records.
 `createStudentAccount` applies the same rule: a new account's number is also
 its district ID, so it is refused when another student's district ID — say one
 a teacher just corrected to that number — already uses it.
+
+### A combined account holds no number
+
+When one student has two accounts, the root administrator combines them
+(`combineStudentAccounts`, Sign-in Access → *Combine with another account…*).
+The account the student uses keeps working and gets the verified district ID;
+the other one is deactivated, taken out of its class and marked
+`mergedInto` / `mergedAt` / `mergedBy` / `mergeId`. It is never deleted.
+
+A record marked `mergedInto` is not a holder of anything: not of its stored
+district ID, not of its account ID as a district number. Every rule that asks
+"who holds this number?" skips it (`isMergedStudentRecord` in
+`functions/shared/studentDistrictId.mjs`): the duplicate rule above, the TEAMS
+roster index (`teamsRosterIndex`), TEAMS attendance (`districtIdRosterIndex`),
+Grade Export (`authoritativeSisStudentId` gives a combined record no number, so
+`sharedSisStudentIds` never counts it) and outside-file matching
+(`districtIdMatchKeys`). Only the server can set or clear the mark
+(`firestore.rules`, `sisIdentityUnchanged`).
+
+What is copied, whose work wins on an assignment both accounts have, what stays
+with the retired account, and how to undo it: the header of
+`functions/shared/studentAccountMerge.mjs`. The merge record and its snapshot
+are in `studentAccountMerges/{mergeId}` (server only).
 
 ## What never changes when a district ID changes
 
@@ -154,6 +177,8 @@ and comparing every collection before and after.
 | Case review and Classroom bridge matching | `tests/platform/districtIdMatching.test.mjs` |
 | Screens wired to the callable; teacher copy | `tests/platform/studentDistrictIdUiWiring.test.mjs` |
 | Rules: no client writes a district ID | `tests/rules/studentDistrictIdRules.test.mjs` (`npm run test:rules`) |
+| Combining two accounts: the plan, the holder rules, the snapshot | `tests/platform/studentAccountMerge.test.mjs` |
+| Combining two accounts against Firestore and Auth, and undoing it | `tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs` (`npm run test:account-merge:emulator`) |
 | The whole workflow in the real app, teacher to TEAMS file | `tests/browser/teacherWorkflow/districtIdJourneys.mjs` (CI: *Student and Teacher Journeys*, `district-id` job) |
 
 ## Known limits

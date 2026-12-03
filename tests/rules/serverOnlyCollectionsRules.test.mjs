@@ -87,6 +87,7 @@ const SERVER_ONLY = [
   'teamsSyncClasses', // which TEAMS sections a class is linked to, and the batch a sync runner holds
   'teamsSyncTargets', // the grades Grade Transfer published for the TEAMS sync to send
   'teamsSyncLedger', // what MathMaster wrote to each TEAMS cell
+  'studentAccountMerges', // what combining a student's two accounts overwrote, kept to undo it by hand
 ];
 
 before(async () => {
@@ -130,6 +131,19 @@ test('the TEAMS gradebook mirror, a subcollection of grades, is server-only for 
     await refused(`${who} listing a class's mirrors`, getDocs(collection(db, 'teamsSyncClasses/seed/mirror')));
     await refused(`${who} writing a mirror`, setDoc(doc(db, path), { mirror: 'forged' }));
     await refused(`${who} deleting a mirror`, deleteDoc(doc(db, path)));
+  }
+});
+
+test('the saved parts of a combined-account snapshot are server-only for everyone', async () => {
+  // combineStudentAccounts splits a large snapshot into parts under its merge
+  // record. They hold two accounts' grade records: no browser reads them.
+  const path = 'studentAccountMerges/seed/parts/0';
+  await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), path), { index: 0, text: '{}' }); });
+  for (const [who, db] of everyone()) {
+    await refused(`${who} reading a snapshot part`, getDoc(doc(db, path)));
+    await refused(`${who} listing a snapshot's parts`, getDocs(collection(db, 'studentAccountMerges/seed/parts')));
+    await refused(`${who} writing a snapshot part`, setDoc(doc(db, path), { text: 'forged' }));
+    await refused(`${who} deleting a snapshot part`, deleteDoc(doc(db, path)));
   }
 });
 

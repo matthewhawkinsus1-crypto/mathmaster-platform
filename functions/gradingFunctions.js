@@ -11,7 +11,6 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
-const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
 /* =========================================================================
@@ -87,6 +86,7 @@ const {
   requireTeacher,
   resolveCheckpointClassPeriod,
   secureAssignmentMode,
+  serverAssignmentTrackerGrade,
   studentIdentity,
   studentIdentityRecord,
   studentMatchesAssignmentAudience,
@@ -103,22 +103,9 @@ exports.reviewRetroactiveAccommodation = onCall(async (request) => {
   const { createRetroactiveAccommodationService } = require("./lib/retroactiveAccommodation");
   return createRetroactiveAccommodationService({
     db: getFirestore(), FieldPath, FieldValue, HttpsError,
-    gradeFor: async ({ assignment, gradeData, practiceWaived }) => {
-      const originalTracker = gradeData.gradesByAssignment?.[assignment.id];
-      const omitted = await studentOmittedFor({ assignment, gradeData, assignmentId: assignment.id });
-      const questions = runtimeQuestionsFromAssignment(assignment);
-      const indices = runtimeIncludedQuestionIndices(assignment).filter((index) => !practiceWaived.includes(index) && !omitted.has(index));
-      if (!indices.length) return null;
-      const inputs = await sectionRecoveryGrades.projectRecoveredGradeInputs({
-        assignment, tracker: originalTracker || {}, questions,
-        overrides: gradeData.teacherGradeOverridesByAssignment?.[assignment.id] || {},
-        recoveryForAssignment: gradeData.sectionRecoveryByAssignment?.[assignment.id] || null,
-        challengeCredit: gradeData.warmupChallengeByAssignment?.[assignment.id] || null,
-        gradeProgress: assignmentGradeProgress, omittedIndices: omitted,
-      });
-      if (!originalTracker && !Object.keys(inputs.tracker).length) return null;
-      return calculateAssignmentGrade(inputs.tracker, indices, questions, inputs.overrides);
-    },
+    // The server's grade over the student's required items (functionsCommon.js),
+    // the same one combineStudentAccounts compares two accounts with.
+    gradeFor: serverAssignmentTrackerGrade,
   })(request);
 });
 
@@ -1582,26 +1569,6 @@ const ASSIGNMENT_ZERO_REASONS = Object.freeze({
 });
 const INTEGRITY_PARTICIPANT_ROLES = new Set(["individual", "received", "supplied"]);
 const SECTION_INTEGRITY_KEY_PREFIX = "__sectionIntegrity_";
-
-function calculateAssignmentGrade(
-  assignmentTracker,
-  questionIndices,
-  questions = [],
-  authoritativeOverrides = {},
-) {
-  const indices = Array.isArray(questionIndices) ? questionIndices : [];
-  if (!indices.length) return 0;
-  const weighted = weightedQuestionTotals({
-    tracker: assignmentTracker,
-    questions,
-    indices,
-    creditForRecord: (record, index) => getQuestionCredit(
-      record,
-      authoritativeOverrides?.[String(index)] ?? authoritativeOverrides?.[index] ?? null,
-    ),
-  });
-  return weighted.score ?? 0;
-}
 
 /**
  * Teacher-only response inspection. This reads the canonical attempt, the
@@ -3936,9 +3903,11 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const rosterEmail = String(teacherOfRecord || "").trim().toLowerCase();
   const [classState, members, teacherRoster] = await Promise.all([
     classRef.get().then((snapshot) => snapshot.data() || {}),
-    db.collection("grades").where("classId", "==", classId).select("sisStudentId").get(),
+    // `mergedInto`: an account combined into another holds no district ID
+    // (studentDistrictId.mjs isMergedStudentRecord), so teamsRosterIndex skips it.
+    db.collection("grades").where("classId", "==", classId).select("sisStudentId", "mergedInto").get(),
     rosterEmail
-      ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select("sisStudentId").get()
+      ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select("sisStudentId", "mergedInto").get()
       : Promise.resolve({ docs: [] }),
   ]);
   const roster = module.teamsRosterIndex(recordsOf(members), { sharedWith: recordsOf(teacherRoster) });
