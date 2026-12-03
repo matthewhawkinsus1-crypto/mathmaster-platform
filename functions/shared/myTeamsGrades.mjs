@@ -28,7 +28,7 @@
 // Pure: no Firestore, no clock of its own. The caller hands in only the
 // signed-in student's id and district ID; nothing here reads another row.
 
-import { teamsDay } from './teamsSyncEngine.mjs';
+import { teamsDay, teamsLedgerKey } from './teamsSyncEngine.mjs';
 import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey } from './teamsSyncServer.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 
@@ -47,7 +47,13 @@ export const MY_TEAMS_STATUS = Object.freeze({
   NOT_COUNTED_YET: 'notCountedYet',
   EXCUSED: 'excused',
   NOT_DUE_YET: 'notDueYet',
+  // A code the teacher typed in TEAMS that is not EX: shown as the code
+  // itself (`score`), never called excused (owner 2026-12-03).
+  TEACHER_CODE: 'teacherCode',
 });
+
+/** The one TEAMS code that means excused, in any letter case. */
+const isExcusedCode = (value) => text(value).toUpperCase() === 'EX';
 
 export const PROJECTED_DISCLAIMER = 'This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different.';
 export const WHAT_IF_DISCLAIMER = 'This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet.';
@@ -66,8 +72,21 @@ export const NOTHING_TO_SHOW = Object.freeze({
 
 export const SEND_REASONS = Object.freeze({
   NOTHING_TO_SEND: 'There is nothing to send to TEAMS for this grade right now.',
+  TEACHERS_GRADE: 'Your teacher entered this grade in TEAMS, so TEAMS keeps it. Ask your teacher if you think it should change.',
   NOT_FOUND: 'That grade is not in your TEAMS grades.',
 });
+
+/**
+ * Is the number in a TEAMS cell one MathMaster wrote? `ledgerEntry` is the
+ * sync's record for that lesson and TEAMS section (teamsSyncEngine.mjs keeps
+ * each value it wrote, and one on its way, per district ID). A number that is
+ * neither is the teacher's: the sync never overwrites it, so a request to
+ * send over it could never be met.
+ */
+export const teamsCellIsMathMasters = (ledgerEntry, sisStudentId, teamsScore) => {
+  const mine = ledgerEntry?.cells?.[text(sisStudentId)];
+  return [mine?.value, mine?.pending?.value].some((value) => isNumber(value) && value === teamsScore);
+};
 
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
 export const NO_GRADE_REASON = 'No finalized canonical grade';
@@ -217,8 +236,8 @@ export const planMyTeamsGrades = ({
     let counts = false;
     let inBasis = null;
     if (typeof value === 'string') {
-      // A code the teacher typed (EX, NG…) is never missing.
-      status = MY_TEAMS_STATUS.EXCUSED;
+      // A code the teacher typed is never missing. Only EX is "excused".
+      status = isExcusedCode(value) ? MY_TEAMS_STATUS.EXCUSED : MY_TEAMS_STATUS.TEACHER_CODE;
       score = value;
     } else if (isNumber(value)) {
       score = value;
@@ -299,10 +318,11 @@ export const planMyTeamsGrades = ({
     const teamsNow = drafts.filter((item) => isNumber(grades[item.column?.id]) && Number(item.column.count) > 0)
       .map((item) => ({ category: item.category, count: Number(item.column.count), max: item.max, score: grades[item.column.id] }));
     const recomputed = rounded(teamsAverageOf(teamsNow));
-    // Shown only when this module's arithmetic gives TEAMS's own number (or
-    // both say there is none). Otherwise the weights or a setting have changed
+    // Shown only when this module's arithmetic gives TEAMS's own number. Otherwise the weights or a setting have changed
     // in TEAMS, and no estimate built on them is offered.
-    const agrees = copy.averagesRead === true && (average !== null ? recomputed === average : (recomputed === null && !teamsNow.length));
+    // A student TEAMS shows no average for ("NG": no grades yet) gets no
+    // estimate either, rather than a projected 0 (owner 2026-12-03).
+    const agrees = copy.averagesRead === true && average !== null && recomputed === average;
 
     const entryOf = (item, score) => ({ category: item.category, count: item.count, max: item.max, score });
     const basis = (overrides = new Map()) => drafts.flatMap((item) => {
@@ -415,6 +435,14 @@ export const planMyTeamsGrades = ({
     capAssignmentIds: [...capAssignmentIds],
     // The lesson behind one of the student's own items ('' when none).
     targetKeyOf: (key) => drafts.find((item) => item.key === text(key))?.targetKey || '',
+    // What "lock it in" must check before it records a request for an item
+    // whose TEAMS cell already holds a number: `{ ledgerKey, sisStudentId,
+    // teamsScore }`, or null when the cell is blank (nothing to check).
+    sendCheckOf: (key) => {
+      const item = drafts.find((entry) => entry.key === text(key));
+      const teamsScore = item?.column ? grades[item.column.id] : undefined;
+      return item?.targetKey && isNumber(teamsScore) ? { ledgerKey: teamsLedgerKey(item.targetKey, sectionRef), sisStudentId: sis, teamsScore } : null;
+    },
     finish,
   };
 };

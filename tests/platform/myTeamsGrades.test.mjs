@@ -132,6 +132,14 @@ test('each grade says where it stands: graded, a code, missing, turned in, not c
   // A code the teacher typed is not missing.
   const field = itemOf(answer, 'Field day');
   assert.deepEqual([field.status, field.score, field.counts], [STATUS.EXCUSED, 'EX', false]);
+  // Only EX, in any letter case, is excused. Another code is shown as itself.
+  const coded = (code) => itemOf(answerFor(ADA, { copy: copyOf({ students: [{ sis: ADA.sisStudentId, average: 65, grades: { A: 60, B: 80, F: code, H: 50 } }, copyOf().students[1]] }) }), 'Field day');
+  assert.deepEqual([coded('ex').status, coded('ex').score], [STATUS.EXCUSED, 'ex']);
+  for (const code of ['INC', 'NG', 'M', 'EXC']) {
+    const item = coded(code);
+    assert.deepEqual([item.status, item.score, item.counts, item.whatIf, item.impact, item.makeup], ['teacherCode', code, false, null, 0, null], code);
+  }
+  assert.equal(answerFor(ADA, { copy: copyOf({ students: [{ sis: ADA.sisStudentId, average: 65, grades: { A: 60, B: 80, F: 'INC', H: 50 } }] }) }).projected.shown, true, 'a code is left out of the average, as TEAMS leaves it');
   // Blank, past due, and the teacher has graded it for someone: missing.
   assert.equal(itemOf(answer, 'Notebook check').status, STATUS.MISSING);
   // Blank for the whole section: the teacher has not graded it yet.
@@ -241,10 +249,15 @@ test('the projected average is shown only when the recompute equals TEAMS\'s ave
   assert.ok(off.items.every((item) => item.whatIf === null && item.impact === 0), 'no estimate of any kind is built on weights that do not match');
   // TEAMS's averages were not read (an older extension).
   assert.equal(answerFor(ADA, { copy: copyOf({ averagesRead: false, students: [{ sis: ADA.sisStudentId, average: null, grades: { A: 60 } }] }) }).projected.shown, false);
-  // No grades yet: TEAMS says "NG" and so does the recompute, so the missing work can be projected.
-  const noGrades = (averagesRead) => answerFor(ADA, { targets: [], copy: copyOf({ averagesRead, students: [{ sis: ADA.sisStudentId, average: averagesRead ? 'NG' : null, grades: {} }, copyOf().students[1]] }) });
-  assert.deepEqual([noGrades(true).average, noGrades(true).projected.shown, noGrades(true).projected.value], [null, true, 0]);
-  assert.equal(noGrades(false).projected.shown, false, 'but not when TEAMS\'s averages were never read');
+  // No TEAMS grades at all ("NG"): no projected average, never a projected 0
+  // (owner 2026-12-03). The work is still listed as missing; what-if and
+  // "what this costs" follow the same rule.
+  const project = `teams|${SECTION}|E`;
+  const noGrades = answerFor(ADA, { targets: [], whatIfScores: { [project]: 100 }, copy: copyOf({ students: [{ sis: ADA.sisStudentId, average: 'NG', grades: {} }, copyOf().students[1]] }) });
+  assert.deepEqual([noGrades.average, noGrades.projected.shown, noGrades.projected.value], [null, false, null]);
+  assert.equal(itemOf(noGrades, 'Notebook check').status, STATUS.MISSING);
+  assert.ok(noGrades.items.every((item) => item.whatIf === null && item.impact === 0));
+  assert.equal(noGrades.whatIf.average, null);
   // A Maximum Value that was not read cannot be recomputed.
   const noMax = copyOf();
   noMax.columns = noMax.columns.map((entry) => (entry.id === 'A' ? { ...entry, max: null } : entry));
@@ -576,6 +589,10 @@ test('a request adds nothing to what the teacher chose to send, and a Preview sp
   assert.equal(settleTeamsSendRequests([requestFor('u-ada', SYNC_DOL)], plans, { now: NOW, at: 'T' })[0].sentAt, undefined);
   assert.equal(settleTeamsSendRequests([requestFor('u-ben', SYNC_DOL)], plans, { now: NOW, at: 'T' })[0].sentAt, 'T');
   assert.equal(settleTeamsSendRequests([requestFor('u-ben', WARMUP)], plans, { now: NOW, at: 'T' })[0].sentAt, undefined);
+  // TEAMS keeps the teacher's own grade there: the request is dropped, not left waiting a week.
+  const keptPlans = [{ targetKey: SYNC_DOL, cells: [{ studentId: 'u-ada', status: 'preserved' }, { studentId: 'u-ben', status: 'queued' }] }];
+  assert.deepEqual(settleTeamsSendRequests([requestFor('u-ada', SYNC_DOL), requestFor('u-ben', SYNC_DOL)], keptPlans, { now: NOW, at: 'T' }), [requestFor('u-ben', SYNC_DOL)]);
+  assert.equal(settleTeamsSendRequests([requestFor('u-ada', SYNC_DOL, { sentAt: 'S' })], keptPlans, { now: NOW, at: 'T' }).length, 1, 'one already met stays as sent');
 });
 
 /* ───────────────────────── the callables' loader, on a counting store ───────────────────────── */
@@ -634,7 +651,9 @@ const schoolSeed = (extra = {}) => ({
   ...extra,
 });
 const call = (db, studentId, data = {}, { cache = lib.createMyTeamsGradesCache(), now = NOW } = {}) => lib.getMyTeamsGrades({ db, studentId, data, now, cache, modules, copyDoc });
-const ask = (db, studentId, data = {}, { cache = lib.createMyTeamsGradesCache(), now = NOW } = {}) => lib.requestMyTeamsSend({ db, studentId, data, now, cache, modules, copyDoc });
+const ledgerPath = (classId, ledgerKey) => `teamsSyncLedger/${classId}~${ledgerKey.replace('/', '_')}`;
+const ledgerDoc = (db, classId, ledgerKey) => db.collection('teamsSyncLedger').doc(ledgerPath(classId, ledgerKey).split('/')[1]);
+const ask = (db, studentId, data = {}, { cache = lib.createMyTeamsGradesCache(), now = NOW } = {}) => lib.requestMyTeamsSend({ db, studentId, data, now, cache, modules, copyDoc, ledgerDoc });
 
 test('the loader answers what the rules answer, from the student\'s own record', async () => {
   const db = createStore(schoolSeed());
@@ -792,6 +811,42 @@ test('a request that cannot be made is refused with a sentence, and nothing is w
   const source = executableSource(functionsDeclaration('requestMyTeamsSend'));
   assert.match(source, /if \(result\.refused\) throw new HttpsError\("failed-precondition", result\.refused\);/, 'a refusal reaches the student as failed-precondition, in the server\'s words');
   assert.match(source, /return \{ item: result\.item \};/);
+});
+
+test('a grade the teacher typed in TEAMS is not asked over: the student is told, and nothing waits', async () => {
+  // MathMaster has 72 for Ada's Warm-Up; TEAMS shows 50.
+  const higher = Object.fromEntries(targetsOf().map((entry, index) => [`teamsSyncTargets/t${index}`, { classId: CLASS, key: entry.key, target: entry.key === WARMUP ? { ...entry, rows: [person(ADA, { grade: 72 }), person(BEN, { grade: 92 })] } : entry }]));
+  const key = `teams|${SECTION}|H`;
+  const ledger = ledgerPath(CLASS, `${WARMUP}@${SECTION}`);
+  const cellsOf = (cells) => ({ classId: CLASS, key: `${WARMUP}@${SECTION}`, entry: { columnId: 'H', cells } });
+  // The sync's ledger does not know the 50 (none, another student's, or another value): it is the teacher's.
+  for (const extra of [{}, { [ledger]: cellsOf({ 150002: { value: 50 } }) }, { [ledger]: cellsOf({ 150001: { value: 45, verifiedAt: 'x' } }) }, { [ledger]: { classId: CLASS } }]) {
+    const db = createStore(schoolSeed({ ...higher, ...extra }));
+    assert.deepEqual(await ask(db, 'u-ada', { classId: CLASS, key }), { refused: model.SEND_REASONS.TEACHERS_GRADE });
+    assert.equal(db.counters.writes, 0);
+    assert.equal(db.docs.get(`teamsSyncClasses/${CLASS}`).sendRequests, undefined, 'no request is left waiting');
+  }
+  // MathMaster wrote the 50 (confirmed, or still on its way): the higher grade can be asked for.
+  for (const cells of [{ 150001: { value: 50, verifiedAt: 'x' } }, { 150001: { value: 40, pending: { value: 50 } } }]) {
+    const db = createStore(schoolSeed({ ...higher, [ledger]: cellsOf(cells) }));
+    assert.equal((await ask(db, 'u-ada', { classId: CLASS, key })).added, true);
+    assert.equal(db.counters.writes, 1);
+  }
+  // The ledger is read for that one request only: not for a blank cell, and never while grades are listed.
+  const db = createStore(schoolSeed(higher));
+  const cache = lib.createMyTeamsGradesCache();
+  await call(db, 'u-ada', {}, { cache });
+  const listed = db.counters.reads;
+  db.counters.reads = 0;
+  await ask(db, 'u-ada', { classId: CLASS, key: `teams|${SECTION}|G` }, { cache });
+  assert.equal(db.counters.reads, 18 + 1, 'a blank cell: the student\'s own part, and the class once more inside the write');
+  db.counters.reads = 0;
+  await ask(db, 'u-ada', { classId: CLASS, key }, { cache, now: NOW + 10000 });
+  assert.equal(db.counters.reads, 18 + 1, 'a cell with a number: the ledger, and nothing written');
+  assert.equal(listed, 24);
+  assert.equal(model.teamsCellIsMathMasters(null, '150001', 50), false);
+  assert.equal(model.teamsCellIsMathMasters({ cells: { 150001: { value: 50 } } }, '150001', 50), true);
+  assert.equal(model.teamsCellIsMathMasters({ cells: { 150001: { value: '50' } } }, '150001', 50), false);
 });
 
 test('an assignment\'s own rules decide what its make-up can record', () => {

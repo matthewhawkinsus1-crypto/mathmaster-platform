@@ -133,6 +133,13 @@ a separate change.
   first in the batch and adds none. The teacher's choice of lessons, a
   one-time send, removals and matching apply as before. A request lapses after
   a week.
+- **No TEAMS grades at all ("NG")** (owner, 2026-12-03): no projected average
+  and no what-if, rather than a projected 0. The missing work is still listed.
+- **A grade the teacher typed in TEAMS** is never asked over. "Lock it in" on
+  it is refused with a sentence, and a request already waiting is dropped by
+  the sync step that finds the teacher's grade there.
+- **Teacher codes:** only EX (any letter case) is "excused". Any other code is
+  sent as status `teacherCode` with the code as the score.
 - **Not built:** reading the category weights from TEAMS when the recompute
   stops matching (the projection is simply withheld), and step 6.
 

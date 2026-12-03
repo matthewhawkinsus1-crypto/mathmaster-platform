@@ -432,16 +432,21 @@ export const applyTeamsSendRequest = (sendRequests = null, { studentId = '', tar
 
 /**
  * The requests after a step: one whose student's grade TEAMS now shows
- * (the plan's cell is verified) is stamped `sentAt`; lapsed ones are dropped.
+ * (the plan's cell is verified) is stamped `sentAt`; lapsed ones are dropped,
+ * and so is one for a cell where TEAMS keeps the teacher's own grade.
  */
 export const settleTeamsSendRequests = (sendRequests = null, plans = [], { now = Date.now(), at = '' } = {}) => {
   const verified = new Set();
+  const kept = new Set();
   (plans || []).forEach((plan) => (plan.cells || []).forEach((cell) => {
     if (cell.status === TEAMS_CELL_STATUS.VERIFIED && text(cell.studentId)) verified.add(`${text(cell.studentId)}\n${plan.targetKey || plan.key}`);
+    if (cell.status === TEAMS_CELL_STATUS.PRESERVED && text(cell.studentId)) kept.add(`${text(cell.studentId)}\n${plan.targetKey || plan.key}`);
   }));
-  return activeTeamsSendRequests(sendRequests, now).map((entry) => (
-    !entry.sentAt && verified.has(`${entry.studentId}\n${entry.targetKey}`) ? { ...entry, sentAt: text(at) } : entry
-  ));
+  return activeTeamsSendRequests(sendRequests, now)
+    // TEAMS holds the teacher's own grade or code there, which the sync never
+    // overwrites: the request cannot be met, so it does not stay waiting.
+    .filter((entry) => entry.sentAt || !kept.has(`${entry.studentId}\n${entry.targetKey}`))
+    .map((entry) => (!entry.sentAt && verified.has(`${entry.studentId}\n${entry.targetKey}`) ? { ...entry, sentAt: text(at) } : entry));
 };
 
 /*
