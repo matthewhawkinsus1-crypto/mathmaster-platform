@@ -148,7 +148,7 @@ test('a confirmed integrity verdict is written as 0 over a hand-typed grade, and
   let result = await sync(gradebook, target({ [ADA]: 90, [CAL]: 77 }));
   assert.equal(gradebook.cell(lesson, CAL), 77);
   const read = await gradebook.readGradebook(REF);
-  const plan = planTeamsTarget({ target: target({ [BEN]: 0 }, {}, verdict), ledgerEntry: result.ledger[KEY], gradebook: read });
+  const plan = planTeamsTarget({ target: target({ [BEN]: 0 }, {}, verdict), ledgerEntry: result.ledger[`${KEY}@${REF}`], gradebook: read });
   assert.deepEqual(plan.cells.map((cell) => [cell.status, cell.detail]), [[TEAMS_CELL_STATUS.QUEUED, 'Integrity decision 85 → 0']]);
   assert.equal(plan.ops[0].overwrite, true);
 
