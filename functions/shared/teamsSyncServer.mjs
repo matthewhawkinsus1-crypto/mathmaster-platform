@@ -38,6 +38,7 @@ import { buildTeamsMirror } from './teamsSyncMirror.mjs';
 import { buildTeamsGradebookCopies } from './teamsGradebookCopy.mjs';
 export { parseTeamsMirror, serializeTeamsMirror } from './teamsSyncMirror.mjs';
 export { parseTeamsGradebookCopy, serializeTeamsGradebookCopy } from './teamsGradebookCopy.mjs';
+export { INTEGRITY_REVIEW_EVENT_KINDS, applyIntegrityReviewHolds, openIntegrityReviews } from './integrityReviewHolds.mjs';
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
 } from './studentDistrictId.mjs';
@@ -164,7 +165,9 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     // `verdict`: this 0 is a teacher-confirmed integrity verdict, written
     // over any TEAMS value (teamsSyncEngine.mjs). Only a 0 can be one.
     // `holdRaise`: a hand-typed TEAMS grade is not raised for this student
-    // while their work waits on the teacher's review. Yes or no only: no
+    // while their work waits on the teacher's review. The server sets it when
+    // it stores the targets, from the teacher's own review log, and replaces
+    // whatever was sent (integrityReviewHolds.mjs). Yes or no only: no
     // reason, note or name travels with either.
     return [{ studentId, sisStudentId, grade, ...(row?.verdict === true && grade === 0 ? { verdict: true } : {}), ...(row?.holdRaise === true ? { holdRaise: true } : {}) }];
   });

@@ -110,9 +110,15 @@ first run would not.
   lowers a grade it did not write, with one exception: a teacher-confirmed
   integrity consequence in MathMaster (the row's `verdict`) is written as 0
   over any number, and written again if someone changes it. A row's
-  `holdRaise` stops a raise and reports `RAISE_HELD_FOR_REVIEW`; nothing
-  sets it yet, because MathMaster has no single record of an open,
-  unconfirmed integrity review for one student and one assignment. One a
+  `holdRaise` stops a raise and reports `RAISE_HELD_FOR_REVIEW`. The server
+  sets it when it stores a class's targets (`writeTeamsSyncTargets`), for a
+  student's work on an assignment the teacher marked for integrity review
+  and has not closed: it reads the class's review events from the teacher's
+  support log each time (`integrityReviewHolds.mjs`), so nothing is copied
+  that could drift, and a hold starts or ends at the next publish (every 30
+  minutes in school hours, or "Send current grades"). A mark is closed by a
+  dismissal, by "Close review" in Student Support, by a resolution that
+  points at it, or by a confirmed consequence. One a
   teacher cleared after a
   confirmed write is not re-entered (`TEACHER_CLEARED`). Students and columns
   MathMaster does not manage are never in a file.

@@ -104,7 +104,7 @@ const GROUPS = [
   // these two hold only the higher ones, which are kept.
   { title: 'Grades changed in TEAMS after MathMaster sent them', codes: [TEAMS_EXCEPTION.TEACHER_OVERRIDE] },
   { title: 'Grades already in TEAMS that differ from MathMaster', codes: [TEAMS_EXCEPTION.MANUAL_GRADE_DIFFERS] },
-  { title: 'Raises waiting for your review', codes: [TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW] },
+  { title: 'Raises waiting for your integrity review', codes: [TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW] },
   { title: 'Grades cleared in TEAMS', codes: [TEAMS_EXCEPTION.TEACHER_CLEARED] },
   { title: 'Students not on exactly one of this class\'s TEAMS sections', codes: [TEAMS_EXCEPTION.NOT_ENROLLED, TEAMS_EXCEPTION.ENROLLED_IN_SEVERAL] },
   // DeSoto's TEAMS cannot clear a cell, so a closed lesson keeps #Count 0
