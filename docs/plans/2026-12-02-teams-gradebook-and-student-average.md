@@ -98,6 +98,57 @@ Approved by the owner. A TEAMS grade is missing for a student, and counts as
    earn under MathMaster's own rules (retest caps, closed work, Recovery).
 6. **Reopening the marking period.** See below.
 
+## Steps 3 to 5 as built (server), 2026-12-03
+
+Two callables, for a signed-in student only. The student app that draws them is
+a separate change.
+
+- **`getMyTeamsGrades({})`** answers `{ classes: [one] }`: the student's TEAMS
+  average as read, every grade with its status and links, the projected
+  average, and where each "lock it in" request stands. With
+  `{ whatIf: { classId, scores } }` it also answers what those scores would
+  give. A student with nothing to show gets `{ classes: [], reason }`.
+- **`requestMyTeamsSend({ classId, key })`** is "lock it in" (owner,
+  2026-12-03): the student asks for one of their own grades to go first in the
+  teacher's next TEAMS sync. It changes no grade.
+- **Whose row.** The student is the one in the sign-in token. Their record
+  gives the class and district ID; the row is the one under that ID in that
+  class's copies. If another record answers to the same district ID, neither
+  student is shown a row.
+- **MathMaster's side** is the class's published sync targets: the same grades
+  the sync would send. Nothing is graded again.
+- **"In the class when it was due".** TEAMS's entry date is not read. The
+  earliest sign of the student stands in: their MathMaster account's creation
+  date, or their first TEAMS grade in the section.
+- **A teacher's own assignment nobody has a grade for** is treated as not
+  graded yet, not as missing for the whole class.
+- **Lessons with no TEAMS assignment yet** are listed only once the teacher has
+  reviewed the class's matches. Before that, such a lesson may be one of the
+  teacher's own assignments under another name, and would count twice.
+- **What-if and "what this costs"** use the projection's basis: missing work
+  as 0, plus MathMaster grades not in TEAMS. Both are withheld when the
+  recompute does not match TEAMS's average.
+- **"Lock it in" in the sync.** Requests are kept on the class
+  (`sendRequests`). `teamsSyncStep` puts the requested lessons' operations
+  first in the batch and adds none. The teacher's choice of lessons, a
+  one-time send, removals and matching apply as before. A request lapses after
+  a week.
+- **No TEAMS grades at all ("NG")** (owner, 2026-12-03): no projected average
+  and no what-if, rather than a projected 0. The missing work is still listed.
+- **A grade typed in TEAMS by hand** (owner, 2026-12-03, with the sync's
+  rule that a lower hand-typed grade is raised): "lock it in" over one that
+  is lower than MathMaster's is valid. A request is refused only when TEAMS
+  already holds at least MathMaster's grade, when the grade is the teacher's
+  integrity decision (the target row's `verdict`), or when the teacher's
+  review holds a raise (`holdRaise`). The last two say "Your teacher needs to
+  review this grade." and never the reason. A decided grade gets no make-up,
+  no what-if and no impact: no work raises it. A request the sync cannot meet
+  (TEAMS kept its value) is dropped by that sync step.
+- **Teacher codes:** only EX (any letter case) is "excused". Any other code is
+  sent as status `teacherCode` with the code as the score.
+- **Not built:** reading the category weights from TEAMS when the recompute
+  stops matching (the projection is simply withheld), and step 6.
+
 ## Reopening the marking period
 
 Approved by the owner on 2026-12-02: "keep the higher grade, cap at 50, tests

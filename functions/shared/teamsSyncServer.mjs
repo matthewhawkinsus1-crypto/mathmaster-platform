@@ -25,6 +25,7 @@ import {
   DESOTO_TEAMS_CAPABILITIES,
   PROVISIONAL_MODE,
   TEAMS_ASSIGNMENT_NAME_MAX,
+  TEAMS_CELL_STATUS,
   planTeamsSync,
   reconcileTeamsLedger,
   recordTeamsIntent,
@@ -360,6 +361,95 @@ export const activeTeamsSendOnce = (sendOnce = null, now = Date.now()) => {
 };
 
 /*
+ * "LOCK IT IN" (owner 2026-12-03). A student asks for one of their own grades
+ * to go first in the teacher's next TEAMS sync. It never changes a grade, and
+ * it never sends anything the sync would not send anyway: the lesson's
+ * operations are only moved to the front of the batch. The teacher's choice
+ * of lessons, a one-time send, removals and matching all apply as before.
+ *
+ * Stored on the class: `sendRequests = [{ studentId, targetKey, at, until,
+ * sentAt? }]`. One per student and lesson section. A request lapses after a
+ * week, so one that can never be met does not stay first for ever. The step
+ * that reads the student's grade back from TEAMS stamps `sentAt`.
+ *
+ * The limits are checked from the stored list itself, so a request costs one
+ * write and nothing else.
+ */
+export const TEAMS_SEND_REQUEST_MS = 7 * 24 * 60 * 60 * 1000;
+export const TEAMS_SEND_REQUEST_LIMITS = Object.freeze({
+  perClass: 300,
+  // New requests one student may make in an hour, and the wait between two.
+  perStudentPerHour: 12,
+  minGapMs: 3000,
+});
+export const TEAMS_SEND_REQUEST_REFUSALS = Object.freeze({
+  TOO_SOON: 'Wait a few seconds, then try again.',
+  TOO_MANY: 'You have asked for a lot of grades to be sent. Try again in an hour.',
+  CLASS_FULL: 'Your class has many requests waiting already. Try again after your teacher\'s next TEAMS sync.',
+});
+
+/** The requests still standing (well-formed and not lapsed), oldest first. */
+export const activeTeamsSendRequests = (sendRequests = null, now = Date.now()) => (Array.isArray(sendRequests) ? sendRequests : [])
+  .filter((entry) => entry && typeof entry === 'object')
+  .map((entry) => ({
+    studentId: text(entry.studentId),
+    targetKey: text(entry.targetKey),
+    at: text(entry.at),
+    until: text(entry.until),
+    ...(text(entry.sentAt) ? { sentAt: text(entry.sentAt) } : {}),
+  }))
+  .filter((entry) => entry.studentId && TARGET_KEY.test(entry.targetKey)
+    && Number.isFinite(Date.parse(entry.at)) && Number.isFinite(Date.parse(entry.until)) && now < Date.parse(entry.until))
+  .sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
+
+/** One student's request for one lesson section, or null. */
+export const findTeamsSendRequest = (sendRequests, studentId, targetKey, now = Date.now()) => (
+  activeTeamsSendRequests(sendRequests, now).find((entry) => entry.studentId === text(studentId) && entry.targetKey === text(targetKey)) || null
+);
+
+/**
+ * The class's requests after one student asks for one lesson section. Pure.
+ * Answers `{ sendRequests, entry, added }`, or `{ refused }` with a sentence
+ * the student can read. Asking again for a request that stands adds nothing.
+ */
+export const applyTeamsSendRequest = (sendRequests = null, { studentId = '', targetKey = '' } = {}, classId = '', now = Date.now()) => {
+  const student = text(studentId).slice(0, 320);
+  const key = text(targetKey);
+  if (!student) fail('A request needs its student.');
+  if (!TARGET_KEY.test(key) || !key.startsWith(`${text(classId)}__`)) fail('That lesson does not belong to this class.');
+  const active = activeTeamsSendRequests(sendRequests, now);
+  const standing = active.find((entry) => entry.studentId === student && entry.targetKey === key && !entry.sentAt);
+  if (standing) return { sendRequests: active, entry: standing, added: false };
+  const mine = active.filter((entry) => entry.studentId === student);
+  if (mine.some((entry) => now - Date.parse(entry.at) < TEAMS_SEND_REQUEST_LIMITS.minGapMs)) return { refused: TEAMS_SEND_REQUEST_REFUSALS.TOO_SOON };
+  if (mine.filter((entry) => now - Date.parse(entry.at) < 60 * 60 * 1000).length >= TEAMS_SEND_REQUEST_LIMITS.perStudentPerHour) return { refused: TEAMS_SEND_REQUEST_REFUSALS.TOO_MANY };
+  // A request already met gives way to the new one for the same grade.
+  const kept = active.filter((entry) => !(entry.studentId === student && entry.targetKey === key));
+  if (kept.length >= TEAMS_SEND_REQUEST_LIMITS.perClass) return { refused: TEAMS_SEND_REQUEST_REFUSALS.CLASS_FULL };
+  const entry = { studentId: student, targetKey: key, at: new Date(now).toISOString(), until: new Date(now + TEAMS_SEND_REQUEST_MS).toISOString() };
+  return { sendRequests: [...kept, entry], entry, added: true };
+};
+
+/**
+ * The requests after a step: one whose student's grade TEAMS now shows
+ * (the plan's cell is verified) is stamped `sentAt`; lapsed ones are dropped,
+ * and so is one for a cell where TEAMS keeps the teacher's own grade.
+ */
+export const settleTeamsSendRequests = (sendRequests = null, plans = [], { now = Date.now(), at = '' } = {}) => {
+  const verified = new Set();
+  const kept = new Set();
+  (plans || []).forEach((plan) => (plan.cells || []).forEach((cell) => {
+    if (cell.status === TEAMS_CELL_STATUS.VERIFIED && text(cell.studentId)) verified.add(`${text(cell.studentId)}\n${plan.targetKey || plan.key}`);
+    if (cell.status === TEAMS_CELL_STATUS.PRESERVED && text(cell.studentId)) kept.add(`${text(cell.studentId)}\n${plan.targetKey || plan.key}`);
+  }));
+  return activeTeamsSendRequests(sendRequests, now)
+    // TEAMS holds the teacher's own grade or code there, which the sync never
+    // overwrites: the request cannot be met, so it does not stay waiting.
+    .filter((entry) => entry.sentAt || !kept.has(`${entry.studentId}\n${entry.targetKey}`))
+    .map((entry) => (!entry.sentAt && verified.has(`${entry.studentId}\n${entry.targetKey}`) ? { ...entry, sentAt: text(at) } : entry));
+};
+
+/*
  * A MAKE-UP FOR A TEAMS GRADE (owner 2026-12-02). A student with a grade
  * below 70 on a TEAMS assignment, Daily or Test, is linked to the work that
  * makes it up; MathMaster usually provides it, even for a grade entered in
@@ -628,6 +718,10 @@ const compactPlans = (plans) => plans.map((plan) => ({
  *   (normalizeTeamsSendOnceRequest) outranks it: only that lesson is written,
  *   and the step that finds it done spends it.
  *
+ * `classState.sendRequests` (applyTeamsSendRequest): the lessons students
+ *   asked for ("lock it in") are put first in the batch. Nothing else about
+ *   the step changes: the same operations are sent, in the same steps' total.
+ *
  * A class whose matches the teacher has not reviewed yet (no
  * `matchesReviewedAt`) gets `needsMatching` instead of a batch that would
  * create TEAMS assignments while TEAMS holds assignments the sync knows
@@ -701,7 +795,13 @@ export const teamsSyncStep = ({
   const everything = plans.flatMap((plan) => plan.ops.map((op) => ({ op, plan })));
   // Only the lessons the teacher chose are written (selection). A removal was
   // asked for on its own, so it is never left out.
-  const planned = everything.filter(({ op, plan }) => op.type === 'deleteColumn' || isChosen(plan));
+  const sendable = everything.filter(({ op, plan }) => op.type === 'deleteColumn' || isChosen(plan));
+  // "Lock it in": the lessons students asked for go first, in the order they
+  // were otherwise in. Nothing is added to what this sync sends.
+  const requests = activeTeamsSendRequests(classState.sendRequests, now);
+  const askedFor = new Set(requests.filter((entry) => !entry.sentAt).map((entry) => entry.targetKey));
+  const isAskedFor = ({ plan }) => askedFor.has(plan.targetKey || plan.key);
+  const planned = askedFor.size ? [...sendable.filter(isAskedFor), ...sendable.filter((item) => !isAskedFor(item))] : sendable;
   const notChosen = everything.length - planned.length;
   const shown = plans.filter(isChosen);
   if (!dryRun && !classState.matchesReviewedAt && planned.some(({ op }) => op.type === 'createColumn')) {
@@ -783,6 +883,9 @@ export const teamsSyncStep = ({
     // A one-time send is spent once its lesson has nothing left to send (and
     // a lapsed one is dropped); until then it stays for the next step.
     sendOnce: once && ops.length ? classState.sendOnce : null,
+    // Students' requests: met ones are stamped, lapsed ones dropped. A class
+    // that has none keeps none.
+    ...(Array.isArray(classState.sendRequests) ? { sendRequests: settleTeamsSendRequests(classState.sendRequests, plans, { now, at: atIso }) } : {}),
     // Which TEAMS assignment each lesson section writes to, for Grade Export.
     columnMap: Object.fromEntries(Object.entries(state).filter(([, entry]) => text(entry?.columnId)).map(([key, entry]) => [key, text(entry.columnId)])),
     stepCounter: stepId,

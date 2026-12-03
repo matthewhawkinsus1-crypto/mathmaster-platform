@@ -1,0 +1,445 @@
+// A STUDENT'S OWN TEAMS GRADES (owner 2026-12-02, plan steps 3, 4 and 5).
+//
+// TEAMS holds the grade that counts. The whole-gradebook copy
+// (teamsGradebookCopy.mjs) is server-only, so a callable reads it and answers
+// with ONE row of it: the signed-in student's own. This module turns that row,
+// the class's published sync targets (what MathMaster would send) and the
+// class's sync state into the answer the student app draws:
+//
+//   the average          TEAMS's own Avg, as read. Never worked out here.
+//   every grade          each TEAMS assignment, with the MathMaster lesson
+//                        behind it and the make-up for a grade below 70
+//   what is not counted  missing, turned in but not in TEAMS, not due yet
+//   the projected average  missing work as 0, plus MathMaster grades not in
+//                        TEAMS yet. Shown only when this module's recompute of
+//                        the current average equals TEAMS's own.
+//   what-if              the student's typed scores, each held to what can
+//                        still be earned, on the same basis as the projection
+//   "lock it in"         whether a grade can be asked to go first in the
+//                        teacher's next sync, and where a request stands
+//
+// TEAMS's formula (checked against TEAMS for 161 of 161 students):
+//   category mean = Σ(score × #Count) / Σ(max × #Count) × 100, blanks left out
+//   Avg = 0.6 Daily + 0.4 Test, renormalized when a category is empty, rounded
+//
+// It computes no MathMaster grade: a lesson's grade is the one the published
+// target carries, which is the one the sync sends.
+//
+// Pure: no Firestore, no clock of its own. The caller hands in only the
+// signed-in student's id and district ID; nothing here reads another row.
+
+import { teamsDay } from './teamsSyncEngine.mjs';
+import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey } from './teamsSyncServer.mjs';
+import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
+
+const text = (value) => String(value ?? '').trim();
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+
+export const TEAMS_CATEGORY_WEIGHTS = Object.freeze({ Daily: 0.6, Test: 0.4 });
+
+/** "Low" (owner 2026-12-02): below 70, Daily or Test. */
+export const LOW_GRADE_BELOW = DEFAULT_PASSING_SCORE;
+
+export const MY_TEAMS_STATUS = Object.freeze({
+  GRADED: 'graded',
+  MISSING: 'missing',
+  TURNED_IN_NOT_IN_TEAMS: 'turnedInNotInTeams',
+  NOT_COUNTED_YET: 'notCountedYet',
+  EXCUSED: 'excused',
+  NOT_DUE_YET: 'notDueYet',
+  // A code the teacher typed in TEAMS that is not EX: shown as the code
+  // itself (`score`), never called excused (owner 2026-12-03).
+  TEACHER_CODE: 'teacherCode',
+});
+
+/** The one TEAMS code that means excused, in any letter case. */
+const isExcusedCode = (value) => text(value).toUpperCase() === 'EX';
+
+export const PROJECTED_DISCLAIMER = 'This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different.';
+export const WHAT_IF_DISCLAIMER = 'This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet.';
+
+/** Why there is nothing to show. Sentences a student can read. */
+export const NOTHING_TO_SHOW = Object.freeze({
+  NO_RECORD: 'Your TEAMS grades are not available for this account.',
+  NO_DISTRICT_ID: 'Your account has no district ID yet, so your TEAMS grades cannot be shown. Ask your teacher to add it.',
+  SHARED_DISTRICT_ID: 'Your district ID needs to be checked before your TEAMS grades can be shown. Ask your teacher.',
+  NO_CLASS: 'You are not in a class yet, so there are no TEAMS grades to show.',
+  NOT_LINKED: 'Your class is not connected to TEAMS yet.',
+  NOT_READ: 'Your teacher has not read your class\'s TEAMS grades into MathMaster yet.',
+  NO_ROW: 'Your name was not on the TEAMS list for this class the last time it was read.',
+  SEVERAL_ROWS: 'You are on more than one TEAMS list for this class. Ask your teacher.',
+});
+
+export const SEND_REASONS = Object.freeze({
+  NOTHING_TO_SEND: 'There is nothing to send to TEAMS for this grade right now.',
+  // One neutral sentence for a grade the teacher has decided, or is still
+  // reviewing. It gives no reason: the reason is the teacher's to tell.
+  NEEDS_REVIEW: 'Your teacher needs to review this grade.',
+  NOT_FOUND: 'That grade is not in your TEAMS grades.',
+});
+
+/** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
+export const NO_GRADE_REASON = 'No finalized canonical grade';
+
+const SECTION_KEYS = ['warmup', 'classwork', 'practice', 'dol'];
+const RECOVERY_LABELS = Object.freeze({ warmup: 'Warm-Up Recovery', dol: 'DOL Recovery' });
+
+/** The MathMaster work a lesson key names: `${classId}__${assignmentId}[__${sectionKey}]`. */
+export const lessonOfTargetKey = (classId, targetKey) => {
+  const prefix = `${text(classId)}__`;
+  const key = text(targetKey);
+  if (!text(classId) || !key.startsWith(prefix)) return null;
+  const rest = key.slice(prefix.length);
+  const section = SECTION_KEYS.find((name) => rest.endsWith(`__${name}`)) || null;
+  const assignmentId = section ? rest.slice(0, -(section.length + 2)) : rest;
+  return assignmentId ? { assignmentId, section } : null;
+};
+
+/**
+ * TEAMS's average for a set of entries `{ category, count, max, score }`,
+ * unrounded, or null when nothing counts or an entry cannot be weighed.
+ */
+export const teamsAverageOf = (entries = []) => {
+  const sums = {};
+  for (const entry of entries) {
+    const count = Number(entry.count);
+    if (!(count > 0)) continue;
+    if (!(entry.category in TEAMS_CATEGORY_WEIGHTS) || !isNumber(entry.max) || entry.max <= 0 || !isNumber(entry.score)) return null;
+    const sum = (sums[entry.category] ||= [0, 0]);
+    sum[0] += entry.score * count;
+    sum[1] += entry.max * count;
+  }
+  const parts = Object.entries(sums).filter(([, [, possible]]) => possible > 0);
+  if (!parts.length) return null;
+  // One category alone carries the whole weight: its own mean, exactly.
+  if (parts.length === 1) return (parts[0][1][0] / parts[0][1][1]) * 100;
+  const weight = parts.reduce((total, [category]) => total + TEAMS_CATEGORY_WEIGHTS[category], 0);
+  return parts.reduce((total, [category, [earned, possible]]) => total + TEAMS_CATEGORY_WEIGHTS[category] * (earned / possible) * 100, 0) / weight;
+};
+
+// Rounded as TEAMS shows it. The sixth decimal is dropped first, so binary
+// arithmetic's 64.49999999 for a true 64.5 does not round the wrong way.
+const rounded = (value) => (value === null ? null : Math.round(Number(value.toFixed(6))));
+
+// Where a student stands in one published target.
+const LESSON = Object.freeze({ FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown' });
+const lessonStateOf = (target, studentId) => {
+  const mine = (list) => (Array.isArray(target?.[list]) ? target[list] : []).find((row) => text(row?.studentId) === studentId) || null;
+  const row = mine('rows');
+  // `verdict`: the teacher's decision stands and nothing raises it.
+  // `holdRaise`: a lower grade typed in TEAMS is not raised while the teacher
+  // reviews. (The sync's own flags, teamsSyncEngine.mjs; yes or no only.)
+  if (row && isNumber(Number(row.grade))) {
+    return { kind: target.closed === true ? LESSON.FINAL : LESSON.OPEN, grade: Number(row.grade), verdict: row.verdict === true && Number(row.grade) === 0, holdRaise: row.holdRaise === true };
+  }
+  if (mine('excused')) return { kind: LESSON.EXCUSED };
+  // An extension or a reopen: their own date has not passed.
+  if (mine('withheld')) return { kind: LESSON.EXTENDED };
+  const unresolved = mine('unresolved');
+  if (unresolved) return { kind: text(unresolved.reason) === NO_GRADE_REASON ? LESSON.NOTHING : LESSON.HELD };
+  return { kind: target.closed === true ? LESSON.UNKNOWN : LESSON.OPEN };
+};
+
+const dayOf = (value, timeZone) => {
+  if (value === null || value === undefined || value === '') return '';
+  const millis = typeof value?.toMillis === 'function' ? value.toMillis() : (value instanceof Date ? value.getTime() : (isNumber(value) ? value : Date.parse(value)));
+  return Number.isFinite(millis) ? teamsDay(millis, timeZone) : '';
+};
+
+const NO_REQUEST = Object.freeze({ canRequest: false, status: 'none', requestedAt: null, sentAt: null, reason: null });
+
+/**
+ * The first half: the student's row found, every item drafted. Answers
+ * `{ nothing }` (a sentence) or `{ capAssignmentIds, finish }`.
+ *
+ * `capAssignmentIds`: the assignments whose own Recovery or retest rules
+ * decide a make-up; the caller reads them and hands `finish` their caps:
+ * `{ [assignmentId]: { retest: number|null, recovery: { warmup, dol } } }`
+ * (capsOfAssignment in the callable's loader). `finish(caps, { whatIfScores })`
+ * answers `{ classes: [one] }`.
+ *
+ * `student`: { studentId, sisStudentId, createdAt } — the signed-in student
+ * only. `copies`: [{ sectionRef, copy }] for the class's linked sections.
+ */
+export const planMyTeamsGrades = ({
+  student = {}, classId = '', className = '', classState = {}, copies = [], targets = [], now = Date.now(), timeZone = 'America/Chicago',
+} = {}) => {
+  const studentId = text(student.studentId);
+  const sis = text(student.sisStudentId);
+  if (!studentId) return { nothing: NOTHING_TO_SHOW.NO_RECORD };
+  if (!sis) return { nothing: NOTHING_TO_SHOW.NO_DISTRICT_ID };
+  const linked = new Set((classState?.sections || []).map((entry) => text(entry?.sectionRef)));
+  if (!linked.size) return { nothing: NOTHING_TO_SHOW.NOT_LINKED };
+  const read = (copies || []).filter((entry) => entry?.copy && linked.has(text(entry.sectionRef)));
+  if (!read.length) return { nothing: NOTHING_TO_SHOW.NOT_READ };
+  // The row is found by the whole district ID, exactly as TEAMS wrote it.
+  const homes = read.filter(({ copy }) => (copy.students || []).some((row) => text(row?.sis) === sis));
+  if (!homes.length) return { nothing: NOTHING_TO_SHOW.NO_ROW };
+  if (homes.length > 1) return { nothing: NOTHING_TO_SHOW.SEVERAL_ROWS };
+  const { sectionRef, copy } = homes[0];
+  const row = copy.students.find((entry) => text(entry?.sis) === sis);
+  const grades = row.grades && typeof row.grades === 'object' ? row.grades : {};
+  const today = teamsDay(now, timeZone);
+
+  const targetOf = new Map((targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`)).map((target) => [text(target.key), target]));
+  // Which lesson a TEAMS assignment belongs to: as the copy recorded it, else
+  // what the class's sync state says of this section since.
+  const lessonOfColumn = new Map();
+  const suffix = `@${sectionRef}`;
+  Object.entries(classState?.matches || {}).forEach(([ledgerKey, match]) => {
+    if (ledgerKey.endsWith(suffix) && text(match?.columnId)) lessonOfColumn.set(text(match.columnId), ledgerKey.slice(0, -suffix.length));
+  });
+  Object.entries(classState?.columnMap || {}).forEach(([ledgerKey, columnId]) => {
+    if (ledgerKey.endsWith(suffix) && text(columnId)) lessonOfColumn.set(text(columnId), ledgerKey.slice(0, -suffix.length));
+  });
+  (copy.columns || []).forEach((column) => { if (text(column.lessonKey)) lessonOfColumn.set(column.id, text(column.lessonKey)); });
+
+  // "In the class when it was due": TEAMS's entry date is not read, so the
+  // earliest sign of the student stands in for it: their MathMaster account,
+  // or their first TEAMS grade in this section.
+  const firstGraded = (copy.columns || []).filter((column) => grades[column.id] !== undefined && text(column.dueDate)).map((column) => text(column.dueDate)).sort()[0] || '';
+  const since = [dayOf(student.createdAt, timeZone), firstGraded].filter(Boolean).sort()[0] || '';
+  const enrolledBy = (dueDate) => Boolean(since) && Boolean(text(dueDate)) && since <= text(dueDate);
+  // A teacher's own assignment nobody has a grade for is not graded yet.
+  const gradedForSomeone = (columnId) => (copy.students || []).some((entry) => isNumber(entry?.grades?.[columnId]));
+
+  const makeups = classState?.makeups && typeof classState.makeups === 'object' ? classState.makeups : {};
+  const removed = classState?.removals && typeof classState.removals === 'object' ? classState.removals : {};
+  const chosen = chosenTeamsTargets(classState?.selection);
+  const reviewed = Boolean(classState?.matchesReviewedAt);
+  const capAssignmentIds = new Set();
+
+  const draft = ({ key, column = null, targetKey = '' }) => {
+    const target = targetKey ? targetOf.get(targetKey) || null : null;
+    const lesson = targetKey ? lessonOfTargetKey(classId, targetKey) : null;
+    const state = target ? lessonStateOf(target, studentId) : null;
+    const value = column ? grades[column.id] : undefined;
+    const max = column ? (isNumber(column.max) ? column.max : null) : 100;
+    const category = text(column ? column.category : target?.category) || null;
+    const dueDate = text(column?.dueDate) || text(target?.dueDate) || null;
+    const columnCount = column ? Number(column.count) || 0 : 0;
+    // What it would count for: the TEAMS #Count, or the lesson's own while
+    // TEAMS has none (no assignment yet, or one posted at #Count 0).
+    const count = columnCount > 0 ? columnCount : (target ? Number(target.countedWeight) || 1 : 0);
+    const weighable = Boolean(category && category in TEAMS_CATEGORY_WEIGHTS) && isNumber(max) && max > 0 && count > 0;
+    const finalGrade = state?.kind === LESSON.FINAL ? state.grade : null;
+    // A MathMaster grade is out of 100; a TEAMS assignment may not be.
+    const pending = finalGrade !== null && isNumber(max) ? (finalGrade / 100) * max : null;
+
+    let status;
+    let score = null;
+    let counts = false;
+    let inBasis = null;
+    if (typeof value === 'string') {
+      // A code the teacher typed is never missing. Only EX is "excused".
+      status = isExcusedCode(value) ? MY_TEAMS_STATUS.EXCUSED : MY_TEAMS_STATUS.TEACHER_CODE;
+      score = value;
+    } else if (isNumber(value)) {
+      score = value;
+      counts = columnCount > 0 && weighable;
+      status = columnCount > 0 ? MY_TEAMS_STATUS.GRADED : MY_TEAMS_STATUS.NOT_COUNTED_YET;
+      if (counts) inBasis = value;
+    } else if (state?.kind === LESSON.EXCUSED) {
+      status = MY_TEAMS_STATUS.EXCUSED;
+    } else if (state?.kind === LESSON.FINAL) {
+      status = MY_TEAMS_STATUS.TURNED_IN_NOT_IN_TEAMS;
+      score = pending;
+      if (weighable && pending !== null) inBasis = pending;
+    } else if (state?.kind === LESSON.HELD) {
+      // Turned in; the grade waits on the teacher, so there is none to add.
+      status = MY_TEAMS_STATUS.TURNED_IN_NOT_IN_TEAMS;
+    } else if (state?.kind === LESSON.OPEN || state?.kind === LESSON.EXTENDED) {
+      status = MY_TEAMS_STATUS.NOT_DUE_YET;
+    } else if (state?.kind === LESSON.NOTHING) {
+      status = enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
+    } else if (state) {
+      // The lesson is closed and says nothing of this student.
+      status = MY_TEAMS_STATUS.NOT_COUNTED_YET;
+    } else if (dueDate && dueDate >= today) {
+      status = MY_TEAMS_STATUS.NOT_DUE_YET;
+    } else {
+      status = dueDate && column && gradedForSomeone(column.id) && enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
+    }
+    if (status === MY_TEAMS_STATUS.MISSING && weighable) inBasis = 0;
+
+    const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
+    const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
+
+    // The make-up: the teacher's choice for this TEAMS assignment, else the
+    // lesson's own (a Warm-Up or DOL Recovery, a Test's retest).
+    // A grade the teacher decided is not one a make-up can raise.
+    const decided = state?.kind === LESSON.FINAL && state.verdict === true;
+    let makeup = null;
+    if (low && !decided) {
+      const picked = column ? makeups[teamsMakeupKey(sectionRef, column.id)] : null;
+      if (picked && text(picked.assignmentId)) {
+        makeup = { assignmentId: text(picked.assignmentId), section: null, kind: 'assignment', label: text(picked.title) || 'Make-up assignment' };
+      } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
+        makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
+        capAssignmentIds.add(lesson.assignmentId);
+      } else if (lesson && target && !lesson.section && text(target.category) === 'Test') {
+        makeup = { assignmentId: lesson.assignmentId, section: null, kind: 'retest', label: 'Retest' };
+        capAssignmentIds.add(lesson.assignmentId);
+      }
+    }
+
+    return {
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, decided, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
+      name: text(column?.name) || text(target?.name) || 'Assignment',
+      // MathMaster's when a lesson stands behind it; else the teacher's own.
+      source: target ? 'mathmaster' : 'teams',
+    };
+  };
+
+  const drafts = (copy.columns || []).map((column) => draft({
+    key: `teams|${sectionRef}|${column.id}`, column, targetKey: lessonOfColumn.get(column.id) || '',
+  }));
+  // Lessons with no TEAMS assignment in this section yet. Listed only when
+  // the sync would make one: the teacher has reviewed the class's matches (an
+  // unmatched lesson may otherwise be one of the teacher's own assignments
+  // under another name, and would be counted twice), has not removed the
+  // lesson from TEAMS, and has not left it out of what they sync.
+  const inTeams = new Set(drafts.map((item) => item.targetKey).filter(Boolean));
+  if (reviewed) {
+    [...targetOf.values()]
+      .filter((target) => !inTeams.has(text(target.key)) && !removed[text(target.key)] && (!chosen || chosen.has(text(target.key))))
+      .sort((left, right) => text(left.dueDate).localeCompare(text(right.dueDate)) || text(left.key).localeCompare(text(right.key)))
+      .forEach((target) => {
+        const item = draft({ key: `lesson|${text(target.key)}`, targetKey: text(target.key) });
+        if (item.state.kind !== LESSON.UNKNOWN) drafts.push(item);
+      });
+  }
+
+  const finish = (caps = {}, { whatIfScores = null } = {}) => {
+    const average = isNumber(row.average) ? row.average : null;
+    const teamsNow = drafts.filter((item) => isNumber(grades[item.column?.id]) && Number(item.column.count) > 0)
+      .map((item) => ({ category: item.category, count: Number(item.column.count), max: item.max, score: grades[item.column.id] }));
+    const recomputed = rounded(teamsAverageOf(teamsNow));
+    // Shown only when this module's arithmetic gives TEAMS's own number. Otherwise the weights or a setting have changed
+    // in TEAMS, and no estimate built on them is offered.
+    // A student TEAMS shows no average for ("NG": no grades yet) gets no
+    // estimate either, rather than a projected 0 (owner 2026-12-03).
+    const agrees = copy.averagesRead === true && average !== null && recomputed === average;
+
+    const entryOf = (item, score) => ({ category: item.category, count: item.count, max: item.max, score });
+    const basis = (overrides = new Map()) => drafts.flatMap((item) => {
+      if (overrides.has(item.key)) return item.weighable ? [entryOf(item, overrides.get(item.key))] : [];
+      return item.inBasis === null ? [] : [entryOf(item, item.inBasis)];
+    });
+    const projectedRaw = agrees ? teamsAverageOf(basis()) : null;
+
+    const capOf = (item) => {
+      if (!item.makeup) return null;
+      if (item.makeup.kind === 'assignment') return 100;
+      const assignment = caps?.[item.makeup.assignmentId] || null;
+      const cap = item.makeup.kind === 'retest' ? assignment?.retest : assignment?.recovery?.[item.makeup.section];
+      return isNumber(cap) ? cap : null;
+    };
+
+    const items = drafts.map((item) => {
+      // A Recovery or retest the assignment's own rules do not offer is not named.
+      const cap = capOf(item);
+      const makeup = item.makeup && cap !== null ? item.makeup : null;
+
+      // WHAT-IF: what can still be earned, by MathMaster's own rules.
+      let whatIf = null;
+      if (agrees && item.weighable) {
+        const ceiling = makeup ? (cap / 100) * item.max : null;
+        if (item.status === MY_TEAMS_STATUS.NOT_DUE_YET) whatIf = { min: 0, max: item.max };
+        else if (item.status === MY_TEAMS_STATUS.MISSING) {
+          // A closed MathMaster lesson earns nothing more except through its
+          // make-up. A teacher's own assignment is the teacher's to grade.
+          if (ceiling !== null) whatIf = { min: 0, max: ceiling };
+          else if (!item.lesson) whatIf = { min: 0, max: item.max };
+        } else if (ceiling !== null && isNumber(item.score) && item.inBasis !== null && item.score < ceiling) {
+          // A make-up only ever raises a grade, and only as far as its cap.
+          whatIf = { min: item.score, max: ceiling };
+        }
+      }
+
+      // What a low or missing grade is costing: how far the estimate would
+      // rise with full marks on it.
+      let impact = 0;
+      // (Nothing for a grade the teacher decided: no work raises it.)
+      if (projectedRaw !== null && item.low && item.inBasis !== null && item.weighable && !item.decided) {
+        const withFull = teamsAverageOf(basis(new Map([[item.key, item.max]])));
+        if (withFull !== null) impact = Math.max(0, withFull - projectedRaw);
+      }
+
+      // "LOCK IT IN": a final MathMaster grade TEAMS does not hold yet, or
+      // holds lower (whoever entered it: the sync raises a lower grade typed
+      // by hand, owner 2026-12-03), on a lesson the sync has somewhere to
+      // put. Not when TEAMS already holds at least MathMaster's grade, when
+      // the grade is the teacher's decision, or when the teacher's review
+      // holds a raise: the last two say one neutral sentence. Elsewhere
+      // `reason` stays null: where there is nothing to ask for, nothing is said.
+      let sendRequest = { ...NO_REQUEST };
+      if (item.targetKey) {
+        const teamsScore = isNumber(grades[item.column?.id]) ? grades[item.column.id] : null;
+        const mathmaster = item.finalGrade !== null && isNumber(item.max) ? (item.finalGrade / 100) * item.max : null;
+        const toSend = mathmaster !== null && typeof grades[item.column?.id] !== 'string' && (teamsScore === null || mathmaster > teamsScore);
+        const waitsOnTeacher = toSend && (item.decided || (item.holdRaise && teamsScore !== null));
+        const request = findTeamsSendRequest(classState?.sendRequests, studentId, item.targetKey, now);
+        if (waitsOnTeacher) {
+          sendRequest = { ...NO_REQUEST, reason: SEND_REASONS.NEEDS_REVIEW };
+        } else if (request && !toSend) {
+          // TEAMS holds the grade now: the request has been met.
+          sendRequest = { canRequest: false, status: 'sent', requestedAt: request.at, sentAt: request.sentAt || text(copy.readAt) || null, reason: null };
+        } else if (request && !request.sentAt) {
+          sendRequest = { canRequest: false, status: 'requested', requestedAt: request.at, sentAt: null, reason: null };
+        } else if (toSend) {
+          // (A request already met does not stop a newer, higher grade.)
+          // The lesson is matched: an item names a lesson only when TEAMS has
+          // its assignment, or the teacher's reviewed matches let the sync make it.
+          sendRequest = { ...NO_REQUEST, canRequest: true };
+        }
+      }
+
+      return {
+        key: item.key,
+        name: item.name,
+        category: item.category,
+        dueDate: item.dueDate,
+        max: item.max,
+        score: item.score,
+        status: item.status,
+        counts: item.counts,
+        source: item.source,
+        open: item.lesson ? { assignmentId: item.lesson.assignmentId, section: item.lesson.section } : null,
+        makeup,
+        // Reopening the marking period (plan step 6) is not built.
+        reopened: null,
+        whatIf,
+        impact,
+        sendRequest,
+      };
+    });
+
+    const answer = {
+      classId,
+      className: text(className) || null,
+      markingPeriod: text(copy.markingPeriod) || null,
+      asOf: text(copy.readAt) || null,
+      average,
+      projected: { value: rounded(projectedRaw), shown: projectedRaw !== null, disclaimer: PROJECTED_DISCLAIMER },
+      items,
+    };
+    if (whatIfScores && typeof whatIfScores === 'object') {
+      // Each typed score is held to its item's range; anything else is ignored.
+      const typed = new Map();
+      items.forEach((item) => {
+        const value = whatIfScores[item.key];
+        if (item.whatIf && isNumber(value)) typed.set(item.key, Math.min(item.whatIf.max, Math.max(item.whatIf.min, value)));
+      });
+      answer.whatIf = { average: agrees && typed.size ? rounded(teamsAverageOf(basis(typed))) : null, disclaimer: WHAT_IF_DISCLAIMER };
+    }
+    return { classes: [answer] };
+  };
+
+  return {
+    capAssignmentIds: [...capAssignmentIds],
+    // The lesson behind one of the student's own items ('' when none).
+    targetKeyOf: (key) => drafts.find((item) => item.key === text(key))?.targetKey || '',
+    finish,
+  };
+};

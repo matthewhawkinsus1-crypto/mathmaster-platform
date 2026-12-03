@@ -4209,12 +4209,62 @@ exports.teamsSyncStep = onCall(async (request) => {
       ...(result.classState.columnMap ? { columnMap: result.classState.columnMap } : {}),
       // A one-time send stays until its lesson is done (teamsSyncServer.mjs).
       sendOnce: result.classState.sendOnce || null,
+      // Students' "lock it in" requests, with the ones now in TEAMS stamped.
+      ...(Array.isArray(result.classState.sendRequests) ? { sendRequests: result.classState.sendRequests } : {}),
     }));
     logger.info("TEAMS sync step", {
       classId: authority.classId, by: authority.email, status: result.response.status, ops: result.response.ops.length, changed: changed.length,
     });
     return result.response;
   });
+});
+
+/*
+ * A STUDENT'S OWN TEAMS GRADES (plan 2026-12-02, steps 3 to 5, and "lock it
+ * in"). The gradebook copies stay server-only: these two callables read them
+ * with admin access and answer with the signed-in student's own row alone.
+ * The student is the one in the sign-in token; nothing in the request names a
+ * student. What is read, in what order, and the reads it costs are in
+ * functions/lib/myTeamsGrades.js; the rules are in
+ * functions/shared/myTeamsGrades.mjs.
+ */
+const myTeamsGradesLib = require("./lib/myTeamsGrades");
+const myTeamsGradesCache = myTeamsGradesLib.createMyTeamsGradesCache();
+let myTeamsGradesModules = null;
+const myTeamsGradesContext = async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to see your TEAMS grades.");
+  const token = request.auth.token || {};
+  if (token.role !== "student" || !token.studentId) throw new HttpsError("permission-denied", "TEAMS grades are shown to signed-in students.");
+  const studentId = String(token.studentId);
+  if (!myTeamsGradesModules) {
+    const [model, districtIds, server, recoveryPolicy, testCyclePolicy] = await Promise.all([
+      import("./shared/myTeamsGrades.mjs"),
+      import("./shared/studentDistrictId.mjs"),
+      teamsSyncServer(),
+      import("./shared/recoveryPolicy.mjs"),
+      import("./shared/testCyclePolicy.mjs"),
+    ]);
+    myTeamsGradesModules = { model, districtIds, server, recoveryPolicy, testCyclePolicy };
+  }
+  return {
+    db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
+    cache: myTeamsGradesCache, modules: myTeamsGradesModules, copyDoc: teamsGradebookCopyDoc,
+  };
+};
+
+/** The signed-in student's TEAMS average and grades; with `whatIf`, what typed scores would give. */
+exports.getMyTeamsGrades = onCall(async (request) => myTeamsGradesLib.getMyTeamsGrades(await myTeamsGradesContext(request)));
+
+/**
+ * "Lock it in": the student asks for one of their own grades to go first in
+ * the teacher's next TEAMS sync. It changes no grade. One write.
+ */
+exports.requestMyTeamsSend = onCall(async (request) => {
+  const context = await myTeamsGradesContext(request);
+  const result = await myTeamsGradesLib.requestMyTeamsSend(context);
+  if (result.refused) throw new HttpsError("failed-precondition", result.refused);
+  if (result.added) logger.info("TEAMS send requested by a student", { classId: String(context.data.classId || "") });
+  return { item: result.item };
 });
 
 /*
