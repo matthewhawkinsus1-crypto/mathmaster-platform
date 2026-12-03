@@ -384,8 +384,9 @@ test('QuestionEngine pins the cards by the rule, with the hint control\'s own pe
   // Drawn in the student's Notes pop-up, which the work bar's Notes button opens (2026-12-02): never in the page
   // with the question, and so its chunk is not fetched until the student asks.
   const notes = region(engine, '{notesOpen && notesAvailable ? (', ') : null}', 'the Notes pop-up');
-  assert.match(notes, /<SupportSheet[\s\S]*\{referenceCards\}/);
-  assert.equal([...engine.matchAll(/\{referenceCards\}/g)].length, 1, 'and nowhere else');
+  // Only where the lesson has notes: a pop-up opened for a tool's directions alone fetches no card (2026-12-03).
+  assert.match(notes, /<SupportSheet[\s\S]*\{lessonNotesAvailable \? referenceCards : null\}/);
+  assert.equal([...engine.matchAll(/[^\w/]referenceCards\b(?! =)/g)].length, 1, 'and nowhere else');
   // The rule knows nothing of what a card says.
   assert.doesNotMatch(executableSource(read('src/platform/supports/referenceCards/referenceCardRule.js')), /import/);
 });

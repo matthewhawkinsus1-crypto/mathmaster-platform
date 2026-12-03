@@ -55,7 +55,6 @@ function InversePairGraph({ spec, sampleX = 1 }) {
         { x: pointPair.logarithm[0], y: pointPair.logarithm[1], label: 'on f⁻¹', fill: '#d93025' },
       ]}
     />
-    <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>Blue f and red f⁻¹ reflect across y = x. The horizontal asymptote y = k becomes the inverse’s vertical asymptote x = k.</p>
   </Panel>;
 }
 

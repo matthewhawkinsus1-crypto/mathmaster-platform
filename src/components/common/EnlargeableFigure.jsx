@@ -191,6 +191,9 @@ export default function EnlargeableFigure({
   // (QuestionEngine) draws no "Open Work View" at phone width; a Work View
   // already open stays open, and wider screens are unchanged.
   hideOpenerOnPhone = false,
+  // What the tool inside wrote as its directions ("How to do this"), handed to
+  // the host so it can show them where it keeps its notes (QuestionEngine).
+  onToolDirections = null,
 }) {
   const nestedWorkView = useHasParentWorkView();
   const nestedPublisherId = useId();
@@ -260,6 +263,12 @@ export default function EnlargeableFigure({
   const railToolCapabilities = useMemo(() => (reviewingClosed ? withoutRailActions(toolCapabilities) : toolCapabilities), [reviewingClosed, toolCapabilities]);
   const railPublishedCapabilities = useMemo(() => (reviewingClosed ? withoutRailActions(publishedCapabilities) : publishedCapabilities), [reviewingClosed, publishedCapabilities]);
   const registeredCapabilities = useWorkViewCapabilities(railToolCapabilities, railPublishedCapabilities);
+  const toolDirectionsContent = registeredCapabilities.directions?.content || null;
+  useEffect(() => {
+    if (!onToolDirections) return undefined;
+    onToolDirections(toolDirectionsContent);
+    return () => onToolDirections(null);
+  }, [onToolDirections, toolDirectionsContent]);
 
   // CLOSING AN AUTO-OPENED PANEL MEANS IT.
   //

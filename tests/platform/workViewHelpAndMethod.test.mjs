@@ -109,7 +109,7 @@ test('R-10 / TOOL-3: what the card hands to Work View Help is what the card may 
     assert.equal(await renderPublished(load, { methodWithheld: true }), '');
   });
   // The card draws and publishes the one decision.
-  const card = region(code('src/tools/shared/ToolShell.jsx'), 'export const TaskCard', 'return (', 'the task card');
+  const card = region(code('src/tools/shared/ToolShell.jsx'), 'export const TaskCard = (', 'return (', 'the task card');
   assert.match(card, /const support = taskCardSupport\(\{[^}]*methodWithheld[^}]*\}\);/);
   assert.match(card, /const supportText = JSON\.stringify\(support\);/);
   assert.match(card, /<TaskCardDirections support=\{published\} \/>/);
@@ -175,7 +175,7 @@ test('Transformations Lab keeps its bridge in Help only where the mapping rule i
 
 test('TOOL-3: a tool with no TaskCard still describes itself in Work View Help', () => {
   const shell = code('src/tools/shared/ToolShell.jsx');
-  assert.match(region(shell, 'export const TaskCard', 'return (', 'the task card'), /usePublishWorkViewCapabilities\(`task-card-\$\{useId\(\)\}`, workViewDirections\);/);
+  assert.match(region(shell, 'export const TaskCard = (', 'return (', 'the task card'), /usePublishWorkViewCapabilities\(`task-card-\$\{useId\(\)\}`, workViewDirections\);/);
   const toolShell = region(shell, 'export default function ToolShell', 'export const ToolGrid', 'the tool shell');
   assert.match(toolShell, /usePublishWorkViewCapabilities\(`tool-shell-about-\$\{useId\(\)\}`, aboutDirections\);/);
 });
@@ -256,8 +256,17 @@ test('round 2: Complex Plane rotation does not state the rotation rule on a DOL'
   const RULE = 'One multiplication by i is a 90° counterclockwise rotation.';
   await withVite(async (load) => {
     const question = { type: 'complexPlaneLab', mode: 'rotation', prompt: 'Multiply by i.', z: { re: 3, im: 1 }, quarterTurns: 1 };
-    assert.ok((await renderTool(load, '/src/tools/complexPlane/ComplexPlaneLab.jsx', question, PRACTICE)).includes(RULE));
-    assert.ok(!(await renderTool(load, '/src/tools/complexPlane/ComplexPlaneLab.jsx', question, DOL)).includes(RULE));
+    // The rule is no longer written on the work anywhere (owner decision 2026-12-03: teaching sentences left the
+    // tools' work surface). On practice the method is the task card's steps, which a DOL withholds.
+    const practice = await renderTool(load, '/src/tools/complexPlane/ComplexPlaneLab.jsx', question, PRACTICE);
+    const dol = await renderTool(load, '/src/tools/complexPlane/ComplexPlaneLab.jsx', question, DOL);
+    assert.ok(!practice.includes(RULE) && !dol.includes(RULE));
+  });
+  // The method is the rotation card's steps (plain strings, so withheld with the method: taskCardSupport).
+  const rotation = code('src/tools/complexPlane/ComplexPlaneLab.jsx');
+  assert.match(rotation, /<TaskCard question=\{questionData\} task='Multiply by the power of i[^\n]*steps=\{\['Reduce the exponent on i modulo 4\.', 'Apply that many 90° counterclockwise quarter-turns to the point\.'/);
+  assert.doesNotMatch(rotation, /Powers of i cycle every four turns\. One multiplication/);
+  await withVite(async () => {
   });
 });
 

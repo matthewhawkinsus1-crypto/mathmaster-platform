@@ -636,7 +636,7 @@ export default function RepresentationMatch({ questionData = {}, onAction }) {
           how these items are solved, so an exit ticket, quiz or test before
           release does not show it, the same as the card's method steps. */}
       {methodWithheld ? null : (
-        <Panel title="Representation reasoning" collapsible>
+        <Panel title="Representation reasoning" collapsible defaultOpen={false}>
           <ul style={{ lineHeight: 1.8, paddingLeft: 20, marginTop: 0, textAlign: 'left' }}><li>An equation encodes the rule.</li><li>A table samples input-output pairs.</li><li>A graph shows shape, rate, and defining features.</li><li>A context gives quantities meaning and units.</li></ul>
           <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0, textAlign: 'left' }}>None of these is the “real” version of the relationship. Each one shows something the others hide, which is why you check them against each other.</p>
         </Panel>

@@ -184,7 +184,7 @@ test('registered-tool Work View shows the task once and names what it carries in
 test('line card sets take the full width; graph cards are never squeezed below a readable width', () => {
   const source = read('src/tools/representationMatch/RepresentationMatch.jsx');
   assert.match(source, /const cardSetLayout = mode === 'linearConnections';\s*const Layout = cardSetLayout \? CardSetStack : ToolGrid;/);
-  assert.match(source, /<Layout min=\{330\}>[\s\S]*<Panel title="Representation reasoning" collapsible>[\s\S]*<\/Layout>/);
+  assert.match(source, /<Layout min=\{330\}>[\s\S]*<Panel title="Representation reasoning" collapsible defaultOpen=\{false\}>[\s\S]*<\/Layout>/);
   assert.match(source, /const CardSetStack = [\s\S]{0,120}gridTemplateColumns: 'minmax\(0, 1fr\)'/);
   const css = read('src/tools/representationMatch/RepresentationMatch.css');
   // Graphs sit in their own band whose columns are at least 260px (a 160px

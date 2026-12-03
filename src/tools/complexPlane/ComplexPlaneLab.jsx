@@ -4,7 +4,7 @@ import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../
 import CoordinatePlane from '../shared/CoordinatePlane';
 import { round } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useMethodWithheld, useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
+import { useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -54,7 +54,6 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
       {({ sx, sy }) => <>{items.map((item) => <line key={item.label} x1={sx(0)} y1={sy(0)} x2={sx(item.value.re)} y2={sy(item.value.im)} stroke={item.color} strokeWidth="2" opacity="0.7" data-mm-plane-part="line" />)}</>}
     </CoordinatePlane>
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>{items.map((item) => <span key={item.label} style={{ color: item.color, fontWeight: 800 }}>{item.label} = {formatComplex(item.value)}</span>)}</div>
-    <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)' }}>Real part → horizontal coordinate; imaginary part → vertical coordinate.</p>
   </Panel>;
 }
 
@@ -194,7 +193,6 @@ function Powers({ questionData, feedback, submit, onAction }) {
 }
 
 function Rotation({ questionData, feedback, submit, onAction }) {
-  const methodWithheld = useMethodWithheld();
   const z = toComplex(questionData.z || { re: 3, im: 1 });
   const quarterTurns = Number(questionData.quarterTurns ?? 1);
   const expected = rotateByPowerOfI(z, quarterTurns);
@@ -214,8 +212,9 @@ function Rotation({ questionData, feedback, submit, onAction }) {
       <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `i^${quarterTurns}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
       <Panel title={`Multiply by i^${quarterTurns}`}>
         <p><strong>Starting point:</strong> {formatComplex(z)}</p>
-        {/* The rule the item measures: withheld where the method is (R-10). */}
-        {methodWithheld ? null : <p style={{ color: 'var(--mm-text-muted)' }}>Powers of i cycle every four turns. One multiplication by i is a 90° counterclockwise rotation.</p>}
+        {/* The rule the item measures ("powers of i cycle every four turns") is not
+            written on the work: the task card's steps carry the method, and are
+            withheld where the method is (R-10; owner decision 2026-12-03). */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Result real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Result imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
         <label style={{ display: 'block', marginTop: 10 }}>Net rotation<select value={rotation} onChange={(event) => setRotation(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="0">No net rotation</option><option value="1">90° counterclockwise</option><option value="2">180°</option><option value="3">90° clockwise</option></select></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check rotation</SubmitText></button>

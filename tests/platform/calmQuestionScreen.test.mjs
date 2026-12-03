@@ -64,3 +64,27 @@ test('Notes start closed, open from one button, and hold the learning goal and t
   assert.match(about, /\{questionAlignmentPanel\}/);
   assert.match(about, /gradeWeightSentence\(questionGradeWeight\)/);
 });
+
+test('a tool\'s "how to do this" steps are read in Notes, not drawn as a fold above the tool', () => {
+  // The hand-off: the tool publishes its directions, the figure passes them up, Notes show them opened.
+  const figure = executableSource(read('src/components/common/EnlargeableFigure.jsx'));
+  assert.match(figure, /const toolDirectionsContent = registeredCapabilities\.directions\?\.content \|\| null;/);
+  assert.match(figure, /onToolDirections\(toolDirectionsContent\);\s*return \(\) => onToolDirections\(null\);/);
+  assert.match(engine, /onToolDirections=\{setToolDirections\}/);
+  assert.match(engine, /const notesAvailable = lessonNotesAvailable \|\| Boolean\(toolDirections\);/);
+  assert.match(engine, /\{toolDirections \? \(\s*<TaskDirectionsOpen>\s*<section data-notes-directions=""/);
+  const shell = executableSource(read('src/tools/shared/ToolShell.jsx'));
+  assert.match(shell, /const open = useTaskDirectionsOpen\(\);/);
+  assert.match(shell, /data-directions-open=""/);
+  // The fold leaves the page ONLY when Notes hold the steps: the hiding rule hangs on the same flag.
+  assert.match(engine, /data-directions-in-notes=\{toolDirections \? 'true' : undefined\}/);
+  const css = executableSource(read('src/App.css'));
+  assert.match(css, /\[data-directions-in-notes="true"\] \.mathmaster-tool-task-card > \.mathmaster-quiet-disclosure/);
+  assert.doesNotMatch(css.replace(/\[data-directions-in-notes="true"\][^{]*\{[^}]*\}/g, ''), /\.mathmaster-tool-task-card > \.mathmaster-quiet-disclosure[^{]*\{\s*display: none/, 'never hidden without the flag');
+  // The title bar leaves a phone only while the tool sits in the page (Work View keeps its own header), and stays a heading.
+  const phone = region(read('src/App.css'), 'AND ON A PHONE THE TOOL\'S TITLE BAR IS NOT DRAWN', '\n}\n', 'the phone title-bar rule');
+  assert.match(phone, /@media \(max-width: 600px\)/);
+  assert.match(phone, /\.mathmaster-work-view-host\[data-open="false"\] \.mathmaster-tool-shell-header/);
+  assert.match(phone, /clip-path: inset\(50%\)/);
+  assert.doesNotMatch(phone, /\.mathmaster-tool-shell-header \{[^}]*display: none/, 'the title is still read aloud');
+});
