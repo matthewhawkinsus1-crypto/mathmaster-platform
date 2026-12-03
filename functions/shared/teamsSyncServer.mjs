@@ -161,7 +161,12 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120) }];
     const grade = Number(row?.grade);
     if (!Number.isInteger(grade) || grade < 0 || grade > 100) fail('Every TEAMS grade must be a whole number from 0 to 100.');
-    return [{ studentId, sisStudentId, grade }];
+    // `verdict`: this 0 is a teacher-confirmed integrity verdict, written
+    // over any TEAMS value (teamsSyncEngine.mjs). Only a 0 can be one.
+    // `holdRaise`: a hand-typed TEAMS grade is not raised for this student
+    // while their work waits on the teacher's review. Yes or no only: no
+    // reason, note or name travels with either.
+    return [{ studentId, sisStudentId, grade, ...(row?.verdict === true && grade === 0 ? { verdict: true } : {}), ...(row?.holdRaise === true ? { holdRaise: true } : {}) }];
   });
   const normalized = list.map((input) => {
     const key = text(input?.key);

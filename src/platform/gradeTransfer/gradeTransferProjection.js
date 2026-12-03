@@ -60,6 +60,7 @@ const aggregateSectionUnits = (sectionUnits) => {
   const first = sectionUnits[0];
   const rows = sectionUnits.flatMap((unit) => unit.rows || []);
   const allRows = sectionUnits.flatMap((unit) => unit.allRows || []);
+  const verdictStudentIds = [...new Set(sectionUnits.flatMap((unit) => unit.verdictStudentIds || []))];
   const withheld = dedupePeople(sectionUnits.flatMap((unit) => unit.withheld || []));
   const problems = dedupePeople(sectionUnits.flatMap((unit) => unit.problems || []));
   const excused = dedupePeople(sectionUnits.flatMap((unit) => unit.excused || []));
@@ -73,6 +74,7 @@ const aggregateSectionUnits = (sectionUnits) => {
     state: aggregateSectionState(sectionUnits),
     rows,
     allRows,
+    verdictStudentIds,
     withheld,
     problems,
     excused,

@@ -130,6 +130,26 @@ export const isIntegrityOverrideEntry = (key, entry) => {
   if (name === ASSIGNMENT_OVERRIDE_KEY || name.startsWith(SECTION_INTEGRITY_KEY_PREFIX)) return true;
   return entry.source === SECTION_ZERO_SOURCE;
 };
+
+/*
+ * IS THIS GRADE A CONFIRMED INTEGRITY VERDICT? (owner 2026-12-03, for the
+ * TEAMS sync: a verdict's 0 is written over any TEAMS value, a hand-typed one
+ * included.) True when the student's grade record holds an active
+ * teacher-confirmed consequence for the whole assignment, or for this lesson
+ * section: exactly the entries overrideStudentAssignmentGrade writes. A
+ * system signal, a teacher's per-question correction and a lifted consequence
+ * are not verdicts. Answers yes or no and nothing else: no note, actor, role
+ * or reason leaves the record.
+ */
+export const hasConfirmedIntegrityVerdict = (gradeData, assignmentId, sectionKey = '') => {
+  const overrides = gradeData?.teacherGradeOverridesByAssignment?.[String(assignmentId ?? '')];
+  if (!isObject(overrides)) return false;
+  const whole = overrides[ASSIGNMENT_OVERRIDE_KEY];
+  if (isObject(whole) && whole.active === true && whole.source === ASSIGNMENT_ZERO_SOURCE && Number(whole.score) === 0) return true;
+  const section = text(sectionKey).toLowerCase();
+  const state = section ? overrides[`${SECTION_INTEGRITY_KEY_PREFIX}${section}`] : null;
+  return isObject(state) && state.active === true;
+};
 const hasDetails = (details) => Boolean(details.note || details.actor || details.participantRole);
 const sameActor = (left, right) => {
   const a = cleanActor(left);

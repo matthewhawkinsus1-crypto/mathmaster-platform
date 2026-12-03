@@ -28,7 +28,7 @@ const ROSTER_ID_REASONS = new Set([MISSING_SIS_TRANSFER_REASON, SHARED_SIS_TRANS
  * unit is not final yet.
  */
 export const teamsTargetFromTransferUnit = ({
-  unit, assignment = {}, teamsSectionRef = '', teamsSectionRefs = null, students = [], provisionalRows = [], now = Date.now(),
+  unit, assignment = {}, teamsSectionRef = '', teamsSectionRefs = null, students = [], provisionalRows = [], provisionalVerdictStudentIds = [], now = Date.now(),
   timeZone = 'America/Chicago', category = null, countedWeight = 1,
 }) => {
   // The same district-ID rule as every export (a stored ID wins; an all-digit
@@ -42,6 +42,9 @@ export const teamsTargetFromTransferUnit = ({
   const person = (row) => ({ studentId: row.studentId, sisStudentId: row.sisStudentId || sisFor(row.studentId) || '', reason: row.reason });
   const closed = unit.ordinaryDeadline !== null && unit.ordinaryDeadline !== undefined && now >= unit.ordinaryDeadline;
   const label = unit.sectionLabel || SECTION_TRANSFER_LABELS[unit.sectionKey] || '';
+  // A teacher-confirmed integrity verdict (buildTransferUnit): the row says
+  // only that its 0 is one. The reason, note and actor stay where they are.
+  const verdicts = new Set(closed ? unit.verdictStudentIds || [] : provisionalVerdictStudentIds || []);
   return {
     key: unit.key,
     classId: unit.classId,
@@ -58,6 +61,7 @@ export const teamsTargetFromTransferUnit = ({
       studentId: row.studentId,
       sisStudentId: text(row.sisStudentId),
       grade: Math.max(0, Math.min(100, Math.round(Number(row.grade)))),
+      ...(verdicts.has(row.studentId) && Math.round(Number(row.grade)) === 0 ? { verdict: true } : {}),
     })),
     withheld: closed ? (unit.withheld || []).map(person) : [],
     excused: (unit.excused || []).map(person),
@@ -131,6 +135,7 @@ export const buildTeamsSyncTargets = ({
       assignment: byId.get(part.assignmentId) || {},
       students,
       provisionalRows: provisional.get(part.key)?.allRows || [],
+      provisionalVerdictStudentIds: provisional.get(part.key)?.verdictStudentIds || [],
       now,
       timeZone,
     }))
