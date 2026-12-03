@@ -134,9 +134,49 @@ const shortHash = (value) => {
   for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   return (hash >>> 0).toString(36).padStart(4, '0').slice(-4);
 };
+// Observed on DeSoto's TEAMS (2026-12-03, Period 1): a created assignment
+// named "Algebra I Honors — DOL #4 Review - Practice" was stored as
+// "Algebra I Honors ? DOL #4 Review - Practice". TEAMS keeps only plain
+// characters. A name it changes never matches its own column again: the
+// extension cannot find the assignment it just saved, the batch stops, and
+// every later run stops at the same place. So every name MathMaster gives
+// TEAMS is plain printable ASCII: common math and typographic characters
+// become their plain spelling, accents are dropped, and anything else is left
+// out.
+const TEAMS_PLAIN_SPELLINGS = [
+  [/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-'],
+  [/[\u2018\u2019\u201A\u201B\u2032\u00B4]/g, "'"],
+  [/[\u201C\u201D\u201E\u201F\u2033]/g, '"'],
+  [/\u2026/g, '...'],
+  [/[\u00D7\u2715\u2716\u22C5\u00B7]/g, 'x'],
+  [/\u00F7/g, '/'],
+  [/\u2264/g, '<='],
+  [/\u2265/g, '>='],
+  [/\u2260/g, '!='],
+  [/\u00B1/g, '+/-'],
+  [/\u221A/g, 'sqrt'],
+  [/\u00B2/g, '^2'],
+  [/\u00B3/g, '^3'],
+  [/\u00B0/g, ' degrees'],
+  [/\u03C0/g, 'pi'],
+  [/\u03B8/g, 'theta'],
+  [/\u221E/g, 'infinity'],
+  [/\u2192/g, '->'],
+  [/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' '],
+];
+export const teamsPlainText = (value) => {
+  let out = text(value);
+  for (const [pattern, plain] of TEAMS_PLAIN_SPELLINGS) out = out.replace(pattern, plain);
+  // NFKD splits an accented letter into the letter and its accent mark (the
+  // mark is then left out with everything else that is not plain), and spells
+  // out compatibility characters: one half becomes 1, a fraction slash (made
+  // "/" here), and 2.
+  return out.normalize('NFKD').replace(/\u2044/g, '/').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+};
+
 export const teamsAssignmentName = (title, label = '') => {
-  const cleanTitle = text(title).replace(/\s+/g, ' ');
-  const cleanLabel = text(label).replace(/\s+/g, ' ');
+  const cleanTitle = teamsPlainText(title);
+  const cleanLabel = teamsPlainText(label);
   const full = cleanLabel ? `${cleanTitle} - ${cleanLabel}` : cleanTitle;
   if (full.length <= TEAMS_ASSIGNMENT_NAME_MAX) return full;
   const suffix = ` ~${shortHash(full)}${cleanLabel ? ` - ${cleanLabel}` : ''}`;

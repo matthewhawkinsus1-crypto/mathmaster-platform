@@ -33,6 +33,11 @@
 const text = (value) => String(value ?? '').trim();
 // TEAMS keeps at most 64 characters of an assignment name (observed).
 const NAME_MAX = 64;
+// TEAMS keeps only plain characters in an assignment name: on 2026-12-03 a
+// created "Algebra I Honors — DOL #4 Review - Practice" was stored as
+// "Algebra I Honors ? DOL #4 Review - Practice" (observed). Anything outside
+// printable ASCII is stored here as "?", the same way.
+const storedName = (name) => String(name).replace(/[^\x20-\x7E]/g, '?').slice(0, NAME_MAX);
 const clone = (value) => structuredClone(value);
 
 export const createTeamsTestGradebook = ({
@@ -93,7 +98,7 @@ export const createTeamsTestGradebook = ({
       if (!(section(ref).categories || {})[spec.category]) throw new Error(`Category ${spec.category} is not set up for this class`);
       if (Number(spec.weight) === 0 && !allowZeroAssignmentWeight) throw new Error('Assignment weight must be greater than 0');
       const id = `A${state.nextId++}`;
-      state.columns.set(id, { id, sectionRef: ref, ...clone(spec), name: String(spec.name).slice(0, NAME_MAX), weight: Number(spec.weight) });
+      state.columns.set(id, { id, sectionRef: ref, ...clone(spec), name: storedName(spec.name), weight: Number(spec.weight) });
       state.cells.set(id, new Map());
       if (pendingFaults.loseCreateResponse) {
         pendingFaults.loseCreateResponse = false;
@@ -171,7 +176,7 @@ export const createTeamsTestGradebook = ({
     // --- what a teacher does by hand in the TEAMS screen ---
     teacherCreateColumn(ref, spec) {
       const id = `A${state.nextId++}`;
-      state.columns.set(id, { id, sectionRef: ref, weight: 1, maxScore: 100, ...clone(spec), name: String(spec.name).slice(0, NAME_MAX) });
+      state.columns.set(id, { id, sectionRef: ref, weight: 1, maxScore: 100, ...clone(spec), name: storedName(spec.name) });
       state.cells.set(id, new Map());
       return id;
     },

@@ -258,7 +258,7 @@ test('reviewed with no match, the sync makes the lesson its own TEAMS assignment
   server.step({ list: targets(), readbacks: { [SECTION]: await gradebook.readGradebook(SECTION) }, dryRun: true });
   server.saveMatches([{ targetKey: NTH_ROOTS, sectionRef: SECTION, columnId: null }]);
   assert.equal((await sync(server, gradebook, targets())).status, 'done');
-  assert.deepEqual(gradebook.columnsIn(SECTION).map((column) => column.name).sort(), ['2. Classwork: Nth Roots', 'Algebra II Honors — nth Roots - Classwork']);
+  assert.deepEqual(gradebook.columnsIn(SECTION).map((column) => column.name).sort(), ['2. Classwork: Nth Roots', 'Algebra II Honors - nth Roots - Classwork']);
 });
 
 test('a matched assignment that is gone from TEAMS is reported, and nothing is made in its place', async () => {
