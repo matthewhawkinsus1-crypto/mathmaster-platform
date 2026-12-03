@@ -371,6 +371,35 @@ test('a Grade Transfer section unit becomes a sync target with the export\'s own
   assert.deepEqual(open.withheld, []);
 });
 
+// Observed on DeSoto's TEAMS, 2026-12-03 (Period 1): a created
+// "Algebra I Honors — DOL #4 Review - Practice" was stored with "?" for the
+// dash, so the sync could never find the assignment it had just made and
+// stopped at the same batch on every run.
+test('TEAMS names are plain characters, so a lesson title with a dash or × still maps to one column across runs', async () => {
+  assert.equal(teamsAssignmentName('Algebra I Honors \u2014 DOL #4 Review', 'Practice'), 'Algebra I Honors - DOL #4 Review - Practice');
+  assert.equal(teamsAssignmentName('Absolute Value & 3\u00d73 Systems', 'Warm-Up'), 'Absolute Value & 3x3 Systems - Warm-Up');
+  assert.equal(teamsAssignmentName('\u201cLiteral\u201d Equations \u2013 Pr\u00e9-test \u00bd'), '"Literal" Equations - Pre-test 1/2');
+  assert.equal(teamsAssignmentName('x \u2264 5 and y \u2265 \u221a2 \u2260 \u03c0', 'DOL'), 'x <= 5 and y >= sqrt2 != pi - DOL');
+  assert.equal(teamsAssignmentName('Unit 3 \u2605\u{1F600} Review'), 'Unit 3 Review', 'anything else is left out');
+  assert.equal(teamsAssignmentName('Nth Roots', 'Warm-Up'), 'Nth Roots - Warm-Up', 'plain names are unchanged');
+  const long = teamsAssignmentName('Solving Rational Equations \u2014 Identifying Extraneous Solutions in Context', 'Classwork');
+  assert.ok(long.length <= TEAMS_ASSIGNMENT_NAME_MAX && /^[\x20-\x7E]+$/.test(long), 'a fitted name is plain too');
+
+  const { gradebook } = seededGradebook();
+  const now = clock();
+  const dash = target({ key: 'dash', name: 'Algebra I Honors \u2014 DOL #4 Review - Practice', closed: true, rows: rows({ [ADA]: 90 }) });
+  const times = target({ key: 'times', name: teamsAssignmentName('Absolute Value & 3\u00d73 Systems', 'Warm-Up'), closed: true, rows: rows({ [ADA]: 70 }) });
+  let result = await runTeamsSync({ targets: [dash, times], adapter: gradebook, capabilities: ZERO_WEIGHT, now });
+  result = await runTeamsSync({ targets: [dash, times], ledger: result.ledger, adapter: gradebook, capabilities: ZERO_WEIGHT, now });
+  // A fresh ledger (for example a restored backup) must still find them by name.
+  result = await runTeamsSync({ targets: [dash, times], adapter: gradebook, capabilities: ZERO_WEIGHT, now });
+  assert.equal(gradebook.calls.createColumn, 2, 'one TEAMS assignment per lesson, never a second');
+  const made = gradebook.columnsNamed(REF, 'Algebra I Honors - DOL #4 Review - Practice');
+  assert.equal(made.length, 1, 'TEAMS stored the name exactly as MathMaster sent it');
+  assert.equal(gradebook.cell(made[0].id, ADA), 90);
+  assert.equal(gradebook.cell(gradebook.columnsNamed(REF, 'Absolute Value & 3x3 Systems - Warm-Up')[0].id, ADA), 70);
+});
+
 // Observed on DeSoto's TEAMS, 2026-11-26: names are stored to 64 characters.
 test('a lesson name longer than TEAMS keeps still maps to one column across runs', async () => {
   const { gradebook } = seededGradebook();
