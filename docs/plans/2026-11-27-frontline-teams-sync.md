@@ -102,14 +102,32 @@ first run would not.
   instead of duplicating it.
 - **Real zeros, ungraded work, exemptions and overrides.** A 0 is sent as 0.
   No finalized grade means nothing is sent, never a 0. A TEAMS code (X, EX…)
-  is never overwritten. A number MathMaster did not write is kept and raised
-  as `MANUAL_GRADE_DIFFERS`. One MathMaster wrote that a teacher later changed
-  is kept and raised as `TEACHER_OVERRIDE`. One a teacher cleared after a
+  is never overwritten. A number MathMaster did not write (typed by hand, or
+  changed after the sync wrote it) follows the owner's rule of 2026-12-03:
+  lower than MathMaster's grade, it is raised to MathMaster's on every sync;
+  higher, it is kept and reported (`MANUAL_GRADE_DIFFERS`, or
+  `TEACHER_OVERRIDE` when the sync had written the cell). The sync never
+  lowers a grade it did not write, with one exception: a teacher-confirmed
+  integrity consequence in MathMaster (the row's `verdict`) is written as 0
+  over any number, and written again if someone changes it. A row's
+  `holdRaise` stops a raise and reports `RAISE_HELD_FOR_REVIEW`. The server
+  sets it when it stores a class's targets (`writeTeamsSyncTargets`), for a
+  student's work on an assignment the teacher marked for integrity review
+  and has not closed: it reads the class's review events from the teacher's
+  support log each time (`integrityReviewHolds.mjs`), so nothing is copied
+  that could drift, and a hold starts or ends at the next publish (every 30
+  minutes in school hours, or "Send current grades"). A mark is closed by a
+  dismissal, by "Close review" in Student Support, by a resolution that
+  points at it, or by a confirmed consequence. One a
+  teacher cleared after a
   confirmed write is not re-entered (`TEACHER_CLEARED`). Students and columns
   MathMaster does not manage are never in a file.
 - **Every run sends two files, never one.** New grades go with *Overwrite =
-  NO*, so a grade typed between read-back and upload survives. Only cells
-  MathMaster owns go in the *Overwrite = YES* file.
+  NO*, so a grade typed between read-back and upload survives. The
+  *Overwrite = YES* file holds corrections to cells MathMaster owns, raises
+  of a lower hand-typed grade, and integrity zeros. For those cells a grade
+  typed between read-back and upload is replaced; the next read-back shows
+  what TEAMS holds.
 - **Class membership.** An ID not on the TEAMS section for the due date is
   `NOT_ENROLLED` and blocked. The other students proceed.
 - **Each update is queued, then delivered, then verified.** *Queued* means

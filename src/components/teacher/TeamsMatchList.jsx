@@ -109,7 +109,8 @@ function TeamsMatchList({
       <p className="tw-small tw-muted" style={{ margin: 0 }}>
         If you made assignments in TEAMS yourself for some of these lessons, match each one here, so the sync writes into
         yours instead of making a second one (which would count those grades twice). A matched assignment keeps your
-        #Count and dates; MathMaster adds only final grades and never changes a grade you entered. A lesson left on
+        #Count and dates; MathMaster adds only final grades. A grade you entered is never lowered; a lower one is raised to MathMaster&apos;s
+        grade. A lesson left on
         &quot;New TEAMS assignment&quot; gets one from the sync, unless you set it to Not sent in the TEAMS gradebook above. Suggestions are marked; check each before you save.
       </p>
       {unread.length > 0 && (
