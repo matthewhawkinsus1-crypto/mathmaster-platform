@@ -177,6 +177,31 @@ export async function teamsPage(action, args = {}) {
         await settle();
         if (cellText(rowId, colIndex) !== norm(value)) throw new Error(`TEAMS did not take ${norm(value)} for ${liveGrid().getColumnId(colIndex)}.`);
       };
+      // HAS THE ASSIGNMENTS GRID FINISHED LOADING? The grid object exists
+      // before its rows arrive: on 2026-11-29 a section's 20 rows came 4-8 s
+      // after the page. Nothing may be looked up in it, and above all nothing
+      // added to it, before then: on 2026-12-03 Add was pressed while the
+      // rows were still on their way, a row that arrived late was taken for
+      // the new blank one, and a real assignment was renamed. Loaded means:
+      // not busy, the rows there (at least `atLeast`, the number of
+      // assignments the gradebook just showed), and the same rows after a
+      // pause. A grid with fewer rows than that is believed only after it
+      // has stayed so for 20 s. False means "ask again".
+      const rowIds = () => { const g = liveGrid(); return Array.from({ length: g.getRowsNum() }, (_, index) => String(g.getRowId(index))); };
+      const gridLoaded = async (atLeast = 0) => {
+        if (busy()) return false;
+        const data = document.documentElement.dataset;
+        if (rowIds().length < Math.max(1, Number(atLeast) || 0)) {
+          const since = Number(data.mathmasterEmptySince || 0);
+          if (!since) { data.mathmasterEmptySince = String(Date.now()); return false; }
+          if (Date.now() - since < 20000) return false;
+        }
+        const seen = rowIds().join('\n');
+        await sleep(1500);
+        if (busy() || rowIds().join('\n') !== seen) return false;
+        delete data.mathmasterEmptySince;
+        return true;
+      };
       // Leaving the row is what saves it. TEAMS then opens the cell that was
       // clicked; it is closed again with Escape, unchanged.
       const leaveRow = async (rowId) => {
@@ -295,17 +320,7 @@ export async function teamsPage(action, args = {}) {
       }
 
       if (action === 'readAssignments') {
-        if (!onAssignments || busy()) return { waiting: true };
-        // The grid object exists before its rows arrive: on 2026-11-29 a
-        // section's 20 rows came 4-8 s after the page, and the 6 s this used
-        // to wait read every section as having none. An empty grid is
-        // believed only after it has stayed empty for 20 s.
-        if (!grid().getRowsNum()) {
-          const since = Number(document.documentElement.dataset.mathmasterEmptySince || 0);
-          if (!since) { document.documentElement.dataset.mathmasterEmptySince = String(Date.now()); return { waiting: true }; }
-          if (Date.now() - since < 20000) return { waiting: true };
-        }
-        delete document.documentElement.dataset.mathmasterEmptySince;
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
         const hiddenCycle = document.querySelector('input[name="campusGradeTypeComboId"]')?.value || '';
         const rows = gridRows();
         const cycles = [...new Set(rows.map((row) => row.cycle).filter(Boolean))];
@@ -314,26 +329,35 @@ export async function teamsPage(action, args = {}) {
 
       if (action === 'addAssignment') {
         // args.fields: TEAMS's own names, from the server's createColumn op.
-        const g = grid();
+        // args.knownRows: how many assignments the gradebook just showed.
+        grid();
         const fields = args.fields || {};
         const name = norm(fields['Assignment Name']);
         if (!name || name.length > 64) throw new Error('The new TEAMS assignment needs a name of at most 64 characters.');
         if (!['Daily', 'Test'].includes(norm(fields.Category))) throw new Error('A TEAMS category is Daily or Test.');
+        // Nothing is read or pressed until every row is there (gridLoaded).
+        if (!(await gridLoaded(args.knownRows))) return { waiting: true };
         if (gridRows().some((row) => norm(row.name).toLowerCase() === name.toLowerCase())) throw new Error(`TEAMS already has an assignment named "${name}" in this cycle.`);
-        const before = new Set(Array.from({ length: g.getRowsNum() }, (_, index) => String(g.getRowId(index))));
+        const before = new Set(rowIds());
         click(one([...document.querySelectorAll('#add')].filter(visible), 'Add button'));
-        let rowId = null;
-        for (let i = 0; i < 60 && !rowId; i += 1) {
-          await sleep(250);
-          const live = liveGrid();
-          rowId = Array.from({ length: live.getRowsNum() }, (_, index) => String(live.getRowId(index))).find((id) => !before.has(id)) || null;
-        }
-        if (!rowId) throw new Error('TEAMS did not add a new assignment row.');
+        const added = () => rowIds().filter((id) => !before.has(id));
+        for (let i = 0; i < 60 && !added().length; i += 1) await sleep(250);
+        if (!added().length) throw new Error('TEAMS did not add a new assignment row.');
         await settle();
         const at = (id) => columnIndex(liveGrid(), id);
+        // THE NEW ROW IS THE ONE ROW THAT WAS NOT THERE BEFORE, AND IT IS
+        // BLANK. Anything else (several rows new to this page, or one with a
+        // name) means rows were still arriving, and the "new" row may be a
+        // real assignment: stop before a single key is typed.
+        const fresh = added();
+        const NOT_BLANK = 'TEAMS did not add a blank assignment row; nothing was changed. Reload the TEAMS tab and run the sync again.';
+        if (fresh.length !== 1 || cellText(fresh[0], at('lcstgbcaName'))) throw new Error(NOT_BLANK);
+        const rowId = fresh[0];
         // Category first: TEAMS refuses a name before it, and choosing it
         // resets #Count to the category's default, so #Count comes last.
         await chooseCell(rowId, at('rfdDistGbacNm'), fields.Category);
+        // A name is never typed over a name.
+        if (cellText(rowId, at('lcstgbcaName'))) throw new Error('The new TEAMS assignment row already has a name; its name was not changed. Check the row in TEAMS.');
         await typeCell(rowId, at('lcstgbcaName'), name);
         // TEAMS checks Assign Date <= Due Date on every edit and reverts one
         // that breaks it, so the two are set in an order that keeps it true at
@@ -358,6 +382,7 @@ export async function teamsPage(action, args = {}) {
       }
 
       if (action === 'setCount') {
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
         const g = grid();
         const row = rowFor(args);
         await typeCell(row.rowId, columnIndex(g, 'lcstgbcaNumCatCount'), args.count);
@@ -371,6 +396,7 @@ export async function teamsPage(action, args = {}) {
         // that breaks it, so the two are set in the order addAssignment uses:
         // the due date first when the row's current assign date is not after
         // the new due date, else the assign date first.
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
         const g = grid();
         const fields = args.fields || {};
         const day = (value) => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(norm(value)); return m ? `${m[3]}${m[1]}${m[2]}` : ''; };
@@ -394,6 +420,7 @@ export async function teamsPage(action, args = {}) {
         // Remove from TEAMS: the row is marked and the teacher deletes it with
         // TEAMS's own Delete (the extension does not press it; see
         // teamsAdapter.js deleteColumn).
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
         const row = rowFor(args);
         const tr = liveGrid().rowsAr[row.rowId];
         if (!tr) throw new Error('The TEAMS assignment row is not on the page.');
@@ -430,6 +457,7 @@ export async function teamsPage(action, args = {}) {
         if (!onAssignments || busy()) return { waiting: true };
         const dialog = document.querySelector('#importAssignmentGradesContent');
         if (visible(dialog)) throw new Error('A TEAMS Import dialog is already open. Close it and try again.');
+        if (!(await gridLoaded())) return { waiting: true };
         const row = rowFor(args);
         one([...document.querySelectorAll(`#BUTTON_${row.rowId}_Import`)].filter(visible), 'assignment Import button').click();
         document.documentElement.dataset.mathmasterImport = String(args.nonce || '');

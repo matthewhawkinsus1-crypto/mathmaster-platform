@@ -183,6 +183,13 @@ export const createTeamsTestGradebook = ({
     teacherEnter(id, sis, value) { state.cells.get(id).set(sis, value); },
     teacherClear(id, sis) { state.cells.get(id).delete(sis); },
     teacherSetWeight(id, weight) { column(id).weight = Number(weight); },
+    // A row edited on the Assignments page: its name and dates change, its id and grades stay.
+    teacherRename(id, { name, assignedDate, dueDate } = {}) {
+      const item = column(id);
+      if (name !== undefined) item.name = storedName(name);
+      if (assignedDate !== undefined) item.assignedDate = assignedDate;
+      if (dueDate !== undefined) item.dueDate = dueDate;
+    },
     teacherDelete(id) { state.columns.delete(id); state.cells.delete(id); },
     columnById(id) { return state.columns.get(id) ? clone(state.columns.get(id)) : null; },
 

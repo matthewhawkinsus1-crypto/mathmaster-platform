@@ -68,6 +68,7 @@ export const TEAMS_EXCEPTION = Object.freeze({
   NO_MARKING_PERIOD: 'NO_MARKING_PERIOD',
   MARKING_PERIOD_LOCKED: 'MARKING_PERIOD_LOCKED',
   MAPPED_COLUMN_MISSING: 'MAPPED_COLUMN_MISSING',
+  CREATED_COLUMN_RENAMED: 'CREATED_COLUMN_RENAMED',
   AMBIGUOUS_COLUMN: 'AMBIGUOUS_COLUMN',
   CATEGORY_MISMATCH: 'CATEGORY_MISMATCH',
   NOT_ENROLLED: 'NOT_ENROLLED',
@@ -92,6 +93,7 @@ const EXCEPTION_MESSAGES = Object.freeze({
   NO_MARKING_PERIOD: 'No TEAMS marking period contains the due date.',
   MARKING_PERIOD_LOCKED: 'The TEAMS marking period is closed to changes.',
   MAPPED_COLUMN_MISSING: 'The TEAMS assignment MathMaster used is gone. It was not recreated. Confirm before a new one is made.',
+  CREATED_COLUMN_RENAMED: 'The TEAMS assignment MathMaster made for this lesson now has another name in TEAMS. Nothing was sent to it.',
   AMBIGUOUS_COLUMN: 'More than one TEAMS assignment has this name, so MathMaster cannot tell which to use.',
   CATEGORY_MISMATCH: 'The matching TEAMS assignment is in a different category. It was left as the teacher set it.',
   NOT_ENROLLED: 'The district ID is not on this TEAMS section for the due date.',
@@ -197,6 +199,18 @@ export const teamsMakeupAssignmentName = (name) => {
 };
 
 const sameName = (left, right) => text(left).toLowerCase().replace(/\s+/g, ' ') === text(right).toLowerCase().replace(/\s+/g, ' ');
+
+/*
+ * A TEAMS assignment the sync MADE is known by its TEAMS id. If it now has
+ * another name in TEAMS, it may no longer be this lesson's: on 2026-12-03 the
+ * extension typed a new assignment's name, dates and #Count into an existing
+ * row. Such a column gets no dates, #Count, grades or removal until its name
+ * is the lesson's again. The name it was made with (`entry.columnName`) also
+ * counts, so renaming the lesson in MathMaster does not hold it. A column the
+ * teacher matched is theirs and is named differently by design: never held.
+ */
+const createdColumnRenamed = (entry, column, target) => entry.created === true && Boolean(column)
+  && ![entry.columnName, teamsAssignmentName(target.name)].filter(Boolean).some((name) => sameName(column.name, name));
 
 /**
  * The Import file that clears cells: one "id," row (blank grade) per student,
@@ -337,6 +351,14 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       holdAll('Removed from TEAMS');
       return result;
     }
+    if (mapped && createdColumnRenamed(entry, column, target)) {
+      // Not deleted either: under another name it may hold a teacher's grades.
+      result.renamed = true;
+      result.removal = { state: 'stuck' };
+      exception(TEAMS_EXCEPTION.CREATED_COLUMN_RENAMED, { columnId: column.id, teamsName: text(column.name) });
+      holdAll('TEAMS assignment has another name');
+      return result;
+    }
     result.columnId = column.id;
     result.columnSource = created ? 'created' : 'matched';
     if (!created) {
@@ -398,6 +420,12 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   if (entry.columnId) {
     column = (gradebook.columns || []).find((item) => item.id === entry.columnId) || null;
     if (!column) { exception(TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, { columnId: entry.columnId }); holdAll('TEAMS assignment missing'); return result; }
+    if (createdColumnRenamed(entry, column, target)) {
+      result.renamed = true;
+      exception(TEAMS_EXCEPTION.CREATED_COLUMN_RENAMED, { columnId: column.id, teamsName: text(column.name) });
+      holdAll('TEAMS assignment has another name');
+      return result;
+    }
     result.columnSource = entry.created ? 'created' : 'matched';
   } else if (matchedId) {
     // The teacher said which of their TEAMS assignments this is. Nothing is
@@ -640,6 +668,8 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
 // Fold a read-back into the ledger: pending writes that now show are
 // verified, a weight switch that shows is recorded as done.
 const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
+  // Held for its name (createdColumnRenamed): nothing is learned from it.
+  if (plan.renamed) return entry;
   // A removal that shows: the column MathMaster asked to delete is gone.
   // Only a read-back of the column's own marking period can show it gone.
   if (target?.removal && !entry.removed && !showsPeriodOf(gradebook, entry, target.dueDate) && (entry.columnId || entry.pendingDelete)) return entry;
@@ -662,6 +692,8 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
   }
   delete next.pendingColumn;
   const column = (gradebook.columns || []).find((item) => item.id === plan.columnId);
+  // The name a made column is seen under while it is still the lesson's.
+  if (next.created === true && column && !next.columnName && sameName(column.name, teamsAssignmentName(target?.name))) next.columnName = text(column.name);
   // The column's marking period, so a later read of another period is not
   // taken for the column being gone (Remove from TEAMS).
   if (column?.markingPeriod) next.markingPeriod = column.markingPeriod;
@@ -872,7 +904,7 @@ export const recordTeamsOutcome = (ledger, op, outcome = {}, at) => {
   entry.cells ||= {};
   if (!outcome.ok) return ledger;
   if (op.type === 'createColumn' && text(outcome.columnId)) {
-    Object.assign(entry, { columnId: text(outcome.columnId), created: true });
+    Object.assign(entry, { columnId: text(outcome.columnId), created: true, ...(text(op.spec?.name) ? { columnName: text(op.spec.name) } : {}) });
     delete entry.pendingColumn;
   }
   if (op.type === 'importScores') {

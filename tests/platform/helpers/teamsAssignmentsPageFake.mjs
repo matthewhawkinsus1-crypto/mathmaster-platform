@@ -1,0 +1,131 @@
+// A small fake of the two TEAMS pages the extension adds an assignment
+// through, enough to run the real page code (extensions/teams-sync/lib/
+// teamsPage.js) and the real adapter (teamsAdapter.js) in Node:
+//   the gradebook        one column per saved assignment, with its TEAMS id
+//   the Assignments grid the grid object the page code drives (rows by id,
+//                        cells opened by a click, closed by editStop, a
+//                        dropdown list, #add, "Return to Gradebook")
+// It behaves as DeSoto's TEAMS was seen to on 2026-11-29 and 2026-12-03:
+//   - the Assignments page and its grid object are there at once, and the
+//     rows arrive `rowsArriveAfterMs` later;
+//     (`firstRows` of them may come first, and the others `restAfterMs`
+//     after those: a grid that is neither empty nor complete);
+//   - Add pressed before the rows arrive gives its blank row when they do,
+//     after them;
+//   - a row is saved when another row is clicked.
+// Time is the fake's own: setTimeout and Date.now are replaced while it is
+// installed, so a 20 s wait costs nothing. All data is synthetic.
+
+const GRID_COLUMNS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaScaleValue', 'lcstgbcaMaxValue', 'lcstgbcaCnsdrHghLowDrpFlg', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
+const COMBOS = { rfdDistGbacNm: ['Daily', 'Test'], lcstgbcaCnsdrHghLowDrpFlg: ['Y', 'N'] };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SECTION_TEXT = '15001/01 - Algebra I Honor - S1 , S2 - A/01';
+const shown = { getClientRects: () => [1], getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), scrollIntoView() {} };
+
+export const installTeamsAssignmentsFake = ({ assignments = [], rowsArriveAfterMs = 0, firstRows = 0, restAfterMs = 0 } = {}) => {
+  const real = { setTimeout: globalThis.setTimeout, now: Date.now, document: globalThis.document, location: globalThis.location, window: globalThis.window, MouseEvent: globalThis.MouseEvent, KeyboardEvent: globalThis.KeyboardEvent };
+  let clock = 1_800_000_000_000;
+  globalThis.setTimeout = (fn, ms = 0) => real.setTimeout(() => { clock += ms; fn(); }, 0);
+  Date.now = () => clock;
+  class FakeEvent { constructor(type, init = {}) { this.type = type; Object.assign(this, init); } }
+  globalThis.MouseEvent = FakeEvent;
+  globalThis.KeyboardEvent = FakeEvent;
+  globalThis.window = {};
+
+  let nextRow = 1;
+  let nextColumn = 9000;
+  const makeRow = (fields = {}, saved = false) => {
+    const row = { rowId: `row${nextRow++}`, saved, columnId: saved ? String(nextColumn++) : '', values: Object.fromEntries(GRID_COLUMNS.map((id) => [id, ''])), cells: [] };
+    Object.assign(row.values, { gradeTypeGbCycle: '3' }, fields);
+    row.cells = GRID_COLUMNS.map((id) => ({ ...shown, rowId: row.rowId, columnId: id, dispatchEvent: (event) => { if (event.type === 'click') world.clickCell(row, id); } }));
+    return row;
+  };
+
+  const world = {
+    page: 'gradebook',
+    rows: [],
+    arriveAt: 0,
+    addWaiting: 0,
+    editor: null,
+    typed: [], // every value put into a cell: [row name before, column, value]
+    visits: 0,
+    clickCell(row, columnId) {
+      // Clicking another row saves the one being left.
+      world.rows.filter((other) => other !== row && !other.saved && other.values.lcstgbcaName).forEach((other) => { other.saved = true; other.columnId = String(nextColumn++); });
+      const cell = row.cells[GRID_COLUMNS.indexOf(columnId)];
+      world.editor = { cell, row, columnId, obj: COMBOS[columnId] ? null : { value: row.values[columnId], focus() {}, dispatchEvent: (event) => { if (event.key === 'Escape') world.editor = null; } } };
+    },
+    put(row, columnId, value) {
+      world.typed.push([row.values.lcstgbcaName, columnId, String(value)]);
+      row.values[columnId] = String(value);
+    },
+    loaded: () => clock >= world.arriveAt + restAfterMs,
+    visibleRows() {
+      if (!world.loaded()) return clock >= world.arriveAt ? world.rows.slice(0, firstRows) : [];
+      // A blank row asked for before the rows arrived comes with them, last.
+      for (; world.addWaiting > 0; world.addWaiting -= 1) world.rows.push(makeRow());
+      return world.rows;
+    },
+    openAssignmentsPage() { world.page = 'assignments'; world.visits += 1; world.arriveAt = clock + rowsArriveAfterMs; world.editor = null; world.rows = world.rows.filter((row) => row.saved); },
+    assignments: () => world.rows.filter((row) => row.saved).map((row) => ({ id: row.columnId, name: row.values.lcstgbcaName, category: row.values.rfdDistGbacNm, assignedDate: row.values.lcstgbcaAssignedDt, dueDate: row.values.lcstgbcaDueDt, count: row.values.lcstgbcaNumCatCount })),
+    uninstall() {
+      globalThis.setTimeout = real.setTimeout; Date.now = real.now;
+      for (const key of ['document', 'location', 'window', 'MouseEvent', 'KeyboardEvent']) { if (real[key] === undefined) delete globalThis[key]; else globalThis[key] = real[key]; }
+    },
+  };
+  world.rows = assignments.map((fields) => makeRow({ rfdDistGbacNm: fields.category || 'Daily', lcstgbcaName: fields.name, lcstgbcaAssignedDt: fields.assignedDate || '11-10-2026', lcstgbcaDueDt: fields.dueDate || '11-12-2026', lcstgbcaScaleValue: '100', lcstgbcaMaxValue: '100', lcstgbcaCnsdrHghLowDrpFlg: 'N', lcstgbcaNumCatCount: fields.count ?? '1' }, true));
+
+  const grid = {
+    getColumnId: (index) => GRID_COLUMNS[index],
+    getRowsNum: () => world.visibleRows().length,
+    getRowId: (index) => world.visibleRows()[index].rowId,
+    cells: (rowId, index) => ({ getValue: () => world.rows.find((row) => row.rowId === String(rowId)).values[GRID_COLUMNS[index]] }),
+    get rowsAr() { return Object.fromEntries(world.visibleRows().map((row) => [row.rowId, { childNodes: row.cells }])); },
+    get editor() { return world.editor; },
+    editStop() { if (world.editor?.obj) world.put(world.editor.row, world.editor.columnId, world.editor.obj.value); world.editor = null; },
+  };
+  const gridHost = { grid };
+  const comboList = () => ({
+    ...shown,
+    querySelectorAll: () => COMBOS[world.editor.columnId].map((choice) => ({ ...shown, children: [], textContent: choice, dispatchEvent: (event) => { if (event.type === 'click' && world.editor) { world.put(world.editor.row, world.editor.columnId, choice); world.editor = null; } } })),
+  });
+  const button = (onClick) => ({ ...shown, click: onClick, dispatchEvent: (event) => { if (event.type === 'click') onClick(); } });
+  const cell = (innerText, href = '') => ({ innerText, querySelector: (selector) => (href && /assignmentId/.test(selector) ? { getAttribute: () => href } : null) });
+  const table = (rows) => ({ rows: rows.map((cells) => ({ cells })) });
+  const gradebookHeader = () => {
+    const saved = world.rows.filter((row) => row.saved);
+    const due = (value) => { const m = /^(\d{2})-(\d{2})-\d{4}$/.exec(value); return m ? `${MONTHS[Number(m[1]) - 1]} ${m[2]}` : ''; };
+    return table([
+      saved.map((row) => cell(row.values.lcstgbcaName, `/x?assignmentId=${row.columnId}`)),
+      saved.map((row) => cell(`${row.values.lcstgbcaMaxValue}x${row.values.lcstgbcaNumCatCount}`)),
+      saved.map((row) => cell(row.values.rfdDistGbacNm)),
+      saved.map((row) => cell(due(row.values.lcstgbcaDueDt))),
+    ]);
+  };
+
+  const dataset = {};
+  globalThis.location = { get pathname() { return world.page === 'gradebook' ? '/grading/SectionGradingSearchResultsSelectAction.do' : '/grading/GradebookSectionAssignmentsAction.do'; } };
+  globalThis.document = {
+    readyState: 'complete',
+    documentElement: { dataset },
+    getElementById: (id) => (id === 'grid' && world.page === 'assignments' ? gridHost : null),
+    querySelector(selector) {
+      if (world.page !== 'gradebook') return null;
+      if (selector === '#tabletopRight1 table') return gradebookHeader();
+      if (selector === '#selectedSectiontxt') return { value: SECTION_TEXT };
+      if (selector === '#tablebotLeft1 table' || selector === '#tablebottomRight1 table') return table([]);
+      if (selector === '[id^="MP"][id$="_TAB"].tabsActive') return { id: 'MP3_TAB' };
+      return null;
+    },
+    querySelectorAll(selector) {
+      if (world.page === 'gradebook') return selector === '#assignments' ? [button(() => world.openAssignmentsPage())] : [];
+      if (selector === '#add') return [button(() => { if (world.loaded()) world.rows.push(makeRow()); else world.addWaiting += 1; })];
+      if (selector === 'button') return [{ ...button(() => { world.page = 'gradebook'; world.editor = null; }), innerText: 'Return to Gradebook' }];
+      if (selector === 'div.combo-list') return world.editor && COMBOS[world.editor.columnId] ? [comboList()] : [];
+      return [];
+    },
+  };
+  return world;
+};
+
+export const TEAMS_FAKE_SECTION = '15001/01';
