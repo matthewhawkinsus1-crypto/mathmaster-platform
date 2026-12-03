@@ -16,6 +16,7 @@ import {
   sessionProductivitySignal,
   supportSessionKey,
 } from '../../platform/teacher/studentSupportSignals.js';
+import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../../platform/teacher/openIntegrityReviewList.js';
 
 const cardStyle = {
   border: '1px solid var(--mm-border)',
@@ -211,6 +212,10 @@ export default function StudentSupportDashboard({
       .slice(0, 8);
   }, [rows, profilesByStudentId, namedClassEvents, namedClassSessions, nowValue]);
 
+  // Reviews the teacher opened and has not closed. While one is open, the
+  // TEAMS sync does not raise that student's grade for that assignment.
+  const openReviews = useMemo(() => openIntegrityReviewList(namedClassEvents), [namedClassEvents]);
+
   const recent = namedClassEvents.slice(0, 8);
 
   const record = (event) => onRecordEvent?.({
@@ -386,6 +391,22 @@ export default function StudentSupportDashboard({
               </div>
             </div>
           )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No unusual response pattern meets the review threshold.</div>}
+          {openReviews.length > 0 && (
+            <div data-open-integrity-reviews style={{ borderTop: '1px solid var(--mm-border)', marginTop: 8, paddingTop: 8 }}>
+              <div style={{ fontWeight: 800, fontSize: 'calc(12.5 * var(--mm-px))' }}>Open integrity reviews</div>
+              <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', margin: '2px 0 4px' }}>
+                While a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS for that assignment. A review is not a finding.
+              </div>
+              {openReviews.map((review) => (
+                <div key={review.key} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '5px 0' }}>
+                  <span style={{ fontSize: 'calc(12 * var(--mm-px))' }}>
+                    <strong>{labelFor(review.studentId, review.studentName)}</strong>{' · '}{review.assignmentTitle || 'Assignment'}
+                  </span>
+                  <button type="button" style={actionButton} onClick={() => record(closeIntegrityReviewEvent(review))}>Close review</button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div style={cardStyle}>

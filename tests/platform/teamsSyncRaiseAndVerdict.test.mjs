@@ -124,8 +124,8 @@ test('a review hold changes no grade: it only stops the raise, and says so to th
   assert.equal(cellOf(result, BEN).status, TEAMS_CELL_STATUS.PRESERVED);
   const hold = result.exceptions.find((item) => item.code === TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW);
   assert.deepEqual([hold.sisStudentId, hold.teams, hold.mathmaster], [BEN, 65, 80]);
-  assert.match(hold.message, /waiting for your review/);
-  assert.doesNotMatch(`${hold.message} ${cellOf(result, BEN).detail}`, /cheat|integrity|dishonest/i, 'a hold is not a finding');
+  assert.match(hold.message, /you marked this student's work on this assignment for integrity review, so the TEAMS grade was kept\. A review is not a finding\./);
+  assert.doesNotMatch(`${hold.message} ${cellOf(result, BEN).detail}`, /cheat|dishonest|violation/i, 'a hold is not a finding');
   // It never lowers, and never stops a blank from being filled.
   assert.equal(gradebook.cell(lesson, CAL), 90);
   assert.equal(gradebook.cell(lesson, ADA), 88);
@@ -137,7 +137,7 @@ test('a review hold changes no grade: it only stops the raise, and says so to th
   result = await sync(gradebook, target({ [ADA]: 91, [BEN]: 80, [CAL]: 70 }), result.ledger);
   assert.equal(gradebook.cell(lesson, BEN), 80);
   // The teacher's screen has a group for it.
-  assert.deepEqual(groupTeamsExceptions([{ code: TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW, sisStudentId: BEN, teams: 65, mathmaster: 80 }], () => 'Ben').map((group) => group.title), ['Raises waiting for your review']);
+  assert.deepEqual(groupTeamsExceptions([{ code: TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW, sisStudentId: BEN, teams: 65, mathmaster: 80 }], () => 'Ben').map((group) => group.title), ['Raises waiting for your integrity review']);
   assert.deepEqual(groupTeamsExceptions([{ code: TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING, sisStudentId: BEN }], () => 'Ben').map((group) => group.title), ['TEAMS did not keep a grade']);
 });
 

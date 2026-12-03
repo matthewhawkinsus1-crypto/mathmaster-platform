@@ -113,7 +113,7 @@ const EXCEPTION_MESSAGES = Object.freeze({
   REMOVAL_LEFT_TEACHER_COLUMN: 'This TEAMS assignment was made in TEAMS, not by MathMaster, so it was left there. MathMaster no longer sends grades to it.',
   REMOVAL_NOT_PERSISTING: 'MathMaster asked for this TEAMS assignment to be removed several times, but it is still in TEAMS.',
   MATCHED_COLUMN_MISSING: 'The TEAMS assignment you matched this lesson to is not in TEAMS. Nothing was created for it. Match it again in Grade Export, or choose a new TEAMS assignment.',
-  RAISE_HELD_FOR_REVIEW: 'MathMaster has a higher grade than TEAMS, but this student\'s work on this assignment is waiting for your review, so the TEAMS grade was kept. Finish the review in MathMaster, then sync again.',
+  RAISE_HELD_FOR_REVIEW: 'MathMaster has a higher grade than TEAMS, but you marked this student\'s work on this assignment for integrity review, so the TEAMS grade was kept. A review is not a finding. Close it in Student Support (Open integrity reviews), or confirm a consequence; the next sync after that sends the grade.',
   OVERWRITE_NOT_PERSISTING: 'TEAMS accepted MathMaster\'s grade several times, but the old grade still shows when read back.',
 });
 
@@ -582,7 +582,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       if (verdict || desired > score) {
         if (!verdict && row.holdRaise === true) {
           exception(TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: desired });
-          cell(row, TEAMS_CELL_STATUS.PRESERVED, `TEAMS keeps ${score}; MathMaster has ${desired}, waiting for your review`);
+          cell(row, TEAMS_CELL_STATUS.PRESERVED, `TEAMS keeps ${score}; MathMaster has ${desired}, waiting for your integrity review`);
           continue;
         }
         if (pending && pending.value === desired && (pending.attempts || 0) >= maxAttempts) {

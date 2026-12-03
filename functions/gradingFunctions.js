@@ -3894,6 +3894,13 @@ exports.setTeamsSyncSections = onCall(async (request) => {
  * student of this teacher carries that district ID (teamsRosterIndex,
  * normalizeTeamsTargets). A target that has not changed is not rewritten:
  * the schedule runs every 30 minutes and most runs change nothing.
+ *
+ * UNDER REVIEW (owner 2026-12-03): here, and only here, a row learns that its
+ * student's work on that assignment is marked for integrity review and not
+ * closed (`holdRaise`). The class's review events are read from the
+ * teacher's support log each time, so both ways of publishing see them and
+ * nothing is copied that could drift. If they cannot be read, nothing is
+ * published: the class keeps the targets it had.
  */
 async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy }) {
   const classRef = db.collection("teamsSyncClasses").doc(classId);
@@ -3911,12 +3918,16 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
       : Promise.resolve({ docs: [] }),
   ]);
   const roster = module.teamsRosterIndex(recordsOf(members), { sharedWith: recordsOf(teacherRoster) });
-  const { targets, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
+  const { targets: normalized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
     targets: targetsInput,
     classId,
     roster,
     sectionCount: (classState.sections || []).length || 1,
   }));
+
+  const { readClassIntegrityReviewEvents } = require("./lib/teamsSyncReviewHolds");
+  const reviews = module.openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, module.INTEGRITY_REVIEW_EVENT_KINDS));
+  const targets = module.applyIntegrityReviewHolds({ classId, targets: normalized, reviews });
 
   // Replace this class's published set: a lesson section no longer published
   // stops being synced (its ledger stays, so TEAMS values stay recognised).
@@ -3947,7 +3958,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     // eslint-disable-next-line no-await-in-loop
     await batch.commit();
   }
-  return { classId, published: targets.length, changed: changed.length, removed: removed.length, droppedRows };
+  return { classId, published: targets.length, changed: changed.length, removed: removed.length, droppedRows, reviewHolds: reviews.length };
 }
 
 exports.publishTeamsSyncTargets = onCall(async (request) => {
@@ -3982,7 +3993,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   });
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,
-    published: result.published.map((entry) => ({ classId: entry.classId, targets: entry.published, changed: entry.changed, droppedRows: entry.droppedRows })),
+    published: result.published.map((entry) => ({ classId: entry.classId, targets: entry.published, changed: entry.changed, droppedRows: entry.droppedRows, reviewHolds: entry.reviewHolds })),
     skipped: result.skipped,
     failed: result.failed,
   });
