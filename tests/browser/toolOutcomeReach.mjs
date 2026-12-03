@@ -149,8 +149,19 @@ for (const [width, height] of SIZES) {
       await attemptWrong(page, '99');
       await attemptWrong(page, '98');
       if (workView) {
+        // A phone held upright has no Open Work View button (2026-12-02): it
+        // is opened on its side and turned back, where it stays open.
+        const upright = width <= 600;
+        if (upright) {
+          await page.setViewportSize({ width: Math.max(height, 640), height: width });
+          await page.waitForTimeout(900);
+        }
         await page.getByRole('button', { name: /Open Work View/ }).first().click();
         await page.waitForTimeout(900);
+        if (upright) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(900);
+        }
       }
       for (const length of LENGTHS) {
         const state = await reach(page, { workView, text: length.text, lang: length.lang });

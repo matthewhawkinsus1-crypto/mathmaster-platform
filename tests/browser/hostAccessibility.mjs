@@ -126,10 +126,24 @@ for (const viewport of VIEWPORTS) {
     // covered by the modal; Tab must never scroll the page beneath it.
     for (const tool of ['dataModelingLab', 'linearTableWorkbench']) {
       const { page } = await open(`scene=path-tool&tool=${tool}`, viewport);
+      // A phone held upright has no Open Work View button (2026-12-02). It
+      // is opened the way a phone still can: on its side, then turned back,
+      // where an open Work View stays open.
+      const held = page.viewportSize();
+      const upright = held && held.width <= 600;
+      if (upright) {
+        check(await page.locator('button:visible', { hasText: /Open Work View/ }).count() === 0, `${at} ${tool}: an upright phone still shows Open Work View`);
+        await page.setViewportSize({ width: Math.max(held.height, 640), height: held.width });
+        await page.waitForTimeout(900);
+      }
       const enlarge = page.locator('button:visible', { hasText: /Open Work View/ }).first();
       if (!(await enlarge.count())) { check(false, `${at} ${tool}: no Open Work View button`); await page.close(); continue; }
       await enlarge.click();
       await page.waitForFunction(() => document.documentElement.getAttribute('data-work-view-open') === 'true');
+      if (upright) {
+        await page.setViewportSize(held);
+        await page.waitForTimeout(900);
+      }
       const startY = await page.evaluate(() => window.scrollY);
       let moved = 0;
       for (let i = 0; i < 40; i += 1) {
@@ -153,6 +167,13 @@ for (const viewport of VIEWPORTS) {
       ['scene=path-generic&kind=practice&role=test', false],
     ]) {
       const { page } = await open(query, viewport);
+      // On a phone the engine's tray is folded behind "Language tools"
+      // (2026-12-02); a student opens it to reach what it holds.
+      const fold = page.locator('[data-language-tools-fold] .mathmaster-question-support-fold-toggle:visible').first();
+      if (await fold.count()) {
+        await fold.click();
+        await page.waitForTimeout(300);
+      }
       const names = await page.$$eval('button', (buttons) => buttons.filter((b) => b.getClientRects().length || b.closest('details,[hidden]')).map((b) => (b.getAttribute('aria-label') || b.textContent).replace(/\s+/g, ' ').trim()));
       const vocabulary = names.some((name) => /Vocabulary/.test(name));
       const readAloud = names.some((name) => /Read aloud/.test(name));
