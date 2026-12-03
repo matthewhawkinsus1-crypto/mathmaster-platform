@@ -238,7 +238,14 @@ const runMathBoxes = async (page, viewport) => {
   // Work View: the enlarged workspace draws its own copy of the question.
   await page.evaluate(() => window.__ux.go('ux-multi'));
   await page.waitForFunction(() => document.querySelector('[data-question-id="ux-multi"] math-field'), null, { timeout: 60_000 });
-  await page.getByRole('button', { name: /Open Work View/ }).first().click();
+  // A phone held upright has no Open Work View button (2026-12-02): the boxes
+  // in the page, checked above, are the only copy there.
+  const opener = page.getByRole('button', { name: /Open Work View/ }).first();
+  if ((page.viewportSize()?.width || 0) <= 600) {
+    check(await opener.count() === 0, `${viewport} Work View: an upright phone has no Open Work View button`);
+    return;
+  }
+  await opener.click();
   await page.locator('.mathmaster-work-view-header').first().waitFor({ state: 'visible', timeout: 15_000 });
   await page.waitForTimeout(800);
   const inWorkView = page.locator('.mathmaster-work-view-host[data-open="true"] math-field').first();

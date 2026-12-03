@@ -200,7 +200,12 @@ for (const device of DEVICES) {
   {
     const { page, context } = await open(device, 'q=matrices&role=practice');
     check(await page.locator('.mathmaster-work-bar-tool[aria-label="Read aloud"]').count() === 0, `${device.name}: no plan, no work-bar Read`);
+    // On a phone the tray is folded behind one button, "Language tools"
+    // (2026-12-02); a student opens it to reach Read aloud.
+    const fold = page.locator('[data-language-tools-fold] .mathmaster-question-support-fold-toggle:visible').first();
+    if (await fold.count()) await fold.click();
     const trayRead = page.locator('[data-support-tool="read-aloud"]').first();
+    await trayRead.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
     check(await trayRead.isVisible(), `${device.name}: the tray offers Read aloud to every student in practice`);
     await trayRead.click();
     const said = (await lastSpoken(page))?.text || '';
@@ -648,7 +653,10 @@ for (const device of DEVICES) {
     });
     await page.waitForTimeout(250);
     const cover = await readOpenerCover(page);
-    check(cover.opener !== null && cover.covered.length === 0, `${device.name}: the Work View button covers nothing of "Let's back up"`, cover.covered.join(', '));
+    // A phone held upright has no Work View button (2026-12-02): nothing to cover the card, nothing to start below.
+    const upright = (page.viewportSize()?.width || 0) <= 600;
+    if (upright) check(cover.opener === null, `${device.name}: an upright phone has no Work View button over "Let's back up"`);
+    else check(cover.opener !== null && cover.covered.length === 0, `${device.name}: the Work View button covers nothing of "Let's back up"`, cover.covered.join(', '));
     if (device.isMobile) {
       const reach = await page.evaluate(() => {
         const card = document.querySelector('[data-scaffold]')?.firstElementChild;
@@ -658,7 +666,7 @@ for (const device of DEVICES) {
       });
       check(reach && reach.card >= reach.scroller, `${device.name}: "Let's back up" starts inside the work area, not above it`, JSON.stringify(reach));
       // Below the button, so its first line is never on it at any text size.
-      check(reach && cover.opener && reach.card >= Math.floor(cover.opener.bottom), `${device.name}: "Let's back up" starts below the Work View button`, JSON.stringify({ card: reach?.card, button: cover.opener && Math.round(cover.opener.bottom) }));
+      if (!upright) check(reach && cover.opener && reach.card >= Math.floor(cover.opener.bottom), `${device.name}: "Let's back up" starts below the Work View button`, JSON.stringify({ card: reach?.card, button: cover.opener && Math.round(cover.opener.bottom) }));
     }
     await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-back-up.png`) });
     await context.close();

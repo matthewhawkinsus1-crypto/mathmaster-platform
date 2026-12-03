@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
+import { skipOpenedExample } from './skipOpenedExample.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -37,6 +38,7 @@ export default defineConfig({
       [path.join(root, 'src/services/secureExamService.js'), path.join(here, 'fakeSecureExamService.js')],
     ]),
     react(),
+    skipOpenedExample(),
   ],
   resolve: {
     alias: [

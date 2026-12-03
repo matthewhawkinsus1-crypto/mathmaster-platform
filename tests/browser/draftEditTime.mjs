@@ -136,6 +136,7 @@ const applyEdits = async (scene) => {
 await page.goto(PAGE);
 await page.waitForSelector('[data-draft-scene]', { timeout: 60000 });
 
+let scenesWritingOnOpen = 0;
 for (let index = 0; index < DRAFT_SCENES.length; index += 1) {
   const scene = DRAFT_SCENES[index];
   if (ONLY.length && !ONLY.includes(scene.id)) continue;
@@ -148,7 +149,11 @@ for (let index = 0; index < DRAFT_SCENES.length; index += 1) {
 
   const opened = await stored();
   const stamped = Object.entries(opened).filter(([, entry]) => entry.savedAt > 0).map(([suffix]) => suffix || '(question)');
-  check(Object.keys(opened).length > 0 && stamped.length === 0, `${tag}: opening it writes its drafts with no edit time`, stamped.length ? `stamped: ${stamped.join(', ')}` : `${Object.keys(opened).length} draft(s)`);
+  // Whatever opening writes carries no edit time. A tool may write nothing at all on opening since 2026-12-02 (the
+  // guided-notes bar that kept its own draft above every question is now drawn only in the Notes pop-up); that the
+  // check still meets drafts written on opening is counted across the scenes, below the loop.
+  if (Object.keys(opened).length > 0) scenesWritingOnOpen += 1;
+  check(stamped.length === 0, `${tag}: opening it writes its drafts with no edit time`, stamped.length ? `stamped: ${stamped.join(', ')}` : `${Object.keys(opened).length} draft(s)`);
 
   await applyEdits(scene);
   const edited = await stored();
@@ -176,6 +181,7 @@ for (let index = 0; index < DRAFT_SCENES.length; index += 1) {
   const reloaded = sameTimes(await stored());
   check(reloaded.length === 0, `${tag}: after a reload, every draft keeps the edit's time`, reloaded.join('; '));
 }
+if (!ONLY.length) check(scenesWritingOnOpen > 0, 'opening a question writes drafts on at least one scene, so "no edit time on opening" is tested', `${scenesWritingOnOpen} scene(s)`);
 
 await browser.close();
 if (failures.length) {

@@ -786,8 +786,10 @@ const runRoom = async (browser, origins, size) => {
       scenes[scene.kind] = reading;
     }
     // A plane at its floor and its zoom row together (the graph's plane shows the row), in each Work View.
-    if (zoomRow == null && !size.side) problems.push('Work View on the graph shows no plane with its zoom row');
-    for (const scene of ROOM_SCENES.filter((entry) => entry.workView)) {
+    // Only where there is a Work View to open (hasWorkView): an upright phone has none, and its question's own
+    // room, read above, is the whole of this check there.
+    if (hasWorkView(size) && zoomRow == null && !size.side) problems.push('Work View on the graph shows no plane with its zoom row');
+    for (const scene of ROOM_SCENES.filter((entry) => entry.workView && hasWorkView(size))) {
       const view = scenes[scene.kind]?.['work view'];
       if (!view) problems.push(`${scene.kind}: Work View did not open`);
       else if (zoomRow != null && !size.side && view.view < PLANE_MIN + zoomRow) problems.push(`${scene.kind}: Work View is ${view.view}px tall, too short for a plane at its ${PLANE_MIN}px floor and its ${zoomRow}px zoom row together`);

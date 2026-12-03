@@ -85,6 +85,27 @@ const { sanitizeWorkspaceDraftValue } = await import(path.join(ROOT, 'functions/
 const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const IPAD = { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+// A PHONE HELD UPRIGHT HAS NO "OPEN WORK VIEW" (2026-12-02): the button is
+// withdrawn at 600px and narrower (EnlargeableFigure hideOpenerOnPhone), and
+// the tool is worked in the page. Work View is still reached on a phone by
+// turning it on its side, and an open Work View stays open when the phone is
+// turned back upright. So a journey about Work View on an upright phone opens
+// it the way a student still can: on its side, then upright.
+const PHONE_WIDTH_MAX = 600;
+const openWorkViewAsHeld = async (page, width, height) => {
+  const upright = width <= PHONE_WIDTH_MAX;
+  if (upright) {
+    await page.setViewportSize({ width: Math.max(height, PHONE_WIDTH_MAX + 40), height: width });
+    await settle(page, 900);
+  }
+  await page.locator('.mathmaster-work-view-host[data-open="false"] > .mathmaster-work-view-body > .mathmaster-work-view-surface > button', { hasText: /Enlarge|Open Work View/ }).first().tap();
+  await page.waitForSelector('.mathmaster-work-view-host[data-open="true"]');
+  await settle(page, 700);
+  if (upright) {
+    await page.setViewportSize({ width, height });
+    await settle(page, 900);
+  }
+};
 const WIDE = { viewport: { width: 1920, height: 1080 } };
 
 const findings = [];
@@ -654,10 +675,12 @@ const JOURNEYS = {
       }
       const ids = (await page.evaluate(() => window.__ux.ids())).filter((id) => id.startsWith('legacy-'));
       check(ids.length >= 20 && ids.includes('legacy-unsupported'), `${where}: the legacy section has every question type (${ids.length} found)`);
+      // An upright phone has no button to cover anything (2026-12-02): it is
+      // said per type, so a type that still drew one is named.
       for (const id of ids) {
         await go(page, id);
-        const hits = await covered(page);
-        check(hits.length === 0, `${where} ${id}: the Open Work View button covers ${hits.join(', ')}`);
+        const { opener } = await readOpenerCover(page);
+        check(!opener, `${where} ${id}: an upright phone still shows the Open Work View button`);
       }
       await context.close();
     }
@@ -667,6 +690,11 @@ const JOURNEYS = {
       await open(page, 'ux-multi');
       for (const id of ['ux-multi', 'ux-simple', 'ux-step']) {
         if (id !== 'ux-multi') await go(page, id);
+        if (width <= PHONE_WIDTH_MAX) {
+          const { opener } = await readOpenerCover(page);
+          check(!opener, `${width}×${height} ${id}: an upright phone still shows the Open Work View button`);
+          continue;
+        }
         const hits = await covered(page);
         check(hits.length === 0, `${width}×${height} ${id}: the Enlarge button covers ${hits.join(', ')}`);
       }
@@ -682,18 +710,59 @@ const JOURNEYS = {
     await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id="ux-staged-table"] .workflow-focus'), null, { timeout: 120000 });
     await settle(page, 2500);
 
-    // Embedded: the Enlarge button sits beside the step chips, not on them (PQ-025).
+    // Upright, the phone has no Open Work View button, and the table is typed
+    // in the page: every row, on the number keypad, is on screen above the keys.
+    check(await page.locator('button:visible', { hasText: /Open Work View/ }).count() === 0, 'an upright phone still shows Open Work View');
+    {
+      const inline = page.locator('[data-question-id="ux-staged-table"] input[aria-label^="Row "]');
+      const rows = await inline.count();
+      check(rows === 7, `in the page: expected the seven-row table, found ${rows} rows`);
+      for (let index = 0; index < rows; index += 1) {
+        const cell = inline.nth(index);
+        const done = page.locator('.mathmaster-keypad-done');
+        if (await done.count()) {
+          await done.tap();
+          await settle(page, 250);
+        }
+        await cell.evaluate((element) => element.scrollIntoView({ block: 'end' }));
+        await settle(page, 150);
+        await cell.tap();
+        await page.waitForSelector('.mathmaster-mobile-numeric-keypad', { timeout: 10000 });
+        await settle(page, 450);
+        const seen = await cell.evaluate((element) => {
+          const r = element.getBoundingClientRect();
+          const keys = document.querySelector('.mathmaster-mobile-numeric-keypad').getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {
+            box: `${Math.round(r.top)}-${Math.round(r.bottom)}`,
+            keys: Math.round(keys.top),
+            visible: r.top >= 0 && r.bottom <= keys.top + 1 && Boolean(top && (top === element || element.contains(top))),
+            active: document.activeElement === element,
+          };
+        });
+        check(seen.visible && seen.active, `in the page, row ${index + 1}: the box being typed into is not on screen (box ${seen.box}, keys from ${seen.keys})`);
+      }
+      await page.locator('.mathmaster-keypad-done').tap();
+      await settle(page, 300);
+      await shot(page, 'staged-phone-in-the-page');
+    }
+
+    // On its side the button is back. Embedded: it sits beside the step chips,
+    // not on them (PQ-025).
+    await page.setViewportSize({ width: 844, height: 390 });
+    await settle(page, 900);
     const chipRow = await page.evaluate(() => {
       const opener = [...document.querySelectorAll('button')].find((button) => /open work view/i.test(button.textContent || ''));
+      if (!opener) return -1;
       const o = opener.getBoundingClientRect();
       const n = document.querySelector('.workflow-focus__navigator').getBoundingClientRect();
       return Math.max(0, Math.min(o.right, n.right) - Math.max(o.left, n.left)) * Math.max(0, Math.min(o.bottom, n.bottom) - Math.max(o.top, n.top));
     });
-    check(chipRow === 0, `the Enlarge button overlaps the step chips by ${Math.round(chipRow)}px²`);
+    check(chipRow === 0, chipRow < 0 ? 'on its side the phone has no Open Work View button' : `the Enlarge button overlaps the step chips by ${Math.round(chipRow)}px²`);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await settle(page, 900);
 
-    await page.locator('.mathmaster-work-view-host[data-open="false"] > .mathmaster-work-view-body > .mathmaster-work-view-surface > button', { hasText: /Enlarge|Open Work View/ }).first().tap();
-    await page.waitForSelector('.mathmaster-work-view-host[data-open="true"]');
-    await settle(page, 700);
+    await openWorkViewAsHeld(page, 390, 844);
 
     // The header is the task, all of it (PQ-026).
     const header = await page.evaluate(() => {
@@ -885,9 +954,7 @@ const JOURNEYS = {
       await page.goto(`${ORIGIN}/tests/browser/studentUxPlatform.html?q=ux-staged-table&identity=1&staged=1&run=keypad-${width}x${height}-${Date.now()}`, { timeout: 120000 });
       await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id="ux-staged-table"] .workflow-focus'), null, { timeout: 120000 });
       await settle(page, 2000);
-      await page.locator('.mathmaster-work-view-host[data-open="false"] > .mathmaster-work-view-body > .mathmaster-work-view-surface > button', { hasText: /Enlarge|Open Work View/ }).first().tap();
-      await page.waitForSelector('.mathmaster-work-view-host[data-open="true"]');
-      await settle(page, 700);
+      await openWorkViewAsHeld(page, width, height);
       const view = () => page.evaluate(() => {
         const host = document.querySelector('.mathmaster-work-view-host[data-open="true"]');
         const body = host.querySelector('.workflow-focus__workspace-body').getBoundingClientRect();

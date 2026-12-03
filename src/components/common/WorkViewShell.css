@@ -296,6 +296,21 @@ html[data-mobile-keypad-open="true"] [data-open="true"][data-layout="mobile"][da
 }
 
 /*
+ * JUST WIDER THAN THAT, THE BUTTONS KEEP THE TASK'S ROW AND THEIR WHOLE LABELS
+ * (2026-12-02).
+ *
+ * A phone held upright no longer opens Work View, so the narrowest screen that
+ * does is 601px. At 150% text that is 25em: too wide for the rule above, and
+ * the buttons, still beside the task, were squeezed to 44px with "Task",
+ * "Help" and "Close" running 16-24px past their boxes while the task kept
+ * 430px. From 22em to 34em the buttons do not shrink: the task, which wraps,
+ * gives up the width instead.
+ */
+@media (min-width: 22.0625em) and (max-width: 34em) {
+  [data-open="true"]:not([data-height="short"]) > .mathmaster-work-view-header > button { flex-shrink: 0; }
+}
+
+/*
  * AT A LARGE TEXT SIZE ON A PHONE HELD UPRIGHT, THE TASK IN THE HEADER IS TWO LINES.
  *
  * The header's chrome is text, and a phone does not grow with it: at 200%

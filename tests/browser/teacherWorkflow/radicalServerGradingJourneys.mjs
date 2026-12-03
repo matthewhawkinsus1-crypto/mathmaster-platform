@@ -204,10 +204,11 @@ const solveAndSubmit = async ({ page, journey, studentId, tag, solve = {} }) => 
   expect(journey, questionIndex >= 0, `${QUESTION_ID} is not in today's lesson`);
   const equation = await relationState(page);
   expect(journey, /sqrt\(x \+ 4\) \+ 2/.test(equation || ''), `Classwork 1 is not √(x + 4) + 2 = x: ${equation}`);
+  await solveRadical(page, { ...solve });
+  // Read once the steps are done: a step-by-step question has no Submit, and
+  // so no "uses 1 of 3 tries", until then (the strip is withdrawn, above).
   const tries = await triesGiven(page);
   expect(journey, tries > 0, 'the question does not say how many tries it gives');
-
-  await solveRadical(page, { ...solve });
   const credit = await creditOnBothSides(page, studentId, questionIndex);
   expect(journey, credit.shown === credit.server,
     `the workspace shows "Step credit ${credit.shown}%" where the server holds ${credit.server}% for the ${credit.steps} step(s) it was handed`);
@@ -267,7 +268,7 @@ const run = async (viewport) => {
   const left = Number((kept.verdict.match(/^Not quite\. You have (\d+) tr(?:y|ies) left\./) || [])[1]);
   expect(R2, left === kept.tries - grading(server).totalAttempts,
     `the screen says ${left} tries left; the server has used ${grading(server).totalAttempts} of ${kept.tries}: "${kept.verdict}"`);
-  const focus = squash((kept.verdict.match(/Focus on: (.+?)\.?$/) || [])[1]).split(', ').filter(Boolean);
+  const focus = squash((kept.verdict.replace(/\s*See a similar problem worked$/, '').match(/Focus on: (.+?)\.?$/) || [])[1]).split(', ').filter(Boolean);
   const wrongParts = (server?.partGrades || []).filter((part) => part.isCorrect !== true).map((part) => part.label);
   expect(R2, focus.length > 0 && JSON.stringify(focus) === JSON.stringify(wrongParts),
     `the screen's "Focus on" (${focus.join(', ')}) is not the parts the server marked wrong (${wrongParts.join(', ')})`);
