@@ -148,4 +148,12 @@ function Harness() {
     </div>
   );
 }
+// WITH NO NAVIGATOR ON THE PAGE, NONE IS RESERVED FOR. The sticky task card keeps the navigator's height clear
+// above it (App.css: --mm-sticky-task-top, 112px where nobody has measured one). The plain shell here draws no
+// navigator, so that allowance pushed the card ~86px down over the first row of the work: harmless while a tries
+// strip sat there, but since 2026-12-02 the tool's own first row is there, and the card covered its buttons. The
+// assignment shell (?shell=assignment) has its stand-in navigator, which publishes its own height.
+if (!(params.get('shell') === 'assignment' && params.get('host') !== 'bare')) {
+  document.documentElement.style.setProperty('--mm-assignment-nav-height', '0px');
+}
 createRoot(document.getElementById('root')).render(<Harness />);

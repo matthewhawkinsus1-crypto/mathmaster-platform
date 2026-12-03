@@ -541,15 +541,21 @@ test('the sweep presses "Show a hint" on every staged step, and fails a hint out
   const hint = region(sweep, 'const runHint = async', '\n};\n', 'the hint check');
   assert.match(hint, /\?legacy=1&staged=1&identity=1/, 'the harness\'s staged table, with the identity bar');
   assert.match(hint, /window\.__ux\.forgetHelp\(qid\) && window\.__ux\.atStep\(qid, at\)/);
-  assert.match(hint, /const offer = page\.locator\(`\$\{OPEN\} \.mathmaster-attempt-results \[data-first-hint-offer\] button`, \{ hasText: 'Show a hint' \}\)\.first\(\);/);
+  // The hint is asked for through Work View's Help since 2026-12-02 (the sentence offering it under an untouched
+  // step was withdrawn): its drawer holds the Hint panel, and "Show a hint" there is what is pressed.
+  assert.match(hint, /\.mathmaster-work-view-header > button`, \{ hasText: \/\^\(Help\|Hints\)\$\/ \}\)\.first\(\)\.evaluate\(\(button\) => button\.click\(\)\);/);
+  assert.match(hint, /const offer = page\.locator\(`\$\{OPEN\} section\[aria-label="Help and instructions"\]\[data-open="true"\] button`, \{ hasText: \/\^Show a hint\$\/ \}\)\.first\(\);/);
   assert.match(hint, /if \(size\.phone\) await offer\.tap\(\);\s*else await offer\.click\(\);\s*await settled\(page, HINT_SETTLE_MS\);\s*const reading = await page\.evaluate\(READ_HINT\);/);
   assert.match(hint, /hintProblems\(reading\)\.forEach\(\(problem\) => problems\.push\(`\$\{where\}: \$\{problem\}`\)\);/);
-  assert.match(hint, /problems\.push\(`\$\{where\}: no "Show a hint" offered under the step`\);/, 'a step with nothing to press is not a pass');
-  assert.match(sweep, /for \(const size of sized\(HINT_SIZES\)\) tasks\.push\(\(\) => runHint\(browser, origins, size\)\);/);
+  assert.match(hint, /problems\.push\(`\$\{where\}: Help offers no "Show a hint"`\);/, 'a step with nothing to press is not a pass');
+  // Only on the sizes that have Work View: a phone draws no opener on a question.
+  assert.match(sweep, /for \(const size of sized\(HINT_SIZES\)\.filter\(hasWorkView\)\) tasks\.push\(\(\) => runHint\(browser, origins, size\)\);/);
+  assert.match(sweep, /export const hasWorkView = \(size\) => size\.width > PHONE_WIDTH_MAX;/);
   // What is read: the newest hint, the reveal's target, against the view's own box inside the window.
   const reader = region(sweep, 'export const READ_HINT = () => {', '\n};\n', 'the hint reader');
   assert.match(reader, /const hint = hints\[hints\.length - 1\] \|\| null;/);
-  assert.match(reader, /const bottom = Math\.min\(window\.innerHeight, s\.top \+ surface\.clientTop \+ surface\.clientHeight\);/);
+  // The view is the step's own box inside the window, or Help's drawer where the hint is in it.
+  assert.match(reader, /const bottom = inDrawer \? Math\.min\(window\.innerHeight, d\.bottom\) : Math\.min\(window\.innerHeight, s\.top \+ surface\.clientTop \+ surface\.clientHeight\);/);
   assert.match(reader, /focus: \{ on: name\(active\), hint: Boolean\(hint\) && active === hint, panel: Boolean\(panel\?\.contains\(active\)\) \},/);
   const harness = read('tests/browser/studentUxPlatformMain.jsx');
   assert.match(harness, /window\.localStorage\.removeItem\(supportUseStorageKey\(draftKeyFor\(flat\)\)\);/, 'the harness forgets a question\'s help on request');

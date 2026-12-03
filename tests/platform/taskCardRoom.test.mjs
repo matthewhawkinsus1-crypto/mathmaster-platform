@@ -56,7 +56,10 @@ test('the selector finds the panel the tray really draws', () => {
   // card, where every tool is one every student has: 2026-12-02.)
   const card = region(container, '<section className="question-prompt-panel"', '</section>', 'the task card');
   assert.match(card, /<div className="mathmaster-question-support-tray">\{supportTray\}<\/div>/);
-  assert.match(card, /\{supportTray && \(supportTrayAfterWork \? \(\s*<details className="mathmaster-question-support-tray mathmaster-question-support-fold"[^>]*>\s*<summary>\{LANGUAGE_TOOLS\}<\/summary>\s*\{supportTray\}/);
+  // Folded, the tray is not in the page at all: a closed <details> kept its buttons there, hidden, and a maths
+  // field's Shift+Tab could not get past them (a keyboard trap the phone keyboard sweep found).
+  assert.match(card, /data-language-tools-fold=""[\s\S]{0,400}aria-expanded=\{languageToolsOpen\}[\s\S]{0,300}\{languageToolsOpen \? supportTray : null\}/);
+  assert.doesNotMatch(card, /<details/);
 });
 
 test('a card that scrolls shows a soft edge on the side that has more, and one that fits shows neither', () => {

@@ -1100,9 +1100,10 @@
 
 /* Language tools every student has, folded to one button on a phone
    (MobileViewportContainer.jsx). The fold's own name stands for the tray's. */
-.mathmaster-question-support-fold > summary {
+.mathmaster-question-support-fold-toggle {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
   padding: 0 12px;
   border-radius: 999px;
@@ -1114,7 +1115,7 @@
   cursor: pointer;
 }
 
-.mathmaster-question-support-fold[open] > summary {
+.mathmaster-question-support-fold[data-open="true"] > .mathmaster-question-support-fold-toggle {
   margin-bottom: 6px;
   background: var(--mm-primary-subtle);
 }

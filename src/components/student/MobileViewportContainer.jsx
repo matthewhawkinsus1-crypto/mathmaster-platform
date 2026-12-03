@@ -101,6 +101,8 @@ export const MobileViewportContainer = ({
   const [isPromptCollapsed, setIsPromptCollapsed] = useState(false);
   const workspaceActive = workspaceMode !== 'normal';
   const [isMobile, setIsMobile] = useState(detectMobile);
+  // The phone's fold over the language tools every student has (below): shut until pressed.
+  const [languageToolsOpen, setLanguageToolsOpen] = useState(false);
   const [isLandscape, setIsLandscape] = useState(detectLandscape);
   const [numericTarget, setNumericTarget] = useState(null);
   const { terminal: questionTerminal } = useQuestionLifecycle();
@@ -562,10 +564,16 @@ export const MobileViewportContainer = ({
                   false for them): the same split a laptop makes when it moves
                   the universal tools under the work. */}
               {supportTray && (supportTrayAfterWork ? (
-                <details className="mathmaster-question-support-tray mathmaster-question-support-fold" data-language-tools-fold="">
-                  <summary>{LANGUAGE_TOOLS}</summary>
-                  {supportTray}
-                </details>
+                // A button and, once pressed, the tray: the tray is not in the page while folded. (A closed
+                // <details> keeps its buttons in the page, hidden; a maths field's own Shift+Tab then looked for
+                // the control before it, found one of those, could not focus it, and stayed where it was: a
+                // keyboard trap.)
+                <div className="mathmaster-question-support-tray mathmaster-question-support-fold" data-language-tools-fold="" data-open={languageToolsOpen ? 'true' : 'false'}>
+                  <button type="button" className="mathmaster-question-support-fold-toggle" aria-expanded={languageToolsOpen} onClick={() => setLanguageToolsOpen((open) => !open)}>
+                    {LANGUAGE_TOOLS} <span aria-hidden="true">{languageToolsOpen ? '▴' : '▾'}</span>
+                  </button>
+                  {languageToolsOpen ? supportTray : null}
+                </div>
               ) : <div className="mathmaster-question-support-tray">{supportTray}</div>)}
               {responseFields && <div className="response-inputs-section">{responseFields}</div>}
               {isLandscape && (actionButtons || workBar) && (

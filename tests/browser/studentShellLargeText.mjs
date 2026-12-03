@@ -435,9 +435,11 @@ const keypadTabToHint = async (page, origins, state) => {
   const label = 'number-keypad/tab-from-last-box';
   await page.locator(`[data-question-id="${questionId}"] input[type="number"]`).first().focus();
   let reached = false;
-  for (let step = 0; step < 8 && !reached; step += 1) {
+  // The control Tab hands over to is the work bar's Hint (the "Show a hint" sentence that stood under the work
+  // until 2026-12-02 was withdrawn): the first of the help a student can reach from the boxes by keyboard.
+  for (let step = 0; step < 16 && !reached; step += 1) {
     await page.keyboard.press('Tab');
-    reached = await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Show a hint');
+    reached = await page.evaluate(() => document.activeElement?.hasAttribute?.('data-hint-control') === true);
   }
   await page.waitForTimeout(400);
   const reading = await page.evaluate(() => {
@@ -461,9 +463,9 @@ const keypadTabToHint = async (page, origins, state) => {
     };
   });
   const problems = [
-    ...(!reached ? ['Tab from the number boxes never reached "Show a hint"'] : []),
+    ...(!reached ? ['Tab from the number boxes never reached the Hint control'] : []),
     ...(setting === 'phone' && reading.keypad === 'none' ? ['the number keypad was not up, so the hand-over went untested'] : []),
-    ...(reached && (reading.covered >= 3 || reading.sampled < 3) ? [`"Show a hint" (y ${reading.top} to ${reading.bottom}) is under ${reading.by || 'the screen\'s edge'}, the keypad at ${reading.keypad} (WCAG 2.4.11)`] : []),
+    ...(reached && (reading.covered >= 3 || reading.sampled < 3) ? [`the Hint control (y ${reading.top} to ${reading.bottom}) is under ${reading.by || 'the screen\'s edge'}, the keypad at ${reading.keypad} (WCAG 2.4.11)`] : []),
   ];
   console.log(`${problems.length ? 'FAIL' : 'ok  '} keypad   ${label.padEnd(40)} ${setting.padEnd(10)} hint=${reading.top}-${reading.bottom} keypad=${reading.keypad} covered=${reading.covered}/${reading.sampled}`);
   problems.forEach((problem) => failures.push(`${label} ${setting}: ${problem}`));
@@ -961,12 +963,15 @@ if (CHECKS.has('workviewheader')) {
   for (const setting of [
     { id: 'laptop-100%', width: 1366, height: 768, textScale: 1, expect: 'row' },
     { id: 'laptop-200%', width: 1366, height: 768, textScale: 2, expect: 'row' },
-    { id: 'phone-360-100%', width: 360, height: 640, mobile: true, textScale: 1, expect: 'row' },
-    { id: 'phone-390-100%', width: 390, height: 844, mobile: true, textScale: 1, expect: 'row' },
-    { id: 'phone-360-150%', width: 360, height: 640, mobile: true, textScale: 1.5, expect: 'wrapped' },
-    { id: 'phone-360-200%', width: 360, height: 640, mobile: true, textScale: 2, expect: 'wrapped' },
-    { id: 'phone-390-150%', width: 390, height: 844, mobile: true, textScale: 1.5, expect: 'wrapped' },
-    { id: 'phone-390-200%', width: 390, height: 844, mobile: true, textScale: 2, expect: 'wrapped' },
+    // The narrowest screens that have Work View. A phone draws no "Open Work View" on a question since
+    // 2026-12-02, so the header is measured just past phone width (601px is the first width with the button) and
+    // on a small tablet, at the text sizes a phone was measured at.
+    { id: 'narrow-610-100%', width: 610, height: 900, mobile: true, textScale: 1, expect: 'row' },
+    { id: 'narrow-640-100%', width: 640, height: 900, mobile: true, textScale: 1, expect: 'row' },
+    { id: 'narrow-610-150%', width: 610, height: 900, mobile: true, textScale: 1.5, expect: 'wrapped' },
+    { id: 'narrow-610-200%', width: 610, height: 900, mobile: true, textScale: 2, expect: 'wrapped' },
+    { id: 'narrow-640-150%', width: 640, height: 900, mobile: true, textScale: 1.5, expect: 'wrapped' },
+    { id: 'narrow-640-200%', width: 640, height: 900, mobile: true, textScale: 2, expect: 'wrapped' },
   ]) {
     if (ONLY.size && !ONLY.has('workviewheader')) continue;
     const { context, page } = await newPage(setting);
