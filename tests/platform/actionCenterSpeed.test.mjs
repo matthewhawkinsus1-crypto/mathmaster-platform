@@ -185,7 +185,8 @@ test('moving between two full-data tabs keeps the grades listener, and the grade
   assert.match(listener, /\}, \[\s*user\?\.role, user\?\.email, user\?\.isRootAdmin, needsFullStudentData,\s*teacherRosterSummaries,\s*$/);
   // Each arrival records whether every student's detail is in; leaving lets it go.
   assert.match(listener, /latestFullRecordsRef\.current = \{ studentData, complete: !waiting\.length && !detailFailed \};\s*setAllStudents\(studentData\);/);
-  assert.match(listener, /stopDetailRoster\(\);\s*latestFullRecordsRef\.current = null;/);
+  // (and a roster waiting to be published is dropped with it)
+  assert.match(region(listener, 'return () => {\n      stopGrades();', '};', 'leaving the full-data tabs'), /stopDetailRoster\(\);\s*if \(detailTimer !== null\) clearTimeout\(detailTimer\);\s*latestFullRecordsRef\.current = null;/);
   // The repair: on Grades, once, on complete records, whether they arrive on
   // Grades or were loaded by another tab (each arrival sets allStudents).
   const repair = region(roster, 'const { studentData, complete } = latestFullRecordsRef.current || {};', '}, [teacherTab, allStudents]);', 'the grader repair');

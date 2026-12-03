@@ -415,9 +415,11 @@ lesson can be taken out of TEAMS while it stays in MathMaster. Decisions:
   show on read-back is retried twice more, then reported
   (`DATES_NOT_PERSISTING`). `pendingDates` in the ledger is the write-ahead.
 - **Remove from TEAMS is its own action**, not MathMaster's Delete or Archive
-  (Grade Export → a class → "Remove a lesson from TEAMS"). The request is kept
+  (Grade Export → a class → "Remove lessons from TEAMS"; several can be ticked
+  and removed in one request since 2026-12-02). The request is kept
   on `teamsSyncClasses/{classId}.removals[targetKey]` (callable
-  `setTeamsSyncRemoval`: remove, confirm, restore), beside the targets, so the
+  `setTeamsSyncRemoval`: remove, confirm, restore; `targetKeys` for several
+  lessons, answered per lesson), beside the targets, so the
   30-minute publish cannot send the lesson back. While it stands nothing is
   created or written for that lesson section.
 - **Only MathMaster's own column is deleted** (`deleteColumn`). A teacher's

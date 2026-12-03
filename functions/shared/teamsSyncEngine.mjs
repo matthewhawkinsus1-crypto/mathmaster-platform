@@ -174,13 +174,21 @@ export const DESOTO_TEAMS_CAPABILITIES = Object.freeze({
   canClearCells: false,
 });
 
+// One formatter for each zone asked for (in practice one): making a new one
+// for every date was a tenth of a second for a class's lessons on a Chromebook.
+const DAY_FORMATS = new Map();
+const dayFormat = (timeZone) => {
+  if (!DAY_FORMATS.has(timeZone)) DAY_FORMATS.set(timeZone, new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }));
+  return DAY_FORMATS.get(timeZone);
+};
+
 /** A calendar date in the district's zone. TEAMS dates are days, not instants. */
 export const teamsDay = (value, timeZone = 'America/Chicago') => {
   if (!value) return '';
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   const millis = typeof value?.toMillis === 'function' ? value.toMillis() : new Date(value).getTime();
   if (!Number.isFinite(millis)) return '';
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(millis));
+  return dayFormat(timeZone).format(new Date(millis));
 };
 
 /*

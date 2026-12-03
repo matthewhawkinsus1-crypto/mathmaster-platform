@@ -1,0 +1,30 @@
+/*
+ * Grade Export's own styles, loaded with the screen (not on the teacher's
+ * first load, as teacherWorkspace.css is). Theme tokens only.
+ */
+
+/* The TEAMS gradebook tables (TeamsGradebookMirror.jsx): one class is every
+   student by every lesson section, about 3,000 cells. A class here costs the
+   browser far less than the same style written on each cell.
+
+   Not content-visibility: auto, here or on Grade Export's lines. It was tried
+   (2026-12-03) and took a third off drawing the list, but a line below the
+   screen is then laid out in a box of a guessed height until it is scrolled
+   to, and the accessibility sweep, which reads every line where it lies,
+   found text cut and buttons overlapping at 200% text in those boxes. */
+.tw-teams-grid { overflow-x: auto; max-width: 100%; border: 1px solid var(--mm-tint-border); border-radius: 8px; }
+.tw-teams-grid table { border-collapse: separate; border-spacing: 0; font-size: calc(13 * var(--mm-px)); }
+.tw-teams-grid :is(th, td) { padding: 4px 8px; border-bottom: 1px solid var(--mm-tint-border); text-align: center; white-space: nowrap; }
+.tw-teams-grid thead th { max-width: 120px; white-space: normal; }
+.tw-teams-grid :is(thead th:first-child, tbody th) {
+  position: sticky; left: 0; z-index: 1; min-width: 120px; max-width: none;
+  background: var(--mm-surface); text-align: left; white-space: normal;
+}
+.tw-teams-grid thead th:first-child { z-index: 2; }
+.tw-teams-grid__strong { font-weight: 700; }
+.tw-teams-grid thead th.tw-teams-grid__strong { max-width: none; white-space: nowrap; }
+.tw-teams-grid__mark { display: block; font-size: calc(11 * var(--mm-px)); color: var(--mm-text-muted); }
+.tw-teams-grid__mark[data-mark='new'] { color: var(--mm-success-text); }
+.tw-teams-grid__mark:is([data-mark='change'], [data-mark='clear']) { color: var(--mm-warning-text); }
+.tw-teams-grid__mark[data-mark='kept'] { color: var(--mm-accent-text); }
+.tw-teams-grid__mark[data-mark='blocked'] { color: var(--mm-error-text); }

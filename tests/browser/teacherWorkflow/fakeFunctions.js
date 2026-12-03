@@ -41,7 +41,10 @@ import {
 } from '../../../functions/shared/familyMessages.mjs';
 import {
   TeamsSyncInputError,
+  applyTeamsRemovalBatch,
   applyTeamsRemovalRequest,
+  isTeamsRemovalBatch,
+  normalizeTeamsRemovalBatchRequest,
   normalizeTeamsMatchRequest,
   normalizeTeamsRemovalRequest,
   normalizeTeamsSections,
@@ -865,6 +868,13 @@ const handlers = {
   setTeamsSyncRemoval: (data = {}) => {
     const cls = requireClassTeacher(data.classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    // Several lessons at once, as the callable answers: what became of each.
+    if (isTeamsRemovalBatch(data)) {
+      const batch = teamsSyncHarnessInput(() => normalizeTeamsRemovalBatchRequest(data));
+      const applied = applyTeamsRemovalBatch(state.removals || {}, batch, cls, { by: TEACHER_EMAIL, at: new Date().toISOString() });
+      if (applied.results.some((result) => result.ok)) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, removals: applied.removals });
+      return { classId: cls, removals: applied.removals, results: applied.results };
+    }
     const removals = teamsSyncHarnessInput(() => applyTeamsRemovalRequest(state.removals || {}, normalizeTeamsRemovalRequest(data, cls), { by: TEACHER_EMAIL, at: new Date().toISOString() }));
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, removals });
     return { classId: cls, removals };
@@ -1370,8 +1380,20 @@ export const unimplementedCallableError = (name) => Object.assign(
 // Every call is counted (harnessStore.stats().callables) with the JSON size of
 // what it returned (callableBytes), so a probe can see the roster payload.
 const responseBytes = (value) => { try { return JSON.stringify(value ?? {}).length; } catch { return null; } };
+// `window.__mmHarness.callableDelayMs = <n>`: every callable answers after n
+// ms, as a Cloud Function does over a school network (gradeExportPerfProbe.mjs).
+// `window.__mmHarness.failCallables = { <name>: <count> }`: that callable's
+// next <count> calls fail as the server's own failure would.
+// `window.__mmHarness.call(name, data)`: a callable, called as the extension
+// would call it (a probe on the production build cannot import this module).
 export const httpsCallable = (_functions, name) => async (data) => {
   harness.calls.push({ name, at: Date.now() });
+  if (Number(harness.callableDelayMs) > 0) await new Promise((resolve) => { setTimeout(resolve, Number(harness.callableDelayMs)); });
+  if (harness.failCallables?.[name] > 0) {
+    harness.failCallables[name] -= 1;
+    recordHarnessCallable(name, null);
+    throw rejection('unavailable', 'The server could not be reached.');
+  }
   const handler = handlers[name];
   if (!handler) {
     harness.unimplementedCalls.push(name);
@@ -1388,3 +1410,4 @@ export const httpsCallable = (_functions, name) => async (data) => {
     throw error;
   }
 };
+harness.call = async (name, data) => (await httpsCallable(null, name)(data)).data;

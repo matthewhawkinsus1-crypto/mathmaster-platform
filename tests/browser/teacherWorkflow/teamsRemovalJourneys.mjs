@@ -16,15 +16,24 @@
 //
 //   T1  Link Period 1 to TEAMS 15001/01 and Send now; the extension creates
 //       each lesson section's TEAMS assignment, and one gets two grades.
-//   T2  Remove a lesson from TEAMS: "Remove from TEAMS" asks again before
-//       anything is recorded; once recorded, the lesson waits for the sync,
-//       and it is still listed for Grade Export.
+//   T2  Remove several lessons from TEAMS at once (the owner, 2026-12-02):
+//       tick three, by mouse and by keyboard, and press Remove. One question
+//       names all three; nothing is recorded until it is answered, and Escape
+//       answers no. "Yes" sends ONE request; the three show as removed at
+//       once ("Saving…") and then wait for the sync. Two are sent to TEAMS
+//       again; the third goes on to T3.
 //   T3  The sync finds two grades in it: it is not removed. Grade Export
 //       says so, and "Remove with its grades" works only once 2 is typed.
 //   T4  The next sync removes it from TEAMS; Grade Export says "Removed from
 //       TEAMS". A later sync does not create it again.
 //   T5  "Send to TEAMS again" takes it off the list; the next sync creates
 //       its TEAMS assignment once more.
+//   T6  The server cannot be reached while two lessons are removed: the
+//       notice says nothing was saved, neither is shown as removed, both are
+//       still ticked, and pressing Remove again removes them.
+//   T7  The server takes one lesson and refuses another (the class's limit):
+//       the one taken is removed, the other is named with the reason and is
+//       still ticked.
 //
 // At each size: nothing scrolls the page sideways, and no page error.
 // Exit code 1 on any finding. Screenshots in
@@ -56,7 +65,6 @@ else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw
 const browser = await chromium.launch(launchOptions);
 
 const CLASS = 'c-alg1-p1';
-const P1 = 'Algebra I — Period 1';
 const SECTION = '15001/01';
 
 const findings = [];
@@ -165,17 +173,59 @@ const run = async (page, viewport) => {
 
   // T2 ------------------------------------------------------------------------
   let removals = await openRemovals(page);
-  const select = removals.getByRole('combobox', { name: 'Lesson' });
-  await select.selectOption(chosenTarget.key);
-  await removals.getByRole('button', { name: 'Remove from TEAMS' }).click();
-  expect('T2', !(await classState(page))?.removals?.[chosenTarget.key], 'the first press records nothing');
-  await removals.getByRole('button', { name: 'Yes, remove from TEAMS' }).click();
-  await card(page).getByText(/Marked to remove from TEAMS\. The lesson stays in MathMaster\./).waitFor({ timeout: 10000 });
-  expect('T2', Boolean((await classState(page))?.removals?.[chosenTarget.key]), 'the removal is kept on the class');
+  const option = (targetKey) => removals.locator(`[data-teams-remove-option="${targetKey}"]`);
+  const removeMany = removals.locator('[data-teams-remove-many]');
+  const question = page.locator('[data-teams-remove-confirm]');
+  const removalCalls = () => page.evaluate(() => window.__mmHarness.calls.filter((call) => call.name === 'setTeamsSyncRemoval').length);
+  const [second, third] = published.filter((target) => target.key !== chosenTarget.key).slice(0, 2);
+  const three = [chosenTarget, second, third];
+  expect('T2', await removeMany.isDisabled(), 'Remove waits for a tick');
+  await option(chosenTarget.key).getByRole('checkbox').check();
+  // By keyboard: the row's box takes focus, and Space ticks it.
+  await option(second.key).getByRole('checkbox').focus();
+  await page.keyboard.press('Space');
+  await option(third.key).locator('label').click();
+  expect('T2', /^Remove 3 from TEAMS/.test(await text(removeMany)), `the button counts the ticks (${await text(removeMany)})`);
+  const rowHeight = await option(second.key).locator('label').evaluate((node) => node.getBoundingClientRect().height);
+  expect('T2', rowHeight >= 44, `each lesson's row is a 44px target (${rowHeight}px)`);
+  const callsBefore = await removalCalls();
+  await removeMany.click();
+  await question.waitFor({ timeout: 10000 });
+  const asked = await text(question);
+  expect('T2', /Remove 3 lessons from TEAMS for /.test(asked) && three.every((target) => asked.includes(target.name)), `one question names all three (${asked.slice(0, 200)})`);
+  expect('T2', await question.getByRole('button', { name: 'Cancel' }).evaluate((node) => node === document.activeElement), 'focus starts on Cancel');
+  expect('T2', !Object.keys((await classState(page))?.removals || {}).length && (await removalCalls()) === callsBefore, 'asking records nothing');
+  await page.keyboard.press('Escape');
+  await question.waitFor({ state: 'detached', timeout: 10000 });
+  expect('T2', !Object.keys((await classState(page))?.removals || {}).length && (await removalCalls()) === callsBefore, 'Escape answers no: nothing is recorded');
+  expect('T2', await removeMany.evaluate((node) => node === document.activeElement), 'and focus is back on Remove');
+  expect('T2', (await removals.locator('[data-teams-remove-option] input:checked').count()) === 3, 'the three are still ticked');
+  await shot(page, 'T2-ticked');
+  // The server takes a moment: the three are shown as removed before it answers.
+  await page.evaluate(() => { window.__mmHarness.callableDelayMs = 1500; });
+  await removeMany.click();
+  await question.getByRole('button', { name: 'Yes, remove 3 from TEAMS' }).click();
+  await removals.locator('[data-teams-removal][data-pending]').first().waitFor({ timeout: 1000 });
+  expect('T2', (await removals.locator('[data-teams-removal][data-pending]').count()) === 3 && !(await option(chosenTarget.key).count()), 'all three show as removed at once, marked Saving…');
+  expect('T2', !Object.keys((await classState(page))?.removals || {}).length, 'while the server has not answered yet');
+  await shot(page, 'T2-saving');
+  await card(page).getByText(/3 lessons marked to remove from TEAMS\. They stay in MathMaster\./).waitFor({ timeout: 10000 });
+  await page.evaluate(() => { window.__mmHarness.callableDelayMs = 0; });
+  expect('T2', (await removalCalls()) === callsBefore + 1, `all three went in one request (${(await removalCalls()) - callsBefore})`);
+  const kept = (await classState(page))?.removals || {};
+  expect('T2', three.every((target) => kept[target.key]?.requestedAt && kept[target.key]?.requestedBy), 'each removal is kept on the class, with who asked and when');
+  expect('T2', !(await removals.locator('[data-teams-removal][data-pending]').count()), 'nothing is left at Saving…');
   const item = removals.locator(`[data-teams-removal="${chosenTarget.key}"]`);
   expect('T2', /Waiting for the next sync/.test(await text(item)), `it waits for the sync (${await text(item)})`);
-  expect('T2', !(await select.locator(`option[value="${chosenTarget.key}"]`).count()), 'it is no longer offered for removal');
+  expect('T2', !(await option(chosenTarget.key).count()), 'it is no longer offered for removal');
   await shot(page, 'T2-removed-waiting');
+  // The other two go back to TEAMS, so the rest of the journey follows one lesson.
+  for (const target of [second, third]) {
+    await removals.locator(`[data-teams-removal="${target.key}"]`).getByRole('button', { name: 'Send to TEAMS again' }).click();
+    await removals.locator(`[data-teams-removal="${target.key}"]`).waitFor({ state: 'detached', timeout: 10000 });
+  }
+  await card(page).getByText(/1 lesson sent to TEAMS again\./).waitFor({ timeout: 10000 });
+  expect('T2', Object.keys((await classState(page))?.removals || {}).join() === chosenTarget.key, 'only the one lesson stays removed');
 
   // T3 ------------------------------------------------------------------------
   response = await syncOnce(page, sisIds);
@@ -215,13 +265,68 @@ const run = async (page, viewport) => {
 
   // T5 ------------------------------------------------------------------------
   await removals.locator(`[data-teams-removal="${chosenTarget.key}"]`).getByRole('button', { name: 'Send to TEAMS again' }).click();
-  await card(page).getByText(/Sent to TEAMS again\./).waitFor({ timeout: 10000 });
+  await card(page).getByText(/1 lesson sent to TEAMS again\./).waitFor({ timeout: 10000 });
   expect('T5', !(await removals.locator(`[data-teams-removal="${chosenTarget.key}"]`).count()), 'it leaves the removed list');
   response = await syncOnce(page, sisIds);
   expect('T5', teams.columns.filter((column) => column.name === chosenTarget.name).length === 1, 'the next sync creates its TEAMS assignment once more');
 
+  // T6 ------------------------------------------------------------------------
+  const pick = async (targets) => { for (const target of targets) await removals.locator(`[data-teams-remove-option="${target.key}"]`).getByRole('checkbox').check(); };
+  const removeTicked = async (count) => {
+    await removals.locator('[data-teams-remove-many]').click();
+    await page.locator('[data-teams-remove-confirm]').getByRole('button', { name: `Yes, remove ${count} from TEAMS` }).click();
+  };
+  const two = published.slice(1, 3);
+  await pick(two);
+  await page.evaluate(() => { window.__mmHarness.failCallables = { setTeamsSyncRemoval: 1 }; });
+  await removeTicked(2);
+  await card(page).getByText(/Not saved: .*2 lessons were not removed\. Still ticked below: press Remove to try again\./).waitFor({ timeout: 10000 });
+  await page.waitForFunction((id) => !document.querySelector(`[data-teams-sync-class="${id}"] [data-teams-removal]`), CLASS, { timeout: 10000 });
+  expect('T6', (await card(page).locator('[data-teams-sync-notice]').getAttribute('data-tone')) === 'danger', 'the failure is said as a failure');
+  expect('T6', !Object.keys((await classState(page))?.removals || {}).length, 'the server kept nothing');
+  expect('T6', !(await removals.locator('[data-teams-removal]').count()), 'and nothing is shown as removed: the screen is what the server has');
+  const stillTicked = await removals.locator('[data-teams-remove-option] input:checked').evaluateAll((nodes) => nodes.map((node) => node.dataset.key).sort());
+  expect('T6', stillTicked.join() === two.map((target) => target.key).sort().join(), `both lessons are still ticked (${stillTicked.length})`);
+  await shot(page, 'T6-not-saved');
+  await removeTicked(2);
+  await card(page).getByText(/2 lessons marked to remove from TEAMS\./).waitFor({ timeout: 10000 });
+  expect('T6', Object.keys((await classState(page))?.removals || {}).sort().join() === two.map((target) => target.key).sort().join(), 'pressing Remove again removes them');
+  for (const target of two) {
+    await removals.locator(`[data-teams-removal="${target.key}"]`).getByRole('button', { name: 'Send to TEAMS again' }).click();
+    await removals.locator(`[data-teams-removal="${target.key}"]`).waitFor({ state: 'detached', timeout: 10000 });
+  }
+  await page.waitForFunction((id) => !Object.keys(JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).find(([path]) => path === `teamsSyncClasses/${id}`)?.[1]?.removals || {}).length, CLASS, { timeout: 10000 });
+
+  // T7 ------------------------------------------------------------------------
+  // The class is one removal short of its limit (lessons of earlier marking periods).
+  await page.evaluate(([id, limit]) => {
+    const store = window.__mmHarnessStore;
+    const state = store.get(`teamsSyncClasses/${id}`);
+    const removed = Object.fromEntries(Array.from({ length: limit - 1 }, (_, index) => [`${id}__earlier-lesson-${index}__dol`, { requestedAt: '2026-09-01T12:00:00.000Z', requestedBy: 'teacher@harness.example' }]));
+    store.set(`teamsSyncClasses/${id}`, { ...state, removals: removed });
+  }, [CLASS, 400]);
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
+  await openPanel(page);
+  removals = await openRemovals(page);
+  await pick(two);
+  await removeTicked(2);
+  const partial = card(page).locator('[data-teams-sync-notice]');
+  await partial.getByText(/1 lesson marked to remove from TEAMS\./).waitFor({ timeout: 10000 });
+  const said = await text(partial);
+  // They are sent in the checklist's order, by name: the first fits, the second does not.
+  const [taken, refused] = [...two].sort((left, right) => left.name.localeCompare(right.name));
+  expect('T7', said.includes(`One was not removed: ${refused.name} (Too many lessons are removed from TEAMS for this class.). Still ticked below.`), `the lesson refused is named with the reason (${said})`);
+  expect('T7', (await partial.getAttribute('data-tone')) === 'warning', 'as a warning: some were removed, one was not');
+  const after = (await classState(page))?.removals || {};
+  expect('T7', Boolean(after[taken.key]) && !after[refused.key], 'the server kept the one it took and not the other');
+  expect('T7', (await removals.locator(`[data-teams-removal="${taken.key}"]`).count()) === 1 && !(await removals.locator(`[data-teams-removal="${refused.key}"]`).count()), 'and the screen shows exactly that');
+  const tickedNow = await removals.locator('[data-teams-remove-option] input:checked').evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
+  expect('T7', tickedNow.join() === refused.key, `the refused lesson is still ticked, and only it (${tickedNow.length})`);
+  await shot(page, 'T7-one-refused');
+
   const overflow = await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
-  expect('T5', overflow <= 1, `no sideways scrolling at ${viewport.width}px (${overflow}px)`);
+  expect('T7', overflow <= 1, `no sideways scrolling at ${viewport.width}px (${overflow}px)`);
 };
 
 for (const viewport of VIEWPORTS) {

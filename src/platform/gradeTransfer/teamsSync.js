@@ -10,7 +10,7 @@ import {
   SHARED_SIS_TRANSFER_REASON,
   authoritativeSisStudentId,
 } from './gradeTransferModel.js';
-import { projectGradeTransferUnits } from './gradeTransferProjection.js';
+import { createGradeTransferProjection } from './gradeTransferProjection.js';
 import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
 import { teacherAssignmentView } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { teamsAssignmentName, teamsDay } from '../../../functions/shared/teamsSyncEngine.mjs';
@@ -33,8 +33,13 @@ export const teamsTargetFromTransferUnit = ({
 }) => {
   // The same district-ID rule as every export (a stored ID wins; an all-digit
   // legacy account ID stands in only when none is stored).
-  const sisOf = new Map((students || []).map((student) => [text(student.id), text(authoritativeSisStudentId(student))]));
-  const person = (row) => ({ studentId: row.studentId, sisStudentId: row.sisStudentId || sisOf.get(text(row.studentId)) || '', reason: row.reason });
+  // Looked up only for a student held back, excused or unresolved: most lesson sections have none.
+  let sisOf = null;
+  const sisFor = (studentId) => {
+    if (!sisOf) sisOf = new Map((students || []).map((student) => [text(student.id), text(authoritativeSisStudentId(student))]));
+    return sisOf.get(text(studentId));
+  };
+  const person = (row) => ({ studentId: row.studentId, sisStudentId: row.sisStudentId || sisFor(row.studentId) || '', reason: row.reason });
   const closed = unit.ordinaryDeadline !== null && unit.ordinaryDeadline !== undefined && now >= unit.ordinaryDeadline;
   const label = unit.sectionLabel || SECTION_TRANSFER_LABELS[unit.sectionKey] || '';
   return {
@@ -76,6 +81,18 @@ const PROVISIONAL_NOW = Date.UTC(9999, 0, 1);
  * `dueOnOrAfter` (YYYY-MM-DD) keeps the set to the current marking period.
  * The server checks every row against the class roster again before keeping
  * it (functions/shared/teamsSyncServer.mjs normalizeTeamsTargets).
+ *
+ * Only this class's lessons are projected, only those `includeAssignment`
+ * keeps, and the "if it were final now" pass only for a lesson with a part
+ * still open: a closed part never reads it. The targets are the ones two
+ * passes over every class and lesson gave, which took over a second for a
+ * teacher with 7 classes (tests/platform/teamsSyncTargetsOneClass.test.mjs
+ * compares the two).
+ *
+ * `currentUnits`: the units of a pass already made at `now` over these same
+ * records (Grade Export keeps one for its own list, of every class; only this
+ * class's are read). Given, the pass at `now` is not made again. Only what Grade Export shows uses it; what
+ * is sent ("Send now", the extension) is always projected at the click.
  */
 export const buildTeamsSyncTargets = ({
   classId, classes = [], assignments = [], students = [], teacherEmail = '', isRootAdmin = false,
@@ -83,17 +100,32 @@ export const buildTeamsSyncTargets = ({
   resolveStudentFinalDeadline,
   // (assignment) => boolean: e.g. "in the current marking period". Absent: all.
   includeAssignment = null,
+  currentUnits = null,
 } = {}) => {
   const options = { classes, assignments, students, teacherEmail, isRootAdmin, snapshots, practicePasses, ...(resolveStudentFinalDeadline ? { resolveStudentFinalDeadline } : {}) };
-  const current = projectGradeTransferUnits({ ...options, now }).units.filter((unit) => unit.classId === classId);
-  const provisional = new Map(projectGradeTransferUnits({ ...options, now: PROVISIONAL_NOW }).units
-    .filter((unit) => unit.classId === classId)
-    .flatMap((unit) => (unit.sectionUnits || [unit]).map((part) => [part.key, part])));
   const byId = new Map((assignments || []).map((assignment) => [assignment.id, assignment]));
+  const included = (assignmentId) => typeof includeAssignment !== 'function' || includeAssignment(byId.get(assignmentId) || null);
+  const wanted = ({ classRecord, assignment }) => classRecord.classId === classId && included(assignment.id);
+  const partsOf = (unit) => unit.sectionUnits || [unit];
+  // A list handed in may hold every class's units: keep this class's, so
+  // one class's targets never carry another's students.
+  let current = Array.isArray(currentUnits) ? currentUnits.filter((unit) => unit.classId === classId) : null;
+  if (!current) {
+    const pass = createGradeTransferProjection({ ...options, now });
+    current = pass.pairs.filter(wanted).map(pass.projectPair);
+  }
+  // The lessons with a part not yet closed: only they read "final now" grades.
+  const closedAt = (part) => part.ordinaryDeadline !== null && part.ordinaryDeadline !== undefined && now >= part.ordinaryDeadline;
+  const open = new Set(current.filter((unit) => partsOf(unit).some((part) => !closedAt(part))).map((unit) => unit.assignmentId));
+  const finalNow = createGradeTransferProjection({ ...options, now: PROVISIONAL_NOW });
+  const provisional = new Map(finalNow.pairs
+    .filter((pair) => wanted(pair) && open.has(pair.assignment.id))
+    .map(finalNow.projectPair)
+    .flatMap((unit) => partsOf(unit).map((part) => [part.key, part])));
   return current
-    .flatMap((unit) => unit.sectionUnits || [unit])
+    .flatMap(partsOf)
     .filter((part) => part.ordinaryDeadline !== null && part.ordinaryDeadline !== undefined)
-    .filter((part) => typeof includeAssignment !== 'function' || includeAssignment(byId.get(part.assignmentId) || null))
+    .filter((part) => included(part.assignmentId))
     .map((part) => teamsTargetFromTransferUnit({
       unit: part,
       assignment: byId.get(part.assignmentId) || {},

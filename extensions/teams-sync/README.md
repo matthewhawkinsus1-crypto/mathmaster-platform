@@ -123,10 +123,13 @@ average** for each student. TEAMS's average is the grade that counts.
   under "Due dates TEAMS did not take". An assignment you made in TEAMS keeps
   your dates.
 - **Remove from TEAMS** (Grade Export → Automatic TEAMS sync → a class →
-  "Remove a lesson from TEAMS") takes one lesson section's TEAMS assignment
-  out of TEAMS. The lesson stays in MathMaster. If the assignment has grades
-  in TEAMS, Grade Export asks you to type how many before it is removed, and
-  asks again if more appear. An assignment you made in TEAMS is left there
+  "Remove lessons from TEAMS") takes each ticked lesson section's TEAMS
+  assignment out of TEAMS: tick as many as you want, press Remove, and answer
+  the one question that names them. They go in one request and show as
+  removed at once ("Saving…"); one the server refuses is named with the
+  reason and stays ticked. The lessons stay in MathMaster. If an assignment
+  has grades in TEAMS, Grade Export asks you to type how many before it is
+  removed, and asks again if more appear. An assignment you made in TEAMS is left there
   and no longer written to. "Send to TEAMS again" undoes it: the next sync
   creates a new TEAMS assignment.
 - **Not yet checked on DeSoto's live TEAMS:** editing the dates of an

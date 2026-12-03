@@ -169,6 +169,8 @@ const REMOVAL_STATES = Object.freeze({
   otherPeriod: { tone: 'warning', text: 'Your TEAMS tab shows another marking period. Open this assignment\'s marking period in TEAMS, then sync again.' },
   left: { tone: 'neutral', text: 'Made in TEAMS, not by MathMaster, so it was left there. MathMaster no longer sends grades to it.' },
 });
+// Shown from the click until the server answers (applyPendingTeamsOps).
+const REMOVAL_SAVING = { tone: 'neutral', text: 'Saving…' };
 
 /**
  * The class's removed lessons, each with where it stands in each TEAMS
@@ -183,7 +185,9 @@ export const describeTeamsRemovals = (state = null, targets = []) => {
     const sections = reported.filter((item) => item.targetKey === targetKey);
     // A request made after the last sync has not been seen by it yet.
     const seen = sections.length && !(Date.parse(request?.requestedAt || '') > Date.parse(state?.lastStep?.at || ''));
-    const lines = seen
+    const lines = request?.pending
+      ? [{ sectionRef: null, ...REMOVAL_SAVING, state: 'saving', gradeCount: 0 }]
+      : seen
       ? sections.map((item) => ({ sectionRef: item.sectionRef, ...(REMOVAL_STATES[item.state] || REMOVAL_STATES.waiting), state: item.state, gradeCount: item.gradeCount ?? 0 }))
       : [{ sectionRef: null, ...REMOVAL_STATES.waiting, state: 'waiting', gradeCount: 0 }];
     const needs = lines.filter((line) => line.state === 'confirm');
@@ -198,7 +202,8 @@ export const describeTeamsRemovals = (state = null, targets = []) => {
       confirmCount,
       totalGrades,
       confirmedGradeCount: Number.isInteger(request?.confirmedGradeCount) ? request.confirmedGradeCount : null,
-      done: seen && lines.every((line) => line.state === 'removed' || line.state === 'left'),
+      done: Boolean(seen) && !request?.pending && lines.every((line) => line.state === 'removed' || line.state === 'left'),
+      pending: request?.pending === true,
     };
   }).sort((left, right) => left.lesson.localeCompare(right.lesson));
 };
@@ -213,3 +218,94 @@ export const removableTeamsTargets = (state = null, targets = []) => {
 
 /** Is what the teacher typed the number of grades they are confirming? */
 export const removalConfirmationMatches = (typed, count) => Number.isInteger(count) && count > 0 && text(typed) === String(count);
+
+/*
+ * A CHANGE SHOWN BEFORE THE SERVER ANSWERS (the owner, 2026-12-02: "This
+ * interface needs to be super responsive").
+ *
+ * The class card keeps two things: `state`, the last thing the server said
+ * (getTeamsSyncState, or a save's own answer), and the changes the teacher has
+ * made that the server has not answered yet, oldest first. What the screen
+ * shows is the first with the second laid over it. When the server answers,
+ * its answer replaces `state` and the change is dropped, so the screen is the
+ * server's word again; when a save fails the change is dropped the same way,
+ * and what it tried to do is gone from the screen and named in a notice.
+ *
+ *   { kind: 'remove', targetKeys, at }             waiting to be removed
+ *   { kind: 'restore', targetKeys }                sent to TEAMS again
+ *   { kind: 'confirm', targetKey, confirmGradeCount }
+ *
+ * A lesson laid over this way is marked `pending`, and reads "Saving…".
+ */
+export const applyPendingTeamsOps = (state = null, ops = []) => {
+  if (!state || !(ops || []).length) return state;
+  const removals = { ...(state.removals && typeof state.removals === 'object' ? state.removals : {}) };
+  (ops || []).forEach((op) => {
+    if (op.kind === 'remove') {
+      (op.targetKeys || []).forEach((key) => { if (!removals[key]) removals[key] = { requestedAt: op.at || '', pending: true }; });
+    } else if (op.kind === 'restore') {
+      (op.targetKeys || []).forEach((key) => { delete removals[key]; });
+    } else if (op.kind === 'confirm' && removals[op.targetKey]) {
+      removals[op.targetKey] = { ...removals[op.targetKey], confirmedGradeCount: op.confirmGradeCount, pending: true };
+    }
+  });
+  return { ...state, removals };
+};
+
+const lessons = (count) => `${count} lesson${count === 1 ? '' : 's'}`;
+
+/**
+ * What the teacher is asked before several lessons are removed: one question
+ * that names every one. `chosen` = [{ key, name }].
+ */
+export const removalBatchConfirmation = (chosen = [], className = 'this class') => ({
+  title: `Remove ${lessons(chosen.length)} from TEAMS for ${className}?`,
+  names: chosen.map((item) => item.name),
+  detail: 'Each lesson, its grades and Grade Export stay in MathMaster. On its next sync, the MathMaster extension marks each TEAMS assignment for you to delete with TEAMS\'s own Delete. One that has grades in TEAMS asks you to confirm how many first.',
+  confirmLabel: `Yes, remove ${chosen.length} from TEAMS`,
+});
+
+/**
+ * What the server did with a request for several lessons
+ * (setTeamsSyncRemoval's `results`), in words, with each one it refused
+ * named beside the reason. `requested` = [{ key, name }].
+ *
+ * `{ tone, text, failed: [{ key, name, error }], doneKeys }`. The lessons in
+ * `failed` are ticked again by the screen, so nothing the teacher chose is
+ * dropped without a word.
+ */
+export const describeRemovalBatchResult = ({ action = 'remove', requested = [], results = null } = {}) => {
+  const answered = new Map((Array.isArray(results) ? results : []).map((result) => [result.targetKey, result]));
+  // A lesson the answer does not mention was not taken: say so, never assume.
+  const outcome = requested.map((item) => ({ ...item, result: answered.get(item.key) || { ok: false, error: 'The server did not answer for this lesson.' } }));
+  const done = outcome.filter((item) => item.result.ok);
+  const failed = outcome.filter((item) => !item.result.ok).map((item) => ({ key: item.key, name: item.name, error: item.result.error || 'Not saved.' }));
+  const doneText = !done.length ? ''
+    : action === 'restore'
+      ? `${lessons(done.length)} sent to TEAMS again. The extension creates ${done.length === 1 ? 'its TEAMS assignment' : 'their TEAMS assignments'} on its next sync.`
+      : `${lessons(done.length)} marked to remove from TEAMS. ${done.length === 1 ? 'It stays' : 'They stay'} in MathMaster. On its next sync, the extension marks ${done.length === 1 ? 'the assignment' : 'each assignment'} in your TEAMS tab for you to delete with TEAMS's own Delete.`;
+  const failedText = failed.length
+    ? `${failed.length === 1 ? 'One was' : `${failed.length} were`} not ${action === 'restore' ? 'sent again' : 'removed'}: ${failed.map((item) => `${item.name} (${item.error})`).join('; ')}.${action === 'restore' ? '' : ' Still ticked below.'}`
+    : '';
+  return {
+    tone: failed.length ? (done.length ? 'warning' : 'danger') : 'success',
+    text: [doneText, failedText].filter(Boolean).join(' '),
+    failed,
+    doneKeys: done.map((item) => item.key),
+  };
+};
+
+/** A save the server never answered (offline, a server error): nothing is assumed saved. */
+export const describeRemovalBatchFailure = ({ action = 'remove', requested = [], error = null } = {}) => ({
+  tone: 'danger',
+  text: `Not saved: ${error?.message || 'the server could not be reached'}. ${requested.length === 1 ? requested[0].name : lessons(requested.length)} ${requested.length === 1 ? 'was' : 'were'} not ${action === 'restore' ? 'sent to TEAMS again' : action === 'confirm' ? 'confirmed' : 'removed'}.${action === 'remove' ? ' Still ticked below: press Remove to try again.' : ' Try again.'}`,
+  failed: requested.map((item) => ({ key: item.key, name: item.name, error: error?.message || '' })),
+  doneKeys: [],
+});
+
+/** The lessons whose name holds every word typed in the checklist's search. */
+export const filterRemovalChoices = (choices = [], search = '') => {
+  const words = text(search).toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return choices;
+  return choices.filter((choice) => { const name = choice.name.toLowerCase(); return words.every((word) => name.includes(word)); });
+};

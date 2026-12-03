@@ -50,7 +50,14 @@ export function useTeacherRosterData(
     let detailByStudent = new Map();
     let rosterKey = '';
     let stopDetailRoster = () => {};
+    // Each student's detail arrives on its own listener, one after another.
+    // Publishing the whole roster after each one was 165 rosters for 165
+    // students when Grade Export opened, each read through and drawn (about a second of
+    // a Chromebook's time). The ones that arrive together are published once,
+    // as soon as the browser has taken them in.
+    let detailTimer = null;
     const publish = () => {
+      if (detailTimer !== null) { clearTimeout(detailTimer); detailTimer = null; }
       if (!latestStudents) return;
       const waiting = latestStudents.filter((student) => needsResponseDetail(student) && !detailByStudent.has(String(student.id)));
       const studentData = latestStudents.map((student) => {
@@ -73,7 +80,7 @@ export function useTeacherRosterData(
           detailByStudent = new Map();
           stopDetailRoster = subscribeResponseDetailRoster(db, ids, (loaded) => {
             detailByStudent = loaded;
-            publish();
+            if (detailTimer === null) detailTimer = setTimeout(publish, 0);
           }, (error) => {
             detailFailed = true;
             console.error('Could not follow students\' saved work detail:', error);
@@ -90,6 +97,7 @@ export function useTeacherRosterData(
     return () => {
       stopGrades();
       stopDetailRoster();
+      if (detailTimer !== null) clearTimeout(detailTimer);
       latestFullRecordsRef.current = null;
     };
   // NOT `assignments`: the repair below runs once and reads the ref. Listing

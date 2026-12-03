@@ -396,7 +396,15 @@ test('Grade Export names SIS-fix rows and held-back students with labels, from t
   assert.match(sis, /name: formatStudentLabel\(student\)/);
   assert.match(source, /aria-label=\{`District student ID for \$\{problem\.name\}`\}/);
   assert.match(source, /const identityIndex = useMemo\(\(\) => studentIdentityIndexFor\(students \|\| \[\]\), \[students\]\);/);
-  assert.match(source, /\{personLabel\(item\)\}: \{item\.reason\}/);
+  // Each line is given its held-back students' labels as text (a line is drawn
+  // again only when a prop changes), in the order it lists them.
+  // Worked out once for a unit, and again when a name changes (personLabel follows the roster's names).
+  assert.match(region(source, 'const peopleLabelsOf = (unit) => {', '\n  };', 'peopleLabelsOf'), /const people = unitPeople\(unit\);\s*peopleLabelsByUnit\.set\(unit, people\.length \? people\.map\(personLabel\)\.join\(NAME_SEPARATOR\) : ''\);/);
+  assert.match(source, /const peopleLabelsByUnit = useMemo\(\(\) => new WeakMap\(\), \[personLabel\]\);/, 'a name corrected since is shown');
+  assert.match(source, /peopleLabels=\{peopleLabelsOf\(unit\)\}/);
+  const row = region(source, 'const ExportRow = memo(function ExportRow(', '\n});', 'one export line');
+  assert.match(row, /const people = unitPeople\(unit\);\s*const names = peopleLabels \? peopleLabels\.split\(NAME_SEPARATOR\) : \[\];/);
+  assert.match(row, /people\.map\(\(item, index\) => <li key=\{`\$\{item\.studentId\}-\$\{item\.reason\}`\}>\{names\[index\]\}: \{item\.reason\}<\/li>\)/);
   assert.match(source, /plan\.withheld\.map\(personLabel\)/);
   assertImported(source, ['compareStudentsByName', 'formatStudentLabel', 'studentIdentityIndexFor'], STUDENT_NAME_MODULE, file);
   assert.ok(importsFrom(source, 'transferStudentLabel', '\\.\\./\\.\\./platform/gradeTransfer/gradeTransferModel\\.js'));

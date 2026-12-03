@@ -227,7 +227,12 @@ export const recordHarnessCallable = (name, responseBytes = null) => {
   if (Number.isFinite(responseBytes)) stats.callableBytes.set(name, responseBytes);
 };
 
+// `&gradeExport=scale` keeps its school in memory only: writing a real
+// teacher's load to localStorage on every change is the harness's cost, not the
+// app's, and gradeExportPerfProbe.mjs times the app.
+const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale';
 const persist = () => {
+  if (volatile) return;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]))); } catch { /* quota: harness only */ }
 };
 // `?questions=matrices`, `?questions=dividing` (PH10, PH06) and

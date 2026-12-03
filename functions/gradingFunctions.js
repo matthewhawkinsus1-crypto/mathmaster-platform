@@ -4228,8 +4228,31 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
   const db = getFirestore();
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
-  const removalRequest = teamsSyncInput(module, () => module.normalizeTeamsRemovalRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  // Several lessons at once (`targetKeys`): each is checked and applied on its
+  // own, in one transaction, and the answer says what became of each.
+  if (module.isTeamsRemovalBatch(request.data)) {
+    const batch = teamsSyncInput(module, () => module.normalizeTeamsRemovalBatchRequest(request.data || {}));
+    const outcome = await db.runTransaction(async (transaction) => {
+      const existing = (await transaction.get(ref)).data() || {};
+      const applied = module.applyTeamsRemovalBatch(existing.removals || {}, batch, authority.classId, {
+        by: authority.email, at: new Date().toISOString(),
+      });
+      // Nothing is written when no lesson could be taken.
+      if (applied.results.some((result) => result.ok)) {
+        transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+        transaction.update(ref, { removals: teamsSyncPlain(applied.removals) });
+      }
+      return applied;
+    });
+    logger.info("TEAMS sync removal", {
+      classId: authority.classId, by: authority.email, action: batch.action,
+      targetKeys: outcome.results.filter((result) => result.ok).map((result) => result.targetKey),
+      refused: outcome.results.filter((result) => !result.ok).map((result) => ({ targetKey: result.targetKey, error: result.error })),
+    });
+    return { classId: authority.classId, removals: outcome.removals, results: outcome.results };
+  }
+  const removalRequest = teamsSyncInput(module, () => module.normalizeTeamsRemovalRequest(request.data || {}, authority.classId));
   const removals = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     const next = teamsSyncInput(module, () => module.applyTeamsRemovalRequest(existing.removals || {}, removalRequest, {

@@ -83,8 +83,18 @@ const aggregateSectionUnits = (sectionUnits) => {
   };
 };
 
-/** One projection shared by Grade Transfer and the Action Center. */
-export const projectGradeTransferUnits = ({
+/**
+ * One projection pass, a lesson of a class at a time.
+ *
+ * `pairs` lists every class and assignment the pass covers, in the order
+ * projectGradeTransferUnits returns their units; `projectPair(pair)` builds
+ * one. Every pair is judged at the same `now` and shares the pass's memos, so
+ * building them one by one, in any order, some now and some later, gives the
+ * units projectGradeTransferUnits gives. Grade Export builds them between the
+ * teacher's clicks (gradeTransferUnitsJob.js) instead of all at once: with 7
+ * classes of 36 lessons the whole pass took 0.6 s on the teacher's Chromebook.
+ */
+export const createGradeTransferProjection = ({
   classes = [], assignments = [], students = [], teacherEmail = '', isRootAdmin = false,
   snapshots = [], practicePasses = new Set(), resolveStudentFinalDeadline = resolveStudentFinalDeadlineFromAssignment,
   // The moment finality is judged at. Grade Transfer uses the present; the
@@ -113,65 +123,72 @@ export const projectGradeTransferUnits = ({
     if (!byAssignment.has(classRecord)) byAssignment.set(classRecord, resolveStudentFinalDeadline(args));
     return byAssignment.get(classRecord);
   };
-  const units = authorizedClasses.flatMap((classRecord) => assignments
+  const pairs = authorizedClasses.flatMap((classRecord) => assignments
     .filter((assignment) => assignmentIsForStudent(assignment, { classId: classRecord.classId, classPeriod: classRecord.period }))
-    .map((assignment) => {
-      const eligible = gradeTransferRoster({ students, classes: authorizedClasses, classId: classRecord.classId });
-      const sectionKeys = lessonSectionKeys(assignment);
-      if (!sectionKeys.length) {
-        const history = snapshots
-          .filter((item) => item.classId === classRecord.classId && item.assignmentId === assignment.id && !item.sectionKey)
-          .sort(newestFirst);
-        return buildTransferUnit({
-          classRecord,
-          assignment,
-          now,
-          students: eligible,
-          projectCanonicalGrade: canonicalPresentedAssignmentGrade,
-          hasAuthoritativePracticePass: ({ student }) => practicePasses.has(`${student.id}__${classRecord.classId}__${assignment.id}`),
-          // A held Practice-based Recovery: the whole grade is not settled.
-          recoveryHeldFor: ({ student }) => Boolean(recoveryHoldFor({ student, assignment })),
-          resolveStudentFinalDeadline: resolveDeadlineOnce,
-          sharedDistrictIds,
-          confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),
-          latestExport: history[0],
-        });
-      }
-
-      const sectionUnits = sectionKeys.map((sectionKey) => {
-        const history = snapshots
-          .filter((item) => item.classId === classRecord.classId
-            && item.assignmentId === assignment.id
-            && item.sectionKey === sectionKey)
-          .sort(newestFirst);
-        return buildTransferUnit({
-          classRecord,
-          assignment,
-          now,
-          students: eligible,
-          sectionKey,
-          sectionLabel: SECTION_TRANSFER_LABELS[sectionKey],
-          projectCanonicalGrade: (args) => canonicalPresentedSectionGrade({ ...args, sectionKey, memo: sectionMemo }),
-          hasAuthoritativePracticePass: ({ student }) => practicePasses.has(`${student.id}__${classRecord.classId}__${assignment.id}`),
-          // The canonical grades above already read each student's own
-          // required items (a reduced-item-count accommodation shrinks the
-          // denominator, never adds zeros); this only names the degenerate
-          // case where a section holds none of them.
-          isSectionNotRequired: ({ student, practicePassRedeemed }) => sectionNotRequiredForStudent({
-            student, assignment, sectionKey, practicePassRedeemed, memo: sectionMemo,
-          }),
-          // A held Practice-based Recovery holds its own section's row only.
-          recoveryHeldFor: ({ student }) => Boolean(recoveryHoldFor({ student, assignment, sectionKey })),
-          resolveStudentFinalDeadline: resolveDeadlineOnce,
-          sharedDistrictIds,
-          confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),
-          latestExport: history[0],
-        });
+    .map((assignment) => ({ classRecord, assignment })));
+  const projectPair = ({ classRecord, assignment }) => {
+    const eligible = gradeTransferRoster({ students, classes: authorizedClasses, classId: classRecord.classId });
+    const sectionKeys = lessonSectionKeys(assignment);
+    if (!sectionKeys.length) {
+      const history = snapshots
+        .filter((item) => item.classId === classRecord.classId && item.assignmentId === assignment.id && !item.sectionKey)
+        .sort(newestFirst);
+      return buildTransferUnit({
+        classRecord,
+        assignment,
+        now,
+        students: eligible,
+        projectCanonicalGrade: canonicalPresentedAssignmentGrade,
+        hasAuthoritativePracticePass: ({ student }) => practicePasses.has(`${student.id}__${classRecord.classId}__${assignment.id}`),
+        // A held Practice-based Recovery: the whole grade is not settled.
+        recoveryHeldFor: ({ student }) => Boolean(recoveryHoldFor({ student, assignment })),
+        resolveStudentFinalDeadline: resolveDeadlineOnce,
+        sharedDistrictIds,
+        confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),
+        latestExport: history[0],
       });
+    }
 
-      return aggregateSectionUnits(sectionUnits);
-    }));
-  return { authorizedClasses, authorizedClassIds: authorizedClasses.map((entry) => entry.classId), units };
+    const sectionUnits = sectionKeys.map((sectionKey) => {
+      const history = snapshots
+        .filter((item) => item.classId === classRecord.classId
+          && item.assignmentId === assignment.id
+          && item.sectionKey === sectionKey)
+        .sort(newestFirst);
+      return buildTransferUnit({
+        classRecord,
+        assignment,
+        now,
+        students: eligible,
+        sectionKey,
+        sectionLabel: SECTION_TRANSFER_LABELS[sectionKey],
+        projectCanonicalGrade: (args) => canonicalPresentedSectionGrade({ ...args, sectionKey, memo: sectionMemo }),
+        hasAuthoritativePracticePass: ({ student }) => practicePasses.has(`${student.id}__${classRecord.classId}__${assignment.id}`),
+        // The canonical grades above already read each student's own
+        // required items (a reduced-item-count accommodation shrinks the
+        // denominator, never adds zeros); this only names the degenerate
+        // case where a section holds none of them.
+        isSectionNotRequired: ({ student, practicePassRedeemed }) => sectionNotRequiredForStudent({
+          student, assignment, sectionKey, practicePassRedeemed, memo: sectionMemo,
+        }),
+        // A held Practice-based Recovery holds its own section's row only.
+        recoveryHeldFor: ({ student }) => Boolean(recoveryHoldFor({ student, assignment, sectionKey })),
+        resolveStudentFinalDeadline: resolveDeadlineOnce,
+        sharedDistrictIds,
+        confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),
+        latestExport: history[0],
+      });
+    });
+
+    return aggregateSectionUnits(sectionUnits);
+  };
+  return { authorizedClasses, authorizedClassIds: authorizedClasses.map((entry) => entry.classId), now, pairs, projectPair };
+};
+
+/** One projection shared by Grade Transfer and the Action Center. */
+export const projectGradeTransferUnits = (options = {}) => {
+  const { authorizedClasses, authorizedClassIds, pairs, projectPair } = createGradeTransferProjection(options);
+  return { authorizedClasses, authorizedClassIds, units: pairs.map(projectPair) };
 };
 
 export { newestFirst };

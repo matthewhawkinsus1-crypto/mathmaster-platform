@@ -17,6 +17,7 @@ import { buildExtensionGrantRecord } from '../../../functions/shared/assignmentP
 import { addRecoveryHoldScenario, addTargetedRecoveryScenario } from './recoveryFixture.js';
 import { addSectionDoorScenario } from './sectionDoorFixture.js';
 import { addInnerScreensScenario } from './innerScreensFixture.js';
+import { addGradeExportScaleStudents, gradeExportScaleClasses, gradeExportScaleLessons } from './gradeExportScaleFixture.js';
 import { projectGradeTransferUnits } from '../../../src/platform/gradeTransfer/gradeTransferProjection.js';
 import { createExportSnapshot, transferSnapshotId } from '../../../src/platform/gradeTransfer/gradeTransferModel.js';
 import { buildRevisionDocument, buildSupportProjection, normalizeSupportRevisionInput } from '../../../functions/shared/supportProfileModel.mjs';
@@ -316,6 +317,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     { classId: 'c-lab-p3', name: 'Algebra II Lab — Period 3', period: 'Period 3', course: 'algebra2' },
     { classId: 'c-alg1-p1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' },
     { classId: 'c-alg1-p5', name: 'Algebra I — Period 5', period: 'Period 5', course: 'algebra1' },
+    // `&gradeExport=scale` (gradeExportScaleFixture.js): one teacher's real load.
+    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses() : []),
   ].map((entry) => ({ ...entry, teacherOfRecord: TEACHER_EMAIL, status: 'active', courseLevel: 'standard' }));
   // `?honors=1`: Period 5 is an Honors class, so a review for Periods 1 and 5
   // has a Standard and an Honors destination (honorsCcmrJourneys.mjs).
@@ -358,6 +361,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // `&fullClass=1` (sessionReadsProbe.mjs): Algebra II Period 3 at its real size.
   const fullClass = params?.get?.('fullClass') === '1';
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
+  const gradeExportScale = params?.get?.('gradeExport') === 'scale';
+  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1 }));
   assignments.forEach(({ id, ...data }) => { fixture[`assignments/${id}`] = data; });
 
   // ---------------------------------------------------------------- students
@@ -450,6 +455,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       assignmentActivity: {},
     });
   });
+  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL });
   // `?d7=1` (dolExtraTimeJourneys.mjs): the first Algebra II Period 3
   // student has the teacher's "extra time" box (decision D7: 1.5× on the DOL).
   if (params?.get?.('d7') === '1') {
