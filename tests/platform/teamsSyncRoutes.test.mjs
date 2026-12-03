@@ -20,7 +20,7 @@ import {
   teamsRouteState,
   teamsSyncStep,
 } from '../../functions/shared/teamsSyncServer.mjs';
-import { TEAMS_ASSIGNMENT_NAME_MAX, teamsAssignmentName, teamsMakeupAssignmentName } from '../../functions/shared/teamsSyncEngine.mjs';
+import { PROVISIONAL_MODE, TEAMS_ASSIGNMENT_NAME_MAX, planTeamsSync, teamsAssignmentName, teamsMakeupAssignmentName } from '../../functions/shared/teamsSyncEngine.mjs';
 import { buildTeamsMirrorView, routeSavedText, TEAMS_ROUTE_CHOICES } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
@@ -261,6 +261,47 @@ test('"MU: " fits inside TEAMS\'s 64 characters, in plain characters, and the as
   assert.equal(book.calls.createColumn, 1);
 });
 
+// A created assignment is also known by its name (the renamed-assignment hold).
+// A make-up's own "MU: " name must never be taken for a rename, whether the
+// answer to its creation was lost or the lesson is later counted again.
+test('a make-up whose creation answer was lost is found by its "MU: " name as MathMaster\'s own, and is never held as renamed', async () => {
+  const book = createTeamsTestGradebook({
+    sections: { [SECTION]: { markingPeriods: [{ id: 'MP3', start: '2026-11-02', end: '2026-12-18' }], categories: { Daily: 60, Test: 40 }, roster: students.map(({ sisStudentId }) => ({ sisStudentId, enteredOn: '2026-08-13' })) } },
+    importOnly: true,
+    faults: { loseCreateResponse: true },
+  });
+  const server = makeServer({ routes: zero() }, [lesson('systems__makeup', 'Systems Make-Up', [90, 80], { closed: false })]);
+  const lossy = async (options = {}) => {
+    let outcomes = [];
+    const seen = [];
+    for (let round = 0; round < 12; round += 1) {
+      const response = server.step({ readbacks: { [SECTION]: await book.readGradebook(SECTION) }, outcomes, ...options });
+      seen.push(response);
+      if (response.status !== 'work') return seen;
+      outcomes = [];
+      for (const op of response.ops) outcomes.push(await applyOp(book, op).catch((failure) => ({ opId: op.opId, ok: false, error: failure.message })));
+    }
+    throw new Error('The sync did not settle.');
+  };
+  let seen = await lossy();
+  const made = columnOf(book, 'MU: Systems Make-Up');
+  assert.equal(book.calls.createColumn, 1, 'made once');
+  assert.equal(seen.flatMap((response) => response.exceptions).length, 0);
+  assert.equal(book.cell(made.id, ADA), 90, 'and its grades went in');
+  assert.equal(server.store.ledger[`${MAKEUP}@${SECTION}`].created, true, 'known as made by MathMaster');
+  // Closed, and later counted again: still its own assignment, under the name it was made with.
+  server.store.lessons = [lesson('systems__makeup', 'Systems Make-Up', [95, 80])];
+  seen = await lossy();
+  assert.equal(book.cell(made.id, ADA), 95);
+  assert.equal(book.columnById(made.id).weight, 0);
+  server.store.classState.routes = {};
+  seen = await lossy();
+  assert.equal(seen.flatMap((response) => response.exceptions).length, 0);
+  assert.equal(book.columnById(made.id).weight, 1);
+  assert.equal(book.columnById(made.id).name, 'MU: Systems Make-Up', 'never renamed');
+  assert.equal(book.calls.createColumn, 1);
+});
+
 test('a counted assignment MathMaster made is set to #Count 0 when it becomes a make-up, and keeps its name', async () => {
   const book = gradebook();
   const server = makeServer();
@@ -305,6 +346,33 @@ test('an open make-up that counts in TEAMS waits for #Count 0 before any grade g
   await run(server, book);
   assert.equal(book.columnById(made.id).weight, 0);
   assert.equal(book.cell(made.id, ADA), 100);
+});
+
+test('a Preview of an open make-up the teacher set to #Count 0 by hand shows its grades going in', async () => {
+  const book = gradebook();
+  const server = makeServer();
+  await run(server, book);
+  const made = columnOf(book, 'Systems Make-Up');
+  book.teacherSetWeight(made.id, 0);
+  server.store.classState.routes = zero();
+  server.store.lessons = twoLessons({ closed: false, rows: [{ studentId: 'u-ada', sisStudentId: ADA, grade: 100 }] });
+  // The record still says it once counted; a make-up goes by what TEAMS shows.
+  const preview = server.step({ readbacks: { [SECTION]: await book.readGradebook(SECTION) }, dryRun: true });
+  assert.equal(preview.exceptions.length, 0);
+  assert.deepEqual(preview.ops.map((op) => op.type), ['importScores']);
+});
+
+test('the engine makes a #Count 0 make-up at 0 whatever weight the lesson carries', () => {
+  for (const provisional of [PROVISIONAL_MODE.ASSIGNMENT_WEIGHT_ZERO, PROVISIONAL_MODE.NONE]) {
+    const { plans } = planTeamsSync({
+      targets: [{ ...lesson('systems__makeup', 'Systems Make-Up', [90, 80]), teamsSectionRefs: [SECTION], route: 'zero', countedWeight: 1 }],
+      gradebooks: new Map([[SECTION, { sectionRef: SECTION, markingPeriods: [{ id: 'MP3', start: '2026-11-02', end: '2026-12-18' }], roster: students.map(({ sisStudentId }) => ({ sisStudentId })), columns: [], cells: {} }]]),
+      capabilities: { provisional },
+    });
+    const create = plans.flatMap((plan) => plan.ops).find((op) => op.type === 'createColumn');
+    assert.equal(create.spec.weight, 0, provisional);
+    assert.equal(create.spec.name, 'MU: Systems Make-Up');
+  }
 });
 
 test('a teacher\'s own TEAMS assignment keeps its #Count and its name when its lesson is a #Count 0 make-up', async () => {
@@ -381,4 +449,21 @@ test('setTeamsSyncRoute is the class teacher\'s, checks the lesson, and every re
   assert.match(screen, /setTeamsSyncRoute\(\{ classId, targetKey, post: post \|\| null \}\)/);
   assert.match(screen, /data-teams-route-note>\s*Each lesson below is Counted, #Count 0 or Not sent\..*parents can see it in TEAMS\./s);
   assert.match(screen, /buildTeamsMirrorView\(\{ sections, selection: [^}]+\}\), routes, targets, labelFor \}\)/);
+});
+
+// No extension change was needed: a #Count is typed as given, 0 included, the
+// way a new assignment's #Count 0 has been typed since the first sync.
+test('the extension types a #Count of 0 on an existing assignment as it does on a new one', async () => {
+  const { applyTeamsOp } = await import('../../extensions/teams-sync/lib/runner.js');
+  const typed = [];
+  const teams = { async setCount(sectionRef, columnId, count) { typed.push([sectionRef, columnId, count]); } };
+  assert.deepEqual(await applyTeamsOp(teams, { opId: '3-0', type: 'setWeight', sectionRef: SECTION, columnId: 'A7', weight: 0, teamsField: '#Count' }), { opId: '3-0', ok: true });
+  assert.deepEqual(typed, [[SECTION, 'A7', 0]]);
+  for (const copy of ['teams-sync/lib', 'mathmaster/lib/teams']) {
+    const page = fs.readFileSync(new URL(`../../extensions/${copy}/teamsPage.js`, import.meta.url), 'utf8');
+    assert.match(page, /editor\.obj\.value = String\(value\);/, copy);
+    assert.match(page, /typeCell\(row\.rowId, columnIndex\(g, 'lcstgbcaNumCatCount'\), args\.count\)/, copy);
+    const adapter = fs.readFileSync(new URL(`../../extensions/${copy}/teamsAdapter.js`, import.meta.url), 'utf8');
+    assert.match(adapter, /await until\('setCount', \{ \.\.\.row, count \}\)/, copy);
+  }
 });

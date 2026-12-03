@@ -148,7 +148,7 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
 
 // One lesson section's line. Drawn again only when its own state changes: a
 // tick in one box used to draw every line and every grade of the class.
-const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions }) {
+export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions }) {
   // `route` is the teacher's choice as just made; `lesson.route` as saved.
   const notSent = route === 'none';
   return (

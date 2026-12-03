@@ -85,6 +85,16 @@ show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebo
   sends only that lesson, and once it is in TEAMS your choice applies again.
   It is not kept as your choice, can be cancelled, and lapses after a day if no
   sync comes.
+- **How each lesson goes** (each lesson, saved as soon as you choose it):
+  **Counted** as before; **#Count 0 (make-up, "MU:")**, made with `#Count` 0
+  and a name starting "MU: " and never switched to 1, so it shows in TEAMS
+  (parents can see it) and never counts; or **Not sent**, which a sync leaves
+  out altogether. To send every lesson except a few, choose Every lesson and
+  set those few to Not sent. An assignment already in TEAMS is never renamed;
+  one MathMaster made is set to `#Count` 0 when its lesson becomes a make-up,
+  and one of your own keeps the `#Count` you gave it. Setting `#Count` from 1
+  to 0 on an assignment that already counts has not yet been done on the live
+  TEAMS.
 - MathMaster keeps grades in the mirror only for the lessons it sends and the
   students it sends them for. Your other TEAMS assignments stay names and dates
   there (but see the whole gradebook below).
