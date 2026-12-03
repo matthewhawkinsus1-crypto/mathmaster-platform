@@ -59,7 +59,8 @@ function TeamsSyncPanel({
           The MathMaster extension in your signed-in TEAMS tab creates each lesson&apos;s Warm-Up, Classwork, Practice and DOL
           assignments and imports the grades. While a lesson is open, scores show in TEAMS at #Count 0 and do not count toward
           the average. When it closes, #Count changes to 1 once, after every student whose open-lesson score is in TEAMS has a
-          final grade (TEAMS cannot clear a score, so it waits). Grades you typed in TEAMS are never overwritten. Your TEAMS
+          final grade (TEAMS cannot clear a score, so it waits). A grade you typed in TEAMS is never lowered; if MathMaster&apos;s grade is higher, yours is raised to it. Only a zero you
+          confirmed in MathMaster for an integrity incident is written over a typed grade. Your TEAMS
           password never leaves your browser. MathMaster sends each linked class&apos;s current grades to the sync every 30 minutes
           from 6 am to 10 pm; Send now does it right away.
         </p>
