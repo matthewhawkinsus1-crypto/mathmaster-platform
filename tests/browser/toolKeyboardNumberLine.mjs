@@ -84,10 +84,15 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
     await page.goto(URL, { waitUntil: 'networkidle' });
     await page.locator(LINE).first().waitFor();
 
-    // The directions say what the keys below do (AX32). The step is in a fold a
-    // student who has read it keeps shut, so it is opened first.
-    await page.getByRole('button', { name: /How to do this/ }).first().click();
-    const directions = await page.locator('.mathmaster-tool-task-card').first().textContent();
+    // The directions say what the keys below do (AX32). The step is kept off the
+    // page until a student asks for it, so it is opened first.
+    // In a question the steps are read in Notes; a tool on its own keeps the fold.
+    const notes = page.getByRole('button', { name: /^(📓 )?Notes/ }).first();
+    const inNotes = await notes.isVisible().catch(() => false);
+    if (inNotes) await notes.click();
+    else await page.getByRole('button', { name: /How to do this/ }).first().click();
+    const directions = await page.locator(inNotes ? '[data-notes-directions]' : '.mathmaster-tool-task-card').first().textContent();
+    if (inNotes) { await page.locator('[data-notes-done]').click(); await page.locator('[data-notes-sheet]').waitFor({ state: 'detached' }); }
     assert.match(directions, /Place an endpoint: click or tap the line, or Tab to it and use the arrow keys and Enter/, `${at}: the first step names the click and the keys`);
     assert.match(await page.locator('[data-endpoint-help]').first().textContent(), /click, a drag or an arrow key moves in steps of/, `${at}: the hint under the typed-value box names the arrow keys`);
     assert.match(await page.locator('p[aria-live="polite"]:not([data-number-line-endpoint-announcement])').first().textContent(), /Click or tap the line .*Tab to it and use the arrow keys and Enter/, `${at}: so does the line under the number line`);
