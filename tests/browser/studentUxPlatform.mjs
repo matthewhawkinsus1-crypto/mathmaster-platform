@@ -175,7 +175,17 @@ const JOURNEYS = {
       if (ONE_BOX.has(id)) check(active?.tag === 'math-field', `${id}: a question with its own answer box opens ready to type on a laptop (focus: ${JSON.stringify(active)})`);
       else check(!active || ['body', 'html'].includes(active.tag), `${id}: opened with focus on ${JSON.stringify(active)} — a multi-part workspace has no "the" box`);
       check(scrollY === 0, `${id}: the page jumped to ${scrollY}px on open, past the prompt`);
-      const chrome = await page.evaluate(() => document.querySelector('.mathmaster-question-alignment')?.innerText || '');
+      // On the page, or in the question's Notes where it has them (a tool's steps are notes too).
+      let chrome = await page.evaluate(() => document.querySelector('.mathmaster-question-alignment')?.innerText || '');
+      const notes = page.locator('button[data-notes-control]').first();
+      if (!chrome && await notes.isVisible().catch(() => false)) {
+        await notes.click();
+        await page.locator('[data-notes-sheet]').waitFor({ timeout: 10000 });
+        chrome = await page.evaluate(() => document.querySelector('[data-notes-about] .mathmaster-question-alignment')?.innerText || '');
+        await page.locator('[data-notes-done]').click();
+        await page.locator('[data-notes-sheet]').waitFor({ state: 'detached', timeout: 10000 });
+        await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+      }
       check(!/TEKS|CCMR/.test(chrome) && /Learning goal/.test(chrome), `${id}: student chrome reads "${chrome.replace(/\s+/g, ' ')}"`);
       const bar = await page.evaluate(() => {
         const element = document.querySelector('.mathmaster-desktop-action-bar');
