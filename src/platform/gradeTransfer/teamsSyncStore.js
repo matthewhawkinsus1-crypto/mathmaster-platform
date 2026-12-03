@@ -60,6 +60,12 @@ export const setTeamsSyncSendOnce = ({ classId, targetKey }) => call('setTeamsSy
  */
 export const setTeamsSyncMakeup = ({ classId, columns, assignmentId }) => call('setTeamsSyncMakeup', { classId, columns, assignmentId: assignmentId || null });
 
+/**
+ * How one lesson section goes to TEAMS: `post` is 'zero' (a make-up at
+ * #Count 0), 'none' (not sent), or null for counted.
+ */
+export const setTeamsSyncRoute = ({ classId, targetKey, post }) => call('setTeamsSyncRoute', { classId, targetKey, post: post || null });
+
 /** What a sync would do against these read-backs, recording nothing but what TEAMS showed. */
 export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSyncStep', { classId, readbacks, dryRun: true });
 

@@ -4055,6 +4055,8 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
     selection: module.teamsSelectionState(classState.selection),
     sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
     makeups: module.teamsMakeupState(classState.makeups),
+    // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
+    routes: module.teamsRouteState(classState.routes),
     sections: sections.map((entry, index) => {
       const stored = snapshots[index * 2]?.exists ? snapshots[index * 2].data() || {} : null;
       const copy = snapshots[index * 2 + 1]?.exists ? snapshots[index * 2 + 1].data() || {} : null;
@@ -4151,6 +4153,34 @@ exports.setTeamsSyncMakeup = onCall(async (request) => {
   });
   logger.info("TEAMS sync make-up", { classId: authority.classId, by: authority.email, columns: (request.data?.columns || []).length });
   return { classId: authority.classId, makeups: module.teamsMakeupState(makeups) };
+});
+
+/*
+ * How one lesson section goes to TEAMS (teamsSyncServer.mjs
+ * normalizeTeamsRouteRequest): counted (the route is cleared), #Count 0 as a
+ * make-up, or not sent. The lesson must be this class's. teamsSyncStep
+ * applies it from the next sync.
+ */
+exports.setTeamsSyncRoute = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const module = await teamsSyncServer();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const asked = teamsSyncInput(module, () => module.normalizeTeamsRouteRequest(request.data || {}, authority.classId));
+  const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const routes = await db.runTransaction(async (transaction) => {
+    const existing = (await transaction.get(ref)).data() || {};
+    if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
+    const next = teamsSyncInput(module, () => module.applyTeamsRouteRequest(existing.routes, asked, {
+      by: authority.email, at: new Date().toISOString(),
+    }));
+    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    // The whole map is replaced, so a cleared route is gone, not merged back.
+    transaction.update(ref, { routes: teamsSyncPlain(next) });
+    return next;
+  });
+  logger.info("TEAMS sync route", { classId: authority.classId, by: authority.email, post: asked.post || "counted" });
+  return { classId: authority.classId, routes: module.teamsRouteState(routes) };
 });
 
 exports.teamsSyncStep = onCall(async (request) => {
@@ -4387,6 +4417,8 @@ exports.getTeamsSyncState = onCall(async (request) => {
     // and a one-time send that outranks it.
     selection: module.teamsSelectionState(classState.selection),
     sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
+    // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
+    routes: module.teamsRouteState(classState.routes),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
   };
 });

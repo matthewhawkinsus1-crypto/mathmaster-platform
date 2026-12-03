@@ -337,6 +337,7 @@ function TeamsSyncClassCard({
               teamsColumns={state.teamsColumns}
               matches={state.matches}
               columnMap={state.columnMap}
+              routes={state.routes}
               reviewed={Boolean(state.matchesReviewedAt)}
               saving={working === 'matches'}
               onSave={saveMatches}

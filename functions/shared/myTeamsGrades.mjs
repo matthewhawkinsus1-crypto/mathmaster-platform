@@ -29,7 +29,7 @@
 // signed-in student's id and district ID; nothing here reads another row.
 
 import { teamsDay } from './teamsSyncEngine.mjs';
-import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey } from './teamsSyncServer.mjs';
+import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 
 const text = (value) => String(value ?? '').trim();
@@ -181,7 +181,12 @@ export const planMyTeamsGrades = ({
   const grades = row.grades && typeof row.grades === 'object' ? row.grades : {};
   const today = teamsDay(now, timeZone);
 
-  const targetOf = new Map((targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`)).map((target) => [text(target.key), target]));
+  // A lesson the teacher does not send to TEAMS (its route is "Not sent") is
+  // not a MathMaster lesson here: it is never "turned in, not in TEAMS", never
+  // asked for, and an assignment it had in TEAMS is shown as TEAMS has it.
+  const targetOf = new Map((targets || [])
+    .filter((target) => text(target?.key).startsWith(`${classId}__`) && teamsRouteOf(classState?.routes, target.key) !== TEAMS_ROUTE_POSTS.NONE)
+    .map((target) => [text(target.key), target]));
   // Which lesson a TEAMS assignment belongs to: as the copy recorded it, else
   // what the class's sync state says of this section since.
   const lessonOfColumn = new Map();
@@ -220,7 +225,10 @@ export const planMyTeamsGrades = ({
     const columnCount = column ? Number(column.count) || 0 : 0;
     // What it would count for: the TEAMS #Count, or the lesson's own while
     // TEAMS has none (no assignment yet, or one posted at #Count 0).
-    const count = columnCount > 0 ? columnCount : (target ? Number(target.countedWeight) || 1 : 0);
+    // A #Count 0 make-up never counts: only a teacher's own assignment it is
+    // matched to, at the #Count TEAMS shows.
+    const zeroRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.ZERO;
+    const count = columnCount > 0 ? columnCount : (target && !zeroRoute ? Number(target.countedWeight) || 1 : 0);
     const weighable = Boolean(category && category in TEAMS_CATEGORY_WEIGHTS) && isNumber(max) && max > 0 && count > 0;
     const finalGrade = state?.kind === LESSON.FINAL ? state.grade : null;
     // A MathMaster grade is out of 100; a TEAMS assignment may not be.

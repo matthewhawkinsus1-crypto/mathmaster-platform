@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror', 'setTeamsSyncMakeup'];
+const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror', 'setTeamsSyncMakeup', 'setTeamsSyncRoute'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS sync callable checks the teacher of record before it touches a collection', () => {

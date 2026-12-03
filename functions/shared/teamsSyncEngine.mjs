@@ -189,6 +189,19 @@ export const teamsAssignmentName = (title, label = '') => {
   return `${cleanTitle.slice(0, Math.max(0, TEAMS_ASSIGNMENT_NAME_MAX - suffix.length)).trimEnd()}${suffix}`.slice(0, TEAMS_ASSIGNMENT_NAME_MAX);
 };
 
+/*
+ * A make-up that shows in TEAMS and never counts (the lesson's route is
+ * 'zero', teamsSyncServer.mjs applyTeamsRoutes) is made with a name starting
+ * "MU: ", inside the same 64 characters. Only a new assignment gets it: one
+ * already in TEAMS keeps the name it has.
+ */
+export const TEAMS_MAKEUP_PREFIX = 'MU: ';
+export const TEAMS_ROUTE_ZERO = 'zero';
+export const teamsMakeupAssignmentName = (name) => {
+  const plain = teamsAssignmentName(name);
+  return plain.startsWith(TEAMS_MAKEUP_PREFIX) ? plain : teamsAssignmentName(`${TEAMS_MAKEUP_PREFIX}${plain}`);
+};
+
 const sameName = (left, right) => text(left).toLowerCase().replace(/\s+/g, ' ') === text(right).toLowerCase().replace(/\s+/g, ' ');
 
 /*
@@ -286,6 +299,8 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     : PROVISIONAL_MODE.NONE;
   const maxAttempts = capabilities.maxAttempts || DEFAULT_MAX_ATTEMPTS;
   const countedWeight = target.countedWeight ?? 1;
+  // A make-up that never counts (see teamsMakeupAssignmentName).
+  const zeroRoute = target.route === TEAMS_ROUTE_ZERO;
   // A lesson section removed from TEAMS and then sent again starts afresh:
   // its old column is gone, so nothing of the old entry applies.
   const entry = ledgerEntry?.removed && !(target.removal && typeof target.removal === 'object') ? {} : (ledgerEntry || {});
@@ -390,6 +405,9 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   }
 
   const columnName = teamsAssignmentName(target.name);
+  // The name a #Count 0 make-up is made with. One made before the lesson
+  // became a make-up has the plain name, and is found by it.
+  const makeupName = zeroRoute ? teamsMakeupAssignmentName(target.name) : '';
   const dueDate = text(target.dueDate);
   const periods = gradebook.markingPeriods || [];
   const period = target.markingPeriod
@@ -424,7 +442,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     // name, even when the names collide.
     const named = (gradebook.columns || []).filter((item) => item.markingPeriod === period.id
       && !claimedColumnIds.has(item.id)
-      && sameName(item.name, columnName));
+      && (sameName(item.name, columnName) || (makeupName && sameName(item.name, makeupName))));
     if (named.length > 1) {
       exception(TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, { columnIds: named.map((item) => item.id) });
       holdAll('Ambiguous TEAMS assignment');
@@ -439,11 +457,11 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   if (!column) {
     // Provisional mode creates at weight 0 even on closure, so the final
     // scores land before anything counts and the switch happens once.
-    const weight = mode === PROVISIONAL_MODE.ASSIGNMENT_WEIGHT_ZERO ? 0 : countedWeight;
+    const weight = zeroRoute || mode === PROVISIONAL_MODE.ASSIGNMENT_WEIGHT_ZERO ? 0 : countedWeight;
     result.ops.push({
       type: 'createColumn', key: target.key, sectionRef: target.teamsSectionRef,
       spec: {
-        name: columnName, category: target.category, markingPeriod: period.id,
+        name: makeupName || columnName, category: target.category, markingPeriod: period.id,
         // TEAMS needs both dates inside the marking period (teacher, 2026-11-27).
         // The period is chosen by due date; a lesson assigned in the previous
         // period starts on this period's first day.
@@ -492,13 +510,20 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // column, once matched, keeps the weight the teacher gave it, and only
   // final scores go into it.
   const manageWeight = result.columnSource === 'created' && mode === PROVISIONAL_MODE.ASSIGNMENT_WEIGHT_ZERO;
-  const counted = entry.weightState === 'counted' || Number(column.weight) !== 0;
+  // A #Count 0 make-up counts only while TEAMS shows a #Count other than 0:
+  // what the ledger recorded as counted was before it became a make-up.
+  const counted = zeroRoute ? Number(column.weight) !== 0 : (entry.weightState === 'counted' || Number(column.weight) !== 0);
+  // A make-up that MathMaster made and that counts in TEAMS is set to #Count 0,
+  // open or closed. A teacher's own assignment keeps the #Count they gave it.
+  const zeroing = zeroRoute && result.columnSource === 'created' && Number(column.weight) !== 0;
   let posting = Boolean(target.closed);
   if (!target.closed) {
     if (!manageWeight) {
       holdAll(mode === PROVISIONAL_MODE.NONE
         ? 'Posts on closure (provisional grades are off for this district)'
         : 'Posts on closure (existing teacher assignment)');
+    } else if (zeroing) {
+      holdAll('Open lesson, waiting for #Count 0');
     } else if (counted) {
       exception(entry.weightState === 'counted' ? TEAMS_EXCEPTION.REOPENED_AFTER_COUNTED : TEAMS_EXCEPTION.PROVISIONAL_WEIGHT_NOT_ZERO, { weight: Number(column.weight) });
       holdAll('Open lesson, assignment already counts');
@@ -667,9 +692,11 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // by a final grade, or cleared by a teacher), and never again once the
   // ledger records it as counted.
   const unsettled = result.cells.some((item) => item.status === TEAMS_CELL_STATUS.QUEUED || item.status === TEAMS_CELL_STATUS.DELIVERED);
-  if (target.closed && stillProvisional && !result.ops.length && !unsettled && !holdCount) {
+  // A #Count 0 make-up is never switched: it stays at 0 for good.
+  if (!zeroRoute && target.closed && stillProvisional && !result.ops.length && !unsettled && !holdCount) {
     result.ops.push({ type: 'setWeight', key: target.key, columnId: column.id, weight: countedWeight });
   }
+  if (zeroing) result.ops.push({ type: 'setWeight', key: target.key, columnId: column.id, weight: 0 });
   return result;
 };
 
@@ -734,7 +761,20 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
       }
     });
   }
-  if (column && next.created && next.weightState !== 'counted') {
+  // The name a make-up was made with is kept with it (`columnName`), so its
+  // "MU: " name is known as MathMaster's own even when the answer to its
+  // creation was lost, and after the lesson is counted again.
+  if (column && next.created === true && !next.columnName && target?.route === TEAMS_ROUTE_ZERO && sameName(column.name, teamsMakeupAssignmentName(target.name))) {
+    next.columnName = text(column.name);
+  }
+  if (column && next.created && target?.route === TEAMS_ROUTE_ZERO && Number(column.weight) === 0) {
+    // A make-up at #Count 0, whatever it was before. Were the lesson counted
+    // again, the usual switch on closure would apply to it.
+    next.weightState = 'provisional';
+    delete next.countedAt;
+    delete next.countedWeight;
+    delete next.pendingWeight;
+  } else if (column && next.created && next.weightState !== 'counted') {
     if (Number(column.weight) === 0) next.weightState = 'provisional';
     else {
       next.weightState = 'counted';
