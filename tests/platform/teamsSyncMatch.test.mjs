@@ -163,7 +163,7 @@ const teacherTeams = () => {
   });
   const own = gradebook.teacherCreateColumn(SECTION, { name: '2. Classwork: Nth Roots', category: 'Daily', markingPeriod: 'MP3', assignedDate: '2026-11-09', dueDate: '2026-11-09', weight: 1 });
   gradebook.teacherEnter(own, '1504101', '90');
-  gradebook.teacherEnter(own, '1504102', '70'); // differs from MathMaster's 72: theirs stays
+  gradebook.teacherEnter(own, '1504102', '70'); // lower than MathMaster's 72: the sync raises it
   return { gradebook, own };
 };
 
@@ -232,7 +232,7 @@ test('until the teacher has reviewed the matches, a sync makes no TEAMS assignme
   assert.ok(server.store.classState.teamsColumns[SECTION], 'what TEAMS showed is kept, so Grade Export can match');
 });
 
-test('a matched lesson goes into the teacher\'s own assignment: nothing new is made, their grades and #Count stay, blanks are filled', async () => {
+test('a matched lesson goes into the teacher\'s own assignment: nothing new is made, their #Count and dates stay, blanks are filled, and a lower grade is raised', async () => {
   const { gradebook, own } = teacherTeams();
   const server = makeServer();
   server.step({ list: targets(), readbacks: { [SECTION]: await gradebook.readGradebook(SECTION) }, dryRun: true });
@@ -241,11 +241,11 @@ test('a matched lesson goes into the teacher\'s own assignment: nothing new is m
   assert.equal(response.status, 'done');
   assert.equal(gradebook.columnsIn(SECTION).length, 1, 'no second assignment');
   assert.equal(gradebook.cell(own, '1504101'), '90');
-  assert.equal(gradebook.cell(own, '1504102'), '70', 'the grade the teacher entered is kept');
+  assert.equal(String(gradebook.cell(own, '1504102')), '72', 'the lower grade the teacher entered is raised to MathMaster\'s');
   assert.equal(String(gradebook.cell(own, '1504103')), '85', 'the missing grade is added');
   assert.equal(gradebook.columnById(own).weight, 1, 'their #Count is left as it was');
   assert.equal(gradebook.columnById(own).dueDate, '2026-11-09', 'and their dates');
-  assert.ok(response.exceptions.some((item) => item.code === TEAMS_EXCEPTION.MANUAL_GRADE_DIFFERS && item.sisStudentId === '1504102'));
+  assert.deepEqual(response.exceptions, [], 'a raise is not something to decide');
   const entry = server.store.ledger[`${NTH_ROOTS}@${SECTION}`];
   assert.equal(entry.columnId, own);
   assert.equal(entry.created, false, 'recorded as the teacher\'s assignment');
@@ -348,5 +348,5 @@ test('every preview and step keeps a copy of the whole TEAMS gradebook: the teac
   await sync(server, gradebook, targets());
   const after = (await copiesOf({ dryRun: false }))[SECTION];
   assert.deepEqual(after.columns.map((column) => [column.id, column.source, column.lessonKey]), [[own, 'matched', NTH_ROOTS]]);
-  assert.deepEqual(after.students.map((student) => student.grades[own]), [90, 70, 85], 'their grades stay, the blank is filled');
+  assert.deepEqual(after.students.map((student) => student.grades[own]), [90, 72, 85], 'their higher grade stays, the lower one is raised, the blank is filled');
 });

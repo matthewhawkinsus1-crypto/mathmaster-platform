@@ -86,6 +86,8 @@ export const TEAMS_EXCEPTION = Object.freeze({
   REMOVAL_LEFT_TEACHER_COLUMN: 'REMOVAL_LEFT_TEACHER_COLUMN',
   REMOVAL_NOT_PERSISTING: 'REMOVAL_NOT_PERSISTING',
   MATCHED_COLUMN_MISSING: 'MATCHED_COLUMN_MISSING',
+  RAISE_HELD_FOR_REVIEW: 'RAISE_HELD_FOR_REVIEW',
+  OVERWRITE_NOT_PERSISTING: 'OVERWRITE_NOT_PERSISTING',
 });
 
 const EXCEPTION_MESSAGES = Object.freeze({
@@ -98,8 +100,8 @@ const EXCEPTION_MESSAGES = Object.freeze({
   CATEGORY_MISMATCH: 'The matching TEAMS assignment is in a different category. It was left as the teacher set it.',
   NOT_ENROLLED: 'The district ID is not on this TEAMS section for the due date.',
   ENROLLED_IN_SEVERAL: 'The district ID is on more than one of this class\'s TEAMS sections for the due date, so MathMaster cannot tell which one holds the grade.',
-  MANUAL_GRADE_DIFFERS: 'TEAMS already holds a different grade that MathMaster did not write. It was kept.',
-  TEACHER_OVERRIDE: 'A teacher changed the grade in TEAMS after MathMaster wrote it. The newer MathMaster grade was not applied.',
+  MANUAL_GRADE_DIFFERS: 'TEAMS already holds a higher grade that MathMaster did not write. It was kept. To lower a grade, change it in MathMaster.',
+  TEACHER_OVERRIDE: 'A teacher raised the grade in TEAMS after MathMaster wrote it. The higher TEAMS grade was kept. To lower a grade, change it in MathMaster.',
   TEACHER_CLEARED: 'A grade MathMaster had confirmed in TEAMS was cleared there. It was not re-entered.',
   SAVE_NOT_PERSISTING: 'TEAMS accepted this grade several times, but it is still blank when read back.',
   PROVISIONAL_WEIGHT_NOT_ZERO: 'The provisional TEAMS assignment no longer has #Count 0, so open-lesson scores were not posted.',
@@ -111,6 +113,8 @@ const EXCEPTION_MESSAGES = Object.freeze({
   REMOVAL_LEFT_TEACHER_COLUMN: 'This TEAMS assignment was made in TEAMS, not by MathMaster, so it was left there. MathMaster no longer sends grades to it.',
   REMOVAL_NOT_PERSISTING: 'MathMaster asked for this TEAMS assignment to be removed several times, but it is still in TEAMS.',
   MATCHED_COLUMN_MISSING: 'The TEAMS assignment you matched this lesson to is not in TEAMS. Nothing was created for it. Match it again in Grade Export, or choose a new TEAMS assignment.',
+  RAISE_HELD_FOR_REVIEW: 'MathMaster has a higher grade than TEAMS, but this student\'s work on this assignment is waiting for your review, so the TEAMS grade was kept. Finish the review in MathMaster, then sync again.',
+  OVERWRITE_NOT_PERSISTING: 'TEAMS accepted MathMaster\'s grade several times, but the old grade still shows when read back.',
 });
 
 const DEFAULT_MAX_ATTEMPTS = 3;
@@ -524,12 +528,15 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       const score = asScore(value);
       const pending = mine?.pending || null;
       const ownedValues = [mine?.value, pending?.value].filter((item) => item !== undefined && item !== null);
+      // A teacher-confirmed integrity verdict: its 0 goes over any number.
+      const verdict = row.verdict === true && desired === 0;
 
       if (score === null) {
         // Blank. A grade MathMaster wrote and a read-back confirmed, now
         // blank, was cleared by someone. A grade that never showed up is a
         // save that did not persist: send again, a bounded number of times.
-        if (mine && mine.verifiedAt && !pending) {
+        // (A verdict's 0 is written whatever was there, a cleared cell too.)
+        if (mine && mine.verifiedAt && !pending && !verdict) {
           exception(TEAMS_EXCEPTION.TEACHER_CLEARED, { studentId: row.studentId, sisStudentId: sis, mathmaster: desired });
           cell(row, TEAMS_CELL_STATUS.PRESERVED, 'Cleared in TEAMS');
           continue;
@@ -555,9 +562,36 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
         continue;
       }
 
-      // A number MathMaster did not write.
+      // A NUMBER MATHMASTER DID NOT WRITE: typed in TEAMS by hand, or changed
+      // there after the sync wrote it (owner 2026-12-03).
+      //   the same grade      nothing to do
+      //   MathMaster's higher raised to MathMaster's grade, on every sync
+      //   MathMaster's lower  kept: a grade the sync did not write is never
+      //                       lowered, except by a confirmed integrity verdict
+      //   a verdict           its 0 is written over any number, and since the
+      //                       verdict's grade is always 0, nothing raises it
+      //   a review hold       changes no grade; it only stops a raise
+      // A raise and a verdict go in the overwriting file, like a correction.
+      // A grade a teacher types between this read-back and the upload is
+      // replaced by it, exactly as for corrections; the next read-back shows
+      // what TEAMS holds.
       if (score === desired) {
         cell(row, TEAMS_CELL_STATUS.VERIFIED, mine ? 'Teacher entered the same grade' : 'Already in TEAMS (entered by a teacher)');
+        continue;
+      }
+      if (verdict || desired > score) {
+        if (!verdict && row.holdRaise === true) {
+          exception(TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: desired });
+          cell(row, TEAMS_CELL_STATUS.PRESERVED, `TEAMS keeps ${score}; MathMaster has ${desired}, waiting for your review`);
+          continue;
+        }
+        if (pending && pending.value === desired && (pending.attempts || 0) >= maxAttempts) {
+          exception(TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: desired, attempts: pending.attempts });
+          cell(row, TEAMS_CELL_STATUS.DELIVERED, 'Accepted but not persisting');
+          continue;
+        }
+        corrections.push({ sisStudentId: sis, grade: desired });
+        cell(row, TEAMS_CELL_STATUS.QUEUED, verdict ? `Integrity decision ${score} → 0` : `Raised ${score} → ${desired}`);
         continue;
       }
       exception(mine ? TEAMS_EXCEPTION.TEACHER_OVERRIDE : TEAMS_EXCEPTION.MANUAL_GRADE_DIFFERS, {
@@ -620,8 +654,9 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   }
 
   // Two files, never one: new grades go in with "Overwrite existing grades?"
-  // NO, so a grade a teacher typed between read-back and upload survives. Only
-  // cells MathMaster owns go in the overwriting file.
+  // NO, so a grade a teacher typed between read-back and upload survives. The
+  // overwriting file holds corrections to cells MathMaster owns, raises of a
+  // lower hand-typed grade, and integrity verdicts.
   const provisional = !target.closed;
   if (fresh.length) result.ops.push({ type: 'importScores', key: target.key, columnId: column.id, overwrite: false, provisional, rows: fresh });
   if (corrections.length) result.ops.push({ type: 'importScores', key: target.key, columnId: column.id, overwrite: true, provisional, rows: corrections });

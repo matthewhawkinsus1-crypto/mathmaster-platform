@@ -6,6 +6,7 @@ import {
   isValidDistrictStudentId,
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { teamsImportCsv } from '../../../functions/shared/teamsImportFile.mjs';
+import { hasConfirmedIntegrityVerdict } from '../../../functions/shared/integrityOverridePrivacy.mjs';
 import {
   STUDENT_NAME_UNAVAILABLE,
   formatStudentLabel,
@@ -184,6 +185,10 @@ export const buildTransferUnit = ({
   const problems = [];
   const excused = [];
   const finalizedStudentIds = new Set();
+  // Students whose 0 is a teacher-confirmed integrity verdict (ids only). The
+  // TEAMS sync writes such a 0 over a grade typed into TEAMS by hand
+  // (teamsSyncEngine.mjs); nothing else reads it, and no export file changes.
+  const verdictStudentIds = [];
   const history = confirmedHistory({ confirmedSnapshots, confirmedSnapshot });
   const hasConfirmedBaseline = history.length > 0;
   const baseline = new Map();
@@ -271,6 +276,7 @@ export const buildTransferUnit = ({
       gradeVersion: canonicalGradeVersion({ student, assignmentId: assignment.id, sectionKey, grade }),
     };
     allRows.push(row);
+    if (grade === 0 && hasConfirmedIntegrityVerdict(student, assignment.id, sectionKey)) verdictStudentIds.push(row.studentId);
     const previous = baseline.get(row.studentId);
     // Provenance is retained in every snapshot for audit, but a harmless
     // canonical rewrite that leaves the TEAMS value unchanged is not a delta.
@@ -312,6 +318,7 @@ export const buildTransferUnit = ({
     state,
     rows,
     allRows,
+    verdictStudentIds,
     withheld,
     problems,
     excused,

@@ -100,15 +100,18 @@ export const describeTeamsSyncState = (state = null, { now = Date.now() } = {}) 
 
 // Grouped for a teacher: what happened, in the order to look at them.
 const GROUPS = [
+  // A lower grade in TEAMS is raised to MathMaster's (owner 2026-12-03), so
+  // these two hold only the higher ones, which are kept.
   { title: 'Grades changed in TEAMS after MathMaster sent them', codes: [TEAMS_EXCEPTION.TEACHER_OVERRIDE] },
   { title: 'Grades already in TEAMS that differ from MathMaster', codes: [TEAMS_EXCEPTION.MANUAL_GRADE_DIFFERS] },
+  { title: 'Raises waiting for your review', codes: [TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW] },
   { title: 'Grades cleared in TEAMS', codes: [TEAMS_EXCEPTION.TEACHER_CLEARED] },
   { title: 'Students not on exactly one of this class\'s TEAMS sections', codes: [TEAMS_EXCEPTION.NOT_ENROLLED, TEAMS_EXCEPTION.ENROLLED_IN_SEVERAL] },
   // DeSoto's TEAMS cannot clear a cell, so a closed lesson keeps #Count 0
   // while a student's provisional score is still there (owner, 2026-11-27).
   { title: '#Count waiting for a final grade', codes: [TEAMS_EXCEPTION.COUNT_HELD_FOR_FINAL_GRADE] },
   { title: 'Provisional scores that would count', codes: [TEAMS_EXCEPTION.PROVISIONAL_WEIGHT_NOT_ZERO, TEAMS_EXCEPTION.REOPENED_AFTER_COUNTED] },
-  { title: 'TEAMS did not keep a grade', codes: [TEAMS_EXCEPTION.SAVE_NOT_PERSISTING] },
+  { title: 'TEAMS did not keep a grade', codes: [TEAMS_EXCEPTION.SAVE_NOT_PERSISTING, TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING] },
   // A due date changed in MathMaster (the owner, 2026-11-27).
   { title: 'Due dates TEAMS did not take', codes: [TEAMS_EXCEPTION.DUE_DATE_OTHER_PERIOD, TEAMS_EXCEPTION.DATES_NOT_PERSISTING] },
   // Remove from TEAMS (the owner, 2026-11-27): confirmed below, under "Removed from TEAMS".

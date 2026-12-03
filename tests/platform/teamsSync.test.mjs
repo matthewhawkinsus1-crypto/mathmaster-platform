@@ -106,15 +106,16 @@ test('demonstration: provisional at weight 0, retries without duplicates, one sw
   assert.ok(result.log.some((entry) => entry.op === 'importScores' && entry.ok === false), 'the dropped file was retried');
   assert.deepEqual(gradebook.calls.setColumnWeight, [], 'nothing counts while the lesson is open');
 
-  // Between runs a teacher changes Dee's grade by hand.
-  gradebook.teacherEnter(column.id, DEE, 65);
+  // Between runs a teacher raises Dee's grade by hand, above MathMaster's.
+  gradebook.teacherEnter(column.id, DEE, 95);
 
   // Run 2: still open, students improved. MathMaster corrects its own
-  // values, keeps the teacher's.
+  // values, and keeps the teacher's higher one (it never lowers a grade it
+  // did not write).
   const improved = rows({ [ADA]: 85, [BEN]: 60, [CAL]: 75, [DEE]: 72, [EVE]: 50, [FAY]: 0 });
   result = await runTeamsSync({ targets: [target({ rows: improved })], ledger: result.ledger, adapter: gradebook, capabilities: ZERO_WEIGHT, now });
   assert.equal(gradebook.cell(column.id, ADA), 85);
-  assert.equal(gradebook.cell(column.id, DEE), 65, 'teacher override kept');
+  assert.equal(gradebook.cell(column.id, DEE), 95, 'the teacher\'s higher grade is kept');
   assert.equal(statusOf(result, DEE), TEAMS_CELL_STATUS.PRESERVED);
   assert.ok(codes(result).includes(TEAMS_EXCEPTION.TEACHER_OVERRIDE));
   assert.ok(gradebook.calls.importScores.filter((call) => call.overwrite).every((call) => call.lines === 2), 'only MathMaster-owned cells go in the overwriting file');
@@ -134,7 +135,7 @@ test('demonstration: provisional at weight 0, retries without duplicates, one sw
   assert.equal(gradebook.cell(column.id, FAY), 0, 'a real zero is a grade');
   assert.equal(gradebook.cell(column.id, GUS), undefined, 'ungraded stays ungraded, never a zero');
   assert.equal(gradebook.cell(column.id, HAL), 'X', 'exemption kept');
-  assert.equal(gradebook.cell(column.id, DEE), 65, 'teacher override still kept');
+  assert.equal(gradebook.cell(column.id, DEE), 95, 'the teacher\'s higher grade is still kept');
   // The averages now include the lesson exactly once, at weight 1, in Daily.
   assert.equal(gradebook.average(REF, ADA, MP2), 0.6 * ((100 + 85) / 2) + 0.4 * 80);
   assert.equal(gradebook.average(REF, FAY, MP2), 0.6 * ((90 + 0) / 2) + 0.4 * 70);
@@ -173,10 +174,10 @@ test('demonstration: provisional at weight 0, retries without duplicates, one sw
   assert.equal(gradebook.average(REF, EVE, MP2), 0.6 * ((85 + 90) / 2) + 0.4 * 85);
 });
 
-test('an existing teacher column is reused, its weight left alone, and a manual grade kept', async () => {
+test('an existing teacher column is reused, its weight left alone, and a higher manual grade kept', async () => {
   const { gradebook } = seededGradebook();
   const warmup = gradebook.teacherCreateColumn(REF, { name: 'Nth Roots - Warm-Up', category: 'Daily', markingPeriod: MP2, assignedDate: '2026-11-16', dueDate: '2026-11-18', weight: 2 });
-  gradebook.teacherEnter(warmup, BEN, 75);
+  gradebook.teacherEnter(warmup, BEN, 85);
   const now = clock();
   const base = target({ key: 'alg2p2__nth-roots__warmup', name: 'Nth Roots - Warm-Up' });
 
@@ -189,13 +190,13 @@ test('an existing teacher column is reused, its weight left alone, and a manual 
   result = await runTeamsSync({ targets: [{ ...base, closed: true, rows: rows({ [ADA]: 90, [BEN]: 80, [CAL]: 0 }) }], ledger: result.ledger, adapter: gradebook, capabilities: ZERO_WEIGHT, now });
   assert.equal(gradebook.cell(warmup, ADA), 90);
   assert.equal(gradebook.cell(warmup, CAL), 0);
-  assert.equal(gradebook.cell(warmup, BEN), 75, 'existing manual grade preserved');
+  assert.equal(gradebook.cell(warmup, BEN), 85, 'a manual grade higher than MathMaster\'s is preserved');
   assert.equal(statusOf(result, BEN), TEAMS_CELL_STATUS.PRESERVED);
   const manual = result.exceptions.find((item) => item.code === TEAMS_EXCEPTION.MANUAL_GRADE_DIFFERS);
-  assert.deepEqual([manual.sisStudentId, manual.teams, manual.mathmaster], [BEN, 75, 80]);
+  assert.deepEqual([manual.sisStudentId, manual.teams, manual.mathmaster], [BEN, 85, 80]);
   assert.deepEqual(gradebook.calls.setColumnWeight, [], 'teacher weight untouched');
   assert.equal(gradebook.columnsNamed(REF, 'Nth Roots - Warm-Up')[0].weight, 2);
-  assert.ok(gradebook.calls.importScores.every((call) => call.overwrite === false), 'nothing a teacher owns is ever in an overwriting file');
+  assert.ok(gradebook.calls.importScores.every((call) => call.overwrite === false), 'a higher grade a teacher owns is never in an overwriting file');
 });
 
 test('without zero-weight support: the column appears at once, scores arrive only on closure', async () => {

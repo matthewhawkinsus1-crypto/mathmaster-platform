@@ -173,10 +173,10 @@ test('the counts and the items needing a decision are the chosen lessons\' own',
   const gradebook = makeGradebook();
   const server = makeServer();
   await sync(server, gradebook, makeTargets());
-  // A teacher changed an unchosen lesson's grade in TEAMS: theirs to see in the
-  // mirror, not something this sync needs from them.
+  // A teacher raised an unchosen lesson's grade in TEAMS above MathMaster's:
+  // theirs to see in the mirror, not something this sync needs from them.
   const linesColumn = gradebook.columnsIn(SECTION).find((column) => column.name === 'Lines - Classwork');
-  gradebook.teacherEnter(linesColumn.id, '1500001', '12');
+  gradebook.teacherEnter(linesColumn.id, '1500001', '99');
   server.choose({ mode: 'chosen', targetKeys: [ROOTS] });
   const chosen = await sync(server, gradebook, makeTargets());
   assert.equal(chosen.status, 'done');
@@ -192,11 +192,11 @@ test('the mirror holds the grades TEAMS has, as TEAMS has them', async () => {
   const gradebook = makeGradebook();
   const server = makeServer();
   await sync(server, gradebook, makeTargets());
-  gradebook.teacherEnter(gradebook.columnsIn(SECTION).find((column) => column.name === 'Lines - Classwork').id, '1500001', '12');
+  gradebook.teacherEnter(gradebook.columnsIn(SECTION).find((column) => column.name === 'Lines - Classwork').id, '1500001', '99');
   await sync(server, gradebook, makeTargets());
   const { rows: [ada], columns } = view(server).grids[0];
-  assert.deepEqual(ada.cells.map((cell) => cell.teams), ['90', '12']);
-  assert.equal(ada.cells[1].after, '12', 'a teacher\'s own grade is what TEAMS will still have');
+  assert.deepEqual(ada.cells.map((cell) => cell.teams), ['90', '99']);
+  assert.equal(ada.cells[1].after, '99', 'a teacher\'s own higher grade is what TEAMS will still have');
   assert.equal(ada.cells[1].mark, 'kept');
   assert.deepEqual(columns.map((column) => column.inTeams), [true, true]);
 });
