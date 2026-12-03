@@ -96,6 +96,10 @@ Every sync, timed or not, also keeps Grade Export's copy of the whole TEAMS
 gradebook with TEAMS's own averages, as TEAMS Sync 0.5.2 does
 (`extensions/teams-sync/README.md`, "The whole TEAMS gradebook").
 
+From 1.1.3, adding an assignment never writes into another one, as TEAMS
+Sync 0.5.3 (`extensions/teams-sync/README.md`, "Adding an assignment never
+writes into another").
+
 ## TEAMS attendance
 
 As TEAMS Sync 0.5.1 (`extensions/teams-sync/README.md`, "Attendance"): the same
