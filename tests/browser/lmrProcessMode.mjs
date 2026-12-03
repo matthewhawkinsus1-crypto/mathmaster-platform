@@ -412,6 +412,22 @@ const journeys = {
     const { context, page } = await open(PHONE, 'pm-scenario', { touch: true });
     const touch = { touch: true };
     await noSidewaysScroll(page, 'phone board');
+    // A phone draws one section of the board at a time, under numbered steps
+    // (lmrBoardSections.js). "What I know" stays above them, and a card that
+    // is waiting for a fact is drawn in its section: no step is ever locked.
+    const steps = page.locator('[data-bridge-step]');
+    const stepNames = await steps.evaluateAll((nodes) => nodes.map((node) => `${node.getAttribute('aria-label')}${node.disabled ? ' [disabled]' : ''}`));
+    check(await page.locator('[data-lmr-section]').count() === 1 && stepNames.length > 1 && !stepNames.some((name) => /locked|disabled/.test(name)), `one section drawn, every step open (${stepNames.join(' | ')})`);
+    // A waiting card's own Find, in its section; Back to board returns to it.
+    const lockedFind = page.locator('[data-lmr-section] [data-process-locked] [data-process-find]').first();
+    check(await lockedFind.count() === 1, 'the section in hand shows a waiting card with its Find');
+    if (await lockedFind.count()) {
+      const wanted = await lockedFind.getAttribute('data-process-find');
+      await press(page, lockedFind, true);
+      await workspace(page).waitFor({ timeout: 5000 });
+      await press(page, workspace(page).locator('[data-process-close]'), true);
+      check(await page.evaluate((fact) => document.activeElement?.getAttribute('data-process-find') === fact && Boolean(document.activeElement?.closest('[data-process-locked]')), wanted), 'Back to board returns to the waiting card\'s Find');
+    }
     await find(page, 'slope', touch);
     await noSidewaysScroll(page, 'phone workspace');
     await type(page, 'rate', '-3');
@@ -420,8 +436,15 @@ const journeys = {
     check(/Rate of change: -3 · Initial value: 24/.test(await notice(page)), `the situation read: ${await notice(page)}`);
     // This board's only graph is "Graph", never "Graph 2" (TL28), wherever it is named.
     check(/Now open: .*Graph \(slope-intercept\)/.test(await notice(page)) && !/Graph 2/.test(await notice(page)), `"Now open" names the only graph as the board does: ${await notice(page)}`);
-    const onlyGraph = (await page.locator('[data-lmr-card="graphSlopeIntercept"] strong').first().innerText().catch(() => '')).trim();
+    // The graph is its own step on a phone, named as the board names it; its
+    // card's title is the section's heading, and takes focus.
+    const graphStep = page.locator('[data-bridge-step="graph2"]');
+    check(/^Step \d+: Graph(,|$)/.test(await graphStep.getAttribute('aria-label') || ''), `the only graph's step is "Graph" ("${await graphStep.getAttribute('aria-label')}")`);
+    await press(page, graphStep, true);
+    const onlyGraph = (await page.locator('[data-lmr-card="graphSlopeIntercept"] [data-lmr-section-heading]').innerText().catch(() => '')).trim();
     check(onlyGraph === 'Graph · Slope-intercept method', `the only graph is titled without a number ("${onlyGraph}")`);
+    check(await page.evaluate(() => document.activeElement?.hasAttribute('data-lmr-section-heading')), 'the section\'s heading has focus after its step is tapped');
+    await noSidewaysScroll(page, 'phone graph section');
     await find(page, 'xIntercept', touch);
     await press(page, workspace(page).locator('[data-process-choice="zero:y"]'), true);
     await settle(page, 1200);

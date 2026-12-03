@@ -32,10 +32,12 @@ const Padlock = () => (
   </svg>
 );
 
-export default function BridgeStageSteps({ steps, onSelect }) {
+// `label` names the row for a screen reader; the free-order board
+// (LinearMultipleRepresentationsBoard.jsx) draws the same row with its own.
+export default function BridgeStageSteps({ steps, onSelect, label = 'Steps of this bridge' }) {
   const current = steps.find((step) => step.current);
   return (
-    <nav aria-label="Steps of this bridge" data-bridge-steps="" style={{ margin: '0 0 12px' }}>
+    <nav aria-label={label} data-bridge-steps="" style={{ margin: '0 0 12px' }}>
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         {steps.map((step) => (
           <li key={step.id}>
