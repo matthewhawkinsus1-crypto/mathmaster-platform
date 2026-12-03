@@ -131,29 +131,31 @@ const firstScreen = (page) => page.evaluate(() => {
     await goTo(page, section, number);
     const screen = await firstScreen(page);
     const cover = await readOpenerCover(page);
-    check(cover.opener !== null && cover.covered.length === 0, `${PHONE.name}, ${label}: the Open Work View button covers nothing`, cover.covered.join(', '));
-    check(screen.hasGoal, `${PHONE.name}, ${label}: the question has its "Learning goal"`);
-    check(screen.goalInHeading && screen.goalTop < screen.headingBottom, `${PHONE.name}, ${label}: "Learning goal" is in the heading's row`, `${screen.goalInHeading ? `top ${screen.goalTop}, heading ends ${screen.headingBottom}` : 'on a row of its own'}`);
-    check(screen.stripTop !== null && (screen.weightTop === null || Math.abs(screen.weightTop - screen.stripTop) < 12), `${PHONE.name}, ${label}: the tries and the grade weight share a row`, `tries ${screen.stripTop}, weight ${screen.weightTop}`);
+    // THE FIRST SCREEN IS THE QUESTION (owner decisions, 2026-12-02). A phone draws no "Open Work View" on a
+    // question; an untouched question draws no tries strip and no grade weight above the work (Submit says the
+    // cost, the grade's own panel says the weight); and where a question has Notes its "Learning goal" is in them.
+    check(cover.opener === null && cover.covered.length === 0, `${PHONE.name}, ${label}: no Open Work View button on a phone, and nothing covered`, cover.covered.join(', '));
+    const hasNotes = await page.locator('[data-notes-control]').count() > 0;
+    if (hasNotes) {
+      check(!screen.hasGoal, `${PHONE.name}, ${label}: with Notes on the bar, "Learning goal" is not a row on the page`);
+      await page.locator('[data-notes-control]:visible').first().tap();
+      await page.locator('[data-notes-sheet]').waitFor({ timeout: 10000 }).catch(() => {});
+      const notes = await page.locator('[data-notes-sheet]').innerText().catch(() => '');
+      check(/Learning goal/.test(notes), `${PHONE.name}, ${label}: the Notes hold the question's "Learning goal"`, notes.replace(/\s+/g, ' ').slice(0, 120));
+      await page.locator('[data-notes-done]').tap();
+      await page.waitForTimeout(300);
+    } else {
+      check(screen.hasGoal, `${PHONE.name}, ${label}: the question has its "Learning goal"`);
+      check(screen.goalInHeading && screen.goalTop < screen.headingBottom, `${PHONE.name}, ${label}: "Learning goal" is in the heading's row`, `${screen.goalInHeading ? `top ${screen.goalTop}, heading ends ${screen.headingBottom}` : 'on a row of its own'}`);
+    }
+    // (A question this student has already tried keeps its strip: it then says something Submit does not.)
+    const strip = (await page.locator('.mathmaster-question-attempt-strip strong').first().textContent().catch(() => '') || '').trim();
+    const untouchedCount = /^(\d+) of \1 tries left$/.test(strip);
+    check(!untouchedCount && screen.weightTop === null, `${PHONE.name}, ${label}: no "N of N tries left" and no grade weight above the work`, `strip "${strip}", weight ${screen.weightTop}`);
     check(screen.barRows === 1 && screen.barHeight <= 64, `${PHONE.name}, ${label}: the work bar is one row (${screen.barTools} tools)`, `${screen.barRows} row(s), ${screen.barHeight}px`);
     check(screen.work >= MIN_WORK, `${PHONE.name}, ${label}: the work area keeps at least ${MIN_WORK}px`, `${screen.work}px`);
     check(screen.scrollWidth <= 0, `${PHONE.name}, ${label}: nothing scrolls sideways`, `${screen.scrollWidth}px`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/first-screen-${section.toLowerCase()}-${number}.png` });
-
-    // The grade weight opens to its sentence, on the row it shares or under it, inside the screen.
-    const weightSummary = page.locator('[data-grade-weight] summary');
-    if (await weightSummary.count()) {
-      await weightSummary.tap();
-      await page.waitForTimeout(300);
-      const opened = await page.evaluate(() => {
-        const details = document.querySelector('[data-grade-weight] details');
-        const rect = details.getBoundingClientRect();
-        return { open: details.open, left: Math.round(rect.left), right: Math.round(rect.right), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-      });
-      check(opened.open && opened.left >= 0 && opened.right <= PHONE.viewport.width && opened.sideways <= 0, `${PHONE.name}, ${label}: the open grade weight stays inside the screen`, JSON.stringify(opened));
-      await weightSummary.tap();
-      await page.waitForTimeout(200);
-    }
 
     // The task hidden and shown again: "Learning goal" goes with it and comes back once.
     const goalCount = () => page.locator('.question-prompt-panel .mathmaster-question-task-meta').count();
@@ -164,7 +166,7 @@ const firstScreen = (page) => page.evaluate(() => {
     check(hidden.work > screen.work, `${PHONE.name}, ${label}: hiding the task gives the work its room`, `${screen.work}px, then ${hidden.work}px`);
     await page.getByRole('button', { name: /^Show Prompt/ }).tap();
     await page.waitForTimeout(300);
-    check(await goalCount() === 1, `${PHONE.name}, ${label}: showing the task again brings back one "Learning goal"`);
+    check(await goalCount() === (hasNotes ? 0 : 1), `${PHONE.name}, ${label}: showing the task again brings back ${hasNotes ? 'no' : 'one'} "Learning goal" row`);
   }
   await context.close();
 }

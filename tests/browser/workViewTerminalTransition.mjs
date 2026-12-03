@@ -79,7 +79,9 @@ const assertTappableContinuation = async (page, viewportName) => {
   return continuation;
 };
 
-for (const viewport of [{ name: 'chromebook', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
+// The narrowest screen that has Work View: a phone draws no opener on a question since 2026-12-02, so the touch
+// case is a small tablet, just past phone width.
+for (const viewport of [{ name: 'chromebook', width: 1366, height: 768 }, { name: 'phone', width: 640, height: 900 }]) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     hasTouch: viewport.name === 'phone',

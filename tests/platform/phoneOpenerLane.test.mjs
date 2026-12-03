@@ -197,7 +197,7 @@ test('the figure moves the button and publishes no reserved space or height when
   // (observeOpenerRoom watches both, after the observer has delivered:
   // openerRoomObserver.test.mjs), and leaves nothing behind.
   assert.match(publish, /observeOpenerRoom\(\{ opener, surface, publish: publishSpace \}\)/);
-  const cleanup = region(figure, 'return () => {\n      stopObserving();\n      cancelLayoutWrite(surface);', '}, [enlarged]', 'the cleanup');
+  const cleanup = region(figure, 'return () => {\n      stopObserving();\n      cancelLayoutWrite(surface);', '}, [enlarged, openerHidden]', 'the cleanup');
   // (A measurement still waiting to be written is dropped first, so it cannot put back what is removed.)
   assert.match(cleanup, /cancelLayoutWrite\(surface\);\s*surface\.removeAttribute\('data-opener-stacked'\)/);
   assert.match(figure, /className="mm-button-neutral mathmaster-work-view-opener"/, 'the class the stylesheet names');

@@ -1,6 +1,6 @@
 /*
  * "INFORMATION YOU NEED" IN WORK VIEW (student pass 3, TOOL-12), in Chromium
- * at 1366×768 and 390×844.
+ * at 1366×768 and 640×900 (the narrowest screen that has Work View).
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/workViewReference.mjs
@@ -12,7 +12,7 @@
  *   1366x768  Work View's header has a "Reference" button beside Task and Help;
  *             its drawer ("Reference") holds the group "Information you need"
  *             with the authored lines, read from the accessibility tree.
- *   390x844   No fourth header button (it squeezed the task): the Task drawer
+ *   640x900   No fourth header button (it squeezed the task): the Task drawer
  *             holds the task and, after it, the same group.
  *   both      On a DOL it is still there (it is the question, not help); a
  *             scenario reference (Interval Number Line) is carried the same
@@ -52,7 +52,9 @@ const FIXTURES = {
   interval: ['A freezer must stay at or below −3 degrees and above −8 degrees.'],
 };
 
-for (const [width, height] of [[1366, 768], [390, 844]]) {
+// The narrow case is the narrowest screen that still has Work View: a phone draws no opener on a question since
+// 2026-12-02 (its reference card is in the task card, on the page). 640x900 keeps the phone's Work View header.
+for (const [width, height] of [[1366, 768], [640, 900]]) {
   const at = `${width}x${height}`;
   const phone = width < 768;
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone });

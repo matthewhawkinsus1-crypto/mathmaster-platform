@@ -137,6 +137,8 @@ if (wanted('room')) {
         chromeEnd: anchor?.getBoundingClientRect().height ? anchor.getBoundingClientRect().bottom : null,
         workTop: work?.getBoundingClientRect().top,
         barTop: bar?.getBoundingClientRect().top,
+        // The whole question on one screen: its work and the bar under it end inside the window.
+        wholeQuestionShown: Boolean(work && bar) && work.getBoundingClientRect().top >= 0 && bar.getBoundingClientRect().bottom <= window.innerHeight + 1,
         // The lines under the question ("Draft saved." …). On a phone they
         // share the stage with it and the question gives up their height.
         statusHeight: stage?.querySelector('.mathmaster-question-stage-status')?.getBoundingClientRect().height || 0,
@@ -156,7 +158,10 @@ if (wanted('room')) {
       check(nav.statusHeight <= 40, `${device.name}: the lines under the question take one line's height`, `${Math.round(nav.statusHeight)}px`);
       check(room + nav.statusHeight >= 480, `${device.name}: the question gets at least 480px, less the save line under it`, `${Math.round(room)}px + ${Math.round(nav.statusHeight)}px for the line, work y=${Math.round(nav.workTop)} (373px at y=410 before)`);
     } else {
-      check(nav.chromeEnd != null && nav.chromeEnd <= 240, `${device.name}: the sticky chrome ends by y=240`, `y=${Math.round(nav.chromeEnd)} (y=301 before)`);
+      // The chrome must not take the question's room. Where the page scrolls it is pinned by y=240; where the
+      // whole question is on one screen (it is, since the cards and chips above the work went on 2026-12-02) the
+      // page has nowhere further to scroll, and the chrome ends wherever it sits with the question under it.
+      check(nav.chromeEnd != null && (nav.chromeEnd <= 240 || nav.wholeQuestionShown), `${device.name}: the sticky chrome ends by y=240, or the whole question is on the screen`, `y=${Math.round(nav.chromeEnd)}, whole question shown: ${nav.wholeQuestionShown} (y=301 before)`);
     }
     await context.close();
   }

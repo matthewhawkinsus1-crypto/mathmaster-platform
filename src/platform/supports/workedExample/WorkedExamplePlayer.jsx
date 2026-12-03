@@ -349,13 +349,12 @@ function BoardMath({ MathText, latex, name }) {
     // first put there): measured again whenever the line changes size or what is inside it changes.
     const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     resized?.observe(line);
-    // Every element inside is watched: the wrapper is inline (no box of its own to resize), the formula inside it is not.
-    const watchInside = () => line.querySelectorAll('*').forEach((inside) => resized?.observe(inside));
-    const redrawn = typeof MutationObserver === 'function' ? new MutationObserver(() => { measure(); watchInside(); }) : null;
+    // Every element inside is watched too: the wrapper is inline (no box of its own to resize), the formula in it is not.
+    for (const inside of line.querySelectorAll('*')) resized?.observe(inside);
+    const redrawn = typeof MutationObserver === 'function' ? new MutationObserver(measure) : null;
     redrawn?.observe(line, { childList: true, subtree: true, attributes: true });
-    watchInside();
-    // And once more when the formula has had time to draw, for a browser that reports neither.
-    const later = [setTimeout(measure, 120), setTimeout(measure, 600)];
+    // And again once the formula has had time to draw, for one put there after this ran or a browser that reports neither.
+    const later = [setTimeout(measure, 120), setTimeout(measure, 600), setTimeout(measure, 1500)];
     return () => { resized?.disconnect(); redrawn?.disconnect(); later.forEach(clearTimeout); };
   }, [latex]);
   return (

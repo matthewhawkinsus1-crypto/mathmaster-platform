@@ -61,7 +61,6 @@ import { parseFamilyGenerationKey } from './problemGenerator';
 import { clearDraftSaveProblemsForFamily } from './platform/persistence/draftSaveHealth.js';
 import GuidedClassworkCoach from './GuidedClassworkCoach';
 import { resolveGuidedNotes } from './guidedNotes';
-import useLocalDraftState from './useLocalDraftState';
 import RelationshipModel from './RelationshipModel';
 import WorkflowRunner from './platform/workflow/WorkflowRunner';
 import { readComposedQuestion } from './platform/workflow/questionWorkflow';
@@ -2935,15 +2934,31 @@ function QuestionEngineBody({
   // The work bar's "More" menu, and a press anywhere else closes it.
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
   const moreActionsRef = useRef(null);
+  const moreMenuRef = useRef(null);
+  const closeMoreOnEscape = (event) => {
+    if (event.key !== 'Escape' || !moreActionsOpen) return;
+    event.stopPropagation();
+    setMoreActionsOpen(false);
+    moreActionsRef.current?.focus();
+  };
   const [moreActionsPlace, setMoreActionsPlace] = useState({ bottom: 72, right: 8 });
   const notesLeadRef = useRef(null);
   useEffect(() => {
     if (!moreActionsOpen) return undefined;
-    const away = (event) => { if (!moreActionsRef.current?.contains(event.target)) setMoreActionsOpen(false); };
+    const away = (event) => { if (!moreActionsRef.current?.contains(event.target) && !moreMenuRef.current?.contains(event.target)) setMoreActionsOpen(false); };
     document.addEventListener('pointerdown', away, true);
     return () => document.removeEventListener('pointerdown', away, true);
   }, [moreActionsOpen]);
-  const [notesSeen, setNotesSeen] = useLocalDraftState(draftKey ? `${draftKey}:notes-seen` : null, false);
+  // "Opened once" is not the student's work: it is kept beside the drafts, never among them (a draft is
+  // backed up to the server and restored on another device; this is neither), for this tab only.
+  const notesSeenKey = draftKey ? `mm:notes-seen:${draftKey}` : null;
+  const [notesSeen, setNotesSeenState] = useState(() => {
+    try { return Boolean(notesSeenKey) && window.sessionStorage.getItem(notesSeenKey) === '1'; } catch { return false; }
+  });
+  const setNotesSeen = (seen) => {
+    setNotesSeenState(seen);
+    try { if (notesSeenKey && seen) window.sessionStorage.setItem(notesSeenKey, '1'); } catch { /* marked again next time */ }
+  };
   const notesNudge = notesAvailable && !notesSeen && !locked && workedExampleContext?.newSkill === true && record.totalAttempts === 0;
   const openNotes = () => { setNotesOpen(true); setNotesSeen(true); };
   const closeNotes = () => setNotesOpen(false);
@@ -3132,13 +3147,17 @@ function QuestionEngineBody({
           Undo on every question; it is rarely wanted and clears all the work,
           so it is one press further away, at the end of the tools. A plain
           disclosure: the button says whether it is open, Escape and a press
-          anywhere else close it, and the action inside keeps its own name. */}
+          anywhere else close it, and the action inside keeps its own name. 
+          The button is a tool of the bar like the others (a direct child, so
+          the phone bar sizes it as one); its menu is fixed to the screen. */}
       {!scratchpadOpen ? (
-        <span ref={moreActionsRef} className="mathmaster-work-bar-more" data-work-bar-more="" style={{ position: 'relative', display: 'inline-flex' }} onKeyDown={(event) => { if (event.key === 'Escape' && moreActionsOpen) { event.stopPropagation(); setMoreActionsOpen(false); moreActionsRef.current?.querySelector('[data-work-bar-more-toggle]')?.focus(); } }}>
+        <>
           <button
             type="button"
             className="mm-button-neutral mathmaster-work-bar-tool"
+            ref={moreActionsRef}
             data-work-bar-more-toggle=""
+            onKeyDown={closeMoreOnEscape}
             aria-expanded={moreActionsOpen}
             aria-label={MORE_ACTIONS_LABEL}
             title="More actions for this question"
@@ -3153,7 +3172,7 @@ function QuestionEngineBody({
           </button>
           {moreActionsOpen ? (
             // Fixed to the screen, above the button: the bar clips what is drawn inside it on a phone.
-            <span data-work-bar-more-menu="" style={{ position: 'fixed', bottom: moreActionsPlace.bottom, right: moreActionsPlace.right, width: 'max-content', maxWidth: 'calc(100vw - 16px)', zIndex: 2147482000, display: 'grid', gap: 6, padding: 8, borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', boxShadow: '0 10px 30px rgba(0,0,0,0.22)', whiteSpace: 'nowrap' }}>
+            <span ref={moreMenuRef} data-work-bar-more-menu="" onKeyDown={closeMoreOnEscape} style={{ position: 'fixed', bottom: moreActionsPlace.bottom, right: moreActionsPlace.right, width: 'max-content', maxWidth: 'calc(100vw - 16px)', zIndex: 2147482000, display: 'grid', gap: 6, padding: 8, borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', boxShadow: '0 10px 30px rgba(0,0,0,0.22)', whiteSpace: 'nowrap' }}>
               <button
                 className="mm-button-neutral"
                 type="button"
@@ -3168,7 +3187,7 @@ function QuestionEngineBody({
               </button>
             </span>
           ) : null}
-        </span>
+        </>
       ) : null}
     </>
   );
