@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   authoritativeSisStudentId,
   createExportSnapshot,
@@ -47,7 +47,10 @@ import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js
 import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import TeamsSyncPanel from './TeamsSyncPanel.jsx';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+import useGradeTransferUnits from './useGradeTransferUnits.js';
+import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './teacherWorkspace.css';
+import './gradeExport.css';
 
 /*
  * GRADE EXPORT — ONE ENGINE, ANY SCOPE, ALWAYS REPEATABLE.
@@ -82,9 +85,112 @@ const download = (bytes, fileName, type) => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 const id = (prefix) => `${prefix}_${Date.now().toString(36)}_${crypto.randomUUID()}`;
-const formatDue = (value) => (value
-  ? new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-  : 'No final deadline');
+// One formatter for every line: toLocaleString makes a new one at each call,
+// and with 250 lines that was a tenth of a second each time the list was drawn.
+let dueFormat = null;
+const formatDue = (value) => {
+  if (!value) return 'No final deadline';
+  if (!dueFormat) dueFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return dueFormat.format(new Date(value));
+};
+
+// The students a line lists as held back, excused or needing review.
+const unitPeople = (unit) => [...unit.withheld, ...unit.problems, ...(unit.excused || [])];
+// Their names reach the line as one text (a line is drawn again only when a prop changes).
+const NAME_SEPARATOR = '\u0001';
+const NO_STUDENTS = Object.freeze([]);
+
+/*
+ * One assignment of one class. Drawn again only when what it shows changed:
+ * with 250 of them on the screen, a tick in one box used to draw all 250.
+ * `actions` are the screen's own functions (the same object for its life).
+ */
+const ExportRow = memo(function ExportRow({
+  unit, summary, checked, canSelect, busy, stateLoaded, periodLabel, peopleLabels, actions, opensAssignment, opensGrades,
+}) {
+  const { toggleSelected, openReview, markUploaded, downloadAgain, onOpenAssignment, onOpenGrades } = actions;
+  const status = exportStatusLabel(summary);
+  const sections = (unit.sectionUnits || []).map((part) => part.sectionLabel).filter(Boolean);
+  // "Changes only" is the established update file: it exists only
+  // where a confirmed upload is the baseline and a grade moved since.
+  const hasBaselineDelta = (unit.sectionUnits?.length ? unit.sectionUnits : [unit])
+    .some((part) => part.state === TRANSFER_STATE.UPDATE_REQUIRED && (part.rows || []).length > 0);
+  const people = unitPeople(unit);
+  const names = peopleLabels ? peopleLabels.split(NAME_SEPARATOR) : [];
+  return (
+    <div className="tw-export-row" data-export-status={summary?.status}>
+      <input
+        type="checkbox"
+        aria-label={`Select ${unit.assignmentTitle} for ${unit.classLabel}`}
+        checked={checked}
+        disabled={!canSelect || busy}
+        onChange={(event) => toggleSelected(unit, event.target.checked)}
+      />
+      <div style={{ minWidth: 0 }}>
+        <div className="tw-row" style={{ gap: 6 }}>
+          {opensAssignment
+            ? <button type="button" className="tw-link tw-export-row__title" onClick={() => onOpenAssignment(unit.assignmentId, unit.classId)}>{unit.assignmentTitle}</button>
+            : <span className="tw-export-row__title">{unit.assignmentTitle}</span>}
+          <span className="tw-pill" data-tone={status.tone}>{status.label}</span>
+        </div>
+        <div className="tw-export-row__meta">
+          Final deadline {formatDue(unit.ordinaryDeadline)} · {periodLabel}
+          {sections.length > 0 && <> · {sections.join(' • ')}</>}
+        </div>
+        <div className="tw-export-row__meta">
+          {summary?.fullRowCount || 0} finalized grade{summary?.fullRowCount === 1 ? '' : 's'}
+          {unit.extensionCount > 0 && <> · {unit.extensionCount} held for extensions</>}
+          {summary?.exportCount > 0 && <> · exported {summary.exportCount} time{summary.exportCount === 1 ? '' : 's'}</>}
+          {' · '}{status.detail}
+        </div>
+        {people.length > 0 && (
+          <details style={{ marginTop: 4 }}>
+            <summary className="tw-small tw-link" style={{ display: 'inline' }}>Held back, excused or needing review ({people.length})</summary>
+            <ul className="tw-small" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+              {people.map((item, index) => <li key={`${item.studentId}-${item.reason}`}>{names[index]}: {item.reason}</li>)}
+            </ul>
+          </details>
+        )}
+      </div>
+      <div className="tw-export-row__actions">
+        {hasBaselineDelta && (
+          <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={busy || !stateLoaded} onClick={() => openReview([{ unit, mode: 'changes' }], 'Export changed grades')}>
+            Export changes ({summary.changedCount})
+          </button>
+        )}
+        {summary?.canExport && (
+          <button
+            type="button"
+            className={`tw-btn tw-btn--sm${hasBaselineDelta ? '' : ' tw-btn--primary'}`}
+            disabled={busy || !stateLoaded}
+            onClick={() => openReview([{ unit, mode: 'full' }], summary.exported ? 'Export again' : 'Export grades')}
+          >
+            {summary.exported ? (hasBaselineDelta ? 'Export all again' : 'Export again') : 'Export'}
+          </button>
+        )}
+        {summary?.pendingUploads?.length > 0 && (
+          <button type="button" className="tw-btn tw-btn--sm" disabled={busy} onClick={() => markUploaded(unit, summary)}>Mark uploaded</button>
+        )}
+        {summary?.canDownloadAgain && (
+          <button
+            type="button"
+            className="tw-btn tw-btn--sm tw-btn--quiet"
+            disabled={busy}
+            onClick={() => downloadAgain(unit)}
+            title={summary.reidentifiedCount
+              ? 'An exact copy of the last file exported — it keeps the district IDs it was made with, including one corrected since. Use Export again for the corrected ID.'
+              : 'An exact copy of the last file exported — nothing new is recorded'}
+          >
+            Download last file
+          </button>
+        )}
+        {opensGrades && (
+          <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenGrades(unit.classId, unit.assignmentId)}>Open grades</button>
+        )}
+      </div>
+    </div>
+  );
+});
 
 export default function GradeTransferCenter({
   classes,
@@ -112,6 +218,8 @@ export default function GradeTransferCenter({
   useActionBarFocusReveal(screenRef, { selector: '.tw-selection-bar' });
   const [snapshots, setSnapshots] = useState([]);
   const [stateLoaded, setStateLoaded] = useState(false);
+  // The history could not load: the list is still shown, and nothing exports.
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [selected, setSelected] = useState(new Set());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
@@ -183,13 +291,22 @@ export default function GradeTransferCenter({
         setStateLoaded(true);
       })
       .catch((error) => {
-        if (!cancelled) setMessage({ tone: 'danger', text: `Export history could not load: ${error.message}. Nothing is exported until it does, so a file is never made without knowing what was sent before.` });
+        if (cancelled) return;
+        setHistoryFailed(true);
+        setMessage({ tone: 'danger', text: `Export history could not load: ${error.message}. Nothing is exported until it does, so a file is never made without knowing what was sent before.` });
       });
     return () => { cancelled = true; };
   }, [authorizedClassIds]);
 
-  const units = useMemo(
-    () => projectGradeTransferUnits({
+  // The list is the one projection every export uses (projectGradeTransferUnits),
+  // built a few lessons at a time while the browser is idle, so the screen
+  // answers while it is made (useGradeTransferUnits.js). It starts once the
+  // export history is in, so each line is drawn once, with its history.
+  // `currentList()` finishes it for the records as they are now: everything
+  // that makes a file asks for that list, never the one on screen.
+  const historyReady = stateLoaded || historyFailed;
+  const projectionInput = useMemo(
+    () => (historyReady ? {
       classes,
       assignments,
       students: projectedStudents,
@@ -198,8 +315,9 @@ export default function GradeTransferCenter({
       snapshots,
       practicePasses,
       resolveStudentFinalDeadline,
-    }).units,
+    } : null),
     [
+      historyReady,
       classes,
       assignments,
       projectedStudents,
@@ -210,6 +328,13 @@ export default function GradeTransferCenter({
       resolveStudentFinalDeadline,
     ],
   );
+  const { units, projectedAt, built: listBuilt, firstClasses, ensureCurrent: currentList } = useGradeTransferUnits(projectionInput);
+  // What the screen lists. The first time, each class appears as soon as its
+  // lessons are built, while the notice below says the rest are loading; after
+  // that it is always a whole, finished list. A file is never made from it
+  // (currentList()), and nothing shown of the TEAMS sync is (shownTargetsFor
+  // reads `units`, the finished list, only).
+  const listed = listBuilt ? units : firstClasses;
 
   // The TEAMS sync sends exactly what an export of this marking period would:
   // the same students (with corrected district IDs), export history, Practice
@@ -230,6 +355,41 @@ export default function GradeTransferCenter({
     resolveStudentFinalDeadline,
     includeAssignment: (assignment) => resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {}).isCurrent,
   }), [classes, assignments, projectedStudents, teacherEmail, isRootAdmin, snapshots, practicePasses, resolveStudentFinalDeadline, gradingPeriodSettings]);
+
+  // What this screen SHOWS of the sync (the matching and removal lists, the
+  // gradebook copy): the same targets, from the list already built, made once
+  // for a class and kept until the list is built again. Building them on every
+  // draw, for every class, is what made each dropdown take seconds. A class
+  // whose targets come out the same keeps the array it had, so its lists are
+  // not drawn again. What is SENT is buildSyncTargets above, projected at the
+  // click.
+  const shownTargets = useMemo(() => new Map(), [units, listBuilt, gradingPeriodSettings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastShownTargets = useRef(new Map());
+  const shownTargetsFor = useCallback((classId) => {
+    if (!shownTargets.has(classId)) {
+      const built = listBuilt ? buildTeamsSyncTargets({
+        classId,
+        classes,
+        assignments,
+        students: projectedStudents,
+        teacherEmail,
+        isRootAdmin,
+        snapshots,
+        practicePasses,
+        resolveStudentFinalDeadline,
+        includeAssignment: (assignment) => resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {}).isCurrent,
+        // Judged at the moment the list was, so the two never disagree.
+        now: projectedAt,
+        currentUnits: units,
+      }) : buildSyncTargets(classId);
+      const before = lastShownTargets.current.get(classId);
+      const kept = before && sameTransferValue(before, built) ? before : built;
+      lastShownTargets.current.set(classId, kept);
+      shownTargets.set(classId, kept);
+    }
+    return shownTargets.get(classId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new shownTargets is made whenever the list is built again
+  }, [shownTargets]);
 
   // The MathMaster extension's TEAMS sync reads this screen while it is
   // open: window.mathmasterTeamsSync (installed by TeacherWorkspace on every
@@ -253,19 +413,31 @@ export default function GradeTransferCenter({
   }, []);
 
   const assignmentsById = useMemo(() => new Map((assignments || []).map((assignment) => [assignment.id, assignment])), [assignments]);
-  const periodOf = (unit) => resolveAssignmentGradingPeriod(assignmentsById.get(unit.assignmentId) || null, gradingPeriodSettings || {});
+  // Each assignment's marking period, worked out once: every filter and every line asks.
+  const periodByAssignment = useMemo(() => new Map(), [assignmentsById, gradingPeriodSettings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const periodOf = (unit) => {
+    if (!periodByAssignment.has(unit.assignmentId)) periodByAssignment.set(unit.assignmentId, resolveAssignmentGradingPeriod(assignmentsById.get(unit.assignmentId) || null, gradingPeriodSettings || {}));
+    return periodByAssignment.get(unit.assignmentId);
+  };
   const periodLabelOf = (unit) => periodOf(unit).label;
 
-  const summaries = useMemo(() => new Map(units.map((unit) => [unit.key, describeUnitExport({ unit, snapshots })])), [units, snapshots]);
+  // One summary per unit, kept while the unit and the export history are the
+  // same, so a line whose unit did not change is not drawn again.
+  const summaryOfUnit = useMemo(() => new WeakMap(), [snapshots]); // eslint-disable-line react-hooks/exhaustive-deps
+  const summaries = useMemo(() => new Map(listed.map((unit) => {
+    if (!summaryOfUnit.has(unit)) summaryOfUnit.set(unit, describeUnitExport({ unit, snapshots }));
+    return [unit.key, summaryOfUnit.get(unit)];
+  })), [listed, snapshots, summaryOfUnit]);
 
   const periodOptions = useMemo(() => {
     const seen = new Map();
-    units.forEach((unit) => {
-      const period = resolveAssignmentGradingPeriod(assignmentsById.get(unit.assignmentId) || null, gradingPeriodSettings || {});
+    listed.forEach((unit) => {
+      const period = periodOf(unit);
       if (!seen.has(period.id)) seen.set(period.id, period);
     });
     return [...seen.values()].sort((left, right) => Number(right.isCurrent) - Number(left.isCurrent) || (right.order || 0) - (left.order || 0));
-  }, [units, assignmentsById, gradingPeriodSettings]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- periodOf reads periodByAssignment
+  }, [listed, periodByAssignment]);
 
   const inScope = (unit, { ignoreStatus = false } = {}) => {
     if (classFilter.size && !classFilter.has(unit.classId)) return false;
@@ -278,16 +450,22 @@ export default function GradeTransferCenter({
     return true;
   };
 
-  const scopedIgnoringStatus = units.filter((unit) => inScope(unit, { ignoreStatus: true }));
-  const statusCounts = STATUS_GROUPS.reduce((counts, group) => ({
+  // Worked out again only when the list, the history or a filter changes.
+  /* eslint-disable react-hooks/exhaustive-deps -- inScope reads exactly the filters named */
+  const scopedIgnoringStatus = useMemo(
+    () => listed.filter((unit) => inScope(unit, { ignoreStatus: true })),
+    [listed, classFilter, assignmentFilter, periodFilter, search, periodByAssignment],
+  );
+  /* eslint-enable react-hooks/exhaustive-deps */
+  const statusCounts = useMemo(() => STATUS_GROUPS.reduce((counts, group) => ({
     ...counts,
     [group.id]: scopedIgnoringStatus.filter((unit) => groupOf(summaries.get(unit.key)?.status) === group.id).length,
-  }), {});
-  const visible = scopedIgnoringStatus
+  }), {}), [scopedIgnoringStatus, summaries]);
+  const visible = useMemo(() => scopedIgnoringStatus
     .filter((unit) => statusFilter === 'all' || groupOf(summaries.get(unit.key)?.status) === statusFilter)
     .sort((left, right) => (GROUP_ORDER[groupOf(summaries.get(left.key)?.status)] - GROUP_ORDER[groupOf(summaries.get(right.key)?.status)])
       || ((right.ordinaryDeadline || 0) - (left.ordinaryDeadline || 0))
-      || String(left.assignmentTitle).localeCompare(String(right.assignmentTitle)));
+      || String(left.assignmentTitle).localeCompare(String(right.assignmentTitle))), [scopedIgnoringStatus, statusFilter, summaries]);
 
   const classGroups = useMemo(() => {
     const byClass = new Map();
@@ -298,13 +476,16 @@ export default function GradeTransferCenter({
     const order = new Map(authorizedClasses.map((entry, index) => [entry.classId, index]));
     return [...byClass.values()].sort((left, right) => (order.get(left.classId) ?? 0) - (order.get(right.classId) ?? 0));
   }, [visible, authorizedClasses]);
+  // The chip, the box or the key answers first; the lines it changes are drawn
+  // right after, a few at a time, so drawing 250 of them never holds a click.
+  const shownGroups = useDeferredValue(classGroups);
 
   // Held-back/problem rows carry studentId + a real name or null; they are
   // named from the roster the screen already holds (no extra read), so a name
   // corrected since is shown, and a nameless student reads "Name unavailable ·
   // ID 101410" rather than the bare id.
   const identityIndex = useMemo(() => studentIdentityIndexFor(students || []), [students]);
-  const personLabel = (row) => transferStudentLabel(row, identityIndex);
+  const personLabel = useCallback((row) => transferStudentLabel(row, identityIndex), [identityIndex]);
   // The TEAMS gradebook copy names its students by district ID only.
   const studentIdBySis = useMemo(() => studentIdsBySis(projectedStudents, authoritativeSisStudentId), [projectedStudents]);
   const studentIdForSis = useCallback((sis) => studentIdBySis.get(String(sis ?? '').trim()) || '', [studentIdBySis]);
@@ -333,21 +514,26 @@ export default function GradeTransferCenter({
 
   // Every student in scope, for checking or correcting a district ID that
   // looks valid but is wrong — the case the repair list above cannot see.
+  // Put in name order once for the roster, not again at each class chip (the
+  // order within a scope is the same either way: the sort keeps ties in place).
+  const districtRosterAll = useMemo(() => [...projectedStudents]
+    .sort(compareStudentsByName)
+    .map((student) => ({ student, district: describeStudentDistrictId(student) })), [projectedStudents]);
   const districtRoster = useMemo(() => {
     const scopeClasses = classFilter.size ? classFilter : new Set(authorizedClassIds);
-    return projectedStudents
-      .filter((student) => scopeClasses.has(student.classId))
-      .sort(compareStudentsByName)
-      .map((student) => ({ student, district: describeStudentDistrictId(student) }));
-  }, [authorizedClassIds, projectedStudents, classFilter]);
+    return districtRosterAll.filter(({ student }) => scopeClasses.has(student.classId));
+  }, [authorizedClassIds, districtRosterAll, classFilter]);
   const differingDistrictIds = districtRoster.filter((entry) => entry.district.status === DISTRICT_ID_STATUS.DIFFERS).length;
   const districtNeedle = districtSearch.trim().toLowerCase();
-  const visibleDistrictRoster = districtNeedle
+  const visibleDistrictRoster = useMemo(() => (districtNeedle
     ? districtRoster.filter(({ student }) => studentSearchText(student).includes(districtNeedle))
-    : districtRoster;
+    : districtRoster), [districtRoster, districtNeedle]);
+  // Drawn after the screen itself, a few lines at a time: the list is closed
+  // until the teacher opens it.
+  const shownDistrictRoster = useDeferredValue(visibleDistrictRoster, NO_STUDENTS);
 
   const selectable = (unit) => Boolean(summaries.get(unit.key)?.canExport) && stateLoaded;
-  const selectedUnits = units.filter((unit) => selected.has(unit.key));
+  const selectedUnits = listed.filter((unit) => selected.has(unit.key));
   const toggleSelected = (unit, checked) => setSelected((current) => {
     const next = new Set(current);
     if (checked) next.add(unit.key); else next.delete(unit.key);
@@ -359,7 +545,11 @@ export default function GradeTransferCenter({
     return next;
   });
 
-  const openReview = (entries, title) => {
+  const openReview = (requested, title) => {
+    // The list as the records are now, not as it was last drawn: a grade
+    // that changed a moment ago is in the file.
+    const current = new Map(currentList().units.map((unit) => [unit.key, unit]));
+    const entries = requested.map((entry) => ({ ...entry, unit: current.get(entry.unit.key) })).filter((entry) => entry.unit);
     const built = buildExportPlan({ entries, snapshots, periodFor: periodLabelOf });
     if (built.empty) {
       setMessage({ tone: 'warning', text: sisProblems.length
@@ -441,7 +631,7 @@ export default function GradeTransferCenter({
     }
   };
 
-  const saveSisId = async (studentId) => {
+  const saveSisId = useCallback(async (studentId) => {
     const checked = validateDistrictIdDraft(sisDrafts[studentId]);
     if (!checked.ok) {
       setMessage({ tone: 'warning', text: checked.error });
@@ -467,12 +657,12 @@ export default function GradeTransferCenter({
     } finally {
       setBusy(false);
     }
-  };
+  }, [sisDrafts, projectedStudents]);
 
   // Correcting a district ID that looks valid but is wrong, from the district
   // ID list: the same callable, so the same checks — digits only, this
   // student's teacher, no other student already using the number.
-  const saveDistrictId = async (student, sisStudentId) => {
+  const saveDistrictId = useCallback(async (student, sisStudentId) => {
     const studentId = student.id;
     setBusy(true);
     setDistrictEditor((current) => (current?.studentId === studentId ? { ...current, error: '' } : current));
@@ -493,7 +683,7 @@ export default function GradeTransferCenter({
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
 
   const toggleClass = (classId) => {
     setSelected(new Set());
@@ -504,10 +694,148 @@ export default function GradeTransferCenter({
     });
   };
 
-  const syncClasses = authorizedClasses.filter((entry) => !classFilter.size || classFilter.has(entry.classId));
+  // Worked out once for a unit, until a name changes: the screen is drawn at
+  // every key and tick, and naming every line's students each time was most
+  // of that.
+  const peopleLabelsByUnit = useMemo(() => new WeakMap(), [personLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const peopleLabelsOf = (unit) => {
+    if (!peopleLabelsByUnit.has(unit)) {
+      const people = unitPeople(unit);
+      peopleLabelsByUnit.set(unit, people.length ? people.map(personLabel).join(NAME_SEPARATOR) : '');
+    }
+    return peopleLabelsByUnit.get(unit);
+  };
+
+  const syncClasses = useMemo(() => authorizedClasses.filter((entry) => !classFilter.size || classFilter.has(entry.classId)), [authorizedClasses, classFilter]);
+
+  // One line's buttons, the same functions for as long as the screen is open,
+  // so a line is drawn again only when what it shows changed (ExportRow).
+  const rowHandlers = useRef({});
+  useEffect(() => {
+    rowHandlers.current = { toggleSelected, openReview, markUploaded, downloadAgain, onOpenAssignment, onOpenGrades };
+  });
+  const rowActions = useMemo(() => ({
+    toggleSelected: (...args) => rowHandlers.current.toggleSelected(...args),
+    openReview: (...args) => rowHandlers.current.openReview(...args),
+    markUploaded: (...args) => rowHandlers.current.markUploaded(...args),
+    downloadAgain: (...args) => rowHandlers.current.downloadAgain(...args),
+    onOpenAssignment: (...args) => rowHandlers.current.onOpenAssignment(...args),
+    onOpenGrades: (...args) => rowHandlers.current.onOpenGrades(...args),
+  }), []);
 
   const assignmentScopeTitle = assignmentFilter ? (assignmentsById.get(assignmentFilter)?.title || 'This assignment') : null;
   const selectedGradeCount = selectedUnits.reduce((sum, unit) => sum + (summaries.get(unit.key)?.fullRowCount || 0), 0);
+
+  // The two district ID lists are drawn again only when a student, an ID or
+  // what the teacher is typing in them changes: with 165 students in the
+  // second, drawing both on every click anywhere on the screen was most of the
+  // time a click took.
+  const sisProblemList = useMemo(() => sisProblems.length > 0 && (
+    <details className="tw-disclosure">
+      <summary>
+        <span className="tw-pill" data-tone="danger">{sisProblems.length}</span>
+        student{sisProblems.length === 1 ? ' in this scope needs' : 's in this scope need'} a district student ID before their grades can export
+      </summary>
+      <div className="tw-disclosure__body tw-stack" style={{ gap: 9 }}>
+        <p className="tw-small tw-muted" style={{ margin: 0 }}>
+          Their MathMaster account and work stay exactly where they are. TEAMS files use this digits-only district number instead of the MathMaster account key.
+        </p>
+        {sisProblems.map((problem) => (
+          <div key={problem.studentId} className="tw-row" style={{ justifyContent: 'space-between' }}>
+            <span style={{ minWidth: 180 }}>
+              <span className="tw-strong">{problem.name}</span>
+              {problem.shared && <span className="tw-small tw-muted" style={{ display: 'block' }}>Another student has the same district ID. Enter this student&apos;s correct one.</span>}
+            </span>
+            <span className="tw-row">
+              <input
+                className="tw-input"
+                aria-label={`District student ID for ${problem.name}`}
+                value={sisDrafts[problem.studentId] || ''}
+                onChange={(event) => setSisDrafts((current) => ({
+                  ...current,
+                  [problem.studentId]: event.target.value.replace(/\D/g, '').slice(0, 20),
+                }))}
+                inputMode="numeric"
+                placeholder="District student ID"
+              />
+              <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !sisDrafts[problem.studentId]} onClick={() => saveSisId(problem.studentId)}>Save ID</button>
+            </span>
+          </div>
+        ))}
+      </div>
+    </details>
+  ), [sisProblems, sisDrafts, busy, saveSisId]);
+
+  const districtIdList = useMemo(() => districtRoster.length > 0 && (
+    <details className="tw-disclosure" data-district-id-list>
+      <summary>
+        Check or correct district student IDs
+        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>
+          {districtRoster.length} student{districtRoster.length === 1 ? '' : 's'} in this scope
+          {differingDistrictIds > 0 && <> · {differingDistrictIds} with a district ID different from their MathMaster ID</>}
+        </span>
+      </summary>
+      <div className="tw-disclosure__body tw-stack" style={{ gap: 9 }}>
+        <p className="tw-small tw-muted" style={{ margin: 0 }}>
+          TEAMS files use each student&apos;s district ID, never their MathMaster ID. If a district ID is wrong — even one that looks
+          like a valid number — correct it here or in Student Access. The student&apos;s MathMaster account, work, grades and sign-in stay
+          exactly as they are; only future exports change.
+        </p>
+        {districtRoster.length > 8 && (
+          <input
+            className="tw-input"
+            type="search"
+            aria-label="Find a student's district ID"
+            placeholder="Find a student by name or ID…"
+            value={districtSearch}
+            onChange={(event) => setDistrictSearch(event.target.value)}
+            style={{ maxWidth: 320 }}
+          />
+        )}
+        {shownDistrictRoster.map(({ student, district }) => {
+          const label = formatStudentLabel(student, { includeId: true });
+          const editing = districtEditor?.studentId === student.id;
+          return (
+            <div key={student.id} className="tw-row" data-district-id-row={student.id} style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <span style={{ minWidth: 0, flex: '1 1 260px' }}>
+                <span className="tw-strong">{formatStudentName(student)}</span>
+                <span className="tw-small tw-muted"> · MathMaster ID {student.id}</span>
+                <span className="tw-small" data-district-id-status={district.status} style={{ display: 'block', color: district.tone === 'warning' ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)' }}>
+                  {district.status === DISTRICT_ID_STATUS.SAME && <>District ID: same as the MathMaster ID</>}
+                  {district.status === DISTRICT_ID_STATUS.DIFFERS && <><strong>District ID {district.districtId}</strong> · {district.note}</>}
+                  {(district.status === DISTRICT_ID_STATUS.MISSING || district.status === DISTRICT_ID_STATUS.INVALID) && <>{district.note}</>}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="tw-btn tw-btn--sm"
+                aria-expanded={editing}
+                aria-label={`${district.actionLabel} for ${label}`}
+                disabled={busy && !editing}
+                onClick={() => setDistrictEditor(editing ? null : { studentId: student.id, error: '' })}
+              >
+                {district.actionLabel}
+              </button>
+              {editing && (
+                <DistrictIdEditor
+                  student={student}
+                  studentLabel={label}
+                  saving={busy}
+                  error={districtEditor.error}
+                  onSave={(value) => saveDistrictId(student, value)}
+                  onCancel={() => setDistrictEditor(null)}
+                />
+              )}
+            </div>
+          );
+        })}
+        {districtNeedle && visibleDistrictRoster.length === 0 && (
+          <p className="tw-small tw-muted" style={{ margin: 0 }}>No student in this scope matches “{districtSearch.trim()}”.</p>
+        )}
+        <p className="tw-small tw-muted" style={{ margin: 0 }}>Student Access has the same {DISTRICT_ID_COPY.editAction} control for every student you teach.</p>
+      </div>
+    </details>
+  ), [districtRoster, visibleDistrictRoster, shownDistrictRoster, differingDistrictIds, districtSearch, districtNeedle, districtEditor, busy, saveDistrictId]);
 
   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
     <div>
@@ -555,129 +883,26 @@ export default function GradeTransferCenter({
       </div>
     </div>
 
-    {sisProblems.length > 0 && (
-      <details className="tw-disclosure">
-        <summary>
-          <span className="tw-pill" data-tone="danger">{sisProblems.length}</span>
-          student{sisProblems.length === 1 ? ' in this scope needs' : 's in this scope need'} a district student ID before their grades can export
-        </summary>
-        <div className="tw-disclosure__body tw-stack" style={{ gap: 9 }}>
-          <p className="tw-small tw-muted" style={{ margin: 0 }}>
-            Their MathMaster account and work stay exactly where they are. TEAMS files use this digits-only district number instead of the MathMaster account key.
-          </p>
-          {sisProblems.map((problem) => (
-            <div key={problem.studentId} className="tw-row" style={{ justifyContent: 'space-between' }}>
-              <span style={{ minWidth: 180 }}>
-                <span className="tw-strong">{problem.name}</span>
-                {problem.shared && <span className="tw-small tw-muted" style={{ display: 'block' }}>Another student has the same district ID. Enter this student&apos;s correct one.</span>}
-              </span>
-              <span className="tw-row">
-                <input
-                  className="tw-input"
-                  aria-label={`District student ID for ${problem.name}`}
-                  value={sisDrafts[problem.studentId] || ''}
-                  onChange={(event) => setSisDrafts((current) => ({
-                    ...current,
-                    [problem.studentId]: event.target.value.replace(/\D/g, '').slice(0, 20),
-                  }))}
-                  inputMode="numeric"
-                  placeholder="District student ID"
-                />
-                <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !sisDrafts[problem.studentId]} onClick={() => saveSisId(problem.studentId)}>Save ID</button>
-              </span>
-            </div>
-          ))}
-        </div>
-      </details>
-    )}
+    {sisProblemList}
 
-    {districtRoster.length > 0 && (
-      <details className="tw-disclosure" data-district-id-list>
-        <summary>
-          Check or correct district student IDs
-          <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>
-            {districtRoster.length} student{districtRoster.length === 1 ? '' : 's'} in this scope
-            {differingDistrictIds > 0 && <> · {differingDistrictIds} with a district ID different from their MathMaster ID</>}
-          </span>
-        </summary>
-        <div className="tw-disclosure__body tw-stack" style={{ gap: 9 }}>
-          <p className="tw-small tw-muted" style={{ margin: 0 }}>
-            TEAMS files use each student&apos;s district ID, never their MathMaster ID. If a district ID is wrong — even one that looks
-            like a valid number — correct it here or in Student Access. The student&apos;s MathMaster account, work, grades and sign-in stay
-            exactly as they are; only future exports change.
-          </p>
-          {districtRoster.length > 8 && (
-            <input
-              className="tw-input"
-              type="search"
-              aria-label="Find a student's district ID"
-              placeholder="Find a student by name or ID…"
-              value={districtSearch}
-              onChange={(event) => setDistrictSearch(event.target.value)}
-              style={{ maxWidth: 320 }}
-            />
-          )}
-          {visibleDistrictRoster.map(({ student, district }) => {
-            const label = formatStudentLabel(student, { includeId: true });
-            const editing = districtEditor?.studentId === student.id;
-            return (
-              <div key={student.id} className="tw-row" data-district-id-row={student.id} style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <span style={{ minWidth: 0, flex: '1 1 260px' }}>
-                  <span className="tw-strong">{formatStudentName(student)}</span>
-                  <span className="tw-small tw-muted"> · MathMaster ID {student.id}</span>
-                  <span className="tw-small" data-district-id-status={district.status} style={{ display: 'block', color: district.tone === 'warning' ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)' }}>
-                    {district.status === DISTRICT_ID_STATUS.SAME && <>District ID: same as the MathMaster ID</>}
-                    {district.status === DISTRICT_ID_STATUS.DIFFERS && <><strong>District ID {district.districtId}</strong> · {district.note}</>}
-                    {(district.status === DISTRICT_ID_STATUS.MISSING || district.status === DISTRICT_ID_STATUS.INVALID) && <>{district.note}</>}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className="tw-btn tw-btn--sm"
-                  aria-expanded={editing}
-                  aria-label={`${district.actionLabel} for ${label}`}
-                  disabled={busy && !editing}
-                  onClick={() => setDistrictEditor(editing ? null : { studentId: student.id, error: '' })}
-                >
-                  {district.actionLabel}
-                </button>
-                {editing && (
-                  <DistrictIdEditor
-                    student={student}
-                    studentLabel={label}
-                    saving={busy}
-                    error={districtEditor.error}
-                    onSave={(value) => saveDistrictId(student, value)}
-                    onCancel={() => setDistrictEditor(null)}
-                  />
-                )}
-              </div>
-            );
-          })}
-          {districtNeedle && visibleDistrictRoster.length === 0 && (
-            <p className="tw-small tw-muted" style={{ margin: 0 }}>No student in this scope matches “{districtSearch.trim()}”.</p>
-          )}
-          <p className="tw-small tw-muted" style={{ margin: 0 }}>Student Access has the same {DISTRICT_ID_COPY.editAction} control for every student you teach.</p>
-        </div>
-      </details>
-    )}
+    {districtIdList}
 
     {syncClasses.length > 0 && (
-      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} />
+      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} />
     )}
 
     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
-    <div role="status" className={message || !stateLoaded ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : ''}</div>
+    <div role="status" className={message || !stateLoaded || !listBuilt ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
 
-    {classGroups.length === 0 && stateLoaded && (
+    {classGroups.length === 0 && stateLoaded && listBuilt && (
       <div className="tw-card tw-card--muted">
         <strong>Nothing matches this scope.</strong>
         <div className="tw-small tw-muted">Try “All marking periods”, another class, or clear the search.</div>
       </div>
     )}
 
-    {classGroups.map((group) => {
+    {shownGroups.map((group) => {
       const exportable = group.units.filter(selectable);
       return (
         <section key={group.classId} className="tw-class-group" aria-label={`${group.label} grade export`}>
@@ -689,89 +914,22 @@ export default function GradeTransferCenter({
               {exportable.length ? `Select all ${exportable.length} exportable` : 'Nothing ready to export'}
             </button>
           </div>
-          {group.units.map((unit) => {
-            const summary = summaries.get(unit.key);
-            const status = exportStatusLabel(summary);
-            const sections = (unit.sectionUnits || []).map((part) => part.sectionLabel).filter(Boolean);
-            // "Changes only" is the established update file: it exists only
-            // where a confirmed upload is the baseline and a grade moved since.
-            const hasBaselineDelta = (unit.sectionUnits?.length ? unit.sectionUnits : [unit])
-              .some((part) => part.state === TRANSFER_STATE.UPDATE_REQUIRED && (part.rows || []).length > 0);
-            const people = [...unit.withheld, ...unit.problems, ...(unit.excused || [])];
-            return (
-              <div key={unit.key} className="tw-export-row" data-export-status={summary?.status}>
-                <input
-                  type="checkbox"
-                  aria-label={`Select ${unit.assignmentTitle} for ${unit.classLabel}`}
-                  checked={selected.has(unit.key)}
-                  disabled={!selectable(unit) || busy}
-                  onChange={(event) => toggleSelected(unit, event.target.checked)}
-                />
-                <div style={{ minWidth: 0 }}>
-                  <div className="tw-row" style={{ gap: 6 }}>
-                    {onOpenAssignment
-                      ? <button type="button" className="tw-link tw-export-row__title" onClick={() => onOpenAssignment(unit.assignmentId, unit.classId)}>{unit.assignmentTitle}</button>
-                      : <span className="tw-export-row__title">{unit.assignmentTitle}</span>}
-                    <span className="tw-pill" data-tone={status.tone}>{status.label}</span>
-                  </div>
-                  <div className="tw-export-row__meta">
-                    Final deadline {formatDue(unit.ordinaryDeadline)} · {periodLabelOf(unit)}
-                    {sections.length > 0 && <> · {sections.join(' • ')}</>}
-                  </div>
-                  <div className="tw-export-row__meta">
-                    {summary?.fullRowCount || 0} finalized grade{summary?.fullRowCount === 1 ? '' : 's'}
-                    {unit.extensionCount > 0 && <> · {unit.extensionCount} held for extensions</>}
-                    {summary?.exportCount > 0 && <> · exported {summary.exportCount} time{summary.exportCount === 1 ? '' : 's'}</>}
-                    {' · '}{status.detail}
-                  </div>
-                  {people.length > 0 && (
-                    <details style={{ marginTop: 4 }}>
-                      <summary className="tw-small tw-link" style={{ display: 'inline' }}>Held back, excused or needing review ({people.length})</summary>
-                      <ul className="tw-small" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                        {people.map((item) => <li key={`${item.studentId}-${item.reason}`}>{personLabel(item)}: {item.reason}</li>)}
-                      </ul>
-                    </details>
-                  )}
-                </div>
-                <div className="tw-export-row__actions">
-                  {hasBaselineDelta && (
-                    <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={busy || !stateLoaded} onClick={() => openReview([{ unit, mode: 'changes' }], 'Export changed grades')}>
-                      Export changes ({summary.changedCount})
-                    </button>
-                  )}
-                  {summary?.canExport && (
-                    <button
-                      type="button"
-                      className={`tw-btn tw-btn--sm${hasBaselineDelta ? '' : ' tw-btn--primary'}`}
-                      disabled={busy || !stateLoaded}
-                      onClick={() => openReview([{ unit, mode: 'full' }], summary.exported ? 'Export again' : 'Export grades')}
-                    >
-                      {summary.exported ? (hasBaselineDelta ? 'Export all again' : 'Export again') : 'Export'}
-                    </button>
-                  )}
-                  {summary?.pendingUploads?.length > 0 && (
-                    <button type="button" className="tw-btn tw-btn--sm" disabled={busy} onClick={() => markUploaded(unit, summary)}>Mark uploaded</button>
-                  )}
-                  {summary?.canDownloadAgain && (
-                    <button
-                      type="button"
-                      className="tw-btn tw-btn--sm tw-btn--quiet"
-                      disabled={busy}
-                      onClick={() => downloadAgain(unit)}
-                      title={summary.reidentifiedCount
-                        ? 'An exact copy of the last file exported — it keeps the district IDs it was made with, including one corrected since. Use Export again for the corrected ID.'
-                        : 'An exact copy of the last file exported — nothing new is recorded'}
-                    >
-                      Download last file
-                    </button>
-                  )}
-                  {onOpenGrades && (
-                    <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenGrades(unit.classId, unit.assignmentId)}>Open grades</button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {group.units.map((unit) => (
+            <ExportRow
+              key={unit.key}
+              unit={unit}
+              summary={summaries.get(unit.key)}
+              checked={selected.has(unit.key)}
+              canSelect={selectable(unit)}
+              busy={busy}
+              stateLoaded={stateLoaded}
+              periodLabel={periodLabelOf(unit)}
+              peopleLabels={peopleLabelsOf(unit)}
+              actions={rowActions}
+              opensAssignment={Boolean(onOpenAssignment)}
+              opensGrades={Boolean(onOpenGrades)}
+            />
+          ))}
         </section>
       );
     })}

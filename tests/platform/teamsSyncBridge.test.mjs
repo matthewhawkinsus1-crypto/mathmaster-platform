@@ -176,7 +176,12 @@ test('Grade Transfer\'s context reads its current inputs', () => {
   // scheduled publish (buildTeamsSyncTargetsFromRecords) also applies.
   assert.match(source, /buildTargets: buildSyncTargets/, 'the bridge publishes Grade Transfer\'s own targets');
   assert.match(source, /<TeamsSyncPanel [^>]*buildTargets=\{buildSyncTargets\}/, '"Send now" publishes the same targets');
-  assert.equal(source.match(/buildTeamsSyncTargets\(/g)?.length, 1, 'Grade Transfer builds TEAMS sync targets in one place');
+  // Built in two places, from the same inputs (teamsSyncPanel.test.mjs
+  // compares them line by line): what is sent, projected at the click, and
+  // what the screen shows of it. Only the first is ever given to a publisher.
+  assert.equal(source.match(/buildTeamsSyncTargets\(/g)?.length, 2, 'what is sent, and what the screen shows of it');
+  assert.match(source, /<TeamsSyncPanel [^>]*targetsFor=\{shownTargetsFor\}/);
+  assert.doesNotMatch(source, /buildTargets(?:=\{|: )shownTargetsFor/, 'what the screen shows is never what is published');
   assert.match(source, /includeAssignment: \(assignment\) => resolveAssignmentGradingPeriod\(assignment, gradingPeriodSettings \|\| \{\}\)\.isCurrent/);
 });
 

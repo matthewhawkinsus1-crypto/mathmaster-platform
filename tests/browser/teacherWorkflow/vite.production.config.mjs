@@ -15,7 +15,10 @@
  * Source maps are written beside the chunks but not linked from them
  * ('hidden'), so the JavaScript is the code a student runs and a CPU profile
  * can still be read back to source names (studentRuntimePerformance.mjs).
- * OUT_DIR defaults to dist-harness/ (git-ignored).
+ * OUT_DIR defaults to dist-harness/ (git-ignored). SOURCEMAP=off writes none:
+ * the build then peaks at 1.2 GB of memory instead of over 1.5 GB (for a
+ * probe that reads no profile, on a small machine). MINIFY=off with it keeps
+ * every function's own name, so a CPU profile can be read without the maps.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +41,8 @@ export default defineConfig({
   build: {
     outDir: path.resolve(root, process.env.OUT_DIR || 'dist-harness'),
     emptyOutDir: true,
-    sourcemap: 'hidden',
+    sourcemap: process.env.SOURCEMAP === 'off' ? false : 'hidden',
+    ...(process.env.MINIFY === 'off' ? { minify: false } : {}),
     modulePreload: { resolveDependencies: preload.resolveDependencies },
     rollupOptions: { input: { harness: path.join(here, 'index.html') } },
   },

@@ -67,3 +67,10 @@ export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSync
 export const teamsSyncStep = ({ classId, runnerId, readbacks, outcomes = [], unattended = false }) => (
   call('teamsSyncStep', { classId, runnerId, readbacks, outcomes, ...(unattended === true ? { unattended: true } : {}) })
 );
+
+/**
+ * The same for several lessons in one request: `action` 'remove' or
+ * 'restore', `targetKeys` the lessons. The answer has the class's `removals`
+ * and, in `results`, what became of each: `{ targetKey, ok, error? }`.
+ */
+export const setTeamsSyncRemovals = ({ classId, action, targetKeys }) => call('setTeamsSyncRemoval', { classId, action, targetKeys });

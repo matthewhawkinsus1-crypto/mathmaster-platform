@@ -234,6 +234,50 @@ export const applyTeamsRemovalRequest = (removals = {}, request, { by = '', at =
   return next;
 };
 
+/*
+ * SEVERAL LESSONS AT ONCE (the owner, 2026-12-02: tick several, then remove
+ * them in one action). `targetKeys` in place of `targetKey`, for 'remove' or
+ * 'restore'. A confirmation stays one lesson at a time: each has its own
+ * count of TEAMS grades to type.
+ *
+ * Each lesson is checked and applied on its own, in the order given, by the
+ * same two functions as a single request, so one that cannot be taken (not of
+ * this class, or over the class's limit) does not stop the others. The answer
+ * says which were taken and why each of the others was not.
+ */
+export const TEAMS_REMOVAL_BATCH_MAX = 200;
+export const TEAMS_REMOVAL_BATCH_ACTIONS = Object.freeze(['remove', 'restore']);
+
+export const isTeamsRemovalBatch = (input = {}) => Array.isArray(input?.targetKeys);
+
+export const normalizeTeamsRemovalBatchRequest = (input = {}) => {
+  const action = text(input?.action);
+  if (!TEAMS_REMOVAL_ACTIONS.includes(action)) fail('Choose remove, confirm or restore.');
+  if (!TEAMS_REMOVAL_BATCH_ACTIONS.includes(action)) fail('Confirm one lesson at a time: each has its own number of TEAMS grades.');
+  if (!Array.isArray(input?.targetKeys) || !input.targetKeys.length) fail('Choose at least one lesson.');
+  if (input.targetKeys.length > TEAMS_REMOVAL_BATCH_MAX) fail(`Choose at most ${TEAMS_REMOVAL_BATCH_MAX} lessons at a time.`);
+  // A lesson named twice is one lesson.
+  return { action, targetKeys: [...new Set(input.targetKeys.map((key) => text(key).slice(0, 240)))] };
+};
+
+/**
+ * The class's removals after a request for several lessons, and what became
+ * of each: `{ removals, results: [{ targetKey, ok, error? }] }`. Pure.
+ */
+export const applyTeamsRemovalBatch = (removals = {}, batch, classId = '', { by = '', at = '' } = {}) => {
+  let next = { ...(removals && typeof removals === 'object' ? removals : {}) };
+  const results = batch.targetKeys.map((targetKey) => {
+    try {
+      next = applyTeamsRemovalRequest(next, normalizeTeamsRemovalRequest({ action: batch.action, targetKey }, classId), { by, at });
+      return { targetKey, ok: true };
+    } catch (error) {
+      if (!(error instanceof TeamsSyncInputError)) throw error;
+      return { targetKey, ok: false, error: error.message };
+    }
+  });
+  return { removals: next, results };
+};
+
 /** A stored removal as the engine reads it, or null. */
 const removalFor = (removals, key) => {
   const value = removals && typeof removals === 'object' ? removals[key] : null;

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { buildTeamsMirrorView, mirrorCellText, selectionToSave } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import { buildTeamsCopyView, buildTeamsMakeupRows } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import { getTeamsSyncMirror, setTeamsSyncMakeup, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
+import './gradeExport.css';
 
 /*
  * THE TEAMS GRADEBOOK MIRROR, inside one class of Grade Export's "Automatic
@@ -23,10 +25,6 @@ const GRID_MODES = [
 
 // The words stay beside their box on a phone, and wrap there.
 const labelStyle = { gap: 6, flexWrap: 'nowrap' };
-const cellStyle = { padding: '4px 8px', borderBottom: '1px solid var(--mm-tint-border)', textAlign: 'center', whiteSpace: 'nowrap' };
-const stickyStyle = { ...cellStyle, position: 'sticky', left: 0, background: 'var(--mm-surface)', textAlign: 'left', zIndex: 1, whiteSpace: 'normal', minWidth: 120 };
-const markTone = { new: 'var(--mm-success-text)', change: 'var(--mm-warning-text)', clear: 'var(--mm-warning-text)', kept: 'var(--mm-accent-text)', blocked: 'var(--mm-error-text)' };
-
 const SOURCE_WORDS = { created: 'MathMaster', matched: 'MathMaster (your assignment)' };
 
 /*
@@ -34,7 +32,7 @@ const SOURCE_WORDS = { created: 'MathMaster', matched: 'MathMaster (your assignm
  * every assignment, including the teacher's own, every grade, and TEAMS's
  * own average, which is the grade that counts.
  */
-export function TeamsGradebookCopy({ section, className }) {
+export const TeamsGradebookCopy = memo(function TeamsGradebookCopy({ section, className }) {
   if (!section.read) {
     return (
       <div role="status" className="tw-notice tw-small" data-tone="warning">
@@ -54,15 +52,15 @@ export function TeamsGradebookCopy({ section, className }) {
       {counts.notInMathMaster > 0 && (
         <span className="tw-small tw-muted">{counts.notInMathMaster} student{counts.notInMathMaster === 1 ? ' is' : 's are'} in TEAMS but not in this MathMaster class (listed last, by district ID).</span>
       )}
-      <div tabIndex={0} role="region" aria-label={`Whole TEAMS gradebook ${section.sectionRef} for ${className}`} style={{ overflowX: 'auto', maxWidth: '100%', border: '1px solid var(--mm-tint-border)', borderRadius: 8 }}>
-        <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 'calc(13 * var(--mm-px))' }}>
+      <div tabIndex={0} role="region" className="tw-teams-grid" aria-label={`Whole TEAMS gradebook ${section.sectionRef} for ${className}`}>
+        <table>
           <caption className="tw-sr-only">Every TEAMS assignment and grade by student, and the TEAMS average, as TEAMS had them.</caption>
           <thead>
             <tr>
-              <th scope="col" style={{ ...stickyStyle, zIndex: 2 }}>Student</th>
-              <th scope="col" style={{ ...cellStyle, fontWeight: 700 }} title="TEAMS's own average for this marking period">TEAMS average</th>
+              <th scope="col">Student</th>
+              <th scope="col" className="tw-teams-grid__strong" title="TEAMS's own average for this marking period">TEAMS average</th>
               {section.columns.map((column) => (
-                <th key={column.id} scope="col" style={{ ...cellStyle, maxWidth: 120, whiteSpace: 'normal' }} title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
+                <th key={column.id} scope="col" title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
                   {column.name}
                   <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 400 }}>
                     {[column.category, column.due].filter(Boolean).join(' · ')}{column.count === 0 ? ' · not counted' : ''}
@@ -77,10 +75,10 @@ export function TeamsGradebookCopy({ section, className }) {
           <tbody>
             {section.rows.map((row) => (
               <tr key={row.sis}>
-                <th scope="row" style={stickyStyle}>{row.label}</th>
-                <td style={{ ...cellStyle, fontWeight: 700 }}>{row.average || (section.averagesRead ? '—' : '')}</td>
+                <th scope="row">{row.label}</th>
+                <td className="tw-teams-grid__strong">{row.average || (section.averagesRead ? '—' : '')}</td>
                 {row.cells.map((value, index) => (
-                  <td key={section.columns[index].id} style={cellStyle}>{value || '—'}</td>
+                  <td key={section.columns[index].id}>{value || '—'}</td>
                 ))}
               </tr>
             ))}
@@ -89,14 +87,48 @@ export function TeamsGradebookCopy({ section, className }) {
       </div>
     </div>
   );
-}
+});
 
 /*
  * Make-ups for low grades (owner 2026-12-02: below 70, Daily or Test): the
  * MathMaster assignment that makes up each TEAMS assignment, chosen once for
  * that assignment in every linked section of the class.
  */
-export function TeamsMakeupList({ rows = [], assignments = [], saving = false, onChoose = () => {} }) {
+const NO_PENDING = Object.freeze({});
+const noChoice = () => {};
+
+// One TEAMS assignment's make-up. `pending` is a choice the server has not
+// answered yet: it is shown at once, and the dropdown stays usable.
+const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending, onChoose }) {
+  const waiting = pending !== undefined;
+  const value = waiting ? pending : (row.current === 'mixed' ? '__mixed' : row.current?.assignmentId || '');
+  return (
+    <li className="tw-small" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+      <label htmlFor={`makeup-${row.key}`} style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
+        <span className="tw-strong">{row.name}</span>
+        <span className="tw-muted"> · {[row.category, row.due && `due ${row.due}`, row.mathmaster ? 'MathMaster' : 'in TEAMS only'].filter(Boolean).join(' · ')}</span>
+      </label>
+      <select
+        id={`makeup-${row.key}`}
+        className="tw-input"
+        style={{ flex: '1 1 220px', minWidth: 0, maxWidth: '100%' }}
+        disabled={disabled}
+        value={value}
+        data-saving={waiting || undefined}
+        onChange={(event) => onChoose(row, event.target.value)}
+      >
+        {row.current === 'mixed' && <option value="__mixed" disabled>Different in each section</option>}
+        <option value="">No make-up</option>
+        {row.current && row.current !== 'mixed' && !assignments.some((entry) => entry.id === row.current.assignmentId) && (
+          <option value={row.current.assignmentId}>{row.current.title || 'An assignment no longer listed'}</option>
+        )}
+        {assignments.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
+      </select>
+    </li>
+  );
+});
+
+export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assignments = [], saving = false, pending = NO_PENDING, onChoose = noChoice }) {
   if (!rows.length) return null;
   return (
     <section className="tw-stack" style={{ gap: 6, minWidth: 0 }} aria-label="Make-ups for TEAMS grades below 70" data-teams-makeups>
@@ -107,32 +139,76 @@ export function TeamsMakeupList({ rows = [], assignments = [], saving = false, o
       {!assignments.length && <p className="tw-small" style={{ margin: 0 }}>This class has no MathMaster assignments to choose yet.</p>}
       <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
         {rows.map((row) => (
-          <li key={row.key} className="tw-small" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
-            <label htmlFor={`makeup-${row.key}`} style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
-              <span className="tw-strong">{row.name}</span>
-              <span className="tw-muted"> · {[row.category, row.due && `due ${row.due}`, row.mathmaster ? 'MathMaster' : 'in TEAMS only'].filter(Boolean).join(' · ')}</span>
-            </label>
-            <select
-              id={`makeup-${row.key}`}
-              className="tw-input"
-              style={{ flex: '1 1 220px', minWidth: 0, maxWidth: '100%' }}
-              disabled={saving || !assignments.length}
-              value={row.current === 'mixed' ? '__mixed' : row.current?.assignmentId || ''}
-              onChange={(event) => onChoose(row, event.target.value)}
-            >
-              {row.current === 'mixed' && <option value="__mixed" disabled>Different in each section</option>}
-              <option value="">No make-up</option>
-              {row.current && row.current !== 'mixed' && !assignments.some((entry) => entry.id === row.current.assignmentId) && (
-                <option value={row.current.assignmentId}>{row.current.title || 'An assignment no longer listed'}</option>
-              )}
-              {assignments.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
-            </select>
-          </li>
+          <MakeupRow key={row.key} row={row} assignments={assignments} disabled={saving || !assignments.length} pending={pending[row.key]} onChoose={onChoose} />
         ))}
       </ul>
     </section>
   );
-}
+});
+
+// One lesson section's line. Drawn again only when its own state changes: a
+// tick in one box used to draw every line and every grade of the class.
+const MirrorLesson = memo(function MirrorLesson({ lesson, choosing, checked, saving, sendingOnce, actions }) {
+  return (
+    <li data-teams-mirror-lesson={lesson.targetKey} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+      {choosing && lesson.current && (
+        <input type="checkbox" aria-label={`Sync ${lesson.name}`} checked={checked} disabled={saving} onChange={() => actions.toggle(lesson.targetKey)} />
+      )}
+      <span className="tw-strong" style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>{lesson.name}</span>
+      <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
+      {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
+      {lesson.current && !lesson.removal && (
+        <button type="button" className="tw-btn tw-btn--sm" aria-label={`Send ${lesson.name} now, this once`} disabled={saving || sendingOnce} onClick={() => actions.sendOnce(lesson.targetKey)}>
+          {sendingOnce ? 'Sending next sync' : 'Send this one now'}
+        </button>
+      )}
+      {choosing && lesson.current && !lesson.removal && (
+        <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => actions.syncOnly(lesson.targetKey)}>Sync only this</button>
+      )}
+    </li>
+  );
+});
+
+// One TEAMS section's grades by student and lesson: the largest thing on the
+// screen (every student by every lesson section), drawn again only when the
+// grades or what they show change.
+const MirrorGrid = memo(function MirrorGrid({ section, grid, className }) {
+  return (
+    <div className="tw-stack" style={{ gap: 4, minWidth: 0 }}>
+      <span className="tw-small tw-strong">TEAMS {section.sectionRef}</span>
+      <div tabIndex={0} role="region" className="tw-teams-grid" aria-label={`TEAMS ${section.sectionRef} gradebook for ${className}`}>
+        <table>
+          <caption className="tw-sr-only">Grades by student and lesson. Each cell says what TEAMS has or will have.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              {section.columns.map((column) => (
+                <th key={column.targetKey} scope="col" title={column.inTeams ? `In TEAMS as ${column.teamsName}${column.own ? ' (your own)' : ''}` : 'Not in TEAMS'}>
+                  {column.name}{column.inTeams ? '' : ' (not in TEAMS)'}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {section.rows.map((row) => (
+              <tr key={row.sis}>
+                <th scope="row">{row.label}</th>
+                {row.cells.map((cell, index) => (
+                  <td key={section.columns[index].targetKey} title={cell ? cell.words : ''}>
+                    {mirrorCellText(cell, grid) || (grid === 'changes' ? '' : '—')}
+                    {cell && grid !== 'teams' && cell.mark !== 'ok' && (grid !== 'changes' || mirrorCellText(cell, 'changes')) && (
+                      <span className="tw-teams-grid__mark" data-mark={cell.mark}>{cell.mark}</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+});
 
 export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {} }) {
   const [loaded, setLoaded] = useState(null);
@@ -143,6 +219,10 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   const [onlyChanges, setOnlyChanges] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  // Make-ups chosen that the server has not answered yet, by list row: each
+  // is shown at once, and the server's answer (or its refusal) settles it.
+  const [pendingMakeups, setPendingMakeups] = useState({});
+  const makeupQueue = useRef(Promise.resolve());
 
   const load = async ({ keepChoice = false } = {}) => {
     try {
@@ -162,30 +242,73 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
 
   // TEAMS is as last read; MathMaster is as it is now, so a grade changed while
   // this is open is counted at once (buildTargets changes with its inputs).
-  const targets = useMemo(() => buildTargets(classId) || [], [loaded, classId, buildTargets]);
+  // Each part below is built from the part of the reading it shows, so saving
+  // a make-up or a choice of lessons does not build the grades again. The
+  // grades themselves (every student by every assignment, twice) are drawn
+  // after the click that asked for them, a little at a time: until they are
+  // there this says "Loading…", and the screen still answers.
+  const sections = useDeferredValue(loaded?.sections);
+  const targets = useMemo(() => buildTargets(classId) || [], [sections, classId, buildTargets]); // eslint-disable-line react-hooks/exhaustive-deps
   const selection = selectionToSave({ mode, checked });
+  // The tick and the button answer first; the lines and grades they change
+  // follow, as soon as the browser is free.
+  const shownMode = useDeferredValue(mode);
+  const shownChecked = useDeferredValue(checked);
   const view = useMemo(
-    () => (loaded ? buildTeamsMirrorView({ sections: loaded.sections, selection, targets, labelFor }) : null),
-    [loaded, mode, checked, targets], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (sections ? buildTeamsMirrorView({ sections, selection: selectionToSave({ mode: shownMode, checked: shownChecked }), targets, labelFor }) : null),
+    [sections, shownMode, shownChecked, targets], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const shownGrid = useDeferredValue(grid);
 
   const copies = useMemo(
-    () => (loaded ? buildTeamsCopyView({ sections: loaded.sections, targets, studentIdFor, labelFor }) : []),
-    [loaded, targets], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (sections ? buildTeamsCopyView({ sections, targets, studentIdFor, labelFor }) : []),
+    [sections, targets], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const makeupRows = useMemo(() => buildTeamsMakeupRows({ copies, makeups: loaded?.makeups || {} }), [copies, loaded]);
+  const makeups = loaded?.makeups;
+  // A row whose make-up did not change keeps its object, so saving one
+  // make-up draws one row, not every row's whole list of assignments.
+  const lastMakeupRows = useRef(new Map());
+  const makeupRows = useMemo(() => {
+    const rows = buildTeamsMakeupRows({ copies, makeups: makeups || {} }).map((row) => {
+      const before = lastMakeupRows.current.get(row.key);
+      return before && sameTransferValue(before, row) ? before : row;
+    });
+    lastMakeupRows.current = new Map(rows.map((row) => [row.key, row]));
+    return rows;
+  }, [copies, makeups]);
   const makeupOptions = useMemo(() => makeupOptionsFor(classId) || [], [classId, makeupOptionsFor]);
 
-  if (error && !loaded) return <div role="alert" className="tw-notice" data-tone="danger">{error}</div>;
-  if (!loaded || !view) return <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>;
+  // Choosing a make-up: shown at once, saved one at a time in the order
+  // chosen. A choice the server refuses goes back to what it was, and the
+  // notice says which and why.
+  const chooseMakeup = useCallback((row, assignmentId) => {
+    setPendingMakeups((current) => ({ ...current, [row.key]: assignmentId }));
+    setNotice(null);
+    const save = async () => {
+      try {
+        const result = await setTeamsSyncMakeup({ classId, columns: row.columns, assignmentId: assignmentId || null });
+        setLoaded((current) => ({ ...current, makeups: result.makeups || {} }));
+        const title = makeupOptions.find((entry) => entry.id === assignmentId)?.title || '';
+        setNotice({ tone: 'success', text: assignmentId ? `Saved. The make-up for ${row.name} is ${title || 'that assignment'}.` : `Saved. ${row.name} has no make-up.` });
+      } catch (failure) {
+        setNotice({ tone: 'danger', text: `Not saved: ${failure.message} The make-up for ${row.name} is as it was.` });
+      } finally {
+        // Unless a newer choice for the same assignment is waiting.
+        setPendingMakeups((current) => {
+          if (current[row.key] !== assignmentId) return current;
+          const { [row.key]: _settled, ...rest } = current;
+          return rest;
+        });
+      }
+    };
+    makeupQueue.current = makeupQueue.current.then(save, save);
+  }, [classId, makeupOptions]);
 
   const toggle = (targetKey) => setChecked((current) => {
     const next = new Set(current);
     if (next.has(targetKey)) next.delete(targetKey); else next.add(targetKey);
     return next;
   });
-  const saved = loaded.selection || { mode: 'all', targetKeys: [] };
-  const unsaved = saved.mode !== selection.mode || [...(saved.targetKeys || [])].sort().join('|') !== [...selection.targetKeys].sort().join('|');
   const save = async (next = selection) => {
     setSaving(true);
     try {
@@ -218,19 +341,22 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
       setSaving(false);
     }
   };
-  const chooseMakeup = async (row, assignmentId) => {
-    setSaving(true);
-    try {
-      const result = await setTeamsSyncMakeup({ classId, columns: row.columns, assignmentId: assignmentId || null });
-      setLoaded((current) => ({ ...current, makeups: result.makeups || {} }));
-      const title = makeupOptions.find((entry) => entry.id === assignmentId)?.title || '';
-      setNotice({ tone: 'success', text: assignmentId ? `Saved. The make-up for ${row.name} is ${title || 'that assignment'}.` : `Saved. ${row.name} has no make-up.` });
-    } catch (failure) {
-      setNotice({ tone: 'danger', text: failure.message });
-    } finally {
-      setSaving(false);
-    }
-  };
+  const syncOnly = (targetKey) => { setMode('chosen'); setChecked(new Set([targetKey])); save({ mode: 'chosen', targetKeys: [targetKey] }); };
+
+  // The lines' buttons: the same functions for as long as this is open (MirrorLesson).
+  const lessonHandlers = useRef({});
+  const lessonActions = useMemo(() => ({
+    toggle: (targetKey) => lessonHandlers.current.toggle(targetKey),
+    sendOnce: (targetKey) => lessonHandlers.current.sendOnce(targetKey),
+    syncOnly: (targetKey) => lessonHandlers.current.syncOnly(targetKey),
+  }), []);
+  useEffect(() => { lessonHandlers.current = { toggle, sendOnce, syncOnly }; });
+
+  if (error && !loaded) return <div role="alert" className="tw-notice" data-tone="danger">{error}</div>;
+  if (!loaded || !view) return <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>;
+
+  const saved = loaded.selection || { mode: 'all', targetKeys: [] };
+  const unsaved = saved.mode !== selection.mode || [...(saved.targetKeys || [])].sort().join('|') !== [...selection.targetKeys].sort().join('|');
   const pendingOnce = loaded.sendOnce?.targetKey ? (view.lessons.find((lesson) => lesson.targetKey === loaded.sendOnce.targetKey)?.name || 'one lesson') : '';
   const lessons = view.lessons.filter((lesson) => lesson.current || lesson.inTeams);
   // A saved choice may name a lesson no longer in this marking period: it is
@@ -251,7 +377,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         <h4 className="tw-small tw-strong" style={{ margin: 0 }}>The whole TEAMS gradebook (a copy, as TEAMS had it)</h4>
         {copies.map((section) => <TeamsGradebookCopy key={section.sectionRef} section={section} className={className} />)}
       </section>
-      <TeamsMakeupList rows={makeupRows} assignments={makeupOptions} saving={saving} onChoose={chooseMakeup} />
+      <TeamsMakeupList rows={makeupRows} assignments={makeupOptions} pending={pendingMakeups} onChoose={chooseMakeup} />
 
       <h4 className="tw-small tw-strong" style={{ margin: 0 }}>MathMaster's lessons in TEAMS</h4>
       {view.unreadSections.map((section) => (
@@ -298,22 +424,15 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
       </label>
       <ul className="tw-small" aria-label={`TEAMS sync state by lesson for ${className}`} style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
         {shownLessons.map((lesson) => (
-          <li key={lesson.targetKey} data-teams-mirror-lesson={lesson.targetKey} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
-            {mode === 'chosen' && lesson.current && (
-              <input type="checkbox" aria-label={`Sync ${lesson.name}`} checked={checked.has(lesson.targetKey)} disabled={saving} onChange={() => toggle(lesson.targetKey)} />
-            )}
-            <span className="tw-strong" style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>{lesson.name}</span>
-            <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
-            {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
-            {lesson.current && !lesson.removal && (
-              <button type="button" className="tw-btn tw-btn--sm" aria-label={`Send ${lesson.name} now, this once`} disabled={saving || loaded.sendOnce?.targetKey === lesson.targetKey} onClick={() => sendOnce(lesson.targetKey)}>
-                {loaded.sendOnce?.targetKey === lesson.targetKey ? 'Sending next sync' : 'Send this one now'}
-              </button>
-            )}
-            {mode === 'chosen' && lesson.current && !lesson.removal && (
-              <button type="button" className="tw-btn tw-btn--sm" disabled={saving} onClick={() => { setMode('chosen'); setChecked(new Set([lesson.targetKey])); save({ mode: 'chosen', targetKeys: [lesson.targetKey] }); }}>Sync only this</button>
-            )}
-          </li>
+          <MirrorLesson
+            key={lesson.targetKey}
+            lesson={lesson}
+            choosing={shownMode === 'chosen'}
+            checked={checked.has(lesson.targetKey)}
+            saving={saving}
+            sendingOnce={loaded.sendOnce?.targetKey === lesson.targetKey}
+            actions={lessonActions}
+          />
         ))}
       </ul>
       {shownLessons.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>{onlyChanges ? 'Nothing to send or to decide.' : 'No lessons in this marking period.'}</p>}
@@ -336,41 +455,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
           ))}
         </div>
       )}
-      {view.grids.map((section) => (
-        <div key={section.sectionRef} className="tw-stack" style={{ gap: 4, minWidth: 0 }}>
-          <span className="tw-small tw-strong">TEAMS {section.sectionRef}</span>
-          <div tabIndex={0} role="region" aria-label={`TEAMS ${section.sectionRef} gradebook for ${className}`} style={{ overflowX: 'auto', maxWidth: '100%', border: '1px solid var(--mm-tint-border)', borderRadius: 8 }}>
-            <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 'calc(13 * var(--mm-px))' }}>
-              <caption className="tw-sr-only">Grades by student and lesson. Each cell says what TEAMS has or will have.</caption>
-              <thead>
-                <tr>
-                  <th scope="col" style={{ ...stickyStyle, zIndex: 2 }}>Student</th>
-                  {section.columns.map((column) => (
-                    <th key={column.targetKey} scope="col" style={{ ...cellStyle, maxWidth: 120, whiteSpace: 'normal' }} title={column.inTeams ? `In TEAMS as ${column.teamsName}${column.own ? ' (your own)' : ''}` : 'Not in TEAMS'}>
-                      {column.name}{column.inTeams ? '' : ' (not in TEAMS)'}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {section.rows.map((row) => (
-                  <tr key={row.sis}>
-                    <th scope="row" style={stickyStyle}>{row.label}</th>
-                    {row.cells.map((cell, index) => (
-                      <td key={section.columns[index].targetKey} style={cellStyle} title={cell ? cell.words : ''}>
-                        {mirrorCellText(cell, grid) || (grid === 'changes' ? '' : '—')}
-                        {cell && grid !== 'teams' && cell.mark !== 'ok' && (grid !== 'changes' || mirrorCellText(cell, 'changes')) && (
-                          <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: markTone[cell.mark] || 'var(--mm-text-muted)' }}>{cell.mark}</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ))}
+      {view.grids.map((section) => <MirrorGrid key={section.sectionRef} section={section} grid={shownGrid} className={className} />)}
     </div>
   );
 }

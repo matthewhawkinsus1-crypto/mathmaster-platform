@@ -128,16 +128,20 @@ test('the editor validates like the server before it saves, and explains the cha
 test('Grade Export lists EVERY student in scope for correction — not only invalid IDs — and saves through the callable', () => {
   const file = 'src/components/teacher/GradeTransferCenter.jsx';
   const source = read(file);
-  const roster = region(source, 'const districtRoster = useMemo(', '}, [authorizedClassIds', 'district roster');
+  // Every student, in name order once; then the ones in the classes in scope (nothing else narrows it).
+  const roster = region(source, 'const districtRosterAll = useMemo(', '}, [authorizedClassIds', 'district roster');
   assert.doesNotMatch(roster, /validSisStudentId|exportable/, 'a valid-looking district ID is listed too — that is the case being fixed');
-  assert.match(roster, /\.map\(\(student\) => \(\{ student, district: describeStudentDistrictId\(student\) \}\)\)/);
+  assert.match(roster, /\[\.\.\.projectedStudents\]\s*\.sort\(compareStudentsByName\)\s*\.map\(\(student\) => \(\{ student, district: describeStudentDistrictId\(student\) \}\)\)/);
+  assert.match(roster, /return districtRosterAll\.filter\(\(\{ student \}\) => scopeClasses\.has\(student\.classId\)\);/);
 
-  const save = region(source, 'const saveDistrictId = async', '\n  };', 'saveDistrictId');
+  const save = region(source, 'const saveDistrictId = useCallback(async', '\n  }, []);', 'saveDistrictId');
   assert.match(save, /await setStudentSisId\(\{ studentId, sisStudentId \}\)/);
   assert.match(save, /setSisOverrides\(/);
   assert.match(save, /text: districtIdSavedMessage\(\{/);
 
-  const list = region(source, '{visibleDistrictRoster.map(', '{districtNeedle && visibleDistrictRoster.length === 0', 'district ID list');
+  // The lines are drawn from the same roster, a moment after the screen itself (a list of 165 students).
+  assert.match(source, /const shownDistrictRoster = useDeferredValue\(visibleDistrictRoster, NO_STUDENTS\);/);
+  const list = region(source, '{shownDistrictRoster.map(', '{districtNeedle && visibleDistrictRoster.length === 0', 'district ID list');
   assert.match(list, /<DistrictIdEditor[\s\S]*?onSave=\{\(value\) => saveDistrictId\(student, value\)\}/);
   assert.match(list, /aria-label=\{`\$\{district\.actionLabel\} for \$\{label\}`\}/);
 
