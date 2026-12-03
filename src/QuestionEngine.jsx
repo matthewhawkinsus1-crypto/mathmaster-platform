@@ -109,6 +109,10 @@ const NOTES_NUDGE_TEXT = 'New skill: open these and write them down first';
 const NOTES_SHEET_TITLE = 'Notes for this lesson';
 const NOTES_WRITE_DOWN_TEXT = 'Write these in your own notes, then keep them next to you while you work.';
 const NOTES_DONE_LABEL = 'I wrote it down';
+// Where the lesson has no notes and the pop-up holds only how the tool on screen is worked.
+const DIRECTIONS_SHEET_TITLE = 'How to do this';
+const DIRECTIONS_LEAD_TEXT = 'How to work this question, step by step.';
+const DIRECTIONS_DONE_LABEL = 'Got it';
 // What a weighted question counts, in one sentence (also the assignment's own line: assignmentWorkspaceView.jsx).
 const gradeWeightSentence = (weight) => `This question counts ${weight} times a standard-weight question in this section's grade and in the assignment grade.`;
 // The work bar's overflow menu, which holds "Start question over".
@@ -140,6 +144,7 @@ import { AnswerFocusPolicyProvider, DeferredFocusProvider, useDeferredFocusAutho
 import { normalizeQuestionWeight } from './platform/grading/questionWeights.js';
 import { resolveTaskContextPresentation } from './platform/workflow/taskContextPresentation.js';
 import { WorkViewCapabilityProvider } from './platform/workView/workViewCapabilities.js';
+import { TaskDirectionsOpen } from './tools/shared/taskDirectionsPresentation.js';
 import { WorkViewUndoProvider } from './platform/workView/useMathUndoHistory.js';
 import { QuestionLifecycleProvider } from './platform/question/QuestionLifecycleContext.jsx';
 import { FigureReadingPortProvider, FigureWordsProvider, figureReadingEntries, updateFigureReadings } from './platform/language/figureReadings.js';
@@ -2929,7 +2934,16 @@ function QuestionEngineBody({
   // What a card says loads with the card, so a lesson whose cards name no
   // built-in card is only known once the Notes have been opened (ReferenceCards
   // onNone): the button then goes, unless there are Guided Notes to show.
-  const notesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;
+  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;
+  // HOW THE TOOL IS WORKED IS IN THE NOTES TOO (owner decision 2026-12-03).
+  // Every tool stood a "How to do this (3 steps)" fold between the task and
+  // the work. The tool still writes it (ToolShell.jsx TaskCard) and hands it up
+  // as Work View's directions; EnlargeableFigure passes those here, the Notes
+  // pop-up shows them opened, and the page hides the fold (data-directions-in-
+  // notes, App.css). A question whose lesson has no notes still gets the
+  // button for them.
+  const [toolDirections, setToolDirections] = useState(null);
+  const notesAvailable = lessonNotesAvailable || Boolean(toolDirections);
   const [notesOpen, setNotesOpen] = useState(false);
   // The work bar's "More" menu, and a press anywhere else closes it.
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
@@ -2959,7 +2973,7 @@ function QuestionEngineBody({
     setNotesSeenState(seen);
     try { if (notesSeenKey && seen) window.sessionStorage.setItem(notesSeenKey, '1'); } catch { /* marked again next time */ }
   };
-  const notesNudge = notesAvailable && !notesSeen && !locked && workedExampleContext?.newSkill === true && record.totalAttempts === 0;
+  const notesNudge = lessonNotesAvailable && !notesSeen && !locked && workedExampleContext?.newSkill === true && record.totalAttempts === 0;
   const openNotes = () => { setNotesOpen(true); setNotesSeen(true); };
   const closeNotes = () => setNotesOpen(false);
   // ONE VERB, AND WHAT IT COSTS (RUN-4, D9). "Submit" always spends a try and
@@ -3698,6 +3712,7 @@ function QuestionEngineBody({
     <KeypadConstantsProvider constants={keypadConstants}>
     <div
       ref={questionEngineRef}
+      data-directions-in-notes={toolDirections ? 'true' : undefined}
       className={`mathmaster-question-engine mathmaster-question-engine-has-anchor ${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`}
       // Any press, keystroke or edit inside the question (portals included:
       // React delivers their events here too) is the student interacting.
@@ -3801,13 +3816,16 @@ function QuestionEngineBody({
           { ...workspaceActions.scratchpad, onAction:workspaceActions.scratchpad.onClick },
           ...(workspaceActions.calculator ? [{ ...workspaceActions.calculator, onAction:workspaceActions.calculator.onClick }] : []),
           // The Notes pop-up opens over Work View too, so an enlarged tool keeps the lesson's cards.
-          ...(notesAvailable ? [{ id: 'notes', label: `📓 ${NOTES_BUTTON_LABEL}`, onAction: openNotes, disabled: false, title: NOTES_BUTTON_TITLE }] : []),
+          // Not for a tool's steps alone: Work View's Help already holds those, and a short
+          // landscape phone has no room in this rail for a second way to the same thing.
+          ...(lessonNotesAvailable ? [{ id: 'notes', label: `📓 ${NOTES_BUTTON_LABEL}`, onAction: openNotes, disabled: false, title: NOTES_BUTTON_TITLE }] : []),
         ],
       }}>
       <EnlargeableFigure
         label="Question Work View"
         // A phone gives the work the whole screen already: Work View adds nothing there (2026-12-02).
         hideOpenerOnPhone
+        onToolDirections={setToolDirections}
         presentationKey={processedQuestion?.questionId ?? processedQuestion?.id ?? processedQuestion?.prompt ?? null}
         forceClosed={locked}
         // A closed question can be enlarged to look at (TOOL-13): the area
@@ -4123,17 +4141,24 @@ function QuestionEngineBody({
           page above the work. */}
       {notesOpen && notesAvailable ? (
         <SupportSheet
-          title={NOTES_SHEET_TITLE}
+          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : DIRECTIONS_SHEET_TITLE}
           tone="notes"
           onClose={closeNotes}
           // Focus starts on the line at the top, whatever has loaded under it by then.
           initialFocusRef={notesLeadRef}
           data-notes-sheet=""
-          footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{NOTES_DONE_LABEL}</button>}
+          footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{lessonNotesAvailable ? NOTES_DONE_LABEL : DIRECTIONS_DONE_LABEL}</button>}
         >
-          <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{NOTES_WRITE_DOWN_TEXT}</p>
-          {referenceCards}
+          <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{lessonNotesAvailable ? NOTES_WRITE_DOWN_TEXT : DIRECTIONS_LEAD_TEXT}</p>
+          {lessonNotesAvailable ? referenceCards : null}
           {guidedNotesAvailable ? guidedCoach : null}
+          {toolDirections ? (
+            <TaskDirectionsOpen>
+              <section data-notes-directions="" aria-label={DIRECTIONS_SHEET_TITLE} style={{ display: 'grid', gap: 6, padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', textAlign: 'left' }}>
+                {toolDirections}
+              </section>
+            </TaskDirectionsOpen>
+          ) : null}
           {questionAlignmentPanel || questionGradeWeight !== 1 ? (
             <div data-notes-about="" style={{ display: 'grid', gap: 8, paddingTop: 10, borderTop: '1px solid var(--mm-tint-border)' }}>
               {questionAlignmentPanel}

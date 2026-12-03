@@ -343,7 +343,7 @@ for (const [role, runtime] of ROLES) {
       // move a marker and Enter places an endpoint there; typing a value is the other way.
       both(lines, /^Place an endpoint: .*\bTab\b.*arrow keys.*\bEnter\b.*exact value/);
       both(lines, /^A click, a drag or an arrow key moves in steps of /);
-      both(lines, /^Click or tap the line for a quick placement, or Tab to it and use the arrow keys and Enter/);
+      both(lines, /^Click or tap the line, or Tab to it and use the arrow keys and Enter/);
       assert.match(markup, /<svg\b(?=[^>]*\brole="application")(?=[^>]*\btabindex="0")/, `${view}: the line is a tab stop`);
       allReachable(controlsLabelled(markup, /^Exact endpoint value$/), 1, `${view}: the typed value box`);
     }
@@ -357,7 +357,9 @@ for (const [role, runtime] of ROLES) {
     for (const [view, question] of [['the multiple representations board', BOARD], ['its Process Mode', { ...BOARD, interactionMode: 'process' }]]) {
       const lines = await toolLines('representationBridge', question, runtime);
       assert.deepEqual(pointerOnly(lines), [], view);
-      both(lines, /^Each graph is its own workspace\..*keyboard: arrow keys, then Enter/);
+      // The line above the graphs ("Each graph is its own workspace." was cut
+      // from its front: it described the screen and gave no direction).
+      both(lines, /^Tap or press on a grid to place a point; drag a point to move it \(keyboard: arrow keys, then Enter\)/);
     }
   });
 
@@ -579,7 +581,12 @@ test('AX32: the lines only a later screen draws are there, and each names both r
   });
   // After one row is picked, in both table tools.
   bothRoutes(await lines('src/tools/linearTableWorkbench', /selected\. Select a second row to form an interval/));
-  bothRoutes(await lines('src/tools/representationBridge/RepresentationBridge.jsx', /selected\. Select a second row to form an interval/));
+  // The Representation Bridge's line after one row was shortened for a phone
+  // ("Row 1 selected. Pick a second row."): it names no pointer, so it has no
+  // key to name either. What it must never be is pointer-only. (How a row is
+  // picked by keyboard stays in the task card's control step, on every activity.)
+  const bridgeSecondRow = await lines('src/tools/representationBridge/RepresentationBridge.jsx', /selected\. Pick a second row\./);
+  assert.deepEqual(pointerOnly(bridgeSecondRow), [], 'the bridge\'s second-row line names a key if it names a pointer');
   // After Check with nothing graphed.
   bothRoutes(await lines('src/tools/intervalNumberLine', /^Nothing is graphed yet\./));
   // The enlarged graph of the multiple representations board.

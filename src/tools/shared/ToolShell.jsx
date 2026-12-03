@@ -21,6 +21,7 @@ import { HINT_COST_SENTENCE } from '../../platform/supports/hints/hintCopy.js';
 import { VERDICT_CARD_RADIUS, verdictRadius, verdictTextLength, verdictWords, verdictWraps } from './verdictShape.js';
 import { SupportedTextActions } from '../../platform/supports/SupportedText.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+import { useTaskDirectionsOpen } from './taskDirectionsPresentation.js';
 
 // A stable key for "this exact block of text", so a student's decision to fold
 // the steps away is remembered per tool without every one of the eighteen tools
@@ -252,10 +253,12 @@ export const ToolSplit = ({ children }) => (
  *
  * It opens by default in every case. The student decides what to put away.
  */
-export const Panel = ({ title, children, collapsible = false, defaultOpen = true }) => {
+// `headingProps` reach the panel's heading: a tool that shows one panel at a
+// time moves focus to it (a ref and tabIndex -1; DataModelingLab on a phone).
+export const Panel = ({ title, children, collapsible = false, defaultOpen = true, headingProps = null }) => {
   const body = (
     <div className="mathmaster-tool-panel" style={{ border: '1px solid var(--mm-tint-border)', borderRadius: 14, padding: 16, background: 'var(--mm-surface)' }}>
-      {title ? <h3 style={{ margin: '0 0 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' }}>{title}</h3> : null}
+      {title ? <h3 {...(headingProps || {})} style={{ margin: '0 0 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' }}>{title}</h3> : null}
       {children}
     </div>
   );
@@ -598,14 +601,27 @@ export const taskCardSupport = ({ task, steps = [], note = null, question = null
 // WHAT THE CARD HANDS TO WORK VIEW'S HELP (TOOL-3): the same support, folded
 // under the same summary, so the hint panel and "Ask my teacher" below it
 // stay on a phone's first screen of the drawer.
-export const TaskCardDirections = ({ support }) => (support?.hasSupport ? (
-  <details className="mathmaster-tool-task-support" data-task-card-directions="">
-    <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 800, color: 'var(--mm-primary-text)' }}>{support.summary}</summary>
-    <div style={{ marginTop: 6 }}>
-      <TaskSupport description={support.description} badge={support.badge} taskText={support.taskText} showsDirections={support.showsDirections} steps={support.steps} note={support.note} />
-    </div>
-  </details>
-) : null);
+export const TaskCardDirections = ({ support }) => {
+  // Opened where it was asked for (the question's Notes pop-up); folded in
+  // Work View's Help (taskDirectionsPresentation.js).
+  const open = useTaskDirectionsOpen();
+  if (!support?.hasSupport) return null;
+  const body = <TaskSupport description={support.description} badge={support.badge} taskText={support.taskText} showsDirections={support.showsDirections} steps={support.steps} note={support.note} />;
+  if (open) {
+    return (
+      <div className="mathmaster-tool-task-support" data-task-card-directions="" data-directions-open="">
+        <h3 style={{ margin: '0 0 6px', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-primary-text)' }}>{support.summary}</h3>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <details className="mathmaster-tool-task-support" data-task-card-directions="">
+      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 800, color: 'var(--mm-primary-text)' }}>{support.summary}</summary>
+      <div style={{ marginTop: 6 }}>{body}</div>
+    </details>
+  );
+};
 
 // THE FOLD STAYS WHERE IT IS, ABOVE THE FIRST PANEL (TL21, owner decision on
 // evidence). Measured on every registry tool through the keyboard-sweep

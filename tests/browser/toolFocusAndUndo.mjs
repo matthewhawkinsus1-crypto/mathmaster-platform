@@ -340,7 +340,17 @@ for (const device of ['desktop', 'phone']) {
   const key = `regressionCalculator how-to and zoom (${device})`;
   try {
     // One on screen: Work View's Help keeps the same steps in its closed drawer (TOOL-3).
-    check(await page.getByText('How to do this (3 steps)').filter({ visible: true }).count() === 1, `${key}: the how-to has its steps`);
+    // In a question they are read in Notes, opened from its button; a tool on its own keeps the fold.
+    const notes = page.getByRole('button', { name: /^(📓 )?Notes/ }).first();
+    if (await notes.isVisible().catch(() => false)) {
+      await notes.click();
+      check(await page.locator('[data-notes-directions]').getByText('How to do this (3 steps)').filter({ visible: true }).count() === 1, `${key}: the how-to has its steps`);
+      check(await page.locator('[data-notes-directions] li').count() === 3, `${key}: the three steps are open in Notes`);
+      await page.locator('[data-notes-done]').click();
+      await page.locator('[data-notes-sheet]').waitFor({ state: 'detached' });
+    } else {
+      check(await page.getByText('How to do this (3 steps)').filter({ visible: true }).count() === 1, `${key}: the how-to has its steps`);
+    }
     const ticks = () => page.locator('[data-regression-graph] svg text').allInnerTexts().then((list) => list.join(','));
     const before = await ticks();
     const zoomIn = page.locator('[data-regression-graph]').getByRole('button', { name: 'Zoom in' });

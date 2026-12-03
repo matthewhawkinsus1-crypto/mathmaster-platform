@@ -35,7 +35,9 @@ const entry = (sources, transientState = {}, studentStatePersistence = 'draft-ba
 });
 
 export const TOOL_STATE_PERSISTENCE = Object.freeze({
-  dataModelingLab: entry(['dataModeling/DataModelingLab.jsx']),
+  dataModelingLab: entry(['dataModeling/DataModelingLab.jsx'], {
+    stepIndex: 'Which section a phone is showing (one at a time at phone width). Where the student is looking, not an answer; every section\'s work is kept whichever is shown.',
+  }),
   regressionCalculator: entry(['regressionCalculator/RegressionCalculator.jsx'], {
     selectedId: 'Which row the cursor is in. Selection, not an answer.',
     editOpen: 'Row editor open/closed.',
@@ -169,6 +171,8 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
     selectedRows: 'Which table rows are currently picked up before a comparison is recorded. Selection, not committed evidence.',
     activeHighlight: 'Which concept (rate/start/zero) is emphasized across every panel. UI emphasis, not an answer, and does not need to persist.',
     activeMeaningRow: 'Which meaning row (m/b/c) is open for editing. Selection, not an answer.',
+    chosenSection: 'Which section of the any-order board a phone is showing (one at a time at phone width). Where the student is looking, not an answer; every section\'s work is kept whichever is shown.',
+    chosenStage: 'Which stage a phone is showing (one at a time at phone width). Where the student is looking, not an answer; every stage\'s work is kept whichever is shown.',
     notice: 'Transient status line, regenerated from the action that raised it.',
     enlargedGraph: 'Which graph is currently open in modal enlarged view.',
     confirmSubmit: 'Whether the "some parts are still empty" confirmation is showing. A prompt, not work.',

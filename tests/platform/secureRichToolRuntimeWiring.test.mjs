@@ -26,6 +26,8 @@ import { createRequire } from 'node:module';
 
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { lineReadoutShown } from '../../src/tools/graphing2/lineReadoutPolicy.js';
+import { MODEL_CHOICE_NOTE, PREDICTION_NOTE, RESIDUAL_NOTE, withTeachingNotes } from '../../src/tools/dataModeling/dataModelingTeachingNotes.js';
+import { DATA_MODELING_MODES } from '../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
 import { ExamIntegrityLogger, INTEGRITY_EVENT_TYPES } from '../../src/platform/assessment/examIntegrityLogger.js';
 import { assessmentSupportProfile } from '../../src/studentSupport.js';
 import { resolveExamCalculatorPolicy } from '../../src/platform/policies/examPolicyResolver.js';
@@ -239,21 +241,47 @@ test('the Data Modeling Lab\'s teaching notes are hints: withheld where help is'
   // Since W6-4 (review N3) the notes follow the method gate: withheld where
   // hints are, and also where verdicts are withheld with hints on.
   assert.match(lab, /const methodWithheld = useMethodWithheld\(\);\s*const teachingNotes = !methodWithheld;/);
+  // Since 2026-12-03 the notes are not paragraphs under the panels: they are
+  // rungs of the hint ladder (dataModelingTeachingNotes.js), or gone where
+  // the ladder already said them. What this test protects is unchanged: a
+  // host that withholds the method is never given one.
+  //
+  // 1. No note is drawn by the lab itself, under any policy.
+  const render = region(lab, '<ToolShell', '</ToolShell>', 'what the lab draws');
   [
     'Interpret r by its sign',
-    'It does not, by itself, prove causation',
-    'A good residual plot should look randomly scattered',
-    'Pick the model with the smaller residual error',
-    // Directly above "This prediction is…", which the server grades.
-    'Interpolation predicts inside the observed x-range',
-  ].forEach((sentence) => {
-    const at = lab.indexOf(sentence);
-    assert.notEqual(at, -1, sentence);
-    // The nearest guard before the sentence, within its own element.
-    const before = lab.slice(Math.max(0, at - 420), at);
-    assert.match(before, /\{(?:[\w.]+ && )?teachingNotes \? [\s\S]*$/, `${sentence} is rendered only with teachingNotes`);
-    assert.doesNotMatch(before.slice(before.lastIndexOf('teachingNotes ?')), /\) : null\}|: null\}/, `${sentence} sits inside the guarded element`);
-  });
+    'by itself, prove causation',
+    'residual plot should look',
+    'Pick the model with the smaller',
+    // Stood directly above "This prediction is…", which the server grades.
+    'Interpolation predicts inside',
+    'RESIDUAL_NOTE', 'MODEL_CHOICE_NOTE', 'PREDICTION_NOTE',
+  ].forEach((sentence) => assert.ok(!lab.includes(sentence), `the lab draws no teaching note: ${sentence}`));
+  // 2. The ladder the lab publishes is built with the method gate, and is the
+  //    only ladder it hands the hint panel.
+  assert.match(lab, /const hintRungs = withTeachingNotes\(HINTS\[mode\] \|\| HINTS\.full, mode, \{\s*teachingNotes,/);
+  assert.deepEqual(render.match(/<HintPanel hints=\{[^}]*\}/g), ['<HintPanel hints={hintRungs}']);
+  // 3. The rule itself, run: every mode, with the method withheld, gets its
+  //    ladder back untouched; with it allowed, the notes are added at the end.
+  const ladder = ['a rung'];
+  const notes = [RESIDUAL_NOTE, MODEL_CHOICE_NOTE, PREDICTION_NOTE];
+  for (const mode of [...DATA_MODELING_MODES, 'someUnknownMode']) {
+    for (const classifiesPrediction of [true, false]) {
+      assert.deepEqual(withTeachingNotes(ladder, mode, { teachingNotes: false, classifiesPrediction }), ladder, `${mode}: withheld`);
+      const shown = withTeachingNotes(ladder, mode, { teachingNotes: true, classifiesPrediction });
+      assert.deepEqual(shown.slice(0, 1), ladder, `${mode}: the mode's own rungs come first`);
+      shown.slice(1).forEach((rung) => assert.ok(notes.includes(rung), `${mode}: ${rung}`));
+    }
+  }
+  // Withheld is the default: a caller that forgets the gate adds nothing.
+  assert.deepEqual(withTeachingNotes(ladder, 'full'), ladder);
+  // Each note reaches the modes whose panel carried it and whose ladder did
+  // not already say it.
+  const added = (mode) => withTeachingNotes([], mode, { teachingNotes: true, classifiesPrediction: true });
+  assert.deepEqual(added('full'), [MODEL_CHOICE_NOTE, PREDICTION_NOTE]);
+  assert.deepEqual(added('linearFit'), [RESIDUAL_NOTE]);
+  assert.deepEqual(added('quadraticFitPrediction'), [RESIDUAL_NOTE, PREDICTION_NOTE]);
+  for (const mode of ['lineFit', 'association', 'correlation', 'prediction', 'modelCompare', 'someUnknownMode']) assert.deepEqual(added(mode), [], mode);
 });
 
 test('Data Modeling: the guide steps on a secure item repeat no withheld teaching note, and invite no "check"', () => {

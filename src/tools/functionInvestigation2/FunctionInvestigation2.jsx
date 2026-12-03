@@ -295,11 +295,9 @@ export default function FunctionInvestigation2({ questionData = {}, onAction }) 
           ) : (
             <>
               <p style={{ margin: '10px 0 0' }}><strong>Family:</strong> {FUNCTION_FAMILY_LABELS[spec.type]}</p>
-              <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>
-                {features.anchor.label === 'asymptote intersection'
-                  ? 'The purple dashed lines are asymptotes. Their intersection organizes the two branches but is not itself a point on the graph.'
-                  : 'The defining feature comes from this family and its parameters, not from a fixed position on the screen.'}
-              </p>
+              {features.anchor.label === 'asymptote intersection' ? (
+                <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>The purple dashed lines are asymptotes. Their intersection is not a point on the graph.</p>
+              ) : null}
             </>
           )}
         </Panel>

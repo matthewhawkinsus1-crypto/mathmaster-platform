@@ -805,9 +805,6 @@ function CompareSequences({ questionData, feedback, submit, onAction }) {
               </span>
             </div>
             {plotMessage && <p style={{ margin: '8px 0 0', color: 'var(--mm-warning-text)', fontWeight: 700 }}>{plotMessage}</p>}
-            <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>
-              Term number n is the domain input. Plot separate points only; a sequence graph is discrete.
-            </p>
           </>
         ) : (
           <p style={{ color: 'var(--mm-text-muted)' }}>Do not decide from the first few terms alone; compare both rules at the requested index.</p>

@@ -291,7 +291,11 @@ test('the enlarged graph keeps its task, the Graph 3 anchor, and its own Check',
 test('the comparison overlay appears only after all three graphs are verified, and prints no equation', () => {
   const source = code();
   assert.match(source, /const showComparison = canCheck && allGraphsRequired && \(allGraphsVerified \|\| feedback\?\.isCorrect === true\);/);
-  const overlay = region(source, '{showComparison ? (', ') : null}', 'the overlay');
+  // Built once, drawn under the graphs on a wide screen and under the graph
+  // in hand on a phone: nothing else draws the three graphs on one plane.
+  const overlay = region(source, 'const comparison = showComparison ? (', '\n  ) : null;', 'the overlay');
+  assert.match(overlay, /All three graphs on one plane/);
+  assert.equal((source.match(/All three graphs on one plane/g) || []).length, 1, 'the overlay is the only such plane, so it cannot appear ungated');
   // Free order: the overlay can appear before the equation cards are done, so
   // printing y = mx + b there would hand over the slope-intercept answer.
   assert.doesNotMatch(overlay, /slopeInterceptEquation|MathDisplay/);

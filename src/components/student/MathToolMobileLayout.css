@@ -615,6 +615,17 @@
     }
   }
 
+  /* SEVEN TOOLS ARE TWO ROWS ON THE NARROWEST PHONES.
+     A tool question whose steps are read in Notes has a seventh tool in this
+     bar. Seven at 44px are 364px: on a 320px phone the row scrolled sideways
+     and More ran past the screen. Below 360px such a bar wraps, centred. */
+  @media (max-width: 359px) {
+    .mathmaster-question-container.mode-portrait .portrait-action-bar:not([data-has-primary="true"]):has(> .mathmaster-work-bar-tool:nth-child(7)) {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+
   /* AT A LARGE TEXT SIZE THE BAR TAKES THE ROWS ITS CONTROLS NEED.
      At 200% text the six tools and Submit are 472px across, wider than any
      phone held upright, and the bar was one row whatever it held: on a 320 to

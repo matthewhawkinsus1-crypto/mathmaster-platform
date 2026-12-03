@@ -270,7 +270,7 @@ function BalanceSolver({ questionData = {}, onAction }) {
             </ol>
           ) : (
             <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>
-              Each move you make is recorded here, so you can see your reasoning and undo a step without starting over.
+              Your steps will be listed here.
             </p>
           )}
 

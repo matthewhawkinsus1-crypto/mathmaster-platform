@@ -1,4 +1,4 @@
-import React, { useId, useMemo } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import ToolShell, { Panel, ResultPill, ToolGrid, TaskCard, HintPanel, controlStep } from '../shared/ToolShell';
@@ -31,6 +31,8 @@ import {
   numberVisiblePanels,
 } from './dataModelingPlan.js';
 import { fitAdjustmentPlan, fitDataBounds, interactionIncrements, residualScale, stepFitControl } from '../../platform/graph/graphScaleService.js';
+import { withTeachingNotes } from './dataModelingTeachingNotes.js';
+import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
 import { useHostSubmitLabel, useMethodWithheld, useRevealAnswers, useSubmitLabel, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
 
 // The estimate kept beside a regression run is the line the student had set,
@@ -59,8 +61,12 @@ const decimalsForStep = (step) => {
   return Math.max(0, Math.min(6, Math.ceil(-Math.log10(value)) + (value < 1 ? 0 : 0)));
 };
 
+// What one press does is each button's description (its `title`): it was a
+// sentence under every stepper, read twice on one screen. The buttons keep
+// their names ("Increase Slope m"), which the keyboard drivers find them by.
 const FitStepper = ({ label, value, control, onChange }) => {
   const decimals = decimalsForStep(control?.step);
+  const pressNote = `Each press changes the value by ${Number(control?.step).toFixed(decimals)}.`;
   const display = Number(value).toFixed(decimals);
   const lowerDisabled = Number(value) <= Number(control?.min) + Number(control?.step) * 0.25;
   const upperDisabled = Number(value) >= Number(control?.max) - Number(control?.step) * 0.25;
@@ -69,15 +75,14 @@ const FitStepper = ({ label, value, control, onChange }) => {
     <div role="group" aria-label={label} style={{ border:'1px solid var(--mm-tint-border)', borderRadius:10, padding:10, background:'var(--mm-surface)' }}>
       <div style={{ fontSize:'calc(13 * var(--mm-px))', color:'var(--mm-text-muted)', fontWeight:800, marginBottom:7 }}>{label}</div>
       <div style={{ display:'grid', gridTemplateColumns:'52px minmax(86px,1fr) 52px', gap:8, alignItems:'center' }}>
-        <button type="button" aria-label={`Decrease ${label}`} disabled={lowerDisabled} onClick={() => change(-1)}
+        <button type="button" aria-label={`Decrease ${label}`} title={pressNote} disabled={lowerDisabled} onClick={() => change(-1)}
           style={{ minHeight:48, border:'1px solid var(--mm-primary-border)', borderRadius:9, background:'var(--mm-primary-subtle)', color:'var(--mm-primary-text)', fontSize:'calc(24 * var(--mm-px))', fontWeight:900 }}>−</button>
         <output aria-live="polite" style={{ minHeight:48, display:'grid', placeItems:'center', borderRadius:9, background:'var(--mm-surface-sunken)', color:'var(--mm-text-strong)', fontWeight:900, fontVariantNumeric:'tabular-nums', fontSize:'calc(18 * var(--mm-px))' }}>
           {display}
         </output>
-        <button type="button" aria-label={`Increase ${label}`} disabled={upperDisabled} onClick={() => change(1)}
+        <button type="button" aria-label={`Increase ${label}`} title={pressNote} disabled={upperDisabled} onClick={() => change(1)}
           style={{ minHeight:48, border:'1px solid var(--mm-primary-border)', borderRadius:9, background:'var(--mm-primary-subtle)', color:'var(--mm-primary-text)', fontSize:'calc(24 * var(--mm-px))', fontWeight:900 }}>+</button>
       </div>
-      <div style={{ marginTop:6, color:'var(--mm-text-muted)', fontSize:'calc(12 * var(--mm-px))' }}>Each press changes the value by {Number(control?.step).toFixed(decimals)}.</div>
     </div>
   );
 };
@@ -121,6 +126,14 @@ const SECURE_MODE_STEPS = {
 // A host that names the final action ("Record answer") is the only check.
 const withoutCheckInvitation = (steps) => steps.map((step) => step.replace(/ and check\.$/, '.'));
 const HINTS = {'full': ['Work through the panels in order — each one builds on the last.', 'A good fit has residuals scattered above and below zero with no curve or pattern in them.', 'Correlation describes how tightly the points follow a line. It never proves that one variable causes the other.'], 'lineFit': ['Get the slope roughly right first, then slide the intercept to centre the line.', 'Slope is rise over run: pick two points far apart on the trend and compare how much y changes to how much x changes.', 'If the residual plot curves, a straight line is the wrong shape for this data — that is information, not failure.'], 'linearFit': ['Use the linear-regression command on the full data list.', 'Record both m and b from technology.', 'Do not replace regression with a line through two hand-picked points.'], 'quadraticFit': ['Use the quadratic-regression command on the full data list.', 'Record all three coefficients a, b, and c from technology.', 'Do not replace regression with a hand-fit through only three selected points.'], 'exponentialFit': ['Use exponential regression on the full data list.', 'Record both a and the multiplicative base b.', 'For decay the base should be between 0 and 1; for growth it should exceed 1.'], 'linearFitPrediction': ['Use the linear-regression feature of your approved technology; the model coefficients should come from the full data set, not two hand-picked points.', 'Write the complete function before predicting.', 'Use the x-value named in the task; changing the prediction target changes the question.'], 'quadraticFitPrediction': ['Use quadratic regression and record all three coefficients a, b and c.', 'A quadratic model needs the x² term, x term and constant even when a coefficient is near zero.', 'Substitute the requested x into the fitted quadratic, then decide whether that x lies inside or outside the observed range.'], 'exponentialFitPrediction': ['Use exponential regression and record both the initial factor a and multiplicative base b.', 'For decay, the fitted base should be between 0 and 1; for growth it should be greater than 1.', 'Use the requested x-value rather than choosing one of the observed data points.'], 'squareRootFitPrediction': ['Use the square-root regression feature on the complete table rather than selecting two convenient points.', 'Record all three fitted parameters a, h, and k in y = a√(x-h)+k.', 'The endpoint-anchored fit uses the smallest x-value as h and the endpoint output as k, then fits a from all remaining observations.'], 'association': ['Direction is about which way the cloud of points tilts.', 'Strength is about how close the points sit to a single line, not how steep that line is.', 'Observational data can only establish an association. Only a controlled experiment can establish cause and effect.'], 'correlation': ['Use the statistical correlation or linear-regression feature of your approved technology; do not estimate r from the picture.', 'The sign of r gives direction. The size of |r| describes how tightly the points follow a line.', 'Correlation can support an association claim, but correlation alone cannot establish cause and effect.'], 'prediction': ['Substitute your x into the model and compute the y it gives.', 'Interpolation means predicting inside the range of x-values you actually observed.', 'Extrapolation goes beyond the data, where the pattern may not hold — treat those predictions cautiously.'], 'modelCompare': ['Smaller residual error means the model is closer to the points on average.', 'RMSE punishes large misses more than MAE does, so a model with one big error will look worse under RMSE.', 'Also ask whether the shape makes sense: a model that fits well but predicts a negative quantity is still wrong.']};
+
+// ONE SECTION AT A TIME ON A PHONE. The names the step indicator shows.
+const STEP_NAMES = { model: 'Model', association: 'Association', residual: 'Residuals', compare: 'Compare', prediction: 'Prediction' };
+const stepButtonStyle = {
+  minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 9,
+  border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)',
+  color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(15 * var(--mm-px))', cursor: 'pointer',
+};
 
 function ResidualPlot({ rows, xMin, xMax, xAxisTitle = '' }) {
   const scale = residualScale(rows.map((row) => row.residual));
@@ -272,6 +285,14 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
   // quiz or test before release) neither is shown; practice keeps both.
   const errorReadouts = !methodWithheld;
   const hostSubmitLabel = useHostSubmitLabel();
+  // The notes that stood under the panels are rungs of the hint ladder, and
+  // only where they were shown (dataModelingTeachingNotes.js).
+  // The mode as authored: one the lab does not recognise draws no panel, so
+  // it gains no panel's note.
+  const hintRungs = withTeachingNotes(HINTS[mode] || HINTS.full, mode, {
+    teachingNotes,
+    classifiesPrediction: !lineFitNamesPrediction(mode, questionData),
+  });
   const guideSteps = teachingNotes
     ? (MODE_STEPS[mode] || MODE_STEPS.full)
     : (SECURE_MODE_STEPS[mode] || MODE_STEPS[mode] || SECURE_MODE_STEPS.full);
@@ -429,6 +450,74 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
   const visiblePanelCount = [true, showAssociationPanel, showResidualPanel, showModelComparePanel, showPredictionPanel]
     .filter(Boolean).length + 1;
 
+  const scatterPlot = (
+    <CoordinatePlane
+      // Named for what it is (student pass 3, Q-8): it read "Coordinate plane".
+      ariaLabel="Scatter plot of the data and your model"
+      xMin={xMin} xMax={xMax} yMin={yMin} yMax={yMax}
+      xAxisTitle={axisLabels?.x}
+      yAxisTitle={axisLabels?.y}
+      points={points.map(([x,y]) => ({ x, y }))}
+      lines={showModelEntry && !['quadraticFit', 'quadraticFitPrediction', 'exponentialFit', 'exponentialFitPrediction', 'squareRootFitPrediction'].includes(mode) && linearModelReady ? [{ m:Number(m), b:Number(b) }] : []}
+      functions={['quadraticFit', 'quadraticFitPrediction', 'exponentialFit', 'exponentialFitPrediction', 'squareRootFitPrediction'].includes(mode) && nonlinearModelReady ? [studentPredict] : []}
+      enlargeable={false}
+    />
+  );
+
+  /*
+   * ONE SECTION AT A TIME ON A PHONE (owner request, 2026-12-03).
+   *
+   * At 390px the full lab was five panels and the Check panel in one column,
+   * about 2,600px of scrolling. On a phone each panel that holds work is a
+   * step: one is drawn at a time, a row of numbered buttons says where the
+   * student is and goes to any of them (nothing is locked: every part can be
+   * answered in any order), and Back / Next walk them. The Check panel stays
+   * under every step, so "Still to do" and the verdict are always in reach.
+   *
+   * The scatter plot is the model step, and is drawn again at the top of the
+   * steps that are answered by reading it (association, compare, prediction).
+   * A first panel that holds only the plot is therefore not a step of its own.
+   *
+   * Presentation only: every answer lives in the tool's draft state above, so
+   * leaving a step keeps its work, and what is graded, reported and undone is
+   * the same at every width. Wider screens keep every panel on screen.
+   */
+  const phone = usePhoneWidth();
+  const laterPanels = [
+    ['association', showAssociationPanel],
+    ['residual', showResidualPanel],
+    ['compare', showModelComparePanel],
+    ['prediction', showPredictionPanel],
+  ].filter(([, shown]) => shown).map(([id]) => id);
+  const plotRedrawnInLaterStep = laterPanels.some((id) => id !== 'residual');
+  const phoneSteps = [
+    ...(showModelEntry || !plotRedrawnInLaterStep ? ['model'] : []),
+    ...laterPanels,
+  ].map((id) => ({ id, name: mode === 'correlation' && id === 'association' ? 'Correlation' : STEP_NAMES[id] }));
+  const [stepIndex, setStepIndex] = useState(0);
+  const stepAt = Math.min(stepIndex, phoneSteps.length - 1);
+  const stepped = phone && phoneSteps.length > 1;
+  const inView = (id) => !phone || phoneSteps[stepAt].id === id;
+  // The step's heading takes focus when the student moves, so a keyboard or
+  // screen-reader student lands on the new step rather than on a button that
+  // may have just gone (Next on the last step).
+  const stepHeadingRef = useRef(null);
+  const focusStepHeading = useRef(false);
+  const goToStep = (index) => {
+    if (index === stepAt || index < 0 || index >= phoneSteps.length) return;
+    focusStepHeading.current = true;
+    setStepIndex(index);
+  };
+  useEffect(() => {
+    if (!focusStepHeading.current) return;
+    focusStepHeading.current = false;
+    stepHeadingRef.current?.focus();
+  }, [stepAt]);
+  // The indicator numbers the steps on a phone, so the panel is not numbered twice.
+  const panelTitle = (id, name) => (phone ? name : `${panelNumbers[id]} · ${name}`);
+  const stepHeading = phone ? { ref: stepHeadingRef, tabIndex: -1, 'data-dml-step-heading': '' } : null;
+  const plotForStep = phone ? <div style={{ marginBottom:12 }}>{scatterPlot}</div> : null;
+
   return (
     <ToolShell
       title="Data Modeling Lab"
@@ -440,19 +529,28 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
           it, so they are shown where the method is withheld (R-10). A mode
           with no secure list falls back to its teaching steps, which are not. */}
       <TaskCard question={questionData} task={MODE_TASKS[mode] || MODE_TASKS.full} steps={taskSteps} />
+      {stepped ? (
+        <nav aria-label="Lab steps" data-dml-steps="" style={{ marginBottom:12 }}>
+          <div style={{ fontWeight:800, color:'var(--mm-text)', fontSize:'calc(14 * var(--mm-px))', marginBottom:6 }}>Step {stepAt + 1} of {phoneSteps.length}</div>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+            {phoneSteps.map((step, index) => {
+              const current = index === stepAt;
+              // The name is always in the button's accessible name ("Step 2:
+              // Residuals"); only the current step draws it, and is marked by
+              // its heavier border and its name as well as its colour.
+              return (
+                <button key={step.id} type="button" aria-label={`Step ${index + 1}: ${step.name}`} aria-current={current ? 'step' : undefined} onClick={() => goToStep(index)}
+                  style={{ ...stepButtonStyle, padding:'8px 10px', borderWidth: current ? 3 : 1, background: current ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', textDecoration: current ? 'underline' : 'none' }}>
+                  {current ? `${index + 1}: ${step.name}` : index + 1}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
       <ToolGrid min={350}>
-        <Panel title={`${panelNumbers.model} · Scatter plot and your model`}>
-          <CoordinatePlane
-            // Named for what it is (student pass 3, Q-8): it read "Coordinate plane".
-            ariaLabel="Scatter plot of the data and your model"
-            xMin={xMin} xMax={xMax} yMin={yMin} yMax={yMax}
-            xAxisTitle={axisLabels?.x}
-            yAxisTitle={axisLabels?.y}
-            points={points.map(([x,y]) => ({ x, y }))}
-            lines={showModelEntry && !['quadraticFit', 'quadraticFitPrediction', 'exponentialFit', 'exponentialFitPrediction', 'squareRootFitPrediction'].includes(mode) && linearModelReady ? [{ m:Number(m), b:Number(b) }] : []}
-            functions={['quadraticFit', 'quadraticFitPrediction', 'exponentialFit', 'exponentialFitPrediction', 'squareRootFitPrediction'].includes(mode) && nonlinearModelReady ? [studentPredict] : []}
-            enlargeable={false}
-          />
+        {inView('model') ? <Panel title={panelTitle('model', 'Scatter plot and your model')} headingProps={stepHeading}>
+          {scatterPlot}
           {showModelEntry ? (
             <>
               {(mode === 'quadraticFitPrediction' || mode === 'quadraticFit') ? (
@@ -570,9 +668,10 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
           ) : (
             <p style={{margin:'12px 0 0',fontSize:'calc(13 * var(--mm-px))',color:'var(--mm-text-muted)'}}>Use the scatter plot and data values for the task. No fitted model is preloaded.</p>
           )}
-        </Panel>
+        </Panel> : null}
 
-        {showAssociationPanel ? <Panel title={`${panelNumbers.association} · ${mode === 'correlation' ? 'Correlation interpretation' : 'Association and causation'}`}>
+        {showAssociationPanel && inView('association') ? <Panel title={panelTitle('association', mode === 'correlation' ? 'Correlation interpretation' : 'Association and causation')} headingProps={stepHeading}>
+          {plotForStep}
           {mode === 'correlation' ? (
             <div style={{ marginBottom:12 }}>
               <Field label="Correlation coefficient r">
@@ -587,7 +686,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
                 />
               </Field>
               <p style={{ margin:'7px 0 0', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>
-                Calculate r from the x- and y-data using statistical technology. The lab intentionally does not display r in this mode.
+                Calculate r from the x- and y-data using statistical technology.
               </p>
             </div>
           ) : (
@@ -606,16 +705,9 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
               </select>
             </Field>
           ) : null}
-          {teachingNotes ? (
-            <div style={{ marginTop:14, padding:12, borderRadius:10, background:'var(--mm-warning-bg)', color:'var(--mm-warning-text)', fontSize:'calc(13 * var(--mm-px))' }}>
-              {mode === 'correlation'
-                ? 'Interpret r by its sign (direction) and magnitude (strength).'
-                : 'A large |r| describes strength of linear association. It does not, by itself, prove causation.'}
-            </div>
-          ) : null}
         </Panel> : null}
 
-        {showResidualPanel ? <Panel title={`${panelNumbers.residual} · Residual evidence`}>
+        {showResidualPanel && inView('residual') ? <Panel title={panelTitle('residual', 'Residual evidence')} headingProps={stepHeading}>
           {studentModelReady ? (
             <div>
               <ResidualPlot rows={studentResiduals} xMin={xMin} xMax={xMax} xAxisTitle={axisLabels?.x} />
@@ -632,15 +724,16 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
                   <tbody>{studentResiduals.map((row, index)=><tr key={`${row.x}-${index}`}><td style={{padding:6,textAlign:'center'}}>{row.x}</td><td style={{textAlign:'center'}}>{row.y}</td><td style={{textAlign:'center'}}>{round(row.predicted,2)}</td><td style={{textAlign:'center'}}>{round(row.residual,2)}</td></tr>)}</tbody>
                 </table>
               </div>
-              {teachingNotes ? <p style={{ color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))', marginBottom:0 }}>A good residual plot should look randomly scattered around 0 rather than forming a clear curve or pattern.</p> : null}
             </div>
           ) : (
             <p style={{margin:0,color:'var(--mm-text-muted)'}}>Enter the complete fitted function first. Residual evidence will appear after your model can be evaluated.</p>
           )}
         </Panel> : null}
 
-        {showModelComparePanel ? <Panel title={`${panelNumbers.compare} · Compare model families`}>
-          <div style={{ display:'grid', gap:8 }}>
+        {showModelComparePanel && inView('compare') ? <Panel title={panelTitle('compare', 'Compare model families')} headingProps={stepHeading}>
+          {plotForStep}
+          <p style={{ margin:'0 0 10px', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>Select the best model.</p>
+          <div role="radiogroup" aria-label="Select the best model" style={{ display:'grid', gap:8 }}>
             {candidateModels.map((entry) => (
               <label key={entry.id} style={{ display:'grid', gridTemplateColumns:'auto 1fr', gap:10, alignItems:'center', padding:10, border:'1px solid var(--mm-tint-border)', borderRadius:10, background:modelChoice===entry.id?'var(--mm-primary-subtle)':'var(--mm-surface)' }}>
                 <input type="radio" name="modelChoice" checked={modelChoice===entry.id} onChange={()=>setModelChoice(entry.id)} />
@@ -648,19 +741,23 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
               </label>
             ))}
           </div>
-          {teachingNotes ? <p style={{ color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>Pick the model with the smaller residual error <em>and</em> a shape that makes sense for what the data describes. A model that fits these points slightly better but predicts something impossible is the wrong choice.</p> : null}
         </Panel> : null}
 
-        {showPredictionPanel ? <Panel title={`${panelNumbers.prediction} · ${asksPredictionType ? 'Prediction and reasonableness' : 'Prediction'}`}>
+        {showPredictionPanel && inView('prediction') ? <Panel title={panelTitle('prediction', asksPredictionType ? 'Prediction and reasonableness' : 'Prediction')} headingProps={stepHeading}>
+          {plotForStep}
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
             <Field label="Predict at x ="><input type="number" value={predictionX} readOnly={fixedPredictionTarget} aria-readonly={fixedPredictionTarget} onChange={(e)=>{if (!fixedPredictionTarget) setPredictionX(e.target.value);}} style={{...inputStyle, background:fixedPredictionTarget?'var(--mm-surface-control)':'var(--mm-surface)'}}/></Field>
             <Field label="Predicted y"><input type="number" step="0.1" value={predictionY} onChange={(e)=>setPredictionY(e.target.value)} style={inputStyle}/></Field>
           </div>
           {asksPredictionType ? <Field label="This prediction is..."><select value={predictionType} onChange={(e)=>setPredictionType(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="interpolation">Interpolation</option><option value="extrapolation">Extrapolation</option></select></Field> : null}
-          {asksPredictionType && teachingNotes ? <div style={{ marginTop:12, padding:11, borderRadius:10, background:'var(--mm-surface-tint)', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>
-            Interpolation predicts inside the observed x-range. Extrapolation goes beyond the data and should be treated more cautiously.
-          </div> : null}
         </Panel> : null}
+
+        {stepped ? (
+          <div data-dml-step-nav="" style={{ display:'flex', justifyContent:'space-between', gap:10 }}>
+            {stepAt > 0 ? <button type="button" onClick={() => goToStep(stepAt - 1)} style={stepButtonStyle}><span aria-hidden="true">‹ </span>Back</button> : <span />}
+            {stepAt < phoneSteps.length - 1 ? <button type="button" onClick={() => goToStep(stepAt + 1)} style={stepButtonStyle}>Next<span aria-hidden="true"> ›</span></button> : null}
+          </div>
+        ) : null}
 
         <Panel title="Submit model reasoning">
           <p style={{ marginTop:0, color:'var(--mm-text-muted)' }}>Each part of your reasoning is graded separately, so getting some of it right still earns credit.</p>
@@ -670,7 +767,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
               {completeness.pending.length ? `Still to do: ${completeness.pending.join(', ')}.` : 'Work the lab first: its starting values are not your answer yet.'}
             </p>
           ) : null}
-          <HintPanel hints={HINTS[mode] || HINTS.full} onHintUsed={() => onAction?.('HINT_USED')} />
+          <HintPanel hints={hintRungs} onHintUsed={() => onAction?.('HINT_USED')} />
           {feedback ? (
             <div style={{ marginTop:14 }}>
               {(() => {

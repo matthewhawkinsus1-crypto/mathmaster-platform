@@ -65,7 +65,10 @@ test('Universal Work View reuses assignment Undo, Scratchpad, Help, and final Su
   // opens over Work View (2026-12-02).
   const help = region(question, '    help: helpControlAvailable', '} : null,', 'the Work View help action');
   assert.match(help, /content: hintPanel,/);
-  assert.match(question, /\.\.\.\(notesAvailable \? \[\{ id: 'notes', [^\]]*onAction: openNotes[^\]]*\}\] : \[\]\),/, 'Notes is on the Work View rail');
+  // The lesson's notes, that is: a tool's steps alone are already in this rail's Help, and a
+  // second button for them pushed Start over off a short landscape phone.
+  assert.match(question, /\.\.\.\(lessonNotesAvailable \? \[\{ id: 'notes', [^\]]*onAction: openNotes[^\]]*\}\] : \[\]\),/, 'Notes is on the Work View rail');
+  assert.doesNotMatch(question, /\.\.\.\(notesAvailable \? \[\{ id: 'notes'/, 'not for a tool\'s steps alone');
   assert.match(question, /submit:\s*!locked && shouldShowSubmit/);
   assert.match(question, /onClick:\s*handleSubmit/);
   assert.match(question, /disabled:\s*submitDisabled/);

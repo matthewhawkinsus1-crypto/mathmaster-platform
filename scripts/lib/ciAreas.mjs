@@ -291,6 +291,7 @@ export const CI_AREAS = {
     'tests/browser/toolFocusAndUndo*',
     'tests/browser/composedOutcomePolicy*',
     'tests/browser/toolPolicyGates*',
+    'tests/browser/representationBridgePhoneStages*',
     'tests/browser/hintsThatFit*',
     'tests/browser/workViewHelpReach*',
     'tests/browser/relationPlotGrading*',

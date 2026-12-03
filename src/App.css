@@ -3003,3 +3003,44 @@
     min-height: 44px;
   }
 }
+
+/* HOW THE TOOL IS WORKED IS IN THE NOTES (owner decision 2026-12-03).
+   Every tool stood a "How to do this (3 steps)" fold between the task and the
+   work, and students met it, the tool's title bar and the task card before any
+   mathematics. Where the question shows the tool's directions in its Notes
+   pop-up (QuestionEngine sets data-directions-in-notes once the tool has
+   handed them up), the page draws neither fold: not the task card's, not the
+   header's "About this tool". A task card left with nothing in it goes too.
+   Work View's Help drawer still holds them, as before. */
+[data-directions-in-notes="true"] .mathmaster-tool-task-card > .mathmaster-quiet-disclosure,
+[data-directions-in-notes="true"] .mathmaster-tool-shell-about {
+  display: none !important;
+}
+[data-directions-in-notes="true"] .mathmaster-tool-task-card:not(:has(.mathmaster-tool-task-prompt)) {
+  display: none !important;
+}
+
+/* AND ON A PHONE THE TOOL'S TITLE BAR IS NOT DRAWN (same decision). The bar
+   was kept 58px tall to share a row with the "Open Work View" button, which a
+   phone held upright no longer has; the task above the tool already says what
+   to do. The title stays a heading for a screen reader, drawn in no space.
+   Wider screens keep the bar: the Work View button sits in its row. */
+@media (max-width: 600px) {
+  /* The class is written three times to outrank the phone layout's own padding for this bar (MathToolMobileLayout.css). */
+  .mathmaster-question-engine .mathmaster-work-view-host[data-open="false"] .mathmaster-tool-shell-header.mathmaster-tool-shell-header.mathmaster-tool-shell-header {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+  .mathmaster-question-engine .mathmaster-work-view-host[data-open="false"] .mathmaster-tool-shell-header .mathmaster-tool-shell-about {
+    display: none !important;
+  }
+}

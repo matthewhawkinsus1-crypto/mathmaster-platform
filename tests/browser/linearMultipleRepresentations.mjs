@@ -48,7 +48,16 @@
 //                  submission the attempt and its result stay.
 //   undo-phone     PQ-009 at 390×844 by touch: four edits on three cards, four Undos
 //                  from the portrait bar, each revealed and announced — two in a
-//                  row on one card both heard; no sideways scroll.
+//                  row on one card both heard; no sideways scroll. Each Undo
+//                  draws the section it changed.
+//   phone-sections PR2 at 390×844 by touch: ONE SECTION AT A TIME. First open is
+//                  the meanings alone under seven open steps; the steps are taken
+//                  out of order, Back and Next walk them, the heading takes focus;
+//                  Submit and the counts sit under every section; Tab reaches every
+//                  step and Submit; the whole board is built and submitted correct;
+//                  turned sideways, every section is drawn again with its work.
+//   phone-sections-dol   The DOL on a phone: steps say "filled in", never a verdict.
+//   phone-sections-text  CW1 on a phone at 200% text, and in forced colours.
 //
 // Exit code 1 on any finding. Screenshots: tests/browser/artifacts/linearMultipleRepresentations/.
 
@@ -90,6 +99,14 @@ const open = async (page, id, run, { gallery = false, family = false } = {}) => 
   await settle(page, 1200);
 };
 const card = (scope, cardId) => scope.locator(`[data-lmr-card="${cardId}"]`).first();
+// A phone draws one section of the board at a time (lmrBoardSections.js): the
+// student taps its numbered step. 'context', 'equationForms', 'table',
+// 'features', 'graph1', 'graph2', 'graph3'.
+const showSection = async (page, sectionId) => {
+  await page.locator(`[data-bridge-step="${sectionId}"]`).tap();
+  await settle(page, 250);
+};
+const shownSection = (page) => page.locator('[data-lmr-section]').getAttribute('data-lmr-section');
 const checkButton = (scope, cardId) => card(scope, cardId).locator('button[data-card-check="true"]').first();
 
 // Every math element on the page is typeset lazily when it scrolls into view.
@@ -706,6 +723,9 @@ journeys['phone-scenario'] = async (browser) => {
   check(/candle is 18 inches tall/.test(story), `the candle story reads as prose on a phone ("${story.slice(0, 60)}…")`);
   const layout = await overflow(page);
   check(layout.offenders.length === 0 && layout.scrollers.length === 0, `no horizontal overflow on a phone (${JSON.stringify(layout)})`);
+  // One section at a time: a story opens on its meanings, and nothing else of
+  // the board is drawn until its step is tapped.
+  check(await shownSection(page) === 'context' && await page.locator('[data-lmr-card]').count() === 1, `a phone opens on the meanings alone (${await shownSection(page)}, ${await page.locator('[data-lmr-card]').count()} card(s))`);
   // Context by choice banks.
   const selects = page.locator('[data-lmr-card="context"] select');
   check(await selects.count() === 6, `six meaning questions (${await selects.count()})`);
@@ -735,6 +755,7 @@ journeys['phone-scenario'] = async (browser) => {
   check(((await page.locator('[data-lmr-card="context"]').innerText()).match(/✓ Correct/g) || []).length === 6, 'all six meanings accepted');
   check(await reason.count() === 0 && !(await selects.nth(2).getAttribute('aria-describedby')), 'a right meaning has no reason under it');
   // Slope via the on-screen keypad (the phone keyboard is suppressed).
+  await showSection(page, 'features');
   const slopeField = mathField(page, 'slope');
   await slopeField.scrollIntoViewIfNeeded();
   await slopeField.tap();
@@ -754,6 +775,7 @@ journeys['phone-scenario'] = async (browser) => {
   check(await hasCorrectBadge(page, 'slope'), 'slope −2 accepted on a phone');
   await shot(page, 'phone-pr2-02-keypad');
   // Enlarge Graph 2 on the phone and plot by touch.
+  await showSection(page, 'graph2');
   await card(page, 'graphSlopeIntercept').getByRole('button', { name: /^Enlarge/ }).tap();
   const dialog = page.locator('[role="dialog"][data-lmr-dialog="graph2"]');
   await dialog.waitFor();
@@ -1274,10 +1296,13 @@ journeys['undo-phone'] = async (browser) => {
   await page.locator('[data-lmr-card="context"] select').nth(2).selectOption('The candle gets 2 inches shorter every hour.');
   await settle(page, 250);
   states.push(await boardMath(page, id));
+  // Each card is in its own section on a phone; the student taps its step.
+  await showSection(page, 'graph2');
   await plot(page, page, 'graph2', [0, 18], { touch: true });
   states.push(await boardMath(page, id));
   // Two cells of one row: two edits on one card, so two Undos in a row say the
   // same sentence — and both must be heard.
+  await showSection(page, 'table');
   for (const field of ['x', 'y']) {
     const input = card(page, 'table').locator(`input[aria-label="Row 2 ${field}"]`);
     await input.scrollIntoViewIfNeeded();
@@ -1296,7 +1321,11 @@ journeys['undo-phone'] = async (browser) => {
     const result = await pressUndo(page, platformUndo(page), { touch: true });
     check((await boardMath(page, id)) === states[3 - step], `phone Undo ${step + 1} takes back exactly the ${label} edit`);
     check(samePoints(result.marked, [cardId]), `phone Undo ${step + 1} marks ${cardId} (${JSON.stringify(result.marked)})`);
+    // …which on a phone means drawing the section the change is in: the last
+    // two Undos change a graph and a meaning while the table is on screen.
     check(await uncovered(fieldOnBoard(page, field)), `phone Undo ${step + 1} brings ${label} into view, uncovered`);
+    check(await shownSection(page) === ['table', 'table', 'graph2', 'context'][step], `phone Undo ${step + 1} draws the section it changed (${await shownSection(page)})`);
+    check(result.focusOnUndo, `phone Undo ${step + 1} leaves focus on Undo`);
     check(result.announced.length === 1 && result.announced[0].text === `Undid your last change to ${label}.`, `phone Undo ${step + 1} is announced once (${JSON.stringify(result.announced)})`);
     if (step === 2) await shot(page, 'undo-phone-graph2');
   }
@@ -1304,6 +1333,238 @@ journeys['undo-phone'] = async (browser) => {
   const layout = await overflow(page);
   check(layout.offenders.length === 0 && layout.scrollers.length === 0, `no horizontal overflow after Undo on a phone (${JSON.stringify(layout)})`);
   await context.close();
+};
+
+// ONE SECTION AT A TIME ON A PHONE (lmrBoardSections.js).
+// What a student has in front of them: the tool's height, its visible buttons,
+// any of them under 44px, its words, and how far anything runs past the edge.
+const measureBoard = (page) => page.evaluate(() => {
+  const root = document.querySelector('.mathmaster-tool-shell');
+  const visible = (element) => { const box = element.getBoundingClientRect(); return box.width > 1 && box.height > 1; };
+  const buttons = [...root.querySelectorAll('button')].filter(visible);
+  const workspace = document.querySelector('.math-tool-workspace');
+  return {
+    height: Math.round(root.getBoundingClientRect().height),
+    buttons: buttons.length,
+    words: (root.innerText.match(/\S+/g) || []).length,
+    small: buttons
+      .filter((button) => { const box = button.getBoundingClientRect(); return box.height < 43.5 || box.width < 43.5; })
+      .map((button) => `${(button.getAttribute('aria-label') || button.innerText).slice(0, 30)} ${Math.round(button.getBoundingClientRect().width)}x${Math.round(button.getBoundingClientRect().height)}`),
+    sideways: Math.max(document.documentElement.scrollWidth - window.innerWidth, workspace ? workspace.scrollWidth - workspace.clientWidth : 0),
+  };
+});
+const stepLabels = (page) => page.locator('[data-bridge-step]').evaluateAll((steps) => steps.map((step) => `${step.getAttribute('aria-label')}${step.disabled ? ' [disabled]' : ''}`));
+const focusIsSectionHeading = (page) => page.evaluate(() => {
+  const element = document.activeElement;
+  const box = element?.getBoundingClientRect();
+  return Boolean(element?.hasAttribute('data-lmr-section-heading')) && box.top >= 0 && box.bottom <= window.innerHeight;
+});
+const PHONE_CONTEXT = { viewport: PHONE, hasTouch: true, isMobile: true, deviceScaleFactor: 2, reducedMotion: 'reduce' };
+
+journeys['phone-sections'] = async (browser) => {
+  const id = 'lmr-pr-2';
+  const board = BOARDS[id];
+  const context = await browser.newContext(PHONE_CONTEXT);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await open(page, id, `phone-sections-${Date.now()}`);
+
+  // FIRST OPEN. 5,255px, 39 buttons and 595 words before; 1,287px, 10 and 275
+  // when this was written.
+  const first = await measureBoard(page);
+  note(`first open on a phone: ${JSON.stringify(first)}`);
+  check(first.height < 1700, `first open: under two screens tall and a bit (${first.height}px)`);
+  check(first.buttons <= 14, `first open: 14 buttons or fewer (${first.buttons})`);
+  check(first.small.length === 0, `first open: every button is 44px or more (${first.small.join('; ')})`);
+  check(first.sideways <= 0, `first open: nothing wider than the phone (${first.sideways}px)`);
+  const labels = await stepLabels(page);
+  check(labels.join(' | ') === 'Step 1: Meanings, current step | Step 2: Equations | Step 3: Table | Step 4: Key features | Step 5: Graph 1 | Step 6: Graph 2 | Step 7: Graph 3', `first open: seven named steps, every one open (${labels.join(' | ')})`);
+  check(await page.locator('[data-bridge-step][aria-current="step"]').count() === 1, 'first open: one step is the current one');
+  check(await page.locator('[data-lmr-section]').count() === 1 && await shownSection(page) === 'context', 'first open: one section is drawn, the meanings');
+  check(await page.locator('.mm-lmr-board math-field, .mm-lmr-board svg[role="application"], .mm-lmr-board table input').count() === 0, 'first open: no field, table or plane of another section');
+  check(await page.getByRole('button', { name: /^(Collapse|Expand) / }).count() === 0, 'first open: no folds, with one section drawn');
+  check(/Work in any order\./.test(await page.locator('[data-lmr-layout="phone"]').innerText()), 'first open: "Work in any order." stands over the steps');
+  await shot(page, 'phone-sections-01-first-open', page.locator('.mathmaster-tool-shell').first());
+
+  // ANY ORDER: the sixth step first. Its heading takes focus and is on screen.
+  await showSection(page, 'graph2');
+  check(await shownSection(page) === 'graph2' && await page.locator('[data-lmr-card]').count() === 1, 'any order: step 6 first draws Graph 2 alone');
+  check(await focusIsSectionHeading(page), 'any order: focus is on the new section\'s heading, on screen');
+  check(await page.locator('[data-lmr-section-heading]').evaluate((heading) => heading.tabIndex === -1 && /^H\d$/.test(heading.tagName)), 'the heading is a heading and not a Tab stop');
+  check(/arrow keys, then Enter/.test(await card(page, 'graphSlopeIntercept').innerText()), 'the graph in hand says how to plot from the keyboard');
+  for (const point of board.graphs.graph2) await plot(page, page, 'graph2', point, { touch: true });
+  await checkButton(page, 'graphSlopeIntercept').tap();
+  await settle(page);
+  check((await stepLabels(page))[5] === 'Step 6: Graph 2, correct, current step', `a checked section's step says so in words (${(await stepLabels(page))[5]})`);
+  const graphed = await measureBoard(page);
+  check(graphed.small.length === 0 && graphed.sideways <= 0, `a graph section: every button 44px or more, nothing wider than the phone (${graphed.small.join('; ')} ${graphed.sideways}px)`);
+  await shot(page, 'phone-sections-02-graph2', page.locator('.mathmaster-tool-shell').first());
+
+  // BACK AND NEXT walk the sections, and say where they go.
+  const back = page.locator('[data-lmr-section-back]');
+  const next = page.locator('[data-lmr-section-next]');
+  check((await back.innerText()).includes('Back: Graph 1') && (await next.innerText()).includes('Next: Graph 3'), `Back and Next name their sections ("${await back.innerText()}" / "${await next.innerText()}")`);
+  await back.tap();
+  await settle(page, 250);
+  check(await shownSection(page) === 'graph1' && await focusIsSectionHeading(page), 'Back: Graph 1, focus on its heading');
+  await next.tap();
+  await settle(page, 250);
+  await next.tap();
+  await settle(page, 250);
+  check(await shownSection(page) === 'graph3' && await focusIsSectionHeading(page), 'Next twice: Graph 3, focus on its heading');
+  check(await next.count() === 0 && await back.count() === 1, 'the last section has Back and no Next');
+  check(samePoints((await work(page, id)).graph2Points, board.graphs.graph2), 'leaving a section keeps its work');
+
+  // THE WHOLE BOARD, a section at a time. Submit and the counts are under each.
+  const underEverySection = [];
+  const seeSection = async (sectionId) => {
+    await showSection(page, sectionId);
+    const submit = page.locator('[data-lmr-submit]');
+    underEverySection.push(await submit.locator('[aria-label="Your progress"]').count() === 1
+      && await submit.locator('button[data-work-view-check]').count() === 1
+      && await page.locator('[data-lmr-section]').evaluate((section) => Boolean(section.compareDocumentPosition(document.querySelector('[data-lmr-submit]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  };
+  for (const key of ['graph3', 'graph1']) {
+    await seeSection(key);
+    for (const point of board.graphs[key]) await plot(page, page, key, point, { touch: true });
+    await checkButton(page, GRAPH_CARD[key]).tap();
+    await settle(page);
+  }
+  check(await page.locator('[data-lmr-comparison]').count() === 1, 'three graphs correct: the comparison is under the graph in hand');
+  const mathIn = async (cards) => {
+    for (const cardId of cards) {
+      const values = Array.isArray(board.math[cardId]) ? board.math[cardId] : [board.math[cardId]];
+      for (const [index, text] of values.entries()) await typeMath(page, mathField(page, cardId, index), text);
+      await checkButton(page, cardId).tap();
+      await settle(page);
+    }
+  };
+  await seeSection('features');
+  await mathIn(['slope', 'xIntercept', 'yIntercept', 'twoPoints']);
+  await seeSection('table');
+  for (const [index, [x, y]] of board.table.entries()) {
+    await card(page, 'table').locator(`input[aria-label="Row ${index + 1} x"]`).fill(x);
+    await card(page, 'table').locator(`input[aria-label="Row ${index + 1} y"]`).fill(y);
+  }
+  await checkButton(page, 'table').tap();
+  await settle(page);
+  await seeSection('equationForms');
+  await mathIn(['standardForm', 'slopeIntercept', 'pointSlope']);
+  const equations = await measureBoard(page);
+  check(equations.small.length === 0 && equations.sideways <= 0, `the equations, filled in: every button 44px or more, nothing wider than the phone (${equations.small.join('; ')} ${equations.sideways}px)`);
+  await seeSection('context');
+  const selects = page.locator('[data-lmr-card="context"] select');
+  for (const [index, answer] of board.context.entries()) await selects.nth(index).selectOption(answer);
+  await page.locator('[data-lmr-card="context"] button[data-card-check="true"]').tap();
+  await settle(page);
+  check(underEverySection.length === 6 && underEverySection.every(Boolean), `Submit and the counts are under every section (${underEverySection.join(',')})`);
+  const done = await stepLabels(page);
+  check(done.every((label) => /, correct/.test(label) && !/disabled|locked/.test(label)), `every step says correct (${done.join(' | ')})`);
+  const strip = await page.locator('[aria-label="Your progress"]').innerText();
+  check(/Checked correct: 17 of 17/.test(strip.replace(/\n/g, ' ')), `the counts under the section: 17 of 17 ("${strip.replace(/\n/g, ' ')}")`);
+  await shot(page, 'phone-sections-03-all-correct', page.locator('.mathmaster-tool-shell').first());
+
+  // KEYBOARD ONLY, from the board's first step: Tab reaches every step, the
+  // section's controls, and Submit, and never stops moving.
+  await page.locator('[data-bridge-step]').first().focus();
+  const stops = [await page.evaluate(() => `BUTTON:${document.activeElement.getAttribute('aria-label')}`)];
+  let trapped = false;
+  for (let i = 0; i < 60; i += 1) {
+    await page.keyboard.press('Tab');
+    const stop = await page.evaluate(() => { const element = document.activeElement; return element ? `${element.tagName}:${(element.getAttribute('aria-label') || element.innerText || '').replace(/\s+/g, ' ').slice(0, 40)}${element.hasAttribute('data-work-view-check') ? ' [submit]' : ''}` : 'none'; });
+    if (stop === stops[stops.length - 1] && stop === stops[stops.length - 2]) { trapped = true; break; }
+    stops.push(stop);
+    if (stop.endsWith('[submit]')) break;
+  }
+  check(!trapped && [1, 2, 3, 4, 5, 6, 7].every((number) => stops.some((stop) => stop.startsWith(`BUTTON:Step ${number}:`))) && stops[stops.length - 1].endsWith('[submit]'), `keyboard: Tab reaches every step and then Submit, with no trap (${stops.join(' > ')})`);
+  check(stops.filter((stop) => stop.startsWith('SELECT:')).length === 6 && stops.some((stop) => /Next: Equations/.test(stop)), 'keyboard: and the section\'s own controls and Next on the way');
+  check(!stops.some((stop) => /^H\d:/.test(stop)), 'keyboard: the section heading is not a Tab stop');
+  // A step is a button: Enter on it draws its section.
+  await page.locator('[data-bridge-step="table"]').focus();
+  await page.keyboard.press('Enter');
+  await settle(page, 250);
+  check(await shownSection(page) === 'table' && await focusIsSectionHeading(page), 'keyboard: Enter on a step draws its section and moves focus to its heading');
+
+  // SUBMIT: graded correct, with the response a wide screen sends.
+  await page.locator('[data-lmr-submit] button[data-work-view-check]').tap();
+  await settle(page, 1500);
+  const recorded = (await grades(page)).filter((grade) => grade.questionId === id);
+  check(recorded.length === 1 && recorded[0].isCorrect === true, `Submit on a phone: graded correct (${JSON.stringify(recorded.map((grade) => [grade.isCorrect, grade.partialCreditPercent]))})`);
+  const saved = await work(page, id);
+  check(!Object.keys(saved).some((key) => /section/i.test(key)), `which section is drawn is not in the saved work (${Object.keys(saved).join(', ')})`);
+
+  // SIDEWAYS: at 844 wide every section is drawn again, work in its boxes.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await settle(page, 500);
+  check(await page.locator('[data-lmr-layout="phone"]').count() === 0 && await page.locator('[data-bridge-steps]').count() === 0, 'sideways: no steps');
+  check(await page.locator('[data-lmr-card]').count() === 12, `sideways: every card is drawn again (${await page.locator('[data-lmr-card]').count()})`);
+  check(await card(page, 'table').locator('input[aria-label="Row 2 y"]').inputValue() === '12', 'sideways: the work is still in its boxes');
+  check(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
+  await context.close();
+};
+
+// Outcomes withheld: a step says "filled in" and never a verdict.
+journeys['phone-sections-dol'] = async (browser) => {
+  const id = 'lmr-dol-1';
+  const context = await browser.newContext(PHONE_CONTEXT);
+  const page = await context.newPage();
+  await open(page, id, `phone-sections-dol-${Date.now()}`);
+  const labels = await stepLabels(page);
+  check(labels.join(' | ') === 'Step 1: Meanings, current step | Step 2: Equations | Step 3: Key features | Step 4: Graph', `the DOL's own sections, its one graph named "Graph" (${labels.join(' | ')})`);
+  await showSection(page, 'equationForms');
+  check(await page.locator('button[data-card-check="true"]').count() === 0, 'a DOL has no Check buttons on a phone either');
+  await typeMath(page, mathField(page, 'slopeIntercept'), 'y=5x');
+  check((await stepLabels(page))[1] === 'Step 2: Equations, 1 of 2 filled in, current step', `a wrong equation counts as filled in, and no more (${(await stepLabels(page))[1]})`);
+  await typeMath(page, mathField(page, 'standardForm'), '3x+y=24');
+  check((await stepLabels(page))[1] === 'Step 2: Equations, filled in, current step', `a filled section says "filled in" (${(await stepLabels(page))[1]})`);
+  check(await shownSection(page) === 'equationForms', 'filling a section in does not move the student on');
+  const text = await page.locator('.mathmaster-tool-shell').first().innerText();
+  check(!/correct|Take another look|✓/i.test(text) && !(await stepLabels(page)).some((label) => /correct/.test(label)), `nothing on the phone board names a verdict (${(text.match(/.{0,30}(correct|Take another look|✓).{0,30}/i) || [''])[0]})`);
+  const strip = await page.locator('[data-lmr-submit] [aria-label="Your progress"]').innerText();
+  check(/Filled in: 2 of 9/.test(strip.replace(/\n/g, ' ')), `the counts with Submit count filled-in work ("${strip.replace(/\n/g, ' ')}")`);
+  // An incomplete board still asks first, under the section in hand.
+  await page.locator('[data-lmr-submit] button[data-work-view-check]').tap();
+  await settle(page);
+  check(/still empty/.test(await page.locator('[data-lmr-submit] [role="alert"]').innerText().catch(() => '')) && (await grades(page)).length === 0, 'an incomplete DOL asks before submitting, on a phone too');
+  const asked = await measureBoard(page);
+  check(asked.small.length === 0 && asked.sideways <= 0, `the question it asks: buttons 44px or more, nothing wider than the phone (${asked.small.join('; ')} ${asked.sideways}px)`);
+  await context.close();
+};
+
+// 200% text, and forced colours.
+journeys['phone-sections-text'] = async (browser) => {
+  const id = 'lmr-cw-1';
+  {
+    const context = await browser.newContext(PHONE_CONTEXT);
+    const page = await context.newPage();
+    // What the browser's text-size setting changes (studentShellLargeText.mjs).
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+    await open(page, id, `phone-sections-text-${Date.now()}`);
+    check(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)) === 32, '200% text: the page is at 200%');
+    for (const sectionId of ['equationForms', 'table', 'features', 'graph1', 'graph3']) {
+      if (sectionId !== 'equationForms') await showSection(page, sectionId);
+      const large = await measureBoard(page);
+      const layout = await overflow(page);
+      check(large.sideways <= 0 && layout.offenders.length === 0 && layout.scrollers.length === 0, `200% text, ${sectionId}: nothing is wider than the phone (${large.sideways}px ${JSON.stringify(layout)})`);
+      check(large.small.length === 0, `200% text, ${sectionId}: every button 44px or more (${large.small.join('; ')})`);
+    }
+    check(await page.locator('[data-bridge-step]').count() === 6, '200% text: six steps');
+    await shot(page, 'phone-sections-200-percent', page.locator('.mathmaster-tool-shell').first());
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ ...PHONE_CONTEXT, forcedColors: 'active' });
+    const page = await context.newPage();
+    await open(page, id, `phone-sections-forced-${Date.now()}`);
+    await showSection(page, 'table');
+    // Told apart without colour: the current step's border is heavier.
+    const borders = await page.locator('[data-bridge-step]').evaluateAll((steps) => steps.map((step) => [step.getAttribute('aria-current') || '', getComputedStyle(step).borderTopWidth]));
+    check(borders.filter(([current]) => current === 'step').length === 1 && borders.every(([current, width]) => (current === 'step' ? width === '3px' : width === '1px')), `forced colours: the current step has the heavier border (${JSON.stringify(borders)})`);
+    await shot(page, 'phone-sections-forced-colours', page.locator('.mathmaster-tool-shell').first());
+    await context.close();
+  }
 };
 
 // --------------------------------------------------------------------- run
