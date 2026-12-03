@@ -459,7 +459,7 @@ for (const device of certificationDevices) {
                   return r.left < -1
                     || r.right > innerWidth + 1
                     || (fixedChrome && (r.top < -1 || r.bottom > innerHeight + 1));
-                }).length,
+                }).map((element) => `${(element.getAttribute('aria-label') || element.textContent || element.tagName).trim().slice(0, 40)} @${Math.round(element.getBoundingClientRect().left)},${Math.round(element.getBoundingClientRect().top)} ${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`),
                 undoCount: [...node.querySelectorAll('.mathmaster-universal-undo')]
                   .filter((element) => element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0).length,
               };
@@ -467,7 +467,7 @@ for (const device of certificationDevices) {
 
             if (!measurement.viewportCover) problems.push('Work View does not cover the usable viewport');
             if (measurement.overflow > 4) problems.push(`${measurement.overflow}px horizontal page overflow`);
-            if (measurement.clipped) problems.push(`${measurement.clipped} controls are clipped`);
+            if (measurement.clipped.length) problems.push(`${measurement.clipped.length} controls are clipped: ${measurement.clipped.join('; ')}`);
             if (certification.requiredBehaviors.includes('singleOwnedUndo') && measurement.undoCount !== 1) {
               problems.push(`expected one Universal Undo, found ${measurement.undoCount}`);
             }
@@ -605,7 +605,20 @@ for (const device of certificationDevices) {
                 await page.waitForTimeout(180);
                 const afterResize = await mathStateSnapshot(toolRoot);
                 if (JSON.stringify(beforeResize) !== JSON.stringify(afterResize)) {
-                  problems.push(`resize/orientation changed mathematical state after ${edit.description}`);
+                  // A tool that shows one step at a time at phone width draws
+                  // fewer fields when turned upright. That is not lost work:
+                  // nothing drawn may differ from before, and turning back
+                  // must show every field as it was.
+                  const drawnChanged = Object.entries(afterResize).some(([key, values]) => Array.isArray(values)
+                    && values.some((value) => !(beforeResize[key] || []).includes(value)));
+                  await page.setViewportSize({ width: device.viewportWidth, height: device.viewportHeight });
+                  await page.waitForTimeout(180);
+                  const turnedBack = await mathStateSnapshot(toolRoot);
+                  await page.setViewportSize({ width: device.viewportHeight, height: device.viewportWidth });
+                  await page.waitForTimeout(180);
+                  if (drawnChanged || JSON.stringify(beforeResize) !== JSON.stringify(turnedBack)) {
+                    problems.push(`resize/orientation changed mathematical state after ${edit.description}`);
+                  }
                 }
                 const resizedShell = toolRoot.locator('.mathmaster-work-view-host[data-open="true"]').first();
                 if (!(await visible(resizedShell))) {

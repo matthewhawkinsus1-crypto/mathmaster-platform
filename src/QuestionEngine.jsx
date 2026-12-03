@@ -3816,7 +3816,9 @@ function QuestionEngineBody({
           { ...workspaceActions.scratchpad, onAction:workspaceActions.scratchpad.onClick },
           ...(workspaceActions.calculator ? [{ ...workspaceActions.calculator, onAction:workspaceActions.calculator.onClick }] : []),
           // The Notes pop-up opens over Work View too, so an enlarged tool keeps the lesson's cards.
-          ...(notesAvailable ? [{ id: 'notes', label: `📓 ${NOTES_BUTTON_LABEL}`, onAction: openNotes, disabled: false, title: NOTES_BUTTON_TITLE }] : []),
+          // Not for a tool's steps alone: Work View's Help already holds those, and a short
+          // landscape phone has no room in this rail for a second way to the same thing.
+          ...(lessonNotesAvailable ? [{ id: 'notes', label: `📓 ${NOTES_BUTTON_LABEL}`, onAction: openNotes, disabled: false, title: NOTES_BUTTON_TITLE }] : []),
         ],
       }}>
       <EnlargeableFigure
