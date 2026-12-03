@@ -579,7 +579,12 @@ test('AX32: the lines only a later screen draws are there, and each names both r
   });
   // After one row is picked, in both table tools.
   bothRoutes(await lines('src/tools/linearTableWorkbench', /selected\. Select a second row to form an interval/));
-  bothRoutes(await lines('src/tools/representationBridge/RepresentationBridge.jsx', /selected\. Select a second row to form an interval/));
+  // The Representation Bridge's line after one row was shortened for a phone
+  // ("Row 1 selected. Pick a second row."): it names no pointer, so it has no
+  // key to name either. What it must never be is pointer-only. (How a row is
+  // picked by keyboard stays in the task card's control step, on every activity.)
+  const bridgeSecondRow = await lines('src/tools/representationBridge/RepresentationBridge.jsx', /selected\. Pick a second row\./);
+  assert.deepEqual(pointerOnly(bridgeSecondRow), [], 'the bridge\'s second-row line names a key if it names a pointer');
   // After Check with nothing graphed.
   bothRoutes(await lines('src/tools/intervalNumberLine', /^Nothing is graphed yet\./));
   // The enlarged graph of the multiple representations board.
