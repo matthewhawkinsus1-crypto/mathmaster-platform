@@ -289,6 +289,7 @@ test('a make-up whose creation answer was lost is found by its "MU: " name as Ma
   assert.equal(seen.flatMap((response) => response.exceptions).length, 0);
   assert.equal(book.cell(made.id, ADA), 90, 'and its grades went in');
   assert.equal(server.store.ledger[`${MAKEUP}@${SECTION}`].created, true, 'known as made by MathMaster');
+  assert.equal(server.store.ledger[`${MAKEUP}@${SECTION}`].columnName, 'MU: Systems Make-Up', 'with the name it was made with');
   // Closed, and later counted again: still its own assignment, under the name it was made with.
   server.store.lessons = [lesson('systems__makeup', 'Systems Make-Up', [95, 80])];
   seen = await lossy();

@@ -694,6 +694,12 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
       }
     });
   }
+  // The name a make-up was made with is kept with it (`columnName`), so its
+  // "MU: " name is known as MathMaster's own even when the answer to its
+  // creation was lost, and after the lesson is counted again.
+  if (column && next.created === true && !next.columnName && target?.route === TEAMS_ROUTE_ZERO && sameName(column.name, teamsMakeupAssignmentName(target.name))) {
+    next.columnName = text(column.name);
+  }
   if (column && next.created && target?.route === TEAMS_ROUTE_ZERO && Number(column.weight) === 0) {
     // A make-up at #Count 0, whatever it was before. Were the lesson counted
     // again, the usual switch on closure would apply to it.
