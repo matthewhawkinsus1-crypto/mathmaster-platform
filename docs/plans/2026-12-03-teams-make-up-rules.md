@@ -320,3 +320,16 @@ make-up change a grade.
 13. **What ships first.** Recommended: phase 1a, then 1b. If "View as
     student" matters more to you this week, 2a is small and can go first once
     #671 is merged.
+
+## The owner's decisions (2026-12-03)
+
+Answered in the session on 2026-12-03. All thirteen are the recommendations above:
+
+- **Asked directly and chosen:**
+  - **2 and 3:** a make-up is "Not sent" by default, including Period 1's two make-ups.
+  - **4:** the default cap is 70.
+  - **6:** yes, a rule may raise grades on a hand-made TEAMS assignment, raising only a number already there.
+  - **13:** phase 1a first, then 1b.
+- **Taken as recommended,** with no objection when they were presented: 1, 5, 7, 8, 9, 10, 11 and 12.
+
+Phase 1a includes the one check on live TEAMS (#Count 0 on an assignment that was counted), run with the teacher present.
