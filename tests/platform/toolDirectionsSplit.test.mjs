@@ -268,7 +268,9 @@ test('W6-4 / W4-1 round 2: the Representation Bridge withholds "a is the rate", 
   });
   // A highlight chosen before cannot be drawn on an assessment either.
   const bridge = code('src/tools/representationBridge/RepresentationBridge.jsx');
-  assert.match(bridge, /const shownHighlight = methodWithheld \? null : activeHighlight;/);
+  // (A phone, which draws one stage at a time, has no highlights either; the
+  // assessment must be enough on its own to draw none.)
+  assert.match(bridge, /const shownHighlight = methodWithheld(?: \|\| \w+)* \? null : activeHighlight;/);
   assert.equal((bridge.match(/\bactiveHighlight\b/g) || []).length, 2, 'only the state and the gate read the raw choice');
 });
 

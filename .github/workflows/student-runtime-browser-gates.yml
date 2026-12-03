@@ -32,6 +32,10 @@ name: Student Runtime Browser Gates
 #                       "Your graph"), while practice keeps its feedback
 #   toolPolicyGates     registry tools: no stage verdict and no hint where the
 #                       activity withholds them; hints reveal and record
+#   representationBridgePhoneStages  on a 390x844 phone the classic bridge
+#                       draws one stage under a row of named steps, never a
+#                       locked stage; a right check moves on with focus on the
+#                       new heading; Submit is graded as on a wide screen
 #   workViewHelpReach   on a 390x844 phone Work View's Help holds the tool's
 #                       steps, "Show a hint" and "Ask my teacher"; on a DOL it
 #                       holds Ask and no hint, no method card (TOOL-3, R-10)
@@ -263,6 +267,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/toolPolicyGates.mjs
+      - name: On a phone the Representation Bridge is one stage at a time
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/representationBridgePhoneStages.mjs
       - name: Hints that fit — a teacher's quoted hint is shown, the fallback fits and points to Ask, a DOL offers neither
         if: ${{ !cancelled() }}
         env:

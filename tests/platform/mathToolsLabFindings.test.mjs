@@ -55,13 +55,30 @@ test('the Regression Calculator\'s source data is a named Tab stop while it scro
 
 test('a Representation Bridge stage that waits fades its fields and its Check, not what it says', () => {
   const bridge = executableSource(read('src/tools/representationBridge/RepresentationBridge.jsx'));
-  for (const [stage, title] of [['generalForm', 'General form: y = mx + b'], ['factoredForm', 'Factored linear form: y = a(x − c)']]) {
-    const box = region(bridge, `<div style={{ border: '1px solid var(--mm-tint-border)', borderRadius: 10, padding: 12`, `>${title}</div>`, `${stage}'s stage`);
-    assert.doesNotMatch(box.slice(0, box.indexOf('}}>')), /opacity/, `${stage}: the stage, its name and what it waits for are not faded`);
-    const stageBody = bridge.slice(bridge.indexOf(`>${title}</div>`), bridge.indexOf(`checkStage('${stage}')}`));
+  // Each stage's body is written once and drawn by both layouts (a wide screen
+  // draws every stage, a phone only the one in hand), so the body is where the
+  // fading is, and the wide layout's box is where the name and the notice are.
+  const STAGES = [
+    ['generalForm', 'General form: y = mx + b', 'const generalFormBody = (', 'const factoredFormBody = ('],
+    ['factoredForm', 'Factored linear form: y = a(x − c)', 'const factoredFormBody = (', 'const graphBody = ('],
+  ];
+  for (const [stage, title, bodyStart, bodyEnd] of STAGES) {
+    const stageBody = region(bridge, bodyStart, bodyEnd, `${stage}'s body`);
     assert.match(stageBody, new RegExp(`gap: 10, opacity: stageBlocked\\('${stage}'\\) \\? 0\\.7 : 1 \\}\\}>`), `${stage}: its fields are`);
-    assert.match(stageBody, new RegExp(`<div style=\\{\\{ marginTop: 10, opacity: stageBlocked\\('${stage}'\\) \\? 0\\.7 : 1 \\}\\}>\\s*<button data-mm-enter-action="card" type="button" onClick=\\{\\(\\) => $`), `${stage}: and its Check`);
+    assert.match(stageBody, new RegExp(`<div style=\\{\\{ marginTop: 10, opacity: stageBlocked\\('${stage}'\\) \\? 0\\.7 : 1 \\}\\}>\\s*<button data-mm-enter-action="card" type="button" onClick=\\{\\(\\) => checkStage\\('${stage}'\\)\\}`), `${stage}: and its Check`);
+    assert.equal((stageBody.match(/opacity/g) || []).length, 2, `${stage}: nothing else in the body is faded`);
+    const said = stageBody.slice(0, stageBody.indexOf('opacity'));
+    assert.match(said, /<p style=\{\{[^}]*\}\}>/, `${stage}: what it asks comes before the fields`);
+    // The box the wide layout draws: the stage's name, what it waits for, then the body.
+    const titleAt = bridge.indexOf(`>${title}</div>`);
+    assert.notEqual(titleAt, -1, `${stage}: its name is drawn`);
+    const boxStart = bridge.lastIndexOf('<div style={{ border:', titleAt);
+    assert.doesNotMatch(bridge.slice(boxStart, titleAt), /opacity/, `${stage}: the stage and its name are not faded`);
+    assert.match(bridge.slice(titleAt), new RegExp(`^>[^<]*</div>\\s*\\{waitsFor\\('${stage}', '[^']+'\\)\\}\\s*\\{${stage}Body\\}`), `${stage}: what it waits for is said outside the faded parts`);
   }
+  const notice = region(bridge, 'const waitsFor = (stage, earlier) =>', ';\n', 'the notice a waiting stage shows');
+  assert.match(notice, /stageBlocked\(stage\) \? <p style=\{\{ color: 'var\(--mm-warning-text\)'/);
+  assert.doesNotMatch(notice, /opacity/, 'the notice is at full strength');
 });
 
 test('the number line\'s tick labels take the graph\'s label colour in each theme', () => {
