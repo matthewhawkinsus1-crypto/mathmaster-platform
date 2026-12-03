@@ -12,7 +12,10 @@
 //     after those: a grid that is neither empty nor complete);
 //   - Add pressed before the rows arrive gives its blank row when they do,
 //     after them;
-//   - a row is saved when another row is clicked.
+//   - a row is saved when another row is clicked;
+//   - with `editReplyMs`, a value put in a cell shows only that long after,
+//     when TEAMS's server has answered (2026-12-03 afternoon: a chosen
+//     Category showed about 5 s after the click).
 // Time is the fake's own: setTimeout and Date.now are replaced while it is
 // installed, so a 20 s wait costs nothing. All data is synthetic.
 
@@ -22,7 +25,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const SECTION_TEXT = '15001/01 - Algebra I Honor - S1 , S2 - A/01';
 const shown = { getClientRects: () => [1], getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), scrollIntoView() {} };
 
-export const installTeamsAssignmentsFake = ({ assignments = [], rowsArriveAfterMs = 0, firstRows = 0, restAfterMs = 0 } = {}) => {
+export const installTeamsAssignmentsFake = ({ assignments = [], rowsArriveAfterMs = 0, firstRows = 0, restAfterMs = 0, editReplyMs = 0 } = {}) => {
   const real = { setTimeout: globalThis.setTimeout, now: Date.now, document: globalThis.document, location: globalThis.location, window: globalThis.window, MouseEvent: globalThis.MouseEvent, KeyboardEvent: globalThis.KeyboardEvent };
   let clock = 1_800_000_000_000;
   globalThis.setTimeout = (fn, ms = 0) => real.setTimeout(() => { clock += ms; fn(); }, 0);
@@ -50,14 +53,24 @@ export const installTeamsAssignmentsFake = ({ assignments = [], rowsArriveAfterM
     typed: [], // every value put into a cell: [row name before, column, value]
     visits: 0,
     clickCell(row, columnId) {
+      world.answer();
       // Clicking another row saves the one being left.
       world.rows.filter((other) => other !== row && !other.saved && other.values.lcstgbcaName).forEach((other) => { other.saved = true; other.columnId = String(nextColumn++); });
       const cell = row.cells[GRID_COLUMNS.indexOf(columnId)];
       world.editor = { cell, row, columnId, obj: COMBOS[columnId] ? null : { value: row.values[columnId], focus() {}, dispatchEvent: (event) => { if (event.key === 'Escape') world.editor = null; } } };
     },
+    pending: [], // values TEAMS's server has not answered for yet: { row, columnId, value, at }
     put(row, columnId, value) {
       world.typed.push([row.values.lcstgbcaName, columnId, String(value)]);
-      row.values[columnId] = String(value);
+      if (editReplyMs > 0) world.pending.push({ row, columnId, value: String(value), at: clock + editReplyMs });
+      else row.values[columnId] = String(value);
+    },
+    answer() {
+      world.pending = world.pending.filter((edit) => {
+        if (clock < edit.at) return true;
+        edit.row.values[edit.columnId] = edit.value;
+        return false;
+      });
     },
     loaded: () => clock >= world.arriveAt + restAfterMs,
     visibleRows() {
@@ -79,7 +92,7 @@ export const installTeamsAssignmentsFake = ({ assignments = [], rowsArriveAfterM
     getColumnId: (index) => GRID_COLUMNS[index],
     getRowsNum: () => world.visibleRows().length,
     getRowId: (index) => world.visibleRows()[index].rowId,
-    cells: (rowId, index) => ({ getValue: () => world.rows.find((row) => row.rowId === String(rowId)).values[GRID_COLUMNS[index]] }),
+    cells: (rowId, index) => ({ getValue: () => { world.answer(); return world.rows.find((row) => row.rowId === String(rowId)).values[GRID_COLUMNS[index]]; } }),
     get rowsAr() { return Object.fromEntries(world.visibleRows().map((row) => [row.rowId, { childNodes: row.cells }])); },
     get editor() { return world.editor; },
     editStop() { if (world.editor?.obj) world.put(world.editor.row, world.editor.columnId, world.editor.obj.value); world.editor = null; },
