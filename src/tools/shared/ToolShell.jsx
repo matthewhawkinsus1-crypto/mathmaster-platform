@@ -252,10 +252,12 @@ export const ToolSplit = ({ children }) => (
  *
  * It opens by default in every case. The student decides what to put away.
  */
-export const Panel = ({ title, children, collapsible = false, defaultOpen = true }) => {
+// `headingProps` reach the panel's heading: a tool that shows one panel at a
+// time moves focus to it (a ref and tabIndex -1; DataModelingLab on a phone).
+export const Panel = ({ title, children, collapsible = false, defaultOpen = true, headingProps = null }) => {
   const body = (
     <div className="mathmaster-tool-panel" style={{ border: '1px solid var(--mm-tint-border)', borderRadius: 14, padding: 16, background: 'var(--mm-surface)' }}>
-      {title ? <h3 style={{ margin: '0 0 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' }}>{title}</h3> : null}
+      {title ? <h3 {...(headingProps || {})} style={{ margin: '0 0 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' }}>{title}</h3> : null}
       {children}
     </div>
   );

@@ -186,7 +186,13 @@ test('the legacy graph workspace and the Graph Story sketch are described by the
 test('the statistics charts are named for what they are', () => {
   const lab = executableSource(read('src/tools/dataModeling/DataModelingLab.jsx'));
   assert.match(region(lab, 'function ResidualPlot(', '\n}', 'the residual plot'), /ariaLabel="Residual plot"/);
-  assert.match(region(lab, "<Panel title={`${panelNumbers.model} · Scatter plot and your model`}>", '/>', 'the scatter plot'), /ariaLabel="Scatter plot of the data and your model"/);
+  // The scatter plot is drawn once as `scatterPlot` and placed in the panels
+  // that show it (on a phone, more than one step of the lab does), so the name
+  // is asserted on the plane itself rather than under one panel's title.
+  const scatterPlot = region(lab, 'const scatterPlot = (', '/>', 'the scatter plot');
+  assert.match(scatterPlot, /<CoordinatePlane\s+ariaLabel="Scatter plot of the data and your model"/);
+  assert.match(scatterPlot, /points=\{points\.map\(/, 'the named plane is the one that plots the data');
+  assert.match(lab, /<Panel title=\{panelTitle\('model', 'Scatter plot and your model'\)\}[^>]*>\s*\{scatterPlot\}/, 'and it is what the scatter-plot panel draws');
   const regression = executableSource(read('src/tools/regressionCalculator/RegressionCalculator.jsx'));
   assert.match(regression, /ariaLabel="Source scatterplot"/);
 });

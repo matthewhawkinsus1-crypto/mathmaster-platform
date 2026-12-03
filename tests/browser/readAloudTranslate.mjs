@@ -494,12 +494,28 @@ for (const device of DEVICES) {
     // A unit in brackets is an aside, said between pauses (math-speech-4).
     const residualReading = (cells) => `Residual table, ${cells.length} rows. Columns: x, Hours studied; y, Quiz score, points; y hat; residual. ${cells.map(([x, y, fitted, residual], index) => `Row ${index + 1}: x, ${spokenValue(x)}; y, ${spokenValue(y)}; y hat, ${spokenValue(fitted)}; residual, ${spokenValue(residual)}.`).join(' ')}`;
     const excerpt = (text) => text.slice(Math.max(0, text.indexOf('Residual table')), Math.max(0, text.indexOf('Residual table')) + 200);
+    // On a phone the lab draws one step at a time (DataModelingLab.jsx,
+    // 2026-12-03): the residual table is the Residuals step and the slope is
+    // the Model step, each reached by its numbered button. A wide screen draws
+    // every panel and has no such buttons.
+    const stepButton = (name) => page.getByRole('button', { name: new RegExp(`^Step \\d+: ${name}$`) });
+    const stepped = await stepButton('Residuals').count() > 0;
+    check(stepped === (device.viewport.width <= 600), `${device.name}: the lab is one step at a time on a phone only`, `stepped=${stepped}`);
+    const goToStep = async (name) => { if (stepped) { await stepButton(name).click(); await page.waitForTimeout(300); } };
+    if (stepped) {
+      // A table that is not drawn is not read (AX10: only while it is drawn).
+      await read.click();
+      check(!((await lastSpoken(page))?.text || '').includes('Residual table'), `${device.name}: on the Model step, where no residual table is drawn, none is read`);
+    }
+    await goToStep('Residuals');
     await read.click();
     const before = await drawnResiduals();
     const said = (await lastSpoken(page))?.text || '';
     check(before.length === 10 && said.includes(residualReading(before)), `${device.name}: the residual table is read, as drawn, ŷ as "y hat"`, excerpt(said));
+    await goToStep('Model');
     await page.getByRole('button', { name: 'Increase Slope m' }).click();
     await page.waitForTimeout(400);
+    await goToStep('Residuals');
     await read.click();
     const after = await drawnResiduals();
     const again = (await lastSpoken(page))?.text || '';

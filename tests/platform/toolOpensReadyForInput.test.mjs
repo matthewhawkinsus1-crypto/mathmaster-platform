@@ -108,7 +108,15 @@ test('the working panels still open by default', () => {
   // The point was to fold the directions, not the graph. Panel carries titles
   // like "Build the graph" and "Coordinate plot" — folding those by default
   // would leave a student staring at a stack of closed pills.
-  assert.match(shell, /export const Panel = \(\{ title, children, collapsible = false, defaultOpen = true \}\)/);
+  // Asserted on the two defaults that decide it, whatever other props the
+  // panel takes (it gained `headingProps` on 2026-12-03, for a tool that moves
+  // focus to a panel's heading): a panel folds only when asked to, opens when
+  // it can fold, and is drawn bare — no disclosure — unless it is collapsible.
+  const panel = shell.slice(shell.indexOf('export const Panel = ('), shell.indexOf('export const AttemptOutcomeWords'));
+  const signature = /export const Panel = \(\{([^)]*)\}\) =>/.exec(panel)?.[1] || '';
+  assert.match(signature, /\bcollapsible = false\b/);
+  assert.match(signature, /\bdefaultOpen = true\b/);
+  assert.match(panel, /if \(!collapsible \|\| !title\) return body;/);
 });
 
 test('the task itself is never folded, only the directions about it', () => {

@@ -204,6 +204,23 @@ const labState = (page) => page.evaluate(() => {
   };
 });
 
+/*
+ * ONE SECTION AT A TIME ON A PHONE (DataModelingLab.jsx, 2026-12-03). At
+ * (max-width: 600px) the lab draws one panel at a time, so the page holds one
+ * step's controls and labState reads one step. The routes below walk the steps
+ * (keys: Tab to Next, Enter; pointer: the numbered step buttons) and add each
+ * step's state to the snapshot before leaving it, so the snapshot is the whole
+ * lab at either width, in the order the panels stand on a wide screen.
+ */
+const isPhone = (viewport) => viewport.width <= 600;
+const joinStates = (...states) => states.filter(Boolean).reduce((all, part) => ({
+  steppers: [...all.steppers, ...part.steppers],
+  selects: [...all.selects, ...part.selects],
+  radio: [...all.radio, ...part.radio],
+  numbers: [...all.numbers, ...part.numbers],
+  residualRows: all.residualRows || part.residualRows,
+}), { steppers: [], selects: [], radio: [], numbers: [], residualRows: null });
+
 const selectByKeys = async (page, field, value) => {
   await tabTo(page, (i) => i.tag === 'SELECT' && i.fieldLabel === field, `select "${field}"`);
   const { index, current } = await page.evaluate((v) => {
@@ -219,6 +236,19 @@ const dataModelingKeyboard = async (viewport, plan, at) => {
   const { page, context, errors } = await openPage(viewport, 'dataModelingLab', null, 'button:has-text("Submit —")');
   await startAtSentinel(page);
   const snapshots = {};
+  // On a phone: this step's state is kept, then Next by keys. Focus must land
+  // on the new step's heading, so the next Tab is that step's first control.
+  let earlier = null;
+  const nextStep = async (heading) => {
+    if (!isPhone(viewport)) return;
+    earlier = joinStates(earlier, await labState(page));
+    await tabTo(page, (i) => i.tag === 'BUTTON' && (i.name || '').startsWith('Next'), 'Next (step)');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    const landed = await focusInfo(page);
+    check(landed?.tag === 'H3' && landed.name === heading, `${at}: Next by Enter moves focus to the "${heading}" heading (got ${landed?.tag} "${landed?.name}")`);
+  };
+  const wholeState = async () => joinStates(earlier, await labState(page));
 
   // Steppers, by Enter on the + / − buttons.
   const stepper = async (label, { count, direction }) => {
@@ -228,9 +258,11 @@ const dataModelingKeyboard = async (viewport, plan, at) => {
   };
   await stepper('Slope m', plan.slope);
   await stepper('Intercept b', plan.intercept);
+  await nextStep('Association and causation');
   await selectByKeys(page, 'Direction', plan.descriptor.direction);
   await selectByKeys(page, 'Strength', plan.descriptor.strength);
   await selectByKeys(page, 'What can this observational data justify?', 'association');
+  await nextStep('Residual evidence');
 
   // T6: the residual scroller is the next stop, named, ringed, scrollable.
   const region = await tabTo(page, (i) => i.role === 'region' || i.tag === 'INPUT', 'the residual table region', { max: 3 });
@@ -255,14 +287,18 @@ const dataModelingKeyboard = async (viewport, plan, at) => {
   check(JSON.stringify(shownPoints) === JSON.stringify(plan.points), `${at}: residual table x/y are the driver's question points ${JSON.stringify(shownPoints)}`);
 
   // Model family: a radio group — Space checks the first, arrows move.
+  await nextStep('Compare model families');
   await tabTo(page, (i) => i.type === 'radio', 'the model-family radio group');
   await page.keyboard.press('Space');
   for (let i = 0; i < plan.modelIndex; i += 1) await page.keyboard.press('ArrowDown');
+  // Read while its panel is drawn (on a phone it is one step of five).
+  const radioLabel = await page.evaluate(() => [...document.querySelectorAll('[data-kb-root] input[type="radio"]')].find((r) => r.checked)?.closest('label')?.querySelector('strong')?.textContent);
   // Prediction y, typed.
+  await nextStep('Prediction and reasonableness');
   await tabTo(page, (i) => i.type === 'number' && i.fieldLabel === 'Predicted y', 'Predicted y');
   await page.keyboard.type(plan.predictionY);
   await selectByKeys(page, 'This prediction is...', plan.wrongType);
-  snapshots.wrong = await labState(page);
+  snapshots.wrong = await wholeState();
   await tabTo(page, (i) => i.tag === 'BUTTON' && /^Submit — /.test(i.name || ''), 'Check data model');
   await page.keyboard.press('Enter');
   const first = await waitForGrades(page, 1);
@@ -270,7 +306,7 @@ const dataModelingKeyboard = async (viewport, plan, at) => {
   await tabTo(page, (i) => i.tag === 'SELECT' && i.fieldLabel === 'This prediction is...', 'prediction type (back)', { back: true });
   const { index, current } = await page.evaluate((v) => ({ index: [...document.activeElement.options].findIndex((o) => o.value === v), current: document.activeElement.selectedIndex }), plan.rightType);
   for (let i = 0; i < Math.abs(index - current); i += 1) await page.keyboard.press(index > current ? 'ArrowDown' : 'ArrowUp');
-  snapshots.right = await labState(page);
+  snapshots.right = await wholeState();
   await tabTo(page, (i) => i.tag === 'BUTTON' && /^Submit — /.test(i.name || ''), 'Check data model (again)');
   await page.keyboard.press('Enter');
   const both = await waitForGrades(page, 2);
@@ -278,7 +314,6 @@ const dataModelingKeyboard = async (viewport, plan, at) => {
   check(both.length === 2, `${at}: the second keyboard Check reached onGrade (${both.length} grade records)`);
   check(JSON.stringify(both) === JSON.stringify(plan.expected), `${at}: keyboard verdicts ${JSON.stringify(both)} equal the shared grader's ${JSON.stringify(plan.expected)} on the work the keys produced`);
   // The keys reached the planned state.
-  const radioLabel = await page.evaluate(() => [...document.querySelectorAll('[data-kb-root] input[type="radio"]')].find((r) => r.checked)?.closest('label')?.querySelector('strong')?.textContent);
   check(radioLabel === plan.modelLabel, `${at}: the radio the keys checked is "${plan.modelLabel}" (got "${radioLabel}")`);
   check(snapshots.right.selects.includes(`Direction=${plan.descriptor.direction}`) && snapshots.right.selects.includes(`Strength=${plan.descriptor.strength}`), `${at}: the selects hold what the keys chose ${JSON.stringify(snapshots.right.selects)}`);
   check(snapshots.right.numbers.includes(`Predicted y=${plan.predictionY}`), `${at}: the typed prediction is held (${JSON.stringify(snapshots.right.numbers)})`);
@@ -290,30 +325,45 @@ const dataModelingKeyboard = async (viewport, plan, at) => {
 const dataModelingPointer = async (viewport, plan, at) => {
   const { page, context, errors } = await openPage(viewport, 'dataModelingLab', null, 'button:has-text("Submit —")');
   const snapshots = {};
+  // On a phone: this step's state is kept, then the step's numbered button in
+  // the indicator, which goes to any step (nothing is locked).
+  let earlier = null;
+  const goToStep = async (name) => {
+    if (!isPhone(viewport)) return;
+    earlier = joinStates(earlier, await labState(page));
+    const chip = page.getByRole('button', { name, exact: true });
+    await chip.click();
+    check(await chip.getAttribute('aria-current') === 'step', `${at}: the "${name}" button is marked as the current step once pressed`);
+  };
+  const wholeState = async () => joinStates(earlier, await labState(page));
   const press = async (label, { count, direction }) => {
     const button = page.getByRole('button', { name: `${direction > 0 ? 'Increase' : 'Decrease'} ${label}`, exact: true });
     for (let i = 0; i < count; i += 1) await button.click();
   };
   await press('Slope m', plan.slope);
   await press('Intercept b', plan.intercept);
+  await goToStep('Step 2: Association');
   const select = (field) => page.locator('[data-kb-root] label', { hasText: field }).locator('select');
   await select('Direction').selectOption(plan.descriptor.direction);
   await select('Strength').selectOption(plan.descriptor.strength);
   await select('What can this observational data justify?').selectOption('association');
   // A wheel over the residual table: the pointer counterpart of the arrow keys.
+  await goToStep('Step 3: Residuals');
   const region = page.getByRole('region', { name: 'Residual table', exact: true });
   await region.hover();
   await page.mouse.wheel(0, 60);
+  await goToStep('Step 4: Compare');
   await page.locator('[data-kb-root] input[type="radio"]').nth(plan.modelIndex).click();
+  await goToStep('Step 5: Prediction');
   const predicted = page.locator('[data-kb-root] label', { hasText: 'Predicted y' }).locator('input');
   await predicted.click();
   await page.keyboard.type(plan.predictionY);
   await select('This prediction is...').selectOption(plan.wrongType);
-  snapshots.wrong = await labState(page);
+  snapshots.wrong = await wholeState();
   await page.getByRole('button', { name: /^Submit — / }).first().click();
   await waitForGrades(page, 1);
   await select('This prediction is...').selectOption(plan.rightType);
-  snapshots.right = await labState(page);
+  snapshots.right = await wholeState();
   await page.getByRole('button', { name: /^Submit — / }).first().click();
   const verdicts = await waitForGrades(page, 2);
   check(errors.length === 0, `${at}: no page errors on the pointer route (${errors.join(' | ')})`);
