@@ -135,9 +135,16 @@ const CASES = [
   {
     name: 'bridge',
     act: async (page) => {
+      // A phone draws one stage at a time: go to each by its step.
+      const step = async (name) => {
+        const button = page.getByRole('button', { name: new RegExp(`^Step \\d+: ${name}`) }).first();
+        if (await button.isVisible().catch(() => false)) { await button.click(); await page.waitForTimeout(250); }
+      };
+      await step('General form');
       await typeInto(page, 'Slope m in general form', '5');
       await typeInto(page, 'y-intercept b in general form', '-20');
       await typeInto(page, 'Equation in general/slope-intercept form', 'y = 5x - 20');
+      await step('Factored form');
       await typeInto(page, 'Coefficient a in factored form', '5');
       await typeInto(page, 'Zero c in factored form', '3');
       await typeInto(page, 'Equation in factored linear form', 'y = 5(x - 3)');
