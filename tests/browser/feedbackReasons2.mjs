@@ -86,6 +86,15 @@ const shown = async (page, text) => {
   await element.scrollIntoViewIfNeeded().catch(() => {});
   return element.isVisible();
 };
+// The steps are read in the question's Notes; a tool shown without a question
+// keeps them as a fold above itself.
+const openSteps = async (page) => {
+  const notes = page.getByRole('button', { name: /^(📓 )?Notes/ }).first();
+  const fold = page.getByRole('button', { name: /How to do this/ }).first();
+  if (await notes.isVisible().catch(() => false)) await notes.click();
+  else if (await fold.isVisible().catch(() => false)) await fold.click();
+  await page.waitForTimeout(300);
+};
 const bodyText = (page) => page.evaluate(() => document.body.innerText);
 
 const CASES = [
@@ -158,8 +167,7 @@ const CASES = [
   {
     name: 'rewriteFactored',
     act: async (page) => {
-      const fold = page.getByRole('button', { name: /How to do this/ });
-      if (await fold.count()) { await fold.first().click(); await page.waitForTimeout(300); }
+      await openSteps(page);
     },
     expect: ['press Submit. Undo takes back the last step.'],
     never: [/press Check equation/],
@@ -186,10 +194,9 @@ const CASES = [
   },
   {
     name: 'transformations',
-    // On a DOL the steps are method, so there is no fold to open.
+    // On a DOL the steps are method, so there is nothing to open.
     act: async (page) => {
-      const fold = page.getByRole('button', { name: /How to do this/ });
-      if (await fold.count()) { await fold.first().click(); await page.waitForTimeout(300); }
+      await openSteps(page);
     },
     expect: ['When the two graphs overlap, press Submit.'],
     never: [/Press Check/],
