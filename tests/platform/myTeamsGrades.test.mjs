@@ -902,3 +902,16 @@ test('the sync step stores students\' requests with the class, in its own transa
   assert.match(rules, /match \/teamsSyncClasses\/\{classId\} \{ allow read, write: if false; \}/);
   assert.doesNotMatch(rules, /match \/teamsSyncClasses\/\{classId\}\/gradebook/);
 });
+
+test('a lesson\'s route to TEAMS: "Not sent" is not on the card, and a #Count 0 make-up is not in the projection', () => {
+  const routes = (post) => ({ [PRACTICE]: { post, at: '2026-12-03T00:00:00Z', by: 'teacher@example.org' } });
+  const counted = answerFor(ADA);
+  const none = answerFor(ADA, { classState: classStateOf({ routes: routes('none') }) });
+  const zero = answerFor(ADA, { classState: classStateOf({ routes: routes('zero') }) });
+  assert.ok(itemOf(counted, 'Lesson 2 - Practice'), 'counted: listed as turned in, not in TEAMS');
+  assert.equal(itemOf(none, 'Lesson 2 - Practice'), undefined, 'not sent: never on the card, so never asked for');
+  assert.ok(itemOf(zero, 'Lesson 2 - Practice'), '#Count 0: still listed');
+  // The #Count 0 make-up adds nothing to the projected average: the same as not sending it at all.
+  assert.deepEqual(zero.projected, none.projected);
+  assert.notDeepEqual(counted.projected, none.projected, 'the practice grade does move a counted projection');
+});
