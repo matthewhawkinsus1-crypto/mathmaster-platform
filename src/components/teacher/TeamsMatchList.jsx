@@ -29,7 +29,7 @@ const dueWords = (column) => (column.dueDate ? ` · due ${column.dueDate.slice(5
  * or as the pointer or a finger goes down on it, which is before the browser
  * opens it. From then on it keeps the whole list.
  */
-const MatchRow = memo(function MatchRow({ row, selectId, value, columns, syncedName, conflicted, disabled, onChoose }) {
+const MatchRow = memo(function MatchRow({ row, selectId, value, columns, syncedName, conflicted, notSent, disabled, onChoose }) {
   const [reached, setReached] = useState(false);
   const reach = reached ? undefined : () => setReached(true);
   const listed = reached ? columns : columns.filter((column) => column.id === value);
@@ -62,6 +62,7 @@ const MatchRow = memo(function MatchRow({ row, selectId, value, columns, syncedN
             ))}
           </select>
           {row.proposed && value === row.choice && <span className="tw-pill" data-tone="primary">Suggested</span>}
+          {notSent && <span className="tw-pill" data-tone="neutral">Not sent to TEAMS: the sync makes and writes nothing for it</span>}
         </span>
       )}
     </li>
@@ -75,6 +76,8 @@ function TeamsMatchList({
   targets,
   // getTeamsSyncState's answer for the class.
   sections, teamsColumns, matches, columnMap, reviewed = false,
+  // How each lesson goes to TEAMS ({ [targetKey]: { post } }, setTeamsSyncRoute).
+  routes = null,
   saving = false,
   // (matches) => Promise<boolean>: true once the server kept them.
   onSave,
@@ -107,7 +110,7 @@ function TeamsMatchList({
         If you made assignments in TEAMS yourself for some of these lessons, match each one here, so the sync writes into
         yours instead of making a second one (which would count those grades twice). A matched assignment keeps your
         #Count and dates; MathMaster adds only final grades and never changes a grade you entered. A lesson left on
-        &quot;New TEAMS assignment&quot; gets one from the sync. Suggestions are marked; check each before you save.
+        &quot;New TEAMS assignment&quot; gets one from the sync, unless you set it to Not sent in the TEAMS gradebook above. Suggestions are marked; check each before you save.
       </p>
       {unread.length > 0 && (
         <div role="status" className="tw-notice" data-tone="warning">
@@ -130,6 +133,7 @@ function TeamsMatchList({
                   columns={section.columns}
                   syncedName={row.synced ? columnName.get(row.synced) || '' : ''}
                   conflicted={conflicted.has(row.key)}
+                  notSent={routes?.[row.targetKey]?.post === 'none'}
                   disabled={saving}
                   onChoose={choose}
                 />

@@ -56,3 +56,19 @@ test('the choice just made shows before the server answers, and a removed lesson
   assert.doesNotMatch(await line({ lesson: { removal: true } }), /<select/);
   assert.match(await line({ saving: true }), /<select[^>]*disabled=""/);
 });
+
+test('the matching list says which lessons are not sent, so "New TEAMS assignment" is not read as a promise', async () => {
+  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  const TeamsMatchList = (await vite.ssrLoadModule('/src/components/teacher/TeamsMatchList.jsx')).default;
+  const targets = ['Systems Make-Up', 'Systems - Classwork'].map((name, index) => ({ key: `alg1p1__systems__${index ? 'classwork' : 'makeup'}`, name, dueDate: '2026-11-17', assignedDate: '2026-11-16', closed: true }));
+  const render = (routes) => renderToStaticMarkup(React.createElement(TeamsMatchList, {
+    classId: 'alg1p1', className: 'Algebra I - 1', targets, sections: [{ sectionRef: '15001/01' }],
+    teamsColumns: { '15001/01': { readAt: '2026-12-02T15:00:00Z', columns: [] } }, matches: {}, columnMap: {}, routes, onSave: () => {},
+  }));
+  const pill = /Not sent to TEAMS: the sync makes and writes nothing for it/g;
+  assert.equal((render({ alg1p1__systems__makeup: { post: 'none' } }).match(pill) || []).length, 1);
+  assert.match(render({ alg1p1__systems__makeup: { post: 'none' } }), /data-teams-match="alg1p1__systems__makeup@15001\/01">(?:(?!<\/li>).)*Not sent to TEAMS/s);
+  assert.equal((render({ alg1p1__systems__makeup: { post: 'zero' } }).match(pill) || []).length, 0);
+  assert.equal((render(undefined).match(pill) || []).length, 0);
+  assert.match(render(undefined), /unless you set it to Not sent in the TEAMS gradebook above/);
+});
