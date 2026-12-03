@@ -1179,6 +1179,10 @@ const EXTRA_SCENES = [
   { toolId: 'relationMapping', variant: 'plot', spec: { pairs: [{ x: -2, y: 3 }, { x: 1, y: 2 }, { x: 3, y: -1 }], ask: ['plot', 'domain', 'range'] } },
   // The fixed-category sort: its category buttons unmount with their card.
   { toolId: 'openSortBoard', variant: 'controlled', spec: { mode: 'controlled', categories: [{ id: 'line', label: 'Linear' }, { id: 'curve', label: 'Quadratic' }], validSchemes: [{ id: 'family', groups: [{ id: 'line', itemIds: ['a', 'c'] }, { id: 'curve', itemIds: ['b', 'd'] }] }] } },
+  // The free-order multiple representations board (LinearMultipleRepresentationsBoard):
+  // another interface behind the same tool. On a phone it draws one section at
+  // a time under numbered steps (lmrBoardSections.js).
+  { toolId: 'representationBridge', variant: 'board', spec: { mode: 'linearMultipleRepresentations', prompt: 'You are given a standard form equation. Build the other representations.', source: { kind: 'standardForm', equation: '2x - 4y = 12' }, context: null, requiredStages: undefined, feedbackTiming: 'guided' } },
   { toolId: 'sequenceExplorer', variant: 'fullBridge', spec: { mode: 'fullBridge', prompt: 'Complete the table, plot the terms, and write both sequence rules.', sequence: { kind: 'arithmetic', first: 3, difference: 2 }, displayCount: 5, targetN: 8, studentActions: ['buildSequenceTable', 'plotSequence', 'analyzeSequence', 'writeExplicit', 'writeRecursive', 'findSequenceTerm'] } },
 ];
 /*

@@ -74,9 +74,13 @@ test('a card the student\'s facts have not opened says what it waits for and off
   const equation = region(source, 'const equationCard = (cardId, title, value, setValue, placeholder, hint) => {', 'const verdict = verdictFor(cardId);', 'the equation card');
   assert.match(equation, /if \(processLocked\(cardId\)\) return lockedCard\(cardId, title\);/);
   assert.match(source, /const tableCard = !needs\('table'\) \? null : processLocked\('table'\) \? lockedCard\('table', 'Table of values'\) :/);
-  const graphs = region(source, 'const graphCards = graphs.filter((graph) => needs(graph.cardId)).map((graph) => {', 'const verdict = verdictFor(graph.cardId);', 'the graph cards');
-  assert.match(graphs, /if \(processLocked\(graph\.cardId\)\) return lockedCard\(graph\.cardId, graph\.title\);/);
-  const locked = region(source, 'const lockedCard = (cardId, title) => (', '\n  );', 'the locked card');
+  // One function draws a graph's card on both layouts (a phone hands it the
+  // section heading), so a waiting graph is a locked card on both.
+  const graphs = region(source, 'const graphCardFor = (graph, headingProps = null) => {', 'const verdict = verdictFor(graph.cardId);', 'the graph card');
+  assert.match(graphs, /if \(processLocked\(graph\.cardId\)\) return lockedCard\(graph\.cardId, graph\.title, headingProps\);/);
+  assert.match(source, /\{shownGraphs\.map\(\(graph\) => graphCardFor\(graph\)\)\}/, 'the wide board draws its graphs with it');
+  assert.match(source, /graphCardFor\(graph, sectionHeading\)/, 'and so does a phone');
+  const locked = region(source, 'const lockedCard = (cardId, title, headingProps = null) => (', '\n  );', 'the locked card');
   assert.match(locked, /<LockedCardBody [^>]*onFind=\{openProcess\}/);
   assert.doesNotMatch(locked, /MathInput|onPlot|<input/, 'a locked card has nothing to type into');
   assert.match(source, /needs\(graph\.cardId\) && !processLocked\(graph\.cardId\)/, 'a locked graph cannot be enlarged into a workspace');

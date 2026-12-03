@@ -19,6 +19,9 @@ import Dialog from '../../ui/Dialog.jsx';
 import { isSingleLineAnswerTarget } from '../../platform/interaction/answerEntryUx.js';
 import { choiceSeed, stableShuffleChoices } from '../../platform/interaction/choiceOptions.js';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
+import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
+import BridgeStageSteps from './BridgeStageSteps.jsx';
+import { lmrBoardSections, lmrSectionNeighbours, lmrSectionSteps, lmrShownSection } from './lmrBoardSections.js';
 import './LinearMultipleRepresentationsBoard.css';
 import {
   boardUndoChanges,
@@ -109,6 +112,12 @@ import { FactsAtHand, KnownPointChips, LockedCardBody, ProcessFactsStrip } from 
  * mathematics of it is shared with the server (lmrProcessMath.js), and the
  * process components live in ./process/. Worksheet Mode — the default — is
  * untouched by any of it.
+ *
+ * ON A PHONE (max-width 600px) the board draws one section at a time under a
+ * row of numbered steps, with Back and Next under it (lmrBoardSections.js).
+ * Every step is open from the start, in any order. Which section is drawn is
+ * plain component state: it is not in the response, the draft or the Undo
+ * history, and a wider screen draws every section as it always has.
  */
 
 /*
@@ -233,14 +242,14 @@ const GRAPHS = [
     key: 'graph1',
     cardId: 'graphIntercepts',
     method: 'Intercept method',
-    task: 'Plot the x-intercept and the y-intercept — where the line crosses each axis.',
+    task: 'Plot the x-intercept and the y-intercept.',
     color: '#1a73e8',
   },
   {
     key: 'graph2',
     cardId: 'graphSlopeIntercept',
     method: 'Slope-intercept method',
-    task: 'Plot the y-intercept, then count the slope (rise over run) to a second point.',
+    task: 'Plot the y-intercept, then count the slope to a second point.',
     color: '#188038',
   },
   {
@@ -350,14 +359,16 @@ function CollapseToggle({ open, onToggle, label }) {
   );
 }
 
-function BoardPanel({ title, open = true, onToggle = null, toggleLabel = '', children }) {
+// `headingProps`: on a phone the one section drawn takes focus on its heading
+// when the student moves to it (a ref and tabIndex -1; never a Tab stop).
+function BoardPanel({ title, open = true, onToggle = null, toggleLabel = '', headingProps = null, children }) {
   return (
     <section
       className="mathmaster-tool-panel"
       style={{ border: '1px solid var(--mm-tint-border)', borderRadius: 14, padding: 14, background: 'var(--mm-surface)', textAlign: 'left', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <h3 style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' }}>{title}</h3>
+        <h3 {...(headingProps || {})} style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' }}>{title}</h3>
         {onToggle ? <CollapseToggle open={open} onToggle={onToggle} label={toggleLabel || title} /> : null}
       </div>
       {children}
@@ -388,8 +399,11 @@ const undoneProps = (undone) => (undone
   ? { 'data-lmr-undone': undone.id, className: `mm-lmr-undone mm-lmr-undone--${undone.id % 2 ? 'odd' : 'even'}` }
   : {});
 
-function BoardCard({ cardId, title, hint, verdict, canCheck, onCheck, checkLabel, children, extraControls = null, headerActions = null, undone = null }) {
+// `headingProps`: a graph is a section of its own on a phone, so its card's
+// title is that section's heading (see BoardPanel).
+function BoardCard({ cardId, title, hint, verdict, canCheck, onCheck, checkLabel, children, extraControls = null, headerActions = null, undone = null, headingProps = null }) {
   const errorId = useId();
+  const titleStyle = { fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text-strong)', flex: '1 1 170px', minWidth: 0 };
   return (
     <div
       data-lmr-card={cardId}
@@ -409,7 +423,9 @@ function BoardCard({ cardId, title, hint, verdict, canCheck, onCheck, checkLabel
       {/* The title keeps a readable width; the badge and buttons wrap under it
           in a narrow column instead of squeezing it to one word per line. */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px 8px', flexWrap: 'wrap' }}>
-        <strong style={{ fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text-strong)', flex: '1 1 170px', minWidth: 0 }}>{title}</strong>
+        {headingProps
+          ? <h3 {...headingProps} style={{ ...titleStyle, margin: 0, fontWeight: 700 }}>{title}</h3>
+          : <strong style={titleStyle}>{title}</strong>}
         <span style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, flexWrap: 'wrap' }}>
           {verdict?.isCorrect ? <span style={correctBadge}>✓ Correct</span> : null}
           {headerActions}
@@ -453,11 +469,13 @@ function ColumnQuantity({ label }) {
   );
 }
 
-function GivenRepresentation({ description, graphBounds }) {
+// `phone`: a given equation is set a little smaller on a phone, so that
+// "2x − 4y = 12" still fits its box when the student's text is at 200%.
+function GivenRepresentation({ description, graphBounds, phone = false }) {
   const headingId = useId();
   let body = null;
   if (description.kind === 'equation') {
-    body = <MathDisplay value={description.latex} style={{ fontSize: 'calc(26 * var(--mm-px))', color: 'var(--mm-text-strong)' }} ariaLabel={`Given equation ${description.latex}`} />;
+    body = <MathDisplay value={description.latex} style={{ fontSize: phone ? 'calc(22 * var(--mm-px))' : 'calc(26 * var(--mm-px))', color: 'var(--mm-text-strong)' }} ariaLabel={`Given equation ${description.latex}`} />;
   } else if (description.kind === 'points') {
     body = (
       <p style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))', color: 'var(--mm-text-strong)', display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
@@ -544,7 +562,6 @@ function GivenRepresentation({ description, graphBounds }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <span style={givenBadge}>GIVEN</span>
         <h3 id={headingId} style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{description.label}</h3>
-        <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' }}>You start with this. You do not need to rebuild it.</span>
       </div>
       {body}
     </section>
@@ -635,6 +652,10 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   const canCheck = feedbackTiming === 'guided' && showImmediateFeedback;
   // Process Mode: key facts are established with a process, not typed.
   const processMode = isProcessModeQuestion(questionData);
+  // A phone held upright draws one section at a time (lmrBoardSections.js).
+  // Which one is presentation only: never saved, graded, reported or undone.
+  const phone = usePhoneWidth();
+  const [chosenSection, setChosenSection] = useState(null);
 
   // Everything a student can answer with is draft-backed.
   const [standardFormEquation, setStandardFormEquation] = usePersistentToolState('standardFormEquation', '');
@@ -677,6 +698,9 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   const [checkedCards, setCheckedCards] = usePersistentToolState('checkedCards', {}, { normalize: normalizeCheckedCards });
   const [storedExpanded, setExpandedCards] = usePersistentToolState('expandedCards', DEFAULT_EXPANDED, { normalize: normalizeExpandedCards });
   const expandedCards = { ...DEFAULT_EXPANDED, ...storedExpanded };
+  // A phone has no folds: the steps choose what is drawn, and the section in
+  // hand is always open. What the student folded on a wide screen is kept.
+  const isOpen = (key) => phone || expandedCards[key];
 
   // Presentation only. The notice is what the polite live region says; each
   // one has its own id so the same sentence twice (two Undos on one card) is
@@ -814,6 +838,32 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   // The score's own rule, so Check and Submit judge the domain against the same key.
   const expectedDomain = resolveExpectedDomain(questionData);
 
+  // ------------------------------------------------- one section on a phone
+  const isScenario = givenDescription.kind === 'scenario';
+  const boardSections = useMemo(() => lmrBoardSections({
+    required,
+    graphNames,
+    meaningFields: contextFields.map(({ field }) => field),
+    scenario: isScenario,
+    processMode,
+  }), [required, graphNames, contextFields, isScenario, processMode]);
+  const shownSection = lmrShownSection(boardSections, chosenSection);
+  // The section's heading takes focus when the student moves to it, once it is
+  // drawn, so a keyboard or screen-reader student lands on the new section and
+  // not on a Back or Next button that may have just gone. Not a Tab stop.
+  const sectionHeadingRef = useRef(null);
+  const focusSectionHeading = useRef(false);
+  const showSection = (sectionId) => {
+    if (sectionId !== shownSection?.id) focusSectionHeading.current = true;
+    setChosenSection(sectionId);
+  };
+  useEffect(() => {
+    if (!focusSectionHeading.current) return;
+    focusSectionHeading.current = false;
+    sectionHeadingRef.current?.focus();
+  });
+  const sectionHeading = phone ? { ref: sectionHeadingRef, tabIndex: -1, 'data-lmr-section-heading': '' } : null;
+
   // ---------------------------------------------------------------- checks
   const graphPointsByKey = { graph1: graph1Points, graph2: graph2Points, graph3: graph3Points };
   const graphSettersByKey = { graph1: setGraph1Points, graph2: setGraph2Points, graph3: setGraph3Points };
@@ -926,6 +976,15 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   ];
   const partsTotal = progressGroups.reduce((sum, group) => sum + group.total, 0);
   const partsDone = progressGroups.reduce((sum, group) => sum + group.done, 0);
+  // The phone's row of steps, from the same rules as the counts above.
+  const sectionSteps = lmrSectionSteps({
+    sections: boardSections,
+    shownId: shownSection?.id,
+    partDone,
+    meaningDone: contextDone,
+    verdicts: canCheck,
+  });
+  const sectionNeighbours = lmrSectionNeighbours(boardSections, shownSection?.id);
   // The board a Process Mode response amounts to: fact cards from what the
   // process established, locked cards empty — what the grader scores.
   const processBoard = useMemo(
@@ -1016,6 +1075,9 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
     if (closed.length) {
       setExpandedCards((prev) => ({ ...DEFAULT_EXPANDED, ...prev, ...Object.fromEntries(closed.map((key) => [key, true])) }));
     }
+    // On a phone the change can be in a section that is not drawn: draw it.
+    // Focus stays on Undo (below), so this does not move it to the heading.
+    if (phone && boardSections.some((section) => section.id === changes[0].expandKey)) setChosenSection(changes[0].expandKey);
     announce(describeBoardUndo(changes));
     // Read now: an updater runs at the next render, after the ref is cleared.
     const fromGraph = graphUndoSourceRef.current;
@@ -1312,8 +1374,8 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   // and "Back to board" returns focus to the card it came from — a keyboard
   // path the process journeys test. Removing the repeats would send a student
   // back up the page to act, so they stay.
-  const lockedCard = (cardId, title) => (
-    <BoardCard key={cardId} cardId={cardId} title={title} hint={null} verdict={null} canCheck={false} onCheck={null} checkLabel="" undone={undoneFor(cardId)}>
+  const lockedCard = (cardId, title, headingProps = null) => (
+    <BoardCard key={cardId} cardId={cardId} title={title} hint={null} verdict={null} canCheck={false} onCheck={null} checkLabel="" undone={undoneFor(cardId)} headingProps={headingProps}>
       <LockedCardBody question={questionData} process={processState} cardId={cardId} onFind={openProcess} disabled={questionTerminal} />
     </BoardCard>
   );
@@ -1571,10 +1633,27 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
     />
   ) : null);
 
-  const graphCards = graphs.filter((graph) => needs(graph.cardId)).map((graph) => {
-    if (processLocked(graph.cardId)) return lockedCard(graph.cardId, graph.title);
+  // How a point is placed, by pointer and by keyboard, and where points land.
+  // A wide board says it once above its graphs; a phone, which draws one
+  // graph, says it on that graph with that graph's own grid.
+  const plotDirections = (graph = null) => (
+    <p style={muted}>
+      {/* Each a whole sentence: a direction that names a pointer names the keys in the same string. */}
+      {graph
+        ? 'Tap or press on the grid to place a point; drag a point to move it (keyboard: arrow keys, then Enter).'
+        : 'Tap or press on a grid to place a point; drag a point to move it (keyboard: arrow keys, then Enter).'}
+      {' '}Points land on {describeSnapStep(graph ? snapFor(graph.key) : snapSteps.graph1)}
+      {!graph && snapSteps.graph3 !== snapSteps.graph1 && needs('graphPointSlope') ? <> ({needs('graphIntercepts') ? `${graphNames.graph3}: ` : ''}{describeSnapStep(snapSteps.graph3)})</> : null}.
+    </p>
+  );
+
+  // `headingProps` (a phone): this graph is the section drawn, so its title is
+  // the section's heading, it carries the plotting directions itself, and it
+  // has no fold — the steps choose what is drawn.
+  const graphCardFor = (graph, headingProps = null) => {
+    if (processLocked(graph.cardId)) return lockedCard(graph.cardId, graph.title, headingProps);
     const verdict = verdictFor(graph.cardId);
-    const open = expandedCards[graph.key];
+    const open = isOpen(graph.key);
     const points = graphPointsByKey[graph.key] || [];
     return (
       <BoardCard
@@ -1588,6 +1667,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
         checkLabel={`Check ${graph.title}`}
         undone={undoneFor(graph.cardId)}
         extraControls={open ? graphControls(graph) : null}
+        headingProps={headingProps}
         headerActions={(
           <>
             <button
@@ -1599,13 +1679,14 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
             >
               ⤢ Enlarge
             </button>
-            <CollapseToggle open={open} onToggle={() => toggle(graph.key)} label={graph.title} />
+            {phone ? null : <CollapseToggle open={open} onToggle={() => toggle(graph.key)} label={graph.title} />}
           </>
         )}
       >
         {graph.key === 'graph3' ? <p style={{ ...muted, color: 'var(--mm-text)' }}>{graph3Guide}</p> : null}
         {open ? (
           <>
+            {headingProps ? plotDirections(graph) : null}
             <div style={{ width: '100%', maxWidth: 440, margin: '0 auto' }}>
               {renderPlane(graph, 440, { panZoom: false, showPlotHelp: false })}
             </div>
@@ -1619,7 +1700,8 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
         )}
       </BoardCard>
     );
-  });
+  };
+  const shownGraphs = graphs.filter((graph) => needs(graph.cardId));
 
   const renderContextField = ({ field, key, label, placeholder, prompt, reason }) => {
     const value = currentResponse[field] ?? '';
@@ -1687,9 +1769,9 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   };
 
   const contextPanel = contextFields.length ? (
-    <BoardPanel title="What the numbers mean" open={expandedCards.context} onToggle={() => toggle('context')} toggleLabel="meanings">
+    <BoardPanel title="What the numbers mean" open={isOpen('context')} onToggle={phone ? null : () => toggle('context')} toggleLabel="meanings" headingProps={sectionHeading}>
       <div data-lmr-card="context" {...undoneProps(undoneFor('context'))} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {expandedCards.context ? (
+        {isOpen('context') ? (
           <>
             {/* Process Mode: the facts the meanings are about, at hand. */}
             {processState ? <FactsAtHand question={questionData} process={processState} facts={['slope', 'yIntercept', 'xIntercept']} verified={canCheck} /> : null}
@@ -1750,7 +1832,99 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
     </div>
   );
 
-  const isScenario = givenDescription.kind === 'scenario';
+  // ----------------------------------------------------------------- panels
+  // Built once and drawn by both layouts: every one of them on a wide screen,
+  // the one in hand on a phone.
+  const equationsPanel = equationCards.length ? (
+    <BoardPanel title="Equations" open={isOpen('equationForms')} onToggle={phone ? null : () => toggle('equationForms')} headingProps={sectionHeading}>
+      {isOpen('equationForms') ? equationCards : collapsedEquations}
+    </BoardPanel>
+  ) : null;
+  const tablePanel = tableCard ? (
+    <BoardPanel title="Table" open={isOpen('table')} onToggle={phone ? null : () => toggle('table')} headingProps={sectionHeading}>
+      {isOpen('table') ? tableCard : (
+        <p style={muted}>
+          {filledRows.length} of {Math.max(4, filledRows.length)} rows filled
+          {filledRows.length ? <>: {filledRows.map((row, index) => (
+            // eslint-disable-next-line react/no-array-index-key -- rows are positional
+            <React.Fragment key={index}>{index > 0 ? ', ' : null}<MathDisplay value={`(${row.x}, ${row.y})`} inline /></React.Fragment>
+          ))}</> : '.'}
+        </p>
+      )}
+    </BoardPanel>
+  ) : null;
+  // In Process Mode the key features are the facts in "What I know".
+  const featuresPanel = !processMode && (featureCards.length || twoPointsCard) ? (
+    <BoardPanel title="Key features" open={isOpen('features')} onToggle={phone ? null : () => toggle('features')} headingProps={sectionHeading}>
+      {isOpen('features') ? (
+        <>
+          {featureCards}
+          {twoPointsCard}
+        </>
+      ) : collapsedFeatures}
+    </BoardPanel>
+  ) : null;
+  const comparison = showComparison ? (
+    <div
+      data-lmr-comparison="true"
+      style={{ padding: 14, border: '2px solid #34a853', borderRadius: 12, background: 'var(--mm-success-subtle)', display: 'flex', flexDirection: 'column', gap: 8 }}
+    >
+      <strong style={{ fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-success-text)' }}>Three methods, one line</strong>
+      <p style={{ ...muted, color: 'var(--mm-text)' }}>
+        Your intercepts, your slope-intercept points and your point-slope points all sit on the same line.
+      </p>
+      <div style={{ width: '100%', maxWidth: 440, margin: '0 auto' }}>
+        <CoordinatePlane
+          xMin={graph3Bounds.xMin}
+          xMax={graph3Bounds.xMax}
+          yMin={graph3Bounds.yMin}
+          yMax={graph3Bounds.yMax}
+          {...planeSize(graph3Bounds, 440)}
+          points={GRAPHS.flatMap((graph) => (graphPointsByKey[graph.key] || []).map((point) => ({ x: point[0], y: point[1], fill: graph.color })))}
+          {...lineProps(graph1Points)}
+          enlargeable={false}
+          ariaLabel="All three graphs on one plane"
+        />
+      </div>
+      <p style={{ ...muted, display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {graphs.map((graph) => (
+          <span key={graph.key}><span aria-hidden="true" style={{ color: graph.color, fontSize: 'calc(18 * var(--mm-px))' }}>●</span> {graphNames[graph.key]}</span>
+        ))}
+      </p>
+    </div>
+  ) : null;
+  // The one section a phone draws. A graph is a section of its own there; the
+  // three-graphs comparison, once earned, sits under whichever graph is drawn.
+  const sectionBody = (sectionId) => {
+    if (sectionId === 'context') return contextPanel;
+    if (sectionId === 'equationForms') return equationsPanel;
+    if (sectionId === 'table') return tablePanel;
+    if (sectionId === 'features') return featuresPanel;
+    const graph = shownGraphs.find((entry) => entry.key === sectionId);
+    return graph ? (
+      <>
+        {graphCardFor(graph, sectionHeading)}
+        {comparison}
+      </>
+    ) : null;
+  };
+
+  // What is done so far. On a wide screen it heads the board; on a phone it
+  // sits with Submit, under every section.
+  const progressCounts = (
+    <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' }}>
+      {canCheck ? 'Checked correct: ' : 'Filled in: '}
+      <strong>{partsDone} of {partsTotal}</strong>
+      <span aria-hidden="true"> · </span>
+      {progressGroups.map((group, index) => (
+        <span key={group.id}>
+          {index > 0 ? <span aria-hidden="true"> · </span> : null}
+          {group.label} {group.done}/{group.total}
+        </span>
+      ))}
+    </span>
+  );
+  const sectionStepButton = { ...touchButton, minWidth: 44 };
 
   return (
     <ToolShell
@@ -1759,41 +1933,32 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
       widthProfile="wide"
       subtitle={processMode
         ? 'Start from the GIVEN. Establish the key facts about the line with methods you choose — each fact you prove opens more of the board. Work in any order.'
-        : 'Start from the GIVEN representation and build the same line every other way: equations, key features, a table and three graphs. Work in any order.'}
+        : 'Start from the GIVEN representation and build the same line every other way. Work in any order.'}
     >
       <div ref={boardRef} className="mm-lmr-board" onKeyDown={handleBoardKeyDown} style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'left' }}>
-        <GivenRepresentation description={givenDescription} graphBounds={graphBounds} />
+        <GivenRepresentation description={givenDescription} graphBounds={graphBounds} phone={phone} />
 
-        <div
-          aria-label="Your progress"
-          role="group"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '6px 14px',
-            padding: '8px 12px',
-            borderRadius: 10,
-            background: 'var(--mm-surface-sunken)',
-            border: '1px solid var(--mm-tint-border)',
-          }}
-        >
-          <span style={{ fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
-            <strong>Work in any order.</strong> {processMode ? 'Each fact you establish opens more of the board.' : 'Nothing is locked.'}
-          </span>
-          <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' }}>
-            {canCheck ? 'Checked correct: ' : 'Filled in: '}
-            <strong>{partsDone} of {partsTotal}</strong>
-            <span aria-hidden="true"> · </span>
-            {progressGroups.map((group, index) => (
-              <span key={group.id}>
-                {index > 0 ? <span aria-hidden="true"> · </span> : null}
-                {group.label} {group.done}/{group.total}
-              </span>
-            ))}
-          </span>
-        </div>
+        {/* A phone shows these counts with Submit, under the section in hand. */}
+        {phone ? null : (
+          <div
+            aria-label="Your progress"
+            role="group"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '6px 14px',
+              padding: '8px 12px',
+              borderRadius: 10,
+              background: 'var(--mm-surface-sunken)',
+              border: '1px solid var(--mm-tint-border)',
+            }}
+          >
+            <strong style={{ fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Work in any order.</strong>
+            {progressCounts}
+          </div>
+        )}
 
         {/* One polite region for the board: a Check's verdict, or where an
             Undo changed the board. A new span per notice, so a repeated
@@ -1829,96 +1994,66 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
           />
         ) : null}
 
-        {isScenario ? contextPanel : null}
-
-        {/* Two columns on a laptop — equations over the table, key features
-            beside them — so neither column trails off into empty space. On a
-            phone they stack in the same order. */}
-        <div className="mm-lmr-card-columns" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 14, alignItems: 'start' }}>
-          {equationCards.length || tableCard ? (
-            // On a wide work view (LinearMultipleRepresentationsBoard.css) this
-            // stack dissolves so Equations, Table and Key features stand as
-            // three columns side by side instead of two long ones.
-            <div className="mm-lmr-card-stack" style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-              {equationCards.length ? (
-                <BoardPanel title="Equations" open={expandedCards.equationForms} onToggle={() => toggle('equationForms')}>
-                  {expandedCards.equationForms ? equationCards : collapsedEquations}
-                </BoardPanel>
-              ) : null}
-              {tableCard ? (
-                <BoardPanel title="Table" open={expandedCards.table} onToggle={() => toggle('table')}>
-                  {expandedCards.table ? tableCard : (
-                    <p style={muted}>
-                      {filledRows.length} of {Math.max(4, filledRows.length)} rows filled
-                      {filledRows.length ? <>: {filledRows.map((row, index) => (
-                        // eslint-disable-next-line react/no-array-index-key -- rows are positional
-                        <React.Fragment key={index}>{index > 0 ? ', ' : null}<MathDisplay value={`(${row.x}, ${row.y})`} inline /></React.Fragment>
-                      ))}</> : '.'}
-                    </p>
-                  )}
-                </BoardPanel>
-              ) : null}
+        {phone && shownSection ? (
+          // ONE SECTION AT A TIME. Every step is open, in any order; Back and
+          // Next walk them; Submit and the counts follow, under every section.
+          <div data-lmr-layout="phone" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+            <div>
+              <p style={{ margin: '0 0 8px', fontWeight: 800, fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Work in any order.</p>
+              <BridgeStageSteps steps={sectionSteps} onSelect={showSection} label="Sections of this board" />
             </div>
-          ) : null}
-
-          {/* In Process Mode the key features are the facts in "What I know". */}
-          {!processMode && (featureCards.length || twoPointsCard) ? (
-            <BoardPanel title="Key features" open={expandedCards.features} onToggle={() => toggle('features')}>
-              {expandedCards.features ? (
-                <>
-                  {featureCards}
-                  {twoPointsCard}
-                </>
-              ) : collapsedFeatures}
-            </BoardPanel>
-          ) : null}
-        </div>
-
-        {graphCards.length ? (
-          <BoardPanel title={graphCards.length === 3 ? 'Graph the line three ways' : 'Graph the line'}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p style={muted}>
-                Each graph is its own workspace. Tap or press on a grid to place a point; drag a point to move it
-                (keyboard: arrow keys, then Enter). Points land on {describeSnapStep(snapSteps.graph1)}
-                {snapSteps.graph3 !== snapSteps.graph1 && needs('graphPointSlope') ? <> ({needs('graphIntercepts') ? `${graphNames.graph3}: ` : ''}{describeSnapStep(snapSteps.graph3)})</> : null}.
-              </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 12, alignItems: 'start' }}>
-                {graphCards}
+            <div data-lmr-section={shownSection.id} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+              {sectionBody(shownSection.id)}
+            </div>
+            {sectionNeighbours.back || sectionNeighbours.next ? (
+              <div data-lmr-section-nav="" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                {sectionNeighbours.back ? (
+                  <button type="button" data-lmr-section-back="" onClick={() => showSection(sectionNeighbours.back.id)} style={sectionStepButton}>
+                    <span aria-hidden="true">‹ </span>Back: {sectionNeighbours.back.name}
+                  </button>
+                ) : <span />}
+                {sectionNeighbours.next ? (
+                  <button type="button" data-lmr-section-next="" onClick={() => showSection(sectionNeighbours.next.id)} style={sectionStepButton}>
+                    Next: {sectionNeighbours.next.name}<span aria-hidden="true"> ›</span>
+                  </button>
+                ) : null}
               </div>
-              {showComparison ? (
-                <div
-                  data-lmr-comparison="true"
-                  style={{ padding: 14, border: '2px solid #34a853', borderRadius: 12, background: 'var(--mm-success-subtle)', display: 'flex', flexDirection: 'column', gap: 8 }}
-                >
-                  <strong style={{ fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-success-text)' }}>Three methods, one line</strong>
-                  <p style={{ ...muted, color: 'var(--mm-text)' }}>
-                    Your intercepts, your slope-intercept points and your point-slope points all sit on the same line.
-                  </p>
-                  <div style={{ width: '100%', maxWidth: 440, margin: '0 auto' }}>
-                    <CoordinatePlane
-                      xMin={graph3Bounds.xMin}
-                      xMax={graph3Bounds.xMax}
-                      yMin={graph3Bounds.yMin}
-                      yMax={graph3Bounds.yMax}
-                      {...planeSize(graph3Bounds, 440)}
-                      points={GRAPHS.flatMap((graph) => (graphPointsByKey[graph.key] || []).map((point) => ({ x: point[0], y: point[1], fill: graph.color })))}
-                      {...lineProps(graph1Points)}
-                      enlargeable={false}
-                      ariaLabel="All three graphs on one plane"
-                    />
-                  </div>
-                  <p style={{ ...muted, display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
-                    {graphs.map((graph) => (
-                      <span key={graph.key}><span aria-hidden="true" style={{ color: graph.color, fontSize: 'calc(18 * var(--mm-px))' }}>●</span> {graphNames[graph.key]}</span>
-                    ))}
-                  </p>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            {isScenario ? contextPanel : null}
+
+            {/* Two columns on a laptop — equations over the table, key features
+                beside them — so neither column trails off into empty space. */}
+            <div className="mm-lmr-card-columns" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 14, alignItems: 'start' }}>
+              {equationsPanel || tablePanel ? (
+                // On a wide work view (LinearMultipleRepresentationsBoard.css) this
+                // stack dissolves so Equations, Table and Key features stand as
+                // three columns side by side instead of two long ones.
+                <div className="mm-lmr-card-stack" style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+                  {equationsPanel}
+                  {tablePanel}
                 </div>
               ) : null}
+              {featuresPanel}
             </div>
-          </BoardPanel>
-        ) : null}
 
-        {!isScenario ? contextPanel : null}
+            {shownGraphs.length ? (
+              <BoardPanel title={shownGraphs.length === 3 ? 'Graph the line three ways' : 'Graph the line'}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {plotDirections()}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 12, alignItems: 'start' }}>
+                    {shownGraphs.map((graph) => graphCardFor(graph))}
+                  </div>
+                  {comparison}
+                </div>
+              </BoardPanel>
+            ) : null}
+
+            {!isScenario ? contextPanel : null}
+          </>
+        )}
 
         <div
           data-lmr-submit="true"
@@ -1934,12 +2069,14 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ minWidth: 0, flex: '1 1 260px' }}>
-              <strong style={{ fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Submit your board</strong>
-              <p style={muted}>
-                {canCheck
-                  ? 'Submitting checks every part together, including whether they all describe the same line.'
-                  : 'Submit when every part is done.'}
-              </p>
+              {/* On a phone the counts stand where the wide board's heading
+                  is: what is still to do, under whichever section is drawn. */}
+              {phone
+                ? <div aria-label="Your progress" role="group">{progressCounts}</div>
+                : <strong style={{ fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Submit your board</strong>}
+              {canCheck ? (
+                <p style={muted}>Submitting checks every part together, including whether they all describe the same line.</p>
+              ) : null}
             </div>
             <button
               type="button"

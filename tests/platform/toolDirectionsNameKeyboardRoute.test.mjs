@@ -357,7 +357,9 @@ for (const [role, runtime] of ROLES) {
     for (const [view, question] of [['the multiple representations board', BOARD], ['its Process Mode', { ...BOARD, interactionMode: 'process' }]]) {
       const lines = await toolLines('representationBridge', question, runtime);
       assert.deepEqual(pointerOnly(lines), [], view);
-      both(lines, /^Each graph is its own workspace\..*keyboard: arrow keys, then Enter/);
+      // The line above the graphs ("Each graph is its own workspace." was cut
+      // from its front: it described the screen and gave no direction).
+      both(lines, /^Tap or press on a grid to place a point; drag a point to move it \(keyboard: arrow keys, then Enter\)/);
     }
   });
 
