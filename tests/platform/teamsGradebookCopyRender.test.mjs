@@ -69,9 +69,9 @@ test('the whole TEAMS gradebook renders every assignment, every grade and TEAMS\
 test('the make-up list shows each TEAMS assignment with its make-up, and says when a class has none to choose', async () => {
   const { TeamsMakeupList } = await screen();
   const rows = [
-    { key: 'district|test', name: 'District M3 T1 Assessment', category: 'Test', due: 'Nov 12', mathmaster: false, columns: [], current: { assignmentId: 'm1', title: 'M3 T1 Make-Up' } },
+    { key: 'district|test', name: 'District M3 T1 Assessment', category: 'Test', due: 'Nov 12', mathmaster: false, columns: [], current: { assignmentId: 'm1', title: 'M3 T1 Make-Up', section: '', effect: 'link', cap: 70 } },
     { key: 'warm|daily', name: '1. Warm-up: Systems', category: 'Daily', due: 'Nov 17', mathmaster: true, columns: [], current: 'mixed' },
-    { key: 'gone|daily', name: 'Quiz', category: 'Daily', due: '', mathmaster: false, columns: [], current: { assignmentId: 'old', title: 'Old Retest' } },
+    { key: 'gone|daily', name: 'Quiz', category: 'Daily', due: '', mathmaster: false, columns: [], current: { assignmentId: 'old', title: 'Old Retest', section: '', effect: 'link', cap: 70 } },
   ];
   const markup = renderToStaticMarkup(React.createElement(TeamsMakeupList, { rows, assignments: [{ id: 'm1', title: 'M3 T1 Make-Up' }, { id: 'm2', title: 'Systems Recovery' }] }));
   const shown = text(markup);
@@ -84,7 +84,7 @@ test('the make-up list shows each TEAMS assignment with its make-up, and says wh
   // One choice of make-up for each TEAMS assignment. (An assignment with a
   // make-up also has what the make-up does: a link only, or raise the grade.)
   assert.equal((markup.match(/<select id="makeup-/g) || []).length, 3);
-  assert.equal((markup.match(/<option value="link" selected="">Link only<\/option>/g) || []).length, 2, 'a make-up saved before rules is a link');
+  assert.equal((markup.match(/<option value="link" selected="">Link only<\/option>/g) || []).length, 2, 'a make-up saved before rules is a link (buildTeamsMakeupRows says so)');
   assert.match(markup, /<label for="makeup-district\|test"/, 'each choice is labelled');
 
   const none = text(renderToStaticMarkup(React.createElement(TeamsMakeupList, { rows, assignments: [] })));

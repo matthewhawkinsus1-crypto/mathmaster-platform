@@ -3908,8 +3908,9 @@ exports.setTeamsSyncSections = onCall(async (request) => {
  * the make-up score held to the cap. A TEAMS assignment the teacher made by
  * hand gets a row only for a student whose TEAMS grade is a number below
  * that; its original is read from the stored gradebook copy, and the copies
- * are read only when the class has such a rule. A class with no raise rule
- * stores exactly what it stored before.
+ * are read only when the class has such a rule. Each raise on a lesson is
+ * recorded on the class (`makeupRaised`) and kept from then on. A class with
+ * no raise rule and none on record stores exactly what it stored before.
  */
 async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy }) {
   const classRef = db.collection("teamsSyncClasses").doc(classId);
@@ -3977,6 +3978,10 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
       targetsCheckedBy: publishedBy === "schedule" ? "schedule" : "teacher",
       ...(anyChange ? { targetsPublishedAt: FieldValue.serverTimestamp() } : {}),
     }, { merge: true }),
+    // The record of raises given, so a grade a rule raised is never lowered
+    // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
+    // after the set above has made sure the class document exists.
+    ...(makeup.raisedChanged ? [(batch) => batch.update(classRef, { makeupRaised: teamsSyncPlain(makeup.makeupRaised) })] : []),
   ];
   for (let index = 0; index < writes.length; index += 400) {
     const batch = db.batch();

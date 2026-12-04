@@ -353,19 +353,41 @@ on one the teacher made by hand.
   make-up removes the rule and the old link.
 - **Callables:** `setTeamsSyncMakeupRule`; `setTeamsSyncMakeup` calls the same
   code and can only save a link.
-- **The teacher's screen:** each make-up in Grade Export's list is "Link only"
-  or "Raise the grade", with the highest grade it can give. A new make-up
-  starts as "Link only".
+- **The teacher's screen:** each make-up in Grade Export's list is "Raise the
+  grade" or "Link only", with the highest grade it can give.
 - **A class with two TEAMS sections:** a lesson is raised only when its TEAMS
   assignment in every linked section has the same rule. Published grades are
   not split by section, so anything else would raise a section the teacher
-  gave no rule.
-- **A student with no grade at all on the original** (nothing turned in) gets
-  no grade from the make-up. The rule raises a grade that exists.
-- **Removing a rule, or changing it to a link,** puts a lesson's grade back to
-  the original at the next sync, where the sync wrote it. A hand-made
-  assignment's raised grade stays.
-- **Not built (phase 3):** several options, "any N", "all", and holding a
-  make-up that is itself under review. Until then a make-up under review
-  counts once it is final.
+  gave no rule. (Kept as built, owner 2026-12-03.)
+- **A hand-made assignment that is not out of 100** is not raised. (Kept as
+  built, owner 2026-12-03.)
 
+### The owner's answers on #683 (2026-12-03)
+
+- **A new make-up starts as "Raise the grade"** at 70, on the screen and in
+  `setTeamsSyncMakeupRule` when no effect is sent. An old `makeups` entry is
+  still read as a link, and `setTeamsSyncMakeup` still saves only a link.
+- **Nothing turned in counts as 0 on a lesson's TEAMS assignment.** When the
+  lesson has closed and the student has no grade ("No finalized canonical
+  grade"), a finished make-up gives them the make-up score held to the cap
+  (95 gives 70). An excused or extended student, and a grade waiting on the
+  teacher, are left as they are. The sync never writes over a code in TEAMS
+  (EX and others). A hand-made assignment is unchanged: a blank stays blank.
+- **A raise once given is kept.** Each raise on a lesson is recorded on the
+  class document:
+  `makeupRaised["<targetKey>"]["<studentId>"] = the raised grade`.
+  Every publish stores the higher of that record and the lesson's current
+  grade. So the grade stays after the rule is removed, after it is changed
+  to a link, after a lower cap, and after a later, lower make-up score. A
+  confirmed integrity zero on the original still wins, and it removes the
+  record for that student. The record is held to 200,000 characters (about
+  8,000 raises a class). Past that a new raise is not given and the publish
+  reports it (`recordFull`), because a raise that is not recorded could be
+  lost later. A hand-made assignment needs no record: the sync never lowers
+  a grade there.
+- **A make-up under integrity review does not count** until the review is
+  closed. The publish reads the same review log as the hold on an original
+  (#675) and marks the make-up's own row. Closed with no consequence, the
+  next publish raises the grade. Closed with a zero, the make-up counts as 0.
+  A review opened after a raise was given does not take the raise back.
+- **Not built (phase 3):** several options, "any N" and "all".

@@ -32,6 +32,7 @@ import { teamsDay } from './teamsSyncEngine.mjs';
 import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
+  TEAMS_NO_GRADE_REASON,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 
@@ -82,7 +83,7 @@ export const SEND_REASONS = Object.freeze({
 });
 
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
-export const NO_GRADE_REASON = 'No finalized canonical grade';
+export const NO_GRADE_REASON = TEAMS_NO_GRADE_REASON;
 
 const SECTION_KEYS = ['warmup', 'classwork', 'practice', 'dol'];
 const RECOVERY_LABELS = Object.freeze({ warmup: 'Warm-Up Recovery', dol: 'DOL Recovery' });
@@ -290,8 +291,9 @@ export const planMyTeamsGrades = ({
     let raisable = false;
     if (column && target) {
       raiseRule = teamsLessonRaiseRule({ classId, classState, targetKey, rules: makeupRules })?.rule || null;
-      // The rule raises the lesson's own final grade; with none, it does nothing.
-      raisable = Boolean(raiseRule) && state?.kind === LESSON.FINAL && !decided;
+      // The rule raises the lesson's own final grade. Nothing turned in on a
+      // closed lesson counts as 0, so the make-up can still earn up to the cap.
+      raisable = Boolean(raiseRule) && ((state?.kind === LESSON.FINAL && !decided) || (state?.kind === LESSON.NOTHING && target.closed === true));
     } else if (column && !targetKey) {
       raiseRule = teamsHandMadeRaiseRule({ classState, sectionRef, column, rules: makeupRules })?.rule || null;
       raisable = Boolean(raiseRule) && isNumber(value);

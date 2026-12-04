@@ -26,7 +26,8 @@ import { planTeamsTarget, TEAMS_CELL_STATUS, TEAMS_EXCEPTION } from '../../funct
 import { planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
 import {
-  buildTeamsMakeupRows, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText, teamsMakeupParts, defaultMakeupPart,
+  buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText, teamsMakeupParts, defaultMakeupPart,
+  TEAMS_MAKEUP_EFFECT_CHOICES,
 } from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
 import { buildTeamsMirrorView, describeMirrorCell } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
@@ -383,6 +384,8 @@ const makeSync = (classState, lessons) => {
   const publish = () => {
     const result = applyTeamsMakeupRules({ classId: CLASS, classState: store.classState, targets: store.lessons, copies: store.copies, roster: ROSTER, previous: store.stored });
     store.stored = structuredClone(result.targets);
+    // As writeTeamsSyncTargets does: the record of raises goes on the class document.
+    if (result.raisedChanged) store.classState.makeupRaised = structuredClone(result.makeupRaised);
     return result;
   };
   const step = ({ readbacks, outcomes = [], dryRun = false, unattended = false }) => {
@@ -584,6 +587,175 @@ test('a raise held for the teacher\'s review is listed with the raises waiting f
   assert.equal(high.exceptions.some((item) => item.code === TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW), false);
 });
 
+/* ───────────── the owner's decisions of 2026-12-03 on #683 ───────────── */
+
+const NO_GRADE = 'No finalized canonical grade';
+const nothingFrom = (...students) => students.map((student) => ({ ...student, reason: NO_GRADE }));
+const rowOf = (result, key, studentId) => result.targets.find((target) => target.key === key).rows.find((entry) => entry.studentId === studentId);
+
+test('nothing turned in on a lesson counts as 0: a finished make-up gives its score held to the cap', () => {
+  assert.equal(rules.TEAMS_NO_GRADE_REASON, NO_GRADE, 'the reason the publish gives for nothing turned in');
+  const quiz = (extra = {}) => lesson(QUIZ, 'Quiz 1', { 'u-ada': 82 }, {
+    unresolved: [...nothingFrom(BEN, CAL, ELI), { ...DEE, reason: 'Canonical grade needs review' }],
+    ...extra,
+  });
+  const makeup = lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 55, 'u-dee': 95 });
+  const result = apply([quiz(), makeup]);
+  assert.deepEqual(rowsOf(result, QUIZ), { 'u-ada': 82, 'u-ben': 70, 'u-cal': 55 }, '95 is held to 70; 55 is 55');
+  assert.deepEqual(rowOf(result, QUIZ, 'u-ben'), { studentId: 'u-ben', sisStudentId: '150002', grade: 70, makeup: { from: 0, missing: true } });
+  assert.equal(result.raised, 2);
+  // Eli did no make-up and stays missing; Dee's grade waits on the teacher and is left alone.
+  assert.deepEqual(result.targets.find((target) => target.key === QUIZ).unresolved, [{ ...ELI, reason: NO_GRADE }, { ...DEE, reason: 'Canonical grade needs review' }]);
+  // An excused or extended student is left exactly as they are.
+  const left = apply([lesson(QUIZ, 'Quiz 1', { 'u-ada': 82 }, { excused: [{ ...BEN, reason: 'Practice Pass' }], withheld: [{ ...CAL, reason: 'Active individual extension' }] }), makeup]);
+  assert.deepEqual(rowsOf(left, QUIZ), { 'u-ada': 82 });
+  assert.deepEqual([left.targets.find((target) => target.key === QUIZ).excused.length, left.targets.find((target) => target.key === QUIZ).withheld.length], [1, 1]);
+  // The lesson is still open: nothing is missing yet.
+  assert.deepEqual(rowsOf(apply([quiz({ closed: false }), makeup]), QUIZ), { 'u-ada': 82 });
+  // A make-up score of 0, one not final, or a link gives no row.
+  assert.deepEqual(rowsOf(apply([quiz(), lesson(MAKEUP, 'Make-up', { 'u-ben': 0 })]), QUIZ), { 'u-ada': 82 });
+  assert.deepEqual(rowsOf(apply([quiz(), lesson(MAKEUP, 'Make-up', { 'u-ben': 95 }, { closed: false })]), QUIZ), { 'u-ada': 82 });
+  assert.deepEqual(rowsOf(apply([quiz(), makeup], stateOf({ makeupRules: { [`${SECTION}|C1`]: rule('mu1', { effect: 'link' }) } })), QUIZ), { 'u-ada': 82 });
+  // What was handed in is not changed in place.
+  const handed = quiz();
+  apply([handed, makeup]);
+  assert.deepEqual([handed.rows.length, handed.unresolved.length], [1, 4]);
+});
+
+test('the sync fills the blank of a student who turned nothing in, and never writes over a code', async () => {
+  const gradebook = book();
+  const state = { sections: [{ sectionRef: SECTION, label: '' }], matchesReviewedAt: '2026-12-01T00:00:00Z', routes: { [MAKEUP]: { post: 'none', at: '', by: '' } } };
+  const lessons = [lesson(QUIZ, 'Quiz 1', { 'u-ada': 82 }, { unresolved: nothingFrom(BEN, CAL) }), lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 95 })];
+  const sync = makeSync(state, lessons);
+  sync.publish();
+  await runSync(sync, gradebook);
+  const quizColumn = sync.store.classState.columnMap[`${QUIZ}@${SECTION}`];
+  assert.deepEqual([BEN, CAL].map((student) => gradebook.cell(quizColumn, student.sisStudentId) ?? null), [null, null], 'no rule: a blank each');
+  gradebook.teacherEnter(quizColumn, CAL.sisStudentId, 'EX');
+  sync.store.classState.makeupRules = { [`${SECTION}|${quizColumn}`]: rule() };
+  assert.equal(sync.publish().raised, 2);
+  await runSync(sync, gradebook);
+  assert.deepEqual([ADA, BEN, CAL].map((student) => gradebook.cell(quizColumn, student.sisStudentId)), [82, 70, 'EX'], 'Ben gets 70; the teacher\'s EX stays');
+  const cells = Object.fromEntries(sync.store.mirror[SECTION].lessons.find((entry) => entry.targetKey === QUIZ).cells.map((cell) => [cell[1], cell]));
+  assert.equal(cells['u-ben'][5], 'Raised by make-up rule, from no grade');
+  assert.equal(describeMirrorCell(cells['u-ben']).words, 'TEAMS has 70. Raised by make-up rule, from no grade.');
+  assert.equal(cells['u-cal'][2], TEAMS_CELL_STATUS.PRESERVED);
+});
+
+test('a raise once given is kept: the rule removed, made a link, or a later lower make-up score', () => {
+  const quiz = lesson(QUIZ, 'Quiz 1', { 'u-ada': 82, 'u-ben': 40 }, { unresolved: nothingFrom(CAL) });
+  const makeup = lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 60 });
+  const first = apply([quiz, makeup]);
+  assert.deepEqual(rowsOf(first, QUIZ), { 'u-ada': 82, 'u-ben': 70, 'u-cal': 60 });
+  assert.deepEqual([first.raisedChanged, first.makeupRaised], [true, { [QUIZ]: { 'u-ben': 70, 'u-cal': 60 } }], 'each raise is recorded for the class document');
+  const kept = { makeupRaised: first.makeupRaised };
+  const expected = { 'u-ada': 82, 'u-ben': 70, 'u-cal': 60 };
+  // Published again with nothing changed: the same grades, and nothing more to store.
+  const again = apply([quiz, makeup], stateOf(kept));
+  assert.deepEqual([rowsOf(again, QUIZ), again.raised, again.raisedChanged], [expected, 2, false]);
+  // The rule is removed.
+  const removed = apply([quiz, makeup], stateOf({ makeupRules: {}, ...kept }));
+  assert.deepEqual(rowsOf(removed, QUIZ), expected, 'removing the rule lowers no grade');
+  assert.deepEqual(rowOf(removed, QUIZ, 'u-ben').makeup, { from: 40 }, 'and the mirror still says why it is 70');
+  assert.deepEqual(rowOf(removed, QUIZ, 'u-cal').makeup, { from: 0, missing: true });
+  assert.deepEqual([removed.raised, removed.raisedChanged], [2, false], 'two grades stand raised');
+  // The rule is made a link, in `makeupRules` or as an older `makeups` entry.
+  assert.deepEqual(rowsOf(apply([quiz, makeup], stateOf({ makeupRules: { [`${SECTION}|C1`]: rule('mu1', { effect: 'link' }) }, ...kept })), QUIZ), expected);
+  assert.deepEqual(rowsOf(apply([quiz, makeup], stateOf({ makeupRules: {}, makeups: { [`${SECTION}|C1`]: { assignmentId: 'mu1', title: 'Make-up' } }, ...kept })), QUIZ), expected);
+  // A later, lower make-up score; the make-up reopened; the make-up gone; a lower cap.
+  assert.deepEqual(rowsOf(apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 50, 'u-cal': 10 })], stateOf(kept)), QUIZ), expected);
+  assert.deepEqual(rowsOf(apply([quiz, { ...makeup, closed: false }], stateOf(kept)), QUIZ), expected);
+  assert.deepEqual(rowsOf(apply([quiz], stateOf(kept)), QUIZ), expected);
+  assert.deepEqual(rowsOf(apply([quiz, makeup], stateOf({ makeupRules: { [`${SECTION}|C1`]: rule('mu1', { cap: 50 }) }, ...kept })), QUIZ), expected);
+  // A higher cap raises further, and that is recorded too.
+  const higher = apply([quiz, makeup], stateOf({ makeupRules: { [`${SECTION}|C1`]: rule('mu1', { cap: 90 }) }, ...kept }));
+  assert.deepEqual([rowsOf(higher, QUIZ), higher.makeupRaised[QUIZ]], [{ 'u-ada': 82, 'u-ben': 90, 'u-cal': 60 }, { 'u-ben': 90, 'u-cal': 60 }]);
+  // The student's own grade goes above the kept raise: it is their grade, with no note.
+  const better = apply([lesson(QUIZ, 'Quiz 1', { 'u-ada': 82, 'u-ben': 88, 'u-cal': 75 }), makeup], stateOf({ makeupRules: {}, ...kept }));
+  assert.deepEqual(rowsOf(better, QUIZ), { 'u-ada': 82, 'u-ben': 88, 'u-cal': 75 });
+  assert.equal(better.targets.find((target) => target.key === QUIZ).rows.some((row) => row.makeup), false);
+  // The record is of this class's lessons and whole grades only.
+  assert.deepEqual(rules.teamsMakeupRaisedState({ makeupRaised: { [QUIZ]: { 'u-ben': 70, 'u-cal': 0, 'u-dee': 101, 'u-eli': '70', '': 70 }, 'bad key!': { 'u-ben': 70 }, [MAKEUP]: 'x' } }), { [QUIZ]: { 'u-ben': 70 } });
+});
+
+test('a confirmed integrity zero on the original wins over a kept raise', () => {
+  const makeup = lesson(MAKEUP, 'Make-up', { 'u-ben': 95 });
+  const first = apply([lesson(QUIZ, 'Quiz 1', { 'u-ben': 40 }), makeup]);
+  assert.deepEqual(first.makeupRaised, { [QUIZ]: { 'u-ben': 70 } });
+  const decided = lesson(QUIZ, 'Quiz 1', { 'u-ben': 0 }, {}, { 'u-ben': { verdict: true } });
+  for (const classState of [stateOf({ makeupRaised: first.makeupRaised }), stateOf({ makeupRules: {}, makeupRaised: first.makeupRaised })]) {
+    const result = apply([decided, makeup], classState);
+    assert.deepEqual(rowOf(result, QUIZ, 'u-ben'), { studentId: 'u-ben', sisStudentId: '150002', grade: 0, verdict: true }, 'the 0 stands');
+    assert.deepEqual([result.raisedChanged, result.makeupRaised], [true, {}], 'and the kept raise is gone for good');
+  }
+  // A review opened on the original after the raise does not take it back.
+  const review = apply([lesson(QUIZ, 'Quiz 1', { 'u-ben': 40 }, {}, { 'u-ben': { holdRaise: true } }), makeup], stateOf({ makeupRaised: first.makeupRaised }));
+  assert.equal(rowOf(review, QUIZ, 'u-ben').grade, 70);
+});
+
+test('the sync keeps the raised grade in TEAMS after the rule is removed', async () => {
+  const gradebook = book();
+  const state = { sections: [{ sectionRef: SECTION, label: '' }], matchesReviewedAt: '2026-12-01T00:00:00Z', routes: { [MAKEUP]: { post: 'none', at: '', by: '' } } };
+  const sync = makeSync(state, [lesson(QUIZ, 'Quiz 1', { 'u-ada': 82, 'u-ben': 40 }), lesson(MAKEUP, 'Make-up', { 'u-ben': 95 })]);
+  sync.publish();
+  await runSync(sync, gradebook);
+  const quizColumn = sync.store.classState.columnMap[`${QUIZ}@${SECTION}`];
+  sync.store.classState.makeupRules = { [`${SECTION}|${quizColumn}`]: rule() };
+  sync.publish();
+  await runSync(sync, gradebook);
+  assert.equal(gradebook.cell(quizColumn, BEN.sisStudentId), 70);
+  assert.deepEqual(sync.store.classState.makeupRaised, { [QUIZ]: { 'u-ben': 70 } });
+  // The teacher removes the rule; then the make-up score drops.
+  for (const change of [
+    () => { delete sync.store.classState.makeupRules; },
+    () => { sync.store.classState.makeupRules = { [`${SECTION}|${quizColumn}`]: rule('mu1', { effect: 'link' }) }; },
+    () => { sync.store.classState.makeupRules = { [`${SECTION}|${quizColumn}`]: rule() }; sync.store.lessons[1] = lesson(MAKEUP, 'Make-up', { 'u-ben': 20 }); },
+  ]) {
+    change();
+    sync.publish();
+    const preview = sync.step({ readbacks: { [SECTION]: await readback(gradebook) }, dryRun: true });
+    assert.deepEqual(preview.ops.filter((op) => op.type === 'importScores'), [], 'no grade is sent: none is lowered');
+    await runSync(sync, gradebook);
+    assert.equal(gradebook.cell(quizColumn, BEN.sisStudentId), 70);
+  }
+});
+
+test('a raise that cannot be recorded is not given, and the publish says so', () => {
+  // The record is as full as it may get (it lives on the class document).
+  const filler = {};
+  for (let index = 0; JSON.stringify(filler).length < rules.TEAMS_MAKEUP_RULE_LIMITS.raisedBytes; index += 1) filler[`u-filler-${String(index).padStart(6, '0')}`] = 70;
+  const classState = stateOf({ makeupRaised: { [`${CLASS}__other`]: filler, [QUIZ]: { 'u-ada': 60 } } });
+  const result = apply([lesson(QUIZ, 'Quiz 1', { 'u-ada': 40, 'u-ben': 40 }, { unresolved: nothingFrom(CAL) }), lesson(MAKEUP, 'Make-up', { 'u-ada': 95, 'u-ben': 95, 'u-cal': 95 })], classState);
+  assert.deepEqual(rowsOf(result, QUIZ), { 'u-ada': 70, 'u-ben': 40 }, 'Ada is on record already and is raised further; Ben and Cal are not raised');
+  assert.deepEqual(result.skipped, [{ key: QUIZ, reason: TEAMS_MAKEUP_SKIPPED.RECORD_FULL }]);
+  assert.equal(result.makeupRaised[QUIZ]['u-ben'], undefined);
+  assert.ok(rules.TEAMS_MAKEUP_RULE_LIMITS.raisedBytes <= 250000, 'well inside a 1 MiB document');
+});
+
+test('a make-up under integrity review does not count until the review is closed', () => {
+  const quiz = lesson(QUIZ, 'Quiz 1', { 'u-ben': 40, 'u-cal': 40 }, { unresolved: nothingFrom(DEE) });
+  const makeup = lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 95, 'u-dee': 95 });
+  // The mark comes from the teacher's review log, as the hold on an original does (#675).
+  const held = (reviews) => server.applyIntegrityReviewHolds({ classId: CLASS, targets: [quiz, makeup], reviews });
+  const under = apply(held([{ studentId: 'u-ben', assignmentId: 'mu1' }, { studentId: 'u-dee', assignmentId: 'mu1' }]));
+  assert.deepEqual(rowsOf(under, QUIZ), { 'u-ben': 40, 'u-cal': 70 }, 'Ben and Dee wait; Cal is raised');
+  assert.deepEqual(under.makeupRaised, { [QUIZ]: { 'u-cal': 70 } });
+  assert.equal(rowOf(under, MAKEUP, 'u-ben').grade, 95, 'the make-up\'s own grade is its own');
+  assert.deepEqual(rules.teamsMakeupOptionScore({ classId: CLASS, rule: rule(), targetOf: new Map(held([{ studentId: 'u-ben', assignmentId: 'mu1' }]).map((target) => [target.key, target])), studentId: 'u-ben' }), { final: false, score: null, review: true });
+  // The review is closed with no consequence: the next publish raises them.
+  assert.deepEqual(rowsOf(apply(held([]), stateOf({ makeupRaised: under.makeupRaised })), QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
+  // It is closed with a zero: the make-up counts as 0.
+  const zero = apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 0 }, {}, { 'u-ben': { verdict: true } })]);
+  assert.deepEqual(rowsOf(zero, QUIZ), { 'u-ben': 40, 'u-cal': 40 });
+  // A review opened after the raise was given does not take it back.
+  const later = apply(held([{ studentId: 'u-cal', assignmentId: 'mu1' }]), stateOf({ makeupRaised: under.makeupRaised }));
+  assert.equal(rowOf(later, QUIZ, 'u-cal').grade, 70);
+  // A hand-made TEAMS assignment waits the same way.
+  const copies = { [SECTION]: copyOf({ 150002: { HAND: 40 }, 150003: { HAND: 40 } }) };
+  const hand = apply(server.applyIntegrityReviewHolds({ classId: CLASS, targets: [makeup], reviews: [{ studentId: 'u-ben', assignmentId: 'mu1' }] }), handState(), { copies });
+  assert.deepEqual(hand.targets.find((target) => target.raiseOnly).rows.map((row) => [row.studentId, row.grade]), [['u-cal', 70]]);
+});
+
 /* ───────────── the student's card ───────────── */
 
 const cardCopy = (grades, columns) => ({ ...copyOf({}, columns), averagesRead: true, students: [{ sis: ADA.sisStudentId, ...grades }] });
@@ -654,6 +826,31 @@ test('the projection uses the raised grade once the make-up is final, by the sam
   assert.deepEqual([named(decided, 'Quiz 1').makeup, named(decided, 'Quiz 1').whatIf], [null, null]);
 });
 
+test('the card agrees: nothing turned in can earn up to the cap, and a make-up under review adds nothing yet', () => {
+  const columns = [column('C1', 'Quiz 1', { source: 'created', lessonKey: QUIZ }), column('HW', 'Homework', { category: 'Daily' })];
+  // (The make-up is not sent to TEAMS itself, so it is not a grade of its own here.)
+  const state = stateOf({ routes: { [MAKEUP]: { post: 'none', at: '', by: '' } } });
+  // Ada turned nothing in on the closed quiz: TEAMS has a blank, the card counts 0. 0.6 × 80 + 0.4 × 0 = 48.
+  const copy = cardCopy({ average: 80, grades: { HW: 80 } }, columns);
+  const missing = lesson(QUIZ, 'Quiz 1', {}, { category: 'Test', unresolved: nothingFrom(ADA) });
+  const before = card({ classState: state, targets: [missing, lesson(MAKEUP, 'Make-up', {}, { closed: false })], copy });
+  assert.deepEqual([named(before, 'Quiz 1').makeup?.assignmentId, named(before, 'Quiz 1').whatIf?.max], ['mu1', 70], 'the make-up can earn up to the cap');
+  assert.equal(named(card({ classState: { ...state, makeupRules: { [`${SECTION}|C1`]: rule('mu1', { effect: 'link' }) } }, targets: [missing, lesson(MAKEUP, 'Make-up', {}, { closed: false })], copy }), 'Quiz 1').whatIf, null, 'a link promises nothing');
+  // The make-up is final: the published lesson holds the 70, and the card counts it.
+  const stored = apply([missing, lesson(MAKEUP, 'Make-up', { 'u-ada': 95 })], state).targets;
+  const after = card({ classState: state, targets: stored, copy });
+  assert.equal(after.projected.value, 76, '0.6 × 80 + 0.4 × 70');
+  assert.equal(named(after, 'Quiz 1').whatIf, null);
+
+  // A hand-made assignment: a make-up under the teacher's review is not counted yet.
+  const handColumns = [column('HAND', 'Paper test'), columns[1]];
+  const handCopy = cardCopy({ average: 64, grades: { HAND: 40, HW: 80 } }, handColumns);
+  const hand = stateOf({ columnMap: {}, makeupRules: { [`${SECTION}|HAND`]: rule() }, routes: { [MAKEUP]: { post: 'none', at: '', by: '' } } });
+  const under = card({ classState: hand, targets: [lesson(MAKEUP, 'Make-up', { 'u-ada': 95 }, {}, { 'u-ada': { holdRaise: true } })], copy: handCopy });
+  assert.equal(under.projected.value, 64, 'nothing is raised while the review is open');
+  assert.equal(card({ classState: hand, targets: [lesson(MAKEUP, 'Make-up', { 'u-ada': 95 })], copy: handCopy }).projected.value, 76);
+});
+
 /* ───────────── the publish and the callable ───────────── */
 
 test('the rules are applied in the one place both ways of publishing go through, after the review holds', () => {
@@ -664,6 +861,8 @@ test('the rules are applied in the one place both ways of publishing go through,
   assert.ok(holds > 0 && applied > holds && stored > applied, 'holds, then rules, then what is stored');
   assert.match(write, /const makeup = module\.applyTeamsMakeupRules\(\{\s*classId,\s*classState,\s*targets: held,/, 'the rules see the held rows');
   assert.match(write, /const targets = makeup\.targets;/, 'and what is stored is what the rules answered');
+  // The record of raises is stored with them, only when it changed.
+  assert.match(write, /\.\.\.\(makeup\.raisedChanged \? \[\(batch\) => batch\.update\(classRef, \{ makeupRaised: teamsSyncPlain\(makeup\.makeupRaised\) \}\)\] : \[\]\),/);
   // The gradebook copies are read only for the sections that need them.
   assert.match(write, /const copySections = module\.teamsMakeupCopySections\(classState\);\s*const copySnapshots = copySections\.length\s*\? await db\.getAll\(\.\.\.copySections\.map\(\(sectionRef\) => teamsGradebookCopyDoc\(classRef, classId, sectionRef\)\)\)\s*: \[\];/);
   assert.equal((write.match(/teamsGradebookCopyDoc\(/g) || []).length, 1);
@@ -718,9 +917,16 @@ test('Grade Export\'s make-up list: what is shown, what is saved, and when the w
   // What is saved, and what the teacher is told.
   assert.equal(makeupRuleToSave(null), null);
   assert.deepEqual(makeupRuleToSave({ assignmentId: 'mu1', effect: 'raise', cap: 80, section: 'dol' }), { options: [{ assignmentId: 'mu1', section: 'dol' }], cap: 80, effect: 'raise' });
-  assert.deepEqual(makeupRuleToSave({ assignmentId: 'mu1' }), { options: [{ assignmentId: 'mu1', section: '' }], cap: 70, effect: 'link' }, 'a link unless the teacher chose to raise');
+  assert.deepEqual(makeupRuleToSave({ assignmentId: 'mu1' }), { options: [{ assignmentId: 'mu1', section: '' }], cap: 70, effect: 'raise' }, 'a raise unless the teacher chose a link');
+  assert.deepEqual(makeupRuleToSave({ assignmentId: 'mu1', effect: 'link' }), { options: [{ assignmentId: 'mu1', section: '' }], cap: 70, effect: 'link' });
+  // A NEW make-up starts as "Raise the grade" at 70; changing the work of one keeps what it does.
+  assert.deepEqual(chooseMakeupWork(null, 'mu1', []), { assignmentId: 'mu1', effect: 'raise', cap: 70, section: '' });
+  assert.deepEqual(chooseMakeupWork({ assignmentId: 'old', effect: 'link', cap: 70 }, 'mu1', []), { assignmentId: 'mu1', effect: 'link', cap: 70, section: '' }, 'a link saved before stays a link');
+  assert.deepEqual(chooseMakeupWork({ assignmentId: 'old', effect: 'raise', cap: 85 }, 'l1', [{ section: 'warmup' }, { section: 'dol' }]), { assignmentId: 'l1', effect: 'raise', cap: 85, section: 'warmup' });
+  assert.equal(chooseMakeupWork({ assignmentId: 'old', effect: 'raise', cap: 85 }, '', []), null);
+  assert.deepEqual(TEAMS_MAKEUP_EFFECT_CHOICES.map((choice) => choice.value), ['raise', 'link'], 'the raise is offered first');
   assert.deepEqual([70, '85', 1, 100, 0, 101, 7.5, '', 'x'].map(makeupCapOf), [70, 85, 1, 100, null, null, null, null, null]);
-  assert.match(makeupSavedText({ name: 'Paper test', title: 'Quiz 1 make-up', choice: { assignmentId: 'mu1', effect: 'raise', cap: 80 } }), /can raise a grade on Paper test up to 80\. It never lowers a grade\./);
+  assert.match(makeupSavedText({ name: 'Paper test', title: 'Quiz 1 make-up', choice: { assignmentId: 'mu1', effect: 'raise', cap: 80 } }), /The make-up for Paper test is Quiz 1 make-up\. It can raise a grade up to 80\. It never lowers a grade\..* A grade it has raised stays raised if you change this later\./);
   assert.match(makeupSavedText({ name: 'Paper test', title: 'Quiz 1 make-up', choice: { assignmentId: 'mu1', effect: 'link' } }), /link only: no grade changes/);
   assert.equal(makeupSavedText({ name: 'Paper test', choice: null }), 'Saved. Paper test has no make-up.');
 

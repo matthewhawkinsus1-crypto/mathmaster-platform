@@ -315,7 +315,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // stored, or would once the teacher's integrity review is closed. The cell
   // says so, and what the grade was, on the teacher's mirror.
   const makeupNote = (row) => {
-    if (Number.isFinite(row?.makeup?.from)) return `Raised by make-up rule, from ${row.makeup.from}`;
+    if (Number.isFinite(row?.makeup?.from)) return `Raised by make-up rule, from ${row.makeup.missing === true ? 'no grade' : row.makeup.from}`;
     if (row?.makeup?.waiting === 'review' && Number.isFinite(row.makeup.to)) return `Make-up rule would raise it to ${row.makeup.to}, waiting for your integrity review`;
     return '';
   };

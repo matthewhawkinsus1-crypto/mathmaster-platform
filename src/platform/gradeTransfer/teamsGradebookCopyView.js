@@ -98,8 +98,8 @@ export const studentIdsBySis = (students = [], sisOf = () => '') => {
  */
 export const TEAMS_MAKEUP_DEFAULT_CAP = 70;
 export const TEAMS_MAKEUP_EFFECT_CHOICES = Object.freeze([
-  { value: 'link', label: 'Link only' },
   { value: 'raise', label: 'Raise the grade' },
+  { value: 'link', label: 'Link only' },
 ]);
 const PART_WORDS = Object.freeze({ warmup: 'Warm-Up', classwork: 'Classwork', practice: 'Practice', dol: 'DOL' });
 
@@ -140,10 +140,24 @@ export const makeupCountsOnItsOwn = ({ targets = [], routes = null, selection = 
   return selection?.mode !== 'chosen' || (selection.targetKeys || []).includes(key);
 };
 
+/**
+ * The choice when the teacher picks the work for a make-up: `current` is the
+ * make-up the TEAMS assignment has now (or null), `parts` the new work's
+ * parts. A NEW make-up starts as "Raise the grade" at the default cap (owner
+ * 2026-12-03); changing the work of one keeps its effect and cap. '' clears.
+ */
+export const chooseMakeupWork = (current = null, assignmentId = '', parts = []) => (text(assignmentId) ? {
+  assignmentId: text(assignmentId),
+  effect: current?.effect === 'link' ? 'link' : 'raise',
+  cap: makeupCapOf(current?.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP,
+  section: defaultMakeupPart(parts),
+} : null);
+
 /** What setTeamsSyncMakeupRule is sent for a choice; null clears the make-up. */
 export const makeupRuleToSave = (choice = null) => {
   if (!choice || !text(choice.assignmentId)) return null;
-  const effect = choice.effect === 'raise' ? 'raise' : 'link';
+  // "Raise the grade" unless the teacher chose "Link only" (owner 2026-12-03).
+  const effect = choice.effect === 'link' ? 'link' : 'raise';
   return {
     options: [{ assignmentId: text(choice.assignmentId), section: text(choice.section) }],
     cap: makeupCapOf(choice.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP,
@@ -157,7 +171,7 @@ export const makeupSavedText = ({ name = '', title = '', choice = null } = {}) =
   if (!rule) return `Saved. ${name} has no make-up.`;
   const work = title || 'that assignment';
   if (rule.effect !== 'raise') return `Saved. The make-up for ${name} is ${work}. It is a link only: no grade changes.`;
-  return `Saved. ${work} can raise a grade on ${name} up to ${rule.cap}. It never lowers a grade. A student's grade goes up at the first sync after they finish the make-up and it closes.`;
+  return `Saved. The make-up for ${name} is ${work}. It can raise a grade up to ${rule.cap}. It never lowers a grade. A student's grade goes up at the first sync after they finish the make-up and it closes. A grade it has raised stays raised if you change this later.`;
 };
 
 /**

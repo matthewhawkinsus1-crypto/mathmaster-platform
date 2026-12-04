@@ -44,7 +44,7 @@ export { INTEGRITY_REVIEW_EVENT_KINDS, applyIntegrityReviewHolds, openIntegrityR
 export {
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECTS, TEAMS_MAKEUP_RULE_LIMITS, TeamsMakeupRuleError,
   applyTeamsMakeupRuleRequest, applyTeamsMakeupRules, effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey,
-  normalizeTeamsMakeupRuleRequest, teamsMakeupCopySections, teamsMakeupLinkState, teamsMakeupRuleState,
+  normalizeTeamsMakeupRuleRequest, teamsMakeupCopySections, teamsMakeupLinkState, teamsMakeupRaisedState, teamsMakeupRuleState,
 } from './teamsMakeupRules.mjs';
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,

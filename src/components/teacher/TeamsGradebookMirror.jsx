@@ -1,7 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { buildTeamsMirrorView, mirrorCellText, routeSavedText, selectionToSave, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
-  buildTeamsCopyView, buildTeamsMakeupRows, defaultMakeupPart, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText,
+  buildTeamsCopyView, buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import { getTeamsSyncMirror, setTeamsSyncMakeupRule, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
@@ -111,13 +111,15 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
   const mixed = !waiting && row.current === 'mixed';
   const shown = waiting ? pending : (row.current && row.current !== 'mixed' ? row.current : null);
   const assignmentId = shown?.assignmentId || '';
-  const effect = shown?.effect === 'raise' ? 'raise' : 'link';
+  // A new make-up starts as "Raise the grade" (owner 2026-12-03); one saved
+  // before make-up rules is a link.
+  const effect = shown?.effect === 'link' ? 'link' : 'raise';
   const cap = makeupCapOf(shown?.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP;
   const section = shown?.section || '';
   const parts = assignmentId ? partsFor(assignmentId) : [];
   const raising = Boolean(assignmentId) && effect === 'raise';
   const choose = (change) => onChoose(row, { assignmentId, effect, cap, section, ...change });
-  const chooseWork = (id) => onChoose(row, id ? { assignmentId: id, effect, cap, section: defaultMakeupPart(partsFor(id)) } : null);
+  const chooseWork = (id) => onChoose(row, chooseMakeupWork(shown, id, partsFor(id)));
   const chooseCap = (typed) => {
     const next = makeupCapOf(typed);
     if (next !== null && next !== cap) choose({ cap: next });
@@ -179,8 +181,8 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
       {mixed && <span className="tw-muted">The sections have different make-ups. Choose one here to give every section the same. A grade is raised only when every section has the same make-up.</span>}
       {raising && (
         <span className="tw-muted" data-teams-makeup-raise-note>
-          When a student finishes this make-up and it closes, the next sync raises their grade here to their make-up score, up to {cap}. It never lowers a grade.
-          {!row.mathmaster && ' This assignment is only in TEAMS, so only a grade already there is raised: a blank stays blank.'}
+          When a student finishes this make-up and it closes, the next sync raises their grade here to their make-up score, up to {cap}. It never lowers a grade, and a grade it has raised stays raised if you change this later.
+          {row.mathmaster ? ' A student who turned nothing in counts as 0.' : ' This assignment is only in TEAMS, so only a grade already there is raised: a blank stays blank.'}
         </span>
       )}
       {raising && !parts.some((part) => part.section === section) && (
@@ -202,7 +204,7 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
       <h4 className="tw-small tw-strong" style={{ margin: 0 }}>Make-ups for grades below 70</h4>
       <p className="tw-small tw-muted" style={{ margin: 0 }}>
         Choose the MathMaster assignment that makes up each TEAMS assignment, Daily or Test, yours too. A student below 70 on it is sent there once their TEAMS grades are on their own screen.
-        Then choose what it does. Link only: students get the link and no grade changes. Raise the grade: a finished make-up raises the student's grade, up to the highest grade you set (70 unless you change it).
+        Then choose what it does. Raise the grade: a finished make-up raises the student's grade, up to the highest grade you set (70 unless you change it). Link only: students get the link and no grade changes.
       </p>
       {!assignments.length && <p className="tw-small" style={{ margin: 0 }}>This class has no MathMaster assignments to choose yet.</p>}
       <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
