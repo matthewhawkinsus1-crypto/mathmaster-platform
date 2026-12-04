@@ -12,7 +12,7 @@ import {
   latePassWindowOpen,
   sectionAtFullCredit,
   undoLatePassUse,
-  useLatePass,
+  spendLatePass,
 } from '../../functions/shared/latePassStore.mjs';
 import { redeemPracticePass } from '../../functions/shared/rewardActionStore.mjs';
 import { practicePassRedemptionId } from '../../functions/shared/classPointRewards.mjs';
@@ -120,7 +120,7 @@ const world = (extra = {}) => ({
   'rewardGrants/lp2': pass('lp2', { expiresAt: '2026-12-20T05:59:59.999Z' }),
   ...extra,
 });
-const use = (db, assignmentId = 'a1', options = {}) => useLatePass(db, { studentId: 's1', assignmentId, assess, nowMs: NOW, ...options });
+const use = (db, assignmentId = 'a1', options = {}) => spendLatePass(db, { studentId: 's1', assignmentId, assess, nowMs: NOW, ...options });
 const useDoc = (db, assignmentId = 'a1') => db.store.get(`${LATE_PASS_USES_COLLECTION}/${latePassUseId({ studentId: 's1', classId: 'c1', assignmentId })}`);
 
 /* ------------------------------------------------------------------ tests */
@@ -214,8 +214,8 @@ test('one window at a time; then two a week', async () => {
   await use(db, 'a1');
   await assert.rejects(use(db, 'a2'), (error) => error.detail?.reason === 'window-open');
   // A day later the first window has ended: a second use this week is fine, a third is not.
-  await useLatePass(db, { studentId: 's1', assignmentId: 'a2', assess, nowMs: NOW + 25 * HOUR });
-  await assert.rejects(useLatePass(db, { studentId: 's1', assignmentId: 'a3', assess, nowMs: NOW + 50 * HOUR }), (error) => error.detail?.reason === 'week-limit');
+  await spendLatePass(db, { studentId: 's1', assignmentId: 'a2', assess, nowMs: NOW + 25 * HOUR });
+  await assert.rejects(spendLatePass(db, { studentId: 's1', assignmentId: 'a3', assess, nowMs: NOW + 50 * HOUR }), (error) => error.detail?.reason === 'week-limit');
 });
 
 test('a Late Pass never shortens a later cutoff the student already has', async () => {
@@ -246,7 +246,7 @@ test('the teacher\'s undo gives the pass back and keeps the work; a second undo 
   assert.equal(db.store.get(`studentAssignmentOverrides/${studentAssignmentOverrideId('s1', 'a1')}`).lateDueAt, new Date(NOW + 24 * HOUR).toISOString());
   assert.equal((await undoLatePassUse(db, { useId: used.useId, reason: 'again', teacher: { email: TEACHER }, nowMs: NOW + HOUR })).outcome, 'alreadyUndone');
   // An undone use does not block a new one on the same assignment.
-  const again = await useLatePass(db, { studentId: 's1', assignmentId: 'a1', assess, nowMs: NOW + 30 * HOUR + 7 * 24 * HOUR });
+  const again = await spendLatePass(db, { studentId: 's1', assignmentId: 'a1', assess, nowMs: NOW + 30 * HOUR + 7 * 24 * HOUR });
   assert.equal(again.outcome, 'used');
   assert.equal(useDoc(db).previousUses.length, 1);
 });

@@ -48,7 +48,6 @@ import {
   latePassSectionsSentence,
   latePassTimeWords,
   latePassWindow,
-  normalizeLatePassPolicy,
 } from './latePass.mjs';
 import {
   OVERRIDE_CHANGE,
@@ -106,7 +105,7 @@ export const restoredLatePassGrantId = (useId, cycle = 0) => `rlp_${sha(`${text(
 export const isActiveLatePassUse = (use) => isObject(use) && text(use.status || LATE_PASS_USE_STATUS.REDEEMED) === LATE_PASS_USE_STATUS.REDEEMED;
 
 /** The use, as the limits read it. */
-const useFacts = (use) => ({
+const factsOfUse = (use) => ({
   assignmentId: text(use.assignmentId),
   usedAtMs: toMs(use.usedAt),
   windowEndsAtMs: toMs(use.windowEndsAt),
@@ -164,7 +163,7 @@ const creditSnapshot = (tracker = {}, indices = []) => Object.fromEntries(indice
  *     before the transaction: a review opened a moment later is the same race
  *     the TEAMS sync already accepts
  */
-export async function useLatePass(db, {
+export async function spendLatePass(db, {
   studentId,
   assignmentId,
   assess,
@@ -176,7 +175,7 @@ export async function useLatePass(db, {
   const assignmentKey = text(assignmentId);
   if (!student) fail('permission-denied', 'Sign in as a student to use a Late Pass.');
   if (!assignmentKey) fail('invalid-argument', 'Choose an assignment.');
-  if (typeof assess !== 'function') throw new TypeError('useLatePass needs an assignment assessor.');
+  if (typeof assess !== 'function') throw new TypeError('spendLatePass needs an assignment assessor.');
 
   const gradeRef = db.collection('grades').doc(student);
   const firstGrade = await gradeRef.get();
@@ -257,7 +256,7 @@ export async function useLatePass(db, {
     const deadlines = resolveStudentDeadlines({ assignment: studentView, override, timeZone });
     const held = passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() }));
     const usable = held.filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
-    const uses = usesSnap.docs.map((entry) => useFacts(entry.data() || {}));
+    const uses = usesSnap.docs.map((entry) => factsOfUse(entry.data() || {}));
 
     const decision = evaluateLatePassEligibility({
       assignedToClass: Boolean(facts.assignedToClass),

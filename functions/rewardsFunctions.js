@@ -522,7 +522,7 @@ async function runLatePass(request, { check }) {
   const db = getFirestore();
   const store = await latePassStore();
   try {
-    return await store.useLatePass(db, {
+    return await store.spendLatePass(db, {
       studentId,
       assignmentId,
       check,
