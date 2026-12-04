@@ -67,6 +67,11 @@ export const teamsTargetFromTransferUnit = ({
   // An open lesson lists nobody as excused yet; a student with a pass on it
   // is, so their Practice can show in TEAMS before the lesson closes.
   const excusedRows = closed ? unit.excused || [] : (provisionalUnit?.excused || []).filter((row) => passIds.has(row.studentId) || passVerdicts.has(row.studentId));
+  const dueDate = teamsDay(assignment.dueAt || assignment.dueDate || unit.ordinaryDeadline, timeZone);
+  // THE LAST DAY WORK COUNTS, when a late window runs past the due date
+  // (owner 2026-12-04): the student's card treats the work as open until
+  // then. Sent only when it is later than the due date; TEAMS never sees it.
+  const closesOn = unit.ordinaryDeadline !== null && unit.ordinaryDeadline !== undefined ? teamsDay(unit.ordinaryDeadline, timeZone) : '';
   return {
     key: unit.key,
     classId: unit.classId,
@@ -76,7 +81,8 @@ export const teamsTargetFromTransferUnit = ({
     name: teamsAssignmentName(unit.assignmentTitle, label),
     category: category || (isTestCycleAssignment(assignment) ? 'Test' : 'Daily'),
     assignedDate: teamsDay(assignment.assignedAt || assignment.startAt || assignment.createdAt, timeZone),
-    dueDate: teamsDay(assignment.dueAt || assignment.dueDate || unit.ordinaryDeadline, timeZone),
+    dueDate,
+    ...(closesOn && dueDate && closesOn > dueDate ? { closesOn } : {}),
     closed,
     countedWeight,
     rows: (closed ? unit.allRows : provisionalRows || []).map((row) => ({
