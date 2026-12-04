@@ -1,0 +1,220 @@
+// The Late Pass rules (docs/plans/2026-12-04-late-pass.md; functions/shared/latePass.mjs).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  LATE_PASS_INELIGIBLE as CODE,
+  LATE_PASS_WINDOW_MS,
+  evaluateLatePassEligibility,
+  keepHigherGrade,
+  latePassAssignmentAllowed,
+  latePassExpiryInstant,
+  latePassSections,
+  latePassSectionsSentence,
+  latePassTimeWords,
+  latePassUsesThisWeek,
+  latePassWeekKey,
+  latePassWindow,
+  normalizeLatePassPolicy,
+  openLatePassUses,
+} from '../../functions/shared/latePass.mjs';
+import { REWARD_DEFINITIONS, REWARD_SOURCE, buildRewardGrant, pickGrantToSpend } from '../../functions/shared/rewardGrants.mjs';
+import { rewardGuide } from '../../src/platform/rewards/teacherRewardsModel.js';
+
+const HOUR = 60 * 60 * 1000;
+// Wednesday 2026-12-09, 10:00 am in Chicago (16:00 UTC).
+const NOW = Date.parse('2026-12-09T16:00:00Z');
+const LESSON = [{ role: 'warmup' }, { role: 'classwork' }, { role: 'practice' }, { role: 'dol' }];
+
+// A closed lesson that a pass can reopen; each test changes one fact.
+const facts = (over = {}) => ({
+  assignedToClass: true,
+  policy: null,
+  assignment: {},
+  classDueAtMs: NOW - 48 * HOUR,
+  finalCloseAtMs: NOW - 48 * HOUR,
+  sections: LESSON,
+  uses: [],
+  passesHeld: 4,
+  nowMs: NOW,
+  ...over,
+});
+
+test('a closed lesson with Classwork and Practice can take a pass; the Warm-Up and exit ticket stay closed', () => {
+  const answer = evaluateLatePassEligibility(facts());
+  assert.equal(answer.eligible, true);
+  assert.deepEqual(answer.reopens, ['classwork', 'practice']);
+  assert.deepEqual(answer.staysClosed, ['warmup', 'dol']);
+  assert.equal(latePassSectionsSentence(answer), 'Classwork and Practice open. The Warm-Up and exit ticket stay closed.');
+});
+
+test('each refusal has its own code and one plain sentence, and nothing is eligible', () => {
+  const cases = [
+    [{ assignedToClass: false }, CODE.NOT_ASSIGNED_TO_CLASS],
+    [{ policy: { enabled: false } }, CODE.CLASS_DISABLED],
+    [{ alreadyUsed: true }, CODE.ALREADY_USED],
+    [{ isAssessment: true }, CODE.TEST],
+    [{ isMakeup: true }, CODE.MAKEUP],
+    [{ assignment: { rewardPolicy: { latePassEligible: false } } }, CODE.POLICY_DISABLED],
+    [{ integrityZero: true }, CODE.INTEGRITY_ZERO],
+    [{ integrityReview: true }, CODE.INTEGRITY_REVIEW],
+    [{ teacherSetGrade: true }, CODE.TEACHER_SET_GRADE],
+    [{ inCurrentMarkingPeriod: false }, CODE.EARLIER_MARKING_PERIOD],
+    [{ classDueAtMs: null, finalCloseAtMs: null }, CODE.NO_DUE_DATE],
+    [{ finalCloseAtMs: NOW + HOUR }, CODE.STILL_OPEN],
+    [{ joinedAtMs: NOW - 24 * HOUR }, CODE.BEFORE_JOINED],
+    [{ solutionsViewed: true }, CODE.SOLUTIONS_VIEWED],
+    [{ sections: [{ role: 'warmup' }, { role: 'dol' }] }, CODE.NOTHING_REOPENS],
+    [{ uses: [{ assignmentId: 'b', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR }] }, CODE.WINDOW_OPEN],
+    [{ uses: [
+      { assignmentId: 'b', usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR },
+      { assignmentId: 'c', usedAtMs: NOW - 26 * HOUR, windowEndsAtMs: NOW - 2 * HOUR },
+    ] }, CODE.WEEK_LIMIT],
+    [{ passesHeld: 0 }, CODE.NO_PASS],
+  ];
+  for (const [change, code] of cases) {
+    const answer = evaluateLatePassEligibility(facts(change));
+    assert.equal(answer.eligible, false, code);
+    assert.equal(answer.code, code, JSON.stringify(change));
+    assert.ok(answer.message && answer.message.length < 90 && !/\n/.test(answer.message), code);
+  }
+});
+
+test('a test is refused even when the teacher switched passes on', () => {
+  const answer = evaluateLatePassEligibility(facts({ isAssessment: true, assignment: { rewardPolicy: { latePassEligible: true } } }));
+  assert.equal(answer.code, CODE.TEST);
+});
+
+test('a make-up is exempt by default, and the teacher\'s switch allows it', () => {
+  assert.equal(latePassAssignmentAllowed({}, { isMakeup: true }), false);
+  assert.equal(latePassAssignmentAllowed({ rewardPolicy: { latePassEligible: true } }, { isMakeup: true }), true);
+  assert.equal(latePassAssignmentAllowed({}, { isMakeup: false }), true);
+  assert.equal(latePassAssignmentAllowed({ rewardPolicy: { latePassEligible: false } }), false);
+  // Anything but a boolean says nothing.
+  assert.equal(latePassAssignmentAllowed({ rewardPolicy: { latePassEligible: 'no' } }), true);
+  assert.equal(evaluateLatePassEligibility(facts({ isMakeup: true, assignment: { rewardPolicy: { latePassEligible: true } } })).eligible, true);
+  // A make-up the teacher switched off reads as the teacher's choice.
+  assert.equal(evaluateLatePassEligibility(facts({ isMakeup: true, assignment: { rewardPolicy: { latePassEligible: false } } })).code, CODE.POLICY_DISABLED);
+});
+
+test('work still open is refused, to the millisecond, including an extension or late window that is still running', () => {
+  assert.equal(evaluateLatePassEligibility(facts({ finalCloseAtMs: NOW })).code, CODE.STILL_OPEN);
+  assert.equal(evaluateLatePassEligibility(facts({ finalCloseAtMs: NOW - 1 })).eligible, true);
+  // Due yesterday, but the student's own cutoff (an absence extension) is tomorrow.
+  const extended = evaluateLatePassEligibility(facts({ classDueAtMs: NOW - 24 * HOUR, finalCloseAtMs: NOW + 24 * HOUR }));
+  assert.equal(extended.code, CODE.STILL_OPEN);
+  assert.match(extended.message, /^This is still open until Thu 10:00 am\. Save your pass\.$/);
+});
+
+test('work due before the student joined is refused; an unknown join date refuses nothing', () => {
+  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: NOW - 47 * HOUR })).code, CODE.BEFORE_JOINED);
+  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: NOW - 49 * HOUR })).eligible, true);
+  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: null })).eligible, true);
+});
+
+test('only Classwork and Practice reopen, and only when not closed by hand or already finished', () => {
+  assert.deepEqual(latePassSections([{ role: 'Practice' }, { role: 'classwork', manuallyClosed: true }]).reopens, ['practice']);
+  assert.deepEqual(latePassSections([{ role: 'practice', complete: true }, { role: 'classwork' }]).reopens, ['classwork']);
+  assert.deepEqual(latePassSections([{ role: 'quiz' }, { role: 'warmup' }]).reopens, []);
+  // A Practice excused by a Practice Pass counts as finished: with no Classwork, nothing reopens.
+  assert.equal(evaluateLatePassEligibility(facts({ sections: [{ role: 'warmup' }, { role: 'practice', complete: true }] })).code, CODE.NOTHING_REOPENS);
+});
+
+test('the window is exactly 24 hours from the use and never shortens a later cutoff', () => {
+  const used = NOW;
+  assert.equal(LATE_PASS_WINDOW_MS, 24 * HOUR);
+  assert.deepEqual(latePassWindow({ usedAtMs: used, currentFinalCloseAtMs: NOW - 48 * HOUR }), { usedAtMs: used, windowEndsAtMs: used + 24 * HOUR, lateDueAtMs: used + 24 * HOUR });
+  assert.equal(latePassWindow({ usedAtMs: used }).lateDueAtMs, used + 24 * HOUR);
+  // A later cutoff already on file stays.
+  assert.equal(latePassWindow({ usedAtMs: used, currentFinalCloseAtMs: used + 72 * HOUR }).lateDueAtMs, used + 72 * HOUR);
+  assert.throws(() => latePassWindow({}), /moment it was used/);
+});
+
+test('a window used on Friday afternoon runs through Saturday afternoon: the weekend is not skipped', () => {
+  const friday = Date.parse('2026-12-11T21:05:00Z'); // 3:05 pm Chicago
+  const { windowEndsAtMs } = latePassWindow({ usedAtMs: friday });
+  assert.equal(latePassTimeWords(windowEndsAtMs), 'Sat 3:05 pm');
+});
+
+test('one window open at a time; a use on the same assignment or an ended window does not block', () => {
+  const uses = [
+    { assignmentId: 'a', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR },
+    { assignmentId: 'b', usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR },
+    { assignmentId: 'c', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR, status: 'reversed' },
+  ];
+  assert.deepEqual(openLatePassUses(uses, NOW).map((use) => use.assignmentId), ['a']);
+  assert.deepEqual(openLatePassUses(uses, NOW, { exceptAssignmentId: 'a' }), []);
+  // The window's last millisecond is still open; one after, it is not.
+  assert.equal(openLatePassUses([{ windowEndsAtMs: NOW + 1 }], NOW).length, 1);
+  assert.equal(openLatePassUses([{ windowEndsAtMs: NOW }], NOW).length, 0);
+  // A teacher's class setting of 2 at once lets a second open.
+  assert.equal(evaluateLatePassEligibility(facts({ uses: uses.slice(0, 1), policy: { openAtOnce: 2 } })).eligible, true);
+});
+
+test('the weekly limit counts uses started Monday to Sunday, school time; an undone use does not count', () => {
+  // Sunday 11:30 pm Chicago and Monday 12:30 am Chicago are different weeks.
+  const sunday = Date.parse('2026-12-14T05:30:00Z');
+  const monday = Date.parse('2026-12-14T06:30:00Z');
+  assert.equal(latePassWeekKey(sunday), '2026-12-07');
+  assert.equal(latePassWeekKey(monday), '2026-12-14');
+  assert.equal(latePassWeekKey(NOW), '2026-12-07');
+  const uses = [
+    { usedAtMs: sunday },
+    { usedAtMs: Date.parse('2026-12-08T16:00:00Z'), status: 'reversed' },
+    { usedAtMs: Date.parse('2026-12-07T06:30:00Z') }, // Monday 12:30 am
+    { usedAtMs: Date.parse('2026-12-07T05:30:00Z') }, // Sunday the 6th, the week before
+  ];
+  assert.equal(latePassUsesThisWeek(uses, NOW), 2);
+  assert.equal(latePassUsesThisWeek(uses, monday), 0);
+  // perWeek 0 is no weekly limit.
+  const twoThisWeek = [{ usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR }, { usedAtMs: NOW - 26 * HOUR, windowEndsAtMs: NOW - 2 * HOUR }];
+  assert.equal(evaluateLatePassEligibility(facts({ uses: twoThisWeek, policy: { perWeek: 0 } })).eligible, true);
+  assert.equal(evaluateLatePassEligibility(facts({ uses: twoThisWeek.slice(1) })).eligible, true);
+});
+
+test('the class policy: defaults, and anything invalid falls back', () => {
+  assert.deepEqual(normalizeLatePassPolicy(null), { enabled: true, pricePoints: null, perWeek: 2, openAtOnce: 1 });
+  assert.deepEqual(normalizeLatePassPolicy({ enabled: false, pricePoints: 300, perWeek: 1, openAtOnce: 2 }), { enabled: false, pricePoints: 300, perWeek: 1, openAtOnce: 2 });
+  assert.deepEqual(normalizeLatePassPolicy({ pricePoints: 5, perWeek: -1, openAtOnce: 0 }), { enabled: true, pricePoints: null, perWeek: 2, openAtOnce: 1 });
+  assert.equal(normalizeLatePassPolicy({ pricePoints: '300' }).pricePoints, null);
+});
+
+test('a grade only goes up', () => {
+  assert.equal(keepHigherGrade(40, 85), 85);
+  assert.equal(keepHigherGrade(85, 40), 85);
+  assert.equal(keepHigherGrade(null, 60), 60);
+  assert.equal(keepHigherGrade(60, null), 60);
+  assert.equal(keepHigherGrade(null, undefined), null);
+  assert.equal(keepHigherGrade(30, 140), 100);
+  assert.equal(keepHigherGrade('', 0), 0);
+});
+
+test('the grant expires at 11:59:59 pm school time on the day given, and refuses a day that is not one', () => {
+  assert.equal(latePassExpiryInstant('2027-03-12'), '2027-03-13T05:59:59.999Z');
+  // Daylight saving begins 2027-03-14: the offset follows it.
+  assert.equal(latePassExpiryInstant('2027-03-19'), '2027-03-20T04:59:59.999Z');
+  assert.throws(() => latePassExpiryInstant('03/12/2027'), /YYYY-MM-DD/);
+  assert.throws(() => latePassExpiryInstant('2027-02-30'), /not a real day/);
+});
+
+test('the Late Pass is a reward definition a grant can carry, but it is not released yet', () => {
+  const definition = REWARD_DEFINITIONS.latePass;
+  assert.equal(definition.rewardCode, 'latePass');
+  assert.equal(definition.grantable, true);
+  // Until students can use it: no teacher can give one, and the teacher's guide leaves it out.
+  assert.equal(definition.teacherAwardable, false);
+  assert.equal(definition.released, false);
+  assert.ok(!rewardGuide().some((entry) => entry.rewardCode === 'latePass'));
+  assert.ok(rewardGuide().some((entry) => entry.rewardCode === 'practicePass'));
+  assert.equal(REWARD_SOURCE.PROGRAM, 'program');
+  const grant = buildRewardGrant({ grantId: 'lpg_x', rewardCode: 'latePass', studentId: 's1', classId: 'c1', source: { type: 'program', id: 'late-pass-2026-27-mp3' }, expiresAt: '2027-03-13T05:59:59.999Z' });
+  assert.equal(grant.category, 'pass');
+  assert.equal(grant.source.type, 'program');
+});
+
+test('a Practice Pass is never paid with a Late Pass, nor the reverse', () => {
+  const late = { grantId: 'l', rewardCode: 'latePass', status: 'available', expiresAt: null };
+  const practice = { grantId: 'p', rewardCode: 'practicePass', status: 'available', expiresAt: null };
+  assert.equal(pickGrantToSpend([late], 'practicePass'), null);
+  assert.equal(pickGrantToSpend([late, practice], 'practicePass').grantId, 'p');
+  assert.equal(pickGrantToSpend([late, practice], 'latePass').grantId, 'l');
+});

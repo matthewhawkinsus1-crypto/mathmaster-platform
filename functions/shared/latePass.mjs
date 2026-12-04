@@ -1,0 +1,322 @@
+/*
+ * THE LATE PASS: ONE CLOSED ASSIGNMENT, REOPENED FOR 24 HOURS, FULL CREDIT.
+ *
+ * Plan: docs/plans/2026-12-04-late-pass.md. Owner, 2026-12-04: "a Late Pass
+ * that reopens one assignment for 24 hours for full credit so the student can
+ * complete the assignment."
+ *
+ * WHAT A LATE PASS IS. A 24-hour individual extension that the student
+ * creates by spending a pass. It reuses the one deadline precedence every
+ * reader already honours (studentAssignmentOverrides.mjs
+ * resolveStudentDeadlines): the student's own `lateDueAt` moves to the end of
+ * the window, and grading, Recovery, Grade Transfer, the TEAMS sync, Google
+ * Classroom and Review My Work all treat the work as open, and on time, until
+ * then. It never shortens a cutoff (`latePassWindow`), and it never reopens a
+ * Warm-Up or an exit ticket: those windows belong to one class meeting and
+ * are class-wide (sectionDeadline.mjs); their second chance is Recovery,
+ * whose window follows the lesson's cutoff and so opens with it.
+ *
+ * THIS MODULE DECIDES, FROM FACTS THE SERVER READ:
+ *   - whether a pass may be used on this assignment now
+ *     (`evaluateLatePassEligibility`), and the one sentence that says why not;
+ *   - which sections it reopens (`latePassSections`);
+ *   - when the window ends, and the cutoff to store (`latePassWindow`);
+ *   - how many uses fall in this school week (`latePassUsesThisWeek`);
+ *   - that a grade only goes up (`keepHigherGrade`);
+ *   - when the owner's grant expires (`latePassExpiryInstant`).
+ *
+ * It reads no assignment structure itself (whether it is a test, which
+ * sections exist, who set a grade): the caller works those out with the
+ * helpers the Practice Pass already uses and passes them in as facts. So this
+ * file has no Firestore, no clock and no node built-in, and the browser may
+ * import it to decide what to offer. Only the server's answer spends a pass.
+ *
+ * DECISIONS ASSUMED pending the owner (plan section 5): not sold for Class
+ * Points (Q1), make-ups exempt by default (Q2), 24 real hours (Q3), one open
+ * at a time and two a week (Q5), refused once the solutions were opened (Q6).
+ */
+import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
+
+export const LATE_PASS_REWARD_CODE = 'latePass';
+
+/** The window: exactly 24 hours from the moment the pass is used (assumed, question 3). */
+export const LATE_PASS_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** The school's wall clock (sectionDeadline.mjs SCHOOL_TIME_ZONE), restated so this file imports nothing heavy. */
+export const LATE_PASS_TIME_ZONE = 'America/Chicago';
+
+/*
+ * The class policy, when the teacher has saved none (plan Q1, Q5).
+ *   enabled      passes may be used in this class
+ *   pricePoints  null: not sold for Class Points
+ *   perWeek      uses a student may start in one school week (Mon to Sun)
+ *   openAtOnce   windows a student may have open at the same time
+ */
+export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
+  enabled: true,
+  pricePoints: null,
+  perWeek: 2,
+  openAtOnce: 1,
+});
+
+/** The owner's first grant (plan Q2). */
+export const LATE_PASS_GRANT_DEFAULTS = Object.freeze({
+  campaign: 'late-pass-2026-27-mp3',
+  count: 4,
+});
+
+/** Sections a Late Pass reopens. Warm-Up and DOL never reopen: they use Recovery. */
+export const LATE_PASS_REOPENS = Object.freeze(['classwork', 'practice']);
+export const LATE_PASS_STAYS_CLOSED = Object.freeze(['warmup', 'dol']);
+
+export const LATE_PASS_INELIGIBLE = Object.freeze({
+  NOT_ASSIGNED_TO_CLASS: 'not-assigned-to-class',
+  CLASS_DISABLED: 'class-disabled',
+  ALREADY_USED: 'already-used',
+  TEST: 'test-assignment',
+  MAKEUP: 'makeup-assignment',
+  POLICY_DISABLED: 'reward-policy-disabled',
+  INTEGRITY_ZERO: 'integrity-zero',
+  INTEGRITY_REVIEW: 'integrity-review',
+  TEACHER_SET_GRADE: 'teacher-set-grade',
+  EARLIER_MARKING_PERIOD: 'earlier-marking-period',
+  NO_DUE_DATE: 'no-due-date',
+  STILL_OPEN: 'still-open',
+  BEFORE_JOINED: 'before-joined',
+  SOLUTIONS_VIEWED: 'solutions-viewed',
+  NOTHING_REOPENS: 'nothing-reopens',
+  WINDOW_OPEN: 'window-open',
+  WEEK_LIMIT: 'week-limit',
+  NO_PASS: 'no-pass',
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const text = (value) => String(value ?? '').trim();
+const finite = (value) => (value === null || value === undefined || value === '' ? null : (Number.isFinite(Number(value)) ? Number(value) : null));
+const wholeOr = (value, fallback, max) => {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 0 && number <= max ? number : fallback;
+};
+
+/** The class policy as stored, with every missing or invalid field at its default. */
+export const normalizeLatePassPolicy = (stored = null) => {
+  const policy = stored && typeof stored === 'object' ? stored : {};
+  const price = policy.pricePoints;
+  return {
+    enabled: policy.enabled !== false,
+    pricePoints: Number.isInteger(price) && price >= 10 && price <= 1000 ? price : null,
+    perWeek: wholeOr(policy.perWeek, LATE_PASS_DEFAULT_POLICY.perWeek, 7),
+    openAtOnce: Math.max(1, wholeOr(policy.openAtOnce, LATE_PASS_DEFAULT_POLICY.openAtOnce, 4)),
+  };
+};
+
+/**
+ * The teacher's per-assignment switch, `rewardPolicy.latePassEligible`, read
+ * like the Practice Passes switch: only an explicit boolean says anything.
+ * The default is "allowed", except a make-up, which is exempt unless the
+ * teacher stored `true` (assumed, question 2).
+ */
+export const latePassAssignmentAllowed = (assignment = null, { isMakeup = false } = {}) => {
+  const value = assignment?.rewardPolicy?.latePassEligible;
+  if (typeof value === 'boolean') return value;
+  return !isMakeup;
+};
+
+/** Monday of the school week containing `ms`, as a date key: the unit of the weekly limit. */
+export const latePassWeekKey = (ms, timeZone = LATE_PASS_TIME_ZONE) => {
+  const key = zonedDateKey(ms, timeZone);
+  if (!key) return '';
+  const [year, month, day] = key.split('-').map(Number);
+  const noon = Date.UTC(year, month - 1, day, 12);
+  const sinceMonday = (new Date(noon).getUTCDay() + 6) % 7;
+  return new Date(noon - sinceMonday * DAY_MS).toISOString().slice(0, 10);
+};
+
+/**
+ * Of a student's uses (`{ usedAtMs, status }`), how many started in the same
+ * school week as `nowMs`. An undone use does not count: the teacher gave it back.
+ */
+export const latePassUsesThisWeek = (uses = [], nowMs, timeZone = LATE_PASS_TIME_ZONE) => {
+  const week = latePassWeekKey(nowMs, timeZone);
+  return (Array.isArray(uses) ? uses : [])
+    .filter((use) => use && text(use.status || 'redeemed') === 'redeemed')
+    .filter((use) => finite(use.usedAtMs) !== null && latePassWeekKey(Number(use.usedAtMs), timeZone) === week)
+    .length;
+};
+
+/** Of a student's uses, the ones whose window is still open at `nowMs` (other assignments only, when `exceptAssignmentId` is given). */
+export const openLatePassUses = (uses = [], nowMs, { exceptAssignmentId = null } = {}) => (Array.isArray(uses) ? uses : [])
+  .filter((use) => use && text(use.status || 'redeemed') === 'redeemed')
+  .filter((use) => !exceptAssignmentId || text(use.assignmentId) !== text(exceptAssignmentId))
+  .filter((use) => finite(use.windowEndsAtMs) !== null && Number(use.windowEndsAtMs) > Number(nowMs));
+
+/**
+ * The window a pass opens at `usedAtMs`, and the cutoff to store. The stored
+ * cutoff is never earlier than the one the student already has, so a Late
+ * Pass can never shorten an attendance extension or a late window.
+ */
+export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null } = {}) => {
+  const used = finite(usedAtMs);
+  if (used === null) throw new TypeError('A Late Pass window needs the moment it was used.');
+  const windowEndsAtMs = used + LATE_PASS_WINDOW_MS;
+  const current = finite(currentFinalCloseAtMs);
+  return {
+    usedAtMs: used,
+    windowEndsAtMs,
+    lateDueAtMs: current === null ? windowEndsAtMs : Math.max(current, windowEndsAtMs),
+  };
+};
+
+/**
+ * Which sections a pass would reopen. `sections`: one entry per authored
+ * section, `{ role, manuallyClosed, complete }`, worked out by the caller
+ * (`manuallyClosed`: the teacher closed it by hand for the class,
+ * sectionDeadline.mjs manualSectionCloseAt; `complete`: already at full
+ * marks, or excused by a Practice Pass). Only Classwork and Practice reopen.
+ */
+export const latePassSections = (sections = []) => {
+  const list = (Array.isArray(sections) ? sections : []).filter(Boolean);
+  const roleOf = (section) => text(section.role).toLowerCase();
+  const reopens = [...new Set(list
+    .filter((section) => LATE_PASS_REOPENS.includes(roleOf(section)))
+    .filter((section) => section.manuallyClosed !== true && section.complete !== true)
+    .map(roleOf))];
+  const staysClosed = [...new Set(list.map(roleOf).filter((role) => LATE_PASS_STAYS_CLOSED.includes(role)))];
+  return { reopens, staysClosed };
+};
+
+const SECTION_WORDS = Object.freeze({ classwork: 'Classwork', practice: 'Practice', warmup: 'Warm-Up', dol: 'exit ticket' });
+const joinWords = (roles) => {
+  const words = roles.map((role) => SECTION_WORDS[role] || role);
+  return words.length <= 1 ? (words[0] || '') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+};
+
+/** "Classwork and Practice open. The Warm-Up and exit ticket stay closed." */
+export const latePassSectionsSentence = ({ reopens = [], staysClosed = [] } = {}) => {
+  const open = reopens.length ? `${joinWords(reopens)} ${reopens.length === 1 ? 'opens' : 'open'}.` : '';
+  const closed = staysClosed.length ? ` The ${joinWords(staysClosed)} ${staysClosed.length === 1 ? 'stays' : 'stay'} closed.` : '';
+  return `${open}${closed}`.trim();
+};
+
+/** "Tue 3:05 pm", in school time. */
+export const latePassTimeWords = (ms, timeZone = LATE_PASS_TIME_ZONE) => {
+  const date = new Date(Number(ms));
+  if (!Number.isFinite(date.getTime())) return '';
+  const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(date);
+  const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone })
+    .format(date).replace(/\s?AM$/i, ' am').replace(/\s?PM$/i, ' pm');
+  return `${day} ${time}`;
+};
+
+/**
+ * May this student use a Late Pass on this assignment now? Every input is a
+ * fact the server read in its transaction, never a value a browser sent.
+ *
+ *   assignedToClass        the assignment is assigned to the student's class
+ *   policy                 the class policy (normalizeLatePassPolicy)
+ *   assignment             only `rewardPolicy.latePassEligible` is read here
+ *   alreadyUsed            an active use on this assignment exists
+ *   isAssessment           a test, quiz, Test Cycle, retest or corrections
+ *   isMakeup               the assignment is a make-up in a TEAMS make-up rule
+ *   integrityZero          a confirmed integrity zero on this work
+ *   integrityReview        an open integrity review on this work
+ *   teacherSetGrade        the teacher set the assignment's grade
+ *   inCurrentMarkingPeriod (currentMarkingPeriod.mjs on #690; true when unknown)
+ *   classDueAtMs           the class's on-time due date
+ *   finalCloseAtMs         the student's own final cutoff now (resolveStudentDeadlines)
+ *   joinedAtMs             when the student joined the class, or null when unknown
+ *   solutionsViewed        Review My Work's solutions were opened on it
+ *   sections               latePassSections input
+ *   uses                   the student's Late Pass uses ({ assignmentId, usedAtMs, windowEndsAtMs, status })
+ *   passesHeld             usable Late Pass grants the student holds
+ *   nowMs                  the server's clock
+ *
+ * The order is the order a student needs the reasons in: what this work is
+ * first, then whether it is closed, then the student's own limits.
+ */
+export const evaluateLatePassEligibility = ({
+  assignedToClass = false,
+  policy = null,
+  assignment = null,
+  alreadyUsed = false,
+  isAssessment = false,
+  isMakeup = false,
+  integrityZero = false,
+  integrityReview = false,
+  teacherSetGrade = false,
+  inCurrentMarkingPeriod = true,
+  classDueAtMs = null,
+  finalCloseAtMs = null,
+  joinedAtMs = null,
+  solutionsViewed = false,
+  sections = [],
+  uses = [],
+  passesHeld = 0,
+  nowMs,
+  timeZone = LATE_PASS_TIME_ZONE,
+} = {}) => {
+  const now = finite(nowMs);
+  if (now === null) throw new TypeError('Late Pass eligibility needs the server clock.');
+  const fail = (code, message) => ({ eligible: false, code, message, reopens: [], staysClosed: [] });
+  const rules = normalizeLatePassPolicy(policy);
+  const codes = LATE_PASS_INELIGIBLE;
+
+  if (!assignedToClass) return fail(codes.NOT_ASSIGNED_TO_CLASS, 'This assignment is not in your class.');
+  if (!rules.enabled) return fail(codes.CLASS_DISABLED, 'Late Passes are turned off in your class.');
+  if (alreadyUsed) return fail(codes.ALREADY_USED, 'You already used a Late Pass here.');
+  // Absolute, like the Practice Pass: no teacher switch reaches past a test.
+  if (isAssessment) return fail(codes.TEST, 'This is a test. Use the retest instead.');
+  if (!latePassAssignmentAllowed(assignment, { isMakeup })) {
+    return isMakeup && typeof assignment?.rewardPolicy?.latePassEligible !== 'boolean'
+      ? fail(codes.MAKEUP, 'This is a make-up. Use your Late Pass on the original work instead.')
+      : fail(codes.POLICY_DISABLED, 'Your teacher turned off Late Passes for this assignment.');
+  }
+  if (integrityZero) return fail(codes.INTEGRITY_ZERO, 'Your teacher gave this work a 0. A Late Pass cannot change it.');
+  if (integrityReview) return fail(codes.INTEGRITY_REVIEW, 'Your teacher is reviewing this work. A Late Pass cannot be used on it.');
+  if (teacherSetGrade) return fail(codes.TEACHER_SET_GRADE, 'Your teacher set the grade for this work. A Late Pass cannot change it.');
+  if (inCurrentMarkingPeriod === false) return fail(codes.EARLIER_MARKING_PERIOD, 'This is from an earlier marking period.');
+
+  const due = finite(classDueAtMs);
+  const finalClose = finite(finalCloseAtMs);
+  if (due === null && finalClose === null) return fail(codes.NO_DUE_DATE, 'This has no due date, so it never closes.');
+  if (finalClose === null || finalClose >= now) {
+    const until = finalClose === null ? '' : ` until ${latePassTimeWords(finalClose, timeZone)}`;
+    return fail(codes.STILL_OPEN, `This is still open${until}. Save your pass.`);
+  }
+  const joined = finite(joinedAtMs);
+  if (joined !== null && due !== null && due < joined) return fail(codes.BEFORE_JOINED, 'This was due before you joined the class.');
+  if (solutionsViewed) return fail(codes.SOLUTIONS_VIEWED, 'You opened the solutions for this one, so it cannot be reopened.');
+
+  const { reopens, staysClosed } = latePassSections(sections);
+  if (!reopens.length) return fail(codes.NOTHING_REOPENS, 'Nothing here can reopen. The Warm-Up and exit ticket use Recovery.');
+
+  const open = openLatePassUses(uses, now);
+  if (open.length >= rules.openAtOnce) {
+    return fail(codes.WINDOW_OPEN, 'You have a Late Pass open already. Finish that one first.');
+  }
+  if (rules.perWeek > 0 && latePassUsesThisWeek(uses, now, timeZone) >= rules.perWeek) {
+    return fail(codes.WEEK_LIMIT, `You used ${rules.perWeek} Late ${rules.perWeek === 1 ? 'Pass' : 'Passes'} this week. You can use another on Monday.`);
+  }
+  if (!(Number(passesHeld) > 0)) return fail(codes.NO_PASS, 'You have no Late Passes left.');
+
+  return { eligible: true, code: null, message: null, reopens, staysClosed };
+};
+
+/**
+ * The grade after a window: never lower than before it (plan Q5). Either side
+ * may be missing; a grade is held to 0..100.
+ */
+export const keepHigherGrade = (before, after) => {
+  const clamp = (value) => Math.max(0, Math.min(100, Number(value)));
+  const present = [before, after].filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)));
+  return present.length ? Math.max(...present.map(clamp)) : null;
+};
+
+/** The instant the owner's grant expires: 11:59:59.999 pm on `dateKey`, school time. */
+export const latePassExpiryInstant = (dateKey, timeZone = LATE_PASS_TIME_ZONE) => {
+  const key = text(dateKey);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new TypeError('The end date is a day, written YYYY-MM-DD.');
+  const ms = parseInstant(key, { endOfDay: true, timeZone });
+  if (ms === null || zonedDateKey(ms, timeZone) !== key) throw new TypeError(`"${key}" is not a real day.`);
+  return new Date(ms).toISOString();
+};
