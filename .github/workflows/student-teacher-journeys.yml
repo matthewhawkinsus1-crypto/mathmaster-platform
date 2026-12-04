@@ -170,6 +170,13 @@ name: Student and Teacher Journeys
 #                          the Honors version is ready with nothing replaced,
 #                          both versions preview, and Create writes both, each
 #                          the whole review; desktop, Chromebook, phone)
+#   my TEAMS grade         tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
+#                          (in the pass 3 student journeys' job: the student's
+#                          own TEAMS average and when TEAMS was read, what is
+#                          lowering it with one press to the work that fixes
+#                          it, "Reopened: earn up to 50 until …" beside the
+#                          make-up for 50 to 69, a what-if answered by the
+#                          server, "Lock it in"; Chromebook and phone)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
 #                          (its own job: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
@@ -920,6 +927,17 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
+      # "My TEAMS grade" on the student's Grades screen, answered by the
+      # contract's own synthetic fixture: TEAMS's average and when it was
+      # read, what is lowering it (costliest first) with the button that
+      # fixes each, the reopen and the make-up told apart, a what-if the
+      # server answers, and "Lock it in" (ask for a grade to go first in the
+      # next TEAMS sync). The screen adds no number of its own.
+      - name: My TEAMS grade — what is lowering it, the work that fixes it, what-if, lock it in
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:
