@@ -135,6 +135,15 @@ offer**. A wrong guess there costs nothing.
 Every refusal is one short sentence written for a 9th grader
 (`tests/platform/practicePassEligibilityPhase3.test.mjs` reads each one).
 
+**Two uses at once.** The count comes from a query, and a transaction does not
+see a use another transaction adds while it runs. So every use reads one
+small document of the student's own in the class
+(`classPointRewardRedemptions/uselock_<hash>`, `practicePassUseLockId`) and a
+use that goes through writes it: two uses at once collide, the second runs
+again and counts the first. It is not a use: it has no `studentId`,
+`classId`, `rewardCode` or `status`, so no query for uses returns it and no
+client can read it.
+
 **The limit, and "this marking period".** `practicePassesUsedThisPeriod` counts
 the student's live uses in the class. A use made since 2026-12-04 is stamped
 with the marking period it was made in and counts while that period is the
@@ -257,7 +266,7 @@ Every correction requires a reason the student sees. Each is one transaction, id
 | My Rewards → History | one `getDocs` of the student's grants in this class, when opened; shown 10 at a time |
 | Teacher student drawer | one `getStudentRewards` call per opening: grants, waivers, last 30 Class Points entries, last 6 matches + their award jobs (`getAll`); it also records the student's passes that have expired, one small write each, at most 20 (lazy expiry, section 2) |
 | Gradebook / Assignment Hub | one `listGradeTransferState({ practicePassesOnly })` call per class while open |
-| Using a pass, or the check before it | as before, plus `teamsSyncClasses/{classId}` (1), `settings/gradingPeriods` (1) and one query of the student's own uses in the class |
+| Using a pass, or the check before it | as before, plus `teamsSyncClasses/{classId}` (1), `settings/gradingPeriods` (1), one query of the student's own uses in the class, and the student's lock document (1 read; 1 write on a use that goes through) |
 
 New index: `liveChallengeMatchResults (studentIds CONTAINS, finalizedAtMs DESC)` for the diagnostics query. The rest use equality filters only. **Deploy needs `firestore:indexes` and the new callables:** `awardRewardGrant`, `revokeRewardGrant`, `undoPracticePassRedemption`, `getStudentRewards`, plus the updated `redeemPracticePass`, `listGradeTransferState`, the ingestion callable, the Classroom passback trigger and `retryLiveChallengeAchievementJobs`. The safe choice is a full functions deploy.
 
@@ -443,8 +452,14 @@ writeTeamsSyncTargets (gradingFunctions.js), both ways of publishing
 - **Never lower.** A Practice row is 100. A whole-lesson `passGrade` is taken
   only when it is above the row's own grade.
 - **A confirmed integrity zero stays.** A row with `verdict` is never changed,
-  and the builder marks no pass on a Practice the teacher zeroed. (A pass
-  cannot be used on such work either, §4.)
+  and the builder marks no pass and offers no whole-lesson raise on a
+  Practice the teacher zeroed, whether the pass was used before or after the
+  decision. (A pass cannot be used on such work either, §4.)
+- **A 100 already in TEAMS when the zero is confirmed is taken back.** The
+  student is excused with the decision marked (`verdict` on the excused
+  entry), and the engine writes 0 over a grade the sync itself wrote in that
+  cell (the pass's 100, or a score from before the pass). A blank cell, a
+  teacher's code and a number typed by hand are left as they are.
 - **Under review, the 100 waits.** While the teacher's integrity review of
   that student's work on that assignment is open, the student stays excused
   (reason "Practice Pass (the 100 waits for your integrity review)") or keeps
