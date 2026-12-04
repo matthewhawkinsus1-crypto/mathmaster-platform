@@ -64,11 +64,16 @@ test('nothing is queued except from the confirm\'s Send, with the confirm\'s own
   const source = executableSource(readFileSync('src/components/teacher/TeamsFailureNotices.jsx', 'utf8'));
   assert.equal(source.match(/queueTeamsNotices\(/g)?.length, 1, 'one place queues');
   const send = region(source, 'const send = async () => {', 'const resolve = async', 'send');
-  assert.match(send, /queueTeamsNotices\(\{ classId, kind, studentIds: confirm\.studentIds, subject, body, familyCount: confirm\.familyCount \}\)/);
+  // The dialog's own snapshot, never the live selection (Codex review, #700).
+  assert.match(send, /const shown = confirming;/);
+  assert.match(send, /classId: shown\.classId, kind: shown\.kind, studentIds: shown\.studentIds, subject: shown\.subject, body: shown\.body, familyCount: shown\.familyCount,/);
   const dialog = region(source, '<Dialog role="alertdialog"', '</Dialog>', 'confirm dialog');
   assert.match(dialog, /onClick=\{send\}/, 'the dialog\'s Send is the only caller of send');
   assert.equal(source.match(/onClick=\{send\}/g)?.length, 1);
-  assert.match(source, /onClick=\{\(\) => setConfirming\(confirm\)\}/, 'Send through TEAMS only opens the confirm');
+  assert.match(source, /onClick=\{\(\) => setConfirming\(\{ \.\.\.confirm, classId, kind, subject, body \}\)\}/, 'Send through TEAMS only opens the confirm, with what it shows');
+  // A late answer for an earlier request is dropped.
+  const load = region(source, 'const load = useCallback(async () => {', '}, [classId, kind, storeApi]);', 'load');
+  assert.match(load, /if \(mine !== generation\.current\) return;\s*if \(result\.classId !== classId \|\| result\.kind !== kind\)/);
 });
 
 test('Parent Contact loads the screen in its own chunk', () => {

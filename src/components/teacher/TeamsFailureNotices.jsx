@@ -52,23 +52,33 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     } catch { /* the next poll tries again */ }
   }, [classId, storeApi]);
 
+  // Only the newest request's answer is shown: an earlier one that arrives
+  // late (another class, the other kind) is dropped (Codex review, #700).
+  const generation = useRef(0);
   const load = useCallback(async () => {
     if (!classId) return;
+    generation.current += 1;
+    const mine = generation.current;
     setLoading(true);
+    setConfirming(null);
+    setPrepared(null);
     setError('');
     setNotice('');
     try {
       const result = await (await storeApi()).prepareTeamsNotices({ classId, kind });
+      if (mine !== generation.current) return;
+      if (result.classId !== classId || result.kind !== kind) throw new Error('The list that came back is for another class. Press Reload.');
       setPrepared(result);
       setJobs(result.jobs || []);
       setSubject(result.text?.subject || '');
       setBody(result.text?.body || '');
       setTicked(defaultTicked(noticeRows({ prepared: result, contacts, nowMs: nowValue })));
     } catch (reason) {
+      if (mine !== generation.current) return;
       setPrepared(null);
       setError(message(reason));
     } finally {
-      setLoading(false);
+      if (mine === generation.current) setLoading(false);
     }
     // `contacts` and `nowValue` only shape the rows; a new list is not reloaded for them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,10 +124,15 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     } catch (reason) { setError(message(reason)); }
   };
 
+  // Exactly what the confirm showed: its class, kind, students, count and text.
   const send = async () => {
+    const shown = confirming;
+    if (!shown) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      const result = await (await storeApi()).queueTeamsNotices({ classId, kind, studentIds: confirm.studentIds, subject, body, familyCount: confirm.familyCount });
+      const result = await (await storeApi()).queueTeamsNotices({
+        classId: shown.classId, kind: shown.kind, studentIds: shown.studentIds, subject: shown.subject, body: shown.body, familyCount: shown.familyCount,
+      });
       setConfirming(null);
       setNotice(`Queued for ${result.familyCount} famil${result.familyCount === 1 ? 'y' : 'ies'}. In Chrome, open MathMaster TEAMS Sync and press Send queued emails.`);
       await loadJobs();
@@ -196,7 +211,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
         <button type="button" className="mm-notices__button" onClick={load}>Reload</button>
       </div>
       <div className="mm-notices__buttons">
-        <button type="button" className="mm-notices__button mm-notices__button--primary" disabled={busy || mode === 'off' || !confirm.familyCount || Boolean(activeJob) || !subject.trim() || !body.trim()} onClick={() => setConfirming(confirm)}>
+        <button type="button" className="mm-notices__button mm-notices__button--primary" disabled={busy || loading || mode === 'off' || !confirm.familyCount || Boolean(activeJob) || !subject.trim() || !body.trim()} onClick={() => setConfirming({ ...confirm, classId, kind, subject, body })}>
           Send through TEAMS{confirm.familyCount ? ` (${confirm.familyCount} famil${confirm.familyCount === 1 ? 'y' : 'ies'})` : ''}
         </button>
         {activeJob && <span className="mm-notices__meta">A message for this class is still on its way. See below.</span>}

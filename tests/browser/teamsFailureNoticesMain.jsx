@@ -5,6 +5,7 @@
 //
 //   ?theme=light|dark   <html data-theme>
 //   ?mode=test|live|off the switch the stand-in answers with
+//   ?slow=failure       the failure list answers 1.5 s late
 //   window.__teamsNotices = { calls, advance(state) }  what the screen sent, and the
 //                        extension's side: move the queued job on (claimed, sending, sent, unknown)
 import { createRoot } from 'react-dom/client';
@@ -28,6 +29,8 @@ let jobs = [];
 const api = {
   prepareTeamsNotices: async ({ classId, kind }) => {
     calls.push(['prepare', { classId, kind }]);
+    // ?slow=failure: the failure list answers late, after a newer request.
+    if (params.get('slow') === kind) await new Promise((resolve) => { setTimeout(resolve, 1500); });
     const students = (kind === 'classWide' ? [...STUDENTS, { studentId: 'u-ben', name: 'Ben Ortiz', average: 88, sectionRef: '15001/03' }] : STUDENTS)
       .map((student) => ({ ...student, readAt: '2026-12-04T14:10:00.000Z', sendable: MODE !== 'test' || student.studentId === 'u-ada' }));
     return {

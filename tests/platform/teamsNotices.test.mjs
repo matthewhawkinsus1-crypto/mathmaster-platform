@@ -119,7 +119,7 @@ const job = (extra = {}) => ({
   students: [{ studentId: 'a', name: 'Ada Lovelace', sis: '1500101', average: 60, readAt: '2026-12-04T14:00:00Z' }, { studentId: 'c', name: 'Cal Reyes', sis: '1500103', average: 50, readAt: null }],
   attachGrade: true, subject: 'S', body: 'B', mode: 'live', state: 'queued', queuedAtMs: T0, history: [], ...extra,
 });
-const current = (extra = {}) => ({ settings: LIVE, callerEmail: 'T@x.org', teacherOfRecord: 't@x.org', onRoster: ['a', 'c'], ...extra });
+const current = (extra = {}) => ({ settings: LIVE, callerEmail: 'T@x.org', teacherOfRecord: 't@x.org', onRoster: ['a', 'c'], districtIdOf: { a: '1500101', c: '01500103' }, ...extra });
 const claimed = () => {
   const { update } = claimTeamsNotice(job(), { runnerId: 'ext-1', attemptId: 'att-00001', nowMs: T0 + 1000, current: current() });
   return { ...job(), ...update };
@@ -140,6 +140,7 @@ test('claim: another teacher gets nothing; a changed teacher, a student gone, or
   assert.deepEqual(run({ callerEmail: 'other@x.org' }), { update: null, handout: null });
   assert.equal(run({ teacherOfRecord: 'new@x.org' }).update.state, 'cancelled');
   assert.match(run({ onRoster: ['a'] }).update.reason, /1 student is no longer in this class/);
+  assert.match(run({ districtIdOf: { a: '1500101', c: '1500999' } }).update.reason, /district ID changed/);
   assert.equal(run({}, job({ queuedAtMs: T0 - TEAMS_NOTICE_LIMITS.queuedExpiryMs - 2000 })).update.state, 'cancelled');
   const held = run({ settings: TEST });
   assert.equal(held.update, null);
