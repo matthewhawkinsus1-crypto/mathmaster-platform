@@ -79,6 +79,11 @@ test('App keeps the runtime\'s state, refs and its one memoised handler', () => 
   for (const fn of Object.values(FACTORIES).flat()) {
     assert.doesNotMatch(app, new RegExp(`(?:const ${fn} = (?:async )?\\(|function ${fn}\\()`), `App no longer defines ${fn}`);
   }
+  // The printable worksheet's factory is the one loaded on demand: its code
+  // arrives when a student first asks for a PDF, not with Home, and App
+  // imports it nowhere else.
+  assert.doesNotMatch(app, /^import [^;]*studentWorksheetExport[^;]*;$/m);
+  assert.match(app, /const exportAssignmentWorksheetPdfOnDemand = async \(assignmentId\) => \{[\s\S]*?await import\('\.\/app\/student\/studentWorksheetExport\.js'\)[\s\S]*?return exportAssignmentWorksheetPdf\(assignmentId\);\n {2}\};/);
 });
 
 test('nothing reads a runtime factory\'s functions during render above where App builds them', () => {

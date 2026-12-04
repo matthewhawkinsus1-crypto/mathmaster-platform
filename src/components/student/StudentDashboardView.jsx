@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import WorkloadReceipt from './WorkloadReceipt.jsx';
 import { EmptyState, ProgressBar } from '../../ui/primitives';
 import RecommendedSkills from './RecommendedSkills.jsx';
@@ -33,6 +33,12 @@ import {
 } from '../../platform/student/studentWords.js';
 import { whenDateTimeText } from '../../platform/student/studentWhen.js';
 import { scrollMotion } from '../../motionPreference.js';
+
+// How much is waiting, in one row under the next action (WorkAtAGlance.jsx).
+// It arrives after Home's first draw, so it and the words it counts with are
+// not in the first load; code that cannot arrive draws nothing, and Home is
+// as it was.
+const WorkAtAGlance = lazy(() => import('./WorkAtAGlance.jsx').catch(() => ({ default: () => null })));
 
 // The student's assignment dashboard, as a component.
 //
@@ -163,6 +169,11 @@ export default function StudentDashboardView({
   // where there is no signed-in student (the Teacher Path Simulator).
   recoveryOpportunities = [],
   onOpenRecovery = null,
+  // What the server reopened, by assignment id (reopenedWorkByAssignment):
+  // {} while nothing is reopened, and then no card says anything of it.
+  reopenedByAssignment = {},
+  // A count in "at a glance" was pressed: opens Assignments on that work.
+  onOpenAttention = null,
 }) {
   const {
     visibleAssignments, resumeAssignment, resumeQuestionIndex, resumeQuestionAddress = null, resumeLifecycle,
@@ -344,13 +355,21 @@ export default function StudentDashboardView({
     const showClassroomGrade = !feedbackHeld && Boolean(classroomReceipt) && receipt.studentVisible && receipt.grade != null;
     const showGrade = !excused && questionsAttempted > 0;
     const dates = studentDueDateLines(assignment, lifecycle);
+    // Reopened work says what it can still earn, and by when, in the server's
+    // words ("Reopened: earn up to 50 until Fri, Dec 18"); it replaces the
+    // "late" line, which would promise the wrong credit. Nothing while
+    // nothing is reopened.
+    const reopenedLine = reopenedByAssignment?.[assignment.id]?.[0]?.line || null;
 
+    // The card's main button, which the whole card opens (index.css,
+    // .mm-assignment-card): Start/Continue, its Recovery, or its results.
+    // "Try it again" beside See results keeps its own press.
     const primaryButton = (label, onClick, key) => (
-      <button key={key} type="button" onClick={onClick} style={{ minHeight: 44, padding: '10px 18px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '2px solid var(--mm-primary-border)', borderRadius: '8px', cursor: 'pointer', fontWeight: 900 }}>{label}</button>
+      <button key={key} type="button" className={key === 'again' ? 'mm-assignment-card__above' : 'mm-assignment-card__open'} onClick={onClick} style={{ minHeight: 44, padding: '10px 18px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '2px solid var(--mm-primary-border)', borderRadius: '8px', cursor: 'pointer', fontWeight: 900 }}>{label}</button>
     );
 
     return (
-      <article key={assignment.id} data-assignment-card={assignment.id} data-card-status={status.label} style={{ background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 21px) clamp(14px, 3vw, 24px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', border: `2px solid ${status.border}` }}>
+      <article key={assignment.id} className="mm-assignment-card" data-assignment-card={assignment.id} data-card-status={status.label} style={{ background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 21px) clamp(14px, 3vw, 24px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', border: `2px solid ${status.border}` }}>
         <div style={{ textAlign: 'left', flex: '1 1 320px', minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
             <h3 style={{ margin: 0, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{assignment.title}</h3>
@@ -375,7 +394,8 @@ export default function StudentDashboardView({
             {!finished && <>{dates.dueLine}{dates.finalLine ? ` · ${dates.finalLine}` : ''}</>}
             {!finished && entry.dueTodayInProgress && <strong data-due-today="" style={{ color: 'var(--mm-text)' }}> · Due today</strong>}
             {finished && !excused && dates.dueLine}
-            {late && <><br /><strong style={{ color: 'var(--mm-warning-text)' }}>Late work is still open for {formatRemainingTime(lifecycle.millisecondsRemaining)}.</strong></>}
+            {reopenedLine && <><br /><strong data-reopened-work style={{ color: 'var(--mm-success-text)' }}>{reopenedLine}.</strong></>}
+            {late && !reopenedLine && <><br /><strong style={{ color: 'var(--mm-warning-text)' }}>Late work is still open for {formatRemainingTime(lifecycle.millisecondsRemaining)}.</strong></>}
             {dolOpensAt && !waitLine && <><br />{EXIT_TICKET} opens at {dolOpensAt}.</>}
           </div>
           {questionsTotal > 0 && !finished && (
@@ -410,6 +430,7 @@ export default function StudentDashboardView({
           {onExportAssignmentPdf && actionable && (
             <button
               type="button"
+              className="mm-assignment-card__above"
               disabled={exportingAssignmentId === assignment.id}
               onClick={() => exportPdf(assignment.id)}
               style={{ minHeight: 44, padding: '10px 14px', background: 'var(--mm-surface)', color: 'var(--mm-text)', border: '1px solid var(--mm-border-strong)', borderRadius: '8px', cursor: 'pointer', fontWeight: 800 }}
@@ -482,6 +503,7 @@ export default function StudentDashboardView({
             resume={nextAction.kind === 'resume' && resumeAssignment
               ? { questionLabel: resumeQuestionLabel, gradeText: resumeGradeText }
               : null}
+            reopenedLine={reopenedByAssignment?.[nextAction.assignment?.id]?.[0]?.line || null}
           />
         )}
 
@@ -508,6 +530,14 @@ export default function StudentDashboardView({
               {whatChangedUpdatesLabel(whatChangedUnseenCount)} <span aria-hidden="true">→</span>
             </button>
           </p>
+        )}
+
+        {/* What else is waiting, in one row: each count opens Assignments on
+            the work it counts. Nothing is drawn for a count of nothing. */}
+        {onOpenAttention && (
+          <Suspense fallback={null}>
+            <WorkAtAGlance dashboard={dashboard} recoveryOpportunities={recoveryOpportunities} reopenedByAssignment={reopenedByAssignment} onOpen={onOpenAttention} />
+          </Suspense>
         )}
 
         {raiseCount > 0 && openGrades && (

@@ -9,7 +9,7 @@ import {
   buildStudentAssignmentsCenter,
 } from '../../platform/student/studentAssignmentsCenterModel.js';
 import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
-import { formatDateTime, formatRemainingTime, studentDueText } from '../../assignmentLifecycle';
+import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import { RecoveryInlineNotice } from './RecoveryOpportunities.jsx';
 import { readAssignmentsView, writeAssignmentsView } from '../../platform/student/assignmentsCenterMemory.js';
 import { SEE_RESULTS } from '../../platform/student/studentWords.js';
@@ -45,6 +45,14 @@ const STATUS_TONE = {
   notStarted: { bg: 'var(--mm-surface-control)', color: 'var(--mm-text)' },
 };
 
+// What an assignment can still earn (assignmentStanding.js `tone`).
+const STANDING_TONE = {
+  warning: { background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', border: 'var(--mm-warning-border-soft)' },
+  primary: { background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: 'var(--mm-primary-border)' },
+  success: { background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', border: 'var(--mm-success-border)' },
+  neutral: { background: 'var(--mm-surface-control)', color: 'var(--mm-text)', border: 'var(--mm-border)' },
+};
+
 const control = (primary) => ({
   appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
   minHeight: MIN_TOUCH_TARGET_PX, padding: '10px 16px', borderRadius: 10,
@@ -56,8 +64,13 @@ const control = (primary) => ({
 
 function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery, extensionWords = null }) {
   const tone = STATUS_TONE[row.status] || STATUS_TONE.notStarted;
+  // The row's main button, which the whole card opens (index.css,
+  // .mm-assignment-card): Start/Continue, else its Recovery, else its results.
+  const opens = row.canContinue ? 'continue' : row.canRecover ? 'recover' : row.canViewResults ? 'results' : null;
   return (
     <article
+      className="mm-assignment-card"
+      data-assignment-row={row.assignmentId}
       style={{
         background: 'var(--mm-surface)', borderRadius: 12, border: '1px solid var(--mm-border)',
         padding: 16, marginBottom: 12, textAlign: 'left', minWidth: 0,
@@ -82,15 +95,30 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
           )}
           <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
             {studentDueText(row.dueAt)}
-            {row.frozen
-              ? ` · Closed ${formatDateTime(row.lateDueAt)}`
-              : row.lifecycle?.isLate
-                ? ` · Closes in ${formatRemainingTime(row.lifecycle.millisecondsRemaining)}`
-                : ''}
+            {row.frozen ? ` · Closed ${formatDateTime(row.lateDueAt)}` : ''}
             {/* Which term this belongs to, because the filter can be set to
                 every period at once and a row then has to say where it is. */}
             {row.gradingPeriod?.label ? ` · ${row.gradingPeriod.label}` : ''}
           </div>
+          {/* What it can still earn, and until when, in the same words on
+              every row: late work still earns credit until its last day;
+              reopened work says what it can earn and by when; a finished
+              lesson says a second try is open. Nothing for work that is
+              simply due later. */}
+          {row.standing?.line && (
+            <div
+              data-standing={row.standing.standing}
+              data-second-chance={row.standing.secondChance ? 'true' : undefined}
+              style={{
+                display: 'inline-block', marginTop: 8, padding: '5px 10px', borderRadius: 8, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, lineHeight: 1.4, overflowWrap: 'anywhere',
+                background: (STANDING_TONE[row.standing.tone] || STANDING_TONE.neutral).background,
+                color: (STANDING_TONE[row.standing.tone] || STANDING_TONE.neutral).color,
+                border: `1px solid ${(STANDING_TONE[row.standing.tone] || STANDING_TONE.neutral).border}`,
+              }}
+            >
+              {row.standing.line}
+            </div>
+          )}
           <ExtensionNote words={extensionWords} />
         </div>
         <div style={{ textAlign: 'right', minWidth: 0 }}>
@@ -118,7 +146,9 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
 
       {/* An open Warm-Up/DOL Recovery, with its own button: the row's Practice
           button is the assignment's practice, which never unlocks one. */}
-      <RecoveryInlineNotice opportunities={row.recovery} studentId={studentId} onOpen={onOpenRecovery} />
+      <div className="mm-assignment-card__above">
+        <RecoveryInlineNotice opportunities={row.recovery} studentId={studentId} onOpen={onOpenRecovery} />
+      </div>
 
       {/* Every button comes from the one "Today" rule (resolveActions): Start/
           Continue only when it lands on work open this minute, at the
@@ -129,6 +159,7 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
         {row.canContinue && (
           <button
             type="button"
+            className={opens === 'continue' ? 'mm-assignment-card__open' : 'mm-assignment-card__above'}
             style={control(true)}
             onClick={() => onContinue?.(row.assignmentId, row.continueQuestionIndex ?? undefined)}
           >
@@ -136,7 +167,7 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
           </button>
         )}
         {row.canRecover && (
-          <button type="button" style={control(true)} onClick={() => onOpenResult?.(row.assignmentId)}>
+          <button type="button" className={opens === 'recover' ? 'mm-assignment-card__open' : 'mm-assignment-card__above'} style={control(true)} onClick={() => onOpenResult?.(row.assignmentId)}>
             {row.recoveryLabel}
           </button>
         )}
@@ -146,12 +177,12 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
           </span>
         )}
         {row.canViewResults && (
-          <button type="button" style={control(!row.canContinue && !row.canRecover)} onClick={() => onOpenResult?.(row.assignmentId)}>
+          <button type="button" className={opens === 'results' ? 'mm-assignment-card__open' : 'mm-assignment-card__above'} style={control(!row.canContinue && !row.canRecover)} onClick={() => onOpenResult?.(row.assignmentId)}>
             {SEE_RESULTS}
           </button>
         )}
         {row.canPractice && (
-          <button type="button" style={control(false)} onClick={() => onPractice?.(row.assignmentId)}>
+          <button type="button" className="mm-assignment-card__above" style={control(false)} onClick={() => onPractice?.(row.assignmentId)}>
             {row.practiceLabel}
           </button>
         )}
@@ -186,6 +217,13 @@ export default function StudentAssignmentsCenter({
   onOpenRecovery = null,
   // Why each extension was given, by assignment id (useMyExtensionReasons).
   extensionWordsByAssignmentId = {},
+  // What the server reopened, by assignment id (reopenedWorkByAssignment):
+  // {} while nothing is reopened, and then no row says anything of it.
+  reopenedByAssignment = {},
+  // Home's "at a glance" count that was pressed (assignmentStanding.js
+  // ATTENTION): the list opens on exactly the work it counted. Told once.
+  initialAttention = null,
+  onInitialAttentionShown = null,
 }) {
   // As the student left them, when they come Back (assignmentsCenterMemory.js).
   const [remembered] = useState(() => readAssignmentsView(studentId));
@@ -194,16 +232,23 @@ export default function StudentAssignmentsCenter({
   const [category, setCategory] = useState(
     Object.values(ASSIGNMENT_CATEGORY).includes(remembered.category) ? remembered.category : ASSIGNMENT_CATEGORY.ACTIVE,
   );
-  useEffect(() => { writeAssignmentsView(studentId, { search, category, periodId }); }, [studentId, search, category, periodId]);
+  // "Late or missing", "Due today" or "Second chances": as the student left
+  // it on this entry, else what Home sent them here for.
+  const [attention, setAttention] = useState(remembered.attention || initialAttention || null);
+  useEffect(() => { onInitialAttentionShown?.(); }, [onInitialAttentionShown]);
+  useEffect(() => { writeAssignmentsView(studentId, { search, category, periodId, attention }); }, [studentId, search, category, periodId, attention]);
   // On a phone the search and the marking period fold behind one button
   // (NAV-13, index.css); a search in progress keeps them open.
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const center = useMemo(() => buildStudentAssignmentsCenter({
-    dashboard, gradeCenter, gradingPeriodSettings, search, periodId, category, recoveryByAssignment,
-  }), [dashboard, gradeCenter, gradingPeriodSettings, search, periodId, category, recoveryByAssignment]);
+    dashboard, gradeCenter, gradingPeriodSettings, search, periodId, category, recoveryByAssignment, reopenedByAssignment, attention,
+    // The dashboard's own clock, so a row's "until …" and Home's agree.
+    nowValue: dashboard?.nowValue,
+  }), [dashboard, gradeCenter, gradingPeriodSettings, search, periodId, category, recoveryByAssignment, reopenedByAssignment, attention]);
 
-  const { categories, activeCategory, activePeriodId, periodOptions, isSearching, visibleEntries, totalCount } = center;
+  const { categories, activeCategory, activePeriodId, periodOptions, isSearching, visibleEntries, totalCount, attentionOptions, activeAttention } = center;
+  const attentionShown = attentionOptions.find((option) => option.id === activeAttention) || null;
   const activeGroup = categories.find((group) => group.id === activeCategory) || null;
   // Left/Right (and Up/Down), Home and End select the neighbouring tab and
   // move focus to it.
@@ -325,12 +370,55 @@ export default function StudentAssignmentsCenter({
           </select>
         </div>
 
+        {/* THE THREE QUESTIONS A STUDENT COMES HERE WITH: what is late or
+            missing, what is due today, what can still be raised. One press
+            shows exactly that work, wherever it is filed; pressing it again
+            (or "Show everything") goes back to the tabs. Offered only when
+            something answers it, so a caught-up student sees none of this. */}
+        {attentionOptions.length > 0 && (
+          <div role="group" aria-label="Show only" data-attention-filters style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {attentionOptions.map((option) => {
+              const active = option.id === activeAttention;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  data-attention={option.id}
+                  aria-pressed={active}
+                  onClick={() => setAttention(active ? null : option.id)}
+                  style={{
+                    appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
+                    minHeight: MIN_TOUCH_TARGET_PX, padding: '8px 14px', borderRadius: 12, cursor: 'pointer',
+                    display: 'inline-flex', alignItems: 'center', gap: 8, flex: '1 1 150px',
+                    border: `2px solid ${active ? 'var(--mm-primary)' : 'var(--mm-border-strong)'}`,
+                    background: active ? 'var(--mm-primary)' : 'var(--mm-surface)',
+                    color: active ? 'var(--mm-on-primary)' : 'var(--mm-text-strong)',
+                    fontWeight: 900, fontSize: 'calc(14 * var(--mm-px))', textAlign: 'left',
+                  }}
+                >
+                  <span style={{ fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1 }}>{option.count}</span>
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {isSearching ? (
           <p style={{ margin: '0 0 12px', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-primary-text)' }}>
             {/* Search deliberately reaches past the tabs and the period filter,
                 so it says so — otherwise the counts above look wrong. */}
             {visibleEntries.length} result{visibleEntries.length === 1 ? '' : 's'} across every tab and marking period.
           </p>
+        ) : attentionShown ? (
+          // One of the three questions is chosen: it reaches across the tabs,
+          // like search, so the tabs step aside and the way back is one press.
+          <div data-attention-shown={attentionShown.id} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 12px', textAlign: 'left' }}>
+            <p role="status" style={{ margin: 0, flex: '1 1 220px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, fontWeight: 800, color: 'var(--mm-primary-text)' }}>
+              {attentionShown.label}: {attentionShown.count} assignment{attentionShown.count === 1 ? '' : 's'}, from every tab and marking period. <span style={{ fontWeight: 700, color: 'var(--mm-text-muted)' }}>{attentionShown.hint}</span>
+            </p>
+            <button type="button" data-attention-clear onClick={() => setAttention(null)} style={{ ...control(false), flex: '0 1 auto' }}>Show everything</button>
+          </div>
         ) : (
           // Real tabs (NAV-23): each controls the one panel below; the selected
           // tab is the one Tab stop, and the arrow keys, Home and End move
@@ -366,10 +454,10 @@ export default function StudentAssignmentsCenter({
 
         <div
           id={ASSIGNMENTS_PANEL_ID}
-          role={isSearching ? undefined : 'tabpanel'}
-          aria-labelledby={isSearching ? undefined : assignmentsTabId(activeCategory)}
+          role={isSearching || attentionShown ? undefined : 'tabpanel'}
+          aria-labelledby={isSearching || attentionShown ? undefined : assignmentsTabId(activeCategory)}
         >
-        {!isSearching && activeGroup?.hint && (
+        {!isSearching && !attentionShown && activeGroup?.hint && (
           <p style={{ margin: '0 0 12px', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>{activeGroup.hint}</p>
         )}
 

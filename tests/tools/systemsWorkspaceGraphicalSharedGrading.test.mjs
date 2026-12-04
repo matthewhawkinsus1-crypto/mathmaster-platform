@@ -1340,3 +1340,33 @@ test('on My Math Path the same work still satisfies Path\'s own contract (shape 
     assert.equal(gradeBothWays(question, work).isCorrect, true);
   }
 });
+
+// Grader Fuzz Nightly, seed 2026-12-03 (issue #649). The classification part
+// recorded the choice's words with SOLUTION_TYPES[classification]. For
+// "constructor" that is the function every object inherits, and the result
+// builder threw on it ("Cannot read properties of undefined (reading
+// 'slice')"): the work was refused as malformed instead of being marked. No
+// screen sends that value; a grader must still answer it.
+test('a classification that is an inherited object key is a wrong choice, never a crash', () => {
+  const inherited = ['constructor', 'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', '__proto__', '__defineGetter__', 'toLocaleString'];
+  const rows = [[1, 1, 1, 6], [0, 1, 1, 5], [0, 0, 1, 3]];
+  const subjects = [
+    // The nightly finding's own question and work.
+    [sw({ mode: 'linear', system: { m1: 2, b1: 1, m2: -1, b2: 7 } }), { x: '2', y: '5' }],
+    [sw({ mode: 'matrix' }), { x: '3', y: '1' }],
+    [sw({ mode: 'matrix3', matrix: { rows } }), { x: '1', y: '2', z: '3', technologyUsed: true }],
+  ];
+  for (const [question, coordinates] of subjects) {
+    assert.equal(gradeBothWays(question, { ...coordinates, classification: 'one' }).isCorrect, true, `${question.mode}: the right work is right`);
+    for (const classification of inherited) {
+      const result = gradeBothWays(question, { ...coordinates, classification });
+      const where = `${question.mode} / ${classification}`;
+      assert.equal(result.graded, true, `${where}: marked, not refused (${result.reason}: ${result.detail})`);
+      assert.equal(result.isCorrect, false, `${where}: never correct`);
+      const part = result.parts.find((entry) => entry.id === 'classification');
+      assert.deepEqual([part.isCorrect, part.response], [false, classification], `${where}: the part records what was sent, as text`);
+      // The coordinates are still marked on their own.
+      assert.equal(result.parts.find((entry) => entry.id === 'solution').isCorrect, true, where);
+    }
+  }
+});

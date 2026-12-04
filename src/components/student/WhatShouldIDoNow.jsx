@@ -46,6 +46,9 @@ export default function WhatShouldIDoNow({
   // { questionLabel, gradeText } when this card is the Resume action
   // (questionLabel is the workspace's "Classwork Question 2").
   resume = null,
+  // "Reopened: earn up to 50 until Fri, Dec 18" when the server reopened the
+  // work this card names (myTeamsGrades.js); null while nothing is reopened.
+  reopenedLine = null,
 }) {
   if (!nextAction) return null;
   const tone = TONE[nextAction.urgency] || TONE.now;
@@ -130,6 +133,12 @@ export default function WhatShouldIDoNow({
           {/* A student's own later close says it is theirs once the class's
               has passed (D7, review N7). */}
           {saysExtraTime(nextAction.extraTimeFrom) ? ` — ${EXTRA_TIME_WORDS}` : ''}
+        </div>
+      ) : nextAction.assignment && reopenedLine ? (
+        // Reopened work says what it can still earn: "late work accepted
+        // until" would promise the wrong credit.
+        <div data-reopened-work style={{ marginTop: 6, color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800 }}>
+          {reopenedLine}
         </div>
       ) : nextAction.assignment && nextAction.lateLine ? (
         <div style={{ marginTop: 6, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800 }}>
