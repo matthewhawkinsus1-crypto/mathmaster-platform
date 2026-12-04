@@ -300,7 +300,7 @@ const studentIdsOf = (job) => (job.students || []).map((student) => student.stud
  * The extension asks for the next job. Checked again here: the age, the
  * class's teacher, the roster, the switch.
  *
- * `current` = { settings, callerEmail, teacherOfRecord, onRoster: Set|[] of studentIds }
+ * `current` = { settings, callerEmail, teacherOfRecord, onRoster: [studentId], districtIdOf: { [studentId]: sis } }
  * Returns { update, handout, held? }.
  */
 export const claimTeamsNotice = (stored, { runnerId, attemptId, nowMs, current }) => {
@@ -322,6 +322,14 @@ export const claimTeamsNotice = (stored, { runnerId, attemptId, nowMs, current }
   const gone = studentIdsOf(job).filter((id) => !onRoster.has(id));
   if (gone.length) {
     return stop('cancelled', `${gone.length} student${gone.length === 1 ? ' is' : 's are'} no longer in this class. Send again to check the list.`);
+  }
+  // A district ID corrected since queueing: the approved number may now be
+  // another student's. Send again re-checks everyone.
+  if (current.districtIdOf) {
+    const changed = (job.students || []).filter((student) => !sameDistrictStudentId(current.districtIdOf[student.studentId], student.sis));
+    if (changed.length) {
+      return stop('cancelled', `${changed.length} student${changed.length === 1 ? '\'s' : 's\''} district ID changed since this was queued. Look again and send it again.`);
+    }
   }
   const blocked = (job.students || []).map((student) => teamsNoticeGate(current.settings, student.sis)).find((gate) => !gate.allowed);
   // The switch can change after queueing; a held job waits, it is not lost.
