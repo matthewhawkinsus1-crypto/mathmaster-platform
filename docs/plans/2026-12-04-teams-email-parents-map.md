@@ -88,17 +88,23 @@ For the failure-notice feature: `docs/plans/2026-12-04-teams-failure-notices.md`
   → back to step 1 with the same selection (seen: 13 still selected).
   `#close` "Return to Gradebook": `window.close()`.
 
-## 4. Not known yet (needs one supervised real send)
+## 4. What Send does (seen 2026-12-04, a real send the owner made: section 02, 6 parents)
 
-1. **What TEAMS shows after Send** (a message, a new page, an error list), and how a partial
-   failure is reported. The driver must treat anything else as `unknown`, never `sent`.
-2. **One email per parent, or one email to all?** With an individual progress report attached
-   it is almost certainly one per student/parent, but this is not seen.
-3. **What the Secondary progress report contains** (cycle average only, or every assignment).
-4. **How long Send takes** for ~15 recipients with reports (the page may show TEAMS's wait).
-5. Whether "Copy Teacher = Y" sends the teacher one copy per email. Recommended for the first
-   sends: it is the owner's own proof of exactly what each family received.
-6. Whether `Email Students` (`#emailStudents`) is the same flow (not opened).
+- `#sendMail` posts to `GradebookSectionEmailParentSubmitSendMailAction.do`. The page was busy for
+  about 3 to 8 seconds (6 parents, Secondary progress report attached, ~1 MB body because of a pasted
+  signature image).
+- **The result page is the same compose form, reset**, at the `...SubmitSendMailAction.do` URL:
+  - `div.message > span.info` with the text **`Email was sent!`** (the only success sign);
+  - "Parents:" still lists the same parents; the subject is kept;
+  - the body is emptied, Copy Teacher is back to `N` and the report back to `No Report`;
+  - **`#sendMail` is still enabled.** Pressing it again would email the same parents again (with an
+    empty body). The driver must never press Send twice: after `Email was sent!`, close the window.
+- Anything other than `span.info` "Email was sent!" after the post (an error, a timeout, a signed-out
+  page) must be recorded as `unknown`, never `sent`.
+- The owner received the teacher copies (Copy Teacher = Y) and has passed their format (one email per
+  parent or not, and what the Secondary progress report contains) to the failure-notices session.
+
+**Still not seen:** a partial failure (one bad address), and whether `Email Students` is the same flow.
 
 ## 5. What this means for the driver
 
@@ -114,6 +120,7 @@ For the failure-notice feature: `docs/plans/2026-12-04-teams-failure-notices.md`
   (count and set), set `#subj`, set the body with CKEditor, check the
   `Individual Progress Report (Secondary)` radio for failure notices (`No Report` for a
   class-wide note), choose Copy Teacher, then **report "about to send"** to the server before
-  pressing `#sendMail`.
+  pressing `#sendMail` once. Wait for `div.message span.info` "Email was sent!", report `sent`,
+  and close the window.
 - Record the students sent to from the selected rows' `studentid`s (one record per student, not
   per parent row).
