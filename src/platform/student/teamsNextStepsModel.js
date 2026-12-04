@@ -102,7 +102,12 @@ export const readTeamsNextSteps = (next) => {
     const target = finite(goal?.target);
     if (target === null) return null;
     const steps = inOrder(goal.steps);
-    return { target, reachable: goal.reachable === true && steps.length > 0, steps, reaches: finite(goal.reaches) };
+    // How many of the teacher's own coming assignments the goal also needs.
+    const withOther = Math.max(0, Math.floor(finite(goal.withOther) ?? 0));
+    // Reachable only with something to point at: every step it names is on
+    // the screen, and there is a step or the teacher's work to do.
+    const complete = steps.length === list(goal.steps).length && (steps.length > 0 || withOther > 0);
+    return { target, reachable: goal.reachable === true && complete, steps, withOther, reaches: finite(goal.reaches) };
   }).filter(Boolean);
   return {
     moves,
@@ -176,9 +181,12 @@ export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
       ? {
         target: goal.target,
         reachable: true,
-        line: `Get to ${goal.target}: ${goal.steps.length} ${goal.steps.length === 1 ? 'step' : 'steps'}`,
+        line: goal.steps.length ? `Get to ${goal.target}: ${goal.steps.length} ${goal.steps.length === 1 ? 'step' : 'steps'}` : `Get to ${goal.target}`,
         steps: goal.steps.map((key) => views.get(key).label),
-        note: 'This is possible, not promised. It needs full marks on each step.',
+        note: goal.withOther
+          // The steps alone are not enough: it also takes work the teacher has not graded yet.
+          ? 'This is possible, not promised. It also needs full marks on the coming work your teacher grades.'
+          : 'This is possible, not promised. It needs full marks on each step.',
       }
       : {
         target: goal.target,

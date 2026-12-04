@@ -97,6 +97,13 @@ test('the best the student can reach and the goals are read, never worked out', 
   assert.equal(said.best.askTeacher, '2 missing grades are not in this number. Ask your teacher how to make them up.');
   assert.deepEqual(said.goals[0], { target: 70, reachable: false, line: '70 is out of reach with the work that is open now. The most you can reach is 61.', steps: [], note: 'Talk to your teacher about other ways to raise your grade.' });
   assert.equal(said.goals[1].line, 'Get to 80: 1 step');
+  // A goal that also needs the teacher's own coming work says so, with or without a step.
+  other.classes[0].goals = [{ target: 70, reachable: true, steps: [MAKEUP_MOVE], withOther: 2, reaches: 72 }, { target: 80, reachable: true, steps: [], withOther: 1, reaches: 80 }];
+  const shared = stepsOf(other).goals;
+  assert.deepEqual(shared.map((goal) => [goal.line, goal.note]), [
+    ['Get to 70: 1 step', 'This is possible, not promised. It also needs full marks on the coming work your teacher grades.'],
+    ['Get to 80', 'This is possible, not promised. It also needs full marks on the coming work your teacher grades.'],
+  ]);
   // Not above where the student already is: said as the most, not as "still".
   other.classes[0].possible.best = 57;
   assert.equal(stepsOf(other).best.line, 'The most you can reach from here is 57.');
