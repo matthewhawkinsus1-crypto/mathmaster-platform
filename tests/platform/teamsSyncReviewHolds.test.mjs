@@ -244,9 +244,14 @@ test('the server reads only the class\'s review events, and only the fields the 
 test('both ways of publishing set the hold on the server, after the roster check, from the log alone', () => {
   const write = executableSource(functionsDeclaration('writeTeamsSyncTargets'));
   assert.match(write, /const \{ targets: normalized, droppedRows \} = teamsSyncInput\(module, \(\) => module\.normalizeTeamsTargets\(/);
-  assert.match(write, /const reviews = module\.openIntegrityReviews\(await readClassIntegrityReviewEvents\(db, classId, module\.INTEGRITY_REVIEW_EVENT_KINDS\)\);\s*const targets = module\.applyIntegrityReviewHolds\(\{ classId, targets: normalized, reviews \}\);/);
+  assert.match(write, /const reviews = module\.openIntegrityReviews\(await readClassIntegrityReviewEvents\(db, classId, module\.INTEGRITY_REVIEW_EVENT_KINDS\)\);\s*const held = module\.applyIntegrityReviewHolds\(\{ classId, targets: normalized, reviews \}\);/);
   assert.ok(write.indexOf('applyIntegrityReviewHolds') < write.indexOf('collection("teamsSyncTargets")'), 'before anything is stored');
   assert.doesNotMatch(write.slice(write.indexOf('targets: normalized, reviews })') + 30), /normalized/, 'what is stored is the held set');
+  // The held set then goes through the class's make-up rules, which keep
+  // every hold (tests/platform/teamsMakeupRules.test.mjs), and that is stored.
+  assert.match(write, /module\.applyTeamsMakeupRules\(\{\s*classId,\s*classState,\s*targets: held,/);
+  assert.match(write, /const targets = makeup\.targets;/);
+  assert.equal((write.match(/\bheld\b/g) || []).length, 2, 'the held set is used once: handed to the rules');
   // The button and the schedule both write through it (teamsSyncCallables.test.mjs pins that).
   assert.match(executableSource(functionsDeclaration('publishTeamsSyncTargets')), /return writeTeamsSyncTargets\(/);
   assert.match(executableSource(functionsDeclaration('publishTeamsSyncTargetsOnSchedule')), /=> writeTeamsSyncTargets\(/);

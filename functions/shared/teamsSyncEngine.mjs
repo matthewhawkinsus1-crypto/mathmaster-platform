@@ -311,12 +311,72 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   const exception = (code, detail = {}) => result.exceptions.push({ key: target.key, code, message: EXCEPTION_MESSAGES[code], ...detail });
   const removal = target.removal && typeof target.removal === 'object' ? target.removal : null;
   const matchedId = !entry.columnId && match && typeof match === 'object' ? text(match.columnId) : '';
+  // A MAKE-UP RULE (teamsMakeupRules.mjs) raised this grade before it was
+  // stored, or would once the teacher's integrity review is closed. The cell
+  // says so, and what the grade was, on the teacher's mirror.
+  const makeupNote = (row) => {
+    if (Number.isFinite(row?.makeup?.from)) return `Raised by make-up rule, from ${row.makeup.missing === true ? 'no grade' : row.makeup.from}`;
+    if (row?.makeup?.waiting === 'review' && Number.isFinite(row.makeup.to)) return `Make-up rule would raise it to ${row.makeup.to}, waiting for your integrity review`;
+    return '';
+  };
   const cell = (row, status, detail = '') => result.cells.push({
-    studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail,
+    studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail: [detail, makeupNote(row)].filter(Boolean).join('. '),
   });
   const holdAll = (detail) => (target.rows || []).forEach((row) => cell(row, TEAMS_CELL_STATUS.HELD, detail));
 
   if (!gradebook) { exception(TEAMS_EXCEPTION.CLASS_NOT_MAPPED); holdAll('Class not linked to TEAMS'); return result; }
+
+  // RAISE ONLY (owner 2026-12-03): a TEAMS assignment the teacher made by
+  // hand, with a make-up rule on it and no lesson behind it. The only thing
+  // ever done to it is to raise a number TEAMS already holds to the row's
+  // grade. Nothing is created, renamed, dated, counted, cleared or lowered; a
+  // blank stays blank and a code stays a code. The ledger keeps only what was
+  // sent, never the column: the assignment stays the teacher's.
+  if (target.raiseOnly && typeof target.raiseOnly === 'object') {
+    result.raiseOnly = true;
+    const column = (gradebook.columns || []).find((item) => item.id === text(target.raiseOnly.columnId)) || null;
+    // Not in this reading (TEAMS may show another marking period): nothing is known.
+    if (!column) { holdAll('TEAMS assignment not in this reading'); return result; }
+    // A lesson writes to it now, so it is that lesson's and its rule is the lesson's.
+    if (claimedColumnIds.has(column.id)) { holdAll('A lesson now sends its grades to this TEAMS assignment'); return result; }
+    const period = (gradebook.markingPeriods || []).find((item) => item.id === column.markingPeriod) || null;
+    result.markingPeriod = period ? period.id : null;
+    if (period?.locked) { exception(TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, { markingPeriod: period.id }); holdAll('Marking period closed'); return result; }
+    result.columnId = column.id;
+    result.columnSource = 'matched';
+    result.weight = Number(column.weight);
+    // A MathMaster score is out of 100; a TEAMS assignment that is not gets none.
+    if (Number(column.max) !== 100) { holdAll('This TEAMS assignment is not out of 100'); return result; }
+    const current = gradebook.cells?.[column.id] || {};
+    const raises = [];
+    for (const row of target.rows || []) {
+      const sis = text(row.sisStudentId);
+      const desired = row.grade;
+      const value = current[sis];
+      const from = Number.isFinite(row?.makeup?.from) ? row.makeup.from : null;
+      const say = (status, detail) => result.cells.push({ studentId: row.studentId || '', sisStudentId: sis, status, detail });
+      if (!(gradebook.roster || []).some((entry) => text(entry.sisStudentId) === sis)) { say(TEAMS_CELL_STATUS.BLOCKED, 'Not on this TEAMS section'); continue; }
+      if (isCode(value)) { say(TEAMS_CELL_STATUS.PRESERVED, `TEAMS code ${text(value)} kept`); continue; }
+      const score = asScore(value);
+      if (score === null) { say(TEAMS_CELL_STATUS.PRESERVED, 'No grade in TEAMS, so the make-up rule changes nothing'); continue; }
+      const mine = (entry.cells || {})[sis];
+      if (score >= desired) {
+        const ours = score === desired && mine && mine.value === desired && !mine.pending;
+        say(TEAMS_CELL_STATUS.VERIFIED, ours && from !== null ? `Raised by make-up rule, from ${from}` : `TEAMS already has ${score}`);
+        continue;
+      }
+      const pending = mine?.pending || null;
+      if (pending && pending.value === desired && (pending.attempts || 0) >= maxAttempts) {
+        exception(TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: desired, attempts: pending.attempts });
+        say(TEAMS_CELL_STATUS.DELIVERED, 'Accepted but not persisting');
+        continue;
+      }
+      raises.push({ sisStudentId: sis, grade: desired });
+      say(TEAMS_CELL_STATUS.QUEUED, `Raised by make-up rule ${score} → ${desired}`);
+    }
+    if (raises.length) result.ops.push({ type: 'importScores', key: target.key, columnId: column.id, overwrite: true, provisional: false, rows: raises });
+    return result;
+  }
 
   // REMOVED FROM TEAMS (the teacher's "Remove from TEAMS" in Grade Export).
   // Only a column MathMaster created is deleted, and one that holds grades
@@ -555,6 +615,13 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       const ownedValues = [mine?.value, pending?.value].filter((item) => item !== undefined && item !== null);
       // A teacher-confirmed integrity verdict: its 0 goes over any number.
       const verdict = row.verdict === true && desired === 0;
+      // A make-up rule's raise that waits on the teacher's review of this
+      // work is listed with the other raises waiting for it, where TEAMS
+      // holds a lower number. (A lower number typed by hand reports itself below.)
+      if (row.makeup?.waiting === 'review' && Number.isFinite(row.makeup.to) && score !== null && row.makeup.to > score
+        && !(desired > score && !ownedValues.includes(score) && row.holdRaise === true)) {
+        exception(TEAMS_EXCEPTION.RAISE_HELD_FOR_REVIEW, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: row.makeup.to });
+      }
 
       if (score === null) {
         // Blank. A grade MathMaster wrote and a read-back confirmed, now
@@ -721,7 +788,9 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
   }
   if (!plan.columnId || target?.removal) return entry;
   const next = { ...entry, cells: { ...entry.cells } };
-  if (!next.columnId) {
+  // A hand-made assignment a make-up rule raises (raiseOnly) is never
+  // recorded as a lesson's: only the grades sent to it are kept.
+  if (!next.columnId && !target?.raiseOnly) {
     next.columnId = plan.columnId;
     next.created = plan.columnSource === 'created';
   }
@@ -731,7 +800,7 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
   if (next.created === true && column && !next.columnName && sameName(column.name, teamsAssignmentName(target?.name))) next.columnName = text(column.name);
   // The column's marking period, so a later read of another period is not
   // taken for the column being gone (Remove from TEAMS).
-  if (column?.markingPeriod) next.markingPeriod = column.markingPeriod;
+  if (column?.markingPeriod && !target?.raiseOnly) next.markingPeriod = column.markingPeriod;
   if (next.pendingDates && column && column.dueDate === next.pendingDates.dueDate && text(column.assignedDate) === next.pendingDates.assignedDate) {
     delete next.pendingDates;
   }
