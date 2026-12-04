@@ -33,6 +33,7 @@ import * as rewardGrantDefinitions from '../../../functions/shared/rewardGrants.
  */
 
 export const PRACTICE_PASS = REWARD_DEFINITIONS.practicePass;
+export const LATE_PASS = REWARD_DEFINITIONS.latePass;
 export const BADGE = REWARD_DEFINITIONS.badge;
 export const CLASS_POINTS = REWARD_DEFINITIONS.classPoints;
 export const PRACTICE_PASS_POINTS_PRICE = 100;
@@ -76,6 +77,8 @@ export const describeGrantSource = (grant = {}) => {
   if (type === REWARD_SOURCE.LIVE_CHALLENGE) return 'Earned in a Live Challenge';
   if (type === REWARD_SOURCE.RESTORED) return 'Given back by your teacher';
   if (type === REWARD_SOURCE.TEACHER) return 'From your teacher';
+  // The owner's grant to every student (scripts/grant-late-passes.mjs).
+  if (type === REWARD_SOURCE.PROGRAM) return 'Given to every student';
   // Growth rules (functions/shared/growthRewardRules.mjs): a better retest,
   // finished corrections, a run of weekly goals, skills mastered.
   if (type === GROWTH_SOURCE) return 'Earned for your growth';
@@ -200,6 +203,12 @@ export const buildRewardWallet = ({
     const millis = toMillis(grant.expiresAt);
     return millis !== null && millis - nowMs <= EXPIRING_SOON_DAYS * DAY_MS;
   });
+  // Late Passes (docs/plans/2026-12-04-late-pass.md): counted apart, never
+  // spent as a Practice Pass or the reverse.
+  const usableLatePasses = list
+    .filter((grant) => grant.rewardCode === LATE_PASS.rewardCode
+      && effectiveGrantStatus(grant, nowMs) === REWARD_GRANT_STATUS.AVAILABLE)
+    .sort((a, b) => (toMillis(a.expiresAt) ?? Infinity) - (toMillis(b.expiresAt) ?? Infinity));
   const badges = list
     .filter((grant) => grant.rewardCode === BADGE.rewardCode && effectiveGrantStatus(grant, nowMs) === REWARD_GRANT_STATUS.AVAILABLE)
     .sort((a, b) => (toMillis(b.awardedAt) ?? 0) - (toMillis(a.awardedAt) ?? 0));
@@ -216,6 +225,11 @@ export const buildRewardWallet = ({
       expiringSoonCount: expiringSoon.length,
       grants: [...usablePasses].sort((a, b) => (toMillis(a.expiresAt) ?? Infinity) - (toMillis(b.expiresAt) ?? Infinity)),
     },
+    latePasses: {
+      count: usableLatePasses.length,
+      nextExpiry: usableLatePasses[0]?.expiresAt || null,
+      grants: usableLatePasses,
+    },
     badges,
     // The same badges, grouped by what they recognize (growth, mastery, Live
     // Challenge, teacher) so effort and improvement are not buried under wins.
@@ -230,7 +244,7 @@ export const buildRewardWallet = ({
     excusedAssignments: excused,
     // A pass held is always used before points are spent.
     payment: usablePasses.length ? 'pass' : balance >= PRACTICE_PASS_POINTS_PRICE ? 'classPoints' : null,
-    hasAnything: usablePasses.length > 0 || badges.length > 0 || balance > 0 || excused.length > 0,
+    hasAnything: usablePasses.length > 0 || usableLatePasses.length > 0 || badges.length > 0 || balance > 0 || excused.length > 0,
   };
 };
 
@@ -428,10 +442,37 @@ export const celebrationMessage = (grant) => {
         : 'from your teacher';
     return `${badgeView(grant).icon || definition?.icon || '🏅'} New badge: ${name} — ${from}!`;
   }
+  // A pass every student was given is not "earned" from anyone.
+  if (type === REWARD_SOURCE.PROGRAM) return `${definition?.icon || '🎉'} You have a new ${name}. Every student got one.`;
   const source = type === REWARD_SOURCE.LIVE_CHALLENGE ? ' in a Live Challenge'
     : type === REWARD_SOURCE.RESTORED ? ' back from your teacher'
       : ' from your teacher';
   return `${definition?.icon || '🎉'} You earned a ${name}${source}!`;
+};
+
+/**
+ * The toasts for newly arrived grants: one per distinct message, with a count
+ * when several identical ones arrive together (4 Late Passes are one toast,
+ * "You have 4 new Late Passes.", not four).
+ */
+export const celebrationMessages = (grants = []) => {
+  const groups = new Map();
+  (Array.isArray(grants) ? grants : []).forEach((grant, index) => {
+    // Only a grant every student got at once is grouped; every other reward
+    // keeps its own toast, as before.
+    const message = celebrationMessage(grant);
+    const key = grant?.source?.type === REWARD_SOURCE.PROGRAM ? message : `${index}\u0000${message}`;
+    const group = groups.get(key) || groups.set(key, { message, grants: [] }).get(key);
+    group.grants.push(grant);
+  });
+  return [...groups.values()].map(({ message, grants: same }) => {
+    if (same.length === 1) return { message, grant: same[0] };
+    const first = same[0];
+    const definition = REWARD_DEFINITIONS[first?.rewardCode];
+    const name = grantDisplayName(first);
+    const plural = /s$/i.test(name) ? `${name}es` : `${name}s`;
+    return { message: `${definition?.icon || '🎉'} You have ${same.length} new ${plural}.`, grant: first };
+  });
 };
 
 /** The rewards one Live Challenge gave this student, for its results screen. */
