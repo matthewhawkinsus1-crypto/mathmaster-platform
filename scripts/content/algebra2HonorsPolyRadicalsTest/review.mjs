@@ -354,7 +354,7 @@ export const REVIEW_TASKS = [
   task({
     id: 12,
     standard: 'A2.7G',
-    prompt: '(a) Evaluate exactly: $\\left(\\dfrac{8}{27}\\right)^{-\\frac{2}{3}}$. (b) Simplify, with positive exponents only: $\\left(16x^{-8}y^{4}\\right)^{\\frac{3}{4}}$.',
+    prompt: '(a) Evaluate exactly: $\\left(\\dfrac{8}{27}\\right)^{-\\frac{2}{3}}$. (b) Simplify, with positive exponents only: $\\left(16x^{-8}y^{4}\\right)^{\\frac{3}{4}}$. Assume $x > 0$ and $y > 0$.',
     responses: [
       number('value', '(a) Exact value', '9/4'),
       expression('monomial', '(b) Simplified, positive exponents', '8y^3/x^6'),

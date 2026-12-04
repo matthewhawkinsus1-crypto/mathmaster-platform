@@ -355,7 +355,7 @@ const monomialPower = () => {
     const key = `\\frac{${top('tex')}}{${bottom('tex')}}`;
     const plainAnswer = `${top('plain')}/(${bottom('plain')})`.replace(/\/\(([a-z][⁰¹²³⁴⁵⁶⁷⁸⁹]*)\)$/, '/$1');
     versions.push(version({
-      prompt: `Simplify, and write the answer with positive exponents only: $\\left(${inner}\\right)^{${exponent}}$`,
+      prompt: `Simplify, and write the answer with positive exponents only: $\\left(${inner}\\right)^{${exponent}}$. Assume $x > 0$ and $y > 0$.`,
       fields: [simplestField('answer', 'Simplified, positive exponents', key)],
       hints: [
         'Raise each factor to the outside power: a power of a power multiplies the exponents.',

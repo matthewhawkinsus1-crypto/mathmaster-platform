@@ -78472,7 +78472,7 @@
         "texas:A2.7G"
       ],
       "calculatorPolicy": "scientific",
-      "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$",
+      "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
       "responseFields": [
         {
           "id": "answer",
@@ -78503,7 +78503,7 @@
       },
       "variants": [
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78534,7 +78534,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{2}\\right)^{\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{2}\\right)^{\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78565,7 +78565,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{4}\\right)^{\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{4}\\right)^{\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78596,7 +78596,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{4}\\right)^{-\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{4}\\right)^{-\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78627,7 +78627,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{6}\\right)^{-\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-2}y^{6}\\right)^{-\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78658,7 +78658,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78689,7 +78689,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{2}\\right)^{\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{2}\\right)^{\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78720,7 +78720,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{4}\\right)^{\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{4}\\right)^{\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78751,7 +78751,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{4}\\right)^{-\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{4}\\right)^{-\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78782,7 +78782,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{6}\\right)^{-\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-4}y^{6}\\right)^{-\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78813,7 +78813,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78844,7 +78844,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{2}\\right)^{\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{2}\\right)^{\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78875,7 +78875,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{4}\\right)^{\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{4}\\right)^{\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78906,7 +78906,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{4}\\right)^{-\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{4}\\right)^{-\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78937,7 +78937,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{6}\\right)^{-\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(4x^{-6}y^{6}\\right)^{-\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78968,7 +78968,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -78999,7 +78999,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{2}\\right)^{\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{2}\\right)^{\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79030,7 +79030,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{4}\\right)^{\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{4}\\right)^{\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79061,7 +79061,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{4}\\right)^{-\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{4}\\right)^{-\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79092,7 +79092,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{6}\\right)^{-\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-2}y^{6}\\right)^{-\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79123,7 +79123,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79154,7 +79154,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{2}\\right)^{\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{2}\\right)^{\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79185,7 +79185,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{4}\\right)^{\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{4}\\right)^{\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79216,7 +79216,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{4}\\right)^{-\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{4}\\right)^{-\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79247,7 +79247,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{6}\\right)^{-\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-4}y^{6}\\right)^{-\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79278,7 +79278,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79309,7 +79309,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{2}\\right)^{\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{2}\\right)^{\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79340,7 +79340,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{4}\\right)^{\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{4}\\right)^{\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79371,7 +79371,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{4}\\right)^{-\\frac{5}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{4}\\right)^{-\\frac{5}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79402,7 +79402,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{6}\\right)^{-\\frac{3}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(9x^{-6}y^{6}\\right)^{-\\frac{3}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79433,7 +79433,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79464,7 +79464,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-2}y^{4}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-2}y^{4}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79495,7 +79495,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-2}y^{6}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-2}y^{6}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79526,7 +79526,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79557,7 +79557,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-4}y^{4}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-4}y^{4}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79588,7 +79588,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-4}y^{6}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-4}y^{6}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79619,7 +79619,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79650,7 +79650,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-6}y^{4}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-6}y^{4}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79681,7 +79681,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-6}y^{6}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(16x^{-6}y^{6}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79712,7 +79712,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-2}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79743,7 +79743,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-2}y^{4}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-2}y^{4}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79774,7 +79774,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-2}y^{6}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-2}y^{6}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79805,7 +79805,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-4}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79836,7 +79836,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-4}y^{4}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-4}y^{4}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79867,7 +79867,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-4}y^{6}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-4}y^{6}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79898,7 +79898,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-6}y^{2}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79929,7 +79929,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-6}y^{4}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-6}y^{4}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79960,7 +79960,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-6}y^{6}\\right)^{-\\frac{1}{2}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(25x^{-6}y^{6}\\right)^{-\\frac{1}{2}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -79991,7 +79991,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{3}\\right)^{\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{3}\\right)^{\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80022,7 +80022,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{3}\\right)^{-\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{3}\\right)^{-\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80053,7 +80053,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{3}\\right)^{\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{3}\\right)^{\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80084,7 +80084,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{6}\\right)^{-\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{6}\\right)^{-\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80115,7 +80115,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{6}\\right)^{\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{6}\\right)^{\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80146,7 +80146,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{6}\\right)^{-\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{6}\\right)^{-\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80177,7 +80177,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{9}\\right)^{\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{9}\\right)^{\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80208,7 +80208,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{9}\\right)^{-\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-3}y^{9}\\right)^{-\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80239,7 +80239,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{3}\\right)^{\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{3}\\right)^{\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80270,7 +80270,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{3}\\right)^{-\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{3}\\right)^{-\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80301,7 +80301,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{3}\\right)^{\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{3}\\right)^{\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80332,7 +80332,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{6}\\right)^{-\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{6}\\right)^{-\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80363,7 +80363,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{6}\\right)^{\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{6}\\right)^{\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80394,7 +80394,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{6}\\right)^{-\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{6}\\right)^{-\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80425,7 +80425,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{9}\\right)^{\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{9}\\right)^{\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80456,7 +80456,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{9}\\right)^{-\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-6}y^{9}\\right)^{-\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80487,7 +80487,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{3}\\right)^{\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{3}\\right)^{\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80518,7 +80518,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{3}\\right)^{-\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{3}\\right)^{-\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80549,7 +80549,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{3}\\right)^{\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{3}\\right)^{\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80580,7 +80580,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{6}\\right)^{-\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{6}\\right)^{-\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80611,7 +80611,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{6}\\right)^{\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{6}\\right)^{\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80642,7 +80642,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{6}\\right)^{-\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{6}\\right)^{-\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80673,7 +80673,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{9}\\right)^{\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{9}\\right)^{\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80704,7 +80704,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{9}\\right)^{-\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(8x^{-9}y^{9}\\right)^{-\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80735,7 +80735,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{3}\\right)^{\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{3}\\right)^{\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80766,7 +80766,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{3}\\right)^{-\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{3}\\right)^{-\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80797,7 +80797,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{3}\\right)^{\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{3}\\right)^{\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80828,7 +80828,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{6}\\right)^{-\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{6}\\right)^{-\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80859,7 +80859,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{6}\\right)^{\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{6}\\right)^{\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80890,7 +80890,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{6}\\right)^{-\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{6}\\right)^{-\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80921,7 +80921,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{9}\\right)^{\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{9}\\right)^{\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80952,7 +80952,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{9}\\right)^{-\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-3}y^{9}\\right)^{-\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -80983,7 +80983,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{3}\\right)^{\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{3}\\right)^{\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81014,7 +81014,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{3}\\right)^{-\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{3}\\right)^{-\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81045,7 +81045,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{3}\\right)^{\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{3}\\right)^{\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81076,7 +81076,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{6}\\right)^{-\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{6}\\right)^{-\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81107,7 +81107,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{6}\\right)^{\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{6}\\right)^{\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81138,7 +81138,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{6}\\right)^{-\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{6}\\right)^{-\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81169,7 +81169,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{9}\\right)^{\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{9}\\right)^{\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81200,7 +81200,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{9}\\right)^{-\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-6}y^{9}\\right)^{-\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81231,7 +81231,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{3}\\right)^{\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{3}\\right)^{\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81262,7 +81262,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{3}\\right)^{-\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{3}\\right)^{-\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81293,7 +81293,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{3}\\right)^{\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{3}\\right)^{\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81324,7 +81324,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{6}\\right)^{-\\frac{1}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{6}\\right)^{-\\frac{1}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81355,7 +81355,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{6}\\right)^{\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{6}\\right)^{\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81386,7 +81386,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{6}\\right)^{-\\frac{5}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{6}\\right)^{-\\frac{5}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81417,7 +81417,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{9}\\right)^{\\frac{2}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{9}\\right)^{\\frac{2}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",
@@ -81448,7 +81448,7 @@
           }
         },
         {
-          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{9}\\right)^{-\\frac{4}{3}}$",
+          "prompt": "Simplify, and write the answer with positive exponents only: $\\left(27x^{-9}y^{9}\\right)^{-\\frac{4}{3}}$. Assume $x > 0$ and $y > 0$.",
           "responseFields": [
             {
               "id": "answer",

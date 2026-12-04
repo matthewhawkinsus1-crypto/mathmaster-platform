@@ -284,6 +284,28 @@ test('every key of every version equals what its prompt asks, worked with plain 
   assert.equal(checked, 2909);
 });
 
+test('a key that holds only for positive letters has a prompt that says so', () => {
+  // An even root of a power drops an absolute value only when the letters are
+  // positive: (4x⁻²y²)^(−1/2) is 1/2 at x = −1, y = 1, and x/(2y) is −1/2.
+  const signs = SCOPES.map((scope) => ({ ...scope, x: -scope.x, y: -scope.y }));
+  let assumed = 0;
+  for (const family of families) {
+    for (const version of family.variants) {
+      for (const box of version.responseFields.filter((entry) => entry.inputProfile === 'expression' && /[xy]/.test(entry.expected) && !/=/.test(entry.expected))) {
+        if (!version.prompt.startsWith('Simplify')) continue;
+        const source = segmentsOf(version.prompt)[0];
+        if (!/[xy]/.test(source) || source.includes('=')) continue;
+        if (sameEverywhere(box.expected, source, signs)) continue;
+        assert.match(version.prompt, /Assume \$x > 0\$|\$y \\ge 0\$/, `${family.id}: ${version.prompt} → ${box.expected} differs for negative letters`);
+        assumed += 1;
+      }
+    }
+  }
+  assert.ok(assumed >= 118, `${assumed} versions rely on a stated assumption`);
+  const task = raw.sections[0].questions.find((question) => question.questionId === 'a2h-prt-review-12');
+  assert.match(task.prompt, /Assume \$x > 0\$ and \$y > 0\$/, '(16x⁻⁸y⁴)^(3/4) is 8|y|³/x⁶ for any y');
+});
+
 test('the secure grader accepts every key and refuses the unfactored or unsimplified form', async () => {
   const generation = await mathPath.pathGeneration();
   let refused = 0;
