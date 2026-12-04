@@ -71,6 +71,10 @@ import {
   normalizeTeamsMakeupRuleRequest,
   teamsMakeupLinkState,
   teamsMakeupRuleState,
+  TeamsPracticePassError,
+  applyTeamsPracticePassGrades,
+  normalizeTeamsPracticePassRequest,
+  teamsPracticePassState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
   ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION,
@@ -869,7 +873,10 @@ const handlers = {
     const cls = requireClassTeacher(classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     const roster = teamsRosterIndex(rosterPaths().map((path) => ({ id: path.split('/')[1], ...harnessStore.get(path) })).filter((student) => student.classId === cls));
-    const result = teamsSyncHarnessInput(() => normalizeTeamsTargets({ targets, classId: cls, roster, sectionCount: (state.sections || []).length || 1 }));
+    const checked = teamsSyncHarnessInput(() => normalizeTeamsTargets({ targets, classId: cls, roster, sectionCount: (state.sections || []).length || 1 }));
+    // The class's Practice Passes, as the server applies them when it stores
+    // the targets (functions/shared/teamsPracticePass.mjs). No reviews here.
+    const result = { ...checked, targets: applyTeamsPracticePassGrades({ classId: cls, classState: state, targets: checked.targets, reviews: [] }).targets };
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, targets: result.targets, targetCount: result.targets.length, targetsPublishedAt: new Date().toISOString() });
     return { classId: cls, published: result.targets.length, droppedRows: result.droppedRows };
   },
@@ -972,11 +979,26 @@ const handlers = {
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, routes });
     return { classId: cls, routes: teamsRouteState(routes) };
   },
+  setTeamsSyncPracticePass: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    let asked;
+    try {
+      asked = normalizeTeamsPracticePassRequest(data);
+    } catch (error) {
+      if (error instanceof TeamsPracticePassError) throw rejection('invalid-argument', error.message);
+      throw error;
+    }
+    const next = { ...state, classId: cls, ...asked, practicePassUpdatedAt: new Date().toISOString() };
+    harnessStore.set(`teamsSyncClasses/${cls}`, next);
+    return { classId: cls, practicePass: teamsPracticePassState(next) };
+  },
   getTeamsSyncMirror: ({ classId } = {}) => {
     const cls = requireClassTeacher(classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     return {
       classId: cls,
+      practicePass: teamsPracticePassState(state),
       selection: teamsSelectionState(state.selection),
       sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
       makeups: teamsMakeupLinkState(state),

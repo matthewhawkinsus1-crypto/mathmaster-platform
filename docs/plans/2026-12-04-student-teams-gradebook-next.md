@@ -455,8 +455,8 @@ they have ever used there). The check before a use
   not made here. Nothing is lost meanwhile: Recovery's own Practice questions
   still unlock a Recovery for a student who used a pass.
 - **The pass as a step in "Your next steps"** is phase 4.
-- **A browser journey** for the wallet's new confirm step and the teacher's
-  control was not run: see "Not verified (phase 3)".
+- **A journey through the real app for the wallet's new confirm step:** see
+  "Not verified (phase 3)".
 
 ### Not verified (phase 3)
 
@@ -465,9 +465,12 @@ they have ever used there). The check before a use
   `tests/platform`; `tests/integration/rewardActions.test.mjs` and
   `tests/browser/rewardsQa.mjs` (both need the emulator) had their wording
   updated and were **not run**.
-- No browser journey was run for the wallet's new confirm step or for the
-  teacher's control in Grade Export. Both were built, linted and bundled, and
-  their words are held by node tests; nobody has looked at them on a screen.
+- The teacher's control was driven in Chromium against the teacher harness
+  (`tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs`, 1440×900
+  and 390×844, now a CI step). The wallet's confirm step was looked at in
+  Chromium at both sizes with made-up server answers (counts, does not count,
+  limit reached, server not reachable), not through the real app and server:
+  the journey that does that (`rewardsQa.mjs`) needs the emulator.
 - The dry run was run only on synthetic records. Its "from" is MathMaster's
   stored copy of TEAMS, not live TEAMS.
 - Whether the whole-lesson case ("Practice counted as 100 inside the grade")

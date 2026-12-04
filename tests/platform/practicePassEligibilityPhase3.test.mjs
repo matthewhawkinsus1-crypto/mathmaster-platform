@@ -248,6 +248,11 @@ test('before a pass is used the dialog says what it does in TEAMS, and warns whe
   // be confirmed while the server refuses.
   const dialog = executableSource(readFileSync('src/components/student/rewards/UsePracticePassDialog.jsx', 'utf8'));
   assert.match(dialog, /onCheck\(\{ assignmentId: confirming, payWith: agreedPayment \|\| 'pass' \}\)/);
+  // A slow answer does not hold the button for long, and a failed one holds nothing.
+  assert.match(dialog, /\.catch\(\(\) => null\)/);
+  assert.match(dialog, /setTimeout\(\(\) => \{[\s\S]{0,200}pending: false[\s\S]{0,40}\}, CHECK_PATIENCE_MS\);/);
+  // What the use itself answered about TEAMS is what the last step says.
+  assert.match(dialog, /setUsedTeams\(result\?\.teams \|\| null\);/);
   assert.match(dialog, /const serverRefuses = Boolean\(check\) && check\.eligible === false;/);
   assert.match(dialog, /if \(inFlight\.current \|\| !selected \|\| !canPay \|\| serverRefuses\) return;/);
   assert.match(dialog, /\{plan\.warning && \(\s*<p className="rw-feedback rw-feedback--info" role="alert">/);

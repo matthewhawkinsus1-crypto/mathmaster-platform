@@ -23,6 +23,9 @@ import {
  * failure always says that nothing was used, because nothing was — the server
  * writes the pass and the waiver in one transaction or not at all.
  */
+// How long the confirm button waits for the server's answer before a use.
+const CHECK_PATIENCE_MS = 4000;
+
 export default function UsePracticePassDialog({
   wallet,
   eligibleAssignments = [],
@@ -39,6 +42,8 @@ export default function UsePracticePassDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(null);
+  // What the use itself said it does in TEAMS (the server's answer to the use).
+  const [usedTeams, setUsedTeams] = useState(null);
   const inFlight = useRef(false);
   const confirmRef = useRef(null);
   const headingRef = useRef(null);
@@ -74,15 +79,22 @@ export default function UsePracticePassDialog({
   // could not be, and on an older server: the dialog then shows what it
   // always showed, and the use itself decides.
   const [checked, setChecked] = useState({ assignmentId: '', answer: null, pending: false });
-  const confirming = step === 'confirm' ? chosen?.assignmentId || '' : '';
+  // (Kept through the "done" step, so the answer is not asked for again.)
+  const confirming = step === 'choose' ? '' : chosen?.assignmentId || '';
   useEffect(() => {
     if (!confirming || typeof onCheck !== 'function') return undefined;
     let current = true;
     setChecked({ assignmentId: confirming, answer: null, pending: true });
-    Promise.resolve(onCheck({ assignmentId: confirming, payWith: agreedPayment || 'pass' }))
+    Promise.resolve()
+      .then(() => onCheck({ assignmentId: confirming, payWith: agreedPayment || 'pass' }))
       .catch(() => null)
       .then((answer) => { if (current) setChecked({ assignmentId: confirming, answer: answer || null, pending: false }); });
-    return () => { current = false; };
+    // A slow answer never holds the button: after four seconds the student
+    // may confirm, and the use itself decides. The answer still shows if it comes.
+    const patience = setTimeout(() => {
+      if (current) setChecked((held) => (held.assignmentId === confirming && held.pending ? { ...held, pending: false } : held));
+    }, CHECK_PATIENCE_MS);
+    return () => { current = false; clearTimeout(patience); };
     // The payment is fixed at Next, with the assignment.
   }, [confirming]); // eslint-disable-line react-hooks/exhaustive-deps
   const check = checked.assignmentId === confirming ? checked.answer : null;
@@ -103,6 +115,7 @@ export default function UsePracticePassDialog({
     setError('');
     try {
       const result = await onUse({ assignmentId: selected.assignmentId, payWith: payment, grantId: payment === 'pass' ? wallet.practicePasses.nextToUse?.grantId || null : null });
+      setUsedTeams(result?.teams || null);
       setDone(practicePassSuccessMessage({
         assignmentTitle: selected.title,
         passesLeft: payment === 'pass' ? Math.max(0, passesWhenAgreed - 1) : null,
@@ -210,7 +223,7 @@ export default function UsePracticePassDialog({
         <>
           <h2 id="use-pass-title" ref={headingRef} tabIndex={-1}>✓ Practice Pass used</h2>
           <p id="use-pass-description" className="rw-feedback rw-feedback--ok" role="status">{done}</p>
-          <p className="rw-muted">Your assignment list and grades now show Practice as Excused.{check?.teams?.counts ? ' TEAMS shows the 100 after your teacher’s next sync.' : ''}</p>
+          <p className="rw-muted">Your assignment list and grades now show Practice as Excused.{(usedTeams || check?.teams)?.counts ? ' TEAMS shows the 100 after your teacher’s next sync.' : ''}</p>
           <div className="rw-actions">
             <button type="button" className="rw-button" onClick={onClose}>Done</button>
           </div>

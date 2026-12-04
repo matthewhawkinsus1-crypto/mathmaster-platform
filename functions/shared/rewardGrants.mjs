@@ -103,8 +103,8 @@ export const REWARD_DEFINITIONS = Object.freeze({
     // What a redemption must name. Mirrors the Practice Pass waiver that
     // classPointRewards.mjs already grants when points are spent.
     redeemsAgainst: 'assignmentPracticeSection',
-    studentDescription: 'Use it on the Practice (homework) of one assignment, open or closed. In TEAMS that Practice counts as 100.',
-    studentHowToUse: 'Pick an assignment. Its Practice is marked Excused in MathMaster and counts as 100 in TEAMS. Warm-Up, Classwork, and DOL still count.',
+    studentDescription: 'Use it on the Practice (homework) of one assignment, open or closed. Where your class sends that Practice to TEAMS, it counts as 100.',
+    studentHowToUse: 'Pick an assignment. Its Practice is marked Excused in MathMaster. If it goes to TEAMS, it counts as 100 there. Warm-Up, Classwork, and DOL still count.',
     teacherDescription: 'Excuses the Practice section of one eligible assignment for one student, and puts 100 on that Practice in TEAMS.',
     gradeEffect: 'In TEAMS, the Practice counts as 100 (Grade Export has a class switch to keep it excused instead). '
       + 'In MathMaster and Google Classroom, Practice is excused, not scored: it is removed from the assignment grade and from completion. '
