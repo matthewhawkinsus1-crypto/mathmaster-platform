@@ -319,9 +319,14 @@ read-only on 2026-12-04 (`docs/plans/2026-12-04-teams-email-parents-map.md`,
 branch `claude/teams-email-parents-map-20261204`), and the driver is built
 from that map (`lib/teamsEmailPage.js` in the page, `lib/teamsEmailDriver.js`
 around it). Nothing has been sent through it. **What TEAMS shows after Send is
-not mapped**, so every email ends as **unknown**: check TEAMS (and your own
-copy: *Copy Teacher on All Emails?* is set to Yes) and press **It was sent**
-in Parent Contact, which writes the Parent Contacts records.
+not mapped**, so every email ends as **unknown**: check TEAMS and press
+**It was sent** in Parent Contact, which writes the Parent Contacts records.
+
+The owner confirmed (2026-12-04): TEAMS sends **one email per parent**, each
+with only their own student's report (the current TEAMS grade, assignment by
+assignment), and no parent sees who else was emailed. *Copy Teacher on All
+Emails?* is set to **No**: Yes sends the teacher one copy per parent email,
+which floods the inbox.
 
 How it works (`lib/teamsEmailRunner.js`; tested against fakes of TEAMS's two
 steps in `tests/platform/teamsEmailDriver.test.mjs` and
@@ -342,7 +347,7 @@ HTML in a real browser, `node tests/browser/teamsEmailPage.mjs`):
    - **Continue**; **Submit Email**: the "Parents:" names must be exactly the
      selected rows' parents; fill subject and message, choose
      "Individual Progress Report (Secondary)" (each student's own report;
-     "No Report" for a class-wide message) and Copy Teacher Yes; read back:
+     "No Report" for a class-wide message) and Copy Teacher No; read back:
      anything different and it is **not sent**;
    - **TEST** mode: you confirm each email here first;
    - MathMaster says "start" (refused: Send is never pressed), Send is pressed

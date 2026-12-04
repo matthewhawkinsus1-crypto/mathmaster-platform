@@ -17,11 +17,14 @@
 //      parents (count and names); fill the subject, the body (TEAMS's editor
 //      takes HTML: paragraphs and line breaks), the report ("Individual
 //      Progress Report (Secondary)" attaches each student's own report; "No
-//      Report" for a class-wide message) and "Copy Teacher on All Emails?";
+//      Report" for a class-wide message) and "Copy Teacher on All Emails?"
+//      No (owner 2026-12-04: TEAMS sends the teacher one copy per parent
+//      email, which floods the inbox). TEAMS sends one email per parent,
+//      each with only their own student's report (owner, the same day);
 //   5. Send, once, by the runner's pressSendOnce;
 //   6. what TEAMS shows after Send is NOT mapped, so the answer is always
 //      "not seen": the runner reports `unknown`, and the teacher checks TEAMS
-//      (and their own copy) and chooses It was sent in Parent Contact.
+//      and chooses It was sent in Parent Contact.
 //      No Parent Contacts record is written until then.
 //   leave() closes the extension's Email Parents tab: nothing is sent.
 //
@@ -42,7 +45,7 @@ export const createTeamsEmailDriver = ({
   openTab, // async (url) -> tabId of a new tab the extension controls
   runInTab, // (tabId) -> run(action, args) of teamsEmailPage.js there
   closeTab, // async (tabId)
-  copyTeacher = 'Y',
+  copyTeacher = 'N',
   wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
   timeoutMs = EMAIL_PAGE_TIMEOUT_MS,
   afterSendMs = AFTER_SEND_WAIT_MS,
@@ -205,7 +208,7 @@ export const createTeamsEmailDriver = ({
         sentTo: null,
         familyCount: null,
         reason: left
-          ? 'TEAMS took the Send. What TEAMS shows after Send is not mapped yet, so MathMaster cannot confirm it. Check TEAMS and your copy of the email, then choose It was sent.'
+          ? 'TEAMS took the Send. What TEAMS shows after Send is not mapped yet, so MathMaster cannot confirm it. Check TEAMS, then choose It was sent.'
           : 'TEAMS still showed the email after Send. Check TEAMS, then choose It was sent or Send again.',
       };
     },

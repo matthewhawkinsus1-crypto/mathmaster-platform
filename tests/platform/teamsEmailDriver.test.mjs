@@ -45,7 +45,8 @@ test('Select Parents: exactly every emailable parent row of the approved student
   assert.deepEqual(email.parents.sort(), ['Lovelace, Ann', 'Lovelace, Bob', 'Reyes, Di']);
   assert.equal(email.report, 'Individual Progress Report (Secondary)', 'each student\'s own report attached');
   assert.equal(email.subject, 'Algebra I: your child\'s grade is below 70');
-  assert.equal(email.copyTeacher, 'Y', 'the teacher gets a copy of each email (owner to confirm)');
+  // Owner 2026-12-04: Yes sends the teacher one copy per parent email, which floods the inbox.
+  assert.equal(email.copyTeacher, 'N', 'the teacher is not copied on every parent email');
   assert.deepEqual(fake.state.closed.length, 1, 'the extension\'s Email Parents tab is closed');
   // What TEAMS shows after Send is not mapped: the email is unknown, never "sent" by itself.
   assert.equal(result.counts.unknown, 1);
