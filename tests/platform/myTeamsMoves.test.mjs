@@ -300,7 +300,7 @@ test('a make-up that has closed without being done is not offered: no range, no 
   assert.equal(moveOf(answer, MU_MOVE), undefined);
   assert.equal(item('Paper test 1').makeup.assignmentId, 'mu1', 'the link to it is still shown');
   // Open again for this student alone (an extension): offered again.
-  const extended = card({ targets: targetsOf({ makeup: { ...closedNotDone, unresolved: [], withheld: [{ ...ADA }] } }) });
+  const extended = card({ targets: targetsOf({ makeup: { ...closedNotDone, unresolved: [], withheld: [{ ...ADA, reason: model.WITHHELD_REASONS.EXTENSION }] } }) });
   assert.deepEqual(extended.items.find((entry) => entry.name === 'Paper test 1').whatIf, { min: 40, max: 70 });
 });
 
@@ -326,6 +326,104 @@ test('a make-up that another rule raised counts at the score it had: rules do no
   // A row a rule made for a student who turned nothing in is no score at all.
   const missing = { ...raised, rows: [{ ...ADA, grade: 70, makeup: { from: 0, missing: true } }] };
   assert.equal(card({ targets: targetsOf({ makeup: missing }) }).projected.value, 57);
+});
+
+/* ───────────── never promise a grade the sync will not send (review of #686, 2026-12-04) ───────────── */
+
+const T1_KEY = key('T1');
+const T2_KEY = key('T2');
+const LESSON3 = `${CLASS}__a3`;
+// Ada's grades as before, and a blank on one more TEAMS assignment that
+// someone else has a grade on (so the blank is missing work).
+const withBlank = (extra) => {
+  const columns = [...columnsOf(), extra];
+  return {
+    ...copyOf({ columns }),
+    students: [
+      { sis: ADA.sisStudentId, average: 57, grades: { HW: 80, T1: 40, T2: 50, WU: 50 } },
+      { sis: '150002', average: 90, grades: { HW: 90, T1: 90, T2: 90, WU: 90, [extra.id]: 90 } },
+    ],
+  };
+};
+const raisedKeys = (answer) => (moveOf(answer, MU_MOVE)?.raises || []).map((raise) => raise.key).sort();
+
+test('finding 1: a blank on a TEAMS assignment the teacher made is no step, whatever its rule', () => {
+  const copy = withBlank(column('T3', 'Paper test 3'));
+  for (const effect of ['raise', 'link']) {
+    const classState = stateOf({ makeupRules: { ...stateOf().makeupRules, [`${SECTION}|T3`]: rule({ effect }) } });
+    const answer = card({ classState, copy });
+    const blank = answer.items.find((item) => item.name === 'Paper test 3');
+    assert.equal(blank.status, model.MY_TEAMS_STATUS.MISSING);
+    assert.equal(blank.makeup?.assignmentId, 'mu1', `${effect}: the link is still shown`);
+    // The sync never fills a blank there, so the make-up's step raises only the two paper tests.
+    assert.deepEqual(raisedKeys(answer), [T1_KEY, T2_KEY], effect);
+    assert.equal(answer.possible.askTeacher, 1, `${effect}: it is the teacher's to accept`);
+    // The work's what-if never reaches it: 95 on the make-up gives what it gives without the rule.
+    const without = card({ copy, options: { whatIfMoves: { [MU_MOVE]: 95 } } }).whatIf.average;
+    assert.equal(card({ classState, copy, options: { whatIfMoves: { [MU_MOVE]: 95 } } }).whatIf.average, without, effect);
+    assert.equal(answer.possible.best, card({ copy }).possible.best, `${effect}: "best" does not count it`);
+  }
+});
+
+test('finding 1: a lesson "Not sent", a "Link only" rule and #Count 0 give no step; a counted lesson\'s missing grade does, up to the cap', () => {
+  const blankLesson = column('L3', 'Lesson 3', { category: 'Test', source: 'created', lessonKey: LESSON3 });
+  const copy = withBlank(blankLesson);
+  const missing = lesson(LESSON3, 'Lesson 3', {}, { category: 'Test', unresolved: [{ ...ADA, reason: model.NO_GRADE_REASON }] });
+  const targets = [...targetsOf(), missing];
+  const base = { columnMap: { ...stateOf().columnMap, [`${LESSON3}@${SECTION}`]: 'L3' } };
+  const withRule = (extra = {}, ruleExtra = {}) => stateOf({ ...base, makeupRules: { ...stateOf().makeupRules, [`${SECTION}|L3`]: rule(ruleExtra) }, ...extra });
+  const L3_KEY = key('L3');
+  // Counted: nothing turned in counts as 0, and the make-up raises it, up to the cap.
+  const counted = card({ classState: withRule(), targets, copy });
+  assert.deepEqual(raisedKeys(counted), [L3_KEY, T1_KEY, T2_KEY].sort());
+  assert.equal(moveOf(counted, MU_MOVE).raises.find((raise) => raise.key === L3_KEY).to, 70);
+  // "Link only": no raise.
+  assert.deepEqual(raisedKeys(card({ classState: withRule({}, { effect: 'link' }), targets, copy })), [T1_KEY, T2_KEY]);
+  // "Not sent": the sync sends nothing for it.
+  const notSent = withRule({ routes: { ...stateOf().routes, [LESSON3]: { post: 'none', at: '', by: '' } } });
+  const answer = card({ classState: notSent, targets, copy });
+  assert.deepEqual(raisedKeys(answer), [T1_KEY, T2_KEY]);
+  assert.equal(answer.possible.askTeacher, 1);
+  // #Count 0: it never counts in the average, so it is no step either.
+  const zeroCopy = withBlank({ ...blankLesson, count: 0 });
+  const zero = withRule({ routes: { ...stateOf().routes, [LESSON3]: { post: 'zero', at: '', by: '' } } });
+  assert.deepEqual(raisedKeys(card({ classState: zero, targets, copy: zeroCopy })), [T1_KEY, T2_KEY]);
+});
+
+test('finding 2: a closed make-up under integrity review is shut: no range, no step', () => {
+  const underReview = lesson(MAKEUP, 'Unit 3 make-up', {}, { category: 'Test', rows: [{ ...ADA, grade: 95, holdRaise: true }] });
+  const answer = card({ targets: targetsOf({ makeup: underReview }) });
+  assert.equal(moveOf(answer, MU_MOVE), undefined);
+  assert.equal(answer.items.find((item) => item.name === 'Paper test 1').whatIf, null);
+  // Nothing is raised yet, either: the review holds it.
+  assert.equal(answer.projected.value, 57);
+});
+
+test('finding 3: work past its due date is not open, whatever a stale `closed` flag says', () => {
+  // Published as open, but due 12-01 and today is 12-03.
+  const stale = { closed: false, dueDate: '2026-12-01' };
+  const targets = targetsOf().map((target) => (target.key === PRACTICE ? { ...target, ...stale } : target));
+  const answer = card({ targets });
+  assert.equal(moveOf(answer, PRACTICE_MOVE), undefined);
+  const practice = answer.items.find((item) => item.name === 'Lesson 1 - Practice');
+  assert.equal(practice?.whatIf ?? null, null);
+  // Due today is still open.
+  const today = card({ targets: targetsOf().map((target) => (target.key === PRACTICE ? { ...target, dueDate: '2026-12-03' } : target)) });
+  assert.ok(moveOf(today, PRACTICE_MOVE));
+  // A make-up past its due date is shut the same way.
+  const lateMakeup = lesson(MAKEUP, 'Unit 3 make-up', {}, { category: 'Test', ...stale });
+  assert.equal(moveOf(card({ targets: targetsOf({ makeup: lateMakeup }) }), MU_MOVE), undefined);
+});
+
+test('finding 4: a per-student reopen opens nothing; only an extension does', () => {
+  const closedDol = (reason) => targetsOf().map((target) => (target.key === DOL ? { ...target, closed: true, dueDate: '2026-12-01', withheld: [{ ...ADA, reason }] } : target));
+  const reopened = card({ targets: closedDol(model.WITHHELD_REASONS.REOPENED) });
+  assert.equal(moveOf(reopened, DOL_MOVE), undefined);
+  assert.equal(reopened.items.find((item) => item.name === 'Lesson 2 - DOL')?.status, model.MY_TEAMS_STATUS.NOT_COUNTED_YET);
+  assert.ok(moveOf(card({ targets: closedDol(model.WITHHELD_REASONS.EXTENSION) }), DOL_MOVE));
+  // A make-up reopened for the student is shut too.
+  const makeup = lesson(MAKEUP, 'Unit 3 make-up', {}, { category: 'Test', withheld: [{ ...ADA, reason: model.WITHHELD_REASONS.REOPENED }] });
+  assert.equal(moveOf(card({ targets: targetsOf({ makeup }) }), MU_MOVE), undefined);
 });
 
 /* ───────────── the sandbox ───────────── */

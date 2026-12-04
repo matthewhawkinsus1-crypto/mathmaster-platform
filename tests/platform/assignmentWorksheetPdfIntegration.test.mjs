@@ -24,5 +24,5 @@ test('student dashboard wires worksheet export through the same assignment runti
   assert.match(worksheetExport, /getWarmupState/);
   assert.match(worksheetExport, /getDOLState/);
   assert.match(worksheetExport, /getSectionAccessState/);
-  assert.match(source, /onExportAssignmentPdf=\{exportAssignmentWorksheetPdf\}/);
+  assert.match(source, /onExportAssignmentPdf=\{exportAssignmentWorksheetPdfOnDemand\}/);
 });

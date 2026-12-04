@@ -26,6 +26,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildPrivateToolGrading, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
+import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { formatFinding, readKnownFindings, summarizeFindings } from '../../scripts/lib/graderFuzz/findings.mjs';
 import { TARGET_IDS, loadTarget, replayCase, runGraderFuzz } from '../../scripts/lib/graderFuzz/index.mjs';
 import * as fuzzInputs from '../../scripts/lib/graderFuzz/inputs.mjs';
@@ -191,4 +192,102 @@ test('findings fold by signature, keep the smallest repro, and only an unlisted 
   assert.deepEqual(summary.known.map((entry) => entry.signature), ['typedFields/p/listed']);
   assert.deepEqual(summary.reports.map((entry) => entry.signature), ['typedFields/p/differ']);
   assert.deepEqual(summary.unmet, ['typedFields/p/gone']);
+});
+
+// ---------------------------------------------------------------------------
+// Grader Fuzz Nightly, seeds 2026-12-02 and 2026-12-03 (issue #649).
+// ---------------------------------------------------------------------------
+
+const INHERITED_KEYS = ['constructor', 'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', '__proto__', '__defineGetter__', 'toLocaleString'];
+const failuresOf = (found) => found.filter((finding) => finding.severity === 'fail').map((finding) => finding.signature);
+
+test('found and fixed: a classification of "constructor" is marked wrong, not refused (systemsWorkspace, 2026-12-03)', async () => {
+  // The night's repro, as the run printed it.
+  const repro = { target: 'structuredWork', source: 'captured:path:systemsWorkspace', question: { type: 'systemsWorkspace', prompt: 'Solve and classify the system.', mode: 'linear', system: { m1: 2, b1: 1, m2: -1, b2: 7 } }, work: { x: '2', y: '5', classification: 'constructor' }, change: 'typed', at: 'classification', given: null };
+  assert.deepEqual(failuresOf(await replayCase(repro)), []);
+  // Every key an object inherits, in every mode that has the choice, and in
+  // matrixLab, whose grader had the same lookup.
+  const subjects = [
+    [repro.question, repro.work],
+    [{ type: 'systemsWorkspace', prompt: 'Solve.', mode: 'matrix' }, { x: '3', y: '1', classification: 'one' }],
+    [{ type: 'systemsWorkspace', prompt: 'Solve.', mode: 'matrix3', matrix: { rows: [[1, 1, 1, 6], [0, 1, 1, 5], [0, 0, 1, 3]] } }, { x: '1', y: '2', z: '3', technologyUsed: true, classification: 'one' }],
+    [{ type: 'matrixLab', mode: 'solve', prompt: 'Solve.', equations: ['2x - 3z = 4', '2x + y - 5z = -1', '3y - 4z = 2'] }, { A: [['2', '0', '-3'], ['2', '1', '-5'], ['0', '3', '-4']], B: ['4', '-1', '2'], classification: 'one', values: ['59/4', '12', '17/2'] }],
+  ];
+  for (const [question, work] of subjects) {
+    for (const classification of INHERITED_KEYS) {
+      const found = await replayCase({ ...repro, source: 'fixed', question, work: { ...work, classification } });
+      assert.deepEqual(failuresOf(found), [], `${question.type} ${question.mode} / ${classification}`);
+    }
+  }
+});
+
+test('found and fixed: no table in a grader answers a student\'s "constructor" with what every object inherits', async () => {
+  const relations = await import('../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs');
+  const spatial = await import('../../functions/shared/toolMath/systemsWorkspace/spatialFeedback.mjs');
+  const lmr = await import('../../functions/shared/toolMath/representationBridge/lmrProcessVerify.mjs');
+  for (const key of INHERITED_KEYS) {
+    // "1 constructor 2" is not a statement: it was read as one that holds
+    // (Object is callable, and answers every comparison with an object).
+    assert.equal(relations.constantRelationTruth({ expressions: ['1', '2'], relations: [key] }), null, key);
+    assert.equal(relations.reverseRelation(key), key, `${key}: an unknown relation is returned as it is, as text`);
+    assert.equal(relations.relationStateToLatex({ branches: [{ expressions: ['x', '2'], relations: [key] }] }).includes('native code'), false, key);
+    // The three-plane feedback wrote a function's source into its sentence.
+    assert.deepEqual(spatial.describePlaneRelationships({ '1-2': key }, 2), ['Planes 1 and 2 —.'], key);
+    // A process log entry naming it as its method threw before it was marked.
+    const env = { valid: true, offered: [], evaluations: new Map() };
+    let marked;
+    assert.doesNotThrow(() => { marked = lmr.cachedEvaluation({ strategy: key, from: 'given', target: key }, { facts: {} }, env); }, key);
+    assert.deepEqual([marked.usable, marked.problems], [false, ['unknown-strategy']], key);
+  }
+  assert.equal(relations.constantRelationTruth({ expressions: ['1', '2'], relations: ['<'] }), true, 'a real statement still reads');
+  assert.equal(relations.reverseRelation('<='), '>=');
+  assert.deepEqual(spatial.describePlaneRelationships({ '1-2': 'line' }, 2), ['Planes 1 and 2 meet in a line.']);
+});
+
+test('graphing2 (2026-12-02, 2026-12-03): text where a point was plotted is refused and never right, and the harness reports it as a broken shape', async () => {
+  const structuredWork = await loadTarget('structuredWork');
+  const question = { type: 'graphing2', prompt: 'Graph y = 2x + 1 using two points.', mode: 'slopeIntercept', line: { m: 2, b: 1 }, graphBounds: { xMin: -6, xMax: 6, yMin: -8, yMax: 10 }, tolerance: 0.12 };
+  const right = { points: [[0, 1], [2, 5]] };
+  assert.equal(gradeToolWork({ toolId: 'graphing2', question, work: right }).isCorrect, true);
+
+  // What the two nights printed (`points` a number), and what really failed
+  // them: a plotted coordinate replaced by text. graphing2 has no typed box;
+  // its tool sends pairs of finite numbers only. Its grader refuses anything
+  // else, by design, and the browser then records no attempt
+  // (tests/tools/graphing2SharedGrading.test.mjs,
+  // ungradableSharedWorkRecordsNoAttempt.test.mjs). It never throws, and it
+  // never marks such work right.
+  const unsendable = [{ points: 3 }, { points: 0 }, { points: true }, { points: 'constructor' }, { points: [[0, 'xyz'], [2, 5]] }, { points: [[0, 1], ['constructor', 5]] }, { points: [[0, 1], [2, '5']] }];
+  for (const work of unsendable) {
+    let result;
+    assert.doesNotThrow(() => { result = gradeToolWork({ toolId: 'graphing2', question, work }); }, JSON.stringify(work));
+    assert.deepEqual([result.graded, result.reason, result.isCorrect], [false, 'malformed-response', false], JSON.stringify(work));
+    assert.equal(structuredWork.changeKindOf('graphing2', { work, change: 'typed' }), 'shape', `${JSON.stringify(work)} is not work the tool can send`);
+    const found = await replayCase({ target: 'structuredWork', source: 'fixed', question, work, change: structuredWork.changeKindOf('graphing2', { work, change: 'typed' }), at: 'points.#.#', given: null });
+    assert.deepEqual(failuresOf(found), [], JSON.stringify(work));
+    assert.deepEqual(found.map((finding) => [finding.property, finding.severity]), [['typed-value-readable', 'report']], 'still counted and listed');
+  }
+  // A plotted number changed to another number is work the tool can send:
+  // still `typed`, still held to the property. So is every other tool's work.
+  assert.equal(structuredWork.changeKindOf('graphing2', { work: { points: [[0, 1], [2, 7]] }, change: 'typed' }), 'typed');
+  assert.equal(structuredWork.changeKindOf('graphing2', { work: {}, change: 'typed' }), 'typed');
+  assert.equal(structuredWork.changeKindOf('systemsWorkspace', { work: { points: 3 }, change: 'typed' }), 'typed');
+  assert.equal(structuredWork.changeKindOf('constructor', { work: { points: 3 }, change: 'typed' }), 'typed');
+  assert.equal(structuredWork.changeKindOf('graphing2', { work: { points: 3 }, change: 'shape' }), 'shape');
+});
+
+test('a signature met by a reported case and a failing case is a failure, and shows the failing case', () => {
+  const finding = (severity, repro) => ({ target: 'structuredWork', property: 'p', severity, signature: 'structuredWork/p/tool', message: `${severity} ${JSON.stringify(repro)}`, repro });
+  const failing = { work: { points: [[0, 'xyz'], [2, 5]] }, change: 'typed' };
+  const reported = { work: { points: 3 }, change: 'shape' };
+  // The failing case first, then a smaller reported one: the nights of
+  // 2026-12-02 and 2026-12-03 printed the reported case as the failure's repro.
+  for (const order of [[failing, reported], [reported, failing], [reported, failing, reported]]) {
+    const summary = summarizeFindings(order.map((repro) => finding(repro === failing ? 'fail' : 'report', repro)));
+    assert.deepEqual(summary.failures.map((entry) => [entry.count, entry.repro, entry.message]), [[order.length, failing, `fail ${JSON.stringify(failing)}`]]);
+    assert.deepEqual(summary.reports, []);
+  }
+  // Reported cases alone stay a report, with the smallest of them.
+  const onlyReports = summarizeFindings([finding('report', { work: { points: 'a much longer reported case than the other one' }, change: 'shape' }), finding('report', reported)]);
+  assert.deepEqual([onlyReports.failures.length, onlyReports.reports.map((entry) => entry.repro)], [0, [reported]]);
 });

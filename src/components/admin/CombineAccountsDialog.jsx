@@ -92,6 +92,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
       onCombined?.([
         `Combined ${retireLabel} into ${keepLabel}.`,
         `Its district ID is now ${plan.districtId.to}, and ${copied} assignment${copied === 1 ? '' : 's'} came from the retired account.`,
+        result.nameCarried ? `It had no name on file, so it now has the retired account's name, ${result.nameCarried.displayName}.` : '',
         failures.length ? `Still to finish (run Combine again to retry): ${failures.join('; ')}.` : '',
       ].filter(Boolean).join(' '));
     } catch (caught) {
@@ -151,6 +152,12 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
               <strong>District ID:</strong> {keepLabel} changes from {plan.districtId?.from || 'none'} to <strong>{plan.districtId?.to}</strong>.
               Grade exports and TEAMS use this number.
             </p>
+            {plan.nameCarried && (
+              <p style={{ lineHeight: 1.55 }}>
+                <strong>Name:</strong> {keepLabel} has no name on file, so it is given the retired account&apos;s name, <strong>{plan.nameCarried.displayName}</strong>.
+                Check that it is this student&apos;s name.
+              </p>
+            )}
 
             <h4 style={{ marginBottom: 6 }}>Assignments with work on {retireLabel}</h4>
             {plan.assignments.length === 0 ? <p>The retired account has no assignment work.</p> : (

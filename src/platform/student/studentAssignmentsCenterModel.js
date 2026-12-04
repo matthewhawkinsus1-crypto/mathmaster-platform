@@ -5,6 +5,14 @@ import { findGradeCenterEntry } from './studentGradeCenterModel.js';
 import { normalizeGradingPeriodSettings } from './gradingPeriods.js';
 import { TRY_AGAIN_LABEL } from './studentResultNextStep.js';
 import { CLOSED_WORK } from './studentWords.js';
+import {
+  ATTENTION_HINT,
+  ATTENTION_LABEL,
+  ATTENTION_ORDER,
+  countAttention,
+  describeAssignmentStanding,
+  needsAttention,
+} from './assignmentStanding.js';
 
 /*
  * THE ASSIGNMENTS CENTER — WHERE IS ALL MY WORK?
@@ -69,7 +77,9 @@ export const ASSIGNMENT_CATEGORY_LABEL = Object.freeze({
 // phone "…all still open" sat right under the "Closed — try again" tab and
 // read as if it described closed work (PH12, LIVE-16).
 export const ASSIGNMENT_CATEGORY_HINT = Object.freeze({
-  [ASSIGNMENT_CATEGORY.ACTIVE]: 'Active work: started, due today, past due, or with a Recovery open. All of it is still open and still counts.',
+  // (No word of "reopened" here: nothing is said of a reopen while nothing
+  // is reopened, and a row that is says so itself.)
+  [ASSIGNMENT_CATEGORY.ACTIVE]: 'Active work: started, due today, past due, or with a second chance open. Each row says what it can still earn.',
   [ASSIGNMENT_CATEGORY.UPCOMING]: 'Assigned and due later, or not open to you yet.',
   [ASSIGNMENT_CATEGORY.COMPLETED]: 'Work you finished, and closed work with a recorded result.',
   [ASSIGNMENT_CATEGORY.PRACTICE]: 'Past the final deadline. You can try these again; they no longer change your grade.',
@@ -197,12 +207,16 @@ export const resolveActions = ({ entry = {}, gradeEntry = null } = {}) => {
  * are kept on the row so a caller can reach anything either model computed
  * without this function having to forward every field by hand.
  */
-export const buildAssignmentRow = ({ entry, gradeEntry, recovery = [] }) => {
+export const buildAssignmentRow = ({ entry, gradeEntry, recovery = [], reopened = [], nowValue = Date.now() }) => {
   const assignment = entry.assignment || {};
   const actions = resolveActions({ entry, gradeEntry });
   // The open Warm-Up/DOL Recoveries for this assignment, as
   // buildStudentRecoveryDiscovery described them. Never computed here.
   const openRecovery = list(recovery);
+  // What the server reopened of it ("Reopened: earn up to 50 until …"), as
+  // reopenedWorkByAssignment worded it (myTeamsGrades.js). Empty while
+  // nothing is reopened, and then nothing about a reopen is shown.
+  const reopenedWork = list(reopened);
   /*
    * A Test Cycle is ONE row here, never four.
    *
@@ -229,9 +243,14 @@ export const buildAssignmentRow = ({ entry, gradeEntry, recovery = [] }) => {
       bucket: entry.bucket,
       // A secure Test is never practice (W6-1 review, S5): not in the closed tab.
       practiceAvailable: actions.practiceAvailable && !testCycle,
-      recoveryOpen: openRecovery.length > 0,
+      // Reopened work can earn credit again, so it is active work too.
+      recoveryOpen: openRecovery.length > 0 || reopenedWork.length > 0,
     }),
     recovery: openRecovery,
+    reopened: reopenedWork,
+    // Late, due today, a second chance — and what it can still earn, in one
+    // line (assignmentStanding.js). Read from the dashboard's own answers.
+    standing: describeAssignmentStanding({ entry, recovery: openRecovery, reopened: reopenedWork, nowValue }),
     questionsTotal: entry.questionsTotal,
     questionsDone: entry.questionsDone,
     questionsAttempted: entry.questionsAttempted,
@@ -335,6 +354,13 @@ export const buildStudentAssignmentsCenter = ({
   // { [assignmentId]: [opportunity, ...] } from buildStudentRecoveryDiscovery,
   // grouped by groupRecoveryOpportunitiesByAssignment. Read, never recomputed.
   recoveryByAssignment = {},
+  // { [assignmentId]: [offer, ...] } from reopenedWorkByAssignment: what the
+  // server reopened. Read, never recomputed; {} while nothing is reopened.
+  reopenedByAssignment = {},
+  // One of the three questions (assignmentStanding.js ATTENTION), or null:
+  // "show me only what is late or missing / due today / a second chance".
+  attention = null,
+  nowValue = Date.now(),
 } = {}) => {
   const settings = normalizeGradingPeriodSettings(gradingPeriodSettings || {});
   const rows = list(dashboard?.allEntries)
@@ -342,6 +368,8 @@ export const buildStudentAssignmentsCenter = ({
       entry,
       gradeEntry: findGradeCenterEntry(gradeCenter, entry?.assignment?.id),
       recovery: recoveryByAssignment?.[entry?.assignment?.id] || [],
+      reopened: reopenedByAssignment?.[entry?.assignment?.id] || [],
+      nowValue,
     }))
     .sort(byMostRecentDue);
 
@@ -398,6 +426,27 @@ export const buildStudentAssignmentsCenter = ({
     ? rows.filter((row) => matchesAssignmentSearch(row, searchQuery))
     : null;
 
+  /*
+   * THREE QUESTIONS, ANSWERED ACROSS EVERY TAB AND MARKING PERIOD.
+   *
+   * "What is late or missing?", "what is due today?" and "what can I still
+   * raise?" do not live in one tab: a second chance is on finished work, late
+   * work may be in an older marking period. Like search, choosing one shows
+   * every assignment that answers it, wherever it is filed — so the count on
+   * Home, the count on the button and the rows listed are the same number.
+   * One that nothing answers is not offered.
+   */
+  const attentionCounts = countAttention(rows.map((row) => row.standing));
+  const attentionOptions = ATTENTION_ORDER
+    .map((id) => ({ id, label: ATTENTION_LABEL[id], hint: ATTENTION_HINT[id], count: attentionCounts[id] }))
+    .filter((option) => option.count > 0);
+  // A search reaches past everything, the three questions included: while
+  // one is typed none of them is the one chosen, and the screen offers none.
+  const activeAttention = !isSearching && attentionOptions.some((option) => option.id === attention) ? attention : null;
+  const attentionResults = activeAttention
+    ? sortRowsForCategory(ASSIGNMENT_CATEGORY.ACTIVE, rows.filter((row) => needsAttention(row.standing, activeAttention)))
+    : null;
+
   return {
     rows,
     periodOptions,
@@ -408,10 +457,13 @@ export const buildStudentAssignmentsCenter = ({
     searchQuery,
     isSearching,
     searchResults,
+    attentionOptions: isSearching ? [] : attentionOptions,
+    activeAttention,
     // What the screen actually lists, so the component never re-derives it.
+    // A search reaches past everything; then one of the three questions.
     visibleEntries: isSearching
       ? searchResults
-      : (categories.find((group) => group.id === activeCategory)?.entries || []),
+      : attentionResults || (categories.find((group) => group.id === activeCategory)?.entries || []),
     settings,
     // A complete count for the header, independent of every filter — it is the
     // sentence that tells a student nothing is being hidden from them.

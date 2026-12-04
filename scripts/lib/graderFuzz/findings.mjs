@@ -56,6 +56,14 @@ export const errorLine = (error) => String(error?.message ?? error)
 /**
  * Findings folded by signature: how many cases met each, and the smallest
  * case that did (the shortest repro is the one a person reads).
+ *
+ * One signature can hold cases of both severities (a grader that gives up on
+ * work whose shape was broken is reported; on a typed value it fails). The
+ * fold is then a failure, whichever case came first, and its repro is the
+ * smallest FAILING case. Before 2026-12-03 it kept the first case's severity
+ * and the smallest repro of either: the nightly run named graphing2 failing
+ * and printed `{"points":3}`, a reported case that fails nothing, and a
+ * signature whose first case was a report hid every failure after it.
  */
 export const summarizeFindings = (findings, known = {}) => {
   const bySignature = new Map();
@@ -65,7 +73,9 @@ export const summarizeFindings = (findings, known = {}) => {
     if (!seen) bySignature.set(entry.signature, { ...entry, count: 1, size, known: Object.hasOwn(known, entry.signature) });
     else {
       seen.count += 1;
-      if (size < seen.size) Object.assign(seen, { message: entry.message, repro: entry.repro, size });
+      const worse = entry.severity === 'fail' && seen.severity !== 'fail';
+      const sameSeverity = entry.severity === seen.severity;
+      if (worse || (sameSeverity && size < seen.size)) Object.assign(seen, { severity: entry.severity, message: entry.message, repro: entry.repro, size });
     }
   }
   const all = [...bySignature.values()].sort((left, right) => left.signature.localeCompare(right.signature));

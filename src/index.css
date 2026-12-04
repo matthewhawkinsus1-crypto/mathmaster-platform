@@ -532,6 +532,18 @@ body :is(
   .mm-assignments-filters[data-open="false"] { display: none !important; }
   .mm-student-nav > a, .mm-student-nav > button { padding-left: 9px !important; padding-right: 9px !important; }
 }
+/*
+ * ONE TAP ANYWHERE ON AN ASSIGNMENT OPENS IT. A card's main button
+ * (Start, Continue, See results) covers the whole card: the card is the
+ * target, not a small button at its foot. The button stays the one thing a
+ * keyboard or a screen reader finds. Every other control of the card sits
+ * above the cover and keeps its own press: by the rule below, whatever it is,
+ * so a button added to a card later is never silently covered.
+ */
+.mm-assignment-card { position: relative; }
+.mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.mm-assignment-card__above,
+.mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }
 /* Read by screen readers, never drawn (the screen-change announcement, NAV-3). */
 .mm-visually-hidden {
   position: absolute !important;
