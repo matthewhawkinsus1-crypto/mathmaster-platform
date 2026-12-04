@@ -31,9 +31,11 @@
  * file has no Firestore, no clock and no node built-in, and the browser may
  * import it to decide what to offer. Only the server's answer spends a pass.
  *
- * DECISIONS ASSUMED pending the owner (plan section 5): not sold for Class
- * Points (Q1), make-ups exempt by default (Q2), 24 real hours (Q3), one open
- * at a time and two a week (Q5), refused once the solutions were opened (Q6).
+ * DECISIONS (owner 2026-12-04, plan section 5): not sold for Class Points
+ * (Q1), make-ups exempt by default (Q2), 24 real hours (Q3), one open at a
+ * time (Q5), refused once the solutions were opened (Q6). The weekly limit is
+ * 4, the whole grant: passes are rare, and marking period 3 ends Dec 18, two
+ * weeks after the grant, so a limit of 2 could leave passes unusable.
  */
 import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
 
@@ -55,7 +57,7 @@ export const LATE_PASS_TIME_ZONE = 'America/Chicago';
 export const LATE_PASS_DEFAULT_POLICY = Object.freeze({
   enabled: true,
   pricePoints: null,
-  perWeek: 2,
+  perWeek: 4,
   openAtOnce: 1,
 });
 
