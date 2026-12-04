@@ -385,7 +385,7 @@ const makeSync = (classState, lessons) => {
     const result = applyTeamsMakeupRules({ classId: CLASS, classState: store.classState, targets: store.lessons, copies: store.copies, roster: ROSTER, previous: store.stored });
     store.stored = structuredClone(result.targets);
     // As writeTeamsSyncTargets does: the record of raises goes on the class document.
-    if (result.raisedChanged) store.classState.makeupRaised = structuredClone(result.makeupRaised);
+    if (result.raisedChanged) Object.assign(store.classState, structuredClone({ makeupRaised: result.makeupRaised, makeupRaisedBy: result.makeupRaisedBy }));
     return result;
   };
   const step = ({ readbacks, outcomes = [], dryRun = false, unattended = false }) => {
@@ -693,6 +693,34 @@ test('a confirmed integrity zero on the original wins over a kept raise', () => 
   assert.equal(rowOf(review, QUIZ, 'u-ben').grade, 70);
 });
 
+test('a confirmed integrity zero on the make-up takes back the raise it gave', () => {
+  const quiz = lesson(QUIZ, 'Quiz 1', { 'u-ben': 40, 'u-cal': 40 }, { unresolved: nothingFrom(DEE) });
+  const first = apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 95, 'u-dee': 95 })]);
+  assert.deepEqual(rowsOf(first, QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
+  assert.deepEqual(first.makeupRaisedBy, { [QUIZ]: [MAKEUP] }, 'which make-up raised the lesson is recorded with the raises');
+  const kept = { makeupRaised: first.makeupRaised, makeupRaisedBy: first.makeupRaisedBy };
+  // The teacher confirms a zero on Ben's and Dee's make-up. Cal's is untouched.
+  const zeroed = lesson(MAKEUP, 'Make-up', { 'u-ben': 0, 'u-cal': 95, 'u-dee': 0 }, {}, { 'u-ben': { verdict: true }, 'u-dee': { verdict: true } });
+  // With the rule still set, made a link, or removed: the raise is gone each time.
+  for (const classState of [stateOf(kept), stateOf({ makeupRules: { [`${SECTION}|C1`]: rule('mu1', { effect: 'link' }) }, ...kept }), stateOf({ makeupRules: {}, ...kept })]) {
+    const result = apply([quiz, zeroed], classState);
+    assert.deepEqual(rowsOf(result, QUIZ), { 'u-ben': 40, 'u-cal': 70 }, 'Ben is back at his own 40; Dee has no grade again');
+    assert.equal(rowOf(result, QUIZ, 'u-ben').makeup, undefined);
+    assert.deepEqual(result.targets.find((target) => target.key === QUIZ).unresolved, nothingFrom(DEE));
+    assert.deepEqual([result.raisedChanged, result.makeupRaised, result.makeupRaisedBy], [true, { [QUIZ]: { 'u-cal': 70 } }, { [QUIZ]: [MAKEUP] }]);
+  }
+  // The last raise on a lesson taken back: nothing is left on record for it.
+  const last = apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 0, 'u-cal': 0, 'u-dee': 0 }, {}, { 'u-ben': { verdict: true }, 'u-cal': { verdict: true }, 'u-dee': { verdict: true } })], stateOf({ makeupRules: {}, ...kept }));
+  assert.deepEqual([rowsOf(last, QUIZ), last.makeupRaised, last.makeupRaisedBy], [{ 'u-ben': 40, 'u-cal': 40 }, {}, {}]);
+  // An ordinary 0 on the make-up (no decision), or a review opened on it, takes nothing back.
+  assert.deepEqual(rowsOf(apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 0, 'u-cal': 95 }, {}, { 'u-cal': { holdRaise: true } })], stateOf(kept)), QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
+  // A decided zero on other work the lesson was never raised by takes nothing back.
+  const other = lesson(`${CLASS}__other`, 'Other', { 'u-ben': 0 }, {}, { 'u-ben': { verdict: true } });
+  assert.deepEqual(rowsOf(apply([quiz, other], stateOf({ makeupRules: {}, ...kept })), QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
+  // The record of which make-ups is only of this class's lessons that hold a raise.
+  assert.deepEqual(rules.teamsMakeupRaisedByState({ makeupRaised: { [QUIZ]: { 'u-ben': 70 } }, makeupRaisedBy: { [QUIZ]: [MAKEUP, MAKEUP, 'bad key!', 7], [MAKEUP]: [QUIZ], x: 'y' } }), { [QUIZ]: [MAKEUP] });
+});
+
 test('the sync keeps the raised grade in TEAMS after the rule is removed', async () => {
   const gradebook = book();
   const state = { sections: [{ sectionRef: SECTION, label: '' }], matchesReviewedAt: '2026-12-01T00:00:00Z', routes: { [MAKEUP]: { post: 'none', at: '', by: '' } } };
@@ -862,7 +890,7 @@ test('the rules are applied in the one place both ways of publishing go through,
   assert.match(write, /const makeup = module\.applyTeamsMakeupRules\(\{\s*classId,\s*classState,\s*targets: held,/, 'the rules see the held rows');
   assert.match(write, /const targets = makeup\.targets;/, 'and what is stored is what the rules answered');
   // The record of raises is stored with them, only when it changed.
-  assert.match(write, /\.\.\.\(makeup\.raisedChanged \? \[\(batch\) => batch\.update\(classRef, \{ makeupRaised: teamsSyncPlain\(makeup\.makeupRaised\) \}\)\] : \[\]\),/);
+  assert.match(write, /\.\.\.\(makeup\.raisedChanged \? \[\(batch\) => batch\.update\(classRef, \{ makeupRaised: teamsSyncPlain\(makeup\.makeupRaised\), makeupRaisedBy: teamsSyncPlain\(makeup\.makeupRaisedBy\) \}\)\] : \[\]\),/);
   // The gradebook copies are read only for the sections that need them.
   assert.match(write, /const copySections = module\.teamsMakeupCopySections\(classState\);\s*const copySnapshots = copySections\.length\s*\? await db\.getAll\(\.\.\.copySections\.map\(\(sectionRef\) => teamsGradebookCopyDoc\(classRef, classId, sectionRef\)\)\)\s*: \[\];/);
   assert.equal((write.match(/teamsGradebookCopyDoc\(/g) || []).length, 1);
