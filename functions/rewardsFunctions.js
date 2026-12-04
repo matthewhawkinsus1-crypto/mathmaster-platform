@@ -467,6 +467,94 @@ exports.undoPracticePassRedemption = onCall(async (request) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// THE LATE PASS (docs/plans/2026-12-04-late-pass.md, phase 2): a student
+// reopens one closed assignment for 24 hours. The rules are
+// functions/shared/latePass.mjs and the transaction functions/shared/
+// latePassStore.mjs; this file supplies the facts only the functions runtime
+// can compute from the assignment the transaction itself read.
+// ---------------------------------------------------------------------------
+
+let latePassStoreModule = null;
+async function latePassStore() {
+  if (!latePassStoreModule) latePassStoreModule = await import("./shared/latePassStore.mjs");
+  return latePassStoreModule;
+}
+
+function translateLatePassError(error) {
+  if (error?.name === "LatePassError") {
+    const code = REWARD_ACTION_HTTPS_CODES.has(error.code) ? error.code : "failed-precondition";
+    return new HttpsError(code, error.message, error.detail || undefined);
+  }
+  return translateRewardActionError(error);
+}
+
+async function latePassFacts() {
+  const [rewards, deadlines] = await Promise.all([classPointRewards(), import("./shared/sectionDeadline.mjs")]);
+  return ({ assignment, classId }) => {
+    const { hasQuiz, hasTest } = rewards.assignmentHasAssessmentSection(assignment);
+    return {
+      assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
+      // A test of any kind is never reopened: a Test Cycle, a secure exam, a quiz or a test section.
+      isAssessment: secureAssignmentMode(assignment) || assignment.secure === true || hasQuiz || hasTest,
+      indicesByRole: Object.fromEntries(["warmup", "classwork", "practice", "dol"]
+        .map((role) => [role, runtimeIncludedQuestionIndicesForSection(assignment, role)])),
+      manuallyClosedRoles: ["classwork", "practice"]
+        .filter((role) => deadlines.manualSectionCloseAt({ assignment, activityRole: role, classId }) !== null),
+    };
+  };
+}
+
+async function readOpenLatePassReview(db) {
+  const [{ readClassIntegrityReviewEvents }, holds] = await Promise.all([
+    Promise.resolve(require("./lib/teamsSyncReviewHolds")),
+    import("./shared/integrityReviewHolds.mjs"),
+  ]);
+  return async ({ classId, studentId, assignmentId }) => holds
+    .openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, holds.INTEGRITY_REVIEW_EVENT_KINDS))
+    .some((review) => review.studentId === studentId && review.assignmentId === assignmentId);
+}
+
+async function runLatePass(request, { check }) {
+  const { studentId } = requireStudent(request);
+  const assignmentId = String(request.data?.assignmentId || "").trim().slice(0, 200);
+  if (!assignmentId) throw new HttpsError("invalid-argument", "Choose an assignment.");
+  const db = getFirestore();
+  const store = await latePassStore();
+  try {
+    return await store.useLatePass(db, {
+      studentId,
+      assignmentId,
+      check,
+      assess: await latePassFacts(),
+      readOpenReview: await readOpenLatePassReview(db),
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+}
+
+/** What a Late Pass would do on one assignment, for the confirm step. Writes nothing. */
+exports.checkLatePassUse = onCall((request) => runLatePass(request, { check: true }));
+
+/** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
+exports.useLatePass = onCall((request) => runLatePass(request, { check: false }));
+
+/** A teacher undoes a Late Pass use: the pass comes back; work done in the window stands. */
+exports.undoLatePassUse = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const store = await latePassStore();
+  try {
+    return await store.undoLatePassUse(getFirestore(), {
+      useId: request.data?.useId,
+      reason: request.data?.reason,
+      teacher,
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+});
+
 /**
  * Everything a teacher needs to understand ONE student's rewards in one class,
  * in one authorized, one-time read (rewardActionStore.mjs

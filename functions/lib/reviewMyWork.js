@@ -45,6 +45,8 @@ const { hydrateGradeData } = require("./gradeDetailStore");
 
 const RESPONSE_INSPECTION_EVIDENCE_COLLECTION = "responseInspectionEvidence";
 const GRADE_OVERRIDE_AUDITS_COLLECTION = "gradeOverrideAudits";
+// latePassStore.mjs REVIEW_MY_WORK_OPENS_COLLECTION (asserted equal in tests/platform/latePassStore.test.mjs).
+const REVIEW_MY_WORK_OPENS_COLLECTION = "reviewMyWorkOpens";
 const CLASS_POINT_REWARD_REDEMPTIONS_COLLECTION = "classPointRewardRedemptions";
 const ASSIGNMENT_GRADE_OVERRIDE_KEY = "__assignment";
 const SECTION_ZERO_SOURCE = "teacher-section-zero";
@@ -627,6 +629,17 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
       .get()).docs.map((snapshot) => snapshot.data() || {})
     : [];
 
+  // The first time the worked solutions are shown, it is recorded: a Late
+  // Pass cannot reopen work whose solutions the student has seen
+  // (docs/plans/2026-12-04-late-pass.md, Q6; latePassStore.mjs). Only the
+  // first open is written (`create`), and a failure never stops the review.
+  try {
+    await gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId)
+      .create({ assignmentId, firstOpenedAtMs: Number(now) });
+  } catch {
+    // Already recorded (the usual case after the first open), or not written: the review goes on.
+  }
+
   return projectReviewMyWork({
     assignment, assignmentId, studentId, classId, gradeData, evidenceByIndex, audits, omitted, excused, withholdWarmup, deps,
   });
@@ -634,6 +647,7 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
 
 module.exports = {
   INTEGRITY_REASON_LABELS,
+  REVIEW_MY_WORK_OPENS_COLLECTION,
   OUTCOME,
   PART_VERDICT,
   SOLUTION_SOURCE,
