@@ -281,13 +281,22 @@ test('the helpers: the marking period rule, a make-up, a finished section', () =
   assert.equal(sectionAtFullCredit({}, []), false);
 });
 
-test('Review My Work records the first open under the name the Late Pass reads', () => {
+test('Review My Work records the first open, and re-checks the cutoff in the same transaction a Late Pass would conflict with', () => {
   const source = executableSource(readFileSync(new URL('../../functions/lib/reviewMyWork.js', import.meta.url), 'utf8'));
   assert.match(source, /const REVIEW_MY_WORK_OPENS_COLLECTION = "reviewMyWorkOpens";/);
   assert.equal(REVIEW_MY_WORK_OPENS_COLLECTION, 'reviewMyWorkOpens');
-  // Written once (create), before the review is returned, and a failure never stops it.
-  assert.match(source, /collection\(REVIEW_MY_WORK_OPENS_COLLECTION\)\.doc\(assignmentId\)\s*\.create\(/);
-  assert.match(source, /try \{\s*await gradeRef\.collection\(REVIEW_MY_WORK_OPENS_COLLECTION\)/);
+  // The transaction: it reads the student's override (what spendLatePass writes) and the open record
+  // (what spendLatePass reads), works the cutoff out again from that read, and creates the record only
+  // while the work is still closed. A Late Pass and an open therefore cannot both commit.
+  const transaction = /stillClosed = await db\.runTransaction\(async \(transaction\) => \{([\s\S]*?)\n {4}\}\);/.exec(source)?.[1] || '';
+  assert.match(transaction, /transaction\.get\(overrideRef\)/);
+  assert.match(transaction, /transaction\.get\(openRef\)/);
+  assert.match(transaction, /const closeNow = deps\.deadlines\.assignmentFinalCloseAt\([\s\S]*privateOverride: overrideNow\?\.exists/);
+  assert.match(transaction, /if \(closeNow === null \|\| !\(Number\(now\) > Number\(closeNow\)\)\) return false;\s*if \(!openNow\.exists\) transaction\.create\(openRef/);
+  // Reopened since the first check: nothing is shown.
+  assert.match(source, /if \(!stillClosed\) \{\s*throw new HttpsError\("failed-precondition"/);
+  // ...and that happens before the solutions are built.
+  assert.ok(source.indexOf('if (!stillClosed)') < source.indexOf('return projectReviewMyWork({'));
 });
 
 test('the callables are wired to the store, the student\'s callable takes the student from the token, and undo needs a teacher', () => {

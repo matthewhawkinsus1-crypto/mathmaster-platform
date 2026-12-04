@@ -632,12 +632,34 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
   // The first time the worked solutions are shown, it is recorded: a Late
   // Pass cannot reopen work whose solutions the student has seen
   // (docs/plans/2026-12-04-late-pass.md, Q6; latePassStore.mjs). Only the
-  // first open is written (`create`), and a failure never stops the review.
-  try {
-    await gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId)
-      .create({ assignmentId, firstOpenedAtMs: Number(now) });
-  } catch {
-    // Already recorded (the usual case after the first open), or not written: the review goes on.
+  // first open is written (`create`).
+  //
+  // In ONE transaction that reads the student's own override, the document a
+  // Late Pass writes (latePassStore.mjs spendLatePass reads this record and
+  // writes that one): a Late Pass and this open cannot both succeed. If a
+  // pass reopened the work since the check above, nothing is shown.
+  const openRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId);
+  const overrideRef = overrideId ? db.collection(deps.overrides.STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(overrideId) : null;
+  let stillClosed = true;
+  // Only a stand-in database with no transactions (an older unit test) skips
+  // the record; any real failure fails the request, and the student retries.
+  if (typeof db.runTransaction === "function") {
+    stillClosed = await db.runTransaction(async (transaction) => {
+      const [overrideNow, openNow] = await Promise.all([
+        overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
+        transaction.get(openRef),
+      ]);
+      const closeNow = deps.deadlines.assignmentFinalCloseAt(
+        assignment, null, studentId, gradeData.profile || null,
+        { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
+      );
+      if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
+      if (!openNow.exists) transaction.create(openRef, { assignmentId, firstOpenedAtMs: Number(now) });
+      return true;
+    });
+  }
+  if (!stillClosed) {
+    throw new HttpsError("failed-precondition", "Your answers and solutions appear here after this assignment closes.");
   }
 
   return projectReviewMyWork({
