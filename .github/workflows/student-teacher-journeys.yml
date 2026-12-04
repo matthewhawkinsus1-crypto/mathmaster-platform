@@ -406,6 +406,40 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/questionEditorSupersession.mjs
 
+  # Failure notices through TEAMS (docs/plans/2026-12-04-teams-failure-notices.md):
+  # the TEAMS Sync extension's Email Parents page steps against fake HTML of
+  # TEAMS's two steps, then Parent Contact → Failure notices at 1440x900 and
+  # 390x844, light and dark, with the callables stood in.
+  teams-family-emails:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: TEAMS Email Parents page steps (fake TEAMS pages)
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teamsEmailPage.mjs
+      - name: Start the screen harness
+        if: ${{ !cancelled() }}
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/notices-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5199/tests/browser/teamsFailureNotices.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/notices-harness.log; exit 1
+      - name: Parent Contact → Failure notices
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: http://127.0.0.1:5199
+        run: node tests/browser/teamsFailureNotices.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teams-family-emails-screenshots
+          path: tests/browser/artifacts/teamsFailureNotices
+          if-no-files-found: ignore
+
   # The throttled and endurance runs, nightly and on demand, each on a runner
   # of its own. In the teacher job they ran past its 40-minute limit every
   # night from at least Oct 13 to Oct 22: the run was cancelled before

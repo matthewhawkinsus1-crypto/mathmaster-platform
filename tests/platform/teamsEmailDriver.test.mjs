@@ -111,3 +111,11 @@ test('signed out: the run stops before claiming', async () => {
   assert.match(result.reason, /signed out/);
   assert.equal(jobsIn(db)[0].state, 'queued');
 });
+
+test('Chrome loses the answer after Send, with the compose page still up: Send is never pressed again; unknown', async () => {
+  const { fake, db, result } = await sendOne({ fakeOptions: { afterSend: 'stays', loseAnswerAfterSend: true } });
+  assert.equal(fake.state.sent.length, 1, 'one press, however the answer was lost');
+  assert.equal(result.counts.unknown, 1);
+  assert.equal(jobsIn(db)[0].state, 'unknown');
+  assert.equal(contactsIn(db).length, 0);
+});

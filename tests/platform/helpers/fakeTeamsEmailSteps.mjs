@@ -18,6 +18,7 @@ export const createFakeTeamsEmail = ({
   ignoreToggles = [], // district IDs whose rows TEAMS will not select
   dropParentName = false, // Submit Email lists one parent fewer
   signedIn = true,
+  loseAnswerAfterSend = false, // Chrome loses the page's answer after the click; the compose page stays
 } = {}) => {
   const state = {
     gradebookSection: '',
@@ -107,6 +108,7 @@ export const createFakeTeamsEmail = ({
         subject: tab.subject, body: tab.body, report: tab.report, copyTeacher: tab.copyTeacher,
       });
       if (afterSend === 'leaves') tab.stage = 'other';
+      if (loseAnswerAfterSend) throw Object.assign(new Error('navigating'), { navigating: true });
       return { pressed: true };
     }
     throw new Error(`fake email tab: ${action}`);

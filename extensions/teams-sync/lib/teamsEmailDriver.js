@@ -178,8 +178,15 @@ export const createTeamsEmailDriver = ({
       }
     },
 
+    // ONE call to the page, never retried: if Chrome loses the answer after
+    // the click (the page navigates), asking again could press Send a second
+    // time on a compose page TEAMS still shows (Codex review, #701). The page
+    // is made ready first; anything but a clear "pressed" throws, and the
+    // runner reports the email `unknown`.
     pressSend: async () => {
-      await until(page, 'pressSend');
+      await until(page, 'readCompose');
+      const result = await page('pressSend', {});
+      if (!result?.pressed) throw new Error('TEAMS did not say Send was pressed. Check TEAMS.');
     },
 
     // TEAMS's answer after Send is not mapped: never "seen". The compose page
