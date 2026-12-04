@@ -45,6 +45,7 @@ import {
   markingPeriodThreeEnds,
   parseArgs,
   planLatePassGrant,
+  skipReason,
   stillPlanned,
 } from './lib/latePassGrant.mjs';
 
@@ -122,13 +123,19 @@ export const runLatePassGrant = async ({
   for (const write of plan.writes) {
     const ref = db.collection('rewardGrants').doc(write.grantId);
     const classRef = db.collection('classes').doc(write.classId);
+    const studentRef = db.collection('grades').doc(write.studentId);
     try {
       // eslint-disable-next-line no-await-in-loop
       const outcome = await db.runTransaction(async (transaction) => {
-        const [snapshot, classSnap] = await Promise.all([transaction.get(ref), transaction.get(classRef)]);
+        const [snapshot, classSnap, studentSnap] = await Promise.all([transaction.get(ref), transaction.get(classRef), transaction.get(studentRef)]);
         const current = snapshot.exists ? snapshot.data() || {} : null;
         const classRecord = classSnap.exists ? classSnap.data() || {} : null;
-        if (!classRecord || text(classRecord.status) === 'archived') return 'changed';
+        // The student as they are now: a class change or a disabled account
+        // since the report (say, while the project id was being typed) stops
+        // the write; the next run plans them again.
+        const student = studentSnap.exists ? studentSnap.data() || {} : null;
+        if (!student || text(student.classId) !== text(write.classId)) return 'changed';
+        if (skipReason({ student, classRecord }) !== null) return 'changed';
         const replanned = stillPlanned({ planned: write, current, studentId: write.studentId, classId: write.classId, classRecord, nowMs: now });
         if (!replanned) return 'changed';
         const stamp = serverTimestamp();

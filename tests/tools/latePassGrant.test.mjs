@@ -228,3 +228,20 @@ test('a pass used between the report and its write is left alone', async () => {
   assert.equal(report.counts.changedSinceReport, 1);
   assert.equal(db.store.get(`rewardGrants/${id}`).classId, 'c1');
 });
+
+test('a student who moves class or is disabled while the owner confirms gets nothing written in the old class', async () => {
+  for (const change of [{ classId: 'c2' }, { classId: 'c1', status: 'disabled' }, null]) {
+    const db = fakeDb(seed());
+    const report = await runLatePassGrant({
+      serverTimestamp: () => 'now', db, FieldPath: { documentId: () => '' }, execute: true, campaign: CAMPAIGN, count: 1, expiresAt: EXPIRES, now: NOW,
+      confirm: async () => {
+        if (change) db.store.set('grades/s1', change); else db.store.delete('grades/s1');
+        return true;
+      },
+    });
+    const id = latePassProgramGrantId({ campaign: CAMPAIGN, studentId: 's1', slot: 1 });
+    assert.equal(db.store.has(`rewardGrants/${id}`), false, JSON.stringify(change));
+    assert.equal(report.counts.changedSinceReport, 1);
+    assert.equal(report.counts.written, 1); // s2 is unchanged and still gets theirs
+  }
+});
