@@ -81,9 +81,10 @@ export const requestMyTeamsGrades = (studentId, { service = defaultService, agai
 };
 
 /** The server's answer to "what if I earned these": the same shape, or null. */
-export const requestMyTeamsWhatIf = ({ classId, scores }, { service = defaultService } = {}) => Promise.resolve()
+export const requestMyTeamsWhatIf = ({ classId, scores, moves, sandbox }, { service = defaultService } = {}) => Promise.resolve()
   .then(service)
-  .then((module) => module.loadMyTeamsWhatIf({ classId, scores }))
+  // (A score for a piece of work, and the sandbox, go only when asked for.)
+  .then((module) => module.loadMyTeamsWhatIf({ classId, scores, ...(moves ? { moves } : null), ...(sandbox === true ? { sandbox: true } : null) }))
   .then(normalizeMyTeamsGrades);
 
 /*

@@ -14,6 +14,10 @@
  *                         projected average, no what-if, missing work listed
  *   &teamsGrades=none     nothing to show, with the server's sentence for why
  *   &teamsGrades=error    the call fails
+ *   &teamsGrades=steps    a student with next steps, answered by the server's
+ *                         own rules (tests/platform/fixtures/myTeamsSteps.mjs):
+ *                         one make-up that raises two grades, a Practice that
+ *                         opens a Recovery, and every what-if worked out for real
  *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
  *   (absent)              no answer at all: the screens draw nothing
  *
@@ -32,6 +36,8 @@ import {
   buildRequestedTeamsItem,
 } from '../../platform/fixtures/myTeamsGrades.mjs';
 
+import { buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
+
 import { harnessStore } from './fakeFirestore.js';
 import { TEAMS_SLOPE_LESSON_ID, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
 
@@ -48,6 +54,11 @@ const school = () => {
     className: harnessStore.get(`classes/${classId}`)?.name || 'Algebra II — Period 3',
     work: { slopeLesson: TEAMS_SLOPE_LESSON_ID, unit3Test: TEAMS_UNIT3_LESSON_ID, equationsLesson: 'a-lastweek', zerosLesson: 'a-today', unit4Test: 'a-today', notebookMakeup: 'a-yesterday' },
   };
+};
+// The steps fixture's lessons, as lessons of the harness's school to open.
+const stepsSchool = () => {
+  const { now, classId, className } = school();
+  return { now, classId, className, work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' } };
 };
 const record = (call) => {
   if (typeof window === 'undefined') return;
@@ -66,6 +77,7 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'empty') return answer(buildEmptyTeamsClassFixture(school()));
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
+  if (asked === 'steps') return answer(buildMyTeamsStepsFixture(stepsSchool()));
   return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
 };
 
@@ -103,8 +115,9 @@ export const requestMyTeamsSend = ({ classId, key }) => {
   return answer({ item: next });
 };
 
-export const loadMyTeamsWhatIf = ({ classId, scores }) => {
-  record({ kind: 'whatIf', classId, scores });
+export const loadMyTeamsWhatIf = ({ classId, scores, moves, sandbox }) => {
+  record({ kind: 'whatIf', classId, scores, ...(moves ? { moves } : null), ...(sandbox ? { sandbox } : null) });
   if (!mode()) return answer(null);
+  if (mode() === 'steps') return answer(buildMyTeamsStepsWhatIfFixture({ ...stepsSchool(), whatIf: { scores, moves, sandbox } }));
   return answer(buildMyTeamsWhatIfFixture({ ...school(), reopenWindow: reopenWindow(), average: Object.keys(scores || {}).length > 1 ? 74 : 70 }));
 };

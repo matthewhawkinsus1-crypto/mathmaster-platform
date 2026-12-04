@@ -38,7 +38,16 @@ export const loadMyTeamsGrades = () => call({});
  * `scores` is { [item key]: number }. The server limits each to what is still
  * possible and answers in the same shape, with that class's `whatIf`.
  */
-export const loadMyTeamsWhatIf = ({ classId, scores }) => call({ whatIf: { classId, scores } });
+export const loadMyTeamsWhatIf = ({ classId, scores, moves, sandbox }) => call({
+  whatIf: {
+    classId,
+    scores: scores || {},
+    // A score (0 to 100) for a piece of work: the server gives it to every
+    // grade that work raises. `sandbox`: any score on any grade, as pretend.
+    ...(moves && Object.keys(moves).length ? { moves } : null),
+    ...(sandbox === true ? { sandbox: true } : null),
+  },
+});
 
 /**
  * "Lock it in": asks for one grade to go first in the teacher's next TEAMS
