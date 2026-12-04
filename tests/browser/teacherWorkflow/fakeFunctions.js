@@ -66,6 +66,11 @@ import {
   teamsRouteState,
   normalizeTeamsSendOnceRequest,
   teamsMakeupState,
+  TeamsMakeupRuleError,
+  applyTeamsMakeupRuleRequest,
+  normalizeTeamsMakeupRuleRequest,
+  teamsMakeupLinkState,
+  teamsMakeupRuleState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
   ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION,
@@ -142,7 +147,7 @@ const teamsSyncHarnessInput = (fn) => {
   try {
     return fn();
   } catch (error) {
-    if (error instanceof TeamsSyncInputError) throw rejection('invalid-argument', error.message);
+    if (error instanceof TeamsSyncInputError || error instanceof TeamsMakeupRuleError) throw rejection('invalid-argument', error.message);
     throw error;
   }
 };
@@ -941,6 +946,23 @@ const handlers = {
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, makeups });
     return { classId: cls, makeups: teamsMakeupState(makeups) };
   },
+  // A make-up rule (link only, or raise the grade to a cap), as the callable saves it.
+  setTeamsSyncMakeupRule: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    if (!(state.sections || []).length) throw rejection('failed-precondition', 'Link this class to its TEAMS section first.');
+    const asked = teamsSyncHarnessInput(() => normalizeTeamsMakeupRuleRequest({ columns: data.columns, rule: data.rule }, { sections: state.sections }));
+    const titles = {};
+    (asked.rule ? asked.rule.options : []).forEach((option) => {
+      const assignment = harnessStore.get(`assignments/${option.assignmentId}`);
+      if (!assignment || !(assignment.assignedClassIds || []).includes(cls)) throw rejection('failed-precondition', 'That MathMaster assignment is not assigned to this class. Assign it first.');
+      titles[option.assignmentId] = String(assignment.title || '');
+    });
+    const next = teamsSyncHarnessInput(() => applyTeamsMakeupRuleRequest(state, asked, { classId: cls, titles, by: 'teacher', at: new Date().toISOString() }));
+    const saved = { ...state, makeupRules: next.makeupRules, makeups: next.makeups };
+    harnessStore.set(`teamsSyncClasses/${cls}`, saved);
+    return { classId: cls, makeups: teamsMakeupLinkState(saved), makeupRules: teamsMakeupRuleState(saved) };
+  },
   setTeamsSyncRoute: (data = {}) => {
     const cls = requireClassTeacher(data.classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
@@ -957,7 +979,8 @@ const handlers = {
       classId: cls,
       selection: teamsSelectionState(state.selection),
       sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
-      makeups: teamsMakeupState(state.makeups),
+      makeups: teamsMakeupLinkState(state),
+      makeupRules: teamsMakeupRuleState(state),
       routes: teamsRouteState(state.routes),
       sections: (state.sections || []).map(({ sectionRef }) => {
         const stored = state.mirror?.[sectionRef] || null;

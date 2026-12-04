@@ -308,7 +308,11 @@ test('what-if ranges follow MathMaster\'s own rules', () => {
   assert.deepEqual(itemOf(answer, 'Notebook check').whatIf, { min: 0, max: 100 }, 'a teacher\'s own missing assignment is the teacher\'s to grade');
   // A Warm-Up Recovery records at most 85, and never lowers the 50.
   assert.deepEqual(itemOf(answer, 'Lesson 1 - Warm-Up').whatIf, { min: 50, max: 85 });
-  assert.deepEqual(itemOf(answer, 'Quiz 1').whatIf, { min: 60, max: 100 }, 'the teacher\'s chosen make-up');
+  // The teacher's chosen make-up, saved as a link: it changes no grade, so no
+  // raise is promised (it promised "up to 100" before make-up rules; a rule
+  // set to raise gives "up to its cap", tests/platform/teamsMakeupRules.test.mjs).
+  assert.equal(itemOf(answer, 'Quiz 1').whatIf, null);
+  assert.equal(itemOf(answer, 'Quiz 1').makeup.assignmentId, 'm1', 'the link is still shown');
   assert.equal(itemOf(answer, 'Unit Test').whatIf, null, 'a grade with no make-up cannot change');
   assert.equal(itemOf(answer, 'Lesson 1 - DOL').whatIf, null);
   assert.equal(itemOf(answer, 'Field day').whatIf, null);

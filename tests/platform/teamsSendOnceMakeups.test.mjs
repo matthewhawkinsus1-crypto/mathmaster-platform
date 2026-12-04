@@ -188,7 +188,8 @@ test('Grade Export lists each TEAMS assignment once across the class\'s sections
     makeups: { '15001/05|A1': { assignmentId: 'm1', title: 'Make-Up' }, '15001/55|B1': { assignmentId: 'm1', title: 'Make-Up' }, '15001/05|A2': { assignmentId: 'm2', title: 'X' } },
   });
   assert.deepEqual(rows.map((row) => [row.name, row.mathmaster, row.columns.length, row.current]), [
-    ['District M3 T1 Assessment', false, 2, { assignmentId: 'm1', title: 'Make-Up' }],
+    // (With make-up rules, 2026-12-03: an older entry is a link, at the default cap.)
+    ['District M3 T1 Assessment', false, 2, { assignmentId: 'm1', title: 'Make-Up', section: '', effect: 'link', cap: 70 }],
     ['1. Warm-up: Systems', true, 2, 'mixed'],
   ]);
   assert.deepEqual(rows[0].columns, [{ sectionRef: '15001/05', columnId: 'A1' }, { sectionRef: '15001/55', columnId: 'B1' }]);

@@ -43,13 +43,23 @@ export const describeMirrorCell = (cell, { chosen = true } = {}) => {
             : status === 'excused' ? 'excused'
               : status === 'blocked' ? 'blocked' : 'waiting';
   const why = text(cell?.[DETAIL]) || STATUS_WORDS[status] || status;
+  // A grade a make-up rule raised says so, and what it was, whatever its state.
+  const rule = MAKEUP_RULE_NOTE.exec(text(cell?.[DETAIL]))?.[0] || '';
   return {
     sis: text(cell?.[SIS]), studentId: text(cell?.[STUDENT]), teams, after, desired: desired ?? null, status, mark,
     words: sends
-      ? `TEAMS has ${teams || 'no grade'}; a sync sends ${after || 'a blank'}.`
+      ? `TEAMS has ${teams || 'no grade'}; a sync sends ${after || 'a blank'}.${rule ? ` ${rule}.` : ''}`
       : `TEAMS has ${teams || 'no grade'}. ${why}.`,
   };
 };
+
+// The server's words for a make-up rule's raise (teamsSyncEngine.mjs).
+const MAKEUP_RULE_NOTE = /Raised by make-up rule[^.]*/;
+const raisedByRule = (cell) => MAKEUP_RULE_NOTE.test(text(cell?.[DETAIL]));
+// A make-up rule's raises for a TEAMS assignment the teacher made by hand are
+// stored as a line of their own (teamsMakeupRules.mjs teamsMakeupRaiseKey).
+// They are not a lesson to check: the rule sends them.
+const isMakeupRaiseKey = (targetKey) => text(targetKey).includes('__makeup:');
 
 const cellCounts = (cells = []) => cells.reduce((counts, cell) => ({ ...counts, [cell[STATUS]]: (counts[cell[STATUS]] || 0) + 1 }), {});
 
@@ -150,7 +160,7 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, routes =
   const chosenKeys = selection?.mode === 'chosen' ? new Set(selection.targetKeys || []) : null;
   const routeOf = (targetKey) => teamsRouteOf(routes, targetKey);
   // A lesson that is not sent is never among the chosen: a sync skips it.
-  const chosen = (targetKey) => routeOf(targetKey) !== 'none' && (!chosenKeys || chosenKeys.has(targetKey));
+  const chosen = (targetKey) => routeOf(targetKey) !== 'none' && (!chosenKeys || chosenKeys.has(targetKey) || isMakeupRaiseKey(targetKey));
   const read = (sections || []).filter((section) => section.mirror);
   const byTarget = new Map();
   read.forEach((section) => section.mirror.lessons.forEach((lesson) => {
@@ -169,11 +179,20 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, routes =
     const entries = byTarget.get(targetKey) || [];
     const target = targetOf.get(targetKey) || null;
     // What MathMaster would send now, against what it would send then.
-    const seen = new Map(entries.flatMap((entry) => (entry.cells || []).filter((cell) => cell[MATHMASTER] !== null).map((cell) => [text(cell[SIS]), cell[MATHMASTER]])));
+    const seenCells = entries.flatMap((entry) => (entry.cells || []).filter((cell) => cell[MATHMASTER] !== null));
+    const seen = new Map(seenCells.map((cell) => [text(cell[SIS]), cell[MATHMASTER]]));
+    // The grades built here are before any make-up rule; the server applies
+    // the rules when it stores them. A grade a rule raised has changed only
+    // when the student's own grade is now above what the rule gave.
+    const raised = new Set(seenCells.filter(raisedByRule).map((cell) => text(cell[SIS])));
+    const same = (row) => {
+      const sis = text(row.sisStudentId);
+      return seen.get(sis) === row.grade || (raised.has(sis) && seen.get(sis) >= row.grade);
+    };
     const unroutable = unroutedOf(targetKey);
     const route = routeOf(targetKey);
     const changedSince = target && entries.length && !notSent(targetKey)
-      ? (target.rows || []).filter((row) => !unroutable.has(text(row.sisStudentId)) && seen.get(text(row.sisStudentId)) !== row.grade).length
+      ? (target.rows || []).filter((row) => !unroutable.has(text(row.sisStudentId)) && !same(row)).length
       : 0;
     const inTeams = entries.filter((entry) => entry.columnId).length;
     const described = notSent(targetKey)

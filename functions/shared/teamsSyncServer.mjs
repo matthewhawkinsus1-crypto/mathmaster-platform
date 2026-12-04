@@ -40,6 +40,12 @@ import { buildTeamsGradebookCopies } from './teamsGradebookCopy.mjs';
 export { parseTeamsMirror, serializeTeamsMirror } from './teamsSyncMirror.mjs';
 export { parseTeamsGradebookCopy, serializeTeamsGradebookCopy } from './teamsGradebookCopy.mjs';
 export { INTEGRITY_REVIEW_EVENT_KINDS, applyIntegrityReviewHolds, openIntegrityReviews } from './integrityReviewHolds.mjs';
+// Make-up rules (teamsMakeupRules.mjs): what the callables reach through this module.
+export {
+  TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECTS, TEAMS_MAKEUP_RULE_LIMITS, TeamsMakeupRuleError,
+  applyTeamsMakeupRuleRequest, applyTeamsMakeupRules, effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey,
+  normalizeTeamsMakeupRuleRequest, teamsMakeupCopySections, teamsMakeupLinkState, teamsMakeupRuleState,
+} from './teamsMakeupRules.mjs';
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
 } from './studentDistrictId.mjs';
@@ -844,9 +850,13 @@ export const teamsSyncStep = ({
   // A lesson the teacher removed from TEAMS carries its removal (see above).
   // How each lesson goes (applyTeamsRoutes): one that is not sent is planned
   // nowhere below, so it has no ops, no mirror entry and no count.
-  const routed = applyTeamsRoutes(targets.map((target) => {
+  // A make-up rule's raises on a hand-made TEAMS assignment (`raiseOnly`,
+  // teamsMakeupRules.mjs) belong to that assignment's own section and to no
+  // lesson: no route, no removal, and nothing if the section is not linked.
+  const routed = applyTeamsRoutes(targets.flatMap((target) => {
+    if (target.raiseOnly) return linked.includes(text(target.raiseOnly.sectionRef)) ? [{ ...target, teamsSectionRefs: [text(target.raiseOnly.sectionRef)] }] : [];
     const removal = removalFor(classState.removals, target.key);
-    return { ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) };
+    return [{ ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) }];
   }), classState.routes);
   const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });
   if (!dryRun) state = reconcileTeamsLedger({ units: first.units, plans: first.plans, ledger: state, gradebooks, at: atIso });
@@ -858,12 +868,16 @@ export const teamsSyncStep = ({
   const mirror = linked.every((ref) => gradebooks.has(ref)) ? buildTeamsMirror({ plans: own.plans, units: own.units, gradebooks, sectionRefs: linked, at: atIso }) : null;
   // The whole TEAMS gradebook of every section read (teamsGradebookCopy.mjs):
   // each section on its own, so one read section is never held for another.
-  const copies = buildTeamsGradebookCopies({ gradebooks, plans: own.plans, at: atIso });
+  // (A hand-made assignment a make-up rule raises stays the teacher's own there.)
+  const copies = buildTeamsGradebookCopies({ gradebooks, plans: own.plans.filter((plan) => !plan.raiseOnly), at: atIso });
   // A one-time send (Grade Export's "Send this one now") outranks the saved
   // choice until that lesson has nothing left to send.
   const once = activeTeamsSendOnce(classState.sendOnce, now);
   const chosen = once ? new Set([once.targetKey]) : chosenTeamsTargets(classState.selection);
-  const isChosen = (plan) => !chosen || chosen.has(plan.targetKey || plan.key);
+  // A make-up rule's raises are the teacher's own explicit rule, not a lesson
+  // to check: they go with "only the lessons I check" too. A one-time send
+  // still sends only its lesson.
+  const isChosen = (plan) => !chosen || chosen.has(plan.targetKey || plan.key) || (!once && plan.raiseOnly === true);
   const teamsColumns = gradebooks.size ? teamsColumnsFromGradebooks(gradebooks, classState.teamsColumns, atIso) : (classState.teamsColumns || null);
 
   const everything = plans.flatMap((plan) => plan.ops.map((op) => ({ op, plan })));

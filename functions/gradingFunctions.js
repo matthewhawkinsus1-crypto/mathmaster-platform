@@ -3901,6 +3901,15 @@ exports.setTeamsSyncSections = onCall(async (request) => {
  * teacher's support log each time, so both ways of publishing see them and
  * nothing is copied that could drift. If they cannot be read, nothing is
  * published: the class keeps the targets it had.
+ *
+ * MAKE-UP RULES (owner 2026-12-03, functions/shared/teamsMakeupRules.mjs):
+ * here, and only here, a rule the teacher set to "Raise the grade" changes
+ * what is stored to send. A lesson's row takes the higher of its grade and
+ * the make-up score held to the cap. A TEAMS assignment the teacher made by
+ * hand gets a row only for a student whose TEAMS grade is a number below
+ * that; its original is read from the stored gradebook copy, and the copies
+ * are read only when the class has such a rule. A class with no raise rule
+ * stores exactly what it stored before.
  */
 async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy }) {
   const classRef = db.collection("teamsSyncClasses").doc(classId);
@@ -3927,11 +3936,28 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
 
   const { readClassIntegrityReviewEvents } = require("./lib/teamsSyncReviewHolds");
   const reviews = module.openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, module.INTEGRITY_REVIEW_EVENT_KINDS));
-  const targets = module.applyIntegrityReviewHolds({ classId, targets: normalized, reviews });
+  const held = module.applyIntegrityReviewHolds({ classId, targets: normalized, reviews });
 
   // Replace this class's published set: a lesson section no longer published
   // stops being synced (its ledger stays, so TEAMS values stay recognised).
   const existing = await db.collection("teamsSyncTargets").where("classId", "==", classId).get();
+
+  const copySections = module.teamsMakeupCopySections(classState);
+  const copySnapshots = copySections.length
+    ? await db.getAll(...copySections.map((sectionRef) => teamsGradebookCopyDoc(classRef, classId, sectionRef)))
+    : [];
+  const makeup = module.applyTeamsMakeupRules({
+    classId,
+    classState,
+    targets: held,
+    copies: Object.fromEntries(copySections.map((sectionRef, index) => [
+      sectionRef, copySnapshots[index]?.exists ? module.parseTeamsGradebookCopy(copySnapshots[index].data()?.copy) : null,
+    ])),
+    roster,
+    previous: existing.docs.map((entry) => entry.data()?.target).filter(Boolean),
+    maxTargets: Math.max(1, Math.floor(module.TEAMS_SYNC_LIMITS.targetSectionPairs / Math.max(1, (classState.sections || []).length))),
+  });
+  const targets = makeup.targets;
   const stored = new Map(existing.docs.map((entry) => [entry.id, JSON.stringify(entry.data()?.target ?? null)]));
   const keep = new Set(targets.map((target) => teamsSyncDocId(classId, target.key)));
   const changed = targets.filter((target) => stored.get(teamsSyncDocId(classId, target.key)) !== JSON.stringify(teamsSyncPlain(target)));
@@ -3958,7 +3984,13 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     // eslint-disable-next-line no-await-in-loop
     await batch.commit();
   }
-  return { classId, published: targets.length, changed: changed.length, removed: removed.length, droppedRows, reviewHolds: reviews.length };
+  return {
+    classId, published: targets.length, changed: changed.length, removed: removed.length, droppedRows, reviewHolds: reviews.length,
+    // What the class's make-up rules did: grades raised on lessons, raises
+    // waiting on a review, raises for hand-made TEAMS assignments, and the
+    // rules that could not be applied (ids and a reason only).
+    makeupRules: { raised: makeup.raised, waiting: makeup.waiting, handMade: makeup.handMade, skipped: makeup.skipped.slice(0, 50) },
+  };
 }
 
 exports.publishTeamsSyncTargets = onCall(async (request) => {
@@ -3993,7 +4025,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   });
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,
-    published: result.published.map((entry) => ({ classId: entry.classId, targets: entry.published, changed: entry.changed, droppedRows: entry.droppedRows, reviewHolds: entry.reviewHolds })),
+    published: result.published.map((entry) => ({ classId: entry.classId, targets: entry.published, changed: entry.changed, droppedRows: entry.droppedRows, reviewHolds: entry.reviewHolds, makeupRules: entry.makeupRules })),
     skipped: result.skipped,
     failed: result.failed,
   });
@@ -4054,7 +4086,10 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
     sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
-    makeups: module.teamsMakeupState(classState.makeups),
+    // Every make-up as a link (the older shape), and as its rule: link only,
+    // or raise the grade to a cap (setTeamsSyncMakeupRule).
+    makeups: module.teamsMakeupLinkState(classState),
+    makeupRules: module.teamsMakeupRuleState(classState),
     // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
     routes: module.teamsRouteState(classState.routes),
     sections: sections.map((entry, index) => {
@@ -4121,38 +4156,62 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
 });
 
 /*
- * The make-up for a TEAMS grade (teamsSyncServer.mjs normalizeTeamsMakeupRequest):
- * which MathMaster assignment makes up one TEAMS assignment, in one or more of
- * the class's linked sections. The assignment must be this class's.
+ * A MAKE-UP RULE ON A TEAMS ASSIGNMENT (functions/shared/teamsMakeupRules.mjs):
+ * which MathMaster work makes it up, in one or more of the class's linked
+ * sections, and what that does: a link only, or raise the grade to a cap.
+ * For the teacher of the class. Every make-up must be an assignment of this
+ * class. `rule: null` clears it. The next publish applies it
+ * (writeTeamsSyncTargets); nothing is sent from here.
  */
-exports.setTeamsSyncMakeup = onCall(async (request) => {
+async function saveTeamsSyncMakeupRule(request, ruleInput) {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
-  const makeups = await db.runTransaction(async (transaction) => {
+  const input = (fn) => {
+    try {
+      return fn();
+    } catch (error) {
+      if (error instanceof module.TeamsMakeupRuleError) throw new HttpsError("invalid-argument", error.message);
+      throw error;
+    }
+  };
+  const saved = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-    const asked = teamsSyncInput(module, () => module.normalizeTeamsMakeupRequest(request.data || {}, { sections: existing.sections }));
-    let title = "";
-    if (asked.assignmentId) {
-      const assignment = (await transaction.get(db.collection("assignments").doc(asked.assignmentId))).data();
+    const asked = input(() => module.normalizeTeamsMakeupRuleRequest({ columns: request.data?.columns, rule: ruleInput }, { sections: existing.sections }));
+    const titles = {};
+    for (const option of asked.rule ? asked.rule.options : []) {
+      // eslint-disable-next-line no-await-in-loop
+      const assignment = (await transaction.get(db.collection("assignments").doc(option.assignmentId))).data();
       const classIds = Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds.map((value) => String(value || "").trim()) : [];
       if (!assignment || !classIds.includes(authority.classId)) {
         throw new HttpsError("failed-precondition", "That MathMaster assignment is not assigned to this class. Assign it first.");
       }
-      title = String(assignment.title || "");
+      titles[option.assignmentId] = String(assignment.title || "");
     }
-    const next = teamsSyncInput(module, () => module.applyTeamsMakeupRequest(existing.makeups, asked, {
-      title, by: authority.email, at: new Date().toISOString(),
+    const next = input(() => module.applyTeamsMakeupRuleRequest(existing, asked, {
+      classId: authority.classId, titles, by: authority.email, at: new Date().toISOString(),
     }));
     transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
-    transaction.update(ref, { makeups: teamsSyncPlain(next) });
-    return next;
+    // Both maps are replaced whole, so a cleared make-up is gone, not merged back.
+    transaction.update(ref, { makeupRules: teamsSyncPlain(next.makeupRules), makeups: teamsSyncPlain(next.makeups) });
+    return { state: { ...existing, makeupRules: next.makeupRules, makeups: next.makeups }, effect: asked.rule ? asked.rule.effect : "cleared" };
   });
-  logger.info("TEAMS sync make-up", { classId: authority.classId, by: authority.email, columns: (request.data?.columns || []).length });
-  return { classId: authority.classId, makeups: module.teamsMakeupState(makeups) };
+  logger.info("TEAMS sync make-up rule", { classId: authority.classId, by: authority.email, columns: (request.data?.columns || []).length, effect: saved.effect });
+  return { classId: authority.classId, makeups: module.teamsMakeupLinkState(saved.state), makeupRules: module.teamsMakeupRuleState(saved.state) };
+}
+
+exports.setTeamsSyncMakeupRule = onCall(async (request) => saveTeamsSyncMakeupRule(request, request.data?.rule));
+
+/*
+ * The older call (Grade Export before make-up rules): one assignment as a
+ * link, which changes no grade. `assignmentId: null` clears the make-up.
+ */
+exports.setTeamsSyncMakeup = onCall(async (request) => {
+  const assignmentId = request.data?.assignmentId;
+  return saveTeamsSyncMakeupRule(request, assignmentId === null ? null : { options: [{ assignmentId, section: "" }], effect: "link" });
 });
 
 /*

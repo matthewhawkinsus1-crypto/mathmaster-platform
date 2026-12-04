@@ -30,6 +30,9 @@
 
 import { teamsDay } from './teamsSyncEngine.mjs';
 import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
+import {
+  effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
+} from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 
 const text = (value) => String(value ?? '').trim();
@@ -184,9 +187,17 @@ export const planMyTeamsGrades = ({
   // A lesson the teacher does not send to TEAMS (its route is "Not sent") is
   // not a MathMaster lesson here: it is never "turned in, not in TEAMS", never
   // asked for, and an assignment it had in TEAMS is shown as TEAMS has it.
-  const targetOf = new Map((targets || [])
-    .filter((target) => text(target?.key).startsWith(`${classId}__`) && teamsRouteOf(classState?.routes, target.key) !== TEAMS_ROUTE_POSTS.NONE)
+  // (A make-up rule's raises for a hand-made TEAMS assignment are stored as a
+  // target too, teamsMakeupRules.mjs: that is no lesson either.)
+  const published = (targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`) && !isTeamsMakeupRaiseKey(classId, target.key));
+  const targetOf = new Map(published
+    .filter((target) => teamsRouteOf(classState?.routes, target.key) !== TEAMS_ROUTE_POSTS.NONE)
     .map((target) => [text(target.key), target]));
+  // MAKE-UP RULES (teamsMakeupRules.mjs, the module the sync's publish uses).
+  // A make-up's score is read from every published lesson, sent to TEAMS or not.
+  const makeupRules = effectiveTeamsMakeupRules(classState);
+  const everyTarget = new Map(published.map((target) => [text(target.key), target]));
+  const makeupScoreFor = (rule) => teamsMakeupOptionScore({ classId, rule, targetOf: everyTarget, studentId });
   // Which lesson a TEAMS assignment belongs to: as the copy recorded it, else
   // what the class's sync state says of this section since.
   const lessonOfColumn = new Map();
@@ -208,7 +219,6 @@ export const planMyTeamsGrades = ({
   // A teacher's own assignment nobody has a grade for is not graded yet.
   const gradedForSomeone = (columnId) => (copy.students || []).some((entry) => isNumber(entry?.grades?.[columnId]));
 
-  const makeups = classState?.makeups && typeof classState.makeups === 'object' ? classState.makeups : {};
   const removed = classState?.removals && typeof classState.removals === 'object' ? classState.removals : {};
   const chosen = chosenTeamsTargets(classState?.selection);
   const reviewed = Boolean(classState?.matchesReviewedAt);
@@ -270,18 +280,40 @@ export const planMyTeamsGrades = ({
     }
     if (status === MY_TEAMS_STATUS.MISSING && weighable) inBasis = 0;
 
+    // A RAISE RULE on this TEAMS assignment. On a lesson's assignment the
+    // published grade already holds the raise once the make-up is final. On
+    // an assignment the teacher made by hand the sync raises TEAMS's own
+    // number, so the estimate does the same sum here.
+    const picked = column ? makeupRules[teamsMakeupKey(sectionRef, column.id)] || null : null;
+    const decided = state?.kind === LESSON.FINAL && state.verdict === true;
+    let raiseRule = null;
+    let raisable = false;
+    if (column && target) {
+      raiseRule = teamsLessonRaiseRule({ classId, classState, targetKey, rules: makeupRules })?.rule || null;
+      // The rule raises the lesson's own final grade; with none, it does nothing.
+      raisable = Boolean(raiseRule) && state?.kind === LESSON.FINAL && !decided;
+    } else if (column && !targetKey) {
+      raiseRule = teamsHandMadeRaiseRule({ classState, sectionRef, column, rules: makeupRules })?.rule || null;
+      raisable = Boolean(raiseRule) && isNumber(value);
+    }
+    const makeupScore = raisable ? makeupScoreFor(raiseRule) : null;
+    if (raisable && !target && makeupScore.final && inBasis !== null) {
+      inBasis = raisedTeamsGrade({ original: value, score: makeupScore.score, cap: raiseRule.cap });
+    }
+    // What the make-up can still earn: up to the cap, until its score is final.
+    const makeupCap = raisable && !makeupScore.final ? raiseRule.cap : null;
+
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
     const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
 
     // The make-up: the teacher's choice for this TEAMS assignment, else the
     // lesson's own (a Warm-Up or DOL Recovery, a Test's retest).
     // A grade the teacher decided is not one a make-up can raise.
-    const decided = state?.kind === LESSON.FINAL && state.verdict === true;
     let makeup = null;
     if (low && !decided) {
-      const picked = column ? makeups[teamsMakeupKey(sectionRef, column.id)] : null;
-      if (picked && text(picked.assignmentId)) {
-        makeup = { assignmentId: text(picked.assignmentId), section: null, kind: 'assignment', label: text(picked.title) || 'Make-up assignment' };
+      const option = picked ? picked.options[0] : null;
+      if (option) {
+        makeup = { assignmentId: option.assignmentId, section: option.section || null, kind: 'assignment', label: option.title || 'Make-up assignment' };
       } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
         makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
         capAssignmentIds.add(lesson.assignmentId);
@@ -292,7 +324,7 @@ export const planMyTeamsGrades = ({
     }
 
     return {
-      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, decided, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, decided, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
       // MathMaster's when a lesson stands behind it; else the teacher's own.
       source: target ? 'mathmaster' : 'teams',
@@ -338,7 +370,9 @@ export const planMyTeamsGrades = ({
 
     const capOf = (item) => {
       if (!item.makeup) return null;
-      if (item.makeup.kind === 'assignment') return 100;
+      // The teacher's chosen make-up: what its rule can still raise the grade
+      // to. A link only, or a make-up already final, raises nothing more.
+      if (item.makeup.kind === 'assignment') return item.makeupCap;
       const assignment = caps?.[item.makeup.assignmentId] || null;
       const cap = item.makeup.kind === 'retest' ? assignment?.retest : assignment?.recovery?.[item.makeup.section];
       return isNumber(cap) ? cap : null;
@@ -347,12 +381,13 @@ export const planMyTeamsGrades = ({
     const items = drafts.map((item) => {
       // A Recovery or retest the assignment's own rules do not offer is not named.
       const cap = capOf(item);
-      const makeup = item.makeup && cap !== null ? item.makeup : null;
+      // (The teacher's chosen make-up is always named: it is at least a link.)
+      const makeup = item.makeup && (cap !== null || item.makeup.kind === 'assignment') ? item.makeup : null;
 
       // WHAT-IF: what can still be earned, by MathMaster's own rules.
       let whatIf = null;
       if (agrees && item.weighable) {
-        const ceiling = makeup ? (cap / 100) * item.max : null;
+        const ceiling = makeup && cap !== null ? (cap / 100) * item.max : null;
         if (item.status === MY_TEAMS_STATUS.NOT_DUE_YET) whatIf = { min: 0, max: item.max };
         else if (item.status === MY_TEAMS_STATUS.MISSING) {
           // A closed MathMaster lesson earns nothing more except through its

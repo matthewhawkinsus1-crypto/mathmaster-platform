@@ -333,3 +333,39 @@ Answered in the session on 2026-12-03. All thirteen are the recommendations abov
 - **Taken as recommended,** with no objection when they were presented: 1, 5, 7, 8, 9, 10, 11 and 12.
 
 Phase 1a includes the one check on live TEAMS (#Count 0 on an assignment that was counted), run with the teacher present.
+
+## Phase 1b as built (2026-12-03)
+
+Rules with one option that raise to a cap, on a lesson's TEAMS assignment and
+on one the teacher made by hand.
+
+- **The arithmetic** is in `functions/shared/teamsMakeupRules.mjs`. The publish
+  (`writeTeamsSyncTargets`) and the student's card both call it.
+- **A lesson's TEAMS assignment:** the stored row takes the new grade and says
+  what it was (`makeup.from`). The sync treats it like any grade.
+- **A hand-made TEAMS assignment:** the raises are stored as a target of their
+  own (`raiseOnly`, key `<classId>__makeup:...`). The sync imports those rows
+  with "Overwrite" and does nothing else to the assignment. It reads TEAMS
+  again first, and leaves a blank, a code or a higher grade alone. The
+  assignment must be out of 100.
+- **Stored:** `makeupRules` as in section 6, with each option's `title`. An
+  old `makeups` entry is read as a link and is not rewritten. Clearing a
+  make-up removes the rule and the old link.
+- **Callables:** `setTeamsSyncMakeupRule`; `setTeamsSyncMakeup` calls the same
+  code and can only save a link.
+- **The teacher's screen:** each make-up in Grade Export's list is "Link only"
+  or "Raise the grade", with the highest grade it can give. A new make-up
+  starts as "Link only".
+- **A class with two TEAMS sections:** a lesson is raised only when its TEAMS
+  assignment in every linked section has the same rule. Published grades are
+  not split by section, so anything else would raise a section the teacher
+  gave no rule.
+- **A student with no grade at all on the original** (nothing turned in) gets
+  no grade from the make-up. The rule raises a grade that exists.
+- **Removing a rule, or changing it to a link,** puts a lesson's grade back to
+  the original at the next sync, where the sync wrote it. A hand-made
+  assignment's raised grade stays.
+- **Not built (phase 3):** several options, "any N", "all", and holding a
+  make-up that is itself under review. Until then a make-up under review
+  counts once it is final.
+
