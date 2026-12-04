@@ -168,6 +168,15 @@ const AFTER_THE_DESIGN = Object.freeze({
     practice: { questions: 14, withStoredKey: 11, serverGradable: 9, familySlots: 5, deviceOnly: 0, withHints: 14 },
     dol: { questions: 3, withStoredKey: 3, serverGradable: 0, familySlots: 3, deviceOnly: 0, withHints: 0 },
   },
+  // The Algebra II Honors Polynomials & Radicals Unit Test: a Test Cycle whose
+  // only section is its review. The Test, Corrections and Retest are not
+  // sections; the server issues them from the blueprint's secure families
+  // (functions/seeds/secureAssessments/), so no Test key is in this file.
+  // Every review item is graded on the server as stored; the sort board's key
+  // is its valid sort, not a stored answer.
+  '6_Unit_Test_Polynomials_Radicals_Honors.json': {
+    review: { questions: 19, withStoredKey: 18, serverGradable: 19, familySlots: 0, deviceOnly: 0, withHints: 19 },
+  },
 });
 
 // The Algebra II Polynomials and Radicals lessons and their Honors versions
@@ -194,8 +203,10 @@ test('lessons added after the design: each has its own expected rows, and every 
     const byRole = exposureByRole([file]);
     assert.deepEqual(byRole, AFTER_THE_DESIGN[path.basename(file)], path.basename(file));
     // Graded as stored, or a Question Family slot graded per student from its
-    // delivery pin at ingestion: never device-only.
-    ['warmup', 'dol'].forEach((role) => {
+    // delivery pin at ingestion: never device-only. (A Test Cycle has no
+    // Warm-Up or DOL: its only section is the review, held to the same rule.)
+    Object.entries(byRole).forEach(([role, row]) => assert.equal(row.deviceOnly, 0, `${path.basename(file)} ${role}: nothing device-only`));
+    ['warmup', 'dol', 'review'].filter((role) => byRole[role]).forEach((role) => {
       assert.equal(byRole[role].serverGradable + byRole[role].familySlots, byRole[role].questions, `${path.basename(file)} ${role}`);
       assert.equal(byRole[role].deviceOnly, 0, `${path.basename(file)} ${role}: nothing device-only`);
     });
