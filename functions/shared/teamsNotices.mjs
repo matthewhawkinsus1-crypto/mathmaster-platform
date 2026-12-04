@@ -108,7 +108,7 @@ export const DEFAULT_TEAMS_NOTICE_TEXT = Object.freeze({
     body: [
       'Dear Parent or Guardian,',
       '',
-      'I am writing because your child\'s current grade in Algebra I is below 70, which is failing. Their grade is attached to this email.',
+      'I am writing because your child\'s current grade in Algebra I is below 70, which is failing. Their current TEAMS grades, assignment by assignment, are attached to this email.',
       '',
       'Here is how your child can raise it:',
       '- Make up missing work and any grade below 70 in MathMaster. Their TEAMS grade card in MathMaster lists each make-up.',
