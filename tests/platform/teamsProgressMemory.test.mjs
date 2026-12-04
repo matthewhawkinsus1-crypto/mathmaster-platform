@@ -214,11 +214,14 @@ test('what is kept is numbers, dates and the titles of the class\'s work: no stu
   assert.equal(key, 'mm-teams-progress|u-ada|alg1-p1|3');
   assert.doesNotMatch(value, /u-ada|150001|Ada|Algebra/);
   const record = JSON.parse(value);
-  assert.deepEqual(Object.keys(record).sort(), ['listed', 'listedBefore', 'listedNewOn', 'read', 'readBefore', 'readNewOn', 'v']);
+  assert.deepEqual(Object.keys(record).sort(), ['base', 'finished', 'listed', 'read', 'v']);
   assert.deepEqual(record.read, { asOf: AFTER().asOf, average: 64, on: '2026-12-02' });
-  assert.deepEqual(record.readBefore, { asOf: BEFORE().asOf, average: 57, on: '2026-11-30' });
+  assert.deepEqual(record.base, { day: '2026-12-02', average: 57, since: '2026-11-30' });
   assert.deepEqual(Object.keys(record.listed).sort(), ['average', 'mark', 'projected', 'steps']);
-  assert.deepEqual(record.listedBefore.steps.find((step) => step.key === PRACTICE_MOVE), {
+  assert.deepEqual(record.finished, { day: '2026-12-02', steps: [{ key: PRACTICE_MOVE, label: NAMES.practice }] });
+  const first = memoryStorage();
+  look(first, BEFORE(), MONDAY);
+  assert.deepEqual(JSON.parse([...first.held.values()][0]).listed.steps.find((step) => step.key === PRACTICE_MOVE), {
     key: PRACTICE_MOVE, label: NAMES.practice, raises: [{ key: PRACTICE_GRADE, name: NAMES.practice, score: 0 }],
   });
 });
@@ -399,4 +402,42 @@ test('describeTeamsProgress reads and writes nothing, and a snapshot is whole or
   // A step with a grade whose score is unknown is not remembered in part.
   const partial = changed(BEFORE(), (copy) => { copy.next.moves[0].raises[0].from = null; copy.items = []; });
   assert.ok(!teamsProgressSnapshot(partial).steps.some((step) => step.key === partial.next.moves[0].key));
+});
+
+test('what was said today stays said when TEAMS is read again, or another step changes, later that day', () => {
+  const later = (hours, change = () => {}) => changed(AFTER(), (copy) => { copy.asOf = new Date(Date.parse(copy.asOf) + hours * 3600000).toISOString(); change(copy); });
+  const storage = memoryStorage();
+  look(storage, BEFORE(), MONDAY);
+  const first = look(storage, AFTER(), WEDNESDAY);
+  assert.equal(first.up.line, 'Up 7 since Monday. Nice work.');
+  assert.equal(first.done.line, `Done since last time: ${NAMES.practice}`);
+  // TEAMS is read again that afternoon and nothing else changed: both lines stand.
+  assert.deepEqual(look(storage, later(2), new Date(2026, 11, 2, 13, 0)), first);
+  // Another step's grade moves (the make-up raised the test, and is still listed): still both.
+  const moved = later(2, (copy) => { setScore(copy, 'teams|15001/05|T1', 45); });
+  assert.deepEqual(look(storage, moved, new Date(2026, 11, 2, 14, 0)).done, first.done);
+  // A further rise that day is measured from the same Monday, and a second finished step joins the first.
+  const more = later(3, (copy) => {
+    copy.average = 66;
+    copy.projected.value = 66;
+    copy.next.moves = copy.next.moves.filter((move) => move.label !== NAMES.exitTicket);
+    copy.items.find((item) => item.name === NAMES.exitTicket).score = 80;
+  });
+  const third = look(storage, more, new Date(2026, 11, 2, 15, 0));
+  assert.equal(third.up.line, 'Up 9 since Monday. Nice work.');
+  assert.equal(third.done.line, `Done since last time: ${NAMES.practice}, ${NAMES.exitTicket}`);
+  // The average falls back below where the day began: nothing is celebrated any more.
+  const fell = look(storage, later(4, (copy) => { copy.average = 56; copy.projected.value = 56; }), new Date(2026, 11, 2, 16, 0));
+  assert.deepEqual(fell, { up: null, done: null });
+  // The next day nothing of yesterday is said.
+  const fresh = memoryStorage();
+  look(fresh, BEFORE(), MONDAY);
+  look(fresh, AFTER(), WEDNESDAY);
+  assert.deepEqual(look(fresh, later(20), THURSDAY), { up: null, done: null });
+  // A step said done that is listed again is no longer said.
+  const back = memoryStorage();
+  look(back, BEFORE(), MONDAY);
+  look(back, AFTER(), WEDNESDAY);
+  const relisted = later(2, (copy) => { copy.next.moves.push(BEFORE().next.moves.find((move) => move.label === NAMES.practice)); });
+  assert.equal(look(back, relisted, new Date(2026, 11, 2, 13, 0)).done, null);
 });

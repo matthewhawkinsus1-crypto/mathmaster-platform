@@ -9,9 +9,10 @@
  * Nothing is sent to or stored on the server. One small record per student,
  * class and marking period, in the browser's own storage:
  *
- *   the TEAMS average and when TEAMS was read, for the read on screen and
- *   the one before it; and the steps that were listed, each with the grades
- *   it could raise and their scores then.
+ *   the TEAMS average and when TEAMS was read, for the read on screen; the
+ *   average today's rise is measured from; the steps that were listed, each
+ *   with the grades it could raise and their scores then; and the steps
+ *   confirmed finished today.
  *
  * Numbers, dates, and the titles of the class's own work (so a finished step
  * can be named). No student name. The record's key holds the student's id,
@@ -29,7 +30,13 @@
  *          average nor the projected average fell.
  *
  * A line is said on the day the change was first seen, however often the
- * screen is drawn or reloaded that day, and not after.
+ * screen is drawn or reloaded that day, and not after. What the day has to
+ * celebrate is kept apart from what the next answer is compared with: the
+ * average the day began from, and the steps confirmed finished that day. So
+ * a second read of TEAMS that afternoon, or a change to some other step,
+ * takes nothing back. A rise is always measured from where the day began,
+ * and if the average falls back to it, or a finished step is listed again,
+ * the line goes.
  *
  * Nothing is compared across marking periods (each has its own record), with
  * a class that has no marking period or no read time, or with a record that
@@ -140,18 +147,20 @@ const listedOf = (value) => {
   if (!steps.every(Boolean)) return null;
   return { mark: value.mark, average: finite(value.average), projected: finite(value.projected), steps };
 };
+// Where a day's rise is measured from: the average at the read seen before
+// that day's first new read, and the day that average was last seen.
+const baseOf = (value) => (dayOf(value?.day) && finite(value?.average) !== null && dayOf(value?.since)
+  ? { day: value.day, average: value.average, since: value.since } : null);
+// The steps confirmed finished on one day.
+const finishedOf = (value) => {
+  const steps = list(value?.steps).map((step) => (clean(step?.key) && clean(step?.label) ? { key: clean(step.key), label: clean(step.label) } : null));
+  return dayOf(value?.day) && steps.every(Boolean) ? { day: value.day, steps } : null;
+};
 const memoryOf = (value) => {
   if (!isObject(value) || value.v !== TEAMS_PROGRESS_VERSION) return {};
   const read = readOf(value.read);
   const listed = listedOf(value.listed);
-  return {
-    read,
-    readBefore: read ? readOf(value.readBefore) : null,
-    readNewOn: read && dayOf(value.readNewOn) ? value.readNewOn : null,
-    listed,
-    listedBefore: listed ? listedOf(value.listedBefore) : null,
-    listedNewOn: listed && dayOf(value.listedNewOn) ? value.listedNewOn : null,
-  };
+  return { read, base: read ? baseOf(value.base) : null, listed, finished: listed ? finishedOf(value.finished) : null };
 };
 
 // The grade a step could raise, as the answer on screen holds it. A lesson's
@@ -164,12 +173,14 @@ const scoreNow = (raise, items) => {
   return byName.length === 1 ? finite(byName[0].score) : null;
 };
 
+// Neither average fell, and neither went missing, between two answers.
+const heldUp = (before, snapshot) => !(
+  (before.average !== null && (snapshot.average === null || snapshot.average < before.average))
+  || (before.projected !== null && (snapshot.projected === null || snapshot.projected < before.projected)));
+
 // The steps that were listed before and are finished now, by the rule above.
 const finishedSteps = (before, snapshot, classGrades) => {
-  if (!before) return [];
-  // Neither average may have fallen, and neither may have gone missing.
-  if (before.average !== null && (snapshot.average === null || snapshot.average < before.average)) return [];
-  if (before.projected !== null && (snapshot.projected === null || snapshot.projected < before.projected)) return [];
+  if (!heldUp(before, snapshot)) return [];
   const listedNow = new Set(snapshot.steps.map((step) => step.key));
   const items = list(classGrades.items);
   return before.steps.filter((step) => {
@@ -180,7 +191,7 @@ const finishedSteps = (before, snapshot, classGrades) => {
     });
     // Every grade found, none lower, at least one higher.
     return changes.every((change) => change !== null && change >= 0) && changes.some((change) => change > 0);
-  }).map((step) => step.label);
+  }).map((step) => ({ key: step.key, label: step.label }));
 };
 
 const doneWords = (labels) => {
@@ -204,48 +215,48 @@ export const describeTeamsProgress = (stored, classGrades, { now = new Date() } 
   const memory = memoryOf(stored);
 
   // THE AVERAGE, read by read. A read with no average is not remembered.
-  let { read = null, readBefore = null, readNewOn = null } = memory;
+  let { read = null, base = null } = memory;
   let comparable = false;
   if (snapshot.average !== null) {
     const at = Date.parse(snapshot.asOf);
     if (!read) {
       read = { asOf: snapshot.asOf, average: snapshot.average, on: today };
-      readBefore = null;
-      readNewOn = today;
+      base = null;
     } else if (at === Date.parse(read.asOf)) {
       // The same read, seen again: only the day it was last seen moves.
       read = { ...read, average: snapshot.average, on: today };
       comparable = true;
     } else if (at > Date.parse(read.asOf)) {
-      readBefore = read;
+      // The day's first new read fixes where the day began. A second new
+      // read that day is measured from the same place, not from the first.
+      if (!base || base.day !== today) base = { day: today, average: read.average, since: read.on };
       read = { asOf: snapshot.asOf, average: snapshot.average, on: today };
-      readNewOn = today;
       comparable = true;
     }
     // (An answer older than the one remembered is left alone, and said nothing about.)
   }
-  const rise = comparable && readBefore && readNewOn === today ? Math.round((snapshot.average - readBefore.average) * 10) / 10 : 0;
-  const up = rise > 0 ? { points: rise, line: `Up ${number(rise)} since ${sinceWords(readBefore.on, now)}. Nice work.` } : null;
+  const rise = comparable && base && base.day === today ? Math.round((snapshot.average - base.average) * 10) / 10 : 0;
+  const up = rise > 0 ? { points: rise, line: `Up ${number(rise)} since ${sinceWords(base.since, now)}. Nice work.` } : null;
 
   // THE STEPS, visit by visit: they can change between two reads of TEAMS.
-  let { listed = null, listedBefore = null, listedNewOn = null } = memory;
+  let { listed = null, finished = null } = memory;
+  // Only today's finished steps are still news.
+  let steps = finished && finished.day === today ? finished.steps : [];
   const mark = JSON.stringify([snapshot.asOf, snapshot.average, snapshot.projected, snapshot.steps]);
-  if (!listed) {
-    listed = { mark, average: snapshot.average, projected: snapshot.projected, steps: snapshot.steps };
-    listedBefore = null;
-    listedNewOn = today;
-  } else if (listed.mark !== mark) {
-    listedBefore = listed;
-    listed = { mark, average: snapshot.average, projected: snapshot.projected, steps: snapshot.steps };
-    listedNewOn = today;
+  if (listed && listed.mark !== mark) {
+    // A fall since the last answer: nothing is celebrated, today's list included.
+    if (!heldUp(listed, snapshot)) steps = [];
+    const known = new Set(steps.map((step) => step.key));
+    steps = [...steps, ...finishedSteps(listed, snapshot, classGrades).filter((step) => !known.has(step.key))];
   }
-  const done = listedNewOn === today ? doneWords(finishedSteps(listedBefore, snapshot, classGrades)) : null;
+  if (!listed || listed.mark !== mark) listed = { mark, average: snapshot.average, projected: snapshot.projected, steps: snapshot.steps };
+  // A step that is listed again was not finished after all.
+  const listedNow = new Set(snapshot.steps.map((step) => step.key));
+  steps = steps.filter((step) => !listedNow.has(step.key));
+  finished = steps.length ? { day: today, steps } : null;
+  const done = doneWords(steps.map((step) => step.label));
 
-  return {
-    up,
-    done,
-    memory: { v: TEAMS_PROGRESS_VERSION, read, readBefore, readNewOn, listed, listedBefore, listedNewOn },
-  };
+  return { up, done, memory: { v: TEAMS_PROGRESS_VERSION, read, base, listed, finished } };
 };
 
 /**

@@ -346,8 +346,6 @@ if (wanted('progress')) {
       const key = Object.keys(window.localStorage).find((entry) => entry.startsWith('mm-teams-progress|'));
       const record = JSON.parse(window.localStorage.getItem(key));
       record.read.on = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-      record.readNewOn = record.read.on;
-      record.listedNewOn = record.read.on;
       window.localStorage.setItem(key, JSON.stringify(record));
       return day.toLocaleDateString([], { weekday: 'long' });
     });
