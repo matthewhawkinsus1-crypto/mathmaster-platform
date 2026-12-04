@@ -338,9 +338,18 @@ export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = n
   // A PRACTICE PASS IS NOT A SCORE (owner 2026-12-04): the 100 a pass puts on
   // a Practice (teamsPracticePass.mjs) is no make-up work, so it raises
   // nothing else. A lesson sent as one grade counts as the student's own
-  // grade, without the pass.
+  // grade, without the pass (`passFrom`).
   if (row?.pass === true && !Number.isInteger(row.passFrom)) return { final: false, score: null };
-  const score = row ? Number(row.pass === true ? row.passFrom : row.grade) : NaN;
+  // NO CHAINS, FROM STORED TARGETS TOO. The publish hands in targets before
+  // any rule. The student's card reads the STORED ones, where a make-up that
+  // another rule raised holds its raised grade and, beside it, the grade it
+  // had (`makeup.from`). The make-up's own score is the one it had; a row a
+  // rule made for a student who turned nothing in (`missing`) is no score.
+  if (row?.makeup?.missing === true) return { final: false, score: null };
+  // (The pass is applied before the rules, so the student's own grade is
+  // `passFrom` where there is one, else what the row had before a rule.)
+  const own = row?.pass === true ? row.passFrom : (isNumber(row?.makeup?.from) ? row.makeup.from : row?.grade);
+  const score = row ? Number(own) : NaN;
   return Number.isInteger(score) && score >= 0 && score <= 100 ? { final: true, score } : { final: false, score: null };
 };
 

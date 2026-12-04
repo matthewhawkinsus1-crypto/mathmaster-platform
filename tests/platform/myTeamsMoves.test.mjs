@@ -314,6 +314,20 @@ test('a make-up that also counts in TEAMS on its own is still one step: its own 
   assert.equal(card({ classState: stateOf({ routes: {} }), options: { whatIfMoves: { [MU_MOVE]: 80 } } }).whatIf.average, 68);
 });
 
+test('a make-up that another rule raised counts at the score it had: rules do not chain on the card either', () => {
+  // The stored make-up: the student earned 20, and a rule on the make-up itself raised it to 70.
+  const raised = { ...lesson(MAKEUP, 'Unit 3 make-up', {}, { category: 'Test' }), rows: [{ ...ADA, grade: 70, makeup: { from: 20 } }] };
+  const answer = card({ targets: targetsOf({ makeup: raised }) });
+  // 20 raises neither the 40 nor the 50: the projection is TEAMS's own 57, as the sync would leave it.
+  assert.equal(answer.projected.value, 57);
+  // Had the make-up really earned 70, both tests would be 70: 0.6 × 65 + 0.4 × 70.
+  const earned = { ...raised, rows: [{ ...ADA, grade: 70 }] };
+  assert.equal(card({ targets: targetsOf({ makeup: earned }) }).projected.value, 67);
+  // A row a rule made for a student who turned nothing in is no score at all.
+  const missing = { ...raised, rows: [{ ...ADA, grade: 70, makeup: { from: 0, missing: true } }] };
+  assert.equal(card({ targets: targetsOf({ makeup: missing }) }).projected.value, 57);
+});
+
 /* ───────────── the sandbox ───────────── */
 
 test('the sandbox takes any score on any grade that counts, and always says it is pretend', () => {
