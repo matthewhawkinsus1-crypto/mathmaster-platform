@@ -106,6 +106,11 @@ export const OVERRIDE_CHANGE = Object.freeze({
   DOL_ATTEMPTS: 'dolAttempts',
   EXCUSED: 'excused',
   REOPENED: 'reopened',
+  // A student spent a Late Pass (latePass.mjs, latePassStore.mjs): the final
+  // cutoff moves to the end of a 24-hour window. Never earlier than it was,
+  // and the attendance extension stub is left as it is: the teacher's return
+  // check-in reads that stub as an absence extension, which this is not.
+  LATE_PASS: 'latePass',
 });
 
 export const OVERRIDE_EVENT_KIND = Object.freeze({
@@ -810,6 +815,15 @@ const applyChange = ({ base, change, actorRole, nowMs }) => {
     case OVERRIDE_CHANGE.ATTENDANCE_EXTENSION: {
       next.lateDueAt = deadlineValue(change.lateDueAt);
       next.extension = extensionStub({ dateKey: change.dateKey, grantedAt: change.grantedAtMs ?? nowMs });
+      return next;
+    }
+    case OVERRIDE_CHANGE.LATE_PASS: {
+      const proposed = deadlineValue(change.lateDueAt);
+      const current = deadlineMs(next.lateDueAt);
+      const proposedMs = deadlineMs(proposed);
+      if (proposedMs === null) throw new Error('A Late Pass needs the end of its window.');
+      // Never shortens a cutoff the student already has.
+      if (current === null || proposedMs > current) next.lateDueAt = proposed;
       return next;
     }
     case OVERRIDE_CHANGE.DOL_ATTEMPTS: {
