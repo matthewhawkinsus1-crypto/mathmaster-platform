@@ -102,26 +102,31 @@ export const teamsNoticeGate = (settings, sis) => {
 
 /* ------------------------------------------------------------ the text */
 
+// The built-in text, until a teacher saves their own. It names no course (the
+// owner teaches more than one) and says what TEAMS adds: TEAMS ends each
+// parent's email with a link to that student's own progress report, their
+// current TEAMS grade assignment by assignment (seen on a real send,
+// 2026-12-04; docs/plans/2026-12-04-teams-email-parents-map.md).
 export const DEFAULT_TEAMS_NOTICE_TEXT = Object.freeze({
   failure: Object.freeze({
-    subject: 'Algebra I: your child\'s grade is below 70',
+    subject: 'Your child\'s grade in my class is below 70',
     body: [
       'Dear Parent or Guardian,',
       '',
-      'I am writing because your child\'s current grade in Algebra I is below 70, which is failing. Their current TEAMS grades, assignment by assignment, are attached to this email.',
+      'I am writing because your child currently has a failing average (below 70) in my class. A link to their TEAMS progress report, with their current grade assignment by assignment, is at the end of this email.',
       '',
       'Here is how your child can raise it:',
-      '- Make up missing work and any grade below 70 in MathMaster. Their TEAMS grade card in MathMaster lists each make-up.',
+      '- On the Grades page in MathMaster they can see their TEAMS grade and their next steps: the assignments that would raise it the most.',
       '- Come to tutoring. Ask me for the times.',
       '- Ask questions in class when something is unclear.',
       '',
-      'Please talk with your child about their grade. Reply to this email with any questions.',
+      'Please look at the progress report with your child. Reply to this email with any questions.',
       '',
       'Thank you,',
     ].join('\n'),
   }),
   classWide: Object.freeze({
-    subject: 'Algebra I: a note for families',
+    subject: 'A note for families',
     body: [
       'Dear Parents and Guardians,',
       '',

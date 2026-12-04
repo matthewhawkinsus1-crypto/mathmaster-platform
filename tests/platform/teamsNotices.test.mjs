@@ -83,8 +83,9 @@ test('the text: trimmed, limited, plain, and naming nobody in the class', () => 
 
 test('the default text: the teacher\'s saved one, else the built-in one signed with their name', () => {
   assert.equal(teamsNoticeDefaultText('failure', null, 'Mr. Hawkins').body.split('\n').at(-1), 'Mr. Hawkins');
-  // TEAMS's Secondary progress report: the current grade, assignment by assignment (owner 2026-12-04).
-  assert.match(teamsNoticeDefaultText('failure').body, /current TEAMS grades, assignment by assignment, are attached to this email/);
+  // TEAMS ends each email with a link to that student's progress report (a real send, 2026-12-04).
+  assert.match(teamsNoticeDefaultText('failure').body, /A link to their TEAMS progress report, with their current grade assignment by assignment, is at the end of this email\./);
+  assert.doesNotMatch(`${teamsNoticeDefaultText('failure').subject} ${teamsNoticeDefaultText('failure').body}`, /Algebra/, 'no course named: the owner teaches more than one');
   assert.doesNotMatch(teamsNoticeDefaultText('failure').body, /\d{2}%|\bscore\b/, 'no grade in the text');
   assert.deepEqual(teamsNoticeDefaultText('failure', { failure: { subject: 'S', body: 'B' } }), { subject: 'S', body: 'B', saved: true });
   assert.equal(teamsNoticeDefaultText('classWide', { failure: { subject: 'S', body: 'B' } }).saved, false);
