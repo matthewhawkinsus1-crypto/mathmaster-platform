@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useId, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import HiddenGradeMask from './HiddenGradeMask.jsx';
 import TeamsNextSteps from './TeamsNextSteps.jsx';
 import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
@@ -103,10 +103,51 @@ function TeamsSendRequest({ item, onRequestSend = null }) {
   );
 }
 
+/*
+ * A grade's name, kind, due date, score and status. Drawn inside the row's
+ * button (spans only) when the grade has something to open, and as plain
+ * text when it has not.
+ */
+function GradeHead({ item, hidden, Box, Line, Title = null, link = false }) {
+  const tone = TONE[item.statusTone] || null;
+  const block = Box === 'span' ? { display: 'block' } : null;
+  const nameStyle = { margin: 0, fontSize: 'calc(16 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' };
+  return (
+    <>
+      <Box style={{ ...block, flex: '1 1 190px', minWidth: 0 }}>
+        {Title
+          ? <Title style={nameStyle}>{item.name}</Title>
+          : (
+            <span data-teams-open-name style={{ ...nameStyle, display: 'block', ...(link ? { color: 'var(--mm-primary-text)', textDecoration: 'underline', textUnderlineOffset: 3 } : null) }}>
+              {item.name}
+            </span>
+          )}
+        <Line style={{ ...small, ...block, fontWeight: 400, marginTop: 4, color: 'var(--mm-text-muted)' }}>
+          {[item.categoryLabel, item.dueLabel ? `Due ${item.dueLabel}` : null].filter(Boolean).join(' · ')}
+        </Line>
+      </Box>
+      <Box style={{ ...block, textAlign: 'right', minWidth: 0 }}>
+        {item.scoreText !== null && (
+          <Box data-teams-score style={{ ...block, fontSize: 'clamp(calc(18 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(24 * var(--mm-px)))', fontWeight: 1000, color: 'var(--mm-text-strong)' }}>
+            {hidden ? <HiddenGradeMask /> : item.scoreText}
+            {!hidden && item.maxText && <span style={{ marginLeft: 6, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>{item.maxText}</span>}
+          </Box>
+        )}
+        {item.statusLabel && (
+          <span data-teams-status-chip style={{ display: 'inline-block', marginTop: 4, padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, background: tone.background, color: tone.color, border: `1px solid ${tone.border}` }}>
+            {item.statusLabel}
+          </span>
+        )}
+      </Box>
+    </>
+  );
+}
+
 /** One grade: what it is, what it is doing to the average, and what fixes it. */
 function TeamsGradeItem({ item, hidden = false, headingLevel = 4, onAction = null, onRequestSend = null }) {
   const Title = `h${headingLevel}`;
-  const tone = TONE[item.statusTone] || null;
+  // The row is a button only where there is something to open and a way to open it.
+  const open = item.open && onAction ? item.open : null;
   return (
     <article
       data-teams-item={item.key}
@@ -114,29 +155,32 @@ function TeamsGradeItem({ item, hidden = false, headingLevel = 4, onAction = nul
       data-teams-lowering={item.lowering ? 'true' : undefined}
       style={{ ...card, borderLeft: item.lowering ? '5px solid var(--mm-warning-border)' : card.border }}
     >
-      <div style={{ display: 'flex', gap: 12, justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <div style={{ flex: '1 1 190px', minWidth: 0 }}>
-          <Title style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
-            {item.name}
-          </Title>
-          <p style={{ ...small, marginTop: 4, color: 'var(--mm-text-muted)' }}>
-            {[item.categoryLabel, item.dueLabel ? `Due ${item.dueLabel}` : null].filter(Boolean).join(' · ')}
-          </p>
+      {open ? (
+        // Tap the grade to open it, as in TEAMS: one button over the name and
+        // the score, doing the row's first action. Only phrasing content
+        // inside, and nothing else to press inside it; the other buttons stay
+        // below as they were.
+        <Title style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>
+          <button
+            type="button"
+            data-teams-open={open.action.id}
+            aria-label={hidden ? open.hiddenLabel : open.label}
+            onClick={() => onAction(open.action, item)}
+            style={{
+              appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit', fontSize: 'inherit', textAlign: 'left',
+              display: 'flex', gap: 12, justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap',
+              width: 'calc(100% + 12px)', minHeight: MIN_TOUCH_TARGET_PX, margin: -6, padding: 6, borderRadius: 10,
+              borderStyle: 'none', background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', cursor: 'pointer',
+            }}
+          >
+            <GradeHead item={item} hidden={hidden} Box="span" Line="span" link />
+          </button>
+        </Title>
+      ) : (
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <GradeHead item={item} hidden={hidden} Box="div" Line="p" Title={Title} />
         </div>
-        <div style={{ textAlign: 'right', minWidth: 0 }}>
-          {item.scoreText !== null && (
-            <div data-teams-score style={{ fontSize: 'clamp(calc(18 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(24 * var(--mm-px)))', fontWeight: 1000, color: 'var(--mm-text-strong)' }}>
-              {hidden ? <HiddenGradeMask /> : item.scoreText}
-              {!hidden && item.maxText && <span style={{ marginLeft: 6, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>{item.maxText}</span>}
-            </div>
-          )}
-          {item.statusLabel && (
-            <span data-teams-status-chip style={{ display: 'inline-block', marginTop: 4, padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, background: tone.background, color: tone.color, border: `1px solid ${tone.border}` }}>
-              {item.statusLabel}
-            </span>
-          )}
-        </div>
-      </div>
+      )}
 
       {/* The server's own measure of what this is costing, never worked out here. */}
       {item.impactLabel && !hidden && (
@@ -164,6 +208,44 @@ function TeamsGradeItem({ item, hidden = false, headingLevel = 4, onAction = nul
   );
 }
 
+/*
+ * WHERE THE WHAT-IF IS: right under the projected average, in the top card,
+ * so a student finds it without scrolling past every grade. One button,
+ * labelled for what it does; the what-if opens right there.
+ */
+const whatIfPlace = { marginTop: 10, minWidth: 0 };
+const whatIfButton = {
+  ...button(false), width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center',
+  borderColor: 'var(--mm-primary)', color: 'var(--mm-primary-text)',
+};
+function WhatIfWords({ open }) {
+  return (
+    <>
+      <span style={{ display: 'grid', gap: 2 }}>
+        <span>What if I earn…</span>
+        <span style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' }}>See what your average could be.</span>
+      </span>
+      <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+    </>
+  );
+}
+
+/*
+ * "2 GRADES CAN BE LOCKED IN", under the what-if: how many, what locking in
+ * does, and a button that shows them in the list below and puts the keyboard
+ * on the first one. The count is the model's (the server's canRequest).
+ */
+function TeamsLockInLine({ lockIn, onShow }) {
+  return (
+    <div data-teams-lock-in-line style={{ marginTop: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+      <p style={{ ...small, flex: '1 1 200px' }}>
+        <strong style={{ color: 'var(--mm-text-strong)' }}>{lockIn.line}</strong> {lockIn.explained}
+      </p>
+      <button type="button" data-teams-lock-in-show onClick={onShow} style={{ ...button(false), flex: '0 1 auto' }}>{lockIn.button}</button>
+    </div>
+  );
+}
+
 // The what-if by piece of work and "Try any score": loaded when it is opened.
 const TeamsWhatIfTool = lazy(() => import('./TeamsWhatIfTool.jsx'));
 
@@ -177,17 +259,17 @@ function TeamsWhatIfDoor({ classGrades, onWhatIf, headingLevel = 3 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   return (
-    <section data-teams-what-if aria-labelledby={`${id}-heading`} style={{ ...card, marginTop: 14 }}>
+    <section data-teams-what-if aria-labelledby={`${id}-heading`} style={whatIfPlace}>
       <Heading id={`${id}-heading`} style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={`${id}-body`}
           onClick={() => setOpen((current) => !current)}
-          style={{ ...button(false), width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}
+          data-teams-what-if-open
+          style={whatIfButton}
         >
-          <span>What if I earn…</span>
-          <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          <WhatIfWords open={open} />
         </button>
       </Heading>
       <div id={`${id}-body`}>
@@ -234,17 +316,17 @@ function TeamsWhatIf({ gradebook, onWhatIf, headingLevel = 3 }) {
   const nothingTyped = !Object.values(entries).some((text) => String(text || '').trim());
 
   return (
-    <section data-teams-what-if aria-labelledby={`${id}-heading`} style={{ ...card, marginTop: 14 }}>
+    <section data-teams-what-if aria-labelledby={`${id}-heading`} style={whatIfPlace}>
       <Heading id={`${id}-heading`} style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={`${id}-body`}
           onClick={() => setOpen((current) => !current)}
-          style={{ ...button(false), width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}
+          data-teams-what-if-open
+          style={whatIfButton}
         >
-          <span>What if I earn…</span>
-          <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          <WhatIfWords open={open} />
         </button>
       </Heading>
       {open && (
@@ -340,10 +422,25 @@ export default function MyTeamsGrade({
 }) {
   const id = useId();
   const [filter, setFilter] = useState(null);
+  const list = useRef(null);
+  // Set by "Show them": once the list shows the grades that can be locked
+  // in, the keyboard goes to the first one's "Lock it in".
+  const [findLockIn, setFindLockIn] = useState(0);
+  useEffect(() => {
+    if (!findLockIn) return;
+    const first = list.current?.querySelector('[data-teams-send-button]:not([aria-disabled="true"])');
+    // (focusVisible: the ring shows after a tap too, so the student sees where it went.)
+    first?.focus({ focusVisible: true });
+    first?.scrollIntoView?.({ block: 'center' });
+  }, [findLockIn]);
   if (!gradebook) return null;
   const Heading = `h${headingLevel}`;
   const SubHeading = `h${Math.min(6, headingLevel + 1)}`;
-  const activeFilter = gradebook.filters.some((entry) => entry.id === filter) ? filter : gradebook.defaultFilter;
+  // "Ready to lock in" only where a grade can be asked for from here.
+  const filters = onRequestSend ? gradebook.filters : gradebook.filters.filter((entry) => entry.id !== TEAMS_FILTER.LOCK_IN);
+  const activeFilter = filters.some((entry) => entry.id === filter) ? filter : gradebook.defaultFilter;
+  const lockIn = onRequestSend ? gradebook.lockIn : null;
+  const showLockIn = () => { setFilter(TEAMS_FILTER.LOCK_IN); setFindLockIn((count) => count + 1); };
   const groups = teamsItemsFor(gradebook, activeFilter);
   const ranked = activeFilter === TEAMS_FILTER.LOWERING;
   // "Up 4 since Monday" is a number about the grade: "Hide grade" hides it.
@@ -377,6 +474,14 @@ export default function MyTeamsGrade({
             <strong>Projected average: {gradebook.projected.text}.</strong>{gradebook.projected.disclaimer ? ` ${gradebook.projected.disclaimer}` : ''}
           </p>
         )}
+        {/* A server that sends the sandbox warning answers a what-if by piece
+            of work: the tool. An older answer keeps the grade-by-grade one. */}
+        {typeof classGrades?.next?.sandboxWarning === 'string' && classGrades.next.sandboxWarning
+          // (Only where the server gives an estimate at all: it withholds every
+          // range, the sandbox's too, when it withholds the projected average.)
+          ? gradebook.projected && onWhatIf && <TeamsWhatIfDoor classGrades={classGrades} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />
+          : <TeamsWhatIf gradebook={gradebook} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />}
+        {lockIn && <TeamsLockInLine lockIn={lockIn} onShow={showLockIn} />}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
           {classes.length > 1 && onChooseClass && (
             <label style={{ display: 'grid', gap: 4, flex: '1 1 200px', minWidth: 0, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>
@@ -409,7 +514,7 @@ export default function MyTeamsGrade({
 
       {/* What to look at: what is lowering the grade first, when anything is. */}
       <div role="group" aria-label="Show" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0 10px' }}>
-        {gradebook.filters.map((entry) => {
+        {filters.map((entry) => {
           const active = entry.id === activeFilter;
           return (
             <button
@@ -443,6 +548,7 @@ export default function MyTeamsGrade({
           {gradebook.items.length ? 'Nothing here right now.' : 'No grades in TEAMS for this class yet.'}
         </p>
       )}
+      <div ref={list} data-teams-list>
       {groups.map((group) => (
         <div key={group.id} data-teams-group={group.id} style={{ marginBottom: 12 }}>
           {group.heading && (
@@ -457,14 +563,7 @@ export default function MyTeamsGrade({
           </div>
         </div>
       ))}
-
-      {/* A server that sends the sandbox warning answers a what-if by piece
-          of work: the tool. An older answer keeps the grade-by-grade one. */}
-      {typeof classGrades?.next?.sandboxWarning === 'string' && classGrades.next.sandboxWarning
-        // (Only where the server gives an estimate at all: it withholds every
-        // range, the sandbox's too, when it withholds the projected average.)
-        ? gradebook.projected && onWhatIf && <TeamsWhatIfDoor classGrades={classGrades} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />
-        : <TeamsWhatIf gradebook={gradebook} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />}
+      </div>
     </section>
   );
 }

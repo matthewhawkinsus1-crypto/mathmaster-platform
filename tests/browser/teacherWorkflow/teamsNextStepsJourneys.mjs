@@ -261,6 +261,32 @@ if (wanted('sandbox')) {
   }
 }
 
+/* ----------------------------------------------------------------- top */
+// Where most students are (the server sends the sandbox warning): the door
+// to the tool right under the projected average, above the next steps; the
+// tool is fetched only when it is opened.
+if (wanted('top')) {
+  for (const device of [CHROMEBOOK, PHONE]) {
+    const { context, page } = await openGrades(device);
+    const fetched = [];
+    page.on('request', (request) => { if (/TeamsWhatIfTool/.test(request.url())) fetched.push(request.url()); });
+    const top = async (selector) => (await page.locator(selector).first().boundingBox())?.y ?? Infinity;
+    check(await page.locator('[data-teams-what-if]').count() === 1, `${device.name}: one what-if on the card`);
+    const [projected, whatIf, steps, filters] = [await top('[data-teams-projected]'), await top('[data-teams-what-if-open]'), await top('[data-teams-next-steps]'), await top('[data-teams-filter]')];
+    check(projected < whatIf && whatIf < steps && whatIf < filters, `${device.name}: "What if I earn…" right under the projected average, above the next steps and the grades`, JSON.stringify({ projected, whatIf, steps, filters }));
+    check(!fetched.length && !(await page.locator('[data-teams-what-if-tool]').count()), `${device.name}: the tool is not loaded before it is opened`, fetched.join(' '));
+    await openTool(page);
+    check(fetched.length > 0, `${device.name}: and is fetched when it is opened`);
+    const tool = await top('[data-teams-what-if-tool]');
+    check(tool > whatIf && tool < await top('[data-teams-next-steps]'), `${device.name}: it opens right there, under its button`);
+    // The same tool: "Try any score" still waits behind the server's warning.
+    await page.locator('[data-teams-what-if-mode="sandbox"]').click();
+    check(flat(await page.locator('[data-teams-sandbox-warning]').innerText()).includes(SANDBOX_WARNING) && await page.locator('[data-teams-sandbox-continue]').isDisabled(), `${device.name}: "Try any score" still opens on the warning, with Continue off until the tick`);
+    check(await noSidewaysScroll(page), `${device.name}: nothing scrolls sideways`);
+    await context.close();
+  }
+}
+
 /* --------------------------------------------------------------- older */
 if (wanted('older')) {
   const { context, page } = await openGrades(PHONE, { teamsGrades: 'closed' });
@@ -422,6 +448,11 @@ if (SHOTS && wanted('screenshots')) {
       const tag = `${size.id}-${colorScheme}`;
       const { context, page } = await openGrades(device, { colorScheme });
       await shot(page, `${tag}-1-best-and-next-steps`);
+      // The top of the card with the what-if tool open where it now is.
+      await openTool(page);
+      await page.waitForTimeout(300);
+      await shot(page, `${tag}-0-top-what-if-open`);
+      await page.locator('[data-teams-what-if-open]').click();
       await shot(page, `${tag}-2-next-steps-full-page`, { fullPage: true });
       await page.locator('[data-teams-path="fast"]').click();
       await page.locator('[data-teams-path="fast"]').scrollIntoViewIfNeeded();
