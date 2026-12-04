@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import WorkloadReceipt from './WorkloadReceipt.jsx';
 import { EmptyState } from '../../ui/primitives';
 import GradeSectionBreakdown from './GradeSectionBreakdown.jsx';
@@ -13,6 +13,9 @@ import { CLOSED_WORK, SEE_RESULTS, firstExitTicketMention } from '../../platform
 import { scrollMotion } from '../../motionPreference.js';
 import ExtensionNote from './ExtensionNote.jsx';
 import MyExtensions from './MyExtensions.jsx';
+import MyTeamsGrade from './MyTeamsGrade.jsx';
+import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
+import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
 
 /*
  * THE STUDENT GRADE CENTER.
@@ -428,6 +431,50 @@ function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayBy
   );
 }
 
+/*
+ * "MY TEAMS GRADE", FIRST ON THE SCREEN: the grade that counts, and what is
+ * lowering it (MyTeamsGrade.jsx). `teams` is the one boundary to the server
+ * (useMyTeamsGrades). When the server has no class to show it sends one
+ * sentence saying why ("Your class is not connected to TEAMS yet."), drawn
+ * here as it came; with no sentence, or before the answer, this draws
+ * nothing and the screen is exactly what it was.
+ */
+function TeamsGrades({ teams, hidden, onAction }) {
+  const [classId, setClassId] = useState(null);
+  const classes = teams?.grades?.classes || [];
+  const shown = classes.find((entry) => entry.classId === classId) || classes[0] || null;
+  const gradebook = useMemo(() => buildTeamsGradebook(shown, { now: new Date() }), [shown]);
+  if (teams?.status === 'error') {
+    return (
+      <p data-teams-grade-error role="status" style={{ margin: '0 0 18px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', textAlign: 'left', fontSize: 'calc(14 * var(--mm-px))', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <span>Your TEAMS grade did not load. Your MathMaster grades are below.</span>
+        <button type="button" onClick={() => teams.reload?.()} style={{ ...actionButton(false), flex: '0 1 auto' }}>Try again</button>
+      </p>
+    );
+  }
+  if (teams?.status === 'none' && teams.reason) {
+    return (
+      <section data-teams-grade-none aria-label="My TEAMS grade" style={{ margin: '0 0 18px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', textAlign: 'left' }}>
+        <h2 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>My TEAMS grade</h2>
+        <p style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{teams.reason}</p>
+      </section>
+    );
+  }
+  return (
+    <MyTeamsGrade
+      gradebook={gradebook}
+      classes={classes}
+      onChooseClass={setClassId}
+      hidden={hidden}
+      onAction={onAction}
+      onWhatIf={teams?.whatIf || null}
+      onRequestSend={teams?.requestSend && gradebook ? (item) => teams.requestSend({ classId: gradebook.classId, key: item.key }) : null}
+      onReload={teams?.reload || null}
+      headingLevel={2}
+    />
+  );
+}
+
 export default function StudentGradeCenter({
   gradeCenter,
   supportPresentation = {},
@@ -454,8 +501,30 @@ export default function StudentGradeCenter({
   // wanting the assignment behind it had to go up to Home and back down.
   onNavigate = null,
   onLogout = null,
+  // The signed-in student, whose own TEAMS grades this screen asks for.
+  studentId = null,
+  // OPTIONAL: the TEAMS grades to draw, in place of asking for them
+  // ({ status, grades, reason, reload, whatIf, requestSend }: what
+  // useMyTeamsGrades returns). A
+  // test or a story hands a fixture through this one prop.
+  teamsGrades = undefined,
+  // The open Recoveries App holds (buildStudentRecoveryDiscovery) and the
+  // handler that opens one: a TEAMS grade's Recovery make-up opens it.
+  recoveryOpportunities = [],
+  onOpenRecovery = null,
 }) {
   const [hidden, setHidden] = useState(false);
+  const loadedTeamsGrades = useMyTeamsGrades({ studentId, enabled: teamsGrades === undefined });
+  const teams = teamsGrades === undefined ? loadedTeamsGrades : teamsGrades;
+  // A button on a TEAMS grade: the make-up, the reopened work, or the work
+  // itself (teamsGradebookModel.js resolveTeamsTarget says which screen).
+  const openTeamsWork = (action) => {
+    const go = resolveTeamsTarget(action?.target, { recoveries: recoveryOpportunities });
+    if (!go) return;
+    if (go.destination === TEAMS_DESTINATION.RECOVERY && onOpenRecovery) onOpenRecovery(go.opportunity);
+    else if (go.destination === TEAMS_DESTINATION.ASSIGNMENT) onStart?.(go.assignmentId, undefined, { section: go.section });
+    else onOpenResult?.(go.assignmentId);
+  };
   const [missingRequest, setMissingRequest] = useState(0);
   const { periodGroups = [], currentPeriod, currentSummary, pastPeriodGroups = [], courseLabel } = gradeCenter || {};
   const currentGroup = periodGroups.find((group) => group.period.isCurrent) || null;
@@ -490,6 +559,8 @@ export default function StudentGradeCenter({
               a second "← Home" under it said the same thing twice. */}
           <h1 style={{ margin: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', color: 'var(--mm-primary-text)' }}>My Grades</h1>
         </header>
+
+        <TeamsGrades teams={teams} hidden={hidden} onAction={openTeamsWork} />
 
         <PeriodSummary
           courseLabel={courseLabel}

@@ -18,7 +18,7 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase.js';
 
-export const MY_TEAMS_GRADES_WIRED = false;
+export const MY_TEAMS_GRADES_WIRED = true;
 
 const call = async (payload) => {
   if (!MY_TEAMS_GRADES_WIRED) return null;

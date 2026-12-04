@@ -4419,7 +4419,14 @@ function App() {
             onLogout={handleLogout}
             onOpenResult={(assignmentId) => openStudentAssignmentResult(assignmentId, { origin: 'grades' })}
             onPractice={(assignmentId) => startAssignment(assignmentId, 0, { origin: NAV_LEVEL.GRADES })}
-            onStart={(assignmentId, questionIndex) => startAssignment(assignmentId, questionIndex ?? 0, { origin: NAV_LEVEL.GRADES })}
+            // (A TEAMS grade names the section its work is in: opened where
+            // the student can work now, with why if that section is not open.)
+            onStart={(assignmentId, questionIndex, work) => startAssignment(assignmentId, questionIndex ?? 0, { origin: NAV_LEVEL.GRADES, ...(work?.section ? { launchedSectionKey: work.section } : {}) })}
+            // My TEAMS grade: asked for this student only; a Recovery make-up
+            // opens through the one door a Recovery has.
+            studentId={user.id}
+            recoveryOpportunities={studentRecoveryDiscovery}
+            onOpenRecovery={openStudentRecovery}
             // The Today rule per row: no Start on work that cannot be done
             // now, Open Recovery, and Start lands on the next question.
             // The Today rule per row: no Start on work that cannot be done
