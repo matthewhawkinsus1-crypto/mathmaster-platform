@@ -1,0 +1,110 @@
+/*
+ * src/services/myTeamsGradesService.js for the teacher harness (vite.config.mjs
+ * swaps it in): what getMyTeamsGrades would answer, from the contract's own
+ * synthetic fixture (tests/platform/fixtures/myTeamsGrades.mjs). The harness
+ * has no Functions, so a page shows "My TEAMS grade" only when asked:
+ *
+ *   &teamsGrades=1        one class, in every state a student can meet, with
+ *                         the reopen window open (plan step 6: the server
+ *                         does not send it yet)
+ *   &teamsGrades=closed   the same class with no reopen window: what the
+ *                         live server answers today
+ *   &teamsGrades=empty    a class TEAMS has been read for, nothing graded yet
+ *   &teamsGrades=ng       TEAMS shows no average for the student: no
+ *                         projected average, no what-if, missing work listed
+ *   &teamsGrades=none     nothing to show, with the server's sentence for why
+ *   &teamsGrades=error    the call fails
+ *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
+ *   (absent)              no answer at all: the screens draw nothing
+ *
+ * A what-if answers a fixed average per request, as a server would answer its
+ * own: 74 when two or more scores are typed, 70 for one.
+ * Nothing here adds grades up. Every call is recorded in
+ * window.__mmTeamsGradesCalls for the journeys.
+ */
+import {
+  TEAMS_FIXTURE_REFUSAL,
+  buildEmptyTeamsClassFixture,
+  buildMyTeamsGradesFixture,
+  buildMyTeamsWhatIfFixture,
+  buildNoAverageTeamsFixture,
+  buildNothingToShowFixture,
+  buildRequestedTeamsItem,
+} from '../../platform/fixtures/myTeamsGrades.mjs';
+
+import { harnessStore } from './fakeFirestore.js';
+import { TEAMS_SLOPE_LESSON_ID, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
+
+const mode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('teamsGrades'));
+// The signed-in student's own class, and lessons of the harness's synthetic
+// school for the items to open: the two the reopen window has open again
+// (teamsGradesFixture.js), and today's, yesterday's and last week's (fixture.js).
+const school = () => {
+  const studentId = typeof window !== 'undefined' ? window.__mmHarnessAuth?.currentStudentId?.() || null : null;
+  const classId = harnessStore.get(`grades/${studentId}`)?.classId || 'c-alg2-p3';
+  return {
+    now: Date.now(),
+    classId,
+    className: harnessStore.get(`classes/${classId}`)?.name || 'Algebra II — Period 3',
+    work: { slopeLesson: TEAMS_SLOPE_LESSON_ID, unit3Test: TEAMS_UNIT3_LESSON_ID, equationsLesson: 'a-lastweek', zerosLesson: 'a-today', unit4Test: 'a-today', notebookMakeup: 'a-yesterday' },
+  };
+};
+const record = (call) => {
+  if (typeof window === 'undefined') return;
+  (window.__mmTeamsGradesCalls ||= []).push(call);
+};
+// The reopen window is open only where a page asks for it.
+const reopenWindow = () => mode() === '1';
+const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
+
+export const MY_TEAMS_GRADES_WIRED = true;
+
+export const loadMyTeamsGrades = () => {
+  record({ kind: 'grades' });
+  const asked = mode();
+  if (asked === 'error') return Promise.reject(new Error('unavailable'));
+  if (asked === 'empty') return answer(buildEmptyTeamsClassFixture(school()));
+  if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
+  if (asked === 'none') return answer(buildNothingToShowFixture());
+  return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
+};
+
+/*
+ * "Lock it in". As the server would: the item comes back requested, and is
+ * still requested when the grades are read again; `&teamsGrades=refuse`
+ * answers every request with the server's refusal (failed-precondition and a
+ * sentence a student can read). An item with nothing to send, or one already
+ * asked for, is answered as it stands: pressing again does nothing.
+ */
+const requested = new Map();
+const withRequests = (payload) => {
+  if (!payload) return payload;
+  payload.classes.forEach((entry) => {
+    entry.items = entry.items.map((item) => requested.get(`${entry.classId}|${item.key}`) || item);
+  });
+  return payload;
+};
+
+export const requestMyTeamsSend = ({ classId, key }) => {
+  record({ kind: 'send', classId, key });
+  const asked = mode();
+  if (!asked) return answer(null);
+  if (asked === 'refuse') {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => reject(Object.assign(new Error(TEAMS_FIXTURE_REFUSAL), { code: 'functions/failed-precondition' })), 40);
+    });
+  }
+  const now = school();
+  const item = withRequests(buildMyTeamsGradesFixture({ ...now, reopenWindow: reopenWindow() })).classes.find((entry) => entry.classId === classId)?.items.find((entry) => entry.key === key);
+  if (!item) return Promise.reject(Object.assign(new Error('That grade was not found.'), { code: 'functions/not-found' }));
+  if (!item.sendRequest?.canRequest || item.sendRequest.status === 'requested') return answer({ item });
+  const next = buildRequestedTeamsItem(item, { now: now.now });
+  requested.set(`${classId}|${key}`, next);
+  return answer({ item: next });
+};
+
+export const loadMyTeamsWhatIf = ({ classId, scores }) => {
+  record({ kind: 'whatIf', classId, scores });
+  if (!mode()) return answer(null);
+  return answer(buildMyTeamsWhatIfFixture({ ...school(), reopenWindow: reopenWindow(), average: Object.keys(scores || {}).length > 1 ? 74 : 70 }));
+};
