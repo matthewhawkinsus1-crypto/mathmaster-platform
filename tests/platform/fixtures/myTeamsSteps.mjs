@@ -17,6 +17,11 @@
  *                 Unit 3 make-up (closes in 7 days): raises BOTH Unit 3
  *                 grades, to 70 at most
  *
+ * `later: true` is the same class a day on, for "celebrate progress": Ada did
+ * 1. Practice and scored 100, the teacher's sync put it in TEAMS, and TEAMS
+ * was read again an hour ago: (80 + 50 + 100) / 3 Daily, average 64.
+ * `readAt` (epoch ms) says when TEAMS was read, for a harness whose clock runs.
+ *
  * All invented. Nothing here reaches a Firebase project.
  */
 import { planMyTeamsGrades } from '../../../functions/shared/myTeamsGrades.mjs';
@@ -39,7 +44,7 @@ export const TEAMS_STEPS_NAMES = Object.freeze({
 const STUDENT = { studentId: 'u-ada', sisStudentId: '150001', createdAt: '2026-08-13T14:00:00Z' };
 const DAY = 24 * 60 * 60 * 1000;
 
-const planFor = ({ now = TEAMS_STEPS_NOW, classId = TEAMS_STEPS_CLASS_ID, className = 'Algebra I — Period 1', work = {} } = {}) => {
+const planFor = ({ now = TEAMS_STEPS_NOW, classId = TEAMS_STEPS_CLASS_ID, className = 'Algebra I — Period 1', work = {}, later = false, readAt = null } = {}) => {
   const ids = { ...TEAMS_STEPS_WORK, ...work };
   const day = (days) => teamsDay(now + days * DAY, 'America/Chicago');
   const key = (assignmentId, section = '') => `${classId}__${assignmentId}${section ? `__${section}` : ''}`;
@@ -51,23 +56,27 @@ const planFor = ({ now = TEAMS_STEPS_NOW, classId = TEAMS_STEPS_CLASS_ID, classN
   });
   const warmup = key(ids.lesson1, 'warmup');
   const makeup = key(ids.makeup);
+  const practice = key(ids.lesson1, 'practice');
   const rule = { options: [{ assignmentId: ids.makeup, section: '', title: TEAMS_STEPS_NAMES.makeup }], need: 1, cap: 70, effect: 'raise', at: new Date(now - 2 * DAY).toISOString(), by: 'teacher@example.org' };
   const copy = {
-    version: TEAMS_COPY_VERSION, sectionRef: TEAMS_STEPS_SECTION, readAt: new Date(now - 20 * 3600_000).toISOString(), markingPeriod: '3', averagesRead: true,
+    version: TEAMS_COPY_VERSION, sectionRef: TEAMS_STEPS_SECTION, readAt: new Date(readAt ?? now - (later ? 1 : 20) * 3600_000).toISOString(), markingPeriod: '3', averagesRead: true,
     columns: [
       column('HW', TEAMS_STEPS_NAMES.homework, 'Daily', day(-12)),
       column('T1', TEAMS_STEPS_NAMES.test, 'Test', day(-8)),
       column('T2', TEAMS_STEPS_NAMES.quiz, 'Test', day(-10)),
       column('WU', TEAMS_STEPS_NAMES.warmup, 'Daily', day(-6), { source: 'created', lessonKey: warmup }),
+      ...(later ? [column('PR', TEAMS_STEPS_NAMES.practice, 'Daily', day(2), { source: 'created', lessonKey: practice })] : []),
     ],
-    students: [{ sis: STUDENT.sisStudentId, average: 57, grades: { HW: 80, T1: 40, T2: 50, WU: 50 } }],
+    students: [later
+      ? { sis: STUDENT.sisStudentId, average: 64, grades: { HW: 80, T1: 40, T2: 50, WU: 50, PR: 100 } }
+      : { sis: STUDENT.sisStudentId, average: 57, grades: { HW: 80, T1: 40, T2: 50, WU: 50 } }],
   };
   const plan = planMyTeamsGrades({
     student: STUDENT, classId, className, now,
     classState: {
       sections: [{ sectionRef: TEAMS_STEPS_SECTION, label: '' }],
       matchesReviewedAt: new Date(now - 10 * DAY).toISOString(),
-      columnMap: { [`${warmup}@${TEAMS_STEPS_SECTION}`]: 'WU' },
+      columnMap: { [`${warmup}@${TEAMS_STEPS_SECTION}`]: 'WU', ...(later ? { [`${practice}@${TEAMS_STEPS_SECTION}`]: 'PR' } : null) },
       makeupRules: { [`${TEAMS_STEPS_SECTION}|T1`]: rule, [`${TEAMS_STEPS_SECTION}|T2`]: rule },
       // The make-up stays in MathMaster: it is not a TEAMS grade of its own.
       routes: { [makeup]: { post: 'none', at: '', by: '' } },
@@ -75,7 +84,7 @@ const planFor = ({ now = TEAMS_STEPS_NOW, classId = TEAMS_STEPS_CLASS_ID, classN
     copies: [{ sectionRef: TEAMS_STEPS_SECTION, copy }],
     targets: [
       lesson(warmup, TEAMS_STEPS_NAMES.warmup, 'Daily', day(-6), { closed: true, grade: 50 }),
-      lesson(key(ids.lesson1, 'practice'), TEAMS_STEPS_NAMES.practice, 'Daily', day(2)),
+      lesson(practice, TEAMS_STEPS_NAMES.practice, 'Daily', day(2), later ? { grade: 100 } : {}),
       lesson(key(ids.lesson2, 'dol'), TEAMS_STEPS_NAMES.exitTicket, 'Daily', day(1)),
       lesson(makeup, TEAMS_STEPS_NAMES.makeup, 'Test', day(7)),
     ],

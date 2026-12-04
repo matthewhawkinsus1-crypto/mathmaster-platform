@@ -23,6 +23,8 @@ import TeamsRemovalList from './TeamsRemovalList.jsx';
 
 // The gradebook mirror is its own chunk: it is only for a teacher who opens it.
 const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
+// So is the class's outlook, which brings the student's own card with it.
+const TeamsClassOutlook = lazy(() => import('./TeamsClassOutlook.jsx'));
 
 // The browser draws what was just set ("Sending…") before the work that follows.
 const afterPaint = () => new Promise((resolve) => {
@@ -81,7 +83,8 @@ function TeamsSyncClassCard({
   // what the teacher opened, set at the click; the list itself is drawn right
   // after, a little at a time (a transition), so opening 200 dropdowns does
   // not hold the click, and says "Loading…" until it is there.
-  const [asked, setAsked] = useState({ mirror: false, matches: false, removals: false });
+  const [asked, setAsked] = useState({ outlook: false, mirror: false, matches: false, removals: false });
+  const [outlookOpen, setOutlookOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [matchOpen, setMatchOpen] = useState(false);
   const [removalOpen, setRemovalOpen] = useState(false);
@@ -306,6 +309,19 @@ function TeamsSyncClassCard({
           ))}
           {state.lastStep.exceptionCount > (state.lastStep.exceptions || []).length && (
             <div className="tw-small tw-muted">Showing the first {(state.lastStep.exceptions || []).length}.</div>
+          )}
+        </details>
+      )}
+      {linked && (
+        <details data-teams-sync-outlook onToggle={toggled('outlook', setOutlookOpen)}>
+          <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+            Outlook: who can still reach 70, and each student’s own TEAMS card
+          </summary>
+          {asked.outlook && !outlookOpen && <div role="status" className="tw-small tw-muted">Loading the outlook…</div>}
+          {outlookOpen && (
+            <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the outlook…</div>}>
+              <TeamsClassOutlook classId={classId} className={name} />
+            </Suspense>
           )}
         </details>
       )}
