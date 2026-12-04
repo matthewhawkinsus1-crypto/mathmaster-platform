@@ -359,60 +359,69 @@ and the extension PR builds the real driver from it:
   selection), a subject, a rich-text body (the message goes in as escaped
   paragraphs), and the attachment as a **report**: "Individual Progress Report
   (Secondary)" for a failure notice, "No Report" for a class-wide message.
-  "Copy Teacher on All Emails?" is set to **Yes** (*assumed*, Q13).
-- **Still unknown:** what TEAMS shows after Send, one email per parent or one
-  to all, and what the Secondary report contains. So the driver never calls a
+  "Copy Teacher on All Emails?" is set to **No** (owner, Q13: Yes floods the
+  inbox).
+- **The owner confirmed (2026-12-04):** TEAMS sends **one email per parent**,
+  and each parent gets only their own student's report and cannot see who else
+  was emailed. The Secondary report is the student's **current TEAMS grade,
+  assignment by assignment**.
+- **Still unknown:** what TEAMS shows after Send. So the driver never calls a
   send confirmed: **every send ends as "Check TEAMS"**, and the teacher's
   **It was sent** writes the Parent Contacts records. Once one supervised send
   shows TEAMS's answer, a confirmed send can record itself.
 
-## Questions for the owner (each with my recommendation, *assumed* until answered)
+## Questions for the owner
+
+**Answered 2026-12-04: the owner took every recommendation below, except Q13
+(Copy Teacher is No: TEAMS sends the teacher one copy per parent email, which
+floods the inbox).** Q2 (a TEAMS test student whose family email is the
+owner's) and Q15 (one supervised first send) are still to do.
 
 1. **Same switch as SchoolStatus, or its own?** Recommend the **same** switch
-   and test list, as you asked. *Assumed.* (A separate TEAMS switch is one
+   and test list, as you asked. *Agreed.* (A separate TEAMS switch is one
    field if you want to go live on one and not the other.)
 2. **Which students does test mode send to?** The SchoolStatus test students.
-   Their family email in TEAMS must be one you control. *Assumed.* Is there such
+   Their family email in TEAMS must be one you control. *Agreed.* Is there such
    a student in TEAMS?
 3. **The 7-day warning: warn only, or untick?** Recommend **warn, stay
    ticked** (you said all ticked), and the confirm says "2 of them got one in
-   the last 7 days". *Assumed.*
+   the last 7 days". *Agreed.*
 4. **Re-check grades at send time?** If TEAMS is read again between your
    press and the extension's Send, and a student is now at 70 or above:
    recommend **send anyway** (you approved the list; TEAMS attaches the current
-   grade, so the family sees the real number). *Assumed.* The alternative is to
+   grade, so the family sees the real number). *Agreed.* The alternative is to
    drop that student silently, which is worse.
 5. **How old may the TEAMS reading be?** Recommend showing the read time and a
    yellow note when it is older than 3 school days ("Run a Preview in the
-   extension first"), but not blocking. *Assumed.*
+   extension first"), but not blocking. *Agreed.*
 6. **Category:** a new reason, **"Failing grade"**, for failure notices; class-
-   wide messages are "Academics". *Assumed.*
+   wide messages are "Academics". *Agreed.*
 7. **Signature:** the default ends with your name from Discipline Tracker
-   settings (or your Google name). *Assumed.*
+   settings (or your Google name). *Agreed.*
 8. **Start sending from MathMaster?** Recommend **no**: as with SchoolStatus,
    you press *Send queued emails* in the extension's page, so a send never
-   happens in a TEAMS tab you are not looking at. *Assumed.*
+   happens in a TEAMS tab you are not looking at. *Agreed.*
 9. **A student TEAMS cannot find** (not on the section, or no guardian email):
    recommend the whole job **fails before Send**, naming the student, and you
-   untick and send again. *Assumed.* (Sending the rest silently would leave a
+   untick and send again. *Agreed.* (Sending the rest silently would leave a
    family out without anyone noticing.)
 10. **Inclusion classes:** one email per TEAMS section, under one press.
-    *Assumed.*
+    *Agreed.*
 11. **Class-wide records:** one Parent Contacts record per student for a class-
-    wide message too (you asked for one per student). *Assumed.*
+    wide message too (you asked for one per student). *Agreed.*
 12. **Default text:** below. Change it once on the screen and save it.
 13. **Copy yourself on every email** (TEAMS's "Copy Teacher on All Emails?")?
-    Recommend **yes**, at least until TEAMS's answer after Send is mapped: your
-    inbox is the proof of what each family got. *Assumed.*
+    I recommended yes. **Owner: No.** TEAMS sends the teacher one copy per
+    parent email, which floods the inbox.
 14. **TEAMS's "failing" is its cycle average; MathMaster's list is the
     marking-period average** it read from the gradebook (the Avg column). They
     can differ for a student near 70. MathMaster selects exactly your ticked
     list either way. Is the Avg column the right number, or should the list use
     the cycle average? Recommend **Avg** (what students see on their TEAMS card)
-    until you say otherwise. *Assumed.*
+    until you say otherwise. *Agreed.*
 15. **The first real send** should be one supervised test email to a test
-    student, to see TEAMS's answer after Send and whether it is one email per
-    parent. Until then every send needs your It was sent.
+    student, to see TEAMS's answer after Send. Until then every send needs
+    your It was sent.
 
 ### The default failure notice (teacher-editable)
 
@@ -421,7 +430,8 @@ and the extension PR builds the real driver from it:
 > Dear Parent or Guardian,
 >
 > I am writing because your child's current grade in Algebra I is below 70,
-> which is failing. Their grade is attached to this email.
+> which is failing. Their current TEAMS grades, assignment by assignment, are
+> attached to this email.
 >
 > Here is how your child can raise it:
 > - Make up missing work and any grade below 70 in MathMaster. Their TEAMS
