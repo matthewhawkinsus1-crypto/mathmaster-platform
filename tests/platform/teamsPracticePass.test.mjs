@@ -175,6 +175,23 @@ test('while the teacher reviews that student\'s work on that assignment, the 100
   assert.equal(rowOf(targetOf(stored({ practicePasses: passesOf(ADA), reviews: [] }).targets), ADA).grade, 100);
 });
 
+// Owner 2026-12-04 (#690 question A): a Practice the teacher graded question
+// by question is the teacher's. A pass already used on it gives no 100.
+test('a Practice the teacher graded question by question: a pass already used there gives no 100, in either shape', () => {
+  // Lesson 1's Practice is question 2 (Warm-Up 0, Classwork 1, Practice 2, DOL 3).
+  const graded = { teacherGradeOverridesByAssignment: { a1: { 2: { active: true, score: 60 } } } };
+  const practice = targetOf(stored({ students: roster({ [ADA]: graded }), practicePasses: passesOf(ADA) }).targets);
+  assert.equal(rowOf(practice, ADA), null, 'no 100');
+  assert.deepEqual(practice.excused.find((entry) => entry.studentId === ADA), { studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass' });
+  // A grade the teacher set on another section's question changes nothing.
+  const other = { teacherGradeOverridesByAssignment: { a1: { 1: { active: true, score: 60 } } } };
+  assert.equal(rowOf(targetOf(stored({ students: roster({ [ADA]: other }), practicePasses: passesOf(ADA) }).targets), ADA).grade, 100);
+  // A lesson sent as one grade: no Practice counted as 100 inside it.
+  const ada = student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') }, { teacherGradeOverridesByAssignment: { a1: { 2: { active: true, score: 60 } } } });
+  assert.equal(practicePassTeamsAssignmentGrade({ student: ada, assignment: mixed() }), null);
+  assert.equal(rowOf(stored({ students: [ada], assignments: [mixed()], practicePasses: passesOf(ADA) }).targets[0], ADA).pass, undefined);
+});
+
 test('a browser cannot write the marks: only an excused student of a Practice target, marked by the builder, becomes a 100', () => {
   const forged = built({ practicePasses: new Set() }).map((target) => ({
     ...target,

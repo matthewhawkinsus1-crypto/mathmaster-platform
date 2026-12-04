@@ -6,7 +6,8 @@ import {
   isValidDistrictStudentId,
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { teamsImportCsv } from '../../../functions/shared/teamsImportFile.mjs';
-import { hasConfirmedIntegrityVerdict } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import {
   STUDENT_NAME_UNAVAILABLE,
   formatStudentLabel,
@@ -208,6 +209,12 @@ export const buildTransferUnit = ({
   //                           teacher zeroed: never a 100, and a grade the
   //                           sync itself sent there earlier becomes 0.
   const practicePassStudentIds = [];
+  // This assignment's Practice questions, worked out once and only when a pass needs them.
+  let practiceIndexList = null;
+  const practiceIndices = () => {
+    if (!practiceIndexList) practiceIndexList = projectCurrentAssignmentContent(assignment).entries.filter((entry) => entry.logicalRole === 'practice').map((entry) => entry.storageIndex);
+    return practiceIndexList;
+  };
   const practicePassVerdictStudentIds = [];
   const practicePassRaises = [];
   const history = confirmedHistory({ confirmedSnapshots, confirmedSnapshot });
@@ -261,7 +268,11 @@ export const buildTransferUnit = ({
         excused.push(transferPerson(student, { reason: 'Practice Pass' }));
         // A Practice the teacher zeroed for integrity stays out of TEAMS as
         // it is: the pass excuses it here and never makes it a 100.
-        if (!hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) practicePassStudentIds.push(text(student.id));
+        // So does a Practice the teacher graded question by question (owner
+        // 2026-12-04, #690 question A): it stays excused, with no 100.
+        if (!hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) {
+          if (!hasTeacherQuestionGrade(student, assignment.id, practiceIndices())) practicePassStudentIds.push(text(student.id));
+        }
         // The zero was confirmed with a pass already in use: the sync takes
         // back a grade it had sent for this Practice (the pass's 100).
         else practicePassVerdictStudentIds.push(text(student.id));

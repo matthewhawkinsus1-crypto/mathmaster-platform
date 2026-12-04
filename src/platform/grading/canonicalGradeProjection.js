@@ -2,7 +2,8 @@ import { buildTestCycleGradeState, isTestCycleAssignment } from '../assessment/t
 import { gradeWeightTotals, splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
 import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
-import { hasConfirmedIntegrityVerdict } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 
 export const ASSIGNMENT_GRADE_OVERRIDE_KEY = '__assignment';
 
@@ -163,8 +164,22 @@ export const canonicalPresentedAssignmentGrade = ({ student, assignment, practic
  * grade and Google Classroom's are not this: there the Practice stays excused
  * (canonicalPresentedAssignmentGrade).
  */
+/**
+ * The teacher set a grade on one of this assignment's Practice questions
+ * (owner 2026-12-04, #690 question A): that Practice is the teacher's, and a
+ * Practice Pass puts no 100 on it in TEAMS. The same Practice questions the
+ * grade splits by (projectCurrentAssignmentContent).
+ */
+export const practiceHasTeacherQuestionGrade = ({ student, assignment }) => {
+  const indices = projectCurrentAssignmentContent(assignment).entries
+    .filter((entry) => entry.logicalRole === 'practice')
+    .map((entry) => entry.storageIndex);
+  return hasTeacherQuestionGrade(student, assignment?.id, indices);
+};
+
 export const practicePassTeamsAssignmentGrade = ({ student, assignment }) => {
   if (isTestCycleAssignment(assignment) || assignmentGradeOverrideFor(student, assignment?.id)) return null;
+  if (practiceHasTeacherQuestionGrade({ student, assignment })) return null;
   // A zero the teacher confirmed on the Practice (or on the whole assignment)
   // is the teacher's decision: a pass, used before or after it, never counts
   // that Practice as 100. (New uses are refused too; this covers a pass

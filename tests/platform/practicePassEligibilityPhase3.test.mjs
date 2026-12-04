@@ -394,6 +394,9 @@ test('a refused use spends nothing and writes nothing: the limit, an earlier mar
     // integrity zero) outranks the pass, so the pass would change nothing in
     // TEAMS. It is refused, and the check says so, before anything is spent.
     ['a whole-assignment grade the teacher set', world({ grade: { teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, score: 85, source: 'teacher' } } } } }), {}, CODES.TEACHER_DECIDED_GRADE],
+    // Owner 2026-12-04 (#690 question A): a Practice the teacher graded
+    // question by question is the teacher's, as a whole-assignment grade is.
+    ['a Practice question the teacher graded', world({ grade: { teacherGradeOverridesByAssignment: { a1: { 1: { active: true, score: 50 } } } } }), {}, CODES.TEACHER_DECIDED_GRADE],
     ['a pass that would lower the grade', world({ grade: { gradesByAssignment: { a1: { 1: { status: 'correct', totalAttempts: 1 } } } } }), { gradeEffect: async () => ({ before: 80, after: 50 }) }, CODES.WOULD_LOWER_GRADE],
     ['Practice started on open work', world({ grade: { gradesByAssignment: { a1: { 1: { status: 'correct', totalAttempts: 1 } } } } }), { nowMs: OPEN }, CODES.ALREADY_ATTEMPTED],
   ];
@@ -410,6 +413,8 @@ test('a refused use spends nothing and writes nothing: the limit, an earlier mar
     u4: priorUse('x4'), u5: priorUse('x5'),
   } });
   assert.equal((await act(free)).outcome, 'redeemed');
+  // A teacher grade on a question that is not Practice (index 0, Classwork) refuses nothing.
+  assert.equal((await act(world({ grade: { teacherGradeOverridesByAssignment: { a1: { 0: { active: true, score: 50 } } } } }))).outcome, 'redeemed');
 });
 
 test('two uses at the same moment, one below the limit: one goes through and the other is refused', async () => {
@@ -526,7 +531,7 @@ test('the check is the student\'s own callable, and both callables hand the stor
   const store = executableSource(region(readFileSync('functions/shared/rewardActionStore.mjs', 'utf8'), 'export async function redeemPracticePass(', 'export async function undoPracticePassRedemption(', 'redeemPracticePass'));
   const decided = store.indexOf('return { outcome: \'check\', eligible: decision.eligible');
   assert.ok(decided > 0 && decided < store.indexOf('transaction.set('), 'the check answers before any write');
-  assert.match(store, /teacherDecidedGrade: hasConfirmedIntegrityVerdict\(gradeData, assignmentKey, 'practice'\) \|\| hasTeacherSetAssignmentGrade\(gradeData, assignmentKey\),/);
+  assert.match(store, /teacherDecidedGrade: hasConfirmedIntegrityVerdict\(gradeData, assignmentKey, 'practice'\) \|\| hasTeacherSetAssignmentGrade\(gradeData, assignmentKey\)\s*\|\| hasTeacherQuestionGrade\(gradeData, assignmentKey, indices\),/);
   assert.match(store, /periodLimit: practicePassLimit\(teamsClassState\),/);
 });
 
