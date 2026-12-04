@@ -127,26 +127,28 @@ export const choiceField = (id, label, options, expected) => {
 };
 
 /**
- * A key in the spelling the lessons use and a student reads once answers are
- * released: √(2y), ∛4/2, (9+9√3)/2, x^(13/6), never LaTeX. The secure grader
- * reads both spellings alike (tests/platform/algebra2HonorsPolynomialsRadicalsTest).
+ * A key in plain function spelling: sqrt(2y), cbrt(4)/2, (9+9sqrt(3))/2,
+ * root(5)(2x), x^(13/6). It is never LaTeX, which would show as code once
+ * answers are released (tests/platform/lessonMathRendering), and its words
+ * are the ones the secure keypad audit reads as what a phone pad types
+ * (tests/platform/secureExpressionEquationKeypad). The secure grader reads it
+ * exactly as it reads the editor's LaTeX (tests/platform/algebra2HonorsPolynomialsRadicalsTest).
  */
-const SINGLE = /^(?:\d+|[a-z]|[√∛∜]\d+)$/;
-const wrap = (inner) => (SINGLE.test(inner) ? inner : `(${inner})`);
+const SINGLE = /^(?:\d+|[a-z]|(?:sqrt|cbrt)\(\d+\))$/;
 export const readableKey = (tex) => {
   let value = String(tex);
   for (let previous = ''; previous !== value;) {
     previous = value;
     value = value
-      .replace(/\\sqrt\[3\]\{([^{}]*)\}/g, (_, inner) => `∛${wrap(inner)}`)
-      .replace(/\\sqrt\[4\]\{([^{}]*)\}/g, (_, inner) => `∜${wrap(inner)}`)
-      .replace(/\\sqrt\{([^{}]*)\}/g, (_, inner) => `√${wrap(inner)}`)
-      .replace(/\\sqrt\[(\d+)\]\{([^{}]*)\}/g, (_, index, inner, offset) => `${offset ? ' ' : ''}root(${index})(${inner})`)
-      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, top, bottom) => `${/^[\w^√∛∜|]+$/.test(top) ? top : `(${top})`}/${SINGLE.test(bottom) ? bottom : `(${bottom})`}`)
+      .replace(/\\sqrt\[3\]\{([^{}]*)\}/g, (_, inner) => `cbrt(${inner})`)
+      .replace(/\\sqrt\{([^{}]*)\}/g, (_, inner) => `sqrt(${inner})`)
+      .replace(/\\sqrt\[(\d+)\]\{([^{}]*)\}/g, (_, index, inner) => `root(${index})(${inner})`)
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, top, bottom) => `${/^(?:[\w^|]|(?:sqrt|cbrt)\(\w+\))+$/.test(top) ? top : `(${top})`}/${SINGLE.test(bottom) ? bottom : `(${bottom})`}`)
       .replace(/\^\{([^{}]*)\}/g, (_, exponent) => (/^-?\d+$/.test(exponent) ? `^${exponent}` : `^(${exponent})`));
   }
   if (/[\\{}]/.test(value)) fail(`a key still holds LaTeX: ${tex} → ${value}`);
-  return value;
+  // A letter before a function name is a product, written apart: 2x root(5)(2x), y sqrt(3y).
+  return value.replace(/([A-Za-z])(sqrt|cbrt|root)\(/g, '$1 $2(');
 };
 
 /* ------------------------------------------------------------------ versions */
