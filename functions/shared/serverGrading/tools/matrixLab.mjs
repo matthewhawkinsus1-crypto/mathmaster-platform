@@ -228,7 +228,8 @@ const gradeSolve = (question, work) => {
     label: 'Number of solutions',
     isComplete: Object.values(SOLUTION_TYPES).includes(classification),
     isCorrect: classification === model.classification.type,
-    response: CLASSIFICATION_LABEL[classification] || '',
+    // Own-property: the choice is student work ("constructor" is not a label).
+    response: Object.hasOwn(CLASSIFICATION_LABEL, classification) ? CLASSIFICATION_LABEL[classification] : '',
     ...decisionPartWeight,
   });
   // A singular system's decision needs its reason (P2-2): with three buttons

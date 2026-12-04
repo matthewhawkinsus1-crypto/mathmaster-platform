@@ -174,7 +174,9 @@ export const restorableRelationState = (state) => {
   ));
   return branchesSound ? state : null;
 };
-export const reverseRelation = (relation) => REVERSED[relation] || relation;
+// Own-property lookups below: a relation can be text from student work, and
+// REVERSED["constructor"] is a function inherited from Object.
+export const reverseRelation = (relation) => (Object.hasOwn(REVERSED, relation) ? REVERSED[relation] : relation);
 
 export const relationStateToLatex = (state) => {
   if (!state) return '';
@@ -184,7 +186,7 @@ export const relationStateToLatex = (state) => {
     const parts = [];
     branch.expressions.forEach((expression, index) => {
       parts.push(expressionToLatex(expression));
-      if (index < branch.relations.length) parts.push(RELATION_LATEX[branch.relations[index]] || branch.relations[index]);
+      if (index < branch.relations.length) parts.push(Object.hasOwn(RELATION_LATEX, branch.relations[index]) ? RELATION_LATEX[branch.relations[index]] : branch.relations[index]);
     });
     return parts.join(' ');
   }).join(state.connective === 'OR' ? '\\quad\\text{OR}\\quad' : '\\quad');
@@ -1552,7 +1554,9 @@ export const constantRelationTruth = (branch) => {
   const expressions = Array.isArray(branch?.expressions) ? branch.expressions : [];
   const relations = Array.isArray(branch?.relations) ? branch.relations : [];
   if (expressions.length < 2 || relations.length !== expressions.length - 1) return null;
-  if (!relations.every((relation) => STATEMENT_HOLDS[relation])) return null;
+  // Own-property: STATEMENT_HOLDS["constructor"] is Object, which is callable
+  // and answers every comparison with a truthy object (a statement that "holds").
+  if (!relations.every((relation) => Object.hasOwn(STATEMENT_HOLDS, relation))) return null;
   const values = expressions.map(statementValue);
   if (values.some((value) => value === null)) return null;
   return relations.every((relation, index) => STATEMENT_HOLDS[relation](compareStatementValues(values[index], values[index + 1])));

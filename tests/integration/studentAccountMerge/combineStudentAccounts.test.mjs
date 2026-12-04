@@ -246,6 +246,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   assert.equal(row('lesson-override').retireGrade, gradeOf(retireJoined, 'override'));
   assert.deepEqual([row('lesson-shared').keepGrade, row('lesson-shared').retireGrade, row('lesson-keep-higher').keepGrade, row('lesson-september').retireGrade], [25, 100, 100, 50]);
   assert.deepEqual(dry.districtId, { from: TYPO, to: DISTRICT });
+  assert.equal(dry.nameCarried, null, 'the kept account has a name, so none is carried');
   assert.equal(dry.retiredAccount.stays.signInAliases, 1);
   assert.equal(dry.retiredAccount.stays.pinSet, true);
   assert.deepEqual(dry.retiredAccount.stays.googleSignIn, [GOOGLE_EMAIL]);
@@ -285,6 +286,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   assert.deepEqual(keep.classroomSyncStatusByAssignment, keepBefore.classroomSyncStatusByAssignment, 'KEEP\'s Classroom receipts stay KEEP\'s');
   assert.deepEqual([keep.sisStudentId, keep.sisStudentIdVerifiedBy], [DISTRICT, ROOT_ADMIN_EMAIL]);
   assert.equal(keep.mergedInto, undefined);
+  assert.deepEqual([keep.firstName, keep.lastName, keep.displayName, keep.nameUpdatedBy], ['Jordan', 'Sample', 'Jordan Sample', undefined], 'its name is untouched');
 
   // The detail travels with its summary, renamed; the grades are the higher ones.
   const keepDetail = await subDocs(KEEP, 'responseDetail');
@@ -381,4 +383,92 @@ test('the number held by a third, live student: the plan says so and nothing is 
   assert.match(refused.message, /Nothing was changed/);
   assert.deepEqual(await everything(), before);
   await gradeRef('another.student').delete();
+});
+
+// THE NAME (seen live on 2026-12-03). Both kept accounts had no name stored
+// anywhere; the retired ones had the student's name only as a Google name.
+// After combining, teacher screens showed "Name unavailable".
+const NAME_FIELDS = ['firstName', 'lastName', 'displayName'];
+const withoutNames = () => Object.fromEntries(NAME_FIELDS.map((name) => [name, FieldValue.delete()]));
+const shownToTeachers = async (id) => {
+  const { buildTeacherRosterSummaryRow } = await import('../../../functions/shared/studentIdentity.mjs');
+  return buildTeacherRosterSummaryRow(id, (await gradeRef(id).get()).data());
+};
+
+test('the kept account has no name and the retired one has a Google name: the dry run shows it, the merge carries it, and it can be undone', { skip: SKIP }, async () => {
+  await seedWorld();
+  await gradeRef(KEEP).update(withoutNames());
+  await gradeRef(RETIRE).update({ ...withoutNames(), googleName: 'Jordan Sample' });
+  const original = await everything();
+  assert.equal((await shownToTeachers(KEEP)).nameMissing, true, 'before: teacher screens have no name for the kept account');
+
+  // The dry run shows the name, and writes nothing.
+  const dry = await call({});
+  assert.equal(dry.ok, true, dry.blocking.join('\n'));
+  assert.deepEqual(dry.nameCarried, {
+    fromStudentId: RETIRE, source: 'googleName', displayName: 'Jordan Sample', firstName: 'Jordan', lastName: 'Sample',
+    fieldsWritten: ['firstName', 'lastName', 'displayName'],
+  });
+  assert.deepEqual([dry.keep.name, dry.retire.name], [null, 'Jordan Sample']);
+  assert.deepEqual(await everything(), original, 'a dry run writes nothing');
+
+  const done = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal(done.combined, true);
+  assert.deepEqual(done.nameCarried, dry.nameCarried);
+
+  // The kept account: the fields setStudentName writes, and teacher screens read them.
+  const keep = (await gradeRef(KEEP).get()).data();
+  assert.deepEqual([keep.firstName, keep.lastName, keep.displayName, keep.nameUpdatedBy], ['Jordan', 'Sample', 'Jordan Sample', ROOT_ADMIN_EMAIL]);
+  assert.ok(keep.nameUpdatedAt instanceof Timestamp);
+  assert.equal(keep.googleName, undefined, 'the Google identity stays with the retired account');
+  const shown = await shownToTeachers(KEEP);
+  assert.deepEqual([shown.nameMissing, shown.displayName, shown.firstName, shown.lastName], [false, 'Jordan Sample', 'Jordan', 'Sample']);
+  assert.equal((await gradeRef(RETIRE).get()).data().googleName, 'Jordan Sample', 'the retired account is not rewritten');
+
+  // Recorded where the merge's other changes are: its record, its audit entry, its snapshot.
+  const mergeRecord = (await db.collection('studentAccountMerges').doc(done.mergeId).get()).data();
+  assert.deepEqual(mergeRecord.nameCarried, dry.nameCarried);
+  const audit = Object.values((await everything()).adminAuditLog).find((entry) => entry.action === 'student_accounts_combined');
+  assert.deepEqual(audit.details.nameCarried, dry.nameCarried);
+  const parts = (await db.collection('studentAccountMerges').doc(done.mergeId).collection('parts').orderBy('index').get()).docs.map((entry) => entry.data().text);
+  const snapshot = merge.snapshotFromParts(parts, { Timestamp });
+  for (const name of [...NAME_FIELDS, 'nameUpdatedAt', 'nameUpdatedBy', 'identityBackfill']) {
+    assert.deepEqual(snapshot.keepFieldsBefore[name], { absent: true }, `${name} was not there before`);
+  }
+  // UNDO_STEPS step 4 takes the name off again.
+  const undo = [];
+  Object.entries(snapshot.keepFieldsBefore).forEach(([name, entry]) => undo.push(name, entry.absent ? FieldValue.delete() : entry.value));
+  await gradeRef(KEEP).update(...undo);
+  const undone = (await gradeRef(KEEP).get()).data();
+  for (const name of [...NAME_FIELDS, 'nameUpdatedAt', 'nameUpdatedBy']) assert.equal(Object.hasOwn(undone, name), false, `${name} is gone again`);
+  assert.equal(undone.sisStudentId, TYPO);
+});
+
+test('a name the kept account has is never replaced, and no name anywhere changes nothing', { skip: SKIP }, async () => {
+  // Both have a name, and they differ: the kept account's stays.
+  await seedWorld();
+  await gradeRef(KEEP).update({ ...withoutNames(), googleName: 'Jordan Kept' });
+  await gradeRef(RETIRE).update({ firstName: 'Jordan', lastName: 'Retired', displayName: 'Jordan Retired' });
+  let dry = await call({});
+  assert.equal(dry.nameCarried, null);
+  let done = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal(done.nameCarried, null);
+  let keep = (await gradeRef(KEEP).get()).data();
+  assert.equal(keep.googleName, 'Jordan Kept');
+  for (const name of [...NAME_FIELDS, 'nameUpdatedAt', 'nameUpdatedBy']) assert.equal(Object.hasOwn(keep, name), false, `${name} is not written`);
+  assert.equal((await shownToTeachers(KEEP)).displayName, 'Jordan Kept');
+
+  // Neither has a name: nothing about a name is written.
+  await seedWorld();
+  await gradeRef(KEEP).update(withoutNames());
+  await gradeRef(RETIRE).update(withoutNames());
+  dry = await call({});
+  assert.equal(dry.nameCarried, null);
+  done = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal(done.nameCarried, null);
+  keep = (await gradeRef(KEEP).get()).data();
+  for (const name of [...NAME_FIELDS, 'nameUpdatedAt', 'nameUpdatedBy', 'googleName']) assert.equal(Object.hasOwn(keep, name), false, `${name} is not written`);
+  assert.equal((await shownToTeachers(KEEP)).nameMissing, true);
+  const mergeRecord = (await db.collection('studentAccountMerges').doc(done.mergeId).get()).data();
+  assert.equal(mergeRecord.nameCarried, null);
 });

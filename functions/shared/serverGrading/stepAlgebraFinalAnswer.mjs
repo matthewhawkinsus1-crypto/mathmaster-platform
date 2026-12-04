@@ -79,7 +79,8 @@ export const gradeStepAlgebraFinalAnswer = ({ question = null, responseValue = '
   const key = exactKeyFor(question);
   if (!key || !variable) return { graded: false, reason: 'no-step-answer-key', isCorrect: false };
   const head = String(responseValue ?? '').split('|')[0].trim();
-  if (SPECIAL_OUTCOMES[head]) {
+  // Own-property: `head` is what the student sent.
+  if (Object.hasOwn(SPECIAL_OUTCOMES, head)) {
     return { graded: true, reason: null, isComplete: true, isCorrect: key.outcome === SPECIAL_OUTCOMES[head] };
   }
   // An equation answering a question whose answer is "no solution" or "all
