@@ -137,7 +137,8 @@ its **gain**, when it closes, how long it takes, and what it opens.
   when it closes. So an open lesson is measured by what leaving it costs.
 - It is always worded "could add **up to** N points". It is the most the work
   can give, not a forecast.
-- **A step that can add nothing is not listed.** At most 12 are answered.
+- **A step that can add nothing is not listed.** The 12 biggest are
+  answered, and any more that a goal names.
 - **No step for** work only the teacher can accept (a missing paper
   assignment with no make-up): it is counted as "ask your teacher". A grade
   the teacher decided (integrity) has no step, as it has no make-up today.
@@ -173,7 +174,9 @@ its **gain**, when it closes, how long it takes, and what it opens.
 - **Goals:** 70, 80 and 90, the next two above where the student stands. For
   each: take steps in "Biggest boost" order until the rounded average reaches
   it. Answered as the steps, or "not reachable" with the most that can be
-  reached. Worded "possible", never "you will".
+  reached. Worded "possible", never "you will". A goal that the steps alone
+  do not reach, but the steps and the teacher's own coming assignments do,
+  is reachable and says it also needs full marks on that work.
 - All of it is withheld exactly when the projected average is withheld
   (TEAMS shows no average, or its numbers do not add up the way MathMaster
   expects).
@@ -296,7 +299,8 @@ card needs no change: a 100 arrives as a grade.
   (0); real question counts need the open assignments' records, shared per
   class for five minutes (at most one read per open assignment per five
   minutes per server instance, not per student).
-- **Size of the answer:** at most 12 steps, each a few short fields.
+- **Size of the answer:** 12 steps (more only when a goal names them), each a
+  few short fields.
 
 ### 10. Data model, callables, rules, tests
 
@@ -308,7 +312,7 @@ card needs no change: a 100 arrives as a grade.
                 raises: [{ key, name, from, to, max }], cap, gain, closes,
                 effort, unlocks: [move keys], unlockGain }]
       paths: { impact: [move keys], fast: [...], soon: [...] }
-      goals: [{ target, reachable, steps: [move keys], reaches }]
+      goals: [{ target, reachable, steps: [move keys], withOther, reaches }]
       sandboxWarning: "…"
       items[].sandbox: { min, max } | null
 
