@@ -10,7 +10,10 @@ import ChallengeRewardsEarned from '../../src/components/student/rewards/Challen
 import StudentRewardsPanel, { useStudentRewards } from '../../src/components/teacher/rewards/StudentRewardsPanel.jsx';
 import ChallengeRewardSettings from '../../src/components/liveChallenge/ChallengeRewardSettings.jsx';
 import {
+  checkLatePassUse,
+  loadMyLatePassUses,
   loadStudentRewardHistory,
+  spendLatePass,
   subscribeToStudentRewardInventory,
   usePracticePass,
 } from '../../src/platform/rewards/rewardsClient.js';
@@ -81,13 +84,19 @@ function StudentView() {
         <RewardsSummaryCard wallet={wallet} hasNew={newIds.size > 0} onOpen={() => {}} />
       </div>
       <StudentRewardsCenter
-        student={{ displayName: 'Ava Martinez', classPeriod: 'Period 3' }}
+        student={{ displayName: 'Ava Martinez', classPeriod: 'Period 3', id: studentId, classId }}
         wallet={wallet}
         classPoints={classPoints}
         inventoryUnavailable={Boolean(data.inventoryUnavailable)}
         redemptions={data.redemptions}
         eligibleAssignments={eligible}
         onUsePracticePass={usePracticePass}
+        latePass={{
+          assignments: data.assignments,
+          onCheck: checkLatePassUse,
+          onUse: spendLatePass,
+          loadUses: () => loadMyLatePassUses({ db, studentId, classId }),
+        }}
         loadHistory={() => loadStudentRewardHistory({ db, studentId, classId })}
         newGrantIds={newIds}
         onNavigate={() => {}}

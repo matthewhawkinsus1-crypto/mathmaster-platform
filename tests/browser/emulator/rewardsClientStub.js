@@ -7,6 +7,7 @@
 // transactions (functions/shared/rewardActionStore.mjs) against the same
 // emulator. So a click in the harness exercises the real store end to end.
 export {
+  loadMyLatePassUses,
   loadStudentRewardHistory,
   practicePassKey,
   subscribeToStudentRewardInventory,
@@ -41,6 +42,8 @@ const student = { studentId: params.get('student') };
 const teacher = { teacherEmail: params.get('teacher') };
 
 export const usePracticePass = post('redeemPracticePass', student);
+export const checkLatePassUse = post('checkLatePassUse', student);
+export const spendLatePass = post('useLatePass', student);
 export const awardRewardGrant = post('awardRewardGrant', teacher);
 export const revokeRewardGrant = post('revokeRewardGrant', teacher);
 export const undoPracticePassRedemption = post('undoPracticePassRedemption', teacher);
