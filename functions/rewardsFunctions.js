@@ -19,6 +19,7 @@ const {
   requireStudent,
   requireTeacher,
   secureAssignmentMode,
+  serverAssignmentTrackerGrade,
   studentMatchesAssignmentAudience,
 } = require("./functionsCommon");
 
@@ -345,9 +346,13 @@ exports.reverseClassPointAward = onCall(async (request) => {
  * runtimeIncludedQuestionIndicesForSection -- the SAME projection the
  * classwork/DOL denominators already use server-side.
  */
-exports.redeemPracticePass = onCall(async (request) => {
-  const { studentId } = requireStudent(request);
-
+/*
+ * What one use, or one check, of a Practice Pass hands the store
+ * (rewardActionStore.mjs redeemPracticePass). The two callables below differ
+ * only in `check`: a check decides by the same rules, from the same reads,
+ * and writes nothing. `studentId` is the caller's, from the verified token.
+ */
+async function practicePassStoreInput(request, studentId, { check }) {
   const rewards = await classPointRewards();
   let input;
   try {
@@ -364,22 +369,56 @@ exports.redeemPracticePass = onCall(async (request) => {
   const payWith = request.data?.payWith === rewards.PRACTICE_PASS_PAYMENT.PASS
     ? rewards.PRACTICE_PASS_PAYMENT.PASS
     : rewards.PRACTICE_PASS_PAYMENT.CLASS_POINTS;
+  return {
+    studentId,
+    assignmentId: input.assignmentId,
+    payWith,
+    preferredGrantId: String(request.data?.grantId || "").trim() || null,
+    actor: { uid: request.auth.uid, email: callerEmail(request) },
+    check: check === true,
+    // Every fact the eligibility rule needs that only this file can compute,
+    // from the assignment the transaction itself just read.
+    assess: ({ assignment, classId }) => ({
+      assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
+      isTestCycleAssignment: secureAssignmentMode(assignment) || assignment.secure === true,
+      practiceIndices: runtimeIncludedQuestionIndicesForSection(assignment, "practice"),
+    }),
+    // The student's MathMaster grade on the assignment as it is, and with
+    // Practice excused: the server's own grade (functionsCommon.js), from
+    // the record the transaction read. Asked only for closed work whose
+    // Practice has a score; a pass that would lower the grade is refused.
+    gradeEffect: async ({ assignment, gradeData, practiceIndices }) => ({
+      before: await serverAssignmentTrackerGrade({ assignment, gradeData }),
+      after: await serverAssignmentTrackerGrade({ assignment, gradeData, practiceWaived: practiceIndices }),
+    }),
+  };
+}
+
+exports.redeemPracticePass = onCall(async (request) => {
+  const { studentId } = requireStudent(request);
+  const input = await practicePassStoreInput(request, studentId, { check: false });
   const store = await rewardActionStore();
   try {
-    return await store.redeemPracticePass(getFirestore(), {
-      studentId,
-      assignmentId: input.assignmentId,
-      payWith,
-      preferredGrantId: String(request.data?.grantId || "").trim() || null,
-      actor: { uid: request.auth.uid, email: callerEmail(request) },
-      // Every fact the eligibility rule needs that only this file can compute,
-      // from the assignment the transaction itself just read.
-      assess: ({ assignment, classId }) => ({
-        assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
-        isTestCycleAssignment: secureAssignmentMode(assignment) || assignment.secure === true,
-        practiceIndices: runtimeIncludedQuestionIndicesForSection(assignment, "practice"),
-      }),
-    });
+    return await store.redeemPracticePass(getFirestore(), input);
+  } catch (error) {
+    throw translateRewardActionError(error);
+  }
+});
+
+/**
+ * "Can I use a Practice Pass here, and what will it do?" The wallet asks this
+ * before the student confirms. It answers `{ outcome: 'check', eligible, code,
+ * message, teams: { effect, counts, sentence } }` by the rules a use is held
+ * to, about the caller's own class and record only, and writes nothing. Its
+ * own callable, so a browser that asks an older server gets "not found" and
+ * never a use.
+ */
+exports.checkPracticePassUse = onCall(async (request) => {
+  const { studentId } = requireStudent(request);
+  const input = await practicePassStoreInput(request, studentId, { check: true });
+  const store = await rewardActionStore();
+  try {
+    return await store.redeemPracticePass(getFirestore(), input);
   } catch (error) {
     throw translateRewardActionError(error);
   }

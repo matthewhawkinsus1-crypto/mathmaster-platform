@@ -259,6 +259,7 @@ import {
   loadStudentRewardHistory,
   // A callable, not a hook: imported under a name rules-of-hooks reads as one.
   usePracticePass as redeemPracticePassCallable,
+  checkPracticePassUse,
 } from './platform/rewards/rewardsClient.js';
 import { buildRewardWallet } from './platform/rewards/rewardWallet.js';
 import { useRewardCelebrations } from './platform/rewards/useRewardCelebrations.js';
@@ -392,6 +393,8 @@ function App() {
    * the server has committed.
    */
   const handleUsePracticePass = ({ assignmentId, payWith, grantId }) => redeemPracticePassCallable({ assignmentId, payWith, grantId });
+  // Asked before the student confirms; it spends nothing (rewardsClient.js).
+  const handleCheckPracticePass = ({ assignmentId, payWith }) => checkPracticePassUse({ assignmentId, payWith });
   const handleLoadRewardHistory = () => loadStudentRewardHistory({ db, studentId: user?.id, classId: user?.classId });
 
   /*
@@ -1234,7 +1237,7 @@ function App() {
    * subscription above updates it. Asked for by My Rewards and Grades' ways
    * to raise (WORKED OUT WHEN A SCREEN SHOWS THEM, above).
    */
-  const studentPracticePassEligibleNow = () => renderMemo('practicePassEligible', [user, assignments, gradeDisplayTracker, studentClassPoints.redemptionsByAssignment, now], () => (
+  const studentPracticePassEligibleNow = () => renderMemo('practicePassEligible', [user, assignments, gradeDisplayTracker, studentClassPoints.redemptionsByAssignment, now, gradingPeriodSettings], () => (
     user?.role === 'student' && user.id && user.classId
       ? practicePassEligibleAssignments({
         assignments,
@@ -1244,6 +1247,7 @@ function App() {
         redemptionsByAssignment: studentClassPoints.redemptionsByAssignment,
         nowValue: now,
         studentId: user.id,
+        gradingPeriodSettings,
       })
       : []
   ));
@@ -4368,6 +4372,7 @@ function App() {
             redemptions={studentClassPoints.redemptions}
             eligibleAssignments={studentPracticePassEligibleNow()}
             onUsePracticePass={handleUsePracticePass}
+            onCheckPracticePass={handleCheckPracticePass}
             loadHistory={handleLoadRewardHistory}
             newGrantIds={newRewardIds}
             supportPresentation={getStudentSupportPresentation(user.profile)}

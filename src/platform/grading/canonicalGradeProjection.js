@@ -1,5 +1,5 @@
 import { buildTestCycleGradeState, isTestCycleAssignment } from '../assessment/testCycle.js';
-import { splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
+import { gradeWeightTotals, splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
 import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
 
@@ -146,6 +146,33 @@ export const canonicalPresentedAssignmentGrade = ({ student, assignment, practic
   const tracker = projectedAssignmentTrackerFor({ student, assignment });
   if (!tracker) return null;
   return splitGrade({ tracker, assignment, practicePassRedeemed, supportProfile: supportProfileOf(student) }).score ?? null;
+};
+
+/**
+ * FOR THE TEAMS SYNC ONLY (owner 2026-12-04): a lesson sent to TEAMS as one
+ * grade, with the Practice a Practice Pass excused counted as 100 inside it
+ * instead of being left out. The same question weights as the grade itself
+ * (gradeWeightTotals): the points earned outside Practice, plus every
+ * Practice point, over every point. Adding full marks to a part can only
+ * raise a grade, and the sync takes this only when it is higher.
+ *
+ * Null (nothing changes) for a Test Cycle, a whole-assignment teacher grade
+ * (the teacher's number stands), a student with no record, a lesson with no
+ * Practice, and a grade waiting on an accommodation review. MathMaster's own
+ * grade and Google Classroom's are not this: there the Practice stays excused
+ * (canonicalPresentedAssignmentGrade).
+ */
+export const practicePassTeamsAssignmentGrade = ({ student, assignment }) => {
+  if (isTestCycleAssignment(assignment) || assignmentGradeOverrideFor(student, assignment?.id)) return null;
+  const tracker = projectedAssignmentTrackerFor({ student, assignment });
+  if (!tracker) return null;
+  const supportProfile = supportProfileOf(student);
+  const excused = gradeWeightTotals({ tracker, assignment, practicePassRedeemed: true, supportProfile });
+  const whole = gradeWeightTotals({ tracker, assignment, practicePassRedeemed: false, supportProfile });
+  if (excused.reviewNeeded || whole.reviewNeeded) return null;
+  const practiceWeight = Number(whole.possibleWeight) - Number(excused.possibleWeight);
+  if (!(practiceWeight > 0) || !(Number(whole.possibleWeight) > 0)) return null;
+  return Math.round(((Number(excused.earnedWeight) + practiceWeight) / Number(whole.possibleWeight)) * 100);
 };
 
 /**

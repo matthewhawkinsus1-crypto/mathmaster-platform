@@ -141,7 +141,11 @@ const lessonStateOf = (target, studentId) => {
   // `holdRaise`: a lower grade typed in TEAMS is not raised while the teacher
   // reviews. (The sync's own flags, teamsSyncEngine.mjs; yes or no only.)
   if (row && isNumber(Number(row.grade))) {
-    return { kind: target.closed === true ? LESSON.FINAL : LESSON.OPEN, grade: Number(row.grade), verdict: row.verdict === true && Number(row.grade) === 0, holdRaise: row.holdRaise === true };
+    // `pass`: a Practice Pass's 100 (teamsPracticePass.mjs). It is the
+    // student's grade for this Practice whether or not the lesson has closed:
+    // no more work raises it, so no what-if and no step is offered on it.
+    const passed = row.pass === true && Number(row.grade) === 100;
+    return { kind: target.closed === true || passed ? LESSON.FINAL : LESSON.OPEN, grade: Number(row.grade), verdict: row.verdict === true && Number(row.grade) === 0, holdRaise: row.holdRaise === true };
   }
   if (mine('excused')) return { kind: LESSON.EXCUSED };
   // An extension or a reopen: their own date has not passed.

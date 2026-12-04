@@ -103,12 +103,13 @@ export const REWARD_DEFINITIONS = Object.freeze({
     // What a redemption must name. Mirrors the Practice Pass waiver that
     // classPointRewards.mjs already grants when points are spent.
     redeemsAgainst: 'assignmentPracticeSection',
-    studentDescription: 'Skip the Practice (homework) section of one assignment you have not started yet.',
-    studentHowToUse: 'Pick an assignment. Its Practice section is marked Excused. Warm-Up, Classwork, and DOL still count.',
-    teacherDescription: 'Excuses the Practice section of one eligible assignment for one student.',
-    gradeEffect: 'Practice is excused, not scored: it is removed from the assignment grade and from completion, '
-      + 'sent to Google Classroom without Practice, and shown as Excused (Practice Pass) in Grade Transfer. '
-      + 'Warm-Up, Classwork and DOL are unchanged. It is never counted as a correct answer or as mastery.',
+    studentDescription: 'Use it on the Practice (homework) of one assignment, open or closed. In TEAMS that Practice counts as 100.',
+    studentHowToUse: 'Pick an assignment. Its Practice is marked Excused in MathMaster and counts as 100 in TEAMS. Warm-Up, Classwork, and DOL still count.',
+    teacherDescription: 'Excuses the Practice section of one eligible assignment for one student, and puts 100 on that Practice in TEAMS.',
+    gradeEffect: 'In TEAMS, the Practice counts as 100 (Grade Export has a class switch to keep it excused instead). '
+      + 'In MathMaster and Google Classroom, Practice is excused, not scored: it is removed from the assignment grade and from completion. '
+      + 'Grade Transfer files still show it as Excused (Practice Pass). '
+      + 'Warm-Up, Classwork and DOL are unchanged. It is never counted as a correct answer or as mastery, and it does not unlock a Recovery.',
   }),
   badge: Object.freeze({
     rewardCode: 'badge',

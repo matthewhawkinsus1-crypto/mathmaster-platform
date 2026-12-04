@@ -46,6 +46,12 @@ export {
   applyTeamsMakeupRuleRequest, applyTeamsMakeupRules, effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey,
   normalizeTeamsMakeupRuleRequest, teamsMakeupCopySections, teamsMakeupLinkState, teamsMakeupRaisedState, teamsMakeupRuleState,
 } from './teamsMakeupRules.mjs';
+// The Practice Pass in TEAMS (teamsPracticePass.mjs): what the callables reach through this module.
+export {
+  PRACTICE_PASS_DEFAULT_LIMIT, TEAMS_PRACTICE_PASS_GRADES, TeamsPracticePassError,
+  applyTeamsPracticePassGrades, normalizeTeamsPracticePassRequest, practicePassLimit, practicePassTeamsEffect,
+  teamsPracticePassGrade, teamsPracticePassState,
+} from './teamsPracticePass.mjs';
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
 } from './studentDistrictId.mjs';
@@ -166,7 +172,10 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     const studentId = text(row?.studentId).slice(0, 320);
     const sisStudentId = roster.get(studentId);
     if (!sisStudentId || text(row?.sisStudentId) !== sisStudentId) { droppedRows += 1; return []; }
-    if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120) }];
+    // `pass`: the builder says this student is excused by a Practice Pass
+    // (teamsPracticePass.mjs turns it into a 100 when the class's switch
+    // says so, and removes the mark either way).
+    if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120), ...(row?.pass === true ? { pass: true } : {}) }];
     const grade = Number(row?.grade);
     if (!Number.isInteger(grade) || grade < 0 || grade > 100) fail('Every TEAMS grade must be a whole number from 0 to 100.');
     // `verdict`: this 0 is a teacher-confirmed integrity verdict, written
@@ -176,7 +185,17 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     // it stores the targets, from the teacher's own review log, and replaces
     // whatever was sent (integrityReviewHolds.mjs). Yes or no only: no
     // reason, note or name travels with either.
-    return [{ studentId, sisStudentId, grade, ...(row?.verdict === true && grade === 0 ? { verdict: true } : {}), ...(row?.holdRaise === true ? { holdRaise: true } : {}) }];
+    // `passGrade`: on a lesson sent as one grade, what the grade is with a
+    // Practice Pass's Practice counted as 100 (teamsPracticePass.mjs takes it
+    // only when it is higher, and never on a verdict). `pass`, `passFrom` and
+    // `passWaiting` are that module's own and are never taken from a browser.
+    const passGrade = Number(row?.passGrade);
+    return [{
+      studentId, sisStudentId, grade,
+      ...(row?.verdict === true && grade === 0 ? { verdict: true } : {}),
+      ...(row?.holdRaise === true ? { holdRaise: true } : {}),
+      ...(row?.passGrade !== undefined && Number.isInteger(passGrade) && passGrade > grade && passGrade <= 100 && !(row?.verdict === true && grade === 0) ? { passGrade } : {}),
+    }];
   });
   const normalized = list.map((input) => {
     const key = text(input?.key);

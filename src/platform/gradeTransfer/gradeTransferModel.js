@@ -157,6 +157,11 @@ export const canonicalGradeVersion = ({ student, assignmentId, sectionKey = '', 
 export const buildTransferUnit = ({
   classRecord, assignment, students, now = Date.now(), projectCanonicalGrade,
   hasAuthoritativePracticePass = () => false,
+  // ({ student, assignment }) => this whole-lesson grade with the Practice a
+  // Practice Pass excused counted as 100, or null
+  // (canonicalGradeProjection.js practicePassTeamsAssignmentGrade). Read only
+  // by the TEAMS sync; no export file and no canonical grade uses it.
+  projectPracticePassGrade = null,
   // ({ student, assignment, classRecord, sectionKey, practicePassRedeemed })
   // => true when none of this section is the student's required work because
   // of their reduced-item-count accommodation (canonicalGradeProjection.js
@@ -189,6 +194,18 @@ export const buildTransferUnit = ({
   // TEAMS sync writes such a 0 over a grade typed into TEAMS by hand
   // (teamsSyncEngine.mjs); nothing else reads it, and no export file changes.
   const verdictStudentIds = [];
+  // THE PRACTICE PASS IN TEAMS (owner 2026-12-04; ids and whole numbers only).
+  // Read by the TEAMS sync alone (teamsSync.js, then
+  // functions/shared/teamsPracticePass.mjs on the server, where the class's
+  // switch decides): the excused list, every row and every export file here
+  // are exactly what they were.
+  //   practicePassStudentIds  excused from this Practice section by a pass,
+  //                           and not zeroed by the teacher: TEAMS gets 100.
+  //   practicePassRaises      on a lesson sent as one grade, the grade with
+  //                           the excused Practice counted as 100, where
+  //                           that is higher than the grade in `allRows`.
+  const practicePassStudentIds = [];
+  const practicePassRaises = [];
   const history = confirmedHistory({ confirmedSnapshots, confirmedSnapshot });
   const hasConfirmedBaseline = history.length > 0;
   const baseline = new Map();
@@ -238,6 +255,9 @@ export const buildTransferUnit = ({
       if (sectionKey === 'practice' && practicePassRedeemed) {
         finalizedStudentIds.add(text(student.id));
         excused.push(transferPerson(student, { reason: 'Practice Pass' }));
+        // A Practice the teacher zeroed for integrity stays out of TEAMS as
+        // it is: the pass excuses it here and never makes it a 100.
+        if (!hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) practicePassStudentIds.push(text(student.id));
         continue;
       }
       // The accommodation can leave a section with nothing required of this
@@ -276,7 +296,13 @@ export const buildTransferUnit = ({
       gradeVersion: canonicalGradeVersion({ student, assignmentId: assignment.id, sectionKey, grade }),
     };
     allRows.push(row);
-    if (grade === 0 && hasConfirmedIntegrityVerdict(student, assignment.id, sectionKey)) verdictStudentIds.push(row.studentId);
+    const decided = grade === 0 && hasConfirmedIntegrityVerdict(student, assignment.id, sectionKey);
+    if (decided) verdictStudentIds.push(row.studentId);
+    if (!sectionKey && practicePassRedeemed && !decided && typeof projectPracticePassGrade === 'function') {
+      const withPass = Number(projectPracticePassGrade({ student, assignment }));
+      const raised = Number.isFinite(withPass) ? Math.max(0, Math.min(100, Math.round(withPass))) : null;
+      if (raised !== null && raised > grade) practicePassRaises.push({ studentId: row.studentId, grade: raised });
+    }
     const previous = baseline.get(row.studentId);
     // Provenance is retained in every snapshot for audit, but a harmless
     // canonical rewrite that leaves the TEAMS value unchanged is not a delta.
@@ -319,6 +345,8 @@ export const buildTransferUnit = ({
     rows,
     allRows,
     verdictStudentIds,
+    practicePassStudentIds,
+    practicePassRaises,
     withheld,
     problems,
     excused,

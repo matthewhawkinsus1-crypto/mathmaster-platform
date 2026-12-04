@@ -1,10 +1,13 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { buildTeamsMirrorView, mirrorCellText, routeSavedText, selectionToSave, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import {
+  buildTeamsMirrorView, mirrorCellText, PRACTICE_PASS_GRADE_CHOICES, PRACTICE_PASS_LIMIT_CHOICES, practicePassLimitLabel,
+  practicePassSavedText, practicePassSetting, routeSavedText, selectionToSave, TEAMS_ROUTE_CHOICES,
+} from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
   buildTeamsCopyView, buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
-import { getTeamsSyncMirror, setTeamsSyncMakeupRule, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { getTeamsSyncMirror, setTeamsSyncMakeupRule, setTeamsSyncPracticePass, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './gradeExport.css';
@@ -288,6 +291,53 @@ const MirrorGrid = memo(function MirrorGrid({ section, grid, className }) {
   );
 });
 
+/*
+ * THE PRACTICE PASS IN TEAMS (owner 2026-12-04): what a used pass gives in
+ * TEAMS for this class (100, or excused as before), and how many a student
+ * may use in a marking period. Saved at once, one choice at a time; the next
+ * time grades are sent applies it (setTeamsSyncPracticePass). Nothing here
+ * touches TEAMS.
+ */
+function TeamsPracticePassSetting({ classId, className, state, onSaved }) {
+  const shown = practicePassSetting(state);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const save = async (change) => {
+    setSaving(true);
+    setNotice(null);
+    try {
+      const result = await setTeamsSyncPracticePass({ classId, ...change });
+      onSaved(result.practicePass || null);
+      setNotice({ tone: 'success', text: practicePassSavedText(className, result.practicePass) });
+    } catch (failure) {
+      setNotice({ tone: 'danger', text: `Not saved: ${failure.message} Practice Passes work in ${className} as they did before.` });
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <fieldset className="tw-stack" style={{ gap: 8, border: '1px solid var(--mm-tint-border)', borderRadius: 8, padding: 10, minWidth: 0 }} data-teams-practice-pass={classId}>
+      <legend className="tw-small tw-strong">Practice Passes in {className}</legend>
+      <label className="tw-row tw-small" style={{ gap: 6, flexWrap: 'wrap' }}>
+        A used Practice Pass gives
+        <select className="tw-input" style={{ flex: '0 1 280px', minWidth: 0, maxWidth: '100%' }} value={shown.grade} disabled={saving} onChange={(event) => save({ grade: event.target.value })}>
+          {PRACTICE_PASS_GRADE_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+        </select>
+      </label>
+      <label className="tw-row tw-small" style={{ gap: 6, flexWrap: 'wrap' }}>
+        Passes a student may use
+        <select className="tw-input" style={{ flex: '0 1 280px', minWidth: 0, maxWidth: '100%' }} value={String(shown.limit)} disabled={saving} onChange={(event) => save({ limit: Number(event.target.value) })}>
+          {[...new Set([...PRACTICE_PASS_LIMIT_CHOICES, shown.limit])].map((limit) => <option key={limit} value={String(limit)}>{practicePassLimitLabel(limit)}</option>)}
+        </select>
+      </label>
+      <p className="tw-small tw-muted" style={{ margin: 0 }}>
+        With 100, a student who used a pass gets 100 on that Practice in TEAMS, on open and closed lessons of this marking period. MathMaster and Google Classroom still show the Practice as excused. A zero you confirmed for integrity stays, and a pass on work you are reviewing waits. To take back one pass, undo it in the student's Rewards.
+      </p>
+      <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone}>{notice?.text}</div>
+    </fieldset>
+  );
+}
+
 export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {} }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
@@ -540,6 +590,13 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         {error && <div role="alert" className="tw-notice" data-tone="danger">{error}</div>}
         <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone}>{notice?.text}</div>
       </fieldset>
+
+      <TeamsPracticePassSetting
+        classId={classId}
+        className={className}
+        state={loaded.practicePass}
+        onSaved={(practicePass) => { setLoaded((current) => ({ ...current, practicePass })); onSaved(); }}
+      />
 
       <label className="tw-row tw-small" style={labelStyle}>
         <input type="checkbox" checked={onlyChanges} onChange={(event) => setOnlyChanges(event.target.checked)} />

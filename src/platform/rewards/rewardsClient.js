@@ -66,6 +66,24 @@ export const usePracticePass = ({ assignmentId, payWith = 'pass', grantId = null
   ...(grantId ? { grantId: clean(grantId) } : {}),
 });
 
+const checkCallable = call('checkPracticePassUse');
+
+/**
+ * Ask the server, before the student confirms, whether a pass can be used on
+ * this assignment and what it will do in TEAMS. Writes nothing. Answers
+ * `{ eligible, message, teams: { counts, sentence } }`, or null when the
+ * server cannot be asked (offline, or a server from before this call): the
+ * dialog then shows what it always showed and the use itself decides.
+ */
+export const checkPracticePassUse = async ({ assignmentId, payWith = 'pass' }) => {
+  try {
+    const answer = await checkCallable({ assignmentId: clean(assignmentId), payWith: payWith === 'classPoints' ? 'classPoints' : 'pass' });
+    return answer?.outcome === 'check' ? answer : null;
+  } catch {
+    return null;
+  }
+};
+
 export const awardRewardGrant = call('awardRewardGrant');
 export const revokeRewardGrant = call('revokeRewardGrant');
 export const undoPracticePassRedemption = call('undoPracticePassRedemption');

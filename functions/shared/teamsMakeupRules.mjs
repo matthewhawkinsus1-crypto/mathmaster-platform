@@ -335,7 +335,12 @@ export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = n
   // review log (`holdRaise`, integrityReviewHolds.mjs), which never marks a
   // decided zero: that is a final 0.
   if (row?.holdRaise === true) return { final: false, score: null, review: true };
-  const score = row ? Number(row.grade) : NaN;
+  // A PRACTICE PASS IS NOT A SCORE (owner 2026-12-04): the 100 a pass puts on
+  // a Practice (teamsPracticePass.mjs) is no make-up work, so it raises
+  // nothing else. A lesson sent as one grade counts as the student's own
+  // grade, without the pass.
+  if (row?.pass === true && !Number.isInteger(row.passFrom)) return { final: false, score: null };
+  const score = row ? Number(row.pass === true ? row.passFrom : row.grade) : NaN;
   return Number.isInteger(score) && score >= 0 && score <= 100 ? { final: true, score } : { final: false, score: null };
 };
 

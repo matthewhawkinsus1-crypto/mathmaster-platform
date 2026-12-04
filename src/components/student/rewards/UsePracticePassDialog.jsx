@@ -27,6 +27,9 @@ export default function UsePracticePassDialog({
   wallet,
   eligibleAssignments = [],
   onUse,
+  // ({ assignmentId, payWith }) => the server's answer before a use
+  // ({ eligible, message, teams }), or null when it cannot be asked.
+  onCheck = null,
   onClose,
   initialAssignmentId = '',
   nowMs = Date.now(),
@@ -65,15 +68,36 @@ export default function UsePracticePassDialog({
   // from a live count that may already include this very use.
   const [passesWhenAgreed, setPassesWhenAgreed] = useState(wallet.practicePasses.count);
   const payment = step === 'choose' ? wallet.payment : agreedPayment;
+  // THE SERVER'S ANSWER BEFORE ANYTHING IS SPENT (checkPracticePassUse): can a
+  // pass be used here, and will it change the TEAMS grade. Asked once for the
+  // assignment on the confirm step. `null` while it is being asked, when it
+  // could not be, and on an older server: the dialog then shows what it
+  // always showed, and the use itself decides.
+  const [checked, setChecked] = useState({ assignmentId: '', answer: null, pending: false });
+  const confirming = step === 'confirm' ? chosen?.assignmentId || '' : '';
+  useEffect(() => {
+    if (!confirming || typeof onCheck !== 'function') return undefined;
+    let current = true;
+    setChecked({ assignmentId: confirming, answer: null, pending: true });
+    Promise.resolve(onCheck({ assignmentId: confirming, payWith: agreedPayment || 'pass' }))
+      .catch(() => null)
+      .then((answer) => { if (current) setChecked({ assignmentId: confirming, answer: answer || null, pending: false }); });
+    return () => { current = false; };
+    // The payment is fixed at Next, with the assignment.
+  }, [confirming]); // eslint-disable-line react-hooks/exhaustive-deps
+  const check = checked.assignmentId === confirming ? checked.answer : null;
+  const checking = checked.assignmentId === confirming && checked.pending;
+  const serverRefuses = Boolean(check) && check.eligible === false;
   const plan = describePracticePassUse({
     wallet: step === 'choose' ? wallet : { ...wallet, payment, practicePasses: { ...wallet.practicePasses, count: passesWhenAgreed } },
     assignmentTitle: selected?.title,
+    teams: check?.teams || null,
   });
   const canPay = payment !== null;
 
   const confirm = async () => {
     // A ref, not state: two clicks in the same frame both see busy === false.
-    if (inFlight.current || !selected || !canPay) return;
+    if (inFlight.current || !selected || !canPay || serverRefuses) return;
     inFlight.current = true;
     setBusy(true);
     setError('');
@@ -120,7 +144,7 @@ export default function UsePracticePassDialog({
                       />
                       <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                         <span className="rw-row__title">{entry.title}</span>
-                        {entry.dueAt && <span className="rw-muted" style={{ display: 'block' }}>Due {formatRewardDate(entry.dueAt, nowMs)}</span>}
+                        {entry.dueAt && <span className="rw-muted" style={{ display: 'block' }}>{entry.closed ? 'Closed. Was due' : 'Due'} {formatRewardDate(entry.dueAt, nowMs)}</span>}
                       </span>
                     </label>
                   );
@@ -131,9 +155,9 @@ export default function UsePracticePassDialog({
           <details className="rw-disclosure">
             <summary>Why isn&apos;t my assignment here?</summary>
             <ul className="rw-steps rw-muted">
-              <li>You already answered a Practice question on it.</li>
+              <li>You started its Practice and it is still open. Finish it, or use a pass after it closes.</li>
               <li>It has no Practice section, or it is a quiz or test.</li>
-              <li>It is past its final deadline, or not open yet.</li>
+              <li>It is not open yet, or it is from an earlier marking period.</li>
               <li>Practice is already excused, or your teacher turned passes off for it.</li>
             </ul>
           </details>
@@ -152,19 +176,27 @@ export default function UsePracticePassDialog({
             {payment === 'pass' && wallet.practicePasses.nextExpiry && (
               <p className="rw-muted">The pass that expires first ({describeExpiry(wallet.practicePasses.nextExpiry, nowMs)}) is used.</p>
             )}
+            {plan.warning && (
+              <p className="rw-feedback rw-feedback--info" role="alert"><strong>Before you use it:</strong> {plan.warning}</p>
+            )}
             <ul className="rw-steps">
               {plan.effects.map((effect) => <li key={effect}>{effect}</li>)}
             </ul>
           </div>
-          {!stillEligible && !busy && !error && (
+          {serverRefuses && !busy && !error && (
             <p className="rw-feedback rw-feedback--info" role="alert">
-              {selected.title} can&apos;t use a Practice Pass anymore — its Practice was started, or it closed. Nothing was used. Go back to pick another assignment.
+              {check.message || 'A Practice Pass cannot be used on this assignment.'} Nothing was used.
+            </p>
+          )}
+          {!stillEligible && !serverRefuses && !busy && !error && (
+            <p className="rw-feedback rw-feedback--info" role="alert">
+              {selected.title} can&apos;t use a Practice Pass right now. Nothing was used. Go back to pick another assignment.
             </p>
           )}
           {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}
           <div className="rw-actions">
-            <button ref={confirmRef} type="button" className="rw-button" disabled={busy || (!stillEligible && !error)} aria-disabled={busy || (!stillEligible && !error)} onClick={confirm}>
-              {busy ? 'Using…' : error ? 'Try again' : plan.confirmLabel}
+            <button ref={confirmRef} type="button" className="rw-button" disabled={busy || checking || serverRefuses || (!stillEligible && !error)} aria-disabled={busy || checking || serverRefuses || (!stillEligible && !error)} onClick={confirm}>
+              {busy ? 'Using…' : checking ? 'Checking…' : error ? 'Try again' : plan.confirmLabel}
             </button>
             <button type="button" className="rw-button rw-button--quiet" disabled={busy} onClick={() => (initialAssignmentId ? onClose() : setStep('choose'))}>
               {initialAssignmentId ? 'Cancel' : 'Back'}
@@ -178,7 +210,7 @@ export default function UsePracticePassDialog({
         <>
           <h2 id="use-pass-title" ref={headingRef} tabIndex={-1}>✓ Practice Pass used</h2>
           <p id="use-pass-description" className="rw-feedback rw-feedback--ok" role="status">{done}</p>
-          <p className="rw-muted">Your assignment list and grades now show Practice as Excused.</p>
+          <p className="rw-muted">Your assignment list and grades now show Practice as Excused.{check?.teams?.counts ? ' TEAMS shows the 100 after your teacher’s next sync.' : ''}</p>
           <div className="rw-actions">
             <button type="button" className="rw-button" onClick={onClose}>Done</button>
           </div>

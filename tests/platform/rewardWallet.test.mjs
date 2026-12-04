@@ -94,7 +94,11 @@ test('the confirmation says exactly what will happen and what it costs', () => {
   assert.equal(plan.question, 'Use a Practice Pass on Unit 4?');
   assert.equal(plan.cost, 'Uses 1 Practice Pass.');
   assert.equal(plan.remaining, 'You will have 1 Practice Pass left.');
-  assert.ok(plan.effects.some((line) => /Excused is not 100%/.test(line)));
+  // Since 2026-12-04: excused in MathMaster, 100 in TEAMS, and no Recovery.
+  assert.ok(plan.effects.some((line) => /In MathMaster, the Practice section of Unit 4 will be marked Excused/.test(line)));
+  assert.ok(plan.effects.some((line) => /counts as 100/.test(line)));
+  assert.ok(plan.effects.some((line) => /does not open a second try/.test(line)));
+  assert.equal(plan.warning, null, 'no warning without the server saying the pass changes nothing');
   assert.ok(plan.effects.some((line) => /Warm-Up, Classwork, and DOL still count/.test(line)));
   const pointsPlan = describePracticePassUse({ wallet: buildRewardWallet({ account: { balance: 150 }, nowMs: NOW }), assignmentTitle: 'Unit 4' });
   assert.equal(pointsPlan.cost, 'Uses 100 Class Points.');

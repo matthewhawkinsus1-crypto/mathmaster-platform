@@ -244,7 +244,16 @@ export const walletSummaryLine = (wallet) => {
 };
 
 /** What the use dialog promises will happen, before the student confirms. */
-export const describePracticePassUse = ({ wallet, assignmentTitle }) => {
+/*
+ * `teams` is the server's answer to "what will a pass do here in TEAMS"
+ * (checkPracticePassUse: { counts, sentence }), when the dialog has it. With
+ * none (offline, or an older server) the sentence promises nothing it cannot
+ * know. A pass that will not change the TEAMS grade is said first, as a
+ * warning (`warning`), before anything is spent.
+ */
+export const describePracticePassUse = ({ wallet, assignmentTitle, teams = null }) => {
+  const teamsSentence = String(teams?.sentence || '').trim()
+    || 'If your class sends this Practice to TEAMS, it counts as 100 there.';
   const title = String(assignmentTitle || 'this assignment');
   const payingWithPass = wallet.payment === 'pass';
   const remaining = payingWithPass
@@ -254,9 +263,12 @@ export const describePracticePassUse = ({ wallet, assignmentTitle }) => {
     question: `Use a Practice Pass on ${title}?`,
     cost: payingWithPass ? 'Uses 1 Practice Pass.' : `Uses ${PRACTICE_PASS_POINTS_PRICE} Class Points.`,
     remaining,
+    // Said apart from the list, as a warning, when the pass changes nothing in TEAMS.
+    warning: teams && teams.counts === false ? teamsSentence : null,
     effects: [
-      `The Practice section of ${title} will be marked Excused.`,
-      'Excused is not 100% — Practice just will not count for or against your grade.',
+      `In MathMaster, the Practice section of ${title} will be marked Excused.`,
+      ...(teams && teams.counts === false ? [] : [teamsSentence]),
+      'A pass does not open a second try (Recovery). You still earn that by doing Practice.',
       'Warm-Up, Classwork, and DOL still count.',
       'Only your teacher can undo this, so check the assignment name.',
     ],

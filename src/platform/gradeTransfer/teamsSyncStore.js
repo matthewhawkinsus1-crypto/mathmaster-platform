@@ -73,6 +73,15 @@ export const setTeamsSyncMakeupRule = ({ classId, columns, rule }) => call('setT
  */
 export const setTeamsSyncRoute = ({ classId, targetKey, post }) => call('setTeamsSyncRoute', { classId, targetKey, post: post || null });
 
+/**
+ * What a used Practice Pass gives in TEAMS for this class, and how many a
+ * student may use in one marking period: `grade` is 'hundred' or 'excused',
+ * `limit` a whole number (0: no limit). Either may be left out.
+ */
+export const setTeamsSyncPracticePass = ({ classId, grade, limit }) => call('setTeamsSyncPracticePass', {
+  classId, ...(grade ? { grade } : {}), ...(limit === undefined || limit === null ? {} : { limit }),
+});
+
 /** What a sync would do against these read-backs, recording nothing but what TEAMS showed. */
 export const previewTeamsSync = ({ classId, readbacks = {} }) => call('teamsSyncStep', { classId, readbacks, dryRun: true });
 

@@ -319,8 +319,16 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     if (row?.makeup?.waiting === 'review' && Number.isFinite(row.makeup.to)) return `Make-up rule would raise it to ${row.makeup.to}, waiting for your integrity review`;
     return '';
   };
+  // A PRACTICE PASS (teamsPracticePass.mjs) put this 100 here, or counted
+  // Practice as 100 inside this grade, or would once the teacher's integrity
+  // review is closed. The cell says so on the teacher's mirror.
+  const passNote = (row) => {
+    if (row?.pass === true) return Number.isFinite(row.passFrom) ? `Practice Pass: Practice counted as 100, from ${row.passFrom}` : 'Practice Pass';
+    if (Number.isFinite(row?.passWaiting)) return `Practice Pass would make it ${row.passWaiting}, waiting for your integrity review`;
+    return '';
+  };
   const cell = (row, status, detail = '') => result.cells.push({
-    studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail: [detail, makeupNote(row)].filter(Boolean).join('. '),
+    studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail: [detail, makeupNote(row), passNote(row)].filter(Boolean).join('. '),
   });
   const holdAll = (detail) => (target.rows || []).forEach((row) => cell(row, TEAMS_CELL_STATUS.HELD, detail));
 
@@ -740,6 +748,12 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
       holdCount = true;
       exception(TEAMS_EXCEPTION.COUNT_HELD_FOR_FINAL_GRADE, { studentId: row.studentId, sisStudentId: sis, teams: score });
       cell(row, status, `${detail}; provisional ${score} remains, so #Count stays 0`);
+    } else if (status === TEAMS_CELL_STATUS.EXCUSED && target.closed && score !== null && mine && !mine.pending && mine.value === score) {
+      // Excused now, with a grade MathMaster sent earlier still in TEAMS (a
+      // Practice Pass's 100 after the class went back to "excused", or a
+      // score sent before the pass was used). It is never lowered or cleared
+      // from here; the teacher is told it is there.
+      cell(row, status, `${detail}; TEAMS still has the ${score} MathMaster sent. Clear it in TEAMS if it should not count`);
     } else {
       cell(row, status, detail);
     }

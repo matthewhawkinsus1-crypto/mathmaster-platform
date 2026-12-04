@@ -11,11 +11,13 @@ import {
   PRACTICE_PASS_PAYMENT,
   PRACTICE_PASS_REWARD_CODE,
   REDEMPTION_STATUS,
+  assignmentCreditLifecycle,
   buildPracticePassLedgerTransaction,
   buildPracticePassRedemption,
   buildPracticePassRefundTransaction,
   evaluatePracticePassEligibility,
   isActivePracticePassRedemption,
+  practicePassesUsedThisPeriod,
   practicePassRedemptionId,
   practicePassRefundTransactionId,
   redemptionCycle,
@@ -38,6 +40,9 @@ import { persistExpiredGrants } from './rewardGrantStore.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
+import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
+import { hasConfirmedIntegrityVerdict } from './integrityOverridePrivacy.mjs';
+import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -136,6 +141,23 @@ async function readClassAndStudent(transaction, db, { classId, studentId }) {
  * `assess({ assignment, classId })` supplies the facts only functions/index.js
  * can compute (audience, Test Cycle, Practice's current-content indices):
  * { assignedToClass, isTestCycleAssignment, practiceIndices }.
+ *
+ * SINCE 2026-12-04 (a pass gives 100 in TEAMS and works on closed work) the
+ * transaction also reads, for the rules in evaluatePracticePassEligibility:
+ *   1  teamsSyncClasses/{classId}   the class's limit, and whether this
+ *                                   Practice counts in TEAMS (the answer's `teams`)
+ *   1  settings/gradingPeriods      the current marking period
+ *   R  the student's own redemption records in this class (one query; R is
+ *      the passes they have ever used there), for the per-period limit
+ * `gradeEffect({ assignment, gradeData, practiceIndices })` (async) answers
+ * `{ before, after }`: the student's MathMaster grade on the assignment as it
+ * is and with Practice excused. It is asked only for closed work whose
+ * Practice already has a score, the one case where excusing can lower it.
+ *
+ * `check: true` decides and answers `{ outcome: 'check', eligible, code,
+ * message, teams }` and WRITES NOTHING: the wallet asks it before the student
+ * confirms. (A separate callable serves it, so an older server can never
+ * mistake a check for a use.)
  */
 export async function redeemPracticePass(db, {
   studentId,
@@ -144,6 +166,8 @@ export async function redeemPracticePass(db, {
   preferredGrantId = null,
   actor = {},
   assess,
+  gradeEffect = null,
+  check = false,
   nowMs = Date.now(),
 } = {}) {
   const student = cleanText(studentId, 64);
@@ -185,17 +209,31 @@ export async function redeemPracticePass(db, {
       .where('classId', '==', classId)
       .where('rewardCode', '==', PRACTICE_PASS_REWARD_CODE)
       .where('status', '==', REWARD_GRANT_STATUS.AVAILABLE);
-    const [redemptionSnap, accountSnap, classSnap, passesSnap] = await Promise.all([
+    // The student's own uses in this class (never another student's): for
+    // the per-marking-period limit.
+    const usesQuery = db.collection(COLLECTIONS.REDEMPTIONS)
+      .where('studentId', '==', student)
+      .where('classId', '==', classId);
+    const [redemptionSnap, accountSnap, classSnap, passesSnap, teamsClassSnap, periodsSnap, usesSnap] = await Promise.all([
       transaction.get(redemptionRef),
       transaction.get(accountRef),
       transaction.get(classRef),
       payWith === PRACTICE_PASS_PAYMENT.PASS ? transaction.get(passesQuery) : Promise.resolve(null),
+      transaction.get(db.collection('teamsSyncClasses').doc(classId)),
+      transaction.get(db.collection('settings').doc('gradingPeriods')),
+      transaction.get(usesQuery),
     ]);
     const existing = redemptionSnap.exists ? redemptionSnap.data() : null;
+    const teamsClassState = teamsClassSnap.exists ? teamsClassSnap.data() || {} : {};
+    // Whether a pass here changes the student's TEAMS grade: said before it
+    // is used, and again in the answer.
+    const teams = practicePassTeamsEffect({ classId, classState: teamsClassState, assignmentId: assignmentKey });
+    const refused = (code, message) => ({ outcome: 'check', eligible: false, code, message, teams });
 
     // The same assignment again: Practice is already excused. Whatever the
     // student tried to pay with this time was not spent.
     if (isActivePracticePassRedemption(existing)) {
+      if (check) return refused('already-redeemed', 'You already used a Practice Pass on this assignment.');
       return {
         outcome: 'alreadyExcused',
         replay: true,
@@ -223,6 +261,7 @@ export async function redeemPracticePass(db, {
     // A class with no teacher of record is a roster out of sync, as it always
     // read here (the actor check below refuses it as permission-denied).
     if (classRecord && !String(classRecord.teacherOfRecord || '').trim()) {
+      if (check) return refused('roster-out-of-sync', 'Your class is not set up for rewards right now. Ask your teacher.');
       fail('failed-precondition', "This class's roster authorization is out of sync. An administrator must resave the class before Class Points can be issued or reversed.");
     }
     const consistency = authorizeClassPointsActor({
@@ -232,6 +271,7 @@ export async function redeemPracticePass(db, {
       studentRecord: gradeData,
       requestedClassId: classId,
     });
+    if (!consistency.authorized && check) return refused('roster-out-of-sync', 'Your class is not set up for rewards right now. Ask your teacher.');
     if (!consistency.authorized) fail(consistency.reason, consistency.message);
 
     const { assignedToClass, isTestCycleAssignment, practiceIndices } = assess({ assignment, classId }) || {};
@@ -244,6 +284,22 @@ export async function redeemPracticePass(db, {
     });
     const account = accountSnap.exists ? accountSnap.data() : emptyAccount({ studentId: student, classId });
 
+    const privateOverride = overrideSnap.exists ? overrideSnap.data() : null;
+    const periodSettings = periodsSnap.exists ? periodsSnap.data() || {} : {};
+    const currentPeriodId = currentMarkingPeriodId(periodSettings);
+    const usedThisPeriod = practicePassesUsedThisPeriod({
+      redemptions: usesSnap.docs.map((entry) => entry.data()), currentPeriodId, nowMs,
+    });
+    // Excusing Practice can lower the student's own grade on the assignment
+    // only when that Practice already has a score, which a pass allows only
+    // on closed work. Asked only then.
+    let wouldLowerGrade = false;
+    if (hasCreditBearingAttempt && typeof gradeEffect === 'function'
+      && assignmentCreditLifecycle(assignment, nowMs, student, { privateOverride }).isPracticeOnly) {
+      const effect = await gradeEffect({ assignment, gradeData, practiceIndices: indices });
+      wouldLowerGrade = Number.isFinite(effect?.before) && Number.isFinite(effect?.after) && effect.after < effect.before;
+    }
+
     const decision = evaluatePracticePassEligibility({
       assignment,
       assignedToClass: Boolean(assignedToClass),
@@ -254,9 +310,22 @@ export async function redeemPracticePass(db, {
       balance: account.balance,
       nowValue: nowMs,
       studentId: student,
-      privateOverride: overrideSnap.exists ? overrideSnap.data() : null,
+      privateOverride,
       paymentMethod: payWith,
+      inCurrentMarkingPeriod: assignmentInCurrentMarkingPeriod(assignment, periodSettings),
+      usedThisPeriod,
+      periodLimit: practicePassLimit(teamsClassState),
+      teacherDecidedGrade: hasConfirmedIntegrityVerdict(gradeData, assignmentKey, 'practice'),
+      wouldLowerGrade,
     });
+    if (check) {
+      // A check with a pass also says so when the student holds none to use.
+      if (decision.eligible && payWith === PRACTICE_PASS_PAYMENT.PASS
+        && !pickGrantToSpend(passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() })), PRACTICE_PASS_REWARD_CODE, nowMs)) {
+        return refused('no-pass', 'You do not have a Practice Pass to use right now.');
+      }
+      return { outcome: 'check', eligible: decision.eligible, code: decision.code, message: decision.message, teams };
+    }
     if (!decision.eligible) fail('failed-precondition', decision.message, { reason: decision.code });
 
     const at = new Date(nowMs).toISOString();
@@ -295,6 +364,7 @@ export async function redeemPracticePass(db, {
         paidWith: PRACTICE_PASS_PAYMENT.PASS,
         grantId: chosen.grantId,
         previousRedemptions,
+        markingPeriodId: currentPeriodId || '',
       });
       transaction.set(db.collection(COLLECTIONS.GRANTS).doc(chosen.grantId), { ...plan.next, updatedAt: FieldValue.serverTimestamp() });
       transaction.set(redemptionRef, redemption);
@@ -309,7 +379,7 @@ export async function redeemPracticePass(db, {
         }
       });
       return {
-        outcome: 'redeemed', replay: false, redemptionId, redemption, grantId: chosen.grantId, account: accountSnap.exists ? account : null,
+        outcome: 'redeemed', replay: false, redemptionId, redemption, grantId: chosen.grantId, account: accountSnap.exists ? account : null, teams,
       };
     }
 
@@ -344,12 +414,13 @@ export async function redeemPracticePass(db, {
       at,
       paidWith: PRACTICE_PASS_PAYMENT.CLASS_POINTS,
       previousRedemptions,
+      markingPeriodId: currentPeriodId || '',
     });
     transaction.set(transactionRef, ledgerTransaction);
     transaction.set(accountRef, nextAccount);
     transaction.set(redemptionRef, redemption);
     return {
-      outcome: 'redeemed', replay: false, redemptionId, redemption, account: nextAccount, transaction: ledgerTransaction,
+      outcome: 'redeemed', replay: false, redemptionId, redemption, account: nextAccount, transaction: ledgerTransaction, teams,
     };
   });
 }

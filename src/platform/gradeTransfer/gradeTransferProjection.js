@@ -4,6 +4,7 @@ import { projectCurrentAssignmentContent } from '../assignments/currentContentPr
 import {
   canonicalPresentedAssignmentGrade,
   canonicalPresentedSectionGrade,
+  practicePassTeamsAssignmentGrade,
   recoveryHoldFor,
   sectionNotRequiredForStudent,
 } from '../grading/canonicalGradeProjection.js';
@@ -61,6 +62,7 @@ const aggregateSectionUnits = (sectionUnits) => {
   const rows = sectionUnits.flatMap((unit) => unit.rows || []);
   const allRows = sectionUnits.flatMap((unit) => unit.allRows || []);
   const verdictStudentIds = [...new Set(sectionUnits.flatMap((unit) => unit.verdictStudentIds || []))];
+  const practicePassStudentIds = [...new Set(sectionUnits.flatMap((unit) => unit.practicePassStudentIds || []))];
   const withheld = dedupePeople(sectionUnits.flatMap((unit) => unit.withheld || []));
   const problems = dedupePeople(sectionUnits.flatMap((unit) => unit.problems || []));
   const excused = dedupePeople(sectionUnits.flatMap((unit) => unit.excused || []));
@@ -75,6 +77,10 @@ const aggregateSectionUnits = (sectionUnits) => {
     rows,
     allRows,
     verdictStudentIds,
+    // Read from each section unit by the TEAMS sync; the aggregate only
+    // carries them along (a split lesson has no whole-lesson raise).
+    practicePassStudentIds,
+    practicePassRaises: [],
     withheld,
     problems,
     excused,
@@ -141,6 +147,7 @@ export const createGradeTransferProjection = ({
         now,
         students: eligible,
         projectCanonicalGrade: canonicalPresentedAssignmentGrade,
+        projectPracticePassGrade: practicePassTeamsAssignmentGrade,
         hasAuthoritativePracticePass: ({ student }) => practicePasses.has(`${student.id}__${classRecord.classId}__${assignment.id}`),
         // A held Practice-based Recovery: the whole grade is not settled.
         recoveryHeldFor: ({ student }) => Boolean(recoveryHoldFor({ student, assignment })),
