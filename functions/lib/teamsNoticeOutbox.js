@@ -243,14 +243,19 @@ async function queueTeamsNotices({ db, teacherEmail, classId, classData = {}, ki
  * written all day by their own work, and only the fields named are read.
  */
 async function claimChecks(db, job) {
+  const { districtIds } = await loadShared();
   const ids = (job.students || []).map((student) => student.studentId);
   const [[classSnap], studentSnaps] = await Promise.all([
     db.getAll(db.collection("classes").doc(job.classId), { fieldMask: ["teacherOfRecord"] }),
-    ids.length ? db.getAll(...ids.map((id) => db.collection("grades").doc(id)), { fieldMask: ["classId"] }) : [],
+    ids.length ? db.getAll(...ids.map((id) => db.collection("grades").doc(id)), { fieldMask: STUDENT_FIELDS }) : [],
   ]);
+  const present = studentSnaps.filter((entry) => entry.exists);
   return {
     teacherOfRecord: lower(classSnap.data()?.teacherOfRecord),
-    onRoster: studentSnaps.filter((entry) => entry.exists && entry.data()?.classId === job.classId).map((entry) => entry.id),
+    onRoster: present.filter((entry) => entry.data()?.classId === job.classId).map((entry) => entry.id),
+    // Each student's district ID now: one corrected since queueing must not
+    // send to the old number, which may be another student's (Codex, #699).
+    districtIdOf: Object.fromEntries(present.map((entry) => [entry.id, districtIds.effectiveDistrictStudentId({ id: entry.id, ...entry.data() })])),
   };
 }
 

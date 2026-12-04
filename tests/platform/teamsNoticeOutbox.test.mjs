@@ -329,3 +329,12 @@ test('no averages read (the Avg column hidden): nobody is listed as failing, and
   assert.deepEqual(prepared.students, []);
   assert.ok(prepared.skipped.some((s) => s.studentId === 'u-ada' && s.why === 'noAverage'));
 });
+
+test('a district ID corrected after queueing cancels the job: the old number is never handed out', async () => {
+  const db = world({ mode: 'live' });
+  await queue(db, { studentIds: ['u-ada', 'u-cal'], familyCount: 2 });
+  db.store.set('grades/u-cal', { ...db.store.get('grades/u-cal'), sisStudentId: '1500333' });
+  assert.equal((await extension(db).claim(at('09:05'))).job, null);
+  assert.equal(jobsIn(db)[0].state, 'cancelled');
+  assert.match(jobsIn(db)[0].reason, /1 student's district ID changed since this was queued/);
+});
