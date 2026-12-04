@@ -133,8 +133,31 @@ export const teamsAverageOf = (entries = []) => {
 const rounded = (value) => (value === null ? null : Math.round(Number(value.toFixed(6))));
 
 // Where a student stands in one published target.
-const LESSON = Object.freeze({ FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown' });
-const lessonStateOf = (target, studentId) => {
+// PAST_DUE: published as open, but its due date has passed. REOPENED: the
+// teacher reopened it for this student, which holds the grade and opens
+// nothing (studentAssignmentOverrides.mjs, resolveStudentDeadlines).
+const LESSON = Object.freeze({
+  FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown', PAST_DUE: 'pastDue', REOPENED: 'reopened',
+});
+/** Why a student is withheld from a closed lesson (gradeTransferModel.js buildTransferUnit). Only an extension opens it again. */
+export const WITHHELD_REASONS = Object.freeze({ EXTENSION: 'Active individual extension', REOPENED: 'Student explicitly reopened' });
+/*
+ * WORK THAT IS STILL OPEN, as the student's card may offer it. Never promise
+ * what the sync will not send (review of #686, 2026-12-04):
+ *   - the publish's `closed` can be hours old (it runs every 30 minutes from
+ *     06:00 to 22:00), so a lesson whose due date is before today is not
+ *     open, whatever the stored flag says;
+ *   - a per-student reopen holds the grade and opens nothing; only an
+ *     extension opens a closed lesson again.
+ * `today` is the class's day (teamsDay), worked out on the server.
+ */
+const lessonStateOf = (target, studentId, today = '') => {
+  const state = publishedStateOf(target, studentId);
+  const due = text(target?.dueDate);
+  if (state.kind === LESSON.OPEN && target?.closed !== true && today && due && due < today) return { kind: LESSON.PAST_DUE, grade: state.grade };
+  return state;
+};
+const publishedStateOf = (target, studentId) => {
   const mine = (list) => (Array.isArray(target?.[list]) ? target[list] : []).find((row) => text(row?.studentId) === studentId) || null;
   const row = mine('rows');
   // `verdict`: the teacher's decision stands and nothing raises it.
@@ -148,8 +171,9 @@ const lessonStateOf = (target, studentId) => {
     return { kind: target.closed === true || passed ? LESSON.FINAL : LESSON.OPEN, grade: Number(row.grade), verdict: row.verdict === true && Number(row.grade) === 0, holdRaise: row.holdRaise === true };
   }
   if (mine('excused')) return { kind: LESSON.EXCUSED };
-  // An extension or a reopen: their own date has not passed.
-  if (mine('withheld')) return { kind: LESSON.EXTENDED };
+  // An extension: their own date has not passed. A reopen opens nothing.
+  const withheld = mine('withheld');
+  if (withheld) return { kind: text(withheld.reason) === WITHHELD_REASONS.EXTENSION ? LESSON.EXTENDED : LESSON.REOPENED };
   const unresolved = mine('unresolved');
   if (unresolved) return { kind: text(unresolved.reason) === NO_GRADE_REASON ? LESSON.NOTHING : LESSON.HELD };
   return { kind: target.closed === true ? LESSON.UNKNOWN : LESSON.OPEN };
@@ -239,7 +263,7 @@ export const planMyTeamsGrades = ({
   const draft = ({ key, column = null, targetKey = '' }) => {
     const target = targetKey ? targetOf.get(targetKey) || null : null;
     const lesson = targetKey ? lessonOfTargetKey(classId, targetKey) : null;
-    const state = target ? lessonStateOf(target, studentId) : null;
+    const state = target ? lessonStateOf(target, studentId, today) : null;
     const value = column ? grades[column.id] : undefined;
     const max = column ? (isNumber(column.max) ? column.max : null) : 100;
     const category = text(column ? column.category : target?.category) || null;
@@ -280,6 +304,10 @@ export const planMyTeamsGrades = ({
       status = MY_TEAMS_STATUS.TURNED_IN_NOT_IN_TEAMS;
     } else if (state?.kind === LESSON.OPEN || state?.kind === LESSON.EXTENDED) {
       status = MY_TEAMS_STATUS.NOT_DUE_YET;
+    } else if (state?.kind === LESSON.PAST_DUE || state?.kind === LESSON.REOPENED) {
+      // Past due but not yet closed by the publish, or reopened by the
+      // teacher: no work the student does now is promised to count.
+      status = MY_TEAMS_STATUS.NOT_COUNTED_YET;
     } else if (state?.kind === LESSON.NOTHING) {
       status = enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
     } else if (state) {
@@ -318,8 +346,11 @@ export const planMyTeamsGrades = ({
     // score is final, or it was never done and can no longer be): the
     // realistic what-if and the next steps never offer it.
     const optionTarget = raisable ? everyTarget.get(teamsMakeupOptionTargetKey(classId, raiseRule.options[0])) || null : null;
-    const optionState = optionTarget ? lessonStateOf(optionTarget, studentId) : null;
-    const makeupShut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED && makeupScore.review !== true;
+    const optionState = optionTarget ? lessonStateOf(optionTarget, studentId, today) : null;
+    // Shut: anything but open or extended. A closed make-up under integrity
+    // review is shut too: there is no more work to do on it, and only the
+    // teacher's decision moves it (review of #686, 2026-12-04).
+    const makeupShut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
     const makeupCap = raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null;
     const makeupCloses = makeupCap !== null ? text(optionTarget?.dueDate) || null : null;
 
@@ -348,6 +379,9 @@ export const planMyTeamsGrades = ({
       // The grade so far on a lesson that is still open (0 with nothing done).
       soFar: state?.kind === LESSON.OPEN && isNumber(state.grade) && isNumber(max) ? (state.grade / 100) * max : 0, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
+      // When MathMaster's own lesson closes: its due date, not a matched TEAMS
+      // assignment's, which may be another day.
+      workCloses: text(target?.dueDate) || dueDate,
       // MathMaster's when a lesson stands behind it; else the teacher's own.
       source: target ? 'mathmaster' : 'teams',
     };
@@ -500,9 +534,16 @@ export const planMyTeamsGrades = ({
       if (item.status === MY_TEAMS_STATUS.NOT_DUE_YET) {
         // Work that is still open. A teacher's own coming assignment is not
         // MathMaster work: it can still be earned, and is no step here.
-        return [{ ...common, kind: from.lesson ? TEAMS_MOVE_KINDS.WORK : null, work: from.lesson, label: item.name, closes: item.dueDate, cap: null, category: item.category }];
+        return [{ ...common, kind: from.lesson ? TEAMS_MOVE_KINDS.WORK : null, work: from.lesson, label: item.name, closes: from.workCloses, cap: null, category: item.category }];
       }
-      if (!item.makeup) return [{ ...common, kind: null, askTeacher: true }];
+      // NO STEP WHERE THE MAKE-UP CANNOT RAISE THE GRADE (review of #686,
+      // 2026-12-04). The teacher's make-up is a step only while its rule, by
+      // the module the sync uses (teamsMakeupRules.mjs), can still raise this
+      // grade: `makeupCap` is null for a "Link only" rule, a blank on a TEAMS
+      // assignment the teacher made by hand (the sync never fills one), a
+      // lesson that is "Not sent", and a make-up that is final or shut. Such a
+      // grade is the teacher's to accept, like one with no make-up at all.
+      if (!item.makeup || (item.makeup.kind === 'assignment' && from.makeupCap === null)) return [{ ...common, kind: null, askTeacher: true }];
       const kind = item.makeup.kind === 'assignment' ? TEAMS_MOVE_KINDS.WORK : item.makeup.kind;
       return [{
         ...common, kind, work: { assignmentId: item.makeup.assignmentId, section: item.makeup.section }, label: item.makeup.label,

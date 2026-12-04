@@ -66,8 +66,10 @@ const copyOf = (overrides = {}) => ({
   ...overrides,
 });
 const person = (student, extra = {}) => ({ studentId: student.studentId, sisStudentId: student.sisStudentId, ...extra });
+// An open lesson is due after NOW: the card treats one past its due date as
+// closed, whatever a stale `closed` flag says (review of #686, 2026-12-04).
 const target = (key, name, category, rows = [], extra = {}) => ({
-  key, classId: CLASS, name, category, assignedDate: '2026-11-12', dueDate: '2026-11-13', closed: true, countedWeight: 1,
+  key, classId: CLASS, name, category, assignedDate: '2026-11-12', dueDate: extra.closed === false ? '2026-12-10' : '2026-11-13', closed: true, countedWeight: 1,
   rows, withheld: [], excused: [], unresolved: [], ...extra,
 });
 const targetsOf = () => [
