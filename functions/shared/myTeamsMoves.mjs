@@ -39,7 +39,7 @@ export const TEAMS_MOVE_EFFORT = Object.freeze({ SHORT: 1, MEDIUM: 2, LONG: 3 })
 /** The averages a student may aim for: passing, then each letter up. */
 export const TEAMS_GOALS = Object.freeze([70, 80, 90]);
 
-/** At most this many steps are answered: a list longer than this is not a plan. */
+/** This many steps are answered (and any more a goal names): a longer list is not a plan. */
 export const TEAMS_MOVE_LIMIT = 12;
 
 /** One piece of work: `assignment|<assignmentId>|<section>`. */
@@ -101,10 +101,14 @@ export const TEAMS_MOVE_ORDER = Object.freeze({
  * Answers `{ moves, paths, goals, best, ifNothing, askTeacher }`.
  */
 export const planTeamsMoves = ({ reaches = [], averageWith = () => null, projected = null } = {}) => {
-  const usable = (reaches || []).filter((reach) => text(reach?.itemKey) && isNumber(reach.floor) && isNumber(reach.ceiling) && reach.ceiling > reach.floor);
+  const known = (reaches || []).filter((reach) => text(reach?.itemKey) && isNumber(reach.floor) && isNumber(reach.ceiling) && reach.ceiling >= reach.floor);
+  // The grades that can still move. A grade already at its ceiling (an open
+  // lesson finished at full marks) moves no further, but it still counts:
+  // it stays in every average at the score it has.
+  const usable = known.filter((reach) => reach.ceiling > reach.floor);
   const at = (list, side) => new Map(list.map((reach) => [reach.itemKey, reach[side]]));
   // Where the student lands with nothing more done: every grade at its floor.
-  const floors = at(usable, 'floor');
+  const floors = at(known, 'floor');
   const ifNothing = averageWith(floors);
   const withCeilings = (list) => averageWith(new Map([...floors, ...at(list, 'ceiling')]));
 
@@ -155,35 +159,51 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
   // A step that can add nothing is no step.
   const worth = drafts.filter((move) => gainRank(move.gain + move.unlockGain) > 0);
   const ordered = (path) => [...worth].sort(TEAMS_MOVE_ORDER[path]);
-  const kept = new Set(ordered(TEAMS_MOVE_PATHS.IMPACT).slice(0, TEAMS_MOVE_LIMIT).map((move) => move.key));
-  const listed = worth.filter((move) => kept.has(move.key));
-  const paths = Object.fromEntries(Object.values(TEAMS_MOVE_PATHS).map((path) => [path, ordered(path).filter((move) => kept.has(move.key)).map((move) => move.key)]));
-
   // The most the student can still reach: every step taken, and the teacher's
   // own coming assignments at full marks. Work only the teacher can accept
   // (missing work with no make-up in MathMaster) is counted apart.
   const reachable = usable.filter((reach) => !reach.askTeacher);
   const best = withCeilings(reachable);
+  // Grades that can still rise with no MathMaster step: the teacher's own
+  // coming assignments.
+  const other = reachable.filter((reach) => !(reach.kind && text(reach.work?.assignmentId)));
 
   // GOALS: the fewest steps, biggest first, that reach the next averages up.
   // Each step is taken at the most it can give, so a goal is "possible", never
-  // "promised".
+  // "promised". A goal the steps alone do not reach, but the steps and the
+  // teacher's own coming assignments do, is reachable and says so
+  // (`withOther`: how many such assignments): it is never called out of reach
+  // while "best" says it can be reached.
   const start = isNumber(projected) ? Math.max(projected, ifNothing ?? projected) : ifNothing;
   const goals = [];
+  const inGoals = new Set();
   if (isNumber(start) && isNumber(best)) {
     const inOrder = ordered(TEAMS_MOVE_PATHS.IMPACT);
+    const meets = (value, target) => value !== null && Math.round(value) >= target;
     TEAMS_GOALS.filter((target) => Math.round(start) < target).slice(0, 2).forEach((target) => {
       const taken = [];
       let reached = ifNothing;
       for (const move of inOrder) {
-        if (reached !== null && Math.round(reached) >= target) break;
+        if (meets(reached, target)) break;
         taken.push(move);
         reached = withCeilings(taken.flatMap((entry) => entry.reaches));
       }
-      const made = reached !== null && Math.round(reached) >= target;
-      goals.push({ target, reachable: made, steps: made ? taken.map((move) => move.key) : [], reaches: made ? reached : withCeilings(inOrder.flatMap((entry) => entry.reaches)) });
+      if (meets(reached, target)) {
+        goals.push({ target, reachable: true, steps: taken.map((move) => move.key), withOther: 0, reaches: reached });
+      } else if (other.length && meets(best, target)) {
+        goals.push({ target, reachable: true, steps: inOrder.map((move) => move.key), withOther: other.length, reaches: best });
+      } else {
+        goals.push({ target, reachable: false, steps: [], withOther: 0, reaches: best });
+      }
+      goals.at(-1).steps.forEach((key) => inGoals.add(key));
     });
   }
+
+  // The steps answered: the biggest, and every step a goal names, so a goal
+  // never points at a step the answer does not carry.
+  const kept = new Set([...ordered(TEAMS_MOVE_PATHS.IMPACT).slice(0, TEAMS_MOVE_LIMIT).map((move) => move.key), ...inGoals]);
+  const listed = worth.filter((move) => kept.has(move.key));
+  const paths = Object.fromEntries(Object.values(TEAMS_MOVE_PATHS).map((path) => [path, ordered(path).filter((move) => kept.has(move.key)).map((move) => move.key)]));
 
   return {
     moves: listed.map(({ reaches: _reaches, ...move }) => move),
