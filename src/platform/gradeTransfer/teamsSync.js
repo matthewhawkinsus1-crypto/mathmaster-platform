@@ -45,6 +45,11 @@ export const teamsTargetFromTransferUnit = ({
   // A teacher-confirmed integrity verdict (buildTransferUnit): the row says
   // only that its 0 is one. The reason, note and actor stay where they are.
   const verdicts = new Set(closed ? unit.verdictStudentIds || [] : provisionalVerdictStudentIds || []);
+  const dueDate = teamsDay(assignment.dueAt || assignment.dueDate || unit.ordinaryDeadline, timeZone);
+  // THE LAST DAY WORK COUNTS, when a late window runs past the due date
+  // (owner 2026-12-04): the student's card treats the work as open until
+  // then. Sent only when it is later than the due date; TEAMS never sees it.
+  const closesOn = unit.ordinaryDeadline !== null && unit.ordinaryDeadline !== undefined ? teamsDay(unit.ordinaryDeadline, timeZone) : '';
   return {
     key: unit.key,
     classId: unit.classId,
@@ -54,7 +59,8 @@ export const teamsTargetFromTransferUnit = ({
     name: teamsAssignmentName(unit.assignmentTitle, label),
     category: category || (isTestCycleAssignment(assignment) ? 'Test' : 'Daily'),
     assignedDate: teamsDay(assignment.assignedAt || assignment.startAt || assignment.createdAt, timeZone),
-    dueDate: teamsDay(assignment.dueAt || assignment.dueDate || unit.ordinaryDeadline, timeZone),
+    dueDate,
+    ...(closesOn && dueDate && closesOn > dueDate ? { closesOn } : {}),
     closed,
     countedWeight,
     rows: (closed ? unit.allRows : provisionalRows || []).map((row) => ({
