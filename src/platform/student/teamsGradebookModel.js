@@ -319,8 +319,13 @@ export const lockInSummary = (count) => {
 };
 
 /** The items a filter shows, grouped Daily then Test (then anything else). */
-export const teamsItemsFor = (gradebook, filter = TEAMS_FILTER.ALL) => {
-  const keep = FILTER_TEST[filter] || FILTER_TEST[TEAMS_FILTER.ALL];
+export const teamsItemsFor = (gradebook, filter = TEAMS_FILTER.ALL, { lockInKeys = null } = {}) => {
+  // "Ready to lock in" can be held to the grades it showed when the student
+  // opened it (`lockInKeys`): a grade they lock in there stays, reading
+  // "Asked …", instead of leaving the list under their keyboard.
+  const keep = filter === TEAMS_FILTER.LOCK_IN && Array.isArray(lockInKeys)
+    ? (item) => lockInKeys.includes(item.key)
+    : FILTER_TEST[filter] || FILTER_TEST[TEAMS_FILTER.ALL];
   const shown = list(gradebook?.items).filter(keep);
   // "Lowering my grade" is one list, costliest first; the rest read by category.
   if (filter === TEAMS_FILTER.LOWERING) return [{ id: 'lowering', heading: null, items: list(gradebook?.lowering) }].filter((group) => group.items.length);

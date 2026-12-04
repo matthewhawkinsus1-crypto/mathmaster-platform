@@ -189,7 +189,12 @@ test('"1 grade can be locked in." near the top, with a button to show it; nothin
 
   // "Show it": the list shows them, and the keyboard goes to the first one's "Lock it in".
   const card = executableSource(read('src/components/student/MyTeamsGrade.jsx'));
-  assert.match(card, /const showLockIn = \(\) => \{ setFilter\(TEAMS_FILTER\.LOCK_IN\); setFindLockIn\(\(count\) => count \+ 1\); \};/);
+  assert.match(card, /const showLockIn = \(\) => \{ chooseFilter\(TEAMS_FILTER\.LOCK_IN\); setFindLockIn\(\(count\) => count \+ 1\); \};/);
+  // Opening the list remembers the grades it showed, for this class; the list
+  // keeps them while it is open, so locking one in does not pull it (and the
+  // keyboard) out of the list. (Driven in teamsGradeJourneys.mjs "top".)
+  assert.match(card, /setLockInShown\(id === TEAMS_FILTER\.LOCK_IN \? \{ classId: gradebook\.classId, keys: gradebook\.items\.filter\(\(item\) => item\.canLockIn\)\.map\(\(item\) => item\.key\) \} : null\);/);
+  assert.match(card, /const groups = teamsItemsFor\(gradebook, activeFilter, \{ lockInKeys: heldKeys \}\);/);
   assert.match(card, /<TeamsLockInLine lockIn=\{lockIn\} onShow=\{showLockIn\} \/>/);
   const effect = region(card, 'useEffect(() => {', '}, [findLockIn]);', 'the focus effect');
   assert.match(effect, /list\.current\?\.querySelector\('\[data-teams-send-button\]:not\(\[aria-disabled="true"\]\)'\)/);

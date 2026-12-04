@@ -442,6 +442,16 @@ if (wanted('top')) {
     const lockBox = await item(page, 'col-daily-7').locator('[data-teams-send-button]').boundingBox();
     check(lockBox && lockBox.y >= 0 && lockBox.y + lockBox.height <= device.viewport.height, `${device.name}: on the screen`, JSON.stringify(lockBox));
     await shot(page, `top-lock-in-shown-${device === PHONE ? 'phone' : 'chromebook'}`);
+    // Locking it in from there: the grade stays in the list, says "Asked …",
+    // and the keyboard stays on its button (now one that cannot be pressed).
+    await page.keyboard.press('Enter');
+    await item(page, 'col-daily-7').locator('[data-teams-send="requested"]').waitFor({ timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const after = await focusRing(page);
+    check(JSON.stringify(await keys(page)) === JSON.stringify(['col-daily-7']) && await page.locator('[data-teams-filter="lockIn"]').getAttribute('aria-pressed') === 'true', `${device.name}: locked in from the list, the grade stays in it`, (await keys(page)).join(' '));
+    check(/^Asked \d{1,2}:\d\d/.test(flat(await item(page, 'col-daily-7').locator('[data-teams-send-status]').innerText())), `${device.name}: and says it was asked for`);
+    check(after.send && after.item === 'col-daily-7' && await item(page, 'col-daily-7').locator('[data-teams-send-button]').getAttribute('aria-disabled') === 'true', `${device.name}: and the keyboard stays on its button`, JSON.stringify(after));
+    check(!(await page.locator('[data-teams-lock-in-line]').count()), `${device.name}: with none left, the lock-in line at the top is gone`);
 
     // Tap a grade: one button over its name and score; Tab reaches it with a ring.
     await page.locator('[data-teams-filter="lowering"]').click();

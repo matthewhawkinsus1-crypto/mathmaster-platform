@@ -506,6 +506,13 @@ test('the lock-in line counts the grades the server says can be locked in, and i
   assert.equal(lockInSummary(2).button, 'Show them');
   assert.match(lockInSummary(2).explained, /send them to TEAMS next/);
   assert.equal(lockInSummary(0), null);
+  // Held to the grades it showed: one just locked in (the server now says it
+  // cannot be asked for) stays in the list the student is on.
+  const after = gradebookFor(withItem('col-daily-7', { sendRequest: { canRequest: false, status: 'requested', requestedAt: new Date(TEAMS_FIXTURE_NOW).toISOString(), sentAt: null, reason: null } }));
+  assert.deepEqual(teamsItemsFor(after, TEAMS_FILTER.LOCK_IN).flatMap((group) => group.items), [], 'by the filter alone it would leave');
+  assert.deepEqual(teamsItemsFor(after, TEAMS_FILTER.LOCK_IN, { lockInKeys: ['col-daily-7'] }).flatMap((group) => group.items.map((item) => [item.key, item.send.statusLine.startsWith('Asked')])), [['col-daily-7', true]]);
+  // Only that list is held: every other filter is the filter.
+  assert.equal(teamsItemsFor(after, TEAMS_FILTER.MISSING, { lockInKeys: ['col-daily-7'] }).flatMap((group) => group.items).length, 2);
   // A server that does not send the field: no line, and no filter for it.
   const older = gradebookFor(buildMyTeamsGradesFixture({ sendRequests: false }));
   assert.equal(older.lockIn, null);

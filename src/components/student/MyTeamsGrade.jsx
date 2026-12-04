@@ -422,6 +422,8 @@ export default function MyTeamsGrade({
 }) {
   const id = useId();
   const [filter, setFilter] = useState(null);
+  // The grades "Ready to lock in" showed when it was opened, for this class.
+  const [lockInShown, setLockInShown] = useState(null);
   const list = useRef(null);
   // Set by "Show them": once the list shows the grades that can be locked
   // in, the keyboard goes to the first one's "Lock it in".
@@ -437,11 +439,26 @@ export default function MyTeamsGrade({
   const Heading = `h${headingLevel}`;
   const SubHeading = `h${Math.min(6, headingLevel + 1)}`;
   // "Ready to lock in" only where a grade can be asked for from here.
-  const filters = onRequestSend ? gradebook.filters : gradebook.filters.filter((entry) => entry.id !== TEAMS_FILTER.LOCK_IN);
+  const offered = onRequestSend ? gradebook.filters : gradebook.filters.filter((entry) => entry.id !== TEAMS_FILTER.LOCK_IN);
+  // While the student is on "Ready to lock in", it keeps the grades it showed
+  // when they opened it: one they just locked in stays where it was, says
+  // "Asked …" and keeps the keyboard, even after the server's answer says it
+  // can no longer be asked for (and even when it was the last one).
+  const heldKeys = onRequestSend && filter === TEAMS_FILTER.LOCK_IN && lockInShown?.classId === gradebook.classId && lockInShown.keys.length
+    ? lockInShown.keys
+    : null;
+  const held = heldKeys ? { id: TEAMS_FILTER.LOCK_IN, label: offered.find((entry) => entry.id === TEAMS_FILTER.LOCK_IN)?.label || 'Ready to lock in', count: heldKeys.length } : null;
+  const filters = held
+    ? [...offered.filter((entry) => entry.id !== TEAMS_FILTER.LOCK_IN && entry.id !== TEAMS_FILTER.ALL), held, ...offered.filter((entry) => entry.id === TEAMS_FILTER.ALL)]
+    : offered;
   const activeFilter = filters.some((entry) => entry.id === filter) ? filter : gradebook.defaultFilter;
   const lockIn = onRequestSend ? gradebook.lockIn : null;
-  const showLockIn = () => { setFilter(TEAMS_FILTER.LOCK_IN); setFindLockIn((count) => count + 1); };
-  const groups = teamsItemsFor(gradebook, activeFilter);
+  const chooseFilter = (id) => {
+    setFilter(id);
+    setLockInShown(id === TEAMS_FILTER.LOCK_IN ? { classId: gradebook.classId, keys: gradebook.items.filter((item) => item.canLockIn).map((item) => item.key) } : null);
+  };
+  const showLockIn = () => { chooseFilter(TEAMS_FILTER.LOCK_IN); setFindLockIn((count) => count + 1); };
+  const groups = teamsItemsFor(gradebook, activeFilter, { lockInKeys: heldKeys });
   const ranked = activeFilter === TEAMS_FILTER.LOWERING;
   // "Up 4 since Monday" is a number about the grade: "Hide grade" hides it.
   const news = teamsProgressShown(progress, { hidden });
@@ -522,7 +539,7 @@ export default function MyTeamsGrade({
               type="button"
               data-teams-filter={entry.id}
               aria-pressed={active}
-              onClick={() => setFilter(entry.id)}
+              onClick={() => chooseFilter(entry.id)}
               style={{
                 appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
                 minHeight: MIN_TOUCH_TARGET_PX, padding: '9px 14px', borderRadius: 999,
