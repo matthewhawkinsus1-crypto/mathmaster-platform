@@ -11,10 +11,18 @@ import { readFileSync } from 'node:fs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror', 'setTeamsSyncMakeup', 'setTeamsSyncRoute'];
+const CALLABLES = ['setTeamsSyncSections', 'publishTeamsSyncTargets', 'teamsSyncStep', 'getTeamsSyncState', 'setTeamsSyncRemoval', 'setTeamsSyncMatches', 'setTeamsSyncSelection', 'getTeamsSyncMirror', 'saveTeamsSyncMakeupRule', 'setTeamsSyncRoute'];
+// A make-up is saved by one function, which both of its callables only call
+// (setTeamsSyncMakeupRule, and the older setTeamsSyncMakeup: a link only).
+const MAKEUP_CALLABLES = ['setTeamsSyncMakeupRule', 'setTeamsSyncMakeup'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS sync callable checks the teacher of record before it touches a collection', () => {
+  for (const name of MAKEUP_CALLABLES) {
+    const source = body(name);
+    assert.match(source, /saveTeamsSyncMakeupRule\(request, /, `${name} saves through the one checked function`);
+    assert.doesNotMatch(source, /\.collection\(|getFirestore\(/, `${name} touches no collection itself`);
+  }
   for (const name of CALLABLES) {
     const source = body(name);
     const teacher = source.indexOf('await requireTeacher(request)');
@@ -129,10 +137,14 @@ test('a one-time send leaves the saved choice alone, and a step keeps it until i
 });
 
 test('a make-up must be one of the class\'s own assignments, read inside the transaction', () => {
-  const source = body('setTeamsSyncMakeup');
+  // Since make-up rules (2026-12-03) a make-up is a rule with one option, and
+  // every option is read and checked (tests/platform/teamsMakeupRules.test.mjs
+  // holds the rest of the callable).
+  const source = body('saveTeamsSyncMakeupRule');
   const inside = source.slice(source.indexOf('db.runTransaction(async (transaction) =>'));
-  assert.match(inside, /transaction\.get\(db\.collection\("assignments"\)\.doc\(asked\.assignmentId\)\)/);
+  assert.match(inside, /transaction\.get\(db\.collection\("assignments"\)\.doc\(option\.assignmentId\)\)/);
   assert.match(inside, /if \(!assignment \|\| !classIds\.includes\(authority\.classId\)\) \{\s*throw new HttpsError\("failed-precondition"/);
-  assert.match(inside, /transaction\.update\(ref, \{ makeups: teamsSyncPlain\(next\) \}\);/);
-  assert.match(body('getTeamsSyncMirror'), /makeups: module\.teamsMakeupState\(classState\.makeups\),/, 'returned without who set it');
+  assert.ok(inside.indexOf('classIds.includes(authority.classId)') < inside.indexOf('transaction.update(ref,'), 'checked before anything is written');
+  assert.match(inside, /transaction\.update\(ref, \{ makeupRules: teamsSyncPlain\(next\.makeupRules\), makeups: teamsSyncPlain\(next\.makeups\) \}\);/);
+  assert.match(body('getTeamsSyncMirror'), /makeups: module\.teamsMakeupLinkState\(classState\),/, 'returned without who set it');
 });

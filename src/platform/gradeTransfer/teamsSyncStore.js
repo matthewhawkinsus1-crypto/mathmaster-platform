@@ -61,6 +61,13 @@ export const setTeamsSyncSendOnce = ({ classId, targetKey }) => call('setTeamsSy
 export const setTeamsSyncMakeup = ({ classId, columns, assignmentId }) => call('setTeamsSyncMakeup', { classId, columns, assignmentId: assignmentId || null });
 
 /**
+ * A make-up rule on a TEAMS assignment, in each linked section named:
+ * `rule` is { options: [{ assignmentId, section }], cap, effect: 'link' | 'raise' },
+ * or null to clear it (teamsGradebookCopyView.js makeupRuleToSave).
+ */
+export const setTeamsSyncMakeupRule = ({ classId, columns, rule }) => call('setTeamsSyncMakeupRule', { classId, columns, rule: rule || null });
+
+/**
  * How one lesson section goes to TEAMS: `post` is 'zero' (a make-up at
  * #Count 0), 'none' (not sent), or null for counted.
  */
