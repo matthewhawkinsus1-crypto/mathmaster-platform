@@ -117,7 +117,9 @@ export const teacherRewardErrorMessage = (error) => {
 };
 
 /** The reward guide a teacher reads in the panel, from the one catalog. */
-export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).map((definition) => ({
+// A reward that is not released yet (the Late Pass until students can use
+// one) is left out: a teacher reads only what a student can actually do.
+export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).filter((definition) => definition.released !== false).map((definition) => ({
   rewardCode: definition.rewardCode,
   label: definition.label,
   icon: definition.icon,

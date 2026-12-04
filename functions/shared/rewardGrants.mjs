@@ -110,6 +110,34 @@ export const REWARD_DEFINITIONS = Object.freeze({
       + 'sent to Google Classroom without Practice, and shown as Excused (Practice Pass) in Grade Transfer. '
       + 'Warm-Up, Classwork and DOL are unchanged. It is never counted as a correct answer or as mastery.',
   }),
+  /*
+   * The Late Pass (docs/plans/2026-12-04-late-pass.md): a 24-hour individual
+   * extension the student creates on one closed assignment. Its rules are
+   * functions/shared/latePass.mjs.
+   *
+   * `released: false` until the student can use one (plan phase 2): the
+   * teacher's reward guide leaves it out and no teacher can give one, so a
+   * pass nobody can use is never shown. The owner's grant script
+   * (scripts/grant-late-passes.mjs) is the only writer until then, and it is
+   * run only after phase 2 is live.
+   */
+  latePass: Object.freeze({
+    rewardCode: 'latePass',
+    category: REWARD_CATEGORY.PASS,
+    label: 'Late Pass',
+    icon: '⏰',
+    grantable: true,
+    redeemable: true,
+    teacherAwardable: false,
+    released: false,
+    redeemsAgainst: 'assignmentReopen',
+    studentDescription: 'Reopens one closed assignment for 24 hours. Finish it and it counts as on time.',
+    studentHowToUse: 'Pick a closed assignment. Its Classwork and Practice open for 24 hours. The Warm-Up and exit ticket stay closed, and their Recovery opens too.',
+    teacherDescription: 'Reopens one closed assignment for this student for 24 hours, as an individual extension they start themselves.',
+    gradeEffect: 'Work finished in the 24 hours counts as on time, at full credit. A grade only goes up. '
+      + 'TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end. '
+      + 'Never on a quiz, a test or a Test Cycle; Warm-Ups and exit tickets do not reopen.',
+  }),
   badge: Object.freeze({
     rewardCode: 'badge',
     category: REWARD_CATEGORY.BADGE,
@@ -142,6 +170,9 @@ export const REWARD_SOURCE = Object.freeze({
   // A growth rule (functions/shared/growthRewardRules.mjs): a better retest,
   // finished corrections, a run of weekly Path goals, skills mastered.
   GROWTH: 'growth',
+  // A grant the owner made to every student at once by a script
+  // (scripts/grant-late-passes.mjs): `source.id` names the campaign.
+  PROGRAM: 'program',
 });
 
 /*
