@@ -415,6 +415,21 @@ test('finding 3: work past its due date is not open, whatever a stale `closed` f
   assert.equal(moveOf(card({ targets: targetsOf({ makeup: lateMakeup }) }), MU_MOVE), undefined);
 });
 
+test('a late window: work past its due date but inside its late window is still open, until its last day (owner 2026-12-04)', () => {
+  // Due 12-01, late window to 12-05; today is 12-03.
+  const late = { closed: false, dueDate: '2026-12-01', closesOn: '2026-12-05' };
+  const answer = card({ targets: targetsOf().map((target) => (target.key === PRACTICE ? { ...target, ...late } : target)) });
+  const practice = moveOf(answer, PRACTICE_MOVE);
+  assert.ok(practice, 'still a step');
+  assert.equal(practice.closes, '2026-12-05', 'closes on the last day work counts');
+  // Its late window over too: not open.
+  const over = { closed: false, dueDate: '2026-11-28', closesOn: '2026-12-02' };
+  assert.equal(moveOf(card({ targets: targetsOf().map((target) => (target.key === PRACTICE ? { ...target, ...over } : target)) }), PRACTICE_MOVE), undefined);
+  // A make-up in its late window is offered, and closes then.
+  const makeup = lesson(MAKEUP, 'Unit 3 make-up', {}, { category: 'Test', ...late });
+  assert.equal(moveOf(card({ targets: targetsOf({ makeup }) }), MU_MOVE).closes, '2026-12-05');
+});
+
 test('finding 4: a per-student reopen opens nothing; only an extension does', () => {
   const closedDol = (reason) => targetsOf().map((target) => (target.key === DOL ? { ...target, closed: true, dueDate: '2026-12-01', withheld: [{ ...ADA, reason }] } : target));
   const reopened = card({ targets: closedDol(model.WITHHELD_REASONS.REOPENED) });
