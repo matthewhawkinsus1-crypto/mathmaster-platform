@@ -66,6 +66,18 @@ export const usePracticePass = ({ assignmentId, payWith = 'pass', grantId = null
   ...(grantId ? { grantId: clean(grantId) } : {}),
 });
 
+// The Late Pass (docs/plans/2026-12-04-late-pass.md). The check writes
+// nothing; the use spends one pass and opens the 24 hours, and a retry of the
+// same assignment spends nothing more.
+export const checkLatePassUse = call('checkLatePassUse');
+const spendLatePassCallable = call('useLatePass');
+export const spendLatePass = ({ assignmentId }) => spendLatePassCallable({ assignmentId: clean(assignmentId) });
+/** The student's own Late Pass uses in their class: one read, when My Rewards opens. */
+export const loadMyLatePassUses = async ({ db, studentId, classId }) => {
+  if (!clean(studentId) || !clean(classId)) return [];
+  const snapshot = await getDocs(query(collection(db, 'latePassUses'), where('studentId', '==', clean(studentId)), where('classId', '==', clean(classId))));
+  return snapshot.docs.map((entry) => ({ useId: entry.id, ...entry.data() }));
+};
 export const awardRewardGrant = call('awardRewardGrant');
 export const revokeRewardGrant = call('revokeRewardGrant');
 export const undoPracticePassRedemption = call('undoPracticePassRedemption');
