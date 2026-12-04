@@ -431,3 +431,13 @@ Each has a recommended answer. What is built assumes it.
 21. **Should families see the steps?** Recommended: not yet. A SchoolStatus
     message with "3 steps to passing" is powerful and needs your approval of
     the exact words first.
+
+## The owner's decisions (2026-12-04)
+
+The owner, after reading the summary: "Let's take your recommendations and
+keep coding everything; you make the best logical decisions."
+
+So every question above is answered with its recommended answer, questions 9
+to 17 (the Practice Pass) included. Phase 3 is no longer waiting. It is still
+its own pull request, labelled as a grade change, with the list of grades that
+change and how a teacher undoes it.
