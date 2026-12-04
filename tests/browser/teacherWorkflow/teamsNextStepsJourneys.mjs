@@ -81,7 +81,8 @@ const openGrades = async (device, { teamsGrades = 'steps', colorScheme = 'light'
   const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'real', teamsGrades });
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
   await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
-  await page.getByRole('link', { name: 'Grades' }).first().click();
+  // The nav link's name can carry more words after it (a count, as on Assignments).
+  await page.getByRole('link', { name: /^Grades\b/ }).first().click();
   await page.getByRole('heading', { name: 'My Grades' }).waitFor({ timeout: 60000 });
   await page.locator('[data-teams-grade]').waitFor({ timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(500);
