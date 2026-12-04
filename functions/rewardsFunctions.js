@@ -556,6 +556,40 @@ exports.undoLatePassUse = onCall(async (request) => {
 });
 
 /**
+ * A teacher saves the class's Late Pass settings (plan phase 4, Q8): on or
+ * off, how many open at once, how many a week. The class's teacher of record
+ * only, checked in the store. Not sold for Class Points (owner, 2026-12-04).
+ */
+exports.setLatePassClassPolicy = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const data = request.data || {};
+  const store = await latePassStore();
+  try {
+    return await store.setLatePassClassPolicy(getFirestore(), {
+      classId: data.classId,
+      enabled: data.enabled,
+      openAtOnce: data.openAtOnce,
+      perWeek: data.perWeek,
+      pricePoints: data.pricePoints ?? null,
+      teacher,
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+});
+
+/** The gradebook's class line: Late Passes used this marking period, and how many were finished in time. */
+exports.getLatePassClassSummary = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const store = await latePassStore();
+  try {
+    return await store.loadLatePassClassSummary(getFirestore(), { classId: request.data?.classId, teacher });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+});
+
+/**
  * Everything a teacher needs to understand ONE student's rewards in one class,
  * in one authorized, one-time read (rewardActionStore.mjs
  * loadStudentRewardsForTeacher): what they hold, what they used and on what,

@@ -75,3 +75,17 @@ export const latePassErrorMessage = (error) => {
 };
 
 export const LATE_PASS_LIST_LIMIT = LIST_LIMIT;
+
+/*
+ * The finish-by time to show once the pass is used: the server's own words
+ * for a fresh use; for a replay (a retry after a lost answer returns
+ * { outcome: 'alreadyUsed', use }), the window the server STORED, never the
+ * check's estimate, which is early by however long the confirm step stayed
+ * open (Codex review on #694, fixed in phase 4).
+ */
+export const latePassFinishByWords = (result, checkAnswer) => {
+  if (result?.windowEndsWords) return result.windowEndsWords;
+  const stored = Date.parse(result?.use?.windowEndsAt || '');
+  if (Number.isFinite(stored)) return latePassTimeWords(stored);
+  return checkAnswer?.windowEndsWords || '';
+};

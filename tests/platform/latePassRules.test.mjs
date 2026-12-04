@@ -196,14 +196,17 @@ test('the grant expires at 11:59:59 pm school time on the day given, and refuses
   assert.throws(() => latePassExpiryInstant('2027-02-30'), /not a real day/);
 });
 
-test('the Late Pass is a reward definition a grant can carry, but it is not released yet', () => {
+test('the Late Pass is a reward definition a grant can carry, released with the teacher\'s screens', () => {
   const definition = REWARD_DEFINITIONS.latePass;
   assert.equal(definition.rewardCode, 'latePass');
   assert.equal(definition.grantable, true);
-  // Until students can use it: no teacher can give one, and the teacher's guide leaves it out.
-  assert.equal(definition.teacherAwardable, false);
-  assert.equal(definition.released, false);
-  assert.ok(!rewardGuide().some((entry) => entry.rewardCode === 'latePass'));
+  // Phase 4 (the teacher's screens) released it: the guide explains it and a teacher can give one.
+  // (Before then it was teacherAwardable: false and left out of the guide.)
+  assert.equal(definition.teacherAwardable, true);
+  assert.notEqual(definition.released, false);
+  assert.ok(rewardGuide().some((entry) => entry.rewardCode === 'latePass' && entry.teacherAwardable));
+  // A reward still marked unreleased is left out of the guide.
+  assert.ok(rewardGuide().every((entry) => REWARD_DEFINITIONS[entry.rewardCode].released !== false));
   assert.ok(rewardGuide().some((entry) => entry.rewardCode === 'practicePass'));
   assert.equal(REWARD_SOURCE.PROGRAM, 'program');
   const grant = buildRewardGrant({ grantId: 'lpg_x', rewardCode: 'latePass', studentId: 's1', classId: 'c1', source: { type: 'program', id: 'late-pass-2026-27-mp3' }, expiresAt: '2027-03-13T05:59:59.999Z' });

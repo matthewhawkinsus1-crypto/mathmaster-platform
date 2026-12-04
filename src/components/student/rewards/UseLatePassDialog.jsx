@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import RewardDialog from '../../rewards/RewardDialog.jsx';
 import { LATE_PASS, formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
-import { latePassErrorMessage } from '../../../platform/rewards/latePassCandidates.js';
+import { latePassErrorMessage, latePassFinishByWords } from '../../../platform/rewards/latePassCandidates.js';
 
 /*
  * USING A LATE PASS: PICK → CHECK → CONFIRM → DONE.
@@ -65,7 +65,7 @@ export default function UseLatePassDialog({
     setError('');
     try {
       const result = await onUse({ assignmentId: chosen.assignmentId });
-      setDone({ title: chosen.title, until: result?.windowEndsWords || answer.windowEndsWords, replay: result?.outcome === 'alreadyUsed' });
+      setDone({ title: chosen.title, until: latePassFinishByWords(result, answer), replay: result?.outcome === 'alreadyUsed' });
       setStep('done');
     } catch (useError) {
       setError(latePassErrorMessage(useError));

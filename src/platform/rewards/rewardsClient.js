@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import {
-  collection, getDocs, onSnapshot, query, where,
+  collection, doc, getDoc, getDocs, onSnapshot, query, where,
 } from 'firebase/firestore';
 import { functions } from '../../firebase.js';
 import { loadTeacherGradeTransferState } from '../gradeTransfer/gradeTransferStore.js';
@@ -82,6 +82,19 @@ export const awardRewardGrant = call('awardRewardGrant');
 export const revokeRewardGrant = call('revokeRewardGrant');
 export const undoPracticePassRedemption = call('undoPracticePassRedemption');
 export const getStudentRewards = call('getStudentRewards');
+
+// The Late Pass, the teacher's side (docs/plans/2026-12-04-late-pass.md,
+// phase 4). Each is checked on the server: the class's teacher of record.
+export const undoLatePassUse = call('undoLatePassUse');
+export const setLatePassClassPolicy = call('setLatePassClassPolicy');
+export const getLatePassClassSummary = call('getLatePassClassSummary');
+/** The class's saved Late Pass settings, or null when none were saved (the defaults apply). One read. */
+export const loadLatePassClassPolicy = async ({ db, classId }) => {
+  const cls = clean(classId, 120);
+  if (!db || !cls) return null;
+  const snapshot = await getDoc(doc(db, 'latePassClassPolicies', cls));
+  return snapshot.exists() ? snapshot.data() : null;
+};
 
 /**
  * "student__class__assignment" keys of the class's live Practice Pass waivers,

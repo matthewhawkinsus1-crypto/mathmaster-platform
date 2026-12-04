@@ -115,11 +115,12 @@ export const REWARD_DEFINITIONS = Object.freeze({
    * extension the student creates on one closed assignment. Its rules are
    * functions/shared/latePass.mjs.
    *
-   * `released: false` until the student can use one (plan phase 2): the
-   * teacher's reward guide leaves it out and no teacher can give one, so a
-   * pass nobody can use is never shown. The owner's grant script
-   * (scripts/grant-late-passes.mjs) is the only writer until then, and it is
-   * run only after phase 2 is live.
+   * Released with the teacher's screens (plan phase 4): the teacher's reward
+   * guide explains it, and a teacher can give one to a student from their
+   * Rewards ("Give a reward"). A given Late Pass always has an end date
+   * (rewardActionStore.awardRewardGrant): the passes are a safety net for a
+   * marking period, never a standing late policy. The owner's grant script
+   * (scripts/grant-late-passes.mjs) gives the 4.
    */
   latePass: Object.freeze({
     rewardCode: 'latePass',
@@ -128,8 +129,8 @@ export const REWARD_DEFINITIONS = Object.freeze({
     icon: '⏰',
     grantable: true,
     redeemable: true,
-    teacherAwardable: false,
-    released: false,
+    teacherAwardable: true,
+    released: true,
     redeemsAgainst: 'assignmentReopen',
     studentDescription: 'Reopens one closed assignment for 24 hours. Finish it and it counts as on time.',
     studentHowToUse: 'Pick a closed assignment. Its Classwork and Practice open for 24 hours. The Warm-Up and exit ticket stay closed, and their Recovery opens too.',

@@ -45,6 +45,7 @@ import {
   LATE_PASS_REWARD_CODE,
   LATE_PASS_TIME_ZONE,
   evaluateLatePassEligibility,
+  normalizeLatePassPolicy,
   latePassSectionsSentence,
   latePassTimeWords,
   latePassWindow,
@@ -62,7 +63,7 @@ import {
   OVERRIDE_STORAGE_FLAG,
 } from './studentAssignmentOverrides.mjs';
 import { withStudentSupportDates } from './supportDeadline.mjs';
-import { normalizeQuestionRecord } from './attemptPolicy.mjs';
+import { getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { hasConfirmedIntegrityVerdict } from './integrityOverridePrivacy.mjs';
 import { effectiveTeamsMakeupRules } from './teamsMakeupRules.mjs';
 import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption, practicePassRedemptionId } from './classPointRewards.mjs';
@@ -453,4 +454,180 @@ export async function undoLatePassUse(db, {
 
 /** Is a Late Pass window open on this assignment for this student? Read by the Practice Pass (plan Q6). */
 export const latePassWindowOpen = (use, nowMs) => isActiveLatePassUse(use) && (toMs(use.windowEndsAt) ?? 0) > Number(nowMs);
+
+
+/* =========================================================================
+ * THE TEACHER'S SIDE (plan phase 4, Q8): the class settings, each use as the
+ * teacher reads it, and the class line in the gradebook. Every one of these
+ * is checked here, on the server: the class's teacher of record (or the root
+ * administrator), never only a hidden button. None of them changes a grade.
+ * ========================================================================= */
+
+/** What a teacher may set per class. Price is not among them: not sold (owner, 2026-12-04, question 1). */
+export const LATE_PASS_POLICY_LIMITS = Object.freeze({
+  openAtOnce: Object.freeze({ min: 1, max: 4 }),
+  perWeek: Object.freeze({ min: 1, max: 7 }),
+});
+
+/**
+ * The class's teacher of record, or the root administrator: the check the
+ * class reward catalog makes (functions/lib/classRewardStore.js
+ * authorizeClassTeacher), restated because functions/shared cannot load lib.
+ */
+export const authorizeLatePassClassTeacher = ({ classRecord, teacher = {}, allowArchived = false } = {}) => {
+  if (!classRecord) fail('not-found', 'That class was not found.');
+  if (teacher.isRootAdmin === true) return;
+  if (classRecord.status === 'archived' && !allowArchived) fail('failed-precondition', 'That class is archived. Its Late Pass settings can no longer be changed.');
+  const ofRecord = text(classRecord.teacherOfRecord).toLowerCase();
+  if (!ofRecord || text(teacher.email).toLowerCase() !== ofRecord) {
+    fail('permission-denied', "Only this class's teacher of record can do that.");
+  }
+};
+
+const wholeIn = (value, { min, max }, words) => {
+  const number = typeof value === 'number' ? value : NaN;
+  if (!Number.isInteger(number) || number < min || number > max) fail('invalid-argument', `${words} must be a whole number from ${min} to ${max}.`);
+  return number;
+};
+
+/**
+ * A teacher saves the class's Late Pass settings: on or off, how many may be
+ * open at once, how many a week. Read at the moment a pass is used, so a
+ * change never touches a window already open or a pass already spent.
+ */
+export async function setLatePassClassPolicy(db, {
+  classId,
+  enabled,
+  openAtOnce,
+  perWeek,
+  pricePoints = null,
+  teacher = {},
+  nowMs = Date.now(),
+} = {}) {
+  const cls = text(classId, 120);
+  if (!cls) fail('invalid-argument', 'Choose a class.');
+  if (typeof enabled !== 'boolean') fail('invalid-argument', 'Say whether Late Passes are on or off.');
+  const open = wholeIn(openAtOnce, LATE_PASS_POLICY_LIMITS.openAtOnce, 'Open at once');
+  const week = wholeIn(perWeek, LATE_PASS_POLICY_LIMITS.perWeek, 'A week');
+  if (pricePoints !== null && pricePoints !== undefined) fail('invalid-argument', 'Late Passes are not sold for Class Points.');
+  const teacherEmail = text(teacher.email).toLowerCase();
+  if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
+  const classRef = db.collection('classes').doc(cls);
+  const policyRef = db.collection(LATE_PASS_POLICIES_COLLECTION).doc(cls);
+  return db.runTransaction(async (transaction) => {
+    const [classSnap, policySnap] = await Promise.all([transaction.get(classRef), transaction.get(policyRef)]);
+    authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail } });
+    const previous = policySnap.exists ? policySnap.data() || {} : {};
+    const policy = {
+      schemaVersion: 1,
+      classId: cls,
+      enabled,
+      openAtOnce: open,
+      perWeek: week,
+      pricePoints: null,
+      revision: (Number(previous.revision) || 0) + 1,
+      updatedAt: new Date(nowMs).toISOString(),
+      updatedByEmail: teacherEmail,
+    };
+    transaction.set(policyRef, policy);
+    return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };
+  });
+}
+
+/** Where a use stands, for its teacher. */
+export const LATE_PASS_USE_STATE = Object.freeze({
+  OPEN: 'open',
+  FINISHED: 'finished',
+  UNFINISHED: 'unfinished',
+  NOTHING: 'nothing',
+  UNDONE: 'undone',
+});
+
+const averageOf = (values) => (values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null);
+
+/**
+ * One use as the teacher reads it, from the use and the student's grade
+ * record (no other read). "Before" is what the reopened questions had earned
+ * when the pass was used (the use's own snapshot); "after" is what they have
+ * now, never below before (keep-higher, plan Q5).
+ *
+ * FINISHED IN TIME: the window has ended, every reopened question has an
+ * answer, and at least one was answered inside the window. Work is refused
+ * after the cutoff, so an answer there now was given before it.
+ */
+export const describeLatePassUseForTeacher = (use = {}, gradeData = null, nowMs = Date.now()) => {
+  const assignmentId = text(use.assignmentId);
+  const before = isObject(use.creditBefore) ? use.creditBefore : {};
+  const indices = Object.keys(before);
+  const tracker = gradeData?.gradesByAssignment?.[assignmentId] || {};
+  const usedAtMs = toMs(use.usedAt);
+  const windowEndsAtMs = toMs(use.windowEndsAt);
+  const records = indices.map((index) => normalizeQuestionRecord(tracker?.[index]));
+  const beforeCredits = indices.map((index) => Math.max(0, Math.min(100, Number(before[index]) || 0)));
+  const afterCredits = records.map((record, position) => Math.max(beforeCredits[position], Math.round(getQuestionCredit(record) * 100)));
+  const answeredAll = records.length > 0 && records.every((record) => record.status && record.status !== 'unattempted');
+  const workedInWindow = usedAtMs !== null && windowEndsAtMs !== null && records.some((record) => {
+    const at = toMs(record.lastAttemptAt);
+    return at !== null && at >= usedAtMs && at <= windowEndsAtMs;
+  });
+  const active = isActiveLatePassUse(use);
+  let state;
+  if (!active) state = LATE_PASS_USE_STATE.UNDONE;
+  else if (windowEndsAtMs !== null && windowEndsAtMs > Number(nowMs)) state = LATE_PASS_USE_STATE.OPEN;
+  else if (answeredAll && workedInWindow) state = LATE_PASS_USE_STATE.FINISHED;
+  else if (workedInWindow) state = LATE_PASS_USE_STATE.UNFINISHED;
+  else state = LATE_PASS_USE_STATE.NOTHING;
+  return {
+    useId: text(use.useId),
+    assignmentId,
+    assignmentTitle: text(use.assignmentTitle, 140) || 'Assignment',
+    usedAt: use.usedAt || null,
+    windowEndsAt: use.windowEndsAt || null,
+    reopens: Array.isArray(use.reopens) ? use.reopens : [],
+    beforePercent: averageOf(beforeCredits),
+    afterPercent: averageOf(afterCredits),
+    state,
+    reversal: use.reversal || null,
+    markingPeriodId: use.markingPeriodId || null,
+  };
+};
+
+/**
+ * The class line in the gradebook: Late Passes used this marking period, and
+ * how many were finished in time. A use counts in the current marking period
+ * when its assignment was stamped with it, or not stamped at all (the rule
+ * latePassInCurrentMarkingPeriod reads). Undone uses are not counted: the
+ * pass went back.
+ *
+ * Reads: the class, the marking periods, the class's uses (one equality
+ * query), and the grade record of each student who used one.
+ */
+export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowMs = Date.now() } = {}) {
+  const cls = text(classId, 120);
+  if (!cls) fail('invalid-argument', 'Choose a class.');
+  const teacherEmail = text(teacher.email).toLowerCase();
+  if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
+  const [classSnap, periodsSnap] = await Promise.all([
+    db.collection('classes').doc(cls).get(),
+    db.collection('settings').doc('gradingPeriods').get(),
+  ]);
+  authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail }, allowArchived: true });
+  const settings = periodsSnap.exists ? periodsSnap.data() : null;
+  const usesSnap = await db.collection(LATE_PASS_USES_COLLECTION).where('classId', '==', cls).get();
+  const uses = usesSnap.docs.map((entry) => ({ useId: entry.id, ...entry.data() }))
+    .filter((use) => isActiveLatePassUse(use))
+    .filter((use) => latePassInCurrentMarkingPeriod(use.markingPeriodId ? { gradingPeriod: { id: use.markingPeriodId } } : null, settings));
+  const studentIds = [...new Set(uses.map((use) => text(use.studentId)).filter(Boolean))];
+  const gradeSnaps = await Promise.all(studentIds.map((id) => db.collection('grades').doc(id).get()));
+  const grades = new Map(gradeSnaps.map((entry, index) => [studentIds[index], entry.exists ? entry.data() : null]));
+  const described = uses.map((use) => describeLatePassUseForTeacher(use, grades.get(text(use.studentId)), nowMs));
+  const count = (state) => described.filter((use) => use.state === state).length;
+  return {
+    classId: cls,
+    used: described.length,
+    finishedInTime: count(LATE_PASS_USE_STATE.FINISHED),
+    open: count(LATE_PASS_USE_STATE.OPEN),
+    students: studentIds.length,
+  };
+}
 

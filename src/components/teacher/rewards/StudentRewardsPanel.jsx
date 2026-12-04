@@ -3,10 +3,11 @@ import {
   awardRewardGrant,
   getStudentRewards,
   revokeRewardGrant,
+  undoLatePassUse,
   undoPracticePassRedemption,
 } from '../../../platform/rewards/rewardsClient.js';
 import { createRequestIdController, describeClassPointTransaction } from '../../../platform/classPointsClient.js';
-import { buildTeacherRewardsView, rewardGuide, teacherRewardErrorMessage } from '../../../platform/rewards/teacherRewardsModel.js';
+import { buildTeacherRewardsView, latePassUndoExplanation, rewardGuide, teacherRewardErrorMessage } from '../../../platform/rewards/teacherRewardsModel.js';
 import { formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
 import '../../rewards/rewards.css';
 
@@ -105,6 +106,15 @@ const EXPIRY_OPTIONS = [
   { value: '14', label: '14 days' },
   { value: '30', label: '30 days' },
 ];
+// A Late Pass a teacher gives always ends (the server refuses one with no end
+// date): it is a safety net, not a standing late policy.
+const LATE_PASS_EXPIRY_OPTIONS = EXPIRY_OPTIONS.filter((option) => option.value);
+const LATE_PASS_DEFAULT_EXPIRY = '14';
+const GIVEN_WORDS = Object.freeze({
+  practicePass: 'Practice Pass given. The student sees it right away.',
+  latePass: 'Late Pass given. The student sees it right away.',
+  badge: 'Badge given.',
+});
 
 function GiveRewardForm({ studentId, classId, onDone }) {
   const [rewardCode, setRewardCode] = useState('practicePass');
@@ -118,6 +128,14 @@ function GiveRewardForm({ studentId, classId, onDone }) {
   const formId = useId();
   // Changing what is being given is a new intended action, never a retry.
   const change = (setter) => (event) => { setter(event.target.value); if (!inFlight.current) controller.current.reset(); };
+  const changeReward = (event) => {
+    const next = event.target.value;
+    setRewardCode(next);
+    // A Late Pass has no "No end date": start it at 14 days.
+    if (next === 'latePass' && !expiresInDays) setExpiresInDays(LATE_PASS_DEFAULT_EXPIRY);
+    if (!inFlight.current) controller.current.reset();
+  };
+  const expiryOptions = rewardCode === 'latePass' ? LATE_PASS_EXPIRY_OPTIONS : EXPIRY_OPTIONS;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -136,7 +154,7 @@ function GiveRewardForm({ studentId, classId, onDone }) {
         requestId: controller.current.next(),
       });
       controller.current.resolveSuccess();
-      setFeedback({ tone: 'ok', text: rewardCode === 'badge' ? 'Badge given.' : 'Practice Pass given. The student sees it right away.' });
+      setFeedback({ tone: 'ok', text: GIVEN_WORDS[rewardCode] || 'Reward given.' });
       setNote('');
       setLabel('');
       onDone?.();
@@ -153,8 +171,9 @@ function GiveRewardForm({ studentId, classId, onDone }) {
       <div className="rw-grid rw-grid--two">
         <div className="rw-label">
           <label htmlFor={`${formId}-kind`}>Reward</label>
-          <select id={`${formId}-kind`} className="rw-input" value={rewardCode} onChange={change(setRewardCode)} disabled={busy}>
+          <select id={`${formId}-kind`} className="rw-input" value={rewardCode} onChange={changeReward} disabled={busy}>
             <option value="practicePass">🎟️ Practice Pass</option>
+            <option value="latePass">⏰ Late Pass</option>
             <option value="badge">🏅 Badge</option>
           </select>
         </div>
@@ -166,11 +185,14 @@ function GiveRewardForm({ studentId, classId, onDone }) {
           <div className="rw-label">
             <label htmlFor={`${formId}-expiry`}>Expires after</label>
             <select id={`${formId}-expiry`} className="rw-input" value={expiresInDays} onChange={change(setExpiresInDays)} disabled={busy}>
-              {EXPIRY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {expiryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </div>
         )}
       </div>
+      {rewardCode === 'latePass' && (
+        <p className="rw-muted" style={{ margin: 0 }}>Reopens one closed assignment for 24 hours, when the student chooses. Never a quiz or test.</p>
+      )}
       <label className="rw-label">Why (optional — the student sees this)
         <input className="rw-input" value={note} maxLength={140} placeholder="Helped a classmate all period" onChange={change(setNote)} disabled={busy} />
       </label>
@@ -291,6 +313,39 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
             )}
           </section>
 
+          {(view.latePassUses.length > 0 || view.available.some((grant) => grant.rewardCode === 'latePass')) && (
+            <section aria-label="Late Passes used" data-qa="teacher-late-passes">
+              <h4 style={{ margin: 0 }}>Late Passes used</h4>
+              {view.latePassUses.length === 0 ? <p className="rw-muted">No Late Pass has been used yet.</p> : (
+                <ul className="rw-list">
+                  {view.latePassUses.map((use) => (
+                    <li key={use.useId} className="rw-row" style={{ flexWrap: 'wrap' }}>
+                      <span className="rw-row__main">
+                        <span className="rw-row__title">{use.assignmentTitle}</span>
+                        <span className="rw-muted" style={{ display: 'block' }}>{use.windowLabel}</span>
+                        {use.gradeLabel && <span className="rw-muted" style={{ display: 'block' }}>{use.gradeLabel}</span>}
+                        {!use.active && (
+                          <span className="rw-muted" style={{ display: 'block' }}>
+                            Undone {use.undoneLabel || ''}{use.undoneBy ? ` by ${use.undoneBy}` : ''}{use.undoReason ? ` — “${use.undoReason}”` : ''}. Pass returned to the student.
+                          </span>
+                        )}
+                      </span>
+                      <span className={`rw-chip ${use.tone ? `rw-chip--${use.tone}` : ''}`}>{use.chip}</span>
+                      {use.active && (
+                        <ReasonAction
+                          label="Undo"
+                          confirmLabel="Undo and return the pass"
+                          explanation={latePassUndoExplanation(use)}
+                          onConfirm={(reason) => act(() => undoLatePassUse({ useId: use.useId, reason }))}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
           <details className="rw-disclosure">
             <summary>Give {studentName} a reward</summary>
             <GiveRewardForm studentId={studentId} classId={classId} onDone={reload} />
@@ -349,6 +404,7 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
                 <div className="rw-row__title">Fixing a mistake</div>
                 <div className="rw-muted">
                   Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student).
+                  Undoing a Late Pass use gives the pass back; the 24 hours are not cut short and work done in them still counts.
                   Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom.
                 </div>
               </li>

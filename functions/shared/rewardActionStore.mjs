@@ -38,7 +38,7 @@ import { persistExpiredGrants } from './rewardGrantStore.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
-import { LATE_PASS_USES_COLLECTION, latePassUseId, latePassWindowOpen } from './latePassStore.mjs';
+import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen } from './latePassStore.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -508,6 +508,9 @@ export async function awardRewardGrant(db, {
       fail('invalid-argument', `A reward can last from 1 to ${MAX_TEACHER_GRANT_EXPIRY_DAYS} days, or have no end date.`);
     }
   }
+  // A Late Pass a teacher gives always ends: it is a safety net, not a
+  // standing late policy (docs/plans/2026-12-04-late-pass.md, phase 4).
+  if (definition.rewardCode === 'latePass' && days === null) fail('invalid-argument', 'Choose when this Late Pass ends.');
   const teacherEmail = cleanText(teacher.email, 200).toLowerCase();
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
 
@@ -639,7 +642,7 @@ export async function loadStudentRewardsForTeacher(db, {
     classId: cls,
   });
 
-  const [grantsSnap, redemptionsSnap, transactionsSnap, accountSnap, matchesSnap] = await Promise.all([
+  const [grantsSnap, redemptionsSnap, transactionsSnap, accountSnap, matchesSnap, latePassSnap] = await Promise.all([
     db.collection(COLLECTIONS.GRANTS).where('studentId', '==', student).where('classId', '==', cls).get(),
     db.collection(COLLECTIONS.REDEMPTIONS).where('studentId', '==', student).where('classId', '==', cls).get(),
     db.collection(COLLECTIONS.TRANSACTIONS)
@@ -649,6 +652,8 @@ export async function loadStudentRewardsForTeacher(db, {
     db.collection('liveChallengeMatchResults')
       .where('studentIds', 'array-contains', student)
       .orderBy('finalizedAtMs', 'desc').limit(REWARD_DIAGNOSTIC_MATCH_LIMIT * 2).get(),
+    // The student's Late Pass uses in this class (plan phase 4): an equality query, a handful of documents.
+    db.collection(LATE_PASS_USES_COLLECTION).where('studentId', '==', student).where('classId', '==', cls).get(),
   ]);
 
   const matches = matchesSnap.docs.map((entry) => ({ roomId: entry.id, ...entry.data() }))
@@ -692,5 +697,9 @@ export async function loadStudentRewardsForTeacher(db, {
     challenges: matches.map((match) => explainStudentChallengeRewards({
       matchResult: match, job: jobsByRoom.get(match.roomId) || null, studentId: student,
     })),
+    // Each use with its window, before and after, and whether it was finished in time,
+    // worked out from the grade record this read already holds.
+    latePassUses: latePassSnap.docs
+      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
   };
 }
