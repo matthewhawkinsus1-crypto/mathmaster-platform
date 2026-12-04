@@ -204,7 +204,11 @@ export const buildTransferUnit = ({
   //   practicePassRaises      on a lesson sent as one grade, the grade with
   //                           the excused Practice counted as 100, where
   //                           that is higher than the grade in `allRows`.
+  //   practicePassVerdictStudentIds  excused by a pass on a Practice the
+  //                           teacher zeroed: never a 100, and a grade the
+  //                           sync itself sent there earlier becomes 0.
   const practicePassStudentIds = [];
+  const practicePassVerdictStudentIds = [];
   const practicePassRaises = [];
   const history = confirmedHistory({ confirmedSnapshots, confirmedSnapshot });
   const hasConfirmedBaseline = history.length > 0;
@@ -258,6 +262,9 @@ export const buildTransferUnit = ({
         // A Practice the teacher zeroed for integrity stays out of TEAMS as
         // it is: the pass excuses it here and never makes it a 100.
         if (!hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) practicePassStudentIds.push(text(student.id));
+        // The zero was confirmed with a pass already in use: the sync takes
+        // back a grade it had sent for this Practice (the pass's 100).
+        else practicePassVerdictStudentIds.push(text(student.id));
         continue;
       }
       // The accommodation can leave a section with nothing required of this
@@ -298,7 +305,9 @@ export const buildTransferUnit = ({
     allRows.push(row);
     const decided = grade === 0 && hasConfirmedIntegrityVerdict(student, assignment.id, sectionKey);
     if (decided) verdictStudentIds.push(row.studentId);
-    if (!sectionKey && practicePassRedeemed && !decided && typeof projectPracticePassGrade === 'function') {
+    // Held here as well as in the projection: a confirmed zero on the
+    // Practice, or on the assignment, is never raised by a pass.
+    if (!sectionKey && practicePassRedeemed && !decided && !hasConfirmedIntegrityVerdict(student, assignment.id, 'practice') && typeof projectPracticePassGrade === 'function') {
       const withPass = Number(projectPracticePassGrade({ student, assignment }));
       const raised = Number.isFinite(withPass) ? Math.max(0, Math.min(100, Math.round(withPass))) : null;
       if (raised !== null && raised > grade) practicePassRaises.push({ studentId: row.studentId, grade: raised });
@@ -346,6 +355,7 @@ export const buildTransferUnit = ({
     allRows,
     verdictStudentIds,
     practicePassStudentIds,
+    practicePassVerdictStudentIds,
     practicePassRaises,
     withheld,
     problems,

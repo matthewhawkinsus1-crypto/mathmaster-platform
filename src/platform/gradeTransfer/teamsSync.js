@@ -57,10 +57,16 @@ export const teamsTargetFromTransferUnit = ({
   const passSource = closed ? unit : provisionalUnit;
   const passIds = new Set(passSource?.practicePassStudentIds || []);
   const passGrades = new Map((passSource?.practicePassRaises || []).map((entry) => [entry.studentId, entry.grade]));
-  const excusedPerson = (row) => ({ ...person(row), ...(passIds.has(row.studentId) ? { pass: true } : {}) });
+  // `verdict` on an excused student: the teacher zeroed this Practice with a
+  // pass in use. Nothing is sent for it, except that a grade the sync itself
+  // wrote there earlier (the pass's 100) is taken back to 0 (teamsSyncEngine.mjs).
+  const passVerdicts = new Set(passSource?.practicePassVerdictStudentIds || []);
+  const excusedPerson = (row) => ({
+    ...person(row), ...(passIds.has(row.studentId) ? { pass: true } : {}), ...(passVerdicts.has(row.studentId) ? { verdict: true } : {}),
+  });
   // An open lesson lists nobody as excused yet; a student with a pass on it
   // is, so their Practice can show in TEAMS before the lesson closes.
-  const excusedRows = closed ? unit.excused || [] : (provisionalUnit?.excused || []).filter((row) => passIds.has(row.studentId));
+  const excusedRows = closed ? unit.excused || [] : (provisionalUnit?.excused || []).filter((row) => passIds.has(row.studentId) || passVerdicts.has(row.studentId));
   return {
     key: unit.key,
     classId: unit.classId,

@@ -31,7 +31,7 @@ import {
   practicePassesUsedThisPeriod,
 } from '../../functions/shared/classPointRewards.mjs';
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from '../../functions/shared/currentMarkingPeriod.mjs';
-import { redeemPracticePass, RewardActionError } from '../../functions/shared/rewardActionStore.mjs';
+import { practicePassUseLockId, redeemPracticePass, RewardActionError } from '../../functions/shared/rewardActionStore.mjs';
 import { assignmentPracticeEvidence } from '../../functions/shared/assignmentPracticeEvidence.mjs';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '../../src/platform/student/gradingPeriods.js';
@@ -273,6 +273,8 @@ class MemoryFirestore {
     this.writes = [];
     this.reads = [];
     this.auto = 0;
+    this.versions = new Map();
+    this.retries = 0;
   }
 
   docs(name) {
@@ -303,17 +305,37 @@ class MemoryFirestore {
     return { docs, size: docs.length, empty: !docs.length };
   }
 
+  // As Firestore does: a transaction whose read documents changed before it
+  // committed is run again. A query's answer is checked by the documents it
+  // returned, so a document ADDED to the answer meanwhile is not seen (which
+  // is exactly why the limit needs the student's lock document).
   async runTransaction(handler) {
-    const pending = [];
-    const result = await handler({
-      get: async (target) => {
-        assert.equal(pending.length, 0, 'every read comes before the first write');
-        return this.read(target);
-      },
-      set: (ref, data) => pending.push([ref, data]),
-    });
-    pending.forEach(([ref, data]) => { this.docs(ref.name).set(ref.id, data); this.writes.push(`${ref.name}/${ref.id}`); });
-    return result;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const pending = [];
+      const seen = new Map();
+      const note = (name, id) => seen.set(`${name}/${id}`, this.versions.get(`${name}/${id}`) || 0);
+      // eslint-disable-next-line no-await-in-loop
+      const result = await handler({
+        get: async (target) => {
+          assert.equal(pending.length, 0, 'every read comes before the first write');
+          await new Promise((resolve) => { setImmediate(resolve); }); // lets another transaction run in between
+          const answer = this.read(target);
+          if (target.kind === 'doc') note(target.name, target.id); else answer.docs.forEach((entry) => note(target.name, entry.id));
+          return answer;
+        },
+        set: (ref, data) => pending.push([ref, data]),
+      });
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => { setImmediate(resolve); }); // a commit takes a moment: both have read by now
+      if ([...seen].some(([key, version]) => (this.versions.get(key) || 0) !== version)) { this.retries += 1; continue; }
+      pending.forEach(([ref, data]) => {
+        this.docs(ref.name).set(ref.id, data);
+        this.versions.set(`${ref.name}/${ref.id}`, (this.versions.get(`${ref.name}/${ref.id}`) || 0) + 1);
+        this.writes.push(`${ref.name}/${ref.id}`);
+      });
+      return result;
+    }
+    throw new Error('transaction contention');
   }
 }
 
@@ -384,6 +406,56 @@ test('a refused use spends nothing and writes nothing: the limit, an earlier mar
     u4: priorUse('x4'), u5: priorUse('x5'),
   } });
   assert.equal((await act(free)).outcome, 'redeemed');
+});
+
+test('two uses at the same moment, one below the limit: one goes through and the other is refused', async () => {
+  // One pays with a pass they hold, the other with points. Paid the same
+  // way, two uses already collide (on the account, or on the pass); paid
+  // differently they share nothing but the student's lock document.
+  const second = lesson({ id: 'a2', title: 'Lesson 2' });
+  const seed = (uses) => {
+    const db = world({ uses });
+    db.docs('assignments').set('a2', second);
+    db.docs('rewardGrants').set('g1', { grantId: 'g1', rewardCode: 'practicePass', status: 'available', studentId: STUDENT, classId: 'c1', awardedAt: usedOn(9), history: [] });
+    return db;
+  };
+  const liveUses = (db) => [...db.docs('classPointRewardRedemptions').values()].filter((entry) => entry.rewardCode === 'practicePass' && entry.status === 'redeemed' && entry.studentId === STUDENT).length;
+  let db;
+  for (const order of [['pass', 'classPoints'], ['classPoints', 'pass']]) {
+    db = seed({ u1: priorUse('x1'), u2: priorUse('x2') }); // 2 of 3 used
+    // eslint-disable-next-line no-await-in-loop
+    const settled = await Promise.allSettled([act(db, { payWith: order[0] }), act(db, { assignmentId: 'a2', payWith: order[1] })]);
+    const done = settled.filter((entry) => entry.status === 'fulfilled' && entry.value.outcome === 'redeemed');
+    const refused = settled.filter((entry) => entry.status === 'rejected');
+    assert.equal(done.length, 1, `${order}: exactly one use`);
+    assert.equal(refused.length, 1, `${order}`);
+    assert.equal(refused[0].reason.detail?.reason, CODES.PERIOD_LIMIT_REACHED, `${order}`);
+    assert.ok(db.retries >= 1, `${order}: the second ran again and counted the first`);
+    assert.equal(liveUses(db), 3, `${order}: never a fourth`);
+    // Paid for once: either the pass is spent or the points are, not both.
+    assert.equal(Number(db.docs('rewardGrants').get('g1').status === 'redeemed') + Number(accountOf(db).balance === 200), 1, `${order}`);
+  }
+  // The same two uses with room for both: both go through.
+  const roomy = seed({ u1: priorUse('x1') });
+  const both = await Promise.all([act(roomy, { payWith: 'pass' }), act(roomy, { assignmentId: 'a2' })]);
+  assert.deepEqual(both.map((entry) => entry.outcome), ['redeemed', 'redeemed']);
+  assert.equal(liveUses(roomy), 3);
+
+  // The document they meet on: the student's own, written by a use, never by
+  // a refusal or a check, and not something a query for uses can return.
+  const lockId = practicePassUseLockId({ studentId: STUDENT, classId: 'c1' });
+  assert.notEqual(lockId, practicePassUseLockId({ studentId: 'someone-else', classId: 'c1' }));
+  assert.notEqual(lockId, practicePassUseLockId({ studentId: STUDENT, classId: 'c2' }));
+  assert.ok(!lockId.includes(STUDENT), 'the id names nobody');
+  assert.deepEqual(Object.keys(db.docs('classPointRewardRedemptions').get(lockId)).sort(), ['kind', 'updatedAt', 'uses']);
+  assert.equal(db.docs('classPointRewardRedemptions').get(lockId).uses, 1);
+  const checked = seed({ u1: priorUse('x1') });
+  await act(checked, { check: true });
+  await refusal(act(world({ uses: { u1: priorUse('x1'), u2: priorUse('x2'), u3: priorUse('x3') } })));
+  assert.ok(checked.reads.includes(`classPointRewardRedemptions/${lockId}`), 'a check reads it');
+  assert.deepEqual(checked.writes, [], 'and writes nothing');
+  // It is no use: the limit's own count and the wallet's test of a live use both pass over it.
+  assert.equal(practicePassesUsedThisPeriod({ redemptions: [db.docs('classPointRewardRedemptions').get(lockId)], currentPeriodId: 'mp2', nowMs: CLOSED }), 0);
 });
 
 test('a pass on closed work with a Practice score is allowed when it does not lower the grade, and asks only then', async () => {

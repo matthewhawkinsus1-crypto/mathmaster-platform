@@ -741,7 +741,21 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     const score = asScore(current[sis]);
     const ownsProvisional = target.closed && manageWeight && score !== null && provisionalValue(mine) === score;
     if (unlisted && !ownsProvisional) continue;
-    if (ownsProvisional && capabilities.canClearCells) {
+    if (posting && status === TEAMS_CELL_STATUS.EXCUSED && row.verdict === true && score !== null && mine && [mine.value, mine.pending?.value].includes(score)) {
+      // A PRACTICE THE TEACHER ZEROED WHILE A PRACTICE PASS WAS IN USE
+      // (owner 2026-12-04). The student is excused and nothing new is sent,
+      // but a grade the sync itself wrote here earlier (the pass's 100, or a
+      // score from before the pass) must not outlive the teacher's decision:
+      // it becomes 0. A blank, a code and a number typed by hand are left.
+      if (score === 0) cell(row, status, `${detail}; your integrity decision's 0 is in TEAMS`);
+      else if (mine.pending && mine.pending.value === 0 && (mine.pending.attempts || 0) >= maxAttempts) {
+        exception(TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: 0, attempts: mine.pending.attempts });
+        cell(row, TEAMS_CELL_STATUS.DELIVERED, 'Accepted but not persisting');
+      } else {
+        corrections.push({ sisStudentId: sis, grade: 0 });
+        cell(row, TEAMS_CELL_STATUS.QUEUED, `Integrity decision ${score} → 0`);
+      }
+    } else if (ownsProvisional && capabilities.canClearCells) {
       clears.push(sis);
       cell(row, TEAMS_CELL_STATUS.QUEUED, `${detail}; clearing provisional ${score}`);
     } else if (ownsProvisional) {

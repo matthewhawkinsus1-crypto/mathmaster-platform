@@ -80,6 +80,7 @@ const aggregateSectionUnits = (sectionUnits) => {
     // Read from each section unit by the TEAMS sync; the aggregate only
     // carries them along (a split lesson has no whole-lesson raise).
     practicePassStudentIds,
+    practicePassVerdictStudentIds: [...new Set(sectionUnits.flatMap((unit) => unit.practicePassVerdictStudentIds || []))],
     practicePassRaises: [],
     withheld,
     problems,

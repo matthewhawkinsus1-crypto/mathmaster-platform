@@ -147,7 +147,8 @@ export const applyTeamsPracticePassGrades = ({ classId = '', classState = null, 
     (target.excused || []).forEach((entry) => {
       const { pass, ...person } = entry;
       const sis = text(person.sisStudentId);
-      if (!hundred || pass !== true || !lesson || lesson.section !== 'practice' || !sis || graded.has(sis)) { excused.push(person); return; }
+      // A Practice the teacher zeroed is never a 100, whatever else is marked.
+      if (!hundred || pass !== true || person.verdict === true || !lesson || lesson.section !== 'practice' || !sis || graded.has(sis)) { excused.push(person); return; }
       if (reviewing(person.studentId)) { report.waiting += 1; excused.push({ ...person, reason: PRACTICE_PASS_WAITING_REASON }); return; }
       report.hundreds += 1;
       graded.add(sis);

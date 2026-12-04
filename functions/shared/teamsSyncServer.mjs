@@ -175,7 +175,10 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     // `pass`: the builder says this student is excused by a Practice Pass
     // (teamsPracticePass.mjs turns it into a 100 when the class's switch
     // says so, and removes the mark either way).
-    if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120), ...(row?.pass === true ? { pass: true } : {}) }];
+    // `verdict` on an excused student: a Practice the teacher zeroed while a
+    // pass was in use. The engine takes back only a grade the sync itself
+    // wrote there (teamsSyncEngine.mjs); a pass mark never travels with it.
+    if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120), ...(row?.verdict === true ? { verdict: true } : row?.pass === true ? { pass: true } : {}) }];
     const grade = Number(row?.grade);
     if (!Number.isInteger(grade) || grade < 0 || grade > 100) fail('Every TEAMS grade must be a whole number from 0 to 100.');
     // `verdict`: this 0 is a teacher-confirmed integrity verdict, written

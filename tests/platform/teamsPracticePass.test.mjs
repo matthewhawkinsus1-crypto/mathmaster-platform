@@ -23,7 +23,7 @@ import test from 'node:test';
 
 import { buildTeamsSyncTargets, runTeamsSync, TEAMS_CELL_STATUS } from '../../src/platform/gradeTransfer/teamsSync.js';
 import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
-import { teamsCsv } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
+import { buildTransferUnit, teamsCsv } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
 import { canonicalPresentedAssignmentGrade, practicePassTeamsAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
 import {
   buildTeamsMirrorView, describeMirrorCell, practicePassSavedText, practicePassSetting,
@@ -149,7 +149,8 @@ test('a teacher\'s confirmed integrity zero is never replaced by a pass', () => 
   const zeroedPractice = roster({ [BEN]: { teacherGradeOverridesByAssignment: { a1: { __sectionIntegrity_practice: { active: true } } } } });
   const section = targetOf(stored({ students: zeroedPractice, practicePasses: passesOf(BEN) }).targets);
   assert.equal(rowOf(section, BEN), null, 'no 100');
-  assert.deepEqual(section.excused, [{ studentId: BEN, sisStudentId: BEN, reason: 'Practice Pass' }]);
+  // `verdict`: the sync takes back a grade it had itself sent there (below, "AFTER its pass").
+  assert.deepEqual(section.excused, [{ studentId: BEN, sisStudentId: BEN, reason: 'Practice Pass', verdict: true }]);
 
   // On the whole assignment: the 0 stands on every section, the Practice too.
   const zeroedAll = roster({ [BEN]: { teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, score: 0, source: 'teacher-assignment-zero' } } } } });
@@ -223,6 +224,30 @@ test('a lesson sent as one grade: Practice counts as 100 inside it, instead of b
   const decided = [student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') }, { teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, score: 0, source: 'teacher-assignment-zero' } } } })];
   assert.equal(practicePassTeamsAssignmentGrade({ student: decided[0], assignment: mixed() }), null);
   assert.deepEqual(rowOf(stored({ students: decided, assignments: [mixed()], practicePasses: passesOf(ADA) }).targets[0], ADA), { studentId: ADA, sisStudentId: ADA, grade: 0, verdict: true });
+});
+
+// Review of #690 (P1): a pass used BEFORE the teacher confirms a zero on the
+// Practice section. Refusing new uses does not cover it, so the grade itself
+// must not rise, in the lesson-as-one-grade shape too.
+test('a lesson sent as one grade: a confirmed zero on its Practice is never counted as 100 by a pass used earlier', () => {
+  const zeroed = { teacherGradeOverridesByAssignment: { a1: { __sectionIntegrity_practice: { active: true } } } };
+  const ada = student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') }, zeroed);
+  assert.equal(practicePassTeamsAssignmentGrade({ student: ada, assignment: mixed() }), null, 'no raise is offered');
+  const own = canonicalPresentedAssignmentGrade({ student: ada, assignment: mixed(), practicePassRedeemed: true });
+  const { targets, report } = stored({ students: [ada], assignments: [mixed()], practicePasses: passesOf(ADA) });
+  assert.deepEqual(rowOf(targets[0], ADA), { studentId: ADA, sisStudentId: ADA, grade: own }, 'the grade is the student\'s own, unmarked');
+  assert.equal(report.raised, 0);
+  // The builder marks nothing either, whatever function it is handed.
+  const [unit] = projectGradeTransferUnits({ classes: [klass], assignments: [mixed()], students: [ada], teacherEmail: TEACHER, practicePasses: passesOf(ADA), now: CLOSED }).units;
+  assert.deepEqual(unit.practicePassRaises, []);
+  const forced = buildTransferUnit({
+    classRecord: klass, assignment: mixed(), students: [ada], now: CLOSED, projectCanonicalGrade: canonicalPresentedAssignmentGrade,
+    hasAuthoritativePracticePass: () => true, projectPracticePassGrade: () => 100,
+  });
+  assert.deepEqual(forced.practicePassRaises, [], 'the unit refuses a raise even from a function that offers one');
+  // An inactive (withdrawn) decision does not block the pass.
+  const withdrawn = student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') }, { teacherGradeOverridesByAssignment: { a1: { __sectionIntegrity_practice: { active: false } } } });
+  assert.equal(practicePassTeamsAssignmentGrade({ student: withdrawn, assignment: mixed() }), 75);
 });
 
 test('counting Practice as 100 can only raise: every mix of right and wrong, with and without Practice answered', () => {
@@ -353,6 +378,38 @@ test('going back to "excused": a 100 already in TEAMS is not lowered or cleared;
   const cell = cellsOf(result).find((entry) => entry.sisStudentId === ADA);
   assert.equal(cell.status, TEAMS_CELL_STATUS.EXCUSED);
   assert.match(cell.detail, /TEAMS still has the 100 MathMaster sent\. Clear it in TEAMS/);
+});
+
+test('a zero confirmed on a Practice AFTER its pass put 100 in TEAMS: the sync takes its own 100 back to 0, and touches nothing it did not write', async () => {
+  const gradebook = teams();
+  // Ada, Ben and Cal use a pass; the sync writes three 100s. Cal's is then replaced by hand in TEAMS.
+  let result = await runTeamsSync({ targets: linked(stored({ practicePasses: passesOf(ADA, BEN, CAL) }).targets), ledger: {}, adapter: gradebook, now: clock() });
+  const column = await practiceColumn(gradebook);
+  assert.deepEqual([ADA, BEN, CAL].map((sis) => gradebook.cell(column, sis)), [100, 100, 100]);
+  gradebook.teacherEnter(column, CAL, 85);
+  // The teacher confirms a zero on Ada's and Cal's Practice. Their passes are still in use.
+  const zero = { teacherGradeOverridesByAssignment: { a1: { __sectionIntegrity_practice: { active: true } } } };
+  const after = stored({ students: roster({ [ADA]: zero, [CAL]: zero }), practicePasses: passesOf(ADA, BEN, CAL) });
+  const practice = targetOf(after.targets);
+  assert.equal(rowOf(practice, ADA), null, 'never a 100');
+  assert.deepEqual(practice.excused.find((entry) => entry.studentId === ADA), { studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', verdict: true });
+  result = await runTeamsSync({ targets: linked(after.targets), ledger: result.ledger, adapter: gradebook, now: clock() });
+  assert.equal(gradebook.cell(column, ADA), 0, 'the 100 the sync wrote does not outlive the decision');
+  assert.equal(gradebook.cell(column, BEN), 100, 'a pass with no decision keeps its 100');
+  assert.equal(gradebook.cell(column, CAL), 85, 'a number typed in TEAMS by hand is the teacher\'s');
+  // Settled: the next sync sends nothing more.
+  const sent = gradebook.calls.importScores.length;
+  result = await runTeamsSync({ targets: linked(after.targets), ledger: result.ledger, adapter: gradebook, now: clock() });
+  assert.equal(gradebook.calls.importScores.length, sent);
+  assert.match(cellsOf(result).find((cell) => cell.sisStudentId === ADA).detail, /your integrity decision's 0 is in TEAMS/);
+
+  // A zero confirmed before anything was sent: the cell stays blank, as it always did.
+  const fresh = teams();
+  await runTeamsSync({ targets: linked(stored({ students: roster({ [CAL]: zero }), practicePasses: passesOf(CAL) }).targets), ledger: {}, adapter: fresh, now: clock() });
+  assert.equal(fresh.cell(await practiceColumn(fresh), CAL), undefined);
+  // A browser cannot pair the two marks: a verdict wins, and nothing becomes 100.
+  const both = applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, targets: [{ key: PRACTICE_KEY, closed: true, rows: [], excused: [{ studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', pass: true, verdict: true }] }] });
+  assert.deepEqual(both.targets[0].rows, []);
 });
 
 test('undoing the pass (the teacher\'s own action): the cell follows the student\'s own grade at the next sync', async () => {

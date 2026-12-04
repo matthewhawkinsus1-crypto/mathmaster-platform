@@ -2,6 +2,7 @@ import { buildTestCycleGradeState, isTestCycleAssignment } from '../assessment/t
 import { gradeWeightTotals, splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
 import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
+import { hasConfirmedIntegrityVerdict } from '../../../functions/shared/integrityOverridePrivacy.mjs';
 
 export const ASSIGNMENT_GRADE_OVERRIDE_KEY = '__assignment';
 
@@ -157,13 +158,18 @@ export const canonicalPresentedAssignmentGrade = ({ student, assignment, practic
  * raise a grade, and the sync takes this only when it is higher.
  *
  * Null (nothing changes) for a Test Cycle, a whole-assignment teacher grade
- * (the teacher's number stands), a student with no record, a lesson with no
+ * (the teacher's number stands), a Practice the teacher zeroed, a student with no record, a lesson with no
  * Practice, and a grade waiting on an accommodation review. MathMaster's own
  * grade and Google Classroom's are not this: there the Practice stays excused
  * (canonicalPresentedAssignmentGrade).
  */
 export const practicePassTeamsAssignmentGrade = ({ student, assignment }) => {
   if (isTestCycleAssignment(assignment) || assignmentGradeOverrideFor(student, assignment?.id)) return null;
+  // A zero the teacher confirmed on the Practice (or on the whole assignment)
+  // is the teacher's decision: a pass, used before or after it, never counts
+  // that Practice as 100. (New uses are refused too; this covers a pass
+  // already in use when the decision is made.)
+  if (hasConfirmedIntegrityVerdict(student, assignment?.id, 'practice')) return null;
   const tracker = projectedAssignmentTrackerFor({ student, assignment });
   if (!tracker) return null;
   const supportProfile = supportProfileOf(student);

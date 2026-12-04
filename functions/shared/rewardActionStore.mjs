@@ -93,6 +93,19 @@ const DAY_MS = 86_400_000;
 export const RESTORED_PASS_MIN_DAYS = 7;
 export const MAX_TEACHER_GRANT_EXPIRY_DAYS = 365;
 
+/*
+ * THE LIMIT HOLDS WHEN TWO USES ARRIVE TOGETHER. The limit is counted from a
+ * query, and a transaction does not see a document another transaction adds
+ * to a query's answer while it runs. So every use also reads one small
+ * document of the student's own in this class, and a use that goes through
+ * writes it: two uses at once then collide on it, the second runs again, and
+ * its count includes the first. It lives beside the uses and is deliberately
+ * NOT one: it carries no studentId, classId, rewardCode or status, so no
+ * query for a student's or a class's uses returns it and no client can read
+ * it (firestore.rules reads a use by those fields). Its id is a hash.
+ */
+export const practicePassUseLockId = ({ studentId, classId }) => `uselock_${sha(`${studentId}\u0000${classId}`).slice(0, 40)}`;
+
 /** The grant id of a teacher's award: one per (class, student, requestId), so a retried award is the same grant. */
 export const teacherGrantId = ({ classId, studentId, requestId }) => `tgr_${sha(`${classId}\u0000${studentId}\u0000${requestId}`).slice(0, 40)}`;
 
@@ -214,7 +227,8 @@ export async function redeemPracticePass(db, {
     const usesQuery = db.collection(COLLECTIONS.REDEMPTIONS)
       .where('studentId', '==', student)
       .where('classId', '==', classId);
-    const [redemptionSnap, accountSnap, classSnap, passesSnap, teamsClassSnap, periodsSnap, usesSnap] = await Promise.all([
+    const useLockRef = db.collection(COLLECTIONS.REDEMPTIONS).doc(practicePassUseLockId({ studentId: student, classId }));
+    const [redemptionSnap, accountSnap, classSnap, passesSnap, teamsClassSnap, periodsSnap, usesSnap, useLockSnap] = await Promise.all([
       transaction.get(redemptionRef),
       transaction.get(accountRef),
       transaction.get(classRef),
@@ -222,7 +236,10 @@ export async function redeemPracticePass(db, {
       transaction.get(db.collection('teamsSyncClasses').doc(classId)),
       transaction.get(db.collection('settings').doc('gradingPeriods')),
       transaction.get(usesQuery),
+      transaction.get(useLockRef),
     ]);
+    // Written with every use that goes through (see practicePassUseLockId).
+    const nextUseLock = { kind: 'practicePassUseLock', uses: (Number(useLockSnap.exists ? useLockSnap.data()?.uses : 0) || 0) + 1, updatedAt: new Date(nowMs).toISOString() };
     const existing = redemptionSnap.exists ? redemptionSnap.data() : null;
     const teamsClassState = teamsClassSnap.exists ? teamsClassSnap.data() || {} : {};
     // Whether a pass here changes the student's TEAMS grade: said before it
@@ -368,6 +385,7 @@ export async function redeemPracticePass(db, {
       });
       transaction.set(db.collection(COLLECTIONS.GRANTS).doc(chosen.grantId), { ...plan.next, updatedAt: FieldValue.serverTimestamp() });
       transaction.set(redemptionRef, redemption);
+      transaction.set(useLockRef, nextUseLock);
       // LAZY EXPIRY (LC23): any other pass this student holds that is past its
       // end date is recorded as expired in this same commit. It already read as
       // expired everywhere; this makes the stored status say so. A use refused
@@ -419,6 +437,7 @@ export async function redeemPracticePass(db, {
     transaction.set(transactionRef, ledgerTransaction);
     transaction.set(accountRef, nextAccount);
     transaction.set(redemptionRef, redemption);
+    transaction.set(useLockRef, nextUseLock);
     return {
       outcome: 'redeemed', replay: false, redemptionId, redemption, account: nextAccount, transaction: ledgerTransaction, teams,
     };
