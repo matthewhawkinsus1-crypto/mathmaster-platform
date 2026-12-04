@@ -46,6 +46,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
+import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 // The server's own sentences: the screen must show them word for word.
 import { SANDBOX_DISCLAIMER, SANDBOX_WARNING, WHAT_IF_DISCLAIMER } from '../../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_STEPS_NAMES as NAMES } from '../../platform/fixtures/myTeamsSteps.mjs';
@@ -96,7 +97,8 @@ const noSidewaysScroll = (page) => page.evaluate(() => document.documentElement.
 const shot = async (page, name, options = {}) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), ...options });
+  // (A plain screenshot of more than the viewport takes touch away from a phone context.)
+  await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${name}.png`), ...options });
 };
 const openTool = async (page) => {
   await page.locator('[data-teams-what-if]').getByRole('button', { name: /What if I earn/ }).click();
