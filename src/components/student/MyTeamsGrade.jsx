@@ -10,6 +10,7 @@ import {
   teamsItemsFor,
   whatIfRangeWords,
 } from '../../platform/student/teamsGradebookModel.js';
+import { teamsProgressShown } from '../../platform/student/teamsProgressMemory.js';
 
 /*
  * "MY TEAMS GRADE": THE GRADE THAT COUNTS, AND WHAT IS LOWERING IT.
@@ -332,6 +333,9 @@ export default function MyTeamsGrade({
   // The class as the server sent it, for the what-if tool. With the server's
   // sandbox warning in it the tool replaces the grade-by-grade what-if.
   classGrades = null,
+  // What changed since the student last looked on this device
+  // (useTeamsProgress): `{ up, done }`. null says nothing.
+  progress = null,
   headingLevel = 2,
 }) {
   const id = useId();
@@ -342,6 +346,8 @@ export default function MyTeamsGrade({
   const activeFilter = gradebook.filters.some((entry) => entry.id === filter) ? filter : gradebook.defaultFilter;
   const groups = teamsItemsFor(gradebook, activeFilter);
   const ranked = activeFilter === TEAMS_FILTER.LOWERING;
+  // "Up 4 since Monday" is a number about the grade: "Hide grade" hides it.
+  const news = teamsProgressShown(progress, { hidden });
 
   return (
     <section data-teams-grade={gradebook.classId} aria-labelledby={`${id}-heading`} style={{ marginBottom: 22, textAlign: 'left' }}>
@@ -357,6 +363,13 @@ export default function MyTeamsGrade({
           {gradebook.average === null ? 'TEAMS has no average for you yet.' : 'This is your average in TEAMS. It is the grade on your report card.'}
           {gradebook.asOfLabel ? ` Last checked ${gradebook.asOfLabel}.` : ''}
         </p>
+        {/* Good news only, and only what the device remembers (teamsProgressMemory.js). */}
+        {(news.up || news.done) && (
+          <div data-teams-progress style={{ marginTop: 10, display: 'grid', gap: 4 }}>
+            {news.up && <p data-teams-up style={{ ...small, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-success-text)' }}>{news.up.line}</p>}
+            {news.done && <p data-teams-done style={{ ...small, fontWeight: 800, color: 'var(--mm-text-strong)' }}>{news.done.line}</p>}
+          </div>
+        )}
         {/* A projection is drawn only when the server says to show one, and
             never without its disclaimer. */}
         {gradebook.projected && !hidden && (

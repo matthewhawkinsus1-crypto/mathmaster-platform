@@ -38,9 +38,21 @@
 //             no steps.
 //   contrast  axe finds no WCAG 2.1 A/AA violation, light or dark, with the
 //             steps and the sandbox open.
+//   progress  (`&teamsGrades=progress`: the same student, and after "Check
+//             again" the server's answer a day on, with 1. Practice done and
+//             TEAMS read again at 64.) A first visit and the same read seen
+//             again say nothing. After the later read: "Up 7 since …. Nice
+//             work." and "Done since last time: 1. Practice…", in the
+//             average's card. "Hide grade" hides the first. A reload that day
+//             still says both. Another student on the same device, and a
+//             browser whose storage throws, see neither, and the card still
+//             draws. Work that closes tomorrow says "Closes tomorrow" in every
+//             order, and the order does not change. axe, light and dark.
 //
 // ONLY=steps,sandbox runs some. TEAMS_STEPS_SHOTS=<folder> also saves
-// screenshots (light and dark, 390×844 and 1440×900). Exit code 1 on failure.
+// screenshots (light and dark, 390×844 and 1440×900): `progress` saves its
+// own, and the rest are saved unless ONLY leaves `screenshots` out.
+// Exit code 1 on failure.
 
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -74,11 +86,12 @@ const wanted = (name) => !ONLY || ONLY.includes(name);
 const flat = (text) => String(text || '').replace(/\s+/g, ' ').trim();
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
-const openGrades = async (device, { teamsGrades = 'steps', colorScheme = 'light', context: kept = null } = {}) => {
+const openGrades = async (device, { teamsGrades = 'steps', colorScheme = 'light', context: kept = null, studentId = STUDENT, beforeLoad = null } = {}) => {
   const context = kept || await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch, colorScheme });
+  if (beforeLoad) await context.addInitScript(beforeLoad);
   const page = await context.newPage();
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
-  const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'real', teamsGrades });
+  const search = new URLSearchParams({ reset: '1', as: 'student', studentId, questions: 'real', teamsGrades });
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
   await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
   await page.getByRole('link', { name: 'Grades' }).first().click();
@@ -256,6 +269,127 @@ if (wanted('older')) {
   await context.close();
 }
 
+/* ------------------------------------------------------------ progress */
+const progressText = async (page, part) => (await page.locator(`[data-teams-${part}]`).count() ? flat(await page.locator(`[data-teams-${part}]`).innerText()) : null);
+const progressRecords = (page) => page.evaluate(() => Object.keys(window.localStorage).filter((key) => key.startsWith('mm-teams-progress|')).map((key) => [key, window.localStorage.getItem(key)]));
+// The first answer, then the server's answer a day on ("Check again").
+const openAfterProgress = async (device, options = {}) => {
+  const opened = await openGrades(device, { teamsGrades: 'progress', ...options });
+  await opened.page.locator('[data-teams-reload]').click();
+  await opened.page.locator('[data-teams-up]').waitFor({ timeout: 30000 }).catch(() => {});
+  await opened.page.waitForTimeout(300);
+  return opened;
+};
+const chipsByStep = (page) => page.locator('[data-teams-step]').evaluateAll((steps) => steps
+  .map((step) => [step.querySelector('h3, h4').textContent.trim(), step.querySelector('[data-teams-step-urgent]')?.textContent.trim() || null])
+  .filter(([, chip]) => chip));
+
+if (wanted('progress')) {
+  for (const device of [CHROMEBOOK, PHONE]) {
+    const { context, page } = await openGrades(device, { teamsGrades: 'progress' });
+    check(await page.locator('[data-teams-progress]').count() === 0, `${device.name}: a first visit says nothing about progress`);
+    // The exit ticket closes tomorrow, Practice the day after: one chip, in every order, and no step moves.
+    await page.locator('[data-teams-steps-more]').click();
+    for (const [pathId, order] of [['impact', BIGGEST], ['fast', QUICKEST], ['soon', SOONEST]]) {
+      await page.locator(`[data-teams-path="${pathId}"]`).click();
+      const chips = await chipsByStep(page);
+      check(same(chips, [[NAMES.exitTicket, 'Closes tomorrow']]) && same(await stepNames(page), order), `${device.name}: "Closes tomorrow" is on the work that closes tomorrow under ${pathId}, and the order is unchanged`, JSON.stringify(chips));
+    }
+    await page.locator('[data-teams-path="impact"]').click();
+    const ticket = flat(await page.locator('[data-teams-step]').filter({ hasText: NAMES.exitTicket }).locator('[data-teams-step-facts]').innerText());
+    check(ticket === 'Closes tomorrow Quick', `${device.name}: the chip stands in for the date, beside how long the work takes`, ticket);
+    check(await noSidewaysScroll(page), `${device.name}: nothing scrolls sideways with the chip`);
+
+    // The same read, seen again after a reload: still nothing.
+    const again = await openGrades(device, { teamsGrades: 'progress', context });
+    check(await again.page.locator('[data-teams-progress]').count() === 0 && flat(await again.page.locator('[data-teams-average]').innerText()) === '57', `${device.name}: the same read seen again says nothing`);
+    await again.page.close();
+
+    // A later read: Practice is done, in TEAMS, and the average is 64.
+    await page.locator('[data-teams-reload]').click();
+    await page.locator('[data-teams-up]').waitFor({ timeout: 30000 }).catch(() => {});
+    check(flat(await page.locator('[data-teams-average]').innerText()) === '64', `${device.name}: "Check again" shows the later read`);
+    check(await progressText(page, 'up') === 'Up 7 since earlier today. Nice work.', `${device.name}: the average rose: "Up 7", since when the student last looked`, await progressText(page, 'up'));
+    check(await progressText(page, 'done') === `Done since last time: ${NAMES.practice}`, `${device.name}: the finished step is named`, await progressText(page, 'done'));
+    check(!(await stepNames(page)).includes(NAMES.practice), `${device.name}: and is no longer a step`);
+    const places = await page.evaluate(() => ['[data-teams-average]', '[data-teams-progress]', '[data-teams-next-steps]'].map((selector) => document.querySelector(selector)?.getBoundingClientRect().top));
+    check(places[0] < places[1] && places[1] < places[2], `${device.name}: both lines sit under the average, above the steps`, places.join(' '));
+    check(await noSidewaysScroll(page), `${device.name}: nothing scrolls sideways with the lines`);
+
+    await page.getByRole('button', { name: 'Hide grade' }).click();
+    await page.waitForTimeout(300);
+    check(await progressText(page, 'up') === null && !/Up 7|\b64\b/.test(flat(await page.locator('[data-teams-grade] > div').first().innerText())), `${device.name}: Hide grade hides "Up 7"`);
+    check(await progressText(page, 'done') === `Done since last time: ${NAMES.practice}`, `${device.name}: and leaves what was finished`);
+    await page.getByRole('button', { name: 'Show grade' }).click();
+    check(await progressText(page, 'up') === 'Up 7 since earlier today. Nice work.', `${device.name}: Show grade brings it back`);
+
+    // Reloaded later that day with the same read: still said, not doubled.
+    const reloaded = await openGrades(device, { teamsGrades: 'stepsLater', context });
+    check(await progressText(reloaded.page, 'up') === 'Up 7 since earlier today. Nice work.' && await reloaded.page.locator('[data-teams-up]').count() === 1 && await progressText(reloaded.page, 'done') === `Done since last time: ${NAMES.practice}`, `${device.name}: a reload that day still says both, once`, await progressText(reloaded.page, 'up'));
+    await reloaded.page.close();
+
+    // Another student signs in on the same device: neither line, and a record of their own.
+    const other = await openGrades(device, { teamsGrades: 'stepsLater', context, studentId: '910003' });
+    check(flat(await other.page.locator('[data-teams-average]').innerText()) === '64' && await other.page.locator('[data-teams-progress]').count() === 0, `${device.name}: another student on the same device sees neither line`);
+    const records = await progressRecords(other.page);
+    const ids = records.map(([key]) => key.split('|'));
+    check(records.length === 2 && same(ids.map((parts) => parts[1]).sort(), [STUDENT, '910003']) && ids[0][2] === ids[1][2] && ids[0][3] === ids[1][3], `${device.name}: each student has a record of their own for the same class`, records.map(([key]) => key).join(' , '));
+    check(records.every(([, value]) => !/910002|910003/.test(value)), `${device.name}: and no record holds a student's id`);
+    await other.page.close();
+    await context.close();
+
+    // Last looked two days ago (the record's day moved back, as if it were): "since Monday".
+    const earlier = await openGrades(device, { teamsGrades: 'steps' });
+    const weekday = await earlier.page.evaluate(() => {
+      const pad = (value) => String(value).padStart(2, '0');
+      const day = new Date(); day.setDate(day.getDate() - 2);
+      const key = Object.keys(window.localStorage).find((entry) => entry.startsWith('mm-teams-progress|'));
+      const record = JSON.parse(window.localStorage.getItem(key));
+      record.read.on = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+      record.readNewOn = record.read.on;
+      record.listedNewOn = record.read.on;
+      window.localStorage.setItem(key, JSON.stringify(record));
+      return day.toLocaleDateString([], { weekday: 'long' });
+    });
+    const days = await openGrades(device, { teamsGrades: 'stepsLater', context: earlier.context });
+    check(await progressText(days.page, 'up') === `Up 7 since ${weekday}. Nice work.` && weekday === 'Monday', `${device.name}: last looked two days ago: "Up 7 since Monday"`, await progressText(days.page, 'up'));
+    await earlier.context.close();
+
+    // A browser whose storage throws: the card draws as ever, and says nothing about progress.
+    const blocked = await openAfterProgress(device, {
+      beforeLoad: () => {
+        const refuse = (name) => {
+          const real = Storage.prototype[name];
+          Storage.prototype[name] = function guarded(key, ...rest) {
+            if (String(key).startsWith('mm-teams-progress')) throw new DOMException('denied', 'SecurityError');
+            return real.call(this, key, ...rest);
+          };
+        };
+        refuse('getItem');
+        refuse('setItem');
+      },
+    });
+    check(flat(await blocked.page.locator('[data-teams-average]').innerText()) === '64' && await blocked.page.locator('[data-teams-step]').count() === 3, `${device.name}: with storage that throws, the card and the steps still draw`);
+    check(await blocked.page.locator('[data-teams-progress]').count() === 0 && (await progressRecords(blocked.page)).length === 0, `${device.name}: and nothing is said or kept`);
+    await blocked.context.close();
+
+    for (const colorScheme of ['light', 'dark']) {
+      const seen = await openAfterProgress(device, { colorScheme });
+      await settleForAudit(seen.page);
+      const audit = await auditAccessibility(seen.page, { name: 'teams-progress', viewport: `${device.name} ${colorScheme}`, include: ['[data-teams-grade]'] });
+      check(await seen.page.locator('[data-teams-up]').count() === 1 && await seen.page.locator('[data-teams-step-urgent]').count() === 1 && !Object.keys(audit.counts).length, `${device.name}, ${colorScheme}: axe finds no WCAG A/AA violation with the two lines and the chip`, JSON.stringify(audit.counts));
+      const tag = `${device.viewport.width}x${device.viewport.height}-${colorScheme}`;
+      await shot(seen.page, `${tag}-progress-1-up-and-done`);
+      await seen.page.locator('[data-teams-step-urgent]').scrollIntoViewIfNeeded();
+      await seen.page.locator('[data-teams-next-steps] h3').first().scrollIntoViewIfNeeded();
+      await seen.page.waitForTimeout(300);
+      await shot(seen.page, `${tag}-progress-2-closes-tomorrow`);
+      await shot(seen.page, `${tag}-progress-3-full-page`, { fullPage: true });
+      await seen.context.close();
+    }
+  }
+}
+
 /* ------------------------------------------------------------ contrast */
 if (wanted('contrast')) {
   for (const device of [CHROMEBOOK, PHONE]) {
@@ -278,7 +412,7 @@ if (wanted('contrast')) {
 }
 
 /* --------------------------------------------------------- screenshots */
-if (SHOTS) {
+if (SHOTS && wanted('screenshots')) {
   const SIZES = [
     { id: '390x844', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     { id: '1440x900', viewport: { width: 1440, height: 900 } },

@@ -29,7 +29,8 @@ const remember = (path) => {
 
 function Step({ step, hidden, headingLevel, onAction }) {
   const Title = `h${headingLevel}`;
-  const facts = [step.effortLabel, step.closesLabel].filter(Boolean);
+  // Work that closes today or tomorrow says so in a chip, in every order; the date is then not said twice.
+  const facts = [step.effortLabel, step.urgentLabel ? null : step.closesLabel].filter(Boolean);
   return (
     <article data-teams-step={step.key} data-teams-step-kind={step.kind} style={{ ...teamsCard, display: 'grid', gap: 6 }}>
       <Title style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
@@ -38,7 +39,16 @@ function Step({ step, hidden, headingLevel, onAction }) {
       {step.gainLabel && !hidden && (
         <p data-teams-step-gain style={{ ...teamsSmall, fontWeight: 900, color: 'var(--mm-success-text)' }}>{step.gainLabel}</p>
       )}
-      {facts.length > 0 && <p data-teams-step-facts style={{ ...teamsSmall, color: 'var(--mm-text-muted)' }}>{facts.join(' · ')}</p>}
+      {(step.urgentLabel || facts.length > 0) && (
+        <p data-teams-step-facts style={{ ...teamsSmall, color: 'var(--mm-text-muted)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {step.urgentLabel && (
+            <span data-teams-step-urgent style={{ padding: '3px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', border: '1px solid var(--mm-warning-border-soft)' }}>
+              {step.urgentLabel}
+            </span>
+          )}
+          {facts.length > 0 && <span>{facts.join(' · ')}</span>}
+        </p>
+      )}
       {step.notes.map((note) => <p key={note} style={teamsSmall}>{note}</p>)}
       {onAction && (
         <div style={{ display: 'flex', marginTop: 6 }}>
