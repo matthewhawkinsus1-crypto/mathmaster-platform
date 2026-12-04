@@ -14,6 +14,7 @@
 //   - the status follows the job by itself (queued → sending → sent), and
 //     "Check TEAMS" offers It was sent and Send again;
 //   - test mode ticks only test students; off disables Send;
+//   - a late answer for an earlier request never replaces the newer one;
 //   - nothing scrolls sideways.
 // Screenshots: SCREENSHOTS_DIR (default tests/browser/artifacts/teamsFailureNotices).
 import { mkdirSync } from 'node:fs';
@@ -136,6 +137,20 @@ for (const [mode, viewport] of [['test', VIEWPORTS[1]], ['off', VIEWPORTS[0]]]) 
     check(await page.getByRole('button', { name: /Send through TEAMS/ }).isDisabled(), 'off: Send is disabled');
     await shot(page, `${viewport.name} light-8-off`);
   }
+  await context.close();
+}
+
+// A late answer for an earlier request never replaces the newer one.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  page.on('pageerror', (error) => check(false, 'late answer: page error', error.message));
+  await page.goto(`${ORIGIN}/tests/browser/teamsFailureNotices.html?theme=light&mode=live&slow=failure`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Failure notices' }).click();
+  await page.getByRole('button', { name: 'Message to every family' }).click();
+  await page.locator('.mm-notices__row', { hasText: 'Ben Ortiz' }).waitFor();
+  await page.waitForTimeout(2000);
+  check(await page.locator('.mm-notices__row').count() === 5 && await page.getByText('One message for every family. No grade is attached.').count() === 1, 'late answer: the failure list did not replace the class-wide one');
   await context.close();
 }
 
