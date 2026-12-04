@@ -236,7 +236,7 @@ result, and delivers each award once (engine doc §9). This change adds:
 | Mistake | Correction | Effect |
 | --- | --- | --- |
 | A pass or badge given in error (teacher or Challenge) | **Take back** (`revokeRewardGrant`) | Grant → `revoked` with the reason. Only an *unused* reward can be taken back. |
-| A pass used on the wrong assignment | **Undo** (`undoPracticePassRedemption`) | Waiver → `reversed`, so Practice is required again. In TEAMS the 100 the sync wrote is replaced by the student's own grade at the next sync (a 0 if they never did it and it has closed). A pass bought with a pass returns as a new `restored` grant: the spent one stays redeemed, because terminal states never change. Its expiry is the original or at least 7 days from now. A pass bought with points is refunded 100 by a `rewardRefund` transaction, which lowers `lifetimeSpent` and does not count as earnings. |
+| A pass used on the wrong assignment | **Undo** (`undoPracticePassRedemption`) | Waiver → `reversed`, so Practice is required again. In TEAMS the cell goes back to the grade TEAMS had before the pass, or the student's own grade if that is higher (a 0 if they never did it, it has closed and TEAMS had nothing before). A pass bought with a pass returns as a new `restored` grant: the spent one stays redeemed, because terminal states never change. Its expiry is the original or at least 7 days from now. A pass bought with points is refunded 100 by a `rewardRefund` transaction, which lowers `lifetimeSpent` and does not count as earnings. |
 | A teacher Class Points award | **Reverse award** (existing, Live Classroom) | Compensating ledger entry. |
 | A Live Challenge Class Points achievement | Not reversible | Awarded by rule from the match result. Deliberately outside teacher reversal (`isReversibleAward`). |
 
@@ -471,8 +471,18 @@ writeTeamsSyncTargets (gradingFunctions.js), both ways of publishing
   sends; only this step writes them.
 - **Not make-up work.** A pass's 100 is not a make-up score for a make-up rule
   (`teamsMakeupOptionScore`): it raises no other grade.
-- **Open lessons.** A student with a pass on a lesson still open is sent as
-  100 too. It shows in TEAMS at #Count 0 and counts when the lesson closes.
+- **Open lessons.** No 100 is given until the lesson closes (review of #690):
+  the student stays excused (or keeps their score so far). An early 100 at
+  #Count 0 could be cleared, or hold the lesson's #Count at 0 where TEAMS
+  cannot clear a cell.
+- **A pass's grade is kept.** Each grade a pass gives is recorded on
+  `teamsSyncClasses/{classId}`: `passRaised[targetKey][studentId] = { g, b, at }`
+  (`b`: the TEAMS grade before the pass, from the stored gradebook copy).
+  Every publish keeps the higher of that and the student's grade, so a review
+  opened later, the class switched to "excused", and an old tab's Send now
+  never lower it. A confirmed integrity zero wins and drops it. The teacher's
+  undo writes `passUndone["<classId>__<assignmentId>"][studentId]`, and the
+  next publish turns the record into a floor at `b`.
 
 In TEAMS the engine treats the row like any other: a blank is filled, a lower
 number is raised, a teacher's code or cleared cell is kept. The mirror cell
@@ -490,8 +500,8 @@ the two fields and nothing else; the next publish applies them.
 
 | To | Do | In TEAMS |
 | --- | --- | --- |
-| Take back one pass | Undo it in the student's Rewards (§7) | The student's own grade replaces the 100 at the next sync |
-| Stop 100s for a class | Set the control to "Excused" | No new 100 is sent. **A 100 already in TEAMS stays**: DeSoto's TEAMS cannot clear a cell through the Import, and the sync never lowers a counted grade. The mirror says so on the cell; clear it in TEAMS by hand |
+| Take back one pass | Undo it in the student's Rewards (§7) | At the next sync the cell goes back to the TEAMS grade from before the pass, or the student's own grade if higher; never lower than before |
+| Stop 100s for a class | Set the control to "Excused" | No new 100 is given. **Every pass grade already given stays** (the record above) |
 | Stop passes on one assignment | The Practice Passes switch in Assignment Review (§4) | Passes already used are not undone |
 | Keep one student's cell as it is | Type a code (EX) or clear the cell in TEAMS | The sync leaves a code, and a cell it had confirmed and finds cleared |
 

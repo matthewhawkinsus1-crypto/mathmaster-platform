@@ -478,8 +478,12 @@ proposal above, and what was left out. The full account of the pass is
   of that student's work on that assignment is open, the student stays
   excused (or keeps their own grade) and the 100 is sent at the first publish
   after the review is closed.
-- **An open lesson:** the 100 shows in TEAMS at #Count 0, like every score on
-  an open lesson, and counts when the lesson closes.
+- **An open lesson:** no 100 until the lesson closes (changed after review,
+  2026-12-04). The student stays excused meanwhile.
+- **A pass's grade is kept** (added after review): recorded as `passRaised`
+  on the class's TEAMS sync record and never lowered by a later review, the
+  switch to "excused" or an old tab. An undo stops at the TEAMS grade the
+  student had before the pass.
 - **A pass is not make-up work:** its 100 is not a make-up score for a
   make-up rule (#683), so it raises no other grade.
 
@@ -517,8 +521,9 @@ Every refusal is one short sentence, held by a test
    cannot clear a cell through the Import (observed 2026-11-27), and the sync
    never lowers or clears a counted grade. The cell is left, and the teacher's
    mirror says "TEAMS still has the 100 MathMaster sent. Clear it in TEAMS if
-   it should not count". Undoing one pass does move the cell: the student's
-   own grade replaces the 100 at the next sync.
+   it should not count". Since the review, the record keeps every pass grade
+   given, so the switch only stops new ones. Undoing one pass does move the
+   cell: back to the TEAMS grade from before the pass, never lower.
 4. **Added: a grade the teacher decided cannot be passed.** Closed work made a
    new case possible: a student whose Practice the teacher zeroed for
    integrity buying a pass on it afterwards. The use is refused, and if a pass
@@ -535,6 +540,14 @@ Every refusal is one short sentence, held by a test
    unlock one. Practice the student answered before the pass still counts.
    Practice answered *after* a pass on open work is still retired at
    ingestion and counts for nothing: see "Left out".
+
+### Reads added by the review fixes (2026-12-04)
+
+- The teacher's undo: `teamsSyncClasses/{classId}` (1), and one merge write
+  of `passUndone` when that document exists.
+- A publish: the class's stored gradebook copies (one per linked TEAMS
+  section) only when a closed lesson holds a pass not yet recorded, read
+  together with any the make-up rules need. Otherwise none.
 
 ### Reads added to one use of a pass
 
