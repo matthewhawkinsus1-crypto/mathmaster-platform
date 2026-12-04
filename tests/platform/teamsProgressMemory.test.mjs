@@ -317,7 +317,8 @@ test('"Closes today" and "Closes tomorrow", by the student\'s own calendar', () 
   assert.equal(closingSoonWords('2026-12-02', { now }), 'Closes today');
   assert.equal(closingSoonWords('2026-12-03', { now }), 'Closes tomorrow');
   assert.equal(closingSoonWords('2026-12-04', { now }), null);
-  assert.equal(closingSoonWords('2026-12-01', { now }), null, 'already past');
+  // Review of #688: a past day is said plainly, never as "Closes Dec 1".
+  assert.equal(closingSoonWords('2026-12-01', { now }), 'Past due', 'already past');
   assert.equal(closingSoonWords(null, { now }), null);
   assert.equal(closingSoonWords('soon', { now }), null);
   // Across a month, a year and a clock change.
@@ -337,7 +338,8 @@ test('a step that closes today or tomorrow carries the chip in every order, and 
   const cases = [
     [dayBefore(exitTicket.closes), { [NAMES.exitTicket]: 'Closes tomorrow' }],
     [day(exitTicket.closes, 22), { [NAMES.exitTicket]: 'Closes today', [NAMES.practice]: 'Closes tomorrow' }],
-    [day(practice.closes), { [NAMES.practice]: 'Closes today' }],
+    // (A day already gone is said plainly: review of #688.)
+    [day(practice.closes), { [NAMES.exitTicket]: 'Past due', [NAMES.practice]: 'Closes today' }],
   ];
   for (const [now, expected] of cases) {
     const steps = buildTeamsNextSteps(grades, { now });
@@ -440,4 +442,32 @@ test('what was said today stays said when TEAMS is read again, or another step c
   look(back, AFTER(), WEDNESDAY);
   const relisted = later(2, (copy) => { copy.next.moves.push(BEFORE().next.moves.find((move) => move.label === NAMES.practice)); });
   assert.equal(look(back, relisted, new Date(2026, 11, 2, 13, 0)).done, null);
+});
+
+/* ───────────── a shared Chromebook (review of #688, 2026-12-04) ───────────── */
+
+test('signing out clears every student\'s TEAMS progress record from the device, and nothing else', async () => {
+  const { clearTeamsProgressRecords, TEAMS_PROGRESS_STORAGE_PREFIX } = await import('../../src/auth/deviceProgressStorage.js');
+  const store = new Map([
+    [teamsProgressKey({ studentId: 'u-ada', classId: 'c1', markingPeriod: 'MP2' }), '{}'],
+    [teamsProgressKey({ studentId: 'u-ben', classId: 'c1', markingPeriod: 'MP2' }), '{}'],
+    ['mathmaster.theme', 'dark'],
+  ]);
+  const storage = {
+    get length() { return store.size; },
+    key: (index) => [...store.keys()][index] ?? null,
+    removeItem: (key) => store.delete(key),
+  };
+  assert.ok(teamsProgressKey({ studentId: 'u', classId: 'c', markingPeriod: 'm' }).startsWith(TEAMS_PROGRESS_STORAGE_PREFIX), 'the records are under the prefix sign-out clears');
+  assert.equal(clearTeamsProgressRecords({ storage }), 2);
+  assert.deepEqual([...store.keys()], ['mathmaster.theme'], 'a device setting is not a student\'s record');
+  assert.equal(clearTeamsProgressRecords({ storage: null }), 0, 'no storage: nothing to do');
+  assert.equal(clearTeamsProgressRecords({ storage: { get length() { throw new Error('blocked'); } } }), 0, 'never throws');
+  // Every way a session ends clears it: signing out, and the auth listener
+  // when the account goes or another replaces it.
+  const service = executableSource(readFileSync('src/auth/authService.js', 'utf8'));
+  assert.match(service, /export async function signOutSession\(\) \{[^}]*clearTeamsProgressRecords\(\);[^}]*await signOut\(auth\);/);
+  const provider = executableSource(readFileSync('src/auth/AuthProvider.jsx', 'utf8'));
+  assert.match(provider, /if \(!firebaseUser\) \{[^}]*clearTeamsProgressRecords\(\);[^}]*status: 'signedOut'/);
+  assert.match(provider, /sessionUidRef\.current !== firebaseUser\.uid\) \{[^}]*clearTeamsProgressRecords\(\);/);
 });
