@@ -38,6 +38,7 @@ import {
   studentAssignmentOverrideId,
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
+import { addTeamsGradesScenario } from './teamsGradesFixture.js';
 
 export const TEACHER_EMAIL = 'teacher@harness.example';
 
@@ -551,6 +552,10 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   if (params?.get?.('prereq') === '1') addPrerequisiteEarlyScenario({ fixture, now, lesson, sectionsFor });
   const controls = params?.get?.('controls');
   if (controls === 'mirror' || controls === 'retired') addPrivateControlsScenario({ fixture, now, mode: controls, classRecord: byId['c-alg2-p3'] });
+  // Opt-in (`&teamsGrades=…`): the lessons behind a student's TEAMS grades,
+  // two of them open again in the marking period's reopen window
+  // (teamsGradesFixture.js; the grades are fakeMyTeamsGradesService.js's).
+  if (params?.get?.('teamsGrades')) addTeamsGradesScenario({ fixture, now, lesson, mode: params.get('teamsGrades') });
   return fixture;
 };
 
