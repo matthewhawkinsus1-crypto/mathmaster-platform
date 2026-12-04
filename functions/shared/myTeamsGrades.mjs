@@ -32,9 +32,10 @@ import { teamsDay } from './teamsSyncEngine.mjs';
 import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
-  TEAMS_NO_GRADE_REASON,
+  TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
+import { planTeamsMoves, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
 
 const text = (value) => String(value ?? '').trim();
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -61,6 +62,12 @@ const isExcusedCode = (value) => text(value).toUpperCase() === 'EX';
 
 export const PROJECTED_DISCLAIMER = 'This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different.';
 export const WHAT_IF_DISCLAIMER = 'This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet.';
+
+// THE SANDBOX (owner 2026-12-04): after a warning the student may type any
+// score on any grade, to see "what if I had scored 90 on that test". Its
+// answer always says it is not something they can still earn.
+export const SANDBOX_WARNING = 'In "Try any score" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.';
+export const SANDBOX_DISCLAIMER = 'This is pretend. Some of these scores cannot be earned any more, so this is not a grade you can get.';
 
 /** Why there is nothing to show. Sentences a student can read. */
 export const NOTHING_TO_SHOW = Object.freeze({
@@ -303,7 +310,14 @@ export const planMyTeamsGrades = ({
       inBasis = raisedTeamsGrade({ original: value, score: makeupScore.score, cap: raiseRule.cap });
     }
     // What the make-up can still earn: up to the cap, until its score is final.
-    const makeupCap = raisable && !makeupScore.final ? raiseRule.cap : null;
+    // A make-up that has closed for this student earns nothing more (its
+    // score is final, or it was never done and can no longer be): the
+    // realistic what-if and the next steps never offer it.
+    const optionTarget = raisable ? everyTarget.get(teamsMakeupOptionTargetKey(classId, raiseRule.options[0])) || null : null;
+    const optionState = optionTarget ? lessonStateOf(optionTarget, studentId) : null;
+    const makeupShut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED && makeupScore.review !== true;
+    const makeupCap = raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null;
+    const makeupCloses = makeupCap !== null ? text(optionTarget?.dueDate) || null : null;
 
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
     const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
@@ -326,7 +340,9 @@ export const planMyTeamsGrades = ({
     }
 
     return {
-      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, decided, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided,
+      // The grade so far on a lesson that is still open (0 with nothing done).
+      soFar: state?.kind === LESSON.OPEN && isNumber(state.grade) && isNumber(max) ? (state.grade / 100) * max : 0, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
       // MathMaster's when a lesson stands behind it; else the teacher's own.
       source: target ? 'mathmaster' : 'teams',
@@ -352,7 +368,7 @@ export const planMyTeamsGrades = ({
       });
   }
 
-  const finish = (caps = {}, { whatIfScores = null } = {}) => {
+  const finish = (caps = {}, { whatIfScores = null, whatIfMoves = null, sandbox = false } = {}) => {
     const average = isNumber(row.average) ? row.average : null;
     const teamsNow = drafts.filter((item) => isNumber(grades[item.column?.id]) && Number(item.column.count) > 0)
       .map((item) => ({ category: item.category, count: Number(item.column.count), max: item.max, score: grades[item.column.id] }));
@@ -440,6 +456,12 @@ export const planMyTeamsGrades = ({
         }
       }
 
+      // THE SANDBOX: any score from 0 to the most the assignment is out of,
+      // on any grade that counts. Never for a code the teacher typed.
+      const sandboxRange = agrees && item.weighable && item.status !== MY_TEAMS_STATUS.EXCUSED && item.status !== MY_TEAMS_STATUS.TEACHER_CODE
+        ? { min: 0, max: item.max }
+        : null;
+
       return {
         key: item.key,
         name: item.name,
@@ -455,10 +477,36 @@ export const planMyTeamsGrades = ({
         // Reopening the marking period (plan step 6) is not built.
         reopened: null,
         whatIf,
+        sandbox: sandboxRange,
         impact,
         sendRequest,
       };
     });
+
+    // NEXT STEPS (myTeamsMoves.mjs): the work the student can still do, and
+    // what each piece can add. One piece of work may move several grades (a
+    // make-up the teacher put on two TEAMS assignments), so the reach of a
+    // grade is gathered by the work that moves it.
+    const draftOf = new Map(drafts.map((item) => [item.key, item]));
+    const reaches = items.flatMap((item) => {
+      const from = draftOf.get(item.key);
+      if (!item.whatIf || !(item.whatIf.max > item.whatIf.min)) return [];
+      const floor = from.inBasis !== null ? from.inBasis : Math.min(from.soFar, item.whatIf.max);
+      const common = { itemKey: item.key, name: item.name, floor, ceiling: item.whatIf.max, max: item.max };
+      if (item.status === MY_TEAMS_STATUS.NOT_DUE_YET) {
+        // Work that is still open. A teacher's own coming assignment is not
+        // MathMaster work: it can still be earned, and is no step here.
+        return [{ ...common, kind: from.lesson ? TEAMS_MOVE_KINDS.WORK : null, work: from.lesson, label: item.name, closes: item.dueDate, cap: null, category: item.category }];
+      }
+      if (!item.makeup) return [{ ...common, kind: null, askTeacher: true }];
+      const kind = item.makeup.kind === 'assignment' ? TEAMS_MOVE_KINDS.WORK : item.makeup.kind;
+      return [{
+        ...common, kind, work: { assignmentId: item.makeup.assignmentId, section: item.makeup.section }, label: item.makeup.label,
+        closes: item.makeup.kind === 'assignment' ? from.makeupCloses : null, cap: capOf(from), category: item.category, raisesOther: true,
+      }];
+    });
+    const averageWith = (scores) => teamsAverageOf(basis(scores));
+    const planned = agrees ? planTeamsMoves({ reaches, averageWith, projected: projectedRaw }) : null;
 
     const answer = {
       classId,
@@ -467,16 +515,52 @@ export const planMyTeamsGrades = ({
       asOf: text(copy.readAt) || null,
       average,
       projected: { value: rounded(projectedRaw), shown: projectedRaw !== null, disclaimer: PROJECTED_DISCLAIMER },
+      // The most the student can still reach, and where they land if they do
+      // nothing more. Both by the same sums as the projection.
+      possible: planned ? { shown: true, best: rounded(planned.best), ifNothing: rounded(planned.ifNothing), askTeacher: planned.askTeacher } : { shown: false, best: null, ifNothing: null, askTeacher: 0 },
+      moves: planned ? planned.moves : [],
+      paths: planned ? planned.paths : { impact: [], fast: [], soon: [] },
+      goals: planned ? planned.goals.map((goal) => ({ ...goal, reaches: rounded(goal.reaches) })) : [],
+      sandboxWarning: SANDBOX_WARNING,
       items,
     };
-    if (whatIfScores && typeof whatIfScores === 'object') {
-      // Each typed score is held to its item's range; anything else is ignored.
-      const typed = new Map();
-      items.forEach((item) => {
-        const value = whatIfScores[item.key];
-        if (item.whatIf && isNumber(value)) typed.set(item.key, Math.min(item.whatIf.max, Math.max(item.whatIf.min, value)));
+    if ((whatIfScores && typeof whatIfScores === 'object') || (whatIfMoves && typeof whatIfMoves === 'object')) {
+      // A score for a piece of WORK (0 to 100) is given to every grade that
+      // work moves, each held to its own range: a make-up capped at 70 gives
+      // 70 at most to each grade it raises, and never less than the grade has.
+      const fromMoves = new Map();
+      (planned ? planned.moves : []).forEach((move) => {
+        const percent = whatIfMoves?.[move.key];
+        if (!isNumber(percent)) return;
+        move.raises.forEach((raise) => fromMoves.set(raise.key, (Math.min(100, Math.max(0, percent)) / 100) * raise.max));
       });
-      answer.whatIf = { average: agrees && typed.size ? rounded(teamsAverageOf(basis(typed))) : null, disclaimer: WHAT_IF_DISCLAIMER };
+      // Each typed score is held to its item's range; anything else is ignored.
+      const held = (range) => {
+        const typed = new Map();
+        items.forEach((item) => {
+          const own = whatIfScores?.[item.key];
+          const value = isNumber(own) ? own : fromMoves.get(item.key);
+          const limits = range(item);
+          if (limits && isNumber(value)) typed.set(item.key, Math.min(limits.max, Math.max(limits.min, value)));
+        });
+        return typed;
+      };
+      const realistic = held((item) => item.whatIf);
+      const realisticAverage = agrees && realistic.size ? rounded(teamsAverageOf(basis(realistic))) : null;
+      if (sandbox === true) {
+        const pretend = held((item) => item.sandbox);
+        answer.whatIf = {
+          sandbox: true,
+          average: agrees && pretend.size ? rounded(teamsAverageOf(basis(pretend))) : null,
+          // The same typed scores, held to what can still be earned.
+          realistic: realisticAverage,
+          disclaimer: SANDBOX_DISCLAIMER,
+        };
+      } else {
+        // (Exactly what it answered before the sandbox: an app that has
+        // not been reloaded reads it as it always did.)
+        answer.whatIf = { average: realisticAverage, disclaimer: WHAT_IF_DISCLAIMER };
+      }
     }
     return { classes: [answer] };
   };
