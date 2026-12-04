@@ -126,6 +126,29 @@ export const choiceField = (id, label, options, expected) => {
   };
 };
 
+/**
+ * A key in the spelling the lessons use and a student reads once answers are
+ * released: √(2y), ∛4/2, (9+9√3)/2, x^(13/6), never LaTeX. The secure grader
+ * reads both spellings alike (tests/platform/algebra2HonorsPolynomialsRadicalsTest).
+ */
+const SINGLE = /^(?:\d+|[a-z]|[√∛∜]\d+)$/;
+const wrap = (inner) => (SINGLE.test(inner) ? inner : `(${inner})`);
+export const readableKey = (tex) => {
+  let value = String(tex);
+  for (let previous = ''; previous !== value;) {
+    previous = value;
+    value = value
+      .replace(/\\sqrt\[3\]\{([^{}]*)\}/g, (_, inner) => `∛${wrap(inner)}`)
+      .replace(/\\sqrt\[4\]\{([^{}]*)\}/g, (_, inner) => `∜${wrap(inner)}`)
+      .replace(/\\sqrt\{([^{}]*)\}/g, (_, inner) => `√${wrap(inner)}`)
+      .replace(/\\sqrt\[(\d+)\]\{([^{}]*)\}/g, (_, index, inner, offset) => `${offset ? ' ' : ''}root(${index})(${inner})`)
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, top, bottom) => `${/^[\w^√∛∜|]+$/.test(top) ? top : `(${top})`}/${SINGLE.test(bottom) ? bottom : `(${bottom})`}`)
+      .replace(/\^\{([^{}]*)\}/g, (_, exponent) => (/^-?\d+$/.test(exponent) ? `^${exponent}` : `^(${exponent})`));
+  }
+  if (/[\\{}]/.test(value)) fail(`a key still holds LaTeX: ${tex} → ${value}`);
+  return value;
+};
+
 /* ------------------------------------------------------------------ versions */
 
 /**
@@ -146,10 +169,11 @@ export const version = ({ prompt, fields, hints, feedback, misconceptions = [], 
   if (misconceptions.length > 6) fail(`${prompt}: at most six misconception messages.`);
   return {
     prompt,
-    responseFields: fields,
+    responseFields: fields.map((box) => (box.inputProfile === 'expression' ? { ...box, expected: readableKey(box.expected) } : box)),
     supportHints: hints,
     attemptFeedback: feedback,
-    ...(misconceptions.length ? { misconceptions: misconceptions.map(([match, message]) => ({ match: [].concat(match), message })) } : {}),
+    // A slip is matched as typed: in the editor's LaTeX and in the readable spelling.
+    ...(misconceptions.length ? { misconceptions: misconceptions.map(([match, message]) => ({ match: [...new Set([].concat(match).flatMap((entry) => [entry, readableKey(entry)]))], message })) } : {}),
     solutionReview: { headline, reasoning, answerSummary, commonError },
   };
 };

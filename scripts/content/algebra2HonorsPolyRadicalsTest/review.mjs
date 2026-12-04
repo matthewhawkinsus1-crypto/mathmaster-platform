@@ -1,7 +1,7 @@
 /*
  * THE REVIEW BEFORE THE ALGEBRA II HONORS POLYNOMIALS & RADICALS UNIT TEST.
  *
- * One review task for every target of the Test blueprint (and both families of
+ * Nineteen review tasks: at least one for every target of the Test blueprint (and both families of
  * a target where they ask different things), in the order the Test asks them.
  * Every task is worked in stages, so the box a student misses points at the
  * step that went wrong: the GCF before the cubes, the u-factoring before the
@@ -144,17 +144,9 @@ export const REVIEW_TASKS = [
     id: 5,
     standard: 'A2.7C',
     secondary: ['A2.7D'],
-    prompt: 'Use synthetic division to divide $P(x) = 2x^{4} - 7x^{3} + 9x - 4$ by $x - 3$.',
-    responses: [
-      number('zero', 'The coefficient you write for the missing x² term', 0),
-      expression('quotient', 'Quotient', '2x^3-x^2-3x'),
-      number('remainder', 'Remainder', -4),
-      choice('factor', 'Is x − 3 a factor of P(x)?', [
-        'Yes: the quotient’s last coefficient is 0',
-        'No: the remainder P(3) is not 0',
-        'Yes: the remainder is a whole number',
-      ], 'No: the remainder P(3) is not 0'),
-    ],
+    actions: ['syntheticDivision'],
+    prompt: 'Use synthetic division to divide $P(x) = 2x^{4} - 7x^{3} + 9x - 4$ by $x - 3$. A missing power needs a 0. Then read the bottom row: give the quotient and $P(3)$, and decide whether $x - 3$ is a factor of $P(x)$.',
+    extra: { polynomial: { dividend: [2, -7, 0, 9, -4], candidateRoot: 3, ask: ['quotient', 'value', 'factor'] } },
     hints: [
       'Write every power of x from the highest down, with a zero for each missing term.',
       'Divide by x − r with r in the box: for x − 3 that is positive three.',
@@ -234,31 +226,49 @@ export const REVIEW_TASKS = [
   task({
     id: 8,
     standard: 'A2.7C',
-    prompt: '(a) Divide $3x^{4} - 2x^{3} + x - 5$ by $x^{2} + 1$. (b) Use long division to divide $4x^{3} + 8x^{2} - x + 3$ by $2x + 1$.',
-    responses: [
-      expression('quotientA', '(a) Quotient', '3x^2-2x-3'),
-      expression('remainderA', '(a) Remainder', '3x-2'),
-      expression('quotientB', '(b) Quotient', '2x^2+3x-2'),
-      number('remainderB', '(b) Remainder', 5),
-    ],
+    actions: ['dividePolynomial'],
+    prompt: 'Divide $3x^{4} - 2x^{3} + x - 5$ by $x^{2} + 1$. With a quadratic divisor the remainder can be linear: stop when its degree is less than 2.',
+    extra: { polynomial: { dividend: [3, -2, 0, 1, -5], divisor: [1, 0, 1] } },
     hints: [
-      'Write the dividend with a zero for every missing power, and the divisor x² + 1 as x² + 0x + 1.',
-      'Each step divides the leading term of what is left by the leading term of the divisor, then multiplies and SUBTRACTS.',
+      'Write the dividend with a zero for the missing x² term, and the divisor x² + 1 as x² + 0x + 1.',
+      'Each step divides the leading term of what is left by x², then multiplies and SUBTRACTS.',
       'Stop when what is left has a lower degree than the divisor: that is the remainder.',
     ],
     scaffold: backUp('Dividing by x² + 1, the division stops when the remainder’s degree is…', ['less than 2', 'zero'], 'less than 2'),
     solution: [
       'Divide leading terms, multiply, subtract, repeat.',
       [
-        '(a) 3x⁴ ÷ x² = 3x². Subtract 3x⁴ + 3x²: left −2x³ − 3x² + x − 5.',
+        '3x⁴ ÷ x² = 3x². Subtract 3x⁴ + 3x²: left −2x³ − 3x² + x − 5.',
         '−2x³ ÷ x² = −2x. Subtract −2x³ − 2x: left −3x² + 3x − 5.',
-        '−3x² ÷ x² = −3. Subtract −3x² − 3: left 3x − 2, of degree 1 < 2. Quotient 3x² − 2x − 3, remainder 3x − 2.',
-        '(b) 4x³ ÷ 2x = 2x². Subtract 4x³ + 2x²: left 6x² − x + 3.',
-        '6x² ÷ 2x = 3x. Subtract 6x² + 3x: left −4x + 3. −4x ÷ 2x = −2. Subtract −4x − 2: left 5.',
-        'Check (b): (2x + 1)(2x² + 3x − 2) + 5 = 4x³ + 8x² − x − 2 + 5.',
+        '−3x² ÷ x² = −3. Subtract −3x² − 3: left 3x − 2, of degree 1 < 2.',
+        'Check: (x² + 1)(3x² − 2x − 3) + 3x − 2 = 3x⁴ − 2x³ + x − 5.',
       ],
-      '(a) 3x² − 2x − 3, remainder 3x − 2; (b) 2x² + 3x − 2, remainder 5',
+      'Quotient 3x² − 2x − 3, remainder 3x − 2',
       'Adding instead of subtracting the product: −2x³ − 2x subtracted from −2x³ − 3x² + x leaves +3x, not −x.',
+    ],
+  }),
+  task({
+    id: '8b',
+    standard: 'A2.7C',
+    actions: ['dividePolynomial'],
+    prompt: 'Synthetic division needs a divisor of the form $x - r$. For $2x + 1$, use long division: divide $4x^{3} + 8x^{2} - x + 3$ by $2x + 1$.',
+    extra: { polynomial: { dividend: [4, 8, -1, 3], divisor: [2, 1] } },
+    hints: [
+      'Divide the leading terms first: the first quotient term is the x³ term divided by the x term.',
+      'Multiply that quotient term by the whole divisor, subtract, bring down the next term, and repeat.',
+      'The remainder is a number, because the divisor has degree one.',
+    ],
+    scaffold: backUp('The first term of the quotient of 4x³ + 8x² − x + 3 by 2x + 1 is…', ['2x²', '4x²'], '2x²'),
+    solution: [
+      'Long division by a linear divisor whose leading coefficient is not 1.',
+      [
+        '4x³ ÷ 2x = 2x². Subtract 4x³ + 2x²: left 6x² − x + 3.',
+        '6x² ÷ 2x = 3x. Subtract 6x² + 3x: left −4x + 3.',
+        '−4x ÷ 2x = −2. Subtract −4x − 2: left 5.',
+        'Check: (2x + 1)(2x² + 3x − 2) + 5 = 4x³ + 8x² − x − 2 + 5.',
+      ],
+      'Quotient 2x² + 3x − 2, remainder 5',
+      'Subtracting only the first term at each step: subtract the whole product of the new quotient term and 2x + 1.',
     ],
   }),
   task({
@@ -400,6 +410,11 @@ export const REVIEW_TASKS = [
     responses: [
       set('candidatesA', '(a) Candidates after squaring, as a set', '{2, 9}'),
       set('solutionsA', '(a) Solution set', '{9}'),
+      choice('justifyA', '(a) Justify: why is 2 not a solution?', [
+        'Substituting 2 gives √9 + 5 = 8, which is not 2',
+        'A solution of a radical equation cannot be even',
+        'Squaring both sides never gives a real solution',
+      ], 'Substituting 2 gives √9 + 5 = 8, which is not 2'),
       number('rootB', '(b) After squaring once and isolating, √x equals', 2),
       set('solutionsB', '(b) Solution set', '{4}'),
     ],
@@ -480,32 +495,67 @@ export const REVIEW_TASKS = [
     standard: 'A2.7D',
     secondary: ['A2.7C', 'A2.7E'],
     dok: 3,
-    prompt: '(a) $P(x) = x^{3} + ax^{2} + bx - 6$ has $x - 1$ as a factor, and leaves a remainder of $-12$ when it is divided by $x + 2$. Find $a$ and $b$. (b) Write the cubic function with zeros $-2$, $1$ and $3$ whose graph passes through $(0, 12)$, in standard form.',
+    prompt: '(a) $P(x) = x^{3} + ax^{2} + bx - 6$ has $x - 1$ as a factor, and leaves a remainder of $-12$ when it is divided by $x + 2$. Find $a$ and $b$. (b) The table shows values of a cubic $Q(x)$. Read its zeros from the table, use $Q(0)$ to find its leading coefficient, and write $Q(x)$ in standard form.',
     responses: [
       number('a', '(a) a', 2),
       number('b', '(a) b', 3),
+      set('zeros', '(b) The zeros of Q, as a set', '{-2, 1, 3}'),
       number('leading', '(b) Leading coefficient', 2),
-      expression('standard', '(b) P(x) in standard form', '2x^3-4x^2-10x+12'),
+      expression('standard', '(b) Q(x) in standard form', '2x^3-4x^2-10x+12'),
     ],
+    extra: {
+      table: {
+        columns: [{ key: 'x', label: 'x' }, { key: 'qx', label: 'Q(x)' }],
+        rows: [[-3, -48], [-2, 0], [-1, 16], [0, 12], [1, 0], [2, -8], [3, 0], [4, 36]].map(([x, qx]) => ({ x, qx })),
+      },
+    },
     hints: [
       'Each condition is one equation: the Factor Theorem gives one and the Remainder Theorem gives another.',
       'Solve the two equations in a and b together, by elimination or substitution.',
-      'A cubic with zeros r, s and t is a(x − r)(x − s)(x − t): use the given point to find a.',
+      'A cubic with zeros r, s and t is a(x − r)(x − s)(x − t). The zeros are where the table shows zero, and the value at zero fixes a.',
     ],
     scaffold: backUp('x − 1 is a factor of P(x). Which equation does that give?', ['P(1) = 0', 'P(−1) = 0'], 'P(1) = 0'),
     solution: [
-      'Turn each condition into an equation; a point fixes the leading coefficient.',
+      'Turn each condition into an equation; a table’s zeros give the factors and one more value fixes the leading coefficient.',
       [
         '(a) P(1) = 1 + a + b − 6 = 0, so a + b = 5.',
         'P(−2) = −8 + 4a − 2b − 6 = −12, so 4a − 2b = 2, that is 2a − b = 1.',
         'Add: 3a = 6, so a = 2 and b = 3. Check: P(1) = 1 + 2 + 3 − 6 = 0 ✓.',
-        '(b) P(x) = a(x + 2)(x − 1)(x − 3). P(0) = a · 2 · (−1) · (−3) = 6a = 12, so a = 2.',
+        '(b) The table shows Q = 0 at −2, 1 and 3, so Q(x) = a(x + 2)(x − 1)(x − 3). Q(0) = a · 2 · (−1) · (−3) = 6a = 12, so a = 2.',
         '(x + 2)(x − 1) = x² + x − 2, and (x² + x − 2)(x − 3) = x³ − 2x² − 5x + 6.',
-        'Times 2: 2x³ − 4x² − 10x + 12.',
+        'Times 2: 2x³ − 4x² − 10x + 12. Check against the table: Q(2) = 16 − 16 − 20 + 12 = −8 ✓.',
       ],
-      '(a) a = 2, b = 3; (b) P(x) = 2x³ − 4x² − 10x + 12',
+      '(a) a = 2, b = 3; (b) zeros {−2, 1, 3}, Q(x) = 2x³ − 4x² − 10x + 12',
       'Writing the factors as (x − 2)(x + 1)(x + 3): a zero r gives the factor x − r, so the zero −2 gives x + 2.',
     ],
+  }),
+  task({
+    id: 18,
+    standard: 'A2.7H',
+    secondary: ['A2.7G'],
+    prompt: 'Model a real-world scenario. Accident investigators estimate a car’s speed from its skid marks with the model $s = \\sqrt{24d}$, where $s$ is the speed in miles per hour and $d$ is the length of the skid in feet. (a) A car left a 150-foot skid. How fast was it going? (b) A driver says they were going 36 mph. How long a skid does the model predict? (c) To double the speed, how many times as long is the skid?',
+    responses: [
+      number('speed', '(a) Speed, in miles per hour', 60),
+      number('skid', '(b) Length of the skid, in feet', 54),
+      number('times', '(c) The skid is this many times as long', 4),
+    ],
+    hints: [
+      'For a given skid length, substitute it for d and simplify the square root.',
+      'For a given speed, substitute it for s, square both sides, and solve for d. Check the answer in the model.',
+      'Speed is the square root of a multiple of d: think about what squaring a doubled speed does.',
+    ],
+    scaffold: backUp('To solve 36 = √(24d) for d, the first step is to…', ['square both sides', 'divide both sides by 24'], 'square both sides'),
+    solution: [
+      'Evaluate the model for a speed; solve the radical equation for a length.',
+      [
+        '(a) s = √(24 · 150) = √3600 = 60 mph.',
+        '(b) 36 = √(24d). Square: 1296 = 24d, so d = 54 feet. Check: √(24 · 54) = √1296 = 36 ✓.',
+        '(c) Doubling s doubles √(24d), so 24d is multiplied by 2² = 4: the skid is 4 times as long. Check: 60 mph needs 150 ft, and 30 mph needs 37.5 ft, a quarter of 150.',
+      ],
+      '(a) 60 mph; (b) 54 ft; (c) 4 times as long',
+      'Answering 2 in (c): speed grows with the square root of the skid length, so doubling the speed takes four times the skid.',
+    ],
+    extra: { taskType: 'application' },
   }),
 ];
 

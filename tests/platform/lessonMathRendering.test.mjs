@@ -23,8 +23,9 @@ import { braceScriptGroups, resolveMathDisplayFormat } from '../../src/mathDispl
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LESSON_DIRS = ['teacher-import-jsons', 'docs/assignments', 'seed', 'functions/seeds'];
 // Never on a student's screen: generator formulas and constraints, other
-// accepted keys, ids.
-const NOT_SHOWN = /\/(generator|derived|constraints|accepted|acceptedAnswers|id|questionId|validSchemes)(\/|$)/;
+// accepted keys, ids, and a misconception's `match` (compared with what the
+// student typed, in the editor's own spelling; only its message is shown).
+const NOT_SHOWN = /\/(generator|derived|constraints|accepted|acceptedAnswers|id|questionId|validSchemes|match)(\/|$)/;
 
 const jsonFiles = (dir) => readdirSync(dir).flatMap((name) => {
   const full = path.join(dir, name);

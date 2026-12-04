@@ -15,7 +15,7 @@
 
 | Stage | What the student gets | Who builds it |
 |---|---|---|
-| **Review** | 17 tasks, one or more for each Test target. Each is worked in stages, such as the GCF and then the cubes, P(r) in terms of k and then k, or the candidates and then the solution set. Each has three hints, a "Let's back up" step and a worked solution that names the usual mistake. **80% review mastery unlocks the Test.** | This file |
+| **Review** | 19 tasks: one or more for each Test target, and a modeling task (a skid-mark speed model, s = √(24d)). The three divisions are worked on the Polynomial Workshop (synthetic and long division), as in Lesson 2. Each is worked in stages, such as the GCF and then the cubes, P(r) in terms of k and then k, or the candidates and then the solution set. Each has three hints, a "Let's back up" step and a worked solution that names the usual mistake. **80% review mastery unlocks the Test.** | This file |
 | **Test** | 15 secure questions, one per target, with a scientific calculator, no hints and one attempt each. Every student gets their own version. | The server, from the blueprint |
 | **Corrections** | Due after you **release** the Test, for each student scoring below 70. For each missed standard, the student practices on a *parallel* family they have not seen. A miss shows feedback, the second miss a hint, and the worked solution appears once the item closes. Corrections do not change the grade. They are **required before the Retest**. | The server, from that student's misses |
 | **Retest** | Weighted about 70% toward the missed standards and 30% toward anchor skills (factoring cubes, synthetic division, radicals with variables, rational exponents and square-root equations). It never reuses a Test version. Recorded grade = max(Test, min(Retest, 70)). | The server |
@@ -80,3 +80,4 @@ The test checks the following:
 - 35 students get 35 different Tests, with no key in what they receive.
 - A failing student's Corrections and Retest use parallel families, and the Retest never reuses a Test version.
 - The review's keys grade correctly, and its wrong forms do not.
+- An Honors class can be given it as written: all four Honors depth areas are present. Task 17 has a table of values to read, task 14 a justification, task 18 a real-world model, and the DOK 3 task covers higher-order reasoning.

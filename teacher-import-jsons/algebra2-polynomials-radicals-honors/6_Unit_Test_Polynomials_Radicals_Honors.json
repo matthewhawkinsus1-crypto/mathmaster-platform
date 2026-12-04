@@ -8,7 +8,7 @@
     "gradingPurpose": "test",
     "essentialQuestion": "How do the structure of a polynomial and the properties of exponents decide how I factor, divide, simplify and solve?",
     "instructions": "Work through every review task and earn at least 80% to unlock the Test. The Test has 15 questions. Every student gets their own version, and you may use a scientific calculator. There are no hints on the Test. If your released Test score is below 70, do your Corrections, then take the Retest. A Retest can raise your grade to at most 70 and never lowers it.",
-    "teacherNotes": "Unit test over this folder (lessons 1–5): factoring (A2.7E), synthetic and long division with the Remainder and Factor Theorems (A2.7C, A2.7D), radical expressions and rational exponents (A2.7G), and radical, rational-exponent and cube-root equations (A2.7H, A2.4F, A2.4G, A2.6B). Review: 17 tasks, one or two per Test target, each worked in stages with three hints, a back-up step and a worked solution; 80% review mastery unlocks the Test. Test: 15 secure questions issued by the server, one per target, a separate version for each student, with no hints and a scientific calculator. Take-home: leave the Test day unset and the Test stays open. A student who is absent simply takes it later, as the original Test, with no cap. Corrections: generated for each student who scores below 70 once you release the Test, using parallel questions on the standards they missed, with feedback, hints from the second miss and a worked solution; they are required before the Retest. Retest (make-up): 70% targeted at missed standards and 30% anchor skills; recorded grade = max(Test, min(Retest, 70)). The families need the Cloud Functions deploy that ships functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json; see this folder’s README."
+    "teacherNotes": "Unit test over this folder (lessons 1–5): factoring (A2.7E), synthetic and long division with the Remainder and Factor Theorems (A2.7C, A2.7D), radical expressions and rational exponents (A2.7G), and radical, rational-exponent and cube-root equations (A2.7H, A2.4F, A2.4G, A2.6B). Review: 19 tasks, one or more per Test target plus a modeling task (divisions on the Polynomial Workshop), each worked in stages with three hints, a back-up step and a worked solution; 80% review mastery unlocks the Test. Test: 15 secure questions issued by the server, one per target, a separate version for each student, with no hints and a scientific calculator. Take-home: leave the Test day unset and the Test stays open. A student who is absent simply takes it later, as the original Test, with no cap. Corrections: generated for each student who scores below 70 once you release the Test, using parallel questions on the standards they missed, with feedback, hints from the second miss and a worked solution; they are required before the Retest. Retest (make-up): 70% targeted at missed standards and 30% anchor skills; recorded grade = max(Test, min(Retest, 70)). The families need the Cloud Functions deploy that ships functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json; see this folder’s README."
   },
   "variantPolicy": {
     "mode": "personalized"
@@ -585,42 +585,26 @@
             }
           ],
           "studentActions": [
-            "multipleResponses"
+            "syntheticDivision"
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Use synthetic division to divide $P(x) = 2x^{4} - 7x^{3} + 9x - 4$ by $x - 3$.",
-          "responses": [
-            {
-              "id": "zero",
-              "label": "The coefficient you write for the missing x² term",
-              "answer": "0",
-              "inputProfile": "number"
-            },
-            {
-              "id": "quotient",
-              "label": "Quotient",
-              "answer": "2x^3-x^2-3x",
-              "inputProfile": "expression"
-            },
-            {
-              "id": "remainder",
-              "label": "Remainder",
-              "answer": "-4",
-              "inputProfile": "number"
-            },
-            {
-              "id": "factor",
-              "label": "Is x − 3 a factor of P(x)?",
-              "type": "choice",
-              "options": [
-                "Yes: the quotient’s last coefficient is 0",
-                "No: the remainder P(3) is not 0",
-                "Yes: the remainder is a whole number"
-              ],
-              "answer": "No: the remainder P(3) is not 0"
-            }
-          ],
+          "prompt": "Use synthetic division to divide $P(x) = 2x^{4} - 7x^{3} + 9x - 4$ by $x - 3$. A missing power needs a 0. Then read the bottom row: give the quotient and $P(3)$, and decide whether $x - 3$ is a factor of $P(x)$.",
+          "polynomial": {
+            "dividend": [
+              2,
+              -7,
+              0,
+              9,
+              -4
+            ],
+            "candidateRoot": 3,
+            "ask": [
+              "quotient",
+              "value",
+              "factor"
+            ]
+          },
           "hints": [
             "Write every power of x from the highest down, with a zero for each missing term.",
             "Divide by x − r with r in the box: for x − 3 that is positive three.",
@@ -811,40 +795,28 @@
             }
           ],
           "studentActions": [
-            "multipleResponses"
+            "dividePolynomial"
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "(a) Divide $3x^{4} - 2x^{3} + x - 5$ by $x^{2} + 1$. (b) Use long division to divide $4x^{3} + 8x^{2} - x + 3$ by $2x + 1$.",
-          "responses": [
-            {
-              "id": "quotientA",
-              "label": "(a) Quotient",
-              "answer": "3x^2-2x-3",
-              "inputProfile": "expression"
-            },
-            {
-              "id": "remainderA",
-              "label": "(a) Remainder",
-              "answer": "3x-2",
-              "inputProfile": "expression"
-            },
-            {
-              "id": "quotientB",
-              "label": "(b) Quotient",
-              "answer": "2x^2+3x-2",
-              "inputProfile": "expression"
-            },
-            {
-              "id": "remainderB",
-              "label": "(b) Remainder",
-              "answer": "5",
-              "inputProfile": "number"
-            }
-          ],
+          "prompt": "Divide $3x^{4} - 2x^{3} + x - 5$ by $x^{2} + 1$. With a quadratic divisor the remainder can be linear: stop when its degree is less than 2.",
+          "polynomial": {
+            "dividend": [
+              3,
+              -2,
+              0,
+              1,
+              -5
+            ],
+            "divisor": [
+              1,
+              0,
+              1
+            ]
+          },
           "hints": [
-            "Write the dividend with a zero for every missing power, and the divisor x² + 1 as x² + 0x + 1.",
-            "Each step divides the leading term of what is left by the leading term of the divisor, then multiplies and SUBTRACTS.",
+            "Write the dividend with a zero for the missing x² term, and the divisor x² + 1 as x² + 0x + 1.",
+            "Each step divides the leading term of what is left by x², then multiplies and SUBTRACTS.",
             "Stop when what is left has a lower degree than the divisor: that is the remainder."
           ],
           "scaffold": {
@@ -858,15 +830,67 @@
           "solutionReview": {
             "headline": "Divide leading terms, multiply, subtract, repeat.",
             "reasoning": [
-              "(a) 3x⁴ ÷ x² = 3x². Subtract 3x⁴ + 3x²: left −2x³ − 3x² + x − 5.",
+              "3x⁴ ÷ x² = 3x². Subtract 3x⁴ + 3x²: left −2x³ − 3x² + x − 5.",
               "−2x³ ÷ x² = −2x. Subtract −2x³ − 2x: left −3x² + 3x − 5.",
-              "−3x² ÷ x² = −3. Subtract −3x² − 3: left 3x − 2, of degree 1 < 2. Quotient 3x² − 2x − 3, remainder 3x − 2.",
-              "(b) 4x³ ÷ 2x = 2x². Subtract 4x³ + 2x²: left 6x² − x + 3.",
-              "6x² ÷ 2x = 3x. Subtract 6x² + 3x: left −4x + 3. −4x ÷ 2x = −2. Subtract −4x − 2: left 5.",
-              "Check (b): (2x + 1)(2x² + 3x − 2) + 5 = 4x³ + 8x² − x − 2 + 5."
+              "−3x² ÷ x² = −3. Subtract −3x² − 3: left 3x − 2, of degree 1 < 2.",
+              "Check: (x² + 1)(3x² − 2x − 3) + 3x − 2 = 3x⁴ − 2x³ + x − 5."
             ],
-            "answerSummary": "(a) 3x² − 2x − 3, remainder 3x − 2; (b) 2x² + 3x − 2, remainder 5",
+            "answerSummary": "Quotient 3x² − 2x − 3, remainder 3x − 2",
             "commonError": "Adding instead of subtracting the product: −2x³ − 2x subtracted from −2x³ − 3x² + x leaves +3x, not −x."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-8b",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "dividePolynomial"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Synthetic division needs a divisor of the form $x - r$. For $2x + 1$, use long division: divide $4x^{3} + 8x^{2} - x + 3$ by $2x + 1$.",
+          "polynomial": {
+            "dividend": [
+              4,
+              8,
+              -1,
+              3
+            ],
+            "divisor": [
+              2,
+              1
+            ]
+          },
+          "hints": [
+            "Divide the leading terms first: the first quotient term is the x³ term divided by the x term.",
+            "Multiply that quotient term by the whole divisor, subtract, bring down the next term, and repeat.",
+            "The remainder is a number, because the divisor has degree one."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The first term of the quotient of 4x³ + 8x² − x + 3 by 2x + 1 is…",
+            "options": [
+              "2x²",
+              "4x²"
+            ],
+            "correct": "2x²"
+          },
+          "solutionReview": {
+            "headline": "Long division by a linear divisor whose leading coefficient is not 1.",
+            "reasoning": [
+              "4x³ ÷ 2x = 2x². Subtract 4x³ + 2x²: left 6x² − x + 3.",
+              "6x² ÷ 2x = 3x. Subtract 6x² + 3x: left −4x + 3.",
+              "−4x ÷ 2x = −2. Subtract −4x − 2: left 5.",
+              "Check: (2x + 1)(2x² + 3x − 2) + 5 = 4x³ + 8x² − x − 2 + 5."
+            ],
+            "answerSummary": "Quotient 2x² + 3x − 2, remainder 5",
+            "commonError": "Subtracting only the first term at each step: subtract the whole product of the new quotient term and 2x + 1."
           },
           "questionWeight": 1
         },
@@ -1202,6 +1226,17 @@
               "inputProfile": "set"
             },
             {
+              "id": "justifyA",
+              "label": "(a) Justify: why is 2 not a solution?",
+              "type": "choice",
+              "options": [
+                "Substituting 2 gives √9 + 5 = 8, which is not 2",
+                "A solution of a radical equation cannot be even",
+                "Squaring both sides never gives a real solution"
+              ],
+              "answer": "Substituting 2 gives √9 + 5 = 8, which is not 2"
+            },
+            {
               "id": "rootB",
               "label": "(b) After squaring once and isolating, √x equals",
               "answer": "2",
@@ -1387,7 +1422,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "(a) $P(x) = x^{3} + ax^{2} + bx - 6$ has $x - 1$ as a factor, and leaves a remainder of $-12$ when it is divided by $x + 2$. Find $a$ and $b$. (b) Write the cubic function with zeros $-2$, $1$ and $3$ whose graph passes through $(0, 12)$, in standard form.",
+          "prompt": "(a) $P(x) = x^{3} + ax^{2} + bx - 6$ has $x - 1$ as a factor, and leaves a remainder of $-12$ when it is divided by $x + 2$. Find $a$ and $b$. (b) The table shows values of a cubic $Q(x)$. Read its zeros from the table, use $Q(0)$ to find its leading coefficient, and write $Q(x)$ in standard form.",
           "responses": [
             {
               "id": "a",
@@ -1402,6 +1437,12 @@
               "inputProfile": "number"
             },
             {
+              "id": "zeros",
+              "label": "(b) The zeros of Q, as a set",
+              "answer": "{-2, 1, 3}",
+              "inputProfile": "set"
+            },
+            {
               "id": "leading",
               "label": "(b) Leading coefficient",
               "answer": "2",
@@ -1409,15 +1450,61 @@
             },
             {
               "id": "standard",
-              "label": "(b) P(x) in standard form",
+              "label": "(b) Q(x) in standard form",
               "answer": "2x^3-4x^2-10x+12",
               "inputProfile": "expression"
             }
           ],
+          "table": {
+            "columns": [
+              {
+                "key": "x",
+                "label": "x"
+              },
+              {
+                "key": "qx",
+                "label": "Q(x)"
+              }
+            ],
+            "rows": [
+              {
+                "x": -3,
+                "qx": -48
+              },
+              {
+                "x": -2,
+                "qx": 0
+              },
+              {
+                "x": -1,
+                "qx": 16
+              },
+              {
+                "x": 0,
+                "qx": 12
+              },
+              {
+                "x": 1,
+                "qx": 0
+              },
+              {
+                "x": 2,
+                "qx": -8
+              },
+              {
+                "x": 3,
+                "qx": 0
+              },
+              {
+                "x": 4,
+                "qx": 36
+              }
+            ]
+          },
           "hints": [
             "Each condition is one equation: the Factor Theorem gives one and the Remainder Theorem gives another.",
             "Solve the two equations in a and b together, by elimination or substitution.",
-            "A cubic with zeros r, s and t is a(x − r)(x − s)(x − t): use the given point to find a."
+            "A cubic with zeros r, s and t is a(x − r)(x − s)(x − t). The zeros are where the table shows zero, and the value at zero fixes a."
           ],
           "scaffold": {
             "prompt": "Let’s back up. x − 1 is a factor of P(x). Which equation does that give?",
@@ -1428,17 +1515,84 @@
             "correct": "P(1) = 0"
           },
           "solutionReview": {
-            "headline": "Turn each condition into an equation; a point fixes the leading coefficient.",
+            "headline": "Turn each condition into an equation; a table’s zeros give the factors and one more value fixes the leading coefficient.",
             "reasoning": [
               "(a) P(1) = 1 + a + b − 6 = 0, so a + b = 5.",
               "P(−2) = −8 + 4a − 2b − 6 = −12, so 4a − 2b = 2, that is 2a − b = 1.",
               "Add: 3a = 6, so a = 2 and b = 3. Check: P(1) = 1 + 2 + 3 − 6 = 0 ✓.",
-              "(b) P(x) = a(x + 2)(x − 1)(x − 3). P(0) = a · 2 · (−1) · (−3) = 6a = 12, so a = 2.",
+              "(b) The table shows Q = 0 at −2, 1 and 3, so Q(x) = a(x + 2)(x − 1)(x − 3). Q(0) = a · 2 · (−1) · (−3) = 6a = 12, so a = 2.",
               "(x + 2)(x − 1) = x² + x − 2, and (x² + x − 2)(x − 3) = x³ − 2x² − 5x + 6.",
-              "Times 2: 2x³ − 4x² − 10x + 12."
+              "Times 2: 2x³ − 4x² − 10x + 12. Check against the table: Q(2) = 16 − 16 − 20 + 12 = −8 ✓."
             ],
-            "answerSummary": "(a) a = 2, b = 3; (b) P(x) = 2x³ − 4x² − 10x + 12",
+            "answerSummary": "(a) a = 2, b = 3; (b) zeros {−2, 1, 3}, Q(x) = 2x³ − 4x² − 10x + 12",
             "commonError": "Writing the factors as (x − 2)(x + 1)(x + 3): a zero r gives the factor x − r, so the zero −2 gives x + 2."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-18",
+          "standard": "A2.7H",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Model a real-world scenario. Accident investigators estimate a car’s speed from its skid marks with the model $s = \\sqrt{24d}$, where $s$ is the speed in miles per hour and $d$ is the length of the skid in feet. (a) A car left a 150-foot skid. How fast was it going? (b) A driver says they were going 36 mph. How long a skid does the model predict? (c) To double the speed, how many times as long is the skid?",
+          "responses": [
+            {
+              "id": "speed",
+              "label": "(a) Speed, in miles per hour",
+              "answer": "60",
+              "inputProfile": "number"
+            },
+            {
+              "id": "skid",
+              "label": "(b) Length of the skid, in feet",
+              "answer": "54",
+              "inputProfile": "number"
+            },
+            {
+              "id": "times",
+              "label": "(c) The skid is this many times as long",
+              "answer": "4",
+              "inputProfile": "number"
+            }
+          ],
+          "taskType": "application",
+          "hints": [
+            "For a given skid length, substitute it for d and simplify the square root.",
+            "For a given speed, substitute it for s, square both sides, and solve for d. Check the answer in the model.",
+            "Speed is the square root of a multiple of d: think about what squaring a doubled speed does."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. To solve 36 = √(24d) for d, the first step is to…",
+            "options": [
+              "square both sides",
+              "divide both sides by 24"
+            ],
+            "correct": "square both sides"
+          },
+          "solutionReview": {
+            "headline": "Evaluate the model for a speed; solve the radical equation for a length.",
+            "reasoning": [
+              "(a) s = √(24 · 150) = √3600 = 60 mph.",
+              "(b) 36 = √(24d). Square: 1296 = 24d, so d = 54 feet. Check: √(24 · 54) = √1296 = 36 ✓.",
+              "(c) Doubling s doubles √(24d), so 24d is multiplied by 2² = 4: the skid is 4 times as long. Check: 60 mph needs 150 ft, and 30 mph needs 37.5 ft, a quarter of 150."
+            ],
+            "answerSummary": "(a) 60 mph; (b) 54 ft; (c) 4 times as long",
+            "commonError": "Answering 2 in (c): speed grows with the square root of the skid length, so doubling the speed takes four times the skid."
           },
           "questionWeight": 1
         }

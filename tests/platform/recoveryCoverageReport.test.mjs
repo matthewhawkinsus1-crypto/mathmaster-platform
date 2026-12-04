@@ -93,6 +93,8 @@ const PINNED = Object.freeze({
   // The Step Algebra version of the lesson above (2026-11-12): the same family slots, so its Warm-Up and DOL keep
   // exactly the Recovery the Sign & Solution Analyzer version has.
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json': ['3/3/3 ready', '3/3/3 ready'],
+  // The Unit Test is a Test Cycle: a review and server-issued secure stages, with no Warm-Up or DOL to recover.
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json': ['3/3/3 ready', '2/2/2 ready'],
   'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json': ['3/3/3 ready', '2/2/2 ready'],
   'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json': ['3/3/3 ready', '2/2/2 ready'],

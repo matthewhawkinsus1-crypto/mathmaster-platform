@@ -8,7 +8,7 @@
  *   scripts/content/build-algebra2-honors-polynomials-radicals-test.mjs
  *                                                          writes both
  *
- * A Test Cycle: a 17-task review, then a 15-question secure Test, Corrections
+ * A Test Cycle: a 19-task review, then a 15-question secure Test, Corrections
  * and a Retest that the server issues from the blueprint's 32 families. What is
  * held here:
  *
@@ -38,8 +38,9 @@ import { ASSIGNMENT_PATH, BANK_PATH, OUTPUTS } from '../../scripts/content/build
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { gradeMultiAnswerResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
-// Registers the factoredForm and simplestRadicalForm comparators, as the server does.
-import '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+// Also registers the factoredForm and simplestRadicalForm comparators, as the server does.
+import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { polynomialLongDivide } from '../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
 import { hintRevealsAnswer, buildPrivateSupport, buildAttemptSupportPayload } from '../../functions/shared/pathSolutionSupport.mjs';
 import { buildSecureIssuancePlan, planRequiresLiveGeneration } from '../../functions/shared/testCycleIssuance.mjs';
 import { buildPerformanceProfile, buildCorrectionPlan } from '../../functions/shared/testCycleCorrections.mjs';
@@ -462,9 +463,9 @@ test('a failing student gets Corrections from a parallel family, then a Retest w
   assert.equal(retargeted, generated.audit.targetedQuestionCount, 'every targeted Retest question was checked');
 });
 
-test('the review: 17 staged tasks, one or more per Test target, whose keys grade right and whose wrong forms do not', () => {
+test('the review: 19 staged tasks, one or more per Test target and a modeling task, whose keys grade right and whose wrong forms do not', () => {
   const compiled = compileTeacherImport(assignmentText);
-  assert.equal(compiled.questions.length, 17);
+  assert.equal(compiled.questions.length, 19);
   const standards = new Set(raw.sections[0].questions.map((question) => question.standard));
   for (const target of raw.testBlueprint.targets) assert.ok(standards.has(target.alignmentKey.replace('texas:', '')), `${target.targetId} is reviewed`);
   for (const question of raw.sections[0].questions) {
@@ -483,9 +484,10 @@ test('the review: 17 staged tasks, one or more per Test target, whose keys grade
     'a2h-prt-review-11': { square: ['9-12√2+8'] },
     'a2h-prt-review-12': { monomial: ['8x^-6y^3'], value: ['-9/4'] },
     'a2h-prt-review-13': { product: ['x^(34/24)'] },
-    'a2h-prt-review-14': { solutionsA: ['{2, 9}'] },
     'a2h-prt-review-15': { evenNumerator: ['{28}'] },
-    'a2h-prt-review-17': { standard: ['2(x+2)(x-1)(x-3)'] },
+    'a2h-prt-review-14': { solutionsA: ['{2, 9}'] },
+    'a2h-prt-review-17': { standard: ['2(x+2)(x-1)(x-3)'], zeros: ['{1, 3}'] },
+    'a2h-prt-review-18': { times: ['2'] },
   };
   let wrong = 0;
   for (const question of compiled.questions.filter((entry) => entry.type === 'multiAnswer')) {
@@ -500,7 +502,7 @@ test('the review: 17 staged tasks, one or more per Test target, whose keys grade
     }
     for (const box of question.answerFields.filter((entry) => entry.type === 'choice')) assert.ok(box.options.length >= 3, `${question.questionId}.${box.id}: not a coin flip`);
   }
-  assert.equal(wrong, 21);
+  assert.equal(wrong, 23);
 });
 
 test('the review keys are the mathematics of their prompts', () => {
@@ -510,12 +512,9 @@ test('the review keys are the mathematics of their prompts', () => {
   assert.ok(same(key(2, 'complete'), '54x^4-16x'));
   assert.ok(same(key(3, 'complete'), 'x^4-5x^2-36'));
   assert.ok(same(key(4, 'complete'), '2x^3+3x^2-18x-27'));
-  assert.ok(sameInX((x) => 2 * x ** 4 - 7 * x ** 3 + 9 * x - 4, (x) => (x - 3) * at(key(5, 'quotient'), { x }) + Number(key(5, 'remainder'))));
   assert.ok(same(key(6, 'complete'), 'x^3+3x^2-4x-12'));
   assert.ok(close(2 * 8 + Number(key(6, 'kRemainder')) * 4 - 6 + 5, 11));
   assert.ok(same(key(7, 'complete'), '2x^3-5x^2-4x+3'));
-  assert.ok(sameInX((x) => 3 * x ** 4 - 2 * x ** 3 + x - 5, (x) => (x ** 2 + 1) * at(key(8, 'quotientA'), { x }) + at(key(8, 'remainderA'), { x })));
-  assert.ok(sameInX((x) => 4 * x ** 3 + 8 * x ** 2 - x + 3, (x) => (2 * x + 1) * at(key(8, 'quotientB'), { x }) + Number(key(8, 'remainderB'))));
   assert.ok(same(key(9, 'even'), 'sqrt(72x^6y^5)', SCOPES.flatMap((scope) => [scope, { ...scope, x: -scope.x }])));
   assert.ok(same(key(9, 'odd'), 'cbrt(-54a^7b^3)', MIXED));
   assert.ok(same(key(10, 'ratio'), '(2+√3)/(4-√3)'));
@@ -539,5 +538,62 @@ test('the review keys are the mathematics of their prompts', () => {
   assert.ok(solved('∛(x^2+4)=∛(5x-2)', key(16, 'pair')));
   const [a, b] = [Number(key(17, 'a')), Number(key(17, 'b'))];
   assert.ok(close(1 + a + b - 6, 0) && close(-8 + 4 * a - 2 * b - 6, -12));
-  assert.ok(sameInX((x) => at(key(17, 'standard'), { x }), (x) => 2 * (x + 2) * (x - 1) * (x - 3)));
+  // (b) is read from its table: the standard form takes every value the table shows.
+  const table = tasks[17].table.rows;
+  table.forEach(({ x, qx }) => assert.ok(close(at(key(17, 'standard'), { x }), qx), `Q(${x}) = ${qx}`));
+  assert.deepEqual(setOf(key(17, 'zeros')), table.filter((row) => row.qx === 0).map((row) => row.x));
+  assert.ok(close(at(key(17, 'standard'), { x: 1e3 }) / 1e9, Number(key(17, 'leading'))) || Math.abs(at(key(17, 'standard'), { x: 1e3 }) / 1e9 - Number(key(17, 'leading'))) < 0.01);
+  // The model s = √(24d): forward, backward, and the square law.
+  assert.equal(Math.sqrt(24 * 150), Number(key(18, 'speed')));
+  assert.equal(Math.sqrt(24 * Number(key(18, 'skid'))), 36);
+  assert.equal(Number(key(18, 'times')), (Number(key(18, 'speed')) * 2) ** 2 / 24 / 150);
+  // The justification box's right option is the substitution that fails.
+  const justify = tasks[14].responses.find((entry) => entry.id === 'justifyA');
+  assert.ok(justify.answer.includes(`√${2 + 7} + 5 = ${Math.sqrt(9) + 5}`));
+});
+
+test('the review divides on the Polynomial Workshop: its polynomials are the prompt\'s, and the tool grades the work', () => {
+  const compiled = compileTeacherImport(assignmentText);
+  const tools = compiled.questions.filter((question) => question.type === 'polynomialWorkshop');
+  assert.deepEqual(tools.map((question) => [question.questionId, question.mode]), [
+    ['a2h-prt-review-5', 'synthetic'], ['a2h-prt-review-8', 'division'], ['a2h-prt-review-8b', 'division'],
+  ]);
+  const text = (coefficients) => coefficients.map((value, index) => {
+    const degree = coefficients.length - 1 - index;
+    if (value === 0) return '';
+    const size = Math.abs(value);
+    return `${value < 0 ? '-' : '+'}${degree > 0 && size === 1 ? '' : size}${degree === 0 ? '' : degree === 1 ? 'x' : `x^${degree}`}`;
+  }).join('').replace(/^\+/, '') || '0';
+  const valueOf = (coefficients, x) => coefficients.reduce((total, c) => total * x + c, 0);
+  for (const question of tools) {
+    // The dividend (and divisor) the tool divides is the one the prompt shows.
+    // The dividend is the first polynomial of degree two or more; the divisor follows it.
+    const segments = segmentsOf(question.prompt).map((segment) => segment.replace(/^P\(x\)\s*=\s*/, ''));
+    const at0 = segments.findIndex((segment) => /x\^/.test(segment));
+    const [dividend, divisor] = [segments[at0], segments[at0 + 1]];
+    XS.forEach((x) => assert.ok(close(at(dividend, { x }), valueOf(question.dividend, x)), `${question.questionId}: dividend`));
+    if (question.mode === 'synthetic') {
+      const r = Number(question.candidateRoot);
+      const bottom = [question.dividend[0]];
+      const middle = [];
+      for (let index = 1; index < question.dividend.length; index += 1) {
+        middle.push(r * bottom[index - 1]);
+        bottom.push(question.dividend[index] + middle[index - 1]);
+      }
+      assert.deepEqual(bottom, [2, -1, -3, 0, -4], 'the bottom row the worked solution shows');
+      const answers = { value: String(bottom.at(-1)), quotient: text(bottom.slice(0, -1)), factorChoice: 'no' };
+      const table = { root: String(r), top: question.dividend.map(String), middle: middle.map(String), bottom: bottom.map(String) };
+      assert.equal(gradeToolWork({ toolId: 'polynomialWorkshop', question, work: { ...table, ...answers } }).isCorrect, true);
+      assert.equal(gradeToolWork({ toolId: 'polynomialWorkshop', question, work: { ...table, ...answers, factorChoice: 'yes' } }).isCorrect, false, 'P(3) is not 0');
+    } else {
+      XS.forEach((x) => assert.ok(close(at(divisor, { x }), valueOf(question.divisor, x)), `${question.questionId}: divisor`));
+      const { quotient, remainder } = polynomialLongDivide(question.dividend, question.divisor);
+      // The worked solution's answer is the tool's.
+      const summary = question.solutionReview.answerSummary.replace(/−/g, '-').replace(/²/g, '^2').replace(/\s+/g, '');
+      assert.ok(summary.includes(`Quotient${text(quotient)}`) && summary.endsWith(`remainder${text(remainder)}`), `${question.questionId}: ${summary}`);
+      const work = { quotient: quotient.join(', '), remainder: remainder.join(', ') };
+      assert.equal(gradeToolWork({ toolId: 'polynomialWorkshop', question, work }).isCorrect, true, question.questionId);
+      assert.equal(gradeToolWork({ toolId: 'polynomialWorkshop', question, work: { ...work, quotient: [quotient[0] + 1, ...quotient.slice(1)].join(', ') } }).isCorrect, false);
+    }
+  }
 });

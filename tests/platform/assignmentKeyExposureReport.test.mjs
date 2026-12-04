@@ -175,7 +175,7 @@ const AFTER_THE_DESIGN = Object.freeze({
   // Every review item is graded on the server as stored; the sort board's key
   // is its valid sort, not a stored answer.
   '6_Unit_Test_Polynomials_Radicals_Honors.json': {
-    review: { questions: 17, withStoredKey: 16, serverGradable: 17, familySlots: 0, deviceOnly: 0, withHints: 17 },
+    review: { questions: 19, withStoredKey: 18, serverGradable: 19, familySlots: 0, deviceOnly: 0, withHints: 19 },
   },
 });
 
