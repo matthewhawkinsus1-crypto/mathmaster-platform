@@ -140,7 +140,8 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
     return {
       useId: use.useId,
       assignmentTitle: use.assignmentTitle || 'Assignment',
-      windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${open ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
+      // By the clock, not the state: an undone use's window still runs out on its own.
+      windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${endsMs !== null && endsMs > nowMs ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
       endsWords: endsMs === null ? '' : latePassTimeWords(endsMs),
       gradeLabel: hasGrade ? `Reopened work: ${use.beforePercent}% before, ${use.afterPercent}% now` : null,
       state,

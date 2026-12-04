@@ -362,6 +362,9 @@ test('the drawer\'s words: each use, its window, before and now, and what Undo d
   assert.equal(done.chip, 'Finished in time');
   assert.match(done.windowLabel, /closed Thu 10:00 am/);
   assert.match(latePassUndoExplanation(done), /No grade changes\./);
+  // An undone use whose 24 hours are still running says "closes", not "closed".
+  const [undone] = describeLatePassUses([{ useId: 'u3', assignmentTitle: 'L', usedAt: new Date(NOW).toISOString(), windowEndsAt: new Date(NOW + 24 * HOUR).toISOString(), state: 'undone' }], NOW + HOUR);
+  assert.equal(undone.windowLabel, 'Opened Wed 10:00 am · closes Thu 10:00 am');
   assert.equal(teacherSourceLabel({ source: { type: 'program', id: 'late-pass-2026-27-mp3' } }), 'Given to every student');
   const view = buildTeacherRewardsView({ grants: [pass('g1')], latePassUses: [] }, NOW);
   assert.match(view.summary, /1 Late Pass ready/);

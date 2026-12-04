@@ -89,7 +89,7 @@ function ReasonAction({ label, confirmLabel, explanation, onConfirm, danger = fa
       <p className="rw-text" style={{ margin: 0 }}>{explanation}</p>
       <label className="rw-label">
         Reason (the student sees this)
-        <input className="rw-input" value={reason} maxLength={300} disabled={busy} onChange={(event) => setReason(event.target.value)} />
+        <input className="rw-input" value={reason} maxLength={300} disabled={busy} onChange={(event) => { setReason(event.target.value); setError(''); }} />
       </label>
       {error && <p className="rw-feedback rw-feedback--bad" role="alert" style={{ margin: 0 }}>{error}</p>}
       <div className="rw-actions" style={{ marginTop: 0 }}>

@@ -110,6 +110,10 @@ const routes = {
   // The Late Pass: the same store the callables call (functions/rewardsFunctions.js runLatePass).
   checkLatePassUse: ({ studentId, payload }) => latePassStore.spendLatePass(db, { studentId, assignmentId: payload.assignmentId, assess: latePassAssess, check: true }),
   useLatePass: ({ studentId, payload }) => latePassStore.spendLatePass(db, { studentId, assignmentId: payload.assignmentId, assess: latePassAssess }),
+  // The teacher's side (phase 4), as functions/rewardsFunctions.js calls the store.
+  undoLatePassUse: ({ teacherEmail, payload }) => latePassStore.undoLatePassUse(db, { useId: payload.useId, reason: payload.reason, teacher: { email: teacherEmail } }),
+  setLatePassClassPolicy: ({ teacherEmail, payload }) => latePassStore.setLatePassClassPolicy(db, { ...payload, teacher: { email: teacherEmail } }),
+  getLatePassClassSummary: ({ teacherEmail, payload }) => latePassStore.loadLatePassClassSummary(db, { classId: payload.classId, teacher: { email: teacherEmail } }),
 };
 const api = http.createServer(async (request, response) => {
   response.setHeader('access-control-allow-origin', '*');
@@ -632,6 +636,161 @@ void firstMatch;
   await check('Late Pass: no page threw an error', async () => {
     assert.deepEqual(errors, []);
   });
+}
+
+// ---------------------------------------------------------------------------
+// THE LATE PASS, THE TEACHER'S SIDE (docs/plans/2026-12-04-late-pass.md,
+// phase 4): the class line, the class settings (and another teacher refused by
+// the server), Maya's use in her Rewards with Undo, giving one, and the
+// Assignment Review switch. At 1440×900 and 390×844, light and dark.
+// Screenshots go to LATE_PASS_TEACHER_SHOTS.
+// ---------------------------------------------------------------------------
+{
+  const tShots = path.resolve(process.env.LATE_PASS_TEACHER_SHOTS || path.join(shots, 'late-pass-teacher'));
+  mkdirSync(tShots, { recursive: true });
+  const LP = 'qa-lp-maya';
+  const OTHER = 'mr.other@school.org';
+  const theme = async (target, mode) => target.evaluate((value) => { document.documentElement.dataset.theme = value; }, mode);
+  const teacherUrl = (query, who = TEACHER) => url(`${query}&teacher=${encodeURIComponent(who)}`);
+  const terrors = [];
+  const open = async (viewport, address) => {
+    const target = await (await browser.newContext({ viewport, deviceScaleFactor: 2 })).newPage();
+    target.setDefaultTimeout(20000);
+    target.on('pageerror', (error) => terrors.push(error.message));
+    await target.goto(address, { waitUntil: 'domcontentloaded', timeout: 180000 });
+    return target;
+  };
+  // Maya answered the reopened Classwork inside her window (index 1); Practice (index 2) is still blank.
+  await db.collection('grades').doc(LP).set({ gradesByAssignment: { 'qa-closed-1': { 1: { status: 'correct', bestPartialCredit: 100, attemptCount: 1, lastAttemptAt: new Date().toISOString() } } } }, { merge: true });
+  const [mayaUse] = (await db.collection('latePassUses').where('studentId', '==', LP).get()).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+  const overrideOf = async () => (await db.collection('studentAssignmentOverrides').where('studentId', '==', LP).get()).docs[0]?.data()?.lateDueAt;
+  const cutoffBefore = await overrideOf();
+
+  const desk = await open({ width: 1440, height: 900 }, teacherUrl('view=latePassTeacher'));
+  await check('Late Pass teacher: the gradebook line counts this marking period\'s use', async () => {
+    const line = desk.locator('[data-qa="late-pass-class-line"]');
+    await line.waitFor();
+    assert.equal((await line.innerText()).trim(), '⏰ Late Passes this marking period: 1 used, 0 finished in time, 1 still open.');
+  });
+  await check('Late Pass teacher: the class settings open at the defaults and save through the server', async () => {
+    const panel = desk.locator('[data-qa="late-pass-class-settings"]');
+    await panel.getByLabel('Students can use Late Passes in this class').waitFor();
+    assert.equal(await panel.getByLabel('Students can use Late Passes in this class').isChecked(), true);
+    assert.equal(await panel.getByLabel('Open at one time').inputValue(), '1');
+    assert.equal(await panel.getByLabel('Uses a week').inputValue(), '2');
+    assert.equal(await panel.getByRole('button', { name: 'Save' }).isDisabled(), true, 'nothing to save yet');
+    await panel.getByLabel('Uses a week').selectOption('1');
+    await panel.getByText('Not saved yet.').waitFor();
+    await desk.screenshot({ path: path.join(tShots, 'class-settings-1440-light.png'), fullPage: true });
+    await panel.getByRole('button', { name: 'Save' }).dblclick();
+    await panel.getByText('Saved. It applies to the next Late Pass a student uses.').waitFor();
+    const stored = (await db.collection('latePassClassPolicies').doc(CLASS_ID).get()).data();
+    assert.deepEqual([stored.enabled, stored.openAtOnce, stored.perWeek, stored.pricePoints, stored.updatedByEmail], [true, 1, 1, null, TEACHER]);
+    assert.ok(stored.revision >= 1);
+    await theme(desk, 'dark');
+    await desk.screenshot({ path: path.join(tShots, 'class-settings-1440-dark.png'), fullPage: true });
+    await theme(desk, 'light');
+  });
+  await check('Late Pass teacher: the Assignment Review switch offers three plain choices, and on a quiz says why there is none', async () => {
+    const review = desk.locator('[data-qa="assignment-review"]');
+    const select = review.getByLabel('Can a student use a Late Pass on this assignment?');
+    assert.deepEqual(await select.locator('option').allInnerTexts(), ['Yes (not if it is a make-up)', 'Yes, even as a make-up', 'No']);
+    await select.selectOption({ label: 'No' });
+    await review.getByText('Saved as: off').waitFor();
+    await review.getByText('Never on a quiz, a test or a Test Cycle. Students use the retest instead.').waitFor();
+    assert.equal(await review.getByLabel('Can a student use a Late Pass on this assignment?').count(), 1, 'the quiz has no choice');
+    await review.screenshot({ path: path.join(tShots, 'assignment-switch-1440-light.png') });
+    await theme(desk, 'dark');
+    await review.screenshot({ path: path.join(tShots, 'assignment-switch-1440-dark.png') });
+    await theme(desk, 'light');
+  });
+
+  await check('Late Pass teacher: another class\'s teacher is refused by the server, and nothing changes', async () => {
+    const before = (await db.collection('latePassClassPolicies').doc(CLASS_ID).get()).data();
+    const other = await open({ width: 1440, height: 900 }, teacherUrl('view=latePassTeacher', OTHER));
+    const panel = other.locator('[data-qa="late-pass-class-settings"]');
+    await panel.getByLabel('Uses a week').waitFor();
+    await panel.getByLabel('Uses a week').selectOption('7');
+    await panel.getByRole('button', { name: 'Save' }).click();
+    await panel.getByRole('alert').filter({ hasText: "Only this class's teacher of record can do that." }).waitFor();
+    assert.deepEqual((await db.collection('latePassClassPolicies').doc(CLASS_ID).get()).data(), before);
+    assert.equal(await other.locator('[data-qa="late-pass-class-line"]').count(), 0, 'no class line for another teacher');
+    await other.close();
+  });
+
+  const drawer = await open({ width: 1440, height: 900 }, teacherUrl(`view=teacher&student=${LP}`));
+  await check('Late Pass teacher: the student\'s Rewards list the use with its window, before and now, and Open', async () => {
+    const section = drawer.locator('[data-qa="teacher-late-passes"]');
+    await section.waitFor();
+    const text = await section.innerText();
+    assert.match(text, /Lesson 4\.3 — Solving Systems by Substitution/);
+    assert.match(text, /Opened \w{3} \d{1,2}:\d{2} [ap]m · closes \w{3} \d{1,2}:\d{2} [ap]m/);
+    assert.match(text, /Reopened work: 0% before, 50% now/);
+    assert.match(text, /Open · (24|23) h left/);
+    assert.match(await drawer.getByText(/Late Pass(es)? ready/).first().innerText(), /1 Late Pass ready/);
+    await drawer.screenshot({ path: path.join(tShots, 'drawer-uses-1440-light.png'), fullPage: true });
+    await theme(drawer, 'dark');
+    await drawer.screenshot({ path: path.join(tShots, 'drawer-uses-1440-dark.png'), fullPage: true });
+    await theme(drawer, 'light');
+  });
+  await check('Late Pass teacher: Undo says what it does, needs a reason, then returns the pass and leaves the window', async () => {
+    const section = drawer.locator('[data-qa="teacher-late-passes"]');
+    await section.getByRole('button', { name: 'Undo' }).click();
+    assert.match(await section.innerText(), /The student gets the pass back\. The assignment stays open for them until \w{3} \d{1,2}:\d{2} [ap]m, and work done in the 24 hours still counts\./);
+    await section.getByRole('button', { name: 'Undo and return the pass' }).click();
+    await section.getByRole('alert').filter({ hasText: 'Add a short reason. The student will see it.' }).waitFor();
+    assert.equal((await db.collection('latePassUses').doc(mayaUse.id).get()).data().status, 'redeemed', 'nothing undone without a reason');
+    await section.getByLabel('Reason (the student sees this)').fill('Meant to use it on Lesson 4.2');
+    assert.equal(await section.getByText('Add a short reason. The student will see it.').count(), 0, 'typing a reason clears the error');
+    await drawer.screenshot({ path: path.join(tShots, 'drawer-undo-confirm-1440-light.png'), fullPage: true });
+    await section.getByRole('button', { name: 'Undo and return the pass' }).dblclick();
+    await section.getByText('Undone', { exact: true }).waitFor();
+    assert.match(await section.innerText(), /Meant to use it on Lesson 4\.2/);
+    const after = (await db.collection('latePassUses').doc(mayaUse.id).get()).data();
+    assert.equal(after.status, 'reversed');
+    const restored = (await db.collection('rewardGrants').doc(after.reversal.restoredGrantId).get()).data();
+    assert.equal(restored.status, 'available');
+    assert.equal((await grantsOf(LP)).filter((grant) => grant.rewardCode === 'latePass' && grant.status === 'available').length, 2, 'one held + one returned');
+    assert.equal(await overrideOf(), cutoffBefore, 'the window is not cut short');
+  });
+  await check('Late Pass teacher: Give a reward gives a Late Pass, always with an end date', async () => {
+    await drawer.getByText(/^Give qa-lp-maya a reward$|^Give Ava a reward$/).click();
+    await drawer.getByLabel('Reward', { exact: true }).selectOption('latePass');
+    const expiry = drawer.getByLabel('Expires after');
+    assert.equal(await expiry.inputValue(), '14');
+    assert.deepEqual(await expiry.locator('option').allInnerTexts(), ['7 days', '14 days', '30 days']);
+    await drawer.screenshot({ path: path.join(tShots, 'drawer-give-1440-light.png'), fullPage: true });
+    await drawer.getByRole('button', { name: 'Give reward' }).dblclick();
+    await drawer.getByText('Late Pass given. The student sees it right away.').waitFor();
+    const given = (await grantsOf(LP)).filter((grant) => grant.rewardCode === 'latePass' && grant.source?.type === 'teacher');
+    assert.equal(given.length, 1, 'one pass, even on a double click');
+    const days = (Date.parse(given[0].expiresAt) - Date.now()) / 86_400_000;
+    assert.ok(days > 13.9 && days <= 14, `ends in 14 days (${days})`);
+  });
+
+  const phone = await open({ width: 390, height: 844 }, teacherUrl(`view=teacher&student=${LP}`));
+  await check('Late Pass teacher (phone): the uses fit at phone width', async () => {
+    const section = phone.locator('[data-qa="teacher-late-passes"]');
+    await section.waitFor();
+    await noSideScroll(phone, 'teacher late passes, phone');
+    await phone.screenshot({ path: path.join(tShots, 'drawer-uses-390-light.png'), fullPage: true });
+    await theme(phone, 'dark');
+    await phone.screenshot({ path: path.join(tShots, 'drawer-uses-390-dark.png'), fullPage: true });
+  });
+  const phoneSettings = await open({ width: 390, height: 844 }, teacherUrl('view=latePassTeacher'));
+  await check('Late Pass teacher (phone): the class line after the undo, the settings and the switch fit', async () => {
+    await phoneSettings.locator('[data-qa="late-pass-class-line"]').waitFor();
+    assert.equal((await phoneSettings.locator('[data-qa="late-pass-class-line"]').innerText()).trim(), '⏰ Late Passes this marking period: none used yet.');
+    await phoneSettings.getByLabel('Uses a week').waitFor();
+    assert.equal(await phoneSettings.getByLabel('Uses a week').inputValue(), '1', 'the saved setting comes back');
+    await noSideScroll(phoneSettings, 'late pass settings, phone');
+    assert.deepEqual(await smallTargets(phoneSettings), []);
+    await phoneSettings.screenshot({ path: path.join(tShots, 'class-settings-390-light.png'), fullPage: true });
+    await theme(phoneSettings, 'dark');
+    await phoneSettings.screenshot({ path: path.join(tShots, 'class-settings-390-dark.png'), fullPage: true });
+  });
+
+  await check('Late Pass teacher: no page threw an error', async () => { assert.deepEqual(terrors, []); });
 }
 
 await browser.close();

@@ -9,6 +9,9 @@ import RewardsSummaryCard from '../../src/components/student/rewards/RewardsSumm
 import ChallengeRewardsEarned from '../../src/components/student/rewards/ChallengeRewardsEarned.jsx';
 import StudentRewardsPanel, { useStudentRewards } from '../../src/components/teacher/rewards/StudentRewardsPanel.jsx';
 import ChallengeRewardSettings from '../../src/components/liveChallenge/ChallengeRewardSettings.jsx';
+import LatePassClassSettings from '../../src/components/rewards/LatePassClassSettings.jsx';
+import LatePassClassLine from '../../src/components/rewards/LatePassClassLine.jsx';
+import LatePassAssignmentSwitch from '../../src/components/teacher/LatePassAssignmentSwitch.jsx';
 import {
   checkLatePassUse,
   loadMyLatePassUses,
@@ -34,6 +37,8 @@ import { DEFAULT_CHALLENGE_REWARD_CHOICE } from '../../src/platform/rewards/chal
  *   ?view=challenge&student=ID&class=ID&room=ROOM   a finished match's rewards card
  *   ?view=teacher&student=ID&class=ID&teacher=EMAIL  the teacher's rewards panel
  *   ?view=create                          the Live Challenge reward choice
+ *   ?view=latePassTeacher&class=ID&teacher=EMAIL   the Late Pass class line, class settings
+ *                                         and Assignment Review switch (a lesson, then a quiz)
  */
 const params = new URLSearchParams(window.location.search);
 const view = params.get('view') || 'student';
@@ -126,8 +131,35 @@ function CreateView() {
   return <div style={{ padding: 16, maxWidth: 820 }}><ChallengeRewardSettings choice={choice} onChange={setChoice} /></div>;
 }
 
+// The Late Pass, the teacher's side (plan phase 4): the gradebook's class line,
+// the class settings, and the Assignment Review switch, each the app's own
+// component. The switch is shown with the Assignment Review's fieldset style.
+function LatePassTeacherView() {
+  const [choice, setChoice] = useState('default');
+  const fieldsetStyle = { marginTop: 18, padding: 15, border: '1px solid var(--mm-border)', borderRadius: 10, minWidth: 0 };
+  const legendStyle = { fontWeight: 900 };
+  return (
+    <div className="rw-page">
+      <div className="rw-page__inner" style={{ display: 'grid', gap: 16 }}>
+        <section className="rw-card" aria-label="Gradebook" data-qa="gradebook">
+          <h2 style={{ marginBottom: 8 }}>Gradebook and Evidence</h2>
+          <LatePassClassLine classId={classId} />
+        </section>
+        <LatePassClassSettings classId={classId} className="Algebra I — Period 3" />
+        <section className="rw-card" aria-label="Assignment Review" data-qa="assignment-review">
+          <h2>Assignment Review — Lesson 4.4</h2>
+          <LatePassAssignmentSwitch applies choice={choice} onChange={setChoice} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} />
+          <p className="rw-muted" data-qa="switch-choice">Saved as: {choice}</p>
+          <h2 style={{ marginTop: 18 }}>Assignment Review — Quiz 4</h2>
+          <LatePassAssignmentSwitch applies={false} choice="default" onChange={() => {}} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} />
+        </section>
+      </div>
+    </div>
+  );
+}
+
 createRoot(document.getElementById('root')).render(
   <ToastProvider>
-    {view === 'teacher' ? <TeacherView /> : view === 'create' ? <CreateView /> : <StudentView />}
+    {view === 'teacher' ? <TeacherView /> : view === 'create' ? <CreateView /> : view === 'latePassTeacher' ? <LatePassTeacherView /> : <StudentView />}
   </ToastProvider>,
 );

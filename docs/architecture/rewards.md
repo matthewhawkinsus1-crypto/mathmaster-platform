@@ -422,3 +422,23 @@ no client writes. `reviewMyWorkOpens`: no client reads or writes.
 **Deploy.** Functions `checkLatePassUse`, `useLatePass`, `undoLatePassUse`,
 `redeemPracticePass` (the open-window refusal) and `loadMyReviewWork` (Review My Work);
 then `firestore:rules`. No index.
+
+### The teacher's side (phase 4)
+
+Every action is a callable that checks the class's teacher of record (or the
+root administrator) on the server; a student is refused at `rewardTeacher`.
+None of them changes a grade.
+
+| What | Where | Server |
+| --- | --- | --- |
+| Class settings: on or off, open at once (1–4, default 1), a week (1–7, default 2). Never a price: not sold (owner, 2026-12-04). | Classes → Class rewards, `LatePassClassSettings.jsx` (lazy) | `setLatePassClassPolicy` → `latePassClassPolicies/{classId}` |
+| Each use: window, reopened work before and now, finished in time or not, **Undo** (reason, confirmed). Undo returns the pass; the window is not cut short. | The student's Rewards, `StudentRewardsPanel.jsx` | `getStudentRewards` (`latePassUses`, `describeLatePassUseForTeacher`), `undoLatePassUse` |
+| Class line: "Late Passes this marking period: 12 used, 9 finished in time." | Gradebook, `LatePassClassLine.jsx` (lazy) | `getLatePassClassSummary` |
+| Give one, always with an end date (7, 14 or 30 days). | Give a reward | `awardRewardGrant` (refuses a Late Pass with no end date) |
+| Per assignment: "Yes (not if it is a make-up)" / "Yes, even as a make-up" / "No"; on a quiz, test or Test Cycle one line says why there is none. | Assignment Review, `LatePassAssignmentSwitch.jsx` | `rewardPolicy.latePassEligible` (missing / `true` / `false`), read by `latePassAssignmentAllowed` |
+
+**Finished in time:** the window has ended, every reopened question has an
+answer, and at least one was answered inside the window.
+
+**Deploy (phase 4).** Functions `setLatePassClassPolicy`, `getLatePassClassSummary`,
+`getStudentRewards`, `awardRewardGrant`; then Hosting. No rules or index change.
