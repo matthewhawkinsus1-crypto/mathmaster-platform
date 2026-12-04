@@ -41,7 +41,7 @@ import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
-import { hasConfirmedIntegrityVerdict } from './integrityOverridePrivacy.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
 
 /*
@@ -332,7 +332,9 @@ export async function redeemPracticePass(db, {
       inCurrentMarkingPeriod: assignmentInCurrentMarkingPeriod(assignment, periodSettings),
       usedThisPeriod,
       periodLimit: practicePassLimit(teamsClassState),
-      teacherDecidedGrade: hasConfirmedIntegrityVerdict(gradeData, assignmentKey, 'practice'),
+      // An integrity zero, or any whole-assignment grade the teacher set: the
+      // teacher's number stands and a pass would change nothing.
+      teacherDecidedGrade: hasConfirmedIntegrityVerdict(gradeData, assignmentKey, 'practice') || hasTeacherSetAssignmentGrade(gradeData, assignmentKey),
       wouldLowerGrade,
     });
     if (check) {

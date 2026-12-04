@@ -390,6 +390,10 @@ test('a refused use spends nothing and writes nothing: the limit, an earlier mar
     ['an earlier marking period', world({ assignment: lesson({ gradingPeriod: { id: 'mp1' } }) }), {}, CODES.OTHER_MARKING_PERIOD],
     ['a Practice the teacher zeroed', world({ grade: { teacherGradeOverridesByAssignment: { a1: { __sectionIntegrity_practice: { active: true } } } } }), {}, CODES.TEACHER_DECIDED_GRADE],
     ['an assignment the teacher zeroed', world({ grade: { teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, score: 0, source: 'teacher-assignment-zero' } } } } }), {}, CODES.TEACHER_DECIDED_GRADE],
+    // Review of #690: a whole-assignment grade the teacher set (not an
+    // integrity zero) outranks the pass, so the pass would change nothing in
+    // TEAMS. It is refused, and the check says so, before anything is spent.
+    ['a whole-assignment grade the teacher set', world({ grade: { teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, score: 85, source: 'teacher' } } } } }), {}, CODES.TEACHER_DECIDED_GRADE],
     ['a pass that would lower the grade', world({ grade: { gradesByAssignment: { a1: { 1: { status: 'correct', totalAttempts: 1 } } } } }), { gradeEffect: async () => ({ before: 80, after: 50 }) }, CODES.WOULD_LOWER_GRADE],
     ['Practice started on open work', world({ grade: { gradesByAssignment: { a1: { 1: { status: 'correct', totalAttempts: 1 } } } } }), { nowMs: OPEN }, CODES.ALREADY_ATTEMPTED],
   ];
@@ -522,7 +526,7 @@ test('the check is the student\'s own callable, and both callables hand the stor
   const store = executableSource(region(readFileSync('functions/shared/rewardActionStore.mjs', 'utf8'), 'export async function redeemPracticePass(', 'export async function undoPracticePassRedemption(', 'redeemPracticePass'));
   const decided = store.indexOf('return { outcome: \'check\', eligible: decision.eligible');
   assert.ok(decided > 0 && decided < store.indexOf('transaction.set('), 'the check answers before any write');
-  assert.match(store, /teacherDecidedGrade: hasConfirmedIntegrityVerdict\(gradeData, assignmentKey, 'practice'\),/);
+  assert.match(store, /teacherDecidedGrade: hasConfirmedIntegrityVerdict\(gradeData, assignmentKey, 'practice'\) \|\| hasTeacherSetAssignmentGrade\(gradeData, assignmentKey\),/);
   assert.match(store, /periodLimit: practicePassLimit\(teamsClassState\),/);
 });
 
