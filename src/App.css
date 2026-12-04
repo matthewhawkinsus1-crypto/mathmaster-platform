@@ -1919,6 +1919,13 @@
   color: var(--mm-text);
 }
 
+/* Reopened work: what it can still earn (myTeamsGrades.js). */
+.mathmaster-assignment-status-chip.is-reopened {
+  border-color: var(--mm-success-border);
+  background: var(--mm-success-subtle);
+  color: var(--mm-success-text);
+}
+
 .mathmaster-assignment-status-panel {
   gap: 8px;
   padding: 4px 2px 2px;

@@ -13,7 +13,8 @@
  * The key is entry-only: browserHistory.js does not copy it into the entries
  * pushed after this one. Written only while the current entry IS Assignments,
  * stamped with the student, and read back only for that student. Nothing
- * about the work is stored — a search word, a tab id and a period id.
+ * about the work is stored — a search word, a tab id, a period id and which
+ * of "late or missing / due today / second chances" was chosen.
  */
 import { ASSIGNMENTS_VIEW_STATE_KEY, readStudentRouteState } from './browserHistory.js';
 
@@ -27,7 +28,7 @@ const clean = (value, max = 80) => (typeof value === 'string' ? value.slice(0, m
 const isAssignmentsEntry = (state) => readStudentRouteState(state)?.dashboardMode === 'assignmentsCenter'
   && readStudentRouteState(state)?.surface === 'dashboard';
 
-/** { search, category, periodId } as this entry left them, or {} when there is none. */
+/** { search, category, periodId, attention } as this entry left them, or {} when there is none. */
 export const readAssignmentsView = (studentId, history = browserHistory()) => {
   const id = String(studentId || '').trim();
   const state = history?.state;
@@ -38,6 +39,8 @@ export const readAssignmentsView = (studentId, history = browserHistory()) => {
     search: clean(view.search, MAX_SEARCH) ?? '',
     category: clean(view.category),
     periodId: clean(view.periodId),
+    // Which of the three questions was chosen (assignmentStanding.js), if any.
+    attention: clean(view.attention),
   };
 };
 
@@ -53,6 +56,7 @@ export const writeAssignmentsView = (studentId, view = {}, history = browserHist
         search: clean(view.search, MAX_SEARCH) ?? '',
         category: clean(view.category),
         periodId: clean(view.periodId),
+        attention: clean(view.attention),
       },
     }, '', href ?? (typeof window !== 'undefined' ? window.location.href : undefined));
   } catch { /* best effort */ }

@@ -14,6 +14,9 @@
  * stand-ins (fake*Service.js) that answer only the `&innerScreens=1`
  * scenario, which the MOCK_LOCAL sandbox cannot show (NV14,
  * innerScreensFixture.js). Every other page gets the real service.
+ * `&teamsGrades=1` answers the student's TEAMS grades from the contract's
+ * synthetic fixture (fakeMyTeamsGradesService.js); without it there are none,
+ * as in production until getMyTeamsGrades is wired.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +39,9 @@ export default defineConfig({
     swapModules('mm-teacher-harness-services', [
       [path.join(root, 'src/services/testCycleService.js'), path.join(here, 'fakeTestCycleService.js')],
       [path.join(root, 'src/services/secureExamService.js'), path.join(here, 'fakeSecureExamService.js')],
+      // The student's own TEAMS grades, from the contract's fixture, when a
+      // page asks for them with `&teamsGrades=` (fakeMyTeamsGradesService.js).
+      [path.join(root, 'src/services/myTeamsGradesService.js'), path.join(here, 'fakeMyTeamsGradesService.js')],
     ]),
     react(),
     skipOpenedExample(),
