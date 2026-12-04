@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
 import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import {
@@ -11,12 +11,17 @@ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.j
 import { loadClassPracticePassKeys } from '../../platform/rewards/rewardsClient.js';
 import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 
+// Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
+const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
+const VIEWS = [['contacts', 'Contacts'], ['failureNotices', 'Failure notices']];
+
 const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
 const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
 const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
 
-export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+  const [view, setView] = useState('contacts');
   const [studentId, setStudentId] = useState('');
   const [draft, setDraft] = useState({ occurredAt: localNow(), method: 'phone', category: 'academics', notes: '', outcome: '', followUpDate: '' });
   const [error, setError] = useState('');
@@ -96,8 +101,20 @@ export default function ParentContactCenter({ students = [], classes = [], assig
     anchor.href = url; anchor.download = `parent-contact-history-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click(); URL.revokeObjectURL(url);
   };
 
+  const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
+    {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
+  </div>;
+  if (view === 'failureNotices') {
+    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
+      <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
+      {viewTabs}
+      <Suspense fallback={<p>Loading…</p>}><TeamsFailureNotices classes={classes} contacts={contacts} nowValue={nowValue} api={teamsNoticeApi} /></Suspense>
+    </section>;
+  }
+
   return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
+    {viewTabs}
     {returnCheckIns.length > 0 && <aside style={{ padding: 12, marginBottom: 16, borderRadius: 9, background: 'var(--mm-warning-bg)' }}><strong>Return-from-absence follow-up</strong><div>{returnCheckIns.map((item) => `${nameLabel(item.studentId, item.studentName)} (${item.classPeriod})`).join(', ')}</div></aside>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
       <form onSubmit={save} style={{ padding: 16, border: '1px solid var(--mm-border)', borderRadius: 12 }}><h3 style={{ marginTop: 0 }}>Record contact</h3>
