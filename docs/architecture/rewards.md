@@ -494,6 +494,21 @@ A pass's 100 arrives as a grade (`functions/shared/myTeamsGrades.mjs`). It is
 final for the student whether or not the lesson has closed, so the card
 offers no what-if and no next step on it.
 
+### Deploy
+
+No Firestore rule, index or collection changed (`teamsSyncClasses` was already
+server-only; the limit's query uses equality filters on the student's own
+uses). New callables: `setTeamsSyncPracticePass`, `checkPracticePassUse`.
+Changed: `redeemPracticePass`, `publishTeamsSyncTargets` and
+`publishTeamsSyncTargetsOnSchedule` (with the builder copy the functions
+predeploy makes), `getTeamsSyncMirror`, `getTeamsSyncState`, `teamsSyncStep`,
+`getMyTeamsGrades`, `requestMyTeamsSend`. Functions before Hosting: a new
+screen on an older server only loses the check before a use (the callable is
+not found, the dialog says what it always said, and the use decides). An
+older screen on the new server sends no `pass` mark from "Send current
+grades", so its publish excuses; the schedule's next publish (every 30
+minutes) makes the 100s.
+
 ### Not built
 
 Practice answered after a pass still counts for nothing (it is retired at
