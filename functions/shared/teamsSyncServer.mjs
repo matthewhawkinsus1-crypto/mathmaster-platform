@@ -50,7 +50,7 @@ export {
 export {
   PRACTICE_PASS_DEFAULT_LIMIT, TEAMS_PRACTICE_PASS_GRADES, TeamsPracticePassError,
   applyTeamsPracticePassGrades, normalizeTeamsPracticePassRequest, practicePassLimit, practicePassTeamsEffect,
-  teamsPracticePassGrade, teamsPracticePassState,
+  teamsPracticePassCopySections, teamsPracticePassGrade, teamsPracticePassRaisedState, teamsPracticePassState,
 } from './teamsPracticePass.mjs';
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,

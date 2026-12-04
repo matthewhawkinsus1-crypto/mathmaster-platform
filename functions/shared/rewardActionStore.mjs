@@ -483,6 +483,15 @@ export async function undoPracticePassRedemption(db, {
     if (redemption.status === REDEMPTION_STATUS.REVERSED) {
       return { outcome: 'alreadyApplied', redemptionId: id, redemption };
     }
+    // THE UNDO REACHES TEAMS (review of #690, 2026-12-04). A pass's grade is
+    // kept on the class's TEAMS sync document (teamsPracticePass.mjs
+    // passRaised) and never lowered by anything else. The teacher's undo is
+    // marked there, and the next publish holds the student at the TEAMS
+    // grade they had before the pass, never below it. Only a class linked to
+    // TEAMS has that document; nothing is created for another class.
+    const teamsClassRef = db.collection('teamsSyncClasses').doc(classId);
+    const teamsClassSnap = await transaction.get(teamsClassRef);
+    const undoneAssignment = cleanText(redemption.assignmentId, 200);
 
     const cycle = redemptionCycle(redemption);
     const at = new Date(nowMs).toISOString();
@@ -555,6 +564,9 @@ export async function undoPracticePassRedemption(db, {
       refund,
     };
     transaction.set(redemptionRef, next);
+    if (teamsClassSnap.exists && undoneAssignment && studentId) {
+      transaction.set(teamsClassRef, { passUndone: { [`${classId}__${undoneAssignment}`]: { [studentId]: at } } }, { merge: true });
+    }
     return { outcome: 'undone', redemptionId: id, redemption: next };
   });
 }

@@ -3941,24 +3941,33 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   // here, and only here, a used pass becomes a 100 on that Practice in TEAMS,
   // unless the class's switch says "excused". Before the review holds and the
   // make-up rules, so both see the row; a pass under review stays excused.
-  const passes = module.applyTeamsPracticePassGrades({ classId, classState, targets: normalized, reviews });
+  // The stored gradebook copies: for a make-up rule on a hand-made TEAMS
+  // assignment, and for a new pass, to record the TEAMS grade the student had
+  // before it (so an undo never leaves them below it). Read only when needed.
+  const makeupCopySections = module.teamsMakeupCopySections(classState);
+  const passCopySections = module.teamsPracticePassCopySections({ classId, classState, targets: normalized });
+  const copySections = [...new Set([...makeupCopySections, ...passCopySections])];
+  const copySnapshots = copySections.length
+    ? await db.getAll(...copySections.map((sectionRef) => teamsGradebookCopyDoc(classRef, classId, sectionRef)))
+    : [];
+  const copyOf = new Map(copySections.map((sectionRef, index) => [
+    sectionRef, copySnapshots[index]?.exists ? module.parseTeamsGradebookCopy(copySnapshots[index].data()?.copy) : null,
+  ]));
+  const copiesFor = (sections) => Object.fromEntries(sections.map((sectionRef) => [sectionRef, copyOf.get(sectionRef) || null]));
+  // A pass's grade, once given, is recorded (passRaised) and never taken back
+  // down; a new one is given only once the lesson has closed.
+  const passes = module.applyTeamsPracticePassGrades({ classId, classState, targets: normalized, reviews, copies: copiesFor(passCopySections), at: new Date().toISOString() });
   const held = module.applyIntegrityReviewHolds({ classId, targets: passes.targets, reviews });
 
   // Replace this class's published set: a lesson section no longer published
   // stops being synced (its ledger stays, so TEAMS values stay recognised).
   const existing = await db.collection("teamsSyncTargets").where("classId", "==", classId).get();
 
-  const copySections = module.teamsMakeupCopySections(classState);
-  const copySnapshots = copySections.length
-    ? await db.getAll(...copySections.map((sectionRef) => teamsGradebookCopyDoc(classRef, classId, sectionRef)))
-    : [];
   const makeup = module.applyTeamsMakeupRules({
     classId,
     classState,
     targets: held,
-    copies: Object.fromEntries(copySections.map((sectionRef, index) => [
-      sectionRef, copySnapshots[index]?.exists ? module.parseTeamsGradebookCopy(copySnapshots[index].data()?.copy) : null,
-    ])),
+    copies: copiesFor(makeupCopySections),
     roster,
     previous: existing.docs.map((entry) => entry.data()?.target).filter(Boolean),
     maxTargets: Math.max(1, Math.floor(module.TEAMS_SYNC_LIMITS.targetSectionPairs / Math.max(1, (classState.sections || []).length))),
@@ -3987,6 +3996,9 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
     // after the set above has made sure the class document exists.
     ...(makeup.raisedChanged ? [(batch) => batch.update(classRef, { makeupRaised: teamsSyncPlain(makeup.makeupRaised), makeupRaisedBy: teamsSyncPlain(makeup.makeupRaisedBy) })] : []),
+    // The record of grades Practice Passes gave (teamsPracticePass.mjs), the
+    // same way: a pass's grade is never lowered by a later change.
+    ...(passes.passRaisedChanged ? [(batch) => batch.update(classRef, { passRaised: teamsSyncPlain(passes.passRaised) })] : []),
   ];
   for (let index = 0; index < writes.length; index += 400) {
     const batch = db.batch();
@@ -4002,7 +4014,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     makeupRules: { raised: makeup.raised, waiting: makeup.waiting, handMade: makeup.handMade, skipped: makeup.skipped.slice(0, 50) },
     // What the class's Practice Passes did: Practice rows at 100, whole-lesson
     // grades raised, and passes waiting on an integrity review (counts only).
-    practicePasses: { grade: module.teamsPracticePassGrade(classState), hundreds: passes.hundreds, raised: passes.raised, waiting: passes.waiting },
+    practicePasses: { grade: module.teamsPracticePassGrade(classState), hundreds: passes.hundreds, raised: passes.raised, waiting: passes.waiting, kept: passes.kept, recordFull: passes.recordFull },
   };
 }
 

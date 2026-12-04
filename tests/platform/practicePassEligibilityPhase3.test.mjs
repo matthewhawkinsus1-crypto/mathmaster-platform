@@ -230,9 +230,9 @@ test('the wallet offers what the server would allow, for every stage of the assi
 
 test('before a pass is used the dialog says what it does in TEAMS, and warns when it changes nothing there', () => {
   const wallet = buildRewardWallet({ grants: [], account: { balance: 150 }, nowMs: OPEN });
-  const counts = describePracticePassUse({ wallet, assignmentTitle: 'Lesson 1', teams: { counts: true, sentence: 'In TEAMS this Practice will count as 100.' } });
+  const counts = describePracticePassUse({ wallet, assignmentTitle: 'Lesson 1', teams: { counts: true, sentence: 'In TEAMS this Practice will count as 100 once it is closed.' } });
   assert.equal(counts.warning, null);
-  assert.ok(counts.effects.includes('In TEAMS this Practice will count as 100.'));
+  assert.ok(counts.effects.includes('In TEAMS this Practice will count as 100 once it is closed.'));
   const silent = describePracticePassUse({ wallet, assignmentTitle: 'Lesson 1', teams: { counts: false, sentence: 'This Practice does not count in TEAMS. A pass here will not change your TEAMS grade.' } });
   assert.equal(silent.warning, 'This Practice does not count in TEAMS. A pass here will not change your TEAMS grade.');
   assert.ok(!silent.effects.some((line) => /count as 100|counts as 100/.test(line)), 'no promise of a 100 beside the warning');
@@ -373,7 +373,7 @@ test('a use on closed work goes through, is stamped with the marking period, and
   const result = await act(db);
   assert.equal(result.outcome, 'redeemed');
   assert.equal(result.redemption.markingPeriodId, 'mp2');
-  assert.deepEqual(result.teams, { effect: 'hundred', counts: true, sentence: 'In TEAMS this Practice will count as 100.' });
+  assert.deepEqual(result.teams, { effect: 'hundred', counts: true, sentence: 'In TEAMS this Practice will count as 100 once it is closed.' });
   assert.equal(accountOf(db).balance, 200);
   const id = practicePassRedemptionId({ studentId: STUDENT, classId: 'c1', assignmentId: 'a1' });
   assert.equal(db.docs('classPointRewardRedemptions').get(id).status, 'redeemed');
@@ -482,7 +482,7 @@ test('a pass on closed work with a Practice score is allowed when it does not lo
 test('a check answers by the same rules and writes nothing, whatever it finds', async () => {
   const allowed = world();
   const answer = await act(allowed, { check: true });
-  assert.deepEqual(answer, { outcome: 'check', eligible: true, code: null, message: null, teams: { effect: 'hundred', counts: true, sentence: 'In TEAMS this Practice will count as 100.' } });
+  assert.deepEqual(answer, { outcome: 'check', eligible: true, code: null, message: null, teams: { effect: 'hundred', counts: true, sentence: 'In TEAMS this Practice will count as 100 once it is closed.' } });
   assert.deepEqual(allowed.writes, []);
 
   const full = world({ uses: { u1: priorUse('x1'), u2: priorUse('x2'), u3: priorUse('x3') } });

@@ -323,6 +323,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // Practice as 100 inside this grade, or would once the teacher's integrity
   // review is closed. The cell says so on the teacher's mirror.
   const passNote = (row) => {
+    if (row?.pass === true && row.passUndone === true) return `Practice Pass undone: kept at ${row.grade}, the TEAMS grade from before the pass`;
     if (row?.pass === true) return Number.isFinite(row.passFrom) ? `Practice Pass: Practice counted as 100, from ${row.passFrom}` : 'Practice Pass';
     if (Number.isFinite(row?.passWaiting)) return `Practice Pass would make it ${row.passWaiting}, waiting for your integrity review`;
     return '';
