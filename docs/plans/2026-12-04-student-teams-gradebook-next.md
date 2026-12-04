@@ -190,6 +190,10 @@ its **gain**, when it closes, how long it takes, and what it opens.
   a final score gives no range and no step. (Under review still means "not
   yet", and an extension reopens it.)
 - The answer is unchanged in shape: `{ average, disclaimer }`.
+- **An app that has not been reloaded** keeps working: it sends `scores`
+  only and reads the answer it always read. **A new app on an older server**
+  (Hosting released before Functions) sees no steps and keeps the
+  grade-by-grade what-if.
 
 ### 6. The sandbox ("Try any score")
 
@@ -200,7 +204,8 @@ its **gain**, when it closes, how long it takes, and what it opens.
   > grade you can get. It only shows how each grade moves your average.
 
   The student ticks "I understand these scores may be impossible" and
-  presses Continue. The tick lasts for that visit to the page (question 4).
+  presses Continue. The tick lasts while the what-if stays open; it is
+  asked again each time the what-if is opened (question 4).
 - Then every grade that counts gets a box from 0 to what it is out of,
   graded work included. Never a code the teacher typed (EX and others), never
   a grade at #Count 0.
@@ -353,8 +358,8 @@ Each has a recommended answer. What is built assumes it.
 3. **Should "Biggest boost" count what Practice opens?** Recommended
    (assumed): yes. *Other answer:* no: Practice is ordered by its own points
    only, and can sit below the Recovery it unlocks.
-4. **How long does the sandbox tick last?** Recommended (assumed): one visit
-   to the page; it is asked again next time. *Other answers:* once per
+4. **How long does the sandbox tick last?** Recommended (assumed): while the
+   what-if stays open; it is asked again each time it is opened. *Other answers:* once per
    device (less friction, the warning is seen once); or stored on the server
    (the teacher can see who agreed; one write, and a new stored field).
 5. **Should the sandbox include grades the teacher decided (integrity)?**
