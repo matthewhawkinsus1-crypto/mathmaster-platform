@@ -52,6 +52,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
+import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 // The server's own sentences: the screen must show them word for word.
 import { NOTHING_TO_SHOW, PROJECTED_DISCLAIMER, SEND_REASONS, WHAT_IF_DISCLAIMER } from '../../../functions/shared/myTeamsGrades.mjs';
 
@@ -103,7 +104,8 @@ const noSidewaysScroll = (page) => page.evaluate(() => document.documentElement.
 const shot = async (page, name, options = {}) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), ...options });
+  // (A plain screenshot of more than the viewport takes touch away from a phone context.)
+  await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${name}.png`), ...options });
 };
 const LOWERING = ['col-test-1', 'col-daily-4', 'col-daily-6', 'col-daily-5', 'col-daily-2'];
 
