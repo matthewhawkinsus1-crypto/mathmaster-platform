@@ -306,3 +306,40 @@ on only after one **Record** has worked.
   district's form after the period: undo one in the tracker before then.
 
 The rules are in `docs/plans/2026-11-27-teams-attendance-mirror.md`.
+
+## Emails to families: failure notices (0.6.0)
+
+Sends the failure notices (and class-wide messages) the teacher queues in
+MathMaster's **Parent Contact → Failure notices**, through TEAMS's own
+**Email Parents** screen, with each student's own TEAMS grade attached. Plan:
+`docs/plans/2026-12-04-teams-failure-notices.md`.
+
+**Not live yet.** TEAMS's Email Parents screen has not been mapped
+(`docs/plans/2026-12-04-teams-email-parents-map.md`, to come). Until it is,
+**Send queued emails** stops at once with "TEAMS's Email Parents screen is not
+mapped yet … Nothing was typed or sent." and leaves every email queued
+(`createUnmappedTeamsEmailAdapter`, `lib/teamsEmailAdapter.js`).
+
+How it will work (`lib/teamsEmailRunner.js`, tested against a fake Email
+Parents screen in `tests/platform/teamsEmailRunner.test.mjs`):
+
+1. Keep MathMaster open on **Parent Contact → Failure notices** (it offers
+   `window.mathmasterTeamsNotices`) and one TEAMS tab.
+2. Press **Send queued emails** in this page. One email per TEAMS section:
+   - open the section's Email Parents screen;
+   - every chosen student must be on TEAMS's list, or the email is **not
+     sent**, with nothing typed;
+   - tick exactly the chosen students (TEAMS ticks failing students by itself:
+     those are cleared), fill subject and message, turn on the attached grade
+     (off for a class-wide message);
+   - read the screen back: anything different and it is **not sent**;
+   - **TEST** mode: you confirm each email here first;
+   - MathMaster says "start" (refused: Send is never pressed), Send is pressed
+     **once** (`pressSendOnce`), and TEAMS's confirmation is read.
+3. **Sent**: MathMaster writes one Parent Contacts record per student.
+   **Not confirmed** after Send: the email is **unknown**, the run stops, and
+   it waits for you in Parent Contact (*It was sent* / *Send again*). It is
+   never sent again by itself.
+
+It uses the same TEAMS lock as a sync and an attendance read, so they never
+overlap. The log shows email ids, TEAMS sections and counts only.

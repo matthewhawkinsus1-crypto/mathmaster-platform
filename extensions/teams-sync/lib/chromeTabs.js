@@ -87,3 +87,22 @@ export const callMathMaster = (tabId) => async (method, payload) => {
   if (result?.error) throw new Error(result.error);
   return result?.value;
 };
+
+/**
+ * One call to Parent Contact's window.mathmasterTeamsNotices in the MathMaster
+ * tab (emails to families through TEAMS: teamsEmailRunner.js).
+ */
+export const callMathMasterNotices = (tabId) => async (method, payload) => {
+  const result = await execute(tabId, async (name, input) => {
+    const api = window.mathmasterTeamsNotices;
+    if (!api || api.version !== 1) return { missing: true };
+    try {
+      return { value: await api[name](input) };
+    } catch (error) {
+      return { error: String(error?.message || error) };
+    }
+  }, [method, payload]);
+  if (result?.missing) throw new Error('Open Parent Contact → Failure notices in MathMaster and leave it open while emails send.');
+  if (result?.error) throw new Error(result.error);
+  return result?.value;
+};

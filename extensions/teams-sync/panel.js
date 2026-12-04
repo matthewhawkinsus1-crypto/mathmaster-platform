@@ -4,7 +4,9 @@
 
 import { afterRun, dayState, linksOf } from './lib/attendanceAuto.js';
 import { createAttendanceAdapter, readAttendance } from './lib/attendanceReader.js';
-import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
+import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, callMathMasterNotices, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
+import { createUnmappedTeamsEmailAdapter } from './lib/teamsEmailAdapter.js';
+import { runTeamsEmails } from './lib/teamsEmailRunner.js';
 import { createTeamsAdapter } from './lib/teamsAdapter.js';
 import { runTeamsSync } from './lib/runner.js';
 import { createTeamsLock, markReading, storageArea } from './lib/teamsLock.js';
@@ -313,3 +315,80 @@ $('#attendance-record').onclick = () => runAttendance(false);
 
 $('#refresh').onclick = () => { if (!running) loadClasses(); };
 loadClasses();
+
+/*
+ * EMAILS TO FAMILIES THROUGH TEAMS (lib/teamsEmailRunner.js). The teacher
+ * queues them in MathMaster's Parent Contact → Failure notices; this sends
+ * them, while the teacher watches, only when they press Send queued emails.
+ * Until TEAMS's Email Parents screen is mapped, the adapter is the stand-in
+ * that refuses before anything is typed (lib/teamsEmailAdapter.js).
+ */
+const notices = async () => {
+  const call = callMathMasterNotices(await findTab(MATHMASTER_URLS, 'MathMaster'));
+  return {
+    status: () => call('status'),
+    claim: (input) => call('claim', input),
+    start: (input) => call('start', input),
+    report: (input) => call('report', input),
+    release: (input) => call('release', input),
+  };
+};
+const teamsEmail = async () => createUnmappedTeamsEmailAdapter();
+let emailStop = false;
+let emailConfirm = null;
+
+const showEmailStatus = async () => {
+  const banner = $('#emails-banner');
+  try {
+    const status = await (await notices()).status();
+    banner.textContent = `${{ test: 'TEST MODE: only test students, and you confirm each email here.', live: 'LIVE: emails go to families.', off: 'Sending to families is turned off in MathMaster.' }[status.mode] || status.mode} ${status.queued} queued · ${status.inFlight} sending now · ${status.needsTeacher} need you in Parent Contact.`;
+    $('#emails-send').disabled = running || status.mode === 'off' || !status.queued;
+  } catch (error) {
+    banner.textContent = error.navigating ? 'MathMaster is still loading. Wait a moment, then press Refresh.' : error.message;
+    $('#emails-send').disabled = true;
+  }
+};
+
+// Test mode: the exact email, and how many families. True only on "Send this test email".
+const confirmTestEmail = (preview) => new Promise((resolve) => {
+  $('#emails-c-what').textContent = `TEAMS section ${preview.sectionRef} · ${preview.familyCount} famil${preview.familyCount === 1 ? 'y' : 'ies'} · ${preview.attachGrade ? 'grade attached' : 'no grade attached'} · Subject: ${preview.subject}`;
+  $('#emails-c-body').textContent = preview.body;
+  $('#emails-confirm').hidden = false;
+  $('#emails-stop').disabled = false;
+  const done = (answer) => {
+    $('#emails-confirm').hidden = true;
+    $('#emails-c-what').textContent = '';
+    $('#emails-c-body').textContent = '';
+    emailConfirm = null;
+    resolve(answer);
+  };
+  emailConfirm = done;
+  $('#emails-c-yes').disabled = false;
+  $('#emails-c-no').disabled = false;
+  $('#emails-c-yes').onclick = () => done(true);
+  $('#emails-c-no').onclick = () => done(false);
+});
+
+$('#emails-send').onclick = async () => {
+  if (running) return;
+  emailStop = false;
+  try {
+    await takeTeams();
+  } catch (error) { log(error.message); return; }
+  setRunning(true);
+  $('#emails-stop').disabled = false;
+  try {
+    const result = await runTeamsEmails({ mathmaster: await notices(), teams: await teamsEmail(), runnerId: await runnerId(), confirmTest: confirmTestEmail, shouldStop: () => emailStop, log });
+    const { sent, failed, unknown, released, notStarted } = result.counts;
+    log(`Emails ${result.stopped ? `stopped: ${result.reason}` : 'finished'}. Sent ${sent}, not sent ${failed + notStarted}, unknown ${unknown}, given back ${released}.`);
+    if (unknown) log('An email that may have gone waits for you in Parent Contact: check TEAMS, then choose "It was sent" or "Send again".');
+  } catch (error) {
+    log(`Emails stopped: ${error.message}`);
+  } finally {
+    setRunning(false);
+    showEmailStatus();
+  }
+};
+$('#emails-stop').onclick = () => { emailStop = true; log('Stopping the emails after this step…'); if (emailConfirm) emailConfirm(false); };
+$('#emails-refresh').onclick = () => { if (!running) showEmailStatus(); };
+showEmailStatus();

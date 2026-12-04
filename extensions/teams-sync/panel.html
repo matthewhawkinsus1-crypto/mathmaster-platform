@@ -42,6 +42,22 @@
   <label><input id="attendance-auto" type="checkbox" disabled> Read attendance by itself after I post it in TEAMS</label>
   <p class="meta" id="attendance-auto-note">You can turn this on after one Record has worked.</p>
 </section>
+<section class="card" id="emails">
+  <h2>Emails to families</h2>
+  <p class="meta">Sends the failure notices (and class messages) you queued in MathMaster's <strong>Parent Contact → Failure notices</strong>, through TEAMS's <strong>Email Parents</strong>, one class section at a time. Keep Parent Contact open in MathMaster, and leave the TEAMS tab alone while it sends.</p>
+  <p id="emails-banner" class="meta" role="status">—</p>
+  <div class="row">
+    <button id="emails-refresh" type="button">Refresh</button>
+    <button id="emails-send" type="button" class="primary" disabled>Send queued emails</button>
+    <button id="emails-stop" type="button" disabled>Stop</button>
+  </div>
+  <div id="emails-confirm" hidden>
+    <p class="warn"><strong>TEST EMAIL.</strong> TEAMS is filled in and nothing is sent yet. Check it in the TEAMS tab.</p>
+    <p id="emails-c-what"></p>
+    <pre id="emails-c-body" style="white-space: pre-wrap"></pre>
+    <div class="row"><button id="emails-c-yes" type="button" class="primary">Send this test email</button><button id="emails-c-no" type="button">Do not send</button></div>
+  </div>
+</section>
 <h2 style="font-size:1.1rem">Activity</h2>
 <div id="log" role="log" aria-live="polite"></div>
 <script type="module" src="panel.js"></script>
