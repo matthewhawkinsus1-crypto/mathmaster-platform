@@ -1047,11 +1047,12 @@ const EVALUATORS = Object.freeze({
  * for: a tampered log cannot reach a fact by a route the board never showed.
  */
 export const evaluateLmrEntry = (entry, state = {}, env) => {
-  const evaluator = EVALUATORS[text(entry?.strategy)];
+  // Own-property lookups: a log entry's strategy and target are student work.
+  const evaluator = Object.hasOwn(EVALUATORS, text(entry?.strategy)) ? EVALUATORS[text(entry?.strategy)] : null;
   if (!evaluator || !env?.valid) return { usable: false, claims: [], fields: {}, problems: ['unknown-strategy'] };
   const option = (env.offered || []).find((candidate) => candidate.strategy === entry.strategy && candidate.source === entry.from);
   if (!option) return { usable: false, claims: [], fields: {}, problems: ['unknown-strategy'] };
-  if (entry.target && LMR_PROCESS_MODEL.facts[entry.target] && !option.targets.includes(entry.target) && !option.yields.includes(entry.target)) {
+  if (entry.target && Object.hasOwn(LMR_PROCESS_MODEL.facts, entry.target) && !option.targets.includes(entry.target) && !option.yields.includes(entry.target)) {
     return { usable: false, claims: [], fields: {}, problems: ['unknown-strategy'] };
   }
   let evaluated;
@@ -1089,7 +1090,12 @@ const baseFactsOf = (env) => (env.kind === 'twoPoints'
 // Algebra verdict is the expensive part. Bounded, per question.
 const EVALUATION_CACHE_LIMIT = 256;
 const factsKeyFor = (entry, facts = {}) => {
-  const found = LMR_PROCESS_MODEL.strategies[entry?.strategy]?.sources.find((source) => source.id === entry?.from);
+  // Own-property: strategies["constructor"] is Object, which has no sources,
+  // so a tampered log entry threw here before it could be marked unusable.
+  const strategy = typeof entry?.strategy === 'string' && Object.hasOwn(LMR_PROCESS_MODEL.strategies, entry.strategy)
+    ? LMR_PROCESS_MODEL.strategies[entry.strategy]
+    : null;
+  const found = strategy?.sources.find((source) => source.id === entry?.from);
   if (!found?.needs) return '';
   const value = (record) => (record ? JSON.stringify([record.value, record.point || null]) : '');
   return [
