@@ -66,6 +66,34 @@ export const BUCKET = Object.freeze({
   COMPLETED: 'completed',
 });
 
+/*
+ * WHERE AN ASSIGNMENT STANDS, IN ONE WORD (`entry.standing`).
+ *
+ * The buckets above say which group a card is filed under, and they mix two
+ * questions: "Keep going" holds started work whether it is late or not. A
+ * student looking for their work asks something simpler — is it late, is it
+ * due today, is it done — and every screen that answers (the count on the
+ * student navigation, Home's row of counts, the Assignments list) must give
+ * the same answer. So it is decided here, once, beside the facts it reads:
+ *
+ *   lateOrMissing   past its due date, not finished, still open
+ *   dueToday        due today: the "Due today" group, or started work due today
+ *   dueLater        due another day (or no due date)
+ *   finished        nothing more to do
+ *   closed          past its last day
+ *   excused         asked of nobody
+ *
+ * What each can still earn is worded in platform/student/assignmentStanding.js.
+ */
+export const ENTRY_STANDING = Object.freeze({
+  LATE_OR_MISSING: 'lateOrMissing',
+  DUE_TODAY: 'dueToday',
+  DUE_LATER: 'dueLater',
+  FINISHED: 'finished',
+  CLOSED: 'closed',
+  EXCUSED: 'excused',
+});
+
 export const BUCKET_LABEL = Object.freeze({
   [BUCKET.IN_PROGRESS]: 'Keep going',
   [BUCKET.PAST_DUE]: 'Past due',
@@ -562,8 +590,20 @@ export const buildStudentDashboardModel = ({
       const dueTodayInProgress = bucket === BUCKET.IN_PROGRESS && !lifecycle.isLate
         && Boolean(lifecycle.dueAt) && localDateKey(lifecycle.dueAt) === localDateKey(nowValue);
 
+      const standing = excused
+        ? ENTRY_STANDING.EXCUSED
+        : lifecycle.isPracticeOnly
+          ? ENTRY_STANDING.CLOSED
+          : done
+            ? ENTRY_STANDING.FINISHED
+            : lifecycle.isLate
+              ? ENTRY_STANDING.LATE_OR_MISSING
+              : bucket === BUCKET.DO_NOW || dueTodayInProgress ? ENTRY_STANDING.DUE_TODAY : ENTRY_STANDING.DUE_LATER;
+
       return {
         started,
+        // Late or missing, due today, due later, finished, closed, excused.
+        standing,
         workloadReceipt: workloadReceiptForStudent({ student: { profile: supportProfile, gradesByAssignment: tracker }, assignment, hasPracticePass: hasPracticePassFor(assignment.id), nowValue }),
         dueTodayInProgress,
         assignment, assignmentTracker, isAttempted, lifecycle, access, recordedGrade,
@@ -593,6 +633,11 @@ export const buildStudentDashboardModel = ({
 
   return {
     visibleAssignments: visible,
+    // The moment every entry was decided for: a screen that words a date
+    // ("until Tue, Dec 8") reads this clock, never one of its own.
+    nowValue,
+    // How many are late or missing: the student navigation's mark on Assignments.
+    lateOrMissingCount: allEntries.filter((entry) => entry.standing === ENTRY_STANDING.LATE_OR_MISSING).length,
     // The complete list, for surfaces whose job is finding work rather than
     // choosing what to do next. Home must keep reading `entries`.
     allEntries,

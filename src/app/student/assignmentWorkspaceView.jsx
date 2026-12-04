@@ -74,7 +74,7 @@ export function createAssignmentWorkspaceView(
   handleFamilyDelivery, handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor,
   countedQuestionKnownFor, handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
   renderStudentWarmupBanner, renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
-  openStudentRecovery, startAssignment,
+  openStudentRecovery, startAssignment, reopenedWork,
 ) {
   const renderAssignmentWorkspace = (preview = false) => {
     const assignment = activeAssignmentData;
@@ -723,6 +723,28 @@ export function createAssignmentWorkspaceView(
         },
       });
     }
+    /*
+     * REOPENED WORK SAYS WHAT IT CAN STILL EARN, AND BY WHEN, ON THE
+     * ASSIGNMENT ITSELF: "Reopened: earn up to 50 until Fri, Dec 18". The
+     * server decides what is reopened and the words arrive ready
+     * (myTeamsGrades.js reopenedWorkByAssignment): one line per distinct
+     * offer, in the header and, on a phone, in the status chip, ahead of
+     * "late" and "closed", which would promise the wrong credit. Nothing at
+     * all while nothing is reopened.
+     */
+    const reopenedHere = preview || user?.role !== 'student'
+      ? []
+      : (reopenedWork?.[assignment.id] || []).filter((offer, index, offers) => offers.findIndex((other) => other.line === offer.line) === index);
+    if (reopenedHere.length) {
+      const deadlineLine = assignmentStatusLines.findIndex((line) => line.key === 'late' || line.key === 'practice');
+      assignmentStatusLines.splice(deadlineLine < 0 ? assignmentStatusLines.length : deadlineLine, 0, ...reopenedHere.map((offer) => ({
+        key: `reopened-${offer.itemKey}`,
+        tone: 'reopened',
+        chip: offer.line,
+        title: offer.line,
+        text: offer.explanation,
+      })));
+    }
     // THE GRADE LINES, MOVED FROM THE NAVIGATOR (pass 3, RUN-7): Overview on a
     // wide screen, the chip's panel on a phone. "Grade so far", never "if
     // submitted now": there is no assignment-level submit (RUN-16).
@@ -980,6 +1002,13 @@ export function createAssignmentWorkspaceView(
                   onOpen={openStudentRecovery}
                 />
               )}
+              {/* What a reopened assignment can still earn, and by when. */}
+              {reopenedHere.map((offer) => (
+                <p key={offer.itemKey} data-reopened-work role="note" style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 10, border: '2px solid var(--mm-success-border)', background: 'var(--mm-success-subtle)', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45, textAlign: 'left' }}>
+                  <strong style={{ display: 'block', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-success-text)' }}>{offer.line}</strong>
+                  {offer.explanation}
+                </p>
+              ))}
               {!preview && user?.role === 'student' && (
                 <StudentSupportTools
                   profile={user.profile}

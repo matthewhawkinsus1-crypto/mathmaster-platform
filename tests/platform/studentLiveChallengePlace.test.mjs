@@ -153,7 +153,9 @@ test('NAV-23: Assignments has real tabs over one panel, and rows are h2', () => 
   assert.match(tab, /tabIndex=\{active \? 0 : -1\}/);
   assert.match(center, /id=\{assignmentsTabId\(group\.id\)\}/);
   assert.match(center, /<div role="tablist" aria-label="Assignment categories" onKeyDown=\{moveBetweenTabs\}/);
-  assert.match(center, /id=\{ASSIGNMENTS_PANEL_ID\}\s*role=\{isSearching \? undefined : 'tabpanel'\}\s*aria-labelledby=\{isSearching \? undefined : assignmentsTabId\(activeCategory\)\}/);
+  // (A tab panel only while the tabs are shown: a search, or one of the three
+  // questions — late or missing, due today, second chances — reaches across them.)
+  assert.match(center, /id=\{ASSIGNMENTS_PANEL_ID\}\s*role=\{isSearching \|\| attentionShown \? undefined : 'tabpanel'\}\s*aria-labelledby=\{isSearching \|\| attentionShown \? undefined : assignmentsTabId\(activeCategory\)\}/);
   const keys = region(center, 'const moveBetweenTabs = (event) => {', '\n  };', 'arrow keys');
   assert.match(keys, /ArrowRight: index \+ 1/);
   assert.match(keys, /ArrowLeft: index - 1/);

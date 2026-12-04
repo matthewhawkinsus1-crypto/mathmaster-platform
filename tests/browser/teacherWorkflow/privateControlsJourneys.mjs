@@ -227,7 +227,7 @@ const studentJourney = async (mode, viewport) => {
   expect(label, (await scanAppState(page)).overrideIds.includes(A), 'their own controls are in the app (the scan sees assignments)');
   for (const tab of ['Assignments', 'Grades', 'My Rewards']) {
     // On a phone the nav folds My Rewards behind "More" (student pass 3, NAV-13).
-    const destination = page.getByRole('link', { name: new RegExp(`^${tab}$`) }).first();
+    const destination = page.getByRole('link', { name: new RegExp(`^${tab}\\b`) }).first();
     if (!(await destination.isVisible())) await page.locator('nav[aria-label="Student navigation"] button.mm-student-nav__more').filter({ visible: true }).first().click();
     await destination.click();
     await settle(page, 900);

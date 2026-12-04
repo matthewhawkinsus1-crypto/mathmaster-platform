@@ -31,6 +31,7 @@ A plan. Nothing in it is built. Owner, 2026-12-03:
 | Can one make-up or test update more than one assignment? | You can link one make-up to several TEAMS assignments. The link changes no grade. | Yes, and it changes the grades. |
 | Can several assignments be options for one make-up? | No. One link per TEAMS assignment. | Yes: "any 1 of these", "any 2 of these", or "all of these". |
 | Can a make-up require two or more assignments? | No. | Yes: "all of these" or "any 2 of these". |
+| Does MathMaster know about extra credit (an assignment marked "Extra Credit Only" in TEAMS, or a MathMaster lesson you want as extra credit)? | No. Sync leaves TEAMS's setting alone, but the student's card treats an extra credit assignment as ordinary: skipped is "missing" and counted as 0 in the projection. | Yes. A fourth route, **Extra credit**, and the student's card reads TEAMS's setting. See section 8. |
 
 ### The one thing to know about today
 
@@ -268,12 +269,75 @@ Sync step and by the student's callable):
 - Nothing here is built. #671's what-if for a linked make-up currently allows
   up to 100 with no rule behind it; phase 1 corrects that.
 
+### 8. Extra credit (added 2026-12-03)
+
+Owner, 2026-12-03: "does mathmaster have a way to account for extra credit
+assignment that are coded that way in TEAMs as assignment for extra credit
+only? Also for a mathmaster assignment that is changed to extra credit?" Then:
+"yes add it to the plan".
+
+**Today (read from the code on main, c3b01fbe5):**
+
+- TEAMS has an **"Extra Credit Only"** setting (Y/N) on each assignment. It
+  was seen as a new-row default ("Extra Credit Only N") in the live check of
+  2026-11-27 (docs/plans/2026-11-27-frontline-teams-sync.md). Where it sits on
+  the Assignments page is not recorded: it is not one of the grid columns the
+  extension reads or the test fake copies.
+- **Sync** never reads or writes it. An assignment the teacher marks "Extra
+  Credit Only" in TEAMS keeps that setting through every Sync.
+- **The gradebook copy** (readback.js) stores category, name, dates, maximum,
+  #Count and cycle, not the extra credit setting.
+- **The student's card** (#671, myTeamsGrades.mjs) treats an extra credit
+  assignment as ordinary. A blank past its due date is "missing" and counts as
+  0 in the projection, and a score below 70 can offer a make-up. The
+  projection hides itself when its recompute of the TEAMS average does not
+  match TEAMS, which happens for a student with an extra credit score; a
+  student who skipped it can still see a projection that is too low.
+- **MathMaster** has no extra credit setting on a lesson. The routes from
+  phase 1a (#677) can keep a lesson out of the average (#Count 0) or out of
+  TEAMS (Not sent), but neither adds to a grade.
+
+**The design:**
+
+| Route | In TEAMS | Use |
+| --- | --- | --- |
+| Extra credit (new) | Its own assignment, "Extra Credit Only" = Y | A MathMaster lesson that can only help |
+
+- **Where it is set:** in the class's TEAMS routes, like the other three
+  (decision 1). One lesson can be extra credit in one class and ordinary in
+  another.
+- **Sync:**
+  - makes the assignment with "Extra Credit Only" = Y;
+  - sets Y on an assignment it made earlier when the route changes, and N
+    when it changes back;
+  - never changes the setting on the teacher's own matched assignment (the
+    same as #Count and the name today), and says so on the routing screen;
+  - never sends a 0 for extra credit work not done.
+- **The gradebook copy** reads the setting on every assignment, the teacher's
+  own included, so a hand-made extra credit assignment is known too.
+- **The student's card:**
+  - an extra credit assignment is shown as "Extra credit", never "missing";
+  - it offers no make-up;
+  - the projection and the what-if do the same math TEAMS does (below).
+- **The math:** how TEAMS counts an "Extra Credit Only" score is not known.
+  It may add points to the category without adding to what is possible, or
+  add to the average after the categories are weighted. The phase starts with
+  one live check: on a test student, enter one extra credit score and read
+  how TEAMS's average moves. The card's math is written to that result. Until
+  then the card hides the projection for any class with an extra credit
+  assignment, rather than guess.
+
+**Not verified:** where the setting is on the TEAMS Assignments page, how
+TEAMS computes it, whether it needs #Count above 0 to count, and what a parent
+sees. The live check answers all four before anything is built.
+
 ## Phases
 
 | Phase | What | Size |
 | --- | --- | --- |
 | 1a | Routes: counted, #Count 0, not sent. "MU: " names. Period 1 moved to "everything except two". The check on live TEAMS for #Count 0. | Small to medium: one PR |
 | 1b | Rules with one option, raise to a cap, on a lesson's TEAMS assignment and on a hand-made one. The shared module, used by the publish and by the student's card. The mirror says "raised by make-up rule". | Medium: one PR, after #671, #673 and #675 |
+| 1c | Extra credit: the live check of how TEAMS counts it, then the route, the gradebook copy reading the setting, and the student's card (section 8). | Small to medium: one PR, after 1b |
 | 2a | View as student. | Small: one PR, after #671 |
 | 2b | The audit grid and the routing screen. | Medium to large: two PRs |
 | 3 | Several options, "any N" and "all", under review on an option. | Medium: one PR |
@@ -321,6 +385,18 @@ make-up change a grade.
     student" matters more to you this week, 2a is small and can go first once
     #671 is merged.
 
+14. **Extra credit: TEAMS only, or MathMaster too?** Recommended: TEAMS and
+    the student's TEAMS card only, at first. MathMaster's own grade screens
+    and Google Classroom keep showing the lesson as ordinary work. Changing
+    those is a larger change and can follow.
+15. **Extra credit before the live check.** Recommended: until the check is
+    done, the student's card shows no projected average in a class with an
+    extra credit assignment. It still shows TEAMS's own average.
+16. **A lesson changed to extra credit after students did it.** Recommended:
+    Sync sets "Extra Credit Only" = Y on the assignment it made, and keeps
+    every grade already there. It never changes the setting on an assignment
+    you made yourself in TEAMS.
+
 ## The owner's decisions (2026-12-03)
 
 Answered in the session on 2026-12-03. All thirteen are the recommendations above:
@@ -333,6 +409,23 @@ Answered in the session on 2026-12-03. All thirteen are the recommendations abov
 - **Taken as recommended,** with no objection when they were presented: 1, 5, 7, 8, 9, 10, 11 and 12.
 
 Phase 1a includes the one check on live TEAMS (#Count 0 on an assignment that was counted), run with the teacher present.
+
+**Added 2026-12-03, later:** the owner asked for extra credit to be added
+("yes add it to the plan"). Section 8, phase 1c and decisions 14 to 16 are
+new.
+
+**Decisions 14 to 16, answered 2026-12-03:** the owner said "go with your
+recommendations on 14-16". So:
+
+- **14:** extra credit changes TEAMS and the student's TEAMS card only, at
+  first. MathMaster's own grade screens and Google Classroom are unchanged.
+- **15:** until the live check is done, the student's card shows no projected
+  average in a class with an extra credit assignment, and still shows TEAMS's
+  own average.
+- **16:** a lesson changed to extra credit after students did it: Sync sets
+  "Extra Credit Only" = Y on the assignment it made and keeps every grade
+  already there. It never changes the setting on an assignment the teacher
+  made in TEAMS.
 
 ## Phase 1b as built (2026-12-03)
 
