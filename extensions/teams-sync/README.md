@@ -314,32 +314,44 @@ MathMaster's **Parent Contact → Failure notices**, through TEAMS's own
 **Email Parents** screen, with each student's own TEAMS grade attached. Plan:
 `docs/plans/2026-12-04-teams-failure-notices.md`.
 
-**Not live yet.** TEAMS's Email Parents screen has not been mapped
-(`docs/plans/2026-12-04-teams-email-parents-map.md`, to come). Until it is,
-**Send queued emails** stops at once with "TEAMS's Email Parents screen is not
-mapped yet … Nothing was typed or sent." and leaves every email queued
-(`createUnmappedTeamsEmailAdapter`, `lib/teamsEmailAdapter.js`).
+**Mapped, not yet sent through.** TEAMS's Email Parents screens were mapped
+read-only on 2026-12-04 (`docs/plans/2026-12-04-teams-email-parents-map.md`,
+branch `claude/teams-email-parents-map-20261204`), and the driver is built
+from that map (`lib/teamsEmailPage.js` in the page, `lib/teamsEmailDriver.js`
+around it). Nothing has been sent through it. **What TEAMS shows after Send is
+not mapped**, so every email ends as **unknown**: check TEAMS (and your own
+copy: *Copy Teacher on All Emails?* is set to Yes) and press **It was sent**
+in Parent Contact, which writes the Parent Contacts records.
 
-How it will work (`lib/teamsEmailRunner.js`, tested against a fake Email
-Parents screen in `tests/platform/teamsEmailRunner.test.mjs`):
+How it works (`lib/teamsEmailRunner.js`; tested against fakes of TEAMS's two
+steps in `tests/platform/teamsEmailDriver.test.mjs` and
+`tests/platform/teamsEmailRunner.test.mjs`, and the in-page code against fake
+HTML in a real browser, `node tests/browser/teamsEmailPage.mjs`):
 
 1. Keep MathMaster open on **Parent Contact → Failure notices** (it offers
    `window.mathmasterTeamsNotices`) and one TEAMS tab.
 2. Press **Send queued emails** in this page. One email per TEAMS section:
-   - open the section's Email Parents screen;
-   - every chosen student must be on TEAMS's list, or the email is **not
-     sent**, with nothing typed;
-   - tick exactly the chosen students (TEAMS ticks failing students by itself:
-     those are cleared), fill subject and message, turn on the attached grade
-     (off for a class-wide message);
-   - read the screen back: anything different and it is **not sent**;
+   - open the section in the gradebook, and open its Email Parents address in
+     a tab of the extension's own (TEAMS's button opens a popup, which a
+     script cannot);
+   - **Select Parents**: every chosen student must have a scheduled row with
+     an email, or the email is **not sent**, with nothing typed. "No
+     selection", then a click on exactly every parent row of the chosen
+     students (rows of dropped students and rows without email never);
+     read back;
+   - **Continue**; **Submit Email**: the "Parents:" names must be exactly the
+     selected rows' parents; fill subject and message, choose
+     "Individual Progress Report (Secondary)" (each student's own report;
+     "No Report" for a class-wide message) and Copy Teacher Yes; read back:
+     anything different and it is **not sent**;
    - **TEST** mode: you confirm each email here first;
    - MathMaster says "start" (refused: Send is never pressed), Send is pressed
-     **once** (`pressSendOnce`), and TEAMS's confirmation is read.
-3. **Sent**: MathMaster writes one Parent Contacts record per student.
-   **Not confirmed** after Send: the email is **unknown**, the run stops, and
-   it waits for you in Parent Contact (*It was sent* / *Send again*). It is
-   never sent again by itself.
+     **once** (`pressSendOnce`), and the email tab is closed.
+3. TEAMS's answer after Send is not mapped, so the email is **unknown** and the
+   run stops. In Parent Contact, *It was sent* writes one Parent Contacts
+   record per student; *Send again* queues it again. It is never sent again by
+   itself. (Once the answer is mapped, a confirmed email becomes **sent** with
+   its records at once.)
 
 It uses the same TEAMS lock as a sync and an attendance read, so they never
 overlap. The log shows email ids, TEAMS sections and counts only.

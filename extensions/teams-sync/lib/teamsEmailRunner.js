@@ -40,7 +40,11 @@ const reasonOf = (error) => String(error?.message || error || 'Unknown error').s
 const shortId = (id) => String(id || '').slice(0, 8);
 /** A district ID however many leading zeros TEAMS or MathMaster wrote it with. */
 const sisKey = (value) => String(value ?? '').trim().replace(/^0+(?=\d)/, '');
-const sameText = (left, right) => String(left ?? '').replace(/\r\n?/g, '\n').trim() === String(right ?? '').replace(/\r\n?/g, '\n').trim();
+// Text as a family reads it: TEAMS's editor keeps words, line breaks and
+// paragraphs, and may fold runs of spaces and blank lines.
+const asRead = (value) => String(value ?? '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n')
+  .map((line) => line.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+const sameText = (left, right) => asRead(left) === asRead(right);
 
 /**
  * Does the Email Parents screen hold exactly what MathMaster approved?
@@ -174,6 +178,8 @@ export const runTeamsEmails = async ({
 
       await pressSendOnce(teams, state);
       const confirmation = await teams.readConfirmation();
+      // Closing the screen after Send sends nothing more.
+      await leaveQuietly();
       if (!confirmation?.seen) {
         await mathmaster.report({ ...ids, outcome: 'unknown', reason: confirmation?.reason || 'TEAMS showed no confirmation after Send.' });
         counts.unknown += 1;
@@ -196,11 +202,17 @@ export const runTeamsEmails = async ({
       const reason = reasonOf(error);
       try {
         if (state.pressed) {
+          await leaveQuietly();
           await mathmaster.report({ ...ids, outcome: 'unknown', reason });
           counts.unknown += 1;
           log(`${label}: UNKNOWN after Send (${reason}). Check TEAMS, then choose in Parent Contact.`);
         } else if (state.started) {
           await fail(`Not sent: ${reason}`);
+        } else if (error?.failJob) {
+          // TEAMS certainly refused it before Send (it would not take the
+          // selection or the text): the teacher sees why; the run goes on.
+          await fail(reason);
+          continue;
         } else {
           await giveBack(reason);
         }

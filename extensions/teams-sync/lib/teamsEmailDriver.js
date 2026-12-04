@@ -1,0 +1,216 @@
+// TEAMS's Email Parents screens behind the email adapter's interface
+// (teamsEmailAdapter.js), for the email runner (teamsEmailRunner.js).
+// Built from the read-only map of 2026-12-04
+// (docs/plans/2026-12-04-teams-email-parents-map.md); nothing has been sent
+// through it yet.
+//
+// The flow it drives:
+//   1. the teacher's TEAMS tab opens the section's gradebook (teamsPage
+//      `openSection`, as a sync does) and gives the Email Parents address its
+//      button would open; TEAMS's own window.open needs a real click, so the
+//      extension opens that address in a tab of its own;
+//   2. Select Parents: "No selection" (TEAMS reloads), then a click on exactly
+//      the rows of the approved students that TEAMS lists as scheduled and
+//      with an email: every parent or guardian row of each such student;
+//   3. read the selection back, press Continue;
+//   4. Submit Email: the "Parents:" names must be exactly the selected rows'
+//      parents (count and names); fill the subject, the body (TEAMS's editor
+//      takes HTML: paragraphs and line breaks), the report ("Individual
+//      Progress Report (Secondary)" attaches each student's own report; "No
+//      Report" for a class-wide message) and "Copy Teacher on All Emails?";
+//   5. Send, once, by the runner's pressSendOnce;
+//   6. what TEAMS shows after Send is NOT mapped, so the answer is always
+//      "not seen": the runner reports `unknown`, and the teacher checks TEAMS
+//      (and their own copy) and chooses It was sent in Parent Contact.
+//      No Parent Contacts record is written until then.
+//   leave() closes the extension's Email Parents tab: nothing is sent.
+//
+// A student is listed (can be sent to) when TEAMS has at least one row for
+// their district ID in "Scheduled Students With Ownership" with an email.
+// Rows of dropped students and rows with no email are never selected.
+
+export const EMAIL_PAGE_TIMEOUT_MS = 45000;
+export const AFTER_SEND_WAIT_MS = 60000;
+const SIS = (value) => String(value ?? '').trim().replace(/^0+(?=\d)/, '');
+// TEAMS certainly did not take it, before Send: the job fails with this reason.
+const refused = (message) => Object.assign(new Error(message), { failJob: true });
+const nameKey = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+export const createTeamsEmailDriver = ({
+  gradebook, // run(action, args) of teamsPage.js in the teacher's TEAMS tab
+  gradebookEmail, // run(action, args) of teamsEmailPage.js in that same tab
+  openTab, // async (url) -> tabId of a new tab the extension controls
+  runInTab, // (tabId) -> run(action, args) of teamsEmailPage.js there
+  closeTab, // async (tabId)
+  copyTeacher = 'Y',
+  wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
+  timeoutMs = EMAIL_PAGE_TIMEOUT_MS,
+  afterSendMs = AFTER_SEND_WAIT_MS,
+} = {}) => {
+  let tabId = null;
+  let page = null;
+  let chosen = null; // the selection read back before Continue: { students, parents }
+  let composed = null; // the last read of Submit Email
+
+  const until = async (run, action, args = {}, limitMs = timeoutMs) => {
+    const started = Date.now();
+    for (;;) {
+      let result;
+      try {
+        result = await run(action, args);
+      } catch (error) {
+        if (!error?.navigating) throw error;
+        result = { waiting: true };
+      }
+      if (!result?.waiting) return result;
+      if (Date.now() - started > limitMs) throw new Error(`TEAMS did not finish loading (${action}). Check the TEAMS tab.`);
+      await wait(400);
+    }
+  };
+  const untilPage = async (want, limitMs = timeoutMs) => {
+    const started = Date.now();
+    for (;;) {
+      const here = await until(page, 'where', {}, limitMs);
+      if (here.page === want) return here;
+      if (here.page === 'signin') throw Object.assign(new Error('TEAMS is signed out. Sign in to TEAMS and try again.'), { stopRun: true });
+      if (Date.now() - started > limitMs) throw new Error(`TEAMS did not show ${want === 'emailSelect' ? 'Select Parents' : 'Submit Email'}.`);
+      await wait(400);
+    }
+  };
+
+  const studentsOf = (rows) => {
+    const bySis = new Map();
+    rows.forEach((row) => {
+      const key = SIS(row.sis);
+      if (!key) return;
+      if (!bySis.has(key)) bySis.set(key, { sis: row.sis, rows: [], eligible: [] });
+      const entry = bySis.get(key);
+      entry.rows.push(row);
+      if (row.scheduled && row.hasEmail) entry.eligible.push(row);
+    });
+    // Listed: has a row TEAMS can email. Selected: any of its rows is.
+    return [...bySis.values()]
+      .filter((entry) => entry.eligible.length || entry.rows.some((row) => row.selected))
+      .map((entry) => ({ sis: entry.sis, selected: entry.rows.some((row) => row.selected), listed: entry.eligible.length > 0 }));
+  };
+
+  const readSelect = async () => until(page, 'readSelect');
+
+  const api = {
+    mapped: true,
+
+    where: async () => {
+      const here = await until(gradebook, 'where');
+      return { page: here.page === 'signin' ? 'signin' : here.page, sectionRef: here.sectionRef || '' };
+    },
+
+    openEmailParents: async ({ sectionRef }) => {
+      const here = await until(gradebook, 'where');
+      if (here.page === 'signin') throw Object.assign(new Error('TEAMS is signed out. Sign in to TEAMS and try again.'), { stopRun: true });
+      if (here.page === 'other') return { ok: false, reason: 'Open TEAMS on "Enter Classroom Grading" (the section list or a gradebook) and try again.' };
+      await until(gradebook, 'openSection', { sectionRef });
+      const now = await until(gradebook, 'where');
+      if (now.page !== 'gradebook' || now.sectionRef !== sectionRef) return { ok: false, reason: `TEAMS did not open section ${sectionRef}.` };
+      const { url } = await until(gradebookEmail, 'jumpUrl');
+      tabId = await openTab(url);
+      page = runInTab(tabId);
+      chosen = null;
+      composed = null;
+      await untilPage('emailSelect');
+      return { ok: true };
+    },
+
+    readScreen: async () => {
+      if (composed === null) {
+        const { rows } = await readSelect();
+        return { sectionRef: null, students: studentsOf(rows).filter((student) => student.listed || student.selected), subject: '', body: '', attachGrade: false, canSend: false };
+      }
+      const now = await until(page, 'readCompose');
+      composed = now;
+      const parentsMatch = now.parentsListed && now.parents.length === chosen.parents.length
+        && [...now.parents].map(nameKey).sort().join('|') === [...chosen.parents].map(nameKey).sort().join('|');
+      return {
+        sectionRef: null,
+        students: chosen.students,
+        subject: now.subject,
+        body: now.body,
+        attachGrade: now.attachGrade,
+        canSend: now.canSend && parentsMatch && now.copyTeacher === copyTeacher,
+        parentsMatch,
+      };
+    },
+
+    setSelection: async ({ sisIds }) => {
+      const wanted = new Set((sisIds || []).map(SIS));
+      const { changed } = await until(page, 'chooseMode', { value: 'noSelection' });
+      if (changed) await wait(800);
+      await untilPage('emailSelect');
+      const start = await readSelect();
+      if (start.mode !== 'noSelection' || start.rows.some((row) => row.selected)) throw refused('TEAMS kept rows selected after "No selection". Nothing was sent.');
+      const indexes = start.rows.filter((row) => wanted.has(SIS(row.sis)) && row.scheduled && row.hasEmail).map((row) => row.index);
+      if (indexes.length) await until(page, 'toggleRows', { indexes });
+      const after = await readSelect();
+      const selectedRows = after.rows.filter((row) => row.selected);
+      chosen = { students: studentsOf(after.rows).filter((student) => student.listed || student.selected), parents: selectedRows.map((row) => row.parent) };
+      if (selectedRows.length !== indexes.length || selectedRows.some((row) => !indexes.includes(row.index))) {
+        throw refused('TEAMS did not select exactly the chosen parents. Nothing was sent.');
+      }
+    },
+
+    setMessage: async ({ subject, body }) => {
+      if (!chosen) throw refused('No selection was made. Nothing was sent.');
+      await until(page, 'continue');
+      await untilPage('emailCompose');
+      composed = await until(page, 'readCompose');
+      await until(page, 'fillCompose', { subject, body, copyTeacher });
+    },
+
+    setAttachGrade: async ({ on }) => {
+      await until(page, 'fillCompose', { attachGrade: Boolean(on) });
+      // The editor takes its text a moment after setData: wait until it shows it.
+      const started = Date.now();
+      for (;;) {
+        const now = await until(page, 'readCompose');
+        composed = now;
+        if (now.attachGrade === Boolean(on) && now.body) return;
+        if (Date.now() - started > timeoutMs) return;
+        await wait(400);
+      }
+    },
+
+    pressSend: async () => {
+      await until(page, 'pressSend');
+    },
+
+    // TEAMS's answer after Send is not mapped: never "seen". The compose page
+    // going away only says Send was taken, not that every family got it.
+    readConfirmation: async () => {
+      const started = Date.now();
+      let left = false;
+      while (Date.now() - started < afterSendMs) {
+        let here = null;
+        try { here = await page('afterSend', {}); } catch (error) { if (!error?.navigating) break; }
+        if (here && !here.waiting && here.page !== 'emailCompose') { left = true; break; }
+        await wait(1000);
+      }
+      return {
+        seen: false,
+        sentTo: null,
+        familyCount: null,
+        reason: left
+          ? 'TEAMS took the Send. What TEAMS shows after Send is not mapped yet, so MathMaster cannot confirm it. Check TEAMS and your copy of the email, then choose It was sent.'
+          : 'TEAMS still showed the email after Send. Check TEAMS, then choose It was sent or Send again.',
+      };
+    },
+
+    leave: async () => {
+      const open = tabId;
+      tabId = null;
+      page = null;
+      chosen = null;
+      composed = null;
+      if (open !== null) await closeTab(open);
+    },
+  };
+  return Object.freeze(api);
+};

@@ -1,0 +1,113 @@
+// TEAMS's Email Parents driver (extensions/teams-sync/lib/teamsEmailDriver.js),
+// built from the read-only map (docs/plans/2026-12-04-teams-email-parents-map.md),
+// run by the real email runner against the server's own queue and a fake of
+// TEAMS's two steps (helpers/fakeTeamsEmailSteps.mjs). Nothing reaches TEAMS.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createTeamsEmailDriver } from '../../extensions/teams-sync/lib/teamsEmailDriver.js';
+import { runTeamsEmails } from '../../extensions/teams-sync/lib/teamsEmailRunner.js';
+import { createTeamsNoticeBridge } from '../../src/platform/teacher/teamsNoticeBridge.js';
+import { createFakeTeamsEmail, DROPPED } from './helpers/fakeTeamsEmailSteps.mjs';
+import { at, contactsIn, jobsIn, outbox, queue, SECTION, serverTimestamp, TEACHER, world } from './helpers/teamsNoticeWorld.mjs';
+
+const mathmasterFor = (db, nowMs) => createTeamsNoticeBridge({ api: { teamsNoticeOutbox: async (payload) => {
+  const base = { db, teacherEmail: TEACHER, nowMs };
+  if (payload.action === 'status') return outbox.teamsNoticeStatus(base);
+  if (payload.action === 'claim') return outbox.claimNextTeamsNotice({ ...base, runnerId: payload.runnerId });
+  if (payload.action === 'start') return outbox.startTeamsNotice({ ...base, jobId: payload.jobId, attemptId: payload.attemptId });
+  if (payload.action === 'release') return outbox.releaseTeamsNotice({ ...base, jobId: payload.jobId, attemptId: payload.attemptId, reason: payload.reason });
+  return outbox.reportTeamsNotice({ ...base, ...payload, serverTimestamp });
+} } });
+const driverFor = (fake, extra = {}) => createTeamsEmailDriver({ ...fake, wait: async () => {}, timeoutMs: 50, afterSendMs: 5, ...extra });
+const ROWS = [
+  { sis: '1500101', parent: 'Lovelace, Ann', failing: true },
+  { sis: '1500101', parent: 'Lovelace, Bob', failing: true },
+  { sis: '1500102', parent: 'Ortiz, Cy' },
+  { sis: '1500103', parent: 'Reyes, Di', failing: true },
+  { sis: '1500103', parent: 'Reyes, Ed', email: false, failing: true },
+  { sis: '1500999', parent: 'Gone, Fay', group: DROPPED, failing: true },
+  { sis: '1500998', parent: 'Other, Gus', failing: true },
+];
+const sendOne = async ({ rows = ROWS, studentIds = ['u-ada', 'u-cal'], fakeOptions = {}, confirmTest = async () => true } = {}) => {
+  const db = world({ mode: 'live', sections: [SECTION] });
+  await queue(db, { studentIds, familyCount: studentIds.length });
+  const fake = createFakeTeamsEmail({ section: SECTION, rows, ...fakeOptions });
+  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest });
+  return { db, fake, result };
+};
+
+test('Select Parents: exactly every emailable parent row of the approved students; TEAMS\'s own failing preselection is cleared', async () => {
+  const { fake, result } = await sendOne();
+  assert.equal(fake.state.sent.length, 1, 'Send pressed once');
+  const [email] = fake.state.sent;
+  assert.deepEqual(email.to, ['1500101', '1500101', '1500103'], 'both of Ada\'s parents; Cal\'s parent with an email; not 1500998 that TEAMS preselected');
+  assert.deepEqual(email.parents.sort(), ['Lovelace, Ann', 'Lovelace, Bob', 'Reyes, Di']);
+  assert.equal(email.report, 'Individual Progress Report (Secondary)', 'each student\'s own report attached');
+  assert.equal(email.subject, 'Algebra I: your child\'s grade is below 70');
+  assert.equal(email.copyTeacher, 'Y', 'the teacher gets a copy of each email (owner to confirm)');
+  assert.deepEqual(fake.state.closed.length, 1, 'the extension\'s Email Parents tab is closed');
+  // What TEAMS shows after Send is not mapped: the email is unknown, never "sent" by itself.
+  assert.equal(result.counts.unknown, 1);
+});
+
+test('after Send, nothing is recorded until the teacher says It was sent; then one record per student', async () => {
+  const { db } = await sendOne();
+  const [job] = jobsIn(db);
+  assert.equal(job.state, 'unknown');
+  assert.match(job.reason, /TEAMS took the Send\. What TEAMS shows after Send is not mapped yet/);
+  assert.equal(contactsIn(db).length, 0);
+  await outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.id, action: 'markSent', nowMs: at('09:30'), serverTimestamp });
+  assert.deepEqual(contactsIn(db).map((c) => c.studentId).sort(), ['u-ada', 'u-cal']);
+});
+
+test('an approved student TEAMS lists only as dropped, or only without email, fails before anything is typed', async () => {
+  const rows = ROWS.map((row) => (row.sis === '1500103' ? { ...row, email: false } : row));
+  const { fake, db, result } = await sendOne({ rows });
+  assert.equal(fake.state.sent.length, 0);
+  assert.equal(result.counts.failed, 1);
+  assert.match(jobsIn(db)[0].reason, /Not in TEAMS's list: 1500103/);
+  assert.equal(fake.state.closed.length, 1);
+});
+
+test('a row TEAMS will not select: refused before Continue, nothing sent', async () => {
+  const { fake, db } = await sendOne({ fakeOptions: { ignoreToggles: ['1500103'] } });
+  assert.equal(fake.state.sent.length, 0);
+  assert.match(jobsIn(db)[0].reason, /did not select exactly the chosen parents/);
+});
+
+test('Submit Email lists different parents than were selected: not sent', async () => {
+  const { fake, db } = await sendOne({ fakeOptions: { dropParentName: true } });
+  assert.equal(fake.state.sent.length, 0);
+  assert.equal(jobsIn(db)[0].state, 'failed');
+  assert.match(jobsIn(db)[0].reason, /Send is not available/);
+});
+
+test('test mode: the teacher says no, the tab closes, nothing is sent and the email stays queued', async () => {
+  const db = world({ sections: [SECTION] });
+  await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
+  const fake = createFakeTeamsEmail({ section: SECTION, rows: ROWS });
+  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest: async () => false });
+  assert.equal(fake.state.sent.length, 0);
+  assert.equal(result.counts.released, 1);
+  assert.equal(fake.state.closed.length, 1);
+  assert.equal(jobsIn(db)[0].state, 'queued');
+});
+
+test('a class-wide message goes with No Report', async () => {
+  const db = world({ mode: 'live', sections: [SECTION] });
+  await queue(db, { kind: 'classWide', studentIds: ['u-ben'], familyCount: 1, subject: 'Test Friday', body: 'The unit test is Friday.\n\nThank you,\nMr. Hawkins' });
+  const fake = createFakeTeamsEmail({ section: SECTION, rows: ROWS });
+  await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest: async () => true });
+  assert.equal(fake.state.sent[0].report, 'No Report');
+  assert.deepEqual(fake.state.sent[0].to, ['1500102']);
+});
+
+test('signed out: the run stops before claiming', async () => {
+  const db = world({ mode: 'live', sections: [SECTION] });
+  await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
+  const fake = createFakeTeamsEmail({ section: SECTION, rows: ROWS, signedIn: false });
+  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest: async () => true });
+  assert.match(result.reason, /signed out/);
+  assert.equal(jobsIn(db)[0].state, 'queued');
+});

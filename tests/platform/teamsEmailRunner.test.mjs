@@ -192,18 +192,23 @@ test('the screen check: exact selection (leading zeros aside), text and attach-g
   const job = { sectionRef: 'S', districtIds: ['1500101'], subject: 'S', body: 'B\nC', attachGrade: true };
   const screen = { sectionRef: 'S', students: [{ sis: '01500101', selected: true }, { sis: '2', selected: false }], subject: 'S', body: 'B\r\nC', attachGrade: true, canSend: true };
   assert.equal(checkEmailScreen(screen, job).ok, true);
+  // TEAMS's editor folds runs of spaces and blank lines; a changed word is still refused.
+  assert.equal(checkEmailScreen({ ...screen, body: 'B \n\n\n' }, { ...job, body: 'B' }).ok, true);
+  assert.equal(checkEmailScreen({ ...screen, body: 'two words' }, { ...job, body: 'two  words' }).ok, true);
+  assert.match(checkEmailScreen({ ...screen, body: 'B\nD' }, job).reason, /did not take the message exactly/);
   assert.match(checkEmailScreen({ ...screen, attachGrade: false }, job).reason, /attached grade/);
   assert.match(checkEmailScreen({ ...screen, sectionRef: 'X' }, job).reason, /section X/);
   assert.match(checkEmailScreen({ ...screen, students: [] }, job).reason, /did not select 1/);
   assert.match(checkEmailScreen({ ...screen, canSend: false }, job).reason, /Send is not available/);
 });
 
-test('the panel sends only on Send queued emails, under the TEAMS lock, with the not-mapped stand-in until the map lands', async () => {
+test('the panel sends only on Send queued emails, under the TEAMS lock, through the mapped driver', async () => {
   const { readFileSync } = await import('node:fs');
   const panel = readFileSync('extensions/teams-sync/panel.js', 'utf8');
   const send = panel.slice(panel.indexOf("$('#emails-send').onclick"), panel.indexOf("$('#emails-stop').onclick"));
   assert.ok(send.indexOf('await takeTeams()') > 0 && send.indexOf('await takeTeams()') < send.indexOf('runTeamsEmails('), 'the lock first');
   assert.equal(panel.match(/runTeamsEmails\(/g).length, 1, 'one place runs it');
-  assert.match(panel, /const teamsEmail = async \(\) => createUnmappedTeamsEmailAdapter\(\);/);
+  assert.match(panel, /return createTeamsEmailDriver\(\{/);
+  assert.ok(panel.indexOf("const tabId = await findTab(TEAMS_URLS, 'DeSoto TEAMS');") < panel.indexOf('openTab: openTeamsEmailTab'), 'the teacher\'s TEAMS tab is found before a second is opened');
   assert.equal(JSON.parse(readFileSync('extensions/teams-sync/manifest.json', 'utf8')).version, '0.6.0');
 });

@@ -1,14 +1,15 @@
 // TEAMS'S EMAIL PARENTS SCREEN: THE ADAPTER THE EMAIL RUNNER USES
 // (teamsEmailRunner.js). Plan: docs/plans/2026-12-04-teams-failure-notices.md.
 //
-// Nobody has mapped TEAMS's Email Parents screen yet. The owner's assistant
-// will, read-only, in docs/plans/2026-12-04-teams-email-parents-map.md. Until
-// then the real driver is NOT built: `createUnmappedTeamsEmailAdapter` stops
-// every run before anything is typed, and the runner gives the job back.
+// The real driver is teamsEmailDriver.js, built from the read-only map of
+// 2026-12-04 (docs/plans/2026-12-04-teams-email-parents-map.md).
+// `createUnmappedTeamsEmailAdapter` is the stand-in that stops a run before
+// anything is claimed or typed (kept for a TEAMS that changes under us).
 //
 // THE INTERFACE (every method async; a method throws an error with
 // `stopRun: true` for anything that ends the run, such as signed out or a
-// page it does not recognize; it never guesses):
+// page it does not recognize, and one with `failJob: true` when TEAMS
+// certainly refused this email before Send; it never guesses):
 //
 //   where()                       -> { page: 'signin' | 'emailParents' | 'gradebook' | 'other', sectionRef }
 //   openEmailParents({ sectionRef }) -> { ok, reason }

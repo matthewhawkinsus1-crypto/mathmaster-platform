@@ -4,8 +4,10 @@
 
 import { afterRun, dayState, linksOf } from './lib/attendanceAuto.js';
 import { createAttendanceAdapter, readAttendance } from './lib/attendanceReader.js';
-import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, callMathMasterNotices, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
-import { createUnmappedTeamsEmailAdapter } from './lib/teamsEmailAdapter.js';
+import {
+  MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, callMathMasterNotices, closeTeamsEmailTab, findTab, openTeamsEmailTab, runInTeams, runInTeamsAttendance, runInTeamsEmail,
+} from './lib/chromeTabs.js';
+import { createTeamsEmailDriver } from './lib/teamsEmailDriver.js';
 import { runTeamsEmails } from './lib/teamsEmailRunner.js';
 import { createTeamsAdapter } from './lib/teamsAdapter.js';
 import { runTeamsSync } from './lib/runner.js';
@@ -320,8 +322,9 @@ loadClasses();
  * EMAILS TO FAMILIES THROUGH TEAMS (lib/teamsEmailRunner.js). The teacher
  * queues them in MathMaster's Parent Contact → Failure notices; this sends
  * them, while the teacher watches, only when they press Send queued emails.
- * Until TEAMS's Email Parents screen is mapped, the adapter is the stand-in
- * that refuses before anything is typed (lib/teamsEmailAdapter.js).
+ * TEAMS's answer after Send is not mapped yet, so every email ends as
+ * "unknown": the teacher checks TEAMS and chooses It was sent in Parent
+ * Contact (lib/teamsEmailDriver.js).
  */
 const notices = async () => {
   const call = callMathMasterNotices(await findTab(MATHMASTER_URLS, 'MathMaster'));
@@ -333,7 +336,18 @@ const notices = async () => {
     release: (input) => call('release', input),
   };
 };
-const teamsEmail = async () => createUnmappedTeamsEmailAdapter();
+// TEAMS's Email Parents, as mapped read-only on 2026-12-04 (lib/teamsEmailDriver.js).
+// The teacher's TEAMS tab is found before the email tab is opened beside it.
+const teamsEmail = async () => {
+  const tabId = await findTab(TEAMS_URLS, 'DeSoto TEAMS');
+  return createTeamsEmailDriver({
+    gradebook: runInTeams(tabId),
+    gradebookEmail: runInTeamsEmail(tabId),
+    openTab: openTeamsEmailTab,
+    runInTab: runInTeamsEmail,
+    closeTab: closeTeamsEmailTab,
+  });
+};
 let emailStop = false;
 let emailConfirm = null;
 
