@@ -16,6 +16,7 @@ import MyExtensions from './MyExtensions.jsx';
 import MyTeamsGrade from './MyTeamsGrade.jsx';
 import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
+import { buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
 
 /*
  * THE STUDENT GRADE CENTER.
@@ -444,6 +445,9 @@ function TeamsGrades({ teams, hidden, onAction }) {
   const classes = teams?.grades?.classes || [];
   const shown = classes.find((entry) => entry.classId === classId) || classes[0] || null;
   const gradebook = useMemo(() => buildTeamsGradebook(shown, { now: new Date() }), [shown]);
+  // The steps, the best the student can still reach and the goals: the
+  // server's, read for drawing (teamsNextStepsModel.js).
+  const nextSteps = useMemo(() => buildTeamsNextSteps(shown, { now: new Date() }), [shown]);
   if (teams?.status === 'error') {
     return (
       <p data-teams-grade-error role="status" style={{ margin: '0 0 18px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', textAlign: 'left', fontSize: 'calc(14 * var(--mm-px))', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -470,6 +474,8 @@ function TeamsGrades({ teams, hidden, onAction }) {
       onWhatIf={teams?.whatIf || null}
       onRequestSend={teams?.requestSend && gradebook ? (item) => teams.requestSend({ classId: gradebook.classId, key: item.key }) : null}
       onReload={teams?.reload || null}
+      nextSteps={nextSteps}
+      classGrades={shown}
       headingLevel={2}
     />
   );

@@ -498,7 +498,9 @@ test('asking the server is behind one switch, and every call obeys it', () => {
   assert.match(service, /export const requestMyTeamsSend = async \(\{ classId, key \}\) => \{\s*if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*const response = await httpsCallable\(functions, 'requestMyTeamsSend'\)\(\{ classId, key \}\);\s*return response\?\.data \|\| null;\s*\};/);
   assert.equal([...service.matchAll(/MY_TEAMS_GRADES_WIRED\) return null;/g)].length, 2);
   assert.match(service, /export const loadMyTeamsGrades = \(\) => call\(\{\}\);/);
-  assert.match(service, /export const loadMyTeamsWhatIf = \(\{ classId, scores \}\) => call\(\{ whatIf: \{ classId, scores \} \}\);/);
+  // (A what-if also carries a score for a piece of work and the sandbox,
+  // tests/platform/teamsNextStepsModel.test.mjs: still the one callable.)
+  assert.match(service, /export const loadMyTeamsWhatIf = \(\{ classId, scores, moves, sandbox \}\) => call\(\{\s*whatIf: \{\s*classId,\s*scores: scores \|\| \{\},/);
   // The hook loads the service on demand, and is the screens' one way to it.
   const hook = executableSource(read('src/platform/student/useMyTeamsGrades.js'));
   assert.match(hook, /const defaultService = \(\) => import\('\.\.\/\.\.\/services\/myTeamsGradesService\.js'\);/);

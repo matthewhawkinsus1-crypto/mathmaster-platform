@@ -1,5 +1,6 @@
-import React, { useId, useState } from 'react';
+import React, { Suspense, lazy, useId, useState } from 'react';
 import HiddenGradeMask from './HiddenGradeMask.jsx';
+import TeamsNextSteps from './TeamsNextSteps.jsx';
 import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
 import {
   TEAMS_FILTER,
@@ -162,6 +163,43 @@ function TeamsGradeItem({ item, hidden = false, headingLevel = 4, onAction = nul
   );
 }
 
+// The what-if by piece of work and "Try any score": loaded when it is opened.
+const TeamsWhatIfTool = lazy(() => import('./TeamsWhatIfTool.jsx'));
+
+/*
+ * THE DOOR TO THE WHAT-IF TOOL (TeamsWhatIfTool.jsx), where the server sends
+ * the next steps: the same heading button as the what-if below, and the tool
+ * itself only once it is opened.
+ */
+function TeamsWhatIfDoor({ classGrades, onWhatIf, headingLevel = 3 }) {
+  const Heading = `h${headingLevel}`;
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <section data-teams-what-if aria-labelledby={`${id}-heading`} style={{ ...card, marginTop: 14 }}>
+      <Heading id={`${id}-heading`} style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-body`}
+          onClick={() => setOpen((current) => !current)}
+          style={{ ...button(false), width: '100%', textAlign: 'left', display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}
+        >
+          <span>What if I earn…</span>
+          <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        </button>
+      </Heading>
+      <div id={`${id}-body`}>
+        {open && (
+          <Suspense fallback={<p role="status" style={{ ...small, marginTop: 12 }}>Opening…</p>}>
+            <TeamsWhatIfTool classGrades={classGrades} sandboxWarning={classGrades.next.sandboxWarning} onWhatIf={onWhatIf} />
+          </Suspense>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /*
  * THE WHAT-IF. The student types scores they could still earn; the server
  * answers the average those would give. Each box is held to the range the
@@ -288,6 +326,12 @@ export default function MyTeamsGrade({
   onWhatIf = null,
   // Asks the server for the latest read of TEAMS.
   onReload = null,
+  // buildTeamsNextSteps(...) for the class on screen: the best the student
+  // can still reach and the work that gets there. null draws none.
+  nextSteps = null,
+  // The class as the server sent it, for the what-if tool. With the server's
+  // sandbox warning in it the tool replaces the grade-by-grade what-if.
+  classGrades = null,
   headingLevel = 2,
 }) {
   const id = useId();
@@ -338,6 +382,8 @@ export default function MyTeamsGrade({
           )}
         </div>
       </div>
+
+      <TeamsNextSteps steps={nextSteps} hidden={hidden} onAction={onAction} headingLevel={Math.min(6, headingLevel + 1)} />
 
       {gradebook.raiseRule.length > 0 && (
         <div data-teams-raise-rule style={{ ...card, marginTop: 12, background: 'var(--mm-success-subtle)', border: '1px solid var(--mm-success-border)' }}>
@@ -399,7 +445,13 @@ export default function MyTeamsGrade({
         </div>
       ))}
 
-      <TeamsWhatIf gradebook={gradebook} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />
+      {/* A server that sends the sandbox warning answers a what-if by piece
+          of work: the tool. An older answer keeps the grade-by-grade one. */}
+      {typeof classGrades?.next?.sandboxWarning === 'string' && classGrades.next.sandboxWarning
+        // (Only where the server gives an estimate at all: it withholds every
+        // range, the sandbox's too, when it withholds the projected average.)
+        ? gradebook.projected && onWhatIf && <TeamsWhatIfDoor classGrades={classGrades} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />
+        : <TeamsWhatIf gradebook={gradebook} onWhatIf={onWhatIf} headingLevel={Math.min(6, headingLevel + 1)} />}
     </section>
   );
 }

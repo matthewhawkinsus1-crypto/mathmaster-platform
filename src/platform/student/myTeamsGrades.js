@@ -133,6 +133,8 @@ const itemOf = (raw) => {
     reopened: reopenedOf(raw.reopened),
     sendRequest: sendRequestOf(raw.sendRequest),
     whatIf: whatIfOf(raw.whatIf),
+    // "Try any score": the range the sandbox takes for this grade, or null.
+    sandbox: whatIfOf(raw.sandbox),
     // Never negative, never NaN: an item with no impact costs nothing.
     impact: Math.max(0, finite(raw.impact) ?? 0),
   };
@@ -156,7 +158,15 @@ const classOf = (raw) => {
       disclaimer: clean(projected.disclaimer) || null,
     },
     // Present only on the answer to a what-if (services/myTeamsGradesService.js).
-    whatIf: whatIf ? { average: finite(whatIf.average), disclaimer: clean(whatIf.disclaimer) || null } : null,
+    whatIf: whatIf ? {
+      average: finite(whatIf.average),
+      disclaimer: clean(whatIf.disclaimer) || null,
+      // "Try any score" answers pretend, with the realistic average beside it.
+      ...(whatIf.sandbox === true ? { sandbox: true, realistic: finite(whatIf.realistic) } : null),
+    } : null,
+    // The next steps, as the server sent them. They are read where they are
+    // drawn (teamsNextStepsModel.js), which loads with Grades, not with Home.
+    next: { possible: raw.possible, moves: raw.moves, paths: raw.paths, goals: raw.goals, sandboxWarning: raw.sandboxWarning },
     items: list(raw.items).map(itemOf).filter(Boolean),
   };
 };

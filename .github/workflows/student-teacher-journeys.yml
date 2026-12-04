@@ -177,6 +177,12 @@ name: Student and Teacher Journeys
 #                          it, "Reopened: earn up to 50 until …" beside the
 #                          make-up for 50 to 69, a what-if answered by the
 #                          server, "Lock it in"; Chromebook and phone)
+#   my TEAMS next steps    tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
+#                          (same job: the best the student can still reach, the
+#                          steps in the order they choose, one make-up that
+#                          raises two grades as one what-if box, and "Try any
+#                          score" behind the server's warning; answered by the
+#                          server's own rules; Chromebook and phone)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
 #                          (its own job: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
@@ -938,6 +944,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
+      - name: My TEAMS grade — next steps, the what-if by piece of work and "Try any score"
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

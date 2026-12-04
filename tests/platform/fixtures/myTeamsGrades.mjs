@@ -87,6 +87,9 @@ const item = (fields) => ({
   makeup: null,
   reopened: null,
   whatIf: null,
+  // "Try any score" (owner 2026-12-04): the range the sandbox takes. This
+  // hand-written class has none; myTeamsSteps.mjs is the class that does.
+  sandbox: null,
   impact: 0,
   sendRequest: { ...NO_SEND },
   ...fields,

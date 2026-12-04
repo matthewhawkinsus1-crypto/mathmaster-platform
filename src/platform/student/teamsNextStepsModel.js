@@ -1,0 +1,299 @@
+/*
+ * "YOUR NEXT STEPS", AS A STUDENT READS THEM.
+ *
+ * "My TEAMS grade" said what was lowering a grade and gave every low grade a
+ * button. It did not say which work to do first, how far the grade could
+ * still go, or what a make-up that raises two grades would really do. And a
+ * what-if could only be typed grade by grade.
+ *
+ * The server now answers all of that with the grades (getMyTeamsGrades,
+ * functions/shared/myTeamsMoves.mjs): the steps (each a piece of WORK, with
+ * every grade it raises), three orders of them, the best average still
+ * reachable, the steps to the next grade up, and the sandbox's warning. This
+ * turns that part of one class's answer into what the screen draws.
+ *
+ * IT COMPUTES NO GRADE AND DECIDES NOTHING. Every number is the server's: a
+ * step's gain, its cap, the best average, a goal's steps, each range. The
+ * order of the steps is the server's list for the path the student chose.
+ * The only arithmetic here rounds a gain for reading and turns a grade's
+ * range into the 0-to-100 score a piece of work is typed in.
+ *
+ * It loads with the Grades screen, never with Home.
+ *
+ * Pure: no React, no Firestore, no clock of its own.
+ */
+
+import { TEAMS_MAKEUP_KIND } from './myTeamsGrades.js';
+import { impactWords, whatIfNumber } from './teamsGradebookModel.js';
+import { formatWhenDateKey } from './studentWhen.js';
+import { RECOVERY_NAME } from './studentWords.js';
+
+const list = (value) => (Array.isArray(value) ? value : []);
+const clean = (value) => String(value ?? '').trim();
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const finite = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+/** The orders a student can choose between. The first is where the list opens. */
+export const TEAMS_PATH = Object.freeze({ IMPACT: 'impact', FAST: 'fast', SOON: 'soon' });
+export const TEAMS_PATH_WORDS = Object.freeze({
+  [TEAMS_PATH.IMPACT]: 'Biggest boost',
+  [TEAMS_PATH.FAST]: 'Quickest',
+  [TEAMS_PATH.SOON]: 'Closing soon',
+});
+/** What each order means, said under the choice. */
+export const TEAMS_PATH_EXPLAINED = Object.freeze({
+  [TEAMS_PATH.IMPACT]: 'The work that can raise your grade the most is first.',
+  [TEAMS_PATH.FAST]: 'The shortest work is first.',
+  [TEAMS_PATH.SOON]: 'The work that closes soonest is first.',
+});
+
+/** How many steps are shown before "Show more". */
+export const TEAMS_STEPS_SHOWN = 3;
+
+const EFFORT_WORDS = Object.freeze({ 1: 'Quick', 2: 'Medium', 3: 'Long' });
+const STEP_KINDS = new Set(['assignment', TEAMS_MAKEUP_KIND.RECOVERY, TEAMS_MAKEUP_KIND.RETEST]);
+const OPEN_WORDS = Object.freeze({ assignment: 'Open this work', [TEAMS_MAKEUP_KIND.RECOVERY]: 'Go to Recovery', [TEAMS_MAKEUP_KIND.RETEST]: 'Go to the retest' });
+
+const raiseOf = (raw) => {
+  const key = clean(raw?.key);
+  const from = finite(raw?.from);
+  const to = finite(raw?.to);
+  const max = finite(raw?.max);
+  if (!key || from === null || to === null || max === null || max <= 0 || to < from) return null;
+  return { key, name: clean(raw.name) || 'Assignment', from, to, max };
+};
+
+const moveOf = (raw) => {
+  const key = clean(raw?.key);
+  const kind = clean(raw?.kind);
+  const assignmentId = clean(raw?.open?.assignmentId);
+  const raises = list(raw?.raises).map(raiseOf).filter(Boolean);
+  if (!isObject(raw) || !key || !STEP_KINDS.has(kind) || !assignmentId || !raises.length) return null;
+  const section = clean(raw.open.section) || null;
+  return {
+    key,
+    kind,
+    label: (kind === TEAMS_MAKEUP_KIND.RECOVERY && RECOVERY_NAME[section]) || clean(raw.label) || 'Assignment',
+    open: { assignmentId, section, kind },
+    raises,
+    cap: finite(raw.cap),
+    gain: Math.max(0, finite(raw.gain) ?? 0),
+    closes: clean(raw.closes) || null,
+    effort: EFFORT_WORDS[raw.effort] ? raw.effort : 3,
+    unlocks: list(raw.unlocks).map(clean).filter(Boolean),
+    unlockGain: Math.max(0, finite(raw.unlockGain) ?? 0),
+  };
+};
+
+/** The server's next steps for one class, with anything malformed dropped. */
+export const readTeamsNextSteps = (next) => {
+  const moves = list(next?.moves).map(moveOf).filter(Boolean);
+  const known = new Set(moves.map((move) => move.key));
+  const inOrder = (keys) => list(keys).map(clean).filter((key) => known.has(key));
+  const paths = Object.fromEntries(Object.values(TEAMS_PATH).map((path) => {
+    const ordered = inOrder(next?.paths?.[path]);
+    // A step the server left out of a path still has its place at the end.
+    return [path, [...ordered, ...moves.map((move) => move.key).filter((key) => !ordered.includes(key))]];
+  }));
+  const possible = isObject(next?.possible) && next.possible.shown === true && finite(next.possible.best) !== null
+    ? { best: next.possible.best, askTeacher: Math.max(0, Math.floor(finite(next.possible.askTeacher) ?? 0)) }
+    : null;
+  const goals = list(next?.goals).map((goal) => {
+    const target = finite(goal?.target);
+    if (target === null) return null;
+    const steps = inOrder(goal.steps);
+    return { target, reachable: goal.reachable === true && steps.length > 0, steps, reaches: finite(goal.reaches) };
+  }).filter(Boolean);
+  return {
+    moves,
+    paths,
+    possible,
+    goals,
+    // As given: never rewritten here.
+    sandboxWarning: typeof next?.sandboxWarning === 'string' && clean(next.sandboxWarning) ? next.sandboxWarning : null,
+  };
+};
+
+const points = (value) => whatIfNumber(value);
+const namesOf = (names) => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+// One step, in words. Nothing here is worked out but the rounding of a gain.
+const stepView = (move, byKey, { now }) => {
+  const gain = impactWords(move.gain);
+  const opened = move.unlocks.map((key) => byKey.get(key)?.label).filter(Boolean);
+  const others = move.raises.filter((raise) => raise.name !== move.label);
+  const notes = [];
+  // A make-up that raises grades other than its own: which, and how far.
+  if (move.kind === 'assignment' && others.length) {
+    notes.push(`Raises ${others.length === 1 ? 'your grade on' : `${others.length} grades:`} ${namesOf(others.map((raise) => raise.name))}.`);
+  }
+  if (move.cap !== null) notes.push(`The most it can give is ${points(move.cap)}.`);
+  if (opened.length) notes.push(`Doing this can open ${namesOf(opened)}.`);
+  if (move.kind === TEAMS_MAKEUP_KIND.RECOVERY) notes.push('Practice opens a Recovery. If it is locked, it will say what to do.');
+  return {
+    key: move.key,
+    kind: move.kind,
+    label: move.label,
+    gainLabel: gain ? `Could add up to ${gain}` : null,
+    effortLabel: EFFORT_WORDS[move.effort],
+    closesLabel: move.closes ? `Closes ${formatWhenDateKey(move.closes, { now })}` : null,
+    notes,
+    action: { id: 'step', label: OPEN_WORDS[move.kind], target: move.open, primary: true },
+  };
+};
+
+/**
+ * One class's next steps, as the screen draws them; null when the server
+ * sent nothing to draw (no steps and no "best").
+ *
+ * @param {object} classGrades  one entry of normalizeMyTeamsGrades(...).classes
+ */
+export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
+  const read = readTeamsNextSteps(classGrades?.next);
+  if (!read.moves.length && !read.possible) return null;
+  const byKey = new Map(read.moves.map((move) => [move.key, move]));
+  const views = new Map(read.moves.map((move) => [move.key, stepView(move, byKey, { now })]));
+  const average = finite(classGrades?.average);
+  const best = read.possible ? {
+    text: String(read.possible.best),
+    line: average !== null && read.possible.best <= average
+      ? `The most you can reach from here is ${read.possible.best}.`
+      : `You can still reach ${read.possible.best}.`,
+    explained: 'That is with full marks on every step below. A make-up or second try only counts up to its limit.',
+    askTeacher: read.possible.askTeacher
+      ? `${read.possible.askTeacher} missing ${read.possible.askTeacher === 1 ? 'grade is' : 'grades are'} not in this number. Ask your teacher how to make ${read.possible.askTeacher === 1 ? 'it' : 'them'} up.`
+      : null,
+  } : null;
+  return {
+    classId: classGrades.classId,
+    best,
+    paths: Object.values(TEAMS_PATH).map((id) => ({ id, label: TEAMS_PATH_WORDS[id], explained: TEAMS_PATH_EXPLAINED[id] })),
+    defaultPath: TEAMS_PATH.IMPACT,
+    hasSteps: read.moves.length > 0,
+    /** The steps in the server's order for a path. */
+    stepsFor: (path) => (read.paths[path] || read.paths[TEAMS_PATH.IMPACT]).map((key) => views.get(key)),
+    goals: read.goals.map((goal) => (goal.reachable
+      ? {
+        target: goal.target,
+        reachable: true,
+        line: `Get to ${goal.target}: ${goal.steps.length} ${goal.steps.length === 1 ? 'step' : 'steps'}`,
+        steps: goal.steps.map((key) => views.get(key).label),
+        note: 'This is possible, not promised. It needs full marks on each step.',
+      }
+      : {
+        target: goal.target,
+        reachable: false,
+        line: goal.reaches === null
+          ? `${goal.target} is out of reach with the work that is open now.`
+          : `${goal.target} is out of reach with the work that is open now. The most you can reach is ${goal.reaches}.`,
+        steps: [],
+        note: 'Talk to your teacher about other ways to raise your grade.',
+      })),
+  };
+};
+
+/*
+ * THE WHAT-IF, BY PIECE OF WORK.
+ *
+ * A box is a piece of work (a step) or, for a grade no step moves, the grade
+ * itself. A step's box takes the score on that work, 0 to 100; the server
+ * gives it to every grade the work raises and holds each to its own limit,
+ * so 95 on a make-up that stops at 70 is 70 on each grade. The box says so.
+ */
+export const TEAMS_BOX = Object.freeze({ WORK: 'work', GRADE: 'grade' });
+
+const workBox = (move) => {
+  const names = move.raises.map((raise) => raise.name);
+  const limit = move.cap !== null ? ` ${move.raises.length > 1 ? 'Each grade' : 'It'} can go up to ${points(move.cap)}.` : '';
+  return {
+    id: `work:${move.key}`,
+    kind: TEAMS_BOX.WORK,
+    key: move.key,
+    label: move.label,
+    min: 0,
+    max: 100,
+    hint: `Type your score on this work, 0 to 100.${move.raises.length > 1 || names[0] !== move.label ? ` It changes ${namesOf(names)}.` : ''}${limit}`,
+  };
+};
+
+const gradeBox = (item, range) => ({
+  id: `grade:${item.key}`,
+  kind: TEAMS_BOX.GRADE,
+  key: item.key,
+  label: item.name,
+  min: range.min,
+  max: range.max,
+  hint: range.min === range.max ? `This can only be ${points(range.min)}.` : `You can type ${points(range.min)} to ${points(range.max)}.`,
+});
+
+/**
+ * The boxes of the realistic what-if: every step, then every grade with a
+ * range that no step moves (a teacher's own coming assignment).
+ */
+export const realisticBoxes = (classGrades) => {
+  const read = readTeamsNextSteps(classGrades?.next);
+  const moved = new Set(read.moves.flatMap((move) => move.raises.map((raise) => raise.key)));
+  const order = read.paths[TEAMS_PATH.IMPACT].map((key) => read.moves.find((move) => move.key === key));
+  return [
+    ...order.map(workBox),
+    ...list(classGrades?.items).filter((item) => item.whatIf && !moved.has(item.key)).map((item) => gradeBox(item, item.whatIf)),
+  ];
+};
+
+/** The boxes of the sandbox: every grade the server gave a sandbox range. */
+export const sandboxBoxes = (classGrades) => list(classGrades?.items)
+  .filter((item) => item.sandbox)
+  .map((item) => ({ ...gradeBox(item, item.sandbox), now: typeof item.score === 'number' ? `Now: ${points(item.score)}` : null }));
+
+const readBox = (box, text) => {
+  const typed = clean(text);
+  if (!typed) return { empty: true };
+  const value = Number(typed);
+  if (!Number.isFinite(value)) return { error: 'Type a number.' };
+  if (value < box.min || value > box.max) {
+    return { error: box.min === box.max ? `This can only be ${points(box.min)}.` : `Type a number from ${points(box.min)} to ${points(box.max)}.` };
+  }
+  return { value };
+};
+
+/**
+ * What to send: `{ request: { classId, scores, moves, sandbox }, errors, ready }`.
+ * `entries` is { [box id]: typed text }. Ready when at least one score is
+ * typed and none is out of its box's range. A score out of range is not sent.
+ */
+export const buildStepsWhatIfRequest = (classId, boxes, entries = {}, { sandbox = false } = {}) => {
+  const scores = {};
+  const moves = {};
+  const errors = {};
+  list(boxes).forEach((box) => {
+    const read = readBox(box, entries?.[box.id]);
+    if (read.error) errors[box.id] = read.error;
+    else if (!read.empty) (box.kind === TEAMS_BOX.WORK ? moves : scores)[box.key] = read.value;
+  });
+  const typed = Object.keys(scores).length + Object.keys(moves).length;
+  return {
+    request: { classId, scores, moves, ...(sandbox ? { sandbox: true } : null) },
+    errors,
+    ready: typed > 0 && Object.keys(errors).length === 0,
+  };
+};
+
+/** The server's answer for this class, in words; null when it sent none. */
+export const describeStepsWhatIfAnswer = (answer, classId, { sandbox = false } = {}) => {
+  const result = list(answer?.classes).find((entry) => entry.classId === classId)?.whatIf || null;
+  if (!result) return null;
+  // A sandbox question is only ever answered as pretend.
+  if (sandbox !== (result.sandbox === true)) return null;
+  if (result.average === null) return { line: 'There is no estimate for those scores right now.', second: null, disclaimer: result.disclaimer, pretend: sandbox };
+  if (sandbox) {
+    return {
+      line: `Pretend average: ${result.average}.`,
+      second: result.realistic === null || result.realistic === undefined
+        ? 'None of these scores can still be earned.'
+        : `With what you can still earn: ${result.realistic}.`,
+      disclaimer: result.disclaimer,
+      pretend: true,
+    };
+  }
+  return { line: `With those scores, your average would be ${result.average}.`, second: null, disclaimer: result.disclaimer, pretend: false };
+};
