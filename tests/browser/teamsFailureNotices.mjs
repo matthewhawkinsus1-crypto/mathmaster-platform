@@ -72,7 +72,8 @@ for (const viewport of VIEWPORTS) {
     await page.getByLabel('Subject').fill('Algebra I: grade below 70');
 
     await page.getByRole('button', { name: /Send through TEAMS/ }).click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('alertdialog');
+    check(await dialog.getByRole('button', { name: 'Cancel' }).evaluate((node) => node === document.activeElement), `${label}: Cancel has the focus first`);
     check(await dialog.getByText('Send the failure notice for Period 3 to 3 families through TEAMS?').count() === 1, `${label}: the confirm names the class and families`);
     check(await dialog.getByText('1 of them got a failure notice in the last 7 days.').count() === 1, `${label}: the confirm repeats the recent warning`);
     await shot(page, `${label}-3-confirm`);
@@ -81,7 +82,7 @@ for (const viewport of VIEWPORTS) {
     check(queued === 0, `${label}: Cancel queues nothing`);
 
     await page.getByRole('button', { name: /Send through TEAMS/ }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Send' }).click();
     await page.getByText(/Queued for 3 families/).waitFor();
     const sent = await page.evaluate(() => window.__teamsNotices.calls.find(([name]) => name === 'queue')?.[1]);
     check(JSON.stringify(sent?.studentIds) === JSON.stringify(['u-ada', 'u-cal', 'u-fay']), `${label}: queued exactly the ticked students`, JSON.stringify(sent?.studentIds));
@@ -106,7 +107,10 @@ for (const viewport of VIEWPORTS) {
 {
   const { page, context } = await open({ viewport: VIEWPORTS[0], theme: 'light' });
   await page.getByRole('button', { name: /Send through TEAMS/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
+  await page.keyboard.press('Escape');
+  check(await page.getByRole('alertdialog').count() === 0 && await page.evaluate(() => window.__teamsNotices.calls.filter(([name]) => name === 'queue').length) === 0, 'Escape closes the confirm and queues nothing');
+  await page.getByRole('button', { name: /Send through TEAMS/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Send' }).click();
   await page.getByText(/Queued for 4 families/).waitFor();
   await page.evaluate(() => window.__teamsNotices.advance('unknown'));
   const job = page.locator('[data-state="unknown"]');
