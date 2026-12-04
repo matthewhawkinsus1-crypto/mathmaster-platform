@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { createContext, useContext, useId, useState } from 'react';
 import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
 import {
   STUDENT_DESTINATION,
@@ -48,6 +48,17 @@ import { studentPathFor } from '../../app/routes/appUrl.js';
  * through `onNavigate`, the same call it made as a button.
  */
 
+/*
+ * HOW MUCH IS LATE OR MISSING, ON THE WAY TO IT.
+ *
+ * The navigation is on every student screen, so it is where a student sees —
+ * from Grades, from My Math Path — that work is waiting: Assignments carries
+ * the count of what is late or missing (assignmentStanding.js), and says
+ * nothing at 0. App provides the number once, around every screen that draws
+ * this nav; a screen with no provider (the Teacher Path Simulator) shows none.
+ */
+export const StudentNavAttention = createContext(0);
+
 // A click the browser should handle: a new tab or window.
 const opensElsewhere = (event) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 const destinationHref = (destination) => studentPathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[destination] });
@@ -91,6 +102,7 @@ export default function StudentGlobalNav({
   style = null,
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const lateOrMissing = Math.max(0, Math.floor(Number(useContext(StudentNavAttention)) || 0));
   const idBase = useId();
   const groups = phoneNavGroups(current);
   const foldedId = (destination) => `${idBase}-more-${destination}`;
@@ -132,6 +144,8 @@ export default function StudentGlobalNav({
             // would beat the phone's fold behind "More".
             style={{
               fontFamily: 'inherit',
+              // The corner the late-or-missing count sits on (below).
+              position: 'relative',
               textDecoration: 'none', boxSizing: 'border-box',
               minHeight: MIN_TOUCH_TARGET_PX,
               padding: dense ? '9px 12px' : '10px 15px',
@@ -145,6 +159,29 @@ export default function StudentGlobalNav({
             }}
           >
             {STUDENT_DESTINATION_LABEL[destination]}
+            {destination === STUDENT_DESTINATION.ASSIGNMENTS && lateOrMissing > 0 && (
+              // The number is for the eye; the words are the link's name:
+              // "Assignments 2 late or missing" (no comma: the hidden span is
+              // its own box, so a browser puts a space before it, and a
+              // comma would be read after that space). It sits on the link's
+              // corner, so the row is no wider with it: a phone's one row
+              // stays one row (NAV-13).
+              <>
+                <span
+                  aria-hidden="true"
+                  data-nav-attention={lateOrMissing}
+                  style={{
+                    position: 'absolute', top: -8, right: -6, boxSizing: 'border-box',
+                    minWidth: 22, height: 22, padding: '0 6px', borderRadius: 999, textAlign: 'center',
+                    background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', border: '2px solid var(--mm-warning-border)',
+                    fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, lineHeight: '18px',
+                  }}
+                >
+                  {lateOrMissing}
+                </span>
+                <span className="mm-visually-hidden">{` ${lateOrMissing} late or missing`}</span>
+              </>
+            )}
           </a>
         );
       })}

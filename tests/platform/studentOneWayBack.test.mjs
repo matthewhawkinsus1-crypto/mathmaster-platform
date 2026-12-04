@@ -60,5 +60,5 @@ test('NAV-20 review N3: the worksheet PDF lives with the results, so a done less
   assert.match(button, /Promise\.resolve\(onExportPdf\(entry\.assignmentId\)\)\.finally\(\(\) => setExportingPdf\(false\)\)/);
   assert.match(button, /\{exportingPdf \? 'Preparing PDF…' : 'Export PDF'\}/);
   const render = region(app, '<StudentAssignmentResult', '/>', 'result render');
-  assert.match(render, /onExportPdf=\{exportAssignmentWorksheetPdf\}/);
+  assert.match(render, /onExportPdf=\{exportAssignmentWorksheetPdfOnDemand\}/);
 });

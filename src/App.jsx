@@ -65,6 +65,7 @@ import {
   studentClassAssignmentsQuery,
 } from './platform/assignments/studentAssignmentScope.js';
 import useMyExtensionReasons from './platform/student/useMyExtensionReasons.js';
+import useReopenedWork from './app/student/useReopenedWork.js';
 import { EMPTY_STUDENT_CONTROLS, STUDENT_CONTROLS_STATUS, projectStudentAssignments } from './platform/assignments/studentAssignmentControls.js';
 import useStudentAssignmentControls from './platform/assignments/useStudentAssignmentControls.js';
 import {
@@ -344,7 +345,6 @@ import { createStudentNavigation } from './app/student/studentNavigation.js';
 import { useStudentBrowserHistory } from './app/student/useStudentBrowserHistory.js';
 import { createGradingControls } from './app/student/gradingControls.js';
 import { createScratchpadControls } from './app/student/scratchpadControls.js';
-import { createStudentWorksheetExport } from './app/student/studentWorksheetExport.js';
 import { createQuestionNavigation } from './app/student/questionNavigation.js';
 import { createAssignmentActivityFlush } from './app/student/assignmentActivity.js';
 import { createStudentOutbox } from './app/student/studentOutbox.js';
@@ -810,6 +810,9 @@ function App() {
   // the section whose Start is waiting on the server.
   const [recoverySession, setRecoverySession] = useState(null);
   const [recoveryBusySection, setRecoveryBusySection] = useState(null);
+  // Home's "at a glance" count that was pressed (assignmentStanding.js
+  // ATTENTION): Assignments opens on that work, and is told once.
+  const [assignmentsAttention, setAssignmentsAttention] = useState(null);
   const [editingAssignmentId, setEditingAssignmentId] = useState(null);
   const [editingAssignmentDates, setEditingAssignmentDates] = useState({ dueAt: '', lateDueAt: '', assignedClassPeriods: [], assignedClassIds: [] });
   const [questionEditorAssignment, setQuestionEditorAssignment] = useState(null);
@@ -1508,6 +1511,9 @@ function App() {
     studentId: accountListenersReady && auth.status === 'ready' && auth.session?.role === 'student' ? auth.session.studentId : null,
   });
   const extensionWords = useMyExtensionReasons({ studentId: user?.role === 'student' ? user.id : null, controls: studentAssignmentControls, assignments });
+  // What the server reopened for this student ("Reopened: earn up to 50 until
+  // …"), by assignment: {} while nothing is, and then no screen mentions it.
+  const reopenedWork = useReopenedWork(user?.role === 'student' ? user.id : null);
   const studentClassAssignmentsRef = useRef([]);
   const studentPriorWorkAssignmentsRef = useRef([]);
   // Whose lessons these are, for the projection: set from the session before
@@ -3409,11 +3415,25 @@ function App() {
     isStudentAssignment, isPracticeMode, activeQuestionRole,
   );
 
-  const [exportAssignmentWorksheetPdf] = createStudentWorksheetExport(
-    toastError, toastInfo, toastSuccess, toastWarning, user, studentRequiredFor, assignments, tracker,
-    serverDeliveryPins, classSchedule, classworkGradesByAssignment, getSectionAccessState, studentLearningProfile,
-    adaptiveStudentProfile, loadFamilyDelivery,
-  );
+  // The printable worksheet is built when a student asks for one: its code
+  // loads on that press, not with Home (the first-load budget). Code that
+  // cannot load says what a failed export says.
+  const exportAssignmentWorksheetPdfOnDemand = async (assignmentId) => {
+    let createStudentWorksheetExport;
+    try {
+      ({ createStudentWorksheetExport } = await import('./app/student/studentWorksheetExport.js'));
+    } catch (error) {
+      console.error('Could not load the assignment PDF export:', error);
+      toastError('Could not export PDF', 'MathMaster could not build the printable assignment.');
+      return undefined;
+    }
+    const [exportAssignmentWorksheetPdf] = createStudentWorksheetExport(
+      toastError, toastInfo, toastSuccess, toastWarning, user, studentRequiredFor, assignments, tracker,
+      serverDeliveryPins, classSchedule, classworkGradesByAssignment, getSectionAccessState, studentLearningProfile,
+      adaptiveStudentProfile, loadFamilyDelivery,
+    );
+    return exportAssignmentWorksheetPdf(assignmentId);
+  };
 
   const [teacherWorksheetStudentsFor, exportTeacherAssignmentWorksheetPdf, beginTeacherWorksheetExport] = teacherKit ? teacherKit.createTeacherWorksheetControls(
     toastError, toastInfo, toastSuccess, user, allStudents, requireTeacherKit, setTeacherWorksheetDialog,
@@ -3835,6 +3855,10 @@ function App() {
     liveSessionAttemptBaselineRef, pendingAssignmentSecondsRef, flushAssignmentActivity, assignmentOpenSpanRef,
     setIsIdle, terminalCountingFor, showWhenWorkspaceOpens,
   );
+  // How much is late or missing, for the student navigation's mark on
+  // Assignments. Counted below, once the dashboard is built; 0 until then.
+  let studentLateOrMissing = 0;
+  const studentLateOrMissingNow = () => studentLateOrMissing;
   const [
     renderStudentLiveChallengeInvite, studentActiveWarmup, renderStudentWarmupBanner, renderIdleOverlay,
     renderWhatChangedPanel, renderStudentIdentityShell, renderStudentScreen,
@@ -3845,7 +3869,7 @@ function App() {
     setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
     respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
     studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
-    openStudentAssignmentResult, startAssignment,
+    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
   );
   const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
     user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
@@ -3868,7 +3892,7 @@ function App() {
     handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor, countedQuestionKnownFor,
     handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup, renderStudentWarmupBanner,
     renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult, openStudentRecovery,
-    startAssignment,
+    startAssignment, reopenedWork,
   );
 
   useUrlArrival({
@@ -4271,6 +4295,7 @@ function App() {
   const studentDashboard = user.role === 'student' && activeView === 'dashboard'
     ? buildStudentDashboardNow()
     : null;
+  studentLateOrMissing = studentDashboard?.lateOrMissingCount || 0;
 
   if (user.role === 'student' && activeView === 'dashboard') {
     if (studentDashboardMode === 'liveChallenge') {
@@ -4351,6 +4376,9 @@ function App() {
             recoveryByAssignment={studentRecoveryByAssignment}
             studentId={user.id}
             onOpenRecovery={openStudentRecovery}
+            reopenedByAssignment={reopenedWork}
+            initialAttention={assignmentsAttention}
+            onInitialAttentionShown={() => setAssignmentsAttention(null)}
           />
         </>,
       );
@@ -4517,7 +4545,7 @@ function App() {
         supportPresentation={supportPresentation}
         classroomSyncStatusByAssignment={classroomSyncStatusByAssignment}
         onStartAssignment={(assignmentId, questionIndex) => startAssignment(assignmentId, questionIndex ?? 0, { origin: NAV_LEVEL.HOME })}
-        onExportAssignmentPdf={exportAssignmentWorksheetPdf}
+        onExportAssignmentPdf={exportAssignmentWorksheetPdfOnDemand}
         onOpenMathPath={() => setStudentDashboardMode('mathPath')}
         onNavigate={navigateStudent}
         // The one thing this student should do next, decided by the model
@@ -4532,6 +4560,9 @@ function App() {
         onOpenRewards={() => openStudentDashboardMode('rewards')}
         recoveryOpportunities={studentRecoveryDiscovery}
         onOpenRecovery={openStudentRecovery}
+        reopenedByAssignment={reopenedWork}
+        // A count under the next action: Assignments opens on that work.
+        onOpenAttention={(attention) => { setAssignmentsAttention(attention); navigateStudent(STUDENT_DESTINATION.ASSIGNMENTS); }}
         recommended={{
           student: studentRecord,
           assignments: studentPathAssignments,
@@ -4661,7 +4692,7 @@ function App() {
           onViewAllGrades={openStudentGradeCenter}
           onViewAllAssignments={openStudentAssignmentsCenter}
           // The printable worksheet lives with the results (NAV-20 review N3).
-          onExportPdf={exportAssignmentWorksheetPdf}
+          onExportPdf={exportAssignmentWorksheetPdfOnDemand}
           // Decision 3: once the work is closed for this student and feedback
           // is released, their own answers beside the worked solutions. The
           // callable re-checks every gate; this only decides whether to show it.

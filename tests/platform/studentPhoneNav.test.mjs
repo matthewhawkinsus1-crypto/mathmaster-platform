@@ -75,12 +75,16 @@ test('NAV-21: Assignments keeps its search, tab and marking period in its own hi
     return history;
   };
   const assignmentsEntry = fakeHistory({ surface: 'dashboard', dashboardMode: 'assignmentsCenter' });
-  writeAssignmentsView('s1', { search: 'domain', category: 'completed', periodId: 'mp1', answer: 'never stored' }, assignmentsEntry, '/assignments');
-  assert.deepEqual(readAssignmentsView('s1', assignmentsEntry), { search: 'domain', category: 'completed', periodId: 'mp1' });
+  // (`attention`: which of "late or missing / due today / second chances" was
+  // chosen, kept with the other three so Back finds the list as it was left.)
+  writeAssignmentsView('s1', { search: 'domain', category: 'completed', periodId: 'mp1', attention: 'lateOrMissing', answer: 'never stored' }, assignmentsEntry, '/assignments');
+  assert.deepEqual(readAssignmentsView('s1', assignmentsEntry), { search: 'domain', category: 'completed', periodId: 'mp1', attention: 'lateOrMissing' });
+  writeAssignmentsView('s1', { search: 'domain', category: 'completed', periodId: 'mp1' }, assignmentsEntry, '/assignments');
+  assert.deepEqual(readAssignmentsView('s1', assignmentsEntry), { search: 'domain', category: 'completed', periodId: 'mp1', attention: null });
   assert.doesNotMatch(JSON.stringify(assignmentsEntry.state), /never stored/);
   assert.equal(assignmentsEntry.state[STUDENT_ROUTE_STATE_KEY].dashboardMode, 'assignmentsCenter', 'the entry keeps its route');
   const other = readAssignmentsView('s2', assignmentsEntry);
-  assert.ok(!other.search && !other.category && !other.periodId, 'another student on the same Chromebook starts fresh');
+  assert.ok(!other.search && !other.category && !other.periodId && !other.attention, 'another student on the same Chromebook starts fresh');
   // Never written into, or read from, an entry that is not Assignments (the
   // screen mounts before App pushes its entry: the entry then is the old one).
   const resultEntry = fakeHistory({ surface: 'assignmentResult', assignmentId: 'a1' });
@@ -118,7 +122,9 @@ test('NAV-21: the screen restores from and writes to its entry', () => {
   const center = executableSource(read('src/components/student/StudentAssignmentsCenter.jsx'));
   assert.match(center, /const \[remembered\] = useState\(\(\) => readAssignmentsView\(studentId\)\);/);
   assert.match(center, /useState\(remembered\.search \|\| ''\)/);
-  assert.match(center, /useEffect\(\(\) => \{ writeAssignmentsView\(studentId, \{ search, category, periodId \}\); \}, \[studentId, search, category, periodId\]\);/);
+  assert.match(center, /useEffect\(\(\) => \{ writeAssignmentsView\(studentId, \{ search, category, periodId, attention \}\); \}, \[studentId, search, category, periodId, attention\]\);/);
+  // What the entry remembers wins over what Home sent the student here for.
+  assert.match(center, /useState\(remembered\.attention \|\| initialAttention \|\| null\)/);
 });
 
 test('review note: opening More moves focus to the first unfolded place, so Tab stays in the nav', () => {
