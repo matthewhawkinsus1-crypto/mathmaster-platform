@@ -187,6 +187,9 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     if (!['Daily', 'Test'].includes(category)) fail('A TEAMS category is Daily or Test.');
     const dueDate = day(input?.dueDate, 'The due date');
     if (!dueDate) fail('A target needs a due date.');
+    // The last day work counts, when a late window runs past the due date
+    // (the student's card only; the sync never reads it). Kept only when later.
+    const closesOn = input?.closesOn === undefined ? '' : day(input.closesOn, 'The closing date');
     const countedWeight = input?.countedWeight === undefined ? 1 : Number(input.countedWeight);
     if (!Number.isInteger(countedWeight) || countedWeight < 1 || countedWeight > 10) fail('#Count must be a whole number from 1 to 10.');
     const rows = people(input?.rows, { graded: true });
@@ -199,6 +202,7 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
       category,
       assignedDate: day(input?.assignedDate, 'The assigned date'),
       dueDate,
+      ...(closesOn && closesOn > dueDate ? { closesOn } : {}),
       closed: input?.closed === true,
       countedWeight,
       rows,

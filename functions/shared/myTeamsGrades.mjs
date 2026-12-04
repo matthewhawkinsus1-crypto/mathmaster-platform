@@ -153,7 +153,9 @@ export const WITHHELD_REASONS = Object.freeze({ EXTENSION: 'Active individual ex
  */
 const lessonStateOf = (target, studentId, today = '') => {
   const state = publishedStateOf(target, studentId);
-  const due = text(target?.dueDate);
+  // The last day work counts: the late window's end when there is one
+  // (owner 2026-12-04), else the due date.
+  const due = text(target?.closesOn) || text(target?.dueDate);
   if (state.kind === LESSON.OPEN && target?.closed !== true && today && due && due < today) return { kind: LESSON.PAST_DUE, grade: state.grade };
   return state;
 };
@@ -348,7 +350,7 @@ export const planMyTeamsGrades = ({
     // teacher's decision moves it (review of #686, 2026-12-04).
     const makeupShut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
     const makeupCap = raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null;
-    const makeupCloses = makeupCap !== null ? text(optionTarget?.dueDate) || null : null;
+    const makeupCloses = makeupCap !== null ? text(optionTarget?.closesOn) || text(optionTarget?.dueDate) || null : null;
 
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
     const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
@@ -377,7 +379,7 @@ export const planMyTeamsGrades = ({
       name: text(column?.name) || text(target?.name) || 'Assignment',
       // When MathMaster's own lesson closes: its due date, not a matched TEAMS
       // assignment's, which may be another day.
-      workCloses: text(target?.dueDate) || dueDate,
+      workCloses: text(target?.closesOn) || text(target?.dueDate) || dueDate,
       // MathMaster's when a lesson stands behind it; else the teacher's own.
       source: target ? 'mathmaster' : 'teams',
     };
