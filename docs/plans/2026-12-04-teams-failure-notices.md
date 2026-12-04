@@ -365,10 +365,16 @@ and the extension PR builds the real driver from it:
   and each parent gets only their own student's report and cannot see who else
   was emailed. The Secondary report is the student's **current TEAMS grade,
   assignment by assignment**.
-- **Still unknown:** what TEAMS shows after Send. So the driver never calls a
-  send confirmed: **every send ends as "Check TEAMS"**, and the teacher's
-  **It was sent** writes the Parent Contacts records. Once one supervised send
-  shows TEAMS's answer, a confirmed send can record itself.
+- **What TEAMS shows after Send** (the owner's real send, 2026-12-04): the
+  same form, reloaded, with **"Email was sent!"**, and Send still enabled. The
+  extension counts an email as sent only on that line (writing the Parent
+  Contacts records at once), and closes the tab straight after. Anything else
+  is **"Check TEAMS"** and waits for the teacher's It was sent or Send again.
+- **The report is a link**, not an attachment: TEAMS ends each parent's email
+  with a link to that student's own progress report. The default notice says
+  so, and names no course (the owner teaches more than Algebra I).
+- **Not seen yet:** how TEAMS shows a partial failure (one bad address). Any
+  error line after Send makes the email "Check TEAMS".
 
 ## Questions for the owner
 
@@ -425,22 +431,25 @@ owner's) and Q15 (one supervised first send) are still to do.
 
 ### The default failure notice (teacher-editable)
 
-> **Subject:** Algebra I: your child's grade is below 70
+> **Subject:** Your child's grade in my class is below 70
 >
 > Dear Parent or Guardian,
 >
-> I am writing because your child's current grade in Algebra I is below 70,
-> which is failing. Their current TEAMS grades, assignment by assignment, are
-> attached to this email.
+> I am writing because your child currently has a failing average (below 70)
+> in my class. A link to their TEAMS progress report, with their current grade
+> assignment by assignment, is at the end of this email.
 >
 > Here is how your child can raise it:
-> - Make up missing work and any grade below 70 in MathMaster. Their TEAMS
->   grade card in MathMaster lists each make-up.
+> - On the Grades page in MathMaster they can see their TEAMS grade and their
+>   next steps: the assignments that would raise it the most.
 > - Come to tutoring. Ask me for the times.
 > - Ask questions in class when something is unclear.
 >
-> Please talk with your child about their grade. Reply to this email with any
-> questions.
+> Please look at the progress report with your child. Reply to this email with
+> any questions.
 >
 > Thank you,
 > *(your name)*
+
+A teacher's own message (dates, tutoring times, Late Passes) is better: write
+it once on the screen and press **Save as my default**.
