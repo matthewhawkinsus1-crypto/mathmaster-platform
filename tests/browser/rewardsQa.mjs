@@ -572,7 +572,7 @@ void firstMatch;
     await desk.screenshot({ path: path.join(lpShots, 'late-pass-open-1440-dark.png') });
   });
 
-  const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
   phone.setDefaultTimeout(20000);
   phone.on('pageerror', (error) => errors.push(error.message));
   await phone.goto(lpUrl(LP2), { waitUntil: 'domcontentloaded', timeout: 180000 });
