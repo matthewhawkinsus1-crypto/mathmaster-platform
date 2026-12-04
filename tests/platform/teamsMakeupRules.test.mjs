@@ -50,8 +50,10 @@ const sisOf = (studentId) => ROSTER.get(studentId);
 
 const QUIZ = `${CLASS}__quiz1`;
 const MAKEUP = `${CLASS}__mu1`;
+// An open lesson is due after NOW: the card treats one past its due date as
+// closed, whatever a stale `closed` flag says (review of #686, 2026-12-04).
 const lesson = (key, name, grades = {}, extra = {}, flags = {}) => ({
-  key, classId: CLASS, name, category: 'Daily', assignedDate: '2026-11-10', dueDate: '2026-11-12', closed: true, countedWeight: 1,
+  key, classId: CLASS, name, category: 'Daily', assignedDate: '2026-11-10', dueDate: extra.closed === false ? '2026-12-10' : '2026-11-12', closed: true, countedWeight: 1,
   rows: Object.entries(grades).map(([studentId, grade]) => ({ studentId, sisStudentId: sisOf(studentId), grade, ...flags[studentId] })),
   withheld: [], excused: [], unresolved: [], ...extra,
 });

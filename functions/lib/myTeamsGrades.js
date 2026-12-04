@@ -140,7 +140,10 @@ async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), ca
   // A what-if is for the student's own class or it is not one.
   const whatIf = data?.whatIf && typeof data.whatIf === "object" && text(data.whatIf.classId) === plan.classId ? data.whatIf : null;
   const scores = whatIf && whatIf.scores && typeof whatIf.scores === "object" && !Array.isArray(whatIf.scores) ? whatIf.scores : null;
-  return plan.finish(whatIf ? { whatIfScores: scores || {} } : {});
+  // `moves`: a score (0 to 100) for a piece of work, given to every grade it
+  // moves. `sandbox`: any score on any grade, after the student's warning.
+  const moves = whatIf && whatIf.moves && typeof whatIf.moves === "object" && !Array.isArray(whatIf.moves) ? whatIf.moves : null;
+  return plan.finish(whatIf ? { whatIfScores: scores || {}, whatIfMoves: moves || {}, sandbox: whatIf.sandbox === true } : {});
 }
 
 /**

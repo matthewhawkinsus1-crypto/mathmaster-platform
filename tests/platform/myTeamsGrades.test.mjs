@@ -66,8 +66,10 @@ const copyOf = (overrides = {}) => ({
   ...overrides,
 });
 const person = (student, extra = {}) => ({ studentId: student.studentId, sisStudentId: student.sisStudentId, ...extra });
+// An open lesson is due after NOW: the card treats one past its due date as
+// closed, whatever a stale `closed` flag says (review of #686, 2026-12-04).
 const target = (key, name, category, rows = [], extra = {}) => ({
-  key, classId: CLASS, name, category, assignedDate: '2026-11-12', dueDate: '2026-11-13', closed: true, countedWeight: 1,
+  key, classId: CLASS, name, category, assignedDate: '2026-11-12', dueDate: extra.closed === false ? '2026-12-10' : '2026-11-13', closed: true, countedWeight: 1,
   rows, withheld: [], excused: [], unresolved: [], ...extra,
 });
 const targetsOf = () => [
@@ -86,7 +88,9 @@ const itemOf = (answer, name) => answer.items.find((item) => item.name === name)
 
 test('the average is TEAMS\'s own, and the answer has exactly the agreed shape', () => {
   const answer = answerFor();
-  assert.deepEqual(Object.keys(answer), ['classId', 'className', 'markingPeriod', 'asOf', 'average', 'projected', 'items']);
+  // `possible`, `moves`, `paths`, `goals` and `sandboxWarning`: the student's
+  // next steps and the sandbox (owner 2026-12-04, tests/platform/myTeamsMoves.test.mjs).
+  assert.deepEqual(Object.keys(answer), ['classId', 'className', 'markingPeriod', 'asOf', 'average', 'projected', 'possible', 'moves', 'paths', 'goals', 'sandboxWarning', 'items']);
   assert.equal(answer.classId, CLASS);
   assert.equal(answer.className, 'Algebra 1, Period 1');
   assert.equal(answer.markingPeriod, '3');
@@ -97,7 +101,7 @@ test('the average is TEAMS\'s own, and the answer has exactly the agreed shape',
   // "NG" (no grades) is no average, never a 0.
   assert.equal(answerFor(ADA, { copy: copyOf({ students: [{ sis: ADA.sisStudentId, average: 'NG', grades: {} }] }) }).average, null);
   for (const item of answer.items) {
-    assert.deepEqual(Object.keys(item), ['key', 'name', 'category', 'dueDate', 'max', 'score', 'status', 'counts', 'source', 'open', 'makeup', 'reopened', 'whatIf', 'impact', 'sendRequest']);
+    assert.deepEqual(Object.keys(item), ['key', 'name', 'category', 'dueDate', 'max', 'score', 'status', 'counts', 'source', 'open', 'makeup', 'reopened', 'whatIf', 'sandbox', 'impact', 'sendRequest']);
     assert.deepEqual(Object.keys(item.sendRequest), ['canRequest', 'status', 'requestedAt', 'sentAt', 'reason']);
     assert.ok(Object.values(STATUS).includes(item.status));
     assert.ok(['mathmaster', 'teams'].includes(item.source));
