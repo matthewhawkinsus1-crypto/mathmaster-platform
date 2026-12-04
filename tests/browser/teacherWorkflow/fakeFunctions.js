@@ -124,6 +124,8 @@ import { buildRecoveryReplacementItems } from '../../../functions/shared/section
 import { recoveryContextFor } from './recoveryFixture.js';
 import { ingestStudentSubmissions as ingestLikeTheServer } from './fakeServer.js';
 import { adminScreenHandlers, classroomCourseMappings } from './fakeAdminScreens.js';
+import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs';
+import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
 
 const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
 const harness = (typeof window !== 'undefined' && (window.__mmHarness = window.__mmHarness || {})) || {};
@@ -162,6 +164,13 @@ const requireClassTeacher = (classId) => {
   if (lower(record.teacherOfRecord) !== lower(TEACHER_EMAIL)) throw rejection('permission-denied', 'Only the teacher of record for this class can change this.');
   return cls;
 };
+// The TEAMS outlook's synthetic class, as this harness class (see the fakes).
+const teamsOutlookMode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('teamsOutlook'));
+const teamsOutlookCalls = () => (typeof window === 'undefined' ? [] : (window.__mmTeamsOutlookCalls ||= []));
+const teamsOutlookSchool = (classId) => ({
+  now: Date.now(), classId, className: harnessStore.get(`classes/${classId}`)?.name || 'Algebra I — Period 1',
+  work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' },
+});
 // The documents of a top-level collection whose fields match.
 const documentsWhere = (collectionName, fields) => harnessStore.paths(`${collectionName}/`)
   .filter((path) => path.split('/').length === 2)
@@ -991,6 +1000,38 @@ const handlers = {
         };
       }),
     };
+  },
+  /*
+   * The teacher's TEAMS outlook and "View as student" (plan 2026-12-04,
+   * phase 6). The harness holds no TEAMS gradebook of its own, so a page
+   * asks for one:
+   *
+   *   &teamsOutlook=1      a small synthetic class, answered by the server's
+   *                        own planners (tests/platform/fixtures/classTeamsOutlook.mjs)
+   *   &teamsOutlook=error  the outlook cannot be loaded
+   *   (absent)             what the server answers a class TEAMS has not
+   *                        been read for
+   *
+   * Every call is kept in window.__mmTeamsOutlookCalls for the journeys.
+   */
+  getClassTeamsOutlook: ({ classId } = {}) => {
+    const cls = requireClassTeacher(classId);
+    teamsOutlookCalls().push({ name: 'getClassTeamsOutlook', classId: cls });
+    const asked = teamsOutlookMode();
+    if (asked === 'error') throw rejection('unavailable', 'The server could not be reached.');
+    const linked = (harnessStore.get(`teamsSyncClasses/${cls}`)?.sections || []).length > 0;
+    if (!linked) return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_LINKED };
+    if (asked !== '1') return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_READ };
+    return buildClassTeamsOutlookFixture(teamsOutlookSchool(cls));
+  },
+  getStudentTeamsGrades: ({ classId, studentId, whatIf } = {}) => {
+    const cls = requireClassTeacher(classId);
+    teamsOutlookCalls().push({ name: 'getStudentTeamsGrades', classId: cls, studentId, ...(whatIf ? { whatIf } : null) });
+    const answer = teamsOutlookMode() === '1'
+      ? buildStudentTeamsGradesFixture({ ...teamsOutlookSchool(cls), studentId: String(studentId || ''), whatIf: whatIf && whatIf.classId === cls ? whatIf : null })
+      : null;
+    if (!answer) throw rejection('permission-denied', 'That student is not in this class.');
+    return answer;
   },
   teamsSyncStep: ({ classId, runnerId, readbacks, outcomes, dryRun } = {}) => {
     const cls = requireClassTeacher(classId);

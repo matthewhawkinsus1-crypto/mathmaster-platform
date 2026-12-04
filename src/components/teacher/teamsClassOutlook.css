@@ -1,0 +1,32 @@
+/*
+ * The class's TEAMS outlook (TeamsClassOutlook.jsx). It loads with that
+ * panel's chunk, not with the teacher's first load. A table on a wide screen;
+ * on a phone each student is a card, so nothing scrolls sideways.
+ */
+.tw-outlook { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin-top: 8px; }
+/* (The dashboard gives every table a 640px floor so it scrolls in its own box, App.css; this one reflows instead.) */
+.tw-outlook .tw-outlook__table { width: 100%; min-width: 0; border-collapse: collapse; font-size: calc(13 * var(--mm-px)); }
+.tw-outlook__table :is(th, td) { padding: 8px; border-bottom: 1px solid var(--mm-tint-border); text-align: left; vertical-align: middle; overflow-wrap: break-word; }
+.tw-outlook__table thead th { font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); font-weight: 700; vertical-align: bottom; }
+.tw-outlook__table tbody th { font-weight: 700; color: var(--mm-text-strong); }
+.tw-outlook__name { display: block; margin-bottom: 4px; }
+.tw-outlook__view { white-space: nowrap; }
+.tw-outlook__num { text-align: right; font-variant-numeric: tabular-nums; }
+.tw-outlook__table :is(thead th, td).tw-outlook__num { text-align: right; }
+.tw-outlook__table .tw-pill { white-space: nowrap; }
+.tw-outlook__student { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface-muted); }
+.tw-outlook__student-card { max-width: 640px; min-width: 0; }
+
+@media (max-width: 720px) {
+  .tw-outlook__table, .tw-outlook__table :is(tbody, tr, th, td) { display: block; }
+  .tw-outlook__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tw-outlook__table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid var(--mm-tint-border); }
+  .tw-outlook__table :is(th, td) { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+  .tw-outlook__table :is(thead th, td).tw-outlook__num { text-align: left; }
+  .tw-outlook__table tbody th { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(15 * var(--mm-px)); }
+  .tw-outlook__name { margin: 0; }
+  .tw-outlook__table td::before { content: attr(data-label); display: block; font-size: calc(11 * var(--mm-px)); color: var(--mm-text-muted); }
+  .tw-outlook__table td.tw-outlook__wide { grid-column: 1 / -1; }
+  .tw-outlook__view.tw-btn { min-height: 44px; }
+  .tw-outlook__student { padding: 8px; }
+}
