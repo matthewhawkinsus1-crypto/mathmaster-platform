@@ -22,10 +22,12 @@
 //      email, which floods the inbox). TEAMS sends one email per parent,
 //      each with only their own student's report (owner, the same day);
 //   5. Send, once, by the runner's pressSendOnce;
-//   6. what TEAMS shows after Send is NOT mapped, so the answer is always
-//      "not seen": the runner reports `unknown`, and the teacher checks TEAMS
-//      and chooses It was sent in Parent Contact.
-//      No Parent Contacts record is written until then.
+//   6. TEAMS answers by reloading the same form with "Email was sent!" (a
+//      real send, 2026-12-04). Only that, on the new page, is `sent`, and
+//      the Parent Contacts records are written then. Anything else (an
+//      error, another page, no answer in a minute) is `unknown`: the teacher
+//      checks TEAMS and chooses It was sent or Send again. Send is still
+//      enabled on TEAMS's answer page, so the tab is closed at once.
 //   leave() closes the extension's Email Parents tab: nothing is sent.
 //
 // A student is listed (can be sent to) when TEAMS has at least one row for
@@ -54,6 +56,7 @@ export const createTeamsEmailDriver = ({
   let page = null;
   let chosen = null; // the selection read back before Continue: { students, parents }
   let composed = null; // the last read of Submit Email
+  let sendMark = ''; // marks the page Send was pressed on
 
   const until = async (run, action, args = {}, limitMs = timeoutMs) => {
     const started = Date.now();
@@ -188,28 +191,41 @@ export const createTeamsEmailDriver = ({
     // runner reports the email `unknown`.
     pressSend: async () => {
       await until(page, 'readCompose');
-      const result = await page('pressSend', {});
+      sendMark = `mm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      const result = await page('pressSend', { mark: sendMark });
       if (!result?.pressed) throw new Error('TEAMS did not say Send was pressed. Check TEAMS.');
     },
 
-    // TEAMS's answer after Send is not mapped: never "seen". The compose page
-    // going away only says Send was taken, not that every family got it.
+    // TEAMS's answer (seen on a real send, 2026-12-04): the same compose
+    // form, reloaded, with "Email was sent!". Only that, on a NEW page (not
+    // the one Send was pressed on), counts as sent. An error, another page,
+    // or nothing within the wait is not seen: the email is `unknown`. Send
+    // is still enabled on that page; the runner closes the tab next and
+    // never presses it again.
     readConfirmation: async () => {
       const started = Date.now();
-      let left = false;
+      let last = null;
       while (Date.now() - started < afterSendMs) {
         let here = null;
-        try { here = await page('afterSend', {}); } catch (error) { if (!error?.navigating) break; }
-        if (here && !here.waiting && here.page !== 'emailCompose') { left = true; break; }
+        try { here = await page('afterSend', { mark: sendMark }); } catch (error) { if (!error?.navigating) break; }
+        if (here && !here.waiting && !here.samePage) {
+          last = here;
+          if (here.page === 'emailCompose' && here.sent && !here.errors) {
+            return { seen: true, sentTo: null, familyCount: here.parentCount || null, reason: '' };
+          }
+          if (here.errors || here.page === 'signin' || here.page === 'other') break;
+        }
         await wait(1000);
       }
       return {
         seen: false,
         sentTo: null,
         familyCount: null,
-        reason: left
-          ? 'TEAMS took the Send. What TEAMS shows after Send is not mapped yet, so MathMaster cannot confirm it. Check TEAMS, then choose It was sent.'
-          : 'TEAMS still showed the email after Send. Check TEAMS, then choose It was sent or Send again.',
+        reason: !last
+          ? 'TEAMS did not answer the Send within a minute. Check TEAMS, then choose It was sent or Send again.'
+          : last.errors
+            ? 'TEAMS showed an error after Send, so some or all emails may not have gone. Check TEAMS, then choose It was sent or Send again.'
+            : 'TEAMS did not say "Email was sent!" after Send. Check TEAMS, then choose It was sent or Send again.',
       };
     },
 

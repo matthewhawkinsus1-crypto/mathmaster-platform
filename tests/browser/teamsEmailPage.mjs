@@ -104,9 +104,24 @@ check((await step('readCompose')).value.report === 'No Report', 'No Report for a
 const editorHtml = await page.evaluate(() => window.CKEDITOR.instances.emailMessageField.getData());
 check(editorHtml.includes('&lt;and&gt;') && !editorHtml.includes('<and>'), 'text is escaped, never HTML', editorHtml.slice(0, 80));
 check(Boolean((await step('readSelect')).error) && Boolean((await step('chooseMode', { value: 'noSelection' })).error), 'select steps refuse on Submit Email');
-await step('pressSend');
+await step('pressSend', { mark: 'mm-test-1' });
 const sent = await page.evaluate(() => window.__sent);
 check(sent?.subject === 'Algebra I: grade below 70' && sent?.report === 'No Report', 'Send pressed with what was filled');
+result = (await step('afterSend', { mark: 'mm-test-1' })).value;
+check(result.samePage === true && result.sent === false, 'before TEAMS answers: still the page Send was pressed on, not sent');
+
+// TEAMS's answer (a real send, 2026-12-04): the same form, reloaded and reset,
+// with div.message > span.info "Email was sent!", and Send still enabled.
+const ANSWER = (line) => COMPOSE
+  .replace('<body>', `<body><div class="message">${line}</div>`)
+  .replace('value="From: teacher Course:15001/03"', 'value="Algebra I: grade below 70"');
+await show(ANSWER('<span class="info">Email was sent!</span>'), '/grading2/GradebookSectionEmailParentSubmitSendMailAction.do');
+result = (await step('afterSend', { mark: 'mm-test-1' })).value;
+check(result.samePage === false && result.sent === true && result.errors === 0 && result.parentCount === 2, 'TEAMS\'s answer page: a new page, "Email was sent!", no error, 2 parents', JSON.stringify(result));
+await show(ANSWER('<span class="error">Line 2: the address was refused.</span>'), '/grading2/GradebookSectionEmailParentSubmitSendMailAction.do');
+result = (await step('afterSend', { mark: 'mm-test-1' })).value;
+check(result.sent === false && result.errors === 1, 'an error line is read as an error, its words not returned', JSON.stringify(result));
+check(!JSON.stringify(result).includes('refused'), 'no error text leaves the page');
 
 // Signed out.
 await show('<html><body><form><input name="user"><input type="password"></form></body></html>', '/SignOn.do');

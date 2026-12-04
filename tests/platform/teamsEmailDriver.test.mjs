@@ -44,23 +44,46 @@ test('Select Parents: exactly every emailable parent row of the approved student
   assert.deepEqual(email.to, ['1500101', '1500101', '1500103'], 'both of Ada\'s parents; Cal\'s parent with an email; not 1500998 that TEAMS preselected');
   assert.deepEqual(email.parents.sort(), ['Lovelace, Ann', 'Lovelace, Bob', 'Reyes, Di']);
   assert.equal(email.report, 'Individual Progress Report (Secondary)', 'each student\'s own report attached');
-  assert.equal(email.subject, 'Algebra I: your child\'s grade is below 70');
+  assert.equal(email.subject, 'Algebra I: your child\'s grade is below 70', 'the subject queued (the test\'s own)');
   // Owner 2026-12-04: Yes sends the teacher one copy per parent email, which floods the inbox.
   assert.equal(email.copyTeacher, 'N', 'the teacher is not copied on every parent email');
   assert.deepEqual(fake.state.closed.length, 1, 'the extension\'s Email Parents tab is closed');
-  // What TEAMS shows after Send is not mapped: the email is unknown, never "sent" by itself.
-  assert.equal(result.counts.unknown, 1);
+  // TEAMS answered "Email was sent!": sent.
+  assert.equal(result.counts.sent, 1);
 });
 
-test('after Send, nothing is recorded until the teacher says It was sent; then one record per student', async () => {
-  const { db } = await sendOne();
+test('"Email was sent!" on TEAMS\'s answer page: sent, one Parent Contacts record per student, and Send is never pressed again', async () => {
+  const { db, fake, result } = await sendOne();
   const [job] = jobsIn(db);
-  assert.equal(job.state, 'unknown');
-  assert.match(job.reason, /TEAMS took the Send\. What TEAMS shows after Send is not mapped yet/);
-  assert.equal(contactsIn(db).length, 0);
-  await outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.id, action: 'markSent', nowMs: at('09:30'), serverTimestamp });
+  assert.equal(job.state, 'sent');
+  assert.deepEqual(job.recipients.sort(), ['u-ada', 'u-cal']);
   assert.deepEqual(contactsIn(db).map((c) => c.studentId).sort(), ['u-ada', 'u-cal']);
+  // TEAMS leaves Send enabled on its answer page; the run sent once and closed the tab.
+  assert.equal(fake.state.sent.length, 1);
+  assert.equal(fake.state.tabs.size, 0);
+  assert.equal(result.stopped, false);
 });
+
+for (const [afterSend, reason] of [
+  ['error', /TEAMS showed an error after Send/],
+  ['sentWithError', /TEAMS showed an error after Send/],
+  ['stays', /TEAMS did not answer the Send within a minute/],
+  ['other', /TEAMS did not say "Email was sent!" after Send/],
+]) {
+  test(`TEAMS answers Send with ${afterSend}: unknown, no record, the run stops, Send pressed once`, async () => {
+    const { db, fake, result } = await sendOne({ fakeOptions: { afterSend } });
+    assert.equal(fake.state.sent.length, 1);
+    assert.equal(result.counts.unknown, 1);
+    assert.equal(result.stopped, true);
+    const [job] = jobsIn(db);
+    assert.equal(job.state, 'unknown');
+    assert.match(job.reason, reason);
+    assert.equal(contactsIn(db).length, 0);
+    // The teacher checks TEAMS and says It was sent: then the records.
+    await outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.id, action: 'markSent', nowMs: at('09:30'), serverTimestamp });
+    assert.deepEqual(contactsIn(db).map((c) => c.studentId).sort(), ['u-ada', 'u-cal']);
+  });
+}
 
 test('an approved student TEAMS lists only as dropped, or only without email, fails before anything is typed', async () => {
   const rows = ROWS.map((row) => (row.sis === '1500103' ? { ...row, email: false } : row));

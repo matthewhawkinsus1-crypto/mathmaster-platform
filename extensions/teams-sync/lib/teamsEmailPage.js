@@ -27,8 +27,13 @@
 //              student's report; "No Report" the default); radios
 //              input[name=copyTeacher] Y / N; button#sendMail "Send";
 //              button#return "Cancel"
-// NOT KNOWN YET: what TEAMS shows after Send. `afterSend` reports only
-// whether the compose page is gone; the driver never calls that "sent".
+//   after Send (seen on a real send, 2026-12-04): the post reloads THE SAME
+//              compose form, reset, with div.message > span.info "Email was
+//              sent!" (the only success sign); the body emptied, Copy Teacher
+//              and the report back to their defaults, and #sendMail STILL
+//              ENABLED: pressing it again would email the same parents again.
+//              `pressSend` marks the page it clicks on, so `afterSend` can tell
+//              that reloaded page from the one Send was pressed on.
 
 export function teamsEmailPage(action, args = {}) {
   const SCHEDULED = 'Scheduled Students With Ownership';
@@ -163,14 +168,25 @@ export function teamsEmailPage(action, args = {}) {
     if (stage() !== 'emailCompose') return fail('TEAMS is not on Email Parents → Submit Email. Send was not pressed.');
     const button = document.querySelector('#sendMail');
     if (!button || button.disabled) return fail('TEAMS\'s Send is not available. Send was not pressed.');
+    // The page Send is pressed on carries this mark; the page TEAMS answers
+    // with is a new document and does not.
+    window.__mathmasterSendMark = String(args.mark || '');
     button.click();
     return ok({ pressed: true });
   }
 
   if (action === 'afterSend') {
-    // Still composing (Send not taken yet), or another page. What that page
-    // says is not mapped, so nothing here reads it as a success.
-    return ok({ page: stage(), path: location.pathname });
+    // The words only, never an address: an error line may hold one.
+    const messages = (selector) => [...document.querySelectorAll(selector)].map((node) => text(node));
+    const label = [...document.querySelectorAll('td')].find((cell) => text(cell) === 'Parents:');
+    return ok({
+      page: stage(),
+      // Still the page Send was pressed on: TEAMS has not answered yet.
+      samePage: Boolean(args.mark) && window.__mathmasterSendMark === String(args.mark),
+      sent: messages('div.message span.info').some((line) => line === 'Email was sent!'),
+      errors: messages('div.message span.error, .errorMessage, span.error').length,
+      parentCount: String(label?.nextElementSibling?.textContent || '').split(';').map((name) => name.trim()).filter(Boolean).length,
+    });
   }
 
   return fail(`Unknown step ${action}.`);

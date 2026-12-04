@@ -314,13 +314,20 @@ MathMaster's **Parent Contact → Failure notices**, through TEAMS's own
 **Email Parents** screen, with each student's own TEAMS grade attached. Plan:
 `docs/plans/2026-12-04-teams-failure-notices.md`.
 
-**Mapped, not yet sent through.** TEAMS's Email Parents screens were mapped
-read-only on 2026-12-04 (`docs/plans/2026-12-04-teams-email-parents-map.md`,
-branch `claude/teams-email-parents-map-20261204`), and the driver is built
-from that map (`lib/teamsEmailPage.js` in the page, `lib/teamsEmailDriver.js`
-around it). Nothing has been sent through it. **What TEAMS shows after Send is
-not mapped**, so every email ends as **unknown**: check TEAMS and press
-**It was sent** in Parent Contact, which writes the Parent Contacts records.
+**Mapped, and TEAMS's answer seen on a real send.** TEAMS's Email Parents
+screens were mapped read-only on 2026-12-04, and the owner's own send that day
+showed what TEAMS answers
+(`docs/plans/2026-12-04-teams-email-parents-map.md`, branch
+`claude/teams-email-parents-map-20261204`). The driver is built from that map
+(`lib/teamsEmailPage.js` in the page, `lib/teamsEmailDriver.js` around it).
+Nothing has been sent through the extension yet.
+
+TEAMS answers a Send by reloading the same form with **"Email was sent!"**.
+Only that, on the new page, makes the email **sent** (and writes one Parent
+Contacts record per student). An error line, another page, or no answer within
+a minute makes it **unknown**: check TEAMS and press **It was sent** or **Send
+again** in Parent Contact. TEAMS leaves Send enabled on its answer page, so the
+extension closes that tab at once and never presses it again.
 
 The owner confirmed (2026-12-04): TEAMS sends **one email per parent**, each
 with only their own student's report (the current TEAMS grade, assignment by
@@ -352,11 +359,10 @@ HTML in a real browser, `node tests/browser/teamsEmailPage.mjs`):
    - **TEST** mode: you confirm each email here first;
    - MathMaster says "start" (refused: Send is never pressed), Send is pressed
      **once** (`pressSendOnce`), and the email tab is closed.
-3. TEAMS's answer after Send is not mapped, so the email is **unknown** and the
-   run stops. In Parent Contact, *It was sent* writes one Parent Contacts
-   record per student; *Send again* queues it again. It is never sent again by
-   itself. (Once the answer is mapped, a confirmed email becomes **sent** with
-   its records at once.)
+3. **"Email was sent!"**: the email is **sent**, and MathMaster writes one
+   Parent Contacts record per student. Anything else: **unknown**, the run
+   stops, and it waits for you in Parent Contact (*It was sent* writes the
+   records; *Send again* queues it again). It is never sent again by itself.
 
 It uses the same TEAMS lock as a sync and an attendance read, so they never
 overlap. The log shows email ids, TEAMS sections and counts only.

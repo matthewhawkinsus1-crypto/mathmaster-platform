@@ -322,9 +322,9 @@ loadClasses();
  * EMAILS TO FAMILIES THROUGH TEAMS (lib/teamsEmailRunner.js). The teacher
  * queues them in MathMaster's Parent Contact → Failure notices; this sends
  * them, while the teacher watches, only when they press Send queued emails.
- * TEAMS's answer after Send is not mapped yet, so every email ends as
- * "unknown": the teacher checks TEAMS and chooses It was sent in Parent
- * Contact (lib/teamsEmailDriver.js).
+ * An email is sent when TEAMS answers "Email was sent!"; anything else is
+ * "unknown", and the teacher checks TEAMS and chooses in Parent Contact
+ * (lib/teamsEmailDriver.js).
  */
 const notices = async () => {
   const call = callMathMasterNotices(await findTab(MATHMASTER_URLS, 'MathMaster'));

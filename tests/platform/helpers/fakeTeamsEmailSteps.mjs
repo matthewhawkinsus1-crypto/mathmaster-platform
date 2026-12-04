@@ -14,7 +14,13 @@ export const createFakeTeamsEmail = ({
   section = '15001/03',
   rows = [], // [{ sis, parent, email: bool, group, failing }]
   copyTeacherDefault = 'Y', // TEAMS's default is No; Y here proves the driver sets it
-  afterSend = 'leaves', // 'leaves' (another page) | 'stays'
+  // What TEAMS answers a Send with (a real send, 2026-12-04: 'sent').
+  //   'sent'   the same compose form, reloaded, "Email was sent!", Send still enabled
+  //   'error'  the form reloaded with an error line
+  //   'sentWithError'  "Email was sent!" and an error line (a partial failure: not seen live yet)
+  //   'stays'  no answer: the page Send was pressed on stays
+  //   'other'  another page (signed out, an error page)
+  afterSend = 'sent',
   ignoreToggles = [], // district IDs whose rows TEAMS will not select
   dropParentName = false, // Submit Email lists one parent fewer
   signedIn = true,
@@ -57,7 +63,16 @@ export const createFakeTeamsEmail = ({
   const runInTab = (id) => async (action, args = {}) => {
     const tab = state.tabs.get(id);
     if (!tab) throw Object.assign(new Error('navigating'), { navigating: true });
-    if (action === 'where' || action === 'afterSend') return { page: tab.stage };
+    if (action === 'where') return { page: tab.stage };
+    if (action === 'afterSend') {
+      return {
+        page: tab.stage,
+        samePage: Boolean(args.mark) && tab.mark === args.mark,
+        sent: tab.answer === 'sent' || tab.answer === 'sentWithError',
+        errors: tab.answer === 'error' || tab.answer === 'sentWithError' ? 1 : 0,
+        parentCount: tab.selected.size,
+      };
+    }
     if (action === 'readSelect') {
       if (tab.stage !== 'emailSelect') throw new Error('TEAMS is not on Email Parents → Select Parents.');
       return { mode: tab.mode, rows: table.map((row) => ({ index: row.index, sis: row.sis, hasEmail: row.hasEmail, scheduled: row.scheduled, parent: row.parent, selected: tab.selected.has(row.index) })) };
@@ -107,7 +122,16 @@ export const createFakeTeamsEmail = ({
         parents: [...tab.selected].map((index) => table[index].parent),
         subject: tab.subject, body: tab.body, report: tab.report, copyTeacher: tab.copyTeacher,
       });
-      if (afterSend === 'leaves') tab.stage = 'other';
+      // The page Send was pressed on carries the mark; TEAMS's answer is a new page.
+      tab.mark = args.mark;
+      if (afterSend !== 'stays') {
+        tab.mark = null;
+        tab.answer = afterSend;
+        tab.body = '';
+        tab.report = 'No Report';
+        tab.copyTeacher = 'N';
+        if (afterSend === 'other') tab.stage = 'other';
+      }
       if (loseAnswerAfterSend) throw Object.assign(new Error('navigating'), { navigating: true });
       return { pressed: true };
     }
