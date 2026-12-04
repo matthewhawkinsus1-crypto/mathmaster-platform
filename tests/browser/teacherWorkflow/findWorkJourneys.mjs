@@ -42,6 +42,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { newSchoolContext } from './schoolClock.mjs';
 import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
+import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
@@ -122,7 +123,7 @@ const shot = async (page, name, { fullPage = false } = {}) => {
   mkdirSync(SHOTS, { recursive: true });
   await page.waitForFunction(() => !/Loading this question/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(400);
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage });
+  await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${name}.png`), fullPage });
 };
 
 /* -------------------------------------------------------------- glance */

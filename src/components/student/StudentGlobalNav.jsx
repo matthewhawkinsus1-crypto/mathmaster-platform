@@ -174,7 +174,7 @@ export default function StudentGlobalNav({
                     position: 'absolute', top: -8, right: -6, boxSizing: 'border-box',
                     minWidth: 22, height: 22, padding: '0 6px', borderRadius: 999, textAlign: 'center',
                     background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', border: '2px solid var(--mm-warning-border)',
-                    fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, lineHeight: '18px',
+                    fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, lineHeight: 'calc(18 * var(--mm-px))',
                   }}
                 >
                   {lateOrMissing}
