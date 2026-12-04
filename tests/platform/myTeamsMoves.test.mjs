@@ -181,7 +181,9 @@ test('how long a step takes is read from the kind of work', () => {
 test('a step that can add nothing is not a step, and the list is bounded', () => {
   const none = planTeamsMoves({ reaches: [reach('flat', { floor: 100 }), reach('tiny', { floor: 99.99 })], averageWith: meanOf([50, 50, 50, 50, 50, 50, 50, 50]) });
   assert.deepEqual(none.moves, []);
-  const many = planTeamsMoves({ reaches: Array.from({ length: 20 }, (_, index) => reach(`w${String(index).padStart(2, '0')}`, { ceiling: 100 - index })), averageWith: meanOf() });
+  const many = planTeamsMoves({ reaches: Array.from({ length: 20 }, (_, index) => reach(`w${String(index).padStart(2, '0')}`, { floor: 90, ceiling: 100 - index * 0.4 })), averageWith: meanOf() });
+  // (A student at 90 has no goal, so no goal names a step beyond the twelve.)
+  assert.deepEqual(many.goals, []);
   assert.equal(many.moves.length, TEAMS_MOVE_LIMIT);
   assert.equal(many.paths.impact[0], teamsMoveKey(WORK, { assignmentId: 'w00', section: 'classwork' }), 'the biggest are the ones kept');
   for (const path of Object.values(many.paths)) assert.equal(path.length, TEAMS_MOVE_LIMIT);
@@ -215,18 +217,60 @@ test('goals: the fewest steps, biggest first, to the next averages up; never pro
   assert.deepEqual(TEAMS_GOALS, [70, 80, 90]);
   assert.deepEqual(answer.goals, [
     // Practice 52.5, + DOL 67.5 (68, not 70 yet), + the make-up 77.5.
-    { target: 70, reachable: true, steps: [PRACTICE_MOVE, DOL_MOVE, MU_MOVE], reaches: 78 },
-    { target: 80, reachable: true, steps: [PRACTICE_MOVE, DOL_MOVE, MU_MOVE, RECOVERY_MOVE], reaches: 83 },
+    { target: 70, reachable: true, steps: [PRACTICE_MOVE, DOL_MOVE, MU_MOVE], withOther: 0, reaches: 78 },
+    { target: 80, reachable: true, steps: [PRACTICE_MOVE, DOL_MOVE, MU_MOVE, RECOVERY_MOVE], withOther: 0, reaches: 83 },
   ]);
   // With the make-up closed and not done, 80 cannot be reached: said, with the most that can be.
   const shut = card({ targets: targetsOf({ makeup: lesson(MAKEUP, 'Unit 3 make-up', {}, { category: 'Test', unresolved: [{ ...ADA, reason: model.NO_GRADE_REASON }] }) }) });
   assert.deepEqual(shut.goals, [
-    { target: 70, reachable: true, steps: [PRACTICE_MOVE, DOL_MOVE, RECOVERY_MOVE], reaches: 73 },
-    { target: 80, reachable: false, steps: [], reaches: 73 },
+    { target: 70, reachable: true, steps: [PRACTICE_MOVE, DOL_MOVE, RECOVERY_MOVE], withOther: 0, reaches: 73 },
+    { target: 80, reachable: false, steps: [], withOther: 0, reaches: 73 },
   ]);
   // A student already at 90 or above has no goal to list.
   const high = card({ copy: copyOf({ grades: { HW: 95, T1: 92, T2: 94, WU: 91 }, average: 93 }) });
   assert.deepEqual(high.goals, []);
+});
+
+test('a grade already at its ceiling still counts in every average', () => {
+  // One Daily grade of 50 and one open lesson. Finishing the lesson at 100
+  // must not make the estimates fall: (50 + 100) / 2 either way.
+  const plan = (soFar) => planTeamsMoves({ reaches: [reach('open', { floor: soFar })], averageWith: meanOf([50]) });
+  assert.deepEqual([plan(99).ifNothing, plan(99).best], [74.5, 75]);
+  assert.deepEqual([plan(100).ifNothing, plan(100).best], [75, 75], 'finished at full marks: still in the sums');
+  assert.deepEqual(plan(100).moves, [], 'and no longer a step');
+  // On the card: the open Practice done so far at 100.
+  const done = card({ targets: targetsOf().map((target) => (target.key === PRACTICE ? { ...target, rows: [{ ...ADA, grade: 100 }] } : target)) });
+  // Daily (80 + 50 + 100 + 0)/400 → 34.5 + 18 = 52.5 with nothing more done.
+  assert.equal(done.possible.ifNothing, 53);
+  assert.equal(done.possible.best, 83, 'the same best as before the Practice was done');
+  assert.equal(moveOf(done, PRACTICE_MOVE), undefined);
+});
+
+test('a goal never names a step the answer does not carry', () => {
+  // One grade of 50 and 20 open lessons: 70 needs more than the 12 steps listed.
+  const many = planTeamsMoves({ reaches: Array.from({ length: 20 }, (_, index) => reach(`w${String(index).padStart(2, '0')}`)), averageWith: meanOf([50]), projected: 50 });
+  const listed = new Set(many.moves.map((move) => move.key));
+  assert.ok(many.goals.length && many.goals.every((goal) => goal.reachable && goal.steps.length > TEAMS_MOVE_LIMIT));
+  for (const goal of many.goals) assert.ok(goal.steps.every((step) => listed.has(step)), `every step to ${goal.target} is in the answer`);
+  for (const path of Object.values(many.paths)) assert.deepEqual([...path].sort(), [...listed].sort(), 'and in every path');
+});
+
+test('a goal the teacher\'s own coming work can reach is not called out of reach', () => {
+  // One Daily grade of 50 and one coming assignment of the teacher's own
+  // (no MathMaster work): best is 75, so 70 can be reached, with that work.
+  const coming = reach('paper', { kind: null, work: null });
+  const plan = planTeamsMoves({ reaches: [coming], averageWith: meanOf([50]), projected: 50 });
+  assert.equal(plan.best, 75);
+  assert.deepEqual(plan.goals, [
+    { target: 70, reachable: true, steps: [], withOther: 1, reaches: 75 },
+    { target: 80, reachable: false, steps: [], withOther: 0, reaches: 75 },
+  ]);
+  // With a step as well: the steps first, and the teacher's work named beside them.
+  const both = planTeamsMoves({ reaches: [coming, reach('lesson', { ceiling: 60 })], averageWith: meanOf([50]), projected: 50 });
+  assert.deepEqual(both.goals[0], { target: 70, reachable: true, steps: [teamsMoveKey(WORK, { assignmentId: 'lesson', section: 'classwork' })], withOther: 1, reaches: 70 });
+  // Missing work only the teacher can accept never makes a goal reachable.
+  const ask = planTeamsMoves({ reaches: [reach('late', { kind: null, work: null, askTeacher: true })], averageWith: meanOf([50]), projected: 50 });
+  assert.deepEqual(ask.goals.map((goal) => goal.reachable), [false, false]);
 });
 
 /* ───────────── the realistic what-if ───────────── */

@@ -3981,7 +3981,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     // The record of raises given, so a grade a rule raised is never lowered
     // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
     // after the set above has made sure the class document exists.
-    ...(makeup.raisedChanged ? [(batch) => batch.update(classRef, { makeupRaised: teamsSyncPlain(makeup.makeupRaised) })] : []),
+    ...(makeup.raisedChanged ? [(batch) => batch.update(classRef, { makeupRaised: teamsSyncPlain(makeup.makeupRaised), makeupRaisedBy: teamsSyncPlain(makeup.makeupRaisedBy) })] : []),
   ];
   for (let index = 0; index < writes.length; index += 400) {
     const batch = db.batch();

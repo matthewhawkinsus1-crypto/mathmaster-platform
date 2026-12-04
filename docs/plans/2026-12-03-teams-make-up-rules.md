@@ -390,4 +390,16 @@ on one the teacher made by hand.
   (#675) and marks the make-up's own row. Closed with no consequence, the
   next publish raises the grade. Closed with a zero, the make-up counts as 0.
   A review opened after a raise was given does not take the raise back.
+- **A confirmed integrity zero on a make-up takes back the raise it gave**
+  (owner 2026-12-03, after the first answers). The class document also
+  records which make-ups raised each lesson:
+  `makeupRaisedBy["<targetKey>"] = ["<the make-up's target key>", ...]`
+  (up to 8 a lesson). When the teacher confirms a zero on one of them for a
+  student, that student's record is removed and the next publish sends the
+  grade without the raise. It works with the rule still set, made a link, or
+  removed. If a lesson was raised by two different make-ups over time, a
+  confirmed zero on either removes that student's raise.
+- **Settled, as built:** a review opened after a raise was given does not
+  take it back; lowering the cap does not lower grades already raised; when
+  the record is full a new raise is not given and the publish reports it.
 - **Not built (phase 3):** several options, "any N" and "all".
