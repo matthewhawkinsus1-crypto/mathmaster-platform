@@ -21,7 +21,7 @@ All reward copy lives in `functions/shared/rewardGrants.mjs` `REWARD_DEFINITIONS
 
 | Reward | Kind | How it is earned | What it does | Grade / completion effect |
 | --- | --- | --- | --- | --- |
-| **Practice Pass** | item (grant), redeemable | Live Challenge placement rule; a teacher; or bought with 100 Class Points | Excuses the Practice section of one eligible assignment | Practice is **excused, not scored**. It is removed from the assignment grade denominator and from required completion, and sent to Google Classroom without Practice. Grade Transfer shows it as *Excused (Practice Pass)* with no numeric TEAMS row. Warm-Up, Classwork and DOL are unchanged. It never counts as a correct answer or as mastery evidence. |
+| **Practice Pass** | item (grant), redeemable | Live Challenge placement rule; a teacher; or bought with 100 Class Points | Excuses the Practice section of one eligible assignment, open or closed, and puts **100 on that Practice in TEAMS** | **In TEAMS** (since 2026-12-04, §13): the Practice counts as 100, unless the class's switch says "excused". **In MathMaster and Google Classroom** Practice is **excused, not scored**: removed from the assignment grade denominator and from required completion, and sent to Classroom without Practice. Grade Transfer's files still show *Excused (Practice Pass)* with no numeric row. Warm-Up, Classwork and DOL are unchanged. It never counts as a correct answer or as mastery evidence, and it does not unlock a Recovery. |
 | **Badge** | item (grant), kept | Live Challenge rule (e.g. *Live Challenge Champion*); a teacher | Recognition only | None |
 | **Class Points** | currency (ledger) | Teacher awards; Live Challenge achievements | Spent 100 at a time on a Practice Pass | Earning points has no grade effect. Spending them has the Practice Pass effect above. |
 
@@ -82,6 +82,7 @@ The waiver is a single document per (student, class, assignment). It has the sam
 | `status` | `redeemed` = Practice is excused; `reversed` = undone, kept as history |
 | `reversal`, `refund` | who undid it and why; the returned pass (`grantId`) or refund (`transactionId`) |
 | `previousRedemptions` | every earlier, undone use of the same assignment |
+| `markingPeriodId` | the marking period the pass was used in (since 2026-12-04), for the per-period limit; `''` when the school has none set up |
 
 `isActivePracticePassRedemption` exists on both sides
 (`functions/shared/classPointRewards.mjs`, `src/platform/classPointsClient.js`).
@@ -91,7 +92,7 @@ It is the only test for "is Practice excused". A record with no `status` was wri
 
 `redeemPracticePass` (callable) → `rewardActionStore.redeemPracticePass`, in **one transaction**:
 
-1. Read the student's grade record (class of record), the assignment and the waiver document.
+1. Read the student's grade record (class of record), the assignment and the waiver document. Since 2026-12-04 also: `teamsSyncClasses/{classId}` (the class's limit, and whether this Practice counts in TEAMS), `settings/gradingPeriods` (the current marking period), and one query of the student's own uses in the class (for the limit).
 2. **An active waiver already exists** → answer `alreadyExcused` and spend nothing. A double click, a refresh, a second tab and a retry after a lost response all land here.
 3. Check the roster: the class exists, is not archived, and the student and class agree.
 4. Check eligibility (§4).
@@ -108,6 +109,8 @@ pass or is refused.
 
 A call without `payWith` keeps the original meaning (spend 100 Class Points), so a browser still running the previous build behaves as before.
 
+**Asking first (`checkPracticePassUse`, since 2026-12-04).** The wallet's confirm step asks the server before the student confirms. The callable runs the same transaction body with `check: true`: the same reads, the same rule, and it returns before any write. It answers `{ eligible, code, message, teams: { effect, counts, sentence } }`. `teams` says whether a pass here changes the student's TEAMS grade: not when the class is not linked to TEAMS, when the class's switch says "excused", or when this Practice is "Not sent", at #Count 0, removed from TEAMS or left out of what the teacher syncs ("This Practice does not count in TEAMS. A pass here will not change your TEAMS grade."). It is a yes or no about the student's own class and one assignment; no other student's data is in it, and nothing is stored. It is its own callable so that a browser asking an older server gets "not found", never a use. A use's own answer carries the same `teams`.
+
 ## 4. Eligibility
 
 There is one rule, `evaluatePracticePassEligibility`
@@ -121,14 +124,32 @@ offer**. A wrong guess there costs nothing.
 | Teacher has not turned passes off (`assignment.rewardPolicy.practicePassEligible === false`; authored by the Practice Passes switch in Assignment Review, below) | `reward-policy-disabled` |
 | Has a current-content Practice section | `no-practice-section` |
 | Not a Test Cycle / quiz / test (absolute; no override) | `test-cycle-assignment`, `quiz-assignment`, `test-assignment` |
-| Open now: not scheduled, not past the final (per-student) deadline | `assignment-scheduled`, `assignment-practice-mode`, `assignment-not-credit-eligible` |
-| No credit-bearing Practice attempt yet (authoritative tracker, never a draft) | `practice-already-attempted` |
+| Has opened. **The deadline no longer refuses a pass (2026-12-04):** open, late and closed work are all allowed | `assignment-scheduled` |
+| The teacher has not decided the grade: no confirmed integrity zero on the Practice or on the assignment (`hasConfirmedIntegrityVerdict`) | `practice-grade-decided-by-teacher` |
+| In the current marking period (`functions/shared/currentMarkingPeriod.mjs`, the rule the TEAMS publish sends lessons by) | `assignment-other-marking-period` |
+| Practice not started (authoritative tracker, never a draft) **while the assignment is open for this student**. Once it has closed, Practice with a score may be passed | `practice-already-attempted` |
+| On closed work with a Practice score: excusing it does not lower the student's own MathMaster grade on the assignment (`serverAssignmentTrackerGrade`, with and without Practice) | `practice-pass-would-lower-grade` |
+| Under the class's limit of passes per student per marking period (`practicePassLimit` on `teamsSyncClasses/{classId}`, default 3, 0 for none) | `practice-pass-limit-reached` |
 | 100 Class Points — **only when paying with points** | `insufficient-balance` |
 
-If an assignment stops being eligible while the confirmation is open (Practice
-answered in another tab, a deadline passing), the dialog says so and the
-button is disabled. If only the server can see the change, its refusal is
-shown with "Nothing was used."
+Every refusal is one short sentence written for a 9th grader
+(`tests/platform/practicePassEligibilityPhase3.test.mjs` reads each one).
+
+**The limit, and "this marking period".** `practicePassesUsedThisPeriod` counts
+the student's live uses in the class. A use made since 2026-12-04 is stamped
+with the marking period it was made in and counts while that period is the
+current one. A use with no stamp, and every use where MathMaster has no
+marking periods set up, counts for 63 days (nine weeks) from the day it was
+made. A use a teacher undid never counts.
+
+The browser's mirror offers a closed assignment (marked "Closed"), and cannot
+see the limit, a decided grade or a grade that would fall: the confirm step
+asks the server (§3), shows its sentence with "Nothing was used", and the
+button is disabled.
+
+If an assignment stops being eligible while the confirmation is open, the
+dialog says so and the button is disabled. If only the server can see the
+change, its refusal is shown with "Nothing was used."
 
 ### The teacher's switch (LC23)
 
@@ -158,9 +179,11 @@ read, and nothing more (`src/platform/rewards/practicePassPolicy.js`):
 
 | Reader | How |
 | --- | --- |
-| Submission ingestion (`functions/index.js`) | A Practice response for an excused assignment is retired (`practice-pass-redeemed`), never graded. After an undo, Practice responses are accepted again. |
+| Submission ingestion (`functions/gradingFunctions.js` `ingestOneSubmission`) | A Practice response for an excused assignment is retired (`practice-pass-redeemed`), never graded. After an undo, Practice responses are accepted again. Practice answered *before* a pass (possible since closed work is allowed) keeps its records: they are out of the grade while the pass is active, and count again after an undo. |
 | Google Classroom passback | Practice indices are removed from the denominator while the waiver is active. |
-| Grade Transfer / TEAMS export | `listGradeTransferState` counts `status === 'redeemed'` only. Excused Practice gets no numeric row. |
+| Grade Transfer's files | `listGradeTransferState` counts `status === 'redeemed'` only. Excused Practice gets no numeric row. Unchanged. |
+| **The TEAMS sync** *(2026-12-04)* | The publish makes the excused student's Practice a row of 100 (§13). Nothing else reads that 100. |
+| **Recovery** | Reads no pass at all. A pass gives no evidence, so it unlocks nothing; the student's own Practice records and Recovery Practice do (`assignmentPracticeEvidence.mjs`). |
 | Student Grade Center, dashboard, runtime | `redemptionsByAssignment` holds **live waivers only**, so required navigation, completion and resume skip Practice. |
 | **Teacher gradebook, Assignment Hub, student drawer** *(new in this change)* | `useClassPracticePasses` → `classGradeProgress({ hasPracticePass })` / `studentAssignmentProgress({ practicePassRedeemed })`. A student who used a pass reads as complete with Practice *Excused (Pass)*, not "in progress, Practice 0%". |
 
@@ -204,7 +227,7 @@ result, and delivers each award once (engine doc §9). This change adds:
 | Mistake | Correction | Effect |
 | --- | --- | --- |
 | A pass or badge given in error (teacher or Challenge) | **Take back** (`revokeRewardGrant`) | Grant → `revoked` with the reason. Only an *unused* reward can be taken back. |
-| A pass used on the wrong assignment | **Undo** (`undoPracticePassRedemption`) | Waiver → `reversed`, so Practice is required again. A pass bought with a pass returns as a new `restored` grant: the spent one stays redeemed, because terminal states never change. Its expiry is the original or at least 7 days from now. A pass bought with points is refunded 100 by a `rewardRefund` transaction, which lowers `lifetimeSpent` and does not count as earnings. |
+| A pass used on the wrong assignment | **Undo** (`undoPracticePassRedemption`) | Waiver → `reversed`, so Practice is required again. In TEAMS the 100 the sync wrote is replaced by the student's own grade at the next sync (a 0 if they never did it and it has closed). A pass bought with a pass returns as a new `restored` grant: the spent one stays redeemed, because terminal states never change. Its expiry is the original or at least 7 days from now. A pass bought with points is refunded 100 by a `rewardRefund` transaction, which lowers `lifetimeSpent` and does not count as earnings. |
 | A teacher Class Points award | **Reverse award** (existing, Live Classroom) | Compensating ledger entry. |
 | A Live Challenge Class Points achievement | Not reversible | Awarded by rule from the match result. Deliberately outside teacher reversal (`isReversibleAward`). |
 
@@ -234,6 +257,7 @@ Every correction requires a reason the student sees. Each is one transaction, id
 | My Rewards → History | one `getDocs` of the student's grants in this class, when opened; shown 10 at a time |
 | Teacher student drawer | one `getStudentRewards` call per opening: grants, waivers, last 30 Class Points entries, last 6 matches + their award jobs (`getAll`); it also records the student's passes that have expired, one small write each, at most 20 (lazy expiry, section 2) |
 | Gradebook / Assignment Hub | one `listGradeTransferState({ practicePassesOnly })` call per class while open |
+| Using a pass, or the check before it | as before, plus `teamsSyncClasses/{classId}` (1), `settings/gradingPeriods` (1) and one query of the student's own uses in the class |
 
 New index: `liveChallengeMatchResults (studentIds CONTAINS, finalizedAtMs DESC)` for the diagnostics query. The rest use equality filters only. **Deploy needs `firestore:indexes` and the new callables:** `awardRewardGrant`, `revokeRewardGrant`, `undoPracticePassRedemption`, `getStudentRewards`, plus the updated `redeemPracticePass`, `listGradeTransferState`, the ingestion callable, the Classroom passback trigger and `retryLiveChallengeAchievementJobs`. The safe choice is a full functions deploy.
 
@@ -247,6 +271,9 @@ New index: `liveChallengeMatchResults (studentIds CONTAINS, finalizedAtMs DESC)`
 | `tests/platform/rewardsWiring.test.mjs` | callables delegate to the store; every waiver reader honours undo; grade views pass the waiver; screens reachable |
 | `tests/platform/rewardGrantExpiryPersistence.test.mjs` | lazy expiry's two decisions: which grants are due (only an available grant past its end date, to the millisecond) and when the history says each expired |
 | `tests/platform/practicePassAuthoringSwitch.test.mjs` | the Practice Passes switch: what a new assignment and a saved edit write (only the "no", only what changed), the same answer as the wallet's filter and the server for every stored value, and the review and workspace wiring |
+| `tests/platform/teamsPracticePass.test.mjs` | the pass in TEAMS (§13): 100 on the Practice, Practice at 100 inside a whole-lesson grade, the class switch, integrity zero and review, never lower, a browser cannot write the marks, the make-up rule, the student's card, the teacher's mirror, the setting's callable |
+| `tests/platform/practicePassEligibilityPhase3.test.mjs` | when a pass may be used since 2026-12-04: every rule of §4, the marking period rule against the app's, the limit, the wallet's mirror against the server over 72 cases, the store and the check against an in-memory Firestore (a refused use and a check write nothing), Recovery reads no pass |
+| `tests/platform/practicePassTeamsChangesReport.test.mjs` | the dry run: each cell, never a lowering or a code as a change, against a database that refuses writes; no write mode |
 | `tests/integration/rewardActions.test.mjs` (emulator) | award once, use atomically, double click / two tabs / one pass for two assignments, expired never spent, refused without spending, another student's pass, points purchase, undo both ways, take back, Challenge award taken back never re-issued, teacher read across three matches; lazy expiry (a teacher's read and the use of another pass record expired passes once, as of their end date, leave every other state alone, are bounded, and are refused to the wrong teacher) |
 | `tests/rules/securityRules.test.mjs` | wallet queries scoped to self; no client issues, edits or self-excuses |
 | `tests/browser/rewardsQa.mjs` (`npm run test:rewards-browser`) | the whole flow in Chromium at phone, tablet and Chromebook sizes: 26 checks covering both roles, plus screenshots |
@@ -375,4 +402,102 @@ emoji); context ("pass"); the teacher's decline reason (free text shown to the
 student, but not a reward); and anything said or written in the room. Layers 1
 and 2 are why none of those can move a grade; layer 3 only stops MathMaster
 from publishing the promise itself.
+
+## 13. The pass in TEAMS (2026-12-04)
+
+The owner: "When used, it should put in a 100 for that assignment in TEAMS,
+and now expired assignments are no longer excluded from the Practice Pass."
+The plan and the decisions are in
+`docs/plans/2026-12-04-student-teams-gradebook-next.md` ("Phase 3, as built").
+
+### What changes, and what does not
+
+| | A used pass |
+| --- | --- |
+| TEAMS, Practice sent as its own assignment (`<class>__<assignment>__practice`) | a row of **100**, marked `pass`, in place of "excused" |
+| TEAMS, a lesson sent as one grade (`<class>__<assignment>`) | Practice counted as 100 inside the grade, taken only when higher (`passFrom` keeps the student's own) |
+| MathMaster's grade, completion, Google Classroom, Grade Transfer's files | excused, exactly as before |
+
+The canonical grade is not touched. `buildTransferUnit` still lists the
+student as excused; it only adds ids for the sync to read
+(`practicePassStudentIds`, and `practicePassRaises` for a whole-lesson grade
+from `practicePassTeamsAssignmentGrade`). `teamsTargetFromTransferUnit` turns
+those into marks on the target (`pass` on the excused student, `passGrade` on
+a row). The grade is made in one place, on the server:
+
+```
+writeTeamsSyncTargets (gradingFunctions.js), both ways of publishing
+  normalizeTeamsTargets            roster check; keeps the two marks
+  applyTeamsPracticePassGrades     ← functions/shared/teamsPracticePass.mjs
+  applyIntegrityReviewHolds
+  applyTeamsMakeupRules
+  store
+```
+
+### The rules of that step
+
+- **The class's switch.** `teamsSyncClasses/{classId}.practicePassGrade` is
+  `'hundred'` (the default, and what anything else reads as) or `'excused'`.
+  With `'excused'` the stored targets are exactly what they were before this
+  change: no row, no mark.
+- **Never lower.** A Practice row is 100. A whole-lesson `passGrade` is taken
+  only when it is above the row's own grade.
+- **A confirmed integrity zero stays.** A row with `verdict` is never changed,
+  and the builder marks no pass on a Practice the teacher zeroed. (A pass
+  cannot be used on such work either, §4.)
+- **Under review, the 100 waits.** While the teacher's integrity review of
+  that student's work on that assignment is open, the student stays excused
+  (reason "Practice Pass (the 100 waits for your integrity review)") or keeps
+  their own grade (`passWaiting`). The publish after the review is closed
+  sends it.
+- **Only the builder's mark makes a 100.** An excused student with no `pass`
+  mark (a browser tab from before the release) stays excused. `pass`,
+  `passFrom` and `passWaiting` on a row are dropped from anything a browser
+  sends; only this step writes them.
+- **Not make-up work.** A pass's 100 is not a make-up score for a make-up rule
+  (`teamsMakeupOptionScore`): it raises no other grade.
+- **Open lessons.** A student with a pass on a lesson still open is sent as
+  100 too. It shows in TEAMS at #Count 0 and counts when the lesson closes.
+
+In TEAMS the engine treats the row like any other: a blank is filled, a lower
+number is raised, a teacher's code or cleared cell is kept. The mirror cell
+says "Practice Pass" (or "Practice Pass: Practice counted as 100, from 50").
+
+### The teacher's control
+
+Grade Export → the class's TEAMS gradebook → **Practice Passes in (class)**:
+what a used pass gives (100, or excused as before) and how many a student may
+use in a marking period. It calls `setTeamsSyncPracticePass` (the teacher of
+the class or a root administrator, as for `setTeamsSyncRoute`), which stores
+the two fields and nothing else; the next publish applies them.
+
+### How a teacher undoes it
+
+| To | Do | In TEAMS |
+| --- | --- | --- |
+| Take back one pass | Undo it in the student's Rewards (§7) | The student's own grade replaces the 100 at the next sync |
+| Stop 100s for a class | Set the control to "Excused" | No new 100 is sent. **A 100 already in TEAMS stays**: DeSoto's TEAMS cannot clear a cell through the Import, and the sync never lowers a counted grade. The mirror says so on the cell; clear it in TEAMS by hand |
+| Stop passes on one assignment | The Practice Passes switch in Assignment Review (§4) | Passes already used are not undone |
+| Keep one student's cell as it is | Type a code (EX) or clear the cell in TEAMS | The sync leaves a code, and a cell it had confirmed and finds cleared |
+
+### Passes already used
+
+They become 100 at the first publish and sync after the release, for lessons
+of the current marking period (older lessons are not sent to TEAMS).
+`scripts/report-practice-pass-teams-changes.mjs` lists those cells first,
+from the records and MathMaster's stored copy of each TEAMS gradebook, with
+the publish's own code. It has no write mode.
+
+### The student's card
+
+A pass's 100 arrives as a grade (`functions/shared/myTeamsGrades.mjs`). It is
+final for the student whether or not the lesson has closed, so the card
+offers no what-if and no next step on it.
+
+### Not built
+
+Practice answered after a pass still counts for nothing (it is retired at
+ingestion, §5). Counting it toward the Recovery unlock needs ingestion, the
+student runtime and the undo to change together; the plan's "Left out" says
+exactly what.
 

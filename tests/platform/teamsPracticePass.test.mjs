@@ -258,6 +258,9 @@ test('the server step on its own: never a lower grade, never over a verdict, nev
   assert.deepEqual(whole([row({ grade: 0, verdict: true, passGrade: 80 })]), row({ grade: 0, verdict: true }), 'the teacher\'s decision stands');
   assert.deepEqual(whole([row({ passGrade: 80 })], 'other-class__a1'), row(), 'another class\'s key is not this class\'s lesson');
   assert.deepEqual(whole([row({ passGrade: 80 })], `${CLASS}__makeup:x:y`), row(), 'a make-up rule\'s own line is no lesson');
+  // The marks only this step writes are dropped from whatever it is handed.
+  assert.deepEqual(whole([row({ pass: true, passFrom: 1, passWaiting: 99 })]), row());
+  assert.deepEqual(whole([row({ pass: true, passFrom: 1, passGrade: 80 })]), row({ grade: 80, pass: true, passFrom: 60 }));
   // A Practice target: only a marked, excused student with a district ID, and never twice.
   const practice = (excused, rows = []) => applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, targets: [{ key: PRACTICE_KEY, closed: true, rows, excused }] }).targets[0];
   const person = (extra) => ({ studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', ...extra });
@@ -370,6 +373,17 @@ test('the mirror does not count a pass as "changed in MathMaster since": the gra
   });
   assert.equal(view.lessons.find((entry) => entry.targetKey === PRACTICE_KEY).changedSince, 0);
   assert.equal(view.grids[0].rows.find((row) => row.sis === ADA).cells.find(Boolean).practicePass, true);
+  // A lesson sent as one grade: the browser builds the student's own 50, the
+  // server stored 75 with the pass. That is not a change since the reading;
+  // a grade that really moved (Ben's) still is.
+  const wholeTargets = [{ key: WHOLE_KEY, name: 'Lesson 1', dueDate: '2026-11-20', rows: [{ studentId: ADA, sisStudentId: ADA, grade: 50, passGrade: 75 }, { studentId: BEN, sisStudentId: BEN, grade: 30 }] }];
+  const wholeCells = [[ADA, ADA, 'verified', 75, 75, 'Practice Pass: Practice counted as 100, from 50'], [BEN, BEN, 'verified', 25, 25, '']];
+  const whole = buildTeamsMirrorView({
+    sections: [{ sectionRef: REF, readAt: '2026-12-04T16:00:00Z', mirror: { lessons: [{ targetKey: WHOLE_KEY, name: 'Lesson 1', columnId: 'col2', cells: wholeCells }] } }],
+    targets: wholeTargets,
+  });
+  assert.equal(whole.lessons.find((entry) => entry.targetKey === WHOLE_KEY).changedSince, 1, 'only Ben\'s');
+  assert.match(describeMirrorCell(wholeCells[0]).words, /Practice Pass: Practice counted as 100, from 50/);
 });
 
 test('a pass is not make-up work: its 100 raises no other grade through a make-up rule', () => {
