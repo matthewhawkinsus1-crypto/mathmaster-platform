@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { TEAMS_NOTICE_LIMITS } from '../../functions/shared/teamsNotices.mjs';
+import { DEFAULT_TEAMS_NOTICE_TEXT, TEAMS_NOTICE_LIMITS } from '../../functions/shared/teamsNotices.mjs';
 import {
   at, CLASS_ID, contactsIn, copyOf, extension, INCLUSION, jobsIn, outbox, queue, SECTION, serverTimestamp, TEACHER, TEXT, world,
 } from './helpers/teamsNoticeWorld.mjs';
@@ -34,7 +34,7 @@ test('prepare: the students below 70 in TEAMS, with average, read time, section,
   assert.ok(!prepared.students.some((s) => s.name === 'Ben Ortiz'), '88 is not failing');
   assert.deepEqual(prepared.skipped.map((s) => [s.name, s.why]), [['Eve Stone', 'noDistrictId']]);
   assert.equal(prepared.readAt, '2026-12-04T14:10:00.000Z');
-  assert.equal(prepared.text.subject, 'Algebra I: your child\'s grade is below 70');
+  assert.equal(prepared.text.subject, DEFAULT_TEAMS_NOTICE_TEXT.failure.subject);
   assert.match(prepared.text.body, /Thank you,\nMr\. Hawkins$/, 'signed with the Discipline Tracker name');
   assert.equal(prepared.text.saved, false);
   assert.ok(prepared.students.every((s) => !('sis' in s)), 'district IDs stay on the server');
