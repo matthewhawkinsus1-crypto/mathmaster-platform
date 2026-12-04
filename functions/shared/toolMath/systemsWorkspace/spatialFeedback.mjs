@@ -91,7 +91,7 @@ export function parallelPlaneRelationships(forms, variables) {
 }
 
 export const describePlaneRelationships = (answers = {}, count = 3) => planePairs(count)
-  .map(({ id, first, second }) => `Planes ${first} and ${second} ${RELATIONSHIP_TEXT[answers[id]] || '—'}.`);
+  .map(({ id, first, second }) => `Planes ${first} and ${second} ${Object.hasOwn(RELATIONSHIP_TEXT, answers[id]) ? RELATIONSHIP_TEXT[answers[id]] : '—'}.`);
 
 /**
  * The first pair the student has wrong, with a nudge tied to the confusion

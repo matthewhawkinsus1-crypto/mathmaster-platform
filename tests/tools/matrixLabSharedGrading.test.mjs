@@ -221,3 +221,19 @@ test('the lab grades and reports through the shared grader, never a verdict of i
   assert.match(executable, /useReportToolWork\(work\)/);
   assert.doesNotMatch(executable, /isCorrect:\s*(true|false)/, 'no hard-coded verdict');
 });
+
+// The same fault the Grader Fuzz Nightly met in systemsWorkspace on
+// 2026-12-03 (issue #649): CLASSIFICATION_LABEL[classification] answered
+// "constructor" with the function every object inherits, and the result
+// builder threw on it, so the work was refused as malformed.
+test('solve: a classification that is an inherited object key is a wrong choice, never a crash', () => {
+  const work = matrixLabWork(SEVEN_D, { A: SEVEN_D_A, B: SEVEN_D_B, classification: 'one', values: ['59/4', '12', '17/2'] });
+  assert.equal(bothPaths(SEVEN_D, work).isCorrect, true);
+  for (const classification of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', '__proto__', '__defineGetter__', 'toLocaleString']) {
+    const result = bothPaths(SEVEN_D, { ...work, classification });
+    assert.equal(result.graded, true, `${classification}: marked, not refused (${result.reason}: ${result.detail})`);
+    assert.equal(result.isCorrect, false, `${classification}: never correct`);
+    const part = result.parts.find((entry) => entry.id === 'classification');
+    assert.deepEqual([part.isComplete, part.isCorrect, part.response], [false, false, ''], `${classification}: not one of the three choices`);
+  }
+});

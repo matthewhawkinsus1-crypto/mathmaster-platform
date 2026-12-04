@@ -72,6 +72,12 @@ const allOf = (parts) => parts.length > 0 && parts.every((item) => item.isCorrec
 const pairText = (x, y) => `(${entry(x)}, ${entry(y)})`;
 
 const SOLUTION_TYPES = { one: 'Exactly one solution', none: 'No solution', infinite: 'Infinitely many solutions' };
+// What the classification part records as the student's response: the choice's
+// own words, or the value as sent when it is not one of the three choices.
+// An own-property lookup: `classification` comes from student work, and a
+// plain SOLUTION_TYPES[classification] answers "constructor" or "toString"
+// with a function inherited from Object, which then crashed the result.
+const solutionTypeText = (classification) => (Object.hasOwn(SOLUTION_TYPES, classification) ? SOLUTION_TYPES[classification] : classification);
 
 // ---------------------------------------------------------------------------
 // linear — two lines y = m1x + b1, y = m2x + b2
@@ -98,7 +104,7 @@ const linear = (question, work) => {
   const solution = solveTwoLines(system);
   const classification = entry(work.classification);
   const lineParts = question.interaction === 'construct' ? constructedLineParts(system, work) : [];
-  const parts = [...lineParts, part('classification', 'Number of solutions', classification === solution.type, classification !== '', SOLUTION_TYPES[classification] || classification)];
+  const parts = [...lineParts, part('classification', 'Number of solutions', classification === solution.type, classification !== '', solutionTypeText(classification))];
   // Coordinates are graded only when the system really has one solution.
   if (solution.type === 'one') {
     parts.push(part(
@@ -134,7 +140,7 @@ const matrix = (question, work) => {
   const technologyUsed = work.technologyUsed === true;
   const coordinatesTyped = typed(work.x) && typed(work.y) && (!isMatrix3 || typed(work.z));
   const parts = [
-    part('classification', 'Number of solutions', classification === solution.type, classification !== '', SOLUTION_TYPES[classification] || classification),
+    part('classification', 'Number of solutions', classification === solution.type, classification !== '', solutionTypeText(classification)),
   ];
   // Only the 3×3 task asks for the RREF technology, so only it grades that
   // step. A 2×2 matrix has no technology step at all: it used to carry an
