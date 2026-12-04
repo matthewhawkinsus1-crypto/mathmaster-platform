@@ -500,7 +500,7 @@ have) in `release-reports/`, and prints counts only.
 `tests/platform/teamsPracticePass.test.mjs` (TEAMS, the switch, the card, the
 mirror), `practicePassEligibilityPhase3.test.mjs` (when a pass may be used,
 the store against an in-memory Firestore, Recovery),
-`practicePassTeamsChangesReport.test.mjs` (the dry run). Thirty-one rules
+`practicePassTeamsChangesReport.test.mjs` (the dry run). Thirty-three rules
 were each broken once and a test failed for each.
 
 ## Not verified
