@@ -17,6 +17,7 @@ import {
   shortDate, shortDateTime, skippedLine,
 } from '../../platform/teacher/teamsNoticeModel.js';
 import Dialog from '../../ui/Dialog.jsx';
+import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import './teamsFailureNotices.css';
 
 const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
@@ -190,7 +191,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
         {rows.map((row) => <li key={row.studentId} className="mm-notices__row">
           <input type="checkbox" id={`notice-${row.studentId}`} checked={row.sendable && ticked.has(row.studentId)} disabled={!row.sendable} onChange={() => toggle(row.studentId)} />
           <label htmlFor={`notice-${row.studentId}`} className="mm-notices__name">{row.name}</label>
-          <span className={`mm-notices__average${row.average !== null && row.average < 70 ? ' mm-notices__average--low' : ''}`} aria-label={`TEAMS average ${row.average ?? 'none'}`}>{row.average ?? '—'}</span>
+          <span className={`mm-notices__average${row.average !== null && row.average < 70 ? ' mm-notices__average--low' : ''}`} >{row.average === null ? <><span aria-hidden="true">—</span><span style={SR_ONLY_STYLE}>No TEAMS average</span></> : <><span style={SR_ONLY_STYLE}>TEAMS average </span>{row.average}</>}</span>
           <span className="mm-notices__detail">
             <span>Last contact: {row.lastContactAtMs ? shortDate(row.lastContactAtMs) : 'none'}</span>
             {row.recentNoticeAtMs && <span className="mm-notices__warn">Failure notice sent {shortDate(row.recentNoticeAtMs)}</span>}
