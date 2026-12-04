@@ -370,7 +370,9 @@ test('the drawer\'s words: each use, its window, before and now, and what Undo d
 test('the drawer\'s Undo asks for a reason and confirms before it calls undoLatePassUse', () => {
   const panel = executableSource(read('src/components/teacher/rewards/StudentRewardsPanel.jsx'));
   const section = region(panel, 'aria-label="Late Passes used"', '</section>', 'Late Passes used');
-  assert.match(section, /<ReasonAction[\s\S]*explanation=\{latePassUndoExplanation\(use\)\}[\s\S]*onConfirm=\{\(reason\) => act\(\(\) => undoLatePassUse\(\{ useId: use\.useId, reason \}\)\)\}/);
+  // The only call of undoLatePassUse is ReasonAction's onConfirm: no other button reaches it.
+  assert.match(section, /<ReasonAction\s+label="Undo"\s+confirmLabel="[^"]+"\s+explanation=\{latePassUndoExplanation\(use\)\}\s+onConfirm=\{\(reason\) => act\(\(\) => undoLatePassUse\(\{ useId: use\.useId, reason \}\)\)\}\s+\/>/);
+  assert.equal((section.match(/undoLatePassUse\(/g) || []).length, 1);
   // ReasonAction refuses an empty reason before calling anything.
   assert.match(region(panel, 'function ReasonAction(', '\n}\n', 'ReasonAction'), /if \(!reason\.trim\(\)\) \{ setError\([^)]*\); return; \}[\s\S]*await onConfirm\(reason\.trim\(\)\)/);
   // Give a reward offers the Late Pass, with no "No end date".
