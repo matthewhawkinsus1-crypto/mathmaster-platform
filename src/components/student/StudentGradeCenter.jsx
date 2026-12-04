@@ -17,6 +17,7 @@ import MyTeamsGrade from './MyTeamsGrade.jsx';
 import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
 import { buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
+import useTeamsProgress from '../../platform/student/useTeamsProgress.js';
 
 /*
  * THE STUDENT GRADE CENTER.
@@ -440,7 +441,7 @@ function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayBy
  * here as it came; with no sentence, or before the answer, this draws
  * nothing and the screen is exactly what it was.
  */
-function TeamsGrades({ teams, hidden, onAction }) {
+function TeamsGrades({ teams, hidden, onAction, studentId = null }) {
   const [classId, setClassId] = useState(null);
   const classes = teams?.grades?.classes || [];
   const shown = classes.find((entry) => entry.classId === classId) || classes[0] || null;
@@ -448,6 +449,8 @@ function TeamsGrades({ teams, hidden, onAction }) {
   // The steps, the best the student can still reach and the goals: the
   // server's, read for drawing (teamsNextStepsModel.js).
   const nextSteps = useMemo(() => buildTeamsNextSteps(shown, { now: new Date() }), [shown]);
+  // What rose since this student last looked on this device. Kept on the device only.
+  const progress = useTeamsProgress({ studentId, classGrades: shown });
   if (teams?.status === 'error') {
     return (
       <p data-teams-grade-error role="status" style={{ margin: '0 0 18px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', textAlign: 'left', fontSize: 'calc(14 * var(--mm-px))', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -476,6 +479,7 @@ function TeamsGrades({ teams, hidden, onAction }) {
       onReload={teams?.reload || null}
       nextSteps={nextSteps}
       classGrades={shown}
+      progress={progress}
       headingLevel={2}
     />
   );
@@ -566,7 +570,7 @@ export default function StudentGradeCenter({
           <h1 style={{ margin: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', color: 'var(--mm-primary-text)' }}>My Grades</h1>
         </header>
 
-        <TeamsGrades teams={teams} hidden={hidden} onAction={openTeamsWork} />
+        <TeamsGrades teams={teams} hidden={hidden} onAction={openTeamsWork} studentId={studentId} />
 
         <PeriodSummary
           courseLabel={courseLabel}

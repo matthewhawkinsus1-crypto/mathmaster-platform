@@ -264,6 +264,9 @@ test('none of it is in a student\'s first load', () => {
     'src/components/student/TeamsNextSteps.jsx',
     'src/components/student/TeamsWhatIfTool.jsx',
     'src/components/student/teamsGradeStyles.js',
+    // "Up 4 since Monday", "Done since last time" and "Closes tomorrow" (phase 5).
+    'src/platform/student/teamsProgressMemory.js',
+    'src/platform/student/useTeamsProgress.js',
   ]) {
     const key = path.join(repo, file);
     assert.ok(!graph.has(key), `${file} is in the first load: ${graph.has(key) ? chainTo(graph, key) : ''}`);

@@ -27,6 +27,7 @@ import { TEAMS_MAKEUP_KIND } from './myTeamsGrades.js';
 import { impactWords, whatIfNumber } from './teamsGradebookModel.js';
 import { formatWhenDateKey } from './studentWhen.js';
 import { RECOVERY_NAME } from './studentWords.js';
+import { closingSoonWords } from './teamsProgressMemory.js';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const clean = (value) => String(value ?? '').trim();
@@ -142,6 +143,8 @@ const stepView = (move, byKey, { now }) => {
     gainLabel: gain ? `Could add up to ${gain}` : null,
     effortLabel: EFFORT_WORDS[move.effort],
     closesLabel: move.closes ? `Closes ${formatWhenDateKey(move.closes, { now })}` : null,
+    // "Closes today" or "Closes tomorrow", said in place of the date; null on any other day.
+    urgentLabel: closingSoonWords(move.closes, { now }),
     notes,
     action: { id: 'step', label: OPEN_WORDS[move.kind], target: move.open, primary: true },
   };
