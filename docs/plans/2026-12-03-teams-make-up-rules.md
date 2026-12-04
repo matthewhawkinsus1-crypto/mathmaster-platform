@@ -412,4 +412,17 @@ Phase 1a includes the one check on live TEAMS (#Count 0 on an assignment that wa
 
 **Added 2026-12-03, later:** the owner asked for extra credit to be added
 ("yes add it to the plan"). Section 8, phase 1c and decisions 14 to 16 are
-new. Decisions 14 to 16 are not answered yet.
+new.
+
+**Decisions 14 to 16, answered 2026-12-03:** the owner said "go with your
+recommendations on 14-16". So:
+
+- **14:** extra credit changes TEAMS and the student's TEAMS card only, at
+  first. MathMaster's own grade screens and Google Classroom are unchanged.
+- **15:** until the live check is done, the student's card shows no projected
+  average in a class with an extra credit assignment, and still shows TEAMS's
+  own average.
+- **16:** a lesson changed to extra credit after students did it: Sync sets
+  "Extra Credit Only" = Y on the assignment it made and keeps every grade
+  already there. It never changes the setting on an assignment the teacher
+  made in TEAMS.
