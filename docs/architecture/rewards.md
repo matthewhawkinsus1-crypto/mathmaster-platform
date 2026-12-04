@@ -420,5 +420,5 @@ no client writes. `reviewMyWorkOpens`: no client reads or writes.
 `tests/tools/latePassGrant.test.mjs`.
 
 **Deploy.** Functions `checkLatePassUse`, `useLatePass`, `undoLatePassUse`,
-`redeemPracticePass` (the open-window refusal) and the Review My Work callable;
+`redeemPracticePass` (the open-window refusal) and `loadMyReviewWork` (Review My Work);
 then `firestore:rules`. No index.
