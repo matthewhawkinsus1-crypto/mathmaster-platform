@@ -62,10 +62,17 @@ const SUPERSCRIPT = Object.freeze({ '⁰': '0', '¹': '1', '²': '2', '³': '3',
 // draws: $…$, \(…\), \[…\]; \text{}, \boxed{} and their kin read as their
 // contents), one minus sign, ± for \pm and +/-, ≤ and ≥ for <= and >=, powers
 // as ^, and no spaces around operators or brackets.
-const WRAPPERS = /\\(?:text|textrm|textbf|mathrm|mathbf|mathit|operatorname|boxed|fbox|mbox)\s*\{([^{}]*)\}/g;
+// A colour and a cancel stroke are how a step is drawn, not what it states
+// (a coloured x^4 is x^4, a struck-out x is still the x it was): read as their
+// contents, so an equation a coloured step writes is read whole, as a student
+// reads it.
+const WRAPPERS = /\\(?:text|textrm|textbf|mathrm|mathbf|mathit|operatorname|boxed|fbox|mbox|cancel|bcancel|xcancel)\s*\{([^{}]*)\}/g;
+const COLOURED = /\\textcolor\s*\{[^{}]*\}\s*\{([^{}]*)\}/g;
+const COLOUR_SWITCH = /\\color\s*\{[^{}]*\}/g;
 const plainMath = (value) => {
   let out = text(value).replace(/\$/g, '').replace(/\\[()[\]]/g, ' ').replace(/\\(?:left|right)\s*/g, '').replace(/\\[,;:!]|\\q?quad\b/g, ' ');
-  for (let pass = 0; pass < 3; pass += 1) out = out.replace(WRAPPERS, ' $1 ');
+  out = out.replace(COLOUR_SWITCH, ' ');
+  for (let pass = 0; pass < 4; pass += 1) out = out.replace(WRAPPERS, ' $1 ').replace(COLOURED, ' $1 ');
   out = out.replace(/\\pm\b|\+\s*\/\s*-/g, '±').replace(/\{\s*([-+±]?\s*[\d.]+)\s*\}/g, '$1');
   for (let pass = 0; pass < 4; pass += 1) {
     out = out.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (match, top, bottom) => (

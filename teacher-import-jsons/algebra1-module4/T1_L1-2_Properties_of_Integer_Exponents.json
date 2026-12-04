@@ -1,0 +1,2473 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Properties of Integer Exponents (M4 T1 L1–2)",
+    "courseId": "algebra1",
+    "folder": "Algebra I/Module 4/Topic 1/Lessons 1–2",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork",
+    "essentialQuestion": "How do the properties of exponents let you rewrite a product, a quotient or a power as one simpler power?",
+    "instructions": "The five properties of exponents, in one class period. Each new kind of question opens a short worked example first: watch the colours — blue and purple are the exponents you combine, red is what cancels, green is the result. You have 3 tries on each Warm-Up, Classwork and Practice question, with hints. Write every answer with positive exponents. The Exit Ticket is one try with no hints.",
+    "teacherNotes": "Algebra I Module 4 Topic 1, Lessons 1 and 2 merged into one 90-minute lesson (TEKS A.11B). Lesson 2 (\"Analyzing Properties of Powers\") reviews the five properties Lesson 1 teaches; its justification and error analysis are Classwork 6 and 7 here and its \"Are they equal?\" is Practice 7, so the calendar's second day is free. Warm-Up closes the gaps Bluebonnet assumes: what an exponent counts (and −3² against (−3)²), counting factors to see why exponents add, and cancelling common factors (the Quotient Rule and negative exponents before they have names). Each Classwork question opens its own colour-coded worked example in the notes player. Answers are graded in simplest form: an unsimplified answer, or one with a negative exponent, is not accepted. Pacing: Warm-Up 10, Classwork 50, Practice 20, Exit Ticket 10 minutes. Warm-Up and Exit Ticket are generated per student and back Recovery."
+  },
+  "variantPolicy": {
+    "mode": "personalized",
+    "sectionModes": {
+      "warmup": "shared",
+      "classwork": "shared",
+      "practice": "personalized",
+      "dol": "personalized"
+    }
+  },
+  "lessonSupports": {
+    "examples": [
+      {
+        "id": "ex-product",
+        "skill": "exponents.productOfPowers",
+        "source": "authored",
+        "problem": "Simplify $3y^2 \\cdot 5y^7$.",
+        "steps": [
+          {
+            "show": "$\\textcolor{var(--mm-info-text)}{3}y^2 \\cdot \\textcolor{var(--mm-accent-text)}{5}y^7$",
+            "why": "Two numbers, two powers of y."
+          },
+          {
+            "show": "$(\\textcolor{var(--mm-info-text)}{3} \\cdot \\textcolor{var(--mm-accent-text)}{5})\\,(y^{\\textcolor{var(--mm-info-text)}{2}} \\cdot y^{\\textcolor{var(--mm-accent-text)}{7}})$",
+            "why": "Group numbers with numbers, y with y."
+          },
+          {
+            "show": "$y^{\\textcolor{var(--mm-info-text)}{2}} \\cdot y^{\\textcolor{var(--mm-accent-text)}{7}} = \\textcolor{var(--mm-info-text)}{y \\cdot y} \\cdot \\textcolor{var(--mm-accent-text)}{y \\cdot y \\cdot y \\cdot y \\cdot y \\cdot y \\cdot y}$",
+            "why": "2 factors, then 7 more."
+          },
+          {
+            "show": "$15\\,y^{\\textcolor{var(--mm-info-text)}{2} + \\textcolor{var(--mm-accent-text)}{7}}$",
+            "why": "Multiply the numbers. Add the exponents."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{15y^9}$",
+            "why": "Same base, multiplying: exponents add."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-power",
+        "skill": "exponents.powerRules",
+        "source": "authored",
+        "problem": "Simplify $(2k^5)^3$.",
+        "steps": [
+          {
+            "show": "$(2k^5)^{\\textcolor{var(--mm-accent-text)}{3}}$",
+            "why": "The 3 applies to every factor inside."
+          },
+          {
+            "show": "$(2k^5)(2k^5)(2k^5)$",
+            "why": "Three factors of 2k⁵."
+          },
+          {
+            "show": "$(2 \\cdot 2 \\cdot 2)\\,(k^{\\textcolor{var(--mm-info-text)}{5}} \\cdot k^{\\textcolor{var(--mm-info-text)}{5}} \\cdot k^{\\textcolor{var(--mm-info-text)}{5}})$",
+            "why": "Group the numbers and the powers."
+          },
+          {
+            "show": "$2^{\\textcolor{var(--mm-accent-text)}{3}} \\cdot k^{\\textcolor{var(--mm-info-text)}{5} \\cdot \\textcolor{var(--mm-accent-text)}{3}}$",
+            "why": "Power of a power: multiply exponents."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{8k^{15}}$",
+            "why": "2³ = 8 and 5 · 3 = 15."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-quotient",
+        "skill": "exponents.quotientOfPowers",
+        "source": "authored",
+        "problem": "Simplify $\\dfrac{24m^9n^4}{6m^3n^4}$.",
+        "steps": [
+          {
+            "show": "$\\dfrac{24}{6} \\cdot \\dfrac{m^{\\textcolor{var(--mm-info-text)}{9}}}{m^{\\textcolor{var(--mm-accent-text)}{3}}} \\cdot \\dfrac{n^4}{n^4}$",
+            "why": "Split: numbers, m, n."
+          },
+          {
+            "show": "$\\dfrac{\\textcolor{var(--mm-error-text)}{\\cancel{m \\cdot m \\cdot m}} \\cdot m \\cdot m \\cdot m \\cdot m \\cdot m \\cdot m}{\\textcolor{var(--mm-error-text)}{\\cancel{m \\cdot m \\cdot m}}}$",
+            "why": "Three m on the bottom cancel three on top."
+          },
+          {
+            "show": "$m^{\\textcolor{var(--mm-info-text)}{9} - \\textcolor{var(--mm-accent-text)}{3}} = \\textcolor{var(--mm-success-text)}{m^6}$",
+            "why": "Same base, dividing: subtract exponents."
+          },
+          {
+            "show": "$\\dfrac{\\textcolor{var(--mm-error-text)}{\\cancel{n^4}}}{\\textcolor{var(--mm-error-text)}{\\cancel{n^4}}}$",
+            "why": "Anything over itself is 1: n is gone."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{4m^6}$",
+            "why": "24 ÷ 6 = 4."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-negative",
+        "skill": "exponents.zeroAndNegative",
+        "source": "authored",
+        "problem": "Follow the pattern for powers of 3. Then write $w^{-3}$ with a positive exponent.",
+        "steps": [
+          {
+            "show": "$3^2 = 9 \\qquad 3^1 = 3$",
+            "why": "Each step down divides by 3."
+          },
+          {
+            "show": "$3^0 = \\dfrac{3}{3} = \\textcolor{var(--mm-success-text)}{1}$",
+            "why": "One more step down: 3 ÷ 3."
+          },
+          {
+            "show": "$3^{-1} = \\dfrac{1}{3} \\qquad 3^{-2} = \\dfrac{1}{9}$",
+            "why": "Keep dividing by 3."
+          },
+          {
+            "show": "$3^{\\textcolor{var(--mm-accent-text)}{-2}} = \\dfrac{1}{3^{\\textcolor{var(--mm-success-text)}{2}}}$",
+            "why": "A negative exponent means one over the power."
+          },
+          {
+            "show": "$w^{\\textcolor{var(--mm-accent-text)}{-3}} = \\dfrac{1}{w^{\\textcolor{var(--mm-success-text)}{3}}}$",
+            "why": "Move it to the bottom; the exponent turns positive."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-sort",
+        "skill": "exponents.equivalentPowers",
+        "source": "authored",
+        "problem": "Which of these equal $y^4$? $\\;y \\cdot y^3,\\;\\; (y^2)^2,\\;\\; y^2 + y^2,\\;\\; \\dfrac{y^8}{y^2}$",
+        "steps": [
+          {
+            "show": "$y^{\\textcolor{var(--mm-info-text)}{1}} \\cdot y^{\\textcolor{var(--mm-accent-text)}{3}} = \\textcolor{var(--mm-success-text)}{y^4}$",
+            "why": "y is y¹: 1 + 3 = 4. Equal."
+          },
+          {
+            "show": "$(y^{\\textcolor{var(--mm-info-text)}{2}})^{\\textcolor{var(--mm-accent-text)}{2}} = \\textcolor{var(--mm-success-text)}{y^4}$",
+            "why": "2 · 2 = 4. Equal."
+          },
+          {
+            "show": "$y^2 + y^2 = 2y^2$",
+            "why": "Adding is like terms, not a power rule. Not equal."
+          },
+          {
+            "show": "$\\dfrac{y^{\\textcolor{var(--mm-info-text)}{8}}}{y^{\\textcolor{var(--mm-accent-text)}{2}}} = y^{6}$",
+            "why": "Subtract: 8 − 2 = 6. Not equal."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-justify",
+        "skill": "exponents.justifySteps",
+        "source": "authored",
+        "problem": "Name the property in each step: $\\left(\\dfrac{12m^7}{4m^3}\\right)^2$.",
+        "steps": [
+          {
+            "show": "$\\left(\\textcolor{var(--mm-success-text)}{3m^4}\\right)^2$",
+            "why": "Quotient of Powers: 12 ÷ 4, and 7 − 3."
+          },
+          {
+            "show": "$3^{2}\\,(m^{4})^{2}$",
+            "why": "Power of a Product: square each factor."
+          },
+          {
+            "show": "$9m^{\\textcolor{var(--mm-info-text)}{4} \\cdot \\textcolor{var(--mm-accent-text)}{2}}$",
+            "why": "Power of a Power: multiply exponents."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{9m^8}$",
+            "why": "No zero or negative exponents left."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-errors",
+        "skill": "exponents.errorAnalysis",
+        "source": "authored",
+        "problem": "Dee wrote $(3p^4)^2 = 6p^8$. Find and fix the mistake.",
+        "steps": [
+          {
+            "show": "$(\\textcolor{var(--mm-info-text)}{3}p^4)^{\\textcolor{var(--mm-accent-text)}{2}}$",
+            "why": "The 2 applies to the 3 and to p⁴."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-info-text)}{3}^{\\textcolor{var(--mm-accent-text)}{2}} = 9, \\;\\text{not}\\; \\textcolor{var(--mm-error-text)}{\\cancel{6}}$",
+            "why": "Dee multiplied 3 · 2 instead of squaring."
+          },
+          {
+            "show": "$(p^4)^2 = p^8$",
+            "why": "Power of a Power: this part was right."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{9p^8}$",
+            "why": "The fixed answer."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "warmup",
+      "role": "warmup",
+      "title": "Warm-Up — What an Exponent Counts",
+      "recommendedMinutes": 10,
+      "questions": [
+        {
+          "questionId": "m4t1l1-wu-1",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "What an exponent counts. Evaluate $ {{b}}^{ {{n}} } $. Then evaluate $(-{{c}})^2$ and $-{{c}}^2$.",
+          "directionSteps": [
+            "Evaluate the first power.",
+            "Evaluate the power of the negative number.",
+            "Evaluate the negative of the power."
+          ],
+          "responses": [
+            {
+              "id": "power",
+              "label": "{{b}}^{{n}} =",
+              "answer": "{{bn}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "negativeBase",
+              "label": "(−{{c}})² =",
+              "answer": "{{c2}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "negativePower",
+              "label": "−{{c}}² =",
+              "answer": "{{nc2}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "How many factors of {{b}} does {{b}}^{{n}} have? In −{{c}}², what does the exponent touch?",
+            "The exponent counts equal factors. It touches only what is right before it: (−{{c}}) in the first, {{c}} in the second."
+          ],
+          "misconceptions": [
+            {
+              "field": "power",
+              "match": [
+                "{{bxn}}"
+              ],
+              "message": "An exponent counts factors: {{b}}^{{n}} is {{b}} times itself {{n}} times, not {{b}} · {{n}}."
+            },
+            {
+              "field": "negativePower",
+              "match": [
+                "{{c2}}"
+              ],
+              "message": "With no parentheses, the exponent touches only {{c}}: −{{c}}² = −({{c}} · {{c}})."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. 5 · 5 · 5 is written…",
+            "options": [
+              "5³",
+              "5 · 3"
+            ],
+            "correct": "5³"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Exponent",
+                "instruction": "A power counts equal factors: 5³ = 5 · 5 · 5 = 125. The exponent touches only the base right before it."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "An exponent counts equal factors.",
+            "reasoning": [
+              "{{b}}^{{n}} is {{n}} factors of {{b}}: {{bn}}.",
+              "(−{{c}})² = (−{{c}})(−{{c}}) = {{c2}}, but −{{c}}² = −({{c}} · {{c}}) = −{{c2}}."
+            ],
+            "answerSummary": "{{bn}}; {{c2}}; −{{c2}}",
+            "commonError": "Multiplying the base by the exponent: {{b}}^{{n}} is not {{b}} · {{n}}."
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "n": {
+                "type": "int",
+                "min": 3,
+                "max": 4
+              },
+              "c": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              }
+            },
+            "derived": {
+              "bn": "b^n",
+              "bxn": "b*n",
+              "c2": "c*c",
+              "nc2": "0 - c*c"
+            },
+            "constraints": [
+              "b^n != c*c"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-wu-2",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Count the factors. Write $x^{ {{m}} } \\cdot x^{ {{n}} }$ as one long product. How many factors of $x$ are there? Write the product as one power of $x$.",
+          "directionSteps": [
+            "Write out each power as factors of x.",
+            "Count all the factors of x.",
+            "Write the product as one power."
+          ],
+          "responses": [
+            {
+              "id": "count",
+              "label": "Factors of x",
+              "answer": "{{s}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "power",
+              "label": "x^{{m}} · x^{{n}} =",
+              "answer": "x^{{s}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "How many factors of x are in x^{{m}}? How many more are in x^{{n}}?",
+            "x^{{m}} is {{m}} factors of x and x^{{n}} is {{n}} more. Count them all."
+          ],
+          "misconceptions": [
+            {
+              "field": "power",
+              "match": [
+                "x^{{mn}}"
+              ],
+              "message": "Count again: {{m}} factors, then {{n}} more, make {{m}} + {{n}}, not {{m}} · {{n}}."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x · x · x · x is written…",
+            "options": [
+              "x⁴",
+              "4x"
+            ],
+            "correct": "x⁴"
+          },
+          "solutionReview": {
+            "headline": "Count every factor.",
+            "reasoning": [
+              "x^{{m}} · x^{{n}} is {{m}} factors of x, then {{n}} more: {{s}} factors.",
+              "So x^{{m}} · x^{{n}} = x^{{s}}."
+            ],
+            "answerSummary": "{{s}}; x^{{s}}",
+            "commonError": "Multiplying the exponents: {{m}} · {{n}} counts too many factors."
+          },
+          "generator": {
+            "parameters": {
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "n": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              }
+            },
+            "derived": {
+              "s": "m + n",
+              "mn": "m*n"
+            },
+            "constraints": [
+              "m != n"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-wu-3",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Cancel common factors. Simplify $\\dfrac{ {{a}} \\cdot {{a}} \\cdot {{a}} \\cdot {{a}} }{ {{a}} \\cdot {{a}} }$ and $\\dfrac{ {{a}} \\cdot {{a}} }{ {{a}} \\cdot {{a}} \\cdot {{a}} \\cdot {{a}} }$.",
+          "directionSteps": [
+            "Cancel the common factors in the first fraction.",
+            "Cancel the common factors in the second fraction."
+          ],
+          "responses": [
+            {
+              "id": "more",
+              "label": "First fraction =",
+              "answer": "{{a2}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "fewer",
+              "label": "Second fraction =",
+              "answer": "1/{{a2}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "How many factors of {{a}} cancel? Where are the ones that are left?",
+            "A factor on the top cancels one on the bottom. In the second fraction, the leftover factors are on the bottom."
+          ],
+          "misconceptions": [
+            {
+              "field": "fewer",
+              "match": [
+                "{{a2}}"
+              ],
+              "message": "Here the leftover factors are on the bottom: the answer is 1 over them."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Simplified, 6/6 is…",
+            "options": [
+              "1",
+              "0"
+            ],
+            "correct": "1"
+          },
+          "solutionReview": {
+            "headline": "Cancel in pairs; see where the rest are.",
+            "reasoning": [
+              "Two factors of {{a}} cancel. The first leaves {{a}} · {{a}} = {{a2}} on top.",
+              "The second leaves {{a}} · {{a}} on the bottom: 1/{{a2}}."
+            ],
+            "answerSummary": "{{a2}}; 1/{{a2}}",
+            "commonError": "Writing {{a2}} for the second fraction: its leftover factors are in the denominator."
+          },
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 15
+              }
+            },
+            "derived": {
+              "a2": "a*a"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        }
+      ]
+    },
+    {
+      "id": "classwork",
+      "role": "classwork",
+      "title": "Classwork — The Properties of Integer Exponents",
+      "recommendedMinutes": 50,
+      "questions": [
+        {
+          "questionId": "m4t1l1-cw-1",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Product of Powers. Simplify (a) $x^4 \\cdot x^6$, (b) $2a^8 \\cdot 2a^6$ and (c) $-3c \\cdot 5c^3 \\cdot 2c^9$. Then decide (d): is $2^2 + 2^3 = 2^5$?",
+          "directionSteps": [
+            "Simplify (a).",
+            "Simplify (b): multiply the numbers, add the exponents.",
+            "Simplify (c).",
+            "Decide whether (d) is true."
+          ],
+          "familyId": "a1m4t1.exponents.productOfPowers",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a)",
+              "answer": "x^10",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "b",
+              "label": "(b)",
+              "answer": "4a^14",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "c",
+              "label": "(c)",
+              "answer": "-30c^13",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "d",
+              "label": "(d) Is 2² + 2³ = 2⁵?",
+              "type": "choice",
+              "options": [
+                "No: 2² + 2³ = 12 and 2⁵ = 32. Exponents add only when powers multiply.",
+                "Yes: the bases are the same, so adding the powers adds the exponents.",
+                "Yes: 2 + 3 = 5, and a sum of powers of 2 is a power of 2 too.",
+                "No: adding powers multiplies the exponents, so 2² + 2³ = 2⁶."
+              ],
+              "answer": "No: 2² + 2³ = 12 and 2⁵ = 32. Exponents add only when powers multiply."
+            }
+          ],
+          "hints": [
+            "Which parts multiply, and which parts add?",
+            "Multiply the numbers in front. Keep the base and add its exponents. A letter with no exponent has exponent 1.",
+            "In (c): −3 · 5 · 2 = −30, and 1 + 3 + 9 = 13."
+          ],
+          "misconceptions": [
+            {
+              "field": "a",
+              "match": [
+                "x^24"
+              ],
+              "message": "Multiplying powers adds the exponents: 4 + 6."
+            },
+            {
+              "field": "b",
+              "match": [
+                "4a^48"
+              ],
+              "message": "Multiply the numbers, but add the exponents: 8 + 6."
+            },
+            {
+              "field": "c",
+              "match": [
+                "-30c^12"
+              ],
+              "message": "c is c¹: count its exponent too."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. y² · y³ means…",
+            "options": [
+              "y · y · y · y · y",
+              "y · y · y · y · y · y"
+            ],
+            "correct": "y · y · y · y · y"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Product of Powers",
+                "instruction": "Same base, multiplying: keep the base, add the exponents. aᵐ · aⁿ = aᵐ⁺ⁿ"
+              },
+              {
+                "title": "Numbers in front",
+                "instruction": "Coefficients multiply: 3y² · 5y⁷ = 15y⁹. Adding powers is not a power rule: 2² + 2³ ≠ 2⁵."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Multiply the numbers; add the exponents.",
+            "reasoning": [
+              "(a) 4 + 6 = 10: x¹⁰. (b) 2 · 2 = 4 and 8 + 6 = 14: 4a¹⁴.",
+              "(c) −3 · 5 · 2 = −30 and 1 + 3 + 9 = 13: −30c¹³.",
+              "(d) 2² + 2³ = 4 + 8 = 12, but 2⁵ = 32: not equal."
+            ],
+            "answerSummary": "x¹⁰; 4a¹⁴; −30c¹³; no",
+            "commonError": "Adding only the exponents you can see: a letter with no exponent has exponent 1, and it counts too."
+          },
+          "example": "ex-product"
+        },
+        {
+          "questionId": "m4t1l1-cw-2",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Power of a Power and Power of a Product. Simplify (a) $(y^3)^4$, (b) $(3d^2)^3$ and (c) $(-2m^4n)^3$. Then (d): Cy wrote $(g^2h^4)^3 = g^6h^7$. What went wrong?",
+          "directionSteps": [
+            "Simplify (a): multiply the exponents.",
+            "Simplify (b): raise every factor.",
+            "Simplify (c): watch the sign.",
+            "Find Cy’s mistake."
+          ],
+          "familyId": "a1m4t1.exponents.powerRules",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a)",
+              "answer": "y^12",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "b",
+              "label": "(b)",
+              "answer": "27d^6",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "c",
+              "label": "(c)",
+              "answer": "-8m^12n^3",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "d",
+              "label": "(d) Cy’s mistake",
+              "type": "choice",
+              "options": [
+                "He added 4 + 3 for h. A power of a power multiplies: h¹².",
+                "He multiplied 2 · 3 for g. A power of a power adds: g⁵.",
+                "Nothing: g⁶h⁷ is right, since only g’s exponent is cubed.",
+                "He forgot a number in front. Cubing puts a 3 in front: 3g⁶."
+              ],
+              "answer": "He added 4 + 3 for h. A power of a power multiplies: h¹²."
+            }
+          ],
+          "hints": [
+            "What does the outside exponent do to each factor inside the parentheses?",
+            "Raise every factor, numbers too, and multiply each exponent by the outside one.",
+            "In (c): (−2)³ = −8, (m⁴)³ = m¹², n³."
+          ],
+          "misconceptions": [
+            {
+              "field": "a",
+              "match": [
+                "y^7"
+              ],
+              "message": "A power of a power multiplies: (y³)⁴ is four factors of y³."
+            },
+            {
+              "field": "b",
+              "match": [
+                "3d^6"
+              ],
+              "message": "The outside 3 applies to every factor inside, the number 3 too: 3³ = 27."
+            },
+            {
+              "field": "b",
+              "match": [
+                "9d^6"
+              ],
+              "message": "3³ = 3 · 3 · 3 = 27."
+            },
+            {
+              "field": "c",
+              "match": [
+                "8m^12n^3"
+              ],
+              "message": "An odd power of a negative number is negative: (−2)³ = −8."
+            },
+            {
+              "field": "c",
+              "match": [
+                "-8m^12n"
+              ],
+              "message": "n is n¹: cubing it gives n³."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. (y³)² means…",
+            "options": [
+              "y³ · y³",
+              "y³ · 2"
+            ],
+            "correct": "y³ · y³"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Power of a Power",
+                "instruction": "Multiply the exponents: (aᵐ)ⁿ = aᵐⁿ."
+              },
+              {
+                "title": "Power of a Product",
+                "instruction": "Raise every factor: (ab)ⁿ = aⁿbⁿ. (2k⁵)³ = 8k¹⁵."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Every factor inside; multiply exponents.",
+            "reasoning": [
+              "(a) 3 · 4 = 12: y¹². (b) 3³ = 27 and 2 · 3 = 6: 27d⁶.",
+              "(c) (−2)³ = −8, 4 · 3 = 12, n³: −8m¹²n³.",
+              "(d) (h⁴)³ = h¹², not h⁷: Cy added."
+            ],
+            "answerSummary": "y¹²; 27d⁶; −8m¹²n³; he added the exponents for h",
+            "commonError": "Raising only the variable: the outside exponent applies to the number in front too."
+          },
+          "example": "ex-power"
+        },
+        {
+          "questionId": "m4t1l1-cw-3",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Quotient of Powers. Simplify (a) $\\dfrac{9^5}{9^2}$ as a power of 9, (b) $\\dfrac{x^8}{x^6}$, (c) $\\dfrac{30h^8}{15h^2}$ and (d) $\\dfrac{35i^7j^3}{7i^2j^3}$.",
+          "directionSteps": [
+            "Simplify (a).",
+            "Simplify (b).",
+            "Simplify (c): divide the numbers, subtract the exponents.",
+            "Simplify (d): see what happens to j."
+          ],
+          "familyId": "a1m4t1.exponents.quotientOfPowers",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a) as a power of 9",
+              "answer": "9^3",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "b",
+              "label": "(b)",
+              "answer": "x^2",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "c",
+              "label": "(c)",
+              "answer": "2h^6",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "d",
+              "label": "(d)",
+              "answer": "5i^5",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "How many factors on the bottom cancel factors on the top?",
+            "Same base, dividing: subtract the bottom exponent from the top one. Numbers in front divide.",
+            "In (d), j³ ÷ j³ = 1: the j cancels completely."
+          ],
+          "misconceptions": [
+            {
+              "field": "c",
+              "match": [
+                "15h^6"
+              ],
+              "message": "Divide the numbers: 30 ÷ 15, not 30 − 15."
+            },
+            {
+              "field": "c",
+              "match": [
+                "2h^4"
+              ],
+              "message": "Subtract the exponents: 8 − 2 = 6."
+            },
+            {
+              "field": "d",
+              "match": [
+                "5i^5j"
+              ],
+              "message": "j³ ÷ j³ = 1: the j cancels completely."
+            },
+            {
+              "field": "b",
+              "match": [
+                "x^14"
+              ],
+              "message": "Dividing powers subtracts the exponents: 8 − 6."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x⁵ ÷ x² leaves how many factors of x?",
+            "options": [
+              "3",
+              "7"
+            ],
+            "correct": "3"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Quotient of Powers",
+                "instruction": "Same base, dividing: keep the base, subtract the exponents. aᵐ / aⁿ = aᵐ⁻ⁿ. Anything over itself is 1."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Cancel common factors: subtract exponents.",
+            "reasoning": [
+              "(a) 5 − 2 = 3: 9³. (b) 8 − 6 = 2: x².",
+              "(c) 30 ÷ 15 = 2 and 8 − 2 = 6: 2h⁶.",
+              "(d) 35 ÷ 7 = 5, 7 − 2 = 5, and j³/j³ = 1: 5i⁵."
+            ],
+            "answerSummary": "9³; x²; 2h⁶; 5i⁵",
+            "commonError": "Subtracting the numbers in front: numbers in front divide; only the exponents subtract."
+          },
+          "example": "ex-quotient"
+        },
+        {
+          "questionId": "m4t1l1-cw-4",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Zero and Negative Exponents. Each step down divides by 2: $2^3 = 8,\\; 2^2 = 4,\\; 2^1 = 2$. Keep going to find (a) $2^{-3}$. Then simplify (b) $7a^0$, and write (c) $p^{-5}$ and (d) $\\dfrac{1}{x^{-4}}$ with positive exponents.",
+          "directionSteps": [
+            "Continue the pattern to find (a).",
+            "Simplify (b): what does the exponent touch?",
+            "Rewrite (c) with a positive exponent.",
+            "Rewrite (d) with a positive exponent."
+          ],
+          "familyId": "a1m4t1.exponents.zeroAndNegative",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a) 2⁻³ =",
+              "answer": "1/8",
+              "inputProfile": "number"
+            },
+            {
+              "id": "b",
+              "label": "(b) 7a⁰ =",
+              "answer": "7",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "c",
+              "label": "(c) p⁻⁵ =",
+              "answer": "1/p^5",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "d",
+              "label": "(d) 1/x⁻⁴ =",
+              "answer": "x^4",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "What is 2 ÷ 2? What do you get if you keep dividing by 2?",
+            "Any nonzero base to the 0 is 1. A negative exponent means one over the power, so it moves across the fraction bar.",
+            "In (b), the exponent 0 touches only a, not the number in front."
+          ],
+          "misconceptions": [
+            {
+              "field": "a",
+              "match": [
+                "-8"
+              ],
+              "message": "A negative exponent is not a negative number: 2⁻³ = 1/2³."
+            },
+            {
+              "field": "b",
+              "match": [
+                "1"
+              ],
+              "message": "The exponent 0 touches only a: 7a⁰ = 7 · 1."
+            },
+            {
+              "field": "b",
+              "match": [
+                "0"
+              ],
+              "message": "a⁰ = 1, not 0, so 7a⁰ = 7 · 1."
+            },
+            {
+              "field": "c",
+              "match": [
+                "-p^5"
+              ],
+              "message": "A negative exponent is not a negative number: p⁻⁵ = 1/p⁵."
+            },
+            {
+              "field": "d",
+              "match": [
+                "1/x^4"
+              ],
+              "message": "x⁻⁴ on the bottom moves to the top, and its exponent turns positive."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Following the pattern, 2 ÷ 2 =",
+            "options": [
+              "1",
+              "0"
+            ],
+            "correct": "1"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Zero Exponent",
+                "instruction": "a⁰ = 1 for any a ≠ 0: one step below a¹ divides a by itself."
+              },
+              {
+                "title": "Negative Exponent",
+                "instruction": "a⁻ⁿ = 1/aⁿ and 1/a⁻ⁿ = aⁿ: move it across the fraction bar and the exponent turns positive."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Keep dividing: zero gives 1, negative gives one over.",
+            "reasoning": [
+              "(a) 2⁰ = 1, 2⁻¹ = 1/2, 2⁻² = 1/4, 2⁻³ = 1/8.",
+              "(b) 7a⁰ = 7 · 1 = 7. (c) p⁻⁵ = 1/p⁵.",
+              "(d) 1/x⁻⁴ = x⁴: the power moves to the top."
+            ],
+            "answerSummary": "1/8; 7; 1/p⁵; x⁴",
+            "commonError": "Reading a negative exponent as a negative number: it means one over the power."
+          },
+          "example": "ex-negative"
+        },
+        {
+          "questionId": "m4t1l1-cw-5",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "sortIntoCategories"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Which equal x⁶? Sort each expression, x ≠ 0. Give a reason for each group.",
+          "directionSteps": [
+            "Simplify each card with the rules.",
+            "Sort it: equal to x⁶, or not.",
+            "Give a reason for each group."
+          ],
+          "familyId": "a1m4t1.exponents.equivalentPowers",
+          "requireRationale": true,
+          "categories": [
+            {
+              "id": "equal",
+              "label": "Equal to x⁶"
+            },
+            {
+              "id": "notEqual",
+              "label": "Not equal to x⁶"
+            }
+          ],
+          "items": [
+            {
+              "id": "n2",
+              "label": "x³ + x³"
+            },
+            {
+              "id": "p1",
+              "label": "(x²)³"
+            },
+            {
+              "id": "p5",
+              "label": "1 / x⁻⁶"
+            },
+            {
+              "id": "n3",
+              "label": "x¹² / x²"
+            },
+            {
+              "id": "p2",
+              "label": "x⁸ · x⁻²"
+            },
+            {
+              "id": "n1",
+              "label": "x² · x³"
+            },
+            {
+              "id": "p6",
+              "label": "(x⁻³)⁻²"
+            },
+            {
+              "id": "p4",
+              "label": "x⁶ · x⁰"
+            },
+            {
+              "id": "n4",
+              "label": "(x⁻²)³"
+            },
+            {
+              "id": "p3",
+              "label": "x¹² / x⁶"
+            }
+          ],
+          "validSchemes": [
+            {
+              "id": "answer",
+              "groups": [
+                {
+                  "id": "equal",
+                  "itemIds": [
+                    "p1",
+                    "p2",
+                    "p3",
+                    "p4",
+                    "p5",
+                    "p6"
+                  ]
+                },
+                {
+                  "id": "notEqual",
+                  "itemIds": [
+                    "n1",
+                    "n2",
+                    "n3",
+                    "n4"
+                  ]
+                }
+              ]
+            }
+          ],
+          "hints": [
+            "For each card: is it multiplying, dividing, raising a power, or adding?",
+            "Multiply: add exponents. Divide: subtract. Power of a power: multiply. A plus sign is no power rule at all.",
+            "x³ + x³ = 2x³, and (x⁻²)³ = x⁻⁶."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x¹² / x² equals…",
+            "options": [
+              "x¹⁰",
+              "x⁶"
+            ],
+            "correct": "x¹⁰"
+          },
+          "solutionReview": {
+            "headline": "Simplify each card first.",
+            "reasoning": [
+              "(x²)³, x⁸ · x⁻², x¹²/x⁶, x⁶ · x⁰, 1/x⁻⁶ and (x⁻³)⁻² each simplify to x⁶.",
+              "x² · x³ = x⁵, x³ + x³ = 2x³, x¹²/x² = x¹⁰ and (x⁻²)³ = x⁻⁶: not x⁶."
+            ],
+            "commonError": "Dividing exponents: x¹² / x² is x¹⁰, not x⁶."
+          },
+          "example": "ex-sort"
+        },
+        {
+          "questionId": "m4t1l1-cw-6",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Justify each step. Ana simplified $\\left(\\dfrac{6a^5b^{-2}}{3a^2}\\right)^2$. Step 1: $\\left(2a^3b^{-2}\\right)^2$. Step 2: $4a^6b^{-4}$. Name the property she used in each step, then finish with positive exponents.",
+          "directionSteps": [
+            "Name the property in Step 1.",
+            "Name the property in Step 2.",
+            "Write the final answer with positive exponents."
+          ],
+          "familyId": "a1m4t1.exponents.justifySteps",
+          "responses": [
+            {
+              "id": "step1",
+              "label": "Step 1 uses",
+              "type": "choice",
+              "options": [
+                "Quotient of Powers",
+                "Product of Powers",
+                "Power of a Power",
+                "Zero Exponent"
+              ],
+              "answer": "Quotient of Powers"
+            },
+            {
+              "id": "step2",
+              "label": "Step 2 uses",
+              "type": "choice",
+              "options": [
+                "Power of a Product",
+                "Quotient of Powers",
+                "Product of Powers",
+                "Zero Exponent"
+              ],
+              "answer": "Power of a Product"
+            },
+            {
+              "id": "final",
+              "label": "Final answer",
+              "answer": "4a^6/b^4",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "In Step 1, what happened to 6/3 and to a⁵/a²?",
+            "Step 1 divides; Step 2 squares every factor. What is left that is not allowed in simplest form?",
+            "b⁻⁴ = 1/b⁴: move it to the bottom."
+          ],
+          "misconceptions": [
+            {
+              "field": "final",
+              "match": [
+                "4a^6b^4"
+              ],
+              "message": "b⁻⁴ is not b⁴: a negative exponent moves the power to the bottom."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which property says (y²)³ = y⁶?",
+            "options": [
+              "Power of a Power",
+              "Product of Powers"
+            ],
+            "correct": "Power of a Power"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Simplest form",
+                "instruction": "No base repeated, no powers of powers, and no zero or negative exponents."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "One property per step.",
+            "reasoning": [
+              "Step 1: 6 ÷ 3 = 2 and a⁵/a² = a³ (Quotient of Powers).",
+              "Step 2: square every factor, 2² = 4, (a³)² = a⁶, (b⁻²)² = b⁻⁴ (Power of a Product).",
+              "Step 3: b⁻⁴ = 1/b⁴, so the answer is 4a⁶/b⁴ (Negative Exponent)."
+            ],
+            "answerSummary": "Quotient of Powers; Power of a Product; 4a⁶/b⁴",
+            "commonError": "Stopping at 4a⁶b⁻⁴: simplest form has no negative exponents."
+          },
+          "example": "ex-justify"
+        },
+        {
+          "questionId": "m4t1l1-cw-7",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Find and fix. Each student made one mistake. Ana: $(a^5b^7)(a^2b) = a^7b^7$. Ben: $\\dfrac{16x^5}{4x} = 12x^4$. Cy: $(-2y^3)^3 = 8y^9$. Write each correct answer, then name Ben’s mistake.",
+          "directionSteps": [
+            "Simplify Ana’s expression correctly.",
+            "Simplify Ben’s expression correctly.",
+            "Simplify Cy’s expression correctly.",
+            "Name Ben’s mistake."
+          ],
+          "familyId": "a1m4t1.exponents.errorAnalysis",
+          "responses": [
+            {
+              "id": "ana",
+              "label": "Ana’s, corrected",
+              "answer": "a^7b^8",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "ben",
+              "label": "Ben’s, corrected",
+              "answer": "4x^4",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "cy",
+              "label": "Cy’s, corrected",
+              "answer": "-8y^9",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "benWhy",
+              "label": "Ben’s mistake",
+              "type": "choice",
+              "options": [
+                "He subtracted the numbers in front; they divide.",
+                "He subtracted the exponents; dividing powers adds them.",
+                "He forgot that x is x¹, so its exponent stays 5.",
+                "He subtracted the numbers; they should multiply."
+              ],
+              "answer": "He subtracted the numbers in front; they divide."
+            }
+          ],
+          "hints": [
+            "For each student, which rule did they use, and which part did they get wrong?",
+            "Ana: what is the exponent of b in a²b? Ben: what happens to 16 and 4? Cy: what is (−2)³?"
+          ],
+          "misconceptions": [
+            {
+              "field": "ana",
+              "match": [
+                "a^7b^7"
+              ],
+              "message": "b is b¹: 7 + 1 = 8."
+            },
+            {
+              "field": "ben",
+              "match": [
+                "12x^4"
+              ],
+              "message": "The numbers in front divide: 16 ÷ 4."
+            },
+            {
+              "field": "cy",
+              "match": [
+                "8y^9"
+              ],
+              "message": "An odd power of a negative number is negative: (−2)³ = −8."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. In a²b, the exponent of b is…",
+            "options": [
+              "1",
+              "0"
+            ],
+            "correct": "1"
+          },
+          "solutionReview": {
+            "headline": "Find the rule each one broke.",
+            "reasoning": [
+              "Ana: b is b¹, so b⁷ · b = b⁸: a⁷b⁸.",
+              "Ben: 16 ÷ 4 = 4, not 16 − 4: 4x⁴.",
+              "Cy: (−2)³ = −8: −8y⁹."
+            ],
+            "answerSummary": "a⁷b⁸; 4x⁴; −8y⁹; he subtracted the numbers in front",
+            "commonError": "Dropping the sign of a cubed negative number: an odd power of a negative number is negative."
+          },
+          "example": "ex-errors"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "role": "practice",
+      "title": "Practice — Properties of Exponents",
+      "recommendedMinutes": 20,
+      "questions": [
+        {
+          "questionId": "m4t1l1-pr-1",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Simplify $ {{a}}x^{ {{m}} } \\cdot {{b}}x^{ {{n}} } $.",
+          "directionSteps": [
+            "Multiply the numbers in front.",
+            "Add the exponents of x."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{ab}}x^{{s}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Which parts multiply, and which parts add?",
+            "Multiply {{a}} · {{b}}; add {{m}} + {{n}}."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{ab}}x^{{mn}}"
+              ],
+              "message": "Multiplying powers adds the exponents."
+            },
+            {
+              "field": "simplified",
+              "match": [
+                "{{apb}}x^{{s}}"
+              ],
+              "message": "The numbers in front multiply: {{a}} · {{b}}."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x² · x⁴ equals…",
+            "options": [
+              "x⁶",
+              "x⁸"
+            ],
+            "correct": "x⁶"
+          },
+          "solutionReview": {
+            "headline": "Multiply the numbers; add the exponents.",
+            "reasoning": [
+              "{{a}} · {{b}} = {{ab}}.",
+              "{{m}} + {{n}} = {{s}}, so the product is {{ab}}x^{{s}}."
+            ],
+            "answerSummary": "{{ab}}x^{{s}}",
+            "commonError": "Multiplying the exponents: {{m}} · {{n}} instead of {{m}} + {{n}}."
+          },
+          "example": "ex-product",
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 7
+              },
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 7
+              },
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 8
+              },
+              "n": {
+                "type": "int",
+                "min": 3,
+                "max": 8
+              }
+            },
+            "derived": {
+              "ab": "a*b",
+              "apb": "a + b",
+              "s": "m + n",
+              "mn": "m*n"
+            },
+            "constraints": [
+              "a != b",
+              "m != n"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-2",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Simplify $({{a}}y^{ {{m}} })^{ {{k}} }$.",
+          "directionSteps": [
+            "Raise the number in front to the power.",
+            "Multiply the exponents of y."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{ak}}y^{{mk}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "What does the outside exponent do to each factor inside?",
+            "Raise {{a}} to the {{k}}; multiply {{m}} · {{k}}."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{a}}y^{{mk}}"
+              ],
+              "message": "The outside exponent applies to the number in front too."
+            },
+            {
+              "field": "simplified",
+              "match": [
+                "{{ak}}y^{{mpk}}"
+              ],
+              "message": "A power of a power multiplies the exponents."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. (y²)³ equals…",
+            "options": [
+              "y⁶",
+              "y⁵"
+            ],
+            "correct": "y⁶"
+          },
+          "solutionReview": {
+            "headline": "Raise every factor; multiply exponents.",
+            "reasoning": [
+              "{{a}}^{{k}} = {{ak}}.",
+              "{{m}} · {{k}} = {{mk}}, so the answer is {{ak}}y^{{mk}}."
+            ],
+            "answerSummary": "{{ak}}y^{{mk}}",
+            "commonError": "Leaving {{a}} unraised: the exponent applies to every factor inside."
+          },
+          "example": "ex-power",
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 3
+              }
+            },
+            "derived": {
+              "ak": "a^k",
+              "mk": "m*k",
+              "mpk": "m + k"
+            },
+            "constraints": [
+              "m != k"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-3",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\dfrac{ {{p}}a^{ {{m}} }b^{ {{n}} } }{ {{q}}a^{ {{k}} }b^{ {{n}} } }$.",
+          "directionSteps": [
+            "Divide the numbers in front.",
+            "Subtract the exponents of a.",
+            "Decide what happens to b."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{c}}a^{{d}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "What do the numbers, the a’s and the b’s each simplify to?",
+            "Divide {{p}} ÷ {{q}}; subtract {{m}} − {{k}}; b^{{n}} ÷ b^{{n}} = 1."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{c}}a^{{d}}b"
+              ],
+              "message": "b^{{n}} ÷ b^{{n}} = 1: b cancels completely."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. b⁴ ÷ b⁴ equals…",
+            "options": [
+              "1",
+              "b"
+            ],
+            "correct": "1"
+          },
+          "solutionReview": {
+            "headline": "Divide the numbers; subtract the exponents.",
+            "reasoning": [
+              "{{p}} ÷ {{q}} = {{c}} and {{m}} − {{k}} = {{d}}.",
+              "b^{{n}} ÷ b^{{n}} = 1, so the answer is {{c}}a^{{d}}."
+            ],
+            "answerSummary": "{{c}}a^{{d}}",
+            "commonError": "Leaving a b in the answer: b^{{n}} over b^{{n}} is 1."
+          },
+          "example": "ex-quotient",
+          "generator": {
+            "parameters": {
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "d": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "n": {
+                "type": "int",
+                "min": 2,
+                "max": 7
+              }
+            },
+            "derived": {
+              "p": "q*c",
+              "m": "k + d"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-4",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $x^{ {{m}} } \\cdot x^{ -{{n}} }$. Then evaluate $ {{b}}^{-2} $. Write the answer with positive exponents.",
+          "directionSteps": [
+            "Add the exponents of x.",
+            "Write the result with a positive exponent.",
+            "Evaluate the negative power."
+          ],
+          "responses": [
+            {
+              "id": "product",
+              "label": "x^{{m}} · x^(−{{n}}) =",
+              "answer": "1/x^{{d}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "power",
+              "label": "{{b}}^(−2) =",
+              "answer": "1/{{b2}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "What is {{m}} + (−{{n}})?",
+            "A negative exponent means one over the power: the power moves to the denominator."
+          ],
+          "misconceptions": [
+            {
+              "field": "product",
+              "match": [
+                "x^{{d}}"
+              ],
+              "message": "The sum {{m}} + (−{{n}}) is negative, so the power goes to the bottom."
+            },
+            {
+              "field": "power",
+              "match": [
+                "-{{b2}}"
+              ],
+              "message": "A negative exponent is not a negative number: it means one over the power."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x⁻² equals…",
+            "options": [
+              "1/x²",
+              "−x²"
+            ],
+            "correct": "1/x²"
+          },
+          "solutionReview": {
+            "headline": "Add the exponents, then rewrite the negative one.",
+            "reasoning": [
+              "{{m}} + (−{{n}}) = −{{d}}, and x^(−{{d}}) = 1/x^{{d}}.",
+              "{{b}}^(−2) = 1/{{b}}² = 1/{{b2}}."
+            ],
+            "answerSummary": "1/x^{{d}}; 1/{{b2}}",
+            "commonError": "Writing −{{b2}}: a negative exponent is not a negative number."
+          },
+          "example": "ex-negative",
+          "generator": {
+            "parameters": {
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "d": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "b": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              }
+            },
+            "derived": {
+              "n": "m + d",
+              "b2": "b*b"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-5",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Find each missing exponent. (a) $x^{ {{m}} } \\cdot x^{\\square} = x^{ {{t}} }$ (b) $\\left(y^{\\square}\\right)^{ {{k}} } = y^{ {{kq}} }$",
+          "directionSteps": [
+            "For (a), decide what adds to the given exponent.",
+            "For (b), decide what multiplies to the given exponent."
+          ],
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a) missing exponent",
+              "answer": "{{u}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "b",
+              "label": "(b) missing exponent",
+              "answer": "{{q}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Which rule is each one: multiplying powers, or a power of a power?",
+            "(a): {{m}} + ? = {{t}}. (b): ? · {{k}} = {{kq}}."
+          ],
+          "misconceptions": [
+            {
+              "field": "a",
+              "match": [
+                "{{wrong}}"
+              ],
+              "message": "Multiplying powers adds exponents: {{m}} + ? = {{t}}."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x² · x⁵ = x⁷ because…",
+            "options": [
+              "2 + 5 = 7",
+              "2 · 5 = 7"
+            ],
+            "correct": "2 + 5 = 7"
+          },
+          "solutionReview": {
+            "headline": "Undo the rule.",
+            "reasoning": [
+              "(a) {{m}} + {{u}} = {{t}}.",
+              "(b) {{q}} · {{k}} = {{kq}}."
+            ],
+            "answerSummary": "{{u}}; {{q}}",
+            "commonError": "Using the wrong rule: a product adds exponents, a power of a power multiplies them."
+          },
+          "example": "ex-power",
+          "generator": {
+            "parameters": {
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 7
+              },
+              "u": {
+                "type": "int",
+                "min": 2,
+                "max": 9
+              },
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              }
+            },
+            "derived": {
+              "t": "m + u",
+              "kq": "k*q",
+              "wrong": "t - m + 1"
+            },
+            "constraints": [
+              "u != q",
+              "t % m != 0 || t / m != u"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-6",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Application. A rectangle is $ {{a}}x^{ {{m}} } $ units long and $ {{b}}x^{ {{n}} } $ units wide. Write its area. A cube has edges $ {{c}}y^{ {{k}} } $ units long. Write its volume.",
+          "directionSteps": [
+            "Multiply length by width.",
+            "Cube the edge length."
+          ],
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "area",
+              "label": "Area (square units)",
+              "answer": "{{ab}}x^{{s}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "volume",
+              "label": "Volume (cubic units)",
+              "answer": "{{c3}}y^{{k3}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Area is length times width. Volume of a cube is the edge cubed.",
+            "Product of Powers for the area; Power of a Product for the volume."
+          ],
+          "misconceptions": [
+            {
+              "field": "volume",
+              "match": [
+                "{{c}}y^{{k3}}"
+              ],
+              "message": "Cube every factor of the edge, the number too."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The volume of a cube with edge e is…",
+            "options": [
+              "e³",
+              "3e"
+            ],
+            "correct": "e³"
+          },
+          "solutionReview": {
+            "headline": "Area multiplies; volume cubes.",
+            "reasoning": [
+              "Area: {{a}}x^{{m}} · {{b}}x^{{n}} = {{ab}}x^{{s}}.",
+              "Volume: ({{c}}y^{{k}})³ = {{c3}}y^{{k3}}."
+            ],
+            "answerSummary": "{{ab}}x^{{s}}; {{c3}}y^{{k3}}",
+            "commonError": "Cubing only the variable: ({{c}}y^{{k}})³ has {{c}}³ = {{c3}} in front."
+          },
+          "example": "ex-power",
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "n": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              }
+            },
+            "derived": {
+              "ab": "a*b",
+              "s": "m + n",
+              "c3": "c^3",
+              "k3": "3*k"
+            },
+            "constraints": [
+              "a != b",
+              "m != n"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-7",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Are they equal? Complete the table of powers of {{b}}: each row down divides by {{b}}. Then write $ {{b}}^{ -{{n}} } $ as a fraction, and decide which expression equals $ {{b}}^{ {{n}} } $.",
+          "directionSteps": [
+            "Keep dividing by the base to fill the table.",
+            "Write the power with the negative exponent as a fraction.",
+            "Decide which expression is equal."
+          ],
+          "table": {
+            "columns": [
+              {
+                "key": "x",
+                "label": "x"
+              },
+              {
+                "key": "power",
+                "label": "{{b}}ˣ"
+              }
+            ],
+            "rows": [
+              {
+                "x": "2",
+                "power": "{{b2}}"
+              },
+              {
+                "x": "1",
+                "power": "{{b}}"
+              },
+              {
+                "x": "0",
+                "power": "?"
+              },
+              {
+                "x": "−1",
+                "power": "?"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "zero",
+              "label": "{{b}}⁰ =",
+              "answer": "1",
+              "inputProfile": "number"
+            },
+            {
+              "id": "minusOne",
+              "label": "{{b}}⁻¹ =",
+              "answer": "1/{{b}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "fraction",
+              "label": "{{b}}^(−{{n}}) as a fraction",
+              "answer": "1/{{bn}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "equal",
+              "label": "Which equals {{b}}^{{n}}?",
+              "type": "choice",
+              "options": [
+                "1/{{b}}^(−{{n}})",
+                "{{b}}^(−{{n}})",
+                "−{{b}}^{{n}}",
+                "1/{{b}}^{{n}}"
+              ],
+              "answer": "1/{{b}}^(−{{n}})"
+            }
+          ],
+          "hints": [
+            "What is {{b}} ÷ {{b}}? Keep dividing by {{b}}.",
+            "A negative exponent means one over the power; one over a negative power is the positive power."
+          ],
+          "misconceptions": [
+            {
+              "field": "zero",
+              "match": [
+                "0"
+              ],
+              "message": "{{b}} ÷ {{b}} = 1, not 0."
+            },
+            {
+              "field": "minusOne",
+              "match": [
+                "-{{b}}"
+              ],
+              "message": "A negative exponent is not a negative number: {{b}}⁻¹ = 1/{{b}}."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. A negative exponent means…",
+            "options": [
+              "one over the power",
+              "a negative number"
+            ],
+            "correct": "one over the power"
+          },
+          "solutionReview": {
+            "headline": "Keep dividing by the base.",
+            "reasoning": [
+              "{{b}}⁰ = {{b}} ÷ {{b}} = 1 and {{b}}⁻¹ = 1/{{b}}.",
+              "{{b}}^(−{{n}}) = 1/{{b}}^{{n}} = 1/{{bn}}, and 1/{{b}}^(−{{n}}) = {{b}}^{{n}}: the power crosses the fraction bar and turns positive."
+            ],
+            "answerSummary": "1; 1/{{b}}; 1/{{bn}}; 1/{{b}}^(−{{n}})",
+            "commonError": "Reading {{b}}^(−{{n}}) as −{{bn}}."
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 12
+              },
+              "n": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              }
+            },
+            "derived": {
+              "b2": "b*b",
+              "bn": "b^n"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-pr-8",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Use more than one property. Simplify $\\dfrac{(2x^3)^2 \\cdot x^{-1}}{8x^4}$. Write the answer with positive exponents.",
+          "directionSteps": [
+            "Simplify the power of a product.",
+            "Multiply the powers in the numerator.",
+            "Divide by the denominator."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "x/2",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Which part do you simplify first?",
+            "(2x³)² = 4x⁶, then 4x⁶ · x⁻¹ = 4x⁵.",
+            "4x⁵ / 8x⁴: divide the numbers and subtract the exponents."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "2x"
+              ],
+              "message": "4 ÷ 8 is one half, not 2."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. (2x³)² equals…",
+            "options": [
+              "4x⁶",
+              "2x⁶"
+            ],
+            "correct": "4x⁶"
+          },
+          "solutionReview": {
+            "headline": "One property at a time.",
+            "reasoning": [
+              "(2x³)² = 4x⁶ and 4x⁶ · x⁻¹ = 4x⁵.",
+              "4x⁵ / 8x⁴ = (4/8)x¹ = x/2."
+            ],
+            "answerSummary": "x/2",
+            "commonError": "Writing 2x: the 8 is in the denominator, so 4/8 = 1/2."
+          },
+          "example": "ex-justify"
+        }
+      ]
+    },
+    {
+      "id": "dol",
+      "role": "dol",
+      "title": "Exit Ticket (DOL) — Properties of Exponents",
+      "recommendedMinutes": 10,
+      "questions": [
+        {
+          "questionId": "m4t1l1-dol-1",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $({{a}}x^{ {{m}} })^2 \\cdot x^{ {{n}} }$.",
+          "directionSteps": [
+            "Simplify the power of a product.",
+            "Multiply by the last power."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{a2}}x^{{t}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{a}}x^{{t}}"
+              ],
+              "message": "The exponent 2 applies to {{a}} too."
+            }
+          ],
+          "solutionReview": {
+            "headline": "Power of a product, then product of powers.",
+            "reasoning": [
+              "({{a}}x^{{m}})² = {{a2}}x^{{m2}}.",
+              "{{a2}}x^{{m2}} · x^{{n}} = {{a2}}x^{{t}}."
+            ],
+            "answerSummary": "{{a2}}x^{{t}}",
+            "commonError": "Leaving {{a}} unsquared."
+          },
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "n": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              }
+            },
+            "derived": {
+              "a2": "a*a",
+              "m2": "2*m",
+              "t": "2*m + n"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-dol-2",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\dfrac{ {{p}}y^{ {{m}} } }{ {{q}}y^{ {{n}} } }$. Write the answer with a positive exponent.",
+          "directionSteps": [
+            "Divide the numbers in front.",
+            "Subtract the exponents.",
+            "Rewrite a negative exponent."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{c}}/y^{{d}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{c}}y^{{d}}"
+              ],
+              "message": "{{m}} − {{n}} is negative: the power belongs in the denominator."
+            }
+          ],
+          "solutionReview": {
+            "headline": "Subtract, then rewrite the negative exponent.",
+            "reasoning": [
+              "{{p}} ÷ {{q}} = {{c}} and {{m}} − {{n}} = −{{d}}.",
+              "{{c}}y^(−{{d}}) = {{c}}/y^{{d}}."
+            ],
+            "answerSummary": "{{c}}/y^{{d}}",
+            "commonError": "Leaving a negative exponent, or moving the {{c}} to the bottom with the power."
+          },
+          "generator": {
+            "parameters": {
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "m": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "d": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              }
+            },
+            "derived": {
+              "p": "q*c",
+              "n": "m + d"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l1-dol-3",
+          "standard": "A.11B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Evaluate $ {{b}}^{-2} $ and $ {{c}}x^0 $ for $x \\ne 0$.",
+          "directionSteps": [
+            "Evaluate the negative power.",
+            "Evaluate the zero power: what does the exponent touch?"
+          ],
+          "responses": [
+            {
+              "id": "negative",
+              "label": "{{b}}^(−2) =",
+              "answer": "1/{{b2}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "zero",
+              "label": "{{c}}x⁰ =",
+              "answer": "{{c}}",
+              "inputProfile": "number"
+            }
+          ],
+          "misconceptions": [
+            {
+              "field": "zero",
+              "match": [
+                "1"
+              ],
+              "message": "The exponent 0 touches only x: {{c}} · 1."
+            }
+          ],
+          "solutionReview": {
+            "headline": "One over the power; a⁰ = 1.",
+            "reasoning": [
+              "{{b}}^(−2) = 1/{{b}}² = 1/{{b2}}.",
+              "{{c}}x⁰ = {{c}} · 1 = {{c}}."
+            ],
+            "answerSummary": "1/{{b2}}; {{c}}",
+            "commonError": "Writing −{{b2}}, or 1 for {{c}}x⁰."
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 9
+              },
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 9
+              }
+            },
+            "derived": {
+              "b2": "b*b"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        }
+      ]
+    }
+  ]
+}
