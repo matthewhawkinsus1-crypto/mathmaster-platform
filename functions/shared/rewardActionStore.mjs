@@ -38,6 +38,7 @@ import { persistExpiredGrants } from './rewardGrantStore.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
+import { LATE_PASS_USES_COLLECTION, latePassUseId, latePassWindowOpen } from './latePassStore.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -185,11 +186,15 @@ export async function redeemPracticePass(db, {
       .where('classId', '==', classId)
       .where('rewardCode', '==', PRACTICE_PASS_REWARD_CODE)
       .where('status', '==', REWARD_GRANT_STATUS.AVAILABLE);
-    const [redemptionSnap, accountSnap, classSnap, passesSnap] = await Promise.all([
+    // A Late Pass reopened this assignment: its Practice is the work to do,
+    // not to excuse (docs/plans/2026-12-04-late-pass.md, Q6).
+    const latePassRef = db.collection(LATE_PASS_USES_COLLECTION).doc(latePassUseId({ studentId: student, classId, assignmentId: assignmentKey }));
+    const [redemptionSnap, accountSnap, classSnap, passesSnap, latePassSnap] = await Promise.all([
       transaction.get(redemptionRef),
       transaction.get(accountRef),
       transaction.get(classRef),
       payWith === PRACTICE_PASS_PAYMENT.PASS ? transaction.get(passesQuery) : Promise.resolve(null),
+      transaction.get(latePassRef),
     ]);
     const existing = redemptionSnap.exists ? redemptionSnap.data() : null;
 
@@ -233,6 +238,10 @@ export async function redeemPracticePass(db, {
       requestedClassId: classId,
     });
     if (!consistency.authorized) fail(consistency.reason, consistency.message);
+
+    if (latePassWindowOpen(latePassSnap.exists ? latePassSnap.data() : null, nowMs)) {
+      fail('failed-precondition', 'Your Late Pass is open on this assignment. Do the Practice now.', { reason: 'late-pass-open' });
+    }
 
     const { assignedToClass, isTestCycleAssignment, practiceIndices } = assess({ assignment, classId }) || {};
     const indices = Array.isArray(practiceIndices) ? practiceIndices : [];
