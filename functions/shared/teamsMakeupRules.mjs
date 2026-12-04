@@ -335,7 +335,13 @@ export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = n
   // review log (`holdRaise`, integrityReviewHolds.mjs), which never marks a
   // decided zero: that is a final 0.
   if (row?.holdRaise === true) return { final: false, score: null, review: true };
-  const score = row ? Number(row.grade) : NaN;
+  // NO CHAINS, FROM STORED TARGETS TOO. The publish hands in targets before
+  // any rule. The student's card reads the STORED ones, where a make-up that
+  // another rule raised holds its raised grade and, beside it, the grade it
+  // had (`makeup.from`). The make-up's own score is the one it had; a row a
+  // rule made for a student who turned nothing in (`missing`) is no score.
+  if (row?.makeup?.missing === true) return { final: false, score: null };
+  const score = row ? Number(isNumber(row.makeup?.from) ? row.makeup.from : row.grade) : NaN;
   return Number.isInteger(score) && score >= 0 && score <= 100 ? { final: true, score } : { final: false, score: null };
 };
 
