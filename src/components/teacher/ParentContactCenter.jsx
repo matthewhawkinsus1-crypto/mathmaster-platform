@@ -11,7 +11,7 @@ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.j
 import { loadClassPracticePassKeys } from '../../platform/rewards/rewardsClient.js';
 import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 
-const labels = { missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
+const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
 const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
 const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };

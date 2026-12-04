@@ -9,7 +9,7 @@ import {
 
 export const CONTACT_METHODS = Object.freeze(['phone', 'email', 'text', 'conference', 'voicemail', 'other']);
 export const CONTACT_CATEGORIES = Object.freeze([
-  'academics', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other',
+  'academics', 'failingGrade', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other',
 ]);
 
 const clean = (value) => String(value ?? '').trim();

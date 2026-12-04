@@ -1,0 +1,414 @@
+"use strict";
+
+/**
+ * THE TEAMS EMAIL QUEUE (Parent Contact → Failure notices → TEAMS's Email
+ * Parents). Plan: docs/plans/2026-12-04-teams-failure-notices.md.
+ *
+ * TEAMS has no API for this. An email to families goes out from the teacher's
+ * own signed-in TEAMS, driven by the MathMaster TEAMS Sync extension in the
+ * teacher's Chrome. MathMaster keeps the queue; the extension takes one job
+ * (one TEAMS section, one press of Send) at a time:
+ *
+ *   claim   -> the next queued job, checked again (age, teacher, roster,
+ *              switch). A short lease: unused, it returns to the queue.
+ *   start   -> "about to press Send". Only the attempt holding the claim may.
+ *   report  -> sent (TEAMS confirmed it: one Parent Contacts record per
+ *              student it went to, in the same transaction), failed
+ *              (certainly not sent) or unknown (may have been; the teacher
+ *              checks TEAMS).
+ *   release -> the claim is given back unused.
+ *
+ * A job that reached `start` is never handed out again by itself: a second
+ * email to a family is the one mistake this must not make quietly. The rules
+ * are pure, in shared/teamsNotices.mjs; this file reads and writes Firestore
+ * around them.
+ *
+ * Collections (server-only, firestore.rules):
+ *   teamsNoticeJobs/{jobId}                 one job
+ *   teamsNoticeSettings/{teacherEmail}      the teacher's saved default text
+ *   disciplineStatus/familyMessaging        the switch (shared with SchoolStatus)
+ *   parentContactLogs/teamsNotice_{jobId}_{n}  the contact a sent job leaves
+ * Read: grades (the class roster), classes, teamsSyncClasses/{classId} and its
+ * gradebook copies (TEAMS's averages, as the extension last read them).
+ */
+
+const crypto = require("node:crypto");
+
+let sharedModules = null;
+const loadShared = async () => {
+  if (!sharedModules) {
+    const [notices, server, districtIds, tracker] = await Promise.all([
+      import("../shared/teamsNotices.mjs"),
+      import("../shared/teamsSyncServer.mjs"),
+      import("../shared/studentDistrictId.mjs"),
+      import("../shared/disciplineTracker.mjs"),
+    ]);
+    sharedModules = { notices, server, districtIds, tracker };
+  }
+  return sharedModules;
+};
+
+const JOBS = "teamsNoticeJobs";
+const NOTICE_SETTINGS = "teamsNoticeSettings";
+const SWITCH_PATH = ["disciplineStatus", "familyMessaging"];
+const STUDENT_FIELDS = ["classId", "sisStudentId", "firstName", "lastName", "displayName", "googleName", "name", "profile", "mergedInto"];
+const DAY_MS = 86400000;
+const JOB_ID = /^[0-9a-f]{32}$/;
+
+const text = (value) => String(value ?? "").trim();
+const lower = (value) => text(value).toLowerCase();
+
+/**
+ * The TEAMS gradebook copy of one section: the same document
+ * gradingFunctions.js writes (teamsGradebookCopyDoc, teamsSyncDocId).
+ * teamsNoticeOutbox.test.mjs reads gradingFunctions.js to hold the two equal.
+ */
+const teamsSyncDocId = (classId, key) => `${classId}~${crypto.createHash("sha256").update(`${classId}|${key}`).digest("hex").slice(0, 40)}`;
+const teamsGradebookCopyRef = (db, classId, sectionRef) => db.collection("teamsSyncClasses").doc(classId).collection("gradebook").doc(teamsSyncDocId(classId, sectionRef));
+
+const jobIdFor = ({ batchId, sectionRef }) => crypto.createHash("sha256").update(`${batchId}|${sectionRef}`).digest("hex").slice(0, 32);
+const switchRef = (db) => db.collection(SWITCH_PATH[0]).doc(SWITCH_PATH[1]);
+
+async function readSwitch(db) {
+  const snapshot = await switchRef(db).get();
+  return snapshot.exists ? snapshot.data() || {} : {};
+}
+
+/** The class's MathMaster students, as the notice rules need them. */
+async function classRoster(db, classId) {
+  const { districtIds, tracker } = await loadShared();
+  const snapshot = await db.collection("grades").where("classId", "==", classId).select(...STUDENT_FIELDS).get();
+  return snapshot.docs
+    .map((entry) => ({ id: entry.id, ...entry.data() }))
+    .filter((record) => !districtIds.isMergedStudentRecord(record))
+    .map((record) => ({
+      studentId: record.id,
+      name: tracker.formStudentName(record),
+      sis: districtIds.effectiveDistrictStudentId(record),
+    }));
+}
+
+/** The class's linked TEAMS sections and their gradebook copies. */
+async function classCopies(db, classId) {
+  const { server } = await loadShared();
+  const state = (await db.collection("teamsSyncClasses").doc(classId).get()).data() || {};
+  const sectionRefs = (Array.isArray(state.sections) ? state.sections : []).map((entry) => text(entry?.sectionRef)).filter(Boolean);
+  if (!sectionRefs.length) return { linked: false, copies: [] };
+  const snapshots = await db.getAll(...sectionRefs.map((sectionRef) => teamsGradebookCopyRef(db, classId, sectionRef)));
+  return {
+    linked: true,
+    copies: snapshots.map((entry, index) => ({
+      sectionRef: sectionRefs[index],
+      copy: entry.exists ? server.parseTeamsGradebookCopy(entry.data()?.copy) : null,
+    })),
+  };
+}
+
+/** The class's jobs from the last two weeks (a single-field query: no index needed). */
+async function recentClassJobs(db, classId, nowMs) {
+  const { notices } = await loadShared();
+  const since = nowMs - notices.TEAMS_NOTICE_LIMITS.listDays * DAY_MS;
+  const snapshot = await db.collection(JOBS).where("classId", "==", classId).get();
+  return snapshot.docs
+    .map((entry) => ({ id: entry.id, ...entry.data() }))
+    .filter((job) => Number(job.queuedAtMs || 0) >= since || notices.TEAMS_NOTICE_ACTIVE_STATES.includes(job.state));
+}
+
+async function readDefaults(db, teacher) {
+  const snapshot = await db.collection(NOTICE_SETTINGS).doc(teacher).get();
+  return snapshot.exists ? snapshot.data() || {} : {};
+}
+
+async function teacherSignature(db, teacher, fallback) {
+  const settings = (await db.collection("disciplineSettings").doc(teacher).get()).data() || {};
+  return text(settings.teacherName) || text(fallback);
+}
+
+/**
+ * What the Failure notices screen shows for one class: the students, the
+ * default text, the switch, the class's jobs. Reads only.
+ */
+async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTeacherName = "", nowMs }) {
+  const { notices } = await loadShared();
+  if (!notices.TEAMS_NOTICE_KINDS.includes(kind)) throw new notices.TeamsNoticeError("Choose a failure notice or a class-wide message.", "invalid-argument");
+  const teacher = lower(teacherEmail);
+  const [roster, teams, jobs, defaults, signature, switchData] = await Promise.all([
+    classRoster(db, classId),
+    classCopies(db, classId),
+    recentClassJobs(db, classId, nowMs),
+    readDefaults(db, teacher),
+    teacherSignature(db, teacher, fallbackTeacherName),
+    readSwitch(db),
+  ]);
+  const candidates = notices.teamsNoticeCandidates({ kind, roster, copies: teams.copies });
+  const recent = notices.recentTeamsNotices(jobs.filter((job) => lower(job.teacherOfRecord) === teacher), nowMs);
+  const gate = (sis) => notices.teamsNoticeGate(switchData, sis);
+  return {
+    classId,
+    kind,
+    linked: teams.linked,
+    readAt: candidates.readAt,
+    averagesRead: candidates.averagesRead,
+    stale: Boolean(candidates.readAt) && nowMs - Date.parse(candidates.readAt) > notices.TEAMS_NOTICE_LIMITS.staleReadMs,
+    failingBelow: notices.FAILING_BELOW,
+    students: candidates.students.map((student) => ({
+      studentId: student.studentId,
+      name: student.name,
+      average: student.average,
+      readAt: student.readAt,
+      sectionRef: student.sectionRef,
+      recentNoticeAtMs: recent[student.studentId] || null,
+      // In test mode, whether this student can be sent to at all.
+      sendable: gate(student.sis).allowed,
+    })),
+    skipped: candidates.skipped.map(({ studentId, name, why }) => ({ studentId, name, why })),
+    text: notices.teamsNoticeDefaultText(kind, defaults, signature),
+    mode: notices.teamsNoticeMode(switchData),
+    jobs: jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs)),
+  };
+}
+
+async function saveTeamsNoticeDefault({ db, teacherEmail, kind, subject, body, nowMs }) {
+  const { notices } = await loadShared();
+  if (!notices.TEAMS_NOTICE_KINDS.includes(kind)) throw new notices.TeamsNoticeError("Choose a failure notice or a class-wide message.", "invalid-argument");
+  const clean = notices.normalizeTeamsNoticeText({ subject, body });
+  await db.collection(NOTICE_SETTINGS).doc(lower(teacherEmail)).set({ [kind]: clean, updatedAtMs: nowMs }, { merge: true });
+  return { kind, ...clean, saved: true };
+}
+
+/**
+ * Send through TEAMS: one job per TEAMS section for the ticked students.
+ * The list is rebuilt here from the server's own TEAMS reading; the browser
+ * names only which students it ticked and how many families its confirm said.
+ * Only the class's teacher of record (the callable checks): it goes out from
+ * their TEAMS, under their name.
+ */
+async function queueTeamsNotices({ db, teacherEmail, classId, classData = {}, kind, studentIds = [], subject, body, familyCount, nowMs, newBatchId = () => crypto.randomUUID() }) {
+  const { notices } = await loadShared();
+  const teacher = lower(teacherEmail);
+  const [roster, teams, switchData] = await Promise.all([classRoster(db, classId), classCopies(db, classId), readSwitch(db)]);
+  const cleanText = notices.normalizeTeamsNoticeText({ subject, body }, { roster });
+  const candidates = notices.teamsNoticeCandidates({ kind, roster, copies: teams.copies });
+  const batchId = text(newBatchId());
+  const classLabel = text(classData.name || classData.period || classId).slice(0, 120);
+  const classPeriod = text(classData.period).slice(0, 40);
+
+  return db.runTransaction(async (transaction) => {
+    // The class's jobs are read inside the transaction: two presses at once
+    // cannot both find the class free.
+    const existing = (await transaction.get(db.collection(JOBS).where("classId", "==", classId))).docs
+      .map((entry) => notices.effectiveTeamsNotice({ id: entry.id, ...entry.data() }, nowMs));
+    const activeJobs = existing.filter((job) => notices.TEAMS_NOTICE_ACTIVE_STATES.includes(job.state));
+    const plan = notices.planTeamsNoticeQueue({ kind, approvedStudentIds: studentIds, candidates, settings: switchData, activeJobs, familyCount });
+    const created = plan.jobs.map(({ sectionRef, students }) => {
+      const id = jobIdFor({ batchId, sectionRef });
+      const record = {
+        schemaVersion: 1,
+        kind,
+        teacherOfRecord: teacher,
+        classId,
+        classLabel,
+        classPeriod,
+        sectionRef,
+        batchId,
+        students: students.map(({ studentId, name, sis, average, readAt }) => ({ studentId, name, sis, average, readAt })),
+        attachGrade: kind === "failure",
+        subject: cleanText.subject,
+        body: cleanText.body,
+        mode: plan.mode,
+        state: "queued",
+        reason: null,
+        attempt: null,
+        unknownFromLease: false,
+        queuedAtMs: nowMs,
+        queuedByEmail: teacher,
+        history: [{ state: "queued", atMs: nowMs, by: teacher }],
+      };
+      transaction.create(db.collection(JOBS).doc(id), record);
+      return { id, ...record };
+    });
+    return {
+      mode: plan.mode,
+      batchId,
+      jobs: created.map((job) => notices.teamsNoticeView(job, nowMs)),
+      familyCount: created.reduce((sum, job) => sum + job.students.length, 0),
+      testModeSkipped: plan.testModeSkipped,
+    };
+  });
+}
+
+/**
+ * What changed for a queued job's class and students since it was queued.
+ * Read outside the claim's transaction: the students' grades documents are
+ * written all day by their own work, and only the fields named are read.
+ */
+async function claimChecks(db, job) {
+  const ids = (job.students || []).map((student) => student.studentId);
+  const [[classSnap], studentSnaps] = await Promise.all([
+    db.getAll(db.collection("classes").doc(job.classId), { fieldMask: ["teacherOfRecord"] }),
+    ids.length ? db.getAll(...ids.map((id) => db.collection("grades").doc(id)), { fieldMask: ["classId"] }) : [],
+  ]);
+  return {
+    teacherOfRecord: lower(classSnap.data()?.teacherOfRecord),
+    onRoster: studentSnaps.filter((entry) => entry.exists && entry.data()?.classId === job.classId).map((entry) => entry.id),
+  };
+}
+
+/** The extension asks for the next job to send. One at a time, oldest first. */
+async function claimNextTeamsNotice({ db, teacherEmail, runnerId, nowMs, newAttemptId = () => crypto.randomUUID() }) {
+  const { notices } = await loadShared();
+  const teacher = lower(teacherEmail);
+  const settings = await readSwitch(db);
+  const mode = notices.teamsNoticeMode(settings);
+  if (mode === "off") return { mode: "off", job: null, held: 0 };
+  const candidates = (await db.collection(JOBS).where("teacherOfRecord", "==", teacher).where("state", "in", ["queued", "claimed"]).get()).docs
+    .map((entry) => ({ id: entry.id, ...entry.data() }))
+    .filter((job) => notices.effectiveTeamsNotice(job, nowMs).state === "queued")
+    .sort((left, right) => left.queuedAtMs - right.queuedAtMs);
+  let held = 0;
+  for (const candidate of candidates) {
+    // eslint-disable-next-line no-await-in-loop
+    const checks = await claimChecks(db, candidate);
+    // eslint-disable-next-line no-await-in-loop
+    const outcome = await db.runTransaction(async (transaction) => {
+      const ref = db.collection(JOBS).doc(candidate.id);
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists) return null;
+      const stored = { id: snapshot.id, ...snapshot.data() };
+      const decision = notices.claimTeamsNotice(stored, { runnerId, attemptId: newAttemptId(), nowMs, current: { settings, callerEmail: teacher, ...checks } });
+      if (decision.update) transaction.update(ref, decision.update);
+      return decision;
+    });
+    if (outcome?.held) held += 1;
+    if (outcome?.handout) return { mode, job: outcome.handout, held };
+  }
+  return { mode, job: null, held };
+}
+
+/** Load one job for the teacher who holds it, inside a transaction. */
+async function ownJob(db, transaction, teacher, jobId) {
+  const { notices } = await loadShared();
+  const id = text(jobId);
+  if (!JOB_ID.test(id)) throw new notices.TeamsNoticeError("That email was not found.", "not-found");
+  const ref = db.collection(JOBS).doc(id);
+  const snapshot = await transaction.get(ref);
+  if (!snapshot.exists) throw new notices.TeamsNoticeError("That email was not found.", "not-found");
+  const stored = { id, ...snapshot.data() };
+  if (lower(stored.teacherOfRecord) !== teacher) throw new notices.TeamsNoticeError("Only the teacher who queued an email can send or change it.", "permission-denied");
+  return { ref, stored };
+}
+
+async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
+  const { notices } = await loadShared();
+  const teacher = lower(teacherEmail);
+  return db.runTransaction(async (transaction) => {
+    const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    const switchSnap = await transaction.get(switchRef(db));
+    // The switch is read again: it may have been turned off since the claim.
+    const settings = switchSnap.exists ? switchSnap.data() : {};
+    const blocked = (stored.students || []).map((student) => notices.teamsNoticeGate(settings, student.sis)).find((gate) => !gate.allowed);
+    if (blocked) throw new notices.TeamsNoticeError(`Do not send: ${blocked.reason}`);
+    const update = notices.startTeamsNoticeSend(stored, { attemptId, nowMs });
+    transaction.update(ref, update);
+    return { jobId: stored.id, state: "sending", leaseUntilMs: update.attempt.leaseUntilMs };
+  });
+}
+
+/** Write the Parent Contacts records and the job's state together. */
+function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices }) {
+  const contacts = notices.parentContactsForTeamsNotice({ ...stored, ...update }, { ...logContacts, nowMs });
+  contacts.forEach(({ id, record }) => {
+    transaction.set(db.collection("parentContactLogs").doc(id), { ...record, createdAtServer: serverTimestamp() });
+  });
+  const parentContactIds = contacts.map(({ id }) => id);
+  transaction.update(ref, { ...update, parentContactIds });
+  return parentContactIds;
+}
+
+async function reportTeamsNotice({ db, teacherEmail, jobId, attemptId, outcome, reason = "", confirmation = {}, nowMs, serverTimestamp }) {
+  const { notices } = await loadShared();
+  const teacher = lower(teacherEmail);
+  return db.runTransaction(async (transaction) => {
+    const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    const { update, logContacts } = notices.reportTeamsNotice(stored, { attemptId, outcome, reason, confirmation, nowMs });
+    if (logContacts) {
+      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices });
+      return { jobId: stored.id, state: update.state, recipients: update.recipients.length, parentContactIds, reason: update.reason };
+    }
+    transaction.update(ref, update);
+    return { jobId: stored.id, state: update.state };
+  });
+}
+
+async function releaseTeamsNotice({ db, teacherEmail, jobId, attemptId, reason = "", nowMs }) {
+  const { notices } = await loadShared();
+  const teacher = lower(teacherEmail);
+  return db.runTransaction(async (transaction) => {
+    const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    const update = notices.releaseTeamsNotice(stored, { attemptId, reason, nowMs });
+    if (update) transaction.update(ref, update);
+    return { jobId: stored.id, released: Boolean(update) };
+  });
+}
+
+/** The teacher's own decisions: cancel, requeue (Send again), markSent (It was sent). */
+async function resolveTeamsNotice({ db, teacherEmail, jobId, action, nowMs, serverTimestamp }) {
+  const { notices } = await loadShared();
+  const teacher = lower(teacherEmail);
+  const settings = action === "requeue" ? await readSwitch(db) : null;
+  return db.runTransaction(async (transaction) => {
+    const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    if (action === "requeue") {
+      const blocked = (stored.students || []).map((student) => notices.teamsNoticeGate(settings, student.sis)).find((gate) => !gate.allowed);
+      if (blocked) throw new notices.TeamsNoticeError(blocked.reason);
+      // Send again holds the class as a new press would: no second active job.
+      const others = (await transaction.get(db.collection(JOBS).where("classId", "==", stored.classId))).docs
+        .map((entry) => notices.effectiveTeamsNotice({ id: entry.id, ...entry.data() }, nowMs))
+        .filter((job) => job.id !== stored.id && job.batchId !== stored.batchId && notices.TEAMS_NOTICE_ACTIVE_STATES.includes(job.state));
+      if (others.length) throw new notices.TeamsNoticeError("Another message for this class is still being sent. Wait for it first.");
+    }
+    const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher });
+    if (logContacts) {
+      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices });
+      return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
+    }
+    transaction.update(ref, update);
+    return notices.teamsNoticeView({ ...stored, ...update }, nowMs);
+  });
+}
+
+/** The teacher's jobs from the last two weeks, as the screen shows them. */
+async function listTeamsNotices({ db, teacherEmail, classId = "", nowMs }) {
+  const { notices } = await loadShared();
+  const since = nowMs - notices.TEAMS_NOTICE_LIMITS.listDays * DAY_MS;
+  const snapshot = await db.collection(JOBS).where("teacherOfRecord", "==", lower(teacherEmail)).where("queuedAtMs", ">=", since).limit(500).get();
+  return snapshot.docs
+    .map((entry) => notices.teamsNoticeView({ id: entry.id, ...entry.data() }, nowMs))
+    .filter((job) => !classId || job.classId === classId)
+    .sort((left, right) => right.queuedAtMs - left.queuedAtMs);
+}
+
+/** For the extension's page: the switch and how much is waiting. */
+async function teamsNoticeStatus({ db, teacherEmail, nowMs }) {
+  const { notices } = await loadShared();
+  const mode = notices.teamsNoticeMode(await readSwitch(db));
+  const list = await listTeamsNotices({ db, teacherEmail, nowMs });
+  const count = (state) => list.filter((job) => job.state === state).length;
+  return { mode, queued: count("queued"), inFlight: count("claimed") + count("sending"), needsTeacher: count("unknown") };
+}
+
+module.exports = {
+  claimNextTeamsNotice,
+  jobIdFor,
+  listTeamsNotices,
+  prepareTeamsNotices,
+  queueTeamsNotices,
+  releaseTeamsNotice,
+  reportTeamsNotice,
+  resolveTeamsNotice,
+  saveTeamsNoticeDefault,
+  startTeamsNotice,
+  teamsGradebookCopyRef,
+  teamsNoticeStatus,
+  teamsSyncDocId,
+};
