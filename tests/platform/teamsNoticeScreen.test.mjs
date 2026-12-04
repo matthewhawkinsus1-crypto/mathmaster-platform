@@ -65,7 +65,7 @@ test('nothing is queued except from the confirm\'s Send, with the confirm\'s own
   assert.equal(source.match(/queueTeamsNotices\(/g)?.length, 1, 'one place queues');
   const send = region(source, 'const send = async () => {', 'const resolve = async', 'send');
   assert.match(send, /queueTeamsNotices\(\{ classId, kind, studentIds: confirm\.studentIds, subject, body, familyCount: confirm\.familyCount \}\)/);
-  const dialog = region(source, 'role="dialog"', '</div>\n    </div>}', 'confirm dialog');
+  const dialog = region(source, '<Dialog role="alertdialog"', '</Dialog>', 'confirm dialog');
   assert.match(dialog, /onClick=\{send\}/, 'the dialog\'s Send is the only caller of send');
   assert.equal(source.match(/onClick=\{send\}/g)?.length, 1);
   assert.match(source, /onClick=\{\(\) => setConfirming\(confirm\)\}/, 'Send through TEAMS only opens the confirm');

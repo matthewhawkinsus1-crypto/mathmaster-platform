@@ -16,6 +16,7 @@ import {
   NOTICE_KIND_LABEL, defaultTicked, isNoticeInFlight, noticeActions, noticeBatches, noticeConfirm, noticeRows, noticeStateTone, noticeStateWords,
   shortDate, shortDateTime, skippedLine,
 } from '../../platform/teacher/teamsNoticeModel.js';
+import Dialog from '../../ui/Dialog.jsx';
 import './teamsFailureNotices.css';
 
 const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
@@ -38,6 +39,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
   const [confirming, setConfirming] = useState(null);
   const [busy, setBusy] = useState(false);
   const [jobs, setJobs] = useState([]);
+  const cancelRef = useRef(null);
 
   const classLabel = myClasses.find((entry) => entry.classId === classId)?.label || '';
   const rows = useMemo(() => noticeRows({ prepared, contacts, nowMs: nowValue }), [prepared, contacts, nowValue]);
@@ -216,14 +218,15 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     </div>}
 
     {confirming && <div className="mm-notices__dialog-backdrop">
-      <div className="mm-notices__dialog" role="dialog" aria-modal="true" aria-labelledby="teams-notice-confirm">
+      {/* The shared accessible dialog: focus trap, Escape (not while queueing), focus back. Cancel has the focus first. */}
+      <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-confirm" onClose={() => setConfirming(null)} closeOnEscape={!busy} initialFocusRef={cancelRef}>
         <h4 id="teams-notice-confirm">{confirming.title}</h4>
         {confirming.lines.map((line) => <p key={line}>{line}</p>)}
         <div className="mm-notices__buttons">
-          <button type="button" className="mm-notices__button" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
-          <button type="button" className="mm-notices__button mm-notices__button--primary" onClick={send} disabled={busy} autoFocus>{busy ? 'Queueing…' : 'Send'}</button>
+          <button ref={cancelRef} type="button" className="mm-notices__button" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
+          <button type="button" className="mm-notices__button mm-notices__button--primary" onClick={send} disabled={busy}>{busy ? 'Queueing…' : 'Send'}</button>
         </div>
-      </div>
+      </Dialog>
     </div>}
   </section>;
 }
