@@ -325,9 +325,9 @@ card needs no change: a 100 arrives as a grade.
 
 | Phase | What | Depends on | State |
 | --- | --- | --- | --- |
-| 0 | This document | main | Pull request |
-| 1 | Server: steps, paths, goals, "best", what-if by work, sandbox | #683 | Built, pull request |
-| 2 | Student screen: next steps and the path choice, "best", goals, what-if by work, "Try any score" with its warning | #682 and phase 1 | Built, pull request |
+| 0 | This document | main | #685 |
+| 1 | Server: steps, paths, goals, "best", what-if by work, sandbox | #683 | Built: #686 |
+| 2 | Student screen: next steps and the path choice, "best", goals, what-if by work, "Try any score" with its warning | #682 and phase 1 | Built: #687 |
 | 3 | **Practice Pass: 100 in TEAMS, closed work.** Changes grades | Questions 9 to 17; #683 | Not built |
 | 4 | The pass as a step; real question counts for "Quickest"; whether a Recovery is unlocked, on the server | Phases 2 and 3 | Not built |
 | 5 | Progress: "up 4 since Monday", a finished step is marked done | Phase 2; question 19 | Not built |
