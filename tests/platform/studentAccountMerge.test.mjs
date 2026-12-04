@@ -42,6 +42,7 @@ import { districtIdRosterIndex } from '../../functions/shared/teamsAttendance.mj
 import { authoritativeSisStudentId, sharedSisStudentIds } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
 import { SERVER_ONLY_GRADE_FIELDS, SERVER_OWNED_GRADE_FIELDS, STUDENT_CLIENT_OWNED_GRADE_FIELDS } from '../../functions/shared/gradeDocumentAuthority.mjs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
+import { buildTeacherRosterSummaryRow, resolveStudentIdentity } from '../../functions/shared/studentIdentity.mjs';
 
 const KEEP = 'jordan.example';
 const RETIRE = '118122';
@@ -460,4 +461,120 @@ test('only the root administrator may combine accounts, and a dry run is the def
   assert.match(source, /^exports\.combineStudentAccounts = onCall\(\{[^}]*\}, async \(request\) => \{\n {2}const actor = await requireRootAdmin\(request\);/);
   assert.match(source, /const dryRun = request\.data\?\.dryRun !== false;/);
   assert.match(source, /if \(planDigest !== expectedDigest\) \{\n\s+throw new HttpsError\(/, 'a real run refuses a plan that is not the one reviewed');
+});
+
+// ---------------------------------------------------------------------------
+// The name: carried to the kept account only when it has none.
+//
+// Seen live on 2026-12-03: both kept accounts had no name stored anywhere, the
+// retired ones had the student's name only as a Google name, and after
+// combining, teacher screens showed "Name unavailable".
+// ---------------------------------------------------------------------------
+
+// What a teacher screen shows for the kept account once the plan is written:
+// the roster projection every teacher screen joins names from.
+const shownOnTeacherScreens = (result, keepData) => buildTeacherRosterSummaryRow(KEEP, { ...keepData, sisStudentId: DISTRICT, ...(result.carriedName?.fields || {}) });
+
+test('the kept account has no name and the retired one has only a Google name: the name is carried, in the fields teacher screens read', () => {
+  const keep = keepAccount();
+  const before = shownOnTeacherScreens({ carriedName: null }, keep.data);
+  assert.deepEqual([before.nameMissing, before.displayName], [true, null], 'the bug: no name anywhere on the kept account');
+
+  const result = plan({ keep, retire: retireAccount({ googleName: 'Jordan Example' }) });
+  assert.equal(result.ok, true, result.blocking.join('\n'));
+  assert.deepEqual(result.carriedName, {
+    fromStudentId: RETIRE,
+    source: 'googleName',
+    displayName: 'Jordan Example',
+    firstName: 'Jordan',
+    lastName: 'Example',
+    fields: { firstName: 'Jordan', lastName: 'Example', displayName: 'Jordan Example' },
+  });
+  // The fields setStudentName writes, and their stamp, are in the snapshot's list.
+  assert.deepEqual(merge.keepFieldsChanged(result), [...merge.KEEP_FIELDS_CHANGED, 'firstName', 'lastName', 'displayName', 'nameUpdatedAt', 'nameUpdatedBy', 'identityBackfill']);
+  assert.deepEqual(merge.fieldsBefore(keep.data, merge.keepFieldsChanged(result)).displayName, { absent: true }, 'undoing deletes the name again');
+
+  const after = shownOnTeacherScreens(result, keep.data);
+  assert.deepEqual([after.nameMissing, after.displayName, after.firstName, after.lastName, after.nameSource], [false, 'Jordan Example', 'Jordan', 'Example', 'structured']);
+  assert.equal(resolveStudentIdentity({ ...keep.data, ...result.carriedName.fields, studentId: KEEP }).hasName, true);
+});
+
+test('a carried name keeps what the retired account really stores: first and last as stored, and no guessed split', () => {
+  const structured = plan({ retire: retireAccount({ firstName: 'Mary Ann', lastName: 'Example', displayName: 'Example, Mary Ann' }) }).carriedName;
+  assert.deepEqual(structured.fields, { firstName: 'Mary Ann', lastName: 'Example', displayName: 'Mary Ann Example' });
+  assert.equal(structured.source, 'structured');
+
+  // "Mary Ann Example" could split two ways: display name only, nothing guessed.
+  const keep = keepAccount();
+  const unsplit = plan({ keep, retire: retireAccount({ googleName: 'Mary Ann Example' }) });
+  assert.deepEqual(unsplit.carriedName.fields, { displayName: 'Mary Ann Example' });
+  assert.deepEqual([unsplit.carriedName.firstName, unsplit.carriedName.lastName], [null, null]);
+  assert.deepEqual(merge.keepFieldsChanged(unsplit), [...merge.KEEP_FIELDS_CHANGED, 'displayName', 'nameUpdatedAt', 'nameUpdatedBy', 'identityBackfill']);
+  const shown = shownOnTeacherScreens(unsplit, keep.data);
+  assert.deepEqual([shown.nameMissing, shown.displayName], [false, 'Mary Ann Example']);
+
+  // A profile name, and a lone stored first name, are still the student's name.
+  assert.deepEqual(plan({ retire: retireAccount({ profile: { displayName: 'Jordan Example' } }) }).carriedName.source, 'profileName');
+  assert.deepEqual(plan({ retire: retireAccount({ firstName: 'Jordan' }) }).carriedName.fields, { firstName: 'Jordan' });
+});
+
+test('both accounts have a name: the kept account\'s name stays, whatever field holds it', () => {
+  const retire = () => retireAccount({ firstName: 'Jordan', lastName: 'Retired', displayName: 'Jordan Retired', googleName: 'Jordan Retired' });
+  const keptNames = [
+    { firstName: 'Jordan', lastName: 'Example', displayName: 'Jordan Example' },
+    { displayName: 'Jordan Example' },
+    { googleName: 'Jordan Example' },
+    { name: 'Jordan Example' },
+    { firstName: 'Jordan' },
+  ];
+  for (const name of keptNames) {
+    const keep = keepAccount(name);
+    const result = plan({ keep, retire: retire() });
+    assert.equal(result.carriedName, null, `${JSON.stringify(name)} is a name on file`);
+    assert.deepEqual(merge.keepFieldsChanged(result), [...merge.KEEP_FIELDS_CHANGED], 'no name field is written or snapshotted');
+    assert.equal(result.decisionKey, plan({ keep, retire: retireAccount() }).decisionKey, 'and the plan is the one with no name involved');
+  }
+  // A profile name counts too (keepAccount's overrides replace profile whole).
+  assert.equal(plan({ keep: keepAccount({ profile: { displayName: 'Jordan Example' } }), retire: retire() }).carriedName, null);
+});
+
+test('neither account has a name: nothing is carried, and an ID or a placeholder is never carried as one', () => {
+  const none = plan();
+  assert.equal(none.carriedName, null);
+  assert.deepEqual(merge.keepFieldsChanged(none), [...merge.KEEP_FIELDS_CHANGED]);
+  for (const notAName of [
+    { displayName: RETIRE },
+    { displayName: 'Name unavailable' },
+    { googleName: 'jordan.second@students.example.test' },
+    { displayName: `Student ${RETIRE}` },
+    // The kept account's own ID, and the number it is being given.
+    { displayName: KEEP },
+    { displayName: `ID ${DISTRICT}` },
+    { firstName: 42, lastName: null },
+  ]) {
+    assert.equal(plan({ retire: retireAccount(notAName) }).carriedName, null, `${JSON.stringify(notAName)} is not a name`);
+  }
+});
+
+test('a carried name is part of the reviewed plan: the key moves when the name appears, changes, or stops being needed', () => {
+  const without = plan().decisionKey;
+  const carried = plan({ retire: retireAccount({ googleName: 'Jordan Example' }) }).decisionKey;
+  assert.notEqual(carried, without, 'a plan that carries a name is not the plan that carries none');
+  assert.notEqual(plan({ retire: retireAccount({ googleName: 'Jordan Sample' }) }).decisionKey, carried, 'the name changed since the dry run');
+  assert.equal(
+    plan({ keep: keepAccount({ displayName: 'Jordan Example' }), retire: retireAccount({ googleName: 'Jordan Example' }) }).decisionKey,
+    without,
+    'a teacher named the kept account since the dry run: nothing is carried, so a real run with the old digest is refused',
+  );
+});
+
+test('the callable shows the carried name in the dry run, and writes, records and audits it in the merge\'s one transaction', () => {
+  const source = functionsDeclaration('combineStudentAccounts');
+  const dryRun = source.slice(source.indexOf('if (dryRun) {'), source.indexOf('const mergeRef ='));
+  assert.match(dryRun, /nameCarried: nameCarriedSummary\(plan\),/, 'the dry run returns the name that will be carried');
+  assert.doesNotMatch(dryRun, /transaction|\.set\(|\.update\(/, 'and writes nothing');
+  const real = source.slice(source.indexOf('db.runTransaction('));
+  assert.match(real, /merge\.fieldsBefore\(keepData, merge\.keepFieldsChanged\(plan\)\)/, 'the snapshot holds the name fields as they were');
+  assert.match(real, /if \(plan\.carriedName\) \{\n\s+Object\.entries\(plan\.carriedName\.fields\)\.forEach\(\(\[name, value\]\) => keepUpdates\.push\(name, value\)\);\n\s+keepUpdates\.push\(\n\s+"nameUpdatedAt", FieldValue\.serverTimestamp\(\),\n\s+"nameUpdatedBy", actor\.email,\n\s+"identityBackfill", FieldValue\.delete\(\),\n\s+\);\n\s+\}\n\s+transaction\.update\(keepRef, \.\.\.keepUpdates\);/, 'name fields are written only when the plan carries a name, with setStudentName\'s stamp');
+  assert.equal(real.match(/\bnameCarried,/g)?.length, 3, 'in the merge record, the audit entry and the result');
 });

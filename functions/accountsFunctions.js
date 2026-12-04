@@ -3120,6 +3120,11 @@ exports.setStudentName = onCall(async (request) => {
  * changing nothing, when the plan is not the one the administrator reviewed
  * (the student did more work, a grade moved, a record appeared).
  *
+ * A NAME IS CARRIED OVER ONLY INTO AN EMPTY PLACE. When KEEP has no usable
+ * name on file and RETIRE has one, KEEP is given it, in the fields
+ * setStudentName writes (planCarriedName in the module). The dry run shows it
+ * as `nameCarried`; a name KEEP already has is never replaced.
+ *
  * ONE TRANSACTION. The work copied to KEEP, KEEP's district ID, RETIRE's
  * retirement (deactivated, out of its class, marked mergedInto/mergedAt/
  * mergedBy/mergeId), the snapshot of everything on KEEP it overwrote
@@ -3286,6 +3291,16 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
 
 const accountMergeDigest = (plan) => crypto.createHash("sha256").update(plan.decisionKey).digest("hex").slice(0, 32);
 
+/* The name the kept account is given because it has none, as the dry run, the merge record and the result show it. */
+const nameCarriedSummary = (plan) => (plan.carriedName ? {
+  fromStudentId: plan.carriedName.fromStudentId,
+  source: plan.carriedName.source,
+  displayName: plan.carriedName.displayName,
+  firstName: plan.carriedName.firstName,
+  lastName: plan.carriedName.lastName,
+  fieldsWritten: Object.keys(plan.carriedName.fields),
+} : null);
+
 const accountSummary = (studentId, data, identity) => ({
   studentId,
   name: identity.studentNameForStorage({ ...data, studentId }) || null,
@@ -3409,6 +3424,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
       keep: accountSummary(keepId, keepData, identity),
       retire: accountSummary(retireId, retireData, identity),
       districtId: { from: districtIds.effectiveDistrictStudentId({ ...keepData, studentId: keepId }) || null, to: districtId },
+      nameCarried: nameCarriedSummary(plan),
       assignments: plan.assignments,
       copiedAssignmentCount: plan.copiedAssignmentCount,
       keepOnlyAssignmentCount: plan.keepOnlyAssignmentCount,
@@ -3442,7 +3458,8 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         );
       }
 
-      const keepBefore = merge.fieldsBefore(keepData, merge.KEEP_FIELDS_CHANGED);
+      const keepBefore = merge.fieldsBefore(keepData, merge.keepFieldsChanged(plan));
+      const nameCarried = nameCarriedSummary(plan);
       const retireBefore = merge.fieldsBefore(retireData, merge.RETIRE_FIELDS_CHANGED);
       const previousSisStudentId = keepData.sisStudentId ?? null;
       const parts = merge.snapshotParts(merge.mergeSnapshotPayload({ plan, keepBefore, retireBefore }));
@@ -3468,6 +3485,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         retireStudentId: retireId,
         districtId,
         previousKeepSisStudentId: previousSisStudentId,
+        nameCarried,
         planDigest,
         assignments: plan.assignments.map((row) => ({
           assignmentId: row.assignmentId,
@@ -3505,6 +3523,15 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         "sisStudentIdVerifiedBy", actor.email,
         "updatedAt", FieldValue.serverTimestamp(),
       );
+      // KEEP has no name and RETIRE has one: the fields setStudentName writes.
+      if (plan.carriedName) {
+        Object.entries(plan.carriedName.fields).forEach(([name, value]) => keepUpdates.push(name, value));
+        keepUpdates.push(
+          "nameUpdatedAt", FieldValue.serverTimestamp(),
+          "nameUpdatedBy", actor.email,
+          "identityBackfill", FieldValue.delete(),
+        );
+      }
       transaction.update(keepRef, ...keepUpdates);
       plan.writes.keepDocs.forEach((write) => {
         const ref = keepRef.collection(write.collection).doc(write.id);
@@ -3535,13 +3562,14 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
           sisStudentId: districtId,
           previousSisStudentId,
           retiredFromClassId: retireData.classId ?? null,
+          nameCarried,
           copiedAssignments: copied.map((row) => row.assignmentId),
           replacedAssignments: copied.filter((row) => row.holders === "both").map((row) => row.assignmentId),
           keptAssignments: plan.assignments.filter((row) => !row.copied).map((row) => row.assignmentId),
         },
         createdAt: FieldValue.serverTimestamp(),
       });
-      return { planDigest, previousSisStudentId, assignments: plan.assignments, copiedAssignmentCount: copied.length };
+      return { planDigest, previousSisStudentId, nameCarried, assignments: plan.assignments, copiedAssignmentCount: copied.length };
     });
   } catch (error) {
     if (error instanceof HttpsError) throw error;

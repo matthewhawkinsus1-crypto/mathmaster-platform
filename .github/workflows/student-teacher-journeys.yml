@@ -192,6 +192,14 @@ name: Student and Teacher Journeys
 #                          Recovery, Corrections and a Test review stay on the
 #                          result page or the card; a reload mid-test puts that
 #                          test first in Tests & Exams, focused, never resumed)
+#   finding the work       tests/browser/teacherWorkflow/findWorkJourneys.mjs
+#                          (same job: Home's counts of what is late or missing
+#                          and what can still be raised each open Assignments
+#                          on exactly the rows counted; a reopened row says
+#                          what it can still earn and until when; the whole
+#                          card opens the work; with the grades unavailable or
+#                          the window over, nothing says "reopened";
+#                          Chromebook and phone)
 #   pass 3 student journeys (job pass3-student-journeys; they ran by hand
 #                          only until wave 7):
 #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
@@ -684,6 +692,15 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+      # Finding the work: Home's counts (late or missing, due today, second
+      # chances) each open Assignments on exactly the rows counted; a row
+      # says what it can still earn and until when ("Reopened: earn up to 50
+      # until …" only while the server says so); the whole card opens it.
+      - name: Finding the work — Home's counts, the filtered list, a reopened row
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/findWorkJourneys.mjs
 
   # The student journeys on the plain dev server, in two jobs (one runner took
   # 17 minutes for them all).
