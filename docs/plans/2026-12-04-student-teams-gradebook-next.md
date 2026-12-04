@@ -637,3 +637,32 @@ were each broken once and a test failed for each.
   unit now refuse the raise. The same question for Practice as its own TEAMS
   assignment gave the take-back above.
 - **The limit race** reported with the first version is closed (see "Reads").
+
+## The owner's decisions on the review questions (2026-12-04, later)
+
+After the review fixes the owner said: "Let's go with your recommendations
+on all of these." So:
+
+**#686 (the server)**
+
+- **Open work the student already turned in** stays a step worded "could
+  add up to", until phase 4 can tell how many points are still possible.
+- **Late windows:** built. Each target carries the last day work counts
+  (`closesOn`, the late window's end) when it is after the due date, and the
+  student's card treats work as open until then.
+- **A missing grade on a TEAMS assignment the teacher made by hand** keeps
+  its what-if box (the teacher can still grade it). It is no step.
+
+**#688 (progress)**
+
+- **"Nice work" when the rise came from the teacher** stays. Nothing is
+  stored on the server to tell the two apart.
+
+**#690 (the Practice Pass)**
+
+- **A. A Practice the teacher graded question by question:** built. A pass is
+  refused there, and a pass already used there gives no 100 in TEAMS.
+- **B. On closed work a pass also raises the MathMaster, Classroom and Grade
+  Transfer grade** where Practice was not done. Kept.
+- **C. The limit of 3 per marking period** applies in every class, linked to
+  TEAMS or not. Kept.
