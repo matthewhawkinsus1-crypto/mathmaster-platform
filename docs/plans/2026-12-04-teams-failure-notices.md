@@ -339,6 +339,33 @@ as the SchoolStatus extension does through the Discipline Tracker.
     the attached grade follows the open marking period.
 12. Any confirm dialog TEAMS shows before it sends.
 
+## What the TEAMS map settled (added after it landed, same day)
+
+The read-only map (`docs/plans/2026-12-04-teams-email-parents-map.md`, branch
+`claude/teams-email-parents-map-20261204`) answered most of the list above,
+and the extension PR builds the real driver from it:
+
+- **Two steps**, opened from the gradebook's **Email Parents** button as a
+  popup (the extension opens the same address in its own tab): **Select
+  Parents**, then **Submit Email**.
+- Select Parents lists **one row per parent or guardian**, with the student's
+  district ID (`studentid`), the email, and a group: scheduled or **dropped**.
+  "Failing parents" preselects rows TEAMS calls failing from its own **cycle
+  average**. The driver chooses "No selection", then clicks exactly every
+  parent row of the approved students that is scheduled and has an email, and
+  reads it back. An approved student with no such row fails the email before
+  anything is typed.
+- Submit Email lists the selected parents by name (checked against the
+  selection), a subject, a rich-text body (the message goes in as escaped
+  paragraphs), and the attachment as a **report**: "Individual Progress Report
+  (Secondary)" for a failure notice, "No Report" for a class-wide message.
+  "Copy Teacher on All Emails?" is set to **Yes** (*assumed*, Q13).
+- **Still unknown:** what TEAMS shows after Send, one email per parent or one
+  to all, and what the Secondary report contains. So the driver never calls a
+  send confirmed: **every send ends as "Check TEAMS"**, and the teacher's
+  **It was sent** writes the Parent Contacts records. Once one supervised send
+  shows TEAMS's answer, a confirmed send can record itself.
+
 ## Questions for the owner (each with my recommendation, *assumed* until answered)
 
 1. **Same switch as SchoolStatus, or its own?** Recommend the **same** switch
@@ -374,6 +401,18 @@ as the SchoolStatus extension does through the Discipline Tracker.
 11. **Class-wide records:** one Parent Contacts record per student for a class-
     wide message too (you asked for one per student). *Assumed.*
 12. **Default text:** below. Change it once on the screen and save it.
+13. **Copy yourself on every email** (TEAMS's "Copy Teacher on All Emails?")?
+    Recommend **yes**, at least until TEAMS's answer after Send is mapped: your
+    inbox is the proof of what each family got. *Assumed.*
+14. **TEAMS's "failing" is its cycle average; MathMaster's list is the
+    marking-period average** it read from the gradebook (the Avg column). They
+    can differ for a student near 70. MathMaster selects exactly your ticked
+    list either way. Is the Avg column the right number, or should the list use
+    the cycle average? Recommend **Avg** (what students see on their TEAMS card)
+    until you say otherwise. *Assumed.*
+15. **The first real send** should be one supervised test email to a test
+    student, to see TEAMS's answer after Send and whether it is one email per
+    parent. Until then every send needs your It was sent.
 
 ### The default failure notice (teacher-editable)
 
