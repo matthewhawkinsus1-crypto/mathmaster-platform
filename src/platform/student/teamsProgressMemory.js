@@ -70,7 +70,9 @@ const daysBetween = (earlier, later) => Math.round((later.getTime() - earlier.ge
 
 /**
  * "Closes today" or "Closes tomorrow" for a step's closing day, on the
- * student's own calendar; null for any other day, or none.
+ * student's own calendar; "Past due" for a day already gone (the server lists
+ * no such step, review of #686, but a step is never shown as "Closes Nov 28"
+ * after Nov 28); null for any other day, or none.
  */
 export const closingSoonWords = (closes, { now = new Date() } = {}) => {
   const day = dayOf(closes);
@@ -78,12 +80,14 @@ export const closingSoonWords = (closes, { now = new Date() } = {}) => {
   const ahead = daysBetween(dayOf(localDayKey(now)), day);
   if (ahead === 0) return 'Closes today';
   if (ahead === 1) return 'Closes tomorrow';
+  if (ahead < 0) return 'Past due';
   return null;
 };
 
 /** Where one student's record for one class and marking period is kept, or null. */
 export const teamsProgressKey = ({ studentId, classId, markingPeriod } = {}) => {
   const parts = [studentId, classId, markingPeriod].map(clean);
+  // (The prefix is what ending a session clears: src/auth/deviceProgressStorage.js.)
   return parts.every(Boolean) ? `mm-teams-progress|${parts.map(encodeURIComponent).join('|')}` : null;
 };
 
