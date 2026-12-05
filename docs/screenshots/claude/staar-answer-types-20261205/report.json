@@ -1,5 +1,5 @@
 {
-  "origin": "http://127.0.0.1:5199",
+  "origin": "http://127.0.0.1:5287",
   "journeys": [
     "lesson",
     "solves",
@@ -448,7 +448,7 @@
     {
       "journey": "misses",
       "ok": true,
-      "message": "saf-q06: 0 < y ≤ 400 earns 0 (0%)"
+      "message": "saf-q06: 0 < y ≤ 240 earns 0 (0%)"
     },
     {
       "journey": "misses",
@@ -488,7 +488,7 @@
     {
       "journey": "misses",
       "ok": true,
-      "message": "saf-q08: −5 over 2 is Correct"
+      "message": "saf-q08: −7 over 3 is Correct"
     },
     {
       "journey": "misses",
@@ -553,7 +553,7 @@
     {
       "journey": "keyboard",
       "ok": true,
-      "message": "each checkbox has a spoken name (The slope is 3 over 2.)"
+      "message": "each checkbox has a spoken name, the math in words (The slope is negative 3 over 4.)"
     },
     {
       "journey": "keyboard",
@@ -1263,7 +1263,7 @@
     {
       "journey": "order",
       "ok": true,
-      "message": "a drop-down keeps its authored order (negative 24|negative 12|negative 3|24)"
+      "message": "a drop-down keeps its authored order (9|3|negative 1|27)"
     },
     {
       "journey": "order",

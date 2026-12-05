@@ -42,7 +42,7 @@ const compileOne = (question) => compileAuthoringIntentV5({
 
 const MULTI = { options: ['$y = -3x + 8$', '$3x + y = 8$', '$y = 8x - 3$', '$3x - y = 8$'], correctChoices: ['$y = -3x + 8$', '$3x + y = 8$'], selectCount: 2 };
 const INLINE = { sentence: 'The solution is [[a]].', dropdowns: [{ id: 'a', options: ['1', '2'], correctOption: '2' }] };
-const TILES = { tiles: ['0', '400', '≤', '<'], reuseTiles: true, lines: ['[[a]] [[b]] y [[c]] [[d]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '≤' }, { id: 'c', correctTile: '≤' }, { id: 'd', correctTile: '400' }] };
+const TILES = { tiles: ['0', '240', '≤', '<'], reuseTiles: true, lines: ['[[a]] [[b]] y [[c]] [[d]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '≤' }, { id: 'c', correctTile: '≤' }, { id: 'd', correctTile: '240' }] };
 const TABLE = { columns: ['Yes', 'No'], rows: [{ id: 'p', label: '(1, 2)', correctColumn: 'Yes' }, { id: 'q', label: '(2, 1)', correctColumn: 'No' }] };
 
 const toolErrors = (question) => {
@@ -75,7 +75,7 @@ test('the compiler carries every field the tool reads, and only its own mode\'s'
   assert.equal(multi.selectCount, 2);
   assert.equal(multi.partialCredit, 'perPart');
   assert.equal(multi.presentation, 'staar', 'the STAAR look survives compile for a host to read');
-  const tiles = compileOne({ studentActions: ['placeTiles'], ...TILES, acceptedPlacements: [{ a: '0', b: '≤', c: '≤', d: '400' }], options: ['stray'] });
+  const tiles = compileOne({ studentActions: ['placeTiles'], ...TILES, acceptedPlacements: [{ a: '0', b: '≤', c: '≤', d: '240' }], options: ['stray'] });
   assert.deepEqual(tiles.lines, TILES.lines);
   assert.equal(tiles.reuseTiles, true);
   assert.deepEqual(tiles.boxes, TILES.boxes);
@@ -162,7 +162,7 @@ test('mathematics drawn as MathText raises no raw-LaTeX warning; LaTeX outside $
   assert.deepEqual(validateQuestionSemantics(clean, { label: 'Q' }).warnings.filter((warning) => /raw LaTeX/.test(warning)), []);
   const raw = compileOne({ studentActions: ['selectMultiple'], ...MULTI, options: [...MULTI.options.slice(0, 3), '\\frac{1}{2}x'] });
   assert.ok(validateQuestionSemantics(raw, { label: 'Q' }).warnings.some((warning) => /raw LaTeX/.test(warning)));
-  const tileRaw = compileOne({ studentActions: ['placeTiles'], ...TILES, tiles: ['0', '400', '\\le', '<'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '\\le' }, { id: 'c', correctTile: '\\le' }, { id: 'd', correctTile: '400' }] });
+  const tileRaw = compileOne({ studentActions: ['placeTiles'], ...TILES, tiles: ['0', '240', '\\le', '<'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '\\le' }, { id: 'c', correctTile: '\\le' }, { id: 'd', correctTile: '240' }] });
   assert.ok(validateQuestionSemantics(tileRaw, { label: 'Q' }).warnings.some((warning) => /raw LaTeX/.test(warning)), 'a bare \\le tile is still raw');
 });
 
