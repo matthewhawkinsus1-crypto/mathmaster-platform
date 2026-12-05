@@ -1045,7 +1045,9 @@ const handlers = {
       // The whole-gradebook copy, one per section read, beside the mirror.
       ...(result.copies ? { copies: { ...state.copies, ...Object.fromEntries(Object.entries(result.copies).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, copy: serializeTeamsGradebookCopy(value) || '' }])) } } : {}),
     };
-    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
+    // The new mirror and copy go last: the class state carries the old ones
+    // (it is the stored document), and must not put them back over these.
+    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...JSON.parse(JSON.stringify(result.classState)), ...mirrorDocs, ledger: JSON.parse(JSON.stringify(result.ledger)) });
     // A preview keeps only what TEAMS showed, as the callable does.
     else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
     return result.response;
