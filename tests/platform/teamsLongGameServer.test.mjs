@@ -9,6 +9,7 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { serializeTeamsGradebookCopy } from '../../functions/shared/teamsGradebookCopy.mjs';
@@ -205,4 +206,21 @@ test('the Outlook gets S1, the exam needed and the year for each row; the teache
   await assert.rejects(callNotices(teacherAuth(), { classId, on: 'no' }), refused('invalid-argument'));
   await callNotices(teacherAuth(), { classId, on: false });
   assert.equal(db.docs.get(`teamsSyncClasses/${classId}`).longGameNotices, false);
+});
+
+test('"View as student", asked first (nothing cached), shows the student\'s own long game from the report card', async () => {
+  const { classId } = freshSchool();
+  await callPost(teacherAuth(), { classId, reportCards: { [SECTION]: reportCardOf([row('150001', 58, 61)]) } });
+  const seen = await backend.getStudentTeamsGrades.run({ auth: teacherAuth(), data: { classId, studentId: 'u-ada' } });
+  assert.equal(seen.classes[0].longGame.read, true);
+  assert.deepEqual(seen.classes[0].longGame.periods.slice(0, 2).map((p) => p.value), [58, 61]);
+});
+
+test('the combined extension also offers Read report card, under its TEAMS lock', () => {
+  const panel = readFileSync(path.join(repoRoot, 'extensions/mathmaster/panel.js'), 'utf8');
+  const region = panel.slice(panel.indexOf('const readReportCards'), panel.indexOf('const linkSections'));
+  assert.match(region, /usingTeams\(/, 'under the lock that keeps a sync and a read apart');
+  assert.match(region, /adapter\.readReportCard\(section\.sectionRef\)/);
+  assert.match(region, /call\('postReportCards'/);
+  assert.match(panel, /reportCard\.onclick = \(\) => readReportCards\(entry, card\)/);
 });
