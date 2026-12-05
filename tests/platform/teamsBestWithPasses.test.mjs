@@ -275,6 +275,9 @@ test('eligibility is the use\'s own: a quiz, a make-up, solutions opened, an int
     stillOpen: () => world({ [`assignments/${lesson3}`]: { ...LESSON3, dueAt: '2026-12-09T23:59:00-06:00' } }),
     classOff: () => world({ [`latePassClassPolicies/${CID}`]: { enabled: false } }),
     noRoster: () => world({ [`classes/${CID}`]: { status: 'active' } }),
+    // The roster check the uses make (review of #732): another teacher on the student's record, an archived class.
+    otherTeacher: () => world({ 'grades/s1': { classId: CID, assignedTeacherEmail: 'someone.else@school.org', gradesByAssignment: {} } }),
+    archived: () => world({ [`classes/${CID}`]: { teacherOfRecord: TEACHER, status: 'archived', archived: true } }),
   };
   for (const [name, makeWorld] of Object.entries(refused)) {
     assert.equal(await both(makeWorld), null, name);

@@ -53,6 +53,7 @@ import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
+import { authorizeClassPointsActor } from './classPoints.mjs';
 
 const text = (value) => String(value ?? '').trim();
 const toMs = (value) => {
@@ -170,8 +171,15 @@ export const decideTeamsPasses = async ({
   if (!passPlan || !passPlan.lessons?.length || typeof assess !== 'function') return null;
   const sid = text(studentId);
   const cid = text(classId);
-  // A class whose roster is out of sync takes no pass of either kind.
-  if (!classFacts.classRecord || !text(classFacts.classRecord.teacherOfRecord)) return null;
+  // A class whose roster is out of sync takes no pass of either kind: the
+  // check spendLatePass and redeemPracticePass both make (an archived class,
+  // a student record in another class or under another teacher).
+  const classRecord = classFacts.classRecord;
+  if (!classRecord || !text(classRecord.teacherOfRecord)) return null;
+  const roster = authorizeClassPointsActor({
+    isRootAdmin: false, teacherEmail: classRecord.teacherOfRecord, classRecord, studentRecord: gradeData && Object.keys(gradeData).length ? gradeData : null, requestedClassId: cid,
+  });
+  if (!roster.authorized) return null;
   const counts = passesCanUse({ grants, uses, redemptions, account, policy: classFacts.policy, periods: classFacts.periods, classState, nowMs });
   if (!counts.latePasses && !counts.practicePasses) return null;
   const allowed = new Map();
