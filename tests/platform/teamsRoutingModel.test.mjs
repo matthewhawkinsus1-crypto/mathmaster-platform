@@ -6,7 +6,7 @@ import test from 'node:test';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { buildTeamsRouting, routingMatchPayload, routingTeamsWords, savedRouteOf } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
+import { buildTeamsRouting, ROUTING_MAKEUP_SEVERAL, routingMakeupToSave, routingMatchPayload, routingTeamsWords, savedRouteOf } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
 import { buildTeamsCopyView } from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { repo } from './helpers/firstLoadGraph.mjs';
@@ -93,4 +93,36 @@ test('the screen saves only through the existing setters, and works out no grade
   assert.doesNotMatch(screen, /teamsMakeupRules\.mjs|applyTeamsMakeup|publishTeamsSyncTargets/, 'no grade logic and no publish');
   const model = executableSource(readFileSync(path.join(repo, 'src/platform/gradeTransfer/teamsRoutingModel.js'), 'utf8'));
   assert.deepEqual([...model.matchAll(/^import .* from '([^']+)';$/gm)].map((found) => found[1]), ['./teamsSyncMatch.js', './teamsGradebookCopyView.js']);
+});
+
+// THE ROUTING SCREEN NEVER NARROWS A MAKE-UP RULE (review of #731). Its
+// control edits one option; it rebuilt every change as a one-option rule and
+// dropped `options` and `need`, so after phase 3 "all of A, B, C" would have
+// been saved as "A alone". A several-option rule is shown read-only there,
+// and any save that does not keep its options and need is refused.
+test('the routing screen never saves a narrower make-up rule than the one stored', () => {
+  const options = [{ assignmentId: 'mA', section: '', title: 'A' }, { assignmentId: 'mB', section: 'practice', title: 'B' }, { assignmentId: 'mC', section: '', title: 'C' }];
+  const row = { key: 'quiz|test', current: { assignmentId: 'mA', section: '', title: 'A', effect: 'raise', cap: 70, options, need: 'all' } };
+  // What the old control sent for a change of cap: one option, no need.
+  assert.deepEqual(routingMakeupToSave(row, { assignmentId: 'mA', effect: 'raise', cap: 80, section: '' }), { refused: ROUTING_MAKEUP_SEVERAL });
+  // Another work in the first slot, or "No make-up": refused too.
+  assert.deepEqual(routingMakeupToSave(row, { assignmentId: 'mZ', effect: 'raise', cap: 70, section: '' }), { refused: ROUTING_MAKEUP_SEVERAL });
+  assert.deepEqual(routingMakeupToSave(row, null), { refused: ROUTING_MAKEUP_SEVERAL });
+  // Options kept but "any one" instead of "all": refused (it is a different rule).
+  assert.deepEqual(routingMakeupToSave(row, { ...row.current, need: 1 }), { refused: ROUTING_MAKEUP_SEVERAL });
+  // The whole stored choice with a new cap: sent whole.
+  assert.deepEqual(routingMakeupToSave(row, { ...row.current, cap: 80 }), {
+    rule: { options: options.map(({ assignmentId, section }) => ({ assignmentId, section })), need: 'all', cap: 80, effect: 'raise' },
+  });
+  // One option stored: changes as before, and "No make-up" clears it.
+  const one = { key: 'q2|test', current: { assignmentId: 'mA', section: '', effect: 'raise', cap: 70 } };
+  assert.deepEqual(routingMakeupToSave(one, { assignmentId: 'mB', effect: 'raise', cap: 70, section: 'practice' }), { rule: { options: [{ assignmentId: 'mB', section: 'practice' }], cap: 70, effect: 'raise' } });
+  assert.deepEqual(routingMakeupToSave(one, null), { rule: null });
+  assert.deepEqual(routingMakeupToSave({ key: 'none', current: null }, { assignmentId: 'mA', effect: 'raise', cap: 70, section: '' }).rule.options.length, 1);
+  // The screen: the save goes through the guard, and a several-option rule is read-only there.
+  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/TeamsRoutingScreen.jsx'), 'utf8'));
+  assert.match(screen, /const saving = routingMakeupToSave\(row, chosen\);\s*if \(saving\.refused\)/);
+  assert.match(screen, /api\.setTeamsSyncMakeupRule\(\{ classId, columns: row\.columns, rule: saving\.rule \}\)/);
+  assert.doesNotMatch(screen, /makeupRuleToSave\(/, 'no other way to build the rule sent');
+  assert.match(screen, /if \(shown && makeupChoiceOptions\(shown\)\.length > 1\) \{[\s\S]{0,400}data-routing-makeup-several/);
 });

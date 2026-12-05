@@ -118,7 +118,7 @@ test('not in TEAMS: the sync has not made the assignment yet', () => {
 });
 
 test('student not on TEAMS roster', () => {
-  const blocked = reasonOf(engineCell({ teams: undefined, roster: [] }));
+  const blocked = reasonOf(engineCell({ teams: undefined, roster: [] }), { onRoster: false });
   assert.equal(blocked.code, R.NOT_ON_ROSTER);
   assert.equal(blocked.words, 'student not on TEAMS roster');
   assert.equal(blocked.differs, true);
@@ -126,6 +126,18 @@ test('student not on TEAMS roster', () => {
   // The copy is newer than the mirror: the student left the TEAMS roster after the sync planned their grade.
   const left = auditCellReason({ teams: '', cell: [SIS, 'u-ada', 'verified', 80, 80, ''], onRoster: false });
   assert.deepEqual([left.code, left.differs], [R.NOT_ON_ROSTER, true]);
+});
+
+// ON THE ROSTER, NOT ON THE SECTION FOR THE DUE DATE (review of #731). TEAMS
+// has the student, but their entry date is after the assignment's due date:
+// the engine blocks the grade "for the due date". The grid says that, not
+// "not on roster", and explains what to check.
+test('on the TEAMS roster but not on the section for the due date', () => {
+  const late = reasonOf(engineCell({ teams: undefined, roster: [] }), { onRoster: true });
+  assert.deepEqual([late.code, late.words, late.differs], [R.NOT_ON_SECTION_FOR_DUE, 'not on this TEAMS section on the due date', true]);
+  assert.notEqual(late.words, 'student not on TEAMS roster');
+  const lines = explainAuditCell({ grid: {}, row: { onRoster: true }, column: { source: 'created' }, cell: { teams: '', mathmaster: '80', reason: late, detail: 'Not on the TEAMS section for the due date', source: true } });
+  assert.ok(lines.some((line) => /not on this assignment's due date/.test(line)), lines.join(' | '));
 });
 
 test('a code in TEAMS is kept; a grade cleared in TEAMS stays blank', () => {
@@ -326,6 +338,68 @@ test('a make-up rule on the teacher\'s own TEAMS assignment, and a section not r
   assert.match(lines.join(' '), /a make-up rule raises grades here/);
   assert.match(lines.join(' '), /Quiz Retake can raise a grade here up to 70/);
   assert.deepEqual([unread.read, unread.columns.length], [false, 0]);
+});
+
+// THE WHOLE RULE (review of #731). A make-up rule with several options was
+// described by its first option alone ("Practice A can raise a grade here"),
+// which says less than the rule does. Every option and how many are needed.
+test('"where from" describes a several-option make-up rule whole: every option and how many are needed', () => {
+  const sectionsWith = () => [{
+    sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z',
+    mirror: { version: 1, sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z', lessons: [{ key: 'k', targetKey: `${CLASS}__makeup:${SECTION}:A9`, name: 'Quiz make-up', columnId: 'A9', cells: [['1500001', 'u-ada', 'queued', 40, 70, 'Raised by make-up rule 40 → 70']] }] },
+    copy: { readAt: '2026-12-04T15:00:00Z', gradebook: { version: 1, sectionRef: SECTION, columns: [{ id: 'A9', name: 'Paper Quiz', category: 'Test', dueDate: '2026-11-20', count: 1, max: 100, source: 'matched', lessonKey: `${CLASS}__makeup:${SECTION}:A9` }], students: [{ sis: '1500001', average: 71, grades: { A9: 40 } }] } },
+  }];
+  const options = [{ assignmentId: 'm1', section: '', title: 'Practice A' }, { assignmentId: 'm2', section: '', title: 'Practice B' }, { assignmentId: 'm3', section: 'practice', title: 'Practice C' }];
+  const linesFor = (rule) => {
+    const [grid] = buildTeamsAuditGrid({ sections: sectionsWith(), makeupRules: { [`${SECTION}|A9`]: rule }, studentIdFor, labelFor });
+    return explainAuditCell({ grid, row: grid.rows[0], column: grid.columns[0], cell: grid.rows[0].cells[0] }).join(' ');
+  };
+  const all = linesFor({ options, need: 'all', effect: 'raise', cap: 70 });
+  assert.match(all, /Make-up rule: Raises Paper Quiz to the average of all 3, at most 70, once a student finishes every one: Practice A, Practice B and Practice C\./);
+  assert.doesNotMatch(all, /Practice A can raise a grade here/, 'never the first option alone');
+  assert.match(linesFor({ options, need: 1, effect: 'raise', cap: 80 }), /the best score, at most 80, once a student finishes any one of Practice A, Practice B or Practice C/);
+  assert.match(linesFor({ options, need: 2, effect: 'raise', cap: 70 }), /the average of the best 2, at most 70, once a student finishes any 2 of Practice A, Practice B, Practice C/);
+  // One option reads as before.
+  assert.match(linesFor({ options: [options[0]], effect: 'raise', cap: 70 }), /Practice A can raise a grade here up to 70/);
+});
+
+// PRACTICE PASS GRADES ARE EXPECTED (review of #731). The grade the browser
+// builds is the student's own, before the pass; the pass's 100 (or the grade
+// kept when a pass is undone) is no "change in MathMaster".
+test('a grade a Practice Pass gave, or kept when undone, is expected and labelled "Practice Pass", not "changed in MathMaster"', () => {
+  const given = auditCellReason({ teams: 100, cell: [SIS, 'u-ada', 'verified', 100, 100, 'Already in TEAMS (entered by a teacher). Practice Pass: Practice counted as 100, from 45'], current: 45 });
+  assert.deepEqual([given.code, given.words, given.differs], [R.PRACTICE_PASS, 'Practice Pass', false]);
+  const plain = auditCellReason({ teams: 100, cell: [SIS, 'u-ada', 'verified', 100, 100, 'Practice Pass'], current: null });
+  assert.deepEqual([plain.code, plain.differs], [R.PRACTICE_PASS, false]);
+  const undone = auditCellReason({ teams: 62, cell: [SIS, 'u-ada', 'verified', 62, 62, 'Practice Pass undone: kept at 62, the TEAMS grade from before the pass'], current: 40 });
+  assert.deepEqual([undone.code, undone.words, undone.differs], [R.PRACTICE_PASS, 'Practice Pass undone', false]);
+  // Still to send: labelled, and still a difference (TEAMS does not have it yet).
+  const toSend = auditCellReason({ teams: 45, cell: [SIS, 'u-ada', 'queued', 45, 100, 'Correction 45 → 100. Practice Pass: Practice counted as 100, from 45'], current: 45 });
+  assert.deepEqual([toSend.code, toSend.words, toSend.differs], [R.PRACTICE_PASS, 'Practice Pass: waiting to send', true]);
+  // The same cell with no pass note, and a changed grade: still "changed in MathMaster".
+  const changed = auditCellReason({ teams: 100, cell: [SIS, 'u-ada', 'verified', 100, 100, ''], current: 45 });
+  assert.equal(changed.code, R.CHANGED);
+  // A pass still waiting on a review is not a grade the pass gave.
+  const waiting = auditCellReason({ teams: 40, cell: [SIS, 'u-ada', 'verified', 40, 40, 'Practice Pass would make it 100, waiting for your integrity review'], current: 40 });
+  assert.notEqual(waiting.code, R.PRACTICE_PASS);
+  // Opened, it says why.
+  const lines = explainAuditCell({ grid: {}, row: { onRoster: true }, column: { source: 'created' }, cell: { teams: '100', mathmaster: '100', reason: given, detail: 'Practice Pass: Practice counted as 100, from 45', source: true } });
+  assert.ok(lines.some((line) => /A Practice Pass gave this grade/.test(line)), lines.join(' | '));
+});
+
+test('extra credit in "where from": the route, TEAMS\'s Extra Credit Only, and a 0 that is never sent', () => {
+  const sections = [{
+    sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z',
+    mirror: { version: 1, sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z', lessons: [{ key: 'k', targetKey: `${CLASS}__bonus__classwork`, name: 'Bonus', columnId: 'B1', cells: [['1500001', 'u-ada', 'excused', '', null, 'Extra credit: no 0 is sent']] }] },
+    copy: { readAt: '2026-12-04T15:00:00Z', gradebook: { version: 1, sectionRef: SECTION, columns: [{ id: 'B1', name: 'Bonus', category: 'Daily', dueDate: '2026-11-20', count: 1, max: 100, source: 'created', lessonKey: `${CLASS}__bonus__classwork`, extraCredit: true }], students: [{ sis: '1500001', average: 71, grades: {} }] } },
+  }];
+  const [grid] = buildTeamsAuditGrid({ sections, routes: { [`${CLASS}__bonus__classwork`]: { post: 'extra' } }, studentIdFor, labelFor });
+  const cell = grid.rows[0].cells[0];
+  assert.deepEqual([cell.reason.code, cell.reason.differs], [R.EXTRA_NO_ZERO, false]);
+  const lines = explainAuditCell({ grid, row: grid.rows[0], column: grid.columns[0], cell }).join(' ');
+  assert.match(lines, /Route: Extra credit\./);
+  assert.match(lines, /TEAMS marks this assignment Extra Credit Only\./);
+  assert.match(lines, /Extra credit never sends a 0/);
 });
 
 test('speed: 35 students by 40 columns builds well inside a frame budget, and rows are windowed past 60', () => {

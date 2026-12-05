@@ -46,7 +46,11 @@ test('it reads one thing, the gradebook answer the teacher-of-record callable gi
   // Once per opening (and Refresh): the call is in `load`, which runs from one effect.
   assert.equal((screen.match(/api\.getTeamsSyncMirror\(/g) || []).length, 1);
   const model = executableSource(read('src/platform/gradeTransfer/teamsAuditGrid.js'));
-  assert.doesNotMatch(model, /^import /m, 'the model imports nothing: no store, no Firestore');
+  // The model imports only pure modules (the make-up list's own words for a
+  // rule, review of #731): no store, no Firestore, no callable.
+  const imports = [...model.matchAll(/^import [^;]* from '([^']+)';/gm)].map((match) => match[1]);
+  assert.deepEqual(imports, ['./teamsGradebookCopyView.js'], 'the model imports only the pure make-up words');
+  assert.doesNotMatch(executableSource(read('src/platform/gradeTransfer/teamsGradebookCopyView.js')), /firebase|teamsSyncStore|onSnapshot|httpsCallable/, 'and that module reads nothing either');
   const callable = topLevelDeclaration(functionsBackendSource(), 'exports.getTeamsSyncMirror');
   assert.match(callable, /gradeTransferClassAuthority\(db, request, request\.data\?\.classId\)/, 'the teacher of record, or the root administrator');
 });

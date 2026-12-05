@@ -11,10 +11,33 @@
 // Pure: no Firestore, no React.
 
 import { teamsMatchTable } from './teamsSyncMatch.js';
-import { buildTeamsMakeupRows } from './teamsGradebookCopyView.js';
+import { buildTeamsMakeupRows, makeupRuleToSave } from './teamsGradebookCopyView.js';
 
 const text = (value) => String(value ?? '').trim();
 const isMakeupRaiseKey = (targetKey) => text(targetKey).includes('__makeup:');
+
+/*
+ * WHAT THE ROUTING SCREEN MAY SAVE FOR A MAKE-UP (review of #731). The screen's
+ * control edits one option; a stored rule with several options (phase 3) is
+ * shown read-only and edited in Grade Export's make-up list. So a save from
+ * here is refused unless it keeps a several-option rule's options and how
+ * many are needed exactly as stored: it never sends a narrower rule ("all of
+ * A, B, C" saved as "A alone"), nor clears one.
+ *
+ * `{ rule }` (what setTeamsSyncMakeupRule takes; null clears) or `{ refused }`.
+ */
+export const ROUTING_MAKEUP_SEVERAL = 'This make-up has several options. Change it in "Make-ups for grades below 70", in the TEAMS gradebook copy.';
+export const routingMakeupToSave = (row = null, choice = null) => {
+  const rule = makeupRuleToSave(choice && choice.assignmentId ? choice : null);
+  const stored = row?.current && row.current !== 'mixed' ? makeupRuleToSave(row.current) : null;
+  if (stored && stored.options.length > 1) {
+    const sameOptions = rule && rule.options.length === stored.options.length
+      && rule.options.every((option, index) => option.assignmentId === stored.options[index].assignmentId && option.section === stored.options[index].section)
+      && rule.need === stored.need;
+    if (!sameOptions) return { refused: ROUTING_MAKEUP_SEVERAL };
+  }
+  return { rule };
+};
 
 /** A lesson's route as saved: 'zero', 'none', another the server knows, or '' (counted). */
 export const savedRouteOf = (routes, targetKey) => text(routes && typeof routes === 'object' ? routes[targetKey]?.post : '');

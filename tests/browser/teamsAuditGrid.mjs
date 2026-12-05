@@ -159,6 +159,14 @@ for (const viewport of [...WIDE, PHONE]) {
     await shot(page, `${label.replace(/ /g, '-')}-1-routing`);
     if (viewport.name === '1440x900') await shot(page, `${label.replace(/ /g, '-')}-2-full-page`, true);
 
+    // A make-up with several options is shown whole and read-only here
+    // (review of #731): no control that could save it as one option.
+    const paper = page.locator('[data-routing-line]', { hasText: 'Unit 3 Quiz (paper)' });
+    const several = paper.locator('[data-routing-makeup-several]');
+    check(await several.count() === 1, `${label}: a several-option make-up is shown read-only`);
+    const summary = await paper.locator('[data-routing-makeup-summary]').innerText().catch(() => '');
+    check(/average of all 2, at most 70, once a student finishes every one: Unit 3 Quiz Retake and Nth Roots Make-Up/.test(summary), `${label}: the whole rule in words`, summary);
+    check(await paper.getByLabel('Make-up for Unit 3 Quiz (paper)').count() === 0, `${label}: no one-option control for it`);
     // A route, saved by its own setter.
     const route = page.locator('[data-routing-route]').first();
     const routeKey = await route.getAttribute('data-routing-route');

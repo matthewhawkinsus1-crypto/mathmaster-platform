@@ -23,6 +23,8 @@
 // engine (teamsSyncEngine.mjs) said about the cell, so the grid cannot say
 // something the sync would not do. Pure: no Firestore, no clock, no React.
 
+import { makeupRuleSummary } from './teamsGradebookCopyView.js';
+
 const text = (value) => String(value ?? '').trim();
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
@@ -60,6 +62,8 @@ export const AUDIT_REASONS = Object.freeze({
   CLEARED: 'cleared',
   NOT_IN_TEAMS: 'notInTeams',
   NOT_ON_ROSTER: 'notOnRoster',
+  NOT_ON_SECTION_FOR_DUE: 'notOnSectionForDue',
+  EXTRA_NO_ZERO: 'extraNoZero',
   NOT_FINAL: 'notFinal',
   NEEDS_REVIEW: 'needsReview',
   NOT_CHOSEN: 'notChosen',
@@ -88,7 +92,26 @@ const R = AUDIT_REASONS;
  * { code, words, differs, mathmaster }: `mathmaster` is the grade MathMaster
  * would send ('' for none).
  */
-export const auditCellReason = ({ teams = '', cell = null, onRoster = true, inTeams = true, route = '', chosen = true, current, lesson = true } = {}) => {
+// A grade a Practice Pass gave, or kept when a pass was undone (the server's
+// words, teamsSyncEngine.mjs passNote): expected, never "changed in
+// MathMaster". The grade the browser builds is the student's own, before the
+// pass, so it is never compared with the pass's (review of #731).
+const PASS_NOTE = /(?:^|\. )Practice Pass(?:: Practice counted as 100, from \d+| undone: kept at \d+[^.]*)?(?=$|\.)/;
+const PASS_UNDONE = /Practice Pass undone/;
+
+export const auditCellReason = (input = {}) => {
+  const found = cellReason(input);
+  const detail = text(input.cell?.[DETAIL]);
+  if (!input.cell || !PASS_NOTE.test(detail)) return found;
+  // A PRACTICE PASS cell is labelled as one. Where TEAMS already holds it,
+  // it is expected: no difference. A pass still to send says so.
+  const label = PASS_UNDONE.test(detail) ? 'Practice Pass undone' : 'Practice Pass';
+  if (found.code === R.MATCH) return { ...found, code: R.PRACTICE_PASS, words: label, differs: false };
+  if (found.code === R.WAITING) return { ...found, code: R.PRACTICE_PASS, words: `${label}: waiting to send` };
+  return found;
+};
+
+const cellReason = ({ teams = '', cell = null, onRoster = true, inTeams = true, route = '', chosen = true, current, lesson = true } = {}) => {
   const teamsText = auditValueText(teams);
   const teamsScore = scoreOf(teams);
   if (!lesson) return { code: R.TEAMS_ONLY, words: '', differs: false, mathmaster: '' };
@@ -104,12 +127,16 @@ export const auditCellReason = ({ teams = '', cell = null, onRoster = true, inTe
     if (!onRoster) return reason(R.NOT_ON_ROSTER, 'student not on TEAMS roster', false);
     return { code: R.MATCH, words: '', differs: false, mathmaster: '' };
   }
-  // Blocked: the sync had a grade for them and cannot send it.
+  // Blocked: the sync had a grade for them and cannot send it. On the roster,
+  // but not on the section on the assignment's due date (TEAMS's entry and
+  // exit dates), is said as that, not as "not on the roster".
+  if (onRoster && status === 'blocked' && /for the due date/i.test(detail)) return reason(R.NOT_ON_SECTION_FOR_DUE, 'not on this TEAMS section on the due date', true);
   if (!onRoster || status === 'blocked') return reason(R.NOT_ON_ROSTER, 'student not on TEAMS roster', status === 'blocked' || !isBlank(desired));
   // MathMaster's grade moved since TEAMS was read: the reading's verdict is old.
   const now = current === undefined ? undefined : (current === null ? '' : String(current));
   const raisedByRule = /Raised by make-up rule/.test(detail);
-  const movedOn = now !== undefined && now !== mathmaster && !(raisedByRule && scoreOf(mathmaster) !== null && scoreOf(now) !== null && scoreOf(mathmaster) >= scoreOf(now));
+  const byPass = PASS_NOTE.test(detail);
+  const movedOn = now !== undefined && now !== mathmaster && !byPass && !(raisedByRule && scoreOf(mathmaster) !== null && scoreOf(now) !== null && scoreOf(mathmaster) >= scoreOf(now));
   if (movedOn && now !== '' && now !== teamsText) {
     return { code: R.CHANGED, words: `changed in MathMaster to ${now}: Preview to check`, differs: true, mathmaster: now };
   }
@@ -134,6 +161,8 @@ export const auditCellReason = ({ teams = '', cell = null, onRoster = true, inTe
     return reason(R.SENT, 'sent, not yet seen in TEAMS', true);
   }
   if (status === 'excused') {
+    // Extra credit never sends a 0 (teamsSyncServer.mjs applyTeamsRoutes).
+    if (/Extra credit: no 0 is sent/.test(detail)) return reason(R.EXTRA_NO_ZERO, `extra credit: no 0 is sent${teamsText ? `, TEAMS has ${teamsText}` : ''}`, false);
     const pass = /Practice Pass/i.test(detail);
     const words = pass ? `Practice Pass${teamsText ? ` ${teamsText}` : ''}` : `excused${teamsText ? `, TEAMS has ${teamsText}` : ''}`;
     // Excused sends nothing: TEAMS's own value (often the teacher's 100 or EX) is the teacher's.
@@ -170,7 +199,11 @@ const SOURCE_WORDS = Object.freeze({
   teams: 'only in TEAMS: MathMaster sends nothing here',
   missing: 'not in TEAMS yet: the next sync makes it',
 });
-const ROUTE_WORDS = Object.freeze({ zero: 'Route: #Count 0 (a make-up; it does not count in the average).', none: 'Route: Not sent. MathMaster sends nothing for it; TEAMS keeps what it has.' });
+const ROUTE_WORDS = Object.freeze({
+  zero: 'Route: #Count 0 (a make-up; it does not count in the average).',
+  none: 'Route: Not sent. MathMaster sends nothing for it; TEAMS keeps what it has.',
+  extra: 'Route: Extra credit. The sync makes its TEAMS assignment with Extra Credit Only Y and never sends a 0 for it.',
+});
 
 /**
  * "Where this grade comes from": the lines shown when a cell is opened.
@@ -183,10 +216,16 @@ export const explainAuditCell = ({ grid, row, column, cell }) => {
   const lessonWords = column.lessonName ? ` (${column.lessonName})` : '';
   lines.push(`This column: ${SOURCE_WORDS[column.source] || SOURCE_WORDS.teams}${lessonWords}.`);
   if (ROUTE_WORDS[column.route]) lines.push(ROUTE_WORDS[column.route]);
+  // Extra credit as TEAMS shows it (Extra Credit Only), on any assignment.
+  if (column.extraCredit === true) lines.push('TEAMS marks this assignment Extra Credit Only.');
   if (column.makeup) {
-    lines.push(column.makeup.effect === 'raise'
-      ? `Make-up rule: ${column.makeup.title || 'a MathMaster assignment'} can raise a grade here up to ${column.makeup.cap}. It never lowers one.`
-      : `Make-up: ${column.makeup.title || 'a MathMaster assignment'} is linked for students, and changes no grade.`);
+    // The whole rule: every option and how many are needed (review of #731).
+    if (column.makeup.options?.length > 1) lines.push(`Make-up rule: ${column.makeup.summary} It never lowers a grade.`);
+    else {
+      lines.push(column.makeup.effect === 'raise'
+        ? `Make-up rule: ${column.makeup.title || 'a MathMaster assignment'} can raise a grade here up to ${column.makeup.cap}. It never lowers one.`
+        : `Make-up: ${column.makeup.title || 'a MathMaster assignment'} is linked for students, and changes no grade.`);
+    }
   }
   if (cell.source) {
     if (cell.mathmaster !== '') lines.push(`MathMaster's grade: ${cell.mathmaster}${cell.reason.code === R.CHANGED ? ' (now; TEAMS was read before it changed)' : ''}.`);
@@ -205,7 +244,11 @@ export const explainAuditCell = ({ grid, row, column, cell }) => {
     [R.NOT_CHOSEN]: 'This lesson is not checked in "Only the lessons I check", so a sync skips it.',
     [R.CHANGED]: 'Press Preview in the extension to see what a sync would do now.',
     [R.NOT_IN_TEAMS]: 'The next sync makes the TEAMS assignment, then sends the grades.',
-    [R.PRACTICE_PASS]: 'A Practice Pass excuses Practice: MathMaster sends nothing, and leaves what TEAMS has.',
+    [R.PRACTICE_PASS]: /Practice Pass(?:: Practice counted as 100| undone)/.test(cell.detail || '')
+      ? 'A Practice Pass gave this grade (or kept it when the pass was undone). It is expected, not a change in MathMaster.'
+      : 'A Practice Pass excuses Practice: MathMaster sends nothing, and leaves what TEAMS has.',
+    [R.NOT_ON_SECTION_FOR_DUE]: 'TEAMS has this student on the section, but not on this assignment\'s due date (they joined after it, or left before it), so TEAMS takes no grade for that date. Check their entry date in TEAMS, or the due date.',
+    [R.EXTRA_NO_ZERO]: 'Extra credit never sends a 0: skipping it does not count against the student. TEAMS keeps what it has.',
     [R.EXCUSED]: 'Excused: MathMaster sends nothing, and leaves what TEAMS has.',
     [R.CODE]: 'A code in TEAMS (EX and others) is never written over.',
     [R.CLEARED]: 'Someone cleared this grade in TEAMS after MathMaster wrote it. It stays blank until you type a grade or clear the decision.',
@@ -218,13 +261,23 @@ export const explainAuditCell = ({ grid, row, column, cell }) => {
 
 const routeOf = (routes, targetKey) => {
   const post = routes && typeof routes === 'object' ? routes[targetKey]?.post : '';
-  return post === 'zero' || post === 'none' ? post : '';
+  return post === 'zero' || post === 'none' || post === 'extra' ? post : '';
 };
 
-const ruleOf = (makeupRules, makeups, key) => {
+// The make-up rule on one TEAMS assignment, WHOLE (review of #731): every
+// option and how many are needed, with a one-line summary in the make-up
+// list's own words (makeupRuleSummary), never just its first option.
+const ruleOf = (makeupRules, makeups, key, name = '') => {
   const rule = makeupRules?.[key];
   const option = rule?.options?.[0];
-  if (option?.assignmentId) return { title: text(option.title), effect: rule.effect === 'raise' ? 'raise' : 'link', cap: Number.isFinite(Number(rule.cap)) ? Number(rule.cap) : 70 };
+  if (option?.assignmentId) {
+    const effect = rule.effect === 'raise' ? 'raise' : 'link';
+    const cap = Number.isFinite(Number(rule.cap)) ? Number(rule.cap) : 70;
+    const options = rule.options.map((entry) => ({ assignmentId: text(entry?.assignmentId), section: text(entry?.section), title: text(entry?.title) }));
+    const need = rule.need === 'all' ? 'all' : (Number(rule.need) || 1);
+    const choice = { assignmentId: options[0].assignmentId, section: options[0].section, title: options[0].title, effect, cap, ...(options.length > 1 ? { options, need } : {}) };
+    return { title: options.map((entry) => entry.title || 'a MathMaster assignment').join(', '), effect, cap, options, need, summary: makeupRuleSummary({ name, choice }) };
+  }
   const link = makeups?.[key];
   return link?.assignmentId ? { title: text(link.title), effect: 'link', cap: 70 } : null;
 };
@@ -302,7 +355,9 @@ export const buildTeamsAuditGrid = ({
         lessonName: raiseOnly || source === 'teams' ? '' : (targetName(targetKey) || text(lesson?.name)),
         route: source === 'teams' || raiseOnly ? '' : routeOf(routes, targetKey),
         chosen: !chosenKeys || raiseOnly || chosenKeys.has(targetKey),
-        makeup: base.id && !base.missing ? ruleOf(makeupRules, makeups, `${sectionRef}|${base.id}`) : null,
+        makeup: base.id && !base.missing ? ruleOf(makeupRules, makeups, `${sectionRef}|${base.id}`, text(base.name)) : null,
+        // TEAMS's own Extra Credit Only, as the copy read it (true only when read as Y).
+        extraCredit: base.extraCredit === true,
         lesson: lesson || null,
         inTeams: !base.missing,
       };

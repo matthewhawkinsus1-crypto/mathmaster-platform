@@ -121,7 +121,9 @@ export const auditFixture = () => {
     { id: 'l1', title: 'Nth Roots' },
   ];
   const makeupRules = {
-    [`${A}|${paperQuiz.id}`]: { options: [{ assignmentId: 'm-retake3', section: '', title: 'Unit 3 Quiz Retake' }], need: 1, cap: 70, effect: 'raise' },
+    // Several options, "all" of them (make-up rules phase 3): the routing
+    // screen shows it read-only, and "where from" describes it whole.
+    [`${A}|${paperQuiz.id}`]: { options: [{ assignmentId: 'm-retake3', section: '', title: 'Unit 3 Quiz Retake' }, { assignmentId: 'm-roots', section: '', title: 'Nth Roots Make-Up' }], need: 'all', cap: 70, effect: 'raise' },
   };
   const routes = { [lessonSections[30].key]: { post: 'zero' }, [lessonSections[31].key]: { post: 'none' } };
   const answer = {

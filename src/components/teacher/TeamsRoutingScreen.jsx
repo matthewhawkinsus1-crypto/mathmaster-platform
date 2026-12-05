@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { buildTeamsRouting, routingMatchPayload, routingTeamsWords } from '../../platform/gradeTransfer/teamsRoutingModel.js';
+import { buildTeamsRouting, routingMakeupToSave, routingMatchPayload, routingTeamsWords } from '../../platform/gradeTransfer/teamsRoutingModel.js';
 import { routeSavedText, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
-  buildTeamsCopyView, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText,
+  buildTeamsCopyView, chooseMakeupWork, makeupCapOf, makeupChoiceOptions, makeupCountsOnItsOwn, makeupRuleSummary, makeupSavedText,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import {
@@ -37,17 +37,35 @@ const dueWords = (value) => (value ? `due ${value.slice(5).replace('-', '/')}` :
 
 // The make-up rule on one TEAMS assignment: the work, what it does, which
 // part counts and the highest grade it gives.
+//
+// A RULE WITH SEVERAL OPTIONS (make-up rules phase 3) is shown here READ-ONLY,
+// in one line, with a pointer to Grade Export's make-up list, where its
+// options and "how many are needed" are edited (review of #731: this control
+// rebuilt every change as one option and dropped `options` and `need`, which
+// would have saved "all of A, B, C" as "A alone"). Every save from here also
+// carries the whole stored choice, so it never sends a narrower rule.
 const MakeupControl = memo(function MakeupControl({ row, label, assignments, pending, disabled, onChoose, partsFor, countsOnItsOwn }) {
   const waiting = pending !== undefined;
   const mixed = !waiting && row.current === 'mixed';
   const shown = waiting ? pending : (row.current && row.current !== 'mixed' ? row.current : null);
+  if (shown && makeupChoiceOptions(shown).length > 1) {
+    const titleOf = (id) => assignments.find((entry) => entry.id === id)?.title || '';
+    return (
+      <div className="tw-stack" style={{ gap: 4 }} data-routing-makeup={row.key} data-routing-makeup-several>
+        <span className="tw-small" data-routing-makeup-summary>{makeupRuleSummary({ name: label, choice: shown, titleOf })}</span>
+        <span className="tw-small tw-muted">This make-up has several options. Change it in "Make-ups for grades below 70", in the TEAMS gradebook copy.</span>
+      </div>
+    );
+  }
   const assignmentId = shown?.assignmentId || '';
   const effect = shown?.effect === 'link' ? 'link' : 'raise';
   const cap = makeupCapOf(shown?.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP;
   const section = shown?.section || '';
   const parts = assignmentId ? partsFor(assignmentId) : [];
   const raising = Boolean(assignmentId) && effect === 'raise';
-  const choose = (change) => onChoose(row, { assignmentId, effect, cap, section, ...change });
+  // The whole stored choice is carried (its title, and options and need if it
+  // ever has them), so a change of one field never narrows the rule.
+  const choose = (change) => onChoose(row, { ...shown, assignmentId, effect, cap, section, ...change });
   const chooseCap = (typed) => { const next = makeupCapOf(typed); if (next !== null && next !== cap) choose({ cap: next }); };
   return (
     <div className="tw-stack" style={{ gap: 4 }} data-routing-makeup={row.key}>
@@ -226,11 +244,14 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
     },
     chooseMakeup: (row, choice) => {
       const chosen = choice && choice.assignmentId ? choice : null;
+      // Never a narrower rule than the one stored (routingMakeupToSave).
+      const saving = routingMakeupToSave(row, chosen);
+      if (saving.refused) { setNotice({ tone: 'danger', text: `Not saved: ${saving.refused}` }); return; }
       setPendingMakeups((current) => ({ ...current, [row.key]: chosen }));
       setNotice(null);
       inTurn(async () => {
         try {
-          const result = await api.setTeamsSyncMakeupRule({ classId, columns: row.columns, rule: makeupRuleToSave(chosen) });
+          const result = await api.setTeamsSyncMakeupRule({ classId, columns: row.columns, rule: saving.rule });
           setLoaded((current) => ({ ...current, makeups: result.makeups || {}, makeupRules: result.makeupRules || {} }));
           const title = chosen ? assignments.find((entry) => entry.id === chosen.assignmentId)?.title || '' : '';
           setNotice({ tone: 'success', text: makeupSavedText({ name: row.name, title, choice: chosen }) });
