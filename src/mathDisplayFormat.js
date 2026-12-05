@@ -236,4 +236,17 @@ export const latexFunctionNames = (value, format = 'latex') => {
   return out + text.slice(from).replace(FUNCTION_NAME, '\\$1');
 };
 
+/**
+ * `\dots` is the ellipsis authors write after a sequence ("3, 6, 12, \dots"),
+ * and MathLive does not know it: it drew the command itself, in red, as an
+ * error (Algebra I M4 T1 L3, audit 2026-12-05). `\ldots` is the same baseline
+ * ellipsis, and MathLive draws it. Only the bare command: `\dotsc`,
+ * `\dotsb`, `\cdots` and `\ldots` are left as written.
+ */
+export const latexEllipsis = (value, format = 'latex') => {
+  const text = String(value ?? '');
+  if (format !== 'latex' || !text.includes('\\dots')) return text;
+  return text.replace(/\\dots(?![A-Za-z])/g, '\\ldots');
+};
+
 export default resolveMathDisplayFormat;
