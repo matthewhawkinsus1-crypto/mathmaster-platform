@@ -34,6 +34,8 @@ import {
 import { buildResponseFormatsReview } from '../../src/tools/shared/reviews/responseFormatsReview.js';
 import { attemptInputsFromGrading } from '../../functions/shared/serverGrading/gradingResult.mjs';
 import { recordQuestionAttempt } from '../../functions/shared/attemptPolicy.mjs';
+import { sanitizeWorkspaceDraftValue } from '../../functions/shared/workspaceDraftSchema.mjs';
+import { withChoicePair } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
 
 const grade = (question, work) => responseFormatsGrader.grade(question, work);
 // Through the bytes the server reads: serialized and bounded by the tool-response contract.
@@ -154,6 +156,18 @@ test('an id an author may well write ("solution", "score", "correct") survives t
   const result = gradeAsSent(question, responseFormatsWork('inlineChoice', state));
   assert.equal(result.isCorrect, true, 'the device sends pairs, which the contract keeps');
   assert.equal(gradeToolWork({ toolId: 'responseFormats', question, work: responseFormatsWork('inlineChoice', state) }).isCorrect, true, 'and the server agrees');
+});
+
+test('a draft holding an id named like a key ("solution", "score") is kept by the server backup', () => {
+  // The tool's draft holds [id, choice] pairs: an object keyed by these ids is refused whole.
+  let pairs = withChoicePair([], 'solution', '1');
+  pairs = withChoicePair(pairs, 'score', '2');
+  pairs = withChoicePair(pairs, 'solution', '3');
+  assert.deepEqual(pairs, [['score', '2'], ['solution', '3']]);
+  assert.deepEqual(withChoicePair(pairs, 'score', ''), [['solution', '3']], 'an empty choice removes the pair');
+  const record = { choices: pairs };
+  assert.equal(sanitizeWorkspaceDraftValue(record).ok, true, 'the pairs are kept');
+  assert.equal(sanitizeWorkspaceDraftValue({ choices: { solution: '3' } }).reason, 'forbidden-key', 'the keyed shape the tool does not use would be refused');
 });
 
 test('ids that would set a prototype are refused by Pre-Flight', () => {

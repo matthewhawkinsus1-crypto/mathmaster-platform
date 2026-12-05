@@ -94,8 +94,11 @@ columns), and the ids `__proto__`, `constructor`, `prototype`.
 
 ## Grading
 
-Work shape v1 (ids are values, never keys — the tool-response contract drops
-any work key named like a verdict or key, `solution` among them):
+Work shape v1. Ids are values, never keys, in the work AND in the tool's
+draft: the tool-response contract drops any work key named like a verdict or
+a key (`solution`, `score`, `correct`, …), and the server draft backup refuses
+a whole record that carries one (`FORBIDDEN_DRAFT_KEYS`), so a drop-down an
+author named "solution" would otherwise never be graded or backed up:
 
 ```
 multiselect   { selected: [optionId, …] }
@@ -105,6 +108,12 @@ matchTable    { rows: [[rowId, columnId], …] }
 ```
 
 - One part per drop-down, box or row (multiselect: one part, "Select TWO").
+  Part labels and recorded responses are plain words (`$…$` removed).
+- Each part's recorded **credit follows the rule** (`responseFormatsRecordedParts`):
+  the attempt policy records the larger of the score and the parts' own
+  credit, so under all or nothing a part carries credit only when the whole
+  answer is right, and an incomplete answer's parts carry none. The ✓ / ✗ per
+  part is kept for the screen.
 - **Complete** means every part answered (multiselect: exactly `selectCount`
   selected). STAAR scores a partly completed answer as not complete:
   incomplete work is wrong with **score 0 under either rule**.

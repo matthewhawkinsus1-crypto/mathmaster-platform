@@ -378,7 +378,7 @@
   background: #ffffff;
   font-weight: 400;
 }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-boxes.is-placing .mm-rf-box.is-target { background: #d9ecf7; border-color: #000000; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-boxes.is-placing .mm-rf-box.is-target { background: var(--rf-target-bg); border-color: var(--rf-box-border); }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box.is-filled { border: 2px dotted #1b5391; background: rgba(235, 235, 235, 0.7); }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-fraction-bar { border-top-width: 1px; }
 
@@ -411,6 +411,7 @@
   --rf-bg: #000000;
   --rf-card-bg: #111111;
   --rf-target-bg: #0d3550;
+  --rf-box-border: #ffffff;
   --rf-placed-border: #8ab4f8;
   --rf-table-border: #666666;
   --rf-focus: #ffffff;

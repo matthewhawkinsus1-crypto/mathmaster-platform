@@ -324,7 +324,6 @@ export const validateResponseFormatsQuestion = (question = {}) => readResponseFo
  * Read defensively: anything that is not a known id is not an answer.
  */
 const idOf = (value) => (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)) ? String(value) : '');
-const ownMap = (value) => (isObject(value) ? value : {});
 // The first value given for each id, from pairs (or, leniently, a map).
 const pairLookup = (value) => {
   const found = new Map();
@@ -340,8 +339,21 @@ const pairLookup = (value) => {
   return found;
 };
 const pick = (lookup, key) => lookup.get(key) || '';
-/** A state map ({ id: choice }) as the pairs the work carries. */
-const pairsOf = (map) => Object.keys(ownMap(map)).filter((key) => !RESERVED_IDS.has(key)).map((key) => [key, idOf(map[key])]).filter(([, value]) => value);
+/** A tool's state ([[id, choice], …], or leniently { id: choice }) as the pairs the work carries. */
+const pairsOf = (state) => [...pairLookup(state).entries()].filter(([, value]) => value);
+
+/*
+ * A tool's DRAFT holds the same pairs, never an object keyed by the author's
+ * ids: the server backup refuses a whole draft record that carries a key such
+ * as "solution" or "score" (functions/shared/workspaceDraftSchema.mjs
+ * FORBIDDEN_DRAFT_KEYS), and the student's work would stay on one device.
+ */
+export const choicePairsLookup = (pairs) => pairLookup(pairs);
+/** The pairs with `id` set to `value` ('' removes it), in first-set order. */
+export const withChoicePair = (pairs, id, value) => {
+  const kept = (Array.isArray(pairs) ? pairs : []).filter((entry) => Array.isArray(entry) && idOf(entry[0]) && idOf(entry[0]) !== id);
+  return value ? [...kept, [id, value]] : kept;
+};
 
 export const readResponseFormatsWork = (model, work) => {
   const source = isObject(work) ? work : {};

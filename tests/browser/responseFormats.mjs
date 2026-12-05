@@ -32,6 +32,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -141,7 +142,8 @@ const session = async (viewport, { query = '', run = journey } = {}) => {
     const toolRight = shell ? Math.ceil(shell.getBoundingClientRect().right) : 0;
     return Math.max(document.documentElement.scrollWidth, toolRight) - window.innerWidth;
   });
-  const shot = async (name, { full = true } = {}) => page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`), fullPage: full });
+  // A full-page shot drops a phone's touch emulation; the helper puts it back.
+  const shot = async (name, { full = true } = {}) => screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${name}.png`), fullPage: full });
   return { page, context, errors, go, answer, submit, submitButton, verdict, sideways, shot, press, recordedCredit };
 };
 

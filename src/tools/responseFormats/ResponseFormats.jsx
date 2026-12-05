@@ -11,11 +11,13 @@ import { spokenMathValue } from '../shared/spokenMathValue.js';
 import MathText from '../../components/common/MathText.jsx';
 import responseFormatsGrader from '../../../functions/shared/serverGrading/tools/responseFormats.mjs';
 import {
+  choicePairsLookup,
   countWord,
   readResponseFormatsQuestion,
   resolvePresentation,
   responseFormatsProgress,
   responseFormatsWork,
+  withChoicePair,
 } from '../../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
 import './ResponseFormats.css';
 
@@ -44,10 +46,13 @@ import './ResponseFormats.css';
 
 const idText = (value) => (typeof value === 'string' ? value : '');
 const normalizeSelected = draftNormalizer(s.list(s.text({ max: 40 })));
-const normalizeIdMap = draftNormalizer(s.map(s.text({ max: 40, or: '' })));
+// [[id, choice], …]: ids are values, never keys (responseFormatsModel.mjs, withChoicePair).
+const normalizePairs = draftNormalizer(s.list(s.tuple([s.text({ max: 40 }), s.text({ max: 40 })])));
+/** The pairs as a Map to read from. */
+const usePairMap = (pairs) => useMemo(() => choicePairsLookup(pairs), [pairs]);
 
 /** Words a screen reader says for text that may hold $…$ mathematics. */
-const speakable = (text) => String(text ?? '').replace(/\$([^$]+)\$/g, (_, latex) => spokenMathValue(latex)).replace(/\s+/g, ' ').trim();
+const spokenMathLabel = (text) => String(text ?? '').replace(/\$([^$]+)\$/g, (_, latex) => spokenMathValue(latex)).replace(/\s+/g, ' ').trim();
 
 const SHELL = {
   multiselect: { title: 'Select the answers', subtitle: 'Choose every correct answer: exactly as many as the question asks for.', badge: 'Multiselect' },
@@ -126,9 +131,13 @@ function CheckRow({ label, onCheck, progress, feedback, notice }) {
   );
 }
 
-function Hints({ questionData, onAction, fallback }) {
-  const authored = Array.isArray(questionData?.hints) ? questionData.hints.filter((hint) => typeof hint === 'string' && hint.trim()) : [];
-  return <HintPanel hints={authored.length ? authored : fallback} onHintUsed={() => onAction?.('HINT_USED')} />;
+/*
+ * The tool's own general hints. A question's authored hints reach the student
+ * through the platform's hint ladder, never from here
+ * (tests/platform/toolHintPolicy.test.mjs).
+ */
+function Hints({ onAction, fallback }) {
+  return <HintPanel hints={fallback} onHintUsed={() => onAction?.('HINT_USED')} />;
 }
 
 /** Text with blanks, drawn as sentences: each text run as MathText, each blank by `renderBlank`. */
@@ -185,7 +194,7 @@ function Multiselect({ questionData, model, onAction }) {
             const on = chosen.has(option.id);
             return (
               <label key={option.id} className={`mm-rf-card${on ? ' is-selected' : ''}`} data-rf-option={option.id}>
-                <input type="checkbox" className="mm-rf-native" checked={on} onChange={() => toggle(option.id)} aria-label={speakable(option.label)} />
+                <input type="checkbox" className="mm-rf-native" checked={on} onChange={() => toggle(option.id)} aria-label={spokenMathLabel(option.label)} />
                 <span className="mm-rf-checkbox" aria-hidden="true" />
                 <span className="mm-rf-card-label"><MathText>{option.label}</MathText></span>
                 <PartMark correct={optionMark(option.id)} />
@@ -195,7 +204,7 @@ function Multiselect({ questionData, model, onAction }) {
         </div>
       </fieldset>
       <CheckRow label="Check answers" onCheck={check} progress={{ ...progress, ready: progress.ready && !over }} feedback={feedback} notice={notice} />
-      <Hints questionData={questionData} onAction={onAction} fallback={['Decide about each option on its own: is it true?', `Exactly ${word.toLowerCase()} options are true.`]} />
+      <Hints onAction={onAction} fallback={['Decide about each option on its own: is it true?', `Exactly ${word.toLowerCase()} options are true.`]} />
     </>
   );
 }
@@ -278,6 +287,8 @@ function InlineDropdown({ dropdown, value, onChange, open, onOpen, onClose, mark
     };
   }, [open]);
   const chosenLabel = rows[selectedIndex]?.label || '';
+  // The button's name says the choice, its mathematics spoken.
+  const spokenChoice = value ? spokenMathLabel(chosenLabel) : 'no answer chosen';
   const name = dropdown.label || `Drop-down ${position}`;
   return (
     <span ref={wrapRef} className="mm-rf-dropdown" data-rf-dropdown={dropdown.id}>
@@ -290,7 +301,7 @@ function InlineDropdown({ dropdown, value, onChange, open, onOpen, onClose, mark
         aria-expanded={open}
         aria-controls={`${baseId}-list`}
         aria-activedescendant={open ? `${baseId}-opt-${active}` : undefined}
-        aria-label={`${name}: ${value ? speakable(chosenLabel) : 'no answer chosen'}`}
+        aria-label={`${name}: ${spokenChoice}`}
         onClick={() => (open ? onClose() : onOpen())}
         onKeyDown={onKeyDown}
       >
@@ -308,7 +319,7 @@ function InlineDropdown({ dropdown, value, onChange, open, onOpen, onClose, mark
               id={`${baseId}-opt-${index}`}
               role="option"
               aria-selected={index === selectedIndex}
-              aria-label={row.id ? speakable(row.label) : 'No answer'}
+              aria-label={row.id ? spokenMathLabel(row.label) : 'No answer'}
               className={`mm-rf-menu-row${index === active ? ' is-active' : ''}${index === selectedIndex ? ' is-selected' : ''}`}
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => choose(index)}
@@ -325,14 +336,15 @@ function InlineDropdown({ dropdown, value, onChange, open, onOpen, onClose, mark
 }
 
 function InlineChoice({ questionData, model, onAction }) {
-  const [choices, setChoices] = usePersistentToolState('choices', {}, { normalize: normalizeIdMap });
+  const [choices, setChoices] = usePersistentToolState('choices', [], { normalize: normalizePairs });
+  const chosen = usePairMap(choices);
   const [openMenu, setOpenMenu] = useState('');
   const state = useMemo(() => ({ choices }), [choices]);
   const { feedback, check, clearFeedback, progress, marks } = useFormatCheck({
     questionData, onAction, mode: 'inlineChoice', model, state, fields: { choices: [choices, setChoices] },
   });
   const byId = Object.fromEntries(model.dropdowns.map((dropdown, index) => [dropdown.id, { dropdown, position: index + 1 }]));
-  const set = (id, value) => { clearFeedback(); setChoices((current) => ({ ...current, [id]: value })); };
+  const set = (id, value) => { clearFeedback(); setChoices((current) => withChoicePair(current, id, value)); };
   const plural = model.lines.length > 1 ? 'statements' : 'statement';
   return (
     <>
@@ -347,7 +359,7 @@ function InlineChoice({ questionData, model, onAction }) {
             <InlineDropdown
               dropdown={entry.dropdown}
               position={entry.position}
-              value={idText(choices?.[id])}
+              value={idText(chosen.get(id))}
               onChange={(value) => set(id, value)}
               open={openMenu === id}
               onOpen={() => setOpenMenu(id)}
@@ -358,7 +370,7 @@ function InlineChoice({ questionData, model, onAction }) {
         }}
       />
       <CheckRow label="Check answers" onCheck={check} progress={progress} feedback={feedback} notice="Choose an answer in every drop-down menu to check." />
-      <Hints questionData={questionData} onAction={onAction} fallback={['Work the mathematics before you open a menu.', 'Read the sentence with your choice in it: is it true?']} />
+      <Hints onAction={onAction} fallback={['Work the mathematics before you open a menu.', 'Read the sentence with your choice in it: is it true?']} />
     </>
   );
 }
@@ -371,7 +383,7 @@ function Tile({ tile, held, used, onPick, onDragStart }) {
       type="button"
       className={`mm-rf-tile${held ? ' is-held' : ''}${used ? ' is-used' : ''}`}
       aria-pressed={held}
-      aria-label={`Tile ${speakable(tile.label)}${used ? ', used' : ''}`}
+      aria-label={`Tile ${spokenMathLabel(tile.label)}${used ? ', used' : ''}`}
       draggable
       onDragStart={onDragStart}
       onClick={onPick}
@@ -383,14 +395,15 @@ function Tile({ tile, held, used, onPick, onDragStart }) {
 }
 
 function TileBoxes({ questionData, model, onAction }) {
-  const [placements, setPlacements] = usePersistentToolState('placements', {}, { normalize: normalizeIdMap });
+  const [placements, setPlacements] = usePersistentToolState('placements', [], { normalize: normalizePairs });
+  const placedMap = usePairMap(placements);
   const [heldTile, setHeldTile] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const state = useMemo(() => ({ placements }), [placements]);
   const { feedback, check, clearFeedback, progress, marks } = useFormatCheck({
     questionData, onAction, mode: 'tileBoxes', model, state, fields: { placements: [placements, setPlacements] },
   });
-  const placed = placements || {};
+  const placed = Object.fromEntries(placedMap);
   const tileById = Object.fromEntries(model.tiles.map((tile) => [tile.id, tile]));
   const boxById = Object.fromEntries(model.boxes.map((box, index) => [box.id, { box, position: index + 1 }]));
   const usedTiles = new Set(Object.values(placed).filter((id) => tileById[id]));
@@ -401,34 +414,33 @@ function TileBoxes({ questionData, model, onAction }) {
     if (!tileById[tileId]) return;
     clearFeedback();
     setPlacements((current) => {
-      const next = { ...current };
+      let next = Array.isArray(current) ? current : [];
       // A single-use tile leaves the box it was in; a reusable one is copied.
-      if (!model.reuse) Object.keys(next).forEach((key) => { if (next[key] === tileId) next[key] = ''; });
-      if (from && from !== boxId) next[from] = '';
-      next[boxId] = tileId;
-      return next;
+      if (!model.reuse) next = next.filter((entry) => !(Array.isArray(entry) && entry[1] === tileId));
+      if (from && from !== boxId) next = withChoicePair(next, from, '');
+      return withChoicePair(next, boxId, tileId);
     });
     setHeldTile('');
-    setAnnouncement(`Placed ${speakable(tileById[tileId].label)} in ${boxName(boxId)}.`);
+    setAnnouncement(`Placed ${spokenMathLabel(tileById[tileId].label)} in ${boxName(boxId)}.`);
   };
   const clearBox = (boxId) => {
     const tileId = placed[boxId];
     if (!tileId) return;
     clearFeedback();
-    setPlacements((current) => ({ ...current, [boxId]: '' }));
-    setAnnouncement(`Removed ${speakable(tileById[tileId]?.label || '')} from ${boxName(boxId)}.`);
+    setPlacements((current) => withChoicePair(current, boxId, ''));
+    setAnnouncement(`Removed ${spokenMathLabel(tileById[tileId]?.label || '')} from ${boxName(boxId)}.`);
   };
   const pick = (tileId) => {
     if (!model.reuse && usedTiles.has(tileId)) {
       // A used single-use tile picked again moves out of its box.
       const from = Object.keys(placed).find((key) => placed[key] === tileId);
       setHeldTile(tileId);
-      setAnnouncement(`Picked up ${speakable(tileById[tileId].label)} from ${boxName(from)}. Choose a box.`);
+      setAnnouncement(`Picked up ${spokenMathLabel(tileById[tileId].label)} from ${boxName(from)}. Choose a box.`);
       return;
     }
     const next = heldTile === tileId ? '' : tileId;
     setHeldTile(next);
-    setAnnouncement(next ? `Picked up ${speakable(tileById[next].label)}. Choose a box.` : 'Put the tile back.');
+    setAnnouncement(next ? `Picked up ${spokenMathLabel(tileById[next].label)}. Choose a box.` : 'Put the tile back.');
   };
   const onBoxActivate = (boxId) => {
     if (heldTile) place(boxId, heldTile);
@@ -452,7 +464,7 @@ function TileBoxes({ questionData, model, onAction }) {
           type="button"
           className={`mm-rf-box${tile ? ' is-filled' : ''}${heldTile && !tile ? ' is-target' : ''}${extraClass}`}
           data-rf-box={boxId}
-          aria-label={`${boxName(boxId)}: ${tile ? `${speakable(tile.label)}. ${heldTile ? 'Press to replace it.' : 'Press to remove it.'}` : `empty.${heldTile ? ' Press to place the tile.' : ''}`}`}
+          aria-label={`${boxName(boxId)}: ${tile ? `${spokenMathLabel(tile.label)}. ${heldTile ? 'Press to replace it.' : 'Press to remove it.'}` : `empty.${heldTile ? ' Press to place the tile.' : ''}`}`}
           onClick={() => onBoxActivate(boxId)}
           onKeyDown={(event) => { if ((event.key === 'Delete' || event.key === 'Backspace') && tile) { event.preventDefault(); clearBox(boxId); } }}
           onDragOver={(event) => { event.preventDefault(); }}
@@ -524,7 +536,7 @@ function TileBoxes({ questionData, model, onAction }) {
         </p>
       ) : null}
       <CheckRow label="Check answers" onCheck={check} progress={progress} feedback={feedback} notice="Fill every box to check." />
-      <Hints questionData={questionData} onAction={onAction} fallback={['Work the problem on paper first.', 'Then place each answer where it belongs.']} />
+      <Hints onAction={onAction} fallback={['Work the problem on paper first.', 'Then place each answer where it belongs.']} />
     </>
   );
 }
@@ -532,14 +544,14 @@ function TileBoxes({ questionData, model, onAction }) {
 /* ------------------------------------------------------------- match table */
 
 function MatchTable({ questionData, model, onAction }) {
-  const [tableRows, setTableRows] = usePersistentToolState('tableRows', {}, { normalize: normalizeIdMap });
+  const [tableRows, setTableRows] = usePersistentToolState('tableRows', [], { normalize: normalizePairs });
+  const rowMap = usePairMap(tableRows);
   const state = useMemo(() => ({ rows: tableRows }), [tableRows]);
   const { feedback, check, clearFeedback, progress, marks } = useFormatCheck({
     questionData, onAction, mode: 'matchTable', model, state, fields: { tableRows: [tableRows, setTableRows] },
   });
   const groupPrefix = useId();
-  const chosen = tableRows || {};
-  const set = (rowId, columnId) => { clearFeedback(); setTableRows((current) => ({ ...current, [rowId]: columnId })); };
+  const set = (rowId, columnId) => { clearFeedback(); setTableRows((current) => withChoicePair(current, rowId, columnId)); };
   return (
     <>
       <TaskCard question={questionData} task="Select the correct answer in each row." steps={['Decide each row on its own.', 'Choose exactly one box in every row.']} />
@@ -564,9 +576,9 @@ function MatchTable({ questionData, model, onAction }) {
                       type="radio"
                       className="mm-rf-native"
                       name={`${groupPrefix}-${row.id}`}
-                      checked={chosen[row.id] === column.id}
+                      checked={rowMap.get(row.id) === column.id}
                       onChange={() => set(row.id, column.id)}
-                      aria-label={`${speakable(row.label)}: ${speakable(column.label)}`}
+                      aria-label={`${spokenMathLabel(row.label)}: ${spokenMathLabel(column.label)}`}
                       data-rf-cell={`${row.id}:${column.id}`}
                     />
                     <span className="mm-rf-cell-check" aria-hidden="true" />
@@ -578,7 +590,7 @@ function MatchTable({ questionData, model, onAction }) {
         </table>
       </div>
       <CheckRow label="Check answers" onCheck={check} progress={progress} feedback={feedback} notice="Choose an answer in every row to check. A table with an empty row is not complete." />
-      <Hints questionData={questionData} onAction={onAction} fallback={['Test each row on its own.', 'Every row needs exactly one choice.']} />
+      <Hints onAction={onAction} fallback={['Test each row on its own.', 'Every row needs exactly one choice.']} />
     </>
   );
 }

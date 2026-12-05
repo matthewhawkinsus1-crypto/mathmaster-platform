@@ -1,184 +1,489 @@
 {
   "origin": "http://127.0.0.1:5199",
   "journeys": [
-    "misses"
+    "looks"
   ],
   "findings": [],
   "report": [
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01 (all or nothing): one right and one wrong earns 0 (0%)"
+      "message": "desktop light saf-q01: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01: the student is shown Not yet"
+      "message": "desktop light default saf-q01: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01: the wrong pick is marked ✗ and the right one ✓"
+      "message": "desktop light saf-q04: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01: the gradebook records 0% (0%)"
+      "message": "desktop light default saf-q04: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01 miss: the app recorded a tool response"
+      "message": "desktop light saf-q06: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01 miss: the server grades it (graded)"
+      "message": "desktop light default saf-q06: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01 miss: the server's verdict (false) is the one shown (false)"
+      "message": "desktop light saf-q08: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01 miss: the server's partial credit (0%) is the recorded one (0%)"
+      "message": "desktop light default saf-q08: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q01: changing an answer clears the marks"
+      "message": "desktop light saf-q09: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q02 (perPart): one of two right earns 50% (50%)"
+      "message": "desktop light default saf-q09: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q02: the gradebook records 50% (50%)"
+      "message": "desktop light default: no page error ()"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q02 partial: the app recorded a tool response"
+      "message": "desktop light saf-q01: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q02 partial: the server grades it (graded)"
+      "message": "desktop light staar saf-q01: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q02 partial: the server's verdict (false) is the one shown (false)"
+      "message": "desktop light saf-q04: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q02 partial: the server's partial credit (50%) is the recorded one (50%)"
+      "message": "STAAR drop-down is 195×27 (195×27)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q10 (perPart): three rows of four earn 75% (75%)"
+      "message": "STAAR menu rows are 36 px (36)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q10: the gradebook records 75% (75%)"
+      "message": "desktop light staar saf-q04: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q10 partial: the app recorded a tool response"
+      "message": "desktop light saf-q06: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q10 partial: the server grades it (graded)"
+      "message": "STAAR tile is 27 px tall (27)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q10 partial: the server's verdict (false) is the one shown (false)"
+      "message": "STAAR answer box is 64 px wide (64)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q10 partial: the server's partial credit (75%) is the recorded one (75%)"
+      "message": "desktop light staar saf-q06: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06: 0 < y ≤ 400 earns 0 (0%)"
+      "message": "desktop light saf-q08: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06: exactly one box is marked ✗"
+      "message": "desktop light staar saf-q08: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06: the gradebook records 0%, not the 3 of 4 parts (0%)"
+      "message": "desktop light saf-q09: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06: no \"partial credit so far\" on an all-or-nothing item"
+      "message": "desktop light staar saf-q09: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06 miss: the app recorded a tool response"
+      "message": "desktop light staar: no page error ()"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06 miss: the server grades it (graded)"
+      "message": "desktop dark saf-q01: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06 miss: the server's verdict (false) is the one shown (false)"
+      "message": "desktop dark default saf-q01: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q06 miss: the server's partial credit (0%) is the recorded one (0%)"
+      "message": "desktop dark saf-q04: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q08: −5 over 2 is Correct"
+      "message": "desktop dark default saf-q04: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q08 key: the app recorded a tool response"
+      "message": "desktop dark saf-q06: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q08 key: the server grades it (graded)"
+      "message": "desktop dark default saf-q06: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q08 key: the server's verdict (true) is the one shown (true)"
+      "message": "desktop dark saf-q08: the MathMaster look by default"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "saf-q08 key: the server's partial credit (100%) is the recorded one (100%)"
+      "message": "desktop dark default saf-q08: no sideways scroll"
     },
     {
-      "journey": "misses",
+      "journey": "looks",
       "ok": true,
-      "message": "no page error ()"
+      "message": "desktop dark saf-q09: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark default saf-q09: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark default: no page error ()"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark saf-q01: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark staar saf-q01: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark saf-q04: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "STAAR drop-down is 195×27 (195×27)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "STAAR menu rows are 36 px (36)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark staar saf-q04: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark saf-q06: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "STAAR tile is 27 px tall (27)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "STAAR answer box is 64 px wide (64)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark staar saf-q06: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark saf-q08: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark staar saf-q08: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark saf-q09: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark staar saf-q09: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "desktop dark staar: no page error ()"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q01: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light default saf-q01: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q04: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light default saf-q04: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q06: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light default saf-q06: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q08: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light default saf-q08: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q09: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light default saf-q09: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light default: no page error ()"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q01: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light staar saf-q01: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q04: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light staar saf-q04: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q06: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light staar saf-q06: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q08: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light staar saf-q08: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light saf-q09: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light staar saf-q09: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone light staar: no page error ()"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q01: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark default saf-q01: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q04: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark default saf-q04: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q06: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark default saf-q06: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q08: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark default saf-q08: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q09: the MathMaster look by default"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark default saf-q09: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark default: no page error ()"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q01: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark staar saf-q01: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q04: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark staar saf-q04: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q06: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark staar saf-q06: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q08: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark staar saf-q08: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark saf-q09: the STAAR look applies from data-presentation (Verdana, Arial, Helvetica, san)"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark staar saf-q09: no sideways scroll"
+    },
+    {
+      "journey": "looks",
+      "ok": true,
+      "message": "phone dark staar: no page error ()"
     }
   ]
 }
