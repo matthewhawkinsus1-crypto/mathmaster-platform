@@ -79,10 +79,18 @@ export default function TeamsNextSteps({ steps = null, hidden = false, onAction 
           <p style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))', fontWeight: 1000, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{steps.best.line}</p>
           <p style={{ ...teamsSmall, marginTop: 4 }}>{steps.best.explained}</p>
           {steps.best.askTeacher && <p data-teams-ask-teacher style={{ ...teamsSmall, marginTop: 4 }}>{steps.best.askTeacher}</p>}
+          {/* "With your passes" (owner 2026-12-05): only when it is higher. */}
+          {steps.best.passes && (
+            <div data-teams-best-passes style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--mm-success-border)' }}>
+              <p style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))', fontWeight: 1000, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{steps.best.passes.line}</p>
+              <p data-teams-best-passes-how style={{ ...teamsSmall, marginTop: 4, overflowWrap: 'anywhere' }}>{steps.best.passes.how}</p>
+              {steps.best.passes.buy && <p data-teams-best-passes-buy style={{ ...teamsSmall, marginTop: 4 }}>{steps.best.passes.buy}</p>}
+            </div>
+          )}
           {steps.goals.length > 0 && (
             <ul data-teams-goals style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: 8 }}>
               {steps.goals.map((goal) => (
-                <li key={goal.target} data-teams-goal={goal.target} data-teams-goal-reachable={goal.reachable ? 'true' : 'false'} style={{ ...teamsSmall }}>
+                <li key={goal.target} data-teams-goal={goal.target} data-teams-goal-reachable={goal.reachable ? 'true' : 'false'} data-teams-goal-passes={goal.withPasses ? 'true' : undefined} style={{ ...teamsSmall }}>
                   <strong style={{ color: 'var(--mm-text-strong)' }}>{goal.line}</strong>
                   {goal.steps.length > 0 && <span>{`: ${goal.steps.join(', then ')}.`}</span>}
                 </li>

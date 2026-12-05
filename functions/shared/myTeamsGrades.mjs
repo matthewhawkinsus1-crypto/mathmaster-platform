@@ -687,11 +687,11 @@ export const planMyTeamsGrades = ({
           let at = bestRaw;
           const taken = [];
           for (const use of chosen.uses) {
-            if (isNumber(at) && Math.round(at) >= goal.target) break;
+            if (isNumber(at) && rounded(at) >= goal.target) break;
             taken.push(use);
             at += use.gain;
           }
-          if (!isNumber(at) || Math.round(at) < goal.target || !taken.length) return [];
+          if (!isNumber(at) || rounded(at) < goal.target || !taken.length) return [];
           return [{ target: goal.target, latePasses: taken.filter((use) => use.latePass).length, practicePasses: taken.filter((use) => use.practicePass).length }];
         });
         return { best, gain: isNumber(best) && isNumber(bestRaw) ? best - bestRaw : 0, uses: chosen.uses, goals };

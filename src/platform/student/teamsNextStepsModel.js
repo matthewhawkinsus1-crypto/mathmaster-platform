@@ -108,6 +108,26 @@ const moveOf = (raw) => {
   };
 };
 
+const whole = (value) => Math.max(0, Math.floor(finite(value) ?? 0));
+// "With your passes" (owner 2026-12-05), as the server sent it; null unless
+// it is higher than "best" (the server sends it only then; a stale or
+// malformed one is not drawn).
+const passesOf = (raw, best) => {
+  if (!isObject(raw) || finite(raw.best) === null || !(raw.best > best)) return null;
+  const uses = list(raw.uses).map((use) => ({
+    label: clean(use?.label) || 'an assignment',
+    latePass: use?.latePass === true,
+    practicePass: use?.practicePass === true,
+  })).filter((use) => use.latePass || use.practicePass);
+  if (!uses.length) return null;
+  return { best: raw.best, uses, buy: whole(raw.buy) };
+};
+// How many passes a goal needs, in words: "1 Late Pass", "1 Late Pass and 1 Practice Pass".
+const passCountWords = ({ latePasses = 0, practicePasses = 0 } = {}) => [
+  latePasses ? `${latePasses} Late ${latePasses === 1 ? 'Pass' : 'Passes'}` : null,
+  practicePasses ? `${practicePasses} Practice ${practicePasses === 1 ? 'Pass' : 'Passes'}` : null,
+].filter(Boolean).join(' and ');
+
 /** The server's next steps for one class, with anything malformed dropped. */
 export const readTeamsNextSteps = (next) => {
   const moves = list(next?.moves).map(moveOf).filter(Boolean);
@@ -119,7 +139,7 @@ export const readTeamsNextSteps = (next) => {
     return [path, [...ordered, ...moves.map((move) => move.key).filter((key) => !ordered.includes(key))]];
   }));
   const possible = isObject(next?.possible) && next.possible.shown === true && finite(next.possible.best) !== null
-    ? { best: next.possible.best, askTeacher: Math.max(0, Math.floor(finite(next.possible.askTeacher) ?? 0)) }
+    ? { best: next.possible.best, askTeacher: Math.max(0, Math.floor(finite(next.possible.askTeacher) ?? 0)), withPasses: passesOf(next.possible.withPasses, next.possible.best) }
     : null;
   const goals = list(next?.goals).map((goal) => {
     const target = finite(goal?.target);
@@ -130,7 +150,12 @@ export const readTeamsNextSteps = (next) => {
     // Reachable only with something to point at: every step it names is on
     // the screen, and there is a step or the teacher's work to do.
     const complete = steps.length === list(goal.steps).length && (steps.length > 0 || withOther > 0);
-    return { target, reachable: goal.reachable === true && complete, steps, withOther, reaches: finite(goal.reaches) };
+    const passes = isObject(goal.withPasses) ? { latePasses: whole(goal.withPasses.latePasses), practicePasses: whole(goal.withPasses.practicePasses) } : null;
+    return {
+      target, reachable: goal.reachable === true && complete, steps, withOther, reaches: finite(goal.reaches),
+      // Out of reach with the open work, reached with this many passes.
+      withPasses: passes && (passes.latePasses || passes.practicePasses) ? passes : null,
+    };
   }).filter(Boolean);
   return {
     moves,
@@ -202,6 +227,31 @@ const stepView = (move, byKey, { now }) => {
   };
 };
 
+/*
+ * "WITH YOUR PASSES", in words a 9th grader reads in one go:
+ *   line  "With your passes: 81"
+ *   how   "Use your Late Passes on Lesson 4.3 and Lesson 4.5 and finish the work."
+ *   buy   "You have enough Class Points for 1 Practice Pass."
+ * Nothing about unused passes turning into points (owner 2026-12-05).
+ */
+const passesView = ({ best, uses, buy }) => {
+  const late = uses.filter((use) => use.latePass && !use.practicePass).map((use) => use.label);
+  const practice = uses.filter((use) => use.practicePass && !use.latePass).map((use) => use.label);
+  const both = uses.filter((use) => use.latePass && use.practicePass).map((use) => use.label);
+  const parts = [
+    late.length ? `${late.length === 1 ? 'a Late Pass' : 'your Late Passes'} on ${namesOf(late)}` : null,
+    practice.length ? `${practice.length === 1 ? 'a Practice Pass' : 'Practice Passes'} on ${namesOf(practice)}` : null,
+    both.length ? `a Late Pass and a Practice Pass on ${namesOf(both)}` : null,
+  ].filter(Boolean);
+  const reopens = late.length > 0 || both.length > 0;
+  const how = `Use ${namesOf(parts)}${reopens ? (parts.length === 1 ? ' and finish the work.' : '. Finish the work a Late Pass reopens.') : '.'}`;
+  return {
+    line: `With your passes: ${best}`,
+    how,
+    buy: buy ? `You have enough Class Points for ${buy} Practice ${buy === 1 ? 'Pass' : 'Passes'}.` : null,
+  };
+};
+
 /**
  * One class's next steps, as the screen draws them; null when the server
  * sent nothing to draw (no steps and no "best").
@@ -215,11 +265,16 @@ export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
   const views = new Map(read.moves.map((move) => [move.key, stepView(move, byKey, { now })]));
   const hasLatePass = read.moves.some((move) => move.kind === TEAMS_LATE_PASS_KIND);
   const average = finite(classGrades?.average);
+  const passes = read.possible?.withPasses || null;
   const best = read.possible ? {
     text: String(read.possible.best),
-    line: average !== null && read.possible.best <= average
-      ? `The most you can reach from here is ${read.possible.best}.`
-      : `You can still reach ${read.possible.best}.`,
+    // With a second number, the first says what it counts.
+    line: passes
+      ? `Best with open work: ${read.possible.best}`
+      : average !== null && read.possible.best <= average
+        ? `The most you can reach from here is ${read.possible.best}.`
+        : `You can still reach ${read.possible.best}.`,
+    passes: passes ? passesView(passes) : null,
     explained: 'That is with full marks on every step below. A make-up or second try only counts up to its limit.',
     askTeacher: read.possible.askTeacher
       ? `${read.possible.askTeacher} missing ${read.possible.askTeacher === 1 ? 'grade is' : 'grades are'} not in this number. Ask your teacher how to make ${read.possible.askTeacher === 1 ? 'it' : 'them'} up.`
@@ -256,7 +311,17 @@ export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
         note: hasLatePass
           ? 'A Late Pass can reopen closed work and add more: see your next steps. Or talk to your teacher about other ways to raise your grade.'
           : 'Talk to your teacher about other ways to raise your grade.',
-      })),
+      })).map((view, index) => {
+      // Out of reach with the open work, reached with passes: "Reach 70 with 1 Late Pass".
+      const goal = read.goals[index];
+      if (view.reachable || !goal.withPasses || !passes) return view;
+      return {
+        ...view,
+        withPasses: true,
+        line: `Reach ${goal.target} with ${passCountWords(goal.withPasses)}`,
+        note: 'This is possible, not promised. It needs full marks on your open work and on the work your passes reopen.',
+      };
+    }),
   };
 };
 
