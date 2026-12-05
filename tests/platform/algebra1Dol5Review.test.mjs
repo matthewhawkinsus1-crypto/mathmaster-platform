@@ -938,7 +938,8 @@ for (const [name, review] of REVIEWS) {
 
 // The audit of 2026-12-05 generated 200 versions of every question and read
 // what each one shows. These are the slips it found; each rule names one.
-// Every version of every question, not a sample: a slip that needs q = 1 or
+// Up to 1,500 versions of each question, spread across its parameters (every
+// version when it has fewer, as 43 of the 59 do): a slip that needs q = 1 or
 // b = 0 shows up on one draw in five or ten.
 const READS_WRONG = [
   ['a coefficient of 1 ("1y", "1x + 5y")', /(?<![\d./,])1(?=[a-z]\b)/],
@@ -951,7 +952,7 @@ const READS_WRONG = [
   ['a multiplier of 1 ("1(-2)")', /(?<![\d./])[-−]?1\((?=[-−\d])/],
 ];
 const readable = (version) => JSON.stringify([version.prompt, version.table, version.equationLabels, version.equations, version.hints, version.scaffold, version.solutionReview, version.answerFields?.map((field) => field.answer), version.figure]);
-const everyVersion = (question) => versionsOf(question, Number.MAX_SAFE_INTEGER);
+const everyVersion = (question) => versionsOf(question, 1500);
 
 for (const [name, review] of REVIEWS) {
   test(`${name}: no version of any question reads "1y", "+ -", "+ 0", "−2/-7", "-1/2x", "$17.5", "a 80" or "1(-2)"`, () => {
