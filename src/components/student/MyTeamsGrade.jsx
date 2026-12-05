@@ -152,6 +152,7 @@ function TeamsGradeItem({ item, hidden = false, headingLevel = 4, onAction = nul
     <article
       data-teams-item={item.key}
       data-teams-status={item.status || ''}
+      data-teams-extra-credit={item.extraCredit ? 'true' : undefined}
       data-teams-lowering={item.lowering ? 'true' : undefined}
       style={{ ...card, borderLeft: item.lowering ? '5px solid var(--mm-warning-border)' : card.border }}
     >
@@ -489,6 +490,13 @@ export default function MyTeamsGrade({
         {gradebook.projected && !hidden && (
           <p data-teams-projected style={{ ...small, marginTop: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--mm-info-bg)', border: '1px solid var(--mm-info-border)', color: 'var(--mm-info-text)' }}>
             <strong>Projected average: {gradebook.projected.text}.</strong>{gradebook.projected.disclaimer ? ` ${gradebook.projected.disclaimer}` : ''}
+          </p>
+        )}
+        {/* No estimate in a class with extra credit (decision 15): the
+            server's sentence says why, in place of the projection. */}
+        {!gradebook.projected && gradebook.projectedNote && (
+          <p data-teams-projected-note style={{ ...small, marginTop: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--mm-info-bg)', border: '1px solid var(--mm-info-border)', color: 'var(--mm-info-text)' }}>
+            {gradebook.projectedNote}
           </p>
         )}
         {/* A server that sends the sandbox warning answers a what-if by piece

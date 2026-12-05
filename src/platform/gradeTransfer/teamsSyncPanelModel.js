@@ -114,6 +114,8 @@ const GROUPS = [
   { title: 'TEAMS did not keep a grade', codes: [TEAMS_EXCEPTION.SAVE_NOT_PERSISTING, TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING] },
   // A due date changed in MathMaster (the owner, 2026-11-27).
   { title: 'Due dates TEAMS did not take', codes: [TEAMS_EXCEPTION.DUE_DATE_OTHER_PERIOD, TEAMS_EXCEPTION.DATES_NOT_PERSISTING] },
+  // Extra credit (owner 2026-12-03, decisions 14-16): TEAMS's Extra Credit Only.
+  { title: 'Extra credit not set in TEAMS', codes: [TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_READ, TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_PERSISTING] },
   // Remove from TEAMS (the owner, 2026-11-27): confirmed below, under "Removed from TEAMS".
   { title: 'Removals from TEAMS', codes: [TEAMS_EXCEPTION.REMOVAL_NEEDS_CONFIRMATION, TEAMS_EXCEPTION.REMOVAL_NOT_PERSISTING, TEAMS_EXCEPTION.REMOVAL_LEFT_TEACHER_COLUMN] },
   {

@@ -45,6 +45,8 @@ export const buildTeamsCopyView = ({ sections = [], targets = [], studentIdFor =
       due: copyDueLabel(column.dueDate),
       max: column.max,
       count: column.count,
+      // TEAMS's Extra Credit Only, as read (true only when TEAMS said Y).
+      extraCredit: column.extraCredit === true,
       source: column.source,
       lesson: lessonName.get(text(column.lessonKey)) || '',
     }));

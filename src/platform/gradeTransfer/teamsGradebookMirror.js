@@ -83,23 +83,29 @@ const REMOVALS = Object.freeze([
   ['removed', { state: 'removed', tone: 'neutral', text: 'Removed from TEAMS' }],
 ]);
 
-/** How a lesson section goes to TEAMS: 'zero', 'none', or '' for counted. */
+/** How a lesson section goes to TEAMS: 'zero', 'none', 'extra', or '' for counted. */
 export const teamsRouteOf = (routes = null, targetKey = '') => {
   const post = routes && typeof routes === 'object' ? routes[targetKey]?.post : '';
-  return post === 'zero' || post === 'none' ? post : '';
+  return post === 'zero' || post === 'none' || post === 'extra' ? post : '';
 };
 
-/** The three ways, as the teacher chooses them for each lesson. */
+/** The four ways, as the teacher chooses them for each lesson. */
 export const TEAMS_ROUTE_CHOICES = Object.freeze([
   { value: '', label: 'Counted' },
   { value: 'zero', label: '#Count 0 (make-up, "MU:")' },
+  // Extra credit (owner 2026-12-03, decisions 14-16).
+  { value: 'extra', label: 'Extra credit' },
   { value: 'none', label: 'Not sent' },
 ]);
+
+/** The one line under the route picker that says what Extra credit does. */
+export const TEAMS_EXTRA_CREDIT_EXPLAINED = 'Extra credit: its own TEAMS assignment with "Extra Credit Only" set to Y, so it can only help. A 0 is never sent for it, and students see no projected average in this class until you check how TEAMS counts extra credit.';
 
 /** What saving a lesson's route tells the teacher. */
 export const routeSavedText = (name, post) => {
   if (post === 'zero') return `Saved. ${name} goes to TEAMS as a make-up with #Count 0: it does not count in the average, and parents can see it in TEAMS. A new TEAMS assignment for it is named "MU: ..."; one already in TEAMS keeps its name.`;
   if (post === 'none') return `Saved. ${name} is not sent to TEAMS. Anything TEAMS already has for it stays as it is.`;
+  if (post === 'extra') return `Saved. ${name} goes to TEAMS as extra credit: "Extra Credit Only" is set to Y on the assignment MathMaster makes for it, and every grade already there stays. An assignment you made yourself in TEAMS keeps the setting you gave it.`;
   return `Saved. ${name} is sent to TEAMS and counts as usual.`;
 };
 
@@ -164,6 +170,7 @@ export const describeMirrorLesson = (entries = [], { unrouted = 0, route = '' } 
   if (ops.corrections) sends.push(plural(ops.corrections, 'correction'));
   if (ops.clearScores) sends.push(plural(ops.clearScores, 'provisional score') + ' cleared');
   if (ops.setColumnDates) sends.push('a due date change');
+  if (ops.setExtraCredit) sends.push(route === 'extra' ? 'Extra Credit Only to Y' : 'Extra Credit Only to N');
   // A #Count 0 make-up is only ever set to 0 (teamsSyncEngine.mjs).
   if (ops.setWeight) sends.push(route === 'zero' ? '#Count to 0' : '#Count to 1');
   if (ops.createColumn) {
@@ -251,6 +258,9 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, routes =
       current: Boolean(target),
       chosen: chosen(targetKey),
       route,
+      // TEAMS's Extra Credit Only on its assignment, as last read: 'Y', 'N',
+      // or '' when it was not read (an extension older than 0.7.0).
+      extraCreditInTeams: entries.some((entry) => entry.extraCredit === true) ? 'Y' : entries.some((entry) => entry.extraCredit === false) ? 'N' : '',
       changedSince,
       ...described,
     };

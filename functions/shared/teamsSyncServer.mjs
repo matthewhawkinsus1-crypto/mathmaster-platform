@@ -419,6 +419,13 @@ export const activeTeamsSendOnce = (sendOnce = null, now = Date.now()) => {
  *          #Count 0 and a name starting "MU: ", and never switched to 1.
  *   none   not sent: teamsSyncStep leaves the lesson out altogether. Nothing
  *          is made, written, dated or counted for it, and it is in no mirror.
+ *   extra  extra credit (owner 2026-12-03, decisions 14-16): its own TEAMS
+ *          assignment with TEAMS's "Extra Credit Only" set to Y, #Count 1
+ *          once it closes (0 while open, as a counted lesson). The sync sets
+ *          Y on an assignment it made, and N again on one it set Y when the
+ *          route changes back; it never changes the setting on the teacher's
+ *          own assignment. Every grade already in TEAMS stays (decision 16),
+ *          and no 0 is sent for extra credit (applyTeamsRoutes).
  *
  * Stored on the class: `routes["<targetKey>"] = { post, at, by }`. The routes
  * are applied here on every step (applyTeamsRoutes), so a change holds from
@@ -426,16 +433,16 @@ export const activeTeamsSendOnce = (sendOnce = null, now = Date.now()) => {
  * again. A removal (Remove from TEAMS) is its own choice and still goes for
  * a lesson that is not sent.
  */
-export const TEAMS_ROUTE_POSTS = Object.freeze({ ZERO: 'zero', NONE: 'none' });
+export const TEAMS_ROUTE_POSTS = Object.freeze({ ZERO: 'zero', NONE: 'none', EXTRA: 'extra' });
 const ROUTE_POSTS = Object.values(TEAMS_ROUTE_POSTS);
 
-/** { targetKey, post }: post is 'zero', 'none', or null for counted. */
+/** { targetKey, post }: post is 'zero', 'none', 'extra', or null for counted. */
 export const normalizeTeamsRouteRequest = (input = {}, classId = '') => {
   const targetKey = text(input?.targetKey);
   if (!TARGET_KEY.test(targetKey) || !text(classId) || !targetKey.startsWith(`${text(classId)}__`)) fail('That lesson does not belong to this class.');
   const asked = input?.post === null || input?.post === undefined ? '' : text(input.post);
   if (asked === '' || asked === 'counted') return { targetKey, post: null };
-  if (!ROUTE_POSTS.includes(asked)) fail('Choose Counted, #Count 0 or Not sent for this lesson.');
+  if (!ROUTE_POSTS.includes(asked)) fail('Choose Counted, #Count 0, Extra credit or Not sent for this lesson.');
   return { targetKey, post: asked };
 };
 
@@ -455,7 +462,7 @@ export const teamsRouteState = (routes = null) => Object.fromEntries(
     .map(([key, value]) => [key, { post: value.post, at: text(value.at) || null }]),
 );
 
-/** How one lesson section goes: 'zero', 'none', or '' for counted. */
+/** How one lesson section goes: 'zero', 'none', 'extra', or '' for counted. */
 export const teamsRouteOf = (routes = null, targetKey = '') => {
   const post = routes && typeof routes === 'object' ? routes[text(targetKey)]?.post : '';
   return ROUTE_POSTS.includes(post) ? post : '';
@@ -471,8 +478,30 @@ export const applyTeamsRoutes = (targets = [], routes = null) => (targets || [])
   const post = teamsRouteOf(routes, target.key);
   if (post === TEAMS_ROUTE_POSTS.NONE) return target.removal ? [target] : [];
   if (post === TEAMS_ROUTE_POSTS.ZERO) return [{ ...target, route: TEAMS_ROUTE_POSTS.ZERO, countedWeight: 0 }];
+  if (post === TEAMS_ROUTE_POSTS.EXTRA) return [extraCreditTarget(target)];
   return [target];
 });
+
+/*
+ * EXTRA CREDIT NEVER SENDS A 0 (plan section 8). A 0 on extra credit is work
+ * not done, or done with nothing right: either way it adds nothing, and TEAMS
+ * might count it against the student. So a 0 is not sent; the student is
+ * listed as excused from it instead ("Extra credit: no 0 is sent"). A
+ * confirmed integrity decision's 0 still goes: it takes back extra credit
+ * the work should not have earned.
+ */
+export const TEAMS_EXTRA_CREDIT_NO_ZERO = 'Extra credit: no 0 is sent';
+const extraCreditTarget = (target) => {
+  const rows = Array.isArray(target.rows) ? target.rows : [];
+  const kept = rows.filter((row) => !(Number(row?.grade) === 0 && row?.verdict !== true));
+  const dropped = rows.filter((row) => !kept.includes(row)).map((row) => ({ studentId: row.studentId, sisStudentId: row.sisStudentId, reason: TEAMS_EXTRA_CREDIT_NO_ZERO }));
+  return {
+    ...target,
+    route: TEAMS_ROUTE_POSTS.EXTRA,
+    rows: kept,
+    ...(dropped.length ? { excused: [...(Array.isArray(target.excused) ? target.excused : []), ...dropped] } : {}),
+  };
+};
 
 /*
  * "LOCK IT IN" (owner 2026-12-03). A student asks for one of their own grades
@@ -699,6 +728,9 @@ export const normalizeTeamsReadback = (input, sectionRef) => {
       dueDate: day(column?.dueDate, 'A due date'),
       weight,
       ...(hasMax ? { max } : {}),
+      // TEAMS's "Extra Credit Only" (Y/N on the Assignments page), from
+      // extension 0.7.0 on: true or false when it was read, absent when not.
+      ...(typeof column?.extraCredit === 'boolean' ? { extraCredit: column.extraCredit } : {}),
     };
   });
   const columnIds = new Set(columns.map((column) => column.id));
@@ -728,7 +760,10 @@ export const normalizeTeamsReadback = (input, sectionRef) => {
       else if (typeof value === 'string' && value.trim() && value.trim().length <= 8) averages[sis] = value.trim();
     }
   }
-  return { sectionRef, markingPeriods, roster, columns, cells, ...(averages ? { averages } : {}) };
+  // `extraCreditRead`: the extension found TEAMS's Extra Credit Only on the
+  // Assignments page, so a column without `extraCredit` is one it could not
+  // match to a row, not one TEAMS has no setting for.
+  return { sectionRef, markingPeriods, roster, columns, cells, ...(averages ? { averages } : {}), ...(input.extraCreditRead === true ? { extraCreditRead: true } : {}) };
 };
 
 /**
@@ -743,7 +778,9 @@ export const teamsColumnsFromGradebooks = (gradebooks, previous = {}, at = '') =
       readAt: at,
       markingPeriods: (gradebook.markingPeriods || []).map(({ id, start, end }) => ({ id, start, end })),
       columns: (gradebook.columns || []).slice(0, TEAMS_SYNC_LIMITS.columnsKeptPerSection)
-        .map(({ id, name, category, markingPeriod, assignedDate, dueDate, weight }) => ({ id, name, category, markingPeriod, assignedDate, dueDate, weight })),
+        .map(({ id, name, category, markingPeriod, assignedDate, dueDate, weight, extraCredit }) => ({
+          id, name, category, markingPeriod, assignedDate, dueDate, weight, ...(typeof extraCredit === 'boolean' ? { extraCredit } : {}),
+        })),
     };
   }
   return next;
@@ -768,11 +805,15 @@ const wireOp = (op, opId, plan) => {
           'Due Date': teamsScreenDate(op.spec.dueDate),
           '#Count': op.spec.weight,
           'Maximum Value': op.spec.maxScore,
+          // Only for extra credit: every other assignment keeps TEAMS's default N.
+          ...(op.spec.extraCredit === true ? { 'Extra Credit Only': 'Y' } : {}),
         },
       },
     };
   }
   if (op.type === 'setWeight') return { ...base, columnId: op.columnId, weight: op.weight, teamsField: '#Count' };
+  // TEAMS's "Extra Credit Only", Y or N, on an assignment the sync made.
+  if (op.type === 'setExtraCredit') return { ...base, columnId: op.columnId, value: op.extraCredit === true ? 'Y' : 'N', teamsField: 'Extra Credit Only' };
   if (op.type === 'setColumnDates') {
     return {
       ...base,
