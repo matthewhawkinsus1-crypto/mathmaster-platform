@@ -128,7 +128,8 @@ for (const device of [DESKTOP, PHONE]) {
   await first.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, -80));
   await shot(page, `teacher-makeup-${tag}`);
-  await first.screenshot({ path: SHOTS ? path.join(SHOTS, `teacher-makeup-row-${tag}.png`) : path.join('/tmp', 'unused.png') }).catch(() => {});
+  // The row itself, which can be taller than a phone's screen: through the helper, so touch stays on.
+  if (SHOTS) await screenshotKeepingTouch(first, { path: path.join(SHOTS, `teacher-makeup-row-${tag}.png`) });
 
   // Remove the second option: back to one, saved as phase 1b saved it.
   await first.getByRole('button', { name: new RegExp(`^Remove .* from the make-up for `) }).nth(1).click();
