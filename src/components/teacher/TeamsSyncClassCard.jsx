@@ -25,6 +25,8 @@ import TeamsRemovalList from './TeamsRemovalList.jsx';
 const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
 // So is the class's outlook, which brings the student's own card with it.
 const TeamsClassOutlook = lazy(() => import('./TeamsClassOutlook.jsx'));
+// The audit grid (phase 2b): its own chunk too, read only when opened.
+const TeamsAuditGrid = lazy(() => import('./TeamsAuditGrid.jsx'));
 
 // The browser draws what was just set ("Sending…") before the work that follows.
 const afterPaint = () => new Promise((resolve) => {
@@ -83,8 +85,9 @@ function TeamsSyncClassCard({
   // what the teacher opened, set at the click; the list itself is drawn right
   // after, a little at a time (a transition), so opening 200 dropdowns does
   // not hold the click, and says "Loading…" until it is there.
-  const [asked, setAsked] = useState({ outlook: false, mirror: false, matches: false, removals: false });
+  const [asked, setAsked] = useState({ outlook: false, audit: false, mirror: false, matches: false, removals: false });
   const [outlookOpen, setOutlookOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [matchOpen, setMatchOpen] = useState(false);
   const [removalOpen, setRemovalOpen] = useState(false);
@@ -321,6 +324,19 @@ function TeamsSyncClassCard({
           {outlookOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the outlook…</div>}>
               <TeamsClassOutlook classId={classId} className={name} />
+            </Suspense>
+          )}
+        </details>
+      )}
+      {linked && (
+        <details data-teams-sync-audit onToggle={toggled('audit', setAuditOpen)}>
+          <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+            Audit grid: TEAMS beside MathMaster, cell by cell, with the reason for every difference
+          </summary>
+          {asked.audit && !auditOpen && <div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}
+          {auditOpen && (
+            <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}>
+              <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} />
             </Suspense>
           )}
         </details>
