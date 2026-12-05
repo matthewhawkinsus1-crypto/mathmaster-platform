@@ -269,8 +269,106 @@ test('a Practice Pass is refused while a Late Pass window is open on the same as
   assert.equal(db.store.get('rewardGrants/pp1').status, 'available');
   assert.equal(latePassWindowOpen(useDoc(db), NOW + 24 * HOUR - 1), true);
   assert.equal(latePassWindowOpen(useDoc(db), NOW + 24 * HOUR), false);
-  // After the window the Practice Pass's own rules decide (here: the work is closed again, so it refuses for its own reason).
-  await assert.rejects(practice(NOW + 25 * HOUR), (error) => error.detail?.reason !== 'late-pass-open');
+  // After the window the Practice Pass's own rules decide. Since #690 a pass
+  // may be used on closed work, so it goes through: see the policy test below.
+  assert.equal((await practice(NOW + 25 * HOUR)).outcome, 'redeemed');
+});
+
+/* ---- fitted on the Late Pass (#690 on #695): S8, S6, and the policy ---- */
+
+const TEAMS_LINKED = { 'teamsSyncClasses/c1': { sections: [{ sectionId: 'teams-1' }] } };
+const practicePass = (db, nowMs, extra = {}) => redeemPracticePass(db, {
+  studentId: 's1', assignmentId: 'a1', payWith: 'pass', nowMs,
+  assess: () => ({ assignedToClass: true, isTestCycleAssignment: false, practiceIndices: [2] }),
+  ...extra,
+});
+
+test('S8: a Practice Pass check during an open Late Pass window answers late-pass-open, and spends and writes nothing', async () => {
+  const db = memoryDb(world({ 'assignments/a1': { ...LESSON, sections: [] }, 'rewardGrants/pp1': { ...pass('pp1'), rewardCode: 'practicePass' }, ...TEAMS_LINKED }));
+  await use(db);
+  const before = structuredClone([...db.store.entries()]);
+  const writesBefore = db.log.writes.length;
+  // A check never throws on a business rule: it answers with the refusal.
+  const answer = await practicePass(db, NOW + HOUR, { check: true });
+  assert.equal(answer.outcome, 'check');
+  assert.equal(answer.eligible, false);
+  assert.equal(answer.code, 'late-pass-open');
+  assert.match(answer.message, /Late Pass is open/);
+  // Nothing spent, nothing written.
+  assert.deepEqual([...db.store.entries()], before);
+  assert.equal(db.log.writes.length, writesBefore);
+  assert.equal(db.store.get('rewardGrants/pp1').status, 'available');
+  // The same with Class Points.
+  const withPoints = await practicePass(db, NOW + HOUR, { check: true, payWith: 'classPoints' });
+  assert.equal(withPoints.code, 'late-pass-open');
+  assert.deepEqual([...db.store.entries()], before);
+  // The use still refuses the way it always did.
+  await assert.rejects(practicePass(db, NOW + HOUR), (error) => error.detail?.reason === 'late-pass-open');
+  assert.equal(db.store.get('rewardGrants/pp1').status, 'available');
+});
+
+test('policy: after a Late Pass window closes, a Practice Pass may still give that Practice 100', async () => {
+  const db = memoryDb(world({ 'assignments/a1': { ...LESSON, sections: [] }, 'rewardGrants/pp1': { ...pass('pp1'), rewardCode: 'practicePass' }, ...TEAMS_LINKED }));
+  await use(db);
+  const after = NOW + 24 * HOUR;
+  const check = await practicePass(db, after, { check: true });
+  assert.equal(check.eligible, true);
+  assert.equal(check.teams.counts, true, 'the check says the Practice will count as 100 in TEAMS');
+  const used = await practicePass(db, after);
+  assert.equal(used.outcome, 'redeemed');
+  assert.equal(used.teams.counts, true);
+  assert.equal(db.store.get('rewardGrants/pp1').status, 'redeemed');
+  // The Late Pass's own record is untouched by it.
+  assert.equal(useDoc(db).status, 'redeemed');
+});
+
+const teacherGraded = (overrides) => ({
+  'grades/s1': {
+    ...world()['grades/s1'],
+    teacherGradeOverridesByAssignment: { a1: overrides },
+  },
+});
+
+test('S6: a Practice the teacher graded question by question is complete: a Late Pass reopens Classwork only', async () => {
+  const db = memoryDb(world(teacherGraded({ 2: { active: true, score: 60 } })));
+  const check = await use(db, 'a1', { check: true });
+  assert.equal(check.allowed, true);
+  assert.deepEqual(check.reopens, ['classwork']);
+  assert.equal(check.recoveryMayOpen, false);
+  const used = await use(db);
+  assert.deepEqual(useDoc(db).reopens, ['classwork']);
+  assert.equal(used.outcome, 'used');
+});
+
+test('S6: with Classwork done too, nothing reopens: refused, and nothing is spent', async () => {
+  const grades = teacherGraded({ 2: { active: true, score: 60 } });
+  grades['grades/s1'].gradesByAssignment = { a1: { 1: { attemptCount: 1, totalAttempts: 1, status: 'correct', bestPartialCredit: 100 } } };
+  const db = memoryDb(world(grades));
+  const check = await use(db, 'a1', { check: true });
+  assert.equal(check.allowed, false);
+  assert.equal(check.reason, 'nothing-reopens');
+  await assert.rejects(use(db), (error) => error.detail?.reason === 'nothing-reopens');
+  assert.equal(db.store.get('rewardGrants/lp1').status, 'available');
+  assert.equal(db.store.get('rewardGrants/lp2').status, 'available');
+  assert.equal(useDoc(db), undefined);
+});
+
+test('S6: a whole-assignment grade the teacher set refuses the Late Pass, and nothing is spent', async () => {
+  const db = memoryDb(world(teacherGraded({ __assignment: { active: true, score: 80 } })));
+  const check = await use(db, 'a1', { check: true });
+  assert.equal(check.allowed, false);
+  assert.equal(check.reason, 'teacher-set-grade');
+  await assert.rejects(use(db), (error) => error.detail?.reason === 'teacher-set-grade');
+  assert.equal(db.store.get('rewardGrants/lp2').status, 'available');
+  assert.equal(useDoc(db), undefined);
+});
+
+test('S6: only Practice, only a grade in force: a teacher grade on a Classwork question, or an inactive one on Practice, closes nothing', async () => {
+  for (const overrides of [{ 1: { active: true, score: 50 } }, { 2: { active: false, score: 60 } }, { 2: { active: true, score: null } }]) {
+    const db = memoryDb(world(teacherGraded(overrides)));
+    const check = await use(db, 'a1', { check: true });
+    assert.deepEqual(check.reopens, ['classwork', 'practice'], JSON.stringify(overrides));
+  }
 });
 
 test('the helpers: the marking period rule, a make-up, a finished section', () => {

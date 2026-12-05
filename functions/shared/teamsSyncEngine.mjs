@@ -319,8 +319,17 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     if (row?.makeup?.waiting === 'review' && Number.isFinite(row.makeup.to)) return `Make-up rule would raise it to ${row.makeup.to}, waiting for your integrity review`;
     return '';
   };
+  // A PRACTICE PASS (teamsPracticePass.mjs) put this 100 here, or counted
+  // Practice as 100 inside this grade, or would once the teacher's integrity
+  // review is closed. The cell says so on the teacher's mirror.
+  const passNote = (row) => {
+    if (row?.pass === true && row.passUndone === true) return `Practice Pass undone: kept at ${row.grade}, the TEAMS grade from before the pass`;
+    if (row?.pass === true) return Number.isFinite(row.passFrom) ? `Practice Pass: Practice counted as 100, from ${row.passFrom}` : 'Practice Pass';
+    if (Number.isFinite(row?.passWaiting)) return `Practice Pass would make it ${row.passWaiting}, waiting for your integrity review`;
+    return '';
+  };
   const cell = (row, status, detail = '') => result.cells.push({
-    studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail: [detail, makeupNote(row)].filter(Boolean).join('. '),
+    studentId: row.studentId || '', sisStudentId: text(row.sisStudentId), status, detail: [detail, makeupNote(row), passNote(row)].filter(Boolean).join('. '),
   });
   const holdAll = (detail) => (target.rows || []).forEach((row) => cell(row, TEAMS_CELL_STATUS.HELD, detail));
 
@@ -733,13 +742,33 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
     const score = asScore(current[sis]);
     const ownsProvisional = target.closed && manageWeight && score !== null && provisionalValue(mine) === score;
     if (unlisted && !ownsProvisional) continue;
-    if (ownsProvisional && capabilities.canClearCells) {
+    if (posting && status === TEAMS_CELL_STATUS.EXCUSED && row.verdict === true && score !== null && mine && [mine.value, mine.pending?.value].includes(score)) {
+      // A PRACTICE THE TEACHER ZEROED WHILE A PRACTICE PASS WAS IN USE
+      // (owner 2026-12-04). The student is excused and nothing new is sent,
+      // but a grade the sync itself wrote here earlier (the pass's 100, or a
+      // score from before the pass) must not outlive the teacher's decision:
+      // it becomes 0. A blank, a code and a number typed by hand are left.
+      if (score === 0) cell(row, status, `${detail}; your integrity decision's 0 is in TEAMS`);
+      else if (mine.pending && mine.pending.value === 0 && (mine.pending.attempts || 0) >= maxAttempts) {
+        exception(TEAMS_EXCEPTION.OVERWRITE_NOT_PERSISTING, { studentId: row.studentId, sisStudentId: sis, teams: score, mathmaster: 0, attempts: mine.pending.attempts });
+        cell(row, TEAMS_CELL_STATUS.DELIVERED, 'Accepted but not persisting');
+      } else {
+        corrections.push({ sisStudentId: sis, grade: 0 });
+        cell(row, TEAMS_CELL_STATUS.QUEUED, `Integrity decision ${score} → 0`);
+      }
+    } else if (ownsProvisional && capabilities.canClearCells) {
       clears.push(sis);
       cell(row, TEAMS_CELL_STATUS.QUEUED, `${detail}; clearing provisional ${score}`);
     } else if (ownsProvisional) {
       holdCount = true;
       exception(TEAMS_EXCEPTION.COUNT_HELD_FOR_FINAL_GRADE, { studentId: row.studentId, sisStudentId: sis, teams: score });
       cell(row, status, `${detail}; provisional ${score} remains, so #Count stays 0`);
+    } else if (status === TEAMS_CELL_STATUS.EXCUSED && target.closed && score !== null && mine && !mine.pending && mine.value === score) {
+      // Excused now, with a grade MathMaster sent earlier still in TEAMS (a
+      // Practice Pass's 100 after the class went back to "excused", or a
+      // score sent before the pass was used). It is never lowered or cleared
+      // from here; the teacher is told it is there.
+      cell(row, status, `${detail}; TEAMS still has the ${score} MathMaster sent. Clear it in TEAMS if it should not count`);
     } else {
       cell(row, status, detail);
     }

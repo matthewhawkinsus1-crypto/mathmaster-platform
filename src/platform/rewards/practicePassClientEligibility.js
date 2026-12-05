@@ -2,6 +2,7 @@ import { assignmentIsForStudent, getAssignmentLifecycle } from '../../assignment
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import { isTestCycleAssignment } from '../assessment/testCycle.js';
 import { normalizeQuestionRecord } from '../../attemptPolicy.js';
+import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
 
 /*
  * "WHICH ASSIGNMENTS SHOULD THE WALLET OFFER?" -- A UX FILTER, NOT A DECISION.
@@ -11,10 +12,17 @@ import { normalizeQuestionRecord } from '../../attemptPolicy.js';
  * ever spends a point -- see functions/shared/classPointRewards.mjs
  * `evaluatePracticePassEligibility`, the ONE authoritative decision. This
  * module exists only so the wallet does not offer a student an assignment the
- * server is certain to refuse (a quiz, a closed assignment, one already
+ * server is certain to refuse (a quiz, one not open yet, one already
  * redeemed) — it is deliberately best-effort, reads only data already loaded
  * for the dashboard, and a wrong guess here costs nothing: the server still
  * has the final word.
+ *
+ * SINCE 2026-12-04 a closed assignment is offered (a pass puts 100 on its
+ * Practice in TEAMS). What the server also checks and this cannot see: the
+ * class's limit of passes per marking period, a grade the teacher decided,
+ * and a pass that would lower the student's own grade. The wallet asks the
+ * server before the student confirms (checkPracticePassUse), so each of
+ * those is said in a sentence and nothing is spent.
  */
 
 const clean = (value) => String(value ?? '').trim();
@@ -48,6 +56,9 @@ export const practicePassLooksEligible = ({
   alreadyRedeemed = false,
   nowValue = Date.now(),
   studentId = null,
+  // settings/gradingPeriods as the student app already holds it. Absent:
+  // every assignment is in the current marking period, as the resolver says.
+  gradingPeriodSettings = null,
 } = {}) => {
   if (!assignmentIsForStudent(assignment, { classId, classPeriod })) return false;
   if (alreadyRedeemed) return false;
@@ -68,10 +79,18 @@ export const practicePassLooksEligible = ({
     .map((entry) => entry.storageIndex);
   if (!practiceIndices.length) return false;
 
+  // The deadline no longer refuses a pass; "not opened yet" still does.
   const lifecycle = getAssignmentLifecycle(assignment, nowValue, { studentId });
-  if (lifecycle.isScheduled || lifecycle.isPracticeOnly || !lifecycle.creditEligible) return false;
+  if (lifecycle.isScheduled) return false;
 
-  if (hasCreditBearingPracticeAttempt(assignmentTracker, practiceIndices)) return false;
+  // Work from an earlier marking period is not sent to TEAMS any more.
+  // (The settings made safe first, as the TEAMS publish reads them: a current
+  // period that was archived or deleted does not stay current.)
+  if (!resolveAssignmentGradingPeriod(assignment, normalizeGradingPeriodSettings(gradingPeriodSettings || {})).isCurrent) return false;
+
+  // Practice already started: refused while the assignment is open (finish
+  // it), offered once it has closed (the pass replaces that score in TEAMS).
+  if (hasCreditBearingPracticeAttempt(assignmentTracker, practiceIndices) && !lifecycle.isPracticeOnly) return false;
 
   return true;
 };
@@ -85,6 +104,7 @@ export const practicePassEligibleAssignments = ({
   redemptionsByAssignment = {},
   nowValue = Date.now(),
   studentId = null,
+  gradingPeriodSettings = null,
 } = {}) => (
   (Array.isArray(assignments) ? assignments : [])
     .filter((assignment) => practicePassLooksEligible({
@@ -95,11 +115,14 @@ export const practicePassEligibleAssignments = ({
       alreadyRedeemed: Boolean(redemptionsByAssignment?.[assignment.id]),
       nowValue,
       studentId,
+      gradingPeriodSettings,
     }))
     .map((assignment) => ({
       assignmentId: assignment.id,
       title: assignment.title || 'MathMaster assignment',
       dueAt: assignment.dueAt || assignment.dueDate || null,
+      // Past its final deadline for this student: the wallet says "Closed".
+      closed: getAssignmentLifecycle(assignment, nowValue, { studentId }).isPracticeOnly === true,
     }))
     .sort((a, b) => String(b.dueAt || '').localeCompare(String(a.dueAt || '')))
 );

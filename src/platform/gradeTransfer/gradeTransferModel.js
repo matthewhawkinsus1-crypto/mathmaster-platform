@@ -6,7 +6,8 @@ import {
   isValidDistrictStudentId,
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { teamsImportCsv } from '../../../functions/shared/teamsImportFile.mjs';
-import { hasConfirmedIntegrityVerdict } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import {
   STUDENT_NAME_UNAVAILABLE,
   formatStudentLabel,
@@ -157,6 +158,11 @@ export const canonicalGradeVersion = ({ student, assignmentId, sectionKey = '', 
 export const buildTransferUnit = ({
   classRecord, assignment, students, now = Date.now(), projectCanonicalGrade,
   hasAuthoritativePracticePass = () => false,
+  // ({ student, assignment }) => this whole-lesson grade with the Practice a
+  // Practice Pass excused counted as 100, or null
+  // (canonicalGradeProjection.js practicePassTeamsAssignmentGrade). Read only
+  // by the TEAMS sync; no export file and no canonical grade uses it.
+  projectPracticePassGrade = null,
   // ({ student, assignment, classRecord, sectionKey, practicePassRedeemed })
   // => true when none of this section is the student's required work because
   // of their reduced-item-count accommodation (canonicalGradeProjection.js
@@ -189,6 +195,46 @@ export const buildTransferUnit = ({
   // TEAMS sync writes such a 0 over a grade typed into TEAMS by hand
   // (teamsSyncEngine.mjs); nothing else reads it, and no export file changes.
   const verdictStudentIds = [];
+  // THE PRACTICE PASS IN TEAMS (owner 2026-12-04; ids and whole numbers only).
+  // Read by the TEAMS sync alone (teamsSync.js, then
+  // functions/shared/teamsPracticePass.mjs on the server, where the class's
+  // switch decides): the excused list, every row and every export file here
+  // are exactly what they were.
+  //   practicePassStudentIds  excused from this Practice section by a pass,
+  //                           and not zeroed by the teacher: TEAMS gets 100.
+  //   practicePassRaises      on a lesson sent as one grade, the grade with
+  //                           the excused Practice counted as 100, where
+  //                           that is higher than the grade in `allRows`.
+  //   practicePassVerdictStudentIds  a pass in use on a Practice the teacher
+  //                           zeroed: never a 100. Practice as its own TEAMS
+  //                           assignment: a grade the sync itself sent there
+  //                           earlier becomes 0. A lesson sent as one grade:
+  //                           a grade the pass raised goes back to the
+  //                           student's own (review of #690).
+  //   practicePassTeacherGrades  { studentId, grade }: a pass in use where the
+  //                           teacher graded a Practice question or set the
+  //                           whole assignment's grade. The teacher's later
+  //                           grade wins in TEAMS (owner 2026-12-05): `grade`
+  //                           is that work's grade with the teacher's own
+  //                           grading counted, not excused by the pass.
+  const practicePassStudentIds = [];
+  const practicePassTeacherGrades = [];
+  // This student's grade here with the pass not excusing Practice (the
+  // teacher's grading counted), or null.
+  const teacherGradeOf = (student) => {
+    const value = projectCanonicalGrade({ student, assignment, sectionKey, practicePassRedeemed: false });
+    const number = value === null || value === undefined || value === '' ? NaN : Number(value);
+    return Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : null;
+  };
+  const teacherGradedWithPass = (student) => hasTeacherSetAssignmentGrade(student, assignment.id) || hasTeacherQuestionGrade(student, assignment.id, practiceIndices());
+  // This assignment's Practice questions, worked out once and only when a pass needs them.
+  let practiceIndexList = null;
+  const practiceIndices = () => {
+    if (!practiceIndexList) practiceIndexList = projectCurrentAssignmentContent(assignment).entries.filter((entry) => entry.logicalRole === 'practice').map((entry) => entry.storageIndex);
+    return practiceIndexList;
+  };
+  const practicePassVerdictStudentIds = [];
+  const practicePassRaises = [];
   const history = confirmedHistory({ confirmedSnapshots, confirmedSnapshot });
   const hasConfirmedBaseline = history.length > 0;
   const baseline = new Map();
@@ -238,6 +284,21 @@ export const buildTransferUnit = ({
       if (sectionKey === 'practice' && practicePassRedeemed) {
         finalizedStudentIds.add(text(student.id));
         excused.push(transferPerson(student, { reason: 'Practice Pass' }));
+        // A Practice the teacher zeroed for integrity stays out of TEAMS as
+        // it is: the pass excuses it here and never makes it a 100.
+        // So does a Practice the teacher graded question by question (owner
+        // 2026-12-04, #690 question A): it stays excused, with no 100.
+        if (!hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) {
+          if (!hasTeacherQuestionGrade(student, assignment.id, practiceIndices())) practicePassStudentIds.push(text(student.id));
+          else {
+            // The teacher's grade on this Practice is what TEAMS gets.
+            const teacherGrade = teacherGradeOf(student);
+            if (teacherGrade !== null) practicePassTeacherGrades.push({ studentId: text(student.id), grade: teacherGrade });
+          }
+        }
+        // The zero was confirmed with a pass already in use: the sync takes
+        // back a grade it had sent for this Practice (the pass's 100).
+        else practicePassVerdictStudentIds.push(text(student.id));
         continue;
       }
       // The accommodation can leave a section with nothing required of this
@@ -276,7 +337,25 @@ export const buildTransferUnit = ({
       gradeVersion: canonicalGradeVersion({ student, assignmentId: assignment.id, sectionKey, grade }),
     };
     allRows.push(row);
-    if (grade === 0 && hasConfirmedIntegrityVerdict(student, assignment.id, sectionKey)) verdictStudentIds.push(row.studentId);
+    const decided = grade === 0 && hasConfirmedIntegrityVerdict(student, assignment.id, sectionKey);
+    if (decided) verdictStudentIds.push(row.studentId);
+    // Held here as well as in the projection: a confirmed zero on the
+    // Practice, or on the assignment, is never raised by a pass.
+    if (practicePassRedeemed && !decided && (!sectionKey || sectionKey === 'practice')) {
+      // A zero the teacher confirmed on the Practice of a lesson sent as one
+      // grade, with a pass in use: a grade that pass raised goes back.
+      if (!sectionKey && hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) practicePassVerdictStudentIds.push(row.studentId);
+      // The teacher graded this work: their grade, not the pass's, in TEAMS.
+      else if (teacherGradedWithPass(student)) {
+        const teacherGrade = teacherGradeOf(student);
+        practicePassTeacherGrades.push({ studentId: row.studentId, grade: teacherGrade === null ? grade : teacherGrade });
+      }
+    }
+    if (!sectionKey && practicePassRedeemed && !decided && !hasConfirmedIntegrityVerdict(student, assignment.id, 'practice') && typeof projectPracticePassGrade === 'function') {
+      const withPass = Number(projectPracticePassGrade({ student, assignment }));
+      const raised = Number.isFinite(withPass) ? Math.max(0, Math.min(100, Math.round(withPass))) : null;
+      if (raised !== null && raised > grade) practicePassRaises.push({ studentId: row.studentId, grade: raised });
+    }
     const previous = baseline.get(row.studentId);
     // Provenance is retained in every snapshot for audit, but a harmless
     // canonical rewrite that leaves the TEAMS value unchanged is not a delta.
@@ -319,6 +398,10 @@ export const buildTransferUnit = ({
     rows,
     allRows,
     verdictStudentIds,
+    practicePassStudentIds,
+    practicePassVerdictStudentIds,
+    practicePassRaises,
+    practicePassTeacherGrades,
     withheld,
     problems,
     excused,

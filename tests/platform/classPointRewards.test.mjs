@@ -102,10 +102,14 @@ test('a scheduled/unreleased assignment is rejected', () => {
   assert.equal(decision.code, PRACTICE_PASS_INELIGIBLE_CODES.ASSIGNMENT_SCHEDULED);
 });
 
-test('an assignment past its final deadline (voluntary Practice Mode) is rejected', () => {
+// Owner 2026-12-04: "now expired assignments are no longer excluded from the
+// Practice Pass". (Every other rule of closed work is held in
+// practicePassEligibilityPhase3.test.mjs.)
+test('an assignment past its final deadline no longer refuses a pass', () => {
   const assignment = ordinaryLesson({ lateDueAt: '2020-01-01T00:00:00.000Z', dueAt: '2019-12-31T00:00:00.000Z' });
   const decision = evaluatePracticePassEligibility(baseArgs({ assignment }));
-  assert.equal(decision.code, PRACTICE_PASS_INELIGIBLE_CODES.ASSIGNMENT_PRACTICE_MODE);
+  assert.deepEqual(decision, { eligible: true, code: null, message: null });
+  assert.equal(PRACTICE_PASS_INELIGIBLE_CODES.ASSIGNMENT_PRACTICE_MODE, undefined, 'the refusal is gone, not renamed');
 });
 
 test('a late-but-still-open assignment remains eligible', () => {
@@ -293,7 +297,9 @@ test('a redemption record is the authoritative waiver projection, and carries no
   // a use without erasing it. None of them carries response text.
   assert.equal(redemption.paidWith, 'classPoints');
   assert.deepEqual(Object.keys(redemption).sort(), [
-    'assignmentId', 'assignmentTitle', 'classId', 'cost', 'grantId', 'paidWith', 'previousRedemptions',
+    // markingPeriodId: the marking period the pass was used in, for the
+    // per-period limit (2026-12-04). An id, never response text.
+    'assignmentId', 'assignmentTitle', 'classId', 'cost', 'grantId', 'markingPeriodId', 'paidWith', 'previousRedemptions',
     'redeemedAt', 'redemptionId', 'reversal', 'reversedAt',
     'rewardCode', 'schemaVersion', 'status', 'studentId', 'transactionId',
   ].sort());
