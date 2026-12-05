@@ -9,6 +9,12 @@ import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.j
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './gradeExport.css';
 
+// The routing screen ships in this chunk (TeamsSyncClassCard lazy-loads it
+// from here): it shares this chunk's make-up and copy models, and a chunk of
+// its own split a module the student's first load uses into a file of its
+// own (first-load budget, 2026-12-05).
+export { default as TeamsRoutingScreen } from './TeamsRoutingScreen.jsx';
+
 /*
  * THE TEAMS GRADEBOOK MIRROR, inside one class of Grade Export's "Automatic
  * TEAMS sync" (owner 2026-11-30): each lesson's place in TEAMS, what a sync
