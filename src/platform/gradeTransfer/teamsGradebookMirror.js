@@ -243,7 +243,10 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, routes =
     const unroutable = unroutedOf(targetKey);
     const route = routeOf(targetKey);
     const changedSince = target && entries.length && !notSent(targetKey)
-      ? (target.rows || []).filter((row) => !unroutable.has(text(row.sisStudentId)) && !same(row)).length
+      // (Extra credit never sends a 0, teamsSyncServer.mjs applyTeamsRoutes:
+      // such a 0 is nothing that changed.)
+      ? (target.rows || []).filter((row) => !unroutable.has(text(row.sisStudentId)) && !same(row)
+        && !(route === 'extra' && Number(row.grade) === 0 && row.verdict !== true)).length
       : 0;
     const inTeams = entries.filter((entry) => entry.columnId).length;
     const described = notSent(targetKey)

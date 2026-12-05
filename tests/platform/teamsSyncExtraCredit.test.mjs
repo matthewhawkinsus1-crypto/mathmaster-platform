@@ -304,3 +304,14 @@ test('Grade Export: the route picker offers Extra credit, with one line saying w
   assert.match(screen, /data-teams-route-extra-note>\{TEAMS_EXTRA_CREDIT_EXPLAINED\}<\/p>/, 'the line is drawn under the route note');
   assert.match(screen, /\{TEAMS_ROUTE_CHOICES\.map\(\(choice\) => <option key=\{choice\.value\} value=\{choice\.value\}>\{choice\.label\}<\/option>\)\}/, 'every choice is an option of the picker');
 });
+
+test('Grade Export does not call a 0 that extra credit never sends "changed since"', async () => {
+  const book = gradebook();
+  const server = makeServer({ routes: extra() });
+  await run(server, book);
+  const targets = normalizeTeamsTargets({ classId: CLASS, roster: teamsRosterIndex(students), targets: [bonusLesson()] }).targets;
+  const sections = [{ sectionRef: SECTION, readAt: AT, mirror: server.store.mirror[SECTION] }];
+  assert.equal(buildTeamsMirrorView({ sections, targets, routes: teamsRouteState(extra()) }).lessons[0].changedSince, 0);
+  // As a counted lesson, the same 0 not in TEAMS would be one to send.
+  assert.equal(buildTeamsMirrorView({ sections, targets, routes: {} }).lessons[0].changedSince, 1);
+});
