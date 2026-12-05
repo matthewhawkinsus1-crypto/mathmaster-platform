@@ -22,6 +22,7 @@ import * as expressionMeaningReview from './expressionMeaningReview.js';
 import * as representationBridgeReview from './representationBridgeReview.js';
 import * as matrixLabReview from './matrixLabReview.js';
 import * as radicalWorkshopReview from './radicalWorkshopReview.js';
+import * as responseFormatsReview from './responseFormatsReview.js';
 
 const MODULES = [
   ['dataModelingLab', dataModelingLabReview],
@@ -43,6 +44,7 @@ const MODULES = [
   ['representationBridge', representationBridgeReview],
   ['matrixLab', matrixLabReview],
   ['radicalWorkshop', radicalWorkshopReview],
+  ['responseFormats', responseFormatsReview],
 ];
 
 const builderOf = (module) => Object.values(module).find((value) => typeof value === 'function') || null;

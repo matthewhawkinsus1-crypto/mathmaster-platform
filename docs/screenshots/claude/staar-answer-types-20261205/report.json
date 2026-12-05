@@ -1,0 +1,184 @@
+{
+  "origin": "http://127.0.0.1:5199",
+  "journeys": [
+    "misses"
+  ],
+  "findings": [],
+  "report": [
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 (all or nothing): one right and one wrong earns 0 (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: the student is shown Not yet"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: the wrong pick is marked ✗ and the right one ✓"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: the gradebook records 0% (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the server's partial credit (0%) is the recorded one (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: changing an answer clears the marks"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 (perPart): one of two right earns 50% (50%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02: the gradebook records 50% (50%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the server's partial credit (50%) is the recorded one (50%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 (perPart): three rows of four earn 75% (75%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10: the gradebook records 75% (75%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the server's partial credit (75%) is the recorded one (75%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: 0 < y ≤ 400 earns 0 (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: exactly one box is marked ✗"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: the gradebook records 0%, not the 3 of 4 parts (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: no \"partial credit so far\" on an all-or-nothing item"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the server's partial credit (0%) is the recorded one (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08: −5 over 2 is Correct"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "no page error ()"
+    }
+  ]
+}

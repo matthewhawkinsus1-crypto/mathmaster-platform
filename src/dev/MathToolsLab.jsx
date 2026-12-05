@@ -89,6 +89,16 @@ export const SAMPLE_SPECS = {
     coefficient:3,
     radicand:'72x^5y^2',
   },
+  // Answer Formats' tiles view: STAAR's inequality builder (docs/platform/RESPONSE_FORMATS_TOOL.md).
+  responseFormats: {
+    questionId:'preview-response-formats',
+    mode:'tileBoxes',
+    prompt:'Jada has 400 pages left and finishes the book in 16 hours. Show the range of y, the pages left.',
+    tiles:[{id:'0',label:'0'},{id:'16',label:'16'},{id:'400',label:'400'},{id:'le',label:'≤'},{id:'lt',label:'<'}],
+    reuseTiles:true,
+    lines:['[[low]] [[op1]] $y$ [[op2]] [[high]]'],
+    boxes:[{id:'low',correctTile:'0'},{id:'op1',correctTile:'le'},{id:'op2',correctTile:'le'},{id:'high',correctTile:'400'}],
+  },
 };
 
 export default function MathToolsLab() {

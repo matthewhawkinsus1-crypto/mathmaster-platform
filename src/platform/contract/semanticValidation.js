@@ -421,6 +421,27 @@ const WRAPPED_MATH = /^(?:\$\$[^$]+\$\$|\$[^$\n]+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+
 const isTypesetChoiceOption = (option) => typeof option === 'string'
   && ((WRAPPED_MATH.test(option.trim()) && resolveLabelFormat(option) !== null) || choiceShowsMixedMath(option));
 
+// The strings Answer Formats draws as MathText: what its students read.
+const responseFormatsDisplayStrings = (question) => {
+  const out = new Set();
+  const addText = (value) => { if (typeof value === 'string') out.add(value); };
+  const addList = (value) => (Array.isArray(value) ? value : []).forEach((entry) => {
+    if (isObject(entry)) { addText(entry.label); addText(entry.text); } else addText(entry);
+  });
+  ['options', 'tiles', 'columns', 'rows', 'boxes', 'correctChoices'].forEach((key) => addList(question[key]));
+  ['sentences', 'sentence', 'lines', 'template'].forEach((key) => (Array.isArray(question[key]) ? addList(question[key]) : addText(question[key])));
+  addText(question.rowHeader);
+  (Array.isArray(question.dropdowns) ? question.dropdowns : []).forEach((dropdown) => {
+    if (!isObject(dropdown)) return;
+    addText(dropdown.label);
+    addList(dropdown.options);
+    addText(dropdown.correctOption);
+  });
+  (Array.isArray(question.rows) ? question.rows : []).forEach((row) => isObject(row) && addText(row.correctColumn));
+  (Array.isArray(question.boxes) ? question.boxes : []).forEach((box) => isObject(box) && addText(box.correctTile));
+  return out;
+};
+
 const checkPlainTextMath = (question, label, errors, warnings) => {
   const strings = collectStrings(isObject(question)
     ? Object.fromEntries(Object.entries(question).filter(([key]) => !NON_UI_TEXT_FIELDS.has(key)))
@@ -450,8 +471,13 @@ const checkPlainTextMath = (question, label, errors, warnings) => {
   const mathOptions = new Set(String(question?.type) === 'multiAnswer' && Array.isArray(question.answerFields)
     ? question.answerFields.flatMap((field) => (Array.isArray(field?.options) ? field.options : [])).filter(isTypesetChoiceOption)
     : []);
+  // Answer Formats (responseFormats) draws every option, sentence, tile, box
+  // label, row and column heading through MathText, which sets each $...$ span
+  // exactly as QuestionPrompt does (src/tools/responseFormats/ResponseFormats.jsx).
+  const toolMathText = String(question?.type) === 'responseFormats' ? responseFormatsDisplayStrings(question) : new Set();
   const stringsToCheck = strings.map((text) => {
     if (text === prompt) return promptRemainder;
+    if (toolMathText.has(text)) return text.replace(SUPPORTED_PROMPT_MATH, '');
     return mathLabels.has(text) || mathOptions.has(text) ? text.replace(SUPPORTED_PROMPT_MATH, '') : text;
   });
   const latex = stringsToCheck.find((text) => LATEX_COMMAND.test(text) || LATEX_DELIMITER.test(text));
