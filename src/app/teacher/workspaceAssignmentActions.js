@@ -31,6 +31,7 @@ import { normalizeFolderPath } from '../../assignmentFolders';
 import { buildDestinationGroups, destinationAssignmentKey, findAssignmentKeyConflict, isLibraryAssignment, resolveAssignmentDates, resolveCreationMode } from '../../assignmentDestinations';
 import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../platform/contract/assignmentSchemaV5.js';
 import { canonicalV5PersistencePatch, getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, storedAssignmentToV5, testCycleContractFields, lessonSupportsFields } from '../../platform/contract/storedAssignmentV5.js';
+import { presentationPersistenceField } from '../../platform/staar/staarPresentation.js';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
 import { normalizeLessonPublishingIntentV5 } from '../../platform/authoring/lessonPublishingIntent.js';
 import { createQuestionId, normalizeAssignmentQuestions } from '../student/assignmentRuntimeHelpers.js';
@@ -445,6 +446,9 @@ export function createAssignmentActions(scope) {
         // question names its example by id, and the student's assignment needs
         // the entry of that name.
         ...lessonSupportsFields(reviewedV5),
+        // STAAR mode on the whole assignment, only when the file asks for it
+        // (a section's own travels with its section).
+        ...presentationPersistenceField(reviewedV5),
         ...(assignmentPreflight?.sourceContentLineage ? {
           contentLineage: assignmentPreflight?.sourceContentLineage,
         } : {}),

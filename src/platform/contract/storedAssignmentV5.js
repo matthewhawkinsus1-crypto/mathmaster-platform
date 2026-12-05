@@ -5,6 +5,7 @@ import {
 } from './assignmentSchemaV5.js';
 import { repairKnownFirestoreNestedArrays } from '../persistence/firestoreAssignmentSafety.js';
 import { repairAssignmentForCurrentRuntime } from '../assignments/assignmentRuntimeRepair.js';
+import { presentationPersistenceField } from '../staar/staarPresentation.js';
 
 const clean = (value) => String(value ?? '').trim();
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
@@ -294,6 +295,8 @@ export const storedAssignmentToV5 = (assignment = {}, {
     preflight: assignment.preflight,
     ...testCycleContractFields(assignment),
     ...lessonSupportsFields(assignment),
+    // STAAR mode on the whole assignment; a section's travels with its section.
+    ...presentationPersistenceField(assignment),
     ...(runtimeCompatibility ? { runtimeCompatibility } : {}),
   });
 };
@@ -326,6 +329,8 @@ export const canonicalV5PersistencePatch = (assignmentV5 = {}) => {
     provenance: safeAssignmentV5.provenance || null,
     preflight: safeAssignmentV5.preflight || { required: true },
     ...lessonSupportsFields(safeAssignmentV5),
+    // Only when set: an assignment without STAAR mode is stored as before.
+    ...presentationPersistenceField(safeAssignmentV5),
     ...(runtimeCompatibility ? { runtimeCompatibility } : {}),
   };
 };
