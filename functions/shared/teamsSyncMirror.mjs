@@ -58,6 +58,8 @@ export const buildTeamsMirror = ({ plans = [], units = [], gradebooks = new Map(
         columnName: column ? text(column.name) : '',
         own: plan.columnSource === 'matched',
         count: column ? Number(column.weight) : null,
+        // TEAMS's Extra Credit Only on that assignment: true, false, or null when not read.
+        extraCredit: column && typeof column.extraCredit === 'boolean' ? column.extraCredit : null,
         ...(plan.removal ? { removal: plan.removal.state } : {}),
         ops: countOps(plan.ops),
         exceptions: (plan.exceptions || []).map((item) => ({ code: item.code, sis: text(item.sisStudentId) })),

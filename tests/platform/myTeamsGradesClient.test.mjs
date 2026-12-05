@@ -80,7 +80,9 @@ test('what the server sent is what a screen is handed: every number, status and 
     // Field for field what was sent: nothing reordered, rounded or filled in.
     assert.deepEqual(item, was.items[index], item.key);
   });
-  assert.deepEqual([...new Set(got.items.map((item) => item.status))].sort(), Object.values(TEAMS_ITEM_STATUS).sort(), 'the fixture meets every status');
+  // (Extra credit hides the projection this class shows, decision 15: its
+  // status is met in its own class, teamsExtraCreditCard.test.mjs.)
+  assert.deepEqual([...new Set(got.items.map((item) => item.status))].sort(), Object.values(TEAMS_ITEM_STATUS).filter((status) => status !== TEAMS_ITEM_STATUS.EXTRA_CREDIT).sort(), 'the fixture meets every status');
 });
 
 test('nothing to show is null, not an empty gradebook', () => {

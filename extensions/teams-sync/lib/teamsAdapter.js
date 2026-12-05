@@ -110,6 +110,15 @@ export const createTeamsAdapter = ({ run, wait = (ms) => new Promise((resolve) =
       await until('returnToGradebook');
     },
 
+    /** Extra Credit Only ('Y' or 'N') on the Assignments grid. */
+    async setExtraCredit(sectionRef, columnId, value) {
+      const row = rowOf(sectionRef, columnId);
+      await goToGradebook(sectionRef);
+      await until('openAssignments');
+      await until('setExtraCredit', { ...row, value });
+      await until('returnToGradebook');
+    },
+
     /** Assign Date and Due Date on the Assignments grid, in TEAMS's own fields. */
     async setDates(sectionRef, columnId, fields) {
       const row = rowOf(sectionRef, columnId);

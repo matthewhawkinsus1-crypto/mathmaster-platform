@@ -496,3 +496,37 @@ on one the teacher made by hand.
   take it back; lowering the cap does not lower grades already raised; when
   the record is full a new raise is not given and the publish reports it.
 - **Not built (phase 3):** several options, "any N" and "all".
+
+## Phase 1c as built (2026-12-05): the extra credit route
+
+Built before the live check, on the owner's decisions 14-16. Nothing about
+how TEAMS counts extra credit is assumed: the student's card shows no
+estimate in a class with extra credit (decision 15).
+
+- **The route:** `routes["<targetKey>"] = { post: "extra", at, by }`, chosen
+  in Grade Export beside Counted, #Count 0 and Not sent
+  (`setTeamsSyncRoute`, no new callable, no rules change).
+- **Sync** (`teamsSyncServer.mjs applyTeamsRoutes`, `teamsSyncEngine.mjs`):
+  makes the assignment with "Extra Credit Only" Y, #Count 0 while open and 1
+  on closure. On an assignment it made earlier it sets Y (op
+  `setExtraCredit`), and N again when the route changes back, but only where
+  its ledger says the Y was its own (`extraCreditSet`). New grades wait until
+  TEAMS shows Y; three tries, then `EXTRA_CREDIT_NOT_PERSISTING`. Every grade
+  already in TEAMS stays (decision 16). A teacher's own matched assignment is
+  never changed. A 0 is never sent for extra credit (the student is listed
+  as excused, "Extra credit: no 0 is sent"); an integrity decision's 0 still
+  is. A read without the setting (an extension older than 0.7.0) makes and
+  sends nothing for extra credit (`EXTRA_CREDIT_NOT_READ`).
+- **Reading it:** the extension (TEAMS Sync 0.7.0, MathMaster 1.2.0) reads
+  Extra Credit Only on every Assignments row; the read-back, `teamsColumns`,
+  the mirror and the whole-gradebook copy keep it (`extraCredit`).
+- **The student's card:** an assignment TEAMS marks Extra Credit Only, or a
+  lesson routed Extra credit, says "Extra credit"; it is never missing,
+  offers no make-up, and is never in "what is lowering your grade". A class
+  with any extra credit gets no projected average, what-if or "what you can
+  still reach", and says why (`EXTRA_CREDIT_NO_ESTIMATE`).
+- **Not verified on the live TEAMS:** where Extra Credit Only sits on the
+  Assignments page and its column id, that it is a Y/N list like High/Low
+  Drop, that choosing it leaves #Count alone, how TEAMS counts it, whether it
+  needs #Count above 0, and what a parent sees.
+

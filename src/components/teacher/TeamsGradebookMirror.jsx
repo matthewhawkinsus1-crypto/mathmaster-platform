@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { buildTeamsMirrorView, mirrorCellText, routeSavedText, selectionToSave, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import { buildTeamsMirrorView, mirrorCellText, routeSavedText, selectionToSave, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
   buildTeamsCopyView, buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
@@ -63,10 +63,10 @@ export const TeamsGradebookCopy = memo(function TeamsGradebookCopy({ section, cl
               <th scope="col">Student</th>
               <th scope="col" className="tw-teams-grid__strong" title="TEAMS's own average for this marking period">TEAMS average</th>
               {section.columns.map((column) => (
-                <th key={column.id} scope="col" title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
+                <th key={column.id} scope="col" title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.extraCredit && 'Extra Credit Only: Y', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
                   {column.name}
                   <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 400 }}>
-                    {[column.category, column.due].filter(Boolean).join(' · ')}{column.count === 0 ? ' · not counted' : ''}
+                    {[column.category, column.due].filter(Boolean).join(' · ')}{column.count === 0 ? ' · not counted' : ''}{column.extraCredit ? ' · extra credit' : ''}
                   </span>
                   {SOURCE_WORDS[column.source] && (
                     <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-accent-text)', fontWeight: 400 }}>{SOURCE_WORDS[column.source]}</span>
@@ -230,6 +230,8 @@ export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing
       <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
       {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
       {route === 'zero' && lesson.own && <span className="tw-pill" data-tone="neutral">Your own TEAMS assignment: its #Count and name stay as you set them</span>}
+      {route === 'extra' && lesson.own && <span className="tw-pill" data-tone="neutral" data-teams-extra-own>Your own TEAMS assignment: its Extra Credit Only stays as you set it{lesson.extraCreditInTeams ? ` (${lesson.extraCreditInTeams})` : ''}</span>}
+      {route === 'extra' && !lesson.own && lesson.extraCreditInTeams === 'Y' && <span className="tw-pill" data-tone="success" data-teams-extra-set>Extra Credit Only: Y in TEAMS</span>}
       {lesson.current && !lesson.removal && (
         <select className="tw-input" style={{ flex: '0 1 220px', minWidth: 0, maxWidth: '100%' }} aria-label={`How ${lesson.name} goes to TEAMS`} value={route} disabled={saving} onChange={(event) => actions.setRoute(lesson.targetKey, event.target.value)}>
           {TEAMS_ROUTE_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
@@ -530,8 +532,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
           </div>
         )}
         <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-note>
-          Each lesson below is Counted, #Count 0 or Not sent. A #Count 0 lesson is a make-up: a new TEAMS assignment for it is named "MU: ..." and never counts in the average, and parents can see it in TEAMS. A lesson that is Not sent stays in MathMaster only. To send every lesson except a few, choose Every lesson and set those few to Not sent.
+          Each lesson below is Counted, #Count 0, Extra credit or Not sent. A #Count 0 lesson is a make-up: a new TEAMS assignment for it is named "MU: ..." and never counts in the average, and parents can see it in TEAMS. A lesson that is Not sent stays in MathMaster only. To send every lesson except a few, choose Every lesson and set those few to Not sent.
         </p>
+        <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-extra-note>{TEAMS_EXTRA_CREDIT_EXPLAINED}</p>
         {mode === 'chosen' && checkedCount === 0 && <div className="tw-small" role="status">Nothing is checked, so a sync changes nothing for this class.</div>}
         <div className="tw-row" style={{ gap: 6 }}>
           <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={saving || !unsaved} onClick={() => save()}>{saving ? 'Saving…' : 'Save what to sync'}</button>
