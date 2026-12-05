@@ -27,6 +27,9 @@ const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
 const TeamsClassOutlook = lazy(() => import('./TeamsClassOutlook.jsx'));
 // The audit grid (phase 2b): its own chunk too, read only when opened.
 const TeamsAuditGrid = lazy(() => import('./TeamsAuditGrid.jsx'));
+// The routing screen (phase 2b): route, match and make-up in one place. It is
+// in the gradebook's chunk (see TeamsGradebookMirror.jsx), loaded only when opened.
+const TeamsRoutingScreen = lazy(() => import('./TeamsGradebookMirror.jsx').then((module) => ({ default: module.TeamsRoutingScreen })));
 
 // The browser draws what was just set ("Sending…") before the work that follows.
 const afterPaint = () => new Promise((resolve) => {
@@ -85,9 +88,10 @@ function TeamsSyncClassCard({
   // what the teacher opened, set at the click; the list itself is drawn right
   // after, a little at a time (a transition), so opening 200 dropdowns does
   // not hold the click, and says "Loading…" until it is there.
-  const [asked, setAsked] = useState({ outlook: false, audit: false, mirror: false, matches: false, removals: false });
+  const [asked, setAsked] = useState({ outlook: false, audit: false, routing: false, mirror: false, matches: false, removals: false });
   const [outlookOpen, setOutlookOpen] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [routingOpen, setRoutingOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [matchOpen, setMatchOpen] = useState(false);
   const [removalOpen, setRemovalOpen] = useState(false);
@@ -337,6 +341,19 @@ function TeamsSyncClassCard({
           {auditOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}>
               <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} />
+            </Suspense>
+          )}
+        </details>
+      )}
+      {linked && (
+        <details data-teams-sync-routing onToggle={toggled('routing', setRoutingOpen)}>
+          <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+            Routing: every lesson and TEAMS assignment, its route, its TEAMS match and its make-up
+          </summary>
+          {asked.routing && !routingOpen && <div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}
+          {routingOpen && (
+            <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}>
+              <TeamsRoutingScreen classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} state={state} onSaved={load} />
             </Suspense>
           )}
         </details>

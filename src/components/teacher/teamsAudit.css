@@ -8,7 +8,8 @@
   border: 1px solid var(--mm-tint-border); border-radius: 8px; background: var(--mm-surface);
   overscroll-behavior: contain;
 }
-.tw-audit__table { border-collapse: separate; border-spacing: 0; font-size: calc(13 * var(--mm-px)); }
+.tw-audit__table { border-collapse: separate; border-spacing: 0; font-size: calc(13 * var(--mm-px)); line-height: 1.3; }
+[data-teams-audit], [data-teams-routing] { text-align: left; }
 .tw-audit__table :is(th, td) {
   padding: 0; border-bottom: 1px solid var(--mm-tint-border); border-right: 1px solid var(--mm-tint-border);
   text-align: center; vertical-align: top; background: var(--mm-surface);
@@ -33,7 +34,7 @@
 .tw-audit__cell[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--mm-primary); }
 .tw-audit__cell[data-differs] { background: var(--mm-warning-bg); }
 .tw-audit__value { display: block; font-weight: 600; }
-.tw-audit__why { display: block; max-width: 124px; margin: 0 auto; font-size: calc(11 * var(--mm-px)); line-height: 1.25; color: var(--mm-warning-text); white-space: normal; }
+.tw-audit__why { display: block; max-width: 132px; margin: 0 auto; font-size: calc(11 * var(--mm-px)); line-height: 1.25; color: var(--mm-warning-text); white-space: normal; }
 .tw-audit__why::before { content: '≠ '; font-weight: 700; }
 .tw-audit__note { display: block; font-size: calc(11 * var(--mm-px)); color: var(--mm-text-muted); white-space: normal; }
 .tw-audit__explain {
