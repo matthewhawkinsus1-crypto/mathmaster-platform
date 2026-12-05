@@ -23,6 +23,7 @@ import {
   typedFractionValueStep,
 } from './platform/math/typedFractionEntry.js';
 import { climbToDepth, typedRootCommandStep, typedRootKeyStep } from './platform/math/typedRootEntry.js';
+import { insertIntoPower, rejoinDigitExponent, typedExponentCommandStep, typedExponentKeyStep } from './platform/math/typedExponentEntry.js';
 import { mathFieldAccessibleDescription, useMathFieldDescription } from './platform/math/mathFieldDescription.js';
 
 // π, e and logₐ are `constant` keys: inside a question they show only where
@@ -309,6 +310,7 @@ export default function MathInput({
   // A root the student opened by typing `sqrt` or `cbrt`, and its bracket
   // (typedRootEntry.js, F-RADICAL-TYPING).
   const typedRootRef = useRef(null);
+  const typedExponentRef = useRef(null);
   const emit = useCallback((next) => {
     echoGuardRef.current.emitted(next);
     reportedRef.current = next;
@@ -539,6 +541,28 @@ export default function MathInput({
     };
 
     const preventUnusedModes = (event) => {
+      // A typed exponent is the whole run of digits, or everything up to the
+      // `)` of a bracket typed right after `^`: x^10 and x^(10) are x¹⁰, not
+      // x¹0 (typedExponentEntry.js). Read before any other rule moves the caret.
+      const exponentStep = typedExponentKeyStep(typedExponentRef.current, event, {
+        before: mathField.getValue?.(0, mathField.position, 'latex'),
+        value: mathField.value,
+        depth: caretDepth(),
+      });
+      typedExponentRef.current = exponentStep.state;
+      if (exponentStep.swallow || exponentStep.rejoin || exponentStep.insertInPower) {
+        event.preventDefault();
+        event.stopPropagation();
+        typedFractionRef.current = null;
+        mixedNumberRef.current = null;
+        typedRootRef.current = null;
+        if (exponentStep.rejoin) rejoinDigitExponent(mathField, event.key);
+        else if (exponentStep.insertInPower) insertIntoPower(mathField, event.key);
+        if (exponentStep.climbTo !== null) climbToDepth(mathField, exponentStep.climbTo);
+        emit(mathField.value);
+        stabilizeMobileViewport();
+        return;
+      }
       // "3 1/2" is 3½: the digits after a space that followed a whole number
       // become the numerator, not part of the whole number (GR33).
       if (event.key !== ' ' && event.code !== 'Space') {
@@ -627,6 +651,7 @@ export default function MathInput({
     // A click or tap can put the caret anywhere: stop watching the fraction.
     const forgetTypedFraction = () => {
       typedFractionRef.current = null;
+      typedExponentRef.current = null;
       mixedNumberRef.current = null;
       typedRootRef.current = null;
     };
@@ -658,6 +683,7 @@ export default function MathInput({
       mathField.value = value || '';
       // Written from outside: whatever the student was typing into is gone.
       typedFractionRef.current = null;
+      typedExponentRef.current = null;
       mixedNumberRef.current = null;
       typedRootRef.current = null;
       // And so is the field's own undo history. MathLive keeps one per field,
@@ -738,6 +764,7 @@ export default function MathInput({
     const mathField = mfRef.current;
     if (!mathField) return;
     mathField.focus({ preventScroll: true });
+    typedExponentRef.current = typedExponentCommandStep().state;
     if (action) {
       typedFractionRef.current = null;
       mixedNumberRef.current = null;
