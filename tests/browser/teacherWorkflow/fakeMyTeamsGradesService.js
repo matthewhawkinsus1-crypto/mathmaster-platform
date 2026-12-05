@@ -14,6 +14,14 @@
  *                         projected average, no what-if, missing work listed
  *   &teamsGrades=none     nothing to show, with the server's sentence for why
  *   &teamsGrades=error    the call fails
+ *   &teamsGrades=steps    a student with next steps, answered by the server's
+ *                         own rules (tests/platform/fixtures/myTeamsSteps.mjs):
+ *                         one make-up that raises two grades, a Practice that
+ *                         opens a Recovery, and every what-if worked out for real
+ *   &teamsGrades=stepsLater  the same student a day on: 1. Practice done at
+ *                         100 and in TEAMS, TEAMS read again, average 64
+ *   &teamsGrades=progress `steps` for the first answer of a page, `stepsLater`
+ *                         for every answer after it ("Check again")
  *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
  *   (absent)              no answer at all: the screens draw nothing
  *
@@ -32,6 +40,8 @@ import {
   buildRequestedTeamsItem,
 } from '../../platform/fixtures/myTeamsGrades.mjs';
 
+import { buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
+
 import { harnessStore } from './fakeFirestore.js';
 import { TEAMS_SLOPE_LESSON_ID, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
 
@@ -48,6 +58,24 @@ const school = () => {
     className: harnessStore.get(`classes/${classId}`)?.name || 'Algebra II — Period 3',
     work: { slopeLesson: TEAMS_SLOPE_LESSON_ID, unit3Test: TEAMS_UNIT3_LESSON_ID, equationsLesson: 'a-lastweek', zerosLesson: 'a-today', unit4Test: 'a-today', notebookMakeup: 'a-yesterday' },
   };
+};
+// The steps fixture's lessons, as lessons of the harness's school to open.
+const stepsSchool = () => {
+  const { now, classId, className } = school();
+  return { now, classId, className, work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' } };
+};
+// TEAMS is read about once a day, so a read has one time however often the
+// page asks: yesterday afternoon, and (a day on) this morning.
+const STEPS_MODES = new Set(['steps', 'stepsLater', 'progress']);
+const HOUR = 60 * 60 * 1000;
+let stepsAnswers = 0;
+const stepsRead = ({ counts = false } = {}) => {
+  const asked = mode();
+  if (counts) stepsAnswers += 1;
+  const later = asked === 'stepsLater' || (asked === 'progress' && stepsAnswers > 1);
+  const school = stepsSchool();
+  const midnight = Math.floor(school.now / (24 * HOUR)) * 24 * HOUR;
+  return { ...school, later, readAt: later ? Math.min(school.now - HOUR, midnight + 16 * HOUR) : midnight - 3 * HOUR };
 };
 const record = (call) => {
   if (typeof window === 'undefined') return;
@@ -66,6 +94,7 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'empty') return answer(buildEmptyTeamsClassFixture(school()));
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
+  if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
   return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
 };
 
@@ -103,8 +132,9 @@ export const requestMyTeamsSend = ({ classId, key }) => {
   return answer({ item: next });
 };
 
-export const loadMyTeamsWhatIf = ({ classId, scores }) => {
-  record({ kind: 'whatIf', classId, scores });
+export const loadMyTeamsWhatIf = ({ classId, scores, moves, sandbox }) => {
+  record({ kind: 'whatIf', classId, scores, ...(moves ? { moves } : null), ...(sandbox ? { sandbox } : null) });
   if (!mode()) return answer(null);
+  if (STEPS_MODES.has(mode())) return answer(buildMyTeamsStepsWhatIfFixture({ ...stepsRead(), whatIf: { scores, moves, sandbox } }));
   return answer(buildMyTeamsWhatIfFixture({ ...school(), reopenWindow: reopenWindow(), average: Object.keys(scores || {}).length > 1 ? 74 : 70 }));
 };

@@ -4336,24 +4336,31 @@ exports.teamsSyncStep = onCall(async (request) => {
 const myTeamsGradesLib = require("./lib/myTeamsGrades");
 const myTeamsGradesCache = myTeamsGradesLib.createMyTeamsGradesCache();
 let myTeamsGradesModules = null;
-const myTeamsGradesContext = async (request) => {
-  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to see your TEAMS grades.");
-  const token = request.auth.token || {};
-  if (token.role !== "student" || !token.studentId) throw new HttpsError("permission-denied", "TEAMS grades are shown to signed-in students.");
-  const studentId = String(token.studentId);
+// The pure modules behind a student's card, loaded once per instance. The
+// teacher's views (below) use the same ones, and the class outlook's own.
+const myTeamsGradesModulesLoaded = async () => {
   if (!myTeamsGradesModules) {
-    const [model, districtIds, server, recoveryPolicy, testCyclePolicy] = await Promise.all([
+    const [model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity] = await Promise.all([
       import("./shared/myTeamsGrades.mjs"),
       import("./shared/studentDistrictId.mjs"),
       teamsSyncServer(),
       import("./shared/recoveryPolicy.mjs"),
       import("./shared/testCyclePolicy.mjs"),
+      import("./shared/classTeamsOutlook.mjs"),
+      import("./shared/studentIdentity.mjs"),
     ]);
-    myTeamsGradesModules = { model, districtIds, server, recoveryPolicy, testCyclePolicy };
+    myTeamsGradesModules = { model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity };
   }
+  return myTeamsGradesModules;
+};
+const myTeamsGradesContext = async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to see your TEAMS grades.");
+  const token = request.auth.token || {};
+  if (token.role !== "student" || !token.studentId) throw new HttpsError("permission-denied", "TEAMS grades are shown to signed-in students.");
+  const studentId = String(token.studentId);
   return {
     db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
-    cache: myTeamsGradesCache, modules: myTeamsGradesModules, copyDoc: teamsGradebookCopyDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
   };
 };
 
@@ -4370,6 +4377,48 @@ exports.requestMyTeamsSend = onCall(async (request) => {
   if (result.refused) throw new HttpsError("failed-precondition", result.refused);
   if (result.added) logger.info("TEAMS send requested by a student", { classId: String(context.data.classId || "") });
   return { item: result.item };
+});
+
+/*
+ * THE TEACHER'S VIEW OF STUDENTS' TEAMS GRADES (plan 2026-12-04, phase 6;
+ * make-up plan 2a, "View as student"). Both are for the teacher of record of
+ * the class named, checked exactly as the other TEAMS callables check it; a
+ * student, or a teacher of another class, is refused before anything about
+ * the class is read. Both only read. What is read, and how many reads, is in
+ * functions/lib/classTeamsOutlook.js.
+ */
+const classTeamsOutlookLib = require("./lib/classTeamsOutlook");
+
+/**
+ * One small row per student on the class's TEAMS lists, each read off the
+ * answer that student's own card gets: who can still reach 70, in how many steps.
+ */
+exports.getClassTeamsOutlook = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  return classTeamsOutlookLib.getClassTeamsOutlook({
+    db, classId: authority.classId, teacherOfRecord: authority.classData.teacherOfRecord, now: Date.now(),
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
+  });
+});
+
+/**
+ * "View as student": what getMyTeamsGrades answers one student of the class,
+ * and with `whatIf` what typed scores would give. It changes nothing, and
+ * there is no "lock it in" here: only the student can ask for that.
+ */
+exports.getStudentTeamsGrades = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const answer = await classTeamsOutlookLib.getStudentTeamsGrades({
+    db, classId: authority.classId, studentId: request.data?.studentId, data: { whatIf: request.data?.whatIf }, now: Date.now(),
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
+  });
+  // Not in this class: the same answer whether or not the student exists.
+  if (answer.notInClass) throw new HttpsError("permission-denied", "That student is not in this class.");
+  return answer;
 });
 
 /*

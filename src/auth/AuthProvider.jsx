@@ -19,6 +19,7 @@ import {
 } from './authService';
 import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
+import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
 // From the shared resolver itself, which src/platform/studentName.js
 // re-exports to every screen: the same function, without the name formatting,
 // sorting and search the sign-in screen does not use.
@@ -74,8 +75,10 @@ export function AuthProvider({ children }) {
       resolvingRef.current = null;
       sessionUidRef.current = null;
       // However the session ended (here, in another tab, or by expiry), no
-      // account's tab drafts outlive it (accountTabStorage.js).
+      // account's tab drafts outlive it (accountTabStorage.js), nor what a
+      // student's TEAMS card remembered on this device.
       clearAccountTabStorage();
+      clearTeamsProgressRecords();
       setState({ status: 'signedOut', session: null, linkRequest: null });
       return;
     }
@@ -89,6 +92,7 @@ export function AuthProvider({ children }) {
       sessionUidRef.current = null;
       resolvingRef.current = null;
       clearAccountTabStorage();
+      clearTeamsProgressRecords();
       setState({ status: 'loading', session: null, linkRequest: null });
     }
 

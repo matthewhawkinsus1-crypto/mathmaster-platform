@@ -25,6 +25,7 @@ import {
 } from '../../src/platform/gradeTransfer/teamsSync.js';
 import { buildTransferUnit, teamsCsv } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
+import * as server from '../../functions/shared/teamsSyncServer.mjs';
 
 const REF = 'DESOTO-HS-ALG2-P2';
 const MP2 = 'MP2';
@@ -659,4 +660,27 @@ test('buildTeamsSyncTargets: one target per lesson section, final after the dead
   assert.deepEqual(open.find((item) => item.name.endsWith('Classwork')).rows.map((row) => [row.sisStudentId, row.grade]), [[ADA, 100], [BEN, 0]], 'open lessons carry current scores to post at #Count 0');
   assert.deepEqual(build('2026-11-20T12:00:00Z').filter((item) => item.dueDate >= '2026-11-19'), []);
   assert.equal(buildTeamsSyncTargets({ classId: 'c1', classes: [klass], assignments: [lesson], students: roster, teacherEmail: 'teacher@school.org', now: Date.parse('2026-11-20T12:00:00Z'), dueOnOrAfter: '2026-11-19' }).length, 0);
+});
+
+// Owner 2026-12-04: a late window past the due date is carried as the last day
+// work counts (`closesOn`), for the student's card. Only when it is later.
+test('a target carries the end of its late window, only when it is after the due date, and the server keeps it', () => {
+  const klass = { classId: 'c1', name: 'Algebra I', period: '5', teacherOfRecord: 'teacher@school.org' };
+  const lessonWith = (dates) => ({
+    id: 'a1', schemaVersion: 5, title: 'Nth Roots', assignedClassIds: ['c1'], assignedAt: '2026-11-16T14:00:00Z', ...dates,
+    sections: ['warmup', 'classwork', 'practice', 'dol'].map((role) => ({ id: role, role, questions: [{ questionId: `${role}-1`, activityRole: role }] })),
+  });
+  const roster = [{ id: 'u1', sisStudentId: ADA, classId: 'c1', gradesByAssignment: {} }];
+  const build = (dates) => buildTeamsSyncTargets({ classId: 'c1', classes: [klass], assignments: [lessonWith(dates)], students: roster, teacherEmail: 'teacher@school.org', now: Date.parse('2026-11-17T12:00:00Z') });
+  const late = build({ dueAt: '2026-11-18T17:00:00Z', lateDueAt: '2026-11-21T17:00:00Z' });
+  assert.ok(late.every((item) => item.dueDate === '2026-11-18' && item.closesOn === '2026-11-21'));
+  assert.ok(build({ dueAt: '2026-11-18T17:00:00Z' }).every((item) => !('closesOn' in item)), 'no late window: no field');
+  // The server keeps it when it is later than the due date, and refuses a non-date.
+  const keep = (closesOn) => server.normalizeTeamsTargets({
+    targets: [{ key: 'c1__a1', name: 'Nth Roots', category: 'Daily', dueDate: '2026-11-18', closesOn, rows: [] }], classId: 'c1', roster: new Map(),
+  }).targets[0].closesOn;
+  assert.equal(keep('2026-11-21'), '2026-11-21');
+  assert.equal(keep('2026-11-18'), undefined, 'the same day says nothing');
+  assert.equal(keep('2026-11-10'), undefined, 'an earlier day is not kept');
+  assert.throws(() => keep('soon'), /date/);
 });
