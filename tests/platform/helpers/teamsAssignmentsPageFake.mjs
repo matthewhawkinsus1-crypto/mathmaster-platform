@@ -29,7 +29,9 @@
 // guess in TEAMS's naming); that a new row shows N; that it saves with the
 // row when the row is left, like every other cell; and that choosing it
 // leaves #Count alone. `extraCreditColumn: false` is a grid without it;
-// `labels: false` a grid whose headers cannot be read.
+// `labels: false` a grid whose headers cannot be read. `secondExtraCreditId`
+// adds a second column that also looks like it (an id naming extra credit,
+// headed "Extra Credit Only" too), so the extension finds two candidates.
 
 const BASE_COLUMNS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaScaleValue', 'lcstgbcaMaxValue', 'lcstgbcaCnsdrHghLowDrpFlg', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
 const LABELS = {
@@ -43,13 +45,14 @@ const shown = { getClientRects: () => [1], getBoundingClientRect: () => ({ left:
 
 export const installTeamsAssignmentsFake = ({
   assignments = [], rowsArriveAfterMs = 0, firstRows = 0, restAfterMs = 0, editReplyMs = 0,
-  extraCreditColumn = true, extraCreditId = TEAMS_FAKE_EXTRA_CREDIT_ID, labels = true,
+  extraCreditColumn = true, extraCreditId = TEAMS_FAKE_EXTRA_CREDIT_ID, labels = true, secondExtraCreditId = '',
 } = {}) => {
+  const extraIds = [extraCreditId, ...(secondExtraCreditId ? [secondExtraCreditId] : [])];
   const GRID_COLUMNS = extraCreditColumn
-    ? [...BASE_COLUMNS.slice(0, BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1), extraCreditId, ...BASE_COLUMNS.slice(BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1)]
+    ? [...BASE_COLUMNS.slice(0, BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1), ...extraIds, ...BASE_COLUMNS.slice(BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1)]
     : BASE_COLUMNS;
-  const COMBOS = { rfdDistGbacNm: ['Daily', 'Test'], lcstgbcaCnsdrHghLowDrpFlg: ['Y', 'N'], ...(extraCreditColumn ? { [extraCreditId]: ['Y', 'N'] } : {}) };
-  const labelOf = (id) => (id === extraCreditId ? 'Extra Credit Only' : LABELS[id] || '');
+  const COMBOS = { rfdDistGbacNm: ['Daily', 'Test'], lcstgbcaCnsdrHghLowDrpFlg: ['Y', 'N'], ...(extraCreditColumn ? Object.fromEntries(extraIds.map((id) => [id, ['Y', 'N']])) : {}) };
+  const labelOf = (id) => (extraIds.includes(id) ? 'Extra Credit Only' : LABELS[id] || '');
   const real = { setTimeout: globalThis.setTimeout, now: Date.now, document: globalThis.document, location: globalThis.location, window: globalThis.window, MouseEvent: globalThis.MouseEvent, KeyboardEvent: globalThis.KeyboardEvent };
   let clock = 1_800_000_000_000;
   globalThis.setTimeout = (fn, ms = 0) => real.setTimeout(() => { clock += ms; fn(); }, 0);

@@ -16,6 +16,7 @@ import {
   applyTeamsRouteRequest,
   applyTeamsRoutes,
   changedTeamsLedgerKeys,
+  normalizeTeamsCapabilities,
   normalizeTeamsReadback,
   normalizeTeamsRouteRequest,
   normalizeTeamsSections,
@@ -51,7 +52,8 @@ const extra = (key = BONUS) => ({ [key]: { post: 'extra', at: AT, by: 'teacher@e
 
 const makeServer = (classState = {}, lessons = [bonusLesson()]) => {
   const store = {
-    classState: { sections: normalizeTeamsSections([{ sectionRef: SECTION }]), matchesReviewedAt: '2026-12-01T00:00:00Z', capabilities: { provisional: 'assignment-weight-zero' }, ...classState },
+    // Extra credit writes are on here: they are what these tests check. Off is the default (EXTRA_CREDIT_OFF, below).
+    classState: { sections: normalizeTeamsSections([{ sectionRef: SECTION }]), matchesReviewedAt: '2026-12-01T00:00:00Z', capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: true }, ...classState },
     ledger: {},
     lessons,
   };
@@ -348,4 +350,23 @@ test('a Y the sync sent is its own even when the lesson is Counted again before 
   }
   assert.deepEqual(ops(later).filter((op) => op.type === 'setExtraCredit').map((op) => op.value), ['N']);
   assert.equal(only(made).extraCredit, false);
+});
+
+// EXTRA CREDIT WRITES ARE OFF BY DEFAULT (review of #728, 2026-12-05). The
+// extension's anchors for "Extra Credit Only" were guessed, not mapped on the
+// live TEAMS. Until the owner's live check turns `extraCreditWrites` on for a
+// class, a lesson routed Extra credit is held: nothing is made, set or sent
+// for it, and the teacher is told why. Every other lesson syncs as before.
+test('extra credit writes are off until the owner\'s live check: nothing is made, set or sent, and the teacher is told', async () => {
+  const counted = lesson('lesson5__classwork', 'Lesson 5 - Classwork', [80, 70, 60]);
+  const server = makeServer({ routes: extra(), capabilities: { provisional: 'assignment-weight-zero' } }, [bonusLesson(), counted]);
+  const book = gradebook();
+  const seen = await run(server, book);
+  assert.equal(ops(seen).some((op) => op.type === 'setExtraCredit' || (op.type === 'createColumn' && op.spec.teamsFields['Extra Credit Only'] === 'Y')), false, 'no extra credit write of any kind');
+  assert.deepEqual(book.columnsIn(SECTION).map((column) => column.name), ['Lesson 5 - Classwork'], 'only the ordinary lesson is made');
+  assert.ok(seen.at(-1).exceptions.some((item) => item.code === TEAMS_EXCEPTION.EXTRA_CREDIT_OFF), JSON.stringify(seen.at(-1).exceptions));
+  assert.equal(groupTeamsExceptions(seen.at(-1).exceptions).some((group) => group.title === 'Extra credit not set in TEAMS'), true, 'the teacher is told why, under its own heading');
+  // On, for this class, after the live check: the same class makes it with Y.
+  assert.deepEqual(normalizeTeamsCapabilities({ provisional: 'assignment-weight-zero', extraCreditWrites: true }).extraCreditWrites, true);
+  assert.deepEqual([normalizeTeamsCapabilities(null).extraCreditWrites, normalizeTeamsCapabilities({ provisional: 'assignment-weight-zero' }).extraCreditWrites], [false, false]);
 });

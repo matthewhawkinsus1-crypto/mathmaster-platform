@@ -90,6 +90,7 @@ export const TEAMS_EXCEPTION = Object.freeze({
   OVERWRITE_NOT_PERSISTING: 'OVERWRITE_NOT_PERSISTING',
   EXTRA_CREDIT_NOT_READ: 'EXTRA_CREDIT_NOT_READ',
   EXTRA_CREDIT_NOT_PERSISTING: 'EXTRA_CREDIT_NOT_PERSISTING',
+  EXTRA_CREDIT_OFF: 'EXTRA_CREDIT_OFF',
 });
 
 const EXCEPTION_MESSAGES = Object.freeze({
@@ -118,6 +119,7 @@ const EXCEPTION_MESSAGES = Object.freeze({
   RAISE_HELD_FOR_REVIEW: 'MathMaster has a higher grade than TEAMS, but you marked this student\'s work on this assignment for integrity review, so the TEAMS grade was kept. A review is not a finding. Close it in Student Support (Open integrity reviews), or confirm a consequence; the next sync after that sends the grade.',
   OVERWRITE_NOT_PERSISTING: 'TEAMS accepted MathMaster\'s grade several times, but the old grade still shows when read back.',
   EXTRA_CREDIT_NOT_READ: 'This lesson is extra credit, but TEAMS\'s Extra Credit Only setting was not read for its assignment. Update the MathMaster extension (TEAMS Sync 0.7.0, MathMaster 1.2.0 or later) and sync again. Nothing was sent for it.',
+  EXTRA_CREDIT_OFF: 'This lesson is extra credit, but sending extra credit to TEAMS is off until "Extra Credit Only" is checked on the live TEAMS Assignments page. Nothing was made or sent for it. Its grades stay in MathMaster.',
   EXTRA_CREDIT_NOT_PERSISTING: 'MathMaster set Extra Credit Only on this TEAMS assignment several times, but TEAMS still shows the old setting. Set it in TEAMS on the Assignments page.',
 });
 
@@ -250,6 +252,13 @@ export const teamsClearCsv = (sisStudentIds = []) => {
 export const DESOTO_TEAMS_CAPABILITIES = Object.freeze({
   provisional: 'assignment-weight-zero',
   canClearCells: false,
+  // EXTRA CREDIT WRITES ARE OFF (review of #728, 2026-12-05). Where TEAMS
+  // keeps "Extra Credit Only" on the Assignments page was guessed, not mapped
+  // on the live site, so the sync makes, sets and sends nothing for a lesson
+  // routed Extra credit (EXTRA_CREDIT_OFF) until the owner's live check.
+  // After it, `extraCreditWrites: true` in the class's stored capabilities
+  // (teamsSyncClasses/{classId}.capabilities) turns them on for that class.
+  extraCreditWrites: false,
 });
 
 // One formatter for each zone asked for (in practice one): making a new one
@@ -496,6 +505,13 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   if (period.locked) { exception(TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, { markingPeriod: period.id }); holdAll('Marking period closed'); return result; }
   // An extension that cannot read Extra Credit Only cannot set it either, and
   // cannot show it took: nothing is made or sent for extra credit through it.
+  // Extra credit writes are off until the owner's live check (see
+  // DESOTO_TEAMS_CAPABILITIES): nothing is made, set or sent for it.
+  if (extraRoute && capabilities.extraCreditWrites !== true) {
+    exception(TEAMS_EXCEPTION.EXTRA_CREDIT_OFF);
+    holdAll('Extra credit is off until the TEAMS check');
+    return result;
+  }
   if (extraRoute && gradebook.extraCreditRead !== true) {
     exception(TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_READ);
     holdAll('Extra Credit Only not read from TEAMS');
@@ -609,7 +625,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // New grades wait until TEAMS shows Y, so extra credit is never written
   // into an assignment TEAMS still counts as ordinary.
   let extraHold = '';
-  if (result.columnSource === 'created' && (extraRoute || entry.extraCreditSet === true)) {
+  if (capabilities.extraCreditWrites === true && result.columnSource === 'created' && (extraRoute || entry.extraCreditSet === true)) {
     const known = typeof column.extraCredit === 'boolean';
     const wanted = extraRoute;
     if (known && column.extraCredit !== wanted) {

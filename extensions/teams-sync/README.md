@@ -113,6 +113,14 @@ show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebo
   High/Low Drop; it stops, changing nothing, if it finds neither. How TEAMS
   counts an extra credit score in the average is not known, so students see
   no projected average in a class with extra credit until it is checked.
+  **These anchors were guessed, not mapped on the live TEAMS.** So an
+  ordinary read never stops on them: no candidate column, or two of them,
+  is "not found" and the sync simply goes on without extra credit; only the
+  extra-credit steps (making an assignment with Y, setting Y or N) refuse
+  two candidates. **Extra credit writes are off** until the owner's live
+  check: the server makes, sets and sends nothing for a lesson routed Extra
+  credit and says so (`EXTRA_CREDIT_OFF`). After the check, the class's
+  stored `capabilities.extraCreditWrites: true` turns them on.
 - MathMaster keeps grades in the mirror only for the lessons it sends and the
   students it sends them for. Your other TEAMS assignments stay names and dates
   there (but see the whole gradebook below).

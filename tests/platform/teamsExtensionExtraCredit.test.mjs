@@ -136,6 +136,50 @@ test('the server\'s setExtraCredit sets Y, then N, on that one row, through the 
   });
 });
 
+// THE ANCHORS WERE GUESSED (review of #728, 2026-12-05). Two columns that
+// both look like Extra Credit Only must not stop the sync: every ordinary
+// read of the Assignments page answers "not found" and goes on without extra
+// credit; only the extra-credit steps refuse. On a stand-in page with 0, 1
+// and 2 candidate columns.
+test('0, 1 or 2 candidate Extra Credit Only columns: ordinary reads never stop; only the extra-credit steps refuse two', async () => {
+  const cases = [
+    ['none', { extraCreditColumn: false }, undefined],
+    ['one', {}, true],
+    ['two', { secondExtraCreditId: 'lcstgbcaExtraCrPts' }, undefined],
+  ];
+  for (const [label, options, readFlag] of cases) {
+    await withFake({ assignments: [...EXISTING, { name: 'Lesson 5 - Classwork', dueDate: '11-20-2026' }], ...options }, async (world) => {
+      // The whole read the sync makes of a section, Assignments page included.
+      const teams = adapterFor();
+      const read = await teams.readSection(TEAMS_FAKE_SECTION);
+      assert.equal(read.extraCreditRead, readFlag, `${label}: extra credit read`);
+      assert.deepEqual(read.columns.map((column) => column.name), ['Unit 3 Quiz', 'Puzzle bonus', 'Lesson 5 - Classwork'], `${label}: every assignment read`);
+      if (readFlag !== true) assert.deepEqual(read.columns.map((column) => 'extraCredit' in column), [false, false, false], `${label}: nothing said of extra credit`);
+      // An ordinary assignment is still added, and #Count still set.
+      await run('openAssignments');
+      await until('addAssignment', { fields: fieldsOf('Lesson 6 - Practice'), knownRows: 3 });
+      await run('returnToGradebook');
+      assert.ok(byName(world, 'Lesson 6 - Practice'), `${label}: an ordinary assignment is added`);
+      const id = (await teams.readSection(TEAMS_FAKE_SECTION)).columns.find((column) => column.name === 'Lesson 5 - Classwork').id;
+      assert.deepEqual(await applyTeamsOp(teams, { opId: '5-0', type: 'setWeight', sectionRef: TEAMS_FAKE_SECTION, columnId: id, weight: 0, teamsField: '#Count' }), { opId: '5-0', ok: true }, `${label}: #Count set`);
+      // The extra-credit steps.
+      const setY = await applyTeamsOp(teams, { opId: '5-1', type: 'setExtraCredit', sectionRef: TEAMS_FAKE_SECTION, columnId: id, value: 'Y', teamsField: 'Extra Credit Only' });
+      if (label === 'one') assert.equal(setY.ok, true);
+      else {
+        assert.equal(setY.ok, false, `${label}: extra credit is refused`);
+        assert.match(JSON.stringify(setY), label === 'two' ? /more than one Extra Credit Only column, so extra credit was not set/ : /no Extra Credit Only column/);
+        assert.equal(world.typed.some(([, column]) => /Extr|Extra/.test(column)), false, `${label}: no extra-credit cell was touched`);
+      }
+      if (label === 'two') {
+        await run('openAssignments');
+        await assert.rejects(until('addAssignment', { fields: fieldsOf('Challenge', { 'Extra Credit Only': 'Y' }), knownRows: 4 }), /more than one Extra Credit Only column/);
+        await run('returnToGradebook');
+        assert.equal(byName(world, 'Challenge'), undefined, 'two: the extra credit assignment is not added');
+      }
+    });
+  }
+});
+
 test('both extensions carry it: the same files, and a new version each', () => {
   for (const file of ['teamsPage.js', 'readback.js', 'teamsAdapter.js', 'runner.js']) {
     assert.equal(fs.readFileSync(`extensions/mathmaster/lib/teams/${file}`, 'utf8'), fs.readFileSync(`extensions/teams-sync/lib/${file}`, 'utf8'), file);

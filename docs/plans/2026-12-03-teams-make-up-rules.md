@@ -598,6 +598,24 @@ estimate in a class with extra credit (decision 15).
   offers no make-up, and is never in "what is lowering your grade". A class
   with any extra credit gets no projected average, what-if or "what you can
   still reach", and says why (`EXTRA_CREDIT_NO_ESTIMATE`).
+- **Review of #728 (2026-12-05):**
+  - **The card trusts TEAMS's own setting.** Where Extra Credit Only was
+    read (Y or N), it decides; the route is used only where the setting is
+    unknown AND the sync makes the assignment (none yet, or one it created).
+    A lesson routed Extra credit but matched to the teacher's own assignment
+    that TEAMS shows N is an ordinary grade on the card (the sync never
+    changes the teacher's own assignment).
+  - **The anchors were guessed, not mapped live.** An ordinary read of the
+    Assignments page never stops on them: 0 or 2+ candidate columns read as
+    "not found", and extra credit is simply not read; only the extra-credit
+    steps refuse two candidates.
+  - **Extra credit writes are OFF** until the owner's live check
+    (`DESOTO_TEAMS_CAPABILITIES.extraCreditWrites: false`): a lesson routed
+    Extra credit is held, nothing is made, set or sent for it, and the
+    teacher sees `EXTRA_CREDIT_OFF` under "Extra credit not set in TEAMS".
+    **ASSUMED:** turned on per class by setting
+    `teamsSyncClasses/{classId}.capabilities.extraCreditWrites = true` after
+    the check; no screen offers it yet.
 - **Not verified on the live TEAMS:** where Extra Credit Only sits on the
   Assignments page and its column id, that it is a Y/N list like High/Low
   Drop, that choosing it leaves #Count alone, how TEAMS counts it, whether it

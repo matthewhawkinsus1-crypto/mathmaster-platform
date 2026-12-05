@@ -89,3 +89,62 @@ test('the screen draws the note where the projected average would be, and marks 
   assert.match(screen, /\{!gradebook\.projected && gradebook\.projectedNote && \(\s*<p data-teams-projected-note[^>]*>\s*\{gradebook\.projectedNote\}/);
   assert.match(screen, /data-teams-extra-credit=\{item\.extraCredit \? 'true' : undefined\}/);
 });
+
+// TEAMS'S OWN SETTING IS TRUSTED (review of #728, 2026-12-05). A lesson routed
+// Extra credit but matched to the teacher's own TEAMS assignment, which TEAMS
+// shows as Extra Credit Only N, is an ordinary grade: the sync never changes
+// a teacher's own assignment, so the card must not say "It can only help your
+// grade. Skipping it does not count against you." The route is used only
+// where TEAMS's setting is unknown AND the sync makes the assignment.
+import { planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
+import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
+
+test('extra credit: TEAMS\'s own Extra Credit Only wins over the route; the route counts only where unknown and the sync makes the assignment', () => {
+  const NOW = Date.parse('2026-12-02T17:00:00Z');
+  const CLASS = 'alg1-p2';
+  const SECTION = '15001/02';
+  const KEY = `${CLASS}__a-quiz`;
+  const student = { studentId: 'u-ada', sisStudentId: '150021', createdAt: '2026-08-13T14:00:00Z' };
+  const plan = ({ column, matched = true, route = true }) => planMyTeamsGrades({
+    student, classId: CLASS, className: 'Algebra I', now: NOW,
+    classState: {
+      sections: [{ sectionRef: SECTION, label: '' }],
+      matchesReviewedAt: '2026-11-20T00:00:00Z',
+      ...(column && matched ? { matches: { [`${KEY}@${SECTION}`]: { columnId: 'Q1', columnName: 'Quiz' } } } : {}),
+      ...(column && !matched ? { columnMap: { [`${KEY}@${SECTION}`]: 'Q1' } } : {}),
+      routes: route ? { [KEY]: { post: 'extra', at: '2026-11-29T00:00:00Z', by: 'teacher@example.org' } } : {},
+    },
+    copies: [{
+      sectionRef: SECTION,
+      copy: {
+        version: TEAMS_COPY_VERSION, sectionRef: SECTION, readAt: '2026-12-02T00:00:00.000Z', markingPeriod: '3', averagesRead: true,
+        columns: [
+          { id: 'HW', name: 'Homework', category: 'Daily', markingPeriod: '3', assignedDate: '2026-11-10', dueDate: '2026-11-10', count: 1, max: 100, source: 'teams', lessonKey: '', extraCredit: false },
+          ...(column ? [{ id: 'Q1', name: 'Quiz', category: 'Daily', markingPeriod: '3', assignedDate: '2026-11-25', dueDate: '2026-11-25', count: 1, max: 100, lessonKey: KEY, ...column }] : []),
+        ],
+        students: [{ sis: student.sisStudentId, average: 80, grades: { HW: 80 } }, { sis: '150022', average: 90, grades: { HW: 90, Q1: 90 } }],
+      },
+    }],
+    targets: [{
+      key: KEY, classId: CLASS, name: 'Quiz', category: 'Daily', assignedDate: '2026-11-25', dueDate: '2026-11-25', closed: true, countedWeight: 1,
+      rows: [], withheld: [], excused: [], unresolved: [{ studentId: student.studentId, sisStudentId: student.sisStudentId, reason: 'No finalized canonical grade' }],
+    }],
+  }).finish({}, {}).classes[0];
+  const quiz = (options) => plan(options).items.find((item) => item.name === 'Quiz');
+  const words = (options) => buildTeamsGradebook(normalizeMyTeamsGrades({ classes: [plan(options)] }).classes[0], { now: new Date(NOW) }).items.find((item) => item.name === 'Quiz');
+  const ordinary = { source: 'matched', extraCredit: false };
+  // The review's case: routed Extra credit, matched to the teacher's own, TEAMS says N.
+  assert.equal(quiz({ column: ordinary }).extraCredit, undefined);
+  assert.equal(quiz({ column: ordinary }).status, MY_TEAMS_STATUS.MISSING, 'skipped, it is missing, as TEAMS counts it');
+  assert.doesNotMatch(JSON.stringify(words({ column: ordinary })), /can only help|does not count against you/);
+  // TEAMS says Y: extra credit, whatever the route.
+  assert.equal(quiz({ column: { source: 'matched', extraCredit: true }, route: false }).extraCredit, true);
+  // A column the sync made, TEAMS says N (the Y not set yet): TEAMS is trusted.
+  assert.equal(quiz({ column: { source: 'created', extraCredit: false }, matched: false }).extraCredit, undefined);
+  // Unknown (an extension older than 0.7.0): the route counts only where the sync made the assignment.
+  assert.equal(quiz({ column: { source: 'matched', extraCredit: null } }).extraCredit, undefined, 'the teacher\'s own, unread: not extra credit');
+  assert.equal(quiz({ column: { source: 'created', extraCredit: null }, matched: false }).extraCredit, true, 'the sync\'s own, unread: the route');
+  // No TEAMS assignment yet: the sync will make it with Y.
+  assert.equal(quiz({ column: null }).extraCredit, true);
+  assert.equal(quiz({ column: null, route: false }).extraCredit, undefined);
+});

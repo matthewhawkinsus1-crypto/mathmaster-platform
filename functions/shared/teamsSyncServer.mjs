@@ -121,7 +121,8 @@ export const normalizeTeamsCapabilities = (input = null) => {
   if (!input) return { ...DESOTO_TEAMS_CAPABILITIES };
   const provisional = text(input.provisional) || DESOTO_TEAMS_CAPABILITIES.provisional;
   if (!Object.values(PROVISIONAL_MODE).includes(provisional)) fail('Unknown provisional mode.');
-  return { provisional, canClearCells: input.canClearCells !== false };
+  // Extra credit writes only where the class's capabilities turn them on (owner's live check).
+  return { provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: input.extraCreditWrites === true };
 };
 
 /**

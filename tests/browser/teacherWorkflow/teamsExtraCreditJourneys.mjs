@@ -18,7 +18,9 @@
 //   E2  In the TEAMS gradebook, the route picker offers Extra credit, with one
 //       line saying what it does. Choosing it for one lesson saves it, and
 //       says so.
-//   E3  The next sync sets Extra Credit Only Y on that assignment, the same
+//   E3  With extra credit writes off (the default until the owner's live
+//       check), the next sync sends nothing for it and says why. With the
+//       class's switch on, the next sync sets Extra Credit Only Y on that assignment, the same
 //       one, with every grade in it kept (decision 16); nothing else changes.
 //       Grade Export then shows "Extra Credit Only: Y in TEAMS".
 //   E4  Student (`&teamsGrades=extra`, the server's own answer for a class
@@ -178,6 +180,19 @@ const teacher = async (page, viewport) => {
   await shot(page, 'E2-saved');
 
   // E3 ------------------------------------------------------------------------
+  // EXTRA CREDIT WRITES ARE OFF until the owner's live check (review of #728):
+  // the next sync sends nothing for it and says why. Then the class's switch
+  // is turned on, as the owner would after the check, and the sync sets Y.
+  const offBefore = teams.ops.length;
+  response = await syncOnce(page, sisIds);
+  expect('E3', teams.ops.length === offBefore && column.extraCredit === false, `writes off: nothing is set or sent (${teams.ops.slice(offBefore).map((op) => op.type).join(', ')})`);
+  expect('E3', (response.exceptions || []).some((entry) => entry.code === 'EXTRA_CREDIT_OFF'), `writes off: the teacher is told why (${(response.exceptions || []).map((entry) => entry.code).join(', ')})`);
+  await page.evaluate((id) => {
+    const store = window.__mmHarnessStore;
+    const path = `teamsSyncClasses/${id}`;
+    const state = store.get(path) || {};
+    store.set(path, { ...state, capabilities: { ...(state.capabilities || { provisional: 'assignment-weight-zero' }), extraCreditWrites: true } });
+  }, CLASS);
   const opsBefore = teams.ops.length;
   response = await syncOnce(page, sisIds);
   const sent = teams.ops.slice(opsBefore);

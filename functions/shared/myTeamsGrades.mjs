@@ -36,6 +36,7 @@ import {
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { planTeamsMoves, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
+import { TEAMS_COPY_SOURCE } from './teamsGradebookCopy.mjs';
 
 const text = (value) => String(value ?? '').trim();
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -285,10 +286,19 @@ export const planMyTeamsGrades = ({
     // A #Count 0 make-up never counts: only a teacher's own assignment it is
     // matched to, at the #Count TEAMS shows.
     const zeroRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.ZERO;
-    // EXTRA CREDIT: TEAMS says so ("Extra Credit Only" Y, on any assignment,
-    // the teacher's own included), or the teacher set the lesson's route to
-    // Extra credit (the sync sets Y on the assignment it makes for it).
-    const extraCredit = (column?.extraCredit === true) || (Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.EXTRA);
+    // EXTRA CREDIT (review of #728, 2026-12-05). Where TEAMS's own "Extra
+    // Credit Only" was read (true or false), it is trusted: the sync never
+    // changes a teacher's own assignment, so a lesson routed Extra credit but
+    // matched to one TEAMS shows as N is an ordinary grade, and the card must
+    // not tell the student skipping it does not count. The lesson's route is
+    // used only where the setting is unknown AND the sync makes the
+    // assignment: no TEAMS assignment yet (the sync will make it with Y), or
+    // one the sync created. A matched assignment with the setting unread is
+    // not called extra credit.
+    const extraRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.EXTRA;
+    const teamsSays = typeof column?.extraCredit === 'boolean' ? column.extraCredit : null;
+    const syncMakes = !column || text(column.source) === TEAMS_COPY_SOURCE.CREATED;
+    const extraCredit = teamsSays !== null ? teamsSays : (extraRoute && syncMakes);
     const count = columnCount > 0 ? columnCount : (target && !zeroRoute ? Number(target.countedWeight) || 1 : 0);
     const weighable = Boolean(category && category in TEAMS_CATEGORY_WEIGHTS) && isNumber(max) && max > 0 && count > 0;
     // A 0 on extra credit is never sent (teamsSyncServer.mjs applyTeamsRoutes),
