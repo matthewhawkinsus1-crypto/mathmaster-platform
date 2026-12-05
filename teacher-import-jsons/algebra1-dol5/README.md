@@ -26,7 +26,7 @@ node scripts/content/build-algebra1-dol5-review.mjs
    - Do not assign the regular file to an Honors class: Pre-Flight would replace its last questions with SAT items, which can be multiple choice.
 3. Students get 3 tries on each question, with hints and immediate feedback. **Every question gives each student their own numbers.**
 
-Every answer type here was already on `main` (typed numbers, fractions, equations, ordered pairs, sets, inequalities, graph a line, graph a system, the systems workspace), so no new code has to ship with it. If you are unsure the live build has these, check with `node scripts/release-firebase.mjs --whats-live`. The files have no `presentation` field; STAAR mode is a separate piece of work.
+Every answer type here was already on `main` (typed numbers, fractions, equations, ordered pairs, sets, inequalities, graph a line, graph a system, the systems workspace). **One thing is new: question 7 draws triangle JKL** with the student's own side labels, using the question `figure` field from #710, which this review's PR includes. Until a build with that code is live, the import still works and question 7 shows its words only, with no drawing. Deploy the build before students start if you want the drawing. If you are unsure the live build has these, check with `node scripts/release-firebase.mjs --whats-live`. The files have no `presentation` field; STAAR mode is a separate piece of work.
 
 ## What is in it
 
@@ -40,7 +40,7 @@ Every answer type here was already on `main` (typed numbers, fractions, equation
 | 4 | A.2I | Words: two purchases | 50 | Writes the system for two school-store purchases | Two equations |
 | 5 | A.3C | Graph y = mx + b, fraction slope | 9 | Graphs y = −(p/q)x + b by plotting two points | Graph a line |
 | 6 | A.3C | Read the y-intercept from a graph | 49 | Reads the y-intercept and the zero of a graphed line | Two numbers |
-| 7 | A.5A | Geometry: perimeter | 17 | Solves a triangle's perimeter equation, then finds two sides | Two numbers |
+| 7 | A.5A | Geometry: perimeter | 17 | Solves a triangle's perimeter equation (the triangle is drawn), then finds two sides | Two numbers |
 | 8 | A.5A | Distributive, variables on both sides | 36 | Solves a(w + b) = c(w − d) | Number |
 | 9 | A.5C | Count plus value | 3 | Finds the number of adult T-shirts | Number |
 | 10 | A.5C | Substitution giving a fraction | 38 | Finds x in px + qy = 0, y = x − k | Fraction |

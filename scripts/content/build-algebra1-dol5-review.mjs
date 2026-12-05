@@ -200,8 +200,8 @@ const q03 = {
     ],
   },
   responses: [
-    { id: 'line1', label: 'Line 1', answer: 'y = {{m1|coef}}x {{b1|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
-    { id: 'line2', label: 'Line 2', answer: 'y = {{m2|coef}}x {{b2|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line1', label: 'Line 1', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line2', label: 'Line 2', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
   ],
   hints: [
     'Work on one line at a time. For each line, find the slope from two of its rows: change in y ÷ change in x.',
@@ -214,14 +214,14 @@ const q03 = {
     correct: 'x = 0',
   },
   solutionReview: {
-    headline: 'y = {{m1|coef}}x {{b1|signed}} and y = {{m2|coef}}x {{b2|signed}}',
+    headline: 'y = {{m1|coef}}x {{b1|term}} and y = {{m2|coef}}x {{b2|term}}',
     reasoning: [
       'Line 1: from (0, {{b1}}) to (2, {{a3}}), y changes by {{d1}} while x changes by 2, so the slope is {{m1}}. The row (0, {{b1}}) gives b = {{b1}}.',
-      'Line 1 is y = {{m1|coef}}x {{b1|signed}}.',
+      'Line 1 is y = {{m1|coef}}x {{b1|term}}.',
       'Line 2: from (1, {{c2}}) to (3, {{c3}}), y changes by {{d2}} while x changes by 2, so the slope is {{m2}}.',
-      'Use (1, {{c2}}): {{c2}} = {{m2}}(1) + b, so b = {{b2}}. Line 2 is y = {{m2|coef}}x {{b2|signed}}.',
+      'Use (1, {{c2}}): {{c2}} = {{m2|coef}}(1) + b, so b = {{b2}}. Line 2 is y = {{m2|coef}}x {{b2|term}}.',
     ],
-    answerSummary: 'y = {{m1|coef}}x {{b1|signed}}; y = {{m2|coef}}x {{b2|signed}}',
+    answerSummary: 'y = {{m1|coef}}x {{b1|term}}; y = {{m2|coef}}x {{b2|term}}',
     commonError: 'Using the first y-value in Line 2’s table as its y-intercept. That row is at x = −1, not x = 0.',
   },
   generator: {
@@ -392,6 +392,16 @@ const q07 = {
   difficultyBand: 3,
   questionWeight: 1,
   prompt: 'Triangle JKL has side lengths JK = x units, KL = {{c}} units and JL = {{k}}(x − {{d}}) units. The perimeter of the triangle is {{n}}x units. What are the lengths of JK and JL?',
+  // The drawing STAAR item 17 shows (#710's `figure`, its "For #706" JSON). Its
+  // labels use this question's own parameters, so each student's triangle shows
+  // that student's numbers.
+  figure: {
+    type: 'triangle',
+    vertices: ['J', 'K', 'L'],
+    sides: { JK: 'x', KL: '{{c}}', JL: '{{k}}(x − {{d}})' },
+    notToScale: true,
+    accessibleDescription: 'Triangle JKL. Side JK is labeled x, side KL is labeled {{c}}, and side JL is labeled {{k}}(x − {{d}}). All lengths are in units.',
+  },
   responses: [
     { id: 'jk', label: 'JK (units)', answer: '{{x}}', inputProfile: 'number' },
     { id: 'jl', label: 'JL (units)', answer: '{{jl}}', inputProfile: 'number' },
@@ -568,7 +578,9 @@ const q10 = {
   generator: {
     parameters: {
       p: { type: 'int', min: 2, max: 8 },
-      q: { type: 'int', min: 1, max: 5 },
+      // From 2: at q = 1 the system read "2x + 1y = 0", and the usual mistake,
+      // "distributing 1(x − 1) as 1x − 1", is the right answer.
+      q: { type: 'int', min: 2, max: 5 },
       k: { type: 'int', min: 1, max: 4 },
     },
     derived: {
@@ -606,8 +618,8 @@ const q11 = {
     headline: 'The slope is {{sn}}/{{sd}}.',
     reasoning: [
       'Subtract {{A}}x from both sides: {{B}}y = −{{A}}x + {{C}}.',
-      'Divide every term by {{B}}: y = (−{{A}}/{{B}})x + {{C}}/{{B}}.',
-      'The slope is the coefficient of x: −{{A}}/{{B}} = {{sn}}/{{sd}}. (Its formula, m = −A/B, gives the same value.)',
+      'Divide every term by {{B|paren}}: y = (−{{A}} ÷ {{B|paren}})x + {{C}} ÷ {{B|paren}}.',
+      'The slope is the coefficient of x: −{{A}} ÷ {{B|paren}} = {{sn}}/{{sd}}. (Its formula, m = −A/B, gives the same value.)',
     ],
     answerSummary: 'slope {{sn}}/{{sd}}',
     commonError: 'Reading {{A}} as the slope. In standard form the number in front of x is not the slope: solve for y first.',
@@ -633,11 +645,11 @@ const q12 = {
   dok: 2,
   difficultyBand: 2,
   questionWeight: 1,
-  prompt: 'Graph the system of equations y = {{m1|coef}}x {{b1|signed}} and y = {{m2|coef}}x {{b2|signed}}. Then tell how many solutions the system has, and give the solution.',
+  prompt: 'Graph the system of equations y = {{m1|coef}}x {{b1|term}} and y = {{m2|coef}}x {{b2|term}}. Then tell how many solutions the system has, and give the solution.',
   system: { m1: '{{m1}}', b1: '{{b1}}', m2: '{{m2}}', b2: '{{b2}}' },
   graph: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 },
   interaction: 'construct',
-  equationLabels: ['y = {{m1|coef}}x {{b1|signed}}', 'y = {{m2|coef}}x {{b2|signed}}'],
+  equationLabels: ['y = {{m1|coef}}x {{b1|term}}', 'y = {{m2|coef}}x {{b2|term}}'],
   hints: [
     'Graph each line from two points. Its y-intercept is the easiest first point.',
     'Use each slope as rise over run to find a second point on that line.',
@@ -651,10 +663,10 @@ const q12 = {
   solutionReview: {
     headline: 'One solution: ({{x0}}, {{y0}}).',
     reasoning: [
-      'Graph y = {{m1|coef}}x {{b1|signed}} through (0, {{b1}}) and (1, {{p1}}).',
-      'Graph y = {{m2|coef}}x {{b2|signed}} through (0, {{b2}}) and (1, {{p2}}).',
+      'Graph y = {{m1|coef}}x {{b1|term}} through (0, {{b1}}) and (1, {{p1}}).',
+      'Graph y = {{m2|coef}}x {{b2|term}} through (0, {{b2}}) and (1, {{p2}}).',
       'The slopes are different, so the lines cross once: at ({{x0}}, {{y0}}).',
-      'Check: {{m1}}({{x0}}) {{b1|signed}} = {{y0}} and {{m2}}({{x0}}) {{b2|signed}} = {{y0}}.',
+      'Check: {{m1|coef}}({{x0}}) {{b1|term}} = {{y0}} and {{m2|coef}}({{x0}}) {{b2|term}} = {{y0}}.',
     ],
     answerSummary: '({{x0}}, {{y0}})',
     commonError: 'Writing the crossing point with its coordinates switched. The x-coordinate (left or right) comes first.',
@@ -712,12 +724,12 @@ const q13 = {
     correct: 'cross',
   },
   solutionReview: {
-    headline: 'Both plans cost about ${{ys}} after about {{xs}} months.',
+    headline: 'Both plans cost about {{ys}} dollars after about {{xs}} months.',
     reasoning: [
-      'Plan A’s line starts at ${{sm}} and rises ${{rm}} each month: y = {{rm}}x + {{sm}}. Plan B’s starts at ${{sj}} and rises ${{rj}} each month: y = {{rj}}x + {{sj}}.',
+      'Plan A’s line starts at ${{sm}} and rises ${{rm}} each month: y = {{rm}}x + {{sm}}. Plan B’s line is y = {{rj}}x {{sj|term}} (it starts at ${{sj}} and rises ${{rj}} each month).',
       'The lines cross at about ({{xs}}, {{ys}}).',
-      'Check with the equations: {{rm}}({{xs}}) + {{sm}} = {{ys}} and {{rj}}({{xs}}) + {{sj}} = {{ys}}.',
-      'After about {{xs}} months both plans cost about ${{ys}}. An answer within half a month and $5 of this is a good estimate.',
+      'Check with the equations: {{rm}}({{xs}}) + {{sm}} = {{ys}} and {{rj}}({{xs}}) {{sj|term}} = {{ys}}.',
+      'After about {{xs}} months both plans cost about {{ys}} dollars. An answer within half a month and $5 of this is a good estimate.',
     ],
     answerSummary: 'about ({{xs}}, {{ys}})',
     commonError: 'Reading where a line crosses the y-axis. That is a sign-up fee, not the solution; the solution is where the two lines cross each other.',
@@ -784,8 +796,12 @@ const q14 = {
   questionWeight: 1,
   prompt: 'Luis is reading a novel at a steady pace. The graph shows the number of pages he has left to read, y, after x hours of reading, from when he starts until he finishes the book. What are the reasonable domain and range for this situation? Write each one as an inequality.',
   function: { family: 'linear', m: '{{m}}', b: '{{N}}', domain: { min: 0, max: '{{H}}', minClosed: true, maxClosed: true } },
+  // The window and the y grid follow this student's numbers: a labelled line
+  // every 2r pages, so the start, N = H·r = (H/2)·2r, is on a labelled line and
+  // can be read exactly. (A fixed 0–680 window with lines every 100 drew
+  // N = 210 between 200 and 300, and the exact range could not be read.)
   graph: {
-    xMin: -1, xMax: 18, yMin: -40, yMax: 680,
+    xMin: -1, xMax: '{{xTop}}', yMin: '{{yBottom}}', yMax: '{{yTop}}', xStep: 1, yStep: '{{yStep}}',
     xAxisLabel: 'Time reading', xAxisUnit: 'hours', yAxisLabel: 'Pages left', yAxisUnit: 'pages',
     accessibleDescription: 'A line segment that falls from left to right. It starts at a closed dot on the vertical axis and ends at a closed dot on the horizontal axis. The horizontal axis is time reading in hours, and the vertical axis is pages left.',
   },
@@ -816,7 +832,7 @@ const q14 = {
       H: { type: 'int', min: 8, max: 16, step: 2 },
       r: { type: 'int', min: 10, max: 40, step: 5 },
     },
-    derived: { N: 'H*r', m: '-r' },
+    derived: { N: 'H*r', m: '-r', yStep: '2*r', yTop: 'H*r + 2*r', yBottom: '-r', xTop: 'H + 2' },
     constraints: ['H*r <= 640'],
   },
   questionFamily: family,
@@ -832,7 +848,7 @@ const q15 = {
   dok: 2,
   difficultyBand: 4,
   questionWeight: 1,
-  prompt: 'A company rents scooters for a flat fee plus a charge for each mile. The total cost is a linear function of the miles driven. A {{d1}}-mile trip costs ${{c1}}, and a {{d2}}-mile trip costs ${{c2}}. Which equation gives the total cost, y, in dollars, of a trip of x miles?',
+  prompt: 'A company rents scooters for a flat fee plus a charge for each mile. The total cost is a linear function of the miles driven. A trip of {{d1}} miles costs ${{c1}}, and a trip of {{d2}} miles costs ${{c2}}. Which equation gives the total cost, y, in dollars, of a trip of x miles?',
   responses: [
     { id: 'cost', label: 'Equation for the total cost', answer: 'y = {{r}}x + {{f}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
   ],
@@ -852,7 +868,7 @@ const q15 = {
       'The points are ({{d1}}, {{c1}}) and ({{d2}}, {{c2}}).',
       'Slope: ({{c2}} − {{c1}}) ÷ ({{d2}} − {{d1}}) = {{dc}} ÷ {{dd}} = {{r}} dollars per mile.',
       'Use ({{d1}}, {{c1}}): {{c1}} = {{r}}({{d1}}) + b = {{rd1}} + b, so b = {{f}}.',
-      'y = {{r}}x + {{f}}: a ${{f}} fee plus ${{r}} for each mile.',
+      'y = {{r}}x + {{f}}: a {{f}}-dollar fee plus {{r}} dollars for each mile.',
     ],
     answerSummary: 'y = {{r}}x + {{f}}',
     commonError: 'Dividing the cost of one trip by its miles, {{c1}} ÷ {{d1}}. That mixes in the flat fee; the rate comes from the change between the two trips.',
@@ -878,11 +894,11 @@ const q25 = {
   dok: 3,
   difficultyBand: 4,
   questionWeight: 1,
-  prompt: 'Graph the system of equations y = {{m|coef}}x {{b1|signed}} and {{A}}x + {{k}}y = {{C}}. Then tell how many solutions the system has. If it has exactly one, give it.',
+  prompt: 'Graph the system of equations y = {{m|coef}}x {{b1|term}} and {{A}}x + {{k}}y = {{C}}. Then tell how many solutions the system has. If it has exactly one, give it.',
   system: { m1: '{{m}}', b1: '{{b1}}', m2: '{{m}}', b2: '{{b2}}' },
   graph: { xMin: -10, xMax: 10, yMin: -10, yMax: 10 },
   interaction: 'construct',
-  equationLabels: ['y = {{m|coef}}x {{b1|signed}}', '{{A}}x + {{k}}y = {{C}}'],
+  equationLabels: ['y = {{m|coef}}x {{b1|term}}', '{{A}}x + {{k}}y = {{C}}'],
   hints: [
     'Solve the second equation for y, so both are in the form y = mx + b. Then graph each line.',
     'Compare the two slopes and the two y-intercepts.',
@@ -896,8 +912,8 @@ const q25 = {
   solutionReview: {
     headline: 'No solution: the lines are parallel.',
     reasoning: [
-      'Solve {{A}}x + {{k}}y = {{C}} for y: {{k}}y = {{mA}}x {{C|signed}}, then divide every term by {{k}}: y = {{m|coef}}x {{b2|signed}}.',
-      'Graph y = {{m|coef}}x {{b1|signed}} through (0, {{b1}}) and y = {{m|coef}}x {{b2|signed}} through (0, {{b2}}).',
+      'Solve {{A}}x + {{k}}y = {{C}} for y: {{k}}y = {{mA}}x {{C|term}}, then divide every term by {{k}}: y = {{m|coef}}x {{b2|term}}.',
+      'Graph y = {{m|coef}}x {{b1|term}} through (0, {{b1}}) and y = {{m|coef}}x {{b2|term}} through (0, {{b2}}).',
       'Both lines have slope {{m}}, but their y-intercepts are different ({{b1}} and {{b2}}), so they are parallel.',
       'Parallel lines never cross, so the system has no solution.',
     ],
@@ -937,8 +953,8 @@ const q16 = {
     ],
   },
   responses: [
-    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
-    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
   ],
   hints: [
     'Work on one line at a time. Its y-intercept is where it crosses the y-axis.',
@@ -951,14 +967,14 @@ const q16 = {
     correct: 'negative',
   },
   solutionReview: {
-    headline: 'y = {{m1|coef}}x {{b1|signed}} and y = {{m2|coef}}x {{b2|signed}}',
+    headline: 'y = {{m1|coef}}x {{b1|term}} and y = {{m2|coef}}x {{b2|term}}',
     reasoning: [
       'Line 1 crosses the y-axis at (0, {{b1}}). From there, 1 unit right and {{m1}} up reaches (1, {{p1}}), so its slope is {{m1}}.',
-      'Line 1 is y = {{m1|coef}}x {{b1|signed}}.',
+      'Line 1 is y = {{m1|coef}}x {{b1|term}}.',
       'Line 2 crosses the y-axis at (0, {{b2}}). From there, 1 unit right and {{am2}} down reaches (1, {{p2}}), so its slope is {{m2}}.',
-      'Line 2 is y = {{m2|coef}}x {{b2|signed}}. Together they make the system.',
+      'Line 2 is y = {{m2|coef}}x {{b2|term}}. Together they make the system.',
     ],
-    answerSummary: 'y = {{m1|coef}}x {{b1|signed}}; y = {{m2|coef}}x {{b2|signed}}',
+    answerSummary: 'y = {{m1|coef}}x {{b1|term}}; y = {{m2|coef}}x {{b2|term}}',
     commonError: 'Giving the falling line a positive slope. When a line goes down as you move right, its slope is negative.',
   },
   generator: {
@@ -1231,7 +1247,7 @@ const q22 = {
   dok: 2,
   difficultyBand: 2,
   questionWeight: 1,
-  prompt: 'Solve the system of equations {{a}}x + {{b}}y = {{r1}} and {{c}}x − {{b}}y = {{r2}}. Write the solution as an ordered pair (x, y).',
+  prompt: 'Solve the system of equations {{a}}x + {{b}}y = {{r1}} and {{c|coef}}x − {{b}}y = {{r2}}. Write the solution as an ordered pair (x, y).',
   responses: [
     { id: 'solution', label: 'Solution (x, y)', answer: '({{x}}, {{y}})', inputProfile: 'orderedPair', answerFormat: 'orderedPair' },
   ],
@@ -1251,7 +1267,7 @@ const q22 = {
       'Add the two equations. The y-terms cancel: {{ac}}x = {{rs}}.',
       'Divide by {{ac}}: x = {{x}}.',
       'Put x = {{x}} into the first equation: {{a}}({{x}}) + {{b}}y = {{r1}}, so {{b}}y = {{by}} and y = {{y}}.',
-      'Check in the second equation: {{c}}({{x}}) − {{b}}({{y}}) = {{r2}}. The solution is ({{x}}, {{y}}).',
+      'Check in the second equation: {{c|coef}}({{x}}) − {{b}}({{y}}) = {{r2}}. The solution is ({{x}}, {{y}}).',
     ],
     answerSummary: '({{x}}, {{y}})',
     commonError: 'Subtracting the equations instead of adding them. Subtracting doubles the y-terms ({{b2}}y) instead of cancelling them.',
@@ -1298,7 +1314,7 @@ const q23 = {
     reasoning: [
       'Check the point in the second equation: {{c}}({{x}}) − ({{y}}) = {{r2}}. It is on that line.',
       'Put x = {{x}} and y = {{y}} into the first equation: k({{x}}) + {{b}}({{y}}) = {{r1}}.',
-      'Simplify: {{x}}k + {{by}} = {{r1}}, so {{x}}k = {{kx}}.',
+      'Simplify: {{x}}k {{by|term}} = {{r1}}, so {{x}}k = {{kx}}.',
       'Divide by {{x}}: k = {{k}}.',
     ],
     answerSummary: 'k = {{k}}',
@@ -1359,7 +1375,7 @@ const q24 = {
       'Slope = {{sp}} ÷ {{q}} = {{sp}}/{{q}}. The other rows give the same rate.',
     ],
     answerSummary: 'slope {{sp}}/{{q}}',
-    commonError: 'Dividing the change in x by the change in y, which gives {{q}}/{{sp}}. The change in y goes on top.',
+    commonError: 'Dividing the change in x by the change in y, which gives {{q}} ÷ {{sp|paren}}. The change in y goes on top.',
   },
   generator: {
     parameters: {
@@ -1418,7 +1434,7 @@ const q26 = {
       'The lines cross at ({{h}}, {{y0}}): after {{h}} weeks, both have saved ${{y0}}.',
       'Before week {{h}}, Maria’s line is above Jordan’s. After week {{h}}, Jordan’s line is above Maria’s, because Jordan saves more each week.',
       'At exactly {{h}} weeks they are equal, so Jordan has saved more only when x > {{h}}.',
-      'Check with the equations: at x = {{h1}}, Maria has {{rm}}({{h1}}) + {{sm}} = {{ym}} and Jordan has {{rj}}({{h1}}) + {{sj}} = {{yj}}.',
+      'Check with the equations: at x = {{h1}}, Maria has {{rm}}({{h1}}) + {{sm}} = {{ym}} and Jordan has {{rj}}({{h1}}) {{sj|term}} = {{yj}}.',
     ],
     answerSummary: 'x > {{h}}',
     commonError: 'Writing x < {{h}}. Before the crossing Maria is ahead; Jordan’s faster saving puts Jordan ahead only after the lines cross.',
@@ -1552,7 +1568,7 @@ const h29 = {
     functions: [{ type: 'line', m: '{{m}}', b: '{{b}}' }],
   },
   responses: [
-    { id: 'line', label: 'Equation of the line', answer: 'y = {{sp}}/{{q}}x {{b|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line', label: 'Equation of the line', answer: 'y = ({{sp}}/{{q}})x {{b|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
   ],
   hints: [
     'Read the y-intercept where the line crosses the y-axis. That is b.',
@@ -1565,15 +1581,15 @@ const h29 = {
     correct: '2/3',
   },
   solutionReview: {
-    headline: 'y = {{sp}}/{{q}}x {{b|signed}}',
+    headline: 'y = ({{sp}}/{{q}})x {{b|signed}}',
     reasoning: [
       'The line crosses the y-axis at (0, {{b}}), so b = {{b}}.',
       'It also passes through the grid point ({{q}}, {{y2}}). From (0, {{b}}) to ({{q}}, {{y2}}), the rise is {{sp}} and the run is {{q}}.',
       'The slope is {{sp}}/{{q}}.',
-      'The equation is y = {{sp}}/{{q}}x {{b|signed}}.',
+      'The equation is y = ({{sp}}/{{q}})x {{b|signed}}.',
     ],
-    answerSummary: 'y = {{sp}}/{{q}}x {{b|signed}}',
-    commonError: 'Writing the slope as run over rise, {{q}}/{{sp}}. The slope is the rise (up or down) over the run (across).',
+    answerSummary: 'y = ({{sp}}/{{q}})x {{b|signed}}',
+    commonError: 'Writing the slope as run over rise, {{q}} ÷ {{sp|paren}}. The slope is the rise (up or down) over the run (across).',
   },
   generator: {
     parameters: {
@@ -1599,7 +1615,7 @@ const h30 = {
   questionWeight: 1,
   prompt: 'A line has a slope of −{{p}}/{{q}} and passes through the point ({{x1}}, {{y1}}). Write an equation of the line in standard form, Ax + By = C, where A, B and C are integers and A is positive.',
   responses: [
-    { id: 'line', label: 'Equation in standard form', answer: '{{p}}x + {{q}}y = {{C}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line', label: 'Equation in standard form', answer: '{{p|coef}}x + {{q}}y = {{C}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
   ],
   hints: [
     'Start with point-slope form: y − y₁ = m(x − x₁), using the point and the slope.',
@@ -1612,15 +1628,15 @@ const h30 = {
     correct: 'y − y₁ = m(x − x₁)',
   },
   solutionReview: {
-    headline: '{{p}}x + {{q}}y = {{C}}',
+    headline: '{{p|coef}}x + {{q}}y = {{C}}',
     reasoning: [
       'Point-slope form: y − {{y1|paren}} = −({{p}}/{{q}})(x − {{x1|paren}}).',
-      'Multiply both sides by {{q}}: {{q}}(y − {{y1|paren}}) = −{{p}}(x − {{x1|paren}}), so {{q}}y {{qy1|term}} = −{{p}}x {{px1|term}}.',
-      'Add {{p}}x to both sides and move the number: {{p}}x + {{q}}y = {{C}}.',
-      'Check the point: {{p}}({{x1}}) + {{q}}({{y1}}) = {{C}}.',
+      'Multiply both sides by {{q}}: {{q}}(y − {{y1|paren}}) = −{{p}}(x − {{x1|paren}}), so {{q}}y {{qy1|term}} = −{{p|coef}}x {{px1|term}}.',
+      'Add {{p|coef}}x to both sides and move the number: {{p|coef}}x + {{q}}y = {{C}}.',
+      'Check the point: {{p|coef}}({{x1}}) + {{q}}({{y1}}) = {{C}}.',
     ],
-    answerSummary: '{{p}}x + {{q}}y = {{C}}',
-    commonError: 'Dropping the minus sign of the slope, which gives {{p}}x − {{q}}y. A negative slope in standard form has A and B with the same sign.',
+    answerSummary: '{{p|coef}}x + {{q}}y = {{C}}',
+    commonError: 'Dropping the minus sign of the slope, which gives {{p|coef}}x − {{q}}y. A negative slope in standard form has A and B with the same sign.',
   },
   generator: {
     parameters: {

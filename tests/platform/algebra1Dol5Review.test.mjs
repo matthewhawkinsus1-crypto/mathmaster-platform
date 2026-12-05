@@ -436,7 +436,7 @@ CHECKS['dol5-review-q14'] = (question, values, id) => {
 
 // 15 · A.2C · the line through two (miles, cost) points: a decimal rate.
 CHECKS['dol5-review-q15'] = (question, values, id) => {
-  const story = /A (\d+)-mile trip costs \$(\d+), and a (\d+)-mile trip costs \$(\d+)/.exec(question.prompt);
+  const story = /A trip of (\d+) miles costs \$(\d+), and a trip of (\d+) miles costs \$(\d+)/.exec(question.prompt);
   assert.ok(story, `${id}: ${question.prompt}`);
   const [d1, c1, d2, c2] = story.slice(1).map(Number);
   const line = lineThrough([d1, c1], [d2, c2]);
@@ -933,3 +933,75 @@ for (const [name, review] of REVIEWS) {
     });
   });
 }
+
+/* ---------------------------------- what every version reads (audit, 2026-12-05) */
+
+// The audit of 2026-12-05 generated 200 versions of every question and read
+// what each one shows. These are the slips it found; each rule names one.
+// Every version of every question, not a sample: a slip that needs q = 1 or
+// b = 0 shows up on one draw in five or ten.
+const READS_WRONG = [
+  ['a coefficient of 1 ("1y", "1x + 5y")', /(?<![\d./,])1(?=[a-z]\b)/],
+  ['"+ -" ("2k + -10")', /\+\s*[-−]\s*\d/],
+  ['a zero term ("y = -x + 0", "5x + 0")', /[a-z)]\s*[+−-]\s*0(?![.\d/])/],
+  ['a negative denominator ("−2/-7", "2/-1")', /\/\s*[-−]\d/],
+  ['a fraction coefficient without parentheses ("-1/2x")', /\d\/\d+[a-z]\b/],
+  ['dollars with one decimal place ("$17.5")', /\$\d+\.\d(?!\d)/],
+  ['"a" before a number read with a vowel ("a 80-mile")', /\b[aA] (8|11|18|8\d|80\d|11\d)\b/],
+  ['a multiplier of 1 ("1(-2)")', /(?<![\d./])[-−]?1\((?=[-−\d])/],
+];
+const readable = (version) => JSON.stringify([version.prompt, version.table, version.equationLabels, version.equations, version.hints, version.scaffold, version.solutionReview, version.answerFields?.map((field) => field.answer), version.figure]);
+const everyVersion = (question) => versionsOf(question, Number.MAX_SAFE_INTEGER);
+
+for (const [name, review] of REVIEWS) {
+  test(`${name}: no version of any question reads "1y", "+ -", "+ 0", "−2/-7", "-1/2x", "$17.5", "a 80" or "1(-2)"`, () => {
+    review.questions.forEach((question) => {
+      everyVersion(question).forEach(({ values, question: version }) => {
+        const text = readable(version);
+        READS_WRONG.forEach(([what, pattern]) => assert.doesNotMatch(text, pattern, `${question.questionId} ${JSON.stringify(values)}: ${what}`));
+      });
+    });
+  });
+}
+
+test('q10 and Honors 10: the usual mistake is a different expression from the right one', () => {
+  for (const [, review] of REVIEWS) {
+    review.questions.filter((question) => question.questionId.endsWith('q10')).forEach((question) => {
+      everyVersion(question).forEach(({ values, question: version }) => {
+        // "Distributing q(x − k) as qx − k … so it is qx − qk": the two must differ.
+        const [, wrong, right] = /as (.+?)\. The .+ so it is (.+?)\.$/.exec(version.solutionReview.commonError) || [];
+        assert.ok(wrong && right, version.solutionReview.commonError);
+        assert.notEqual(wrong, right, `${question.questionId} ${JSON.stringify(values)}: ${version.solutionReview.commonError}`);
+      });
+    });
+  }
+});
+
+test('q14: every version starts on a labelled grid line, so the range can be read exactly', () => {
+  const question = REGULAR.questions.find((entry) => entry.questionId === 'dol5-review-q14');
+  everyVersion(question).forEach(({ values, question: version }) => {
+    const spec = version.functionSpec || version.function;
+    const pages = Number(spec.b); const hours = Number(spec.domain.max);
+    const { yStep, yMax, xMax } = version.graph;
+    assert.ok(Number(yStep) > 0, `${JSON.stringify(values)}: the y grid has a labelled step`);
+    assert.equal(pages % Number(yStep), 0, `${JSON.stringify(values)}: ${pages} pages is on a labelled line (every ${yStep})`);
+    assert.ok(pages < Number(yMax) && hours < Number(xMax), `${JSON.stringify(values)}: both ends are inside the window`);
+    assert.ok(pages >= 0.75 * Number(yMax), `${JSON.stringify(values)}: the segment fills the window (${pages} of ${yMax})`);
+  });
+});
+
+test('q07 draws the triangle with each student\'s own numbers, as the prompt states them', () => {
+  for (const [, review] of REVIEWS) {
+    const question = review.questions.find((entry) => entry.questionId === 'dol5-review-q07');
+    assert.equal(question.type, 'multiAnswer', 'a typed-answer question, which draws figures');
+    everyVersion(question).forEach(({ values, question: version }) => {
+      const { figure } = version;
+      assert.equal(figure?.type, 'triangle');
+      assert.deepEqual(figure.vertices, ['J', 'K', 'L']);
+      assert.equal(String(figure.sides.KL), String(values.c));
+      assert.equal(figure.sides.JL, `${values.k}(x − ${values.d})`);
+      assert.match(version.prompt, new RegExp(`KL = ${values.c} units and JL = ${values.k}\\(x − ${values.d}\\) units`));
+      assert.match(figure.accessibleDescription, new RegExp(`KL is labeled ${values.c}, and side JL is labeled ${values.k}\\(x − ${values.d}\\)`));
+    });
+  }
+});
