@@ -184,18 +184,22 @@ test('a sum is right in any term order, and a radical is right written sqrt(…)
 test('a radical that is not yet simplified is wrong where the box asks for simplest form', () => {
   const accepted = [];
   let checked = 0;
+  let barsChecked = 0;
   for (const entry of FIELDS.filter(({ field }) => field.gradingMode === 'simplestRadicalForm')) {
+    // Absolute-value bars the answer needs, left off (`2xy^2` for `2|x|y^2`).
+    if (/\|/.test(entry.key)) {
+      const withoutBars = entry.key.replace(/\|/g, '');
+      barsChecked += 1;
+      if (verdict(entry, withoutBars)) accepted.push(where(entry, withoutBars));
+    }
     const match = /^(-?)(\d+)√(\d+)$/.exec(entry.key);
     if (!match) continue;
     const unsimplified = `${match[1]}√${Number(match[2]) ** 2 * Number(match[3])}`;
     checked += 1;
     if (verdict(entry, unsimplified)) accepted.push(where(entry, unsimplified));
-    if (/\|/.test(entry.key)) {
-      checked += 1;
-      if (verdict(entry, entry.key.replace(/\|/g, ''))) accepted.push(where(entry, entry.key.replace(/\|/g, '')));
-    }
   }
   assert.ok(checked > 100, `${checked} unsimplified radicals`);
+  assert.ok(barsChecked > 20, `${barsChecked} keys with absolute-value bars`);
   assert.deepEqual(accepted, []);
 });
 
