@@ -40,6 +40,7 @@ import {
 } from './fractionAnswer.mjs';
 import { numericSetCredit } from './numericSetCredit.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
+import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
 import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry } from './typedEntryGuard.mjs';
 import { stepFieldsFromAnswers } from './showTheStepFields.mjs';
 
@@ -296,7 +297,7 @@ export const gradeMultiAnswerResponse = (question = {}, responsesById = {}, { fo
     // GR03: a line field whose question asks for no form takes any equation
     // of its line, read from the question's own words (lineFormPolicy.mjs).
     // The screen hands this the whole question too, so both agree.
-    const isCorrect = response.trim() !== '' && !(pending && field.followThrough) && matchesFieldAnswer(response, withLineFormPolicy(question, field));
+    const isCorrect = response.trim() !== '' && !(pending && field.followThrough) && matchesFieldAnswer(response, withImproperFractionPolicy(question, withLineFormPolicy(question, field)));
     return {
       id: field.id,
       label: field.label || field.id,
