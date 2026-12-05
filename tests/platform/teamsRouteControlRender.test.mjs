@@ -20,10 +20,11 @@ const line = async (props = {}) => {
 const selected = (markup) => /<option value="([^"]*)" selected="">/.exec(markup)?.[1];
 const options = (markup) => [...markup.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].map((found) => [found[1], found[2].replace(/&quot;/g, '"')]);
 
-test('each lesson has a labelled choice of Counted, #Count 0 or Not sent', async () => {
+test('each lesson has a labelled choice of Counted, #Count 0, Extra credit or Not sent', async () => {
   const markup = await line();
   assert.match(markup, /<select[^>]*aria-label="How Systems Make-Up goes to TEAMS"/);
-  assert.deepEqual(options(markup), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['none', 'Not sent']]);
+  // Extra credit was added with the extra credit route (teamsSyncExtraCredit.test.mjs).
+  assert.deepEqual(options(markup), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['extra', 'Extra credit'], ['none', 'Not sent']]);
   assert.equal(selected(markup), '');
   assert.match(markup, /data-teams-route="counted"/);
   assert.match(markup, /type="checkbox" aria-label="Sync Systems Make-Up"/);

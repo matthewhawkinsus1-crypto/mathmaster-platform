@@ -168,7 +168,9 @@ test('each status is said in a student\'s words, with what it means for the aver
   assert.deepEqual(said('col-daily-1'), [null, null, null]);
   // Every status the contract names is covered.
   const statuses = new Set(gradebook.items.map((item) => item.status));
-  Object.values(TEAMS_ITEM_STATUS).forEach((status) => assert.ok(statuses.has(status), status));
+  // (Extra credit is said in its own class, teamsExtraCreditCard.test.mjs:
+  // it hides the projection this one shows, decision 15.)
+  Object.values(TEAMS_ITEM_STATUS).filter((status) => status !== TEAMS_ITEM_STATUS.EXTRA_CREDIT).forEach((status) => assert.ok(statuses.has(status), status));
   // A graded item TEAMS leaves out says so.
   assert.deepEqual(itemOf(gradebookFor(withItem('col-daily-1', { counts: false })), 'col-daily-1').notes, ['This is not in your average.']);
   // No TEAMS grades at all ("NG"): the server sends no projected average, so
