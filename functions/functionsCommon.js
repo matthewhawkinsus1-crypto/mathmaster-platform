@@ -990,6 +990,7 @@ async function resolveBlueprintFamilies(db, familyIds) {
     const bundled = new Map();
     [...loadBuiltInStarterPathSeed(), ...loadBuiltInCoursePathSeed(),
       ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
+      ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
     ].forEach((item) => {
       const id = String(item?.id || "").trim();
       if (id && !bundled.has(id)) bundled.set(id, item);

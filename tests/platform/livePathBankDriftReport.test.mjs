@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,8 +77,11 @@ test('every repository bank item is indexed, by id', () => {
   for (const file of ['act', 'algebra1', 'algebra2', 'asvab', 'digitalSAT', 'grade6', 'grade7', 'grade8', 'tsia2']) {
     seedItems(`${file}_pathQuestionBank_seed.json`).forEach((item) => ids.add(item.id));
   }
-  JSON.parse(readFileSync(path.join(repo, 'functions/seeds/secureAssessments/algebra1_district_dol2.json'), 'utf8')).documents
-    .forEach((item) => ids.add(item.id));
+  // Every secure seed, as the report reads them: the folder, not a list.
+  const secure = path.join(repo, 'functions/seeds/secureAssessments');
+  readdirSync(secure).filter((name) => name.endsWith('.json')).forEach((name) => {
+    JSON.parse(readFileSync(path.join(secure, name), 'utf8')).documents.forEach((item) => ids.add(item.id));
+  });
   assert.equal(index.size, ids.size);
   assert.ok([...ids].every((id) => index.has(id)));
   assert.deepEqual(index.get(GEOMETRIC).files, [`functions/seeds/pathQuestionBank/${ALGEBRA1}`]);

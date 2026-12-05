@@ -227,6 +227,30 @@ const builtWork = (rng, question, surfaceId) => {
   return { work, change: 'shape', at: 'names-read' };
 };
 
+/*
+ * WORK NO BOX OF THE TOOL CAN HOLD.
+ *
+ * mutateWork calls a change `typed` when one value was replaced by a typed
+ * value: "work the tool itself can send". That is not so where the value is
+ * not typed at all. graphing2's whole work is the points a student plots, and
+ * CoordinatePlane hands it [x, y] pairs of finite numbers and nothing else.
+ * Its grader refuses anything else as malformed, on purpose (graphing2.mjs
+ * readPoints; tests/tools/graphing2SharedGrading.test.mjs "malformed work is
+ * refused on both paths, never guessed at"), and the browser then records no
+ * attempt. So text where a plotted coordinate was (`points: [[0, "xyz"]]`) is
+ * a broken shape, reported, not a typed value the student gets no verdict
+ * for. A plotted number replaced by another number is still `typed`.
+ *
+ * Each entry answers: could the tool have sent this work?
+ */
+const isPlottedPair = (point) => Array.isArray(point) && point.length === 2 && point.every((value) => typeof value === 'number' && Number.isFinite(value));
+const SENDABLE_WORK = Object.freeze({
+  graphing2: (work) => work?.points === undefined || work?.points === null || (Array.isArray(work.points) && work.points.every(isPlottedPair)),
+});
+export const changeKindOf = (surfaceId, built) => (
+  built.change === 'typed' && Object.hasOwn(SENDABLE_WORK, surfaceId) && !SENDABLE_WORK[surfaceId](built.work) ? 'shape' : built.change
+);
+
 const AUTHORED_GIVENS = ['x(x - 5) = 0', '2x + = 7', 'A = Prt', 'C = 2πr', '\\frac{x}{2}=3', 'x^2 = 9', '', '=', 'y = mx + b', '3(x+2)', 'sqrt(x) = -1', '|x| = 2', 'x = x', '0 = 1', 'x/0 = 1', '2x + 3 = 7 = 9', '√(x+1) = 3', 'x² − 4 = 0'];
 
 /** The question with one authored text given replaced. */
@@ -257,7 +281,7 @@ export const cases = function* cases({ rng, count }) {
     const surfaceId = resolveGradingSurfaceId(question);
     if (!deviceCheckOf(question)) continue;
     const built = subject.seeds.length && rng.chance(0.6) ? mutateWork(rng, rng.pick(subject.seeds)) : builtWork(rng, question, surfaceId);
-    yield { target: id, source: subject.source, question, work: built.work, change: built.change, at: built.at, given };
+    yield { target: id, source: subject.source, question, work: built.work, change: changeKindOf(surfaceId, built), at: built.at, given };
   }
 };
 

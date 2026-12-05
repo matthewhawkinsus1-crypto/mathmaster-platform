@@ -62,13 +62,55 @@ function capsOfAssignment(assignment, { recoveryPolicy, testCyclePolicy }) {
 }
 
 /**
- * The signed-in student's plan (planMyTeamsGrades) with everything it needs
- * read: `{ nothing }` or `{ classId, classRef, classState, finish }`.
+ * What a class's students share: its TEAMS gradebook copies, its published
+ * lessons and its name. Read once and kept for a minute, whoever asks first
+ * (a student's own card, or the teacher's class outlook).
  */
-async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc }) {
-  const { model, districtIds, server } = modules;
+function loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, modules, copyDoc }) {
+  const { server } = modules;
+  return cached(cache.classes, `${classId}\n${sectionRefs.join("\n")}`, CLASS_CACHE_MS, now, async () => {
+    const [copySnapshots, targetDocs, classRecord] = await Promise.all([
+      db.getAll(...sectionRefs.map((sectionRef) => copyDoc(classRef, classId, sectionRef))),
+      db.collection("teamsSyncTargets").where("classId", "==", classId).get(),
+      db.collection("classes").doc(classId).get(),
+    ]);
+    const classData = classRecord.exists ? classRecord.data() || {} : {};
+    return {
+      className: text(classData.name) || text(classData.period) || "",
+      copies: copySnapshots.map((entry, index) => ({
+        sectionRef: sectionRefs[index],
+        copy: entry.exists ? server.parseTeamsGradebookCopy(entry.data()?.copy) : null,
+      })),
+      targets: targetDocs.docs.map((entry) => entry.data()?.target).filter(Boolean),
+    };
+  });
+}
+
+/** Each assignment's Recovery and retest caps, read once and kept for five minutes. */
+async function loadTeamsCaps({ db, assignmentIds, now, cache, modules }) {
+  const caps = {};
+  await Promise.all(assignmentIds.map(async (assignmentId) => {
+    caps[assignmentId] = await cached(cache.caps, assignmentId, CAPS_CACHE_MS, now, async () => {
+      const assignment = await db.collection("assignments").doc(assignmentId).get();
+      return capsOfAssignment(assignment.exists ? assignment.data() || {} : null, modules);
+    });
+  }));
+  return caps;
+}
+
+/**
+ * One student's plan (planMyTeamsGrades) with everything it needs read:
+ * `{ nothing }` or `{ classId, classRef, classState, finish }`.
+ *
+ * `onlyInClassId` (the teacher's "View as student"): the student's record
+ * must be in that class, or the answer is `{ notInClass: true }` before
+ * anything else about the student is read or said.
+ */
+async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, onlyInClassId = "" }) {
+  const { model, districtIds } = modules;
   const id = text(studentId);
   const snapshot = await db.collection("grades").doc(id).get();
+  if (text(onlyInClassId) && (!snapshot.exists || text(snapshot.data()?.classId) !== text(onlyInClassId))) return { notInClass: true };
   if (!snapshot.exists) return { nothing: model.NOTHING_TO_SHOW.NO_RECORD };
   const record = { id, ...snapshot.data() };
   // An account combined into another holds no district ID.
@@ -100,22 +142,7 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc }) 
   if (!sections.length) return { nothing: model.NOTHING_TO_SHOW.NOT_LINKED };
 
   const sectionRefs = sections.map((entry) => text(entry?.sectionRef));
-  const shared = await cached(cache.classes, `${classId}\n${sectionRefs.join("\n")}`, CLASS_CACHE_MS, now, async () => {
-    const [copySnapshots, targetDocs, classRecord] = await Promise.all([
-      db.getAll(...sectionRefs.map((sectionRef) => copyDoc(classRef, classId, sectionRef))),
-      db.collection("teamsSyncTargets").where("classId", "==", classId).get(),
-      db.collection("classes").doc(classId).get(),
-    ]);
-    const classData = classRecord.exists ? classRecord.data() || {} : {};
-    return {
-      className: text(classData.name) || text(classData.period) || "",
-      copies: copySnapshots.map((entry, index) => ({
-        sectionRef: sectionRefs[index],
-        copy: entry.exists ? server.parseTeamsGradebookCopy(entry.data()?.copy) : null,
-      })),
-      targets: targetDocs.docs.map((entry) => entry.data()?.target).filter(Boolean),
-    };
-  });
+  const shared = await loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, modules, copyDoc });
 
   const plan = model.planMyTeamsGrades({
     student: { studentId: id, sisStudentId: sis, createdAt: record.createdAt },
@@ -123,19 +150,14 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc }) 
   });
   if (plan.nothing) return { nothing: plan.nothing };
 
-  const caps = {};
-  await Promise.all(plan.capAssignmentIds.map(async (assignmentId) => {
-    caps[assignmentId] = await cached(cache.caps, assignmentId, CAPS_CACHE_MS, now, async () => {
-      const assignment = await db.collection("assignments").doc(assignmentId).get();
-      return capsOfAssignment(assignment.exists ? assignment.data() || {} : null, modules);
-    });
-  }));
+  const caps = await loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, now, cache, modules });
   return { classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options) };
 }
 
 /** getMyTeamsGrades: `{ classes: [...] }`, or `{ classes: [], reason }`. */
-async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc }) {
-  const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc });
+async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, onlyInClassId = "" }) {
+  const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, onlyInClassId });
+  if (plan.notInClass) return { notInClass: true };
   if (plan.nothing) return { classes: [], reason: plan.nothing };
   // A what-if is for the student's own class or it is not one.
   const whatIf = data?.whatIf && typeof data.whatIf === "object" && text(data.whatIf.classId) === plan.classId ? data.whatIf : null;
@@ -174,4 +196,4 @@ async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), 
   return { item: { ...item, sendRequest: { canRequest: false, status: "requested", requestedAt: result.entry.at, sentAt: null, reason: null } }, added: result.added === true };
 }
 
-module.exports = { capsOfAssignment, createMyTeamsGradesCache, getMyTeamsGrades, requestMyTeamsSend };
+module.exports = { capsOfAssignment, createMyTeamsGradesCache, getMyTeamsGrades, loadTeamsCaps, loadTeamsClassShared, requestMyTeamsSend };

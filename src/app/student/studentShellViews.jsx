@@ -22,6 +22,7 @@ import { describeLogoutRisk } from '../../platform/student/logoutGuard.js';
 import { persistenceStatusWithUnstoredWork } from '../../platform/student/saveStatusModel.js';
 import { packUpWorkLine } from '../../platform/student/packUpLine.js';
 import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../components/student/StudentIdentityBar.jsx';
+import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
 
 export function createStudentShellViews(
@@ -31,7 +32,7 @@ export function createStudentShellViews(
   setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
   respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
   studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
-  openStudentAssignmentResult, startAssignment,
+  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
 ) {
   const renderStudentPackUpNotice = () => {
     if (user?.role !== 'student' || !user.classPeriod) return null;
@@ -352,6 +353,9 @@ export function createStudentShellViews(
         <section role="status" style={{ margin: '10px auto', maxWidth: 760, padding: '10px 14px', borderRadius: 10, background: '#681da8', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><strong>Presenting to class</strong><button type="button" onClick={stopStudentSpotlight} style={{ padding: '7px 11px', border: '1px solid var(--mm-border-soft)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Stop Presenting</button></section>
       )}
       {!preview && studentSpotlightMessage && <div role="status" style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{studentSpotlightMessage}</div>}
+      {/* How much is late or missing, for the navigation of whichever
+          screen is inside: it marks Assignments (StudentGlobalNav.jsx). */}
+      <StudentNavAttention.Provider value={preview ? 0 : studentLateOrMissingNow()}>
       {main ? (
         // The screen's main landmark; the skip link enters it at its h1.
         <main id={MAIN_CONTENT_ID} tabIndex={-1} data-student-screen-main>
@@ -364,6 +368,7 @@ export function createStudentShellViews(
           {content}
         </>
       )}
+      </StudentNavAttention.Provider>
     </div>
     );
   };

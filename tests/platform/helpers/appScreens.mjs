@@ -73,6 +73,11 @@ export default appAndTeacherWorkspaceSource;
  * App calls, so the pattern cannot return by moving.
  */
 const HOOK_IMPORT = /^import \{([^}]*)\} from '\.\/(app\/[^']+)';$/gm;
+// A factory App loads when it is first needed, inside the handler that calls
+// it (the code is not in the first load):
+//   ({ createX } = await import('./app/…/x.js'));
+//   const [a] = createX(p, q);
+const ON_DEMAND_IMPORT = /^ +\(\{ (create[A-Z]\w*) \} = await import\('\.\/(app\/[^']+)'\)\);$/gm;
 
 /** { hookName: repo path } for every hook App imports from src/app. */
 export const appHookPaths = () => {
@@ -166,7 +171,8 @@ export const teacherControlsSource = (factoryName) => {
  *                                                the two sides line up
  */
 const positionalSeam = (name, path, source) => {
-  const call = new RegExp(`^ {2}(?:const \\[([^\\]]*)\\] = )?${name}\\(([^)]*)\\);$`, 'm').exec(read(APP_PATH));
+  // (Two spaces in: App's top level. Deeper: a factory loaded on demand.)
+  const call = new RegExp(`^ {2,}(?:const \\[([^\\]]*)\\] = )?${name}\\(([^)]*)\\);$`, 'm').exec(read(APP_PATH));
   if (!call) throw new Error(`App.jsx must call ${name}(…) by position, as a statement of its own or into one array of names.`);
   const declared = new RegExp(`^export function ${name}\\(([^)]*)\\) \\{$`, 'm').exec(source);
   if (!declared) throw new Error(`${path} must declare ${name}(…) with its parameters by position.`);
@@ -217,6 +223,9 @@ export const appFactoryPaths = () => {
     for (const name of names.split(',').map((entry) => entry.trim())) {
       if (/^create[A-Z]/.test(name) && new RegExp(`^ {2}(?:const \\[[^\\]]*)?\\] = ${name}\\(`, 'm').test(app)) paths[name] = `src/${path}`;
     }
+  }
+  for (const [, name, path] of app.matchAll(ON_DEMAND_IMPORT)) {
+    if (new RegExp(`^ +const \\[[^\\]]*\\] = ${name}\\(`, 'm').test(app)) paths[name] = `src/${path}`;
   }
   return paths;
 };

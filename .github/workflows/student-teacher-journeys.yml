@@ -175,6 +175,25 @@ name: Student and Teacher Journeys
 #                          the Honors version is ready with nothing replaced,
 #                          both versions preview, and Create writes both, each
 #                          the whole review; desktop, Chromebook, phone)
+#   my TEAMS grade         tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
+#                          (in the pass 3 student journeys' job: the student's
+#                          own TEAMS average and when TEAMS was read, what is
+#                          lowering it with one press to the work that fixes
+#                          it, "Reopened: earn up to 50 until …" beside the
+#                          make-up for 50 to 69, a what-if answered by the
+#                          server, "Lock it in"; Chromebook and phone)
+#   my TEAMS next steps    tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
+#                          (same job: the best the student can still reach, the
+#                          steps in the order they choose, one make-up that
+#                          raises two grades as one what-if box, and "Try any
+#                          score" behind the server's warning; answered by the
+#                          server's own rules; Chromebook and phone)
+#   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
+#                          (same job: the teacher's list of who can still
+#                          reach 70 and in how many steps, and "View as
+#                          student", the student's own card read-only with no
+#                          "Lock it in"; answered by the server's own rules;
+#                          Chromebook and phone)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
 #                          (its own job: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
@@ -190,6 +209,14 @@ name: Student and Teacher Journeys
 #                          Recovery, Corrections and a Test review stay on the
 #                          result page or the card; a reload mid-test puts that
 #                          test first in Tests & Exams, focused, never resumed)
+#   finding the work       tests/browser/teacherWorkflow/findWorkJourneys.mjs
+#                          (same job: Home's counts of what is late or missing
+#                          and what can still be raised each open Assignments
+#                          on exactly the rows counted; a reopened row says
+#                          what it can still earn and until when; the whole
+#                          card opens the work; with the grades unavailable or
+#                          the window over, nothing says "reopened";
+#                          Chromebook and phone)
 #   pass 3 student journeys (job pass3-student-journeys; they ran by hand
 #                          only until wave 7):
 #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
@@ -688,6 +715,15 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+      # Finding the work: Home's counts (late or missing, due today, second
+      # chances) each open Assignments on exactly the rows counted; a row
+      # says what it can still earn and until when ("Reopened: earn up to 50
+      # until …" only while the server says so); the whole card opens it.
+      - name: Finding the work — Home's counts, the filtered list, a reopened row
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/findWorkJourneys.mjs
 
   # The student journeys on the plain dev server, in two jobs (one runner took
   # 17 minutes for them all).
@@ -931,6 +967,30 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
+      # "My TEAMS grade" on the student's Grades screen, answered by the
+      # contract's own synthetic fixture: TEAMS's average and when it was
+      # read, what is lowering it (costliest first) with the button that
+      # fixes each, the reopen and the make-up told apart, a what-if the
+      # server answers, and "Lock it in" (ask for a grade to go first in the
+      # next TEAMS sync). The screen adds no number of its own.
+      - name: My TEAMS grade — what is lowering it, the work that fixes it, what-if, lock it in
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
+      - name: My TEAMS grade — next steps, the what-if by piece of work and "Try any score"
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
+      # The teacher's side of the same card, in Grade Export: one row per
+      # student from the server's own planner (who is 1 to 3 steps from 70
+      # first), and "View as student": that student's card, read-only.
+      - name: TEAMS outlook — who can still reach 70, and "View as student" (read-only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

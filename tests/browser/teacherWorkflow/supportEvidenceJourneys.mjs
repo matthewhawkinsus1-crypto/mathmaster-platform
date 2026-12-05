@@ -313,7 +313,7 @@ const journeys = {
     const onScreen = async (heading) => await page.locator('h1', { hasText: heading }).count() > 0;
     const backToGrades = page.getByRole('button', { name: /^← Grades$|Back to My grades/ }).first();
     for (const tab of ['Assignments', 'Grades']) {
-      await page.getByRole('link', { name: new RegExp(`^${tab}$`) }).first().click();
+      await page.getByRole('link', { name: new RegExp(`^${tab}\\b`) }).first().click();
       const row = page.locator('article').filter({ hasText: LESSON_3 }).first();
       await settle(async () => await onScreen(`My ${tab}`) && (await text(row)).match(DUE)?.[1] === nextDue);
       const rowDue = (await text(row)).match(DUE)?.[1] || null;

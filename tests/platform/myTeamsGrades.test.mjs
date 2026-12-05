@@ -18,7 +18,7 @@ import * as recoveryPolicy from '../../functions/shared/recoveryPolicy.mjs';
 import * as testCyclePolicy from '../../functions/shared/testCyclePolicy.mjs';
 import { TEAMS_COPY_VERSION, serializeTeamsGradebookCopy } from '../../functions/shared/teamsGradebookCopy.mjs';
 import { buildTransferUnit } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
-import { normalizeMyTeamsGrades, normalizeMyTeamsItem } from './helpers/myTeamsGradesClientContract.mjs';
+import { TEAMS_ITEM_STATUS, normalizeMyTeamsGrades, normalizeMyTeamsItem } from '../../src/platform/student/myTeamsGrades.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
@@ -112,8 +112,10 @@ test('the average is TEAMS\'s own, and the answer has exactly the agreed shape',
 });
 
 test('the student app reads the answer without dropping anything', () => {
-  // The client's own reader (myTeamsGrades.js in the student redesign), kept
-  // beside this test: what it would drop as malformed is a contract break.
+  // The client's own reader (src/platform/student/myTeamsGrades.js): what it
+  // would drop as malformed is a contract break. Every status the server can
+  // send is one the client knows.
+  assert.deepEqual(Object.values(TEAMS_ITEM_STATUS).sort(), Object.values(STATUS).sort());
   const answer = answerFor(ADA, { whatIfScores: { [`teams|${SECTION}|E`]: 90 } });
   const read = normalizeMyTeamsGrades({ classes: [answer] }).classes[0];
   assert.equal(read.items.length, answer.items.length);

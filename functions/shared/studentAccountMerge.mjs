@@ -47,11 +47,20 @@
  *   was sent to KEEP's. After the merge the Classroom triggers compare KEEP's
  *   new grade with what KEEP's entry last received, as for any grade change.
  *
+ *   One thing about the student does move: a NAME, and only into an empty
+ *   place. When KEEP has no usable name on file and RETIRE has one, KEEP is
+ *   given it (planCarriedName), so teacher screens do not show "Name
+ *   unavailable" for the account the student uses. A name KEEP already has is
+ *   never replaced.
+ *
  * Pure: no Firestore, no React, no Node built-ins. The callable injects the
  * document size measure (functions/lib/firestoreDocumentSize.js).
  */
 
 import { findDistrictStudentIdConflict, isMergedStudentRecord, sameDistrictStudentId } from './studentDistrictId.mjs';
+import {
+  acceptStudentName, acceptStudentNamePart, confidentStudentNameSplit, naturalStudentName, resolveStudentIdentity,
+} from './studentIdentity.mjs';
 
 export const ACCOUNT_MERGE_COLLECTION = 'studentAccountMerges';
 export const ACCOUNT_MERGE_PARTS_COLLECTION = 'parts';
@@ -327,6 +336,69 @@ const rekeyed = (sub, data, { retireId, keepId, reauthorize = null }) => {
   return next;
 };
 
+/*
+ * THE NAME KEEP IS GIVEN, WHEN IT HAS NONE.
+ *
+ * Seen live on 2026-12-03: both kept accounts had no name stored anywhere, the
+ * retired ones carried the student's name only as a Google name, and after
+ * combining every teacher screen showed "Name unavailable".
+ *
+ * Teacher screens read a name through resolveStudentIdentity
+ * (studentIdentity.mjs), so that resolver decides both questions here: KEEP
+ * "has a name" when it resolves one from any field it reads (first and last,
+ * display, Google, legacy or profile name), and then nothing is carried;
+ * RETIRE's name is whatever it resolves for RETIRE.
+ *
+ * What is written is what setStudentName writes: displayName, with firstName
+ * and lastName when RETIRE stores both, or when its one full name reads only
+ * one way (confidentStudentNameSplit, the rule the identity backfill uses).
+ * "Mary Ann Smith" is not split by guessing: KEEP gets displayName alone,
+ * which the resolver shows, and a teacher can set first and last in Sign-in
+ * Access. The name must also be usable on KEEP's record (it is never KEEP's
+ * account ID or the district ID it is being given).
+ *
+ * Returns null when nothing is carried, else
+ *   { fromStudentId, source, displayName, firstName, lastName, fields }
+ * where `fields` holds exactly the name fields to set on grades/{keepId}.
+ */
+export const planCarriedName = ({ keepId = '', keepData = {}, retireId = '', retireData = {}, districtId = '' } = {}) => {
+  const keepRecord = { ...(isPlainObject(keepData) ? keepData : {}), studentId: text(keepId) };
+  if (resolveStudentIdentity(keepRecord).hasName) return null;
+  const retireIdentity = resolveStudentIdentity({ ...(isPlainObject(retireData) ? retireData : {}), studentId: text(retireId) });
+  if (!retireIdentity.hasName) return null;
+
+  // KEEP as it will be: its own identifiers, and the district ID it is given.
+  const keepAfter = { ...keepRecord, sisStudentId: text(districtId) || keepRecord.sisStudentId };
+  const usableOnKeep = (value, accept) => Boolean(accept(value, keepRecord)) && Boolean(accept(value, keepAfter));
+  const fullName = naturalStudentName(retireIdentity);
+  if (!usableOnKeep(fullName, acceptStudentName)) return null;
+
+  const structured = retireIdentity.nameSource === 'structured';
+  const stored = structured && retireIdentity.firstName && retireIdentity.lastName
+    ? { firstName: retireIdentity.firstName, lastName: retireIdentity.lastName }
+    : null;
+  const split = structured ? null : confidentStudentNameSplit(fullName);
+  const candidate = stored || (split ? { firstName: split.firstName, lastName: split.lastName } : null);
+  const parts = candidate
+    && usableOnKeep(candidate.firstName, acceptStudentNamePart) && usableOnKeep(candidate.lastName, acceptStudentNamePart)
+    ? candidate
+    : null;
+  const displayName = parts ? `${parts.firstName} ${parts.lastName}` : fullName;
+  // RETIRE stores a lone first OR last name and nothing else: it stays that
+  // part (the resolver shows it), never promoted to a whole display name.
+  const lonePart = structured && !stored
+    ? Object.fromEntries(['firstName', 'lastName'].filter((name) => retireIdentity[name]).map((name) => [name, retireIdentity[name]]))
+    : null;
+  return {
+    fromStudentId: text(retireId),
+    source: retireIdentity.nameSource,
+    displayName,
+    firstName: parts?.firstName ?? lonePart?.firstName ?? null,
+    lastName: parts?.lastName ?? lonePart?.lastName ?? null,
+    fields: lonePart || (parts ? { firstName: parts.firstName, lastName: parts.lastName, displayName } : { displayName }),
+  };
+};
+
 const subcollectionNamed = (name) => ASSIGNMENT_WORK_SUBCOLLECTIONS.find((sub) => sub.name === name) || null;
 
 /**
@@ -502,6 +574,10 @@ export const planStudentAccountMerge = ({
     }
   }
 
+  const carriedName = keepId && retireId && keepId !== retireId
+    ? planCarriedName({ keepId, keepData, retireId, retireData, districtId })
+    : null;
+
   const copiedRows = rows.filter((row) => row.copied);
   const decisionKey = JSON.stringify({
     format: ACCOUNT_MERGE_SNAPSHOT_FORMAT,
@@ -511,6 +587,8 @@ export const planStudentAccountMerge = ({
     assignments: rows.map((row) => [row.assignmentId, row.winner, row.keepGrade, row.retireGrade, row.movedGrade,
       row.copiedDocuments, row.replacedDocuments]),
     rootWrites: keepRootWrites.map((write) => [write.path.join('.'), write.delete ? 'delete' : 'set']),
+    // Only when a name is carried, so a plan that carries none keeps its key.
+    ...(carriedName ? { carriedName: [carriedName.fromStudentId, carriedName.fields] } : {}),
   });
 
   return {
@@ -523,6 +601,8 @@ export const planStudentAccountMerge = ({
     assignments: rows,
     copiedAssignmentCount: copiedRows.length,
     keepOnlyAssignmentCount: [...keepIds].filter((id) => !retireIds.includes(id)).length,
+    // The name KEEP is given because it has none (planCarriedName), or null.
+    carriedName,
     writes: { keepRoot: keepRootWrites, keepDocs: keepDocWrites },
     before: { keepRoot: keepRootBefore, keepDocs: keepDocsBefore },
     keepAfter,
@@ -652,6 +732,15 @@ export const fieldsBefore = (data = {}, names = []) => Object.fromEntries(names.
 ]));
 
 export const KEEP_FIELDS_CHANGED = Object.freeze(['sisStudentId', 'sisStudentIdVerifiedAt', 'sisStudentIdVerifiedBy']);
+/*
+ * What a carried name writes on KEEP, the fields setStudentName writes: the
+ * name fields in `carriedName.fields`, the stamp of who set it, and the removal
+ * of identityBackfill (a rollback of an automated backfill must not undo it).
+ */
+export const KEEP_NAME_STAMP_FIELDS = Object.freeze(['nameUpdatedAt', 'nameUpdatedBy', 'identityBackfill']);
+export const keepFieldsChanged = (plan) => (plan?.carriedName
+  ? [...KEEP_FIELDS_CHANGED, ...Object.keys(plan.carriedName.fields), ...KEEP_NAME_STAMP_FIELDS]
+  : [...KEEP_FIELDS_CHANGED]);
 export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail']);
 
 /**
@@ -680,7 +769,7 @@ export const UNDO_STEPS = Object.freeze([
   'Read the parts (studentAccountMerges/{mergeId}/parts, in index order), join their text and decode it (studentAccountMerge.mjs snapshotFromParts).',
   'On the kept account grades/{keepId}: set every keepRootBefore field path back to its value, or delete it where it is marked absent.',
   'Set every keepDocsBefore document grades/{keepId}/{collection}/{id} back to its data, or delete it where it is marked absent.',
-  'Set the kept account\'s keepFieldsBefore back (its district ID and its verification stamp); delete a field marked absent.',
+  'Set the kept account\'s keepFieldsBefore back (its district ID and its verification stamp, and its name fields when the merge carried a name over); delete a field marked absent.',
   'On the retired account grades/{retireId}: delete mergedInto, mergedAt, mergedBy and mergeId (the Admin SDK or the Firebase console; no browser can).',
   'Reactivate the retired account with setStudentAccountStatus (this re-enables its Google sign-in) and put it back in its class (retireFieldsBefore.classId) with setStudentClass (this gives its teacher back its records). Its records were never rewritten.',
 ]);
