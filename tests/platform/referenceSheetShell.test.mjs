@@ -1,13 +1,12 @@
 /*
  * A REFERENCE SHEET FROM THE WORK BAR: THE SHELL (TL07, a STAAR sheet).
  *
- * The official STAAR Algebra I reference materials are the Texas Education
- * Agency's, and neither their wording nor whether MathMaster may reproduce them
- * is for this repository to guess. So the shell is built and NO SHEET IS
- * REGISTERED: a question can name `referenceSheet: "<id>"`, the work bar has a
- * button that opens the sheet, and every piece of it is proved here with a
- * FIXTURE (clearly not STAAR). What the owner must supply to turn the real one
- * on is written at the top of src/platform/assessment/referenceSheets.js.
+ * A question can name `referenceSheet: "<id>"`, the work bar has a button
+ * that opens the sheet, and every piece of the shell is proved here with a
+ * FIXTURE (clearly not STAAR). The one registered sheet, MathMaster's own
+ * `staarAlgebra1` (owner decision 1, 2026-12-04), is held to its order and
+ * content by staarReferenceSheet.test.mjs; this file's registry-wide rule
+ * holds it to the same completeness as any other.
  *
  * What these tests protect:
  *   - a sheet that is incomplete, has no source, has not been cleared for
