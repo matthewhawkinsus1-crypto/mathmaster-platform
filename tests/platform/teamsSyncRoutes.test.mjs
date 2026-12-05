@@ -105,7 +105,7 @@ test('a route names one of this class\'s lessons and is zero, none or counted', 
   assert.throws(() => normalizeTeamsRouteRequest({ post: 'none' }, CLASS), /does not belong/);
   assert.throws(() => normalizeTeamsRouteRequest({ targetKey: MAKEUP, post: 'none' }, ''), /does not belong/);
   for (const bad of ['Zero', 'all', 0, 'replace', { post: 'none' }]) {
-    assert.throws(() => normalizeTeamsRouteRequest({ targetKey: MAKEUP, post: bad }, CLASS), /Counted, #Count 0 or Not sent/);
+    assert.throws(() => normalizeTeamsRouteRequest({ targetKey: MAKEUP, post: bad }, CLASS), /Counted, #Count 0, Extra credit or Not sent/);
   }
 });
 
@@ -416,7 +416,7 @@ test('Grade Export lists a lesson that is not sent as not sent: nothing to send,
   assert.equal(buildTeamsMirrorView({ sections: [{ sectionRef: SECTION, mirror: null }], targets, routes: teamsRouteState(none()) }).lessons.find((entry) => entry.targetKey === MAKEUP).state, 'notSent');
 });
 
-test('Grade Export says what a #Count 0 make-up will do, and the three choices are plain', async () => {
+test('Grade Export says what a #Count 0 make-up will do, and the choices are plain', async () => {
   const book = gradebook();
   const server = makeServer();
   await run(server, book);
@@ -427,7 +427,8 @@ test('Grade Export says what a #Count 0 make-up will do, and the three choices a
   const made = buildTeamsMirrorView({ sections, targets, routes: teamsRouteState(zero()) }).lessons.find((entry) => entry.targetKey === MAKEUP);
   assert.equal(made.route, 'zero');
   assert.equal(made.text, 'A sync sends: #Count to 0');
-  assert.deepEqual(TEAMS_ROUTE_CHOICES.map((choice) => [choice.value, choice.label]), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['none', 'Not sent']]);
+  // The fourth, Extra credit, came with the extra credit route (teamsSyncExtraCredit.test.mjs).
+  assert.deepEqual(TEAMS_ROUTE_CHOICES.map((choice) => [choice.value, choice.label]), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['extra', 'Extra credit'], ['none', 'Not sent']]);
   assert.match(routeSavedText('Systems Make-Up', 'zero'), /#Count 0.*does not count in the average.*parents can see it in TEAMS.*keeps its name/);
   assert.match(routeSavedText('Systems Make-Up', 'none'), /is not sent to TEAMS\. Anything TEAMS already has for it stays as it is\./);
   assert.match(routeSavedText('Systems Make-Up', ''), /counts as usual/);
@@ -448,7 +449,7 @@ test('setTeamsSyncRoute is the class teacher\'s, checks the lesson, and every re
   assert.equal(source.split('routes: module.teamsRouteState(classState.routes)').length - 1, 2, 'getTeamsSyncMirror and getTeamsSyncState');
   const screen = fs.readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8');
   assert.match(screen, /setTeamsSyncRoute\(\{ classId, targetKey, post: post \|\| null \}\)/);
-  assert.match(screen, /data-teams-route-note>\s*Each lesson below is Counted, #Count 0 or Not sent\..*parents can see it in TEAMS\./s);
+  assert.match(screen, /data-teams-route-note>\s*Each lesson below is Counted, #Count 0, Extra credit or Not sent\..*parents can see it in TEAMS\./s);
   assert.match(screen, /buildTeamsMirrorView\(\{ sections, selection: [^}]+\}\), routes, targets, labelFor \}\)/);
 });
 
