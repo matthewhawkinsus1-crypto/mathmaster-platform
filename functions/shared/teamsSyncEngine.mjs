@@ -854,9 +854,12 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
   // `extraCreditSet`: Y is the sync's own (made with it, or set by it for an
   // extra credit lesson), so the sync may set N again when the lesson stops
   // being extra credit. A Y the teacher typed is never recorded as the sync's.
+  // A Y the sync asked for (`pendingExtraCredit`, written before the op was
+  // sent) that now shows is its own even if the lesson is no longer extra
+  // credit: the route may change before TEAMS is read back (review of #728).
   if (next.created === true && column && typeof column.extraCredit === 'boolean') {
+    if (column.extraCredit === true && (target?.route === TEAMS_ROUTE_EXTRA || next.pendingExtraCredit?.value === true)) next.extraCreditSet = true;
     if (next.pendingExtraCredit && next.pendingExtraCredit.value === column.extraCredit) delete next.pendingExtraCredit;
-    if (column.extraCredit === true && target?.route === TEAMS_ROUTE_EXTRA) next.extraCreditSet = true;
     if (column.extraCredit === false) delete next.extraCreditSet;
   }
   const current = gradebook.cells?.[plan.columnId] || {};
@@ -1033,6 +1036,8 @@ export const recordTeamsIntent = (ledger, op, at) => {
   const entry = (ledger[op.key] ||= {});
   entry.cells ||= {};
   if (op.type === 'createColumn') entry.pendingColumn = { name: op.spec.name, attemptedAt: at };
+  // Made with Y: that Y is the sync's own, whatever the route when it is read back.
+  if (op.type === 'createColumn' && op.spec?.extraCredit === true) entry.pendingExtraCredit = { value: true, attempts: 0, attemptedAt: at };
   if (op.type === 'importScores') {
     op.rows.forEach((row) => {
       const previous = entry.cells[row.sisStudentId] || {};
