@@ -41,6 +41,9 @@ import {
 } from '../../platform/fixtures/myTeamsGrades.mjs';
 
 import { buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
+// The long game (plan 2026-12-05): `&longGame=winnable|close|passing|unread`
+// adds the server's own `longGame` to the answer (fixtures/longGame.mjs).
+import { withLongGame } from '../../platform/fixtures/longGame.mjs';
 
 import { harnessStore } from './fakeFirestore.js';
 import { TEAMS_SLOPE_LESSON_ID, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
@@ -95,7 +98,9 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
   if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
-  return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
+  const longGame = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('longGame');
+  const payload = asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null;
+  return answer(payload && longGame ? withLongGame(payload, longGame) : payload);
 };
 
 /*

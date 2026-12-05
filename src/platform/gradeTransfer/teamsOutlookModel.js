@@ -11,6 +11,8 @@
  *
  * Pure: no React, no Firestore, no clock of its own.
  */
+// The long game's three cells (plan 2026-12-05): read as the student's own "My year" is.
+import { outlookLongGame } from '../student/longGameModel.js';
 import { relativeTime } from './teamsSyncPanelModel.js';
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -74,6 +76,8 @@ const rowOf = (raw, passing) => {
     topStepText: row.topStep
       ? `${row.topStep}${row.topStepGain ? ` (up to ${row.topStepGain} ${row.topStepGain === 1 ? 'point' : 'points'})` : ''}`
       : '—',
+    // S1, the semester exam needed for 70, and the year (the long game).
+    longGame: outlookLongGame(raw.longGame),
   };
 };
 
@@ -111,6 +115,10 @@ export const buildTeamsOutlookView = (answer, { now = Date.now() } = {}) => {
     ],
     defaultFilter: reach ? OUTLOOK_FILTER.REACH : OUTLOOK_FILTER.ALL,
     notShownLine: notShown.length ? `Not listed: ${notShown.join('; ')}.` : null,
+    // The long game: whether TEAMS's report card has been read, and the
+    // teacher's switch for the "year is still winnable" notice.
+    reportCardRead: answer.reportCardRead === true,
+    longGameNotices: answer.longGameNotices !== false,
   };
 };
 
