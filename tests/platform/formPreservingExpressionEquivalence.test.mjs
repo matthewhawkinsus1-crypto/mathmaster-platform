@@ -42,7 +42,10 @@ test('form-preserving expression comparison does not expand a factored answer', 
 // Grader spellings (2026-11): the same factors in another order are the same
 // factored form, as the factoredForm grading mode has always taken them, and
 // a student who wrote them so was refused. The comparison still expands
-// nothing (above), and nothing moves inside a factor.
+// nothing (above). Since the content audit of 2026-12-05 a factor's own terms
+// may stand in another order too, as factoredForm also takes them
+// (`2(4+x)^4` for `2(x+4)^4` was refused in a live lesson); a factor with a
+// different term is still a different factor.
 test('form-preserving expression comparison takes the same factors in another order, and nothing else', () => {
   assert.equal(
     sameFormPreservingExpression('(x-5)(x^2+5x+25)', '(x^2+5x+25)(x-5)'),
@@ -54,6 +57,14 @@ test('form-preserving expression comparison takes the same factors in another or
   );
   assert.equal(
     sameFormPreservingExpression('(x-5)(x^2+5x+25)', '(25+5x+x^2)(x-5)'),
+    true,
+  );
+  assert.equal(
+    sameFormPreservingExpression('(x-5)(x^2+5x+25)', '(25-5x+x^2)(x-5)'),
+    false,
+  );
+  assert.equal(
+    sameFormPreservingExpression('(x-5)(x^2+5x+25)', '(25+5x+x^3)(x-5)'),
     false,
   );
 });

@@ -984,9 +984,11 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
  * in the same form: each term and each factor keeps its own form, nothing is
  * expanded, combined, cancelled or moved across the equals sign. So a
  * factored answer stays factored and an unsimplified one stays unsimplified.
- * Only whole terms and whole factors move: inside a bracket, a root, a
- * fraction or bars nothing does (an author lists `|69-c|` and `|-c+69|` as two
- * spellings, and Pre-Flight would call one of them redundant).
+ * Whole terms and whole factors move, and so do the terms of a sum in
+ * brackets (`2(4+x)^4` for `2(x+4)^4`, the content audit 2026-12-05): each
+ * still keeps its own form. Inside a root, a fraction or bars nothing does
+ * (an author lists `|69-c|` and `|-c+69|` as two spellings, and Pre-Flight
+ * would call one of them redundant).
  *
  * commutedSum returns the text with every sum and product in one order, or
  * null when it holds something this does not read (then nothing moves):
@@ -1087,7 +1089,13 @@ const commutedProduct = (term) => {
       if (close < 0) return null;
       end = attachmentsEnd(term, close + 1);
       if (end < 0) return null;
-      factor = term.slice(index, end);
+      // The terms of a bracketed sum in any order (the content audit,
+      // 2026-12-05): `2(4+x)^4` is `2(x+4)^4`, `(5+q^3)^2` is `(q^3+5)^2`.
+      // Only the order moves; each inner term keeps its own form, so a
+      // factored answer is still factored. A bracket this cannot read stays
+      // as written.
+      const inner = commutedSum(term.slice(index + 1, close));
+      factor = inner === null ? term.slice(index, end) : `(${inner})${term.slice(close + 1, end)}`;
     } else if (character === '|') {
       const close = term.indexOf('|', index + 1);
       if (close < 0) return null;
@@ -1223,6 +1231,17 @@ const withoutZeroTerms = (value) => {
   return text.replace(LONE_LETTER_GROUP, '$1$2');
 };
 
+// A `/` outside every bracket: a plain-text quotient (GR04).
+const hasTopLevelSlash = (text) => {
+  let depth = 0;
+  for (const character of text) {
+    if ('([{'.includes(character)) depth += 1;
+    else if (')]}'.includes(character)) depth -= 1;
+    else if (character === '/' && depth <= 0) return true;
+  }
+  return false;
+};
+
 // The same side, or the same side with its constant term written first:
 // vertex form `-3 + 2(x-4)^2` for `2(x-4)^2 - 3` (Job P). Moving a whole
 // constant term never changes any term's own form.
@@ -1241,7 +1260,10 @@ const sameFormPreservingSide = (left, right, { side = false, reorder = true } = 
   // A plain-text quotient keeps its old verdict: its extent is ambiguous
   // (`x-1/x+1`), so its terms are never moved (Job K's 2d rule). The owner
   // confirmed it (GR04): no right answer stored against such a key turns wrong.
-  if ([left, right].some((value) => /\//.test(String(value ?? '')))) return false;
+  // A `/` inside a bracket has its extent written down: `1+y^(1/2)` is
+  // `y^(1/2)+1` (the content audit, 2026-12-05). Only a `/` outside every
+  // bracket is a plain-text quotient.
+  if ([left, right].some((value) => hasTopLevelSlash(String(value ?? '')))) return false;
   // (A lone sign has no term: `-` and `+` both read as none, and are not one answer.)
   const constantsLast = constantTermsLast(a);
   if (constantsLast && constantsLast === constantTermsLast(b)) return true;
