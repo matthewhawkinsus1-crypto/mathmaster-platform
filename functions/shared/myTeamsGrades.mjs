@@ -378,18 +378,38 @@ export const planMyTeamsGrades = ({
     // An "any" rule whose final options already give a score can still be
     // improved by an open option; one whose best is no higher than what the
     // student has is not offered at all.
+    //
+    // ABOVE THE STUDENT'S CURRENT GRADE (review of #727, 2026-12-05). The
+    // sync sends a raised grade only where it is higher than what the student
+    // already has: the lesson's published grade (which holds any raise given
+    // so before) and the number TEAMS holds, compared as the sync compares
+    // them (teamsSyncEngine.mjs: `desired > score`; on a hand-made assignment
+    // raisedTeamsGrade over TEAMS's own number). Both sides are whole numbers
+    // the rule's arithmetic made (rounded, .5 up, then held to the cap), so a
+    // make-up that cannot beat the current grade is never promised.
+    const syncNow = Math.max(
+      isNumber(finalGrade) ? finalGrade : (state?.kind === LESSON.NOTHING ? 0 : -Infinity),
+      isNumber(value) ? value : -Infinity,
+    );
+    const beatsNow = (reach) => reach !== null && reach > syncNow;
     let makeupMore = null;
     let reachable = null;
+    let makeupSet = null;
     if (several) {
       const need = makeupScore.need;
       const finals = optionStates.filter((entry) => entry.done).map((entry) => entry.score);
-      const scoreWith = (opened) => {
-        const pool = [...finals, ...Array(opened).fill(100)].sort((left, right) => right - left);
+      // The rule's own arithmetic (teamsMakeupOptionScore, then the cap) with
+      // `opened` open options finished at `each`.
+      const scoreWith = (opened, each = 100) => {
+        const pool = [...finals, ...Array(opened).fill(each)].sort((left, right) => right - left);
         return pool.length < need ? null : Math.min(raiseRule.cap, Math.round(pool.slice(0, need).reduce((total, value) => total + value, 0) / need));
       };
+      // The set's what-if (review of #727): the number typed is the score on
+      // EACH open option, put with the ones done exactly as the rule does.
+      makeupSet = { scoreFor: (each) => scoreWith(stillOpen.length, each) };
       const now = makeupScore.final ? Math.min(makeupScore.score, raiseRule.cap) : null;
       const best = scoreWith(stillOpen.length);
-      if (best !== null && (now === null || best > now)) {
+      if (best !== null && (now === null || best > now) && beatsNow(best)) {
         reachable = best;
         for (let opened = 1; opened <= stillOpen.length; opened += 1) {
           if (scoreWith(opened) === best) { makeupMore = opened; break; }
@@ -397,7 +417,7 @@ export const planMyTeamsGrades = ({
       }
     }
     const makeupShut = several ? reachable === null : Boolean(optionStates[0]?.shut);
-    const makeupCap = several ? reachable : (raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null);
+    const makeupCap = several ? reachable : (raisable && !makeupScore.final && !makeupShut && beatsNow(raiseRule.cap) ? raiseRule.cap : null);
     const firstOpen = several ? [...stillOpen].sort((left, right) => text(left.closes || '9999').localeCompare(text(right.closes || '9999')))[0] || null : null;
     const makeupCloses = makeupCap !== null ? (several ? firstOpen?.closes : optionStates[0]?.closes) || null : null;
 
@@ -444,6 +464,7 @@ export const planMyTeamsGrades = ({
 
     return {
       key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided,
+      makeupSet: makeupCap !== null ? makeupSet : null,
       // The grade so far on a lesson that is still open (0 with nothing done).
       soFar: state?.kind === LESSON.OPEN && isNumber(state.grade) && isNumber(max) ? (state.grade / 100) * max : 0, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
@@ -651,11 +672,19 @@ export const planMyTeamsGrades = ({
       // A score for a piece of WORK (0 to 100) is given to every grade that
       // work moves, each held to its own range: a make-up capped at 70 gives
       // 70 at most to each grade it raises, and never less than the grade has.
+      // For a SET of make-up options the score is the one expected on each
+      // option still open; the grade gets what the rule makes of it with the
+      // options already done (never more than the sync would send).
       const fromMoves = new Map();
       (planned ? planned.moves : []).forEach((move) => {
         const percent = whatIfMoves?.[move.key];
         if (!isNumber(percent)) return;
-        move.raises.forEach((raise) => fromMoves.set(raise.key, (Math.min(100, Math.max(0, percent)) / 100) * raise.max));
+        const each = Math.min(100, Math.max(0, percent));
+        move.raises.forEach((raise) => {
+          const set = draftOf.get(raise.key)?.makeupSet;
+          const score = set ? set.scoreFor(each) : each;
+          if (isNumber(score)) fromMoves.set(raise.key, (score / 100) * raise.max);
+        });
       });
       // Each typed score is held to its item's range; anything else is ignored.
       const held = (range) => {

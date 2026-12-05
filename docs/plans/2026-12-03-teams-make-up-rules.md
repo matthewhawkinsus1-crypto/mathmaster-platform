@@ -525,18 +525,43 @@ conditioned on completion of 2 or more assignments."
 - **Integrity:** an option under review does not count until the review is
   closed (for "all", the rule waits). A confirmed zero on an option is a final
   0: the raise it helped give is taken back and worked out again from the
-  options left ("any" rules use the others; "all" averages the 0 in). Every
-  option that made a score is recorded in `makeupRaisedBy` (now up to 16 a
-  lesson). The class document is written only when the record actually
-  changes.
+  options left ("any" rules use the others; "all" averages the 0 in).
+- **Which options raised whom: per student** (owner 2026-12-05, "Track per
+  student"; review of #727). The record is
+  `makeupRaisedBy["<targetKey>"]["<studentId>"] = ["<option target key>", ...]`,
+  the options whose scores made the raise that student now holds (a higher
+  raise later replaces the list). A confirmed zero on an option takes back
+  only the raise of a student it actually raised; a removed or changed rule
+  never lowers a grade otherwise. One student's list is at most 6 keys; the
+  record has its own budget (250 kB) beside the raises' (200 kB); when full,
+  the raise is not given and the publish reports it, as before. The class
+  document is written only when the record actually changes.
+  - **An older record** (one list a lesson, written before 2026-12-05) is read
+    as that list for every student the lesson's record holds. With one key
+    (every 1b rule never changed) that is exact. With several, which one
+    raised whom was never stored: **ASSUMED** a confirmed zero on any of them
+    still takes the raise back, as it always did, rather than let a cheating
+    zero keep a raise. Each student's own list replaces it at their next
+    raise or take-back.
 - **The student's card** (myTeamsGrades.mjs, the same module): a grade whose
   make-up has several options names each, says which are done, and, while
   enough are still open, "Finish 1 more of these to raise Quiz 3 (up to 70):
   A or B." Each open option is a button. In next steps the set is one step
   ("Make-up for Quiz 3"), never one option claiming to raise the grade alone;
-  its what-if box takes the make-up score, held to the cap. When too few
+  its what-if box takes the score the student expects on EACH option still
+  open, put with the ones done exactly as the rule does and held to the cap
+  (review of #727: it used to take the combined make-up score). When too few
   options are left open (shut, or under review), nothing is promised and the
   options are only named.
+- **Only above the current grade** (review of #727). The card offers a
+  ceiling (the sentence, the next step and the what-if) only when it is
+  higher than the student's current grade as the sync compares them: the
+  lesson's published grade (which holds any raise already given) and TEAMS's
+  own number, whole numbers by the rule's rounding. A grade of 65 with "all of
+  2", one done at 20 and the other open, reaches (20 + 100) / 2 = 60: nothing
+  is promised, the options are only named. The same check now holds a
+  one-option rule whose cap is at or below the current grade (before, such a
+  card offered "up to" the cap; no pinned one-option answer changed).
 - **Grade Export:** each make-up row can "Add another option" (each with its
   own part and a Remove), "How many are needed" (Any one / Any 2 … / All of
   them), a one-line summary of what the rule does, and "Also makes up: …" when

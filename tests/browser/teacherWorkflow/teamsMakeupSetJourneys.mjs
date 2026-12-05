@@ -14,8 +14,9 @@
 //             option still open is a button that opens that work.
 //   steps     each set is ONE step, "Make-up for Quiz 3", saying the same
 //             sentence; no single option is claimed to raise it alone.
-//   whatIf    the set's box takes the make-up score; 95 is sent as a score
-//             for that step, and the answer is the server's (held to 70).
+//   whatIf    the set's box takes the score expected on EACH open option
+//             (review of #727); 95 is sent as a score for that step, and
+//             the answer is the server's (put with the ones done, held to 70).
 //   layout    nothing scrolls sideways; controls are 44px; axe finds no
 //             WCAG 2.1 A/AA violation, light or dark.
 //
@@ -105,7 +106,7 @@ for (const device of [DESKTOP, PHONE]) {
   const setBox = page.locator('[data-teams-what-if-box]').filter({ hasText: 'Make-up for Quiz 3' });
   check(await setBox.count() === 1, `${device.name}: the what-if has one box for the set`);
   const hint = flat(await setBox.innerText());
-  check(/Type the score you expect on these make-ups, 0 to 100\. It changes Quiz 3\. It can go up to 70\./.test(hint), `${device.name}: the box says what it takes, and the limit`, hint);
+  check(/Type the score you expect on each of these make-ups you still finish, 0 to 100\. It is counted with the ones you have done, the way your teacher's rule counts them, and changes Quiz 3\. It can go up to 70\./.test(hint), `${device.name}: the box says what it takes, and the limit`, hint);
   await setBox.locator('input').fill('95');
   await page.locator('[data-teams-what-if-ask]').click();
   await page.locator('[data-teams-what-if-answer] strong').waitFor({ timeout: 30000 });

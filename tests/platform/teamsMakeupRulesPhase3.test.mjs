@@ -13,7 +13,7 @@ import * as card from '../../functions/shared/myTeamsGrades.mjs';
 import { answerAll } from './fixtures/teamsMakeupOneOptionScenarios.mjs';
 import { normalizeMyTeamsGrades } from '../../src/platform/student/myTeamsGrades.js';
 import { buildTeamsGradebook } from '../../src/platform/student/teamsGradebookModel.js';
-import { buildTeamsNextSteps } from '../../src/platform/student/teamsNextStepsModel.js';
+import { buildTeamsNextSteps, realisticBoxes } from '../../src/platform/student/teamsNextStepsModel.js';
 
 /* ───────────── backward compatible ───────────── */
 
@@ -21,11 +21,29 @@ import { buildTeamsNextSteps } from '../../src/platform/student/teamsNextStepsMo
 // made by the code on main before phase 3 (commit 1142d8b), from the same
 // scenarios: the publish's targets, raises, record and report, and the
 // student's whole card with its what-if and next steps.
+//
+// One field is stored in a new SHAPE, not with new answers: the record of
+// which make-ups raised a lesson (makeupRaisedBy) is kept per student since
+// the owner's "Track per student" (2026-12-05). The golden file holds the
+// older list a lesson; with one option, every student on that lesson was
+// raised by that one make-up, so the per-student record must name exactly
+// the make-ups the old list named, and nothing else may differ.
+const byLesson = (record = {}) => Object.fromEntries(Object.entries(record).map(([targetKey, value]) => [
+  targetKey, [...new Set(Array.isArray(value) ? value : Object.values(value).flat())].sort(),
+]));
+const withRecordByLesson = (scenario) => ({ ...scenario, result: { ...scenario.result, makeupRaisedBy: byLesson(scenario.result.makeupRaisedBy) } });
 test('every one-option rule gives exactly the answers it gave before phase 3', () => {
   const golden = JSON.parse(readFileSync(new URL('./fixtures/teamsMakeupOneOptionGolden.json', import.meta.url), 'utf8'));
   const now = answerAll({ rules, card });
   assert.equal(now.publish.length, golden.publish.length);
-  now.publish.forEach((scenario, index) => assert.deepEqual(scenario, golden.publish[index], `publish: ${scenario.name}`));
+  now.publish.forEach((scenario, index) => {
+    // Every student the record names was raised (the record is per student).
+    Object.entries(scenario.result.makeupRaisedBy).forEach(([targetKey, students]) => {
+      assert.ok(!Array.isArray(students), `publish: ${scenario.name}: the record is per student`);
+      Object.keys(students).forEach((studentId) => assert.ok(Number.isInteger(scenario.result.makeupRaised[targetKey]?.[studentId]), `publish: ${scenario.name}: ${studentId} has a raise`));
+    });
+    assert.deepEqual(withRecordByLesson(scenario), withRecordByLesson(golden.publish[index]), `publish: ${scenario.name}`);
+  });
   assert.equal(now.cards.length, golden.cards.length);
   now.cards.forEach((scenario, index) => assert.deepEqual(scenario, golden.cards[index], `card: ${scenario.name}`));
 });
@@ -160,7 +178,7 @@ test('the publish raises with several options, and records the options that made
   ];
   const any = apply(targets, stateOf(multi(1)));
   assert.deepEqual(rowsOf(any, QUIZ), { 'u-ada': 82, 'u-ben': 70, 'u-cal': 64, 'u-dee': 70 });
-  assert.deepEqual(any.makeupRaisedBy[QUIZ], [KEY.A, KEY.B, KEY.C], 'each option that gave a raise, once');
+  assert.deepEqual(any.makeupRaisedBy[QUIZ], { 'u-ben': [KEY.A], 'u-cal': [KEY.B], 'u-dee': [KEY.C] }, 'for each student, the option that made their raise');
   const two = apply(targets, stateOf(multi(2)));
   // Ben (95, 60) = 78 → 70; Cal (50, 64) = 57; Dee (30, 100) = 65.
   assert.deepEqual(rowsOf(two, QUIZ), { 'u-ada': 82, 'u-ben': 70, 'u-cal': 57, 'u-dee': 65 });
@@ -172,8 +190,8 @@ test('the publish raises with several options, and records the options that made
   const finished = apply([targets[0], option('A', { grades: { 'u-ben': 95 } }), option('B', { grades: { 'u-ben': 60 } }), option('C', { grades: { 'u-ben': 50 } })], stateOf(multi('all')));
   assert.deepEqual(rowsOf(finished, QUIZ), { 'u-ada': 82, 'u-ben': 68, 'u-cal': 40, 'u-dee': 40 });
   assert.deepEqual(finished.targets.find((target) => target.key === QUIZ).rows[1].makeup, { from: 40 });
-  // Every option that made the score is recorded, so a confirmed zero on any of them takes the raise back.
-  assert.deepEqual(finished.makeupRaisedBy[QUIZ], [KEY.A, KEY.B, KEY.C]);
+  // Every option that made Ben's score is recorded for Ben, so a confirmed zero on any of them takes his raise back.
+  assert.deepEqual(finished.makeupRaisedBy[QUIZ], { 'u-ben': [KEY.A, KEY.B, KEY.C] });
 });
 
 test('missing original work counts as 0: a finished set of make-ups gives their score held to the cap', () => {
@@ -206,13 +224,63 @@ test('a confirmed zero on an option takes back what it gave, recomputed from the
   const zeroOnA = [quiz, option('A', { grades: { 'u-ben': 0 }, flags: { 'u-ben': { verdict: true } } }), option('B', { grades: { 'u-ben': 90 } })];
   const same = apply(zeroOnA, other);
   assert.deepEqual(rowsOf(same, QUIZ), { 'u-ben': 70, 'u-cal': 40 });
-  assert.deepEqual([same.makeupRaised[QUIZ], same.makeupRaisedBy[QUIZ]], [{ 'u-ben': 70 }, [KEY.B]]);
+  assert.deepEqual([same.makeupRaised[QUIZ], same.makeupRaisedBy[QUIZ]], [{ 'u-ben': 70 }, { 'u-ben': [KEY.B] }]);
   const next = apply(zeroOnA, { ...other, makeupRaised: same.makeupRaised, makeupRaisedBy: same.makeupRaisedBy });
   assert.deepEqual([rowsOf(next, QUIZ), next.raisedChanged], [{ 'u-ben': 70, 'u-cal': 40 }, false]);
-  // Taken back and given again in one publish is no change to write.
-  const twoStudents = stateOf(multi(1, ['A', 'B']), { makeupRaised: { [QUIZ]: { 'u-ben': 70, 'u-cal': 60 } }, makeupRaisedBy: { [QUIZ]: [KEY.A, KEY.B] } });
+  // Taken back and given again in one publish: the grades are the same, and
+  // the record now names the option that made Ben's raise (B), so it is written.
+  const twoStudents = stateOf(multi(1, ['A', 'B']), { makeupRaised: { [QUIZ]: { 'u-ben': 70, 'u-cal': 60 } }, makeupRaisedBy: { [QUIZ]: { 'u-ben': [KEY.A], 'u-cal': [KEY.B] } } });
   const again = apply([quiz, option('A', { grades: { 'u-ben': 0 }, flags: { 'u-ben': { verdict: true } } }), option('B', { grades: { 'u-ben': 90, 'u-cal': 60 } })], twoStudents);
-  assert.deepEqual([rowsOf(again, QUIZ), again.raisedChanged], [{ 'u-ben': 70, 'u-cal': 60 }, false]);
+  assert.deepEqual([rowsOf(again, QUIZ), again.raisedChanged, again.makeupRaisedBy[QUIZ]], [{ 'u-ben': 70, 'u-cal': 60 }, true, { 'u-ben': [KEY.B], 'u-cal': [KEY.B] }]);
+  const settled = apply([quiz, option('A', { grades: { 'u-ben': 0 }, flags: { 'u-ben': { verdict: true } } }), option('B', { grades: { 'u-ben': 90, 'u-cal': 60 } })], { ...twoStudents, makeupRaised: again.makeupRaised, makeupRaisedBy: again.makeupRaisedBy });
+  assert.equal(settled.raisedChanged, false, 'the next publish has nothing to write');
+});
+
+// TRACK PER STUDENT (owner 2026-12-05). The record names, for each student,
+// the options that made THEIR raise. A confirmed zero takes back only a raise
+// that option made; a rule removed or changed never lowers a grade otherwise.
+test('per student: a confirmed zero takes back only a raise that option made for that student', () => {
+  const quiz = lesson(QUIZ, 'Quiz 3', { 'u-ben': 40, 'u-cal': 40 });
+  // Any one of A, B: A raised Ben (95), B raised Cal (64). Ben also did B (50), Cal also did A (30).
+  const before = apply([quiz, option('A', { grades: { 'u-ben': 95, 'u-cal': 30 } }), option('B', { grades: { 'u-ben': 50, 'u-cal': 64 } })], stateOf(multi(1, ['A', 'B'])));
+  assert.deepEqual(rowsOf(before, QUIZ), { 'u-ben': 70, 'u-cal': 64 });
+  assert.deepEqual(before.makeupRaisedBy[QUIZ], { 'u-ben': [KEY.A], 'u-cal': [KEY.B] });
+  const kept = { makeupRaised: before.makeupRaised, makeupRaisedBy: before.makeupRaisedBy };
+  // The teacher removes the rule, then confirms a zero on B for Ben (B gave
+  // Ben nothing) and on A for Cal (A gave Cal nothing): both keep their raise.
+  const cheatOnOther = [quiz, option('A', { grades: { 'u-ben': 95, 'u-cal': 0 }, flags: { 'u-cal': { verdict: true } } }), option('B', { grades: { 'u-ben': 0, 'u-cal': 64 }, flags: { 'u-ben': { verdict: true } } })];
+  for (const classState of [stateOf(multi(1, ['A', 'B']), kept), { ...stateOf(multi(1, ['A', 'B']), kept), makeupRules: {} }, stateOf({ ...multi(1, ['A', 'B']), effect: 'link' }, kept), stateOf(multi(1, ['C']), kept)]) {
+    const result = apply(cheatOnOther, classState);
+    assert.deepEqual(rowsOf(result, QUIZ), { 'u-ben': 70, 'u-cal': 64 }, 'a zero on an option that did not make the raise takes nothing back');
+    assert.deepEqual(result.makeupRaised[QUIZ], { 'u-ben': 70, 'u-cal': 64 });
+  }
+  // A confirmed zero on the option that DID make the raise, with the rule removed: taken back.
+  const cheatOnOwn = [quiz, option('A', { grades: { 'u-ben': 0, 'u-cal': 30 }, flags: { 'u-ben': { verdict: true } } }), option('B', { grades: { 'u-ben': 50, 'u-cal': 64 } })];
+  const removed = apply(cheatOnOwn, { ...stateOf(multi(1, ['A', 'B']), kept), makeupRules: {} });
+  assert.deepEqual(rowsOf(removed, QUIZ), { 'u-ben': 40, 'u-cal': 64 });
+  assert.deepEqual([removed.makeupRaised[QUIZ], removed.makeupRaisedBy[QUIZ]], [{ 'u-cal': 64 }, { 'u-cal': [KEY.B] }]);
+  // With the rule still set, it is worked out again from what is left: B's 50.
+  const stillSet = apply(cheatOnOwn, stateOf(multi(1, ['A', 'B']), kept));
+  assert.deepEqual(rowsOf(stillSet, QUIZ), { 'u-ben': 50, 'u-cal': 64 });
+  assert.deepEqual(stillSet.makeupRaisedBy[QUIZ], { 'u-ben': [KEY.B], 'u-cal': [KEY.B] });
+  // A higher raise later replaces the list: Ben's 60 from B, then 70 from A.
+  const first = apply([quiz, option('A'), option('B', { grades: { 'u-ben': 60 } })], stateOf(multi(1, ['A', 'B'])));
+  const higher = apply([quiz, option('A', { grades: { 'u-ben': 95 } }), option('B', { grades: { 'u-ben': 60 } })], stateOf(multi(1, ['A', 'B']), { makeupRaised: first.makeupRaised, makeupRaisedBy: first.makeupRaisedBy }));
+  assert.deepEqual([rowsOf(higher, QUIZ)['u-ben'], higher.makeupRaisedBy[QUIZ]['u-ben']], [70, [KEY.A]]);
+});
+
+test('per student: an older record (one list a lesson) still takes back a raise on a confirmed zero (ASSUMED 2026-12-05)', () => {
+  const quiz = lesson(QUIZ, 'Quiz 3', { 'u-ben': 40, 'u-cal': 40 });
+  // One make-up named: exact, as phase 1b always was.
+  const one = { makeupRaised: { [QUIZ]: { 'u-ben': 70, 'u-cal': 70 } }, makeupRaisedBy: { [QUIZ]: [KEY.A] } };
+  const result = apply([quiz, option('A', { grades: { 'u-ben': 0, 'u-cal': 95 }, flags: { 'u-ben': { verdict: true } } })], { ...stateOf(multi(1, ['A']), one), makeupRules: {} });
+  assert.deepEqual(rowsOf(result, QUIZ), { 'u-ben': 40, 'u-cal': 70 });
+  assert.deepEqual(result.makeupRaisedBy[QUIZ], { 'u-cal': [KEY.A] }, 'written per student from now on');
+  // Several named, with no record of which raised whom: a confirmed zero on
+  // any of them takes the raise back, as before (never keeps a cheating raise).
+  const several = { makeupRaised: { [QUIZ]: { 'u-ben': 70 } }, makeupRaisedBy: { [QUIZ]: [KEY.A, KEY.B] } };
+  const old = apply([quiz, option('A', { grades: { 'u-ben': 95 } }), option('B', { grades: { 'u-ben': 0 }, flags: { 'u-ben': { verdict: true } } })], { ...stateOf(multi(1, ['A', 'B']), several), makeupRules: {} });
+  assert.deepEqual(rowsOf(old, QUIZ), { 'u-ben': 40, 'u-cal': 40 });
 });
 
 test('an option under review holds nothing else: a raise given before stays, and "all" waits', () => {
@@ -234,7 +302,7 @@ test('one make-up for several assignments: each rule is worked out on its own', 
   const both = apply(targets, stateOf(single, { makeupRules: { [`${SECTION}|C3`]: single, [`${SECTION}|C4`]: { ...multi(1, ['A', 'B']), cap: 80 } } }));
   assert.deepEqual(rowsOf(both, QUIZ), { 'u-ben': 70, 'u-cal': 65 });
   assert.deepEqual(rowsOf(both, QUIZ4), { 'u-ben': 80, 'u-cal': 60 });
-  assert.deepEqual([both.makeupRaisedBy[QUIZ], both.makeupRaisedBy[QUIZ4]], [[KEY.A], [KEY.A]]);
+  assert.deepEqual([both.makeupRaisedBy[QUIZ], both.makeupRaisedBy[QUIZ4]], [{ 'u-ben': [KEY.A] }, { 'u-ben': [KEY.A], 'u-cal': [KEY.A] }]);
   // One confirmed zero on A takes back both raises, each worked out again.
   const zeroed = apply([targets[0], targets[1], option('A', { grades: { 'u-ben': 0, 'u-cal': 60 }, flags: { 'u-ben': { verdict: true } } }), targets[3]], {
     ...stateOf(single, { makeupRules: { [`${SECTION}|C3`]: single, [`${SECTION}|C4`]: { ...multi(1, ['A', 'B']), cap: 80 } } }),
@@ -393,6 +461,95 @@ test('the card is never promised what Sync will not send', () => {
     if (item.whatIf) assert.equal(item.whatIf.max, best, `${label}: the ceiling the card offers is what the sync would send`);
     else assert.equal(best, 40, `${label}: no ceiling offered, and the sync could raise nothing`);
   }
+});
+
+// ABOVE THE CURRENT GRADE (review of #727, 2026-12-05). The ceiling the card
+// offers was compared only with the make-up's own score: a student at 65 on
+// "all of 2" with A done at 20 and B open was told "Finish 1 more ... (up to
+// 60)", which the sync would never send. Every starting grade now, and a
+// TEAMS number higher than MathMaster's: the card offers a ceiling (sentence,
+// step, what-if) only where the sync would send it.
+test('the card never promises a raise to a grade at or below the student\'s current grade', () => {
+  const stateOfOption = (letter, value) => {
+    if (value === undefined) return openOption(letter);
+    if (value === 'shut') return option(letter);
+    return option(letter, { grades: { 'u-ben': value } });
+  };
+  const cases = [
+    [multi('all', ['A', 'B']), { A: 20 }], [multi('all', ['A', 'B']), { A: 50 }], [multi('all', ['A', 'B']), { A: 39 }],
+    [multi(2), { A: 30 }], [multi(2), {}], [multi(1), { A: 60 }], [multi(1), {}],
+    [multi(1, ['A', 'B'], { cap: 60 }), {}], [multi(1, ['A'], { cap: 60 }), {}], [multi(1, ['A']), {}],
+  ];
+  // [MathMaster's grade, TEAMS's number]
+  const starts = [[40, 40], [59, 59], [60, 60], [61, 61], [65, 65], [69, 69], [40, 65]];
+  let offered = 0;
+  let withheld = 0;
+  for (const [rule, scores] of cases) {
+    for (const [own, teams] of starts) {
+      const label = `${rule.need} of ${rule.options.length} (cap ${rule.cap}) with ${JSON.stringify(scores)}, grade ${own}, TEAMS ${teams}`;
+      const quiz = lesson(QUIZ, 'Quiz 3', { 'u-ben': own });
+      const options = rule.options.map(({ assignmentId }) => assignmentId.slice(2)).map((letter) => stateOfOption(letter, scores[letter]));
+      const published = apply([quiz, ...options], stateOf(rule)).targets;
+      if (published.find((target) => target.key === QUIZ).rows[0].grade > own) continue;
+      const answer = cardOf({ classState: stateOf(rule), targets: published, copy: cardCopy(teams) });
+      const item = quizItem(answer);
+      // Every open option finished at 100: what the publish would make, and
+      // what the sync would then send over TEAMS's number (it only raises).
+      const finished = rule.options.map(({ assignmentId }) => assignmentId.slice(2)).map((letter, index) => (scores[letter] === undefined ? option(letter, { grades: { 'u-ben': 100 } }) : options[index]));
+      const best = apply([quiz, ...finished], stateOf(rule)).targets.find((target) => target.key === QUIZ).rows[0].grade;
+      const sent = best > teams ? best : null;
+      const words = studentWords(answer).items.find((entry) => entry.name === 'Quiz 3');
+      const steps = answer.moves.filter((move) => move.raises.some((raise) => raise.name === 'Quiz 3'));
+      if (sent === null) {
+        withheld += 1;
+        assert.equal(item.makeup?.cap ?? null, null, `${label}: no ceiling`);
+        assert.equal(item.whatIf, null, `${label}: no what-if`);
+        assert.equal(steps.length, 0, `${label}: no next step`);
+        assert.doesNotMatch(words?.raiseLine || '', /up to|Finish/, `${label}: no promise in words`);
+      } else {
+        offered += 1;
+        // (One option: no `cap` on the make-up, as before phase 3; the what-if holds it.)
+        if (item.makeup.choices) assert.equal(item.makeup.cap, sent, `${label}: the ceiling is what the sync would send`);
+        assert.equal(item.whatIf.max, sent, label);
+      }
+    }
+  }
+  assert.ok(offered > 10 && withheld > 10, `both sides are exercised (${offered} offered, ${withheld} withheld)`);
+  // The example from the review, word for word.
+  const quiz = lesson(QUIZ, 'Quiz 3', { 'u-ben': 65 });
+  const answer = cardOf({ classState: stateOf(multi('all', ['A', 'B'])), targets: [quiz, option('A', { grades: { 'u-ben': 20 } }), openOption('B')], copy: cardCopy(65) });
+  assert.deepEqual([quizItem(answer).makeup.cap, quizItem(answer).makeup.more, quizItem(answer).whatIf], [null, null, null]);
+  assert.equal(studentWords(answer).items.find((entry) => entry.name === 'Quiz 3').raiseLine, 'Make-up for this grade: Practice A, Practice B. Done: Practice A.');
+  // The same with a 40: (20 + 100) / 2 = 60 is a raise, and is offered.
+  const low = cardOf({ classState: stateOf(multi('all', ['A', 'B'])), targets: [lesson(QUIZ, 'Quiz 3', { 'u-ben': 40 }), option('A', { grades: { 'u-ben': 20 } }), openOption('B')], copy: cardCopy(40) });
+  assert.equal(studentWords(low).items.find((entry) => entry.name === 'Quiz 3').raiseLine, 'Finish 1 more of these to raise Quiz 3 (up to 60): Practice B. Done: Practice A.');
+});
+
+// THE SET'S WHAT-IF BOX (review of #727, 2026-12-05). The number typed is the
+// score on EACH make-up still to finish; the server puts it with the ones done
+// as the rule does, and never shows more than the sync would send.
+test('the set\'s what-if: the typed score is for each open option, counted with the ones done', () => {
+  const targets = [lesson(QUIZ, 'Quiz 3', { 'u-ben': 40 }), option('A', { grades: { 'u-ben': 20 } }), openOption('B')];
+  const classState = stateOf(multi('all', ['A', 'B']));
+  const answer = cardOf({ classState, targets });
+  const step = answer.moves.find((move) => move.needs);
+  const asGrade = (grade) => cardOf({ classState, targets, whatIfScores: { [`teams|${SECTION}|C3`]: grade } }).whatIf.average;
+  const typed = (each) => cardOf({ classState, targets, whatIfMoves: { [step.key]: each } }).whatIf.average;
+  // All of A (20) and B: 100 on B gives (20 + 100) / 2 = 60, never 70.
+  assert.equal(typed(100), asGrade(60));
+  assert.notEqual(asGrade(50), asGrade(60), "the two are told apart");
+  // 80 on B: (20 + 80) / 2 = 50.
+  assert.equal(typed(80), asGrade(50));
+  // "Any one" with A done at 60: 50 on the others changes nothing; 95 is held to the cap.
+  const anyState = stateOf(multi(1, ['A', 'B']));
+  const anyTargets = [lesson(QUIZ, 'Quiz 3', { 'u-ben': 40 }), option('A', { grades: { 'u-ben': 45 } }), openOption('B')];
+  const anyStep = cardOf({ classState: anyState, targets: anyTargets }).moves.find((move) => move.needs);
+  const anyTyped = (each) => cardOf({ classState: anyState, targets: anyTargets, whatIfMoves: { [anyStep.key]: each } }).whatIf.average;
+  const anyGrade = (grade) => cardOf({ classState: anyState, targets: anyTargets, whatIfScores: { [`teams|${SECTION}|C3`]: grade } }).whatIf.average;
+  assert.deepEqual([anyTyped(30), anyTyped(95)], [anyGrade(45), anyGrade(70)]);
+  // The box says what the number is.
+  const box = realisticBoxes(normalizeMyTeamsGrades({ classes: [answer] }).classes[0]).find((entry) => entry.key === step.key);
+  assert.match(box.hint, /^Type the score you expect on each of these make-ups you still finish, 0 to 100\. It is counted with the ones you have done/);
 });
 
 /* ───────────── Grade Export ───────────── */

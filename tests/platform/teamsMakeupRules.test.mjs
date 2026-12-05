@@ -705,7 +705,7 @@ test('a confirmed integrity zero on the make-up takes back the raise it gave', (
   const quiz = lesson(QUIZ, 'Quiz 1', { 'u-ben': 40, 'u-cal': 40 }, { unresolved: nothingFrom(DEE) });
   const first = apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 95, 'u-dee': 95 })]);
   assert.deepEqual(rowsOf(first, QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
-  assert.deepEqual(first.makeupRaisedBy, { [QUIZ]: [MAKEUP] }, 'which make-up raised the lesson is recorded with the raises');
+  assert.deepEqual(first.makeupRaisedBy, { [QUIZ]: { 'u-ben': [MAKEUP], 'u-cal': [MAKEUP], 'u-dee': [MAKEUP] } }, 'which make-up raised each student is recorded with the raises (per student, owner 2026-12-05)');
   const kept = { makeupRaised: first.makeupRaised, makeupRaisedBy: first.makeupRaisedBy };
   // The teacher confirms a zero on Ben's and Dee's make-up. Cal's is untouched.
   const zeroed = lesson(MAKEUP, 'Make-up', { 'u-ben': 0, 'u-cal': 95, 'u-dee': 0 }, {}, { 'u-ben': { verdict: true }, 'u-dee': { verdict: true } });
@@ -715,7 +715,7 @@ test('a confirmed integrity zero on the make-up takes back the raise it gave', (
     assert.deepEqual(rowsOf(result, QUIZ), { 'u-ben': 40, 'u-cal': 70 }, 'Ben is back at his own 40; Dee has no grade again');
     assert.equal(rowOf(result, QUIZ, 'u-ben').makeup, undefined);
     assert.deepEqual(result.targets.find((target) => target.key === QUIZ).unresolved, nothingFrom(DEE));
-    assert.deepEqual([result.raisedChanged, result.makeupRaised, result.makeupRaisedBy], [true, { [QUIZ]: { 'u-cal': 70 } }, { [QUIZ]: [MAKEUP] }]);
+    assert.deepEqual([result.raisedChanged, result.makeupRaised, result.makeupRaisedBy], [true, { [QUIZ]: { 'u-cal': 70 } }, { [QUIZ]: { 'u-cal': [MAKEUP] } }]);
   }
   // The last raise on a lesson taken back: nothing is left on record for it.
   const last = apply([quiz, lesson(MAKEUP, 'Make-up', { 'u-ben': 0, 'u-cal': 0, 'u-dee': 0 }, {}, { 'u-ben': { verdict: true }, 'u-cal': { verdict: true }, 'u-dee': { verdict: true } })], stateOf({ makeupRules: {}, ...kept }));
@@ -726,7 +726,10 @@ test('a confirmed integrity zero on the make-up takes back the raise it gave', (
   const other = lesson(`${CLASS}__other`, 'Other', { 'u-ben': 0 }, {}, { 'u-ben': { verdict: true } });
   assert.deepEqual(rowsOf(apply([quiz, other], stateOf({ makeupRules: {}, ...kept })), QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
   // The record of which make-ups is only of this class's lessons that hold a raise.
-  assert.deepEqual(rules.teamsMakeupRaisedByState({ makeupRaised: { [QUIZ]: { 'u-ben': 70 } }, makeupRaisedBy: { [QUIZ]: [MAKEUP, MAKEUP, 'bad key!', 7], [MAKEUP]: [QUIZ], x: 'y' } }), { [QUIZ]: [MAKEUP] });
+  // An older record (one list a lesson) is read as that list for each student raised on the lesson.
+  assert.deepEqual(rules.teamsMakeupRaisedByState({ makeupRaised: { [QUIZ]: { 'u-ben': 70 } }, makeupRaisedBy: { [QUIZ]: [MAKEUP, MAKEUP, 'bad key!', 7], [MAKEUP]: [QUIZ], x: 'y' } }), { [QUIZ]: { 'u-ben': [MAKEUP] } });
+  // The per-student record keeps only students who hold a raise, and only good keys.
+  assert.deepEqual(rules.teamsMakeupRaisedByState({ makeupRaised: { [QUIZ]: { 'u-ben': 70 } }, makeupRaisedBy: { [QUIZ]: { 'u-ben': [MAKEUP, 'bad key!', MAKEUP], 'u-cal': [MAKEUP], 'u-dee': 'x' } } }), { [QUIZ]: { 'u-ben': [MAKEUP] } });
 });
 
 test('the sync keeps the raised grade in TEAMS after the rule is removed', async () => {
@@ -1020,7 +1023,7 @@ test('one make-up raises two TEAMS assignments, from the publish through the syn
   sync.store.classState.makeupRules = { [`${SECTION}|${column1}`]: rule(), [`${SECTION}|${column2}`]: rule('mu1', { cap: 80 }) };
   const published = sync.publish();
   assert.equal(published.raised, 3, 'Ben on both; Cal\'s 60 raises Quiz 1 (40), not Quiz 2 (65)');
-  assert.deepEqual(published.makeupRaisedBy, { [QUIZ]: [MAKEUP], [QUIZ2]: [MAKEUP] });
+  assert.deepEqual(published.makeupRaisedBy, { [QUIZ]: { 'u-ben': [MAKEUP], 'u-cal': [MAKEUP] }, [QUIZ2]: { 'u-ben': [MAKEUP] } });
   await runSync(sync, gradebook);
   assert.deepEqual([ADA, BEN, CAL].map((student) => gradebook.cell(column1, student.sisStudentId)), [82, 70, 60]);
   assert.deepEqual([ADA, BEN, CAL].map((student) => gradebook.cell(column2, student.sisStudentId)), [90, 80, 65]);

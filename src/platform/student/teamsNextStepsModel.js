@@ -238,8 +238,10 @@ const workBox = (move) => {
     min: 0,
     max: 100,
     hint: move.needs
-      // Several options: the score is the make-up score the rule works out.
-      ? `Type the score you expect on these make-ups, 0 to 100. It changes ${namesOf(names)}.${limit}`
+      // Several options: the number is the score on EACH make-up still to
+      // finish; the server puts it with the ones done, as the rule does
+      // (myTeamsGrades.mjs, makeupSet), and holds it to what the sync sends.
+      ? `Type the score you expect on each of these make-ups you still finish, 0 to 100. It is counted with the ones you have done, the way your teacher's rule counts them, and changes ${namesOf(names)}.${limit}`
       : `Type your score on this work, 0 to 100.${move.raises.length > 1 || names[0] !== move.label ? ` It changes ${namesOf(names)}.` : ''}${limit}`,
   };
 };
