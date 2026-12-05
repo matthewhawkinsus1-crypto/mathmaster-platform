@@ -175,7 +175,7 @@ async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), ca
   // THE LATE PASS STEP (functions/lib/latePassSteps.js): only on the
   // student's own card (`latePassSteps` is passed by getMyTeamsGrades alone,
   // never by the teacher's views), never on a what-if.
-  const { latePass: ranking, ...answer } = plan.finish({ latePass: Boolean(latePassSteps) });
+  const { latePass: ranking, ...answer } = plan.finish(latePassSteps ? { latePass: true } : {});
   if (!ranking || !ranking.lessons.length) return answer;
   try {
     const withSteps = await latePassSteps.add({

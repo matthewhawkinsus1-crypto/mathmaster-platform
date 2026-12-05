@@ -595,7 +595,6 @@ export default function StudentGradeCenter({
           <h1 style={{ margin: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', color: 'var(--mm-primary-text)' }}>My Grades</h1>
         </header>
 
-        <TeamsGrades teams={teams} hidden={hidden} onAction={openTeamsWork} studentId={studentId} />
         {latePassFor && latePass && (
           <Suspense fallback={null}>
             <UseLatePassDialog
@@ -611,6 +610,7 @@ export default function StudentGradeCenter({
             />
           </Suspense>
         )}
+        <TeamsGrades teams={teams} hidden={hidden} onAction={openTeamsWork} studentId={studentId} />
 
         <PeriodSummary
           courseLabel={courseLabel}

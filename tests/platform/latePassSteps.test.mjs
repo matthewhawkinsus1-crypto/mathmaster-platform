@@ -392,7 +392,7 @@ test('the server: only the student\'s own card asks for Late Pass steps, never a
   const lib = executableSource(readFileSync(new URL('../../functions/lib/myTeamsGrades.js', import.meta.url), 'utf8'));
   const body = lib.slice(lib.indexOf('async function getMyTeamsGrades'), lib.indexOf('async function requestMyTeamsSend'));
   assert.match(body, /if \(whatIf\) return plan\.finish\(\{ whatIfScores/);
-  assert.match(body, /plan\.finish\(\{ latePass: Boolean\(latePassSteps\) \}\)/);
+  assert.match(body, /plan\.finish\(latePassSteps \? \{ latePass: true \} : \{\}\)/);
   // The ranking never reaches the browser.
   assert.match(body, /const \{ latePass: ranking, \.\.\.answer \}/);
   const outlook = readFileSync(new URL('../../functions/lib/classTeamsOutlook.js', import.meta.url), 'utf8');
