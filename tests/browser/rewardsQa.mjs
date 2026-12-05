@@ -278,7 +278,9 @@ await check('the confirmation says what will happen and what it costs', async ()
   await page.getByText('Uses 1 Practice Pass.').waitFor();
   // Since 2026-12-04: excused in MathMaster, and what it does in TEAMS.
   await page.getByText(/In MathMaster, the Practice section of Lesson 2\.3 — Slope from a Graph will be marked Excused/).waitFor();
-  await page.getByText(/counts as 100/).waitFor();
+  // The confirm step's own list says what TEAMS gets (the card and the
+  // "Practice excused" note say "counts as 100" too, so bind to the dialog's list).
+  await page.getByRole('dialog').getByRole('listitem').filter({ hasText: /counts as 100/ }).waitFor();
 });
 await page.screenshot({ path: path.join(shots, '04-use-dialog-confirm-phone.png'), fullPage: true });
 const confirm = page.getByRole('button', { name: 'Use 1 Practice Pass' });
