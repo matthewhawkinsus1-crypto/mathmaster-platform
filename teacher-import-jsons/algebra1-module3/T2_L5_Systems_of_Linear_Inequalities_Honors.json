@@ -4167,8 +4167,8 @@
               ],
               "answer": "{{answer}}",
               "optionRationales": {
-                "{{answer}}": "Right: y ≥ {{m}}x + k gives k ≤ y − {{m}}x, and at ({{x}}, {{y}}) the greatest integer k is this value.",
-                "{{dSignError}}": "This adds the x-term to y instead of subtracting it: y ≥ {{m}}x + k gives k ≤ y − {{m}}x.",
+                "{{answer}}": "Right: y ≥ {{m}}x + k gives k ≤ y − {{m|paren}}x, and at ({{x}}, {{y}}) the greatest integer k is this value.",
+                "{{dSignError}}": "This adds the x-term to y instead of subtracting it: y ≥ {{m}}x + k gives k ≤ y − {{m|paren}}x.",
                 "{{dIgnoredSlope}}": "This leaves out the x-term: at x = {{x}}, the boundary’s {{m}}x term is {{m}}({{x}}).",
                 "{{dSwappedCoordinates}}": "This swaps the coordinates: in ({{x}}, {{y}}), x is {{x}} and y is {{y}}."
               }
