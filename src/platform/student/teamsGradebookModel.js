@@ -243,11 +243,10 @@ export const sendRequestView = (item, { now = new Date() } = {}) => {
   return { status: request.status, statusLine, button, reason, explained: button ? TEAMS_SEND_EXPLAINED : null };
 };
 
-// A graded extra credit grade keeps its score and says "Extra credit" too.
-const EXTRA_CREDIT_WORDS = STATUS_WORDS[TEAMS_ITEM_STATUS.EXTRA_CREDIT];
 const itemView = (item, { now, projected = false }) => {
   const plain = item.status === TEAMS_ITEM_STATUS.NOT_COUNTED_YET && item.score === null ? NOT_GRADED_YET : STATUS_WORDS[item.status] || null;
-  const status = item.extraCredit === true && !plain && item.status !== TEAMS_ITEM_STATUS.TEACHER_CODE ? EXTRA_CREDIT_WORDS : plain;
+  // A graded extra credit grade keeps its score and says "Extra credit" too.
+  const status = item.extraCredit === true && !plain && item.status !== TEAMS_ITEM_STATUS.TEACHER_CODE ? STATUS_WORDS[TEAMS_ITEM_STATUS.EXTRA_CREDIT] : plain;
   const category = CATEGORY_WORDS[item.category] || (item.category ? { label: item.category, heading: item.category } : null);
   const reopened = describeReopenedWork(reopenedOfferFor(item), { now });
   const actions = actionsFor(item, { now });
