@@ -104,7 +104,8 @@ export const auditCellReason = ({ teams = '', cell = null, onRoster = true, inTe
     if (!onRoster) return reason(R.NOT_ON_ROSTER, 'student not on TEAMS roster', false);
     return { code: R.MATCH, words: '', differs: false, mathmaster: '' };
   }
-  if (!onRoster || status === 'blocked') return reason(R.NOT_ON_ROSTER, 'student not on TEAMS roster', !isBlank(desired));
+  // Blocked: the sync had a grade for them and cannot send it.
+  if (!onRoster || status === 'blocked') return reason(R.NOT_ON_ROSTER, 'student not on TEAMS roster', status === 'blocked' || !isBlank(desired));
   // MathMaster's grade moved since TEAMS was read: the reading's verdict is old.
   const now = current === undefined ? undefined : (current === null ? '' : String(current));
   const raisedByRule = /Raised by make-up rule/.test(detail);
@@ -116,6 +117,10 @@ export const auditCellReason = ({ teams = '', cell = null, onRoster = true, inTe
   if (movedOn && now !== '' && now === teamsText) return { code: R.MATCH, words: '', differs: false, mathmaster: now };
   if (!inTeams) return reason(R.NOT_IN_TEAMS, 'not in TEAMS', !isBlank(desired));
 
+  // A grade the reading planned to send (or had sent) that a newer reading of
+  // TEAMS already shows: the copy can be newer than the mirror, since a copy
+  // needs only its own section read. They agree now.
+  if ((status === 'queued' || status === 'delivered') && chosen && mathmaster !== '' && teamsText === mathmaster) return reason(R.MATCH, '', false);
   if (/waiting for your integrity review/i.test(detail)) return reason(R.REVIEW, 'held: under integrity review', true);
   if (detail.startsWith('Integrity decision')) return reason(R.VERDICT, 'integrity decision: 0', true);
   if (status === 'queued') {
@@ -260,7 +265,10 @@ export const buildTeamsAuditGrid = ({
     const row = (target.rows || []).find((entry) => text(entry.sisStudentId) === sis);
     return row ? row.grade : null;
   };
-  return (sections || []).map((section) => {
+  const unrouted = (sections || []).flatMap((section) => section?.mirror?.unrouted || []);
+  const firstRead = (sections || []).findIndex((section) => section?.copy?.gradebook);
+  return (sections || []).map((section, sectionIndex) => {
+    const unroutedHere = sectionIndex === firstRead && unrouted.length ? unrouted : null;
     const sectionRef = text(section?.sectionRef);
     const copy = section?.copy?.gradebook || null;
     const mirror = section?.mirror || null;
@@ -316,6 +324,19 @@ export const buildTeamsAuditGrid = ({
       if (sis && !seen.has(sis)) { seen.add(sis); extra.push({ sis, studentId: text(cell[STUDENT]) }); }
     }));
     const cellsOf = new Map(columns.map((entry) => [entry.id, new Map((entry.lesson?.cells || []).map((cell) => [text(cell[SIS]), cell]))]));
+    // A class with two TEAMS sections: a student on neither roster (or on
+    // both) is in no lesson's cells but in the mirror's `unrouted` (the first
+    // section's). They are listed on the first section read, blocked.
+    if (unroutedHere) {
+      unroutedHere.forEach((record) => {
+        const sis = text(record.sisStudentId);
+        const entry = columns.find((item) => item.targetKey && item.targetKey === text(record.targetKey));
+        if (!sis || !entry) return;
+        const grade = currentGrade(entry.targetKey, sis);
+        if (!cellsOf.get(entry.id).has(sis)) cellsOf.get(entry.id).set(sis, [sis, text(record.studentId), 'blocked', '', grade ?? null, text(record.detail)]);
+        if (!seen.has(sis)) { seen.add(sis); extra.push({ sis, studentId: text(record.studentId) }); }
+      });
+    }
     const mismatches = new Map(columns.map((entry) => [entry.id, 0]));
     const people = [
       ...roster.map((sis) => ({ sis, studentId: text(studentIdFor(sis)), onRoster: true })),

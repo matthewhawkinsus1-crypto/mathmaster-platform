@@ -5,6 +5,7 @@
 // copy and mirror, as getTeamsSyncMirror returns them. Synthetic data.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 
 import { planTeamsTarget } from '../../functions/shared/teamsSyncEngine.mjs';
 import {
@@ -342,4 +343,35 @@ test('speed: 35 students by 40 columns builds well inside a frame budget, and ro
   assert.deepEqual(auditRowWindow({ count: 35 }), { start: 0, end: 35, before: 0, after: 0 }, 'a class is drawn whole');
   const big = auditRowWindow({ count: 400, rowHeight: 40, scrollTop: 4000, height: 600 });
   assert.deepEqual([big.start, big.end, big.before, big.after], [94, 121, 3760, 11160]);
+});
+
+test('a newer TEAMS reading that already shows the grade the older mirror queued (or sent) agrees', () => {
+  // The copy can be newer than the mirror: it needs only its own section read.
+  assert.equal(auditCellReason({ teams: '80', cell: [SIS, 'u-ada', 'queued', 40, 80, 'Raised 40 → 80'] }).differs, false);
+  assert.equal(auditCellReason({ teams: '80', cell: [SIS, 'u-ada', 'delivered', '', 80, 'Awaiting read-back'] }).differs, false);
+  assert.equal(auditCellReason({ teams: '0', cell: [SIS, 'u-ada', 'queued', 85, 0, 'Integrity decision 85 → 0'] }).differs, false);
+  assert.equal(auditCellReason({ teams: '40', cell: [SIS, 'u-ada', 'queued', 40, 80, 'Raised 40 → 80'] }).differs, true, 'still lower: still waiting');
+  assert.equal(auditCellReason({ teams: '80', cell: [SIS, 'u-ada', 'queued', '', 80, 'New grade'] }, ).code, R.MATCH);
+});
+
+test('a class with two TEAMS sections: a student on neither roster is listed, blocked, and counted', () => {
+  const lesson = (sectionRef, columnId, cells) => ({ key: `${ROOTS}@${sectionRef}`, targetKey: ROOTS, name: 'Roots - Classwork', columnId, cells });
+  const copy = (sectionRef, columnId, sis) => ({ readAt: 'x', gradebook: { version: 1, sectionRef, columns: [{ id: columnId, name: 'Roots - Classwork', category: 'Daily', count: 1, max: 100, source: 'created', lessonKey: ROOTS }], students: [{ sis, average: 80, grades: { [columnId]: 90 } }] } });
+  const sections = [
+    { sectionRef: '15000/05', mirror: { version: 1, lessons: [lesson('15000/05', 'A1', [['1500001', 'u-ada', 'verified', 90, 90, '']])], unrouted: [{ targetKey: ROOTS, sisStudentId: '1500003', studentId: 'u-cy', status: 'blocked', detail: 'Not on any linked TEAMS section for the due date' }] }, copy: copy('15000/05', 'A1', '1500001') },
+    { sectionRef: '15000/55', mirror: { version: 1, lessons: [lesson('15000/55', 'B1', [['1500002', 'u-ben', 'verified', 90, 90, '']])] }, copy: copy('15000/55', 'B1', '1500002') },
+  ];
+  const [first, second] = buildTeamsAuditGrid({ sections, targets: makeTargets(), studentIdFor, labelFor });
+  const cy = first.rows.find((row) => row.label === 'Cy');
+  assert.ok(cy, 'Cy is listed');
+  assert.equal(cy.onRoster, false);
+  assert.deepEqual([cy.cells[0].reason.code, cy.cells[0].reason.differs, cy.cells[0].mathmaster], [R.NOT_ON_ROSTER, true, '80']);
+  assert.equal(first.mismatches, 1, 'the section does not say it agrees');
+  assert.equal(second.rows.some((row) => row.label === 'Cy'), false, 'listed once, on the first section');
+});
+
+test('the routing screen lets the class\'s newer matches replace one it saved itself', () => {
+  const source = readFileSync(new URL('../../src/components/teacher/TeamsRoutingScreen.jsx', import.meta.url), 'utf8');
+  assert.match(source, /const stateMatches = state\?\.matches;\s*useEffect\(\(\) => \{ setSavedMatches\(null\); \}, \[stateMatches\]\);/);
+  assert.match(source, /const matches = savedMatches \|\| state\?\.matches \|\| \{\};/);
 });

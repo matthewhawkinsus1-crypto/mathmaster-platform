@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { chainTo, firstLoadGraph, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 
 const read = (file) => readFileSync(path.join(repo, file), 'utf8');
@@ -46,8 +47,7 @@ test('it reads one thing, the gradebook answer the teacher-of-record callable gi
   assert.equal((screen.match(/api\.getTeamsSyncMirror\(/g) || []).length, 1);
   const model = executableSource(read('src/platform/gradeTransfer/teamsAuditGrid.js'));
   assert.doesNotMatch(model, /^import /m, 'the model imports nothing: no store, no Firestore');
-  const backend = read('functions/gradingFunctions.js');
-  const callable = region(backend, 'exports.getTeamsSyncMirror = onCall', '\n});', 'getTeamsSyncMirror');
+  const callable = topLevelDeclaration(functionsBackendSource(), 'exports.getTeamsSyncMirror');
   assert.match(callable, /gradeTransferClassAuthority\(db, request, request\.data\?\.classId\)/, 'the teacher of record, or the root administrator');
 });
 
@@ -64,4 +64,14 @@ test('before the answer it says it is loading, and asks for nothing during rende
   const markup = await draw({ api: { getTeamsSyncMirror: async () => { calls += 1; return {}; } } });
   assert.match(markup, /Loading the audit grid…/);
   assert.equal(calls, 0, 'the read is in an effect, after the first paint');
+});
+
+test('the routing screen loads only when opened, from the gradebook\'s own lazy chunk, with the card\'s sync state', () => {
+  assert.match(card, /const TeamsRoutingScreen = lazy\(\(\) => import\('\.\/TeamsGradebookMirror\.jsx'\)\.then\(\(module\) => \(\{ default: module\.TeamsRoutingScreen \}\)\)\);/);
+  assert.doesNotMatch(card, /import TeamsRoutingScreen from|import\('\.\/TeamsRoutingScreen\.jsx'\)/);
+  const mirror = executableSource(read('src/components/teacher/TeamsGradebookMirror.jsx'));
+  assert.match(mirror, /export \{ default as TeamsRoutingScreen \} from '\.\/TeamsRoutingScreen\.jsx';/);
+  const disclosure = region(card, '<details data-teams-sync-routing', '</details>', 'the routing screen\'s disclosure');
+  assert.match(disclosure, /\{routingOpen && \(\s*<Suspense/);
+  assert.match(disclosure, /<TeamsRoutingScreen classId=\{classId\}[^>]*state=\{state\} onSaved=\{load\} \/>/);
 });
