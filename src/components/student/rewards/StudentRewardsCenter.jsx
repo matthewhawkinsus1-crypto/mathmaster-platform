@@ -17,7 +17,7 @@ import {
   grantReason,
 } from '../../../platform/rewards/rewardWallet.js';
 import { useStudentClassRewards } from '../../../platform/rewards/useClassRewards.js';
-import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
+import { latePassCandidates, latePassBonusLine, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
 import '../../rewards/rewards.css';
 
 // The Late Pass dialog is fetched only when a student opens it.
@@ -113,6 +113,8 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
  */
 function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs }) {
   const passes = wallet.latePasses || { count: 0, nextExpiry: null };
+  // Before the passes end: what an unused one turns into (plan phase 6).
+  const bonusLine = latePassBonusLine(passes.grants, nowMs);
   return (
     <section aria-labelledby="late-pass-heading" className="rw-card rw-card--pass" data-qa="late-pass-card">
       <div className="rw-reward-head">
@@ -134,6 +136,7 @@ function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, no
       {passes.count > 0 && passes.nextExpiry && (
         <p className="rw-muted" style={{ marginTop: 8 }}>{`They end ${describeExpiry(passes.nextExpiry, nowMs)}. Save them for when something gets in the way.`}</p>
       )}
+      {bonusLine && <p className="rw-text" data-qa="late-pass-bonus" style={{ marginTop: 8 }}><strong>{bonusLine}</strong></p>}
       <div className="rw-actions">
         <button type="button" className="rw-button" disabled={unavailable || passes.count === 0 || windows.length > 0} onClick={onOpen}>
           Use a Late Pass

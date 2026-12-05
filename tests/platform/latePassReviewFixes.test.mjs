@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import {
   LATE_PASS_USES_COLLECTION,
   latePassInCurrentMarkingPeriod,
@@ -208,11 +209,26 @@ test('N1: every test shape is refused with the test reason: the older Test Cycle
   await assert.rejects(spend(db), reason('test-assignment'));
   const retest = memoryDb(world({ 'assignments/a1': { ...LESSON, sections: [{ role: 'retest' }] } }));
   await assert.rejects(spend(retest), reason('test-assignment'));
-  // The callable's facts come from the same helper.
+  // The callables' facts come from the same helper (functions/lib/latePassFacts.js,
+  // shared since phase 5 with the TEAMS card's step): run it, with the
+  // runtime's helpers standing in.
+  const { createLatePassAssessor } = createRequire(import.meta.url)('../../functions/lib/latePassFacts.js');
+  const assessForReal = await createLatePassAssessor({
+    studentMatchesAssignmentAudience: () => true,
+    secureAssignmentMode: (assignment) => (assignment.examMode === true ? 'exam' : null),
+    runtimeIncludedQuestionIndicesForSection: () => [],
+    runtimeQuestionsFromAssignment: (assignment) => assignment.runtime || [],
+  });
+  const factsOf = (assignment) => assessForReal({ assignment, classId: 'c1' });
+  assert.equal(factsOf(olderCycleNoTestSection).isAssessment, true);
+  assert.equal(factsOf({ sections: [{ role: 'retest' }] }).isAssessment, true);
+  assert.equal(factsOf({ examMode: true }).isAssessment, true, 'a secure assignment mode is a test');
+  assert.equal(factsOf({ sections: [{ role: 'classwork' }] }).isAssessment, false);
+  assert.deepEqual(factsOf({ runtime: [{ id: 'q1' }] }).questions, [{ id: 'q1' }], 'the runtime questions (S5)');
+  // ...and both callables build their facts with it.
   const source = executableSource(readFileSync(new URL('../../functions/rewardsFunctions.js', import.meta.url), 'utf8'));
-  const facts = /async function latePassFacts\(\) \{([\s\S]*?)\n\}/.exec(source)?.[1] || '';
-  assert.match(facts, /isAssessment: store\.latePassIsAssessment\(assignment, \{ secureMode: Boolean\(secureAssignmentMode\(assignment\)\) \}\)/);
-  assert.match(facts, /questions: runtimeQuestionsFromAssignment\(assignment\)/);
+  assert.match(source, /const latePassFacts = \(\) => latePassFactsLib\.createLatePassAssessor\(\{\s*studentMatchesAssignmentAudience, secureAssignmentMode, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment,\s*\}\);/);
+  assert.match(source, /assess: await latePassFacts\(\),/);
 });
 
 /* ------------------------------------------------------------------- N3 */

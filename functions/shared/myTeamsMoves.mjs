@@ -211,6 +211,9 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
     goals,
     best,
     ifNothing,
+    // Every grade where it stands, for a step worked out beside these
+    // (a Late Pass step, myTeamsLatePass.mjs). Not sent to the browser.
+    floors,
     askTeacher: usable.filter((reach) => reach.askTeacher).length,
   };
 };

@@ -25,6 +25,8 @@
  *   A        an assignment's Recovery or retest rules, for a low grade with
  *            that make-up. Kept for five minutes.
  * requestMyTeamsSend reads the same, then one read and ONE write of the class.
+ * The "Use a Late Pass" step reads more only when a closed lesson could take a
+ * pass and the student holds one: functions/lib/latePassSteps.js lists it.
  */
 
 const text = (value) => String(value ?? "").trim();
@@ -151,11 +153,15 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, on
   if (plan.nothing) return { nothing: plan.nothing };
 
   const caps = await loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, now, cache, modules });
-  return { classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options) };
+  return {
+    classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options),
+    // Read already: handed to the Late Pass step so it reads neither again.
+    gradeData: record, classState,
+  };
 }
 
 /** getMyTeamsGrades: `{ classes: [...] }`, or `{ classes: [], reason }`. */
-async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, onlyInClassId = "" }) {
+async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, onlyInClassId = "", latePassSteps = null }) {
   const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, onlyInClassId });
   if (plan.notInClass) return { notInClass: true };
   if (plan.nothing) return { classes: [], reason: plan.nothing };
@@ -165,7 +171,23 @@ async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), ca
   // `moves`: a score (0 to 100) for a piece of work, given to every grade it
   // moves. `sandbox`: any score on any grade, after the student's warning.
   const moves = whatIf && whatIf.moves && typeof whatIf.moves === "object" && !Array.isArray(whatIf.moves) ? whatIf.moves : null;
-  return plan.finish(whatIf ? { whatIfScores: scores || {}, whatIfMoves: moves || {}, sandbox: whatIf.sandbox === true } : {});
+  if (whatIf) return plan.finish({ whatIfScores: scores || {}, whatIfMoves: moves || {}, sandbox: whatIf.sandbox === true });
+  // THE LATE PASS STEP (functions/lib/latePassSteps.js): only on the
+  // student's own card (`latePassSteps` is passed by getMyTeamsGrades alone,
+  // never by the teacher's views), never on a what-if.
+  const { latePass: ranking, ...answer } = plan.finish({ latePass: Boolean(latePassSteps) });
+  if (!ranking || !ranking.lessons.length) return answer;
+  try {
+    const withSteps = await latePassSteps.add({
+      db, studentId: plan.studentId, classId: plan.classId, gradeData: plan.gradeData, classState: plan.classState,
+      answer: answer.classes[0], ranking, now, cache,
+    });
+    return { ...answer, classes: [withSteps] };
+  } catch (error) {
+    // A step is a suggestion: the card stands without it.
+    latePassSteps.onError?.(error);
+    return answer;
+  }
 }
 
 /**

@@ -130,6 +130,7 @@ import { recoveryContextFor } from './recoveryFixture.js';
 import { ingestStudentSubmissions as ingestLikeTheServer } from './fakeServer.js';
 import { adminScreenHandlers, classroomCourseMappings } from './fakeAdminScreens.js';
 import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs';
+import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
 
 const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
@@ -1381,6 +1382,25 @@ const handlers = {
     harnessStore.set(`latePassClassPolicies/${cls}`, policy);
     return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision } };
   },
+  // The Late Pass, the student's side (functions/shared/latePassStore.mjs
+  // spendLatePass), for the "Use a Late Pass" step (latePassStepJourneys.mjs).
+  // Not the server's decision: the harness answers "allowed" while the student
+  // holds a pass and has no window open, with the server's own words.
+  checkLatePassUse: ({ assignmentId } = {}) => latePassAnswer(assignmentId),
+  useLatePass: ({ assignmentId } = {}) => {
+    const answer = latePassAnswer(assignmentId);
+    if (!answer.allowed) throw rejection('failed-precondition', answer.message);
+    const student = harnessStudentId();
+    const [grant] = availableLatePasses(student);
+    const assignment = harnessStore.get(`assignments/${assignmentId}`) || {};
+    const use = {
+      useId: `lpu_${student}_${assignmentId}`, studentId: student, classId: harnessStore.get(`grades/${student}`)?.classId || null, assignmentId,
+      assignmentTitle: assignment.title || 'Assignment', status: 'redeemed', grantId: grant.id, usedAt: new Date().toISOString(), windowEndsAt: answer.windowEndsAt, reopens: answer.reopens,
+    };
+    harnessStore.set(`latePassUses/${use.useId}`, use);
+    harnessStore.set(`rewardGrants/${grant.id}`, { ...harnessStore.get(`rewardGrants/${grant.id}`), status: 'redeemed' });
+    return { outcome: 'used', replay: false, useId: use.useId, use, ...answer, passesHeld: answer.passesHeld - 1 };
+  },
   // The signed-in student's frozen weekly Path commitment, if one exists
   // (functions/index.js getStudentWeeklyPathGoalSnapshot).
   getStudentWeeklyPathGoalSnapshot: ({ weekKey } = {}) => {
@@ -1523,6 +1543,27 @@ const responseBytes = (value) => { try { return JSON.stringify(value ?? {}).leng
 // next <count> calls fail as the server's own failure would.
 // `window.__mmHarness.call(name, data)`: a callable, called as the extension
 // would call it (a probe on the production build cannot import this module).
+const harnessStudentId = () => (typeof window !== 'undefined' ? window.__mmHarnessAuth?.currentStudentId?.() : null) || '';
+const availableLatePasses = (student) => harnessStore.paths('rewardGrants/')
+  .map((path) => ({ id: path.slice('rewardGrants/'.length), ...harnessStore.get(path) }))
+  .filter((grant) => grant.studentId === student && grant.rewardCode === 'latePass' && grant.status === 'available');
+const latePassAnswer = (assignmentId) => {
+  const student = harnessStudentId();
+  const held = availableLatePasses(student).length;
+  const open = documentsWhere('latePassUses', { studentId: student }).some((use) => use.status === 'redeemed' && Date.parse(use.windowEndsAt || '') > Date.now());
+  const refuse = (reason, message) => ({ outcome: 'checked', allowed: false, reason, message, reopens: [], staysClosed: [], passesHeld: held });
+  if (!harnessStore.get(`assignments/${assignmentId}`)) return refuse('not-assigned-to-class', 'This assignment is not in your class.');
+  if (open) return refuse('window-open', 'You have a Late Pass open already. Finish that one first.');
+  if (!held) return refuse('no-pass', 'You have no Late Passes left.');
+  const reopens = ['classwork', 'practice'];
+  const endsAt = Date.now() + 24 * 60 * 60 * 1000;
+  return {
+    outcome: 'checked', allowed: true, reason: null, message: null, reopens, staysClosed: [...LATE_PASS_STAYS_CLOSED],
+    sentence: latePassSectionsSentence({ reopens, staysClosed: [...LATE_PASS_STAYS_CLOSED] }),
+    windowEndsAt: new Date(endsAt).toISOString(), windowEndsWords: latePassTimeWords(endsAt), windowCutShort: false, recoveryMayOpen: true, passesHeld: held,
+  };
+};
+
 export const httpsCallable = (_functions, name) => async (data) => {
   harness.calls.push({ name, at: Date.now() });
   if (Number(harness.callableDelayMs) > 0) await new Promise((resolve) => { setTimeout(resolve, Number(harness.callableDelayMs)); });

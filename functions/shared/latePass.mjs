@@ -91,6 +91,14 @@ export const LATE_PASS_GRANT_DEFAULTS = Object.freeze({
   count: 4,
 });
 
+/*
+ * THE UNUSED-PASS BONUS (decided, question 4; plan phase 6): each pass from
+ * the owner's grant still unused when it expires (the end of marking period
+ * 3) becomes this many Class Points, once (functions/shared/latePassBonus.mjs,
+ * scripts/pay-late-pass-bonus.mjs). 4 unused = 100, one Practice Pass.
+ */
+export const LATE_PASS_UNUSED_BONUS_POINTS = 25;
+
 /** Sections a Late Pass reopens. Warm-Up and DOL never reopen: they use Recovery. */
 export const LATE_PASS_REOPENS = Object.freeze(['classwork', 'practice']);
 export const LATE_PASS_STAYS_CLOSED = Object.freeze(['warmup', 'dol']);
