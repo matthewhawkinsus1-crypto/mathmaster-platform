@@ -95,7 +95,7 @@ export const SAMPLE_SPECS = {
   responseFormats: {
     questionId:'preview-response-formats',
     mode:'matchTable',
-    prompt:'Consider the system $x + y = 5$ and $2x - y = 1$. Select the correct answer in each row.',
+    prompt:'Consider the system x + y = 5 and 2x − y = 1. Select the correct answer in each row.',
     rowHeader:'Ordered Pair',
     columns:['In the solution set','Not in the solution set'],
     rows:[
