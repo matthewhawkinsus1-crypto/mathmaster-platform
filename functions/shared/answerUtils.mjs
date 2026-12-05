@@ -269,6 +269,8 @@ const fieldToleranceFor = (key) => (statesSmallNumber(key) ? 1e-9 : FIELD_TOLERA
  * comparator: matchesFieldAnswer grades it with the field's own options and
  * tolerance. No field uses it until an author opts in.
  */
+// `P(x) =`, `f(x)=`, `Q\\left(x\\right) =` or `y =` in front of an expression.
+const NAMED_EXPRESSION_PREFIX = /^\s*(?:[A-Za-z]\s*(?:\\left)?\(\s*[a-z]\s*(?:\\right)?\)|y)\s*=\s*(?=\S)/;
 export const SIDES_AS_KEYED = 'sidesAsKeyed';
 export const FORM_SPECIFIC_GRADING_MODES = Object.freeze(['factoredForm', 'simplestRadicalForm', SIDES_AS_KEYED]);
 const FORM_SPECIFIC_COMPARATORS = new Map();
@@ -419,10 +421,20 @@ export const matchesFieldAnswer = (studentAnswer, field = {}) => {
     // refused where `2\cdot|x|y^{2}` was simplest radical form (the
     // real-item grading audit, 2026-11-28). A form the comparator refuses is
     // still refused: this changes the characters, not the form.
-    const typed = typedAsEditorSpelling(studentAnswer);
-    return acceptedAnswers.some((acceptedAnswer) => (
-      (typeof comparator === 'function' && comparator(typed, acceptedAnswer) === true)
-      || sameWrittenForm(studentAnswer, acceptedAnswer)));
+    // The box's own name before the answer (the content audit, 2026-12-05):
+    // `P(x) = (x+2)(x-1)(x-3)` in a box labelled "P(x) in factored form", or
+    // `y = …`, says the same as the expression after it. Only against a key
+    // that is an expression, never an equation, and the rest is graded as
+    // before: an expanded answer after `P(x) =` is still not factored.
+    const unnamed = (answer) => (acceptedAnswers.some((acceptedAnswer) => String(acceptedAnswer).includes('='))
+      ? answer
+      : String(answer ?? '').replace(NAMED_EXPRESSION_PREFIX, ''));
+    return [studentAnswer, unnamed(studentAnswer)].filter((answer, index, all) => all.indexOf(answer) === index).some((answer) => {
+      const typed = typedAsEditorSpelling(answer);
+      return acceptedAnswers.some((acceptedAnswer) => (
+        (typeof comparator === 'function' && comparator(typed, acceptedAnswer) === true)
+        || sameWrittenForm(answer, acceptedAnswer)));
+    });
   }
 
   return acceptedAnswers.some((acceptedAnswer) => compareMathAnswer(studentAnswer, acceptedAnswer, tolerance(fieldToleranceFor(acceptedAnswer)), options));
