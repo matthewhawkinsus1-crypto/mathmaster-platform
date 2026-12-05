@@ -138,7 +138,7 @@ export const fieldUnits = (field = {}) => {
       const noun = counted[2].toLowerCase();
       const listed = COUNTED.find((forms) => forms.includes(noun));
       if (listed) found.add(listed[0]);
-      else if (counted[1] && /s$/.test(noun) && noun.length > 2) found.add(noun);
+      else if (counted[1] && noun.endsWith('s') && noun.length > 2) found.add(noun);
     }
   }
   return [...found];
