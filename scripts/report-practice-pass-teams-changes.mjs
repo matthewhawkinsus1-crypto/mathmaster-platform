@@ -101,8 +101,8 @@ export const practicePassTeamsCells = ({ classId = '', classState = {}, targets 
         to: row.grade,
         // The student's own grade, on a lesson sent as one grade.
         ownGrade: Number.isInteger(row.passFrom) ? row.passFrom : null,
-        // An open lesson's grade shows in TEAMS at #Count 0 until the lesson
-        // closes; a #Count 0 make-up never counts.
+        // No new 100 is given while a lesson is open; a pass row on an open
+        // lesson is one already given and kept. A #Count 0 make-up never counts.
         countsNow: target.closed === true && route !== server.TEAMS_ROUTE_POSTS.ZERO,
         lessonClosed: target.closed === true,
       };
@@ -158,7 +158,9 @@ export const runPracticePassTeamsReport = async ({ db, classIds = [], now = Date
     const { targets: normalized } = server.normalizeTeamsTargets({ targets: built, classId, roster, sectionCount: state.sections.length });
     // eslint-disable-next-line no-await-in-loop
     const reviews = server.openIntegrityReviews(await readers.readClassIntegrityReviewEvents(db, classId, server.INTEGRITY_REVIEW_EVENT_KINDS));
-    const passes = server.applyTeamsPracticePassGrades({ classId, classState: state, targets: normalized, reviews });
+    // The class's active uses, as the publish reads them (never the builder's marks alone).
+    const activeUses = server.teamsPracticePassActiveUses({ classId, redemptions: records.redemptionDocs || [] });
+    const passes = server.applyTeamsPracticePassGrades({ classId, classState: state, targets: normalized, activeUses, reviews });
     // eslint-disable-next-line no-await-in-loop
     const copySnapshot = await db.collection('teamsSyncClasses').doc(classId).collection('gradebook').get();
     const copies = docsOf(copySnapshot).map((entry) => ({ sectionRef: text(entry.sectionRef), copy: entry.tooLarge === true ? null : server.parseTeamsGradebookCopy(entry.copy) }));
@@ -166,7 +168,7 @@ export const runPracticePassTeamsReport = async ({ db, classIds = [], now = Date
     classes.push({
       classId,
       practicePassGrade: server.teamsPracticePassGrade(state),
-      activePasses: (records.redemptionDocs || []).filter((entry) => entry?.rewardCode === 'practicePass' && entry?.status === 'redeemed').length,
+      activePasses: activeUses.size,
       copiesRead: copies.filter((entry) => entry.copy).length,
       linkedSections: state.sections.length,
       cells,
@@ -185,7 +187,7 @@ export const runPracticePassTeamsReport = async ({ db, classIds = [], now = Date
     notes: [
       'A cell is one student on one lesson where a used Practice Pass gives a TEAMS grade. "change": TEAMS has a blank or a lower number and the next sync writes `to` (100 on a Practice; on a lesson sent as one grade, the grade with Practice counted as 100). Nothing is ever lowered.',
       '"from" is what MathMaster\'s stored copy of TEAMS showed at teamsReadAt, not live TEAMS: null is a blank cell.',
-      'countsNow false: the lesson is still open (the grade shows at #Count 0 until it closes) or it is a #Count 0 make-up.',
+      'countsNow false: a #Count 0 make-up, or a lesson open again after a pass\'s 100 was given (that 100 is kept). No new 100 is given while a lesson is open, so an open lesson\'s passes are not listed.',
       'A class whose practicePassGrade is "excused" has no cells: nothing changes for it. Passes on lessons outside the current marking period are not sent to TEAMS and are not listed.',
       'Not known here: a cell MathMaster once confirmed and a teacher then cleared in TEAMS stays blank at a sync, but is listed as a change (the ledger is not read).',
       'waitingOnReview: passes whose grade waits until the teacher closes an integrity review of that student\'s work on that assignment.',

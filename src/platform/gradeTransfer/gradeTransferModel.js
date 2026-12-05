@@ -6,7 +6,7 @@ import {
   isValidDistrictStudentId,
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { teamsImportCsv } from '../../../functions/shared/teamsImportFile.mjs';
-import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade } from '../../../functions/shared/integrityOverridePrivacy.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from '../../../functions/shared/integrityOverridePrivacy.mjs';
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import {
   STUDENT_NAME_UNAVAILABLE,
@@ -205,10 +205,28 @@ export const buildTransferUnit = ({
   //   practicePassRaises      on a lesson sent as one grade, the grade with
   //                           the excused Practice counted as 100, where
   //                           that is higher than the grade in `allRows`.
-  //   practicePassVerdictStudentIds  excused by a pass on a Practice the
-  //                           teacher zeroed: never a 100, and a grade the
-  //                           sync itself sent there earlier becomes 0.
+  //   practicePassVerdictStudentIds  a pass in use on a Practice the teacher
+  //                           zeroed: never a 100. Practice as its own TEAMS
+  //                           assignment: a grade the sync itself sent there
+  //                           earlier becomes 0. A lesson sent as one grade:
+  //                           a grade the pass raised goes back to the
+  //                           student's own (review of #690).
+  //   practicePassTeacherGrades  { studentId, grade }: a pass in use where the
+  //                           teacher graded a Practice question or set the
+  //                           whole assignment's grade. The teacher's later
+  //                           grade wins in TEAMS (owner 2026-12-05): `grade`
+  //                           is that work's grade with the teacher's own
+  //                           grading counted, not excused by the pass.
   const practicePassStudentIds = [];
+  const practicePassTeacherGrades = [];
+  // This student's grade here with the pass not excusing Practice (the
+  // teacher's grading counted), or null.
+  const teacherGradeOf = (student) => {
+    const value = projectCanonicalGrade({ student, assignment, sectionKey, practicePassRedeemed: false });
+    const number = value === null || value === undefined || value === '' ? NaN : Number(value);
+    return Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : null;
+  };
+  const teacherGradedWithPass = (student) => hasTeacherSetAssignmentGrade(student, assignment.id) || hasTeacherQuestionGrade(student, assignment.id, practiceIndices());
   // This assignment's Practice questions, worked out once and only when a pass needs them.
   let practiceIndexList = null;
   const practiceIndices = () => {
@@ -272,6 +290,11 @@ export const buildTransferUnit = ({
         // 2026-12-04, #690 question A): it stays excused, with no 100.
         if (!hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) {
           if (!hasTeacherQuestionGrade(student, assignment.id, practiceIndices())) practicePassStudentIds.push(text(student.id));
+          else {
+            // The teacher's grade on this Practice is what TEAMS gets.
+            const teacherGrade = teacherGradeOf(student);
+            if (teacherGrade !== null) practicePassTeacherGrades.push({ studentId: text(student.id), grade: teacherGrade });
+          }
         }
         // The zero was confirmed with a pass already in use: the sync takes
         // back a grade it had sent for this Practice (the pass's 100).
@@ -318,6 +341,16 @@ export const buildTransferUnit = ({
     if (decided) verdictStudentIds.push(row.studentId);
     // Held here as well as in the projection: a confirmed zero on the
     // Practice, or on the assignment, is never raised by a pass.
+    if (practicePassRedeemed && !decided && (!sectionKey || sectionKey === 'practice')) {
+      // A zero the teacher confirmed on the Practice of a lesson sent as one
+      // grade, with a pass in use: a grade that pass raised goes back.
+      if (!sectionKey && hasConfirmedIntegrityVerdict(student, assignment.id, 'practice')) practicePassVerdictStudentIds.push(row.studentId);
+      // The teacher graded this work: their grade, not the pass's, in TEAMS.
+      else if (teacherGradedWithPass(student)) {
+        const teacherGrade = teacherGradeOf(student);
+        practicePassTeacherGrades.push({ studentId: row.studentId, grade: teacherGrade === null ? grade : teacherGrade });
+      }
+    }
     if (!sectionKey && practicePassRedeemed && !decided && !hasConfirmedIntegrityVerdict(student, assignment.id, 'practice') && typeof projectPracticePassGrade === 'function') {
       const withPass = Number(projectPracticePassGrade({ student, assignment }));
       const raised = Number.isFinite(withPass) ? Math.max(0, Math.min(100, Math.round(withPass))) : null;
@@ -368,6 +401,7 @@ export const buildTransferUnit = ({
     practicePassStudentIds,
     practicePassVerdictStudentIds,
     practicePassRaises,
+    practicePassTeacherGrades,
     withheld,
     problems,
     excused,

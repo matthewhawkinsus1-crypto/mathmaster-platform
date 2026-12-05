@@ -3918,7 +3918,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   // The teacher's whole roster, whoever is publishing (a root administrator
   // publishes for the class's teacher of record).
   const rosterEmail = String(teacherOfRecord || "").trim().toLowerCase();
-  const [classState, members, teacherRoster] = await Promise.all([
+  const [classState, members, teacherRoster, redemptions] = await Promise.all([
     classRef.get().then((snapshot) => snapshot.data() || {}),
     // `mergedInto`: an account combined into another holds no district ID
     // (studentDistrictId.mjs isMergedStudentRecord), so teamsRosterIndex skips it.
@@ -3926,7 +3926,12 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     rosterEmail
       ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select("sisStudentId", "mergedInto").get()
       : Promise.resolve({ docs: [] }),
+    // The class's Practice Pass uses, read here and never taken from the
+    // browser: a Grade Export tab opened before the teacher undid a pass
+    // still marks it (review of #690). One query, as the schedule reads them.
+    db.collection("classPointRewardRedemptions").where("classId", "==", classId).get(),
   ]);
+  const activeUses = module.teamsPracticePassActiveUses({ classId, redemptions: redemptions.docs.map((entry) => entry.data()) });
   const roster = module.teamsRosterIndex(recordsOf(members), { sharedWith: recordsOf(teacherRoster) });
   const { targets: normalized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
     targets: targetsInput,
@@ -3945,7 +3950,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   // assignment, and for a new pass, to record the TEAMS grade the student had
   // before it (so an undo never leaves them below it). Read only when needed.
   const makeupCopySections = module.teamsMakeupCopySections(classState);
-  const passCopySections = module.teamsPracticePassCopySections({ classId, classState, targets: normalized });
+  const passCopySections = module.teamsPracticePassCopySections({ classId, classState, targets: normalized, activeUses });
   const copySections = [...new Set([...makeupCopySections, ...passCopySections])];
   const copySnapshots = copySections.length
     ? await db.getAll(...copySections.map((sectionRef) => teamsGradebookCopyDoc(classRef, classId, sectionRef)))
@@ -3956,7 +3961,8 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const copiesFor = (sections) => Object.fromEntries(sections.map((sectionRef) => [sectionRef, copyOf.get(sectionRef) || null]));
   // A pass's grade, once given, is recorded (passRaised) and never taken back
   // down; a new one is given only once the lesson has closed.
-  const passes = module.applyTeamsPracticePassGrades({ classId, classState, targets: normalized, reviews, copies: copiesFor(passCopySections), at: new Date().toISOString() });
+  // A mark counts only for a use the server read as active (activeUses).
+  const passes = module.applyTeamsPracticePassGrades({ classId, classState, targets: normalized, activeUses, reviews, copies: copiesFor(passCopySections), at: new Date().toISOString() });
   const held = module.applyIntegrityReviewHolds({ classId, targets: passes.targets, reviews });
 
   // Replace this class's published set: a lesson section no longer published
@@ -3996,9 +4002,13 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
     // after the set above has made sure the class document exists.
     ...(makeup.raisedChanged ? [(batch) => batch.update(classRef, { makeupRaised: teamsSyncPlain(makeup.makeupRaised), makeupRaisedBy: teamsSyncPlain(makeup.makeupRaisedBy) })] : []),
-    // The record of grades Practice Passes gave (teamsPracticePass.mjs), the
-    // same way: a pass's grade is never lowered by a later change.
-    ...(passes.passRaisedChanged ? [(batch) => batch.update(classRef, { passRaised: teamsSyncPlain(passes.passRaised) })] : []),
+    // The record of grades Practice Passes gave (teamsPracticePass.mjs): a
+    // pass's grade is never lowered by a later change. Written entry by
+    // entry, so two publishes at once never overwrite each other's entries.
+    ...(passes.passRaisedChanged ? [(batch) => batch.update(classRef, ...passes.passRaisedChanges.flatMap((change) => [
+      new FieldPath("passRaised", change.targetKey, change.studentId),
+      change.entry ? teamsSyncPlain(change.entry) : FieldValue.delete(),
+    ]))] : []),
   ];
   for (let index = 0; index < writes.length; index += 400) {
     const batch = db.batch();
@@ -4014,7 +4024,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     makeupRules: { raised: makeup.raised, waiting: makeup.waiting, handMade: makeup.handMade, skipped: makeup.skipped.slice(0, 50) },
     // What the class's Practice Passes did: Practice rows at 100, whole-lesson
     // grades raised, and passes waiting on an integrity review (counts only).
-    practicePasses: { grade: module.teamsPracticePassGrade(classState), hundreds: passes.hundreds, raised: passes.raised, waiting: passes.waiting, kept: passes.kept, recordFull: passes.recordFull },
+    practicePasses: { grade: module.teamsPracticePassGrade(classState), hundreds: passes.hundreds, raised: passes.raised, waiting: passes.waiting, kept: passes.kept, released: passes.released, recordFull: passes.recordFull },
   };
 }
 

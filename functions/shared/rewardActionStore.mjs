@@ -102,8 +102,12 @@ export const MAX_TEACHER_GRANT_EXPIRY_DAYS = 365;
  * its count includes the first. It lives beside the uses and is deliberately
  * NOT one: it carries no studentId, classId, rewardCode or status, so no
  * query for a student's or a class's uses returns it and no client can read
- * it (firestore.rules reads a use by those fields). Its id is a hash.
+ * it (firestore.rules reads a use by those fields). Its id is a hash. Its
+ * `status` is 'use-lock', never 'redeemed' or missing, so a reader that
+ * fetches it by id can never take it for an active use
+ * (isActivePracticePassRedemption reads a missing status as 'redeemed').
  */
+export const PRACTICE_PASS_USE_LOCK_STATUS = 'use-lock';
 export const practicePassUseLockId = ({ studentId, classId }) => `uselock_${sha(`${studentId}\u0000${classId}`).slice(0, 40)}`;
 
 /** The grant id of a teacher's award: one per (class, student, requestId), so a retried award is the same grant. */
@@ -155,11 +159,13 @@ async function readClassAndStudent(transaction, db, { classId, studentId }) {
  * can compute (audience, Test Cycle, Practice's current-content indices):
  * { assignedToClass, isTestCycleAssignment, practiceIndices }.
  *
- * SINCE 2026-12-04 (a pass gives 100 in TEAMS and works on closed work) the
- * transaction also reads, for the rules in evaluatePracticePassEligibility:
+ * SINCE 2026-12-04 (a pass gives 100 in TEAMS and works on closed work) a
+ * use also reads, for the rules in evaluatePracticePassEligibility:
  *   1  teamsSyncClasses/{classId}   the class's limit, and whether this
- *                                   Practice counts in TEAMS (the answer's `teams`)
- *   1  settings/gradingPeriods      the current marking period
+ *                                   Practice counts in TEAMS (the answer's
+ *                                   `teams`); outside the transaction
+ *   1  settings/gradingPeriods      the current marking period; outside the
+ *                                   transaction
  *   R  the student's own redemption records in this class (one query; R is
  *      the passes they have ever used there), for the per-period limit
  * `gradeEffect({ assignment, gradeData, practiceIndices })` (async) answers
@@ -199,6 +205,17 @@ export async function redeemPracticePass(db, {
   // from the request.
   const overrideRef = db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION)
     .doc(studentAssignmentOverrideId(student, assignmentKey));
+  // Plain reads, once per class however often the transaction runs again.
+  const outsideReads = new Map();
+  const readOutside = (classId) => {
+    if (!outsideReads.has(classId)) {
+      outsideReads.set(classId, Promise.all([
+        db.collection('teamsSyncClasses').doc(classId).get(),
+        db.collection('settings').doc('gradingPeriods').get(),
+      ]));
+    }
+    return outsideReads.get(classId);
+  };
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap, overrideSnap] = await Promise.all([
@@ -228,18 +245,22 @@ export async function redeemPracticePass(db, {
       .where('studentId', '==', student)
       .where('classId', '==', classId);
     const useLockRef = db.collection(COLLECTIONS.REDEMPTIONS).doc(practicePassUseLockId({ studentId: student, classId }));
-    const [redemptionSnap, accountSnap, classSnap, passesSnap, teamsClassSnap, periodsSnap, usesSnap, useLockSnap] = await Promise.all([
+    // The class's TEAMS settings and the marking periods are read OUTSIDE the
+    // transaction (review of #690): every use and every publish touches the
+    // class's TEAMS document, and a transaction that read it would be run
+    // again each time a publish wrote it. Neither is changed by a use; a
+    // setting saved during a use applies from the next one.
+    const [[teamsClassSnap, periodsSnap], redemptionSnap, accountSnap, classSnap, passesSnap, usesSnap, useLockSnap] = await Promise.all([
+      readOutside(classId),
       transaction.get(redemptionRef),
       transaction.get(accountRef),
       transaction.get(classRef),
       payWith === PRACTICE_PASS_PAYMENT.PASS ? transaction.get(passesQuery) : Promise.resolve(null),
-      transaction.get(db.collection('teamsSyncClasses').doc(classId)),
-      transaction.get(db.collection('settings').doc('gradingPeriods')),
       transaction.get(usesQuery),
       transaction.get(useLockRef),
     ]);
     // Written with every use that goes through (see practicePassUseLockId).
-    const nextUseLock = { kind: 'practicePassUseLock', uses: (Number(useLockSnap.exists ? useLockSnap.data()?.uses : 0) || 0) + 1, updatedAt: new Date(nowMs).toISOString() };
+    const nextUseLock = { kind: 'practicePassUseLock', status: PRACTICE_PASS_USE_LOCK_STATUS, uses: (Number(useLockSnap.exists ? useLockSnap.data()?.uses : 0) || 0) + 1, updatedAt: new Date(nowMs).toISOString() };
     const existing = redemptionSnap.exists ? redemptionSnap.data() : null;
     const teamsClassState = teamsClassSnap.exists ? teamsClassSnap.data() || {} : {};
     // Whether a pass here changes the student's TEAMS grade: said before it

@@ -331,7 +331,7 @@ function TeamsPracticePassSetting({ classId, className, state, onSaved }) {
         </select>
       </label>
       <p className="tw-small tw-muted" style={{ margin: 0 }}>
-        With 100, a student who used a pass gets 100 on that Practice in TEAMS, on open and closed lessons of this marking period. MathMaster and Google Classroom still show the Practice as excused. A zero you confirmed for integrity stays, and a pass on work you are reviewing waits. To take back one pass, undo it in the student's Rewards.
+        With 100, a student who used a pass gets 100 on that Practice in TEAMS once the lesson closes, on lessons of this marking period. While the lesson is open the Practice stays excused. MathMaster and Google Classroom still show the Practice as excused. A zero you confirmed for integrity stays, and a pass on work you are reviewing waits. A grade you set on that Practice, or on the whole assignment, after the 100 replaces it. To take back one pass, undo it in the student's Rewards.
       </p>
       <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone}>{notice?.text}</div>
     </fieldset>

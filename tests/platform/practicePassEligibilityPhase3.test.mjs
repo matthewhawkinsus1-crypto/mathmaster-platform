@@ -27,11 +27,12 @@ import {
   PRACTICE_PASS_INELIGIBLE_CODES as CODES,
   PRACTICE_PASS_LIMIT_WINDOW_DAYS,
   evaluatePracticePassEligibility,
+  isActivePracticePassRedemption,
   practicePassRedemptionId,
   practicePassesUsedThisPeriod,
 } from '../../functions/shared/classPointRewards.mjs';
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from '../../functions/shared/currentMarkingPeriod.mjs';
-import { practicePassUseLockId, redeemPracticePass, RewardActionError } from '../../functions/shared/rewardActionStore.mjs';
+import { PRACTICE_PASS_USE_LOCK_STATUS, practicePassUseLockId, redeemPracticePass, RewardActionError } from '../../functions/shared/rewardActionStore.mjs';
 import { assignmentPracticeEvidence } from '../../functions/shared/assignmentPracticeEvidence.mjs';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '../../src/platform/student/gradingPeriods.js';
@@ -275,6 +276,8 @@ class MemoryFirestore {
     this.auto = 0;
     this.versions = new Map();
     this.retries = 0;
+    this.outsideReads = [];
+    this.transactionReads = [];
   }
 
   docs(name) {
@@ -287,7 +290,12 @@ class MemoryFirestore {
     const query = (filters) => ({
       kind: 'query', name, filters,
       where: (field, _op, value) => query([...filters, [field, value]]),
-      doc: (id) => ({ kind: 'doc', name, id: id || `auto-${(db.auto += 1)}` }),
+      doc: (id) => {
+        const ref = { kind: 'doc', name, id: id || `auto-${(db.auto += 1)}` };
+        // A read outside any transaction (the class's TEAMS settings and the marking periods).
+        ref.get = async () => { db.outsideReads.push(`${ref.name}/${ref.id}`); return db.read(ref); };
+        return ref;
+      },
     });
     return query([]);
   }
@@ -320,6 +328,7 @@ class MemoryFirestore {
           assert.equal(pending.length, 0, 'every read comes before the first write');
           await new Promise((resolve) => { setImmediate(resolve); }); // lets another transaction run in between
           const answer = this.read(target);
+          this.transactionReads.push(target.kind === 'doc' ? `${target.name}/${target.id}` : target.name);
           if (target.kind === 'doc') note(target.name, target.id); else answer.docs.forEach((entry) => note(target.name, entry.id));
           return answer;
         },
@@ -381,6 +390,11 @@ test('a use on closed work goes through, is stamped with the marking period, and
   assert.ok(db.reads.includes('teamsSyncClasses/c1'));
   assert.ok(db.reads.includes('settings/gradingPeriods'));
   assert.ok(db.reads.includes('classPointRewardRedemptions?studentId&classId'));
+  // Review of #690 (2), finding 9: the class's TEAMS settings and the marking
+  // periods are read outside the transaction, so a publish writing the class's
+  // TEAMS document never makes a use run again.
+  assert.deepEqual(db.outsideReads.sort(), ['settings/gradingPeriods', 'teamsSyncClasses/c1']);
+  assert.ok(!db.transactionReads.some((path) => path.startsWith('teamsSyncClasses/') || path === 'settings/gradingPeriods'), 'neither is in the transaction');
 });
 
 test('a refused use spends nothing and writes nothing: the limit, an earlier marking period, a decided grade, a grade it would lower', async () => {
@@ -456,7 +470,10 @@ test('two uses at the same moment, one below the limit: one goes through and the
   assert.notEqual(lockId, practicePassUseLockId({ studentId: 'someone-else', classId: 'c1' }));
   assert.notEqual(lockId, practicePassUseLockId({ studentId: STUDENT, classId: 'c2' }));
   assert.ok(!lockId.includes(STUDENT), 'the id names nobody');
-  assert.deepEqual(Object.keys(db.docs('classPointRewardRedemptions').get(lockId)).sort(), ['kind', 'updatedAt', 'uses']);
+  // Its status can never be read as an active use (a missing status reads as 'redeemed').
+  assert.deepEqual(Object.keys(db.docs('classPointRewardRedemptions').get(lockId)).sort(), ['kind', 'status', 'updatedAt', 'uses']);
+  assert.equal(db.docs('classPointRewardRedemptions').get(lockId).status, PRACTICE_PASS_USE_LOCK_STATUS);
+  assert.equal(isActivePracticePassRedemption(db.docs('classPointRewardRedemptions').get(lockId)), false, 'never an active use');
   assert.equal(db.docs('classPointRewardRedemptions').get(lockId).uses, 1);
   const checked = seed({ u1: priorUse('x1') });
   await act(checked, { check: true });

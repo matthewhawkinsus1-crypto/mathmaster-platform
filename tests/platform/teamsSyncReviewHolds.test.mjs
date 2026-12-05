@@ -248,7 +248,8 @@ test('both ways of publishing set the hold on the server, after the roster check
   // applied to the checked set with the same reviews (teamsPracticePass.mjs,
   // tests/platform/teamsPracticePass.test.mjs), and the holds go on its result.
   assert.match(write, /const reviews = module\.openIntegrityReviews\(await readClassIntegrityReviewEvents\(db, classId, module\.INTEGRITY_REVIEW_EVENT_KINDS\)\);/);
-  assert.match(write, /const passes = module\.applyTeamsPracticePassGrades\(\{ classId, classState, targets: normalized, reviews, [^}]*\}\);\s*const held = module\.applyIntegrityReviewHolds\(\{ classId, targets: passes\.targets, reviews \}\);/);
+  // (The uses the server read, `activeUses`, ride along: review of #690 (2).)
+  assert.match(write, /const passes = module\.applyTeamsPracticePassGrades\(\{ classId, classState, targets: normalized, (?:activeUses, )?reviews, [^}]*\}\);\s*const held = module\.applyIntegrityReviewHolds\(\{ classId, targets: passes\.targets, reviews \}\);/);
   assert.ok(write.indexOf('const reviews =') < write.indexOf('const passes ='), 'the passes see the reviews');
   assert.ok(write.indexOf('applyIntegrityReviewHolds') < write.indexOf('collection("teamsSyncTargets")'), 'before anything is stored');
   const afterPasses = write.indexOf('const held = module.applyIntegrityReviewHolds(');

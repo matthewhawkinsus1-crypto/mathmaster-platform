@@ -465,10 +465,16 @@ writeTeamsSyncTargets (gradingFunctions.js), both ways of publishing
   (reason "Practice Pass (the 100 waits for your integrity review)") or keeps
   their own grade (`passWaiting`). The publish after the review is closed
   sends it.
-- **Only the builder's mark makes a 100.** An excused student with no `pass`
-  mark (a browser tab from before the release) stays excused. `pass`,
-  `passFrom` and `passWaiting` on a row are dropped from anything a browser
-  sends; only this step writes them.
+- **Only the builder's mark makes a 100, and only for a use in use now.** An
+  excused student with no `pass` mark (a browser tab from before the release)
+  stays excused. The publish reads the class's uses itself
+  (`classPointRewardRedemptions` where `classId`, one query, as the schedule
+  reads them; `teamsPracticePassActiveUses`) and drops every mark (`pass`,
+  `passGrade`, `teacherGrade`) whose student and assignment have no active
+  use. So a Grade Export tab opened before the teacher undid a pass cannot
+  give the 100 back (review of #690 (2)). `pass`, `passFrom`, `passWaiting`
+  and `passUndone` on a row are dropped from anything a browser sends; only
+  this step writes them.
 - **Not make-up work.** A pass's 100 is not a make-up score for a make-up rule
   (`teamsMakeupOptionScore`): it raises no other grade.
 - **Open lessons.** No 100 is given until the lesson closes (review of #690):
@@ -480,9 +486,38 @@ writeTeamsSyncTargets (gradingFunctions.js), both ways of publishing
   (`b`: the TEAMS grade before the pass, from the stored gradebook copy).
   Every publish keeps the higher of that and the student's grade, so a review
   opened later, the class switched to "excused", and an old tab's Send now
-  never lower it. A confirmed integrity zero wins and drops it. The teacher's
-  undo writes `passUndone["<classId>__<assignmentId>"][studentId]`, and the
-  next publish turns the record into a floor at `b`.
+  never lower it. A confirmed integrity zero wins and drops it: on the
+  whole assignment (`verdict`), on the Practice of a lesson sent as one
+  grade (`passVerdict`, marked by the builder: the row goes back to the
+  student's own, zeroed grade), or on a Practice sent as its own assignment
+  (§ above). The teacher's undo writes
+  `passUndone["<classId>__<assignmentId>"][studentId]`, and the next publish
+  turns the record into a floor at `b`. A grade on record whose use the
+  publish no longer reads as active is undone the same way, even if the
+  undo's mark never reached the class document.
+- **`b`, the floor.** Read from the stored gradebook copy when the pass's
+  grade is first given, and kept when a whole-lesson pass grade rises later.
+  With no copy that holds that column and student, `b` is the student's own
+  grade at that moment (a whole-lesson row; a Practice the pass excused has
+  none): a grade typed into TEAMS by hand is then not known, and an undo
+  holds the student at their own grade from when the pass was given.
+- **The teacher's later grade wins** (owner 2026-12-05). If the teacher grades
+  a Practice question, or sets the whole assignment's grade, after the pass's
+  grade was given, the builder marks the student (`teacherGrade`, from
+  `practicePassTeacherGrades`: that work's grade with the teacher's grading
+  counted, not excused by the pass). The publish clears the record entry,
+  sends the teacher's grade, and the cell is no longer labelled "Practice
+  Pass" in the mirror. Grade Transfer's files and Classroom still excuse it.
+- **The record is written entry by entry** (`FieldPath('passRaised', key,
+  studentId)`), so two publishes at once never overwrite each other's
+  entries.
+- **A full record.** `passRaised` is held to 200,000 characters. When a new
+  grade does not fit, the entries of targets this publish no longer sends are
+  dropped first (the 100 is given again if the target comes back with the
+  pass still in use). Past that the new pass's grade is not given, the
+  publish reports it (`practicePasses.recordFull`) and Send now tells the
+  teacher. The student's check says "Right now a Practice Pass cannot put 100
+  in TEAMS for your class" (`record-full`) instead of "will count as 100".
 
 In TEAMS the engine treats the row like any other: a blank is filled, a lower
 number is raised, a teacher's code or cleared cell is kept. The mirror cell
@@ -492,7 +527,9 @@ says "Practice Pass" (or "Practice Pass: Practice counted as 100, from 50").
 
 Grade Export → the class's TEAMS gradebook → **Practice Passes in (class)**:
 what a used pass gives (100, or excused as before) and how many a student may
-use in a marking period. It calls `setTeamsSyncPracticePass` (the teacher of
+use in a marking period. The limit applies in every class, linked to TEAMS
+or not (decision C), so it is also under the class's rewards in the Classes
+workspace (`PracticePassLimitSetting`), which every class has. It calls `setTeamsSyncPracticePass` (the teacher of
 the class or a root administrator, as for `setTeamsSyncRoute`), which stores
 the two fields and nothing else; the next publish applies them.
 
@@ -500,7 +537,8 @@ the two fields and nothing else; the next publish applies them.
 
 | To | Do | In TEAMS |
 | --- | --- | --- |
-| Take back one pass | Undo it in the student's Rewards (§7) | At the next sync the cell goes back to the TEAMS grade from before the pass, or the student's own grade if higher; never lower than before |
+| Take back one pass | Undo it in the student's Rewards (§7) | At the next sync the cell goes back to the TEAMS grade from before the pass, or the student's own grade if higher; never lower than before. An old Grade Export tab cannot undo the undo |
+| Replace the pass's grade with your own | Grade a Practice question, or set the whole assignment's grade | At the next sync TEAMS gets your grade, and the cell is no longer the pass's |
 | Stop 100s for a class | Set the control to "Excused" | No new 100 is given. **Every pass grade already given stays** (the record above) |
 | Stop passes on one assignment | The Practice Passes switch in Assignment Review (§4) | Passes already used are not undone |
 | Keep one student's cell as it is | Type a code (EX) or clear the cell in TEAMS | The sync leaves a code, and a cell it had confirmed and finds cleared |
@@ -518,6 +556,14 @@ the publish's own code. It has no write mode.
 A pass's 100 arrives as a grade (`functions/shared/myTeamsGrades.mjs`). It is
 final for the student whether or not the lesson has closed, so the card
 offers no what-if and no next step on it.
+
+### A use's reads
+
+The use reads `teamsSyncClasses/{classId}` (the limit, and what the check
+says about TEAMS) and `settings/gradingPeriods` outside its transaction, so
+a publish writing the class's TEAMS document never makes a use run again.
+The student's use-lock document (`uselock_…`) carries `status: 'use-lock'`,
+never `redeemed` or missing, so nothing reading it by id takes it for a use.
 
 ### Deploy
 

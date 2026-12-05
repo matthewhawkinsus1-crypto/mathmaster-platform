@@ -197,6 +197,6 @@ test('the script has no write mode, no Firestore write call, and writes only und
   assert.throws(() => parseReportArgs(['--project']), /needs a value/);
   assert.deepEqual(parseReportArgs(['--project', 'p', '--class', 'c', '--class', 'c']), { help: false, project: 'p', classIds: ['c'] });
   // It decides with the publish's own code, not a copy of it.
-  assert.match(source, /server\.applyTeamsPracticePassGrades\(\{ classId, classState: state, targets: normalized, reviews \}\)/);
+  assert.match(source, /const activeUses = server\.teamsPracticePassActiveUses\(\{ classId, redemptions: records\.redemptionDocs \|\| \[\] \}\);\s*const passes = server\.applyTeamsPracticePassGrades\(\{ classId, classState: state, targets: normalized, activeUses, reviews \}\)/);
   assert.match(source, /buildTeamsSyncTargetsFromRecords\(\{ \.\.\.records, now \}\)/);
 });

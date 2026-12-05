@@ -666,3 +666,19 @@ on all of these." So:
   Transfer grade** where Practice was not done. Kept.
 - **C. The limit of 3 per marking period** applies in every class, linked to
   TEAMS or not. Kept.
+
+### Review of #690, second round (2026-12-05)
+
+- **The teacher's later grade wins** (owner direction, consistent with A). A
+  Practice question graded, or the whole assignment's grade set, *after* a
+  pass's grade was given: the record entry is cleared, the teacher's grade is
+  sent, and the mirror no longer labels the cell "Practice Pass".
+- **Which passes are in use is read on the server** at every publish, never
+  taken from the browser, so an old Grade Export tab cannot undo the
+  teacher's undo.
+- **A Practice zero confirmed after a whole-lesson raise** takes the lesson
+  back to the student's own grade.
+- **The limit's control** is also under each class's rewards, for classes not
+  linked to TEAMS.
+- The rest (the undo's floor, entry-by-entry writes of the record, a full
+  record, the use's reads) is in `docs/architecture/rewards.md` §13.

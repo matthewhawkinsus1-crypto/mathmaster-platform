@@ -121,6 +121,11 @@ export const practicePassSetting = (state = null) => ({
   limit: Number.isInteger(state?.limit) && state.limit >= 0 ? state.limit : 3,
 });
 
+/** What saving the limit alone (the class's rewards, every class) tells the teacher. */
+export const practicePassLimitSavedText = (className, limit) => (Number(limit) === 0
+  ? `Saved. In ${className}, a student may use any number of Practice Passes.`
+  : `Saved. In ${className}, a student may use ${limit} Practice Pass${Number(limit) === 1 ? '' : 'es'} in one marking period. Passes already used stay used.`);
+
 /** What saving the class's Practice Pass setting tells the teacher. */
 export const practicePassSavedText = (className, state = null) => {
   const { grade, limit } = practicePassSetting(state);

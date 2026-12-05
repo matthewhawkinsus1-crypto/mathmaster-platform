@@ -26,7 +26,10 @@
 //   - while the teacher's integrity review of that student's work on that
 //     assignment is open, the 100 waits: the student stays excused (or keeps
 //     their own grade) until the review is closed;
-//   - a browser cannot put `pass` on a row: only this module does.
+//   - a browser cannot put `pass` on a row: only this module does, and only
+//     for a use the server itself read as active (teamsPracticePassActiveUses);
+//   - the teacher's own grade, set after the pass's grade was given, wins
+//     (`teacherGrade`, owner 2026-12-05).
 //
 // THE CLASS'S SWITCH, on teamsSyncClasses/{classId} (server-only):
 //   practicePassGrade   'hundred' (the default) or 'excused' (as before
@@ -137,6 +140,15 @@ const lessonOfTargetKey = (classId, key) => {
  * whole lesson's #Count at 0 where TEAMS cannot clear a cell.
  */
 const RECORD_BYTES = 200000;
+// A new entry is under 200 characters: below this much room, a new pass's grade may not fit.
+const RECORD_HEADROOM = 400;
+// The names a row may carry for this module: the builder's (`passGrade`,
+// `passVerdict`, `teacherGrade`) and this module's own output.
+const PASS_ROW_MARKS = Object.freeze(['passGrade', 'passVerdict', 'teacherGrade', 'pass', 'passFrom', 'passWaiting', 'passUndone']);
+const withoutMarks = (row, { keepInputs = false } = {}) => {
+  const { passGrade, passVerdict, teacherGrade, pass: _p, passFrom: _f, passWaiting: _w, passUndone: _u, ...own } = row || {};
+  return keepInputs ? { ...own, passGrade, passVerdict, teacherGrade } : own;
+};
 const isGrade = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
 const asMap = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
 
@@ -165,110 +177,190 @@ const offersNew = (target, lesson, hundred) => hundred && target?.closed === tru
   || (lesson.section === 'practice' && (target.excused || []).some((entry) => entry?.pass === true))
 );
 
+/*
+ * WHICH PASSES ARE IN USE IS READ ON THE SERVER (review of #690, 2026-12-04).
+ * The builder's marks (`pass`, `passGrade`) come from whatever list of uses
+ * the publisher held, and Grade Export loads that list once: a tab opened
+ * before the teacher undid a pass still marks it. So the publish reads the
+ * class's uses itself (one query, as the schedule's reader does) and a mark
+ * counts only where a use is active now. A pass on record whose use is no
+ * longer active is treated as undone: the floor at `b`, never a new grade.
+ */
+const passUseKey = (studentId, assignmentId) => `${text(studentId)}\n${text(assignmentId)}`;
+// classPointRewards.mjs's rule (isActivePracticePassRedemption, PRACTICE_PASS_REWARD_CODE),
+// restated here: that module loads node:crypto, and this one also runs in the
+// teacher's browser harness. tests/platform/teamsPracticePass.test.mjs holds the two equal.
+const PASS_REWARD_CODE = 'practicePass';
+const activeUse = (redemption) => Boolean(redemption) && String(redemption.status || 'redeemed') === 'redeemed';
+
+/** `Set` of "studentId\nassignmentId" for the class's active Practice Pass uses, from its redemption documents. */
+export const teamsPracticePassActiveUses = ({ classId = '', redemptions = [] } = {}) => new Set((Array.isArray(redemptions) ? redemptions : [])
+  .filter((entry) => entry && typeof entry === 'object' && entry.rewardCode === PASS_REWARD_CODE
+    && text(entry.classId) === text(classId) && text(entry.studentId) && text(entry.assignmentId)
+    && activeUse(entry))
+  .map((entry) => passUseKey(entry.studentId, entry.assignmentId)));
+
+const activeSet = (activeUses) => (activeUses instanceof Set ? activeUses : new Set(Array.isArray(activeUses) ? activeUses : []));
+
 /**
  * The linked sections whose stored gradebook copy the publish must read, so a
  * new pass can record the TEAMS grade the student had before it (`b`): all of
- * them when a closed target holds a pass not yet on record, else none.
+ * them when a closed target holds a pass in use and not yet on record, else none.
  */
-export const teamsPracticePassCopySections = ({ classId = '', classState = null, targets = [] } = {}) => {
+export const teamsPracticePassCopySections = ({ classId = '', classState = null, targets = [], activeUses = [] } = {}) => {
   const hundred = teamsPracticePassGrade(classState) === TEAMS_PRACTICE_PASS_GRADES.HUNDRED;
   const record = teamsPracticePassRaisedState(classState);
+  const active = activeSet(activeUses);
   const pending = (targets || []).some((target) => {
     const lesson = lessonOfTargetKey(classId, target?.key);
     if (!offersNew(target, lesson, hundred)) return false;
     const mine = record[text(target.key)] || {};
     const marked = [...(target.rows || []).filter((row) => row?.passGrade !== undefined), ...(target.excused || []).filter((entry) => entry?.pass === true)];
-    return marked.some((entry) => !isGrade(mine[text(entry.studentId)]?.g));
+    return marked.some((entry) => active.has(passUseKey(entry.studentId, lesson.assignmentId)) && !isGrade(mine[text(entry.studentId)]?.g));
   });
   return pending ? (Array.isArray(classState?.sections) ? classState.sections : []).map((entry) => text(entry?.sectionRef)).filter(Boolean) : [];
 };
 
-// The student's TEAMS grade on a target's assignment, from the stored copies.
+// The student's TEAMS grade on a target's assignment, from the stored copies:
+// `{ read, grade }`. `read` is false when no copy holds that assignment's
+// column and that student, so the grade before the pass is not known.
 const teamsGradeBefore = ({ classState, copies, targetKey, sisStudentId }) => {
   for (const [sectionRef, copy] of Object.entries(asMap(copies))) {
     const ledgerKey = `${text(targetKey)}@${text(sectionRef)}`;
     const columnId = text(asMap(classState?.columnMap)[ledgerKey]) || text(asMap(classState?.matches)[ledgerKey]?.columnId);
     if (!columnId || !Array.isArray(copy?.students)) continue;
     const row = copy.students.find((entry) => text(entry?.sis) === text(sisStudentId));
+    if (!row) continue;
     const value = row?.grades?.[columnId];
-    if (typeof value === 'number' && Number.isFinite(value)) return Math.max(0, Math.min(100, Math.round(value)));
+    return { read: true, grade: typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : null };
   }
-  return null;
+  return { read: false, grade: null };
 };
+
+// Every entry that differs between two records: `[{ targetKey, studentId, entry }]`,
+// `entry` null for one removed. The publish writes these one by one, so two
+// publishes at once never overwrite each other's entries.
+const recordChanges = (before, after) => {
+  const changes = [];
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  keys.forEach((targetKey) => {
+    const students = new Set([...Object.keys(before[targetKey] || {}), ...Object.keys(after[targetKey] || {})]);
+    students.forEach((studentId) => {
+      const next = after[targetKey]?.[studentId] || null;
+      if (JSON.stringify(before[targetKey]?.[studentId] || null) !== JSON.stringify(next)) changes.push({ targetKey, studentId, entry: next });
+    });
+  });
+  return changes;
+};
+
+/** Whether the class's record has no room left for a new pass's grade. */
+export const teamsPracticePassRecordFull = (classState = null) => JSON.stringify(teamsPracticePassRaisedState(classState)).length >= RECORD_BYTES - RECORD_HEADROOM;
 
 /**
  * The class's targets as they are stored, with each pass applied.
  *
- *   targets  normalized (teamsSyncServer.mjs normalizeTeamsTargets). The
- *            builder's marks are read and removed whatever the switch says:
- *            `pass: true` on an excused student of a Practice target, and
- *            `passGrade` on a row of a lesson sent as one grade.
- *   reviews  the class's open integrity reviews (integrityReviewHolds.mjs)
- *   copies   { [sectionRef]: gradebook copy } for teamsPracticePassCopySections
- *   at       now, as an ISO string (this module has no clock)
+ *   targets     normalized (teamsSyncServer.mjs normalizeTeamsTargets). The
+ *               builder's marks are read and removed whatever the switch says:
+ *               `pass: true` on an excused student of a Practice target,
+ *               `passGrade` on a row of a lesson sent as one grade,
+ *               `passVerdict` on a row whose Practice the teacher zeroed, and
+ *               `teacherGrade` where the teacher graded that work.
+ *   activeUses  the class's Practice Pass uses in use NOW, read on the server
+ *               (teamsPracticePassActiveUses). A mark with no use here is
+ *               dropped, whatever the browser sent.
+ *   reviews     the class's open integrity reviews (integrityReviewHolds.mjs)
+ *   copies      { [sectionRef]: gradebook copy } for teamsPracticePassCopySections
+ *   at          now, as an ISO string (this module has no clock)
  *
- * Answers `{ targets, hundreds, raised, waiting, kept, recordFull,
- * passRaised, passRaisedChanged }`: rows that became 100, whole-lesson grades
- * raised, passes waiting on a review, grades held up by the record, new
- * passes not given because the record is full, and the record to store when
- * it changed.
+ * Answers `{ targets, hundreds, raised, waiting, kept, released, recordFull,
+ * passRaised, passRaisedChanged, passRaisedChanges }`: rows that became 100,
+ * whole-lesson grades raised, passes waiting on a review, grades held up by
+ * the record, grades given back to the teacher's decision, new passes not
+ * given because the record is full, and the record to store when it changed
+ * (whole, and entry by entry).
  */
-export const applyTeamsPracticePassGrades = ({ classId = '', classState = null, targets = [], reviews = [], copies = {}, at = '' } = {}) => {
+export const applyTeamsPracticePassGrades = ({ classId = '', classState = null, targets = [], activeUses = [], reviews = [], copies = {}, at = '' } = {}) => {
   const hundred = teamsPracticePassGrade(classState) === TEAMS_PRACTICE_PASS_GRADES.HUNDRED;
+  const active = activeSet(activeUses);
   const underReview = new Set((reviews || []).map((review) => `${text(review?.studentId)}\n${text(review?.assignmentId)}`));
-  const report = { hundreds: 0, raised: 0, waiting: 0, kept: 0, recordFull: 0 };
+  const report = { hundreds: 0, raised: 0, waiting: 0, kept: 0, released: 0, recordFull: 0 };
+  const original = teamsPracticePassRaisedState(classState);
   const record = teamsPracticePassRaisedState(classState);
-  let changed = false;
+  const published = new Set((targets || []).map((target) => text(target?.key)));
+  let pruned = false;
   let bytes = JSON.stringify(record).length;
+  const entryCost = (studentId, entry) => (entry ? JSON.stringify(entry).length + studentId.length + 6 : 0);
   const forget = (targetKey, studentId) => {
     if (!record[targetKey]?.[studentId]) return;
+    bytes -= entryCost(studentId, record[targetKey][studentId]);
     const { [studentId]: _gone, ...rest } = record[targetKey];
-    if (Object.keys(rest).length) record[targetKey] = rest; else delete record[targetKey];
-    changed = true;
+    if (Object.keys(rest).length) record[targetKey] = rest; else { delete record[targetKey]; bytes -= targetKey.length + 6; }
+  };
+  // FULL: the entries of targets this publish no longer sends go first (the
+  // 100 is given again if the target comes back with the pass still in use).
+  const prune = () => {
+    pruned = true;
+    Object.keys(record).forEach((targetKey) => { if (!published.has(targetKey)) delete record[targetKey]; });
+    bytes = JSON.stringify(record).length;
   };
   const remember = (targetKey, studentId, entry) => {
-    const before = record[targetKey]?.[studentId];
-    const cost = JSON.stringify(entry).length + studentId.length + 6 - (before ? JSON.stringify(before).length + studentId.length + 6 : 0) + (record[targetKey] ? 0 : targetKey.length + 6);
-    if (bytes + cost > RECORD_BYTES) return false;
+    const cost = entryCost(studentId, entry) - entryCost(studentId, record[targetKey]?.[studentId]) + (record[targetKey] ? 0 : targetKey.length + 6);
+    if (bytes + cost > RECORD_BYTES) {
+      if (pruned) return false;
+      prune();
+      return remember(targetKey, studentId, entry);
+    }
     bytes += cost;
     record[targetKey] = { ...record[targetKey], [studentId]: entry };
-    changed = true;
     return true;
   };
 
   const out = (targets || []).map((target) => {
     const key = text(target?.key);
     const lesson = lessonOfTargetKey(classId, key);
-    const marked = (target?.rows || []).some((row) => row?.passGrade !== undefined || row?.pass !== undefined || row?.passFrom !== undefined || row?.passWaiting !== undefined || row?.passUndone !== undefined)
-      || (target?.excused || []).some((entry) => entry?.pass !== undefined);
+    const marked = (target?.rows || []).some((row) => PASS_ROW_MARKS.some((name) => row?.[name] !== undefined))
+      || (target?.excused || []).some((entry) => entry?.pass !== undefined || entry?.teacherGrade !== undefined);
     if (!marked && !record[key]) return target;
     // Not this class's lesson: the marks are dropped, and nothing is given.
     if (!lesson) {
       return {
         ...target,
-        rows: (target.rows || []).map(({ passGrade: _g, pass: _p, passFrom: _f, passWaiting: _w, passUndone: _u, ...own }) => own),
-        excused: (target.excused || []).map(({ pass: _p, ...person }) => person),
+        rows: (target.rows || []).map((row) => withoutMarks(row)),
+        excused: (target.excused || []).map(({ pass: _p, teacherGrade: _t, ...person }) => person),
       };
     }
     const reviewing = (studentId) => underReview.has(`${text(studentId)}\n${lesson.assignmentId}`);
-    // What the record holds for a student now, after an undo the teacher made since.
+    const inUse = (studentId) => active.has(passUseKey(studentId, lesson.assignmentId));
+    // What the record holds for a student now: after an undo the teacher made
+    // since, or with no use in use any more (an undo whose mark this publish
+    // has not seen), a grade on record becomes the floor at `b`.
     const keptFor = (studentId) => {
       const entry = record[key]?.[studentId];
       if (!entry) return null;
       const undone = undoneAt(classState, classId, lesson, studentId);
-      if (isGrade(entry.g) && undone && undone > entry.at) {
-        if (isGrade(entry.b)) { record[key][studentId] = { f: entry.b }; changed = true; } else forget(key, studentId);
+      if (isGrade(entry.g) && ((undone && undone > entry.at) || !inUse(studentId))) {
+        if (isGrade(entry.b)) remember(key, studentId, { f: entry.b }); else forget(key, studentId);
         return record[key]?.[studentId] || null;
       }
       return entry;
     };
     const keptGrade = (entry) => (entry ? (isGrade(entry.g) ? entry.g : entry.f) : null);
     // A new pass on record (false: the record is full, and nothing is given).
-    const give = (studentId, sisStudentId, grade) => {
+    // `b` is kept when a whole-lesson grade rises again, so the undo's floor
+    // stays where it was. With no stored copy of TEAMS to read, the student's
+    // own grade at that moment is the floor (`own`, a row's grade; a Practice
+    // the pass excused has none): a grade typed into TEAMS by hand is not known.
+    const give = (studentId, sisStudentId, grade, own = null) => {
       const entry = record[key]?.[studentId];
       if (isGrade(entry?.g) && entry.g >= grade) return true;
-      const b = isGrade(entry?.f) ? entry.f : teamsGradeBefore({ classState, copies, targetKey: key, sisStudentId });
-      if (remember(key, studentId, { g: grade, b, at: text(at) })) return true;
+      let b;
+      if (isGrade(entry?.g)) b = entry.b;
+      else if (isGrade(entry?.f)) b = entry.f;
+      else {
+        const before = teamsGradeBefore({ classState, copies, targetKey: key, sisStudentId });
+        b = before.read ? before.grade : (isGrade(own) ? own : null);
+      }
+      if (remember(key, studentId, { g: grade, b: isGrade(b) ? b : null, at: text(at) })) return true;
       report.recordFull += 1;
       return false;
     };
@@ -280,19 +372,32 @@ export const applyTeamsPracticePassGrades = ({ classId = '', classState = null, 
     // that is higher; any row is held up to what the record keeps.
     const rows = (target.rows || []).map((row) => {
       // Whatever arrived under the names only this module writes is dropped.
-      const { passGrade, pass: _pass, passFrom: _from, passWaiting: _waiting, passUndone: _undone, ...own } = row;
+      const { passGrade, passVerdict, teacherGrade, ...own } = withoutMarks(row, { keepInputs: true });
       const studentId = text(own.studentId);
-      // The teacher's integrity decision wins over any pass, kept ones too.
+      // The teacher's integrity decision wins over any pass, kept ones too:
+      // a zero on the whole assignment (`verdict`), or one on its Practice
+      // confirmed after the pass raised the lesson (`passVerdict`).
       if (own.verdict === true) { forget(key, studentId); return own; }
+      if (passVerdict === true) {
+        if (record[key]?.[studentId]) { forget(key, studentId); report.released += 1; }
+        return own;
+      }
+      // THE TEACHER'S LATER GRADE WINS (owner 2026-12-05): a Practice question,
+      // or the whole assignment, graded by the teacher after the pass's grade
+      // was given. The record goes and the teacher's grade is sent, unlabelled.
+      if (Number.isInteger(teacherGrade) && inUse(studentId)) {
+        if (record[key]?.[studentId]) { forget(key, studentId); report.released += 1; }
+        return { ...own, grade: teacherGrade };
+      }
       let entry = keptFor(studentId);
-      const offered = hundred && lesson.section === '' && Number.isInteger(passGrade) && passGrade <= 100 && passGrade > own.grade;
+      const offered = hundred && inUse(studentId) && lesson.section === '' && Number.isInteger(passGrade) && passGrade <= 100 && passGrade > own.grade;
       if (offered && target.closed === true) {
         if (reviewing(studentId) && !(keptGrade(entry) >= passGrade)) {
           report.waiting += 1;
           const kept = keptGrade(entry);
           return kept > own.grade ? { ...mark(own, kept, entry), passWaiting: passGrade } : { ...own, passWaiting: passGrade };
         }
-        if (give(studentId, own.sisStudentId, passGrade)) { entry = record[key][studentId]; report.raised += 1; }
+        if (give(studentId, own.sisStudentId, passGrade, own.grade)) { entry = record[key][studentId]; report.raised += 1; }
       }
       const kept = keptGrade(entry);
       if (isGrade(kept) && kept > own.grade) {
@@ -310,13 +415,21 @@ export const applyTeamsPracticePassGrades = ({ classId = '', classState = null, 
       rows.push(mark({ studentId: text(person.studentId), sisStudentId: text(person.sisStudentId) }, grade, entry));
     };
     (target.excused || []).forEach((item) => {
-      const { pass, ...person } = item;
+      const { pass, teacherGrade, ...person } = item;
       const studentId = text(person.studentId);
       // A Practice the teacher zeroed is never a 100, whatever else is marked.
       if (person.verdict === true) { forget(key, studentId); excused.push(person); return; }
       if (!text(person.sisStudentId) || graded.has(studentId)) { excused.push(person); return; }
+      // The teacher graded this Practice after the pass: their grade is sent,
+      // as a plain row (no "Practice Pass" label), and the record goes.
+      if (Number.isInteger(teacherGrade) && inUse(studentId) && target.closed === true) {
+        if (record[key]?.[studentId]) { forget(key, studentId); report.released += 1; }
+        graded.add(studentId);
+        rows.push({ studentId, sisStudentId: text(person.sisStudentId), grade: teacherGrade });
+        return;
+      }
       let entry = keptFor(studentId);
-      if (hundred && pass === true && lesson.section === 'practice' && target.closed === true && !(entry?.g >= 100)) {
+      if (hundred && pass === true && inUse(studentId) && lesson.section === 'practice' && target.closed === true && !(entry?.g >= 100)) {
         if (reviewing(studentId)) {
           if (isGrade(keptGrade(entry))) { report.kept += 1; asRow(person, keptGrade(entry), entry); return; }
           report.waiting += 1; excused.push({ ...person, reason: PRACTICE_PASS_WAITING_REASON }); return;
@@ -341,7 +454,8 @@ export const applyTeamsPracticePassGrades = ({ classId = '', classState = null, 
     });
     return { ...target, rows, excused, ...(target.unresolved ? { unresolved } : {}) };
   });
-  return { targets: out, ...report, passRaised: record, passRaisedChanged: changed };
+  const passRaisedChanges = recordChanges(original, record);
+  return { targets: out, ...report, passRaised: record, passRaisedChanged: passRaisedChanges.length > 0, passRaisedChanges };
 };
 
 /*
@@ -355,6 +469,8 @@ export const PRACTICE_PASS_TEAMS_EFFECTS = Object.freeze({
   NOT_LINKED: 'not-linked',
   EXCUSED: 'excused',
   NOT_COUNTED: 'not-counted',
+  // The class's record of pass grades (passRaised) has no room: a new 100 cannot be given now.
+  RECORD_FULL: 'record-full',
 });
 const EFFECT_SENTENCES = Object.freeze({
   // "Once it is closed": no 100 is sent while the lesson is open (review of #690).
@@ -362,6 +478,7 @@ const EFFECT_SENTENCES = Object.freeze({
   'not-linked': 'Your class does not send grades to TEAMS from MathMaster yet, so a pass will not change your TEAMS grade.',
   excused: 'In your class a pass excuses Practice. It does not put a 100 in TEAMS.',
   'not-counted': 'This Practice does not count in TEAMS. A pass here will not change your TEAMS grade.',
+  'record-full': 'Right now a Practice Pass cannot put 100 in TEAMS for your class. A pass here only excuses Practice in MathMaster. Ask your teacher.',
 });
 
 const routePost = (routes, key) => {
@@ -383,5 +500,8 @@ export const practicePassTeamsEffect = ({ classId = '', classState = null, assig
   // Not sent, #Count 0 (a make-up that never counts), removed from TEAMS, or
   // left out of what the teacher syncs.
   const silent = keys.some((key) => routePost(state.routes, key) || removed[key]) || (chosen !== null && !keys.some((key) => chosen.has(key)));
-  return answer(silent ? PRACTICE_PASS_TEAMS_EFFECTS.NOT_COUNTED : PRACTICE_PASS_TEAMS_EFFECTS.HUNDRED);
+  if (silent) return answer(PRACTICE_PASS_TEAMS_EFFECTS.NOT_COUNTED);
+  // No room on the class's record for this pass's grade (review of #690):
+  // the student is told before spending, never "will count as 100".
+  return answer(teamsPracticePassRecordFull(state) ? PRACTICE_PASS_TEAMS_EFFECTS.RECORD_FULL : PRACTICE_PASS_TEAMS_EFFECTS.HUNDRED);
 };

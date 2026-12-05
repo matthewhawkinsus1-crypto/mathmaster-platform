@@ -50,7 +50,7 @@ export {
 export {
   PRACTICE_PASS_DEFAULT_LIMIT, TEAMS_PRACTICE_PASS_GRADES, TeamsPracticePassError,
   applyTeamsPracticePassGrades, normalizeTeamsPracticePassRequest, practicePassLimit, practicePassTeamsEffect,
-  teamsPracticePassCopySections, teamsPracticePassGrade, teamsPracticePassRaisedState, teamsPracticePassState,
+  teamsPracticePassActiveUses, teamsPracticePassCopySections, teamsPracticePassGrade, teamsPracticePassRaisedState, teamsPracticePassState,
 } from './teamsPracticePass.mjs';
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
@@ -178,7 +178,12 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
     // `verdict` on an excused student: a Practice the teacher zeroed while a
     // pass was in use. The engine takes back only a grade the sync itself
     // wrote there (teamsSyncEngine.mjs); a pass mark never travels with it.
-    if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120), ...(row?.verdict === true ? { verdict: true } : row?.pass === true ? { pass: true } : {}) }];
+    // `teacherGrade` on an excused student: the teacher graded this Practice
+    // while a pass was in use; their grade is sent in place of the pass's
+    // (teamsPracticePass.mjs, only for a use the server reads as active).
+    const teacherGrade = Number(row?.teacherGrade);
+    const teacherMark = row?.teacherGrade !== undefined && Number.isInteger(teacherGrade) && teacherGrade >= 0 && teacherGrade <= 100 ? { teacherGrade } : {};
+    if (!graded) return [{ studentId, sisStudentId, reason: text(row?.reason).slice(0, 120), ...(row?.verdict === true ? { verdict: true } : { ...(row?.pass === true ? { pass: true } : {}), ...teacherMark }) }];
     const grade = Number(row?.grade);
     if (!Number.isInteger(grade) || grade < 0 || grade > 100) fail('Every TEAMS grade must be a whole number from 0 to 100.');
     // `verdict`: this 0 is a teacher-confirmed integrity verdict, written
@@ -198,6 +203,11 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
       ...(row?.verdict === true && grade === 0 ? { verdict: true } : {}),
       ...(row?.holdRaise === true ? { holdRaise: true } : {}),
       ...(row?.passGrade !== undefined && Number.isInteger(passGrade) && passGrade > grade && passGrade <= 100 && !(row?.verdict === true && grade === 0) ? { passGrade } : {}),
+      // `passVerdict`: on a lesson sent as one grade, the teacher zeroed its
+      // Practice while a pass was in use; a grade the pass raised goes back.
+      // `teacherGrade`: the teacher graded this work while a pass was in use.
+      ...(row?.passVerdict === true ? { passVerdict: true } : {}),
+      ...teacherMark,
     }];
   });
   const normalized = list.map((input) => {

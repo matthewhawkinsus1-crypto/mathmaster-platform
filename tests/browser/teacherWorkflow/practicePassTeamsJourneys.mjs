@@ -14,6 +14,8 @@
 //       'excused', and the notice says a 100 already in TEAMS stays.
 //   P3  Choose 5 passes: the class stores practicePassLimit 5 and keeps the
 //       grade choice; back to 100 says passes already used are included.
+//   P4  Classes workspace → the class's rewards → "Practice Passes": the limit
+//       is there for every class, and saving 2 stores it and nothing else.
 //
 // At each size: nothing scrolls the page sideways, and no page error.
 // Exit code 1 on any finding. Screenshots in
@@ -131,6 +133,31 @@ const run = async (page) => {
   expect('P3', (await limit.inputValue()) === '5' && (await grade.inputValue()) === 'hundred', 'the saved setting shows after a reload');
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect('P3', sideways <= 1, `the page does not scroll sideways (${sideways}px)`);
+  // P4 ------------------------------------------------------------------------
+  // The limit applies in every class (decision C), so it is also under the
+  // class's rewards in the Classes workspace (review of #690 (2), finding 7).
+  // Period 5 is not linked to TEAMS.
+  await sidebar(page, 'Classes');
+  await page.getByText('Algebra I — Period 5', { exact: true }).first().click();
+  await settle(page, 1200);
+  const own = page.locator('[data-qa="practice-pass-limit"]');
+  await own.waitFor({ timeout: 30000 });
+  await own.scrollIntoViewIfNeeded();
+  const ownClass = await own.getAttribute('data-practice-pass-limit');
+  const ownLimit = own.getByRole('combobox', { name: 'Passes a student may use' });
+  await ownLimit.waitFor({ timeout: 20000 });
+  const storedBefore = await page.evaluate((id) => JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).find(([key]) => key === `teamsSyncClasses/${id}`)?.[1] || null, ownClass);
+  expect('P4', (await ownLimit.inputValue()) === String(storedBefore?.practicePassLimit ?? 3), `it shows the class's limit (${await ownLimit.inputValue()})`);
+  await ownLimit.selectOption('2');
+  await own.getByRole('status').filter({ hasText: /^Saved\./ }).waitFor({ timeout: 10000 });
+  const storedAfter = await page.evaluate((id) => JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).find(([key]) => key === `teamsSyncClasses/${id}`)?.[1] || null, ownClass);
+  expect('P4', storedAfter?.practicePassLimit === 2, `the class stores the limit (${storedAfter?.practicePassLimit})`);
+  expect('P4', storedAfter?.practicePassGrade === storedBefore?.practicePassGrade, 'what a pass gives in TEAMS is untouched');
+  expect('P4', ownClass !== CLASS && !(storedAfter?.sections || []).length, `a class not linked to TEAMS (${ownClass})`);
+  expect('P4', /2 Practice Passes in one marking period/.test(squash(await own.getByRole('status').innerText())), 'the notice says the new limit');
+  await shot(page, 'P4-classes-limit');
+  const sidewaysHere = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect('P4', sidewaysHere <= 1, `the page does not scroll sideways (${sidewaysHere}px)`);
 };
 
 for (const viewport of VIEWPORTS) {

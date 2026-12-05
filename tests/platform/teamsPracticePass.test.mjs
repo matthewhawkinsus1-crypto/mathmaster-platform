@@ -26,14 +26,16 @@ import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/grad
 import { buildTransferUnit, teamsCsv } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
 import { canonicalPresentedAssignmentGrade, practicePassTeamsAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
 import {
-  buildTeamsMirrorView, describeMirrorCell, practicePassSavedText, practicePassSetting,
+  buildTeamsMirrorView, describeMirrorCell, practicePassLimitSavedText, practicePassSavedText, practicePassSetting,
 } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import * as server from '../../functions/shared/teamsSyncServer.mjs';
 import {
   PRACTICE_PASS_DEFAULT_LIMIT, PRACTICE_PASS_TEAMS_EFFECTS, PRACTICE_PASS_WAITING_REASON, TeamsPracticePassError,
   applyTeamsPracticePassGrades, normalizeTeamsPracticePassRequest, practicePassLimit, practicePassTeamsEffect,
-  teamsPracticePassGrade, teamsPracticePassState,
+  teamsPracticePassActiveUses, teamsPracticePassGrade, teamsPracticePassRecordFull, teamsPracticePassState,
 } from '../../functions/shared/teamsPracticePass.mjs';
+import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption } from '../../functions/shared/classPointRewards.mjs';
+import { describePracticePassUse } from '../../src/platform/rewards/rewardWallet.js';
 import { teamsMakeupOptionScore } from '../../functions/shared/teamsMakeupRules.mjs';
 import { planMyTeamsGrades, MY_TEAMS_STATUS } from '../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
@@ -82,10 +84,16 @@ const built = ({ students = roster(), assignments = [lesson()], practicePasses =
 });
 // `next`: the class document after this publish, with the record of passes
 // given (passRaised) stored as writeTeamsSyncTargets stores it.
-const stored = ({ classState = {}, reviews = [], students = roster(), targetsInput = null, copies = {}, at = '2026-12-04T15:00:00.000Z', ...rest } = {}) => {
+// `activeUses`: the uses the server reads itself (teamsPracticePassActiveUses),
+// by default the same ones the builder was given.
+const usesOf = (practicePasses = new Set()) => teamsPracticePassActiveUses({
+  classId: CLASS,
+  redemptions: [...practicePasses].map((key) => key.split('__')).map(([studentId, classId, assignmentId]) => ({ rewardCode: 'practicePass', status: 'redeemed', studentId, classId, assignmentId })),
+});
+const stored = ({ classState = {}, reviews = [], students = roster(), targetsInput = null, copies = {}, at = '2026-12-04T15:00:00.000Z', activeUses = null, ...rest } = {}) => {
   const index = server.teamsRosterIndex(students.map((entry) => ({ id: entry.id, sisStudentId: entry.sisStudentId })));
   const { targets: normalized } = server.normalizeTeamsTargets({ targets: targetsInput || built({ students, ...rest }), classId: CLASS, roster: index, sectionCount: 1 });
-  const passes = applyTeamsPracticePassGrades({ classId: CLASS, classState, targets: normalized, reviews, copies, at });
+  const passes = applyTeamsPracticePassGrades({ classId: CLASS, classState, targets: normalized, activeUses: activeUses || usesOf(rest.practicePasses), reviews, copies, at });
   const held = server.applyIntegrityReviewHolds({ classId: CLASS, targets: passes.targets, reviews });
   const makeup = server.applyTeamsMakeupRules({ classId: CLASS, classState, targets: held, copies: {}, roster: index, previous: [] });
   return { targets: makeup.targets, report: passes, next: passes.passRaisedChanged ? { ...classState, passRaised: passes.passRaised } : classState };
@@ -177,19 +185,79 @@ test('while the teacher reviews that student\'s work on that assignment, the 100
 
 // Owner 2026-12-04 (#690 question A): a Practice the teacher graded question
 // by question is the teacher's. A pass already used on it gives no 100.
-test('a Practice the teacher graded question by question: a pass already used there gives no 100, in either shape', () => {
-  // Lesson 1's Practice is question 2 (Warm-Up 0, Classwork 1, Practice 2, DOL 3).
-  const graded = { teacherGradeOverridesByAssignment: { a1: { 2: { active: true, score: 60 } } } };
-  const practice = targetOf(stored({ students: roster({ [ADA]: graded }), practicePasses: passesOf(ADA) }).targets);
-  assert.equal(rowOf(practice, ADA), null, 'no 100');
-  assert.deepEqual(practice.excused.find((entry) => entry.studentId === ADA), { studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass' });
+// Decision A, then the owner's direction on review (2), finding 5: a
+// Practice the teacher graded is the teacher's. Graded before the pass, the
+// pass is refused (practicePassEligibilityPhase3.test.mjs); graded AFTER the
+// pass's 100 was recorded, the teacher's grade wins in TEAMS: the record
+// goes, their grade is sent, and the cell is no longer the pass's.
+// A real question grade is bound to the attempt it grades.
+const questionGrade = (index, score) => ({ teacherGradeOverridesByAssignment: { a1: { [index]: { active: true, score, totalAttempts: 1, variantIndex: 0, submissionId: 'submission-1' } } } });
+test('a Practice the teacher graded question by question: the teacher\'s grade is what TEAMS gets, never the pass\'s 100, in either shape', async () => {
+  // Lesson 1's Practice is question 2 (Warm-Up 0, Classwork 1, Practice 2, DOL 3). Ben answered it (wrong).
+  const first = stored({ practicePasses: passesOf(BEN) });
+  assert.deepEqual(rowOf(targetOf(first.targets), BEN), { studentId: BEN, sisStudentId: BEN, grade: 100, pass: true });
+  assert.equal(first.next.passRaised[PRACTICE_KEY][BEN].g, 100);
+  const gradebook = teams();
+  let result = await runTeamsSync({ targets: linked(first.targets), ledger: {}, adapter: gradebook, now: clock() });
+  const column = await practiceColumn(gradebook);
+  assert.equal(gradebook.cell(column, BEN), 100);
+  // The teacher then grades Ben's Practice question: 60.
+  const later = stored({ students: roster({ [BEN]: questionGrade(2, 60) }), classState: first.next, practicePasses: passesOf(BEN) });
+  assert.deepEqual(rowOf(targetOf(later.targets), BEN), { studentId: BEN, sisStudentId: BEN, grade: 60 }, 'the teacher\'s grade, with no pass label');
+  assert.equal(later.next.passRaised?.[PRACTICE_KEY]?.[BEN], undefined, 'the record goes');
+  assert.equal(later.report.released, 1);
+  result = await runTeamsSync({ targets: linked(later.targets), ledger: result.ledger, adapter: gradebook, now: clock() });
+  assert.equal(gradebook.cell(column, BEN), 60, 'the teacher\'s later grade wins in TEAMS');
+  assert.doesNotMatch(cellsOf(result).find((cell) => cell.sisStudentId === BEN).detail || '', /Practice Pass/, 'the mirror no longer calls it the pass\'s');
+  // Graded before the pass had given anything: the same, and no 100 ever.
+  const before = stored({ students: roster({ [BEN]: questionGrade(2, 60) }), practicePasses: passesOf(BEN) });
+  assert.deepEqual(rowOf(targetOf(before.targets), BEN), { studentId: BEN, sisStudentId: BEN, grade: 60 });
+  assert.equal(before.report.hundreds, 0);
+  // Grade Transfer's own file still excuses Ben's Practice: only TEAMS hears the teacher's grade.
+  const [unit] = projectGradeTransferUnits({ classes: [klass], assignments: [lesson()], students: roster({ [BEN]: questionGrade(2, 60) }), teacherEmail: TEACHER, practicePasses: passesOf(BEN), now: CLOSED }).units;
+  const section = unit.sectionUnits.find((part) => part.sectionKey === 'practice');
+  assert.ok(section.excused.some((row) => row.studentId === BEN));
+  assert.ok(!section.allRows.some((row) => row.studentId === BEN));
+  assert.deepEqual(section.practicePassTeacherGrades, [{ studentId: BEN, grade: 60 }]);
   // A grade the teacher set on another section's question changes nothing.
-  const other = { teacherGradeOverridesByAssignment: { a1: { 1: { active: true, score: 60 } } } };
-  assert.equal(rowOf(targetOf(stored({ students: roster({ [ADA]: other }), practicePasses: passesOf(ADA) }).targets), ADA).grade, 100);
-  // A lesson sent as one grade: no Practice counted as 100 inside it.
-  const ada = student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') }, { teacherGradeOverridesByAssignment: { a1: { 2: { active: true, score: 60 } } } });
-  assert.equal(practicePassTeamsAssignmentGrade({ student: ada, assignment: mixed() }), null);
-  assert.equal(rowOf(stored({ students: [ada], assignments: [mixed()], practicePasses: passesOf(ADA) }).targets[0], ADA).pass, undefined);
+  assert.equal(rowOf(targetOf(stored({ students: roster({ [BEN]: questionGrade(1, 60) }), practicePasses: passesOf(BEN) }).targets), BEN).grade, 100);
+
+  // A lesson sent as one grade. Ada answered Practice's first question (wrong): with the pass, 75.
+  const ada = (extra = {}) => [student(ADA, 'Ada', { 0: record('expired'), 1: record('expired'), 3: record('correct') }, extra)];
+  const given = stored({ students: ada(), assignments: [mixed()], practicePasses: passesOf(ADA) });
+  assert.equal(rowOf(given.targets[0], ADA).grade, 75);
+  assert.equal(given.next.passRaised[WHOLE_KEY][ADA].g, 75);
+  const graded = ada(questionGrade(1, 100));
+  assert.equal(practicePassTeamsAssignmentGrade({ student: graded[0], assignment: mixed() }), null, 'no Practice counted as 100');
+  const teachers = canonicalPresentedAssignmentGrade({ student: graded[0], assignment: mixed(), practicePassRedeemed: false });
+  const wholeLater = stored({ students: graded, assignments: [mixed()], classState: given.next, practicePasses: passesOf(ADA) });
+  assert.deepEqual(rowOf(wholeLater.targets[0], ADA), { studentId: ADA, sisStudentId: ADA, grade: teachers }, 'the lesson with the teacher\'s Practice grade counted, unlabelled');
+  assert.equal(wholeLater.next.passRaised?.[WHOLE_KEY]?.[ADA], undefined);
+  // The whole assignment's grade set by the teacher after the raise: 70, not the record's 75.
+  const setWhole = ada({ teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, score: 70, source: 'teacher-assignment-grade' } } } });
+  const wholeSet = stored({ students: setWhole, assignments: [mixed()], classState: given.next, practicePasses: passesOf(ADA) });
+  assert.deepEqual(rowOf(wholeSet.targets[0], ADA), { studentId: ADA, sisStudentId: ADA, grade: 70 });
+  assert.equal(wholeSet.next.passRaised?.[WHOLE_KEY]?.[ADA], undefined);
+  // The mark counts only for a use the server reads as active.
+  const stale = stored({ students: setWhole, assignments: [mixed()], classState: given.next, practicePasses: passesOf(ADA), activeUses: usesOf(new Set()) });
+  assert.equal(rowOf(stale.targets[0], ADA).teacherGrade, undefined, 'no mark is stored');
+});
+
+// Review of #690 (2), finding 2: a lesson sent as one grade, a pass raised
+// it, and the teacher then confirmed a zero on its Practice. The raise goes.
+test('a lesson sent as one grade: a Practice zero confirmed after the raise takes it back to the student\'s own grade', () => {
+  const students = [student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') })];
+  const given = stored({ students, assignments: [mixed()], practicePasses: passesOf(ADA) });
+  assert.equal(rowOf(given.targets[0], ADA).grade, 75);
+  const zeroed = [student(ADA, 'Ada', { 0: record('expired'), 3: record('correct') }, { teacherGradeOverridesByAssignment: { a1: { __sectionIntegrity_practice: { active: true } } } })];
+  const own = canonicalPresentedAssignmentGrade({ student: zeroed[0], assignment: mixed(), practicePassRedeemed: true });
+  const after = stored({ students: zeroed, assignments: [mixed()], classState: given.next, practicePasses: passesOf(ADA) });
+  assert.deepEqual(rowOf(after.targets[0], ADA), { studentId: ADA, sisStudentId: ADA, grade: own }, 'the zeroed grade, unlabelled');
+  assert.ok(own < 75);
+  assert.equal(after.next.passRaised?.[WHOLE_KEY]?.[ADA], undefined, 'the record entry is cleared');
+  assert.equal(after.report.released, 1);
+  // The builder marks the row; a browser's mark alone, with no record, changes nothing.
+  assert.equal(built({ students: zeroed, assignments: [mixed()], practicePasses: passesOf(ADA) })[0].rows.find((row) => row.studentId === ADA).passVerdict, true);
 });
 
 test('a browser cannot write the marks: only an excused student of a Practice target, marked by the builder, becomes a 100', () => {
@@ -294,7 +362,7 @@ test('counting Practice as 100 can only raise: every mix of right and wrong, wit
 
 test('the server step on its own: never a lower grade, never over a verdict, never outside the class, whatever it is handed', () => {
   const row = (extra) => ({ studentId: ADA, sisStudentId: ADA, grade: 60, ...extra });
-  const whole = (rows, key = WHOLE_KEY) => applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, targets: [{ key, closed: true, rows, excused: [] }] }).targets[0].rows[0];
+  const whole = (rows, key = WHOLE_KEY) => applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, activeUses: usesOf(passesOf(ADA)), targets: [{ key, closed: true, rows, excused: [] }] }).targets[0].rows[0];
   assert.deepEqual(whole([row({ passGrade: 80 })]), row({ grade: 80, pass: true, passFrom: 60 }));
   assert.deepEqual(whole([row({ passGrade: 59 })]), row(), 'a lower grade is never taken');
   assert.deepEqual(whole([row({ passGrade: 60 })]), row(), 'the same grade is not a pass\'s');
@@ -307,7 +375,7 @@ test('the server step on its own: never a lower grade, never over a verdict, nev
   assert.deepEqual(whole([row({ pass: true, passFrom: 1, passWaiting: 99 })]), row());
   assert.deepEqual(whole([row({ pass: true, passFrom: 1, passGrade: 80 })]), row({ grade: 80, pass: true, passFrom: 60 }));
   // A Practice target: only a marked, excused student with a district ID, and never twice.
-  const practice = (excused, rows = []) => applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, targets: [{ key: PRACTICE_KEY, closed: true, rows, excused }] }).targets[0];
+  const practice = (excused, rows = []) => applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, activeUses: usesOf(passesOf(ADA)), targets: [{ key: PRACTICE_KEY, closed: true, rows, excused }] }).targets[0];
   const person = (extra) => ({ studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', ...extra });
   assert.deepEqual(practice([person({ pass: true })]).rows, [{ studentId: ADA, sisStudentId: ADA, grade: 100, pass: true }]);
   assert.deepEqual(practice([person()]).rows, [], 'no mark, no grade');
@@ -435,7 +503,8 @@ test('a pass\'s grade is kept: a later review, the switch to "excused", and an o
   const later = [
     ['a review opened later', stored({ classState: first.next, practicePasses: passesOf(ADA), reviews: [{ studentId: ADA, assignmentId: 'a1' }] })],
     ['the class switched to "excused"', stored({ classState: { ...first.next, practicePassGrade: 'excused' }, practicePasses: passesOf(ADA) })],
-    ['an old tab pressed Send now', stored({ classState: first.next, targetsInput: oldTab })],
+    // The use is still active: the server reads it, whatever the tab sent.
+    ['an old tab pressed Send now', stored({ classState: first.next, targetsInput: oldTab, activeUses: usesOf(passesOf(ADA)) })],
   ];
   for (const [label, publish] of later) {
     const kept = rowOf(targetOf(publish.targets), ADA);
@@ -456,7 +525,7 @@ test('a pass\'s grade is kept: a later review, the switch to "excused", and an o
   for (const [label, publish] of [
     ['a review opened later', stored({ students, assignments: [mixed()], classState: given.next, practicePasses: passesOf(ADA), reviews: [{ studentId: ADA, assignmentId: 'a1' }] })],
     ['the class switched to "excused"', stored({ students, assignments: [mixed()], classState: { ...given.next, practicePassGrade: 'excused' }, practicePasses: passesOf(ADA) })],
-    ['an old tab pressed Send now', stored({ students, classState: given.next, targetsInput: oldWhole })],
+    ['an old tab pressed Send now', stored({ students, classState: given.next, targetsInput: oldWhole, activeUses: usesOf(passesOf(ADA)) })],
   ]) {
     assert.equal(rowOf(publish.targets[0], ADA).grade, 75, label);
   }
@@ -495,7 +564,7 @@ test('a zero confirmed on a Practice AFTER its pass put 100 in TEAMS: the sync t
   await runTeamsSync({ targets: linked(stored({ students: roster({ [CAL]: zero }), practicePasses: passesOf(CAL) }).targets), ledger: {}, adapter: fresh, now: clock() });
   assert.equal(fresh.cell(await practiceColumn(fresh), CAL), undefined);
   // A browser cannot pair the two marks: a verdict wins, and nothing becomes 100.
-  const both = applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, targets: [{ key: PRACTICE_KEY, closed: true, rows: [], excused: [{ studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', pass: true, verdict: true }] }] });
+  const both = applyTeamsPracticePassGrades({ classId: CLASS, classState: {}, activeUses: usesOf(passesOf(ADA)), targets: [{ key: PRACTICE_KEY, closed: true, rows: [], excused: [{ studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', pass: true, verdict: true }] }] });
   assert.deepEqual(both.targets[0].rows, []);
 });
 
@@ -511,8 +580,65 @@ test('undoing the pass (the teacher\'s own action): the cell follows the student
   assert.equal(after.next.passRaised?.[PRACTICE_KEY]?.[BEN], undefined, 'TEAMS had nothing before the pass: the record goes');
   result = await runTeamsSync({ targets: linked(after.targets), ledger: result.ledger, adapter: gradebook, now: clock() });
   assert.equal(gradebook.cell(column, BEN), 0, 'Practice is required again, and Ben\'s own score is what counts');
-  // Without the undo mark (an old tab sending no pass), the 100 stays.
-  assert.equal(rowOf(targetOf(stored({ classState: given.next, practicePasses: new Set() }).targets), BEN).grade, 100);
+  // The use still active, a tab sending no pass mark: the 100 stays.
+  assert.equal(rowOf(targetOf(stored({ classState: given.next, practicePasses: new Set(), activeUses: usesOf(passesOf(BEN)) }).targets), BEN).grade, 100);
+});
+
+// Review of #690 (2), finding 1: Grade Export loads the used passes once. A
+// tab opened before the teacher's undo still marks the pass; its Send now (or
+// the extension's send) must not give a fresh 100 that postdates the undo.
+// The server reads the class's uses itself, and a mark with no active use is
+// dropped.
+test('an old Grade Export tab cannot give the 100 back after the teacher undid the pass', async () => {
+  const gradebook = teams();
+  const classState = { sections: [{ sectionRef: REF }] };
+  const given = stored({ classState, practicePasses: passesOf(BEN) });
+  let result = await runTeamsSync({ targets: linked(given.targets), ledger: {}, adapter: gradebook, now: clock() });
+  const column = await practiceColumn(gradebook);
+  assert.equal(gradebook.cell(column, BEN), 100);
+  // The teacher undoes it. The server's reading of the class's uses has none for Ben now.
+  const undone = { ...given.next, passUndone: { [`${CLASS}__a1`]: { [BEN]: '2026-12-05T09:00:00.000Z' } } };
+  const afterUndo = stored({ classState: undone, practicePasses: new Set(), at: '2026-12-05T09:30:00.000Z' });
+  result = await runTeamsSync({ targets: linked(afterUndo.targets), ledger: result.ledger, adapter: gradebook, now: clock() });
+  assert.equal(gradebook.cell(column, BEN), 0);
+  // The old tab still holds Ben's pass and marks it, an hour after the undo.
+  const oldTabTargets = built({ practicePasses: passesOf(BEN) });
+  assert.ok(targetOf(oldTabTargets).excused.some((entry) => entry.studentId === BEN && entry.pass === true), 'the old tab marks the pass');
+  for (const state of [afterUndo.next, undone]) {
+    const oldTab = stored({ classState: state, targetsInput: oldTabTargets, activeUses: usesOf(new Set()), at: '2026-12-05T10:30:00.000Z' });
+    assert.equal(rowOf(targetOf(oldTab.targets), BEN), null, 'no 100 from a pass that is no longer in use');
+    assert.equal(oldTab.report.hundreds, 0);
+    assert.equal(oldTab.next.passRaised?.[PRACTICE_KEY]?.[BEN], undefined, 'nothing new on record');
+    result = await runTeamsSync({ targets: linked(oldTab.targets), ledger: result.ledger, adapter: gradebook, now: clock() });
+    assert.equal(gradebook.cell(column, BEN), 0, 'the undo stands in TEAMS');
+  }
+  // An undo whose mark never reached the class (no passUndone): a grade on
+  // record with no active use is undone all the same, never kept at 100.
+  const unmarked = stored({ classState: given.next, targetsInput: oldTabTargets, activeUses: usesOf(new Set()) });
+  assert.equal(rowOf(targetOf(unmarked.targets), BEN), null);
+  assert.equal(unmarked.next.passRaised?.[PRACTICE_KEY]?.[BEN], undefined);
+  // The same pass used again (a new active use): 100 again.
+  const again = stored({ classState: afterUndo.next, practicePasses: passesOf(BEN), at: '2026-12-06T09:00:00.000Z' });
+  assert.equal(rowOf(targetOf(again.targets), BEN).grade, 100);
+});
+
+test('the server reads which passes are in use: only active Practice Pass uses of this class, never a lock or another class\'s', () => {
+  const use = (extra) => ({ rewardCode: 'practicePass', status: 'redeemed', studentId: ADA, classId: CLASS, assignmentId: 'a1', ...extra });
+  const uses = teamsPracticePassActiveUses({
+    classId: CLASS,
+    redemptions: [
+      use(), use({ studentId: BEN, status: undefined }), use({ studentId: CAL, status: 'reversed' }),
+      use({ studentId: 'x', classId: 'other' }), use({ studentId: 'y', rewardCode: 'latePass' }),
+      { kind: 'practicePassUseLock', status: 'use-lock', uses: 2 }, use({ studentId: 'z', status: 'use-lock' }), null,
+    ],
+  });
+  assert.deepEqual([...uses].sort(), [`${ADA}\na1`, `${BEN}\na1`]);
+  // The same rule as classPointRewards.mjs, for every status a document can carry.
+  for (const status of ['redeemed', undefined, '', 'reversed', 'use-lock', 'other']) {
+    const doc = use({ status });
+    assert.equal(teamsPracticePassActiveUses({ classId: CLASS, redemptions: [doc] }).size === 1, isActivePracticePassRedemption(doc), String(status));
+  }
+  assert.equal(teamsPracticePassActiveUses({ classId: CLASS, redemptions: [use({ rewardCode: PRACTICE_PASS_REWARD_CODE })] }).size, 1);
 });
 
 // Review of #690, finding 3: Ben had 60 typed by hand in TEAMS, MathMaster
@@ -540,6 +666,124 @@ test('an undo never leaves the student below the TEAMS grade they had before the
   const again = stored({ classState: after.next, practicePasses: passesOf(BEN), at: '2026-12-06T09:00:00.000Z' });
   assert.equal(rowOf(targetOf(again.targets), BEN).grade, 100);
   assert.deepEqual(again.next.passRaised[PRACTICE_KEY][BEN], { g: 100, b: 60, at: '2026-12-06T09:00:00.000Z' });
+});
+
+// --- Review of #690 (2): the record ------------------------------------------
+const wholeTarget = (rows) => ({ key: WHOLE_KEY, closed: true, rows, excused: [] });
+const applyWhole = ({ classState = {}, rows, copies = {}, at = '2026-12-04T15:00:00.000Z', activeUses = usesOf(passesOf(ADA)), targets = null }) => applyTeamsPracticePassGrades({
+  classId: CLASS, classState, targets: targets || [wholeTarget(rows)], activeUses, copies, at,
+});
+
+// Finding 3: a whole-lesson pass grade that rises again keeps the undo's floor.
+test('a whole-lesson pass grade that rises keeps the TEAMS grade from before the first pass as the undo\'s floor', () => {
+  const classState = { sections: [{ sectionRef: REF }], columnMap: { [`${WHOLE_KEY}@${REF}`]: 'col' } };
+  const copies = { [REF]: { students: [{ sis: ADA, grades: { col: 55 } }] } };
+  const first = applyWhole({ classState, copies, rows: [{ studentId: ADA, sisStudentId: ADA, grade: 50, passGrade: 75 }] });
+  assert.deepEqual(first.passRaised[WHOLE_KEY][ADA], { g: 75, b: 55, at: '2026-12-04T15:00:00.000Z' });
+  // More work done: 60 of her own, 85 with Practice at 100. The copies are not read again.
+  const next = { ...classState, passRaised: first.passRaised };
+  const risen = applyWhole({ classState: next, rows: [{ studentId: ADA, sisStudentId: ADA, grade: 60, passGrade: 85 }], at: '2026-12-05T15:00:00.000Z' });
+  assert.equal(rowOf(risen.targets[0], ADA).grade, 85);
+  assert.deepEqual(risen.passRaised[WHOLE_KEY][ADA], { g: 85, b: 55, at: '2026-12-05T15:00:00.000Z' }, 'b is still the 55 TEAMS had before the pass');
+  // The undo then holds her at 60 (her own), never below the 55.
+  const undone = applyWhole({ classState: { ...next, passRaised: risen.passRaised }, rows: [{ studentId: ADA, sisStudentId: ADA, grade: 40 }], activeUses: usesOf(new Set()) });
+  assert.deepEqual(undone.passRaised[WHOLE_KEY][ADA], { f: 55 });
+  assert.equal(rowOf(undone.targets[0], ADA).grade, 55);
+});
+
+// Finding 9 (nit): no stored copy of TEAMS to read: the floor is the student's own grade then.
+test('with no stored copy of TEAMS, the undo\'s floor is the student\'s own grade when the pass was given', () => {
+  const given = applyWhole({ rows: [{ studentId: ADA, sisStudentId: ADA, grade: 50, passGrade: 75 }] });
+  assert.deepEqual(given.passRaised[WHOLE_KEY][ADA], { g: 75, b: 50, at: '2026-12-04T15:00:00.000Z' });
+  const undone = applyWhole({ classState: { passRaised: given.passRaised }, rows: [{ studentId: ADA, sisStudentId: ADA, grade: 30 }], activeUses: usesOf(new Set()) });
+  assert.equal(rowOf(undone.targets[0], ADA).grade, 50, 'never below the 50 she had');
+  // A copy that was read and shows a blank cell: TEAMS had nothing, so no floor.
+  const classState = { sections: [{ sectionRef: REF }], columnMap: { [`${WHOLE_KEY}@${REF}`]: 'col' } };
+  const blank = applyWhole({ classState, copies: { [REF]: { students: [{ sis: ADA, grades: {} }] } }, rows: [{ studentId: ADA, sisStudentId: ADA, grade: 50, passGrade: 75 }] });
+  assert.equal(blank.passRaised[WHOLE_KEY][ADA].b, null);
+});
+
+// Finding 4: two publishes at once each write only the entries they changed.
+test('two publishes at once never overwrite each other\'s record entries', () => {
+  const start = { passRaised: { [PRACTICE_KEY]: { [CAL]: { g: 100, b: null, at: '2026-12-01T00:00:00.000Z' } } } };
+  const both = usesOf(passesOf(ADA, BEN, CAL));
+  const target = (who) => [{ key: PRACTICE_KEY, closed: true, rows: [], excused: [...who, CAL].map((id) => ({ studentId: id, sisStudentId: id, reason: 'Practice Pass', pass: true })) }];
+  // Each read the class before the other wrote: one sees Ada's new pass, the other Ben's.
+  const a = applyTeamsPracticePassGrades({ classId: CLASS, classState: start, targets: target([ADA]), activeUses: both, at: 'A' });
+  const b = applyTeamsPracticePassGrades({ classId: CLASS, classState: start, targets: target([BEN]), activeUses: both, at: 'B' });
+  assert.deepEqual(a.passRaisedChanges, [{ targetKey: PRACTICE_KEY, studentId: ADA, entry: { g: 100, b: null, at: 'A' } }]);
+  assert.deepEqual(b.passRaisedChanges, [{ targetKey: PRACTICE_KEY, studentId: BEN, entry: { g: 100, b: null, at: 'B' } }]);
+  // Written as the publish writes them (FieldPath passRaised.<key>.<student>), in either order.
+  const write = (doc, changes) => {
+    const next = structuredClone(doc);
+    changes.forEach(({ targetKey, studentId, entry }) => {
+      next.passRaised[targetKey] ||= {};
+      if (entry) next.passRaised[targetKey][studentId] = entry; else delete next.passRaised[targetKey][studentId];
+    });
+    return next;
+  };
+  for (const order of [[a, b], [b, a]]) {
+    const end = write(write(start, order[0].passRaisedChanges), order[1].passRaisedChanges);
+    assert.deepEqual(Object.keys(end.passRaised[PRACTICE_KEY]).sort(), [ADA, BEN, CAL].sort(), 'nobody\'s entry is lost');
+  }
+  // A removal is one entry too.
+  const zero = applyTeamsPracticePassGrades({ classId: CLASS, classState: start, targets: [{ key: PRACTICE_KEY, closed: true, rows: [], excused: [{ studentId: CAL, sisStudentId: CAL, reason: 'Practice Pass', verdict: true }] }], activeUses: both });
+  assert.deepEqual(zero.passRaisedChanges, [{ targetKey: PRACTICE_KEY, studentId: CAL, entry: null }]);
+});
+
+// Finding 8: a full record.
+test('a full record: entries of targets no longer published go first; past that no 100 is given, the teacher is told, and the student is warned', () => {
+  const filler = (key, count) => ({ [key]: Object.fromEntries(Array.from({ length: count }, (_, index) => [`s${String(index).padStart(6, '0')}`, { g: 100, b: 40, at: '2026-12-01T00:00:00.000Z' }])) });
+  const OLD = `${CLASS}__old__practice`;
+  const per = JSON.stringify({ s000000: { g: 100, b: 40, at: '2026-12-01T00:00:00.000Z' } }).length;
+  const count = Math.ceil(200000 / (per - 2)) + 5;
+  const practiceTarget = [{ key: PRACTICE_KEY, closed: true, rows: [], excused: [{ studentId: ADA, sisStudentId: ADA, reason: 'Practice Pass', pass: true }] }];
+  // Full of a lesson this publish no longer sends: those entries go, and Ada gets her 100.
+  const stale = { passRaised: filler(OLD, count) };
+  assert.equal(teamsPracticePassRecordFull(stale), true);
+  const pruned = applyTeamsPracticePassGrades({ classId: CLASS, classState: stale, targets: practiceTarget, activeUses: usesOf(passesOf(ADA)) });
+  assert.equal(pruned.recordFull, 0);
+  assert.equal(rowOf(pruned.targets[0], ADA).grade, 100);
+  assert.equal(pruned.passRaised[OLD], undefined);
+  assert.ok(pruned.passRaisedChanges.some((change) => change.targetKey === OLD && change.entry === null), 'the removals are written');
+  // Full of lessons still sent: nothing is dropped, Ada stays excused, and it is counted.
+  const full = { passRaised: filler(PRACTICE_KEY, count) };
+  const refused = applyTeamsPracticePassGrades({ classId: CLASS, classState: full, targets: practiceTarget, activeUses: usesOf(passesOf(ADA)) });
+  assert.equal(refused.recordFull, 1);
+  assert.equal(rowOf(refused.targets[0], ADA), null);
+  assert.deepEqual(refused.passRaisedChanges, [], 'nothing is written: no entry of a lesson still sent is dropped');
+  // The student's check says so before the pass is spent, never "will count as 100".
+  const effect = practicePassTeamsEffect({ classId: CLASS, classState: { sections: [{ sectionRef: REF }], ...full }, assignmentId: 'a1' });
+  assert.equal(effect.effect, PRACTICE_PASS_TEAMS_EFFECTS.RECORD_FULL);
+  assert.equal(effect.counts, false);
+  assert.match(effect.sentence, /cannot put 100 in TEAMS/);
+  assert.equal(practicePassTeamsEffect({ classId: CLASS, classState: { sections: [{ sectionRef: REF }] }, assignmentId: 'a1' }).counts, true);
+  // The wallet says it as a warning, before anything is spent.
+  const plan = describePracticePassUse({ wallet: { payment: 'pass', practicePasses: { count: 2 }, classPoints: { balance: 0 } }, assignmentTitle: 'Lesson 1', teams: effect });
+  assert.equal(plan.warning, effect.sentence);
+  assert.ok(!plan.effects.some((line) => /count as 100/.test(line)), 'never "will count as 100"');
+});
+
+// Finding 7: decision C's limit applies in every class, so its control is
+// beside the class's rewards, which every class has, not only in the TEAMS mirror.
+test('the Practice Pass limit can be set for every class, beside its rewards, linked to TEAMS or not', () => {
+  const workspace = executableSource(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'));
+  const rewards = region(workspace, '<section aria-label="Class rewards"', '</section>', 'class rewards');
+  assert.match(rewards, /<PracticePassLimitSetting\s+classId=\{activeClass\.classId\}/);
+  // The section is shown for any class in the workspace: no TEAMS link is asked for.
+  const gate = workspace.slice(workspace.lastIndexOf('{', workspace.indexOf('<section aria-label="Class rewards"')), workspace.indexOf('<section aria-label="Class rewards"'));
+  assert.match(gate, /^\{teacherTab === 'classesWorkspace' && activeClass\.classId && \(\s*$/);
+  assert.doesNotMatch(gate, /sections|teams/i);
+  const control = executableSource(readFileSync('src/components/rewards/PracticePassLimitSetting.jsx', 'utf8'));
+  assert.match(control, /getTeamsSyncState\(\{ classId \}\)/, 'reads the setting for any class');
+  assert.match(control, /setTeamsSyncPracticePass\(\{ classId, limit: next \}\)/, 'saves the limit alone');
+  assert.doesNotMatch(control, /grade:/, 'what a pass gives in TEAMS stays in the TEAMS mirror');
+  assert.match(readFileSync('src/app/lazyScreens.js', 'utf8'), /export const PracticePassLimitSetting = teacherPanel\(\(\) => import\('\.\.\/components\/rewards\/PracticePassLimitSetting\.jsx'\)\);/);
+  // The server keeps the limit on the class's TEAMS sync record, which a class not linked to TEAMS may have too.
+  assert.deepEqual(normalizeTeamsPracticePassRequest({ limit: 5 }), { practicePassLimit: 5 });
+  assert.equal(practicePassTeamsEffect({ classId: CLASS, classState: { practicePassLimit: 5 }, assignmentId: 'a1' }).effect, PRACTICE_PASS_TEAMS_EFFECTS.NOT_LINKED, 'a limit alone does not make a class linked');
+  assert.match(practicePassLimitSavedText('P2', 2), /a student may use 2 Practice Passes in one marking period/);
+  assert.match(practicePassLimitSavedText('P2', 0), /any number/);
 });
 
 test('the mirror does not count a pass as "changed in MathMaster since": the grade built in the browser is before the pass', () => {
@@ -665,10 +909,15 @@ test('the callable is the class teacher\'s, changes only the two settings, and b
   }
   // The one place a pass becomes a grade is the publish both ways go through.
   const write = executableSource(functionsDeclaration('writeTeamsSyncTargets'));
-  assert.match(write, /module\.applyTeamsPracticePassGrades\(\{ classId, classState, targets: normalized, reviews, copies: copiesFor\(passCopySections\), at: new Date\(\)\.toISOString\(\) \}\)/);
-  // The record of grades passes gave is stored, only when it changed (review of #690).
-  assert.match(write, /\.\.\.\(passes\.passRaisedChanged \? \[\(batch\) => batch\.update\(classRef, \{ passRaised: teamsSyncPlain\(passes\.passRaised\) \}\)\] : \[\]\),/);
-  assert.match(write, /const passCopySections = module\.teamsPracticePassCopySections\(\{ classId, classState, targets: normalized \}\);/);
+  assert.match(write, /module\.applyTeamsPracticePassGrades\(\{ classId, classState, targets: normalized, activeUses, reviews, copies: copiesFor\(passCopySections\), at: new Date\(\)\.toISOString\(\) \}\)/);
+  // Which passes are in use is read on the server, never taken from the
+  // browser (review of #690 (2), finding 1): one query for the class's uses.
+  assert.match(write, /db\.collection\("classPointRewardRedemptions"\)\.where\("classId", "==", classId\)\.get\(\),\s*\]\);\s*const activeUses = module\.teamsPracticePassActiveUses\(\{ classId, redemptions: redemptions\.docs\.map\(\(entry\) => entry\.data\(\)\) \}\);/);
+  // The record of grades passes gave is stored only when it changed, entry by
+  // entry, so two publishes at once never overwrite each other's (finding 4).
+  assert.match(write, /\.\.\.\(passes\.passRaisedChanged \? \[\(batch\) => batch\.update\(classRef, \.\.\.passes\.passRaisedChanges\.flatMap\(\(change\) => \[\s*new FieldPath\("passRaised", change\.targetKey, change\.studentId\),\s*change\.entry \? teamsSyncPlain\(change\.entry\) : FieldValue\.delete\(\),\s*\]\)\)\] : \[\]\),/);
+  assert.doesNotMatch(write, /passRaised: teamsSyncPlain\(passes\.passRaised\)/, 'the map is never replaced whole');
+  assert.match(write, /const passCopySections = module\.teamsPracticePassCopySections\(\{ classId, classState, targets: normalized, activeUses \}\);/);
   // The teacher's undo marks the class's TEAMS document, only when it exists.
   const undo = executableSource(region(readFileSync('functions/shared/rewardActionStore.mjs', 'utf8'), 'export async function undoPracticePassRedemption(', 'export async function awardRewardGrant(', 'undo'));
   assert.match(undo, /if \(teamsClassSnap\.exists && undoneAssignment && studentId\) \{\s*transaction\.set\(teamsClassRef, \{ passUndone: \{ \[`\$\{classId\}__\$\{undoneAssignment\}`\]: \{ \[studentId\]: at \} \} \}, \{ merge: true \}\);/);

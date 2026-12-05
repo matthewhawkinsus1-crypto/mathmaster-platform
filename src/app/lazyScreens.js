@@ -207,6 +207,8 @@ export const SectionRecoveryAuditTrail = teacherPanel(() => import('../component
 export const StudentDolRecoveryRow = teacherPanel(() => import('../components/teacher/StudentDolRecoveryRow.jsx'));
 export const ClassRewardCatalogEditor = teacherPanel(() => import('../components/rewards/ClassRewardCatalogEditor.jsx'));
 export const ClassRewardRequestsPanel = teacherPanel(() => import('../components/rewards/ClassRewardRequestsPanel.jsx'));
+// The Practice Pass limit, for every class (decision C on #690).
+export const PracticePassLimitSetting = teacherPanel(() => import('../components/rewards/PracticePassLimitSetting.jsx'));
 export const WeeklyPathControls = teacherPanel(() => import('../components/teacher/WeeklyPathControls.jsx'));
 export const SignInAccess = teacherPanel(() => import('../SignInAccess.jsx'));
 export const ClassesAdmin = teacherPanel(() => import('../components/admin/ClassesAdmin.jsx'));

@@ -60,12 +60,20 @@ export const teamsTargetFromTransferUnit = ({
   // `verdict` on an excused student: the teacher zeroed this Practice with a
   // pass in use. Nothing is sent for it, except that a grade the sync itself
   // wrote there earlier (the pass's 100) is taken back to 0 (teamsSyncEngine.mjs).
+  // On a lesson sent as one grade the same list marks the row (`passVerdict`):
+  // a grade the pass raised there goes back to the student's own.
   const passVerdicts = new Set(passSource?.practicePassVerdictStudentIds || []);
+  // `teacherGrade`: the teacher graded this work while a pass was in use; the
+  // server sends their grade in place of the pass's (owner 2026-12-05).
+  const teacherGrades = new Map((passSource?.practicePassTeacherGrades || []).map((entry) => [entry.studentId, entry.grade]));
+  const teacherMark = (studentId) => (Number.isInteger(teacherGrades.get(studentId)) ? { teacherGrade: teacherGrades.get(studentId) } : {});
   const excusedPerson = (row) => ({
-    ...person(row), ...(passIds.has(row.studentId) ? { pass: true } : {}), ...(passVerdicts.has(row.studentId) ? { verdict: true } : {}),
+    ...person(row), ...(passIds.has(row.studentId) ? { pass: true } : {}), ...(passVerdicts.has(row.studentId) ? { verdict: true } : teacherMark(row.studentId)),
   });
   // An open lesson lists nobody as excused yet; a student with a pass on it
-  // is, so their Practice can show in TEAMS before the lesson closes.
+  // is, so TEAMS and the student's card show that Practice as excused while
+  // the lesson is open. No 100 is sent before it closes: the server gives
+  // the pass's grade only on a closed lesson (teamsPracticePass.mjs).
   const excusedRows = closed ? unit.excused || [] : (provisionalUnit?.excused || []).filter((row) => passIds.has(row.studentId) || passVerdicts.has(row.studentId));
   const dueDate = teamsDay(assignment.dueAt || assignment.dueDate || unit.ordinaryDeadline, timeZone);
   // THE LAST DAY WORK COUNTS, when a late window runs past the due date
@@ -91,6 +99,7 @@ export const teamsTargetFromTransferUnit = ({
       grade: Math.max(0, Math.min(100, Math.round(Number(row.grade)))),
       ...(verdicts.has(row.studentId) && Math.round(Number(row.grade)) === 0 ? { verdict: true } : {}),
       ...(passGrades.has(row.studentId) ? { passGrade: passGrades.get(row.studentId) } : {}),
+      ...(passVerdicts.has(row.studentId) ? { passVerdict: true } : teacherMark(row.studentId)),
     })),
     withheld: closed ? (unit.withheld || []).map(person) : [],
     excused: excusedRows.map(excusedPerson),

@@ -223,7 +223,7 @@ export default function UsePracticePassDialog({
         <>
           <h2 id="use-pass-title" ref={headingRef} tabIndex={-1}>✓ Practice Pass used</h2>
           <p id="use-pass-description" className="rw-feedback rw-feedback--ok" role="status">{done}</p>
-          <p className="rw-muted">Your assignment list and grades now show Practice as Excused.{(usedTeams || check?.teams)?.counts ? ' TEAMS shows the 100 after your teacher’s next sync.' : ''}</p>
+          <p className="rw-muted">Your assignment list and grades now show Practice as Excused.{(usedTeams || check?.teams)?.counts ? ' In TEAMS, this Practice shows 100 once it closes.' : ''}</p>
           <div className="rw-actions">
             <button type="button" className="rw-button" onClick={onClose}>Done</button>
           </div>
