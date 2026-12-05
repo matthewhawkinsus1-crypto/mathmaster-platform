@@ -496,8 +496,9 @@ test('"View as student" costs one student\'s own load and the class check', asyn
   // 1 class check + 1 own record + 1 class sync state + 2 (the query for the
   // number finds Ada's own record and the old account combined into it) + 15
   // (the ways a 6-digit ID can be an account ID) + 1 copy + 4 targets + 1
-  // class name + 1 assignment (the Warm-Up Recovery's rules).
-  assert.equal(db.counters.reads, 1 + 1 + 1 + 2 + 15 + 1 + 4 + 1 + 1);
+  // class name + 1 assignment (the Warm-Up Recovery's rules) + 1 report card
+  // (the long game, read with the copies).
+  assert.equal(db.counters.reads, 1 + 1 + 1 + 2 + 15 + 1 + 4 + 1 + 1 + 1);
   // The class's part is shared with the outlook and with the students' own loads.
   db.counters.reads = 0;
   await callOutlook(teacherAuth(), { classId });

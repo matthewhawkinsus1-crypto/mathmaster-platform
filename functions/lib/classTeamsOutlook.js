@@ -96,13 +96,13 @@ function withLongGameColumns(outlook, { modules, records, reportCards = [], clas
  * or `{ notInClass: true }` when the student is not in the teacher's class.
  * `data.whatIf` is the student's own what-if request; it changes nothing.
  */
-async function getStudentTeamsGrades({ db, classId, studentId, data = {}, now = Date.now(), cache, modules, copyDoc }) {
+async function getStudentTeamsGrades({ db, classId, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, reportCardDoc = null }) {
   const onlyInClassId = text(classId);
   const id = text(studentId);
   // Only what can be a document id names a student.
   if (!onlyInClassId || !id || id.length > 180 || id.includes("/") || id === "." || id === ".." || /^__.*__$/.test(id)) return { notInClass: true };
   return myTeamsGradesLib.getMyTeamsGrades({
-    db, studentId: id, data: { whatIf: data?.whatIf }, now, cache, modules, copyDoc, onlyInClassId,
+    db, studentId: id, data: { whatIf: data?.whatIf }, now, cache, modules, copyDoc, reportCardDoc, onlyInClassId,
   });
 }
 
