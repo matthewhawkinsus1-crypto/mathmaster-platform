@@ -189,7 +189,7 @@ export const createTeamsTestGradebook = ({
     // --- what a teacher does by hand in the TEAMS screen ---
     teacherCreateColumn(ref, spec) {
       const id = `A${state.nextId++}`;
-      state.columns.set(id, { id, sectionRef: ref, weight: 1, maxScore: 100, ...clone(spec), name: storedName(spec.name) });
+      state.columns.set(id, { id, sectionRef: ref, weight: 1, maxScore: 100, extraCredit: false, ...clone(spec), name: storedName(spec.name) });
       state.cells.set(id, new Map());
       return id;
     },
