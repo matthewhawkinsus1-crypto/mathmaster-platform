@@ -35,7 +35,7 @@ Answers are from TEA's key. "Our version" is how a similar MathMaster question a
 
 | # | TEKS | STAAR format | What it asks (summary) | Answer | Our version |
 |---|---|---|---|---|---|
-| 3 | A.5C | MC | Shirts at $15 and $19; 14 shirts for $250; how many adult shirts? | 7 | Typed number |
+| 3 | A.5C | MC | Shirts at $15 and $19; 14 shirts for $250; how many of each? | 4 at $15, 10 at $19 (15a + 19(14 − a) = 250 gives a = 4) | Typed number |
 | 7 | A.2I | MC | Two x/y tables (Line 1, Line 2); which system represents the lines? | y = −x + 2, y = 2x − 1 | Two typed equations (equation boxes), or drag-and-drop into `y = [ ]x + [ ]` |
 | 9 | A.3C | Graphing | Graph y = −(2/3)x + 2 by selecting two points | Line through (0, 2) and (3, 0) | Same: click two points |
 | 17 | A.5A | Drag and drop | Triangle sides x, 16, 3(x − 2); perimeter 5x; find PR and RQ | PR = 10, RQ = 24 | Same: tiles into two boxes |
