@@ -1223,7 +1223,7 @@
           "standard": "A.2A",
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "A tank fills steadily for 10 minutes, going from 0 gallons to 60 gallons.",
+          "prompt": "A tank fills steadily for 10 minutes, going from 0 gallons to 60 gallons. Let x be the number of minutes the tank has been filling and y be the number of gallons in the tank.",
           "scenario": "A tank fills steadily for 10 minutes, going from 0 gallons to 60 gallons.",
           "studentActions": [
             "classifyContinuity",
