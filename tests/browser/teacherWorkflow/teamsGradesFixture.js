@@ -27,6 +27,12 @@ export const TEAMS_UNIT3_LESSON_ID = 'a-teams-unit3';
 export const TEAMS_UNIT3_LESSON_TITLE = 'Unit 3 Review: Linear Functions';
 export const TEAMS_GRADES_STUDENT_ID = '910002';
 export const TEAMS_GRADES_CLASS_ID = 'c-alg2-p3';
+/** When the harness's Late Passes end: nine days on, at 11:59 pm school time. */
+export const TEAMS_LATE_PASS_ENDS = (now) => {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now + 9 * 24 * 60 * 60 * 1000));
+  // 11:59:59 pm Chicago is 05:59:59 the next day in UTC in winter (CST, UTC-6).
+  return new Date(Date.parse(`${day}T23:59:59.999-06:00`)).toISOString();
+};
 
 const DAY = 24 * 60 * 60 * 1000;
 const correct = { status: 'correct', totalAttempts: 1, timeSpent: 40 };
@@ -38,7 +44,19 @@ const missed = { status: 'expired', partialCredit: 0, totalAttempts: 3, timeSpen
  */
 export const addTeamsGradesScenario = ({ fixture, now, lesson, mode }) => {
   // The window's last day, or five days ago once it has closed.
-  const lastDay = mode === 'closed' ? now - 5 * DAY : now + 9 * DAY;
+  const lastDay = mode === 'closed' || mode === 'latePass' ? now - 5 * DAY : now + 9 * DAY;
+  // `latePass`: the student holds two Late Passes from the owner's grant,
+  // ending in nine days (latePassStepJourneys.mjs).
+  if (mode === 'latePass') {
+    const classId = fixture[`grades/${TEAMS_GRADES_STUDENT_ID}`]?.classId || TEAMS_GRADES_CLASS_ID;
+    [1, 2].forEach((slot) => {
+      fixture[`rewardGrants/lpg_harness_${slot}`] = {
+        rewardCode: 'latePass', category: 'pass', studentId: TEAMS_GRADES_STUDENT_ID, classId, status: 'available',
+        source: { type: 'program', id: 'late-pass-2026-27-mp3' }, label: null, history: [],
+        awardedAt: new Date(now - 2 * DAY).toISOString(), expiresAt: TEAMS_LATE_PASS_ENDS(now),
+      };
+    });
+  }
   [
     lesson({ id: TEAMS_SLOPE_LESSON_ID, title: TEAMS_SLOPE_LESSON_TITLE, classIds: [TEAMS_GRADES_CLASS_ID], releaseMs: now - 9 * DAY, dueMs: now - 6 * DAY, lateMs: lastDay, instructionMs: now - 9 * DAY, folder: 'Algebra II' }),
     lesson({ id: TEAMS_UNIT3_LESSON_ID, title: TEAMS_UNIT3_LESSON_TITLE, classIds: [TEAMS_GRADES_CLASS_ID], releaseMs: now - 12 * DAY, dueMs: now - 8 * DAY, lateMs: lastDay, instructionMs: now - 12 * DAY, folder: 'Algebra II' }),

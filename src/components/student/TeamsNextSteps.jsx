@@ -52,7 +52,7 @@ function Step({ step, hidden, headingLevel, onAction }) {
       {step.notes.map((note) => <p key={note} style={teamsSmall}>{note}</p>)}
       {onAction && (
         <div style={{ display: 'flex', marginTop: 6 }}>
-          <button type="button" data-teams-step-open aria-label={`${step.action.label}: ${step.label}`} style={{ ...teamsButton(true), flex: '0 1 auto' }} onClick={() => onAction(step.action, step)}>
+          <button type="button" data-teams-step-open aria-label={step.action.ariaLabel || `${step.action.label}: ${step.label}`} style={{ ...teamsButton(true), flex: '0 1 auto' }} onClick={() => onAction(step.action, step)}>
             {step.action.label}
           </button>
         </div>

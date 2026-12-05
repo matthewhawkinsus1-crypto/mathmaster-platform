@@ -36,6 +36,7 @@ import {
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { planTeamsMoves, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
+import { LATE_PASS_STEP_SECTIONS, rankLatePassProspects } from './myTeamsLatePass.mjs';
 
 const text = (value) => String(value ?? '').trim();
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -404,7 +405,7 @@ export const planMyTeamsGrades = ({
       });
   }
 
-  const finish = (caps = {}, { whatIfScores = null, whatIfMoves = null, sandbox = false } = {}) => {
+  const finish = (caps = {}, { whatIfScores = null, whatIfMoves = null, sandbox = false, latePass = false } = {}) => {
     const average = isNumber(row.average) ? row.average : null;
     const teamsNow = drafts.filter((item) => isNumber(grades[item.column?.id]) && Number(item.column.count) > 0)
       .map((item) => ({ category: item.category, count: Number(item.column.count), max: item.max, score: grades[item.column.id] }));
@@ -604,6 +605,34 @@ export const planMyTeamsGrades = ({
         // not been reloaded reads it as it always did.)
         answer.whatIf = { average: realisticAverage, disclaimer: WHAT_IF_DISCLAIMER };
       }
+    }
+    if (latePass === true && planned) {
+      // THE LATE PASS STEP (myTeamsLatePass.mjs; plan phase 5). The grades a
+      // pass could raise: a closed lesson's Classwork or Practice, in TEAMS's
+      // average, below full marks, with no decision of the teacher's on it (an
+      // integrity 0, a review hold, a code typed in TEAMS, EX). Ranked by the
+      // same sums as every step. Whether the pass can be used is decided by the
+      // caller, through the use's own rules (functions/lib/latePassSteps.js):
+      // `rank` takes the sections the server says would reopen.
+      const candidates = drafts.filter((item) => {
+        const state = item.state;
+        if (!item.lesson || !LATE_PASS_STEP_SECTIONS.includes(text(item.lesson.section))) return false;
+        if (!item.weighable || item.decided || item.inBasis === null || !isNumber(item.max) || item.inBasis >= item.max) return false;
+        if (state?.kind === LESSON.FINAL) return state.verdict !== true && state.holdRaise !== true;
+        return state?.kind === LESSON.NOTHING && item.status === MY_TEAMS_STATUS.MISSING;
+      }).map((item) => ({
+        itemKey: item.key, name: item.name, floor: item.inBasis, ceiling: item.max, max: item.max,
+        assignmentId: item.lesson.assignmentId, section: item.lesson.section,
+      }));
+      const rank = (keep = () => true) => rankLatePassProspects({
+        candidates: candidates.filter((entry) => keep(entry)),
+        floors: planned.floors,
+        averageWith,
+        ifNothing: planned.ifNothing,
+        moves: planned.moves,
+      });
+      // Not part of the answer: the caller takes it off before replying.
+      return { classes: [answer], latePass: { rank, lessons: candidates.length ? rank().prospects : [] } };
     }
     return { classes: [answer] };
   };

@@ -445,3 +445,22 @@ answer, and at least one was answered inside the window.
 
 **Deploy (phase 4).** Functions `setLatePassClassPolicy`, `getLatePassClassSummary`,
 `getStudentRewards`, `awardRewardGrant`; then Hosting. No rules or index change.
+
+### The TEAMS card's step, and the unused-pass bonus (phases 5 and 6)
+
+- **"Use a Late Pass on Lesson 4.3: up to +3"** in the student's "Your next
+  steps" (`getMyTeamsGrades`): ranked by `functions/shared/myTeamsLatePass.mjs`
+  (at least 1 point, 1 more than any free step on the same grade, one of the 3
+  biggest steps, at most `min(passes, 2)`), and offered only where
+  `latePassStore.mjs decideLatePassUse` (the function `checkLatePassUse` and
+  `useLatePass` run) says yes (`functions/lib/latePassSteps.js`). Its button
+  opens `UseLatePassDialog` for the lesson; nothing is spent there.
+- **Unused-pass bonus:** `scripts/pay-late-pass-bonus.mjs`
+  (`functions/shared/latePassBonus.mjs`), run by the owner after the passes
+  end. 25 Class Points (`classPointTransactions/lpb_…`, a growth credit
+  "Unused Late Pass") for each pass of the owner's grant that ended unused.
+  Once per (campaign, student, pass). My Rewards says so before the end.
+
+**Deploy (phases 5 and 6).** Functions `getMyTeamsGrades`, `checkLatePassUse`,
+`useLatePass` (they share the decision now); then Hosting. No rules or index
+change. The bonus script needs no deploy.
