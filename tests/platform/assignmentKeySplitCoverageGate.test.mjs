@@ -306,7 +306,9 @@ const PUBLIC_GRADER_READS = Object.freeze({
    */
   'what an Answer Formats item shows and asks (its keys move as correct* / accepted*)': [
     'options', 'options[].id', 'options[].label', 'selectCount', 'sentences', 'lines', 'dropdowns', 'dropdowns[].id',
-    'dropdowns[].label', 'dropdowns[].options', 'tiles', 'tiles[].id', 'tiles[].label', 'reuseTiles', 'boxes', 'boxes[].id',
+    // A drop-down's options may be { id, label } like options and tiles (the
+    // DOL #5 STAAR Format Practice writes them so); its key is correctOption.
+    'dropdowns[].label', 'dropdowns[].options', 'dropdowns[].options[].id', 'dropdowns[].options[].label', 'tiles', 'tiles[].id', 'tiles[].label', 'reuseTiles', 'boxes', 'boxes[].id',
     'boxes[].label', 'columns', 'columns[].id', 'columns[].label', 'rowHeader', 'partialCredit',
   ],
   'how an answer is checked: what is asked, required, and how strict (no answer in it)': [
