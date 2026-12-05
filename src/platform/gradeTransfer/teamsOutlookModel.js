@@ -19,18 +19,28 @@ const finite = (value) => (typeof value === 'number' && Number.isFinite(value) ?
 const count = (value) => Math.max(0, Math.floor(finite(value) ?? 0));
 
 /** Where a student stands (the server's `group`). */
-export const OUTLOOK_GROUP = Object.freeze({ NEAR: 'near', REACHABLE: 'reachable', OUT_OF_REACH: 'outOfReach', NO_ESTIMATE: 'noEstimate', PASSING: 'passing' });
+export const OUTLOOK_GROUP = Object.freeze({ NEAR: 'near', REACHABLE: 'reachable', WITH_PASSES: 'withPasses', OUT_OF_REACH: 'outOfReach', NO_ESTIMATE: 'noEstimate', PASSING: 'passing' });
 const GROUPS = new Set(Object.values(OUTLOOK_GROUP));
 
 export const OUTLOOK_FILTER = Object.freeze({ REACH: 'reach', ALL: 'all' });
 
 const plural = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
+// "1 Late Pass and 2 Practice Passes"; "passes" when the server named none.
+const passesWords = (passes) => {
+  const parts = [
+    passes?.latePasses ? `${passes.latePasses} Late ${passes.latePasses === 1 ? 'Pass' : 'Passes'}` : null,
+    passes?.practicePasses ? `${passes.practicePasses} Practice ${passes.practicePasses === 1 ? 'Pass' : 'Passes'}` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' and ') : 'passes';
+};
 
 // "Steps to 70", in a few words. The tone colours the pill.
 const stepsWords = (row, passing) => {
   if (row.group === OUTLOOK_GROUP.PASSING) return { text: `At ${passing} or above`, tone: 'neutral' };
   if (row.group === OUTLOOK_GROUP.NO_ESTIMATE) return { text: 'No estimate', tone: 'neutral' };
   if (row.group === OUTLOOK_GROUP.OUT_OF_REACH) return { text: 'Out of reach', tone: 'danger' };
+  // Out of reach with the open work, within reach with the student's passes.
+  if (row.group === OUTLOOK_GROUP.WITH_PASSES) return { text: `Only with ${passesWords(row.passesTo70)}`, tone: 'warning' };
   // Reachable only with the teacher's own coming assignments at full marks too.
   if (row.comingWork) return { text: row.stepsTo70 ? `${plural(row.stepsTo70, 'step')} and your coming assignments` : 'Your coming assignments', tone: 'warning' };
   return { text: plural(row.stepsTo70, 'step'), tone: row.group === OUTLOOK_GROUP.NEAR ? 'success' : 'warning' };
@@ -52,6 +62,9 @@ const rowOf = (raw, passing) => {
     average: finite(raw.average),
     projected: finite(raw.projected),
     best: finite(raw.best),
+    // "With passes": null when the student's own card shows no second number.
+    bestWithPasses: finite(raw.bestWithPasses),
+    passesTo70: group === OUTLOOK_GROUP.WITH_PASSES ? { latePasses: count(raw.passesTo70?.latePasses), practicePasses: count(raw.passesTo70?.practicePasses) } : null,
     stepsTo70: reachable ? count(stepsTo70) : null,
     comingWork: reachable ? count(raw.comingWork) : 0,
     missing: count(raw.missing),
@@ -62,11 +75,14 @@ const rowOf = (raw, passing) => {
   const words = stepsWords(row, passing);
   return {
     ...row,
-    canReach: reachable,
+    // Passing only with passes still counts as "can reach" (with passes, said in the pill).
+    canReach: reachable || group === OUTLOOK_GROUP.WITH_PASSES,
     averageText: row.average === null ? 'None yet' : String(row.average),
     // Withheld by the server: the student's own card shows none either.
     projectedText: row.projected === null ? 'Not shown' : String(row.projected),
     bestText: row.best === null ? '—' : String(row.best),
+    // The second number exactly as the student's card has it: shown only when higher.
+    bestWithPassesText: row.bestWithPasses === null || (row.best !== null && row.bestWithPasses <= row.best) ? '—' : String(row.bestWithPasses),
     stepsToText: words.text,
     stepsToTone: words.tone,
     missingText: String(row.missing),

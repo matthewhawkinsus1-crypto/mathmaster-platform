@@ -39,6 +39,9 @@ async function createLatePassAssessor(helpers) {
     // a Test Cycle in either shape (declaresTestCycle), or a quiz, test,
     // retest or corrections section or question.
     isAssessment: store.latePassIsAssessment(assignment, { secureMode: Boolean(helpers.secureAssignmentMode(assignment)) }),
+    // The Practice Pass's own reading (rewardsFunctions.js practicePassStoreInput),
+    // for "With your passes" (functions/shared/myTeamsPassFacts.mjs).
+    isTestCycleAssignment: Boolean(helpers.secureAssignmentMode(assignment) || assignment.secure === true),
     indicesByRole: Object.fromEntries(["warmup", "classwork", "practice", "dol"]
       .map((role) => [role, helpers.runtimeIncludedQuestionIndicesForSection(assignment, role)])),
     // The questions the indices point into: what finishes each one (attempt

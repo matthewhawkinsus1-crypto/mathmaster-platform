@@ -395,13 +395,21 @@ test('the screen: a Late Pass step only OPENS the confirm dialog; the pass is sp
   assert.match(center, /onUse: \(\{ assignmentId \}\) => spendLatePass\(\{ assignmentId \}\)/);
 });
 
-test('the server: only the student\'s own card asks for Late Pass steps, never a what-if or the teacher\'s views', () => {
+// Owner 2026-12-05 (decision 4): "View as student shows exactly what the
+// student sees", so the teacher's View as student now carries the step and
+// "With your passes" too. Never a what-if, and the class list never asks for
+// the step (its own "With passes" column decides through decideClassPasses).
+test('the server: the student\'s card and the teacher\'s View as student ask for Late Pass steps; never a what-if or the class list', () => {
   const lib = executableSource(readFileSync(new URL('../../functions/lib/myTeamsGrades.js', import.meta.url), 'utf8'));
   const body = lib.slice(lib.indexOf('async function getMyTeamsGrades'), lib.indexOf('async function requestMyTeamsSend'));
   assert.match(body, /if \(whatIf\) return plan\.finish\(\{ whatIfScores/);
+  assert.ok(body.indexOf('if (whatIf) return') < body.indexOf('latePassSteps.add'), 'a what-if answers before any step is asked for');
   assert.match(body, /plan\.finish\(latePassSteps \? \{ latePass: true \} : \{\}\)/);
-  // The ranking never reaches the browser.
-  assert.match(body, /const \{ latePass: ranking, \.\.\.answer \}/);
-  const outlook = readFileSync(new URL('../../functions/lib/classTeamsOutlook.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(executableSource(outlook), /latePassSteps/);
+  // The ranking and the pass plan never reach the browser.
+  assert.match(body, /const \{ latePass: ranking, passes, \.\.\.answer \}/);
+  const outlook = executableSource(readFileSync(new URL('../../functions/lib/classTeamsOutlook.js', import.meta.url), 'utf8'));
+  const list = outlook.slice(outlook.indexOf('async function getClassTeamsOutlook'), outlook.indexOf('async function getStudentTeamsGrades'));
+  assert.doesNotMatch(list, /latePassSteps/);
+  const asStudent = outlook.slice(outlook.indexOf('async function getStudentTeamsGrades'));
+  assert.match(asStudent, /onlyInClassId, latePassSteps,/);
 });

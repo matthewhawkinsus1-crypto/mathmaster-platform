@@ -2,8 +2,8 @@
 //
 // "Who is 1 to 3 steps from passing?" One small row per student on the
 // class's TEAMS lists: the TEAMS average, the projected average, the best the
-// student can still reach, how many steps reach 70, what is missing, and the
-// first step.
+// student can still reach, the best with their passes (owner 2026-12-05), how
+// many steps reach 70, what is missing, and the first step.
 //
 // EVERY NUMBER IS THE STUDENT'S OWN CARD'S. Each row is read off the answer
 // planMyTeamsGrades gives that student (myTeamsGrades.mjs, with the steps of
@@ -19,7 +19,7 @@
 //
 // Pure: no Firestore, no clock of its own.
 
-import { MY_TEAMS_STATUS, planMyTeamsGrades } from './myTeamsGrades.mjs';
+import { MY_TEAMS_STATUS, planMyTeamsGrades, withPassesAnswer } from './myTeamsGrades.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { teamsRosterIndex } from './teamsSyncServer.mjs';
 import { studentNameForStorage } from './studentIdentity.mjs';
@@ -40,6 +40,9 @@ export const OUTLOOK_GROUP = Object.freeze({
   // Below passing, and it can be reached: with more steps, or with the
   // teacher's own coming assignments as well.
   REACHABLE: 'reachable',
+  // Below passing, the open work cannot reach it, and the student's passes
+  // can ("With your passes", owner 2026-12-05).
+  WITH_PASSES: 'withPasses',
   // Below passing, and the open work cannot reach it.
   OUT_OF_REACH: 'outOfReach',
   // No estimate to go by (TEAMS shows no average, or its numbers do not add
@@ -48,7 +51,7 @@ export const OUTLOOK_GROUP = Object.freeze({
   // At or above passing.
   PASSING: 'passing',
 });
-const GROUP_ORDER = [OUTLOOK_GROUP.NEAR, OUTLOOK_GROUP.REACHABLE, OUTLOOK_GROUP.OUT_OF_REACH, OUTLOOK_GROUP.NO_ESTIMATE, OUTLOOK_GROUP.PASSING];
+const GROUP_ORDER = [OUTLOOK_GROUP.NEAR, OUTLOOK_GROUP.REACHABLE, OUTLOOK_GROUP.WITH_PASSES, OUTLOOK_GROUP.OUT_OF_REACH, OUTLOOK_GROUP.NO_ESTIMATE, OUTLOOK_GROUP.PASSING];
 
 /** Why the class has no list. Sentences a teacher can read. */
 export const OUTLOOK_NOTHING = Object.freeze({
@@ -71,7 +74,7 @@ export const outlookRowOf = (answer, { studentId = '', name = null } = {}) => {
   const stepsTo70 = goal?.reachable ? goal.steps.length : null;
   let group = OUTLOOK_GROUP.PASSING;
   if (!estimated) group = OUTLOOK_GROUP.NO_ESTIMATE;
-  else if (goal && !goal.reachable) group = OUTLOOK_GROUP.OUT_OF_REACH;
+  else if (goal && !goal.reachable) group = goal.withPasses ? OUTLOOK_GROUP.WITH_PASSES : OUTLOOK_GROUP.OUT_OF_REACH;
   else if (goal) group = !comingWork && stepsTo70 >= 1 && stepsTo70 <= OUTLOOK_NEAR_STEPS ? OUTLOOK_GROUP.NEAR : OUTLOOK_GROUP.REACHABLE;
   return {
     studentId: text(studentId),
@@ -80,6 +83,13 @@ export const outlookRowOf = (answer, { studentId = '', name = null } = {}) => {
     // Null exactly when the student's card shows no projected average.
     projected: estimated ? answer.projected.value : null,
     best: estimated && answer.possible?.shown === true && isNumber(answer.possible.best) ? answer.possible.best : null,
+    // "With your passes": the student's own second number, or null exactly
+    // when their card shows none (not higher than "best").
+    bestWithPasses: estimated && answer.possible?.shown === true && isNumber(answer.possible?.withPasses?.best) ? answer.possible.withPasses.best : null,
+    // Passing only with passes: how many of each it takes.
+    passesTo70: group === OUTLOOK_GROUP.WITH_PASSES
+      ? { latePasses: Number(goal.withPasses.latePasses) || 0, practicePasses: Number(goal.withPasses.practicePasses) || 0 }
+      : null,
     group,
     // The fewest steps that reach 70, or null: already there, out of reach, or no estimate.
     stepsTo70,
@@ -147,9 +157,22 @@ export const planClassTeamsOutlook = ({
   const readAts = read.map(({ copy }) => text(copy.readAt)).filter(Boolean).sort();
   return {
     capAssignmentIds: [...new Set(plans.flatMap(({ plan }) => plan.capAssignmentIds))],
-    finish: (caps = {}) => {
+    /**
+     * Each student's lessons a pass could raise (myTeamsGrades.mjs
+     * finish({ passes })), for the caller to decide through the passes' own
+     * rules (myTeamsPassFacts.mjs decideTeamsPasses): [{ studentId, passPlan }].
+     */
+    passPlans: (caps = {}) => plans.flatMap(({ studentId, plan }) => {
+      const passPlan = plan.finish(caps, { passes: true }).passes;
+      return passPlan?.lessons?.length ? [{ studentId, passPlan }] : [];
+    }),
+    /** `passes`: Map<studentId, decided>, the same decision the student's own card makes. */
+    finish: (caps = {}, { passes = null } = {}) => {
       const rows = plans
-        .map(({ studentId, name, plan }) => outlookRowOf(plan.finish(caps).classes[0], { studentId, name }))
+        .map(({ studentId, name, plan }) => {
+          const answer = plan.finish(caps).classes[0];
+          return outlookRowOf(passes ? withPassesAnswer(answer, passes.get(studentId) || null) : answer, { studentId, name });
+        })
         .sort(compareOutlookRows);
       const shown = new Set(plans.map(({ sis }) => sis));
       // TEAMS rows left out: under a number two students carry, or under one

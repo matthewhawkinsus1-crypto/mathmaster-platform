@@ -28,6 +28,7 @@ export const memoryDb = (seed = {}) => {
         const actual = entry.data()[field];
         if (op === '==') return actual === value;
         if (op === 'array-contains') return Array.isArray(actual) && actual.includes(value);
+        if (op === 'in') return Array.isArray(value) && value.includes(actual);
         throw new Error(`memoryDb: unsupported operator ${op}`);
       }));
     if (order) {

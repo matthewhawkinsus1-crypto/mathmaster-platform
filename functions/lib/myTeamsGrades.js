@@ -25,8 +25,8 @@
  *   A        an assignment's Recovery or retest rules, for a low grade with
  *            that make-up. Kept for five minutes.
  * requestMyTeamsSend reads the same, then one read and ONE write of the class.
- * The "Use a Late Pass" step reads more only when a closed lesson could take a
- * pass and the student holds one: functions/lib/latePassSteps.js lists it.
+ * The "Use a Late Pass" step and "With your passes" read more only when a
+ * closed lesson could take a pass: functions/lib/latePassSteps.js lists it.
  */
 
 const text = (value) => String(value ?? "").trim();
@@ -172,15 +172,16 @@ async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), ca
   // moves. `sandbox`: any score on any grade, after the student's warning.
   const moves = whatIf && whatIf.moves && typeof whatIf.moves === "object" && !Array.isArray(whatIf.moves) ? whatIf.moves : null;
   if (whatIf) return plan.finish({ whatIfScores: scores || {}, whatIfMoves: moves || {}, sandbox: whatIf.sandbox === true });
-  // THE LATE PASS STEP (functions/lib/latePassSteps.js): only on the
-  // student's own card (`latePassSteps` is passed by getMyTeamsGrades alone,
-  // never by the teacher's views), never on a what-if.
-  const { latePass: ranking, ...answer } = plan.finish(latePassSteps ? { latePass: true } : {});
-  if (!ranking || !ranking.lessons.length) return answer;
+  // THE LATE PASS STEP AND "WITH YOUR PASSES" (functions/lib/latePassSteps.js):
+  // on the student's own card and the teacher's "View as student" of it
+  // (`latePassSteps` is passed by getMyTeamsGrades and getStudentTeamsGrades,
+  // so the teacher sees exactly what the student sees), never on a what-if.
+  const { latePass: ranking, passes, ...answer } = plan.finish(latePassSteps ? { latePass: true } : {});
+  if ((!ranking || !ranking.lessons.length) && !passes?.lessons?.length) return answer;
   try {
     const withSteps = await latePassSteps.add({
       db, studentId: plan.studentId, classId: plan.classId, gradeData: plan.gradeData, classState: plan.classState,
-      answer: answer.classes[0], ranking, now, cache,
+      answer: answer.classes[0], ranking, passes, now, cache,
     });
     return { ...answer, classes: [withSteps] };
   } catch (error) {

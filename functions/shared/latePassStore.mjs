@@ -126,7 +126,7 @@ export const restoredLatePassGrantId = (useId, cycle = 0) => `rlp_${sha(`${text(
 export const isActiveLatePassUse = (use) => isObject(use) && text(use.status || LATE_PASS_USE_STATUS.REDEEMED) === LATE_PASS_USE_STATUS.REDEEMED;
 
 /** The use, as the limits read it. */
-const factsOfUse = (use) => ({
+export const latePassUseFacts = (use) => ({
   assignmentId: text(use.assignmentId),
   usedAtMs: toMs(use.usedAt),
   windowEndsAtMs: toMs(use.windowEndsAt),
@@ -342,7 +342,7 @@ export const decideLatePassUse = ({
   const usable = (Array.isArray(grants) ? grants : []).filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
   const chosen = pickLatePassToSpend(usable, nowMs);
   const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
-  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => factsOfUse(entry || {}));
+  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));
   const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
     || LATE_PASS_FALLBACK_PERIOD_START;
 
