@@ -96,6 +96,9 @@ export const LATE_PASS_GRANT_DEFAULTS = Object.freeze({
  * the owner's grant still unused when it expires (the end of marking period
  * 3) becomes this many Class Points, once (functions/shared/latePassBonus.mjs,
  * scripts/pay-late-pass-bonus.mjs). 4 unused = 100, one Practice Pass.
+ * NOT ANNOUNCED to students (owner, 2026-12-05): it may not be paid this
+ * marking period. No student screen may mention it and no card number may
+ * count it (tests/platform/latePassBonusNotAnnounced.test.mjs).
  */
 export const LATE_PASS_UNUSED_BONUS_POINTS = 25;
 

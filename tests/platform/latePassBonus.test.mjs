@@ -1,7 +1,7 @@
 // The unused-Late-Pass bonus (Late Pass plan, phase 6; decided, question 4):
 // functions/shared/latePassBonus.mjs (what is paid, and the transaction),
-// scripts/lib/latePassBonus.mjs (the script's arguments), and the sentence My
-// Rewards shows before the passes end (latePassCandidates.js).
+// scripts/lib/latePassBonus.mjs (the script's arguments). The bonus is NOT
+// announced to students (owner 2026-12-05): latePassBonusNotAnnounced.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -15,7 +15,6 @@ import {
 import { LATE_PASS_UNUSED_BONUS_POINTS } from '../../functions/shared/latePass.mjs';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { parseBonusArgs, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
-import { latePassBonusLine } from '../../src/platform/rewards/latePassCandidates.js';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 
 const HOUR = 3_600_000;
@@ -168,14 +167,4 @@ test('the script: a dry run unless --execute, a project always named, --yes only
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--execute', '--yes'], {}), /emulator/);
   assert.equal(parseBonusArgs(['--project', 'p1', '--execute', '--yes'], { FIRESTORE_EMULATOR_HOST: 'localhost:8080' }).yes, true);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--campaign', 'Bad Name']), /campaign/);
-});
-
-test('My Rewards says it before the passes end, in plain words: "Unused Late Passes turn into 25 Class Points each on Dec 18."', () => {
-  const grants = [{ source: { type: 'program', id: CAMPAIGN }, expiresAt: MP3_END }];
-  assert.equal(latePassBonusLine(grants, BEFORE), 'Unused Late Passes turn into 25 Class Points each on Dec 18.');
-  assert.equal(latePassBonusLine(grants, Date.parse('2026-12-07T15:00:00Z')), 'Unused Late Passes turn into 25 Class Points each on Dec 18.');
-  // After they end, or with only passes the bonus does not pay: nothing.
-  assert.equal(latePassBonusLine(grants, AFTER), null);
-  assert.equal(latePassBonusLine([{ source: { type: 'restored' }, expiresAt: MP3_END }], BEFORE), null);
-  assert.equal(latePassBonusLine([], BEFORE), null);
 });

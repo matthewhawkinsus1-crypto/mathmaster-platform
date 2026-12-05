@@ -4,6 +4,9 @@
  * decided, question 4): each Late Pass from the owner's grant still unused
  * when it expires becomes 25 Class Points, once.
  *
+ * NOT ANNOUNCED TO STUDENTS (owner, 2026-12-05). The owner may not pay it this
+ * marking period; it pays nothing unless run by hand.
+ *
  * *** NOT RUN. *** Written for the owner to run AFTER the passes end: Fri Dec
  * 18, 2026, 11:59 pm America/Chicago. Before then it pays nothing (a pass that
  * can still be used is "not ended yet"). Its rules and transactions are

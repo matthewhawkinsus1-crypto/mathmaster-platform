@@ -684,7 +684,11 @@ answer, and at least one was answered inside the window.
   (`functions/shared/latePassBonus.mjs`), run by the owner after the passes
   end. 25 Class Points (`classPointTransactions/lpb_…`, a growth credit
   "Unused Late Pass") for each pass of the owner's grant that ended unused.
-  Once per (campaign, student, pass). My Rewards says so before the end.
+  Once per (campaign, student, pass). **Not announced to students** (owner,
+  2026-12-05: the bonus may not be paid this marking period): no screen
+  mentions it, and no number on the TEAMS card counts it
+  (`tests/platform/latePassBonusNotAnnounced.test.mjs`). The script pays
+  nothing unless the owner runs it.
 
 **Deploy (phases 5 and 6).** Functions `getMyTeamsGrades`, `checkLatePassUse`,
 `useLatePass` (they share the decision now); then Hosting. No rules or index

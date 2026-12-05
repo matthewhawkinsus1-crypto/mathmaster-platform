@@ -1,5 +1,6 @@
-// "Use a Late Pass" on the student's TEAMS card, and what My Rewards says an
-// unused pass turns into (Late Pass plan, phases 5 and 6), in the REAL App
+// "Use a Late Pass" on the student's TEAMS card, and that no screen tells a
+// student unused passes turn into Class Points (Late Pass plan, phases 5 and
+// 6; owner 2026-12-05: the bonus is not announced), in the REAL App
 // (in-memory Firebase).
 //
 // The harness has no Functions. getMyTeamsGrades is the server's own ranking
@@ -25,8 +26,8 @@
 //             called. "Not now" closes it and nothing is spent.
 //   use       "Use my Late Pass" spends one pass (one useLatePass call); after
 //             Done the card is asked again and the step is gone.
-//   rewards   My Rewards: "Unused Late Passes turn into 25 Class Points each
-//             on <day>."
+//   rewards   My Rewards' Late Pass card, and My Grades, never say an unused
+//             pass turns into Class Points (the owner may not pay it).
 //   contrast  axe finds no WCAG 2.1 A/AA violation on the step and the dialog,
 //             light and dark.
 //
@@ -83,6 +84,8 @@ const open = async (device, colorScheme) => {
   await page.waitForTimeout(400);
   return { context, page };
 };
+// Any way of telling a student an unused pass becomes points (owner 2026-12-05: never).
+const CONVERSION = /turns? into[^.]*Class Points|Class Points each|Unused Late Pass|unused (Late )?pass(es)? (become|are worth|pay)/i;
 const passStep = (page) => page.locator('[data-teams-step-kind="latePass"]');
 
 for (const device of [CHROMEBOOK, PHONE]) {
@@ -105,6 +108,8 @@ for (const device of [CHROMEBOOK, PHONE]) {
     const goals = flat(await page.locator('[data-teams-best]').innerText());
     check(/70 is out of reach with the work that is open now\./.test(goals) && /A Late Pass can reopen closed work and add more: see your next steps\./.test(goals), `${where}: a goal out of reach points at the Late Pass step`, goals);
     check(await noSidewaysScroll(page), `${where}: nothing scrolls sideways`);
+    const gradesWords = flat(await page.locator('main').first().innerText().catch(() => ''));
+    check(gradesWords.length > 0 && !CONVERSION.test(gradesWords), `${where}: My Grades never says unused passes turn into Class Points`, (gradesWords.match(CONVERSION) || [''])[0]);
     const small = await smallControls(page.locator('[data-teams-next-steps]'));
     check(!small.length, `${where}: every control is at least 44px tall`, small.join(', '));
     const audit = await auditAccessibility(page, { name: 'late-pass-step', viewport: `${device.name} ${colorScheme}`, include: ['[data-teams-next-steps]'] });
@@ -151,11 +156,13 @@ for (const device of [CHROMEBOOK, PHONE]) {
     await rewardsLink.click().catch(() => {});
     await page.locator('[data-qa="late-pass-card"]').waitFor({ timeout: 30000 }).catch(() => {});
     const card = page.locator('[data-qa="late-pass-card"]');
-    const bonus = flat(await card.locator('[data-qa="late-pass-bonus"]').innerText().catch(() => ''));
-    check(/^Unused Late Passes turn into 25 Class Points each on [A-Z][a-z]{2} \d{1,2}\.$/.test(bonus), `${where}: My Rewards says what an unused pass turns into`, bonus);
+    const cardWords = flat(await card.innerText().catch(() => ''));
+    check(/Late Pass/.test(cardWords), `${where}: My Rewards shows the Late Pass card`, cardWords.slice(0, 80));
+    const rewardsWords = flat(await page.locator('main').first().innerText().catch(() => ''));
+    check(!CONVERSION.test(rewardsWords), `${where}: My Rewards never says unused passes turn into Class Points`, (rewardsWords.match(CONVERSION) || [''])[0]);
     if (await card.count()) {
       await card.scrollIntoViewIfNeeded();
-      const rewardsAudit = await auditAccessibility(page, { name: 'late-pass-bonus', viewport: `${device.name} ${colorScheme}`, include: ['[data-qa="late-pass-card"]'] });
+      const rewardsAudit = await auditAccessibility(page, { name: 'late-pass-card', viewport: `${device.name} ${colorScheme}`, include: ['[data-qa="late-pass-card"]'] });
       check(!Object.keys(rewardsAudit.counts).length, `${where}: axe finds no WCAG A/AA violation on the Late Pass card`, JSON.stringify(rewardsAudit.counts));
       await page.waitForTimeout(200);
       await shot(page, `${tag}-4-rewards`);

@@ -32,6 +32,10 @@
  *
  * The credit is a growth reward (classPoints.mjs SOURCE_TYPES.GROWTH_REWARD),
  * like the other credits the server pays by rule: "Unused Late Pass", +25.
+ *
+ * NOT ANNOUNCED (owner, 2026-12-05): students are not told about it, and the
+ * owner may not pay it this marking period. Nothing the student sees may
+ * import this file (tests/platform/latePassBonusNotAnnounced.test.mjs).
  */
 import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
