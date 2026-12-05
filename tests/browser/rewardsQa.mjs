@@ -276,7 +276,11 @@ await page.getByRole('button', { name: 'Next' }).click();
 await check('the confirmation says what will happen and what it costs', async () => {
   await page.getByRole('heading', { name: 'Use a Practice Pass on Lesson 2.3 — Slope from a Graph?' }).waitFor();
   await page.getByText('Uses 1 Practice Pass.').waitFor();
-  await page.getByText(/Excused is not 100%/).waitFor();
+  // Since 2026-12-04: excused in MathMaster, and what it does in TEAMS.
+  await page.getByText(/In MathMaster, the Practice section of Lesson 2\.3 — Slope from a Graph will be marked Excused/).waitFor();
+  // The confirm step's own list says what TEAMS gets (the card and the
+  // "Practice excused" note say "counts as 100" too, so bind to the dialog's list).
+  await page.getByRole('dialog').getByRole('listitem').filter({ hasText: /counts as 100/ }).waitFor();
 });
 await page.screenshot({ path: path.join(shots, '04-use-dialog-confirm-phone.png'), fullPage: true });
 const confirm = page.getByRole('button', { name: 'Use 1 Practice Pass' });
@@ -319,7 +323,7 @@ await page.getByRole('dialog').getByText('Lesson 2.4 — Slope-Intercept Form').
 await page.getByRole('button', { name: 'Next' }).click();
 await db.collection('grades').doc(STUDENT).update({ 'gradesByAssignment.qa-lesson-2': { 1: { totalAttempts: 1, status: 'correct' } } });
 await check('an assignment that stops being eligible while confirming is explained, and cannot be spent on', async () => {
-  await page.getByRole('alert').filter({ hasText: /can.t use a Practice Pass anymore[\s\S]*Nothing was used/ }).waitFor({ timeout: 10000 });
+  await page.getByRole('alert').filter({ hasText: /can.t use a Practice Pass right now[\s\S]*Nothing was used/ }).waitFor({ timeout: 10000 });
   assert.equal(await page.getByRole('button', { name: 'Use 1 Practice Pass' }).isDisabled(), true);
 });
 await page.screenshot({ path: path.join(shots, '07a-no-longer-eligible-phone.png'), fullPage: true });
@@ -331,7 +335,7 @@ await page.getByRole('button', { name: 'Next' }).click();
 control.beforeRedeem = () => db.collection('grades').doc(STUDENT).update({ 'gradesByAssignment.qa-lesson-3': { 1: { totalAttempts: 1, status: 'correct' } } });
 await page.getByRole('button', { name: 'Use 1 Practice Pass' }).click();
 await check('a server refusal says why and that nothing was used; nothing was spent', async () => {
-  await page.getByRole('alert').filter({ hasText: /already been recorded[\s\S]*Nothing was used/ }).waitFor({ timeout: 10000 });
+  await page.getByRole('alert').filter({ hasText: /already started this Practice[\s\S]*Nothing was used/ }).waitFor({ timeout: 10000 });
   assert.deepEqual(await statuses(STUDENT), ['available', 'redeemed']);
 });
 await page.screenshot({ path: path.join(shots, '07b-refused-nothing-used-phone.png'), fullPage: true });

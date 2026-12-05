@@ -99,6 +99,13 @@ test('sending grades reports what the server kept and what it left out', () => {
   const partial = publishResultMessage({ published: 1, droppedRows: 2 }, 'Algebra I - 5');
   assert.equal(partial.tone, 'warning');
   assert.match(partial.text, /2 grades were left out because the student is not in this class under that district ID/);
+  // Review of #690 (2), finding 8: passes not given 100 because the class's record is full.
+  const full = publishResultMessage({ published: 3, droppedRows: 0, practicePasses: { recordFull: 2 } }, 'Algebra I - 5');
+  assert.equal(full.tone, 'warning');
+  assert.match(full.text, /2 Practice Passes were not given 100 in TEAMS: this class's record of Practice Pass grades is full/);
+  assert.equal(publishResultMessage({ published: 3, practicePasses: { recordFull: 0 } }, 'A').tone, 'success');
+  // The card shows the server's answer through it, the whole result passed on.
+  assert.match(executableSource(componentSource('src/components/teacher/TeamsSyncClassCard.jsx')), /setNotice\(publishResultMessage\(result, /);
 });
 
 const center = () => componentSource('src/components/teacher/GradeTransferCenter.jsx');

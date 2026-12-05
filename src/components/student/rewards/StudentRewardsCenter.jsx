@@ -153,6 +153,8 @@ export default function StudentRewardsCenter({
   redemptions = [],
   eligibleAssignments = [],
   onUsePracticePass,
+  // ({ assignmentId, payWith }) => the server's answer before a use, or null.
+  onCheckPracticePass = null,
   loadHistory,
   newGrantIds = new Set(),
   supportPresentation = {},
@@ -288,7 +290,7 @@ export default function StudentRewardsCenter({
         {wallet.excusedAssignments.length > 0 && (
           <section aria-labelledby="excused-heading" className="rw-card">
             <h2 id="excused-heading">Practice excused</h2>
-            <p className="rw-muted">These assignments have Practice marked Excused because you used a Practice Pass.</p>
+            <p className="rw-muted">You used a Practice Pass on these. In MathMaster their Practice is marked Excused. In TEAMS it counts as 100 where your class sends that Practice.</p>
             <ul className="rw-list">
               {wallet.excusedAssignments.map((redemption) => (
                 <li key={redemption.redemptionId} className="rw-row">
@@ -328,6 +330,7 @@ export default function StudentRewardsCenter({
           wallet={wallet}
           eligibleAssignments={eligibleAssignments}
           onUse={onUsePracticePass}
+          onCheck={onCheckPracticePass}
           onClose={() => setDialogOpen(false)}
           nowMs={nowMs}
         />

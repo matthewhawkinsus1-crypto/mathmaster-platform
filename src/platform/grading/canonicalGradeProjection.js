@@ -62,7 +62,7 @@ export const projectTeacherOverridesForDisplay = (gradesByAssignment = {}, overr
  * (normalizeStudentProfile passes `supportPlan` through). A student without
  * that support resolves to "nothing omitted", so their grade is unchanged.
  */
-const supportProfileOf = (student) => student?.profile || null;
+export const supportProfileOf = (student) => student?.profile || null;
 
 /**
  * ONE STUDENT, ONE ASSIGNMENT: THE TRACKER EVERY GRADE IS COMPUTED FROM.

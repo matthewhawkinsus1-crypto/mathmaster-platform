@@ -84,7 +84,7 @@ import { canGenerateDistinctVariants } from './questionVariability.mjs';
 import { questionIsFinal } from './submissionIngestion.mjs';
 import { declaresTestCycle } from './testCyclePolicy.mjs';
 import { zonedDateKey } from './instructionalCalendar.mjs';
-import { hasConfirmedIntegrityVerdict } from './integrityOverridePrivacy.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { effectiveTeamsMakeupRules } from './teamsMakeupRules.mjs';
 import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption, practicePassRedemptionId } from './classPointRewards.mjs';
 
@@ -188,11 +188,18 @@ export const latePassInCurrentMarkingPeriod = (assignment = null, settings = nul
   return !current || stamped === current;
 };
 
-/** A whole-assignment grade the teacher set (any source): a pass cannot change it. Same reading as #690's hasTeacherSetAssignmentGrade. */
-export const teacherSetAssignmentGrade = (gradeData, assignmentId) => {
-  const whole = gradeData?.teacherGradeOverridesByAssignment?.[text(assignmentId)]?.__assignment;
-  return isObject(whole) && whole.active === true && whole.score !== null && whole.score !== '' && Number.isFinite(Number(whole.score));
-};
+/** A whole-assignment grade the teacher set (any source): a pass cannot change it. The Practice Pass's own rule (integrityOverridePrivacy.mjs). */
+export const teacherSetAssignmentGrade = (gradeData, assignmentId) => hasTeacherSetAssignmentGrade(gradeData, text(assignmentId));
+
+/**
+ * A Practice the teacher graded question by question is complete for a Late
+ * Pass (review of #690, S6): its grade is the teacher's, so a pass never
+ * reopens it. The Practice Pass refuses the same work by the same rule
+ * (hasTeacherQuestionGrade). Only Practice: a grade the teacher set on a
+ * Classwork question leaves Classwork as it was.
+ */
+export const practiceGradedByTeacher = (gradeData, assignmentId, role, indices = []) => role === 'practice'
+  && hasTeacherQuestionGrade(gradeData, text(assignmentId), indices);
 
 /** True when the assignment is the make-up in any of the class's TEAMS make-up rules (or older links). */
 export const isTeamsMakeupAssignment = (syncState = null, assignmentId = '') => Object.values(effectiveTeamsMakeupRules(syncState || {}))
@@ -369,6 +376,7 @@ export async function spendLatePass(db, {
         role,
         manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
         complete: (role === 'practice' && practiceExcused)
+          || practiceGradedByTeacher(gradeData, assignmentKey, role, indices)
           || sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices })),
       }));
 
