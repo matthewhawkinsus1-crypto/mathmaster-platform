@@ -238,9 +238,11 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
   // Thanksgiving Break Packet 357 (three on each of the 54 questions of the
   // regular file and the 65 of its Honors file), and the Algebra II Honors
   // Polynomials & Radicals Unit Test's review 57 (three on each of its 19
-  // tasks), every one shown (none is in BASE_DROPPED, and nowDropped is
-  // unchanged).
-  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57);
+  // tasks), and the Algebra I DOL #5 Review 89 (three on each of the 13
+  // questions of the regular file and the 16 of its Honors file, and the
+  // bank's own one on each of its two audited SAT items), every one shown
+  // (none is in BASE_DROPPED, and nowDropped is unchanged).
+  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 89);
   assert.equal(BASE_DROPPED.length, 32);
   // The Lesson 3 Honors file repeats the Regular lesson's questions (and their
   // ids), so each hint that is shown now is listed once, not once per file.

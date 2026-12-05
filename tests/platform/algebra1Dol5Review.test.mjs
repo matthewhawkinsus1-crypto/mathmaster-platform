@@ -191,7 +191,6 @@ CHECKS['dol5-review-q02'] = (question, values, id) => {
   assert.ok(isInt(line.m) && isInt(line.b), `${id}: whole-number slope and intercept`);
   const key = lineText('f(x)', line);
   expectRight(id, values, fieldsVerdict(question, { function: key }));
-  expectRight(id, values, fieldsVerdict(question, { function: lineText('y', line) }));
   // The usual slip: the change in f(x) between two rows, not divided by the change in x.
   const unitRate = { m: exact.subtract(fraction(rows[2][1]), fraction(rows[1][1])), b: line.b };
   expectWrong(id, values, fieldsVerdict(question, { function: lineText('f(x)', unitRate) }), 'Δf(x) as the slope');

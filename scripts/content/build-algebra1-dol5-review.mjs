@@ -136,7 +136,6 @@ const q02 = {
       id: 'function',
       label: 'The function f',
       answer: 'f(x) = {{m|coef}}x {{b|signed}}',
-      acceptedAnswers: ['f(x) = {{m|coef}}x {{b|signed}}', 'y = {{m|coef}}x {{b|signed}}', '{{m|coef}}x {{b|signed}}'],
       inputProfile: 'equation',
       equivalence: 'polynomialRelation',
     },
@@ -829,7 +828,7 @@ const h15 = {
   questionWeight: 1,
   prompt: 'A company rents scooters for a flat fee plus a charge for each mile. The total cost is a linear function of the miles driven. A {{d1}}-mile trip costs ${{c1}}, and a {{d2}}-mile trip costs ${{c2}}. Which equation gives the total cost, y, in dollars, of a trip of x miles?',
   responses: [
-    { id: 'cost', label: 'Equation for the total cost', answer: 'y = {{r}}x + {{f}}', acceptedAnswers: ['y = {{r}}x + {{f}}', '{{r}}x + {{f}}'], inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'cost', label: 'Equation for the total cost', answer: 'y = {{r}}x + {{f}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
   ],
   hints: [
     'The two trips are two points: (miles, cost). Use them to find the slope, the cost for each mile.',

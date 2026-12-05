@@ -197,11 +197,6 @@
               "id": "function",
               "label": "The function f",
               "answer": "f(x) = {{m|coef}}x {{b|signed}}",
-              "acceptedAnswers": [
-                "f(x) = {{m|coef}}x {{b|signed}}",
-                "y = {{m|coef}}x {{b|signed}}",
-                "{{m|coef}}x {{b|signed}}"
-              ],
               "inputProfile": "equation",
               "equivalence": "polynomialRelation"
             }
@@ -1603,10 +1598,6 @@
               "id": "cost",
               "label": "Equation for the total cost",
               "answer": "y = {{r}}x + {{f}}",
-              "acceptedAnswers": [
-                "y = {{r}}x + {{f}}",
-                "{{r}}x + {{f}}"
-              ],
               "inputProfile": "equation",
               "equivalence": "polynomialRelation"
             }
