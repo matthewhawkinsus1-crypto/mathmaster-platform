@@ -16,6 +16,7 @@ import { auditAssignmentQuestionGeneration } from './questionGenerationPreflight
 import { auditAssignmentQuestionValues } from './questionValuePreflight.js';
 import { auditAssignmentProcessMode } from './processModePreflight.js';
 import { auditAssignmentGraphAccessibility } from './graphAccessibilityPreflight.js';
+import { auditQuestionFigures } from '../figures/questionFigure.js';
 import { auditAssignmentSolutionReviews } from './solutionReviewPreflight.js';
 import { auditAssignmentAttemptFeedback } from './attemptFeedbackPreflight.js';
 import { auditAssignmentHiddenHints, auditAssignmentHintAnswers } from './hintAnswerPreflight.js';
@@ -191,6 +192,11 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   const processMode = auditAssignmentProcessMode({ ...runtimeSource, sections }, questions);
   // Graph-reading items a screen reader cannot answer from (warning only).
   const graphAccessibility = auditAssignmentGraphAccessibility(questions, deliveredOnly);
+  // A drawn figure (a triangle, angles on a line) it cannot draw, or with no
+  // screen-reader description: BLOCKING, unlike a graph's warning, because a
+  // figure is new and has no generated description to fall back on
+  // (questionFigure.js). A question without a figure gains nothing here.
+  const questionFigures = auditQuestionFigures(questions, deliveredOnly);
   // Worked solutions that only state the answer or name no common error, and
   // choice reasons that can never be shown (HELP-11, HELP-18). ADVISORY: shown
   // in Pre-Flight's Check step, deliberately NOT a diagnostic group. Any
@@ -288,6 +294,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
     { source: 'questionGeneration', severity: 'blocking', messages: questionGeneration.errors },
     { source: 'questionValue', severity: 'blocking', messages: questionValues.errors },
     { source: 'processMode', severity: 'blocking', messages: processMode.errors },
+    { source: 'questionFigure', severity: 'blocking', messages: questionFigures.errors },
     { source: 'persistence', severity: 'warning', messages: persistenceWarnings },
     { source: 'structural', severity: 'warning', messages: asMessages(structural.warnings) },
     { source: 'semantic', severity: 'warning', messages: asMessages(semantic.warnings) },

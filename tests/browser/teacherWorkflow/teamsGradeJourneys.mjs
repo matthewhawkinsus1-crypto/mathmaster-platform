@@ -43,6 +43,13 @@
 //             review has no button and the server's one sentence, word for
 //             word. A refusal (`&teamsGrades=refuse`) is the server's own
 //             sentence.
+//   top       the top of the card: "What if I earn…" right under the projected
+//             average (above every grade, and on a Chromebook in the first
+//             screen), opening the what-if right there, and only one of it;
+//             tapping a grade's name or score opens its work, its button is
+//             reached by Tab with a visible focus ring, and "Lock it in" stays
+//             its own button; "1 grade can be locked in." with "Show it",
+//             which shows that grade and puts the keyboard on its "Lock it in".
 //   contrast  axe finds no WCAG 2.1 A/AA violation in the section, light or dark.
 //
 // ONLY=grade,whatIf runs some. TEAMS_GRADE_SHOTS=<folder> also saves
@@ -145,10 +152,10 @@ if (wanted('lowering')) {
     check(impacts[0] === 'Lowering your grade by about 6 points.' && impacts.length === 5, `${device.name}: each says what it is costing`, impacts.join(' | '));
     const test42 = flat(await item(page, 'col-test-1').innerText());
     check(/42/.test(test42) && /You can raise this grade: Retest\./.test(test42), `${device.name}: a 42 names its make-up`, test42);
-    check(JSON.stringify(await item(page, 'col-test-1').locator('button').allInnerTexts()) === JSON.stringify(['Retest', 'Open this work']), `${device.name}: and leads with the make-up`);
+    check(JSON.stringify(await item(page, 'col-test-1').locator('[data-teams-action]').allInnerTexts()) === JSON.stringify(['Retest', 'Open this work']), `${device.name}: and leads with the make-up`);
     const sixty = flat(await item(page, 'col-daily-2').innerText());
     check(/You can raise this grade: Exit ticket Recovery\./.test(sixty) && !/DOL/.test(sixty), `${device.name}: a 60 is raised by its make-up, named in a student's words`, sixty);
-    check(JSON.stringify(await item(page, 'col-daily-4').locator('button').allInnerTexts()) === JSON.stringify(['Open this work']), `${device.name}: missing work has the one button that opens it`);
+    check(JSON.stringify(await item(page, 'col-daily-4').locator('[data-teams-action]').allInnerTexts()) === JSON.stringify(['Open this work']), `${device.name}: missing work has the one button that opens it`);
     check(!/[Rr]eopened|How to raise a grade/.test(flat(await section(page).innerText())), `${device.name}: nothing says "reopened" while the server sends no reopen`);
     const missing = flat(await item(page, 'col-daily-4').innerText());
     check(/Missing/.test(missing) && !/\b0\b(?! in)/.test(missing.replace('counts as 0 in your projected average', '')), `${device.name}: missing work says Missing and shows no invented score`, missing);
@@ -187,8 +194,8 @@ if (wanted('reopen')) {
   const { context, page } = await openGrades(device, { teamsGrades: '1' });
   const test42 = flat(await item(page, 'col-test-1').innerText());
   check(/Reopened: earn up to 50 until \w{3}, \w{3} \d{1,2}\. Or use the make-up: Retest\./.test(test42), `${device.name}: a reopened 42 says it can earn up to 50, until when, and names its make-up`, test42);
-  check(JSON.stringify(await item(page, 'col-test-1').locator('button').allInnerTexts()) === JSON.stringify(['Retest', 'Open the reopened work']), `${device.name}: and leads with the make-up`);
-  check(JSON.stringify(await item(page, 'col-daily-4').locator('button').allInnerTexts()) === JSON.stringify(['Open the reopened work']), `${device.name}: missing work that is reopened has the one button that opens it`);
+  check(JSON.stringify(await item(page, 'col-test-1').locator('[data-teams-action]').allInnerTexts()) === JSON.stringify(['Retest', 'Open the reopened work']), `${device.name}: and leads with the make-up`);
+  check(JSON.stringify(await item(page, 'col-daily-4').locator('[data-teams-action]').allInnerTexts()) === JSON.stringify(['Open the reopened work']), `${device.name}: missing work that is reopened has the one button that opens it`);
   check(!/[Rr]eopened/.test(flat(await item(page, 'col-daily-2').innerText())), `${device.name}: a grade the server did not reopen says nothing of it`);
   const rule = flat(await page.locator('[data-teams-raise-rule]').innerText());
   check(/^How to raise a grade Reopened work: You can earn up to 50 on reopened work\. Your higher grade counts, so trying again cannot lower it\. Make-up: use the button next to the grade\.$/.test(rule), `${device.name}: the rule is said once`, rule);
@@ -203,7 +210,7 @@ if (wanted('fix')) {
       // (The reopen fixture: its two lessons are open, so the work can be done.)
       const { context, page } = await openGrades(device, { teamsGrades: '1' });
       // The missing Practice: its lesson is open again, and one press is in it.
-      await item(page, 'col-daily-4').getByRole('button', { name: 'Open the reopened work' }).click();
+      await item(page, 'col-daily-4').getByRole('button', { name: 'Open the reopened work', exact: true }).click();
       await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 }).catch(() => {});
       check(await page.locator('.mathmaster-question-stage').count() === 1, `${device.name}: one press on a grade opens its work in MathMaster`);
       const where = await page.evaluate(() => [...document.querySelectorAll('select[aria-label="Choose a question"]')].find((select) => select.selectedOptions.length)?.selectedOptions[0]?.textContent || '');
@@ -214,7 +221,7 @@ if (wanted('fix')) {
     {
       const { context, page } = await openGrades(device);
       // Its Recovery is not open to this student now: the result page says what stands.
-      await item(page, 'col-daily-2').getByRole('button', { name: 'Exit ticket Recovery' }).click();
+      await item(page, 'col-daily-2').getByRole('button', { name: 'Exit ticket Recovery', exact: true }).click();
       await page.getByRole('heading', { name: /Linear Functions — Review/ }).first().waitFor({ timeout: 60000 }).catch(() => {});
       const body = flat(await page.locator('body').innerText());
       check(/Linear Functions — Review/.test(body) && !(await page.locator('.mathmaster-question-stage').count()), `${device.name}: a make-up Recovery that is not open lands on the lesson's result page`, body.slice(0, 120));
@@ -397,6 +404,94 @@ if (wanted('quiet')) {
   }
 }
 
+/* ----------------------------------------------------------------- top */
+// The focus ring of whatever has the keyboard: [outline style, width in px].
+const focusRing = (page) => page.evaluate(() => {
+  const active = document.activeElement;
+  const style = active ? getComputedStyle(active) : null;
+  return { open: active?.getAttribute('data-teams-open') || null, send: active?.hasAttribute('data-teams-send-button') || false, item: active?.closest('[data-teams-item]')?.dataset.teamsItem || null, outline: style ? [style.outlineStyle, parseFloat(style.outlineWidth)] : null, visible: active?.matches(':focus-visible') || false };
+});
+if (wanted('top')) {
+  for (const device of [CHROMEBOOK, PHONE]) {
+    const { context, page } = await openGrades(device);
+    const top = async (selector) => (await page.locator(selector).first().boundingBox())?.y ?? Infinity;
+    const whatIfButton = page.locator('[data-teams-what-if-open]');
+    check(await page.locator('[data-teams-what-if]').count() === 1, `${device.name}: one what-if on the card`);
+    check(flat(await whatIfButton.innerText()).startsWith('What if I earn… See what your average could be.'), `${device.name}: a clearly labelled "What if I earn…" button`, flat(await whatIfButton.innerText()));
+    const [projected, whatIf, filters, firstGrade] = [await top('[data-teams-projected]'), await top('[data-teams-what-if-open]'), await top('[data-teams-filter]'), await top('[data-teams-item]')];
+    check(projected < whatIf && whatIf < filters && whatIf < firstGrade, `${device.name}: under the projected average, above the filters and every grade`, JSON.stringify({ projected, whatIf, filters, firstGrade }));
+    const box = await whatIfButton.boundingBox();
+    if (device === CHROMEBOOK) check(box.y + box.height <= device.viewport.height, `${device.name}: on the first screen, with no scrolling`, `bottom at ${Math.round(box.y + box.height)}px`);
+    else console.log(`     (${device.name}: the what-if button's bottom is at ${Math.round(box.y + box.height)}px of ${device.viewport.height})`);
+    await whatIfButton.click();
+    await page.locator('[data-teams-what-if-item]').first().waitFor({ timeout: 20000 });
+    const opened = await top('[data-teams-what-if-item]');
+    check(opened > whatIf && opened < await top('[data-teams-filter]'), `${device.name}: it opens right there, under its button`);
+    check(await whatIfButton.getAttribute('aria-expanded') === 'true', `${device.name}: and says it is open`);
+    await whatIfButton.click();
+
+    // The lock-in line: under the what-if, and "Show it" goes to the grade.
+    const line = page.locator('[data-teams-lock-in-line]');
+    check(flat(await line.innerText()) === '1 grade can be locked in. Locking in asks your teacher to send it to TEAMS next. It does not change your grade. Show it', `${device.name}: "1 grade can be locked in." near the top`, flat(await line.innerText()));
+    check(await top('[data-teams-lock-in-line]') > whatIf && await top('[data-teams-lock-in-line]') < await top('[data-teams-filter]'), `${device.name}: under the what-if, above the grades`);
+    await line.getByRole('button', { name: 'Show it' }).click();
+    await page.waitForTimeout(400);
+    check(await page.locator('[data-teams-filter="lockIn"]').getAttribute('aria-pressed') === 'true' && JSON.stringify(await keys(page)) === JSON.stringify(['col-daily-7']), `${device.name}: Show it lists the grade that can be locked in`, (await keys(page)).join(' '));
+    const shown = await focusRing(page);
+    check(shown.send && shown.item === 'col-daily-7', `${device.name}: and the keyboard is on its "Lock it in"`, JSON.stringify(shown));
+    const lockBox = await item(page, 'col-daily-7').locator('[data-teams-send-button]').boundingBox();
+    check(lockBox && lockBox.y >= 0 && lockBox.y + lockBox.height <= device.viewport.height, `${device.name}: on the screen`, JSON.stringify(lockBox));
+    await shot(page, `top-lock-in-shown-${device === PHONE ? 'phone' : 'chromebook'}`);
+    // Locking it in from there: the grade stays in the list, says "Asked …",
+    // and the keyboard stays on its button (now one that cannot be pressed).
+    await page.keyboard.press('Enter');
+    await item(page, 'col-daily-7').locator('[data-teams-send="requested"]').waitFor({ timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const after = await focusRing(page);
+    check(JSON.stringify(await keys(page)) === JSON.stringify(['col-daily-7']) && await page.locator('[data-teams-filter="lockIn"]').getAttribute('aria-pressed') === 'true', `${device.name}: locked in from the list, the grade stays in it`, (await keys(page)).join(' '));
+    check(/^Asked \d{1,2}:\d\d/.test(flat(await item(page, 'col-daily-7').locator('[data-teams-send-status]').innerText())), `${device.name}: and says it was asked for`);
+    check(after.send && after.item === 'col-daily-7' && await item(page, 'col-daily-7').locator('[data-teams-send-button]').getAttribute('aria-disabled') === 'true', `${device.name}: and the keyboard stays on its button`, JSON.stringify(after));
+    check(!(await page.locator('[data-teams-lock-in-line]').count()), `${device.name}: with none left, the lock-in line at the top is gone`);
+
+    // Tap a grade: one button over its name and score; Tab reaches it with a ring.
+    await page.locator('[data-teams-filter="lowering"]').click();
+    await page.waitForTimeout(200);
+    const row = item(page, 'col-daily-2');
+    const rowButton = row.locator('[data-teams-open]');
+    check(await rowButton.getAttribute('aria-label') === 'Exit ticket Recovery: 2. Exit ticket: Two-step equations, 60 out of 100', `${device.name}: the grade's button is named for what it opens`, await rowButton.getAttribute('aria-label'));
+    const rowBox = await rowButton.boundingBox();
+    check(rowBox.height >= 44, `${device.name}: and is at least 44px tall`, `${Math.round(rowBox.height)}px`);
+    check(JSON.stringify(await row.locator('[data-teams-action]').allInnerTexts()) === JSON.stringify(['Exit ticket Recovery', 'Open this work']), `${device.name}: the buttons under it stay`);
+    check(await rowButton.locator('button, a, input, select').count() === 0, `${device.name}: nothing to press inside it`);
+    check(!(await item(page, 'col-daily-6').locator('[data-teams-open]').count()), `${device.name}: a grade with nothing to open stays text`);
+    await page.locator('[data-teams-filter="lowering"]').focus();
+    let ring = null;
+    for (let presses = 0; presses < 30; presses += 1) {
+      await page.keyboard.press('Tab');
+      ring = await focusRing(page);
+      if (ring.item === 'col-daily-2') break;
+    }
+    check(ring.open === 'makeup' && ring.visible && ring.outline[0] !== 'none' && ring.outline[1] >= 2, `${device.name}: Tab reaches the grade's button, with a visible focus ring`, JSON.stringify(ring));
+    await rowButton.scrollIntoViewIfNeeded();
+    await shot(page, `top-row-focus-${device === PHONE ? 'phone' : 'chromebook'}`);
+    // A press on the score: its make-up (a Recovery not open now: the result page).
+    const score = row.locator('[data-teams-score]');
+    if (device === PHONE) await score.tap(); else await score.click();
+    await page.getByRole('heading', { name: /Linear Functions — Review/ }).first().waitFor({ timeout: 60000 }).catch(() => {});
+    check(/Linear Functions — Review/.test(flat(await page.locator('body').innerText())), `${device.name}: tapping the score opens what the first button opens`);
+    await context.close();
+  }
+  {
+    // "Hide grade": the row's button keeps no number in its name.
+    const { context, page } = await openGrades(PHONE);
+    await page.getByRole('button', { name: 'Hide grade' }).click();
+    await page.waitForTimeout(300);
+    const names = await page.locator('[data-teams-open]').evaluateAll((list) => list.map((button) => button.getAttribute('aria-label')));
+    check(names.length > 0 && names.every((name) => !/\d+ out of/.test(name)), `${PHONE.name}: with Hide grade, no score in a grade's button`, names.join(' | '));
+    await context.close();
+  }
+}
+
 /* ------------------------------------------------------------ contrast */
 if (wanted('contrast')) {
   for (const device of [CHROMEBOOK, PHONE]) {
@@ -425,6 +520,24 @@ if (SHOTS) {
       const tag = `${size.id}-${colorScheme}`;
       const { context, page } = await openGrades(device, { colorScheme });
       await shot(page, `${tag}-1-my-teams-grade`);
+      // The top of the card: the what-if open right under the projected average.
+      await page.locator('[data-teams-what-if-open]').click();
+      await page.locator('[data-teams-what-if-item]').first().waitFor({ timeout: 20000 });
+      await page.waitForTimeout(300);
+      await shot(page, `${tag}-0-top-what-if-open`);
+      await page.locator('[data-teams-what-if-open]').click();
+      await page.locator('[data-teams-lock-in-line]').scrollIntoViewIfNeeded();
+      await shot(page, `${tag}-7-lock-in-line`);
+      // A grade's button, reached with the keyboard.
+      await page.locator('[data-teams-filter="lowering"]').focus();
+      for (let presses = 0; presses < 30; presses += 1) {
+        await page.keyboard.press('Tab');
+        if (await page.evaluate(() => document.activeElement?.closest('[data-teams-item]')?.dataset.teamsItem === 'col-daily-2' && document.activeElement.hasAttribute('data-teams-open'))) break;
+      }
+      await page.locator('[data-teams-item="col-daily-2"]').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      await shot(page, `${tag}-8-grade-button-focus`);
+      await page.evaluate(() => window.scrollTo(0, 0));
       await shot(page, `${tag}-2-what-is-lowering-it-full-page`, { fullPage: true });
       await page.locator('[data-teams-filter="all"]').click();
       await page.locator('[data-teams-filter="all"]').scrollIntoViewIfNeeded();

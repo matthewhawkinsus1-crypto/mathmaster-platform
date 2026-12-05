@@ -357,7 +357,7 @@ test('an ineligible assignment is refused and nothing is consumed', async () => 
   const studentId = await seedStudent({ gradesByAssignment: { [assignmentStarted]: { 2: { totalAttempts: 1 } } } });
   const { grantId } = await givePass(studentId);
 
-  await rejects(redeem(studentId, assignmentStarted), 'failed-precondition', /already been recorded/);
+  await rejects(redeem(studentId, assignmentStarted), 'failed-precondition', /already started this Practice/);
   await rejects(redeem(studentId, await seedAssignment({ sections: [{ role: 'practice' }, { role: 'quiz' }] })), 'failed-precondition', /quiz/);
   await rejects(redeem(studentId, await seedAssignment({ classId: OTHER_CLASS })), 'failed-precondition', /not assigned to your class/);
 

@@ -74,12 +74,42 @@ export const PRACTICE_PASS_INELIGIBLE_CODES = Object.freeze({
   TEST_ASSIGNMENT: 'test-assignment',
   TEST_CYCLE_ASSIGNMENT: 'test-cycle-assignment',
   ASSIGNMENT_SCHEDULED: 'assignment-scheduled',
-  ASSIGNMENT_PRACTICE_MODE: 'assignment-practice-mode',
-  ASSIGNMENT_NOT_CREDIT_ELIGIBLE: 'assignment-not-credit-eligible',
+  // Practice already started on an assignment that is still open.
   ALREADY_ATTEMPTED: 'practice-already-attempted',
+  // Since 2026-12-04 (a pass may be used on closed work):
+  OTHER_MARKING_PERIOD: 'assignment-other-marking-period',
+  PERIOD_LIMIT_REACHED: 'practice-pass-limit-reached',
+  TEACHER_DECIDED_GRADE: 'practice-grade-decided-by-teacher',
+  WOULD_LOWER_GRADE: 'practice-pass-would-lower-grade',
   ALREADY_REDEEMED: 'already-redeemed',
   INSUFFICIENT_BALANCE: 'insufficient-balance',
 });
+
+/*
+ * HOW MANY PASSES A STUDENT HAS USED "THIS MARKING PERIOD".
+ *
+ * Counted from the student's own redemption records in the class (one query,
+ * no read per assignment). A use made since 2026-12-04 is stamped with the
+ * marking period it was made in (`markingPeriodId`), and counts while that
+ * period is the current one. Where that cannot be said (a use made before
+ * the stamp existed, or a school with no marking periods set up in MathMaster)
+ * a use counts for nine weeks from the day it was made
+ * (PRACTICE_PASS_LIMIT_WINDOW_DAYS): about the length of one marking period.
+ * A use a teacher undid never counts.
+ */
+export const PRACTICE_PASS_LIMIT_WINDOW_DAYS = 63;
+export const practicePassesUsedThisPeriod = ({ redemptions = [], currentPeriodId = null, nowMs = Date.now() } = {}) => {
+  const period = cleanText(currentPeriodId, 120);
+  const windowMs = PRACTICE_PASS_LIMIT_WINDOW_DAYS * 86_400_000;
+  return (Array.isArray(redemptions) ? redemptions : []).filter((redemption) => {
+    if (!isActivePracticePassRedemption(redemption) || redemption.rewardCode !== PRACTICE_PASS_REWARD_CODE) return false;
+    const stamp = cleanText(redemption.markingPeriodId, 120);
+    if (period && stamp) return stamp === period;
+    const usedAt = Date.parse(String(redemption.redeemedAt || ''));
+    // A use with no readable date is counted: the limit is never passed by a damaged record.
+    return !Number.isFinite(usedAt) || nowMs - usedAt < windowMs;
+  }).length;
+};
 
 export class PracticePassInputError extends Error {
   constructor(message) {
@@ -239,13 +269,28 @@ export const evaluatePracticePassEligibility = ({
   // A pass the student already holds is paid for; only a Class Points
   // purchase needs the balance.
   paymentMethod = PRACTICE_PASS_PAYMENT.CLASS_POINTS,
+  // SINCE 2026-12-04 (a pass may be used on closed work). Each defaults to
+  // "does not refuse", so a caller that does not know it changes nothing.
+  // The assignment's grade belongs to the current marking period
+  // (currentMarkingPeriod.mjs): older work is not sent to TEAMS any more.
+  inCurrentMarkingPeriod = true,
+  // Passes the student has already used this marking period, and the
+  // class's limit (0: no limit). See practicePassesUsedThisPeriod.
+  usedThisPeriod = 0,
+  periodLimit = 0,
+  // The teacher confirmed an integrity zero on this Practice or on the whole
+  // assignment (integrityOverridePrivacy.mjs hasConfirmedIntegrityVerdict).
+  teacherDecidedGrade = false,
+  // Excusing a Practice the student already scored on would lower their
+  // MathMaster grade on the assignment (only possible on closed work).
+  wouldLowerGrade = false,
 } = {}) => {
   const fail = (code, message) => ({ eligible: false, code, message });
 
   if (alreadyRedeemed) {
     return fail(
       PRACTICE_PASS_INELIGIBLE_CODES.ALREADY_REDEEMED,
-      'A Practice Pass has already been redeemed for this assignment.',
+      'You already used a Practice Pass on this assignment.',
     );
   }
   if (!assignedToClass) {
@@ -267,7 +312,7 @@ export const evaluatePracticePassEligibility = ({
   if (!indices.length) {
     return fail(
       PRACTICE_PASS_INELIGIBLE_CODES.NO_PRACTICE_SECTION,
-      'This assignment has no Practice section to excuse.',
+      'This assignment has no Practice section.',
     );
   }
 
@@ -300,23 +345,46 @@ export const evaluatePracticePassEligibility = ({
       'This assignment has not opened yet.',
     );
   }
-  if (lifecycle.isPracticeOnly) {
+  // THE DEADLINE NO LONGER REFUSES A PASS (owner 2026-12-04): closed work is
+  // where a pass helps most. What still refuses is below.
+
+  // A grade the teacher decided is the teacher's: no pass changes it.
+  if (teacherDecidedGrade) {
     return fail(
-      PRACTICE_PASS_INELIGIBLE_CODES.ASSIGNMENT_PRACTICE_MODE,
-      'This assignment is past its final deadline and open only for voluntary practice, which a Practice Pass cannot excuse.',
-    );
-  }
-  if (!lifecycle.creditEligible) {
-    return fail(
-      PRACTICE_PASS_INELIGIBLE_CODES.ASSIGNMENT_NOT_CREDIT_ELIGIBLE,
-      'This assignment is not currently credit-eligible.',
+      PRACTICE_PASS_INELIGIBLE_CODES.TEACHER_DECIDED_GRADE,
+      'Your teacher set the grade for this work. A Practice Pass cannot change it.',
     );
   }
 
-  if (hasCreditBearingAttempt) {
+  // Work from an earlier marking period is no longer sent to TEAMS, so a
+  // pass there would be spent for nothing.
+  if (!inCurrentMarkingPeriod) {
+    return fail(
+      PRACTICE_PASS_INELIGIBLE_CODES.OTHER_MARKING_PERIOD,
+      'This assignment is from an earlier marking period. A Practice Pass only works on this marking period.',
+    );
+  }
+
+  // Practice the student already started: while the assignment is open they
+  // can simply finish it. Once it has closed, a pass may replace that score.
+  if (hasCreditBearingAttempt && !lifecycle.isPracticeOnly) {
     return fail(
       PRACTICE_PASS_INELIGIBLE_CODES.ALREADY_ATTEMPTED,
-      'A Practice response has already been recorded for this assignment, so a Practice Pass can no longer be used on it.',
+      'You already started this Practice, and it is still open. Finish it now. You can use a Practice Pass on it after it closes.',
+    );
+  }
+  if (wouldLowerGrade) {
+    return fail(
+      PRACTICE_PASS_INELIGIBLE_CODES.WOULD_LOWER_GRADE,
+      'Your Practice score is helping your grade on this assignment. A Practice Pass would lower it, so it cannot be used here.',
+    );
+  }
+
+  const limit = Number(periodLimit);
+  if (Number.isInteger(limit) && limit > 0 && Number(usedThisPeriod) >= limit) {
+    return fail(
+      PRACTICE_PASS_INELIGIBLE_CODES.PERIOD_LIMIT_REACHED,
+      `You have used all ${limit} of your Practice Passes for this marking period.`,
     );
   }
 
@@ -387,9 +455,13 @@ export const buildPracticePassRedemption = ({
   paidWith = PRACTICE_PASS_PAYMENT.CLASS_POINTS,
   grantId = null,
   previousRedemptions = [],
+  // The marking period the pass was used in (currentMarkingPeriod.mjs), for
+  // the per-period limit. '' when the school has none set up.
+  markingPeriodId = '',
 }) => ({
   schemaVersion: REWARD_REDEMPTION_SCHEMA_VERSION,
   redemptionId,
+  markingPeriodId: cleanText(markingPeriodId, 120),
   rewardCode: PRACTICE_PASS_REWARD_CODE,
   studentId,
   classId,

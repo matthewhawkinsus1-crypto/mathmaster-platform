@@ -64,6 +64,8 @@ export const TEAMS_FILTER = Object.freeze({
   LOWERING: 'lowering',
   MISSING: 'missing',
   NOT_COUNTED: 'notCounted',
+  // Grades the server says can be "locked in" now (sendRequest.canRequest).
+  LOCK_IN: 'lockIn',
   ALL: 'all',
 });
 
@@ -176,6 +178,26 @@ const raiseWords = ({ item, reopened }) => {
 };
 
 /*
+ * TAP A GRADE TO OPEN IT. A grade with something to open is one button over
+ * its name and score that does its first action, the one that fixes it
+ * first. Its name says what the press does and which grade: "Open Practice:
+ * Two-step equations, 45 out of 100". `hiddenLabel` is the same with the
+ * score left out, for "Hide grade". null when there is nothing to open.
+ */
+const rowOpen = ({ item, actions, scoreText, maxText, statusLabel }) => {
+  const action = actions[0];
+  if (!action) return null;
+  const what = action.id === TEAMS_ACTION.OPEN ? `Open ${item.name}` : `${action.label}: ${item.name}`;
+  const score = typeof item.score === 'number' ? `${scoreText} ${maxText || 'out of 100'}` : scoreText;
+  const status = statusLabel ? `, ${statusLabel}` : '';
+  return {
+    action,
+    label: `${what}${score ? `, ${score}` : ''}${status}`,
+    hiddenLabel: `${what}${score ? ', grade hidden' : ''}${status}`,
+  };
+};
+
+/*
  * "LOCK IT IN": what a grade says about being sent to TEAMS, and whether its
  * button can be pressed. All of it is the server's `sendRequest`, read and
  * never worked out: this screen does not know what there is to send.
@@ -233,15 +255,17 @@ const itemView = (item, { now, projected = false }) => {
     // Lowering the grade with nothing to open: say so, and who can help.
     lowering && !actions.length ? 'There is nothing to open for this one. Ask your teacher how to make it up.' : null,
   ].filter(Boolean);
+  const scoreText = scoreWords(item);
+  const maxText = item.max !== null && item.max !== 100 ? `out of ${item.max}` : null;
   return {
     key: item.key,
     name: item.name,
     category: item.category,
     categoryLabel: category?.label || null,
     dueLabel: whenLabel(item.dueDate, now),
-    scoreText: scoreWords(item),
+    scoreText,
     // "out of 50" only when it is not out of 100.
-    maxText: item.max !== null && item.max !== 100 ? `out of ${item.max}` : null,
+    maxText,
     status: item.status,
     statusLabel: status?.label || null,
     statusTone: status?.tone || null,
@@ -253,7 +277,11 @@ const itemView = (item, { now, projected = false }) => {
     raiseLine: raiseWords({ item, reopened }),
     notes,
     actions,
+    // The row itself as a button: its first action (rowOpen above).
+    open: rowOpen({ item, actions, scoreText, maxText, statusLabel: status?.label || null }),
     send: sendRequestView(item, { now }),
+    // The server says this grade can be asked for now ("Lock it in").
+    canLockIn: item.sendRequest?.canRequest === true,
     whatIf: item.whatIf,
   };
 };
@@ -262,6 +290,7 @@ const FILTER_WORDS = Object.freeze({
   [TEAMS_FILTER.LOWERING]: 'Lowering my grade',
   [TEAMS_FILTER.MISSING]: 'Missing',
   [TEAMS_FILTER.NOT_COUNTED]: 'Not counted yet',
+  [TEAMS_FILTER.LOCK_IN]: 'Ready to lock in',
   [TEAMS_FILTER.ALL]: 'All grades',
 });
 const NOT_COUNTED = new Set([TEAMS_ITEM_STATUS.TURNED_IN_NOT_IN_TEAMS, TEAMS_ITEM_STATUS.NOT_COUNTED_YET]);
@@ -269,12 +298,34 @@ const FILTER_TEST = Object.freeze({
   [TEAMS_FILTER.LOWERING]: (item) => item.lowering,
   [TEAMS_FILTER.MISSING]: (item) => item.status === TEAMS_ITEM_STATUS.MISSING,
   [TEAMS_FILTER.NOT_COUNTED]: (item) => NOT_COUNTED.has(item.status),
+  [TEAMS_FILTER.LOCK_IN]: (item) => item.canLockIn,
   [TEAMS_FILTER.ALL]: () => true,
 });
 
+/*
+ * THE LOCK-IN LINE near the top of the card: how many grades the server says
+ * can be locked in now, and the button that shows them. The count is of the
+ * server's `canRequest`, nothing more.
+ */
+export const lockInSummary = (count) => {
+  if (!count) return null;
+  const one = count === 1;
+  return {
+    count,
+    line: one ? '1 grade can be locked in.' : `${count} grades can be locked in.`,
+    explained: `Locking in asks your teacher to send ${one ? 'it' : 'them'} to TEAMS next. It does not change your grade.`,
+    button: one ? 'Show it' : 'Show them',
+  };
+};
+
 /** The items a filter shows, grouped Daily then Test (then anything else). */
-export const teamsItemsFor = (gradebook, filter = TEAMS_FILTER.ALL) => {
-  const keep = FILTER_TEST[filter] || FILTER_TEST[TEAMS_FILTER.ALL];
+export const teamsItemsFor = (gradebook, filter = TEAMS_FILTER.ALL, { lockInKeys = null } = {}) => {
+  // "Ready to lock in" can be held to the grades it showed when the student
+  // opened it (`lockInKeys`): a grade they lock in there stays, reading
+  // "Asked …", instead of leaving the list under their keyboard.
+  const keep = filter === TEAMS_FILTER.LOCK_IN && Array.isArray(lockInKeys)
+    ? (item) => lockInKeys.includes(item.key)
+    : FILTER_TEST[filter] || FILTER_TEST[TEAMS_FILTER.ALL];
   const shown = list(gradebook?.items).filter(keep);
   // "Lowering my grade" is one list, costliest first; the rest read by category.
   if (filter === TEAMS_FILTER.LOWERING) return [{ id: 'lowering', heading: null, items: list(gradebook?.lowering) }].filter((group) => group.items.length);
@@ -323,6 +374,8 @@ export const buildTeamsGradebook = (classGrades, { now = new Date() } = {}) => {
     // Where the screen opens: what is lowering the grade, when anything is.
     defaultFilter: lowering.length ? TEAMS_FILTER.LOWERING : TEAMS_FILTER.ALL,
     whatIfItems: items.filter((item) => item.whatIf),
+    // "2 grades can be locked in", near the top; null when none can.
+    lockIn: lockInSummary(items.filter((item) => item.canLockIn).length),
     // The rule, said once on the screen, in the words each item uses.
     // (Only while something is reopened: a make-up says so on its own grade.)
     raiseRule: firstReopened

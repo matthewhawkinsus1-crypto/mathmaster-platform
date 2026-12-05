@@ -407,6 +407,22 @@
       ]
     },
     {
+      "collectionGroup": "teamsNoticeJobs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "teacherOfRecord", "order": "ASCENDING" },
+        { "fieldPath": "state", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "teamsNoticeJobs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "teacherOfRecord", "order": "ASCENDING" },
+        { "fieldPath": "queuedAtMs", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "parentContactLogs",
       "queryScope": "COLLECTION",
       "fields": [

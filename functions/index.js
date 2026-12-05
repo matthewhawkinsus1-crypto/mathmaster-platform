@@ -69,4 +69,5 @@ Object.assign(
   require("./testCycleFunctions"),
   require("./platformFunctions"),
   require("./disciplineFunctions"),
+  require("./parentNoticeFunctions"),
 );

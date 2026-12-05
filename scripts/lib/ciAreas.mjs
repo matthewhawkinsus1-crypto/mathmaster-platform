@@ -390,6 +390,11 @@ export const CI_AREAS = {
   'student-teacher-journeys': [
     'src/**',
     'functions/shared/**',
+    // Failure notices through TEAMS: the extension's Email Parents page steps
+    // and the teacher's screen (job teams-family-emails).
+    'extensions/teams-sync/**',
+    'tests/browser/teamsEmailPage*',
+    'tests/browser/teamsFailureNotices*',
     'functions/lib/ccmrAssignmentBank.js',
     'tests/browser/teacherWorkflow/**',
     // The teacher harness swaps two services with it (NV14).

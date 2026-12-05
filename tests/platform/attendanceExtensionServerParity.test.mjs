@@ -229,8 +229,17 @@ test('evaluatePracticePassEligibility threads studentId through to the lifecycle
     assignment, assignedToClass: true, isTestCycleAssignment: false, practiceIndices: [0],
     hasCreditBearingAttempt: false, alreadyRedeemed: false, balance: 100, nowValue: now,
   };
-  const forExtended = evaluatePracticePassEligibility({ ...commonArgs, studentId: 'S1042' });
-  const forEveryoneElse = evaluatePracticePassEligibility({ ...commonArgs, studentId: 'S9999' });
-  assert.equal(forExtended.eligible, true);
-  assert.equal(forEveryoneElse.eligible, false);
+  // Since 2026-12-04 a closed assignment no longer refuses a pass, so the
+  // deadline shows in the one rule that still reads it: Practice already
+  // started is refused while the assignment is open FOR THAT STUDENT, and
+  // allowed once it has closed for them.
+  const started = { ...commonArgs, hasCreditBearingAttempt: true };
+  const forExtended = evaluatePracticePassEligibility({ ...started, studentId: 'S1042' });
+  const forEveryoneElse = evaluatePracticePassEligibility({ ...started, studentId: 'S9999' });
+  assert.equal(forExtended.eligible, false, 'still open for the extended student');
+  assert.equal(forExtended.code, 'practice-already-attempted');
+  assert.equal(forEveryoneElse.eligible, true, 'closed for everyone else');
+  // With nothing started, both may use one.
+  assert.equal(evaluatePracticePassEligibility({ ...commonArgs, studentId: 'S1042' }).eligible, true);
+  assert.equal(evaluatePracticePassEligibility({ ...commonArgs, studentId: 'S9999' }).eligible, true);
 });
