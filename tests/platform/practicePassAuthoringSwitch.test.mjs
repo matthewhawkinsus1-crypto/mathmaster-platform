@@ -209,7 +209,10 @@ test('the whole draft, the choice included, goes to the save', () => {
 
 test('a new assignment is created with only the "no", whichever class or the library it is saved for', () => {
   const before = region(workspace, 'const handleCreateAssignment = async', 'const assignmentPayloadBase = {', 'create, before the payload');
-  assert.match(before, /const newRewardPolicy = rewardPolicyForNewAssignment\(teacherReview\.allowPracticePasses\);/);
+  // The Practice Pass "no" (rewardPolicyForNewAssignment) is what the policy is
+  // built from; the Late Passes switch (latePassAssignmentPolicy.js, Late Pass
+  // phase 4) may add its own field beside it.
+  assert.match(before, /const newRewardPolicy = rewardPolicyAfterSwitches\(undefined, rewardPolicyForNewAssignment\(teacherReview\.allowPracticePasses\), teacherReview\.latePassChoice\);/);
   // The base every destination's document (Standard, Honors, or the one library
   // copy) is built from, so the choice reaches each of them.
   const base = region(workspace, 'const assignmentPayloadBase = {', 'createdAt: new Date(),', 'the payload base');
@@ -220,7 +223,9 @@ test('a new assignment is created with only the "no", whichever class or the lib
 
 test('a saved edit writes the choice only when it changed, and student records do not block it', () => {
   const update = region(workspace, 'const updateExistingAssignmentFromReview', 'const confirmAssignmentPreflight', 'the setup update');
-  assert.match(update, /const nextRewardPolicy = rewardPolicyAfterEdit\(existing\.rewardPolicy, draft\.allowPracticePasses\);/);
+  // The Practice Pass change (rewardPolicyAfterEdit) first, then the Late
+  // Passes switch's change beside it (Late Pass phase 4): still only a change.
+  assert.match(update, /const nextRewardPolicy = rewardPolicyAfterSwitches\(\s*existing\.rewardPolicy,\s*rewardPolicyAfterEdit\(existing\.rewardPolicy, draft\.allowPracticePasses\),\s*draft\.latePassChoice,\s*\);/);
   const patch = region(update, 'const patch = {', 'assertFirestoreSafeAssignmentPayload(', 'the patch');
   assert.match(patch, /\.\.\.\(nextRewardPolicy !== undefined \? \{ rewardPolicy: nextRewardPolicy \} : \{\}\),/);
   // It is saved with the rest of the reviewed patch, not around it.

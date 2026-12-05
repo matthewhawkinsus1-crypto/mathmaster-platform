@@ -81,15 +81,23 @@ test('recordAssignmentActivity counts time as onTime for an extended student pas
   assert.equal(everyoneElseActivity.totalTimeSeconds, 0); // closed: time is not counted at all
 });
 
-test('the Practice Pass wallet keeps offering an extended assignment past the class final cutoff', () => {
+// Since 2026-12-04 a closed assignment is offered too, so the wallet reads the
+// student's own deadline in the one rule that still depends on it: Practice
+// already started is not offered while the assignment is open FOR THAT
+// STUDENT, and is offered once it has closed for them.
+test('the Practice Pass wallet reads the extended student\'s own deadline: started Practice is not offered while it is still open for them', () => {
+  const started = { 1: { status: 'attempted', totalAttempts: 1 } };
   const forExtended = practicePassLooksEligible({
-    assignment: extended, classId: 'c1', nowValue: AFTER_CLASS_CUTOFF, studentId: 's1',
+    assignment: extended, classId: 'c1', nowValue: AFTER_CLASS_CUTOFF, studentId: 's1', assignmentTracker: started,
   });
   const forEveryoneElse = practicePassLooksEligible({
-    assignment: extended, classId: 'c1', nowValue: AFTER_CLASS_CUTOFF,
+    assignment: extended, classId: 'c1', nowValue: AFTER_CLASS_CUTOFF, assignmentTracker: started,
   });
-  assert.equal(forExtended, true);
-  assert.equal(forEveryoneElse, false);
+  assert.equal(forExtended, false, 'still open for the extended student: they finish it');
+  assert.equal(forEveryoneElse, true, 'closed for everyone else: a pass may replace the score');
+  // With nothing started, both are offered, open or closed.
+  assert.equal(practicePassLooksEligible({ assignment: extended, classId: 'c1', nowValue: AFTER_CLASS_CUTOFF, studentId: 's1' }), true);
+  assert.equal(practicePassLooksEligible({ assignment: extended, classId: 'c1', nowValue: AFTER_CLASS_CUTOFF }), true);
 });
 
 test('a Google Classroom deep link does not force an extended student onto the frozen result screen', () => {

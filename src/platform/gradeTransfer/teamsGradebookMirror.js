@@ -44,9 +44,11 @@ export const describeMirrorCell = (cell, { chosen = true } = {}) => {
               : status === 'blocked' ? 'blocked' : 'waiting';
   const why = text(cell?.[DETAIL]) || STATUS_WORDS[status] || status;
   // A grade a make-up rule raised says so, and what it was, whatever its state.
-  const rule = MAKEUP_RULE_NOTE.exec(text(cell?.[DETAIL]))?.[0] || '';
+  const rule = [MAKEUP_RULE_NOTE, PRACTICE_PASS_NOTE].map((note) => note.exec(text(cell?.[DETAIL]))?.[0] || '').filter(Boolean).join('. ');
   return {
     sis: text(cell?.[SIS]), studentId: text(cell?.[STUDENT]), teams, after, desired: desired ?? null, status, mark,
+    // This grade is a Practice Pass's (the source the teacher sees).
+    practicePass: byPracticePass(cell),
     words: sends
       ? `TEAMS has ${teams || 'no grade'}; a sync sends ${after || 'a blank'}.${rule ? ` ${rule}.` : ''}`
       : `TEAMS has ${teams || 'no grade'}. ${why}.`,
@@ -56,6 +58,13 @@ export const describeMirrorCell = (cell, { chosen = true } = {}) => {
 // The server's words for a make-up rule's raise (teamsSyncEngine.mjs).
 const MAKEUP_RULE_NOTE = /Raised by make-up rule[^.]*/;
 const raisedByRule = (cell) => MAKEUP_RULE_NOTE.test(text(cell?.[DETAIL]));
+// The server's words for a grade a Practice Pass gave (teamsSyncEngine.mjs
+// passNote): a 100 on the Practice, or Practice counted as 100 in a lesson's
+// one grade. Not the note of a pass still waiting on a review, nor the
+// reason of a student a pass only excuses.
+// (A whole sentence of the cell's detail, so neither is matched.)
+const PRACTICE_PASS_NOTE = /(?<=^|\. )Practice Pass(?:: Practice counted as 100, from \d+)?(?=$|\. )/;
+const byPracticePass = (cell) => PRACTICE_PASS_NOTE.test(text(cell?.[DETAIL]));
 // A make-up rule's raises for a TEAMS assignment the teacher made by hand are
 // stored as a line of their own (teamsMakeupRules.mjs teamsMakeupRaiseKey).
 // They are not a lesson to check: the rule sends them.
@@ -92,6 +101,39 @@ export const routeSavedText = (name, post) => {
   if (post === 'zero') return `Saved. ${name} goes to TEAMS as a make-up with #Count 0: it does not count in the average, and parents can see it in TEAMS. A new TEAMS assignment for it is named "MU: ..."; one already in TEAMS keeps its name.`;
   if (post === 'none') return `Saved. ${name} is not sent to TEAMS. Anything TEAMS already has for it stays as it is.`;
   return `Saved. ${name} is sent to TEAMS and counts as usual.`;
+};
+
+/*
+ * THE PRACTICE PASS IN TEAMS (owner 2026-12-04). One choice for the class,
+ * kept on the server (functions/shared/teamsPracticePass.mjs): what a used
+ * pass gives in TEAMS, and how many a student may use in a marking period.
+ */
+export const PRACTICE_PASS_GRADE_CHOICES = Object.freeze([
+  { value: 'hundred', label: '100 on that Practice in TEAMS' },
+  { value: 'excused', label: 'Excused: no TEAMS grade (as before)' },
+]);
+export const PRACTICE_PASS_LIMIT_CHOICES = Object.freeze([1, 2, 3, 4, 5, 6, 8, 10, 0]);
+export const practicePassLimitLabel = (limit) => (Number(limit) === 0 ? 'No limit' : `${limit} per student, each marking period`);
+
+/** The setting as the screen shows it, whatever the server sent (an older server sends none). */
+export const practicePassSetting = (state = null) => ({
+  grade: state?.grade === 'excused' ? 'excused' : 'hundred',
+  limit: Number.isInteger(state?.limit) && state.limit >= 0 ? state.limit : 3,
+});
+
+/** What saving the limit alone (the class's rewards, every class) tells the teacher. */
+export const practicePassLimitSavedText = (className, limit) => (Number(limit) === 0
+  ? `Saved. In ${className}, a student may use any number of Practice Passes.`
+  : `Saved. In ${className}, a student may use ${limit} Practice Pass${Number(limit) === 1 ? '' : 'es'} in one marking period. Passes already used stay used.`);
+
+/** What saving the class's Practice Pass setting tells the teacher. */
+export const practicePassSavedText = (className, state = null) => {
+  const { grade, limit } = practicePassSetting(state);
+  const cap = limit === 0 ? 'A student may use any number of passes.' : `A student may use ${limit} in one marking period.`;
+  if (grade === 'excused') {
+    return `Saved. In ${className}, a used Practice Pass excuses the Practice and sends no grade to TEAMS, from the next time grades are sent. A 100 already in TEAMS stays there until you clear it in TEAMS. ${cap}`;
+  }
+  return `Saved. In ${className}, a used Practice Pass puts 100 on that Practice in TEAMS, from the next time grades are sent. This includes passes already used on this marking period's lessons. ${cap}`;
 };
 
 /**
@@ -184,7 +226,9 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, routes =
     // The grades built here are before any make-up rule; the server applies
     // the rules when it stores them. A grade a rule raised has changed only
     // when the student's own grade is now above what the rule gave.
-    const raised = new Set(seenCells.filter(raisedByRule).map((cell) => text(cell[SIS])));
+    // The same for a Practice Pass: the grade built here is the student's
+    // own (or none), and the server stores the pass's.
+    const raised = new Set(seenCells.filter((cell) => raisedByRule(cell) || byPracticePass(cell)).map((cell) => text(cell[SIS])));
     const same = (row) => {
       const sis = text(row.sisStudentId);
       return seen.get(sis) === row.grade || (raised.has(sis) && seen.get(sis) >= row.grade);

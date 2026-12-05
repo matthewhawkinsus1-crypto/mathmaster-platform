@@ -646,11 +646,15 @@ test('Practice Pass eligibility reads the student\'s private extension, and rede
     assignment, assignedToClass: true, isTestCycleAssignment: false, practiceIndices: [0], hasCreditBearingAttempt: false,
     alreadyRedeemed: false, balance: 100, nowValue: Date.parse('2026-09-28T15:00:00.000Z'), studentId: 'S1',
   };
-  assert.equal(evaluatePracticePassEligibility({ ...common, privateOverride: null }).eligible, false, 'past the class cutoff');
-  assert.equal(evaluatePracticePassEligibility({ ...common, privateOverride: { lateDueAt: '2026-10-02T23:59:59.000Z' } }).eligible, true, 'inside their own');
+  // Since 2026-12-04 the deadline itself refuses nothing; it decides whether
+  // Practice the student already started may be passed (only once closed).
+  const started = { ...common, hasCreditBearingAttempt: true };
+  assert.equal(evaluatePracticePassEligibility({ ...started, privateOverride: null }).eligible, true, 'past the class cutoff: closed, so a pass may replace the score');
+  assert.equal(evaluatePracticePassEligibility({ ...started, privateOverride: { lateDueAt: '2026-10-02T23:59:59.000Z' } }).eligible, false, 'inside their own extension: still open, so they finish it');
   const store = executableSource(readFileSync(new URL('../../functions/shared/rewardActionStore.mjs', import.meta.url), 'utf8'));
   assert.match(store, /\.doc\(studentAssignmentOverrideId\(student, assignmentKey\)\)/, 'the record of the AUTHENTICATED student');
-  assert.match(store, /privateOverride: overrideSnap\.exists \? overrideSnap\.data\(\) : null,/);
+  assert.match(store, /const privateOverride = overrideSnap\.exists \? overrideSnap\.data\(\) : null;/);
+  assert.match(store, /evaluatePracticePassEligibility\(\{[^}]*\bprivateOverride,/);
 });
 
 test('a backfill that took several pages reads as one report: counts add up, failures collect, the last page says where it stopped', async () => {

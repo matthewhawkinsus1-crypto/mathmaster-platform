@@ -43,7 +43,9 @@ const itemMarkup = (markup, key) => {
   assert.notEqual(start, -1, `${key} is drawn`);
   return markup.slice(start, markup.indexOf('</article>', start));
 };
-const buttonsOf = (markup) => [...markup.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((match) => text(match[1]));
+// The buttons under a grade. (The grade's own name-and-score button, which
+// does the first of these, is myTeamsGradeTopOfCard.test.mjs's.)
+const buttonsOf = (markup) => [...markup.matchAll(/<button(?![^>]*data-teams-open=)[^>]*>([\s\S]*?)<\/button>/g)].map((match) => text(match[1]));
 const handlers = { onAction: () => {}, onWhatIf: async () => null, onReload: () => {} };
 
 const withServer = async (run) => {
@@ -109,8 +111,9 @@ test('My TEAMS grade: the average, when it was read, the projection with its dis
     // The rule, once on the screen.
     assert.ok(shown.includes('How to raise a grade Reopened work: You can earn up to 50 on reopened work. Your higher grade counts, so trying again cannot lower it. Make-up: use the button next to the grade.'));
     assert.equal([...shown.matchAll(/How to raise a grade/g)].length, 1);
-    // The what-if is folded until asked for.
-    assert.match(markup, /<section data-teams-what-if="true"[\s\S]*aria-expanded="false"[^>]*><span>What if I earn…<\/span>/);
+    // The what-if is folded until asked for (and sits under the projected
+    // average: myTeamsGradeTopOfCard.test.mjs).
+    assert.match(markup, /<section data-teams-what-if="true"[\s\S]*aria-expanded="false"[^>]*><span[^>]*><span>What if I earn…<\/span>/);
     assert.doesNotMatch(markup, /<input/);
   });
 });
@@ -161,7 +164,8 @@ test('My TEAMS grade: hidden grades show no number anywhere; no average, no proj
     // "Not graded yet", never "Missing".
     const all = render({ gradebook: { ...gradebookFor(), defaultFilter: TEAMS_FILTER.ALL } });
     const code = itemMarkup(all, 'col-daily-11');
-    assert.match(code, /<div data-teams-score="true"[^>]*>INC<\/div>/);
+    // (In the grade's button the score is a span: only phrasing content in a button.)
+    assert.match(code, /<(div|span) data-teams-score="true"[^>]*>INC<\/\1>/);
     assert.doesNotMatch(code, /Excused|data-teams-status-chip/);
     assert.match(itemMarkup(all, 'col-daily-9'), /<span data-teams-status-chip="true"[^>]*>Excused<\/span>/);
     const ungraded = itemMarkup(all, 'col-daily-12');
@@ -250,8 +254,10 @@ test('My TEAMS grade: every control is a 44px target and every colour is a theme
       gradebook: gradebookFor(), classes: [{ classId: 'c-alg1-p1', className: 'Algebra I — Period 1' }, { classId: 'c-2', className: 'Math Lab' }], onChooseClass: () => {}, ...handlers,
     }));
     const controls = [...markup.matchAll(/<(button|select)[^>]*style="([^"]*)"/g)];
-    // The class chooser, Check again, four filters, six buttons on the grades, the what-if.
-    assert.equal(controls.length, 13);
+    // The class chooser, Check again, four filters, six buttons on the grades,
+    // the what-if, and the name-and-score button of the four grades that have
+    // something to open.
+    assert.equal(controls.length, 17);
     controls.forEach(([whole, , style]) => assert.match(style, /min-height:44px/, whole.slice(0, 80)));
     // A second class brings a labelled chooser.
     assert.match(markup, /<label[^>]*>Class<select[^>]*><option value="c-alg1-p1" selected="">Algebra I — Period 1<\/option><option value="c-2">Math Lab<\/option><\/select><\/label>/);

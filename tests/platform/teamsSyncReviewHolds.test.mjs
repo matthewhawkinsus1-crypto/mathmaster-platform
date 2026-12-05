@@ -244,9 +244,18 @@ test('the server reads only the class\'s review events, and only the fields the 
 test('both ways of publishing set the hold on the server, after the roster check, from the log alone', () => {
   const write = executableSource(functionsDeclaration('writeTeamsSyncTargets'));
   assert.match(write, /const \{ targets: normalized, droppedRows \} = teamsSyncInput\(module, \(\) => module\.normalizeTeamsTargets\(/);
-  assert.match(write, /const reviews = module\.openIntegrityReviews\(await readClassIntegrityReviewEvents\(db, classId, module\.INTEGRITY_REVIEW_EVENT_KINDS\)\);\s*const held = module\.applyIntegrityReviewHolds\(\{ classId, targets: normalized, reviews \}\);/);
+  // Between the roster check and the holds, the class's Practice Passes are
+  // applied to the checked set with the same reviews (teamsPracticePass.mjs,
+  // tests/platform/teamsPracticePass.test.mjs), and the holds go on its result.
+  assert.match(write, /const reviews = module\.openIntegrityReviews\(await readClassIntegrityReviewEvents\(db, classId, module\.INTEGRITY_REVIEW_EVENT_KINDS\)\);/);
+  // (The uses the server read, `activeUses`, ride along: review of #690 (2).)
+  assert.match(write, /const passes = module\.applyTeamsPracticePassGrades\(\{ classId, classState, targets: normalized, (?:activeUses, )?reviews, [^}]*\}\);\s*const held = module\.applyIntegrityReviewHolds\(\{ classId, targets: passes\.targets, reviews \}\);/);
+  assert.ok(write.indexOf('const reviews =') < write.indexOf('const passes ='), 'the passes see the reviews');
   assert.ok(write.indexOf('applyIntegrityReviewHolds') < write.indexOf('collection("teamsSyncTargets")'), 'before anything is stored');
-  assert.doesNotMatch(write.slice(write.indexOf('targets: normalized, reviews })') + 30), /normalized/, 'what is stored is the held set');
+  const afterPasses = write.indexOf('const held = module.applyIntegrityReviewHolds(');
+  assert.ok(afterPasses > 0);
+  assert.doesNotMatch(write.slice(afterPasses), /normalized/, 'what is stored is the held set');
+  assert.equal((write.match(/passes\.targets/g) || []).length, 1, 'the passed set is used once: handed to the holds');
   // The held set then goes through the class's make-up rules, which keep
   // every hold (tests/platform/teamsMakeupRules.test.mjs), and that is stored.
   assert.match(write, /module\.applyTeamsMakeupRules\(\{\s*classId,\s*classState,\s*targets: held,/);

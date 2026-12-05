@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import GraphDisplay from './GraphDisplay';
 import MathDisplay from './MathDisplay';
 import MatrixGrid from './components/common/MatrixGrid.jsx';
@@ -5,6 +6,10 @@ import { readDisplayMatrices } from './platform/math/displayMatrices.js';
 import { questionAsksAboutQuadrants } from './platform/graph/quadrantLabels.js';
 import { displayTableFor } from './platform/question/displayTable.js';
 import { PublishFigureReading } from './platform/language/figureReadings.js';
+
+// A drawn figure (a triangle, angles on a line: questionFigure.js), loaded only
+// for a question that has one.
+const QuestionFigure = lazy(() => import('./components/question/QuestionFigure.jsx'));
 
 // A question of any type may carry a `table` to show the student — a word
 // problem that displays sales data and asks for the reasonable domain, for
@@ -30,8 +35,15 @@ export default function QuestionVisual({ question, includeGraph = true, includeT
   // two matrices with a plus between them.
   const matrixLayout = readDisplayMatrices(question);
 
+  const figure = question?.figure && typeof question.figure === 'object' ? question.figure : null;
+
   return (
     <>
+      {figure && (
+        <Suspense fallback={null}>
+          <QuestionFigure figure={figure} />
+        </Suspense>
+      )}
       {mathSpec && (
         <div
           style={{
