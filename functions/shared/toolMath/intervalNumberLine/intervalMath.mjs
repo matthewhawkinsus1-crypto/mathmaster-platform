@@ -347,7 +347,10 @@ const readFlexibleIntervalNotation = (text) => {
     .replace(/\\cup/g, '∪')
     .replace(/\\(?:,|;|!|quad|qquad)/g, '')
     .replace(/infinity|infty|inf/gi, '∞')
-    .replace(/\bU\b/g, '∪')
+    // A union typed as a letter: `U`, or `u` as the authored keys and the
+    // canonical reader (answerEquivalence.mjs) have always taken it. A
+    // standalone letter only, so no endpoint can lose a character to it.
+    .replace(/\b[uU]\b/g, '∪')
     .trim();
 
   if (!source) return null;

@@ -625,7 +625,11 @@ export const parseCanonicalIntervalNotation = (value, { infinityBrackets = 'reje
     // `\frac{1}{2}`, or the keypad's `\frac{-1}{2}` (a sign inside the fraction;
     // asNumber settles it). A fraction endpoint used to make the whole answer
     // unreadable, so `(1/2, 3]` was wrong even typed exactly as the key (Job P).
-    const match = piece.match(/^([[(])\s*(-?∞|-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?|-?\\frac\{-?\d+(?:\.\d+)?\}\{-?\d+(?:\.\d+)?\})\s*,\s*(-?∞|-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?|-?\\frac\{-?\d+(?:\.\d+)?\}\{-?\d+(?:\.\d+)?\})\s*([\])])$/);
+    //
+    // ∞ may carry its sign either way: `+∞` is how many textbooks and
+    // calculators write the upper end, and it is the same ∞. A `+∞` on the
+    // LEFT is still unreadable: it would make min > max, which is refused below.
+    const match = piece.match(/^([[(])\s*([-+]?∞|-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?|-?\\frac\{-?\d+(?:\.\d+)?\}\{-?\d+(?:\.\d+)?\})\s*,\s*([-+]?∞|-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?|-?\\frac\{-?\d+(?:\.\d+)?\}\{-?\d+(?:\.\d+)?\})\s*([\])])$/);
     if (!match) return null;
     const endpoint = (token) => {
       if (token.includes('∞')) return token.startsWith('-') ? -Infinity : Infinity;

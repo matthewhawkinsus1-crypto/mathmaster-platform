@@ -45,10 +45,11 @@ import { resolveGraphWorkspaceMode } from '../../functions/shared/serverGrading/
  *
  * Spellings deliberately NOT asserted, because the grader that owns them is
  * outside this lane and the fix is reported instead: a thousands separator in
- * a number box ("25,000"), "+∞" in a graph-analysis interval, a lowercase "u"
- * union in the number-line tool, braces or "−" in the relation tool's domain
+ * a number box ("25,000"), braces or "−" in the relation tool's domain
  * and range boxes, "−" in the polynomial coefficient list, and re-spelled
- * coordinates in the secure bank's ordered-pair fields.
+ * coordinates in the secure bank's ordered-pair fields. ("+∞" in a
+ * graph-analysis interval and a lowercase "u" union in the number-line tool
+ * are now read, and pinned by intervalPlusInfinity.test.mjs.)
  *
  * Two item-data fixes are pinned here, and each test below fails on the old
  * data:
