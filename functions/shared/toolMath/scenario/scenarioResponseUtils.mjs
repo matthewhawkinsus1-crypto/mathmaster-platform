@@ -16,10 +16,25 @@ export const normalizeResponseText = (value) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export const matchesAcceptedText = (value, accepted = []) => {
+/*
+ * What two typed answers are compared by. normalizeResponseText drops every
+ * symbol, so an answer made only of symbols ("$", "%", "?") normalizes to ""
+ * and every such answer looked the same: with "$" accepted as a unit, "?",
+ * "€" or "!!!" was marked right too. Text that keeps no letters or digits is
+ * compared as typed instead (case and spacing aside), so "$" still matches
+ * "$" and nothing else. An empty answer stays empty.
+ */
+export const responseTextKey = (value) => {
   const normalized = normalizeResponseText(value);
+  if (normalized) return normalized;
+  const typed = String(value ?? '').toLowerCase().replace(/\s+/g, '');
+  return typed ? `symbols:${typed}` : '';
+};
+
+export const matchesAcceptedText = (value, accepted = []) => {
+  const key = responseTextKey(value);
   return (Array.isArray(accepted) ? accepted : [accepted]).some(
-    (candidate) => normalizeResponseText(candidate) === normalized,
+    (candidate) => responseTextKey(candidate) === key,
   );
 };
 
