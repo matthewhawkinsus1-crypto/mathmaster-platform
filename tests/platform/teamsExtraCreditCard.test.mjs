@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import { EXTRA_CREDIT_NO_ESTIMATE, MY_TEAMS_STATUS } from '../../functions/shared/myTeamsGrades.mjs';
 import { normalizeMyTeamsGrades } from '../../src/platform/student/myTeamsGrades.js';
 import { buildTeamsGradebook, teamsItemsFor, TEAMS_FILTER } from '../../src/platform/student/teamsGradebookModel.js';
-import { buildMyTeamsExtraCreditFixture, planExtraCreditClass, TEAMS_EXTRA_NAMES, TEAMS_EXTRA_NOW } from './fixtures/myTeamsExtraCredit.mjs';
+import { buildMyTeamsExtraCreditFixture, extraCreditCaps, planExtraCreditClass, TEAMS_EXTRA_NAMES, TEAMS_EXTRA_NOW } from './fixtures/myTeamsExtraCredit.mjs';
 
 const answer = (options) => buildMyTeamsExtraCreditFixture(options).classes[0];
 const named = (items, name) => items.find((item) => item.name === name);
@@ -26,9 +26,11 @@ test('an extra credit assignment says "Extra credit" and is never missing, never
   // The teacher's own assignment TEAMS marks Extra Credit Only, with no grade for Ada.
   const bonus = named(sent.items, TEAMS_EXTRA_NAMES.bonus);
   assert.deepEqual([bonus.status, bonus.score, bonus.extraCredit, bonus.makeup, bonus.impact], [MY_TEAMS_STATUS.EXTRA_CREDIT, null, true, null, 0]);
-  // A MathMaster lesson routed Extra credit, graded 90 in TEAMS.
+  // A MathMaster Warm-Up routed Extra credit, 45 in TEAMS: below 70, and its
+  // Recovery would be offered on ordinary work. Not on extra credit.
   const challenge = named(sent.items, TEAMS_EXTRA_NAMES.challenge);
-  assert.deepEqual([challenge.status, challenge.score, challenge.extraCredit, challenge.makeup], [MY_TEAMS_STATUS.GRADED, 90, true, null]);
+  assert.deepEqual([challenge.status, challenge.score, challenge.extraCredit, challenge.makeup], [MY_TEAMS_STATUS.GRADED, 45, true, null]);
+  assert.equal(named(answer({ routes: false, bonusExtraCredit: false }).items, TEAMS_EXTRA_NAMES.challenge).makeup?.kind, 'recovery', 'as ordinary work it would offer one');
   // Routed Extra credit, closed, Ada's grade 0: never sent, so nothing waits and nothing can be locked in.
   const graphing = named(sent.items, TEAMS_EXTRA_NAMES.graphing);
   assert.deepEqual([graphing.status, graphing.score, graphing.extraCredit, graphing.sendRequest.canRequest], [MY_TEAMS_STATUS.EXTRA_CREDIT, null, true, false]);
@@ -40,13 +42,13 @@ test('an extra credit assignment says "Extra credit" and is never missing, never
 
 test('decision 15: a class with extra credit shows TEAMS\'s average and no estimate of any kind', () => {
   const sent = answer();
-  assert.equal(sent.average, 73);
+  assert.equal(sent.average, 60);
   assert.deepEqual([sent.projected.shown, sent.projected.value, sent.projected.note], [false, null, EXTRA_CREDIT_NO_ESTIMATE]);
   assert.equal(sent.possible.shown, false);
   assert.deepEqual(sent.moves, []);
   sent.items.forEach((item) => assert.deepEqual([item.whatIf, item.sandbox, item.impact], [null, null, 0], item.name));
   // A what-if gets no average either.
-  const asked = planExtraCreditClass().finish({}, { whatIfScores: { [named(sent.items, TEAMS_EXTRA_NAMES.slope).key]: 100 } }).classes[0];
+  const asked = planExtraCreditClass().finish(extraCreditCaps(), { whatIfScores: { [named(sent.items, TEAMS_EXTRA_NAMES.slope).key]: 100 } }).classes[0];
   assert.equal(asked.whatIf.average, null);
   // The same class with no extra credit: the estimate is back. Only extra credit hid it.
   const plain = answer({ routes: false, bonusExtraCredit: false });
@@ -67,7 +69,7 @@ test('the card: "Extra credit" in plain words, never under Missing or "Lowering 
   assert.equal(bonus.lowering, false);
   assert.deepEqual(bonus.actions, []);
   const challenge = named(view.items, TEAMS_EXTRA_NAMES.challenge);
-  assert.deepEqual([challenge.statusLabel, challenge.scoreText], ['Extra credit', '90']);
+  assert.deepEqual([challenge.statusLabel, challenge.scoreText, challenge.lowering, challenge.raiseLine], ['Extra credit', '45', false, null]);
   assert.ok(challenge.notes.includes('Extra credit. It can only help your grade.'));
   assert.equal(view.projected, null);
   assert.equal(view.projectedNote, EXTRA_CREDIT_NO_ESTIMATE);
