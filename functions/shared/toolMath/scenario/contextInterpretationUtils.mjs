@@ -10,7 +10,7 @@
  *
  * Pure.
  */
-import { matchesConceptGroups, normalizeResponseText } from './scenarioResponseUtils.mjs';
+import { matchesConceptGroups, responseTextKey } from './scenarioResponseUtils.mjs';
 
 export const EMPTY_POINT_MEANING = {
   xQuantityId: '',
@@ -25,8 +25,8 @@ export const EMPTY_POINT_MEANING = {
 const asArray = (value) => (Array.isArray(value) ? value.filter((item) => item !== undefined && item !== null && String(item).trim() !== '') : value !== undefined && value !== null && String(value).trim() !== '' ? [value] : []);
 
 const normalizedEquals = (value, candidates = []) => {
-  const normalized = normalizeResponseText(value);
-  return asArray(candidates).some((candidate) => normalizeResponseText(candidate) === normalized);
+  const key = responseTextKey(value);
+  return asArray(candidates).some((candidate) => responseTextKey(candidate) === key);
 };
 
 const numericEquals = (value, expected, tolerance = 1e-8) => {
