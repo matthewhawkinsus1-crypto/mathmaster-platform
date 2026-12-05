@@ -169,6 +169,11 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   useEffect(() => { load(); }, [load]);
 
   const state = givenState || ownState;
+  // A match saved here is shown until the class's own state catches up. When
+  // that state changes (this save's refresh, or a save in Match lessons), it
+  // is the truth again, so a later save here never replaces a newer match.
+  const stateMatches = state?.matches;
+  useEffect(() => { setSavedMatches(null); }, [stateMatches]);
   const targets = useMemo(() => (loaded ? buildTargets(classId) || [] : []), [loaded, classId, buildTargets]);
   const copies = useMemo(() => (loaded ? buildTeamsCopyView({ sections: loaded.sections || [], targets, studentIdFor, labelFor }) : []), [loaded, targets]); // eslint-disable-line react-hooks/exhaustive-deps
   const matches = savedMatches || state?.matches || {};
