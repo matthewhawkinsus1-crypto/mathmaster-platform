@@ -2,8 +2,14 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { createPortal } from 'react-dom';
 import {
   ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, findGraphFeatures, findIntersections, formatNumber,
-  panViewport, parseGraphEntries, readNumberEntry, tableOfValues, tapTraceText, zoomViewport,
+  panViewport, parseGraphEntries, readNumberEntry, tableOfValues, tapTraceText, viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
+import {
+  describePoint, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
+} from '../../platform/assessment/graphingCalculatorPoints.js';
+import {
+  CALCULATOR_CORNERS, calculatorCornerPosition, clampCalculatorPosition, nextCalculatorCorner, nudgeCalculatorPosition,
+} from '../calculatorPanelGeometry.js';
 import {
   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
 } from '../../platform/assessment/examToolLayout.js';
@@ -62,6 +68,22 @@ import { readGraphingLines, writeGraphingLines } from '../calculator/graphingLin
  * tap can mean, and the traced points are marked on their lines. It tells a
  * student nothing the typed trace does not; the box stays the way to type an
  * exact x, and the way a keyboard reaches the trace.
+ *
+ * DESMOS-LIKE, PHASE 1 (docs/plans/2026-12-05-desmos-like-calculator.md).
+ * The STAAR technique — graph it, tap the point, read the coordinates:
+ *  - a line may be an equation: 2x + 3 = 7 draws both sides (and offers to
+ *    split them into two lines), 2x + 3y = 6 is solved for y;
+ *  - selecting a line (tapping it, or clicking into its box) shows its gray
+ *    points on screen — intercepts, minimum, maximum, where it meets every
+ *    other line, an equation's solution — and tapping one shows its
+ *    coordinates (graphingCalculatorPoints.js). The points are real buttons
+ *    over the graph, so a keyboard and a screen reader reach them too. Only
+ *    where `keyPoints` is on: the same policy that lists zeros, minimum and
+ *    maximum;
+ *  - a Window: x and y from and to, typed;
+ *  - `layout="floating"`: a 604×604 panel that moves (drag its title, or the
+ *    Move button's arrow keys), with the lines beside the graph; full screen
+ *    on a phone. For the STAAR-mode screen, whose Calculator is such a panel.
  */
 
 const TOOL = EXAM_TOOL_IDS.GRAPHING_CALCULATOR;
@@ -190,6 +212,7 @@ const Swatch = ({ style, dark }) => (
 
 const describeEntry = (entry, style) => {
   if (!entry || entry.kind === ENTRY_KINDS.EMPTY) return '';
+  if (entry.kind === ENTRY_KINDS.EQUATION) return `Both sides graphed as the ${style.name}. They cross at the solution.`;
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}: the ${style.name}.`;
@@ -228,6 +251,9 @@ export default function GraphingCalculatorPanel({
   // mounted per question).
   keepLinesKey = null,
   onTabOut = null,
+  // 'docked' (beside the question, as before) or 'floating': a movable
+  // 604×604 panel, full screen on a phone (the STAAR-mode screen's).
+  layout = 'docked',
 }) {
   const baseId = `mm-graphing-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const narrow = useNarrowScreen();
@@ -251,6 +277,18 @@ export default function GraphingCalculatorPanel({
   const [traceX, setTraceX] = useState('');
   const [dark, setDark] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  // The selected line (its id) shows its gray points; one of them, tapped,
+  // shows its coordinates (its key).
+  const [selectedLine, setSelectedLine] = useState(null);
+  const [selectedPoint, setSelectedPoint] = useState(null);
+  const [boardSize, setBoardSize] = useState({ width: 0, height: 0 });
+  const [windowDraft, setWindowDraft] = useState(null);
+  const [windowError, setWindowError] = useState('');
+  const floating = layout === 'floating';
+  const [position, setPosition] = useState(null);
+  const [viewportSize, setViewportSize] = useState(() => (typeof window === 'undefined' ? { width: 620, height: 620 } : { width: window.innerWidth, height: window.innerHeight }));
+  const dragRef = useRef(null);
+  const cornerRef = useRef(CALCULATOR_CORNERS[0]);
 
   const launcherRef = useRef(null);
   const addButtonRef = useRef(null);
@@ -303,6 +341,11 @@ export default function GraphingCalculatorPanel({
     () => parseGraphEntries(lines.map((line) => line.text), { angleMode }),
     [lines, angleMode],
   );
+  // The board's tap handler reads the lines as they are now.
+  const parsedRef = useRef(parsed);
+  parsedRef.current = parsed;
+  const linesRef = useRef(lines);
+  linesRef.current = lines;
   const graphable = useMemo(
     () => lines.map((line, index) => ({ line, index, entry: parsed[index] })).filter(({ entry }) => entry?.kind === ENTRY_KINDS.FUNCTION),
     [lines, parsed],
@@ -396,8 +439,8 @@ export default function GraphingCalculatorPanel({
       // view unmoved (not a pan or a pinch), puts its x into the trace box.
       let press = null;
       board.on('down', (event) => {
-        const [x] = board.getUsrCoordsOfMouse(event);
-        press = { x, clientX: event?.clientX, clientY: event?.clientY, view: board.getBoundingBox().join() };
+        const [x, y] = board.getUsrCoordsOfMouse(event);
+        press = { x, y, clientX: event?.clientX, clientY: event?.clientY, view: board.getBoundingBox().join() };
       });
       board.on('up', (event) => {
         const start = press;
@@ -405,8 +448,16 @@ export default function GraphingCalculatorPanel({
         if (!start || !Number.isFinite(start.x) || !Number.isFinite(start.clientX)) return;
         const moved = Math.hypot((event?.clientX ?? start.clientX) - start.clientX, (event?.clientY ?? start.clientY) - start.clientY);
         if (moved > 6 || board.getBoundingBox().join() !== start.view) return;
-        const [left, , right] = board.getBoundingBox();
+        const [left, top, right, bottom] = board.getBoundingBox();
         setTraceX(tapTraceText(start.x, (right - left) / Math.max(1, box.clientWidth)));
+        // A tap on a line selects it, and shows its gray points; a tap on
+        // empty graph lets go of it.
+        const hit = nearestLine(parsedRef.current, { x: start.x, y: start.y }, {
+          unitsPerPixelX: (right - left) / Math.max(1, box.clientWidth),
+          unitsPerPixelY: (top - bottom) / Math.max(1, box.clientHeight),
+        });
+        setSelectedLine(hit === null ? null : linesRef.current[hit]?.id ?? null);
+        setSelectedPoint(null);
       });
       boardRef.current = board;
       setGraphState('ready');
@@ -443,16 +494,70 @@ export default function GraphingCalculatorPanel({
         };
         const graph = board.create('functiongraph', [y], look);
         markPlanePart(graph, 'line');
+        graph.mmLineIndex = index;
         drawnRef.current.push(graph);
+      } else if (entry.kind === ENTRY_KINDS.EQUATION) {
+        // Both sides of an equation, each a graph of its own, in its colour.
+        entry.sides.forEach((side) => {
+          const y = (x) => {
+            const value = side.evaluate(x);
+            return value === null ? NaN : value;
+          };
+          const graph = board.create('functiongraph', [y], look);
+          markPlanePart(graph, 'line');
+          graph.mmLineIndex = index;
+          drawnRef.current.push(graph);
+        });
       } else if (entry.kind === ENTRY_KINDS.VERTICAL) {
         // c + a·x + b·y = 0 is the line x = entry.x.
         const graph = board.create('line', [-entry.x, 1, 0], { ...look, straightFirst: true, straightLast: true });
         markPlanePart(graph, 'line');
+        graph.mmLineIndex = index;
         drawnRef.current.push(graph);
       }
     });
     board.unsuspendUpdate();
   }, [parsed, graphState, dark]);
+
+  // The selected line is drawn bolder, as Desmos does.
+  const selectedIndex = lines.findIndex((line) => line.id === selectedLine);
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board || graphState !== 'ready') return;
+    board.suspendUpdate();
+    drawnRef.current.forEach((graph) => {
+      try { graph.setAttribute({ strokeWidth: graph.mmLineIndex === selectedIndex ? 4 : 2.5 }); } catch { /* removed */ }
+    });
+    board.unsuspendUpdate();
+  }, [selectedIndex, parsed, graphState, dark]);
+
+  // The board's size, for placing the gray points over it.
+  useEffect(() => {
+    const box = boardBoxRef.current;
+    if (!open || !box) return undefined;
+    const measure = () => setBoardSize((current) => (
+      current.width === box.clientWidth && current.height === box.clientHeight ? current : { width: box.clientWidth, height: box.clientHeight }
+    ));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [open, graphState]);
+
+  // The Window boxes show the view as it is, whenever it moves.
+  useEffect(() => {
+    const [left, top, right, bottom] = view;
+    setWindowDraft({ xMin: labelNumber(left), xMax: labelNumber(right), yMin: labelNumber(bottom), yMax: labelNumber(top) });
+  }, [view]);
+
+  // A floating panel keeps inside the window as the window changes.
+  useEffect(() => {
+    if (!floating || typeof window === 'undefined') return undefined;
+    const resize = () => setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [floating]);
 
   // The traced x, marked on each line it reaches, in that line's colour.
   useEffect(() => {
@@ -535,6 +640,69 @@ export default function GraphingCalculatorPanel({
     });
   };
 
+  // Graph each side as its own line: 2x + 3 = 7 becomes y = 2x + 3 and y = 7,
+  // the two lines a student intersects on STAAR.
+  const splitEquation = (id) => {
+    const index = lines.findIndex((line) => line.id === id);
+    const entry = parsed[index];
+    if (entry?.kind !== ENTRY_KINDS.EQUATION || lines.length >= GRAPHING_LIMITS.maxEntries) return;
+    const first = { id: lines[index].id, text: `y = ${entry.sides[0].text}` };
+    const second = newLine(`y = ${entry.sides[1].text}`);
+    setLines((current) => [...current.slice(0, index), first, second, ...current.slice(index + 1)]);
+    setSelectedLine(first.id);
+    setSelectedPoint(null);
+    setAnnouncement(`Line ${index + 1} is now y = ${entry.sides[0].text}, and line ${index + 2} is y = ${entry.sides[1].text}.`);
+    focusLine(first.id);
+  };
+
+  const applyWindow = (event) => {
+    event?.preventDefault?.();
+    const read = (key) => readNumberEntry(windowDraft?.[key] ?? '', { angleMode });
+    const result = viewportFromWindow({ xMin: read('xMin'), xMax: read('xMax'), yMin: read('yMin'), yMax: read('yMax') });
+    if (result.error) {
+      setWindowError(result.error);
+      return;
+    }
+    setWindowError('');
+    applyView(result.box);
+  };
+
+  // The floating panel: where it is, and how it moves.
+  const panelWidth = Math.min(604, viewportSize.width - 16);
+  const panelHeight = Math.min(604, viewportSize.height - 16);
+  const panelDimensions = () => ({ panelWidth, panelHeight, viewportWidth: viewportSize.width, viewportHeight: viewportSize.height });
+  const placed = position
+    ? clampCalculatorPosition({ ...position, ...panelDimensions() })
+    : calculatorCornerPosition('top-right', { ...panelDimensions(), margin: 16 });
+  const startDrag = (event) => {
+    if (!floating || narrow || event.button > 0 || event.target.closest?.('button')) return;
+    dragRef.current = { pointerId: event.pointerId, offsetX: event.clientX - placed.x, offsetY: event.clientY - placed.y };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  };
+  const moveDrag = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    setPosition(clampCalculatorPosition({ x: event.clientX - drag.offsetX, y: event.clientY - drag.offsetY, ...panelDimensions() }));
+  };
+  const endDrag = (event) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  };
+  const moveByKey = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const next = nudgeCalculatorPosition(placed, event, panelDimensions());
+    if (!next) return;
+    event.preventDefault();
+    setPosition(next);
+  };
+  const moveToNextCorner = () => {
+    cornerRef.current = nextCalculatorCorner(cornerRef.current);
+    setPosition(calculatorCornerPosition(cornerRef.current, panelDimensions()));
+    setAnnouncement(`Calculator moved to the ${cornerRef.current.replace('-', ' ')} corner.`);
+  };
+
   const close = () => {
     const returnTo = showLauncher ? launcherRef.current : returnFocusRef.current;
     setOpen(false);
@@ -613,12 +781,48 @@ export default function GraphingCalculatorPanel({
     return drawn.length ? `Graph showing ${drawn.join('; ')}. ${extent}.` : `Empty graph, ${extent}.`;
   })();
 
+  // The gray points of the selected line, on screen (keyPoints only).
+  const points = keyPoints && selectedIndex >= 0 ? pointsOfInterest(parsed, selectedIndex, view) : [];
+  const pointKey = (point) => `${point.x},${point.y}`;
+  const shownPoint = points.find((point) => pointKey(point) === selectedPoint) || null;
+  const toScreen = ({ x, y }) => {
+    const [left, top, right, bottom] = view;
+    return { left: ((x - left) / (right - left)) * boardSize.width, top: ((top - y) / (top - bottom)) * boardSize.height };
+  };
+  const pointColor = dark ? '#b4b8bf' : '#6b6f76';
+  // An equation's sides are traced and tabled once they are lines of their own.
+  const noLineText = parsed.some((entry) => entry.kind === ENTRY_KINDS.EQUATION)
+    ? 'Press "Make each side its own line" to trace an equation or see its table.'
+    : 'Graph a line first.';
+  const selectedDraws = selectedIndex >= 0 && graphsOf(parsed[selectedIndex]).length > 0;
+  const anyDrawn = parsed.some((entry) => graphsOf(entry).length > 0);
+
   // Below whatever toolbar the exam sets --mm-exam-toolbar-offset to (0 by
   // default): docked left on a wide screen, as the test-day calculator is; on
   // a phone a sheet that rises no higher than the toolbar's bottom edge.
-  const placement = narrow
+  const dockedPlacement = narrow
     ? { left: 0, right: 0, bottom: 0, maxHeight: 'min(92dvh, calc(100dvh - var(--mm-exam-toolbar-offset, 0px)))', borderRadius: '16px 16px 0 0', borderTop: '1px solid var(--mm-border)' }
     : { top: 'var(--mm-exam-toolbar-offset, 0px)', left: 0, bottom: 0, width: `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderRight: '1px solid var(--mm-border)' };
+  // Floating: a 604×604 panel where it was put; on a phone, the whole screen.
+  // Its lines scroll beside (on a phone, below) a graph that stays in view.
+  const floatingPlacement = narrow
+    ? { inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+    : { left: placed.x, top: placed.y, width: panelWidth, height: panelHeight, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 12, border: '1px solid var(--mm-border)' };
+  const placement = floating ? floatingPlacement : dockedPlacement;
+  const boardHeight = floating
+    ? (narrow ? Math.round(Math.min(360, Math.max(220, viewportSize.height * 0.42))) : Math.max(220, panelHeight - 300))
+    : (narrow ? 250 : 300);
+  const bodyLayout = floating && !narrow
+    ? { gridTemplateColumns: '248px minmax(0, 1fr)', gridTemplateAreas: '"lines graph" "tools graph"', alignItems: 'start', flex: '1 1 auto', overflowY: 'auto', overscrollBehavior: 'contain' }
+    : floating
+      // scrollPaddingTop: what scrolls into view lands below the graph that stays on top.
+      ? { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateAreas: '"graph" "lines" "tools"', flex: '1 1 auto', overflowY: 'auto', overscrollBehavior: 'contain', paddingTop: 0, scrollPaddingTop: boardHeight + 200 }
+      : { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateAreas: '"lines" "graph" "tools"' };
+  // A floating panel's graph stays in view while its lines scroll.
+  const graphCell = floating
+    ? { gridArea: 'graph', position: 'sticky', top: 0, zIndex: 1, alignSelf: 'start', background: 'var(--mm-surface-raised, var(--mm-surface))', paddingTop: narrow ? 10 : 0, gridRow: narrow ? undefined : 'span 2' }
+    : { gridArea: 'graph' };
+  const keyColumns = narrow || floating ? 4 : ENTRY_KEYS.length;
 
   return (
     <>
@@ -649,7 +853,7 @@ export default function GraphingCalculatorPanel({
           role="dialog"
           aria-labelledby={`${baseId}-title`}
           tabIndex={-1}
-          data-graphing-calculator={narrow ? 'sheet' : 'drawer'}
+          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : 'floating') : (narrow ? 'sheet' : 'drawer')}
           // A stop in the host's Tab round (the secure exam's), between the
           // two stops around it.
           data-exam-tool-panel={onTabOut ? TOOL : undefined}
@@ -669,7 +873,7 @@ export default function GraphingCalculatorPanel({
             zIndex: EXAM_TOOL_LAYERS[TOOL],
             '--mm-exam-toolbar-offset': toolbarOffset,
             boxSizing: 'border-box',
-            overflowY: 'auto',
+            overflowY: floating ? undefined : 'auto',
             overscrollBehavior: 'contain',
             background: 'var(--mm-surface-raised, var(--mm-surface))',
             color: 'var(--mm-text)',
@@ -679,18 +883,40 @@ export default function GraphingCalculatorPanel({
             ...placement,
           }}
         >
-          <header style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 14px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)' }}>
-            <h2 id={`${baseId}-title`} style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Graphing calculator</h2>
+          <header
+            onPointerDown={startDrag}
+            onPointerMove={moveDrag}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            data-graphing-drag-handle={floating && !narrow ? '' : undefined}
+            style={{ position: 'sticky', top: 0, zIndex: 2, flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: floating ? '6px 10px' : '10px 14px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)', ...(floating && !narrow ? { cursor: 'grab', touchAction: 'none', userSelect: 'none' } : null) }}
+          >
+            {floating && !narrow && (
+              <button
+                type="button"
+                data-graphing-move=""
+                aria-label="Move calculator"
+                aria-describedby={`${baseId}-move-help`}
+                title="Move calculator: drag here, use the arrow keys, or press Enter for the next corner"
+                onClick={moveToNextCorner}
+                onKeyDown={moveByKey}
+                style={{ ...BUTTON, padding: 0, color: 'var(--mm-text-muted)' }}
+              >
+                <span aria-hidden="true">✥</span>
+              </button>
+            )}
+            {floating && !narrow && <span id={`${baseId}-move-help`} hidden>Arrow keys move the calculator. Enter moves it to the next corner.</span>}
+            <h2 id={`${baseId}-title`} style={{ margin: 0, marginRight: 'auto', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Graphing calculator</h2>
             <button type="button" onClick={close} aria-label="Close graphing calculator" style={BUTTON}>
               <span aria-hidden="true">✕</span><span style={{ marginLeft: 6 }}>Close</span>
             </button>
           </header>
 
-          <div style={{ padding: '12px 14px 22px', display: 'grid', gap: 14 }}>
-            <div>
+          <div data-graphing-body="" style={{ padding: '12px 14px 22px', display: 'grid', gap: 14, ...bodyLayout }}>
+            <div style={{ gridArea: 'lines', minWidth: 0 }}>
               <div id={`${baseId}-lines-label`} style={SECTION_LABEL}>Lines</div>
               <p style={{ margin: '2px 0 8px', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>
-                Type y = … to graph, x = … for a vertical line, or a calculation to get its value.
+                Type y = … to graph, x = … for a vertical line, an equation like 2x + 3 = 7 to graph both sides, or a calculation to get its value.
               </p>
               <ol aria-labelledby={`${baseId}-lines-label`} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
                 {lines.map((line, index) => {
@@ -719,7 +945,13 @@ export default function GraphingCalculatorPanel({
                         aria-invalid={entry?.kind === ENTRY_KINDS.ERROR ? 'true' : undefined}
                         placeholder={index === 0 ? 'y = x^2' : ''}
                         value={line.text}
-                        onFocus={() => { activeLineRef.current = line.id; }}
+                        onFocus={() => {
+                          activeLineRef.current = line.id;
+                          if (selectedLine !== line.id) {
+                            setSelectedLine(line.id);
+                            setSelectedPoint(null);
+                          }
+                        }}
                         onChange={(event) => updateLine(line.id, event.target.value)}
                         onKeyDown={(event) => {
                           if (event.key !== 'Enter') return;
@@ -740,13 +972,24 @@ export default function GraphingCalculatorPanel({
                           style={{ gridColumn: '2 / 4', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.4, fontWeight: entry.kind === ENTRY_KINDS.VALUE ? 900 : 600, color: entry.kind === ENTRY_KINDS.ERROR ? 'var(--mm-warning-text)' : entry.kind === ENTRY_KINDS.VALUE ? 'var(--mm-text-strong)' : 'var(--mm-text-muted)' }}
                         >
                           {status}
+                          {entry.kind === ENTRY_KINDS.EQUATION && (
+                            <button
+                              type="button"
+                              data-graphing-split=""
+                              onClick={() => splitEquation(line.id)}
+                              disabled={lines.length >= GRAPHING_LIMITS.maxEntries}
+                              style={{ ...BUTTON, display: 'flex', marginTop: 6, fontSize: 'calc(13.5 * var(--mm-px))', opacity: lines.length >= GRAPHING_LIMITS.maxEntries ? 0.55 : 1 }}
+                            >
+                              Make each side its own line
+                            </button>
+                          )}
                         </div>
                       )}
                     </li>
                   );
                 })}
               </ol>
-              <div role="group" aria-label="Math keys" style={{ display: 'grid', gridTemplateColumns: `repeat(${narrow ? 4 : ENTRY_KEYS.length}, minmax(0, 1fr))`, gap: 6, marginTop: 10 }}>
+              <div role="group" aria-label="Math keys" style={{ display: 'grid', gridTemplateColumns: `repeat(${keyColumns}, minmax(0, 1fr))`, gap: 6, marginTop: 10 }}>
                 {ENTRY_KEYS.map((key) => (
                   <button
                     key={key.label}
@@ -781,7 +1024,7 @@ export default function GraphingCalculatorPanel({
               </div>
             </div>
 
-            <div>
+            <div style={graphCell}>
               <div style={SECTION_LABEL}>Graph</div>
               <div style={{ position: 'relative', marginTop: 6 }}>
                 <div
@@ -790,7 +1033,7 @@ export default function GraphingCalculatorPanel({
                   role="img"
                   aria-label={graphDescription}
                   data-graphing-board={graphState}
-                  style={{ width: '100%', height: narrow ? 250 : 300, position: 'relative', overflow: 'hidden', touchAction: 'none', borderRadius: 10, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', boxSizing: 'border-box' }}
+                  style={{ width: '100%', height: boardHeight, position: 'relative', overflow: 'hidden', touchAction: 'none', borderRadius: 10, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', boxSizing: 'border-box' }}
                   data-mm-plane=""
                 />
                 {graphState !== 'ready' && (
@@ -803,13 +1046,77 @@ export default function GraphingCalculatorPanel({
                     ) : 'Loading the graph…'}
                   </div>
                 )}
+                {graphState === 'ready' && points.length > 0 && boardSize.width > 0 && (
+                  <div role="group" aria-label={`Points on line ${selectedIndex + 1}`} data-graphing-points="" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', borderRadius: 10 }}>
+                    {points.map((point) => {
+                      const at = toScreen(point);
+                      const chosen = shownPoint === point;
+                      return (
+                        <button
+                          key={pointKey(point)}
+                          type="button"
+                          data-graphing-point={point.kinds.join(' ')}
+                          aria-label={describePoint(point)}
+                          aria-pressed={chosen}
+                          onClick={() => {
+                            setSelectedPoint(chosen ? null : pointKey(point));
+                            if (!chosen) setAnnouncement(describePoint(point));
+                          }}
+                          style={{ position: 'absolute', left: at.left - 16, top: at.top - 16, width: 32, height: 32, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', cursor: 'pointer', pointerEvents: 'auto', display: 'grid', placeItems: 'center' }}
+                        >
+                          <span aria-hidden="true" style={{ width: chosen ? 14 : 11, height: chosen ? 14 : 11, borderRadius: '50%', background: pointColor, boxShadow: '0 0 0 2px var(--mm-surface)' }} />
+                        </button>
+                      );
+                    })}
+                    {shownPoint && (() => {
+                      const at = toScreen(shownPoint);
+                      const right = at.left > boardSize.width * 0.6;
+                      const below = at.top < 64; // the label is about 50px tall
+                      return (
+                        <div
+                          data-graphing-point-label=""
+                          aria-hidden="true"
+                          style={{
+                            position: 'absolute',
+                            ...(right ? { right: boardSize.width - at.left + 12 } : { left: at.left + 12 }),
+                            ...(below ? { top: at.top + 12 } : { bottom: boardSize.height - at.top + 8 }),
+                            padding: '3px 7px',
+                            borderRadius: 6,
+                            background: 'var(--mm-surface)',
+                            border: `1px solid ${pointColor}`,
+                            color: 'var(--mm-text-strong)',
+                            fontSize: 'calc(14 * var(--mm-px))',
+                            fontWeight: 800,
+                            whiteSpace: 'nowrap',
+                            fontVariantNumeric: 'tabular-nums',
+                            pointerEvents: 'none',
+                          }}
+                        >
+                          {pointLabel(shownPoint)}
+                          <span style={{ display: 'block', fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
+                            {shownPoint.kinds.map((kind) => POINT_KIND_NAMES[kind]).join(', ')}
+                          </span>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
               </div>
+              {keyPoints && graphState === 'ready' && anyDrawn && (
+                <p data-graphing-point-hint="" style={{ margin: '6px 0 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4 }}>
+                  {!selectedDraws
+                    ? 'Tap a line to see its points.'
+                    : points.length
+                      ? `Tap a gray point on line ${selectedIndex + 1} to see its coordinates.`
+                      : `Line ${selectedIndex + 1} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`}
+                </p>
+              )}
               {/* Seven across on a Chromebook; on a phone the zoom row and
                   the arrow row, so "Reset" keeps room for its word. */}
-              <div role="group" aria-label="Move and zoom the graph" style={{ display: 'grid', gridTemplateColumns: `repeat(${narrow ? 4 : 7}, minmax(0, 1fr))`, gap: 6, marginTop: 8 }}>
+              <div role="group" aria-label="Move and zoom the graph" style={{ display: 'grid', gridTemplateColumns: `repeat(${narrow || floating ? 4 : 7}, minmax(0, 1fr))`, gap: 6, marginTop: 8 }}>
                 <button type="button" aria-label="Zoom in" onClick={() => applyView(zoomViewport(view, 0.5))} style={BUTTON}>+</button>
                 <button type="button" aria-label="Zoom out" onClick={() => applyView(zoomViewport(view, 2))} style={BUTTON}>−</button>
-                <button type="button" aria-label="Reset the view" onClick={() => applyView([...DEFAULT_VIEWPORT])} style={{ ...BUTTON, padding: '0 6px', fontSize: 'calc(13.5 * var(--mm-px))', gridColumn: narrow ? 'span 2' : undefined }}>Reset</button>
+                <button type="button" aria-label="Reset the view" onClick={() => applyView([...DEFAULT_VIEWPORT])} style={{ ...BUTTON, padding: '0 6px', fontSize: 'calc(13.5 * var(--mm-px))', gridColumn: narrow || floating ? 'span 2' : undefined }}>Reset</button>
                 <button type="button" aria-label="Move left" onClick={() => applyView(panViewport(view, -0.25, 0))} style={BUTTON}>←</button>
                 <button type="button" aria-label="Move right" onClick={() => applyView(panViewport(view, 0.25, 0))} style={BUTTON}>→</button>
                 <button type="button" aria-label="Move up" onClick={() => applyView(panViewport(view, 0, 0.25))} style={BUTTON}>↑</button>
@@ -817,6 +1124,7 @@ export default function GraphingCalculatorPanel({
               </div>
             </div>
 
+            <div style={{ gridArea: 'tools', display: 'grid', gap: 14, minWidth: 0 }}>
             <div>
               <div style={SECTION_LABEL}>Trace</div>
               <label htmlFor={`${baseId}-trace`} style={{ display: 'block', marginTop: 4, fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)' }}>Find y when x =</label>
@@ -832,7 +1140,7 @@ export default function GraphingCalculatorPanel({
               {traceValue !== null && (
                 <ul aria-live="polite" style={{ margin: '8px 0 0', paddingLeft: 0, listStyle: 'none', display: 'grid', gap: 4, fontSize: 'calc(14.5 * var(--mm-px))' }}>
                   {!Number.isFinite(traceValue) && <li style={{ color: 'var(--mm-warning-text)' }}>Type a number for x.</li>}
-                  {Number.isFinite(traceValue) && !graphable.length && <li style={{ color: 'var(--mm-text-muted)' }}>Graph a line first.</li>}
+                  {Number.isFinite(traceValue) && !graphable.length && <li style={{ color: 'var(--mm-text-muted)' }}>{noLineText}</li>}
                   {Number.isFinite(traceValue) && graphable.map(({ line, index, entry }) => (
                     <li key={line.id} data-graphing-trace={index + 1} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <Swatch style={LINE_STYLES[index % LINE_STYLES.length]} dark={dark} />
@@ -880,7 +1188,7 @@ export default function GraphingCalculatorPanel({
                       </dl>
                     )}
                   </div>
-                ) : <p style={{ margin: '4px 0 0', fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Graph a line first.</p>}
+                ) : <p style={{ margin: '4px 0 0', fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{noLineText}</p>}
               </div>
             )}
 
@@ -956,8 +1264,36 @@ export default function GraphingCalculatorPanel({
                     </table>
                   ) : <p role="status" style={{ margin: 0, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>Type a number to start at and a step that is not 0.</p>}
                 </div>
-              ) : <p style={{ margin: '8px 0 0', fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Graph a line first.</p>}
+              ) : <p style={{ margin: '8px 0 0', fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{noLineText}</p>}
             </details>
+
+            <details data-graphing-window="">
+              <summary style={{ ...SECTION_LABEL, cursor: 'pointer', padding: '8px 0' }}>Window</summary>
+              <form onSubmit={applyWindow} style={{ marginTop: 8, display: 'grid', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+                  {[['xMin', 'Smallest x'], ['xMax', 'Largest x'], ['yMin', 'Smallest y'], ['yMax', 'Largest y']].map(([key, name]) => (
+                    <label key={key} style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>
+                      {name}
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        data-graphing-window-field={key}
+                        value={windowDraft?.[key] ?? ''}
+                        onChange={(event) => setWindowDraft((current) => ({ ...current, [key]: event.target.value.slice(0, 24) }))}
+                        style={{ ...INPUT, marginTop: 4 }}
+                      />
+                    </label>
+                  ))}
+                </div>
+                {windowError && <p role="status" style={{ margin: 0, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{windowError}</p>}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <button type="submit" style={BUTTON}>Set window</button>
+                  <button type="button" onClick={() => { setWindowError(''); applyView([...DEFAULT_VIEWPORT]); }} style={BUTTON}>Default view</button>
+                </div>
+              </form>
+            </details>
+            </div>
           </div>
           <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{announcement}</div>
         </section>

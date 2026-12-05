@@ -51,6 +51,11 @@ name: Student Runtime Browser Gates
 #                       Work View, records calculatorUsed, never submits on
 #                       Enter; an exit ticket keeps the stricter rule; secure
 #                       items and no setting unchanged (pass 3, PR-25/PR-26)
+#   graphingCalculatorDesmos  the Desmos-like calculator, phase 1: two lines or
+#                       an equation, tap the gray intersection / solution and
+#                       read it, a typed window, the table, zoom; the 604×604
+#                       floating panel drags and stays on screen, full screen
+#                       on a phone; no gray points where key points are off
 #   figureDescriptions  number lines, the 3D planes, the static question graph,
 #                       the legacy graph workspace and the story sketch say what
 #                       they show in the accessibility tree, follow the student's
@@ -327,6 +332,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/assignmentGraphingCalculator.mjs
+      - name: The Desmos-like calculator's core STAAR technique (graph, tap the point, read it)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/graphingCalculatorDesmos.mjs
       - name: The inequality workspace takes a student through every step without hunting
         if: ${{ !cancelled() }}
         env:
