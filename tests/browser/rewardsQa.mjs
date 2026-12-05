@@ -680,14 +680,21 @@ void firstMatch;
     // The default is 4 a week (owner, 2026-12-04).
     assert.equal(await panel.getByLabel('Uses a week').inputValue(), '4');
     assert.equal(await panel.getByRole('button', { name: 'Save' }).isDisabled(), true, 'nothing to save yet');
+    // The class at its defaults: 1 open at a time, 4 a week.
+    await desk.screenshot({ path: path.join(tShots, 'class-settings-1440-light.png'), fullPage: true });
     await panel.getByLabel('Uses a week').selectOption('1');
     await panel.getByText('Not saved yet.').waitFor();
-    await desk.screenshot({ path: path.join(tShots, 'class-settings-1440-light.png'), fullPage: true });
     await panel.getByRole('button', { name: 'Save' }).dblclick();
     await panel.getByText('Saved. It applies to the next Late Pass a student uses.').waitFor();
     const stored = (await db.collection('latePassClassPolicies').doc(CLASS_ID).get()).data();
     assert.deepEqual([stored.enabled, stored.openAtOnce, stored.perWeek, stored.pricePoints, stored.updatedByEmail], [true, 1, 1, null, TEACHER]);
     assert.ok(stored.revision >= 1);
+    // Back to the owner's 4 a week, saved through the server again.
+    await panel.getByLabel('Uses a week').selectOption('4');
+    await panel.getByText('Not saved yet.').waitFor();
+    await panel.getByRole('button', { name: 'Save' }).click();
+    await panel.getByText('Saved. It applies to the next Late Pass a student uses.').waitFor();
+    assert.equal((await db.collection('latePassClassPolicies').doc(CLASS_ID).get()).data().perWeek, 4);
     await theme(desk, 'dark');
     await desk.screenshot({ path: path.join(tShots, 'class-settings-1440-dark.png'), fullPage: true });
     await theme(desk, 'light');
@@ -783,7 +790,7 @@ void firstMatch;
     await phoneSettings.locator('[data-qa="late-pass-class-line"]').waitFor();
     assert.equal((await phoneSettings.locator('[data-qa="late-pass-class-line"]').innerText()).trim(), '⏰ Late Passes this marking period: none used yet.');
     await phoneSettings.getByLabel('Uses a week').waitFor();
-    assert.equal(await phoneSettings.getByLabel('Uses a week').inputValue(), '1', 'the saved setting comes back');
+    assert.equal(await phoneSettings.getByLabel('Uses a week').inputValue(), '4', 'the saved setting comes back');
     await noSideScroll(phoneSettings, 'late pass settings, phone');
     assert.deepEqual(await smallTargets(phoneSettings), []);
     await phoneSettings.screenshot({ path: path.join(tShots, 'class-settings-390-light.png'), fullPage: true });
