@@ -204,6 +204,28 @@ test('tiles: correctTiles lists several right tiles for one box', () => {
   assert.equal(grade(question, { placements: [['low', '0'], ['op1', 'lt'], ['op2', 'le'], ['high', '400']] }).isCorrect, true);
 });
 
+test('single-use tiles: Pre-Flight refuses a key no placement can reach, and the key work uses each tile once', () => {
+  const question = {
+    type: 'responseFormats', mode: 'tileBoxes', prompt: 'p',
+    tiles: [{ id: 'a', label: 'a' }, { id: 'b', label: 'b' }, { id: 'c', label: 'c' }],
+    lines: ['[[x]] [[y]] [[z]]'],
+    boxes: ['x', 'y', 'z'].map((id) => ({ id, correctTiles: ['a', 'b'] })),
+  };
+  assert.ok(validateResponseFormatsQuestion(question).some((error) => /no placement fills every box/.test(error)), 'three boxes sharing two tiles');
+  // Reachable only by choosing well: x takes a or b, y only a, z c. Greedy box order would take a for x.
+  const reachable = { ...question, boxes: [{ id: 'x', correctTiles: ['a', 'b'] }, { id: 'y', correctTile: 'a' }, { id: 'z', correctTile: 'c' }] };
+  assert.deepEqual(validateResponseFormatsQuestion(reachable), []);
+  const key = responseFormatsKeyWork(readResponseFormatsQuestion(reachable));
+  assert.deepEqual(key.placements, [['x', 'b'], ['y', 'a'], ['z', 'c']]);
+  assert.equal(grade(reachable, key).isCorrect, true);
+});
+
+test('an option or column id longer than a draft keeps is refused', () => {
+  const long = 'x'.repeat(41);
+  assert.ok(validateResponseFormatsQuestion({ ...INLINE, dropdowns: [{ ...INLINE.dropdowns[0], options: [{ id: long, label: '-24' }, { id: 'b', label: '-12' }], correctOption: long }, INLINE.dropdowns[1]] }).some((error) => /option id/.test(error)));
+  assert.ok(validateResponseFormatsQuestion({ ...TABLE, columns: [{ id: long, label: 'In' }, { id: 'out', label: 'Out' }], rows: TABLE.rows.map((row) => ({ ...row, correctColumn: 'out' })) }).some((error) => /column id/.test(error)));
+});
+
 test('tiles: a single-use tile placed in two boxes (only a tampered response can) counts in the first only', () => {
   const question = { ...FRACTION, acceptedPlacements: [] };
   const result = grade(question, { placements: [['num', 'n5'], ['den', 'n5']] });

@@ -130,6 +130,33 @@ const readPartialCredit = (question) => {
 
 const duplicates = (ids) => ids.filter((id, index) => ids.indexOf(id) !== index);
 
+/*
+ * A placement of single-use tiles that answers every box, each box getting a
+ * tile from its own correct list and no tile used twice (bipartite matching,
+ * Kuhn's augmenting paths; at most 16 boxes × 24 tiles). { boxId: tileId }, or
+ * null when none exists: then the key cannot be reached with single-use tiles.
+ */
+const distinctKeyPlacement = (boxes) => {
+  const owner = new Map(); // tileId -> box index
+  const tryBox = (index, seen) => {
+    for (const tileId of boxes[index].correct) {
+      if (seen.has(tileId)) continue;
+      seen.add(tileId);
+      if (!owner.has(tileId) || tryBox(owner.get(tileId), seen)) {
+        owner.set(tileId, index);
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let index = 0; index < boxes.length; index += 1) {
+    if (!tryBox(index, new Set())) return null;
+  }
+  const placement = {};
+  owner.forEach((index, tileId) => { placement[boxes[index].id] = tileId; });
+  return placement;
+};
+
 /* ---------------------------------------------------------------- reading */
 
 const readMultiselect = (question, errors) => {
@@ -181,6 +208,8 @@ const readInlineChoice = (question, errors) => {
     if (dropdown.options.length > LIMITS.dropdownOptions) errors.push(`drop-down "${dropdown.id}" allows at most ${LIMITS.dropdownOptions} options.`);
     if (dropdown.options.some((option) => !option.label.trim())) errors.push(`every option of drop-down "${dropdown.id}" needs a label.`);
     if (duplicates(dropdown.options.map((option) => option.id)).length) errors.push(`drop-down "${dropdown.id}" has repeated option ids.`);
+    // An option id is what the student's draft keeps (40 characters at most): a longer one would not survive a reload.
+    if (dropdown.options.some((option) => !validId(option.id))) errors.push(`an option id of drop-down "${dropdown.id}" may hold only letters, digits, - _ and . (up to 40).`);
     if (!dropdown.correct) errors.push(`drop-down "${dropdown.id}" needs a \`correctOption\` that names one of its options (its id or its exact label).`);
   });
   return { lines, dropdowns: dropdowns.map((dropdown) => ({ id: dropdown.id, label: dropdown.label, options: dropdown.options, correct: dropdown.correct })) };
@@ -232,14 +261,22 @@ const readTileBoxes = (question, errors) => {
     else acceptedPlacements.push(resolved);
   });
   if (!reuse) {
-    // With single-use tiles the key itself must be reachable: no tile is the
-    // only answer of two boxes.
-    const only = boxes.filter((box) => box.correct.length === 1).map((box) => box.correct[0]);
-    if (duplicates(only).length) errors.push(`tile "${duplicates(only)[0]}" is the answer to two boxes, but tiles are single-use: set "reuseTiles": true.`);
+    // With single-use tiles a fully correct answer must exist: some placement
+    // gives every box one of its correct tiles with no tile used twice (or an
+    // accepted placement does). Three boxes that each accept only "a" or "b"
+    // have none, whatever the number of tiles.
     if (tiles.length < boxes.length) errors.push('single-use tiles need at least as many tiles as boxes.');
     acceptedPlacements.forEach((placement, index) => {
       if (duplicates(Object.values(placement)).length) errors.push(`acceptedPlacements[${index}] uses a tile twice, but tiles are single-use.`);
     });
+    const allNamed = boxes.every((box) => box.correct.length);
+    if (allNamed && !distinctKeyPlacement(boxes)) {
+      const only = boxes.filter((box) => box.correct.length === 1).map((box) => box.correct[0]);
+      const shared = duplicates(only)[0];
+      errors.push(shared
+        ? `tile "${shared}" is the answer to two boxes, but tiles are single-use: set "reuseTiles": true.`
+        : 'with single-use tiles no placement fills every box correctly (some boxes share too few correct tiles): add correct tiles or set "reuseTiles": true.');
+    }
   }
   return {
     tiles,
@@ -258,6 +295,8 @@ const readMatchTable = (question, errors) => {
     return { id, label: text(source.label ?? source.text ?? ''), correct: resolveOptionRef(columns, source.correctColumn) };
   });
   const columnIds = columns.map((column) => column.id);
+  // A column id is what the student's draft keeps (40 characters at most).
+  if (columnIds.some((id) => !validId(id))) errors.push('a matchTable column id may hold only letters, digits, - _ and . (up to 40).');
   const rowIds = rows.map((row) => row.id);
   if (columns.length < 2) errors.push('matchTable needs at least 2 `columns`.');
   if (columns.length > LIMITS.columns) errors.push(`matchTable allows at most ${LIMITS.columns} columns.`);
@@ -407,16 +446,11 @@ export const responseFormatsKeyWork = (model) => {
   if (model.mode === 'multiselect') return { selected: [...model.correct] };
   if (model.mode === 'inlineChoice') return { choices: model.dropdowns.map((dropdown) => [dropdown.id, dropdown.correct]) };
   if (model.mode === 'tileBoxes') {
-    // Single-use tiles: choose, box by box, a correct tile not yet used.
-    const used = new Set();
-    const placements = {};
-    for (const box of model.boxes) {
-      const tileId = model.reuse ? box.correct[0] : box.correct.find((id) => !used.has(id));
-      if (!tileId) return model.acceptedPlacements[0] ? { placements: Object.entries(model.acceptedPlacements[0]) } : null;
-      used.add(tileId);
-      placements[box.id] = tileId;
-    }
-    return { placements: Object.entries(placements) };
+    // Reusable: each box's first tile. Single-use: a placement with no tile twice.
+    const placement = model.reuse
+      ? Object.fromEntries(model.boxes.map((box) => [box.id, box.correct[0]]))
+      : distinctKeyPlacement(model.boxes) || model.acceptedPlacements[0] || null;
+    return placement ? { placements: model.boxes.map((box) => [box.id, placement[box.id]]) } : null;
   }
   return { rows: model.rows.map((row) => [row.id, row.correct]) };
 };
