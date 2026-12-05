@@ -20,6 +20,10 @@ export const AssignmentQuestionEditor = lazy(() => import('../AssignmentQuestion
 // module itself, unmemoised.
 export const QuestionEngine = memo(lazy(() => import('../QuestionEngine.jsx')));
 export const AssignmentIntake = lazy(() => import('../AssignmentIntake.jsx'));
+// The STAAR test screen around a section shown in STAAR mode
+// (platform/staar/staarPresentation.js): its own chunk, fetched only when a
+// student opens such a section, never on a first load.
+export const StaarSection = lazy(() => import('../components/staar/StaarSection.jsx'));
 export const TeacherQuestionReviewPanel = lazy(() => import('../components/teacher/TeacherQuestionReviewPanel.jsx'));
 // The teacher's whole screen (student push G2): App's teacher branch, moved
 // verbatim, with the modules only it reaches.

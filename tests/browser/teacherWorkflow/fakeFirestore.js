@@ -247,7 +247,9 @@ const requestedLesson = new URLSearchParams(window.location.search).get('questio
 const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLesson)
   ? await import('./lessonFixtures.js')
   : requestedLesson === 'runtime' ? await import('./studentRuntimeLesson.js')
-    : requestedLesson === 'room' ? await import('./textRoomLesson.js') : null;
+    : requestedLesson === 'room' ? await import('./textRoomLesson.js')
+      // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
+      : requestedLesson === 'staar' ? await import('./staarLesson.js') : null;
 const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
 // `&inspector=1`: today's lesson answered and graded, for the Response
 // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
