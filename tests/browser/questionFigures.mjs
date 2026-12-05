@@ -14,6 +14,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
 const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/questionFigures');
@@ -68,7 +69,7 @@ for (const device of DEVICES) {
       }
       // From the top, the whole page: a scrolled phone shot puts the figure under the sticky task bar.
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.screenshot({ path: path.join(ARTIFACTS, `${q}-${device.name}-${theme}.png`), fullPage: Boolean(device.isMobile) });
+      await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `${q}-${device.name}-${theme}.png`), fullPage: Boolean(device.isMobile) });
     }
     if (device.name === 'chromebook-1440' && theme === 'light') {
       // Work View: the question's opener; the figure is inside it, as a static graph is.
@@ -89,7 +90,7 @@ for (const device of DEVICES) {
       await page.goto(`${ORIGIN}/tests/browser/questionFigures.html?print=1`);
       await page.locator('[data-print-preview] svg[data-question-figure]').nth(2).waitFor({ timeout: 10000 });
       check(await page.locator('[data-print-preview] svg[data-question-figure]').count() === 3, 'the worksheet prints all three figures');
-      await page.locator('[data-print-preview]').screenshot({ path: path.join(ARTIFACTS, 'worksheet-print.png') });
+      await screenshotKeepingTouch(page.locator('[data-print-preview]'), { path: path.join(ARTIFACTS, 'worksheet-print.png') });
     }
     check(errors.length === 0, `${device.name} ${theme}: no page errors`, errors.join(' | '));
     await context.close();
