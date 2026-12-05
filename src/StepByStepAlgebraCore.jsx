@@ -35,7 +35,7 @@ import {
 } from './algebraAstEngine';
 import SimplifyPanel from './platform/algebra/simplify/SimplifyPanel.jsx';
 import { highlightedTermIndices, partsForTerm } from './platform/algebra/simplify/simplifyEngine.js';
-import { boardTerms, committedCancellationModel, equationIsSolved, simplifyPartsFor, strategicHintReadings } from './platform/algebra/committedEquationFacts.js';
+import { boardTerms, committedCancellationModel, equationIsSolved, simplifyPartsFor, strategicHintReadings, strategicMoveIsReadable } from './platform/algebra/committedEquationFacts.js';
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
 import { typedSideReadable, unreadableSidesMessage } from './platform/algebra/typedSide.js';
@@ -2314,7 +2314,7 @@ export default function StepByStepAlgebra({
   // the equation on screen, so it changes as the student works. Without a
   // platform ladder (the tools lab, a server-graded host) the solver keeps its
   // own disclosure.
-  const strategicHint = hintsAllowed && question.showHint !== false && suggestedMove && !solved
+  const strategicHint = hintsAllowed && question.showHint !== false && suggestedMove && !solved && strategicMoveIsReadable(suggestedMove)
     ? `Look for a move that cancels a term: ${describeOperation(suggestedMove.operation, suggestedMove.operand)}.`
     : '';
   useEffect(() => {
