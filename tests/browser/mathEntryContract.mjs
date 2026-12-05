@@ -101,6 +101,14 @@ const ANSWER_CASES = [
   ['3x^2+5x', '3x^2+5x'],
   // A key the rule does not follow ends it: the next digit goes after the power.
   ['x^1{ArrowRight}0', 'x^10'],
+  // Inside a typed root the root still ends at its own `)` (PR #724 review):
+  // sqrt(x^10)/2 is √(x¹⁰)/2, as sqrt(x^2)/2 is √(x²)/2.
+  ['sqrt(x^10)/2', '\\frac{\\sqrt{\\left(x^{10}\\right)}}{2}'],
+  ['sqrt(x^(10))/2', '\\frac{\\sqrt{\\left(x^{10}\\right)}}{2}'],
+  ['y^4sqrt(x^10)/x^4', '\\frac{y^4\\sqrt{\\left(x^{10}\\right)}}{x^4}'],
+  ['cbrt(x^12)/3', '\\frac{\\sqrt[3]{\\left(x^{12}\\right)}}{3}'],
+  ['1/x^10+1', '\\frac{1}{x^{10}+1}'],
+  ['x^10/2', '\\frac{x^{10}}{2}'],
 ];
 
 // An ordered pair types its brackets as characters (no smart fences): the

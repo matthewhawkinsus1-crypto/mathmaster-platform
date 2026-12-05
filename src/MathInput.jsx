@@ -555,7 +555,14 @@ export default function MathInput({
         event.stopPropagation();
         typedFractionRef.current = null;
         mixedNumberRef.current = null;
-        typedRootRef.current = null;
+        // A root typed as `sqrt(` stays watched: its `)` must still close it,
+        // so sqrt(x^10)/2 is √(x¹⁰)/2, not √(x¹⁰/2). A digit put in the power
+        // is a key inside the root's bracket like any other; the exponent's
+        // own bracket and spaces are not drawn, so the root's count of
+        // brackets is left as it was.
+        if (exponentStep.rejoin || exponentStep.insertInPower) {
+          typedRootRef.current = typedRootKeyStep(typedRootRef.current, event, { value: mathField.value, depth: caretDepth() }).state;
+        }
         if (exponentStep.rejoin) rejoinDigitExponent(mathField, event.key);
         else if (exponentStep.insertInPower) insertIntoPower(mathField, event.key);
         if (exponentStep.climbTo !== null) climbToDepth(mathField, exponentStep.climbTo);

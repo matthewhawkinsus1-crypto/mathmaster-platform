@@ -179,6 +179,12 @@ test('MathInput and the calculator ask the exponent rule at each key and do what
   for (const action of ['rejoinDigitExponent(mathField', 'insertIntoPower(mathField', 'climbToDepth(mathField, exponentStep.climbTo)', 'event.preventDefault()']) {
     assert.ok(keys.includes(action), `MathInput does ${action}`);
   }
+  // A root typed as `sqrt(` is still watched while its exponent is typed, so
+  // its `)` closes it: sqrt(x^10)/2 is √(x¹⁰)/2 (PR #724 review). The exponent
+  // branch hands the digit to the root rule; it never forgets the root.
+  const exponentBranch = region(keys, 'if (exponentStep.swallow', 'emit(mathField.value)', 'exponent branch');
+  assert.ok(exponentBranch.includes('typedRootKeyStep(typedRootRef.current, event'), 'the root rule sees the exponent digit');
+  assert.doesNotMatch(exponentBranch, /typedRootRef\.current\s*=\s*null/, 'the root watch is not reset');
   const calculator = executableSource(readFileSync(new URL('../../src/components/CalculatorPanel.jsx', import.meta.url), 'utf8'));
   const calculatorKeys = region(calculator, 'const leaveTypedFraction = (event) => {', 'const replacePlaceholder', 'calculator keydown');
   assert.ok(calculatorKeys.indexOf('typedExponentKeyStep(') >= 0 && calculatorKeys.indexOf('typedExponentKeyStep(') < calculatorKeys.indexOf('typedFractionKeyStep('));
