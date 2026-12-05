@@ -78,12 +78,21 @@ test('across every lesson file, in every version a student is dealt, no box\'s r
   });
   // The sweep reads the lessons, and the boxes that take more than their key.
   assert.ok(files >= 45 && fields >= 4000 && alternatives >= 40, `${files} files, ${fields} fields, ${alternatives} with other accepted answers`);
-  assert.deepEqual(changed, []);
+  // The one box whose row differs from the old reading: the DOL #5 review's q02 is
+  // keyed f(x) = mx + b and also takes y = mx + b (review of #706, 2026-12-05). Its
+  // row is the key's, with no y: the letter only the accepted form uses is left out.
+  assert.deepEqual([...new Set(changed)], [
+    'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json dol5-review-q02.function: [(,),=,f,x,y] → [(,),=,f,x]',
+    'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json dol5-review-q02.function: [(,),=,f,x,y] → [(,),=,f,x]',
+  ]);
   // Read from the key alone, these boxes would have changed: the reason spelling keys stay.
   // The DOL #5 review's y-intercept box is keyed as a number (4) and also takes the
   // point (0, 4), like the "5 / x = 5" case below: its row is the number's.
+  // Its q02 box (above) is the same case read from the key alone.
   assert.deepEqual([...keyAloneChanges], [
+    'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json dol5-review-q02.function',
     'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json dol5-review-q06.yIntercept',
+    'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json dol5-review-q02.function',
     'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json dol5-review-q06.yIntercept',
     'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-wu-4.compare',
   ]);
