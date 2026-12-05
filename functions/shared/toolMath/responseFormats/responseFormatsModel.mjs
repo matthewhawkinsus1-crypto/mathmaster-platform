@@ -63,25 +63,65 @@ export const resolvePresentation = (...candidates) => (
 
 /*
  * An option list: strings or { id, label }. A string's id is its position
- * ("1", "2", …) so a key may name either the id or the label.
+ * ("1", "2", …): that id is what the student's work carries, and it is never
+ * how a KEY names the option (see resolveOptionRef).
  */
-const readOptions = (raw, prefix = '') => asArray(raw).map((entry, index) => {
-  if (isObject(entry)) {
-    const label = text(entry.label ?? entry.text ?? entry.value ?? '');
-    const id = clean(entry.id) || `${prefix}${index + 1}`;
-    return { id, label };
-  }
-  return { id: `${prefix}${index + 1}`, label: text(entry) };
-});
+// The options whose id the author did not write (a position), by list.
+const AUTO_IDS = new WeakMap();
+const readOptions = (raw, prefix = '') => {
+  const auto = new Set();
+  const options = asArray(raw).map((entry, index) => {
+    if (isObject(entry)) {
+      const label = text(entry.label ?? entry.text ?? entry.value ?? '');
+      const id = clean(entry.id) || `${prefix}${index + 1}`;
+      if (!clean(entry.id)) auto.add(id);
+      return { id, label };
+    }
+    auto.add(`${prefix}${index + 1}`);
+    return { id: `${prefix}${index + 1}`, label: text(entry) };
+  });
+  AUTO_IDS.set(options, auto);
+  return options;
+};
+const limitOptions = (options, count) => {
+  const kept = options.slice(0, count);
+  AUTO_IDS.set(kept, AUTO_IDS.get(options) || new Set());
+  return kept;
+};
 
-/** The id of the option a key names: an id first, then an exact label. */
+/*
+ * The id of the option a key names: an id the AUTHOR wrote, then the option's
+ * exact label, then its label with the $…$ taken off ("3" for "$3$"). Never a
+ * position: options "3", "5", "7", "10" have ids "1"–"4", and a key "3" read
+ * as an id named "7" — the student who chose 3 was marked wrong. A label two
+ * options share names neither.
+ */
 const resolveOptionRef = (options, ref) => {
   const wanted = clean(ref);
   if (!wanted) return '';
-  const byId = options.find((option) => option.id === wanted);
+  const auto = AUTO_IDS.get(options) || new Set();
+  const byId = options.find((option) => option.id === wanted && !auto.has(option.id));
   if (byId) return byId.id;
   const byLabel = options.filter((option) => option.label.trim() === wanted);
-  return byLabel.length === 1 ? byLabel[0].id : '';
+  if (byLabel.length) return byLabel.length === 1 ? byLabel[0].id : '';
+  const byPlain = options.filter((option) => plainMathText(option.label) === wanted);
+  return byPlain.length === 1 ? byPlain[0].id : '';
+};
+
+/*
+ * A key that is one option's id and ANOTHER option's label could mean either:
+ * Pre-Flight refuses it instead of guessing (options a→"b", b→"c", key "b").
+ */
+const ambiguousRefErrors = (options, refs, where, errors) => {
+  const auto = AUTO_IDS.get(options) || new Set();
+  refs.forEach((ref) => {
+    const wanted = clean(ref);
+    if (!wanted) return;
+    const byId = options.find((option) => option.id === wanted && !auto.has(option.id));
+    if (byId && options.some((option) => option !== byId && option.label.trim() === wanted)) {
+      errors.push(`${where}: "${wanted}" names option id "${wanted}" and the label of a different option. Give the options ids that are not also labels.`);
+    }
+  });
 };
 
 /*
@@ -159,11 +199,18 @@ const distinctKeyPlacement = (boxes) => {
 
 /* ---------------------------------------------------------------- reading */
 
-const readMultiselect = (question, errors) => {
+const readMultiselect = (question, errors, keyless = false) => {
   // `options` only: `choices` is a field a student support may rewrite
   // (tests/platform/gradersIgnoreStudentSupports.test.mjs).
-  const options = readOptions(question.options).slice(0, LIMITS.options + 1);
+  const options = limitOptions(readOptions(question.options), LIMITS.options + 1);
   const rawCorrect = asArray(question.correctChoices);
+  // The student's copy: the split moved the key off, so it is not read.
+  if (keyless) {
+    const authoredCount = Number(question.selectCount);
+    if (!(Number.isInteger(authoredCount) && authoredCount >= 2)) errors.push('multiselect needs `selectCount` (2 or more) to say how many to select.');
+    if (options.length < 3) errors.push('multiselect needs at least 3 `options`.');
+    return { options, correct: [], selectCount: Number.isInteger(authoredCount) ? authoredCount : 0 };
+  }
   const correct = [...new Set(rawCorrect.map((ref) => resolveOptionRef(options, ref)).filter(Boolean))];
   const authoredCount = Number(question.selectCount);
   const selectCount = Number.isInteger(authoredCount) && authoredCount > 0 ? authoredCount : correct.length;
@@ -176,6 +223,7 @@ const readMultiselect = (question, errors) => {
   if (rawCorrect.length !== correct.length || rawCorrect.some((ref) => !resolveOptionRef(options, ref))) {
     errors.push('every entry of `correctChoices` must name one option (its id or its exact label), once.');
   }
+  ambiguousRefErrors(options, rawCorrect, '`correctChoices`', errors);
   if (correct.length < 2) errors.push('multiselect needs at least 2 `correctChoices` (one correct answer is multiple choice, which this tool does not author).');
   if (question.selectCount !== undefined && authoredCount !== correct.length) {
     errors.push(`\`selectCount\` (${question.selectCount}) must equal the number of \`correctChoices\` (${correct.length}).`);
@@ -184,12 +232,12 @@ const readMultiselect = (question, errors) => {
   return { options, correct, selectCount };
 };
 
-const readInlineChoice = (question, errors) => {
+const readInlineChoice = (question, errors, keyless = false) => {
   const lines = readLines(question, ['sentences', 'sentence', 'lines', 'template']).map(parseBlankText);
   const dropdowns = asArray(question.dropdowns).slice(0, LIMITS.dropdowns + 1).map((entry, index) => {
     const source = isObject(entry) ? entry : {};
     const id = clean(source.id) || String(index + 1);
-    const options = readOptions(source.options).slice(0, LIMITS.dropdownOptions + 1);
+    const options = limitOptions(readOptions(source.options), LIMITS.dropdownOptions + 1);
     return { id, label: text(source.label), options, correct: resolveOptionRef(options, source.correctOption), rawCorrect: source.correctOption };
   });
   if (!lines.length) errors.push('inlineChoice needs a `sentence` (or `sentences`) with a [[id]] for each drop-down.');
@@ -210,13 +258,14 @@ const readInlineChoice = (question, errors) => {
     if (duplicates(dropdown.options.map((option) => option.id)).length) errors.push(`drop-down "${dropdown.id}" has repeated option ids.`);
     // An option id is what the student's draft keeps (40 characters at most): a longer one would not survive a reload.
     if (dropdown.options.some((option) => !validId(option.id))) errors.push(`an option id of drop-down "${dropdown.id}" may hold only letters, digits, - _ and . (up to 40).`);
-    if (!dropdown.correct) errors.push(`drop-down "${dropdown.id}" needs a \`correctOption\` that names one of its options (its id or its exact label).`);
+    if (!keyless) ambiguousRefErrors(dropdown.options, [dropdown.rawCorrect], `drop-down "${dropdown.id}" correctOption`, errors);
+    if (!keyless && !dropdown.correct) errors.push(`drop-down "${dropdown.id}" needs a \`correctOption\` that names one of its options (its id or its exact label).`);
   });
   return { lines, dropdowns: dropdowns.map((dropdown) => ({ id: dropdown.id, label: dropdown.label, options: dropdown.options, correct: dropdown.correct })) };
 };
 
-const readTileBoxes = (question, errors) => {
-  const tiles = readOptions(question.tiles, 't').slice(0, LIMITS.tiles + 1);
+const readTileBoxes = (question, errors, keyless = false) => {
+  const tiles = limitOptions(readOptions(question.tiles, 't'), LIMITS.tiles + 1);
   const reuse = question.reuseTiles === true;
   const lines = readLines(question, ['lines', 'template', 'sentences', 'sentence']).map(parseBlankText);
   const placed = blankIdsOf(lines);
@@ -225,7 +274,7 @@ const readTileBoxes = (question, errors) => {
     const id = clean(source.id) || String(index + 1);
     const refs = source.correctTiles !== undefined ? asArray(source.correctTiles) : [source.correctTile];
     const correct = [...new Set(refs.map((ref) => resolveOptionRef(tiles, ref)).filter(Boolean))];
-    return { id, label: text(source.label), correct, badRef: refs.length === 0 || refs.some((ref) => !resolveOptionRef(tiles, ref)) };
+    return { id, label: text(source.label), correct, refs, badRef: refs.length === 0 || refs.some((ref) => !resolveOptionRef(tiles, ref)) };
   });
   const tileIds = tiles.map((tile) => tile.id);
   const boxIds = boxes.map((box) => box.id);
@@ -243,7 +292,8 @@ const readTileBoxes = (question, errors) => {
   boxIds.filter((id) => !placed.includes(id)).forEach((id) => errors.push(`box "${id}" is not placed in the text: write [[${id}]] where it goes.`));
   boxes.forEach((box) => {
     if (!validId(box.id)) errors.push(`box id "${box.id}" may hold only letters, digits, - _ and . (up to 40).`);
-    if (box.badRef || !box.correct.length) errors.push(`box "${box.id}" needs a \`correctTile\` (or \`correctTiles\`) naming its tiles (an id or an exact label).`);
+    if (!keyless) ambiguousRefErrors(tiles, box.refs, `box "${box.id}"`, errors);
+    if (!keyless && (box.badRef || !box.correct.length)) errors.push(`box "${box.id}" needs a \`correctTile\` (or \`correctTiles\`) naming its tiles (an id or an exact label).`);
   });
   const accepted = asArray(question.acceptedPlacements).map((entry) => (isObject(entry) ? entry : null));
   const acceptedPlacements = [];
@@ -251,6 +301,7 @@ const readTileBoxes = (question, errors) => {
     if (!entry) { errors.push(`acceptedPlacements[${index}] must be an object of box id → tile.`); return; }
     const resolved = {};
     let ok = true;
+    ambiguousRefErrors(tiles, boxIds.map((boxId) => entry[boxId]), `acceptedPlacements[${index}]`, errors);
     boxIds.forEach((boxId) => {
       const tileId = resolveOptionRef(tiles, entry[boxId]);
       if (!tileId) ok = false;
@@ -269,7 +320,7 @@ const readTileBoxes = (question, errors) => {
     acceptedPlacements.forEach((placement, index) => {
       if (duplicates(Object.values(placement)).length) errors.push(`acceptedPlacements[${index}] uses a tile twice, but tiles are single-use.`);
     });
-    const allNamed = boxes.every((box) => box.correct.length);
+    const allNamed = !keyless && boxes.every((box) => box.correct.length);
     if (allNamed && !distinctKeyPlacement(boxes)) {
       const only = boxes.filter((box) => box.correct.length === 1).map((box) => box.correct[0]);
       const shared = duplicates(only)[0];
@@ -287,12 +338,12 @@ const readTileBoxes = (question, errors) => {
   };
 };
 
-const readMatchTable = (question, errors) => {
-  const columns = readOptions(question.columns, 'c').slice(0, LIMITS.columns + 1);
+const readMatchTable = (question, errors, keyless = false) => {
+  const columns = limitOptions(readOptions(question.columns, 'c'), LIMITS.columns + 1);
   const rows = asArray(question.rows).slice(0, LIMITS.rows + 1).map((entry, index) => {
     const source = isObject(entry) ? entry : { label: text(entry) };
     const id = clean(source.id) || `r${index + 1}`;
-    return { id, label: text(source.label ?? source.text ?? ''), correct: resolveOptionRef(columns, source.correctColumn) };
+    return { id, label: text(source.label ?? source.text ?? ''), correct: resolveOptionRef(columns, source.correctColumn), rawCorrect: source.correctColumn };
   });
   const columnIds = columns.map((column) => column.id);
   // A column id is what the student's draft keeps (40 characters at most).
@@ -308,28 +359,49 @@ const readMatchTable = (question, errors) => {
   rows.forEach((row) => {
     if (!validId(row.id)) errors.push(`row id "${row.id}" may hold only letters, digits, - _ and . (up to 40).`);
     if (!row.label.trim()) errors.push(`row "${row.id}" needs a label.`);
-    if (!row.correct) errors.push(`row "${row.id}" needs a \`correctColumn\` naming one column (its id or its exact heading).`);
+    if (!keyless) ambiguousRefErrors(columns, [row.rawCorrect], `row "${row.id}" correctColumn`, errors);
+    if (!keyless && !row.correct) errors.push(`row "${row.id}" needs a \`correctColumn\` naming one column (its id or its exact heading).`);
   });
-  return { rowHeader: text(question.rowHeader), columns, rows };
+  return { rowHeader: text(question.rowHeader), columns, rows: rows.map((row) => ({ id: row.id, label: row.label, correct: row.correct })) };
 };
 
 const READERS = { multiselect: readMultiselect, inlineChoice: readInlineChoice, tileBoxes: readTileBoxes, matchTable: readMatchTable };
 
+/*
+ * Whether a question carries its key at all. The answer-key split
+ * (functions/shared/assignmentKeySplit.mjs) moves every correct* / accepted*
+ * field off the student's copy, and a copy with none of them is still a
+ * question to DRAW (never to grade or to approve).
+ */
+const carriesKey = (source, mode) => {
+  if (mode === 'multiselect') return source.correctChoices !== undefined;
+  if (mode === 'inlineChoice') return asArray(source.dropdowns).some((entry) => isObject(entry) && entry.correctOption !== undefined);
+  if (mode === 'tileBoxes') return source.acceptedPlacements !== undefined || asArray(source.boxes).some((entry) => isObject(entry) && (entry.correctTile !== undefined || entry.correctTiles !== undefined));
+  return asArray(source.rows).some((entry) => isObject(entry) && entry.correctColumn !== undefined);
+};
+
 /**
  * The question as every reader sees it: { mode, errors, partialCredit,
- * presentation, ...mode fields }. A question with errors is not gradable.
+ * presentation, shuffleOptions, keyless, ...mode fields }. A question with
+ * errors is not gradable. `allowKeyless` is for the student's screen only: a
+ * copy whose key was split off is read without it (keyless: true). Pre-Flight
+ * and the grader never pass it, so a question with no key is refused there.
  */
-export const readResponseFormatsQuestion = (question = {}) => {
+export const readResponseFormatsQuestion = (question = {}, { allowKeyless = false } = {}) => {
   const source = isObject(question) ? question : {};
   const mode = resolveResponseFormatMode(source);
+  const keyless = allowKeyless && !carriesKey(source, mode);
   const errors = [];
+  if (source.shuffleOptions !== undefined && typeof source.shuffleOptions !== 'boolean') {
+    errors.push('`shuffleOptions` is true or false.');
+  }
   const rawPartial = source.partialCredit;
   if (rawPartial !== undefined && rawPartial !== false && !['none', 'perPart', 'allOrNothing', 'perpart', 'per-part'].includes(rawPartial) && rawPartial !== true) {
     errors.push('`partialCredit` is "none" (all or nothing, the default) or "perPart".');
   }
   let fields;
   try {
-    fields = READERS[mode](source, errors);
+    fields = READERS[mode](source, errors, keyless);
   } catch {
     errors.push('this question could not be read.');
     fields = {};
@@ -339,6 +411,10 @@ export const readResponseFormatsQuestion = (question = {}) => {
     errors,
     partialCredit: readPartialCredit(source),
     presentation: resolvePresentation(source.presentation),
+    // Multiselect cards are shuffled unless the author says not to; drop-down
+    // options and tiles keep the authored order unless the author asks.
+    shuffleOptions: typeof source.shuffleOptions === 'boolean' ? source.shuffleOptions : mode === 'multiselect',
+    keyless,
     ...fields,
   };
 };
@@ -364,14 +440,20 @@ export const validateResponseFormatsQuestion = (question = {}) => readResponseFo
  */
 const idOf = (value) => (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)) ? String(value) : '');
 // The first value given for each id, from pairs (or, leniently, a map).
+// An id given twice (only a tampered response can: the tool keeps one pair per
+// id) is not an answer for that part.
 const pairLookup = (value) => {
   const found = new Map();
   if (Array.isArray(value)) {
+    const repeated = new Set();
     value.slice(0, 64).forEach((entry) => {
       if (!Array.isArray(entry)) return;
       const key = idOf(entry[0]);
-      if (key && !found.has(key)) found.set(key, idOf(entry[1]));
+      if (!key) return;
+      if (found.has(key)) repeated.add(key);
+      else found.set(key, idOf(entry[1]));
     });
+    repeated.forEach((key) => found.set(key, ''));
   } else if (isObject(value)) {
     Object.keys(value).slice(0, 64).forEach((key) => { if (!RESERVED_IDS.has(key)) found.set(key, idOf(value[key])); });
   }
@@ -399,7 +481,9 @@ export const readResponseFormatsWork = (model, work) => {
   if (model.mode === 'multiselect') {
     const known = new Set(model.options.map((option) => option.id));
     const raw = asArray(source.selected).slice(0, 64).map(idOf);
-    return { selected: [...new Set(raw.filter((id) => known.has(id)))], extra: raw.filter((id) => !known.has(id)).length };
+    const selected = [...new Set(raw.filter((id) => known.has(id)))];
+    // Unknown ids and repeats (["a", "a", "b"]) are extra: the answer is not complete.
+    return { selected, extra: raw.length - selected.length };
   }
   if (model.mode === 'inlineChoice') {
     const map = pairLookup(source.choices);
@@ -596,4 +680,40 @@ export const responseFormatsKeyItems = (model) => {
   if (model.mode === 'inlineChoice') return model.dropdowns.map((dropdown, index) => ({ label: dropdown.label || `Drop-down ${index + 1}`, value: labelOf(dropdown.options, key.choices[dropdown.id]) }));
   if (model.mode === 'tileBoxes') return model.boxes.map((box, index) => ({ label: box.label || `Box ${index + 1}`, value: labelOf(model.tiles, key.placements[box.id]) }));
   return model.rows.map((row) => ({ label: row.label, value: labelOf(model.columns, key.rows[row.id]) }));
+};
+
+/* --------------------------------------------------------- display order */
+
+const hashSeed = (value) => {
+  let hash = 2166136261;
+  for (const char of String(value)) { hash ^= char.codePointAt(0); hash = Math.imul(hash, 16777619) >>> 0; }
+  return hash || 0x9e3779b9;
+};
+const shuffledIds = (ids, seed) => {
+  const order = [...ids];
+  if (order.length < 2) return order;
+  let state = hashSeed(`${seed}|${ids.join('|')}`);
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const swap = state % (index + 1);
+    [order[index], order[swap]] = [order[swap], order[index]];
+  }
+  // The authored first option is never drawn first only because it was written first.
+  if (order[0] === ids[0]) order.push(order.shift());
+  return order;
+};
+
+/**
+ * The order the screen draws ids in: { options } | { dropdowns: { id: [optionId] } }
+ * | { tiles } | { columns }. Only the DRAWING order: ids, work and grading are
+ * the same in any order. Stable for one seed, so nothing moves between tries.
+ */
+export const responseFormatsDisplayOrder = (model, seed = '') => {
+  const ids = (list) => asArray(list).map((entry) => entry.id);
+  const order = (list, salt) => (model.shuffleOptions ? shuffledIds(ids(list), `${seed}:${salt}`) : ids(list));
+  if (model.mode === 'multiselect') return { options: order(model.options, 'options') };
+  if (model.mode === 'inlineChoice') return { dropdowns: Object.fromEntries(asArray(model.dropdowns).map((dropdown) => [dropdown.id, order(dropdown.options, dropdown.id)])) };
+  if (model.mode === 'tileBoxes') return { tiles: order(model.tiles, 'tiles') };
+  // A table's columns are headings ("In the solution set / Not in the solution set"): never shuffled.
+  return { columns: ids(model.columns) };
 };

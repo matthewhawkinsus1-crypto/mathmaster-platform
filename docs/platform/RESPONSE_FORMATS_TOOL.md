@@ -36,8 +36,29 @@ table.
 Blanks in text are `[[id]]` (not `{{id}}`, which a Question Family fills). A
 stacked fraction of two boxes is `[[frac:numeratorId/denominatorId]]`.
 Mathematics goes in `$…$` in any option, sentence, tile, row or column: it is
-drawn with MathText. Options, tiles and columns are strings or `{ id, label }`;
-a key may name an id or the exact label.
+drawn with MathText. Options, tiles and columns are strings or `{ id, label }`.
+A key names an option by the id the author wrote, or by its exact label (or
+that label without its `$…$`: `"3"` names `"$3$"`). A key is never read as a
+position: with options `["3", "5", "7", "10"]`, `"correctOption": "3"` is the
+option 3, not the third option. A key that is one option's id and another
+option's label is refused as ambiguous.
+
+`selectCount` is always written by the compiler (from `correctChoices` when
+the author leaves it out), so the student's copy still says "Select **TWO**"
+after the answer-key split moves `correctChoices` off it.
+
+**Order on screen.** `"shuffleOptions": true | false`. Multiselect cards are
+shuffled by default (a stable order per question, the same on every try, the
+authored first card never first), as MathMaster's other choice lists are.
+Drop-down options and tiles keep the authored order unless the author sets
+`"shuffleOptions": true`; table columns are headings and never move. Only the
+drawing order changes: ids, work and grading do not.
+
+**Answers in either order.** `correctTiles` means "any of these tiles is right
+in this box", box by box. For two answers that may go in either order
+(`x = [[a]] or x = [[b]]`), give one order in the boxes and the other in
+`acceptedPlacements`. Do not give both boxes `correctTiles: ["3", "-2"]` with
+`reuseTiles: true`: a student who puts 3 in both boxes would be marked right.
 
 ```json
 { "studentActions": ["selectMultiple"], "prompt": "Which equations represent the line?",

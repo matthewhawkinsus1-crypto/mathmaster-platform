@@ -1,10 +1,715 @@
 {
   "origin": "http://127.0.0.1:5199",
   "journeys": [
-    "looks"
+    "lesson",
+    "solves",
+    "misses",
+    "incomplete",
+    "keyboard",
+    "phone",
+    "looks",
+    "dol",
+    "resume",
+    "order",
+    "keyless"
   ],
   "findings": [],
   "report": [
+    {
+      "journey": "lesson",
+      "ok": true,
+      "message": "Pre-Flight accepts the sample with no warning (clean)"
+    },
+    {
+      "journey": "lesson",
+      "ok": true,
+      "message": "ten items in order (10)"
+    },
+    {
+      "journey": "lesson",
+      "ok": true,
+      "message": "each item opens its format (multiselect, multiselect, inlineChoice, inlineChoice, inlineChoice, tileBoxes, tileBoxes, tileBoxes, matchTable, matchTable)"
+    },
+    {
+      "journey": "lesson",
+      "ok": true,
+      "message": "no page error ()"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q01: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q01: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q01: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q01: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q01: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q01: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q02: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q02: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q02: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q02: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q02: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q02: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q03: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q03: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q03: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q03: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q03: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q03: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q04: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q04: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q04: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q04: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q04: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q04: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q05: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q05: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q05: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q05: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q05: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q05: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q06: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q06: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q06: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q06: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q06: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q06: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q07: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q07: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q07: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q07: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q07: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q07: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q08: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q08: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q08: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q08: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q08: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q08: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q09: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q09: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q09: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q09: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q09: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q09: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q10: the right answer is Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q10: the student is shown Correct"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q10: the app recorded a tool response"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q10: the server grades it (graded)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q10: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "saf-q10: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "solves",
+      "ok": true,
+      "message": "no page error ()"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 (all or nothing): one right and one wrong earns 0 (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: the student is shown Not yet"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: the wrong pick is marked ✗ and the right one ✓"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: the gradebook records 0% (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01 miss: the server's partial credit (0%) is the recorded one (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q01: changing an answer clears the marks"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 (perPart): one of two right earns 50% (50%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02: the gradebook records 50% (50%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q02 partial: the server's partial credit (50%) is the recorded one (50%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 (perPart): three rows of four earn 75% (75%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10: the gradebook records 75% (75%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q10 partial: the server's partial credit (75%) is the recorded one (75%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: 0 < y ≤ 400 earns 0 (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: exactly one box is marked ✗"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: the gradebook records 0%, not the 3 of 4 parts (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06: no \"partial credit so far\" on an all-or-nothing item"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q06 miss: the server's partial credit (0%) is the recorded one (0%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08: −5 over 2 is Correct"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the app recorded a tool response"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the server grades it (graded)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "saf-q08 key: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "misses",
+      "ok": true,
+      "message": "no page error ()"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "saf-q09: a table with empty rows keeps Submit off"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "saf-q09: and says a table with an empty row is not complete"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "saf-q07: one box of two keeps Submit off"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "saf-q07: the used single-use tile fades"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "saf-q01: three selected of \"Select TWO\" keeps Submit off"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "saf-q01: and says to uncheck one"
+    },
+    {
+      "journey": "incomplete",
+      "ok": true,
+      "message": "no try was spent on an incomplete answer"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "each checkbox has a spoken name (The slope is 3 over 2.)"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "saf-q01 by keyboard: Correct"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "Enter opens the menu"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "the menu lists an empty first row and three options"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "Escape closes it"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "the combobox's name says the choice (How the graphs compare: is parallel to)"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "saf-q03 by keyboard: Correct"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "tile t2 is picked up (aria-pressed)"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "tile t4 is picked up (aria-pressed)"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "the placement is announced"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "saf-q07 by keyboard: Correct"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "Delete empties a filled box"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "arrow keys move the row's choice"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "saf-q09 by keyboard: Correct"
+    },
+    {
+      "journey": "keyboard",
+      "ok": true,
+      "message": "no page error ()"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q01: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q02: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q03: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q04: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q05: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q06: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q07: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q08: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q09: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q10: no sideways scroll at 390 px (0 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q06 solved by tapping on a phone"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q06 phone: the app recorded a tool response"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q06 phone: the server grades it (graded)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q06 phone: the server's verdict (true) is the one shown (true)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "saf-q06 phone: the server's partial credit (100%) is the recorded one (100%)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "the open menu fits the phone (382 px)"
+    },
+    {
+      "journey": "phone",
+      "ok": true,
+      "message": "no page error ()"
+    },
     {
       "journey": "looks",
       "ok": true,
@@ -484,6 +1189,146 @@
       "journey": "looks",
       "ok": true,
       "message": "phone dark staar: no page error ()"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "the wrong exit-ticket answer is recorded as wrong"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "no verdict on the exit ticket"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "no part marks on the exit ticket"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "dol: the app recorded a tool response"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "dol: the server grades it (graded)"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "dol: the server's verdict (false) is the one shown (false)"
+    },
+    {
+      "journey": "dol",
+      "ok": true,
+      "message": "dol: the server's partial credit (0%) is the recorded one (0%)"
+    },
+    {
+      "journey": "resume",
+      "ok": true,
+      "message": "placed tiles survive a reload (2 of 2)"
+    },
+    {
+      "journey": "resume",
+      "ok": true,
+      "message": "a chosen drop-down survives a reload"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "multiselect cards are shuffled, authored first card not first (e,d,b,c,a)"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "a wrong pair is still wrong in the shuffled order"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "the order does not move after a try"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "the order is the same after a reload"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "answered by id in any order"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "a drop-down keeps its authored order (negative 24|negative 12|negative 3|24)"
+    },
+    {
+      "journey": "order",
+      "ok": true,
+      "message": "no page error ()"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q01: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q02: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q03: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q04: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q05: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q06: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q07: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q08: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q09: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "saf-q10: the keyless copy draws"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "the keyless multiselect says Select TWO"
+    },
+    {
+      "journey": "keyless",
+      "ok": true,
+      "message": "no page error ()"
     }
   ]
 }

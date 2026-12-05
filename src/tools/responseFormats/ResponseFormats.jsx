@@ -15,6 +15,7 @@ import {
   countWord,
   readResponseFormatsQuestion,
   resolvePresentation,
+  responseFormatsDisplayOrder,
   responseFormatsProgress,
   responseFormatsWork,
   withChoicePair,
@@ -62,7 +63,9 @@ const SHELL = {
 };
 
 export default function ResponseFormats({ questionData = {}, onAction, presentation = null }) {
-  const model = useMemo(() => readResponseFormatsQuestion(questionData), [questionData]);
+  // allowKeyless: the student's copy may have had its key split off
+  // (assignmentKeySplit.mjs); it still draws, and the server grades it.
+  const model = useMemo(() => readResponseFormatsQuestion(questionData, { allowKeyless: true }), [questionData]);
   const look = resolvePresentation(presentation, questionData?.presentation);
   const shell = SHELL[model.mode] || SHELL.multiselect;
   let body;
@@ -81,6 +84,21 @@ export default function ResponseFormats({ questionData = {}, onAction, presentat
 }
 
 /* ------------------------------------------------------------ shared parts */
+
+/*
+ * The order the screen draws options in: shuffled where the author allows it
+ * (multiselect by default; `shuffleOptions`), stable for the question so
+ * nothing moves between tries. Ids, work and grading do not depend on it.
+ */
+function useDisplayOrder(model, questionData) {
+  const seed = String(questionData?.questionInstanceId || questionData?.questionId || questionData?.id || questionData?.prompt || '');
+  return useMemo(() => responseFormatsDisplayOrder(model, seed), [model, seed]);
+}
+const inOrder = (list, ids) => {
+  const byId = new Map(list.map((entry) => [entry.id, entry]));
+  const ordered = (Array.isArray(ids) ? ids : []).map((id) => byId.get(id)).filter(Boolean);
+  return ordered.length === list.length ? ordered : list;
+};
 
 function useFormatCheck({ questionData, onAction, mode, model, state, fields }) {
   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
@@ -174,6 +192,7 @@ function Multiselect({ questionData, model, onAction }) {
       return list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id];
     });
   };
+  const order = useDisplayOrder(model, questionData);
   const word = countWord(model.selectCount);
   const over = chosen.size > model.selectCount;
   const notice = over
@@ -181,7 +200,7 @@ function Multiselect({ questionData, model, onAction }) {
     : `Select ${word} answers to check.`;
   // After a check, a selected option shows whether it was right (the part
   // credit says how many; this says which).
-  const optionMark = (id) => (marks && chosen.has(id) ? model.correct.includes(id) : null);
+  const optionMark = (id) => (marks && !model.keyless && chosen.has(id) ? model.correct.includes(id) : null);
   return (
     <>
       <TaskCard question={questionData} task={`Select ${word} correct answers.`} steps={['Read every option.', `Select exactly ${word.toLowerCase()}.`, 'Check your answers.']} />
@@ -190,7 +209,7 @@ function Multiselect({ questionData, model, onAction }) {
           {'Select '}<strong>{word}</strong>{' correct answers.'}
         </legend>
         <div className="mm-rf-cards">
-          {model.options.map((option) => {
+          {inOrder(model.options, order.options).map((option) => {
             const on = chosen.has(option.id);
             return (
               <label key={option.id} className={`mm-rf-card${on ? ' is-selected' : ''}`} data-rf-option={option.id}>
@@ -217,11 +236,11 @@ function Multiselect({ questionData, model, onAction }) {
  * row is empty ("No answer"), as on STAAR, and clears the choice. Options are
  * typeset (a native <select> cannot draw a fraction).
  */
-function InlineDropdown({ dropdown, value, onChange, open, onOpen, onClose, mark, position }) {
+function InlineDropdown({ dropdown, optionOrder, value, onChange, open, onOpen, onClose, mark, position }) {
   const baseId = useId();
   const buttonRef = useRef(null);
   const wrapRef = useRef(null);
-  const rows = useMemo(() => [{ id: '', label: '' }, ...dropdown.options], [dropdown.options]);
+  const rows = useMemo(() => [{ id: '', label: '' }, ...inOrder(dropdown.options, optionOrder)], [dropdown.options, optionOrder]);
   const selectedIndex = Math.max(0, rows.findIndex((row) => row.id === value));
   const [active, setActive] = useState(selectedIndex);
   useEffect(() => { if (open) setActive(selectedIndex); }, [open, selectedIndex]);
@@ -343,6 +362,7 @@ function InlineChoice({ questionData, model, onAction }) {
   const { feedback, check, clearFeedback, progress, marks } = useFormatCheck({
     questionData, onAction, mode: 'inlineChoice', model, state, fields: { choices: [choices, setChoices] },
   });
+  const order = useDisplayOrder(model, questionData);
   const byId = Object.fromEntries(model.dropdowns.map((dropdown, index) => [dropdown.id, { dropdown, position: index + 1 }]));
   const set = (id, value) => { clearFeedback(); setChoices((current) => withChoicePair(current, id, value)); };
   const plural = model.lines.length > 1 ? 'statements' : 'statement';
@@ -358,6 +378,7 @@ function InlineChoice({ questionData, model, onAction }) {
           return (
             <InlineDropdown
               dropdown={entry.dropdown}
+              optionOrder={order.dropdowns?.[id]}
               position={entry.position}
               value={idText(chosen.get(id))}
               onChange={(value) => set(id, value)}
@@ -403,6 +424,7 @@ function TileBoxes({ questionData, model, onAction }) {
   const { feedback, check, clearFeedback, progress, marks } = useFormatCheck({
     questionData, onAction, mode: 'tileBoxes', model, state, fields: { placements: [placements, setPlacements] },
   });
+  const order = useDisplayOrder(model, questionData);
   const placed = Object.fromEntries(placedMap);
   const tileById = Object.fromEntries(model.tiles.map((tile) => [tile.id, tile]));
   const boxById = Object.fromEntries(model.boxes.map((box, index) => [box.id, { box, position: index + 1 }]));
@@ -501,7 +523,7 @@ function TileBoxes({ questionData, model, onAction }) {
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => { event.preventDefault(); const payload = readDrag(event); if (payload?.fromBox) clearBox(payload.fromBox); }}
       >
-        {model.tiles.map((tile) => (
+        {inOrder(model.tiles, order.tiles).map((tile) => (
           <Tile
             key={tile.id}
             tile={tile}

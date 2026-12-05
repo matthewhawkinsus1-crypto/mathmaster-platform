@@ -27,6 +27,7 @@ import { GRADING_AUTHORITY } from '../../functions/shared/serverGrading/gradingA
 import {
   RESPONSE_FORMAT_MODES,
   readResponseFormatsQuestion,
+  responseFormatsDisplayOrder,
   responseFormatsKeyWork,
   responseFormatsWork,
   validateResponseFormatsQuestion,
@@ -378,4 +379,95 @@ test('a seeded fuzz of random work and random questions never throws and never m
       assert.equal(device.score, server.score, `case ${index}`);
     }
   }
+});
+
+/* ------------------------------------------------ review fixes (PR #709 review) */
+
+// The id a student's work carries for the option drawn with this label.
+const idForLabel = (list, label) => list.find((entry) => entry.label === label)?.id;
+
+test('a key names the option with that LABEL: numeric options in any order are never read by position', () => {
+  // Plain-string options get positional ids ("1", "2", …). A key "3" used to
+  // resolve to the THIRD option ("7") before the option labelled "3", so a
+  // student who chose 3 was marked wrong and one who chose 7 was marked right.
+  const dropdown = {
+    type: 'responseFormats', mode: 'inlineChoice', prompt: 'Solve x + 2 = 5.', sentence: '$x =$ [[ans]]',
+    dropdowns: [{ id: 'ans', options: ['3', '5', '7', '10'], correctOption: '3' }],
+  };
+  assert.deepEqual(validateResponseFormatsQuestion(dropdown), []);
+  const model = readResponseFormatsQuestion(dropdown);
+  const right = gradeAsSent(dropdown, { choices: [['ans', idForLabel(model.dropdowns[0].options, '3')]] });
+  assert.equal(right.isCorrect, true, 'choosing 3 is right');
+  assert.equal(gradeAsSent(dropdown, { choices: [['ans', idForLabel(model.dropdowns[0].options, '7')]] }).isCorrect, false, 'choosing 7 is wrong');
+
+  const multi = { type: 'responseFormats', mode: 'multiselect', prompt: 'Which are solutions?', options: ['5', '1', '2', '7'], correctChoices: ['1', '2'], selectCount: 2 };
+  const multiModel = readResponseFormatsQuestion(multi);
+  assert.equal(gradeAsSent(multi, { selected: [idForLabel(multiModel.options, '1'), idForLabel(multiModel.options, '2')] }).isCorrect, true, '1 and 2 are right');
+  assert.equal(gradeAsSent(multi, { selected: [idForLabel(multiModel.options, '5'), idForLabel(multiModel.options, '1')] }).isCorrect, false, '5 and 1 are wrong');
+
+  const table = { type: 'responseFormats', mode: 'matchTable', prompt: 'p', columns: ['c2', 'c1'], rows: [{ id: 'p', label: 'P', correctColumn: 'c1' }, { id: 'q', label: 'Q', correctColumn: 'c2' }] };
+  const tableModel = readResponseFormatsQuestion(table);
+  assert.equal(gradeAsSent(table, { rows: [['p', idForLabel(tableModel.columns, 'c1')], ['q', idForLabel(tableModel.columns, 'c2')]] }).isCorrect, true, 'column headings named c1/c2 are read as headings');
+});
+
+test('a key matching one option\'s id and a different option\'s label is refused, not guessed', () => {
+  const question = {
+    type: 'responseFormats', mode: 'multiselect', prompt: 'p',
+    options: [{ id: 'a', label: 'b' }, { id: 'b', label: 'c' }, { id: 'c', label: 'd' }, { id: 'd', label: 'e' }],
+    correctChoices: ['a', 'b'], selectCount: 2,
+  };
+  assert.ok(validateResponseFormatsQuestion(question).some((error) => /names option id "b" and the label of a different option/.test(error)));
+  // A key written without the $…$ of its option is matched to that option.
+  const typeset = { type: 'responseFormats', mode: 'inlineChoice', prompt: 'p', sentence: '[[a]]', dropdowns: [{ id: 'a', options: ['$3$', '$5$', '$7$'], correctOption: '3' }] };
+  assert.deepEqual(validateResponseFormatsQuestion(typeset), []);
+  assert.equal(readResponseFormatsQuestion(typeset).dropdowns[0].correct, '1');
+});
+
+test('tampered duplicates are refused: a repeated selection or a part answered twice is not an answer', () => {
+  assert.equal(gradeAsSent(MULTI, { selected: ['a', 'a', 'b'] }).score, 0, 'a repeated selection is too many');
+  assert.equal(gradeAsSent(MULTI, { selected: ['a', 'a', 'b'] }).isComplete, false);
+  const twice = gradeAsSent(TABLE, { rows: [['r1', 'c1'], ['r1', 'c2'], ['r2', 'c2'], ['r3', 'c2'], ['r4', 'c2']] });
+  assert.equal(twice.isComplete, false, 'a row answered twice is not answered');
+  assert.equal(twice.score, 0);
+  const tilesTwice = gradeAsSent(TILES, { placements: [['low', '0'], ['low', '16'], ['op1', 'le'], ['op2', 'le'], ['high', '400']] });
+  assert.equal(tilesTwice.isComplete, false);
+});
+
+test('the student\'s copy (keys split off) still draws: every mode reads without its key, and keeps its count', () => {
+  for (const [mode, question] of [...Object.entries(SAMPLES), ['fraction', FRACTION]]) {
+    const { selectCount: _drop, ...noCount } = question;
+    const authored = mode === 'multiselect' ? noCount : question;
+    const publicQuestion = JSON.parse(JSON.stringify(authored, (key, value) => (/^(correct[A-Z]|accepted[A-Z])/.test(key) ? undefined : value)));
+    const studentView = readResponseFormatsQuestion(publicQuestion, { allowKeyless: true });
+    if (mode === 'multiselect') {
+      // Without an authored selectCount the count came from the key, and the
+      // key is not on the student's copy: the compiler now writes it.
+      assert.ok(studentView.errors.length > 0, 'an uncompiled multiselect with no selectCount cannot say how many');
+      const counted = readResponseFormatsQuestion({ ...publicQuestion, selectCount: 2 }, { allowKeyless: true });
+      assert.deepEqual(counted.errors, [], mode);
+      assert.equal(counted.selectCount, 2);
+    } else {
+      assert.deepEqual(studentView.errors, [], mode);
+    }
+    // Pre-Flight and the grader still require the key.
+    assert.ok(validateResponseFormatsQuestion(publicQuestion).length > 0, `${mode}: a question with no key is refused`);
+    assert.equal(gradeAsSent(publicQuestion, {}).graded, false, `${mode}: never graded without its key`);
+  }
+});
+
+test('options are drawn in a stable shuffled order where the author allows it; ids and grading never change', () => {
+  const order = (question, seed) => responseFormatsDisplayOrder(readResponseFormatsQuestion(question), seed);
+  // Multiselect shuffles by default: the authored first option is never drawn first.
+  const shuffled = order(MULTI, 'q-1');
+  assert.deepEqual([...shuffled.options].sort(), ['a', 'b', 'c', 'd', 'e']);
+  assert.notEqual(shuffled.options[0], 'a');
+  assert.deepEqual(order(MULTI, 'q-1'), shuffled, 'the same seed gives the same order (no jumping between tries)');
+  assert.deepEqual(order({ ...MULTI, shuffleOptions: false }, 'q-1').options, ['a', 'b', 'c', 'd', 'e'], 'the author can keep the order');
+  // Drop-downs, tiles and table columns keep the authored order unless the author asks.
+  assert.deepEqual(order(INLINE, 'q-1').dropdowns.count, ['1', '2', '3']);
+  assert.notDeepEqual(order({ ...INLINE, shuffleOptions: true }, 'q-1').dropdowns.solution, ['1', '2', '3', '4']);
+  assert.deepEqual(order(TILES, 'q-1').tiles, ['0', '16', '400', 'le', 'lt']);
+  assert.notDeepEqual(order({ ...TILES, shuffleOptions: true }, 'q-1').tiles, ['0', '16', '400', 'le', 'lt']);
+  // A non-boolean shuffleOptions is refused.
+  assert.ok(validateResponseFormatsQuestion({ ...MULTI, shuffleOptions: 'yes' }).some((error) => /shuffleOptions/.test(error)));
 });

@@ -2357,10 +2357,14 @@ const compileOne = (q, index, repairs) => {
         mode,
         presentation: q.presentation,
         partialCredit: q.partialCredit,
+        shuffleOptions: q.shuffleOptions,
         ...(mode === 'multiselect' ? {
           options: q.options,
           correctChoices: q.correctChoices,
-          selectCount: q.selectCount,
+          // How many to select is public ("Select TWO"): written here so the
+          // student's copy keeps it after the answer-key split moves
+          // correctChoices off (responseFormatsModel.mjs, carriesKey).
+          selectCount: q.selectCount ?? (Array.isArray(q.correctChoices) ? q.correctChoices.length : undefined),
         } : {}),
         ...(mode === 'inlineChoice' ? {
           sentences: q.sentences ?? q.sentence,

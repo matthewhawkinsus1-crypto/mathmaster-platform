@@ -26,6 +26,7 @@ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/as
 import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../src/platform/contract/assignmentSchemaV5.js';
 import LESSON_TEXT from '../../docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json?raw';
 import { MathfieldElement } from 'mathlive';
+import { splitQuestion } from '../../functions/shared/assignmentKeySplit.mjs';
 import '../../src/index.css';
 import '../../src/App.css';
 
@@ -38,6 +39,8 @@ const STUDENT = `answer-formats-student-${params.get('run') || 'a'}`;
 if (params.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
 const PRESENTATION = params.get('presentation') === 'staar' ? 'staar' : undefined;
 const ROLE_OVERRIDE = params.get('role') === 'dol' ? 'dol' : null;
+// ?keyless=1: the student's copy with its key split off (assignmentKeySplit.mjs), as Phase 2 of the key project will serve it.
+const KEYLESS = params.get('keyless') === '1';
 const SUPPORT_PROFILES = { translate: { accommodations: ['text-to-speech', 'translation'], translationLanguage: 'es' } };
 const studentProfile = SUPPORT_PROFILES[params.get('support')] || {};
 
@@ -106,7 +109,7 @@ function Harness() {
       <div style={{ fontSize: 11, fontWeight: 900, color: '#174ea6', letterSpacing: '.06em', margin: '0 0 8px' }}>{section.title.toUpperCase()}</div>
       <QuestionEngine
         key={`${ASSIGNMENT}-${question.questionId}-draft0`}
-        question={question}
+        question={KEYLESS ? splitQuestion(question).publicQuestion : question}
         questionRecord={record}
         generationKey={generationKeyFor(question)}
         onGrade={(isCorrect, details, parts, supportUsage, responseKey, meta) => {

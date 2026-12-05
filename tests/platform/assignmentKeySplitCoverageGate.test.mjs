@@ -308,6 +308,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
     'options', 'options[].id', 'options[].label', 'selectCount', 'sentences', 'lines', 'dropdowns', 'dropdowns[].id',
     'dropdowns[].label', 'dropdowns[].options', 'tiles', 'tiles[].id', 'tiles[].label', 'reuseTiles', 'boxes', 'boxes[].id',
     'boxes[].label', 'columns', 'columns[].id', 'columns[].label', 'rowHeader', 'partialCredit',
+    // Whether the screen draws the options in a stable shuffled order: no answer in it.
+    'shuffleOptions',
   ],
   'how an answer is checked: what is asked, required, and how strict (no answer in it)': [
     'ask', 'askDefined', 'askDimensions', 'askEfficiency', 'askInverse', 'buildEquation', 'fillResult', 'judgeInverse',

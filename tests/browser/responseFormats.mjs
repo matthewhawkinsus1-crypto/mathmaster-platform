@@ -41,7 +41,7 @@ const ARTIFACTS = path.resolve(ROOT, process.env.ARTIFACTS_DIR || 'tests/browser
 const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
 
-const JOURNEYS = ['lesson', 'solves', 'misses', 'incomplete', 'keyboard', 'phone', 'looks', 'dol', 'resume'];
+const JOURNEYS = ['lesson', 'solves', 'misses', 'incomplete', 'keyboard', 'phone', 'looks', 'dol', 'resume', 'order', 'keyless'];
 const asked = [...process.argv.slice(2), ...(process.env.ONLY || '').split(',')].map((name) => name.trim()).filter(Boolean);
 const unknown = asked.filter((name) => !JOURNEYS.includes(name));
 if (unknown.length) {
@@ -443,6 +443,55 @@ const journeys = {
     check(filled === 2, `placed tiles survive a reload (${filled} of 2)`);
     await s.go('saf-q03');
     check(/parallel/.test(await s.page.locator('[data-rf-dropdown="relation"] [role="combobox"]').getAttribute('aria-label')), 'a chosen drop-down survives a reload');
+    await s.context.close();
+  },
+
+  // PR #709 review: multiselect cards are drawn in a stable shuffled order
+  // (the authored first card, often a key, is never first) that does not
+  // move between tries or on a reload; a drop-down keeps its authored order.
+  async order() {
+    const s = await session(DESKTOP);
+    const cards = () => s.page.locator('[data-rf-option]').evaluateAll((nodes) => nodes.map((node) => node.dataset.rfOption));
+    await s.go('saf-q01');
+    const first = await cards();
+    check([...first].sort().join() === 'a,b,c,d,e' && first[0] !== 'a', `multiselect cards are shuffled, authored first card not first (${first.join(',')})`);
+    await s.answer('saf-q01');
+    await s.page.locator('[data-rf-option="a"]').click();
+    await s.page.locator('[data-rf-option="c"]').click();
+    const grade = await s.submit();
+    check(grade?.isCorrect === false, 'a wrong pair is still wrong in the shuffled order');
+    check((await cards()).join() === first.join(), 'the order does not move after a try');
+    await s.page.reload({ waitUntil: 'networkidle' });
+    await s.page.waitForFunction(() => Boolean(window.__responseFormats));
+    await s.go('saf-q01');
+    check((await cards()).join() === first.join(), 'the order is the same after a reload');
+    await s.go('saf-q01');
+    await s.answer('saf-q01');
+    check(true, 'answered by id in any order');
+    await s.go('saf-q04');
+    await s.press(s.page.locator('[data-rf-dropdown="solution"] [role="combobox"]'));
+    const menu = await s.page.locator('[data-rf-dropdown="solution"] [role="option"]').allInnerTexts();
+    // Each row's text may carry its spoken words too ("negative 24"): compare the numbers.
+    const numbers = menu.slice(1).map((label) => (label.match(/\d+/) || [''])[0]);
+    check(numbers.join('|') === '24|12|3|24' && !/^24/.test(menu[1].trim()), `a drop-down keeps its authored order (${menu.slice(1).join('|')})`);
+    check(s.errors.length === 0, `no page error (${s.errors.join(' | ')})`);
+    await s.context.close();
+  },
+
+  // PR #709 review: the student's copy with its key split off still draws
+  // every format (it used to say "This question could not be read"), and
+  // the multiselect still says how many to select.
+  async keyless() {
+    const s = await session(DESKTOP, { query: '&keyless=1' });
+    for (const id of IDS) {
+      await s.go(id);
+      const unreadable = await s.page.getByText('This question could not be read').count();
+      check(unreadable === 0, `${id}: the keyless copy draws`);
+    }
+    await s.go('saf-q01');
+    check(/Select\s*TWO\s*correct answers/.test(await s.page.locator('.mm-rf-instruction').first().innerText()), 'the keyless multiselect says Select TWO');
+    await s.shot('desktop-light-keyless-saf-q01');
+    check(s.errors.length === 0, `no page error (${s.errors.join(' | ')})`);
     await s.context.close();
   },
 };
