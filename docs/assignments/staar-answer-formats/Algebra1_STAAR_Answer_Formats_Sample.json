@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra I — STAAR Answer Formats Sample (DOL #5 TEKS)",
+    "courseId": "algebra1",
+    "folder": "Algebra I/DOL Reviews",
+    "instructionalPurpose": "review",
+    "gradingPurpose": "practice",
+    "instructions": "Practice the answer formats STAAR uses besides multiple choice: select the correct answers, choose from drop-down menus, move tiles into answer boxes, and complete a table. Every question is on a DOL #5 standard. You have 3 tries on each question, and hints are there when you need them."
+  },
+  "variantPolicy": { "mode": "shared", "sectionModes": { "practice": "shared" } },
+  "sections": [
+    {
+      "id": "staar-formats-practice",
+      "role": "practice",
+      "title": "STAAR Answer Formats — Practice",
+      "recommendedMinutes": 45,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "questions": [
+        {
+          "questionId": "saf-q01",
+          "standard": "A.3C",
+          "alignments": [{ "framework": "teks", "code": "A.3C", "role": "primary" }],
+          "studentActions": ["selectMultiple"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "A line has the equation $y = -\\frac{2}{3}x + 2$. Which statements about the line are true?",
+          "options": [
+            { "id": "a", "label": "The slope is $-\\frac{2}{3}$." },
+            { "id": "b", "label": "The y-intercept is $(0, 2)$." },
+            { "id": "c", "label": "The x-intercept is $(2, 0)$." },
+            { "id": "d", "label": "The line rises from left to right." },
+            { "id": "e", "label": "The slope is $\\frac{3}{2}$." }
+          ],
+          "correctChoices": ["a", "b"],
+          "selectCount": 2,
+          "hints": [
+            "In y = mx + b, m is the slope and b is the y-intercept.",
+            "A negative slope means the line falls from left to right.",
+            "To find the x-intercept, set y = 0 and solve: 0 = −(2/3)x + 2."
+          ],
+          "solutionReview": {
+            "commonError": "Choosing the x-intercept (2, 0). Setting y = 0 gives (2/3)x = 2, so x = 3: the x-intercept is (3, 0)."
+          }
+        },
+        {
+          "questionId": "saf-q02",
+          "standard": "A.2C",
+          "alignments": [{ "framework": "teks", "code": "A.2C", "role": "primary" }, { "framework": "teks", "code": "A.3A", "role": "secondary" }],
+          "studentActions": ["selectMultiple"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "A line passes through the point $(0, 8)$ and has a slope of $-3$. Which equations represent this line?",
+          "options": [
+            { "id": "a", "label": "$y = -3x + 8$" },
+            { "id": "b", "label": "$y = 8x - 3$" },
+            { "id": "c", "label": "$3x + y = 8$" },
+            { "id": "d", "label": "$y = -3x - 8$" },
+            { "id": "e", "label": "$3x - y = 8$" }
+          ],
+          "correctChoices": ["a", "c"],
+          "selectCount": 2,
+          "partialCredit": "perPart",
+          "hints": [
+            "Start with slope-intercept form, y = mx + b, where m is the slope and (0, b) is the y-intercept.",
+            "Write y = −3x + 8. Then look for an equation in another form that is the same line.",
+            "Add 3x to both sides of y = −3x + 8. Which standard-form equation do you get?"
+          ],
+          "solutionReview": {
+            "commonError": "Choosing 3x − y = 8. Solving it for y gives y = 3x − 8, which has slope 3, not −3."
+          }
+        },
+        {
+          "questionId": "saf-q03",
+          "standard": "A.3A",
+          "alignments": [{ "framework": "teks", "code": "A.3A", "role": "primary" }, { "framework": "teks", "code": "A.3C", "role": "secondary" }],
+          "studentActions": ["chooseFromDropdown"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Compare the graphs of $f(x) = 2x + 1$ and $g(x) = 2x - 4$.",
+          "sentence": "The graph of $g$ [[relation]] the graph of $f$, because the two lines have [[reason]].",
+          "dropdowns": [
+            { "id": "relation", "label": "How the graphs compare", "options": ["is parallel to", "intersects", "is the same line as"], "correctOption": "is parallel to" },
+            { "id": "reason", "label": "Why", "options": ["the same slope and different y-intercepts", "different slopes", "the same slope and the same y-intercept"], "correctOption": "the same slope and different y-intercepts" }
+          ],
+          "hints": [
+            "Find the slope and the y-intercept of each function.",
+            "Both functions have slope 2. Lines with the same slope never get closer together or farther apart.",
+            "The y-intercepts are 1 and −4. Are they the same line or two different lines?"
+          ],
+          "solutionReview": {
+            "commonError": "Thinking the lines intersect. Lines with equal slopes and different y-intercepts are parallel and never meet."
+          }
+        },
+        {
+          "questionId": "saf-q04",
+          "standard": "A.5A",
+          "alignments": [{ "framework": "teks", "code": "A.5A", "role": "primary" }],
+          "studentActions": ["chooseFromDropdown"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Solve the equation $3(v + 2) = 2(v - 9)$.",
+          "sentences": [
+            "The solution is $v =$ [[solution]].",
+            "The equation has [[count]]."
+          ],
+          "dropdowns": [
+            { "id": "solution", "label": "The solution", "options": ["$-24$", "$-12$", "$-3$", "$24$"], "correctOption": "$-24$" },
+            { "id": "count", "label": "How many solutions", "options": ["exactly one solution", "no solution", "infinitely many solutions"], "correctOption": "exactly one solution" }
+          ],
+          "hints": [
+            "Use the distributive property on both sides first.",
+            "3v + 6 = 2v − 18. Get the v terms on one side.",
+            "Subtract 2v and subtract 6 from both sides."
+          ],
+          "solutionReview": {
+            "commonError": "Distributing only to the first term: 3v + 2 = 2v − 9 gives v = −11, which is not a choice. Multiply every term inside the parentheses."
+          }
+        },
+        {
+          "questionId": "saf-q05",
+          "standard": "A.3G",
+          "alignments": [{ "framework": "teks", "code": "A.3G", "role": "primary" }, { "framework": "teks", "code": "A.3F", "role": "secondary" }],
+          "studentActions": ["chooseFromDropdown"],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Gym A charges a $\\$20$ fee plus $\\$5$ per visit. Gym B charges a $\\$35$ fee plus $\\$2$ per visit. Graph both cost functions on the same grid, with x visits and y dollars, and use the graphs.",
+          "sentence": "The graphs intersect at about [[visits]] visits. For more visits than that, [[cheaper]] costs less.",
+          "dropdowns": [
+            { "id": "visits", "label": "Where the graphs meet", "options": ["3", "5", "7", "10"], "correctOption": "5" },
+            { "id": "cheaper", "label": "The gym that costs less", "options": ["Gym A", "Gym B"], "correctOption": "Gym B" }
+          ],
+          "hints": [
+            "Gym A: y = 5x + 20. Gym B: y = 2x + 35.",
+            "Find where the two lines cross: the x-value where both gyms cost the same.",
+            "After the crossing, the line with the smaller slope is the lower line."
+          ],
+          "solutionReview": {
+            "commonError": "Choosing Gym A because its fee is lower. After 5 visits, Gym B's smaller cost per visit makes it cheaper."
+          }
+        },
+        {
+          "questionId": "saf-q06",
+          "standard": "A.2A",
+          "alignments": [{ "framework": "teks", "code": "A.2A", "role": "primary" }],
+          "studentActions": ["placeTiles"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Jada has 400 pages left in a book. She reads at a constant rate and finishes the book in 16 hours. The function y gives the number of pages left after x hours. Move the correct answer to each box to show the range of the function. Each answer may be used more than once.",
+          "tiles": [
+            { "id": "0", "label": "0" },
+            { "id": "16", "label": "16" },
+            { "id": "25", "label": "25" },
+            { "id": "400", "label": "400" },
+            { "id": "le", "label": "≤" },
+            { "id": "lt", "label": "<" }
+          ],
+          "reuseTiles": true,
+          "lines": ["[[low]] [[op1]] $y$ [[op2]] [[high]]"],
+          "boxes": [
+            { "id": "low", "label": "Least value", "correctTile": "0" },
+            { "id": "op1", "label": "First symbol", "correctTile": "le" },
+            { "id": "op2", "label": "Second symbol", "correctTile": "le" },
+            { "id": "high", "label": "Greatest value", "correctTile": "400" }
+          ],
+          "hints": [
+            "The range is the set of y-values: the numbers of pages left.",
+            "At the start 400 pages are left. When she finishes, 0 pages are left.",
+            "Both 0 and 400 are values the function reaches, so use ≤ on both sides."
+          ],
+          "solutionReview": {
+            "commonError": "Using 16 in the range. 16 is the last x-value (hours): it belongs to the domain, not the range."
+          }
+        },
+        {
+          "questionId": "saf-q07",
+          "standard": "A.5A",
+          "alignments": [{ "framework": "teks", "code": "A.5A", "role": "primary" }],
+          "studentActions": ["placeTiles"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Triangle PQR has sides PR = $x$, PQ = $16$, and RQ = $3(x - 2)$ units long. Its perimeter is $5x$ units. Move the correct answer to each box. Not all answers will be used.",
+          "tiles": ["6", "10", "16", "24", "30", "50"],
+          "lines": ["PR = [[pr]] units", "RQ = [[rq]] units"],
+          "boxes": [
+            { "id": "pr", "label": "Length of PR", "correctTile": "10" },
+            { "id": "rq", "label": "Length of RQ", "correctTile": "24" }
+          ],
+          "hints": [
+            "Add the three sides and set the sum equal to the perimeter: x + 16 + 3(x − 2) = 5x.",
+            "Simplify the left side: 4x + 10 = 5x.",
+            "Find x, then substitute it into 3(x − 2) for RQ."
+          ],
+          "solutionReview": {
+            "commonError": "Stopping at x = 10 and giving 10 for RQ too. RQ = 3(10 − 2) = 24."
+          }
+        },
+        {
+          "questionId": "saf-q08",
+          "standard": "A.3A",
+          "alignments": [{ "framework": "teks", "code": "A.3A", "role": "primary" }],
+          "studentActions": ["placeTiles"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "What is the slope of the line $5x + 2y = 8$? Move the correct answer to each box to complete the fraction. Not all answers will be used.",
+          "tiles": [
+            { "id": "n5", "label": "$-5$" },
+            { "id": "p5", "label": "$5$" },
+            { "id": "p2", "label": "$2$" },
+            { "id": "n2", "label": "$-2$" },
+            { "id": "p8", "label": "$8$" },
+            { "id": "p4", "label": "$4$" }
+          ],
+          "lines": ["slope $=$ [[frac:num/den]]"],
+          "boxes": [
+            { "id": "num", "label": "Numerator", "correctTile": "n5" },
+            { "id": "den", "label": "Denominator", "correctTile": "p2" }
+          ],
+          "acceptedPlacements": [{ "num": "p5", "den": "n2" }],
+          "hints": [
+            "Solve 5x + 2y = 8 for y.",
+            "Subtract 5x from both sides, then divide every term by 2.",
+            "y = −(5/2)x + 4. The coefficient of x is the slope."
+          ],
+          "solutionReview": {
+            "commonError": "Giving 5/2. When you subtract 5x from both sides, the x term becomes −5x, so the slope is negative."
+          }
+        },
+        {
+          "questionId": "saf-q09",
+          "standard": "A.5C",
+          "alignments": [{ "framework": "teks", "code": "A.5C", "role": "primary" }, { "framework": "teks", "code": "A.3F", "role": "secondary" }],
+          "studentActions": ["matchTableGrid"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Consider the system $x + y = 5$ and $2x - y = 1$. Select the correct answer in each row.",
+          "rowHeader": "Ordered Pair",
+          "columns": [
+            { "id": "first", "label": "Only $x + y = 5$" },
+            { "id": "second", "label": "Only $2x - y = 1$" },
+            { "id": "both", "label": "Both equations" },
+            { "id": "neither", "label": "Neither equation" }
+          ],
+          "rows": [
+            { "id": "p23", "label": "$(2, 3)$", "correctColumn": "both" },
+            { "id": "p05", "label": "$(0, 5)$", "correctColumn": "first" },
+            { "id": "p11", "label": "$(1, 1)$", "correctColumn": "second" },
+            { "id": "p44", "label": "$(4, 4)$", "correctColumn": "neither" }
+          ],
+          "hints": [
+            "Substitute the x- and y-values of each pair into each equation.",
+            "A pair is a solution of an equation when both sides come out equal.",
+            "The solution of the system is the one pair that makes both equations true."
+          ],
+          "solutionReview": {
+            "commonError": "Marking (1, 1) as neither. 2(1) − 1 = 1, so it is a solution of the second equation."
+          }
+        },
+        {
+          "questionId": "saf-q10",
+          "standard": "A.2I",
+          "alignments": [{ "framework": "teks", "code": "A.2I", "role": "primary" }],
+          "studentActions": ["matchTableGrid"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "A store sells packs of white paper for $x$ dollars each and packs of blue paper for $y$ dollars each. 8 packs of white paper and 1 pack of blue paper cost $\\$75.01$. 6 packs of white paper and 2 packs of blue paper cost $\\$70.12$. Decide whether each equation belongs to the system that represents this situation.",
+          "rowHeader": "Equation",
+          "columns": ["In the system", "Not in the system"],
+          "rows": [
+            { "id": "e1", "label": "$8x + y = 75.01$", "correctColumn": "In the system" },
+            { "id": "e2", "label": "$6x + 2y = 70.12$", "correctColumn": "In the system" },
+            { "id": "e3", "label": "$8x + 6y = 75.01$", "correctColumn": "Not in the system" },
+            { "id": "e4", "label": "$x + y = 145.13$", "correctColumn": "Not in the system" }
+          ],
+          "partialCredit": "perPart",
+          "hints": [
+            "Each equation should describe one purchase: (number of white packs)·x + (number of blue packs)·y = total cost.",
+            "The first purchase is 8 white and 1 blue. The second is 6 white and 2 blue.",
+            "Check each equation's coefficients against the packs in one purchase."
+          ],
+          "solutionReview": {
+            "commonError": "Adding the two purchases into one equation. Each purchase gives its own equation."
+          }
+        }
+      ]
+    }
+  ]
+}

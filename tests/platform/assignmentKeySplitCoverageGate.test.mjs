@@ -296,6 +296,21 @@ const PUBLIC_GRADER_READS = Object.freeze({
     'items[].label', 'scenarios', 'scenarios[].id', 'scenarios[].title', 'workflow[].choices', 'workflow[].items[].id',
     'expressions', 'expressions[].id', 'table', 'table.blanks', 'quantities',
   ],
+  /*
+   * Answer Formats (STAAR's non-multiple-choice formats, responseFormats): the
+   * options, sentences, tiles, boxes and table a student answers on, how many
+   * to select, whether a tile may be reused and how a partial answer scores.
+   * Every key is a `correct*` / `accepted*` field (correctChoices,
+   * dropdowns[].correctOption, boxes[].correctTile(s), rows[].correctColumn,
+   * acceptedPlacements), which the split's name families move.
+   */
+  'what an Answer Formats item shows and asks (its keys move as correct* / accepted*)': [
+    'options', 'options[].id', 'options[].label', 'selectCount', 'sentences', 'lines', 'dropdowns', 'dropdowns[].id',
+    'dropdowns[].label', 'dropdowns[].options', 'tiles', 'tiles[].id', 'tiles[].label', 'reuseTiles', 'boxes', 'boxes[].id',
+    'boxes[].label', 'columns', 'columns[].id', 'columns[].label', 'rowHeader', 'partialCredit',
+    // Whether the screen draws the options in a stable shuffled order: no answer in it.
+    'shuffleOptions',
+  ],
   'how an answer is checked: what is asked, required, and how strict (no answer in it)': [
     'ask', 'askDefined', 'askDimensions', 'askEfficiency', 'askInverse', 'buildEquation', 'fillResult', 'judgeInverse',
     'justifySingular', 'decisionWeight', 'requiredCards', 'requiredComparisons', 'requireEndpointMarkers', 'requireGroupNames',

@@ -297,6 +297,19 @@
         "__fresh",
         "classification"
       ]
+    },
+    {
+      "toolId": "responseFormats",
+      "mounted": true,
+      "records": 2,
+      "largestRecordBytes": 749,
+      "persistedFields": [
+        "__fresh",
+        "entries",
+        "resetKey",
+        "snapshot",
+        "tableRows"
+      ]
     }
   ],
   "findings": []

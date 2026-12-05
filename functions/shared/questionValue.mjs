@@ -714,6 +714,15 @@ const SURFACE_WORK = Object.freeze({
     const factorStep = (question?.factorStep ?? question?.radical?.factorStep) !== false;
     return [...(factorStep ? respond('Factoring step', 2) : []), ...respond('Simplified radical', 2)];
   },
+  // STAAR's answer formats (serverGrading/tools/responseFormats.mjs): every
+  // part is a choice among listed ids — a selection, a drop-down, a tile in a
+  // box, a column in a row.
+  responseFormats: (question, mode) => {
+    if (mode === 'inlineChoice') return select('Drop-down', Math.max(1, list(question?.dropdowns).length));
+    if (mode === 'tileBoxes') return select('Answer box', Math.max(1, list(question?.boxes).length));
+    if (mode === 'matchTable') return select('Table row', Math.max(1, list(question?.rows).length));
+    return select('Selection', Math.max(2, list(question?.correctChoices).length));
+  },
 });
 
 /** Surfaces the profiles cover, for the coverage test. */

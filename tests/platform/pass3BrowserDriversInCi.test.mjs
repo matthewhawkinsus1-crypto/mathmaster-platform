@@ -103,6 +103,9 @@ const DRIVERS = [
   ['student-runtime-browser-gates.yml', 'radical-step-algebra', 'plain', ['algebra2RadicalStepAlgebra']],
   // The Radical Workshop's example items, solved and missed through its slots.
   ['student-runtime-browser-gates.yml', 'radical-workshop', 'plain', ['radicalWorkshop']],
+  // Answer Formats (STAAR's non-multiple-choice formats): the sample solved,
+  // missed and graded through its controls, laptop and phone, both looks.
+  ['student-runtime-browser-gates.yml', 'response-formats', 'plain', ['responseFormats']],
   // S14 (#548): a radical solve in the real App, graded by the harness's
   // server (the shared ingestion) as the browser graded it.
   ['student-teacher-journeys.yml', 'radical-server-grading', 'teacher', ['teacherWorkflow/radicalServerGradingJourneys']],
