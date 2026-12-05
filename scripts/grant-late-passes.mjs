@@ -8,8 +8,13 @@
  * (scripts/lib/latePassGrant.mjs, tests/tools/latePassGrant.test.mjs); the
  * script itself has never run against the emulator or a real project.
  *
- *   node scripts/grant-late-passes.mjs --project <id> --expires-on 2027-03-12            # DRY RUN (the default): reads, prints counts, writes nothing
- *   node scripts/grant-late-passes.mjs --project <id> --expires-on 2027-03-12 --execute  # writes (asks for the project id again)
+ *   node scripts/grant-late-passes.mjs --project mathmaster-aleks --expires-on 2026-12-18            # DRY RUN (the default): reads, prints counts, writes nothing
+ *   node scripts/grant-late-passes.mjs --project mathmaster-aleks --expires-on 2026-12-18 --execute  # writes (asks for the project id again)
+ *
+ * 2026-12-18 is the last day of marking period 3 (owner, 2026-12-04): the
+ * passes end at 11:59 pm that day, school time. A day already past is
+ * refused. Passes already granted with another end date are reported; add
+ * --fix-expiry to correct the unused ones of this campaign.
  *
  * WHAT IT READS. Every grades/{studentId} document (three fields), the classes
  * they name (two fields), the passes their fixed ids would have (`getAll`),
@@ -18,7 +23,8 @@
  *
  * WHAT IT WRITES, with --execute: new rewardGrants documents (4 per student by
  * default) and, for a student who moved class since an earlier run, the class
- * and teachers of their unused passes. Nothing else: no grade, no extension,
+ * and teachers of their unused passes; with --fix-expiry as well, the end date
+ * of unused passes of this campaign that carry another. Nothing else: no grade, no extension,
  * no Class Points. Each write is read and planned again inside its own
  * transaction, so a pass used or moved meanwhile is never overwritten, and
  * one failure is reported without stopping the run.
@@ -84,13 +90,13 @@ async function readAll(getAll, refs, fieldMask = undefined) {
 }
 
 export const runLatePassGrant = async ({
-  db, FieldPath, execute = false, campaign, count, expiresAt, confirm = null, log = () => {}, now = Date.now(),
+  db, FieldPath, execute = false, campaign, count, expiresAt, fixExpiry = false, confirm = null, log = () => {}, now = Date.now(),
   serverTimestamp = () => admin().firestore.FieldValue.serverTimestamp(),
 }) => {
   const report = {
     startedAt: new Date(now).toISOString(),
     mode: execute ? 'execute' : 'dry-run',
-    options: { campaign, count, expiresAt },
+    options: { campaign, count, expiresAt, fixExpiry },
     counts: emptyCounts(),
     skipped: {},
     byClass: {},
@@ -107,16 +113,24 @@ export const runLatePassGrant = async ({
   report.markingPeriodThreeEnds = markingPeriodThreeEnds(syncRecords);
 
   // Which passes already exist, by their fixed ids.
-  const first = planLatePassGrant({ students, classesById, existingById: new Map(), campaign, count, expiresAt, nowMs: now });
+  const first = planLatePassGrant({ students, classesById, existingById: new Map(), campaign, count, expiresAt, nowMs: now, fixExpiry });
   const existingById = new Map();
   (await readAll(getAll, first.writes.map((write) => db.collection('rewardGrants').doc(write.grantId))))
     .forEach((snapshot) => { if (snapshot.exists) existingById.set(snapshot.id, snapshot.data() || {}); });
-  const plan = planLatePassGrant({ students, classesById, existingById, campaign, count, expiresAt, nowMs: now });
+  const plan = planLatePassGrant({ students, classesById, existingById, campaign, count, expiresAt, nowMs: now, fixExpiry });
   Object.assign(report.counts, plan.counts);
   report.skipped = plan.skipped;
   report.byClass = plan.byClass;
+  report.otherExpiries = plan.otherExpiries;
   log(`${plan.counts.studentsRead} students read: ${plan.counts.studentsGranted} get passes, ${plan.counts.studentsSkipped} skipped.`);
   log(`${plan.counts.passesToCreate} passes to write, ${plan.counts.passesToMove} to move with a student who changed class, ${plan.counts.passesAlreadyGranted} already granted.`);
+  if (plan.counts.passesExpiryDiffers) {
+    const dates = Object.entries(plan.otherExpiries).map(([at, n]) => `${at} (${n})`).join(', ');
+    log(`${plan.counts.passesExpiryDiffers} passes already granted end on another date than ${expiresAt}: ${dates}.`);
+    log(fixExpiry
+      ? `${plan.counts.passesToFixExpiry} of them (unused, this campaign) will be corrected to ${expiresAt}.`
+      : 'They are left as they are. Run again with --fix-expiry to correct the unused ones of this campaign.');
+  }
   if (!execute || !plan.writes.length) return report;
   if (confirm && !(await confirm(plan.counts))) { report.aborted = true; return report; }
 
@@ -136,7 +150,7 @@ export const runLatePassGrant = async ({
         const student = studentSnap.exists ? studentSnap.data() || {} : null;
         if (!student || text(student.classId) !== text(write.classId)) return 'changed';
         if (skipReason({ student, classRecord }) !== null) return 'changed';
-        const replanned = stillPlanned({ planned: write, current, studentId: write.studentId, classId: write.classId, classRecord, nowMs: now });
+        const replanned = stillPlanned({ planned: write, current, studentId: write.studentId, classId: write.classId, classRecord, nowMs: now, campaign, expiresAt, fixExpiry });
         if (!replanned) return 'changed';
         const stamp = serverTimestamp();
         if (write.op === 'create') transaction.create(ref, { ...write.grant, createdAt: stamp, updatedAt: stamp });
@@ -184,7 +198,7 @@ const main = async () => {
   console.log(`  campaign ${options.campaign}: ${options.count} per student, usable through ${options.expiresOn} (expires ${options.expiresAt})`);
   const confirm = options.execute && !options.yes
     ? async (counts) => {
-      console.log(`\n  ${counts.passesToCreate} Late Passes will be written and ${counts.passesToMove} moved.`);
+      console.log(`\n  ${counts.passesToCreate} Late Passes will be written, ${counts.passesToMove} moved${options.fixExpiry ? ` and ${counts.passesToFixExpiry} given the end date ${options.expiresOn}` : ''}.`);
       const answer = await askLine(`Type the project id to write to ${options.project}: `);
       return answer.trim() === options.project;
     }

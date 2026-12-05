@@ -387,9 +387,9 @@ assignment by spending a pass. Rules: `functions/shared/latePass.mjs`. Server:
 
 | Callable | Who | What |
 | --- | --- | --- |
-| `checkLatePassUse({ assignmentId })` | student | The same decision as a use, in plain words (`message`, `sentence`, `windowEndsWords`, `recoveryMayOpen`). Writes nothing. |
-| `useLatePass({ assignmentId })` | student | One transaction: the soonest-expiring Late Pass → `redeemed`; `latePassUses/{lpu_…}`; the student's `lateDueAt` = the end of the 24 hours (override change kind `latePass`, never earlier, no attendance stub); the staff history entry; lazy expiry of other passes. A retry returns `alreadyUsed`. |
-| `undoLatePassUse({ useId, reason })` | the class's teacher | The use → `reversed`; the pass comes back as a `restored` grant (`rlp_…`), lasting at least 7 more days. **The window is not shortened** (the cutoff merges with the shared copy by "the later one wins"; at most 24 hours remain) and work done in it stands. |
+| `checkLatePassUse({ assignmentId })` | student | The same decision as a use, in plain words (`message`, `sentence`, `windowEndsWords`, `windowCutShort`, `recoveryMayOpen`). Writes nothing. |
+| `useLatePass({ assignmentId })` | student | One transaction: the soonest-expiring Late Pass that leaves at least 2 hours → `redeemed`; `latePassUses/{lpu_…}`; the student's `lateDueAt` = the end of the window: 24 hours, or the pass's expiry (the end of the marking period) if sooner, refused under 2 hours (override change kind `latePass`, never earlier, no attendance stub, with a `latePass` marker so the Warm-Up and exit ticket keep the cutoff from before); the staff history entry; lazy expiry of other passes. A retry returns `alreadyUsed`; two at once open one window (the second conflicts and is re-run). |
+| `undoLatePassUse({ useId, reason })` | the class's teacher | The use → `reversed`; the pass comes back as a `restored` grant (`rlp_…`): a pass from the owner's grant keeps its own expiry (the end of the marking period); any other lasts at least 7 more days. **The window is not shortened** (the cutoff merges with the shared copy by "the later one wins"; at most 24 hours remain) and work done in it stands; until it ends it still counts as the student's open window. |
 
 **Where it is read.** Nowhere new: every deadline reader already reads the
 student's override (`resolveStudentDeadlines`), so the work opens, counts on
@@ -405,7 +405,7 @@ ends. Two additions:
 **Facts the use reads, in its transaction:** the grade record, the assignment,
 the student's override, the use, the Practice Pass waiver, the class, the class
 policy (`latePassClassPolicies/{classId}`), the class's TEAMS sync record
-(make-up rules), `settings/gradingPeriods`, the solutions-opened record, the
+(make-up rules, and its TEAMS marking period dates for unstamped work), `settings/gradingPeriods`, the solutions-opened record, the
 storage flag, the student's available Late Passes in the class, and the
 student's uses in the class. Before it: the class's open integrity reviews
 (the TEAMS sync's own read).
@@ -416,6 +416,9 @@ no client writes. `reviewMyWorkOpens`: no client reads or writes.
 
 **Tests.** `tests/platform/latePassRules.test.mjs`,
 `tests/platform/latePassStore.test.mjs` (an in-memory database),
+`tests/platform/latePassReviewFixes.test.mjs` (the review findings of 2026-12-05),
+`tests/platform/latePassConcurrency.test.mjs` and
+`tests/integration/latePassConcurrency.test.mjs` (two uses at once; emulator),
 `tests/rules/latePassRules.test.mjs` (emulator),
 `tests/tools/latePassGrant.test.mjs`.
 
@@ -431,7 +434,7 @@ None of them changes a grade.
 
 | What | Where | Server |
 | --- | --- | --- |
-| Class settings: on or off, open at once (1–4, default 1), a week (1–7, default 2). Never a price: not sold (owner, 2026-12-04). | Classes → Class rewards, `LatePassClassSettings.jsx` (lazy) | `setLatePassClassPolicy` → `latePassClassPolicies/{classId}` |
+| Class settings: on or off, open at once (1–4, default 1), a week (1–7, default 4; the owner chose 4 on 2026-12-04). Never a price: not sold (owner, 2026-12-04). | Classes → Class rewards, `LatePassClassSettings.jsx` (lazy) | `setLatePassClassPolicy` → `latePassClassPolicies/{classId}` |
 | Each use: window, reopened work before and now, finished in time or not, **Undo** (reason, confirmed). Undo returns the pass; the window is not cut short. | The student's Rewards, `StudentRewardsPanel.jsx` | `getStudentRewards` (`latePassUses`, `describeLatePassUseForTeacher`), `undoLatePassUse` |
 | Class line: "Late Passes this marking period: 12 used, 9 finished in time." | Gradebook, `LatePassClassLine.jsx` (lazy) | `getLatePassClassSummary` |
 | Give one, always with an end date (7, 14 or 30 days). | Give a reward | `awardRewardGrant` (refuses a Late Pass with no end date) |

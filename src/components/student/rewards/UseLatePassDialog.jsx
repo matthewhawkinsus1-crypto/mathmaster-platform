@@ -130,7 +130,10 @@ export default function UseLatePassDialog({
                 <ul className="rw-steps">
                   <li>{answer.sentence}</li>
                   {answer.recoveryMayOpen && <li>Doing the Practice can unlock their Recovery.</li>}
-                  <li>Finish by {answer.windowEndsWords} and it counts as on time.</li>
+                  <li>
+                    Finish by {answer.windowEndsWords} and it counts as on time.
+                    {answer.windowCutShort ? ' That is less than 24 hours: your Late Passes end with the marking period.' : ''}
+                  </li>
                   <li>What you already did is kept. Your grade can only go up.</li>
                 </ul>
               </>

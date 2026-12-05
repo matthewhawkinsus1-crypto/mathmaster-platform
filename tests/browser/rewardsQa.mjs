@@ -677,7 +677,8 @@ void firstMatch;
     await panel.getByLabel('Students can use Late Passes in this class').waitFor();
     assert.equal(await panel.getByLabel('Students can use Late Passes in this class').isChecked(), true);
     assert.equal(await panel.getByLabel('Open at one time').inputValue(), '1');
-    assert.equal(await panel.getByLabel('Uses a week').inputValue(), '2');
+    // The default is 4 a week (owner, 2026-12-04).
+    assert.equal(await panel.getByLabel('Uses a week').inputValue(), '4');
     assert.equal(await panel.getByRole('button', { name: 'Save' }).isDisabled(), true, 'nothing to save yet');
     await panel.getByLabel('Uses a week').selectOption('1');
     await panel.getByText('Not saved yet.').waitFor();

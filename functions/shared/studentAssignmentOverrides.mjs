@@ -672,6 +672,27 @@ export const overrideActorMarker = (value, fallback = 'teacher') => {
  * and no support data is ever put on it (the staff-only event carries who and
  * why).
  */
+/*
+ * WHICH PART OF THE CUTOFF A LATE PASS SET (review finding N3, 2026-12-05).
+ *
+ * A Late Pass reopens Classwork and Practice only. It moves the student's own
+ * `lateDueAt`, and the Warm-Up and exit ticket fall back to that cutoff on any
+ * day that is not their own instructional day (sectionDeadline.mjs
+ * resolveAuthoritativeClose). So the record remembers what the pass set and
+ * what the cutoff was before it: `latePass: { lateDueAt, cutoffBefore }`.
+ * While `lateDueAt` is still exactly what the pass set, the Warm-Up and exit
+ * ticket use `cutoffBefore`. A later change by the teacher that moves
+ * `lateDueAt` drops the marker, and the teacher's cutoff applies to every
+ * section as before.
+ */
+export const latePassMarkerFor = (marker, lateDueAt) => {
+  if (!isObject(marker)) return null;
+  const set = deadlineMs(marker.lateDueAt);
+  if (set === null || set !== deadlineMs(lateDueAt)) return null;
+  const before = deadlineMs(marker.cutoffBefore);
+  return { lateDueAt: deadlineValue(marker.lateDueAt), cutoffBefore: before === null ? null : new Date(before).toISOString() };
+};
+
 export const buildStudentOverrideRecord = ({
   studentId,
   assignmentId,
@@ -680,9 +701,11 @@ export const buildStudentOverrideRecord = ({
   revision = 1,
   source = 'server',
   updatedBy = null,
+  latePass = null,
 } = {}) => {
   const controls = controlsOf(override);
   const grant = controls.dolExtraAttempts > 0 && override?.dolAttemptGrant ? dolAttemptGrant(override.dolAttemptGrant) : null;
+  const latePassMarker = latePassMarkerFor(latePass, controls.lateDueAt);
   return {
     schemaVersion: STUDENT_ASSIGNMENT_OVERRIDE_SCHEMA_VERSION,
     studentId: clean(studentId),
@@ -700,6 +723,7 @@ export const buildStudentOverrideRecord = ({
     revision: Math.max(1, Math.floor(Number(revision) || 1)),
     source: clean(source) || 'server',
     updatedBy: overrideActorMarker(updatedBy, 'system'),
+    ...(latePassMarker ? { latePass: latePassMarker } : {}),
   };
 };
 
@@ -876,6 +900,11 @@ export const planStudentOverrideChange = ({
     studentId, assignmentId, override: after, authorization, revision,
     source: `change:${change.kind}`,
     updatedBy: actor.role || 'teacher',
+    // A Late Pass records what it set; any other change keeps the record's
+    // marker only while lateDueAt is still what the pass set.
+    latePass: change.kind === OVERRIDE_CHANGE.LATE_PASS
+      ? { lateDueAt: change.lateDueAt, cutoffBefore: change.cutoffBefore ?? null }
+      : existingPrivate?.latePass,
   });
   return {
     before,
@@ -976,6 +1005,7 @@ export const planStudentAbsorption = ({
     revision,
     record: buildStudentOverrideRecord({
       studentId: id, assignmentId, override: merged, authorization, revision, source, updatedBy: source,
+      latePass: existingPrivate?.latePass,
     }),
     eventId: overrideEventId(assignmentId, revision),
     event: buildOverrideEvent({

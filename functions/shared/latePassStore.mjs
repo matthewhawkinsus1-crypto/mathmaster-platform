@@ -24,7 +24,15 @@
  * window: the cutoff is merged with the shared copy by "the later one wins",
  * so shortening it is not something one write can promise, and the window
  * is at most 24 hours. Work done in the window keeps counting (plan Q8,
- * question 8): it was done on time under the teacher's own rule.
+ * question 8): it was done on time under the teacher's own rule. Because the
+ * window runs on, an undone use counts as open until it ends (latePass.mjs
+ * openLatePassUses, review finding S2).
+ *
+ * CONCURRENCY. Every use by one student reads the same documents in its
+ * transaction (the student's available passes and all of their uses), and
+ * writes the pass it spends and its own use. Two uses at once therefore
+ * conflict: Firestore retries the later one, which then sees the first's
+ * open window and is refused (tests/platform/latePassConcurrency.test.mjs).
  */
 import { createHash } from 'node:crypto';
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
@@ -42,6 +50,8 @@ import {
   planGrantTransition,
 } from './rewardGrants.mjs';
 import {
+  LATE_PASS_FALLBACK_PERIOD_START,
+  LATE_PASS_MIN_WINDOW_MS,
   LATE_PASS_REWARD_CODE,
   LATE_PASS_TIME_ZONE,
   evaluateLatePassEligibility,
@@ -63,7 +73,17 @@ import {
   OVERRIDE_STORAGE_FLAG,
 } from './studentAssignmentOverrides.mjs';
 import { withStudentSupportDates } from './supportDeadline.mjs';
-import { getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.mjs';
+import {
+  getQuestionCredit,
+  normalizeQuestionRecord,
+  resolveQuestionMaximumAttempts,
+  resolveQuestionReplacementAllowed,
+} from './attemptPolicy.mjs';
+import { getEffectiveActivityPolicy } from './activityPolicies.mjs';
+import { canGenerateDistinctVariants } from './questionVariability.mjs';
+import { questionIsFinal } from './submissionIngestion.mjs';
+import { declaresTestCycle } from './testCyclePolicy.mjs';
+import { zonedDateKey } from './instructionalCalendar.mjs';
 import { hasConfirmedIntegrityVerdict } from './integrityOverridePrivacy.mjs';
 import { effectiveTeamsMakeupRules } from './teamsMakeupRules.mjs';
 import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption, practicePassRedemptionId } from './classPointRewards.mjs';
@@ -114,14 +134,50 @@ const factsOfUse = (use) => ({
 });
 
 /*
- * IN THE CURRENT MARKING PERIOD? The rule src/platform/student/gradingPeriods.js
- * resolveAssignmentGradingPeriod applies and #690's currentMarkingPeriod.mjs
- * restates: an unstamped assignment is current; a stamped one only when its
- * period is the current one (a deleted or archived current period is not).
+ * WHEN THE CURRENT MARKING PERIOD STARTED, as TEAMS shows it: the class's
+ * TEAMS copy (teamsSyncClasses/{classId}.teamsColumns[sectionRef]
+ * .markingPeriods, written from each read-back by teamsSyncServer.mjs
+ * teamsColumnsFromGradebooks, the same dates the sync plans with). The current
+ * period is the latest one that has started by `todayKey`; when sections
+ * disagree, the latest start wins (the stricter answer). Null when no TEAMS
+ * read-back is stored for the class.
  */
-export const latePassInCurrentMarkingPeriod = (assignment = null, settings = null) => {
+export const teamsCurrentPeriodStart = (syncState = null, todayKey = '') => {
+  const today = text(todayKey);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return null;
+  const columns = isObject(syncState?.teamsColumns) ? Object.values(syncState.teamsColumns) : [];
+  const starts = columns
+    .flatMap((section) => (Array.isArray(section?.markingPeriods) ? section.markingPeriods : []))
+    .map((period) => text(period?.start).slice(0, 10))
+    .filter((start) => /^\d{4}-\d{2}-\d{2}$/.test(start) && start <= today);
+  return starts.length ? starts.sort().at(-1) : null;
+};
+
+/*
+ * IN THE CURRENT MARKING PERIOD? A stamped assignment: the rule
+ * src/platform/student/gradingPeriods.js resolveAssignmentGradingPeriod
+ * applies and #690's currentMarkingPeriod.mjs restates, only when its period
+ * is the current one (a deleted or archived current period is not).
+ *
+ * AN UNSTAMPED ASSIGNMENT (review finding S4, 2026-12-05). Stamping began
+ * 2026-09-30, so older lessons have no stamp, and "unstamped is current"
+ * would let a pass reopen marking period 1 work. Unstamped work counts as
+ * current only when its class due date is on or after the current period's
+ * start (`periodStartKey`: teamsCurrentPeriodStart, else
+ * LATE_PASS_FALLBACK_PERIOD_START). With no due date it is left to the
+ * no-due-date rule.
+ */
+export const latePassInCurrentMarkingPeriod = (assignment = null, settings = null, {
+  dueAtMs = null,
+  periodStartKey = LATE_PASS_FALLBACK_PERIOD_START,
+  timeZone = LATE_PASS_TIME_ZONE,
+} = {}) => {
   const stamped = text(assignment?.gradingPeriod?.id);
-  if (!stamped) return true;
+  if (!stamped) {
+    if (dueAtMs === null || dueAtMs === undefined || !Number.isFinite(Number(dueAtMs))) return true;
+    const start = text(periodStartKey) || LATE_PASS_FALLBACK_PERIOD_START;
+    return zonedDateKey(Number(dueAtMs), timeZone) >= start;
+  }
   const periods = (Array.isArray(settings?.periods) ? settings.periods : [])
     .map((period, index) => ({ id: text(period?.id), order: Number.isFinite(Number(period?.order)) ? Number(period.order) : index + 1, archived: period?.archived === true, label: text(period?.label) }))
     .filter((period) => period.id)
@@ -142,11 +198,74 @@ export const teacherSetAssignmentGrade = (gradeData, assignmentId) => {
 export const isTeamsMakeupAssignment = (syncState = null, assignmentId = '') => Object.values(effectiveTeamsMakeupRules(syncState || {}))
   .some((rule) => (rule?.options || []).some((option) => text(option?.assignmentId) === text(assignmentId)));
 
-/** Every question of a section at full credit: there is nothing left to earn there. */
-export const sectionAtFullCredit = (tracker = {}, indices = []) => indices.length > 0 && indices.every((index) => {
-  const record = normalizeQuestionRecord(tracker?.[String(index)] ?? tracker?.[index]);
-  return text(record.status).toLowerCase() === 'correct' || Number(record.bestPartialCredit) >= 100;
+/** A test of any kind, which a Late Pass never reopens: a section role, or a question's own role. */
+const ASSESSMENT_ROLES = Object.freeze(['quiz', 'test', 'retest', 'corrections']);
+
+/**
+ * Is this assignment a test of any kind (review finding N1)? A secure exam or
+ * secure assignment (`secureMode`, worked out by the caller), a Test Cycle in
+ * either shape (testCyclePolicy.mjs declaresTestCycle: the policy, or the
+ * older gradingPurpose 'test' with a Review section), or any section or
+ * question whose role is a quiz, test, retest or corrections.
+ */
+export const latePassIsAssessment = (assignment = null, { secureMode = false } = {}) => {
+  if (!isObject(assignment)) return false;
+  if (secureMode || assignment.secure === true || declaresTestCycle(assignment)) return true;
+  const roleOf = (value) => text(value?.role ?? value?.activityRole).toLowerCase();
+  const sections = Array.isArray(assignment.sections) ? assignment.sections : [];
+  if (sections.some((section) => ASSESSMENT_ROLES.includes(roleOf(section)))) return true;
+  const questions = [
+    ...sections.flatMap((section) => (Array.isArray(section?.questions) ? section.questions : [])),
+    ...(Array.isArray(assignment.questions) ? assignment.questions : []),
+  ];
+  return questions.some((question) => ASSESSMENT_ROLES.includes(text(question?.activityRole).toLowerCase()));
+};
+
+/**
+ * What finishes each question of a section (review finding S5): the attempt
+ * limit the server grades against (submissionIngestion.mjs: the role's
+ * policy, unlimited when the assignment declares it, one try on a
+ * choice-only question) and whether "Request New Question" can give a new
+ * variant once the tries are used (attemptPolicy.mjs
+ * resolveQuestionReplacementAllowed). `questions`: the runtime question list
+ * the indices point into.
+ */
+export const latePassQuestionLimits = ({ assignment = null, questions = [], role, indices = [] } = {}) => {
+  const policy = getEffectiveActivityPolicy(role, assignment);
+  return Object.fromEntries(indices.map((index) => {
+    const question = (Array.isArray(questions) ? questions[index] : null) || {};
+    return [String(index), {
+      maximumAttempts: resolveQuestionMaximumAttempts({ question, activityPolicy: policy }),
+      canReplace: resolveQuestionReplacementAllowed({ activityPolicy: policy, canGenerateFresh: canGenerateDistinctVariants(question) }),
+    }];
+  }));
+};
+
+/**
+ * Nothing left to do in a section: every question is at full credit, or
+ * final under the attempt limit (correct, or every try used) with no new
+ * variant to ask for. A pass on such a section reopens nothing the student
+ * can answer, so it is refused and nothing is spent (review finding S5).
+ * `limits`: latePassQuestionLimits; a question with no entry is finished only
+ * at full credit.
+ */
+export const sectionAtFullCredit = (tracker = {}, indices = [], limits = null) => indices.length > 0 && indices.every((index) => {
+  const raw = tracker?.[String(index)] ?? tracker?.[index];
+  const record = normalizeQuestionRecord(raw);
+  if (text(record.status).toLowerCase() === 'correct' || Number(record.bestPartialCredit) >= 100) return true;
+  const limit = limits?.[String(index)];
+  if (!limit) return false;
+  return questionIsFinal(raw, limit.maximumAttempts) && limit.canReplace !== true;
 });
+
+/** The pass a use spends: the soonest-expiring that still leaves the shortest window worth having (review finding S9). */
+export const pickLatePassToSpend = (usable = [], nowMs) => {
+  const longEnough = usable.filter((grant) => {
+    const expiry = toMs(grant.expiresAt);
+    return expiry === null || expiry - nowMs >= LATE_PASS_MIN_WINDOW_MS;
+  });
+  return pickGrantToSpend(longEnough, LATE_PASS_REWARD_CODE, nowMs) || pickGrantToSpend(usable, LATE_PASS_REWARD_CODE, nowMs);
+};
 
 /** What each question in the reopened sections has earned so far, for the record (keep-higher). */
 const creditSnapshot = (tracker = {}, indices = []) => Object.fromEntries(indices.slice(0, 200).map((index) => {
@@ -240,6 +359,7 @@ export async function spendLatePass(db, {
 
     const facts = assess({ assignment, classId }) || {};
     const indicesByRole = isObject(facts.indicesByRole) ? facts.indicesByRole : {};
+    const runtimeQuestions = Array.isArray(facts.questions) ? facts.questions : [];
     const tracker = gradeData?.gradesByAssignment?.[assignmentKey] || {};
     // A Practice Pass already excused Practice: there is nothing to reopen there.
     const practiceExcused = isActivePracticePassRedemption(waiverSnap.exists ? waiverSnap.data() : null);
@@ -248,7 +368,8 @@ export async function spendLatePass(db, {
       .map(([role, indices]) => ({
         role,
         manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
-        complete: (role === 'practice' && practiceExcused) || sectionAtFullCredit(tracker, indices),
+        complete: (role === 'practice' && practiceExcused)
+          || sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices })),
       }));
 
     const timeZone = LATE_PASS_TIME_ZONE;
@@ -257,7 +378,11 @@ export async function spendLatePass(db, {
     const deadlines = resolveStudentDeadlines({ assignment: studentView, override, timeZone });
     const held = passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() }));
     const usable = held.filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
+    const chosen = pickLatePassToSpend(usable, nowMs);
+    const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
     const uses = usesSnap.docs.map((entry) => factsOfUse(entry.data() || {}));
+    const periodStartKey = teamsCurrentPeriodStart(syncSnap.exists ? syncSnap.data() : null, zonedDateKey(nowMs, timeZone))
+      || LATE_PASS_FALLBACK_PERIOD_START;
 
     const decision = evaluateLatePassEligibility({
       assignedToClass: Boolean(facts.assignedToClass),
@@ -269,18 +394,20 @@ export async function spendLatePass(db, {
       integrityZero: hasConfirmedIntegrityVerdict(gradeData, assignmentKey),
       integrityReview,
       teacherSetGrade: teacherSetAssignmentGrade(gradeData, assignmentKey),
-      inCurrentMarkingPeriod: latePassInCurrentMarkingPeriod(assignment, periodsSnap.exists ? periodsSnap.data() : null),
+      inCurrentMarkingPeriod: latePassInCurrentMarkingPeriod(assignment, periodsSnap.exists ? periodsSnap.data() : null, {
+        dueAtMs: deadlines.classDueAtMs, periodStartKey, timeZone,
+      }),
       classDueAtMs: deadlines.classDueAtMs,
       finalCloseAtMs: deadlines.finalCloseAtMs,
-      joinedAtMs: null,
       solutionsViewed: opensSnap.exists,
       sections,
       uses,
       passesHeld: usable.length,
+      passExpiresAtMs,
       nowMs,
       timeZone,
     });
-    const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs });
+    const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs });
     const answer = {
       allowed: decision.eligible,
       reason: decision.code,
@@ -290,6 +417,8 @@ export async function spendLatePass(db, {
       sentence: decision.eligible ? latePassSectionsSentence(decision) : null,
       windowEndsAt: decision.eligible ? new Date(window.windowEndsAtMs).toISOString() : null,
       windowEndsWords: decision.eligible ? latePassTimeWords(window.windowEndsAtMs, timeZone) : null,
+      // The marking period ends first: the window is shorter than 24 hours (S9).
+      windowCutShort: decision.eligible && window.cutShort,
       // Doing the Practice can unlock the Warm-Up or exit ticket's second try.
       recoveryMayOpen: decision.eligible && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
       passesHeld: usable.length,
@@ -297,7 +426,6 @@ export async function spendLatePass(db, {
     if (check) return { outcome: 'checked', ...answer };
     if (!decision.eligible) fail('failed-precondition', decision.message, { reason: decision.code });
 
-    const chosen = pickGrantToSpend(usable, LATE_PASS_REWARD_CODE, nowMs);
     if (!chosen) fail('failed-precondition', 'You have no Late Passes left.', { reason: 'no-pass' });
     const at = new Date(nowMs).toISOString();
     const title = text(assignment.title, 140) || 'this assignment';
@@ -316,7 +444,13 @@ export async function spendLatePass(db, {
       assignment,
       studentId: student,
       existingPrivate,
-      change: { kind: OVERRIDE_CHANGE.LATE_PASS, lateDueAt, reason: 'late-pass' },
+      change: {
+        kind: OVERRIDE_CHANGE.LATE_PASS,
+        lateDueAt,
+        // What the Warm-Up and exit ticket keep (N3): the cutoff before the pass.
+        cutoffBefore: deadlines.finalCloseAtMs === null ? null : new Date(deadlines.finalCloseAtMs).toISOString(),
+        reason: 'late-pass',
+      },
       authorization,
       actor: { role: 'student' },
       nowMs,
@@ -383,9 +517,26 @@ const applySharedWrites = (transaction, ref, writes = []) => {
 };
 
 /**
+ * When a pass given back by an undo expires. A pass from the owner's grant
+ * (`source.type: 'program'`), or one given back for it (`source.expiryFixed`),
+ * keeps its own expiry, the end of the marking period, and is never
+ * stretched past it (review finding S1); any other pass
+ * expires when it did or at least 7 days from now. No expiry stays none.
+ */
+/** A pass from the owner's grant, or one given back for it: its expiry never moves. */
+export const latePassExpiryFixed = (grant = null) => text(grant?.source?.type) === REWARD_SOURCE.PROGRAM || grant?.source?.expiryFixed === true;
+
+export const restoredLatePassExpiry = (spent = null, nowMs) => {
+  const original = toMs(spent?.expiresAt);
+  if (original === null) return null;
+  if (latePassExpiryFixed(spent)) return new Date(original).toISOString();
+  return new Date(Math.max(original, nowMs + RESTORED_PASS_MIN_DAYS * DAY_MS)).toISOString();
+};
+
+/**
  * A teacher undoes a Late Pass use: the pass comes back as a `restored`
- * grant, expiring when the original did or at least 7 days from now. The
- * window is not shortened (see the header) and work done in it stands.
+ * grant (restoredLatePassExpiry). The window is not shortened (see the
+ * header) and work done in it stands.
  */
 export async function undoLatePassUse(db, {
   useId,
@@ -423,8 +574,6 @@ export async function undoLatePassUse(db, {
     const at = new Date(nowMs).toISOString();
     const cycle = Array.isArray(use.previousUses) ? use.previousUses.length : 0;
     const spent = spentSnap?.exists ? spentSnap.data() : null;
-    const originalExpiry = toMs(spent?.expiresAt);
-    const floor = nowMs + RESTORED_PASS_MIN_DAYS * DAY_MS;
     const restoredId = restoredLatePassGrantId(id, cycle);
     const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use });
     const restored = buildRewardGrant({
@@ -432,9 +581,9 @@ export async function undoLatePassUse(db, {
       rewardCode: LATE_PASS_REWARD_CODE,
       studentId: use.studentId,
       classId: use.classId,
-      source: { type: REWARD_SOURCE.RESTORED, id, restoresGrantId: text(use.grantId) },
+      source: { type: REWARD_SOURCE.RESTORED, id, restoresGrantId: text(use.grantId), expiryFixed: latePassExpiryFixed(spent) },
       awardedAt: at,
-      expiresAt: originalExpiry === null ? null : new Date(Math.max(originalExpiry, floor)).toISOString(),
+      expiresAt: restoredLatePassExpiry(spent, nowMs),
       originTeacherEmail: authorization.originTeacherEmail,
       authorizedTeacherEmails: authorization.authorizedTeacherEmails,
       actor: { type: 'teacher', email: teacherEmail },

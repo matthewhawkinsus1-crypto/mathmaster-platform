@@ -20,7 +20,7 @@ const clean = (value) => String(value ?? '').trim();
 const LIST_LIMIT = 20;
 
 const hasAssessmentSection = (assignment = {}) => (Array.isArray(assignment?.sections) ? assignment.sections : [])
-  .some((section) => ['quiz', 'test'].includes(clean(section?.role).toLowerCase()));
+  .some((section) => ['quiz', 'test', 'retest', 'corrections'].includes(clean(section?.role).toLowerCase()));
 
 export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowValue = Date.now(), studentId = null, usedAssignmentIds = new Set() } = {}) => {
   if (!assignment || !assignmentIsForStudent(assignment, { classId, classPeriod })) return false;

@@ -61,7 +61,6 @@ test('each refusal has its own code and one plain sentence, and nothing is eligi
     [{ inCurrentMarkingPeriod: false }, CODE.EARLIER_MARKING_PERIOD],
     [{ classDueAtMs: null, finalCloseAtMs: null }, CODE.NO_DUE_DATE],
     [{ finalCloseAtMs: NOW + HOUR }, CODE.STILL_OPEN],
-    [{ joinedAtMs: NOW - 24 * HOUR }, CODE.BEFORE_JOINED],
     [{ solutionsViewed: true }, CODE.SOLUTIONS_VIEWED],
     [{ sections: [{ role: 'warmup' }, { role: 'dol' }] }, CODE.NOTHING_REOPENS],
     [{ uses: [{ assignmentId: 'b', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR }] }, CODE.WINDOW_OPEN],
@@ -70,6 +69,10 @@ test('each refusal has its own code and one plain sentence, and nothing is eligi
       { assignmentId: 'c', usedAtMs: NOW - 26 * HOUR, windowEndsAtMs: NOW - 2 * HOUR },
     ], policy: { perWeek: 2 } }, CODE.WEEK_LIMIT],
     [{ passesHeld: 0 }, CODE.NO_PASS],
+    // S2: an undone use whose window is still running is still open.
+    [{ uses: [{ assignmentId: 'b', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR, status: 'reversed' }] }, CODE.WINDOW_OPEN],
+    // S9: the pass ends with the marking period in under 2 hours.
+    [{ passExpiresAtMs: NOW + 2 * HOUR - 1 }, CODE.WINDOW_TOO_SHORT],
   ];
   for (const [change, code] of cases) {
     const answer = evaluateLatePassEligibility(facts(change));
@@ -105,10 +108,10 @@ test('work still open is refused, to the millisecond, including an extension or 
   assert.match(extended.message, /^This is still open until Thu 10:00 am\. Save your pass\.$/);
 });
 
-test('work due before the student joined is refused; an unknown join date refuses nothing', () => {
-  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: NOW - 47 * HOUR })).code, CODE.BEFORE_JOINED);
-  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: NOW - 49 * HOUR })).eligible, true);
-  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: null })).eligible, true);
+test('S3: there is no "due before the student joined" rule: MathMaster keeps no reliable join date, so none is pretended', () => {
+  assert.equal('BEFORE_JOINED' in CODE, false);
+  // A join date passed anyway changes nothing.
+  assert.equal(evaluateLatePassEligibility(facts({ joinedAtMs: NOW - 24 * HOUR })).eligible, true);
 });
 
 test('only Classwork and Practice reopen, and only when not closed by hand or already finished', () => {
@@ -122,7 +125,7 @@ test('only Classwork and Practice reopen, and only when not closed by hand or al
 test('the window is exactly 24 hours from the use and never shortens a later cutoff', () => {
   const used = NOW;
   assert.equal(LATE_PASS_WINDOW_MS, 24 * HOUR);
-  assert.deepEqual(latePassWindow({ usedAtMs: used, currentFinalCloseAtMs: NOW - 48 * HOUR }), { usedAtMs: used, windowEndsAtMs: used + 24 * HOUR, lateDueAtMs: used + 24 * HOUR });
+  assert.deepEqual(latePassWindow({ usedAtMs: used, currentFinalCloseAtMs: NOW - 48 * HOUR }), { usedAtMs: used, windowEndsAtMs: used + 24 * HOUR, cutShort: false, lateDueAtMs: used + 24 * HOUR });
   assert.equal(latePassWindow({ usedAtMs: used }).lateDueAtMs, used + 24 * HOUR);
   // A later cutoff already on file stays.
   assert.equal(latePassWindow({ usedAtMs: used, currentFinalCloseAtMs: used + 72 * HOUR }).lateDueAtMs, used + 72 * HOUR);
@@ -139,7 +142,7 @@ test('one window open at a time; a use on the same assignment or an ended window
   const uses = [
     { assignmentId: 'a', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR },
     { assignmentId: 'b', usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR },
-    { assignmentId: 'c', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR, status: 'reversed' },
+    { assignmentId: 'd', usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR, status: 'reversed' },
   ];
   assert.deepEqual(openLatePassUses(uses, NOW).map((use) => use.assignmentId), ['a']);
   assert.deepEqual(openLatePassUses(uses, NOW, { exceptAssignmentId: 'a' }), []);
@@ -150,7 +153,40 @@ test('one window open at a time; a use on the same assignment or an ended window
   assert.equal(evaluateLatePassEligibility(facts({ uses: uses.slice(0, 1), policy: { openAtOnce: 2 } })).eligible, true);
 });
 
-test('the weekly limit counts uses started Monday to Sunday, school time; an undone use does not count', () => {
+test('S2: an undo in the middle of a window does not free a second window, until that window ends', () => {
+  const undone = { assignmentId: 'c', usedAtMs: NOW - HOUR, windowEndsAtMs: NOW + 23 * HOUR, status: 'reversed' };
+  assert.deepEqual(openLatePassUses([undone], NOW).map((use) => use.assignmentId), ['c']);
+  assert.equal(evaluateLatePassEligibility(facts({ uses: [undone] })).code, CODE.WINDOW_OPEN);
+  // ...and it counts in the week while it runs.
+  assert.equal(latePassUsesThisWeek([undone], NOW), 1);
+  const later = NOW + 23 * HOUR;
+  assert.equal(openLatePassUses([undone], later).length, 0);
+  assert.equal(latePassUsesThisWeek([undone], later), 0);
+  assert.equal(evaluateLatePassEligibility(facts({ uses: [undone], nowMs: later })).eligible, true);
+  // With a weekly limit of 1, the running undone window is the week's use.
+  assert.equal(evaluateLatePassEligibility(facts({ uses: [undone], policy: { perWeek: 1, openAtOnce: 2 } })).code, CODE.WEEK_LIMIT);
+});
+
+test('S9: the window ends at the pass\'s expiry when that is sooner than 24 hours, and a use with under 2 hours left is refused', () => {
+  const expiry = Date.parse('2026-12-19T05:59:59.999Z'); // Fri Dec 18, 11:59 pm Chicago
+  const thursdayNoon = Date.parse('2026-12-17T18:00:00Z');
+  const friday3pm = Date.parse('2026-12-18T21:00:00Z');
+  assert.equal(latePassWindow({ usedAtMs: thursdayNoon, passExpiresAtMs: expiry }).windowEndsAtMs, thursdayNoon + 24 * HOUR);
+  const cut = latePassWindow({ usedAtMs: friday3pm, passExpiresAtMs: expiry, currentFinalCloseAtMs: friday3pm - 48 * HOUR });
+  assert.equal(cut.windowEndsAtMs, expiry);
+  assert.equal(cut.cutShort, true);
+  assert.equal(cut.lateDueAtMs, expiry);
+  assert.equal(latePassTimeWords(cut.windowEndsAtMs), 'Fri 11:59 pm');
+  // Exactly 2 hours left is allowed; less is refused, with the end in plain words.
+  const at = (ms) => evaluateLatePassEligibility(facts({ nowMs: ms, classDueAtMs: ms - 48 * HOUR, finalCloseAtMs: ms - 48 * HOUR, passExpiresAtMs: expiry }));
+  assert.equal(at(expiry - 2 * HOUR).eligible, true);
+  const refused = at(expiry - 2 * HOUR + 1);
+  assert.equal(refused.code, CODE.WINDOW_TOO_SHORT);
+  assert.match(refused.message, /Fri 11:59 pm/);
+  assert.equal(at(friday3pm).eligible, true);
+});
+
+test('the weekly limit counts uses started Monday to Sunday, school time; an undone use does not count once its window ended', () => {
   // Sunday 11:30 pm Chicago and Monday 12:30 am Chicago are different weeks.
   const sunday = Date.parse('2026-12-14T05:30:00Z');
   const monday = Date.parse('2026-12-14T06:30:00Z');

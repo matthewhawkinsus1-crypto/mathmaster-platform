@@ -549,10 +549,13 @@ export const resolveAuthoritativeClose = ({
   privateOverride = undefined,
 } = {}) => {
   const role = String(activityRole || '').trim().toLowerCase();
-  const finalCloseAtMs = assignmentFinalCloseAt(assignment, timeZone, studentId, studentProfile, { privateOverride });
+  const assignmentCloseAtMs = assignmentFinalCloseAt(assignment, timeZone, studentId, studentProfile, { privateOverride });
   const todayKey = zonedDateKey(nowValue, timeZone);
 
   if (role === 'warmup' || role === 'dol') {
+    // A Late Pass reopens Classwork and Practice only (review finding N3): the
+    // Warm-Up and exit ticket keep the cutoff the student had before it.
+    const finalCloseAtMs = cutoffWithoutLatePass({ finalCloseAtMs: assignmentCloseAtMs, privateOverride });
     // A section's own window only governs on ITS instructional day. On any
     // other day the assignment's grading cutoff is the only close MathMaster
     // can prove — otherwise a checkpoint left from Monday would be measured
@@ -595,5 +598,21 @@ export const resolveAuthoritativeClose = ({
 
   const manualCloseAtMs = manualSectionCloseAt({ assignment, activityRole: role, classId });
   if (manualCloseAtMs) return { closesAtMs: manualCloseAtMs, reason: 'manual-section-close' };
-  return { closesAtMs: finalCloseAtMs, reason: 'assignment-final-deadline' };
+  return { closesAtMs: assignmentCloseAtMs, reason: 'assignment-final-deadline' };
+};
+
+/**
+ * The student's final cutoff as the Warm-Up and exit ticket read it: when the
+ * cutoff in force is exactly the one a Late Pass set (the private record's
+ * `latePass` marker, studentAssignmentOverrides.mjs latePassMarkerFor), the
+ * cutoff from before the pass. A Late Pass never reopens either section,
+ * whatever their dates say.
+ */
+export const cutoffWithoutLatePass = ({ finalCloseAtMs, privateOverride = null } = {}) => {
+  const marker = privateOverride && typeof privateOverride === 'object' ? privateOverride.latePass : null;
+  if (!marker || finalCloseAtMs === null || finalCloseAtMs === undefined) return finalCloseAtMs ?? null;
+  const set = parseInstant(marker.lateDueAt);
+  if (set === null || set !== Number(finalCloseAtMs)) return finalCloseAtMs;
+  const before = parseInstant(marker.cutoffBefore);
+  return before === null ? finalCloseAtMs : Math.min(before, Number(finalCloseAtMs));
 };

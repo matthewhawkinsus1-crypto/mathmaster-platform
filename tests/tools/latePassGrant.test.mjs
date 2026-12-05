@@ -13,7 +13,8 @@ import {
 import { runLatePassGrant } from '../../scripts/grant-late-passes.mjs';
 
 const NOW = Date.parse('2026-12-07T15:00:00Z');
-const EXPIRES = '2027-03-13T05:59:59.999Z';
+// Fri Dec 18, 2026, 11:59:59.999 pm Chicago: the end of marking period 3 (owner, 2026-12-04).
+const EXPIRES = '2026-12-19T05:59:59.999Z';
 const CAMPAIGN = 'late-pass-2026-27-mp3';
 const classes = new Map([
   ['c1', { teacherOfRecord: 'Teacher@School.org' }],
@@ -101,18 +102,57 @@ test('skipped: no class, a missing or archived class, a class with no teacher, a
 });
 
 test('the arguments: a dry run unless --execute; the end date and the project are required', () => {
-  const options = parseArgs(['--project', 'p', '--expires-on', '2027-03-12'], {});
+  const options = parseArgs(['--project', 'p', '--expires-on', '2026-12-18'], {}, NOW);
   assert.equal(options.execute, false);
   assert.equal(options.count, 4);
   assert.equal(options.campaign, CAMPAIGN);
   assert.equal(options.expiresAt, EXPIRES);
   assert.throws(() => parseArgs(['--project', 'p'], {}), /--expires-on/);
-  assert.throws(() => parseArgs(['--expires-on', '2027-03-12'], {}), /--project/);
-  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2027-3-12'], {}), /YYYY-MM-DD/);
-  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2027-03-12', '--count', '0'], {}), /--count/);
-  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2027-03-12', '--execute', '--yes'], {}), /emulator/);
-  assert.equal(parseArgs(['--project', 'p', '--expires-on', '2027-03-12', '--execute', '--yes'], { FIRESTORE_EMULATOR_HOST: 'x' }).yes, true);
-  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2027-03-12', '--wrte'], {}), /Unknown option/);
+  assert.throws(() => parseArgs(['--expires-on', '2026-12-18'], {}, NOW), /--project/);
+  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2026-12-8'], {}, NOW), /YYYY-MM-DD/);
+  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2026-12-18', '--count', '0'], {}, NOW), /--count/);
+  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2026-12-18', '--execute', '--yes'], {}, NOW), /emulator/);
+  assert.equal(parseArgs(['--project', 'p', '--expires-on', '2026-12-18', '--execute', '--yes'], { FIRESTORE_EMULATOR_HOST: 'x' }, NOW).yes, true);
+  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2026-12-18', '--wrte'], {}, NOW), /Unknown option/);
+  assert.equal(options.fixExpiry, false);
+  assert.equal(parseArgs(['--project', 'p', '--expires-on', '2026-12-18', '--fix-expiry'], {}, NOW).fixExpiry, true);
+});
+
+test('S7: a day already past is refused before anything is read; the last day itself is fine until it ends', () => {
+  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2026-12-04'], {}, NOW), /already past/);
+  const lastMinute = Date.parse('2026-12-19T05:59:00Z'); // 11:59 pm Dec 18, Chicago
+  assert.equal(parseArgs(['--project', 'p', '--expires-on', '2026-12-18'], {}, lastMinute).expiresAt, EXPIRES);
+  assert.throws(() => parseArgs(['--project', 'p', '--expires-on', '2026-12-18'], {}, Date.parse(EXPIRES)), /already past/);
+});
+
+test('S7: passes already granted with another end date are reported; --fix-expiry corrects only unused ones of this campaign', () => {
+  const ids = [1, 2, 3, 4].map((slot) => latePassProgramGrantId({ campaign: CAMPAIGN, studentId: 's1', slot }));
+  const old = '2027-03-13T05:59:59.999Z';
+  const stored = (status, extra = {}) => ({
+    rewardCode: 'latePass', studentId: 's1', classId: 'c1', status, expiresAt: old, history: [],
+    source: { type: 'program', id: CAMPAIGN }, ...extra,
+  });
+  const existing = new Map([
+    [ids[0], stored('available')],
+    [ids[1], stored('redeemed')],
+    [ids[2], stored('available', { source: { type: 'program', id: 'another-campaign' } })],
+    [ids[3], stored('available', { expiresAt: EXPIRES })],
+  ]);
+  const reported = plan([{ studentId: 's1', classId: 'c1' }], existing);
+  assert.equal(reported.counts.passesExpiryDiffers, 3);
+  assert.deepEqual(reported.otherExpiries, { [old]: 3 });
+  assert.equal(reported.counts.passesToFixExpiry, 0);
+  assert.equal(reported.writes.length, 0);
+  const fixed = plan([{ studentId: 's1', classId: 'c1' }], existing, { fixExpiry: true });
+  assert.equal(fixed.counts.passesToFixExpiry, 1);
+  assert.deepEqual(fixed.writes.map((write) => [write.op, write.grantId, write.update.expiresAt]), [['fixExpiry', ids[0], EXPIRES]]);
+  assert.equal(fixed.writes[0].update.history.at(-1).reason, 'end date corrected');
+  assert.equal(fixed.writes[0].update.history.at(-1).fromExpiresAt, old);
+  // A pass that also moved class is moved and corrected in one write.
+  const moved = planSlot({ existing: stored('available'), studentId: 's1', classId: 'c2', classRecord: classes.get('c2'), nowIso: new Date(NOW).toISOString(), nowMs: NOW, campaign: CAMPAIGN, expiresAt: EXPIRES, fixExpiry: true });
+  assert.equal(moved.action, 'move');
+  assert.equal(moved.update.classId, 'c2');
+  assert.equal(moved.update.expiresAt, EXPIRES);
 });
 
 test('marking period 3 end dates are read from the TEAMS copies for the owner to check', () => {
@@ -175,7 +215,7 @@ const seed = () => ({
   'grades/s3': { classId: 'c2', status: 'disabled' },
   'classes/c1': { teacherOfRecord: 'teacher@school.org' },
   'classes/c2': { teacherOfRecord: 'teacher@school.org' },
-  'teamsSyncClasses/c1': { teamsColumns: { sec: { markingPeriods: [{ id: 'MP3', start: '2027-01-05', end: '2027-03-12' }] } } },
+  'teamsSyncClasses/c1': { teamsColumns: { sec: { markingPeriods: [{ id: 'MP3', start: '2026-11-02', end: '2026-12-18' }] } } },
 });
 
 test('the dry run reads and counts, and writes nothing (the database refuses every write)', async () => {
@@ -189,7 +229,7 @@ test('the dry run reads and counts, and writes nothing (the database refuses eve
   assert.deepEqual(db.attempts, []);
   assert.equal(report.counts.failed, 0);
   assert.deepEqual(report.skipped, { [SKIP.ACCOUNT_DISABLED]: 1 });
-  assert.deepEqual(report.markingPeriodThreeEnds, { '2027-03-12': 1 });
+  assert.deepEqual(report.markingPeriodThreeEnds, { '2026-12-18': 1 });
   // Counts only: no student id reaches the log or the report.
   const printed = `${lines.join('\n')}\n${JSON.stringify(report)}`;
   assert.doesNotMatch(printed, /\bs1\b|\bs2\b|\bs3\b/);
@@ -244,4 +284,23 @@ test('a student who moves class or is disabled while the owner confirms gets not
     assert.equal(report.counts.changedSinceReport, 1);
     assert.equal(report.counts.written, 1); // s2 is unchanged and still gets theirs
   }
+});
+
+test('S7: the script reports a different end date and, only with --fix-expiry, writes the correction', async () => {
+  const db = fakeDb(seed());
+  await runLatePassGrant({ serverTimestamp: () => 'now', db, FieldPath: { documentId: () => '' }, execute: true, campaign: CAMPAIGN, count: 1, expiresAt: '2027-03-13T05:59:59.999Z', now: NOW });
+  const lines = [];
+  const report = await runLatePassGrant({ serverTimestamp: () => 'now', db, FieldPath: { documentId: () => '' }, execute: true, campaign: CAMPAIGN, count: 1, expiresAt: EXPIRES, now: NOW, log: (line) => lines.push(line) });
+  assert.equal(report.counts.passesExpiryDiffers, 2);
+  assert.equal(report.counts.written, 0);
+  assert.match(lines.join('\n'), /--fix-expiry/);
+  const fixed = await runLatePassGrant({ serverTimestamp: () => 'now', db, FieldPath: { documentId: () => '' }, execute: true, fixExpiry: true, campaign: CAMPAIGN, count: 1, expiresAt: EXPIRES, now: NOW });
+  assert.equal(fixed.counts.passesToFixExpiry, 2);
+  assert.equal(fixed.counts.written, 2);
+  const id = latePassProgramGrantId({ campaign: CAMPAIGN, studentId: 's1', slot: 1 });
+  assert.equal(db.store.get(`rewardGrants/${id}`).expiresAt, EXPIRES);
+  // A second run has nothing left to correct.
+  const again = await runLatePassGrant({ serverTimestamp: () => 'now', db, FieldPath: { documentId: () => '' }, execute: true, fixExpiry: true, campaign: CAMPAIGN, count: 1, expiresAt: EXPIRES, now: NOW });
+  assert.equal(again.counts.passesExpiryDiffers, 0);
+  assert.equal(again.counts.written, 0);
 });

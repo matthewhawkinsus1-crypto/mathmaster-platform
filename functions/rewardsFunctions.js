@@ -6,7 +6,7 @@
 
 const { getFirestore } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { runtimeIncludedQuestionIndicesForSection } = require("./lib/assignmentRuntime");
+const { runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const authLib = require("./lib/auth");
 const {
   CLASS_POINT_ACCOUNTS_COLLECTION,
@@ -490,19 +490,21 @@ function translateLatePassError(error) {
 }
 
 async function latePassFacts() {
-  const [rewards, deadlines] = await Promise.all([classPointRewards(), import("./shared/sectionDeadline.mjs")]);
-  return ({ assignment, classId }) => {
-    const { hasQuiz, hasTest } = rewards.assignmentHasAssessmentSection(assignment);
-    return {
-      assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
-      // A test of any kind is never reopened: a Test Cycle, a secure exam, a quiz or a test section.
-      isAssessment: secureAssignmentMode(assignment) || assignment.secure === true || hasQuiz || hasTest,
-      indicesByRole: Object.fromEntries(["warmup", "classwork", "practice", "dol"]
-        .map((role) => [role, runtimeIncludedQuestionIndicesForSection(assignment, role)])),
-      manuallyClosedRoles: ["classwork", "practice"]
-        .filter((role) => deadlines.manualSectionCloseAt({ assignment, activityRole: role, classId }) !== null),
-    };
-  };
+  const [store, deadlines] = await Promise.all([latePassStore(), import("./shared/sectionDeadline.mjs")]);
+  return ({ assignment, classId }) => ({
+    assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
+    // A test of any kind is never reopened (review finding N1): a secure exam,
+    // a Test Cycle in either shape (declaresTestCycle), or a quiz, test,
+    // retest or corrections section or question.
+    isAssessment: store.latePassIsAssessment(assignment, { secureMode: Boolean(secureAssignmentMode(assignment)) }),
+    indicesByRole: Object.fromEntries(["warmup", "classwork", "practice", "dol"]
+      .map((role) => [role, runtimeIncludedQuestionIndicesForSection(assignment, role)])),
+    // The questions the indices point into: what finishes each one (attempt
+    // limit, a new variant) is read from them (review finding S5).
+    questions: runtimeQuestionsFromAssignment(assignment),
+    manuallyClosedRoles: ["classwork", "practice"]
+      .filter((role) => deadlines.manualSectionCloseAt({ assignment, activityRole: role, classId }) !== null),
+  });
 }
 
 async function readOpenLatePassReview(db) {

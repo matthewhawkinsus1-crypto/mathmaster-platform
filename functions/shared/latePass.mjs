@@ -20,7 +20,9 @@
  *   - whether a pass may be used on this assignment now
  *     (`evaluateLatePassEligibility`), and the one sentence that says why not;
  *   - which sections it reopens (`latePassSections`);
- *   - when the window ends, and the cutoff to store (`latePassWindow`);
+ *   - when the window ends, and the cutoff to store (`latePassWindow`): 24
+ *     hours, or the pass's own expiry (the end of the marking period) if
+ *     that comes first;
  *   - how many uses fall in this school week (`latePassUsesThisWeek`);
  *   - that a grade only goes up (`keepHigherGrade`);
  *   - when the owner's grant expires (`latePassExpiryInstant`).
@@ -41,8 +43,30 @@ import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
 
 export const LATE_PASS_REWARD_CODE = 'latePass';
 
-/** The window: exactly 24 hours from the moment the pass is used (assumed, question 3). */
+/** The window: exactly 24 hours from the moment the pass is used (decided, question 3), cut short by the pass's expiry. */
 export const LATE_PASS_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/*
+ * THE SHORTEST WINDOW WORTH SPENDING A PASS ON (assumed, review finding S9,
+ * 2026-12-05). The TEAMS sync sends only lessons in the current marking
+ * period, so a window that ran past the end of the period might never reach
+ * TEAMS: the window ends at the pass's expiry (the end of marking period 3)
+ * when that comes before the 24 hours. A use that would leave less than this
+ * is refused, so nobody spends a pass on a few minutes.
+ */
+export const LATE_PASS_MIN_WINDOW_MS = 2 * 60 * 60 * 1000;
+
+/*
+ * THE FIRST DAY OF MARKING PERIOD 3, for work with no marking period stamp
+ * (review finding S4, 2026-12-05). Stamping began 2026-09-30, so older
+ * lessons have none. The server reads the current marking period's start
+ * from the TEAMS copy (teamsSyncClasses/{classId}.teamsColumns, the dates the
+ * TEAMS sync itself plans with); when no TEAMS read-back is stored for the
+ * class it falls back to this date: MP3's first lesson date in
+ * src/curriculum/calendars/algebra1-2026-2027.js. It must be moved forward
+ * when marking period 4 begins (the plan, section 4).
+ */
+export const LATE_PASS_FALLBACK_PERIOD_START = '2026-11-02';
 
 /** The school's wall clock (sectionDeadline.mjs SCHOOL_TIME_ZONE), restated so this file imports nothing heavy. */
 export const LATE_PASS_TIME_ZONE = 'America/Chicago';
@@ -84,12 +108,12 @@ export const LATE_PASS_INELIGIBLE = Object.freeze({
   EARLIER_MARKING_PERIOD: 'earlier-marking-period',
   NO_DUE_DATE: 'no-due-date',
   STILL_OPEN: 'still-open',
-  BEFORE_JOINED: 'before-joined',
   SOLUTIONS_VIEWED: 'solutions-viewed',
   NOTHING_REOPENS: 'nothing-reopens',
   WINDOW_OPEN: 'window-open',
   WEEK_LIMIT: 'week-limit',
   NO_PASS: 'no-pass',
+  WINDOW_TOO_SHORT: 'window-too-short',
 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -134,37 +158,60 @@ export const latePassWeekKey = (ms, timeZone = LATE_PASS_TIME_ZONE) => {
   return new Date(noon - sinceMonday * DAY_MS).toISOString().slice(0, 10);
 };
 
+/*
+ * AN UNDONE USE WHOSE WINDOW IS STILL RUNNING STILL COUNTS (review finding S2,
+ * 2026-12-05). An undo gives the pass back but does not shorten the window
+ * (latePassStore.mjs, header): the work stays open until the window ends. So
+ * until then it is an open window like any other, for "one open at a time"
+ * and for the weekly limit; otherwise an undo in the middle of a window would
+ * let the student open a second one beside it. Once its window has ended an
+ * undone use counts for nothing: the teacher gave it back.
+ */
+const usedOrStillOpen = (use, nowMs) => {
+  if (!use) return false;
+  const status = text(use.status || 'redeemed');
+  if (status === 'redeemed') return true;
+  return status === 'reversed' && finite(use.windowEndsAtMs) !== null && Number(use.windowEndsAtMs) > Number(nowMs);
+};
+
 /**
- * Of a student's uses (`{ usedAtMs, status }`), how many started in the same
- * school week as `nowMs`. An undone use does not count: the teacher gave it back.
+ * Of a student's uses (`{ usedAtMs, windowEndsAtMs, status }`), how many
+ * started in the same school week as `nowMs`. An undone use counts only while
+ * its window is still open.
  */
 export const latePassUsesThisWeek = (uses = [], nowMs, timeZone = LATE_PASS_TIME_ZONE) => {
   const week = latePassWeekKey(nowMs, timeZone);
   return (Array.isArray(uses) ? uses : [])
-    .filter((use) => use && text(use.status || 'redeemed') === 'redeemed')
+    .filter((use) => usedOrStillOpen(use, nowMs))
     .filter((use) => finite(use.usedAtMs) !== null && latePassWeekKey(Number(use.usedAtMs), timeZone) === week)
     .length;
 };
 
-/** Of a student's uses, the ones whose window is still open at `nowMs` (other assignments only, when `exceptAssignmentId` is given). */
+/** Of a student's uses, the ones whose window is still open at `nowMs`, undone or not (other assignments only, when `exceptAssignmentId` is given). */
 export const openLatePassUses = (uses = [], nowMs, { exceptAssignmentId = null } = {}) => (Array.isArray(uses) ? uses : [])
-  .filter((use) => use && text(use.status || 'redeemed') === 'redeemed')
+  .filter((use) => usedOrStillOpen(use, nowMs))
   .filter((use) => !exceptAssignmentId || text(use.assignmentId) !== text(exceptAssignmentId))
   .filter((use) => finite(use.windowEndsAtMs) !== null && Number(use.windowEndsAtMs) > Number(nowMs));
 
 /**
- * The window a pass opens at `usedAtMs`, and the cutoff to store. The stored
+ * The window a pass opens at `usedAtMs`, and the cutoff to store. The window
+ * is 24 hours, or ends when the pass itself expires (`passExpiresAtMs`, the
+ * end of the marking period) if that is sooner: review finding S9. The stored
  * cutoff is never earlier than the one the student already has, so a Late
  * Pass can never shorten an attendance extension or a late window.
  */
-export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null } = {}) => {
+export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null, passExpiresAtMs = null } = {}) => {
   const used = finite(usedAtMs);
   if (used === null) throw new TypeError('A Late Pass window needs the moment it was used.');
-  const windowEndsAtMs = used + LATE_PASS_WINDOW_MS;
+  const fullEndsAtMs = used + LATE_PASS_WINDOW_MS;
+  const expiry = finite(passExpiresAtMs);
+  const windowEndsAtMs = expiry === null ? fullEndsAtMs : Math.min(fullEndsAtMs, expiry);
   const current = finite(currentFinalCloseAtMs);
   return {
     usedAtMs: used,
     windowEndsAtMs,
+    // The pass's expiry, not the 24 hours, ends this window.
+    cutShort: windowEndsAtMs < fullEndsAtMs,
     lateDueAtMs: current === null ? windowEndsAtMs : Math.max(current, windowEndsAtMs),
   };
 };
@@ -223,15 +270,23 @@ export const latePassTimeWords = (ms, timeZone = LATE_PASS_TIME_ZONE) => {
  *   integrityZero          a confirmed integrity zero on this work
  *   integrityReview        an open integrity review on this work
  *   teacherSetGrade        the teacher set the assignment's grade
- *   inCurrentMarkingPeriod (currentMarkingPeriod.mjs on #690; true when unknown)
+ *   inCurrentMarkingPeriod latePassStore.mjs latePassInCurrentMarkingPeriod (stamped,
+ *                          or unstamped and due on or after the period's start)
  *   classDueAtMs           the class's on-time due date
  *   finalCloseAtMs         the student's own final cutoff now (resolveStudentDeadlines)
- *   joinedAtMs             when the student joined the class, or null when unknown
  *   solutionsViewed        Review My Work's solutions were opened on it
  *   sections               latePassSections input
  *   uses                   the student's Late Pass uses ({ assignmentId, usedAtMs, windowEndsAtMs, status })
  *   passesHeld             usable Late Pass grants the student holds
+ *   passExpiresAtMs        when the pass that would be spent expires (null: never)
  *   nowMs                  the server's clock
+ *
+ * NO "DUE BEFORE THE STUDENT JOINED" RULE (review finding S3, 2026-12-05).
+ * The plan listed one, but MathMaster keeps no reliable date a student joined
+ * their class: the roster record (grades/{id}) is stamped `createdAt` only by
+ * one of the ways an account is made, a class move rewrites `classId` with no
+ * date, and the TEAMS entry dates are read during a sync but never stored. A
+ * rule fed `null` never fired, so it is gone rather than pretending.
  *
  * The order is the order a student needs the reasons in: what this work is
  * first, then whether it is closed, then the student's own limits.
@@ -249,11 +304,11 @@ export const evaluateLatePassEligibility = ({
   inCurrentMarkingPeriod = true,
   classDueAtMs = null,
   finalCloseAtMs = null,
-  joinedAtMs = null,
   solutionsViewed = false,
   sections = [],
   uses = [],
   passesHeld = 0,
+  passExpiresAtMs = null,
   nowMs,
   timeZone = LATE_PASS_TIME_ZONE,
 } = {}) => {
@@ -285,12 +340,10 @@ export const evaluateLatePassEligibility = ({
     const until = finalClose === null ? '' : ` until ${latePassTimeWords(finalClose, timeZone)}`;
     return fail(codes.STILL_OPEN, `This is still open${until}. Save your pass.`);
   }
-  const joined = finite(joinedAtMs);
-  if (joined !== null && due !== null && due < joined) return fail(codes.BEFORE_JOINED, 'This was due before you joined the class.');
   if (solutionsViewed) return fail(codes.SOLUTIONS_VIEWED, 'You opened the solutions for this one, so it cannot be reopened.');
 
   const { reopens, staysClosed } = latePassSections(sections);
-  if (!reopens.length) return fail(codes.NOTHING_REOPENS, 'Nothing here can reopen. The Warm-Up and exit ticket use Recovery.');
+  if (!reopens.length) return fail(codes.NOTHING_REOPENS, 'Nothing here is left to reopen. The Warm-Up and exit ticket use Recovery.');
 
   const open = openLatePassUses(uses, now);
   if (open.length >= rules.openAtOnce) {
@@ -300,6 +353,10 @@ export const evaluateLatePassEligibility = ({
     return fail(codes.WEEK_LIMIT, `You used ${rules.perWeek} Late ${rules.perWeek === 1 ? 'Pass' : 'Passes'} this week. You can use another on Monday.`);
   }
   if (!(Number(passesHeld) > 0)) return fail(codes.NO_PASS, 'You have no Late Passes left.');
+  const expiry = finite(passExpiresAtMs);
+  if (expiry !== null && expiry - now < LATE_PASS_MIN_WINDOW_MS) {
+    return fail(codes.WINDOW_TOO_SHORT, `Your Late Pass ends ${latePassTimeWords(expiry, timeZone)} with the marking period: too little time left.`);
+  }
 
   return { eligible: true, code: null, message: null, reopens, staysClosed };
 };

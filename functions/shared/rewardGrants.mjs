@@ -335,6 +335,10 @@ export const buildRewardGrant = ({
       identity: cleanText(source.identity, 400) || null,
       // Only on a pass a teacher gave back by undoing a use: the grant it replaces.
       ...(cleanText(source.restoresGrantId, 200) ? { restoresGrantId: cleanText(source.restoresGrantId, 200) } : {}),
+      // Only on a pass given back for one from the owner's grant: its expiry is
+      // the end of the marking period and an undo never moves it
+      // (latePassStore.mjs restoredLatePassExpiry).
+      ...(source.expiryFixed === true ? { expiryFixed: true } : {}),
     },
     note: cleanText(note, 140) || null,
     awardedAt: at,
