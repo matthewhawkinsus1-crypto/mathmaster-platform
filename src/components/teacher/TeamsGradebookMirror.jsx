@@ -177,16 +177,9 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
       </div>
     );
   };
-  const noGrades = raising ? options.filter((option) => !partsFor(option.assignmentId).some((part) => part.section === option.section)) : [];
-  const twice = raising ? options.filter((option) => countsOnItsOwn(option.assignmentId, option.section)) : [];
-  return (
-    <li className="tw-small tw-stack" style={{ gap: 4, minWidth: 0 }} data-teams-makeup-effect={assignmentId ? effect : undefined} data-teams-makeup-need={several ? String(need) : undefined}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
-        <label htmlFor={`makeup-${row.key}`} style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
-          <span className="tw-strong">{row.name}</span>
-          <span className="tw-muted"> · {[row.category, row.due && `due ${row.due}`, row.mathmaster ? 'MathMaster' : 'in TEAMS only'].filter(Boolean).join(' · ')}</span>
-        </label>
-        {workSelect(options[0] || { assignmentId: '', section: '' }, 0)}
+  // What the make-up does and its cap: beside the work with one option, under the options with several.
+  const effectAndCap = (
+    <>
         {assignmentId && (
           <select className="tw-input" style={{ flex: '0 1 170px', minWidth: 0, maxWidth: '100%' }} aria-label={`What the make-up does for ${row.name}`} disabled={disabled} value={effect} onChange={(event) => choose({ effect: event.target.value })}>
             {TEAMS_MAKEUP_EFFECT_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
@@ -211,10 +204,24 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
             />
           </label>
         )}
+    </>
+  );
+  const noGrades = raising ? options.filter((option) => !partsFor(option.assignmentId).some((part) => part.section === option.section)) : [];
+  const twice = raising ? options.filter((option) => countsOnItsOwn(option.assignmentId, option.section)) : [];
+  return (
+    <li className="tw-small tw-stack" style={{ gap: 4, minWidth: 0 }} data-teams-makeup-effect={assignmentId ? effect : undefined} data-teams-makeup-need={several ? String(need) : undefined}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+        <label htmlFor={`makeup-${row.key}`} style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
+          <span className="tw-strong">{row.name}</span>
+          <span className="tw-muted"> · {[row.category, row.due && `due ${row.due}`, row.mathmaster ? 'MathMaster' : 'in TEAMS only'].filter(Boolean).join(' · ')}</span>
+        </label>
+        {workSelect(options[0] || { assignmentId: '', section: '' }, 0)}
+        {!several && effectAndCap}
       </div>
       {options.slice(1).map((option, index) => workSelect(option, index + 1))}
       {assignmentId && !mixed && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+          {several && effectAndCap}
           {several && (
             <label className="tw-row" style={{ gap: 6, flexWrap: 'wrap' }}>
               How many are needed
