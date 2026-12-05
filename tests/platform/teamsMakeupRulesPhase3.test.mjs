@@ -392,3 +392,65 @@ test('the card is never promised what Sync will not send', () => {
     else assert.equal(best, 40, `${label}: no ceiling offered, and the sync could raise nothing`);
   }
 });
+
+/* ───────────── Grade Export ───────────── */
+
+import {
+  addMakeupOption, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupNeedChoices, makeupRuleSummary, makeupRuleToSave,
+  makeupSavedText, setMakeupNeed,
+} from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
+
+test('Grade Export: add options, choose any one / any N / all, and what is saved', () => {
+  const one = { assignmentId: 'muA', effect: 'raise', cap: 80, section: '' };
+  const two = addMakeupOption(one, 'muB', [{ section: 'warmup' }, { section: 'dol' }]);
+  assert.deepEqual(two, { assignmentId: 'muA', effect: 'raise', cap: 80, section: '', options: [{ assignmentId: 'muA', section: '', title: '' }, { assignmentId: 'muB', section: 'warmup', title: '' }], need: 1 }, 'a second option starts as "any one"');
+  assert.equal(addMakeupOption(two, 'muB', [{ section: 'warmup' }]), two, 'the same work and part is not added twice');
+  const three = addMakeupOption(two, 'muC', []);
+  assert.deepEqual(makeupNeedChoices(3).map((choice) => choice.label), ['Any one of them', 'Any 2 of them', 'All of them']);
+  assert.deepEqual(makeupNeedChoices(2).map((choice) => choice.value), ['1', 'all']);
+  assert.deepEqual(makeupNeedChoices(1), []);
+  assert.deepEqual(makeupRuleToSave(setMakeupNeed(three, '2')), { options: [{ assignmentId: 'muA', section: '' }, { assignmentId: 'muB', section: 'warmup' }, { assignmentId: 'muC', section: '' }], need: 2, cap: 80, effect: 'raise' });
+  assert.equal(makeupRuleToSave(setMakeupNeed(three, 'all')).need, 'all');
+  assert.equal(makeupRuleToSave(changeMakeupOptionPart(three, 1, 'dol')).options[1].section, 'dol');
+  // Removing options: "any 2" of two becomes "all"; one left is a one-option rule, saved as before.
+  const anyTwo = setMakeupNeed(three, '2');
+  assert.equal(makeupRuleToSave(changeMakeupOption(anyTwo, 2, '')).need, 'all');
+  assert.deepEqual(makeupRuleToSave(changeMakeupOption(two, 1, '')), { options: [{ assignmentId: 'muA', section: '' }], cap: 80, effect: 'raise' });
+  // Changing the first option keeps the rest.
+  assert.deepEqual(makeupRuleToSave(changeMakeupOption(three, 0, 'muD', [])).options.map((option) => option.assignmentId), ['muD', 'muB', 'muC']);
+  // Six at most.
+  let six = one;
+  ['muB', 'muC', 'muD', 'muE', 'muF', 'muG'].forEach((id) => { six = addMakeupOption(six, id, []); });
+  assert.equal(makeupRuleToSave(six).options.length, 6);
+});
+
+test('Grade Export: one line per rule, in plain words', () => {
+  const titleOf = (id) => TITLE[id] || '';
+  const choice = (need, letters, extra = {}) => ({ assignmentId: `mu${letters[0]}`, effect: 'raise', cap: 70, section: '', ...(letters.length > 1 ? { options: letters.map((letter) => ({ assignmentId: `mu${letter}`, section: '', title: '' })), need } : {}), ...extra });
+  assert.equal(makeupRuleSummary({ name: 'Quiz 3', choice: choice(1, ['A']), titleOf }), 'Raises Quiz 3 to the make-up score, at most 70, once a student finishes Practice A.');
+  assert.equal(makeupRuleSummary({ name: 'Quiz 3', choice: choice(1, ['A', 'B', 'C']), titleOf }), 'Raises Quiz 3 to the best score, at most 70, once a student finishes any one of Practice A, Practice B or Practice C.');
+  assert.equal(makeupRuleSummary({ name: 'Quiz 3', choice: choice(2, ['A', 'B', 'C']), titleOf }), 'Raises Quiz 3 to the average of the best 2, at most 70, once a student finishes any 2 of Practice A, Practice B, Practice C.');
+  assert.equal(makeupRuleSummary({ name: 'Quiz 3', choice: choice('all', ['A', 'B']), titleOf }), 'Raises Quiz 3 to the average of all 2, at most 70, once a student finishes every one: Practice A and Practice B.');
+  assert.equal(makeupRuleSummary({ name: 'Quiz 3', choice: choice(1, ['A', 'B'], { effect: 'link' }), titleOf }), 'Link only: students below 70 on Quiz 3 are sent to Practice A or Practice B. No grade changes.');
+  assert.match(makeupSavedText({ name: 'Quiz 3', choice: choice('all', ['A', 'B']), titleOf }), /^Saved\. Raises Quiz 3 to the average of all 2, .* It never lowers a grade/);
+});
+
+test('Grade Export: rows read several options and how many are needed; one make-up for several assignments says "also makes up"', () => {
+  const copies = [{ sectionRef: SECTION, read: true, columns: [
+    { id: 'C3', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'created' },
+    { id: 'C4', name: 'Quiz 4', category: 'Daily', due: 'Nov 19', source: 'created' },
+    { id: 'T1', name: 'Paper test', category: 'Test', due: 'Nov 20', source: 'teams' },
+    { id: 'T2', name: 'Unit test', category: 'Test', due: 'Nov 21', source: 'teams' },
+  ] }];
+  const rows = buildTeamsMakeupRows({ copies, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECTION}|C4`]: multi(1, ['A']), [`${SECTION}|T1`]: multi(1, ['C']) } });
+  assert.deepEqual(rows[0].current, {
+    assignmentId: 'muA', title: 'Practice A', section: '', effect: 'raise', cap: 70,
+    options: ['A', 'B', 'C'].map((letter) => ({ assignmentId: `mu${letter}`, section: '', title: TITLE[`mu${letter}`] })), need: 2,
+  });
+  assert.deepEqual(rows[1].current, { assignmentId: 'muA', title: 'Practice A', section: '', effect: 'raise', cap: 70 }, 'one option reads as it always did');
+  assert.deepEqual(makeupAlsoFor(rows), { 'quiz 3|daily': ['Quiz 4', 'Paper test'], 'quiz 4|daily': ['Quiz 3'], 'paper test|test': ['Quiz 3'], 'unit test|test': [] });
+  // Two sections with the same options but a different "how many" are different.
+  const two = [copies[0], { sectionRef: SECOND, read: true, columns: [{ id: 'D3', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'created' }] }];
+  assert.equal(buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECOND}|D3`]: multi(1) } })[0].current, 'mixed');
+  assert.notEqual(buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECOND}|D3`]: multi(2) } })[0].current, 'mixed');
+});

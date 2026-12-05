@@ -993,3 +993,40 @@ test('Grade Export\'s make-up list: what is shown, what is saved, and when the w
   assert.equal(view.grids[0].rows[0].cells[0].mark, 'change');
   assert.equal(view.grids[0].rows[0].cells[0].words, 'TEAMS has 40; a sync sends 70. Raised by make-up rule 40 → 70.');
 });
+
+/* ───────────── phase 3: one make-up for several assignments, end to end ───────────── */
+
+// The owner's question (Dec 3): "Confirm that a single make-up assignment or
+// test can be used for more than 1 assignment to update a grade." Two rules
+// name the same make-up; the publish, the sync and the fake TEAMS raise both.
+test('one make-up raises two TEAMS assignments, from the publish through the sync into TEAMS', async () => {
+  const gradebook = book();
+  const QUIZ2 = `${CLASS}__quiz2`;
+  const state = { sections: [{ sectionRef: SECTION, label: '' }], matchesReviewedAt: '2026-12-01T00:00:00Z', routes: { [MAKEUP]: { post: 'none', at: '', by: '' } } };
+  const lessons = [
+    lesson(QUIZ, 'Quiz 1', { 'u-ada': 82, 'u-ben': 40, 'u-cal': 40 }),
+    lesson(QUIZ2, 'Quiz 2', { 'u-ada': 90, 'u-ben': 30, 'u-cal': 65 }),
+    lesson(MAKEUP, 'Make-up', { 'u-ben': 95, 'u-cal': 60 }),
+  ];
+  const sync = makeSync(state, lessons);
+  sync.publish();
+  await runSync(sync, gradebook);
+  const column1 = sync.store.classState.columnMap[`${QUIZ}@${SECTION}`];
+  const column2 = sync.store.classState.columnMap[`${QUIZ2}@${SECTION}`];
+  // The same make-up on both: Quiz 1 up to 70, Quiz 2 up to 80.
+  sync.store.classState.makeupRules = { [`${SECTION}|${column1}`]: rule(), [`${SECTION}|${column2}`]: rule('mu1', { cap: 80 }) };
+  const published = sync.publish();
+  assert.equal(published.raised, 3, 'Ben on both; Cal\'s 60 raises Quiz 1 (40), not Quiz 2 (65)');
+  assert.deepEqual(published.makeupRaisedBy, { [QUIZ]: [MAKEUP], [QUIZ2]: [MAKEUP] });
+  await runSync(sync, gradebook);
+  assert.deepEqual([ADA, BEN, CAL].map((student) => gradebook.cell(column1, student.sisStudentId)), [82, 70, 60]);
+  assert.deepEqual([ADA, BEN, CAL].map((student) => gradebook.cell(column2, student.sisStudentId)), [90, 80, 65]);
+  const cell = (key, studentId) => sync.store.mirror[SECTION].lessons.find((entry) => entry.targetKey === key).cells.find((entry) => entry[1] === studentId);
+  assert.equal(cell(QUIZ2, 'u-ben')[5], 'Raised by make-up rule, from 30');
+  // Phase 3 too: a SET of options that names the same make-up, on Quiz 2.
+  sync.store.lessons = [...lessons, lesson(`${CLASS}__mu2`, 'Practice B', { 'u-cal': 100 })];
+  sync.store.classState.makeupRules[`${SECTION}|${column2}`] = { ...rule('mu1', { cap: 80 }), options: [{ assignmentId: 'mu1', section: '', title: 'Make-up' }, { assignmentId: 'mu2', section: '', title: 'Practice B' }], need: 2 };
+  sync.publish();
+  await runSync(sync, gradebook);
+  assert.deepEqual([BEN, CAL].map((student) => gradebook.cell(column2, student.sisStudentId)), [80, 80], 'Ben keeps 80; Cal (60 + 100) / 2 = 80');
+});
