@@ -260,6 +260,9 @@ import {
   loadStudentRewardHistory,
   // A callable, not a hook: imported under a name rules-of-hooks reads as one.
   usePracticePass as redeemPracticePassCallable,
+  checkLatePassUse as checkLatePassUseCallable,
+  loadMyLatePassUses,
+  spendLatePass as spendLatePassCallable,
 } from './platform/rewards/rewardsClient.js';
 import { buildRewardWallet } from './platform/rewards/rewardWallet.js';
 import { useRewardCelebrations } from './platform/rewards/useRewardCelebrations.js';
@@ -1257,6 +1260,15 @@ function App() {
     account: studentClassPoints.unavailable ? null : studentClassPoints.account,
     nowMs: now,
   }), [studentClassPoints.grants, studentClassPoints.redemptions, studentClassPoints.account, studentClassPoints.unavailable, now]);
+
+  // The Late Pass (docs/plans/2026-12-04-late-pass.md): the server checks and
+  // spends; My Rewards reads the student's own uses once when it opens.
+  const studentLatePass = {
+    assignments,
+    onCheck: ({ assignmentId }) => checkLatePassUseCallable({ assignmentId }),
+    onUse: ({ assignmentId }) => spendLatePassCallable({ assignmentId }),
+    loadUses: () => loadMyLatePassUses({ db, studentId: user?.id, classId: user?.classId }),
+  };
 
   // "New" lasts for one visit to My Rewards: leaving it clears the marks.
   const previousStudentModeRef = useRef(null);
@@ -4396,6 +4408,7 @@ function App() {
             redemptions={studentClassPoints.redemptions}
             eligibleAssignments={studentPracticePassEligibleNow()}
             onUsePracticePass={handleUsePracticePass}
+            latePass={studentLatePass}
             loadHistory={handleLoadRewardHistory}
             newGrantIds={newRewardIds}
             supportPresentation={getStudentSupportPresentation(user.profile)}

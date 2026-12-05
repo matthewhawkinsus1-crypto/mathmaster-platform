@@ -5,6 +5,7 @@ import {
   effectiveGrantStatus,
 } from '../../../functions/shared/rewardGrants.mjs';
 import { formatRewardDate, grantDisplayName, toMillis } from './rewardWallet.js';
+import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 
 /*
  * ONE STUDENT'S REWARDS, FOR THEIR TEACHER.
@@ -29,6 +30,7 @@ export const teacherSourceLabel = (grant = {}, challengeTitles = new Map()) => {
   }
   if (source.type === REWARD_SOURCE.RESTORED) return 'Returned when a use was undone';
   if (source.type === REWARD_SOURCE.TEACHER) return `Given by ${source.id || 'a teacher'}`;
+  if (source.type === REWARD_SOURCE.PROGRAM) return 'Given to every student';
   return 'Reward';
 };
 
@@ -90,11 +92,14 @@ export const buildTeacherRewardsView = (data = {}, nowMs = Date.now()) => {
     });
 
   const passesReady = available.filter((grant) => grant.rewardCode === 'practicePass').length;
+  const latePassesReady = available.filter((grant) => grant.rewardCode === 'latePass').length;
   const badges = available.filter((grant) => grant.rewardCode === 'badge').length;
   const balance = Number(data.account?.balance) || 0;
+  const latePassUses = describeLatePassUses(data.latePassUses, nowMs);
   return {
     summary: [
       `${passesReady} Practice Pass${passesReady === 1 ? '' : 'es'} ready`,
+      ...(latePassesReady || latePassUses.length ? [`${latePassesReady} Late Pass${latePassesReady === 1 ? '' : 'es'} ready`] : []),
       ...(badges ? [`${badges} badge${badges === 1 ? '' : 's'}`] : []),
       `${balance} Class Points`,
     ].join(' · '),
@@ -102,10 +107,61 @@ export const buildTeacherRewardsView = (data = {}, nowMs = Date.now()) => {
     closed,
     uses,
     excusedAssignmentIds: new Set(uses.filter((use) => use.active).map((use) => use.assignmentId)),
+    latePassUses,
     challenges,
     transactions: Array.isArray(data.transactions) ? data.transactions : [],
   };
 };
+
+/*
+ * LATE PASS USES, AS THE TEACHER READS THEM (plan phase 4, Q8). The server
+ * worked out where each use stands (latePassStore.describeLatePassUseForTeacher);
+ * this only puts it in words.
+ */
+const LATE_PASS_STATE_WORDS = Object.freeze({
+  open: { chip: 'Open', tone: 'warn' },
+  finished: { chip: 'Finished in time', tone: 'ok' },
+  unfinished: { chip: 'Worked on, not finished', tone: 'warn' },
+  nothing: { chip: 'Nothing done in time', tone: 'bad' },
+  undone: { chip: 'Undone', tone: '' },
+});
+
+const hoursLeft = (endsMs, nowMs) => Math.max(1, Math.ceil((endsMs - nowMs) / 3_600_000));
+
+export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.isArray(uses) ? uses : [])
+  .slice()
+  .sort((a, b) => (toMillis(b.usedAt) ?? 0) - (toMillis(a.usedAt) ?? 0))
+  .map((use) => {
+    const usedMs = toMillis(use.usedAt);
+    const endsMs = toMillis(use.windowEndsAt);
+    const state = LATE_PASS_STATE_WORDS[use.state] ? use.state : 'nothing';
+    const open = state === 'open' && endsMs !== null;
+    const hasGrade = Number.isFinite(use.beforePercent) && Number.isFinite(use.afterPercent);
+    return {
+      useId: use.useId,
+      assignmentTitle: use.assignmentTitle || 'Assignment',
+      // By the clock, not the state: an undone use's window still runs out on its own.
+      windowLabel: `Opened ${usedMs === null ? '—' : latePassTimeWords(usedMs)} · ${endsMs !== null && endsMs > nowMs ? 'closes' : 'closed'} ${endsMs === null ? '—' : latePassTimeWords(endsMs)}`,
+      endsWords: endsMs === null ? '' : latePassTimeWords(endsMs),
+      gradeLabel: hasGrade ? `Reopened work: ${use.beforePercent}% before, ${use.afterPercent}% now` : null,
+      state,
+      chip: open ? `Open · ${hoursLeft(endsMs, nowMs)} h left` : LATE_PASS_STATE_WORDS[state].chip,
+      tone: LATE_PASS_STATE_WORDS[state].tone,
+      active: state !== 'undone',
+      open,
+      undoneLabel: use.reversal?.at ? formatRewardDate(use.reversal.at, nowMs) : null,
+      undoneBy: use.reversal?.actorEmail || null,
+      undoReason: use.reversal?.reason || null,
+    };
+  });
+
+/** What the teacher reads before confirming an Undo: what comes back, and what does not change. */
+export const latePassUndoExplanation = (use = {}) => [
+  `Undo the Late Pass on “${use.assignmentTitle || 'this assignment'}”? The student gets the pass back.`,
+  use.open
+    ? `The assignment stays open for them until ${use.endsWords}, and work done in the 24 hours still counts.`
+    : 'Work done in the 24 hours still counts. No grade changes.',
+].join(' ');
 
 /** Teacher-facing words for a failed reward action. */
 export const teacherRewardErrorMessage = (error) => {
@@ -117,7 +173,9 @@ export const teacherRewardErrorMessage = (error) => {
 };
 
 /** The reward guide a teacher reads in the panel, from the one catalog. */
-export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).map((definition) => ({
+// A reward that is not released yet (the Late Pass until students can use
+// one) is left out: a teacher reads only what a student can actually do.
+export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).filter((definition) => definition.released !== false).map((definition) => ({
   rewardCode: definition.rewardCode,
   label: definition.label,
   icon: definition.icon,
@@ -125,3 +183,9 @@ export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).map((definiti
   gradeEffect: definition.gradeEffect,
   teacherAwardable: definition.teacherAwardable === true,
 }));
+
+/** The gradebook's class line (plan phase 4): "Late Passes this marking period: 12 used, 9 finished in time." */
+export const latePassClassLineWords = ({ used = 0, finishedInTime = 0, open = 0 } = {}) => {
+  if (!used) return 'Late Passes this marking period: none used yet.';
+  return `Late Passes this marking period: ${used} used, ${finishedInTime} finished in time${open ? `, ${open} still open` : ''}.`;
+};
