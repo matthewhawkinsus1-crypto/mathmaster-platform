@@ -216,6 +216,12 @@ One of `radius` or `diameter` (or neither); `center` is an optional letter.
   (the message lists the real ones);
 - a label over 18 characters, or an empty one;
 - coordinates on some vertices but not all, on one line, or crossing sides;
+- an angle label with no room near its own corner, which would sit on another
+  label or nearer another angle (shorten it, or give coordinates that make the
+  angle wider);
 - a figure on a question that opens in a tool that does not show figures.
+
+On a concave polygon, an angle at a notch is the reflex interior angle: its arc
+goes the long way round and its label sits inside the shape.
 
 A question without `figure` is judged exactly as before.

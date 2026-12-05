@@ -362,6 +362,21 @@ const circleProblems = (figure, at) => {
  */
 export const FIGURE_QUESTION_TYPES = Object.freeze(['multiAnswer', 'numberLine', 'fraction', 'system', 'table', 'orderedPair']);
 
+/*
+ * Angle labels the layout could not place well: one that had to land on
+ * another label, or nearer another corner than its own, would mark the wrong
+ * angle for a student. Judged on the drawing, so after validation passes.
+ * A placeholder is measured as written ("{{k}}"), a little wider than the two
+ * digits it becomes, so a template that passes leaves room for its numbers.
+ */
+const crowdedLabelProblems = (figure, label) => {
+  const layout = layoutQuestionFigure(figure);
+  if (!layout) return [];
+  return layout.items
+    .filter((item) => item.kind === 'text' && item.crowded)
+    .map((item) => `${label}'s figure has no room for the angle label "${item.text}"${item.vertex ? ` at ${item.vertex}` : ''}: it would sit on another label or nearer another angle. Shorten it, or give the vertices coordinates that make that angle wider.`);
+};
+
 /** Every question's figure problems, for Pre-Flight: [] when none has one. */
 export const auditQuestionFigures = (questions = [], { deliveredOnly = true } = {}) => {
   const errors = [];
@@ -370,7 +385,9 @@ export const auditQuestionFigures = (questions = [], { deliveredOnly = true } = 
     if (deliveredOnly && question.teacherExcluded === true) return;
     const id = clean(question.questionId);
     const label = `Question ${index + 1}${id ? ` (${id})` : ''}`;
-    errors.push(...validateQuestionFigure(question.figure, { label }));
+    const problems = validateQuestionFigure(question.figure, { label });
+    errors.push(...problems);
+    if (!problems.length) errors.push(...crowdedLabelProblems(question.figure, label));
     const type = clean(question.type);
     if (type && !FIGURE_QUESTION_TYPES.includes(type)) {
       errors.push(`${label} has a figure, but it opens in ${type}, which does not show figures yet, so students would not see it. Ask for typed answers ("studentActions": ["multipleResponses"] with "responses") or choices, or remove the figure.`);
@@ -434,32 +451,63 @@ const clearance = (runs, direction, fontSize = FIGURE_FONT_SIZE) => {
 // The nearest point on the bisector, beyond the arc, where every corner of
 // the label's box is inside the angle by a small margin.
 const ANGLE_MARGIN = 5;
-const angleLabel = (role, runs, vertex, u1, u2, radius) => {
-  const bisector = unit(add(u1, u2));
+const boxesOverlap = (a, b, gap = 2) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
+/*
+ * `reflex`: the angle is the larger turn from u1 to u2 (a concave polygon's
+ * interior angle at a notch), so the label goes on the far side of both rays.
+ * `avoid`: text already placed (another angle's label): the label moves on
+ * along its bisector until it clears them. `within`: the shape the label
+ * should stay inside where it can (a polygon's interior angles).
+ */
+const angleLabel = (role, runs, vertex, u1, u2, radius, { reflex = false, avoid = [], within = null } = {}) => {
+  const bisector = scale(unit(add(u1, u2)), reflex ? -1 : 1);
   const width = estimateTextWidth(runs);
   const height = FIGURE_FONT_SIZE * 1.05;
-  // Signed distance of a point from each ray's line, positive on the angle's side.
+  // Signed distance of a point from each ray's line, positive on the smaller angle's side.
   const inside = (point) => {
     const p = sub(point, vertex);
     const s1 = Math.sign(u1[0] * u2[1] - u1[1] * u2[0]);
     const d1 = s1 * (u1[0] * p[1] - u1[1] * p[0]);
     const d2 = -s1 * (u2[0] * p[1] - u2[1] * p[0]);
-    return Math.min(d1, d2);
+    // The reflex angle is everything outside the smaller one.
+    return reflex ? Math.max(-d1, -d2) : Math.min(d1, d2);
   };
-  const fits = (center) => [[-1, -1], [1, -1], [1, 1], [-1, 1]]
-    .every(([sx, sy]) => inside([center[0] + (sx * width) / 2, center[1] + (sy * height) / 2]) >= ANGLE_MARGIN);
-  let along = radius + 3 + clearance(runs, bisector);
-  while (along < 220 && !fits(add(vertex, scale(bisector, along)))) along += 1;
-  return textItem(role, runs, add(vertex, scale(bisector, along)));
+  const corners = (center) => [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+    .map(([sx, sy]) => [center[0] + (sx * width) / 2, center[1] + (sy * height) / 2]);
+  const fits = (center) => corners(center).every((corner) => inside(corner) >= ANGLE_MARGIN);
+  const clear = (center) => {
+    const item = textItem(role, runs, center);
+    return avoid.every((other) => !boxesOverlap(item.box, other.box));
+  };
+  const insideShape = (center) => !within || corners(center).every((corner) => pointInPolygon(corner, within));
+  const start = radius + 3 + clearance(runs, bisector);
+  const at = (along) => add(vertex, scale(bisector, along));
+  // The nearest place that meets every test; failing that, drop the shape, then the others' labels.
+  const tests = [
+    (center) => fits(center) && clear(center) && insideShape(center),
+    (center) => fits(center) && clear(center),
+    (center) => fits(center),
+  ];
+  // `distance`: how far from its vertex the label had to go; `crowded`: no
+  // place near the vertex met every test (auditQuestionFigures refuses it).
+  for (const [index, test] of tests.entries()) {
+    for (let along = start; along < 260; along += 1) {
+      if (test(at(along))) {
+        return textItem(role, runs, at(along), FIGURE_FONT_SIZE, { distance: along, crowded: index > 0 && !(index === 1 && !within) });
+      }
+    }
+  }
+  return textItem(role, runs, at(start), FIGURE_FONT_SIZE, { distance: start, crowded: true });
 };
 
-// An arc from direction u1 to u2 (the smaller turn) at `radius` round `vertex`.
-const arcPath = (vertex, u1, u2, radius) => {
+// An arc from direction u1 to u2 at `radius` round `vertex`: the smaller
+// turn, or with `reflex` the larger one.
+const arcPath = (vertex, u1, u2, radius, { reflex = false } = {}) => {
   const start = add(vertex, scale(u1, radius));
   const end = add(vertex, scale(u2, radius));
   const cross = u1[0] * u2[1] - u1[1] * u2[0];
-  const sweep = cross > 0 ? 1 : 0;
-  return { kind: 'path', role: 'arc', d: `M ${round(start[0])} ${round(start[1])} A ${radius} ${radius} 0 0 ${sweep} ${round(end[0])} ${round(end[1])}` };
+  const sweep = (cross > 0) !== reflex ? 1 : 0;
+  return { kind: 'path', role: 'arc', d: `M ${round(start[0])} ${round(start[1])} A ${radius} ${radius} 0 ${reflex ? 1 : 0} ${sweep} ${round(end[0])} ${round(end[1])}` };
 };
 
 const rightAngleMark = (vertex, u1, u2, size = RIGHT_MARK) => {
@@ -512,12 +560,27 @@ const layoutPolygon = (figure) => {
     items.push(rightAngleMark(points[index], u1, u2));
   });
 
+  // A corner that turns the other way from the polygon is a notch: its
+  // interior angle is reflex, drawn the long way round.
+  const isReflex = (index) => {
+    const [u1, u2] = neighbourDirections(index);
+    return Math.sign(u1[0] * u2[1] - u1[1] * u2[0]) === orientation;
+  };
   const angles = isObject(figure.angles) ? figure.angles : {};
+  const placedAngleLabels = [];
   Object.entries(angles).forEach(([name, value]) => {
     const index = names.indexOf(clean(name));
     const [u1, u2] = neighbourDirections(index);
-    if (!rightAngles.has(names[index])) items.push(arcPath(points[index], u1, u2, ARC_RADIUS));
-    items.push(angleLabel('angle', figureLabelRuns(value), points[index], u1, u2, ARC_RADIUS));
+    const reflex = isReflex(index);
+    if (!rightAngles.has(names[index])) items.push(arcPath(points[index], u1, u2, ARC_RADIUS, { reflex }));
+    const placed = angleLabel('angle', figureLabelRuns(value), points[index], u1, u2, ARC_RADIUS, { reflex, avoid: placedAngleLabels, within: points });
+    // A label that had to travel nearer another corner than its own reads as
+    // that corner's angle: crowded too.
+    const own = Math.hypot(placed.x - points[index][0], placed.y - points[index][1]);
+    const nearerOther = points.some((point, other) => other !== index && Math.hypot(placed.x - point[0], placed.y - point[1]) < own);
+    const label = { ...placed, vertex: names[index], crowded: placed.crowded || nearerOther };
+    placedAngleLabels.push(label);
+    items.push(label);
   });
 
   // Marks on a side: ticks (congruent sides) and arrowheads (parallel sides).
@@ -574,7 +637,10 @@ const layoutPolygon = (figure) => {
     // A reflex corner: its bisector points inward, so flip it outward.
     const turn = u1[0] * u2[1] - u1[1] * u2[0];
     if (Math.sign(turn) === orientation) direction = scale(direction, -1);
-    items.push(vertexItem(name, points[index], direction));
+    // A notch with a labelled angle has its arc drawn almost all the way
+    // round: the letter goes beyond it.
+    const arcRoom = Math.sign(turn) === orientation && angles[name] != null && !rightAngles.has(name) ? ARC_RADIUS : 0;
+    items.push(vertexItem(name, add(points[index], scale(direction, arcRoom)), direction));
   });
   return items;
 };
@@ -592,12 +658,15 @@ const layoutRays = (figure, rayAngles, labelled, { rightAngle = false } = {}) =>
     items.push({ kind: 'arrow', role: 'rayEnd', at: end, direction });
   });
   if (rightAngle) items.push(rightAngleMark(vertex, directions[0], directions[directions.length - 1], 11));
+  const placedAngleLabels = [];
   labelled.forEach(({ from, to, label, role }) => {
     const u1 = directions[from];
     const u2 = directions[to];
     const radius = rightAngle ? ARC_RADIUS + 8 : ARC_RADIUS;
     items.push(arcPath(vertex, u1, u2, radius));
-    items.push(angleLabel(role || 'angle', figureLabelRuns(label), vertex, u1, u2, radius));
+    const placed = angleLabel(role || 'angle', figureLabelRuns(label), vertex, u1, u2, radius, { avoid: placedAngleLabels });
+    placedAngleLabels.push(placed);
+    items.push(placed);
   });
   items.push({ kind: 'dot', role: 'vertexDot', cx: 0, cy: 0, r: 2.6 });
   if (figure.vertexLabel != null) {

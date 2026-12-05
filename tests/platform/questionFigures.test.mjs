@@ -378,3 +378,77 @@ test('the student screen draws the figure through a lazy import, so first load d
   assert.match(figure, /role="img"\s+aria-label=\{layout\.description\}/);
   assert.match(figure, /<PublishFigureReading entry=\{\{ kind: 'figure', label: 'Figure', text: layout\.description \}\} \/>/);
 });
+
+// Codex review on #710: a concave polygon's notch is a reflex interior angle,
+// and long angle labels must not land on one another.
+const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+test('a reflex interior angle is drawn the long way round, with its label inside the shape', () => {
+  const layout = layoutQuestionFigure({
+    type: 'polygon',
+    vertices: [{ name: 'A', x: 0, y: 0 }, { name: 'B', x: 6, y: 0 }, { name: 'C', x: 6, y: 5 }, { name: 'D', x: 3, y: 2 }, { name: 'E', x: 0, y: 5 }],
+    angles: { D: '270°', A: '90°' },
+    accessibleDescription: DESCRIPTION,
+  });
+  const shape = layout.items.find((item) => item.role === 'shape').points;
+  const [reflexArc, convexArc] = layout.items.filter((item) => item.role === 'arc');
+  const [reflexLabel, convexLabel] = layout.items.filter((item) => item.role === 'angle');
+  assert.equal(reflexLabel.text, '270°');
+  assert.match(reflexArc.d, / A 24 24 0 1 [01] /, 'the notch takes the large arc');
+  assert.match(convexArc.d, / A 24 24 0 0 [01] /, 'an ordinary corner keeps the small one');
+  [reflexLabel, convexLabel].forEach((label) => {
+    assert.equal(pointInPolygon([label.x, label.y], shape), true, `"${label.text}" is inside the polygon`);
+  });
+  // The reflex arc bulges into the shape: its midpoint (opposite the notch's mouth) is inside.
+  const D = shape[3];
+  const toC = [shape[2][0] - D[0], shape[2][1] - D[1]];
+  const toE = [shape[4][0] - D[0], shape[4][1] - D[1]];
+  const mouth = [toC[0] / Math.hypot(...toC) + toE[0] / Math.hypot(...toE), toC[1] / Math.hypot(...toC) + toE[1] / Math.hypot(...toE)];
+  const away = [-mouth[0] / Math.hypot(...mouth), -mouth[1] / Math.hypot(...mouth)];
+  assert.equal(pointInPolygon([D[0] + away[0] * 24, D[1] + away[1] * 24], shape), true);
+});
+
+test('angle labels never land on one another, however long', () => {
+  const cases = [
+    { type: 'triangle', vertices: ['A', 'B', 'C'], angles: { A: '(100x + 100)°', B: '(200x + 200)°', C: '(300x + 300)°' }, accessibleDescription: DESCRIPTION },
+    { type: 'triangle', vertices: ['A', 'B', 'C'], angles: { A: '(12x − 15)°', B: '(10x + 14)°', C: '(11x − 7)°' }, accessibleDescription: DESCRIPTION },
+    { type: 'anglesOnLine', angles: ['(100x + 100)°', '(200x + 200)°', '(300x + 300)°'], accessibleDescription: DESCRIPTION },
+    { type: 'verticalAngles', angles: { left: '(100x + 100)°', top: '(200x + 200)°', right: '(300x + 300)°', bottom: '(400x + 400)°' }, accessibleDescription: DESCRIPTION },
+  ];
+  cases.forEach((figure) => {
+    const labels = layoutQuestionFigure(figure).items.filter((item) => item.role === 'angle');
+    for (let i = 0; i < labels.length; i += 1) {
+      for (let j = i + 1; j < labels.length; j += 1) {
+        assert.equal(overlaps(labels[i].box, labels[j].box), false, `${figure.type}: "${labels[i].text}" and "${labels[j].text}" overlap`);
+      }
+    }
+  });
+});
+
+test('an angle label with no room near its own corner is refused, not drawn by the wrong angle', () => {
+  const crowded = { type: 'triangle', vertices: ['A', 'B', 'C'], angles: { A: '(100x + 100)°', B: '(200x + 200)°', C: '(300x + 300)°' }, accessibleDescription: DESCRIPTION };
+  const errors = auditQuestionFigures([{ questionId: 'q4', type: 'multiAnswer', figure: crowded }]).errors;
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /Question 1 \(q4\)'s figure has no room for the angle label "\(300x \+ 300\)°" at C/);
+  // STAAR-sized labels fit, in every angle diagram.
+  [
+    { type: 'triangle', vertices: ['A', 'B', 'C'], angles: { A: '(12x − 15)°', B: '(10x + 14)°', C: '(11x − 7)°' }, accessibleDescription: DESCRIPTION },
+    { type: 'rightTriangle', vertices: ['A', 'B', 'C'], angles: { A: '(4x + 2)°', C: '(5x − 20)°' }, accessibleDescription: DESCRIPTION },
+    { type: 'anglesOnLine', angles: ['(100x + 100)°', '(200x + 200)°', '(300x + 300)°'], accessibleDescription: DESCRIPTION },
+    { type: 'complementaryAngles', angles: ['(x + 20)°', '(12x − 15)°'], accessibleDescription: DESCRIPTION },
+  ].forEach((figure) => assert.deepEqual(auditQuestionFigures([{ type: 'multiAnswer', figure }]).errors, [], figure.type));
+});
+
+test('a notch\'s vertex letter sits beyond its reflex arc', () => {
+  const layout = layoutQuestionFigure({
+    type: 'polygon',
+    vertices: [{ name: 'A', x: 0, y: 0 }, { name: 'B', x: 6, y: 0 }, { name: 'C', x: 6, y: 5 }, { name: 'D', x: 3, y: 2 }, { name: 'E', x: 0, y: 5 }],
+    angles: { D: '270°' },
+    accessibleDescription: DESCRIPTION,
+  });
+  const D = layout.items.find((item) => item.role === 'shape').points[3];
+  const letter = layout.items.find((item) => item.role === 'vertex' && item.name === 'D');
+  const nearestX = Math.max(letter.box.left, Math.min(D[0], letter.box.right));
+  const nearestY = Math.max(letter.box.top, Math.min(D[1], letter.box.bottom));
+  assert.ok(Math.hypot(nearestX - D[0], nearestY - D[1]) > 24, 'the letter clears the 24 px arc');
+});
