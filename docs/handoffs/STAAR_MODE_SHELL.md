@@ -67,6 +67,21 @@ through `StaarHostContext`; the question then:
   rule): any submitted try. A type that can be partly answered is unanswered until it is submitted. The
   navigator's status alone is not enough: a question whose section closed before it was started reads "closed".
 
+## An answer counts only once it is checked
+
+A question's answer reaches MathMaster when the student presses that question's own **Submit** (the check; it
+spends a try). Submit Test sends nothing: it finishes the section. So an answer typed or drawn and never checked
+is a draft, and on the STAAR screen it is shown as such:
+
+- The question tells the screen (`StaarHostContext` `onDraftState`, set in `QuestionEngine.jsx` `draftUnchecked`):
+  `true` when the student changed the answer and it is not the one last sent, `false` once it is sent, emptied or
+  the question is locked, `null` when it cannot tell (untouched since it opened). The screen keeps the list for the
+  session (`staarTestModel.js` `readUnchecked` / `writeUnchecked`).
+- The Items strip and the review page mark it **Not checked yet** (dashed pill, its own glyph), apart from a blank
+  question's ▲ **Not answered**. Progress still counts only answers sent.
+- Submit Test's warning names each one, with a **Check it** button that goes to the question and puts focus on its
+  Submit. The student presses it; the screen never does (tries are limited) and grading is unchanged.
+
 ## What the screen covers, and what it must not
 
 The ordinary screen is still drawn behind the STAAR screen, so everything beside it is made `inert`
@@ -87,6 +102,8 @@ Teacher review panel (`[data-teacher-question-review]`) has in `StaarShell.css`.
   the work bar under the STAAR toolbar.
 - `tests/platform/staarScreenReviewFixes.test.mjs` — the review of 2026-12-05: the live regions stay audible,
   "answered" follows the record, the Teacher review panel is above the screen in a preview.
+- `tests/platform/staarUncheckedAnswers.test.mjs` — "Not checked yet", Submit Test's warning and Check it, and that
+  nothing is submitted for the student.
 - `tests/browser/teacherWorkflow/staarModeJourneys.mjs` — the real App (harness, `?questions=staar`,
   `staarLesson.js`) at 1440×900 and 390×844, light and dark. Screenshots:
   `docs/screenshots/claude/staar-mode-shell-20261205/`.

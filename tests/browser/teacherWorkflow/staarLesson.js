@@ -66,10 +66,11 @@ export const STAAR_LESSON = Object.freeze({
           // STAAR Algebra I allows a graphing calculator.
           calculatorPolicy: 'graphing',
           ...teks('A.5A'),
-          prompt: 'Solve 3(v + 2) = 2(v − 9) for v.',
+          // MathMaster's own numbers (the repository is public: no released item).
+          prompt: 'Solve 4(w − 3) = 2(w + 5) for w.',
           studentActions: ['multipleResponses'],
-          responses: [{ id: 'v', label: 'v', answer: '-24' }],
-          hints: ['Distribute on both sides first: 3v + 6 = 2v − 18.', 'Subtract 2v from both sides, then subtract 6.'],
+          responses: [{ id: 'w', label: 'w', answer: '11' }],
+          hints: ['Distribute on both sides first: 4w − 12 = 2w + 10.', 'Subtract 2w from both sides, then add 12.'],
         },
         {
           questionId: 'staar-equations',

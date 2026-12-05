@@ -25,6 +25,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { staarPresentationProps } from '../../src/platform/staar/staarHostContext.js';
 
 const VITE_CACHE = join(tmpdir(), 'mathmaster-vite-ssr');
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -186,8 +187,16 @@ test('on the STAAR screen the work bar draws no second calculator, scratchpad or
   const wrapper = region(engine, 'export default function QuestionEngine(props) {', '</QuestionResolutionBoundary>', 'the outer wrapper');
   assert.match(wrapper, /const staarHost = useContext\(StaarHostContext\);/);
   assert.match(wrapper, /<QuestionEngineBody key=\{resolutionAttempt\} \{\.\.\.props\} explicitActivityRole=\{activityRole \?\? null\} onResolutionRetry=\{retry\} \{\.\.\.staarPresentationProps\(staarHost, props\)\} \/>/);
-  const context = read('src/platform/staar/staarHostContext.js');
-  assert.match(context, /export const staarPresentationProps = \(host, props = \{\}\) => \(host \? \{\n  presentation: props\.presentation \?\? 'staar',\n  onHostTools: props\.onHostTools \?\? host\.onHostTools,\n  onNextQuestion: host\.onNext \|\| props\.onNextQuestion,\n\} : null\);/);
+  // What the question is told: STAAR, the host's tool report, its Next and
+  // (review of 2026-12-05) where to say whether its answer is checked.
+  // Asserted by calling it, not by its text: the record gains fields.
+  const host = { onHostTools: () => 'tools', onNext: () => 'next', onDraftState: () => 'draft' };
+  const told = staarPresentationProps(host, { onNextQuestion: () => 'own next' });
+  assert.equal(told.presentation, 'staar');
+  assert.equal(told.onHostTools, host.onHostTools);
+  assert.equal(told.onNextQuestion, host.onNext, 'the question\'s Next goes the toolbar\'s way');
+  assert.equal(told.onDraftState, host.onDraftState);
+  assert.equal(staarPresentationProps(null, {}), null, 'nothing changes off the STAAR screen');
   // The screen provides it around the stage.
   const shell = read('src/components/staar/StaarShell.jsx');
   assert.match(shell, /<StaarHostContext\.Provider value=\{hostContext\}>\{children\}<\/StaarHostContext\.Provider>/);

@@ -33,9 +33,14 @@ export const isAnsweredRecord = (record) => Boolean(record)
  *                  status and, when known, whether an answer was submitted
  * @param marked    Set or array of storage indices marked for review
  * @param current   storage index on screen
+ * @param unchecked Set or array of storage indices whose answer on screen the
+ *                  student has not checked yet (a draft: never graded, never
+ *                  sent as an attempt). The question tells the screen
+ *                  (staarHostContext.js `onDraftState`).
  */
-export const buildStaarItems = ({ entries = [], marked = [], current = null } = {}) => {
+export const buildStaarItems = ({ entries = [], marked = [], current = null, unchecked = [] } = {}) => {
   const markedSet = marked instanceof Set ? marked : new Set(marked);
+  const uncheckedSet = unchecked instanceof Set ? unchecked : new Set(unchecked);
   return entries.map((entry, position) => ({
     index: entry.index,
     number: position + 1,
@@ -43,6 +48,12 @@ export const buildStaarItems = ({ entries = [], marked = [], current = null } = 
     // The record's word when the host gives it (StaarSection.jsx), else the status's.
     answered: typeof entry.answered === 'boolean' ? entry.answered : isAnsweredStatus(entry.status),
     marked: markedSet.has(entry.index),
+    // CHECKED, OR IT DOES NOT COUNT. An answer the student typed or drew but
+    // never checked is a draft: Submit Test sends nothing for it (each answer
+    // reaches MathMaster only when its question's Submit is pressed, and that
+    // spends a try, so the screen never presses it for the student). It is
+    // shown apart from a blank question so the student goes back and checks it.
+    unchecked: uncheckedSet.has(entry.index),
     current: entry.index === current,
     available: entry.available !== false,
   }));
@@ -51,13 +62,21 @@ export const buildStaarItems = ({ entries = [], marked = [], current = null } = 
 export const STAAR_STATUS_WORDS = Object.freeze({
   answered: 'answered',
   unanswered: 'not answered',
+  unchecked: 'not checked yet',
+  uncheckedChange: 'answered, newest answer not checked yet',
   marked: 'marked for review',
 });
+
+/** The item's state in words: "not checked yet" wins over "not answered" (there is an answer; it does not count yet). */
+export const staarItemStateWords = (item) => {
+  if (item.unchecked) return item.answered ? STAAR_STATUS_WORDS.uncheckedChange : STAAR_STATUS_WORDS.unchecked;
+  return item.answered ? STAAR_STATUS_WORDS.answered : STAAR_STATUS_WORDS.unanswered;
+};
 
 /** What a screen reader hears for an item's pill: "Question 3, not answered, marked for review". */
 export const describeStaarItem = (item) => [
   `Question ${item.number}`,
-  item.answered ? STAAR_STATUS_WORDS.answered : STAAR_STATUS_WORDS.unanswered,
+  staarItemStateWords(item),
   item.marked ? STAAR_STATUS_WORDS.marked : null,
   item.current ? 'current question' : null,
 ].filter(Boolean).join(', ');
@@ -66,6 +85,14 @@ export const describeStaarItem = (item) => [
 export const staarProgressPercent = (items = []) => (items.length
   ? Math.round((100 * items.filter((item) => item.answered).length) / items.length)
   : 0);
+
+/** Keeps which questions hold an unchecked answer: `value` true or false sets it; null (the question does not know) leaves it. */
+export const setUnchecked = (unchecked, index, value) => {
+  if (typeof value !== 'boolean' || !Number.isInteger(index) || unchecked.has(index) === value) return unchecked;
+  const next = new Set(unchecked);
+  if (value) next.add(index); else next.delete(index);
+  return next;
+};
 
 /* ------------------------------------------------------------------- moving */
 
@@ -109,21 +136,34 @@ export const REVIEW_HEADING = 'Congratulations, you reached the end of the test!
 
 /** The review page's summary, and what Submit must say before it finishes. */
 export const staarReviewSummary = (items = []) => {
-  const unanswered = items.filter((item) => !item.answered);
+  const unchecked = items.filter((item) => item.unchecked);
+  // Blank: nothing answered and nothing waiting to be checked.
+  const unanswered = items.filter((item) => !item.answered && !item.unchecked);
   const marked = items.filter((item) => item.marked);
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const numbers = (list) => list.map((item) => item.number).join(', ');
+  const sentences = [
+    // Named first, with a way back to each (StaarShell.jsx): these are the ones
+    // a student believes are done.
+    unchecked.length
+      ? `${unchecked.length === 1 ? 'An answer is' : `${unchecked.length} answers are`} not checked yet (${numbers(unchecked)}). An answer counts only after you check it with its question's Submit button. Submit Test does not check ${unchecked.length === 1 ? 'it' : 'them'} for you.`
+      : '',
+    unanswered.length
+      ? `You have not answered ${count(unanswered.length, 'question')} (${numbers(unanswered)}). ${unanswered.length === 1 ? 'It gets' : 'They get'} no credit if you submit now.`
+      : '',
+    marked.length && !unanswered.length && !unchecked.length
+      ? `You marked ${count(marked.length, 'question')} for review (${numbers(marked)}).`
+      : '',
+  ].filter(Boolean);
   return {
     total: items.length,
     unanswered: unanswered.map((item) => item.number),
+    unchecked: unchecked.map((item) => ({ number: item.number, index: item.index, answeredBefore: item.answered })),
     marked: marked.map((item) => item.number),
     // Shown before Submit finishes when anything is left: never "submitted" for
     // an answer that was not (a question's answer reaches MathMaster when it is
     // checked or submitted, one at a time).
-    confirmation: unanswered.length
-      ? `You have not answered ${count(unanswered.length, 'question')} (${unanswered.map((item) => item.number).join(', ')}). ${unanswered.length === 1 ? 'It gets' : 'They get'} no credit if you submit now. Submit the test anyway?`
-      : marked.length
-        ? `You marked ${count(marked.length, 'question')} for review (${marked.map((item) => item.number).join(', ')}). Submit the test anyway?`
-        : '',
+    confirmation: sentences.length ? `${sentences.join(' ')} Submit the test anyway?` : '',
   };
 };
 
@@ -156,6 +196,17 @@ export const toggleMark = (marks, index) => {
   return next;
 };
 export const writeMarks = (key, marks) => writeSession(`${key}:marks`, { marked: [...marks].sort((a, b) => a - b) });
+
+/**
+ * Which questions hold an unchecked answer, for the session: a question tells
+ * the screen only while it is open, so the list outlives moving between
+ * questions and a reload of the tab (the draft itself is kept by the question).
+ */
+export const readUnchecked = (key) => {
+  const value = readSession(`${key}:unchecked`);
+  return new Set(Array.isArray(value?.unchecked) ? value.unchecked.filter(Number.isInteger) : []);
+};
+export const writeUnchecked = (key, unchecked) => writeSession(`${key}:unchecked`, { unchecked: [...unchecked].sort((a, b) => a - b) });
 
 /** Notepad: typed notes per question, for the session; never scored. */
 export const NOTEPAD_LIMIT = 10_000;

@@ -8,6 +8,11 @@
  *                              calculator and scratchpad can do now
  *   onNext()                   the question's own "Next" after an answer goes
  *                              the way the toolbar's Next does
+ *   onDraftState(true | false | null)
+ *                              does the question hold an answer the student
+ *                              changed and has not checked (submitted) yet?
+ *                              null: it cannot tell (nothing touched since the
+ *                              question opened), so the screen keeps what it knew
  *
  * Imported only by those two lazy chunks: nothing here is on a first load.
  */
@@ -20,4 +25,5 @@ export const staarPresentationProps = (host, props = {}) => (host ? {
   presentation: props.presentation ?? 'staar',
   onHostTools: props.onHostTools ?? host.onHostTools,
   onNextQuestion: host.onNext || props.onNextQuestion,
+  onDraftState: host.onDraftState || null,
 } : null);

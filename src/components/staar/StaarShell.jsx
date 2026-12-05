@@ -34,12 +34,12 @@ import { STAAR_ALGEBRA1_REFERENCE_SHEET } from '../../platform/assessment/staarA
 import {
   NOTEPAD_LIMIT, NOT_ANSWERED_WARNING, REVIEW_HEADING, STAAR_COLOR_SCHEMES, STAAR_MOVE, STAAR_ZOOM_MAX_LEVEL,
   buildStaarItems, clampNote, clampZoomLevel, describeStaarItem, lastSavedLabel, readMarks, readNotes,
-  readStaarSettings, staarBack, staarNext, staarProgressPercent, staarReviewSummary, toggleMark, toggleStrike,
-  writeMarks, writeNote, writeStaarSettings, zoomFactor, zoomFontPx, zoomLabel,
+  readStaarSettings, readUnchecked, setUnchecked, staarBack, staarNext, staarProgressPercent, staarReviewSummary,
+  toggleMark, toggleStrike, writeMarks, writeNote, writeStaarSettings, writeUnchecked, zoomFactor, zoomFontPx, zoomLabel,
 } from '../../platform/staar/staarTestModel.js';
 import {
   BackGlyph, BellGlyph, CalculatorGlyph, FlagGlyph, GraphDrawGlyph, LineReaderGlyph, NextGlyph, NotepadGlyph,
-  ReferencesGlyph, SaveGlyph, SettingsGlyph, ToolsGlyph, UnansweredGlyph, UpDownChevron, ZoomInGlyph, ZoomOutGlyph,
+  ReferencesGlyph, SaveGlyph, SettingsGlyph, ToolsGlyph, UnansweredGlyph, UncheckedGlyph, UpDownChevron, ZoomInGlyph, ZoomOutGlyph,
 } from './staarIcons.jsx';
 import Dialog from '../../ui/Dialog.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
@@ -204,6 +204,8 @@ export default function StaarShell({
 }) {
   const phone = usePhone();
   const [marks, setMarks] = useState(() => readMarks(storageKey));
+  // Questions holding an answer the student has not checked (the question says, onDraftState).
+  const [unchecked, setUncheckedSet] = useState(() => readUnchecked(storageKey));
   const [notes, setNotes] = useState(() => readNotes(storageKey));
   const [settings, setSettings] = useState(() => readStaarSettings(storageKey));
   const [struck, setStruck] = useState({});
@@ -225,6 +227,7 @@ export default function StaarShell({
   const noteDraftRef = useRef('');
 
   useEffect(() => { writeMarks(storageKey, marks); }, [storageKey, marks]);
+  useEffect(() => { writeUnchecked(storageKey, unchecked); }, [storageKey, unchecked]);
   useEffect(() => { writeStaarSettings(storageKey, settings); }, [storageKey, settings]);
   // The page behind the test does not scroll; the question does.
   useEffect(() => {
@@ -241,7 +244,7 @@ export default function StaarShell({
   const shellRef = useRef(null);
   useEffect(() => makeInertBehind(shellRef.current, document.getElementById('root') || document.body), []);
 
-  const items = useMemo(() => buildStaarItems({ entries, marked: marks, current: currentIndex }), [entries, marks, currentIndex]);
+  const items = useMemo(() => buildStaarItems({ entries, marked: marks, current: currentIndex, unchecked }), [entries, marks, currentIndex, unchecked]);
   const current = items.find((item) => item.current) || null;
   const progress = staarProgressPercent(items);
   const summary = staarReviewSummary(items);
@@ -334,7 +337,47 @@ export default function StaarShell({
   const nextRef = useRef(next);
   nextRef.current = next;
   const onNextFromQuestion = useCallback(() => nextRef.current(), []);
-  const hostContext = useMemo(() => ({ onHostTools: setHostTools, onNext: onNextFromQuestion }), [onNextFromQuestion]);
+  // The question on screen says whether its answer is checked; it is this
+  // index's question (the workspace remounts the question for each index).
+  const currentIndexRef = useRef(currentIndex);
+  currentIndexRef.current = currentIndex;
+  const onDraftState = useCallback((value) => {
+    setUncheckedSet((set) => setUnchecked(set, currentIndexRef.current, value));
+  }, []);
+  const hostContext = useMemo(() => ({ onHostTools: setHostTools, onNext: onNextFromQuestion, onDraftState }), [onNextFromQuestion, onDraftState]);
+
+  // CHECK IT: Submit Test's warning takes the student to a question whose
+  // answer is not checked and puts focus on that question's own Submit (its
+  // check), which the student presses. The screen never presses it: a check
+  // spends one of the question's limited tries. If the button cannot take
+  // focus (the answer is incomplete), focus goes to the answer itself.
+  const checkFocusRef = useRef(null);
+  const checkItem = (index) => {
+    checkFocusRef.current = index;
+    if (index === currentIndex) { setReviewOpen(false); setDialog(null); setItemsOpen(false); } else goTo(index);
+  };
+  useEffect(() => {
+    if (checkFocusRef.current === null || checkFocusRef.current !== currentIndex || reviewOpen) return undefined;
+    let frame = 0;
+    const until = Date.now() + 15_000;
+    const tryFocus = () => {
+      const body = bodyRef.current;
+      const button = body?.querySelector('.mathmaster-bar-submit');
+      const target = button && !button.disabled
+        ? button
+        : body?.querySelector('math-field, input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)');
+      if (target && (button || Date.now() > until - 12_000)) {
+        checkFocusRef.current = null;
+        target.scrollIntoView?.({ block: 'center', behavior: scrollMotion() });
+        target.focus({ preventScroll: true });
+        return;
+      }
+      if (Date.now() < until) frame = window.requestAnimationFrame(tryFocus);
+      else checkFocusRef.current = null;
+    };
+    frame = window.requestAnimationFrame(tryFocus);
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentIndex, reviewOpen, dialog]);
 
   const save = async () => {
     if (!onSave) { setSaveNote('Preview: nothing is saved.'); return; }
@@ -410,6 +453,7 @@ export default function StaarShell({
     <ul className="staar-legend" aria-label="What the marks mean">
       <li><FlagGlyph /> Marked for review</li>
       <li><UnansweredGlyph /> Not answered</li>
+      <li><UncheckedGlyph /> Not checked yet</li>
     </ul>
   );
   const pill = (item, extra = '') => (
@@ -422,11 +466,12 @@ export default function StaarShell({
       aria-label={describeStaarItem({ ...item, current: item.current && !reviewOpen })}
       data-staar-item={item.number}
       data-answered={item.answered ? 'true' : 'false'}
+      data-unchecked={item.unchecked ? 'true' : undefined}
       data-marked={item.marked ? 'true' : undefined}
     >
       {item.marked ? <FlagGlyph size={13} /> : null}
       <span>{item.number}</span>
-      {!item.answered ? <UnansweredGlyph size={12} /> : null}
+      {item.unchecked ? <UncheckedGlyph size={12} /> : !item.answered ? <UnansweredGlyph size={12} /> : null}
     </button>
   );
 
@@ -515,6 +560,11 @@ export default function StaarShell({
               <p>You may review your answers before you submit. Select a question number to go back to it.</p>
               {legend}
               <div className="staar-review-pills">{items.map((item) => pill(item, ' is-review'))}</div>
+              {summary.unchecked.length ? (
+                <p className="staar-review-unchecked" data-staar-review-unchecked="">
+                  <UncheckedGlyph /> <strong>Not checked yet:</strong> {summary.unchecked.length === 1 ? 'question' : 'questions'} {summary.unchecked.map((entry) => entry.number).join(', ')}. An answer counts only after you check it with its question&apos;s Submit button.
+                </p>
+              ) : null}
               <p className="staar-review-where">{finishLine}</p>
               <button type="button" className="staar-submit-button" onClick={submit} data-staar-submit="">Submit Test</button>
             </main>
@@ -611,7 +661,8 @@ export default function StaarShell({
       {dialog === 'help' ? (
         <StaarDialog title="Help" onClose={() => setDialog(null)} actions={<DialogButton primary onClick={() => setDialog(null)}>Close</DialogButton>}>
           <ul className="staar-help-list">
-            <li><strong>Back</strong> and <strong>Next</strong> move between questions. <strong>Items</strong> lists every question: <UnansweredGlyph /> means not answered and <FlagGlyph /> means marked for review.</li>
+            <li><strong>Back</strong> and <strong>Next</strong> move between questions. <strong>Items</strong> lists every question: <UnansweredGlyph /> means not answered, <UncheckedGlyph /> means an answer is not checked yet, and <FlagGlyph /> means marked for review.</li>
+            <li>An answer counts only after you check it with its question&apos;s <strong>Submit</strong> button. Submit Test does not check answers for you.</li>
             <li>Answer each question in the question itself. Your teacher&apos;s rules for this {sectionLabel || 'section'} still apply: the same feedback, hints and tries as always.</li>
             <li><strong>Save</strong> saves your work now. MathMaster also saves as you go.</li>
             <li>The <strong>≡▾</strong> menu beside the question marks it for review.</li>
@@ -657,6 +708,18 @@ export default function StaarShell({
             <DialogButton onClick={() => setDialog(null)}>No</DialogButton>
           </>}
         >
+          {summary.unchecked.length ? (
+            <ul className="staar-unchecked-list" aria-label="Answers not checked yet">
+              {summary.unchecked.map((entry) => (
+                <li key={entry.index} data-staar-unchecked-item={entry.number}>
+                  <span>
+                    <UncheckedGlyph /> Question {entry.number}: not checked yet{entry.answeredBefore ? ' (your last checked answer counts instead)' : ' (it gets no credit)'}
+                  </span>
+                  <DialogButton onClick={() => checkItem(entry.index)} data-staar-check-item={entry.number} aria-label={`Check it: go to question ${entry.number} and its Submit button`}>Check it</DialogButton>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p>{summary.confirmation}</p>
         </StaarDialog>
       ) : null}

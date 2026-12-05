@@ -19,6 +19,8 @@
 //     the #216E8B number badge; the TestShell font at 17px;
 //   - Next on an unanswered question warns; No stays, Yes goes on; a screen
 //     reader hears "question 2 of 5" (the live regions are not made inert);
+//   - an answer typed but not checked (Submit not pressed) is "Not checked
+//     yet" in the Items strip, apart from a blank question's ▲;
 //   - Mark for Review puts a flag by the number and in the Items strip, where
 //     an unanswered question has its ▲;
 //   - a wrong answer is told it is wrong at once, with tries left and a Hint
@@ -27,8 +29,11 @@
 //     Line Reader, Zoom In (×1.29) and Yellow on Blue work;
 //   - the graphed line and the systems are drawn the STAAR way (400px, blue
 //     border, magenta axes);
-//   - after the last question, Next opens the review page; Submit asks first
-//     about unanswered questions;
+//   - after the last question, Next opens the review page; Submit Test asks
+//     first, naming each answer not checked yet with a "Check it" button that
+//     goes to that question and puts focus on its own Submit (which the
+//     student presses: Submit Test never checks an answer, and spends no try),
+//     and the unanswered ones;
 //   - the Classwork, with no presentation, is the ordinary screen;
 //   - a teacher's preview of the Practice keeps the Teacher review panel above
 //     the test screen;
@@ -99,6 +104,25 @@ const typeAnswer = async (page, text) => {
   await page.keyboard.press('Control+A');
   await page.keyboard.press('Backspace');
   await page.keyboard.type(text);
+};
+// The answer box a screen reader calls `label`.
+const typeInto = async (page, label, text) => {
+  const field = page.locator(`${SHELL} math-field[aria-label="${label}"]`);
+  await field.waitFor({ timeout: 60_000 });
+  await field.click();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type(text);
+};
+const pillState = (page, number) => page.locator(`${SHELL} .staar-items-strip [data-staar-item="${number}"]`).evaluate((node) => ({ answered: node.dataset.answered, unchecked: node.dataset.unchecked || '', label: node.getAttribute('aria-label') }));
+// The Items strip's pill, opening the strip for it and leaving it as it was.
+const readPill = async (page, number) => {
+  const button = page.locator(`${SHELL} .staar-items-button`);
+  const wasOpen = await button.getAttribute('aria-expanded') === 'true';
+  if (!wasOpen) await button.click();
+  const value = await pillState(page, number);
+  if (!wasOpen) await button.click();
+  return value;
 };
 const submitAnswer = async (page) => {
   await page.locator(`${SHELL} button:has-text("Submit")`).last().click();
@@ -174,6 +198,14 @@ for (const device of DEVICES) {
     }), (value) => /question 2 of 5/.test(value.text));
     check(/question 2 of 5/.test(heard.text) && !heard.silenced, `${at}: a screen reader hears "question 2 of 5"`, JSON.stringify(heard));
 
+    // Both of question 2's equations typed, and Submit NOT pressed: a draft,
+    // which counts for nothing until it is checked.
+    // (The question shows one part at a time: Next part between them.)
+    await typeInto(page, 'An equation for the cost of Pass A', 'y=2x+6');
+    await page.locator(`${SHELL} button:has-text("Next part")`).first().click();
+    await typeInto(page, 'An equation for the cost of Pass B', 'y=3x+2');
+    await page.waitForTimeout(600);
+
     // Mark for Review: a flag by the number and in the Items strip.
     await page.locator(`${SHELL} .staar-qmenu-button`).click();
     if (!phone && theme === 'light') await shot(page, `03-question-menu-${tag}`);
@@ -183,13 +215,18 @@ for (const device of DEVICES) {
     const pill2 = page.locator(`${SHELL} .staar-items-strip [data-staar-item="2"]`);
     check(await pill2.getAttribute('data-marked') === 'true', `${at}: the Items strip flags question 2`);
     check(await page.locator(`${SHELL} .staar-items-strip [data-staar-item="1"]`).getAttribute('data-answered') === 'false', `${at}: and marks question 1 unanswered (▲)`);
+    const typed = await pillState(page, 2);
+    check(typed.answered === 'false' && typed.unchecked === 'true' && /Question 2, not checked yet, marked for review/.test(typed.label), `${at}: question 2, typed but not checked, is "Not checked yet"`, JSON.stringify(typed));
+    const blank = await pillState(page, 1);
+    check(blank.unchecked === '' && /Question 1, not answered/.test(blank.label), `${at}: question 1, blank, stays "Not answered"`, JSON.stringify(blank));
+    check(/Not checked yet/.test(await page.locator(`${SHELL} .staar-items-strip .staar-legend`).innerText()), `${at}: the legend says what the mark means`);
     await shot(page, `04-items-strip-${tag}`);
     await page.locator(`${SHELL} .staar-items-strip [data-staar-item="1"]`).click();
     check(await eventually(() => badge(page), (value) => value === '1') === '1', `${at}: an Items pill goes to its question`);
     await page.locator(`${SHELL} math-field`).first().waitFor();
 
     // Practice keeps its rules: a wrong answer is told so at once, with tries and a hint.
-    await typeAnswer(page, '-20');
+    await typeAnswer(page, '9');
     await submitAnswer(page);
     await page.waitForTimeout(1500);
     const afterMiss = await page.locator(`${SHELL} .staar-question`).innerText();
@@ -205,7 +242,7 @@ for (const device of DEVICES) {
     const recorded = await page.locator('[data-save-line]').innerText().catch(() => '');
     check(/^Last Saved: \d{1,2}:\d{2}/.test(tab) && !/sending it to MathMaster|not recorded yet/.test(recorded), `${at}: Last Saved once MathMaster has the answer`, `${tab} | ${recorded}`);
     await shot(page, `05-feedback-wrong-${tag}`);
-    await typeAnswer(page, '-24');
+    await typeAnswer(page, '11');
     await submitAnswer(page);
     await page.waitForTimeout(1500);
     const afterRight = await page.locator(`${SHELL} .staar-question`).innerText();
@@ -261,11 +298,11 @@ for (const device of DEVICES) {
     }
 
     await pressTool(page, 'notepad', phone);
-    await page.locator(`${SHELL} .staar-notepad-area`).fill('3v + 6 = 2v - 18');
+    await page.locator(`${SHELL} .staar-notepad-area`).fill('4w - 12 = 2w + 10');
     if (!phone && theme === 'light') await shot(page, `08-notepad-${tag}`);
     await page.locator('[data-staar-notepad="save"]').click();
     await pressTool(page, 'notepad', phone);
-    check(await page.locator(`${SHELL} .staar-notepad-area`).inputValue() === '3v + 6 = 2v - 18', `${at}: the note is kept for the question`);
+    check(await page.locator(`${SHELL} .staar-notepad-area`).inputValue() === '4w - 12 = 2w + 10', `${at}: the note is kept for the question`);
     check(await page.locator(`${SHELL} .staar-notepad-area`).getAttribute('maxlength') === '10000', `${at}: 10,000 characters`);
     await page.keyboard.press('Escape');
 
@@ -335,14 +372,31 @@ for (const device of DEVICES) {
     const review = page.locator(`${SHELL} .staar-review`);
     check(await review.isVisible(), `${at}: Next after the last question opens the review page`);
     check(/Congratulations, you reached the end of the test!/.test(await review.innerText()), `${at}: in the test's words`);
-    const pills = await review.locator('[data-staar-item]').evaluateAll((nodes) => nodes.map((node) => `${node.dataset.staarItem}:${node.dataset.answered}${node.dataset.marked ? ':flag' : ''}`));
-    check(pills.length === 5 && pills[0] === '1:true' && pills[1].endsWith(':flag'), `${at}: every question as a pill with its marks`, pills.join(' '));
+    const pills = await review.locator('[data-staar-item]').evaluateAll((nodes) => nodes.map((node) => `${node.dataset.staarItem}:${node.dataset.answered}${node.dataset.unchecked ? ':unchecked' : ''}${node.dataset.marked ? ':flag' : ''}`));
+    check(pills.length === 5 && pills[0] === '1:true' && pills[1] === '2:false:unchecked:flag', `${at}: every question as a pill with its marks`, pills.join(' '));
+    check(/Not checked yet: question[s]? [\d, ]*2/.test(await review.locator('[data-staar-review-unchecked]').innerText().catch(() => '')), `${at}: the review page names the answers not checked yet`);
     await shot(page, `14-review-page-${tag}`);
     await review.locator('[data-staar-submit]').click();
     const confirm = page.locator(`${SHELL} [role="dialog"]:has-text("Submit Test")`);
-    check(/You have not answered \d questions? \(/.test(await confirm.innerText().catch(() => '')), `${at}: Submit first says what is unanswered`);
+    const confirmText = await confirm.innerText().catch(() => '');
+    check(/You have not answered \d questions? \(/.test(confirmText), `${at}: Submit first says what is unanswered`);
+    check(/Question 2: not checked yet/.test(confirmText) && await confirm.locator('[data-staar-check-item="2"]').isVisible(), `${at}: and names question 2, not checked yet, with "Check it"`, confirmText.slice(0, 200).replace(/\s+/g, ' '));
     if (theme === 'light') await shot(page, `15-submit-confirm-${tag}`);
-    await page.locator(`${SHELL} .staar-modal button:has-text("No")`).click();
+    // Check it: back to question 2, focus on its own Submit; nothing is checked for the student.
+    await confirm.locator('[data-staar-check-item="2"]').click();
+    const focused = await eventually(() => page.evaluate(() => ({
+      badge: (document.querySelector('[data-staar-shell] .staar-badge')?.textContent.match(/\d+$/) || [''])[0],
+      submit: Boolean(document.activeElement?.closest?.('.mathmaster-bar-submit')),
+      label: document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '',
+    })), (value) => value.badge === '2' && value.submit);
+    check(focused.badge === '2' && focused.submit, `${at}: "Check it" opens question 2 with focus on its Submit`, JSON.stringify(focused));
+    if (theme === 'light') await shot(page, `15b-check-it-focus-${tag}`);
+    const stillDraft = await readPill(page, 2);
+    check(stillDraft.answered === 'false' && stillDraft.unchecked === 'true', `${at}: and does not check it (no try spent)`, JSON.stringify(stillDraft));
+    // The student presses it: now it counts, and is no longer "Not checked yet".
+    await page.locator(`${SHELL} .mathmaster-bar-submit`).click();
+    const checked = await eventually(() => readPill(page, 2), (value) => value.answered === 'true' && value.unchecked === '', 15_000);
+    check(checked.answered === 'true' && checked.unchecked === '', `${at}: once the student checks it, question 2 is answered`, JSON.stringify(checked));
 
     check(await noSidewaysScroll(page), `${at}: still no sideways scrolling`);
 

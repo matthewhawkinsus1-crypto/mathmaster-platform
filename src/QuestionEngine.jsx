@@ -434,6 +434,9 @@ function QuestionEngineBody({
   // ({ calculator, scratchpad, toggleCalculator, openScratchpad } | null) =>
   // void; called when any of them changes, and with null as the question goes.
   onHostTools = null,
+  // STAAR mode: (true | false | null) => void — whether the answer on screen
+  // was changed by the student and not checked yet (see the effect below).
+  onDraftState = null,
   // Supplied by the QuestionEngine wrapper: prepare this question again from
   // scratch (a remount). Offered only for a failure a retry can clear.
   onResolutionRetry = null,
@@ -3089,6 +3092,26 @@ function QuestionEngineBody({
     });
   }, [onHostTools, hostCalculatorAvailable, calculatorOpen, calculatorName, calculatorUnavailableReason, scratchpadOpen, scratchpadLoading]);
   useEffect(() => () => onHostTools?.(null), [onHostTools]);
+
+  // STAAR MODE: IS THERE AN ANSWER HERE THAT DOES NOT COUNT YET? An answer the
+  // student changed and has not checked is a draft: nothing grades it and the
+  // test screen's Submit Test does not send it (that would spend a try). The
+  // screen shows such a question as "Not checked yet" and names it before
+  // Submit Test (StaarShell.jsx). Told only what this question knows: true
+  // for a changed, unchecked answer; false once it is checked, emptied, or the
+  // question is locked; null when it cannot tell — nothing touched since the
+  // question opened, or the answer is as it opened (a draft from earlier, or
+  // the tool's starting state): the screen then keeps its last word.
+  // Read only; nothing here submits or grades.
+  const draftUnchecked = (() => {
+    if (locked || responseAlreadySubmitted) return false;
+    if (!studentInteractedRef.current) return null;
+    if (!answerState.responseKey) return false;
+    return studentChangedResponse({ interacted: true, openingSignature: openingResponseSignatureRef.current, answerState }) ? true : null;
+  })();
+  useEffect(() => {
+    if (onDraftState && !submitting) onDraftState(draftUnchecked);
+  }, [onDraftState, draftUnchecked, submitting]);
 
   // UNDO BELONGS WHERE THE HANDS ARE. These lived in a centred row above the
   // tool, which meant that on any question tall enough to scroll — which is most

@@ -44,6 +44,11 @@ export const FlagGlyph = ({ size = 16 }) => (
 export const UnansweredGlyph = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" focusable="false" data-staar-icon=""><path d="M8 1.5 15 14.5H1z" fill="#F7941D" stroke="#B3650C" strokeWidth=".8" /><path d="M8 6v4.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" /><circle cx="8" cy="12.4" r=".95" fill="#fff" /></svg>
 );
+// Not checked yet: an answer is there but does not count. A dashed circle
+// around a pencil dot, unlike the ▲ of a blank question; no colour alone.
+export const UncheckedGlyph = ({ size = 14 }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" focusable="false" data-staar-icon=""><circle cx="8" cy="8" r="6.4" fill="#FFF4CC" stroke="#8A5A00" strokeWidth="1.4" strokeDasharray="2.4 1.6" /><path d="M5.2 10.8 10.4 5.6" stroke="#8A5A00" strokeWidth="1.6" strokeLinecap="round" /></svg>
+);
 export const UpDownChevron = () => (
   <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true" focusable="false" data-staar-icon=""><path d="M1 4 4 1l3 3M1 6l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg>
 );

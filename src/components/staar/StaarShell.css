@@ -455,6 +455,15 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
 .staar-review .staar-legend { margin: 0 0 16px; font-size: calc(14 * var(--mm-px)); }
 .staar-review-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
 .staar-review-pills .staar-item-pill { min-width: 64px; min-height: 36px; font-size: calc(16 * var(--mm-px)); }
+/* Not checked yet: the answer is there but does not count (staarTestModel.js `unchecked`). */
+.staar-item-pill[data-unchecked="true"] { border-style: dashed; border-width: 2px; }
+.staar-review-unchecked { padding: 8px 10px; border: 2px dashed #8A5A00; border-radius: 6px; }
+.staar-review-unchecked svg { vertical-align: -2px; }
+/* "Check it" puts focus on the question's own Submit: make it plain where that is. */
+.staar-question .mathmaster-bar-submit:focus { outline: 3px solid var(--staar-teal); outline-offset: 3px; }
+.staar-unchecked-list { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.staar-unchecked-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.staar-unchecked-list li > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .staar-review-where { color: var(--staar-muted); font-size: calc(15 * var(--mm-px)); }
 .staar-submit-button,
 .staar-pill-button {
