@@ -64,6 +64,12 @@ const raiseOf = (raw) => {
   return { key, name: clean(raw.name) || 'Assignment', from, to, max };
 };
 
+const needsOf = (raw) => {
+  const more = finite(raw?.more);
+  const of = list(raw?.of).map(clean).filter(Boolean);
+  return more !== null && more >= 1 && of.length ? { more: Math.floor(more), of } : null;
+};
+
 const moveOf = (raw) => {
   const key = clean(raw?.key);
   const kind = clean(raw?.kind);
@@ -83,6 +89,8 @@ const moveOf = (raw) => {
     effort: EFFORT_WORDS[raw.effort] ? raw.effort : 3,
     unlocks: list(raw.unlocks).map(clean).filter(Boolean),
     unlockGain: Math.max(0, finite(raw.unlockGain) ?? 0),
+    // A make-up with several options (phase 3): how many more, of which.
+    needs: needsOf(raw.needs),
   };
 };
 
@@ -129,11 +137,18 @@ const stepView = (move, byKey, { now }) => {
   const opened = move.unlocks.map((key) => byKey.get(key)?.label).filter(Boolean);
   const others = move.raises.filter((raise) => raise.name !== move.label);
   const notes = [];
-  // A make-up that raises grades other than its own: which, and how far.
-  if (move.kind === 'assignment' && others.length) {
+  if (move.needs) {
+    // SEVERAL OPTIONS: the step is the set. "Finish 1 more of these to raise
+    // Quiz 3 (up to 70): Practice A or Practice B."
+    const { more, of } = move.needs;
+    const these = more === of.length && more > 1 ? 'all of these' : 'these';
+    const choices = more === 1 ? (of.length <= 2 ? of.join(' or ') : `${of.slice(0, -1).join(', ')} or ${of.at(-1)}`) : of.join(', ');
+    notes.push(`Finish ${more} more of ${these} to raise ${namesOf(move.raises.map((raise) => raise.name))}${move.cap !== null ? ` (up to ${points(move.cap)})` : ''}: ${choices}.`);
+  } else if (move.kind === 'assignment' && others.length) {
+    // A make-up that raises grades other than its own: which, and how far.
     notes.push(`Raises ${others.length === 1 ? 'your grade on' : `${others.length} grades:`} ${namesOf(others.map((raise) => raise.name))}.`);
   }
-  if (move.cap !== null) notes.push(`The most it can give is ${points(move.cap)}.`);
+  if (move.cap !== null && !move.needs) notes.push(`The most it can give is ${points(move.cap)}.`);
   if (opened.length) notes.push(`Doing this can open ${namesOf(opened)}.`);
   if (move.kind === TEAMS_MAKEUP_KIND.RECOVERY) notes.push('Practice opens a Recovery. If it is locked, it will say what to do.');
   return {
@@ -223,7 +238,10 @@ const workBox = (move) => {
     label: move.label,
     min: 0,
     max: 100,
-    hint: `Type your score on this work, 0 to 100.${move.raises.length > 1 || names[0] !== move.label ? ` It changes ${namesOf(names)}.` : ''}${limit}`,
+    hint: move.needs
+      // Several options: the score is the make-up score the rule works out.
+      ? `Type the score you expect on these make-ups, 0 to 100. It changes ${namesOf(names)}.${limit}`
+      : `Type your score on this work, 0 to 100.${move.raises.length > 1 || names[0] !== move.label ? ` It changes ${namesOf(names)}.` : ''}${limit}`,
   };
 };
 
