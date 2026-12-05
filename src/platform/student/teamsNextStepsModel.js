@@ -141,9 +141,8 @@ const stepView = (move, byKey, { now }) => {
     // SEVERAL OPTIONS: the step is the set. "Finish 1 more of these to raise
     // Quiz 3 (up to 70): Practice A or Practice B."
     const { more, of } = move.needs;
-    const these = more === of.length && more > 1 ? 'all of these' : 'these';
     const choices = more === 1 ? (of.length <= 2 ? of.join(' or ') : `${of.slice(0, -1).join(', ')} or ${of.at(-1)}`) : of.join(', ');
-    notes.push(`Finish ${more} more of ${these} to raise ${namesOf(move.raises.map((raise) => raise.name))}${move.cap !== null ? ` (up to ${points(move.cap)})` : ''}: ${choices}.`);
+    notes.push(`Finish ${more} more of these to raise ${namesOf(move.raises.map((raise) => raise.name))}${move.cap !== null ? ` (up to ${points(move.cap)})` : ''}: ${choices}.`);
   } else if (move.kind === 'assignment' && others.length) {
     // A make-up that raises grades other than its own: which, and how far.
     notes.push(`Raises ${others.length === 1 ? 'your grade on' : `${others.length} grades:`} ${namesOf(others.map((raise) => raise.name))}.`);

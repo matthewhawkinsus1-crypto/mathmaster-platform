@@ -203,8 +203,7 @@ export const makeupChoiceWords = (item) => {
   const done = choices.filter((choice) => choice.done).map((choice) => choice.label);
   const doneWords = done.length ? ` Done: ${done.join(', ')}.` : '';
   if (more !== null && cap !== null && open.length) {
-    const these = more === open.length && more > 1 ? 'all of these' : 'these';
-    return `Finish ${more} more of ${these} to raise ${item.name} (up to ${whatIfNumber(cap)}): ${more === 1 ? listWords(open) : open.join(', ')}.${doneWords}`;
+    return `Finish ${more} more of these to raise ${item.name} (up to ${whatIfNumber(cap)}): ${more === 1 ? listWords(open) : open.join(', ')}.${doneWords}`;
   }
   return `Make-up for this grade: ${choices.map((choice) => choice.label).join(', ')}.${doneWords}`;
 };
