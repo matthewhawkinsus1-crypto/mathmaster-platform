@@ -306,3 +306,70 @@ on only after one **Record** has worked.
   district's form after the period: undo one in the tracker before then.
 
 The rules are in `docs/plans/2026-11-27-teams-attendance-mirror.md`.
+
+## Emails to families: failure notices (0.6.0)
+
+Sends the failure notices (and class-wide messages) the teacher queues in
+MathMaster's **Parent Contact → Failure notices**, through TEAMS's own
+**Email Parents** screen, with each student's own TEAMS grade attached. Plan:
+`docs/plans/2026-12-04-teams-failure-notices.md`.
+
+**Mapped, and TEAMS's answer seen on a real send.** TEAMS's Email Parents
+screens were mapped read-only on 2026-12-04, and the owner's own send that day
+showed what TEAMS answers
+(`docs/plans/2026-12-04-teams-email-parents-map.md`, branch
+`claude/teams-email-parents-map-20261204`). The driver is built from that map
+(`lib/teamsEmailPage.js` in the page, `lib/teamsEmailDriver.js` around it).
+Nothing has been sent through the extension yet.
+
+TEAMS answers a Send by reloading the same form with **"Email was sent!"**.
+Only that, on the new page, makes the email **sent** (and writes one Parent
+Contacts record per student). An error line, another page, or no answer within
+a minute makes it **unknown**: check TEAMS and press **It was sent** or **Send
+again** in Parent Contact. TEAMS leaves Send enabled on its answer page, so the
+extension closes that tab at once and never presses it again.
+
+The owner confirmed (2026-12-04): TEAMS sends **one email per parent**, each
+with only their own student's report (the current TEAMS grade, assignment by
+assignment), and no parent sees who else was emailed. *Copy Teacher on All
+Emails?* is set to **No**: Yes sends the teacher one copy per parent email,
+which floods the inbox.
+
+How it works (`lib/teamsEmailRunner.js`; tested against fakes of TEAMS's two
+steps in `tests/platform/teamsEmailDriver.test.mjs` and
+`tests/platform/teamsEmailRunner.test.mjs`, and the in-page code against fake
+HTML in a real browser, `node tests/browser/teamsEmailPage.mjs`):
+
+0.6.1 (review of #701): the switch is TEAMS notices' own (off / on), there is
+no test mode (TEAMS has no test recipients), and a send TEAMS confirmed is
+saved in the browser until MathMaster records it.
+
+1. Keep a MathMaster tab open, signed in as you, on any screen (every teacher
+   screen offers `window.mathmasterTeamsNotices`), and one TEAMS tab.
+2. Press **Send queued emails** in this page. One email per TEAMS section:
+   - open the section in the gradebook, and open its Email Parents address in
+     a tab of the extension's own (TEAMS's button opens a popup, which a
+     script cannot);
+   - **Select Parents**: a chosen student with no scheduled row with an
+     email (dropped, or no parent email) is **skipped**; MathMaster names
+     them, with why, so you can call those families. Nobody left: not sent,
+     nothing typed. "No selection", then a click on exactly every parent row
+     of the other chosen students; read back;
+   - **Continue**; **Submit Email**: the "Parents:" names must be exactly the
+     selected rows' parents; fill the message (and the subject only if you
+     wrote one in MathMaster: TEAMS's own is kept otherwise), choose
+     "Individual Progress Report (Secondary)" (each student's own report;
+     "No Report" for a class-wide message) and Copy Teacher No; read back:
+     anything different and it is **not sent**;
+   - read back once more, right before MathMaster's "start";
+   - MathMaster says "start" (refused: Send is never pressed), Send is pressed
+     **once** (`pressSendOnce`), and the email tab is closed.
+3. **"Email was sent!"**: the email is **sent**, and MathMaster writes one
+   Parent Contacts record per student sent to. If MathMaster cannot be
+   reached then, the report is retried, saved in this browser, and recorded
+   the next time this page opens or a run starts: never "unknown". Anything else: **unknown**, the run
+   stops, and it waits for you in Parent Contact (*It was sent* writes the
+   records; *Send again* queues it again). It is never sent again by itself.
+
+It uses the same TEAMS lock as a sync and an attendance read, so they never
+overlap. The log shows email ids, TEAMS sections and counts only.

@@ -330,7 +330,8 @@ test('the background listens only to the watcher, in the page itself, and needs 
   assert.match(source, /if \(message\?\.from !== 'attendanceWatch' \|\| sender\.id !== chrome\.runtime\.id \|\| !sender\.tab\?\.id \|\| sender\.frameId !== 0\) return false;/);
   assert.match(source, /if \(await findTab\(TEAMS_URLS, 'DeSoto TEAMS'\) !== tabId\) throw/);
   const panel = executableSource(file('panel.js'));
-  assert.equal(panel.match(/await takeTeams\(\);/g).length, 3, 'a sync, a linking and a read by hand each take TEAMS first');
+  // Sending family emails (0.6.0, teamsEmailRunner.js) takes TEAMS first too.
+  assert.equal(panel.match(/await takeTeams\(\);/g).length, 4, 'a sync, a linking, a read by hand and sending emails each take TEAMS first');
   assert.match(panel, /box\.disabled = !attendanceRecordedOnce;/);
   assert.match(panel, /if \(!dryRun && results\.some\(\(line\) => line\.status === 'recorded' && !line\.result\?\.failed\)\) await chrome\.storage\.local\.set\(\{ attendanceRecordedOnce: true \}\);/);
 });
