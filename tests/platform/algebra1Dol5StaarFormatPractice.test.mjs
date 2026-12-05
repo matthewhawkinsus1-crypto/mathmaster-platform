@@ -45,7 +45,8 @@ import { buildFamilyQuestion, buildParameterSpace, decodeParameterIndex, evaluat
 import { gradeServerResponse, gradeToolWork, serverResponseGradingSupport } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
 import { plainMathText, readResponseFormatsQuestion } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
-import { numericValueOf } from '../../functions/shared/toolMath/responseFormats/responseFormatsChoiceOrder.mjs';
+import { numericValueOf, orderResponseFormatChoices } from '../../functions/shared/toolMath/responseFormats/responseFormatsChoiceOrder.mjs';
+import responseFormatsGrader from '../../functions/shared/serverGrading/tools/responseFormats.mjs';
 import { missFeedback } from '../../src/platform/supports/feedback/attemptFeedbackPlan.js';
 import { backUpStepFor, backUpStepWritten } from '../../src/platform/supports/feedback/backUpStep.js';
 
@@ -157,6 +158,46 @@ test('Answer Formats shows a miss its own message (the misconceptions this assig
   const outcome = /<AttemptOutcome\b[^>]*\/>/.exec(source.slice(source.indexOf('function CheckRow')))?.[0] || '';
   assert.ok(outcome, 'the check row renders the attempt outcome');
   assert.doesNotMatch(outcome, /showDetail=\{false\}/, 'the miss detail is not switched off');
+});
+
+test('reordering never moves a key that names a choice by its position (Codex review on #712)', () => {
+  // Strings and id-less objects are named by position ("1", "t1", "r1"). A
+  // reversing shuffle moves every one of them.
+  const reverse = (items) => [...items].reverse();
+  const QUESTIONS = [
+    { type: 'responseFormats', mode: 'inlineChoice', sentence: 'x = [[s]]', dropdowns: [{ id: 's', options: ['14', '10', '24', '12'], correctOption: '1' }] },
+    { type: 'responseFormats', mode: 'multiselect', options: ['a', 'b', { label: 'c' }, 'd'], correctChoices: ['1', '3'], selectCount: 2 },
+    { type: 'responseFormats', mode: 'tileBoxes', tiles: ['9', '3', { label: 'w' }], reuseTiles: false, lines: ['[[a]] [[b]]'], boxes: [{ id: 'a', correctTile: 't1' }, { id: 'b', correctTile: 't3' }] },
+    { type: 'responseFormats', mode: 'matchTable', columns: ['Yes', 'No'], rows: [{ label: 'p', correctColumn: 'Yes' }, { label: 'q', correctColumn: 'No' }] },
+  ];
+  QUESTIONS.forEach((question) => {
+    const ordered = orderResponseFormatChoices(question, reverse);
+    const before = readResponseFormatsQuestion(question);
+    const after = readResponseFormatsQuestion(ordered);
+    assert.deepEqual(after.errors, [], `${question.mode}: still valid`);
+    // Every possible answer, named by label, grades the same before and after.
+    const label = (list, id) => list.find((entry) => entry.id === id)?.label;
+    const byLabel = (list, text) => list.find((entry) => entry.label === text)?.id;
+    if (question.mode === 'multiselect') {
+      for (const p of before.options) for (const q of before.options) {
+        if (p.id >= q.id) continue;
+        const was = responseFormatsGrader.grade(question, { selected: [p.id, q.id] }).isCorrect;
+        const now = responseFormatsGrader.grade(ordered, { selected: [byLabel(after.options, p.label), byLabel(after.options, q.label)] }).isCorrect;
+        assert.equal(now, was, `multiselect ${p.label}+${q.label}`);
+      }
+    } else if (question.mode === 'inlineChoice') {
+      before.dropdowns[0].options.forEach((option) => {
+        const was = responseFormatsGrader.grade(question, { choices: [['s', option.id]] }).isCorrect;
+        const now = responseFormatsGrader.grade(ordered, { choices: [['s', byLabel(after.dropdowns[0].options, option.label)]] }).isCorrect;
+        assert.equal(now, was, `drop-down ${option.label}`);
+      });
+      assert.equal(label(after.dropdowns[0].options, after.dropdowns[0].correct), '14', 'the key is still 14');
+    } else if (question.mode === 'tileBoxes') {
+      assert.deepEqual(after.boxes.map((box) => box.correct.map((id) => label(after.tiles, id))), [['9'], ['w']]);
+    } else {
+      assert.deepEqual(after.rows.map((row) => [row.label, label(after.columns, row.correct)]).sort(), [['p', 'Yes'], ['q', 'No']]);
+    }
+  });
 });
 
 /* --------------------------------------------------- versions and grading */
