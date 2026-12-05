@@ -285,7 +285,15 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
   const belowNow = isNumber(currentValue) && currentValue < LONG_GAME_PASSING;
   const yearOpen = sm2Need && sm2Need.state !== NEED_STATE.OUT && sm2.kind !== 'final';
   const notice = noticesOn !== false && belowNow && yearOpen && openPeriod
-    ? { show: true, key: `${openPeriod.id}|${sm2Need.score}`, text: `${openPeriod.id} is below 70 right now, but the year is still winnable. Every point you earn this marking period lowers what you need next semester.` }
+    ? {
+      show: true,
+      key: `${openPeriod.id}|${sm2Need.score}`,
+      // Below 70 now, with the semester out of reach: the year is the hope.
+      // Below 70 now, with the semester still passable: every point counts there first.
+      text: mood === LONG_GAME_MOOD.WINNABLE
+        ? `${openPeriod.id} is below 70 right now, but the year is still winnable. Every point you earn this marking period lowers what you need next semester.`
+        : `${openPeriod.id} is below 70 right now. Every point you earn this marking period still counts: it raises your semester grade and lowers what you need next semester.`,
+    }
     : { show: false, key: '', text: '' };
 
   return {

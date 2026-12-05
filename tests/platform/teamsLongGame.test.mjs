@@ -149,6 +149,14 @@ test('a student below 70 this semester: the year is still winnable, and the noti
   assert.doesNotMatch(JSON.stringify(game), /fail(ed|ing)?\b|hopeless|too late/i);
 });
 
+test('below 70 now while the semester can still pass: the notice says every point still counts, not "winnable"', () => {
+  const game = today({ MP1: 85, MP2: 88 }, 61);
+  assert.equal(game.mood, LONG_GAME_MOOD.PASSING);
+  assert.equal(game.notice.show, true);
+  assert.match(game.notice.text, /^MP3 is below 70 right now\. Every point you earn this marking period still counts/);
+  assert.doesNotMatch(game.notice.text, /winnable/);
+});
+
 test('the teacher can turn the notice off', () => {
   const game = buildLongGame({ row: { MP1: 58, MP2: 61 }, currentMp: '3', current: { projected: 55 }, noticesOn: false });
   assert.equal(game.notice.show, false);
