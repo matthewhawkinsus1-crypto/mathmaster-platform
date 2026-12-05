@@ -24,7 +24,8 @@ import test from 'node:test';
 import { buildTeamsSyncTargets, runTeamsSync, TEAMS_CELL_STATUS } from '../../src/platform/gradeTransfer/teamsSync.js';
 import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
 import { buildTransferUnit, teamsCsv } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
-import { canonicalPresentedAssignmentGrade, practicePassTeamsAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
+import { canonicalPresentedAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
+import { practicePassTeamsAssignmentGrade } from '../../src/platform/grading/practicePassTeamsGrade.js';
 import {
   buildTeamsMirrorView, describeMirrorCell, practicePassLimitSavedText, practicePassSavedText, practicePassSetting,
 } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';

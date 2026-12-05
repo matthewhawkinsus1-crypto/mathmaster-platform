@@ -4,10 +4,10 @@ import { projectCurrentAssignmentContent } from '../assignments/currentContentPr
 import {
   canonicalPresentedAssignmentGrade,
   canonicalPresentedSectionGrade,
-  practicePassTeamsAssignmentGrade,
   recoveryHoldFor,
   sectionNotRequiredForStudent,
 } from '../grading/canonicalGradeProjection.js';
+import { practicePassTeamsAssignmentGrade } from '../grading/practicePassTeamsGrade.js';
 import { SECTION_GRADE_KEYS } from '../teacher/gradeEvidence.js';
 import { resolveStudentFinalDeadlineFromAssignment } from './studentDeadlineResolver.js';
 import { authorizedGradeTransferClasses, gradeTransferRoster } from './gradeTransferScope.js';
