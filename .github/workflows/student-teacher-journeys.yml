@@ -183,6 +183,10 @@ name: Student and Teacher Journeys
 #                          raises two grades as one what-if box, and "Try any
 #                          score" behind the server's warning; answered by the
 #                          server's own rules; Chromebook and phone)
+#   make-up options        tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
+#                          and teamsMakeupRulesJourneys.mjs (same job: a make-up
+#                          with several options, "any one", "any N" or "all",
+#                          on the student's card and in Grade Export)
 #   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 #                          (same job: the teacher's list of who can still
 #                          reach 70 and in how many steps, and "View as
@@ -1014,6 +1018,20 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
+      # Make-up rules with several options (phase 3): the student's card says
+      # "Finish 1 more of these to raise Quiz 3 (up to 70)", answered by the
+      # server's own rules; Grade Export adds options, "How many are
+      # needed", a one-line summary and "Also makes up".
+      - name: Make-ups with several options — the student's card and next steps
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
+      - name: Make-ups with several options — Grade Export's make-up list
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

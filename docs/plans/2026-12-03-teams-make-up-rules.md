@@ -496,3 +496,51 @@ on one the teacher made by hand.
   take it back; lowering the cap does not lower grades already raised; when
   the record is full a new raise is not given and the publish reports it.
 - **Not built (phase 3):** several options, "any N" and "all".
+
+## Phase 3 as built (2026-12-05)
+
+Owner, 2026-12-03: "Confirm that a single make-up assignment or test can be
+used for more than 1 assignment to update a grade. Or that more than one
+assignment option can be used as a makeup option, or the makeup grade is
+conditioned on completion of 2 or more assignments."
+
+- **Several options a rule**, up to 6, and how many are needed (`need`):
+  - **1, "any one":** the best final option counts.
+  - **2 to n-1, "any N":** the average of the best N final options
+    (decision 8), rounded to a whole number, .5 up. With fewer than N final,
+    nothing is raised yet.
+  - **'all':** every option must be final; their average counts. Until then
+    nothing is raised.
+  - The make-up score is then held to the cap and only ever raises, as in 1b.
+  - Ties are taken in the rule's own order, so the same options are named each
+    time; the average does not depend on which tied one is used.
+- **Stored:** `makeupRules[key].need` is a number or `'all'`. A rule with one
+  option is always `need: 1` (an `'all'` of one is read as 1), so every phase
+  1b rule reads and works exactly as before. A rule that cannot be worked out
+  (the same option twice, more than 6, a `need` it cannot meet) changes no
+  grade. `setTeamsSyncMakeupRule` takes `need`; no new callable, no Firestore
+  rules change, no new collection.
+- **One make-up for several TEAMS assignments** works end to end: each rule is
+  worked out on its own, from the make-up's own score (no chains).
+- **Integrity:** an option under review does not count until the review is
+  closed (for "all", the rule waits). A confirmed zero on an option is a final
+  0: the raise it helped give is taken back and worked out again from the
+  options left ("any" rules use the others; "all" averages the 0 in). Every
+  option that made a score is recorded in `makeupRaisedBy` (now up to 16 a
+  lesson). The class document is written only when the record actually
+  changes.
+- **The student's card** (myTeamsGrades.mjs, the same module): a grade whose
+  make-up has several options names each, says which are done, and, while
+  enough are still open, "Finish 1 more of these to raise Quiz 3 (up to 70):
+  A or B." Each open option is a button. In next steps the set is one step
+  ("Make-up for Quiz 3"), never one option claiming to raise the grade alone;
+  its what-if box takes the make-up score, held to the cap. When too few
+  options are left open (shut, or under review), nothing is promised and the
+  options are only named.
+- **Grade Export:** each make-up row can "Add another option" (each with its
+  own part and a Remove), "How many are needed" (Any one / Any 2 … / All of
+  them), a one-line summary of what the rule does, and "Also makes up: …" when
+  the same work is the make-up for another TEAMS assignment. Removing options
+  down to one saves a one-option rule exactly as 1b did.
+- **Two TEAMS sections** must agree on the options and on `need`, as on the
+  cap and the effect.

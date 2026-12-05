@@ -153,22 +153,140 @@ export const chooseMakeupWork = (current = null, assignmentId = '', parts = []) 
   section: defaultMakeupPart(parts),
 } : null);
 
+/*
+ * SEVERAL OPTIONS (phase 3, owner 2026-12-05). A choice with one option is
+ * `{ assignmentId, section, effect, cap }`, exactly as before. With two or
+ * more it also carries `options: [{ assignmentId, section, title }]` (the
+ * first is the one in `assignmentId`) and `need`: a number, or 'all'.
+ */
+export const TEAMS_MAKEUP_MAX_OPTIONS = 6;
+export const TEAMS_MAKEUP_NEED_ALL = 'all';
+
+/** The options of a choice, first first. */
+export const makeupChoiceOptions = (choice = null) => {
+  if (!choice || !text(choice.assignmentId)) return [];
+  if (Array.isArray(choice.options) && choice.options.length > 1) {
+    return choice.options.map((option) => ({ assignmentId: text(option?.assignmentId), section: text(option?.section), title: text(option?.title) })).filter((option) => option.assignmentId);
+  }
+  return [{ assignmentId: text(choice.assignmentId), section: text(choice.section), title: text(choice.title) }];
+};
+
+/** `need` for a choice of `count` options: 1 to count, or 'all'. One option is 1. */
+export const makeupNeedOf = (need, count) => {
+  if (count <= 1) return 1;
+  if (need === TEAMS_MAKEUP_NEED_ALL) return TEAMS_MAKEUP_NEED_ALL;
+  const value = Number(need);
+  return Number.isInteger(value) && value >= 1 && value < count ? value : (Number.isInteger(value) && value >= count ? TEAMS_MAKEUP_NEED_ALL : 1);
+};
+
+/** The choices of "how many are needed" for `count` options: Any one, Any 2, …, All of them. */
+export const makeupNeedChoices = (count) => (count <= 1 ? [] : [
+  { value: '1', label: 'Any one of them' },
+  ...Array.from({ length: Math.max(0, count - 2) }, (_, index) => ({ value: String(index + 2), label: `Any ${index + 2} of them` })),
+  { value: TEAMS_MAKEUP_NEED_ALL, label: 'All of them' },
+]);
+
+// A choice from its options: one option reads exactly as phase 1b's.
+const choiceWithOptions = (current, options, need) => {
+  if (!options.length) return null;
+  const [first] = options;
+  const base = { assignmentId: first.assignmentId, effect: current?.effect === 'link' ? 'link' : 'raise', cap: makeupCapOf(current?.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP, section: first.section };
+  if (first.title) base.title = first.title;
+  if (options.length === 1) return base;
+  return { ...base, options, need: makeupNeedOf(need, options.length) };
+};
+
+/** The choice with option `index` set to other work (its default part). '' removes it. */
+export const changeMakeupOption = (current = null, index = 0, assignmentId = '', parts = []) => {
+  const options = makeupChoiceOptions(current);
+  if (index === 0 && options.length <= 1) return chooseMakeupWork(current, assignmentId, parts);
+  const next = [...options];
+  if (!text(assignmentId)) next.splice(index, 1);
+  else next[index] = { assignmentId: text(assignmentId), section: defaultMakeupPart(parts), title: '' };
+  return choiceWithOptions(current, next, current?.need);
+};
+
+/** The choice with one part of option `index` changed. */
+export const changeMakeupOptionPart = (current = null, index = 0, section = '') => {
+  const options = makeupChoiceOptions(current).map((option, at) => (at === index ? { ...option, section: text(section) } : option));
+  return choiceWithOptions(current, options, current?.need);
+};
+
+/** The choice with one more option. The same work twice is not added. */
+export const addMakeupOption = (current = null, assignmentId = '', parts = []) => {
+  const options = makeupChoiceOptions(current);
+  const option = { assignmentId: text(assignmentId), section: defaultMakeupPart(parts), title: '' };
+  if (!option.assignmentId || !options.length || options.length >= TEAMS_MAKEUP_MAX_OPTIONS) return current;
+  if (options.some((entry) => entry.assignmentId === option.assignmentId && entry.section === option.section)) return current;
+  // A make-up that had one option starts as "any one" of them.
+  return choiceWithOptions(current, [...options, option], options.length > 1 ? current?.need : 1);
+};
+
+/** The choice with how many are needed changed. */
+export const setMakeupNeed = (current = null, need = 1) => choiceWithOptions(current, makeupChoiceOptions(current), need === TEAMS_MAKEUP_NEED_ALL ? need : Number(need));
+
 /** What setTeamsSyncMakeupRule is sent for a choice; null clears the make-up. */
 export const makeupRuleToSave = (choice = null) => {
   if (!choice || !text(choice.assignmentId)) return null;
   // "Raise the grade" unless the teacher chose "Link only" (owner 2026-12-03).
   const effect = choice.effect === 'link' ? 'link' : 'raise';
+  const options = makeupChoiceOptions(choice).map(({ assignmentId, section }) => ({ assignmentId, section }));
   return {
-    options: [{ assignmentId: text(choice.assignmentId), section: text(choice.section) }],
+    options,
+    // `need` only with several options: one option is sent as it always was.
+    ...(options.length > 1 ? { need: makeupNeedOf(choice.need, options.length) } : {}),
     cap: makeupCapOf(choice.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP,
     effect,
   };
 };
 
+const orWords = (names) => (names.length <= 2 ? names.join(' or ') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
+const andWords = (names) => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+/**
+ * ONE LINE PER RULE, for the teacher: what the make-up does, in words.
+ * `titleOf(assignmentId)` names the work.
+ */
+export const makeupRuleSummary = ({ name = '', choice = null, titleOf = () => '' } = {}) => {
+  const rule = makeupRuleToSave(choice);
+  if (!rule) return '';
+  const titles = makeupChoiceOptions(choice).map((option) => option.title || titleOf(option.assignmentId) || 'an assignment');
+  if (rule.effect !== 'raise') return `Link only: students below 70 on ${name} are sent to ${orWords(titles)}. No grade changes.`;
+  if (titles.length === 1) return `Raises ${name} to the make-up score, at most ${rule.cap}, once a student finishes ${titles[0]}.`;
+  if (rule.need === TEAMS_MAKEUP_NEED_ALL) return `Raises ${name} to the average of all ${titles.length}, at most ${rule.cap}, once a student finishes every one: ${andWords(titles)}.`;
+  if (rule.need === 1) return `Raises ${name} to the best score, at most ${rule.cap}, once a student finishes any one of ${orWords(titles)}.`;
+  return `Raises ${name} to the average of the best ${rule.need}, at most ${rule.cap}, once a student finishes any ${rule.need} of ${titles.join(', ')}.`;
+};
+
+/**
+ * ONE MAKE-UP FOR SEVERAL ASSIGNMENTS: for each row, the other rows whose
+ * make-up uses the same work. `{ [rowKey]: [names] }`.
+ */
+export const makeupAlsoFor = (rows = []) => {
+  const users = new Map();
+  (rows || []).forEach((row) => {
+    if (!row?.current || row.current === 'mixed') return;
+    new Set(makeupChoiceOptions(row.current).map((option) => option.assignmentId)).forEach((assignmentId) => {
+      users.set(assignmentId, [...(users.get(assignmentId) || []), row]);
+    });
+  });
+  return Object.fromEntries((rows || []).map((row) => {
+    if (!row?.current || row.current === 'mixed') return [row.key, []];
+    const others = new Map();
+    makeupChoiceOptions(row.current).forEach((option) => (users.get(option.assignmentId) || []).forEach((other) => {
+      if (other.key !== row.key) others.set(other.key, other.name);
+    }));
+    return [row.key, [...others.values()]];
+  }));
+};
+
 /** What saving a make-up tells the teacher. */
-export const makeupSavedText = ({ name = '', title = '', choice = null } = {}) => {
+export const makeupSavedText = ({ name = '', title = '', choice = null, titleOf = () => '' } = {}) => {
   const rule = makeupRuleToSave(choice);
   if (!rule) return `Saved. ${name} has no make-up.`;
+  if (rule.options.length > 1) {
+    return `Saved. ${makeupRuleSummary({ name, choice, titleOf })}${rule.effect === 'raise' ? ' It never lowers a grade, and a grade it has raised stays raised if you change this later.' : ''}`;
+  }
   const work = title || 'that assignment';
   if (rule.effect !== 'raise') return `Saved. The make-up for ${name} is ${work}. It is a link only: no grade changes.`;
   return `Saved. The make-up for ${name} is ${work}. It can raise a grade up to ${rule.cap}. It never lowers a grade. A student's grade goes up at the first sync after they finish the make-up and it closes. A grade it has raised stays raised if you change this later.`;
@@ -192,7 +310,11 @@ export const buildTeamsMakeupRows = ({ copies = [], makeups = {}, makeupRules = 
     const rule = makeupRules?.[key];
     const option = rule?.options?.[0];
     if (option?.assignmentId) {
-      return { assignmentId: text(option.assignmentId), title: text(option.title), section: text(option.section), effect: rule.effect === 'raise' ? 'raise' : 'link', cap: makeupCapOf(rule.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP };
+      const one = { assignmentId: text(option.assignmentId), title: text(option.title), section: text(option.section), effect: rule.effect === 'raise' ? 'raise' : 'link', cap: makeupCapOf(rule.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP };
+      if (rule.options.length < 2) return one;
+      // Several options (phase 3): every one, and how many are needed.
+      const options = rule.options.map((entry) => ({ assignmentId: text(entry?.assignmentId), section: text(entry?.section), title: text(entry?.title) }));
+      return { ...one, options, need: makeupNeedOf(rule.need, options.length) };
     }
     const link = makeups?.[key];
     return link?.assignmentId ? { assignmentId: text(link.assignmentId), title: text(link.title), section: '', effect: 'link', cap: TEAMS_MAKEUP_DEFAULT_CAP } : null;
@@ -209,7 +331,7 @@ export const buildTeamsMakeupRows = ({ copies = [], makeups = {}, makeupRules = 
     const chosen = row.columns.map(({ sectionRef, columnId }) => ruleOf(`${sectionRef}|${columnId}`));
     // The same make-up means the same work, effect and cap: a grade is raised
     // only where every section has the same rule.
-    const kinds = new Set(chosen.map((entry) => (entry ? [entry.assignmentId, entry.section, entry.effect, entry.cap].join('|') : '')));
+    const kinds = new Set(chosen.map((entry) => (entry ? [makeupChoiceOptions(entry).map((option) => `${option.assignmentId}:${option.section}`).join(','), entry.effect, entry.cap, entry.need ?? 1].join('|') : '')));
     const first = chosen.find(Boolean) || null;
     return { ...row, current: kinds.size > 1 ? 'mixed' : first };
   });

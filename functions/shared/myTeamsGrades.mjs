@@ -32,7 +32,7 @@ import { teamsDay } from './teamsSyncEngine.mjs';
 import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
-  TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey,
+  TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { planTeamsMoves, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
@@ -343,14 +343,59 @@ export const planMyTeamsGrades = ({
     // A make-up that has closed for this student earns nothing more (its
     // score is final, or it was never done and can no longer be): the
     // realistic what-if and the next steps never offer it.
-    const optionTarget = raisable ? everyTarget.get(teamsMakeupOptionTargetKey(classId, raiseRule.options[0])) || null : null;
-    const optionState = optionTarget ? lessonStateOf(optionTarget, studentId, today) : null;
-    // Shut: anything but open or extended. A closed make-up under integrity
-    // review is shut too: there is no more work to do on it, and only the
-    // teacher's decision moves it (review of #686, 2026-12-04).
-    const makeupShut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
-    const makeupCap = raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null;
-    const makeupCloses = makeupCap !== null ? text(optionTarget?.closesOn) || text(optionTarget?.dueDate) || null : null;
+    //
+    // SEVERAL OPTIONS (phase 3). Each option is open for the student, done
+    // (final), or shut. The rule can still raise the grade only while the
+    // options still open are at least the ones still needed; then the
+    // student is told "Finish N more of these" and nothing else is promised.
+    // A rule with one option is worked out exactly as before.
+    // Each option of a rule, for this student: open (can still be done),
+    // done (final), or shut. Worked out for a "Link only" rule too, so its
+    // open options can be offered as links (review of #727).
+    const statesOf = (rule) => (rule ? rule.options.map((option, index) => {
+      const target = everyTarget.get(teamsMakeupOptionTargetKey(classId, option)) || null;
+      const optionState = target ? lessonStateOf(target, studentId, today) : null;
+      // Shut: anything but open or extended. A closed make-up under integrity
+      // review is shut too: there is no more work to do on it, and only the
+      // teacher's decision moves it (review of #686, 2026-12-04). An option
+      // not published yet is not shut: as with one option, it may still open.
+      const shut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
+      const own = rule === raiseRule && makeupScore ? makeupScore.options?.[index] : teamsMakeupOptionScore({ classId, rule: { ...rule, options: [option], need: 1 }, targetOf: everyTarget, studentId });
+      const done = own?.final === true;
+      return { option, target, shut, done, score: done ? own.score : null, open: !shut && !done, closes: text(target?.closesOn) || text(target?.dueDate) || null };
+    }) : []);
+    const optionStates = raisable ? statesOf(raiseRule) : [];
+    const several = raisable && raiseRule.options.length > 1;
+    const stillOpen = optionStates.filter((entry) => entry.open);
+    // SEVERAL OPTIONS: what the student can still reach, by the rule's own
+    // arithmetic (review of #727). The best N of the final scores and the
+    // open options taken at 100, averaged and held to the cap, is the most
+    // Sync could send; `makeupMore` is the fewest open options that reach it.
+    // An "any" rule whose final options already give a score can still be
+    // improved by an open option; one whose best is no higher than what the
+    // student has is not offered at all.
+    let makeupMore = null;
+    let reachable = null;
+    if (several) {
+      const need = makeupScore.need;
+      const finals = optionStates.filter((entry) => entry.done).map((entry) => entry.score);
+      const scoreWith = (opened) => {
+        const pool = [...finals, ...Array(opened).fill(100)].sort((left, right) => right - left);
+        return pool.length < need ? null : Math.min(raiseRule.cap, Math.round(pool.slice(0, need).reduce((total, value) => total + value, 0) / need));
+      };
+      const now = makeupScore.final ? Math.min(makeupScore.score, raiseRule.cap) : null;
+      const best = scoreWith(stillOpen.length);
+      if (best !== null && (now === null || best > now)) {
+        reachable = best;
+        for (let opened = 1; opened <= stillOpen.length; opened += 1) {
+          if (scoreWith(opened) === best) { makeupMore = opened; break; }
+        }
+      }
+    }
+    const makeupShut = several ? reachable === null : Boolean(optionStates[0]?.shut);
+    const makeupCap = several ? reachable : (raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null);
+    const firstOpen = several ? [...stillOpen].sort((left, right) => text(left.closes || '9999').localeCompare(text(right.closes || '9999')))[0] || null : null;
+    const makeupCloses = makeupCap !== null ? (several ? firstOpen?.closes : optionStates[0]?.closes) || null : null;
 
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
     const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
@@ -361,7 +406,28 @@ export const planMyTeamsGrades = ({
     let makeup = null;
     if (low && !decided) {
       const option = picked ? picked.options[0] : null;
-      if (option) {
+      if (option && picked.options.length > 1) {
+        // SEVERAL OPTIONS: every one is named, each saying whether it is done
+        // or still open. The make-up's own button opens the one that closes
+        // first among those still open.
+        // (The raise rule is the same rule in every linked section, option
+        // for option; a "Link only" rule is read on its own.)
+        const linkStates = optionStates.length === picked.options.length ? optionStates : statesOf(picked);
+        const stateAt = (index) => linkStates[index] || null;
+        const choices = picked.options.map((entry, index) => ({
+          assignmentId: entry.assignmentId, section: entry.section || null, label: entry.title || 'Make-up assignment',
+          done: stateAt(index)?.done === true, open: stateAt(index) ? stateAt(index).open : null,
+        }));
+        const first = firstOpen?.option || linkStates.find((entry) => entry.open)?.option || option;
+        makeup = {
+          assignmentId: first.assignmentId, section: first.section || null, kind: 'assignment', label: first.title || 'Make-up assignment',
+          choices,
+          // How many are needed, how many of them, and how many more this student must finish.
+          need: picked.need === TEAMS_MAKEUP_NEED_ALL ? 'all' : teamsMakeupNeedCount(picked),
+          more: makeupCap !== null ? makeupMore : null,
+          cap: makeupCap,
+        };
+      } else if (option) {
         makeup = { assignmentId: option.assignmentId, section: option.section || null, kind: 'assignment', label: option.title || 'Make-up assignment' };
       } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
         makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
@@ -543,9 +609,19 @@ export const planMyTeamsGrades = ({
       // grade is the teacher's to accept, like one with no make-up at all.
       if (!item.makeup || (item.makeup.kind === 'assignment' && from.makeupCap === null)) return [{ ...common, kind: null, askTeacher: true }];
       const kind = item.makeup.kind === 'assignment' ? TEAMS_MOVE_KINDS.WORK : item.makeup.kind;
+      // SEVERAL OPTIONS: no one piece of work raises the grade by itself
+      // unless it is the last one needed, so the step is the SET: "Finish 1
+      // more of these to raise Quiz 3 (up to 70)". Grades with the same set
+      // of options and the same number still to finish are one step.
+      const set = item.makeup.choices ? {
+        group: `makeupSet|${item.makeup.need}|${item.makeup.more}|${item.makeup.choices.map((choice) => `${choice.assignmentId}:${choice.section || ''}`).join(',')}`,
+        needs: { more: item.makeup.more, of: item.makeup.choices.filter((choice) => choice.open).map((choice) => choice.label) },
+        label: `Make-up for ${item.name}`,
+      } : null;
       return [{
         ...common, kind, work: { assignmentId: item.makeup.assignmentId, section: item.makeup.section }, label: item.makeup.label,
         closes: item.makeup.kind === 'assignment' ? from.makeupCloses : null, cap: capOf(from), category: item.category, raisesOther: true,
+        ...set,
       }];
     });
     const averageWith = (scores) => teamsAverageOf(basis(scores));

@@ -64,11 +64,28 @@ const workTarget = (value) => {
   return assignmentId ? { assignmentId, section: clean(value?.section) || null } : null;
 };
 
+// SEVERAL OPTIONS (make-up rules phase 3): the server names each option and
+// says how many more this student must finish and the most it can give.
+// Absent for a make-up with one option, which reads exactly as before.
+const choiceOf = (value) => {
+  const target = workTarget(value);
+  return target ? { ...target, label: clean(value?.label) || 'Make-up assignment', done: value?.done === true, open: value?.open === true } : null;
+};
 const makeupOf = (value) => {
   const target = workTarget(value);
   const kind = clean(value?.kind);
   if (!target || !MAKEUP_KINDS.has(kind)) return null;
-  return { ...target, kind, label: clean(value?.label) || null };
+  const made = { ...target, kind, label: clean(value?.label) || null };
+  const choices = Array.isArray(value?.choices) ? value.choices.map(choiceOf).filter(Boolean) : [];
+  if (kind !== TEAMS_MAKEUP_KIND.ASSIGNMENT || choices.length < 2) return made;
+  const more = finite(value.more);
+  const cap = finite(value.cap);
+  return {
+    ...made,
+    choices,
+    more: Number.isInteger(more) && more > 0 && cap !== null ? more : null,
+    cap: more !== null && more > 0 ? cap : null,
+  };
 };
 
 const reopenedOf = (value) => {

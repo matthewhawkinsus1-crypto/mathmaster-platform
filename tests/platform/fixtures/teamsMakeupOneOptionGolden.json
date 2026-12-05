@@ -1,0 +1,3088 @@
+{
+ "publish": [
+  {
+   "name": "raise to the default cap",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 70,
+        "makeup": {
+         "from": 0,
+         "missing": true
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 3,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-ben": 70,
+      "u-cal": 55,
+      "u-eli": 70
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": true
+   }
+  },
+  {
+   "name": "cap 85",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 85,
+        "makeup": {
+         "from": 82
+        }
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 85,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 85,
+        "makeup": {
+         "from": 0,
+         "missing": true
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 4,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-ada": 85,
+      "u-ben": 85,
+      "u-cal": 55,
+      "u-eli": 85
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": true
+   }
+  },
+  {
+   "name": "link only",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "an older makeups link",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "one make-up for two assignments",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 70,
+        "makeup": {
+         "from": 0,
+         "missing": true
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 60,
+        "makeup": {
+         "from": 30
+        }
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 60,
+        "makeup": {
+         "from": 50
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 5,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-ben": 70,
+      "u-cal": 55,
+      "u-eli": 70
+     },
+     "alg1p1__quiz2": {
+      "u-ada": 60,
+      "u-ben": 60
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ],
+     "alg1p1__quiz2": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": true
+   }
+  },
+  {
+   "name": "the make-up still open",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-12-10",
+      "closed": false,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "the make-up under review",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95,
+        "holdRaise": true
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 90
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 1,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-cal": 70
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": true
+   }
+  },
+  {
+   "name": "the original under review, and a decided zero on it",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40,
+        "holdRaise": true,
+        "makeup": {
+         "waiting": "review",
+         "to": 70
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 0,
+        "verdict": true
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 1,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "a decided zero on the make-up takes the raise back",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 0,
+        "verdict": true
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 1,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-cal": 55
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": true
+   }
+  },
+  {
+   "name": "a raise is kept after the rule is removed",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 1,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-ben": 70
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "the record already says it all",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 70,
+        "makeup": {
+         "from": 0,
+         "missing": true
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 3,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-ben": 70,
+      "u-cal": 55,
+      "u-eli": 70
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "two sections, the same rule",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55,
+        "makeup": {
+         "from": 40
+        }
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 70,
+        "makeup": {
+         "from": 0,
+         "missing": true
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 3,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [],
+    "makeupRaised": {
+     "alg1p1__quiz1": {
+      "u-ben": 70,
+      "u-cal": 55,
+      "u-eli": 70
+     }
+    },
+    "makeupRaisedBy": {
+     "alg1p1__quiz1": [
+      "alg1p1__mu1"
+     ]
+    },
+    "raisedChanged": true
+   }
+  },
+  {
+   "name": "two sections, different rules",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [
+     {
+      "key": "alg1p1__quiz1",
+      "reason": "sectionsDiffer"
+     }
+    ],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "a make-up of itself",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 0,
+    "handMade": 0,
+    "skipped": [
+     {
+      "key": "alg1p1__mu1",
+      "reason": "itself"
+     }
+    ],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  },
+  {
+   "name": "a hand-made TEAMS assignment",
+   "result": {
+    "targets": [
+     {
+      "key": "alg1p1__quiz1",
+      "classId": "alg1p1",
+      "name": "Quiz 1",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 82
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 40
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 40
+       },
+       {
+        "studentId": "u-dee",
+        "sisStudentId": "150004",
+        "grade": 40
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": [
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "reason": "No finalized canonical grade"
+       }
+      ]
+     },
+     {
+      "key": "alg1p1__quiz2",
+      "classId": "alg1p1",
+      "name": "Quiz 2",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 30
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 50
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__mu1",
+      "classId": "alg1p1",
+      "name": "Quiz 1 make-up",
+      "category": "Daily",
+      "assignedDate": "2026-11-10",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 95
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 95
+       },
+       {
+        "studentId": "u-cal",
+        "sisStudentId": "150003",
+        "grade": 55
+       },
+       {
+        "studentId": "u-eli",
+        "sisStudentId": "150005",
+        "grade": 88
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     },
+     {
+      "key": "alg1p1__makeup:15001.2f05:HAND",
+      "classId": "alg1p1",
+      "name": "Make-up raises: Paper test",
+      "category": "Test",
+      "assignedDate": "",
+      "dueDate": "2026-11-12",
+      "closed": true,
+      "countedWeight": 1,
+      "raiseOnly": {
+       "sectionRef": "15001/05",
+       "columnId": "HAND"
+      },
+      "rows": [
+       {
+        "studentId": "u-ada",
+        "sisStudentId": "150001",
+        "grade": 70,
+        "makeup": {
+         "from": 60
+        }
+       },
+       {
+        "studentId": "u-ben",
+        "sisStudentId": "150002",
+        "grade": 70,
+        "makeup": {
+         "from": 40
+        }
+       }
+      ],
+      "withheld": [],
+      "excused": [],
+      "unresolved": []
+     }
+    ],
+    "raised": 0,
+    "waiting": 0,
+    "handMade": 2,
+    "skipped": [],
+    "makeupRaised": {},
+    "makeupRaisedBy": {},
+    "raisedChanged": false
+   }
+  }
+ ],
+ "cards": [
+  {
+   "name": "final make-up raised in the published grade",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 57,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 57,
+       "ifNothing": 57,
+       "askTeacher": 0
+      },
+      "moves": [],
+      "paths": {
+       "impact": [],
+       "fast": [],
+       "soon": []
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 57
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 57
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 12,
+        "sendRequest": {
+         "canRequest": true,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz2",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 10,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 20,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "lesson|alg1p1__mu1",
+        "name": "Quiz 1 make-up",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 95,
+        "status": "turnedInNotInTeams",
+        "counts": false,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 0,
+        "sendRequest": {
+         "canRequest": true,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "make-up still open: what-if up to the cap",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 47,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 64,
+       "ifNothing": 38,
+       "askTeacher": 0
+      },
+      "moves": [
+       {
+        "key": "assignment|mu1|",
+        "kind": "assignment",
+        "label": "Quiz 1 make-up",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment"
+        },
+        "raises": [
+         {
+          "key": "teams|15001/05|C1",
+          "name": "Quiz 1",
+          "from": 40,
+          "to": 70,
+          "max": 100
+         },
+         {
+          "key": "lesson|alg1p1__mu1",
+          "name": "Quiz 1 make-up",
+          "from": 0,
+          "to": 100,
+          "max": 100
+         }
+        ],
+        "cap": 70,
+        "gain": 25.999999999999993,
+        "closes": "2026-12-10",
+        "effort": 3,
+        "unlocks": [],
+        "unlockGain": 0
+       }
+      ],
+      "paths": {
+       "impact": [
+        "assignment|mu1|"
+       ],
+       "fast": [
+        "assignment|mu1|"
+       ],
+       "soon": [
+        "assignment|mu1|"
+       ]
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 64
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 64
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": {
+         "min": 40,
+         "max": 70
+        },
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 18,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz2",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 15,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 20,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "lesson|alg1p1__mu1",
+        "name": "Quiz 1 make-up",
+        "category": "Daily",
+        "dueDate": "2026-12-10",
+        "max": 100,
+        "score": null,
+        "status": "notDueYet",
+        "counts": false,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": {
+         "min": 0,
+         "max": 100
+        },
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 0,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ],
+      "whatIf": {
+       "average": 56,
+       "disclaimer": "This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "link only: no step, no cap",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 47,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 58,
+       "ifNothing": 38,
+       "askTeacher": 0
+      },
+      "moves": [
+       {
+        "key": "assignment|mu1|",
+        "kind": "assignment",
+        "label": "Quiz 1 make-up",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment"
+        },
+        "raises": [
+         {
+          "key": "lesson|alg1p1__mu1",
+          "name": "Quiz 1 make-up",
+          "from": 0,
+          "to": 100,
+          "max": 100
+         }
+        ],
+        "cap": null,
+        "gain": 19.999999999999993,
+        "closes": "2026-12-10",
+        "effort": 3,
+        "unlocks": [],
+        "unlockGain": 0
+       }
+      ],
+      "paths": {
+       "impact": [
+        "assignment|mu1|"
+       ],
+       "fast": [
+        "assignment|mu1|"
+       ],
+       "soon": [
+        "assignment|mu1|"
+       ]
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 58
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 58
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 18,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 15,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 20,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "lesson|alg1p1__mu1",
+        "name": "Quiz 1 make-up",
+        "category": "Daily",
+        "dueDate": "2026-12-10",
+        "max": 100,
+        "score": null,
+        "status": "notDueYet",
+        "counts": false,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": {
+         "min": 0,
+         "max": 100
+        },
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 0,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "hand-made assignment raised in the estimate",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 64,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 64,
+       "ifNothing": 64,
+       "askTeacher": 0
+      },
+      "moves": [],
+      "paths": {
+       "impact": [],
+       "fast": [],
+       "soon": []
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 64
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 64
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 12,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 10,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 12,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "lesson|alg1p1__mu1",
+        "name": "Quiz 1 make-up",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 90,
+        "status": "turnedInNotInTeams",
+        "counts": false,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 0,
+        "sendRequest": {
+         "canRequest": true,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "one make-up on two grades, still open",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 47,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 68,
+       "ifNothing": 38,
+       "askTeacher": 0
+      },
+      "moves": [
+       {
+        "key": "assignment|mu1|",
+        "kind": "assignment",
+        "label": "Quiz 1 make-up",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment"
+        },
+        "raises": [
+         {
+          "key": "teams|15001/05|C1",
+          "name": "Quiz 1",
+          "from": 40,
+          "to": 70,
+          "max": 100
+         },
+         {
+          "key": "teams|15001/05|C2",
+          "name": "Quiz 2",
+          "from": 50,
+          "to": 70,
+          "max": 100
+         },
+         {
+          "key": "lesson|alg1p1__mu1",
+          "name": "Quiz 1 make-up",
+          "from": 0,
+          "to": 100,
+          "max": 100
+         }
+        ],
+        "cap": 70,
+        "gain": 30,
+        "closes": "2026-12-10",
+        "effort": 3,
+        "unlocks": [],
+        "unlockGain": 0
+       }
+      ],
+      "paths": {
+       "impact": [
+        "assignment|mu1|"
+       ],
+       "fast": [
+        "assignment|mu1|"
+       ],
+       "soon": [
+        "assignment|mu1|"
+       ]
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 68
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 68
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": {
+         "min": 40,
+         "max": 70
+        },
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 18,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz2",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": {
+         "min": 50,
+         "max": 70
+        },
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 15,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 20,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "lesson|alg1p1__mu1",
+        "name": "Quiz 1 make-up",
+        "category": "Daily",
+        "dueDate": "2026-12-10",
+        "max": 100,
+        "score": null,
+        "status": "notDueYet",
+        "counts": false,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": {
+         "min": 0,
+         "max": 100
+        },
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 0,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ],
+      "whatIf": {
+       "average": 68,
+       "disclaimer": "This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "make-up shut and not done",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 47,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 47,
+       "ifNothing": 47,
+       "askTeacher": 0
+      },
+      "moves": [],
+      "paths": {
+       "impact": [],
+       "fast": [],
+       "soon": []
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 47
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 47
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 18,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 15,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 20,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "make-up under review",
+   "answer": {
+    "classes": [
+     {
+      "classId": "alg1p1",
+      "className": "Algebra I",
+      "markingPeriod": "MP3",
+      "asOf": "2026-12-03T12:00:00.000Z",
+      "average": 47,
+      "projected": {
+       "value": 57,
+       "shown": true,
+       "disclaimer": "This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different."
+      },
+      "possible": {
+       "shown": true,
+       "best": 57,
+       "ifNothing": 57,
+       "askTeacher": 0
+      },
+      "moves": [],
+      "paths": {
+       "impact": [],
+       "fast": [],
+       "soon": []
+      },
+      "goals": [
+       {
+        "target": 70,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 57
+       },
+       {
+        "target": 80,
+        "reachable": false,
+        "steps": [],
+        "withOther": 0,
+        "reaches": 57
+       }
+      ],
+      "sandboxWarning": "In \"Try any score\" you can type scores you can no longer earn. Some work is closed, and some make-ups stop at 70 or 50. What you see there is not a grade you can get. It only shows how each grade moves your average.",
+      "items": [
+       {
+        "key": "teams|15001/05|C1",
+        "name": "Quiz 1",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 40,
+        "status": "graded",
+        "counts": true,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "quiz1",
+         "section": null
+        },
+        "makeup": {
+         "assignmentId": "mu1",
+         "section": null,
+         "kind": "assignment",
+         "label": "Quiz 1 make-up"
+        },
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 12,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|C2",
+        "name": "Quiz 2",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 10,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "teams|15001/05|HAND",
+        "name": "Paper test",
+        "category": "Test",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 50,
+        "status": "graded",
+        "counts": true,
+        "source": "teams",
+        "open": null,
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 20,
+        "sendRequest": {
+         "canRequest": false,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       },
+       {
+        "key": "lesson|alg1p1__mu1",
+        "name": "Quiz 1 make-up",
+        "category": "Daily",
+        "dueDate": "2026-11-12",
+        "max": 100,
+        "score": 95,
+        "status": "turnedInNotInTeams",
+        "counts": false,
+        "source": "mathmaster",
+        "open": {
+         "assignmentId": "mu1",
+         "section": null
+        },
+        "makeup": null,
+        "reopened": null,
+        "whatIf": null,
+        "sandbox": {
+         "min": 0,
+         "max": 100
+        },
+        "impact": 0,
+        "sendRequest": {
+         "canRequest": true,
+         "status": "none",
+         "requestedAt": null,
+         "sentAt": null,
+         "reason": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
