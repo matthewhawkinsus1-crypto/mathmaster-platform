@@ -172,6 +172,8 @@ test('the publish raises with several options, and records the options that made
   const finished = apply([targets[0], option('A', { grades: { 'u-ben': 95 } }), option('B', { grades: { 'u-ben': 60 } }), option('C', { grades: { 'u-ben': 50 } })], stateOf(multi('all')));
   assert.deepEqual(rowsOf(finished, QUIZ), { 'u-ada': 82, 'u-ben': 68, 'u-cal': 40, 'u-dee': 40 });
   assert.deepEqual(finished.targets.find((target) => target.key === QUIZ).rows[1].makeup, { from: 40 });
+  // Every option that made the score is recorded, so a confirmed zero on any of them takes the raise back.
+  assert.deepEqual(finished.makeupRaisedBy[QUIZ], [KEY.A, KEY.B, KEY.C]);
 });
 
 test('missing original work counts as 0: a finished set of make-ups gives their score held to the cap', () => {
