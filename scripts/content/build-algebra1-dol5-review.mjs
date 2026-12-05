@@ -1398,7 +1398,9 @@ const q26 = {
     ],
   },
   responses: [
-    { id: 'weeks', label: 'Jordan has saved more when…', answer: 'x > {{h}}', inputProfile: 'inequality' },
+    // The prompt names both axes (y dollars, x weeks), so the box would show an
+    // example in x and y; the answer is in x alone, so it says so instead.
+    { id: 'weeks', label: 'Jordan has saved more when…', answer: 'x > {{h}}', inputProfile: 'inequality', placeholder: 'an inequality in x' },
   ],
   hints: [
     'The two lines cross where Maria and Jordan have saved the same amount. Read the number of weeks there.',

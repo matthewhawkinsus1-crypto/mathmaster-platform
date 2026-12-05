@@ -2669,7 +2669,8 @@
               "id": "weeks",
               "label": "Jordan has saved more when…",
               "answer": "x > {{h}}",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "placeholder": "an inequality in x"
             }
           ],
           "hints": [
