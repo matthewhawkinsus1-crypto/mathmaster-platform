@@ -28,7 +28,6 @@ const require = createRequire(import.meta.url);
 const { addLatePassSteps, decideClassPasses } = require('../../functions/lib/latePassSteps.js');
 
 const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
 const MP3_END_MS = Date.parse('2026-12-19T05:59:59.999Z'); // Fri Dec 18, 11:59 pm Chicago
 const MP3_END = new Date(MP3_END_MS).toISOString();
 const WED = Date.parse('2026-12-09T16:00:00Z'); // Wed 10:00 am Chicago

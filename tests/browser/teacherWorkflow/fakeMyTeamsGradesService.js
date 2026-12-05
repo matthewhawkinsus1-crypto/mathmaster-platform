@@ -22,6 +22,8 @@
  *                         100 and in TEAMS, TEAMS read again, average 64
  *   &teamsGrades=progress `steps` for the first answer of a page, `stepsLater`
  *                         for every answer after it ("Check again")
+ *   &teamsGrades=passes   `latePass` with "With your passes"; `passesBuy`: a
+ *                         Practice Pass to buy with Class Points instead
  *   &teamsGrades=latePass `steps` with a lesson that closed three days ago
  *                         (Classwork missing, Practice 40): the server's
  *                         ranking puts "Use a Late Pass" on it while the
@@ -49,6 +51,7 @@ import {
 
 import { buildMyTeamsLatePassRanking, buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
 import { withLatePassSteps } from '../../../functions/shared/myTeamsLatePass.mjs';
+import { withPassesAnswer } from '../../../functions/shared/myTeamsGrades.mjs';
 import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 
 import { harnessStore } from './fakeFirestore.js';
@@ -114,6 +117,22 @@ const latePassCard = () => {
   return { classes: [withLatePassSteps(classes[0], [step])] };
 };
 
+// "With your passes" (owner 2026-12-05), as getMyTeamsGrades answers it: the
+// plan and every number are the server's own (finish({ passes }),
+// withPassesAnswer); which passes the rules allow stands in for the server's
+// reads (functions/lib/latePassSteps.js, unit-tested in
+// tests/platform/teamsBestWithPasses.test.mjs).
+//   passes     2 Late Passes: the Late Pass step, and "With your passes"
+//   passesBuy  no Late Pass, 150 Class Points: one Practice Pass to buy
+const passesCard = (buy) => {
+  const read = stepsRead({ counts: true });
+  const built = buildMyTeamsLatePassRanking({ ...read, work: { ...read.work, lesson3: TEAMS_SLOPE_LESSON_ID } });
+  const allowed = new Map([[TEAMS_SLOPE_LESSON_ID, { label: TEAMS_SLOPE_LESSON_TITLE, late: buy ? null : ['classwork', 'practice'], practice: true }]]);
+  const decided = { ...built.passes.plan({ allowed, latePasses: buy ? 0 : 2, practicePasses: 1 }), practiceToBuy: buy ? 1 : 0 };
+  const card = buy ? { classes: built.classes } : latePassCard();
+  return { classes: [withPassesAnswer(card.classes[0], decided)] };
+};
+
 export const MY_TEAMS_GRADES_WIRED = true;
 
 export const loadMyTeamsGrades = () => {
@@ -125,6 +144,7 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'none') return answer(buildNothingToShowFixture());
   if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
   if (asked === 'latePass') return answer(latePassCard());
+  if (asked === 'passes' || asked === 'passesBuy') return answer(passesCard(asked === 'passesBuy'));
   return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
 };
 

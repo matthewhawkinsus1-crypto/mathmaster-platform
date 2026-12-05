@@ -192,6 +192,10 @@ name: Student and Teacher Journeys
 #                          (same job: the step, its confirm dialog, one pass
 #                          spent, and no screen promising unused-pass points; Chromebook
 #                          and phone, light and dark)
+#   With your passes       tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
+#                          (same job: the second "best" number on the card,
+#                          and the Outlook's column and View as student;
+#                          Chromebook and phone, light and dark)
 #   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 #                          (same job: the teacher's list of who can still
 #                          reach 70 and in how many steps, and "View as
@@ -1030,6 +1034,15 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/latePassStepJourneys.mjs
+      # "With your passes" (owner 2026-12-05): the second "best" number on
+      # the student's card ("Best with open work: 69", "With your passes: 85",
+      # how, a pass to buy), and the teacher's Outlook column, the students
+      # who pass only with passes, and View as student showing the same.
+      - name: My TEAMS grade — "With your passes", and the Outlook's "With passes" column
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
       # The teacher's side of the same card, in Grade Export: one row per
       # student from the server's own planner (who is 1 to 3 steps from 70
       # first), and "View as student": that student's card, read-only.

@@ -44,10 +44,20 @@ const missed = { status: 'expired', partialCredit: 0, totalAttempts: 3, timeSpen
  */
 export const addTeamsGradesScenario = ({ fixture, now, lesson, mode }) => {
   // The window's last day, or five days ago once it has closed.
-  const lastDay = mode === 'closed' || mode === 'latePass' ? now - 5 * DAY : now + 9 * DAY;
+  // `passes` and `passesBuy` ("With your passes", teamsPassesJourneys.mjs) are `latePass` too.
+  const withPasses = mode === 'latePass' || mode === 'passes' || mode === 'passesBuy';
+  const lastDay = mode === 'closed' || withPasses ? now - 5 * DAY : now + 9 * DAY;
   // `latePass`: the student holds two Late Passes from the owner's grant,
   // ending in nine days (latePassStepJourneys.mjs).
-  if (mode === 'latePass') {
+  // `passesBuy`: 150 Class Points, enough for one Practice Pass.
+  if (mode === 'passesBuy') {
+    const classId = fixture[`grades/${TEAMS_GRADES_STUDENT_ID}`]?.classId || TEAMS_GRADES_CLASS_ID;
+    // classPoints.mjs accountId (it loads node:crypto, so not imported here).
+    fixture[`classPointAccounts/${TEAMS_GRADES_STUDENT_ID.length}:${TEAMS_GRADES_STUDENT_ID}:${classId}`] = {
+      studentId: TEAMS_GRADES_STUDENT_ID, classId, balance: 150, lifetimeEarned: 150, lifetimeSpent: 0, updatedAt: new Date(now - DAY).toISOString(),
+    };
+  }
+  if (withPasses) {
     const classId = fixture[`grades/${TEAMS_GRADES_STUDENT_ID}`]?.classId || TEAMS_GRADES_CLASS_ID;
     [1, 2].forEach((slot) => {
       fixture[`rewardGrants/lpg_harness_${slot}`] = {

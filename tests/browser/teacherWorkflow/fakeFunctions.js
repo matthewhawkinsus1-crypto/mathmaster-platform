@@ -173,9 +173,12 @@ const requireClassTeacher = (classId) => {
 // The TEAMS outlook's synthetic class, as this harness class (see the fakes).
 const teamsOutlookMode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('teamsOutlook'));
 const teamsOutlookCalls = () => (typeof window === 'undefined' ? [] : (window.__mmTeamsOutlookCalls ||= []));
+// `&teamsOutlook=passes`: the same class with a lesson two students missed,
+// and "With passes" (the fixture's `passes`).
 const teamsOutlookSchool = (classId) => ({
   now: Date.now(), classId, className: harnessStore.get(`classes/${classId}`)?.name || 'Algebra I — Period 1',
   work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' },
+  passes: teamsOutlookMode() === 'passes',
 });
 // The documents of a top-level collection whose fields match.
 const documentsWhere = (collectionName, fields) => harnessStore.paths(`${collectionName}/`)
@@ -1048,13 +1051,13 @@ const handlers = {
     if (asked === 'error') throw rejection('unavailable', 'The server could not be reached.');
     const linked = (harnessStore.get(`teamsSyncClasses/${cls}`)?.sections || []).length > 0;
     if (!linked) return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_LINKED };
-    if (asked !== '1') return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_READ };
+    if (asked !== '1' && asked !== 'passes') return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_READ };
     return buildClassTeamsOutlookFixture(teamsOutlookSchool(cls));
   },
   getStudentTeamsGrades: ({ classId, studentId, whatIf } = {}) => {
     const cls = requireClassTeacher(classId);
     teamsOutlookCalls().push({ name: 'getStudentTeamsGrades', classId: cls, studentId, ...(whatIf ? { whatIf } : null) });
-    const answer = teamsOutlookMode() === '1'
+    const answer = ['1', 'passes'].includes(teamsOutlookMode())
       ? buildStudentTeamsGradesFixture({ ...teamsOutlookSchool(cls), studentId: String(studentId || ''), whatIf: whatIf && whatIf.classId === cls ? whatIf : null })
       : null;
     if (!answer) throw rejection('permission-denied', 'That student is not in this class.');

@@ -319,7 +319,9 @@ export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
         ...view,
         withPasses: true,
         line: `Reach ${goal.target} with ${passCountWords(goal.withPasses)}`,
-        note: 'This is possible, not promised. It needs full marks on your open work and on the work your passes reopen.',
+        note: goal.withPasses.latePasses
+          ? 'This is possible, not promised. It needs full marks on your open work and on the work your Late Passes reopen.'
+          : 'This is possible, not promised. It needs full marks on your open work.',
       };
     }),
   };

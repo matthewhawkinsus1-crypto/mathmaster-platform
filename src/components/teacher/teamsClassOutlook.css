@@ -27,6 +27,10 @@
   .tw-outlook__name { margin: 0; }
   .tw-outlook__table td::before { content: attr(data-label); display: block; font-size: calc(11 * var(--mm-px)); color: var(--mm-text-muted); }
   .tw-outlook__table td.tw-outlook__wide { grid-column: 1 / -1; }
+  /* "Steps to 70" takes two thirds of the row: a long pill ("Only with 1 Late Pass")
+     stays on one line, and a longer one wraps as a rounded box, never over the next number. */
+  .tw-outlook__table td[data-teams-outlook-steps-to] { grid-column: span 2; }
+  .tw-outlook__table .tw-pill { white-space: normal; display: inline-block; max-width: 100%; border-radius: 12px; line-height: 1.35; }
   .tw-outlook__view.tw-btn { min-height: 44px; }
   .tw-outlook__student { padding: 8px; }
 }
