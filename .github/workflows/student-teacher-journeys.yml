@@ -1026,3 +1026,14 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/sectionDoorJourneys.mjs
+      # STAAR mode: a Practice shown on the STAAR test screen keeps its own
+      # feedback, hints and tries; Next warns on an unanswered question; Mark
+      # for Review, the Items strip, the review page, References, Calculator,
+      # Notepad, Line Reader, Zoom and colour schemes. 1440×900 and 390×844,
+      # light and dark; the ordinary sections stay ordinary.
+      - name: STAAR mode (the test screen around a practice review)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          SHOTS: tests/browser/artifacts/staarMode
+        run: node tests/browser/teacherWorkflow/staarModeJourneys.mjs
