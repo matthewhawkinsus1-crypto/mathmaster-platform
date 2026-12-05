@@ -187,6 +187,18 @@ export const parseNumericAnswer = (value) => {
   const text = String(value).trim().replace(/−/g, '-');
   if (text === '') return null;
 
+  // A mixed number is its value: `1 1/4` (and the math editor's
+  // `1\frac{1}{4}`, `1\frac14`) is 5/4, as every answer box reads it (GR13).
+  // It needs the space or the editor's fraction, so `11/4` stays 11/4, and
+  // nothing reads it as 1·(1/4). Only a proper fraction part is a mixed
+  // number: `1 5/4` is not read at all (audit of #702, 2026-12-05).
+  const mixed = text.match(/^([+-]?)(\d+)(?:\s+(\d+)\s*\/\s*(\d+)|\s*\\[dt]?frac\{(\d+)\}\{(\d+)\}|\s*\\[dt]?frac(\d)(\d))$/);
+  if (mixed) {
+    const [whole, numerator, denominator] = [mixed[2], mixed[3] ?? mixed[5] ?? mixed[7], mixed[4] ?? mixed[6] ?? mixed[8]].map(Number);
+    if (!(denominator > 0 && numerator > 0 && numerator < denominator)) return null;
+    return (mixed[1] === '-' ? -1 : 1) * (whole + numerator / denominator);
+  }
+
   const fraction = text.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
   if (fraction) {
     const numerator = Number(fraction[1]);

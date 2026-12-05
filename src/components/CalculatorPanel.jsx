@@ -8,6 +8,8 @@ import {
 } from './calculatorPanelGeometry.js';
 import { nextDivisionKeypadStep } from './calculatorKeypadFlow.js';
 import { typedFractionKeyStep, typedFractionValueStep } from '../platform/math/typedFractionEntry.js';
+import { climbToDepth } from '../platform/math/typedRootEntry.js';
+import { insertIntoPower, rejoinDigitExponent, typedExponentKeyStep } from '../platform/math/typedExponentEntry.js';
 import { revealMathFieldHost } from '../platform/layout/pinchZoomReveal.js';
 import CalculatorIcon from './common/CalculatorIcon.jsx';
 import { calculatorButtonsFor, calculatorErrorMessage, calculatorResultAnnouncement, deleteKeyClearsError, keypadGraphingNote, typedKeyReplacesPlaceholder, valueWithoutPlaceholder } from './calculatorKeys.js';
@@ -81,6 +83,7 @@ export const CalculatorPanel = ({
   // The same question for a `/` typed on a keyboard (typedFractionEntry.js):
   // 6/3+1 is (6/3) + 1 = 3, not 6/(3 + 1) = 1.5.
   const typedFractionRef = useRef(null);
+  const typedExponentRef = useRef(null);
   // True while the field shows only the panel's own "0" (on opening, after
   // Clear) or "Error". The keypad already replaces it; a typed key now does
   // too, so "(2+3" after Clear is (2+3), not 0(2+3) = 0.
@@ -135,6 +138,23 @@ export const CalculatorPanel = ({
       setDisplay(mathField.value || '0');
     };
     const leaveTypedFraction = (event) => {
+      // 2^10 is 2¹⁰ here too, never 2¹·0 (typedExponentEntry.js, as in MathInput).
+      const exponentStep = typedExponentKeyStep(typedExponentRef.current, event, {
+        before: mathField.getValue?.(0, mathField.position, 'latex'),
+        value: mathField.value,
+        depth: mathField.getElementInfo?.(mathField.position)?.depth,
+      });
+      typedExponentRef.current = exponentStep.state;
+      if (exponentStep.swallow || exponentStep.rejoin || exponentStep.insertInPower) {
+        event.preventDefault();
+        event.stopPropagation();
+        typedFractionRef.current = null;
+        if (exponentStep.rejoin) rejoinDigitExponent(mathField, event.key);
+        else if (exponentStep.insertInPower) insertIntoPower(mathField, event.key);
+        if (exponentStep.climbTo !== null) climbToDepth(mathField, exponentStep.climbTo);
+        setDisplay(mathField.value || '0');
+        return;
+      }
       const step = typedFractionKeyStep(typedFractionRef.current, event, mathField.value);
       typedFractionRef.current = step.state;
       if (step.leaveFraction) mathField.executeCommand?.('moveAfterParent');
@@ -154,7 +174,7 @@ export const CalculatorPanel = ({
       mathField.value = '';
       placeholderShownRef.current = false;
     };
-    const forgetTypedFraction = () => { typedFractionRef.current = null; };
+    const forgetTypedFraction = () => { typedFractionRef.current = null; typedExponentRef.current = null; };
     const handleKeyDown = (event) => {
       if (
         event.key !== 'Enter'

@@ -119,6 +119,22 @@ async function lineFormPolicy() {
   return lineFormPolicyModule;
 }
 
+// The unit a field's label shows, stored at issue like the line form
+// (fieldUnits.mjs): `60 mph` in "Speed, in miles per hour" is 60.
+let fieldUnitsModule = null;
+async function fieldUnitPolicy() {
+  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnits.mjs');
+  return fieldUnitsModule;
+}
+
+// Whether a field refuses a mixed number because its question asks for an
+// improper fraction, read at issue like the line form (improperFractionPolicy.mjs).
+let improperFractionModule = null;
+async function improperFractionPolicy() {
+  if (!improperFractionModule) improperFractionModule = await import('../shared/improperFractionPolicy.mjs');
+  return improperFractionModule;
+}
+
 // Feedback, hints and the solution review. Loaded the same lazy way, and shared
 // with the Teacher Path Simulator so a teacher previewing a question sees the
 // student's actual sequence rather than a teacher-only summary.
@@ -750,7 +766,16 @@ async function buildIssuePlan(question) {
   // A line field that asks for no form is stored as taking any equation of
   // its line (GR03); an item issued before this keeps what it was issued with.
   const policy = await lineFormPolicy();
-  return { issuable: true, reason: null, toolPayload: null, privateGrading: policy.withLineFormGrading(question, privateGradingDefinition(question)) };
+  // The unit a field's label shows (`60 mph` in "Speed, in miles per hour")
+  // is stored the same way (functions/shared/fieldUnits.mjs).
+  const units = await fieldUnitPolicy();
+  const improper = await improperFractionPolicy();
+  return {
+    issuable: true,
+    reason: null,
+    toolPayload: null,
+    privateGrading: improper.withImproperFractionGrading(question, units.withFieldUnitGrading(question, policy.withLineFormGrading(question, privateGradingDefinition(question)))),
+  };
 }
 
 async function valuesEquivalent(actual, field) {
@@ -763,6 +788,14 @@ async function valuesEquivalent(actual, field) {
   // (#558), or left with a sign or product sign dangling (#557). The field's
   // own comparison below is not asked, whichever it is.
   if (equivalence.refusesTypedEntry(actual, candidates)) return false;
+  // A mixed number where the question asked for an improper fraction.
+  if (field.mixedNumbers === false && equivalence.looksLikeMixedNumber(String(actual ?? ''))) return false;
+  // A number followed by the unit stored from the field's label is that
+  // number, graded as the number alone; another unit is never removed.
+  if (Array.isArray(field.units) && field.units.length) {
+    const withoutUnit = (await fieldUnitPolicy()).answerWithoutFieldUnit(actual, field, candidates);
+    if (withoutUnit !== null && await valuesEquivalent(withoutUnit, { ...field, units: [] })) return true;
+  }
   // The required form's comparator, beside the written-form reading below:
   // the key exactly as written stays right whatever the comparator says.
   const formComparator = FORM_EQUIVALENCES.has(field.equivalence)

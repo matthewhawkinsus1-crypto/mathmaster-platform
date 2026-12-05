@@ -57,6 +57,7 @@ import { sameEquivalentExpression } from './equivalentExpression.mjs';
 import { generateStableUUID, stableStringify } from './idUtils.mjs';
 import { LINE_FORM_ANY } from './linearEquationForm.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
+import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
 import {
   gradeOrderedPairResponse,
   gradeSystemResponse,
@@ -261,7 +262,7 @@ const fieldRules = (field) => {
 };
 
 const fieldUnit = (question, authored, value) => {
-  const field = withLineFormPolicy(question, authored);
+  const field = withImproperFractionPolicy(question, withLineFormPolicy(question, authored));
   return {
     id: String(authored.id),
     label: text(authored.label || authored.id),

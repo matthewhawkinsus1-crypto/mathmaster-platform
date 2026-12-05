@@ -3,6 +3,7 @@ import {
   fieldAcceptsThousandsSeparators,
   fieldValueOptions,
   looksLikeFiniteSetNotation,
+  looksLikeMixedNumber,
   normalizeAnswer,
   parseFiniteSetNotation,
   sameDigitalSatStudentProducedResponse,
@@ -23,6 +24,7 @@ import { sameEquivalentExpression } from './equivalentExpression.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
 import { refusesTypedEntry } from './typedEntryGuard.mjs';
+import { answerWithoutFieldUnit } from './fieldUnits.mjs';
 
 export const normalizeMathAnswer = normalizeAnswer;
 export const parseNumericAnswer = asNumber;
@@ -342,6 +344,17 @@ export const matchesFieldAnswer = (studentAnswer, field = {}) => {
   // unfinished (typedEntryGuard.mjs; #557, #558). Before any reading below,
   // so no mode of this field can mark it right or spend time on it.
   if (refusesTypedEntry(studentAnswer, acceptedAnswers)) return false;
+
+  // A mixed number where the question asks for an improper fraction
+  // (improperFractionPolicy.mjs): `1 1/4` copies "1 1/4" back.
+  if (field?.mixedNumbers === false && looksLikeMixedNumber(String(studentAnswer ?? ''))) return false;
+
+  // A number followed by the unit the box's label already shows (`15 feet`
+  // in "Height after 3 bounces (feet)", `60 mph` in "Speed, in miles per
+  // hour") is that number, graded exactly as the number alone. A different
+  // unit is never removed, so it is refused as before (fieldUnits.mjs).
+  const withoutUnit = answerWithoutFieldUnit(studentAnswer, field, acceptedAnswers);
+  if (withoutUnit !== null && matchesFieldAnswer(withoutUnit, { ...field, units: [] })) return true;
 
   // A field that asks for a polynomial in simplest form (answerForm:
   // 'simplifiedPolynomial') takes only an answer with nothing left to do:
