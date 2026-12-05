@@ -1,0 +1,115 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { db } from '../../firebase.js';
+import { LATE_PASS_DEFAULT_POLICY, normalizeLatePassPolicy } from '../../../functions/shared/latePass.mjs';
+import { loadLatePassClassPolicy, setLatePassClassPolicy } from '../../platform/rewards/rewardsClient.js';
+import { teacherRewardErrorMessage } from '../../platform/rewards/teacherRewardsModel.js';
+import './rewards.css';
+
+/*
+ * ONE CLASS'S LATE PASS SETTINGS (docs/plans/2026-12-04-late-pass.md, phase 4,
+ * Q8), beside the class's rewards: on or off, how many open at once, how many
+ * a week. Not sold for Class Points (the owner's decision, 2026-12-04).
+ *
+ * One read when it opens (latePassClassPolicies/{classId}; firestore.rules let
+ * the class's teacher read it) and one callable to save. The callable checks
+ * the class's teacher of record on the server; this screen is a convenience,
+ * not the protection. A change applies to the next pass a student uses: a
+ * window already open is not touched.
+ */
+
+const OPEN_CHOICES = [1, 2, 3, 4];
+const WEEK_CHOICES = [1, 2, 3, 4, 5, 6, 7];
+
+export default function LatePassClassSettings({ classId, className = '' }) {
+  return <SettingsBody key={classId || 'no-class'} classId={classId} className={className} />;
+}
+
+function SettingsBody({ classId, className }) {
+  const [status, setStatus] = useState('loading');
+  const [saved, setSaved] = useState(() => normalizeLatePassPolicy(null));
+  const [draft, setDraft] = useState(() => normalizeLatePassPolicy(null));
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const inFlight = useRef(false);
+  const formId = useId();
+
+  useEffect(() => {
+    let live = true;
+    if (!classId) return undefined;
+    loadLatePassClassPolicy({ db, classId })
+      .then((stored) => {
+        if (!live) return;
+        const policy = normalizeLatePassPolicy(stored);
+        // A week limit of 0 (no limit) can be stored but is not offered here: show the default.
+        const shown = { ...policy, perWeek: policy.perWeek || LATE_PASS_DEFAULT_POLICY.perWeek };
+        setSaved(shown);
+        setDraft(shown);
+        setStatus('ready');
+      })
+      .catch(() => { if (live) setStatus('error'); });
+    return () => { live = false; };
+  }, [classId]);
+
+  const changed = draft.enabled !== saved.enabled || draft.openAtOnce !== saved.openAtOnce || draft.perWeek !== saved.perWeek;
+  const set = (patch) => { setDraft((current) => ({ ...current, ...patch })); setFeedback(null); };
+
+  const save = async () => {
+    if (inFlight.current || !changed) return;
+    inFlight.current = true;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const result = await setLatePassClassPolicy({ classId, enabled: draft.enabled, openAtOnce: draft.openAtOnce, perWeek: draft.perWeek });
+      const next = normalizeLatePassPolicy(result?.policy || draft);
+      setSaved(next);
+      setDraft(next);
+      setFeedback({ tone: 'ok', text: next.enabled ? 'Saved. It applies to the next Late Pass a student uses.' : 'Saved. Students in this class cannot use a Late Pass now. Windows already open stay open.' });
+    } catch (error) {
+      setFeedback({ tone: 'bad', text: teacherRewardErrorMessage(error) });
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby={`${formId}-heading`} className="rw-card" data-qa="late-pass-class-settings">
+      <h2 id={`${formId}-heading`}>⏰ Late Passes{className ? ` — ${className}` : ''}</h2>
+      <p className="rw-text">A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.</p>
+      {status === 'loading' && <p className="rw-muted" role="status">Loading…</p>}
+      {status === 'error' && <p className="rw-feedback rw-feedback--info" role="status">The Late Pass settings could not load. Check again in a minute.</p>}
+      {status === 'ready' && (
+        <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
+          <label className={`rw-choice ${draft.enabled ? 'rw-choice--selected' : ''}`}>
+            <input type="checkbox" checked={draft.enabled} disabled={busy} onChange={(event) => set({ enabled: event.target.checked })} />
+            <span>
+              <span className="rw-row__title" style={{ display: 'block' }}>Students can use Late Passes in this class</span>
+              <span className="rw-muted">Off: nobody can start one. Passes they hold are kept.</span>
+            </span>
+          </label>
+          <div className="rw-grid rw-grid--two">
+            <div className="rw-label">
+              <label htmlFor={`${formId}-open`}>Open at one time</label>
+              <select id={`${formId}-open`} className="rw-input" value={draft.openAtOnce} disabled={busy || !draft.enabled} onChange={(event) => set({ openAtOnce: Number(event.target.value) })}>
+                {OPEN_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_DEFAULT_POLICY.openAtOnce ? ' (default)' : ''}</option>)}
+              </select>
+              <span className="rw-muted" style={{ fontWeight: 400 }}>A student finishes one before starting another.</span>
+            </div>
+            <div className="rw-label">
+              <label htmlFor={`${formId}-week`}>Uses a week</label>
+              <select id={`${formId}-week`} className="rw-input" value={draft.perWeek} disabled={busy || !draft.enabled} onChange={(event) => set({ perWeek: Number(event.target.value) })}>
+                {WEEK_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_DEFAULT_POLICY.perWeek ? ' (default)' : ''}</option>)}
+              </select>
+              <span className="rw-muted" style={{ fontWeight: 400 }}>Monday to Sunday.</span>
+            </div>
+          </div>
+          <div className="rw-actions" style={{ marginTop: 0 }}>
+            <button type="button" className="rw-button rw-button--small" disabled={busy || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+            {changed && !busy && <span className="rw-muted">Not saved yet.</span>}
+          </div>
+          {feedback && <p className={`rw-feedback rw-feedback--${feedback.tone}`} role={feedback.tone === 'bad' ? 'alert' : 'status'} style={{ margin: 0 }}>{feedback.text}</p>}
+        </div>
+      )}
+    </section>
+  );
+}

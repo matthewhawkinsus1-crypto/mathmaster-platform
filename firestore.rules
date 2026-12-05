@@ -1239,6 +1239,27 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // The Late Pass (docs/plans/2026-12-04-late-pass.md): one use document
+    // per (student, class, assignment), written with the pass it spent and the
+    // student's 24-hour cutoff in one server transaction
+    // (functions/shared/latePassStore.mjs). A client that could write one
+    // could reopen work without a pass, so no client writes it, not even the
+    // root administrator. The student reads their own; teachers read through
+    // authorizedTeacherEmails, as for rewardGrants.
+    match /latePassUses/{useId} {
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher();
+      allow create, update, delete: if false;
+    }
+
+    // A class's Late Pass settings (on or off, the limits, a price), one
+    // document per class. Read like the class reward catalog: the class's
+    // teachers and its own students. Written only by the server.
+    match /latePassClassPolicies/{classId} {
+      allow get: if rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId);
+      allow list: if rootAdmin();
+      allow create, update, delete: if false;
+    }
+
     // A request is private to the student who made it and the class's
     // teachers: `authorizedTeacherEmails` (the ledger's own field, so a
     // pending-requests query is provable), or the class's CURRENT teacher of

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import StudentGlobalNav, { STUDENT_DESTINATION } from '../StudentGlobalNav.jsx';
 import ClassPointsWallet from '../ClassPointsWallet.jsx';
 import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
@@ -8,6 +8,7 @@ import ClassRewardsShelf from './ClassRewardsShelf.jsx';
 import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
 import { SR_ONLY_STYLE } from '../../../ui/srOnly.js';
 import {
+  LATE_PASS,
   PRACTICE_PASS,
   badgeView,
   describeExpiry,
@@ -16,7 +17,11 @@ import {
   grantReason,
 } from '../../../platform/rewards/rewardWallet.js';
 import { useStudentClassRewards } from '../../../platform/rewards/useClassRewards.js';
+import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
 import '../../rewards/rewards.css';
+
+// The Late Pass dialog is fetched only when a student opens it.
+const UseLatePassDialog = lazy(() => import('./UseLatePassDialog.jsx'));
 
 /*
  * MY REWARDS — ONE PLACE A STUDENT CAN ANSWER:
@@ -100,6 +105,46 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
   );
 }
 
+/*
+ * THE LATE PASS CARD (docs/plans/2026-12-04-late-pass.md). Shown only to a
+ * student who holds a Late Pass or has a window open: a card for a reward
+ * nobody gave them would be a promise. The open window comes first, because
+ * that is the work to do now.
+ */
+function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs }) {
+  const passes = wallet.latePasses || { count: 0, nextExpiry: null };
+  return (
+    <section aria-labelledby="late-pass-heading" className="rw-card rw-card--pass" data-qa="late-pass-card">
+      <div className="rw-reward-head">
+        <span className="rw-reward-icon" aria-hidden="true">{LATE_PASS.icon}</span>
+        <div style={{ minWidth: 0 }}>
+          <h2 id="late-pass-heading">Late Pass</h2>
+          <div className="rw-count">
+            <span aria-hidden="true">{passes.count}<small>available</small></span>
+            <span style={SR_ONLY_STYLE}>{`${passes.count} available`}</span>
+          </div>
+        </div>
+      </div>
+      {windows.map((entry) => (
+        <p key={entry.assignmentId} className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
+          <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
+        </p>
+      ))}
+      <p className="rw-text">{LATE_PASS.studentDescription}</p>
+      {passes.count > 0 && passes.nextExpiry && (
+        <p className="rw-muted" style={{ marginTop: 8 }}>{`They end ${describeExpiry(passes.nextExpiry, nowMs)}. Save them for when something gets in the way.`}</p>
+      )}
+      <div className="rw-actions">
+        <button type="button" className="rw-button" disabled={unavailable || passes.count === 0 || windows.length > 0} onClick={onOpen}>
+          Use a Late Pass
+        </button>
+      </div>
+      {windows.length > 0 && passes.count > 0 && <p className="rw-muted">Finish your open one first.</p>}
+      {windows.length === 0 && passes.count > 0 && candidateCount === 0 && <p className="rw-muted">None of your closed work can be reopened right now.</p>}
+    </section>
+  );
+}
+
 export default function StudentRewardsCenter({
   student = {},
   wallet,
@@ -121,8 +166,30 @@ export default function StudentRewardsCenter({
   // for the signed-in student's class — only for a real student (role,
   // id and class of record), never in a teacher's preview.
   classRewards = undefined,
+  // The Late Pass: { assignments, onCheck, onUse, loadUses }. Absent: no card.
+  latePass = null,
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [latePassOpen, setLatePassOpen] = useState(false);
+  const [latePassUses, setLatePassUses] = useState([]);
+  // The caller may build `latePass` afresh each render: the loader is held in
+  // a ref so the student's uses are read once when the screen opens, and again
+  // only after a use or when the dialog closes, never on every render.
+  const loadLatePassUsesRef = useRef(latePass?.loadUses);
+  loadLatePassUsesRef.current = latePass?.loadUses;
+  const refreshLatePassUses = useCallback(() => {
+    const load = loadLatePassUsesRef.current;
+    if (typeof load !== 'function') return;
+    load().then((uses) => setLatePassUses(Array.isArray(uses) ? uses : []), () => {});
+  }, []);
+  const hasLatePass = Boolean(latePass);
+  useEffect(() => { if (hasLatePass) refreshLatePassUses(); }, [hasLatePass, refreshLatePassUses]);
+  const latePassWindows = useMemo(() => openLatePassWindows({ uses: latePassUses, assignments: latePass?.assignments || [], nowValue: nowMs }), [latePassUses, latePass?.assignments, nowMs]);
+  const latePassAssignments = latePass?.assignments;
+  const latePassChoices = useMemo(() => (hasLatePass ? latePassCandidates({
+    assignments: latePassAssignments || [], classId: student?.classId, classPeriod: student?.classPeriod, nowValue: nowMs, studentId: student?.id, uses: latePassUses,
+  }) : []), [hasLatePass, latePassAssignments, student?.classId, student?.classPeriod, student?.id, nowMs, latePassUses]);
+  const showLatePass = Boolean(latePass) && ((wallet.latePasses?.count || 0) > 0 || latePassWindows.length > 0);
   const newIds = useMemo(() => (newGrantIds instanceof Set ? newGrantIds : new Set(newGrantIds || [])), [newGrantIds]);
   const ownClassRewards = useStudentClassRewards({
     studentId: student?.role === 'student' ? student.id : null,
@@ -166,6 +233,17 @@ export default function StudentRewardsCenter({
             unavailable={Boolean(classPoints?.unavailable)}
           />
         </div>
+
+        {showLatePass && (
+          <LatePassCard
+            wallet={wallet}
+            windows={latePassWindows}
+            candidateCount={latePassChoices.length}
+            onOpen={() => setLatePassOpen(true)}
+            unavailable={inventoryUnavailable}
+            nowMs={nowMs}
+          />
+        )}
 
         {/* Practice Pass stays first; the teacher's own rewards come next. */}
         <ClassRewardsShelf
@@ -233,6 +311,19 @@ export default function StudentRewardsCenter({
 
         {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
       </div>
+
+      {latePassOpen && (
+        <Suspense fallback={null}>
+          <UseLatePassDialog
+            candidates={latePassChoices}
+            passesHeld={wallet.latePasses?.count || 0}
+            onCheck={latePass.onCheck}
+            onUse={async (input) => { const result = await latePass.onUse(input); refreshLatePassUses(); return result; }}
+            onClose={() => { setLatePassOpen(false); refreshLatePassUses(); }}
+            nowMs={nowMs}
+          />
+        </Suspense>
+      )}
 
       {dialogOpen && (
         <UsePracticePassDialog

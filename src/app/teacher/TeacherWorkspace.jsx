@@ -33,7 +33,7 @@ import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platfo
 import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
 import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
 import { CLASS_SCOPED_TABS } from '../screenScopes.js';
-import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
+import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
 import { AssignmentHub, ClassroomSyncReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
@@ -44,6 +44,7 @@ import useTeamsSyncBridge from './useTeamsSyncBridge.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
+import { latePassChoiceOf } from '../../platform/rewards/latePassAssignmentPolicy.js';
 import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/studentSupportSignals.js';
 import { buildReturnCheckInEvent } from '../../platform/attendance/returnCheckIn.js';
@@ -440,6 +441,7 @@ export default function TeacherWorkspace({
           practice: assignment.guidedNotesBySection?.practice || 'off',
         },
         allowPracticePasses: practicePassesAllowed(assignment),
+        latePassChoice: latePassChoiceOf(assignment),
         assignedClassIds: [...(assignment.assignedClassIds || [])],
         assignedClassPeriods: [...(assignment.assignedClassPeriods || [])],
         warmupEnabled: assignment.warmup?.enabled !== false,
@@ -1361,6 +1363,11 @@ export default function TeacherWorkspace({
                 classId={activeClass.classId}
                 className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
               />
+              {/* Late Passes in this class: on or off, and the limits (plan phase 4). */}
+              <LatePassClassSettings
+                classId={activeClass.classId}
+                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
+              />
             </section>
           )}
 
@@ -1381,6 +1388,8 @@ export default function TeacherWorkspace({
           {teacherTab === 'grades' && (
             <div>
               <h2 style={{ marginTop: 0 }}>Gradebook and Evidence</h2>
+              {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
+              {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
 
               {gradebook.module ? gradebook.module.renderGradebookTab({
                 AssignmentGradeOverrideControls,

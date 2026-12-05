@@ -22,6 +22,7 @@ All reward copy lives in `functions/shared/rewardGrants.mjs` `REWARD_DEFINITIONS
 | Reward | Kind | How it is earned | What it does | Grade / completion effect |
 | --- | --- | --- | --- | --- |
 | **Practice Pass** | item (grant), redeemable | Live Challenge placement rule; a teacher; or bought with 100 Class Points | Excuses the Practice section of one eligible assignment, open or closed, and puts **100 on that Practice in TEAMS** | **In TEAMS** (since 2026-12-04, §13): the Practice counts as 100, unless the class's switch says "excused". **In MathMaster and Google Classroom** Practice is **excused, not scored**: removed from the assignment grade denominator and from required completion, and sent to Classroom without Practice. Grade Transfer's files still show *Excused (Practice Pass)* with no numeric row. Warm-Up, Classwork and DOL are unchanged. It never counts as a correct answer or as mastery evidence, and it does not unlock a Recovery. |
+| **Late Pass** *(not released: plan `docs/plans/2026-12-04-late-pass.md`)* | item (grant), redeemable | The owner's grant to every student (`scripts/grant-late-passes.mjs`, source `program`); not sold, not yet teacher-awardable | Reopens one closed assignment for the student for 24 hours: a 24-hour individual extension they start themselves (`functions/shared/latePass.mjs`) | Work finished in the window is on time at full credit; a grade only goes up. Classwork and Practice reopen; Warm-Up and DOL do not (their Recovery opens with the lesson). Never on a quiz, a test or a Test Cycle. Used through `useLatePass` (phase 2, server only; no screen yet). |
 | **Badge** | item (grant), kept | Live Challenge rule (e.g. *Live Challenge Champion*); a teacher | Recognition only | None |
 | **Class Points** | currency (ledger) | Teacher awards; Live Challenge achievements | Spent 100 at a time on a Practice Pass | Earning points has no grade effect. Spending them has the Practice Pass effect above. |
 
@@ -562,6 +563,9 @@ offers no what-if and no next step on it.
 The use reads `teamsSyncClasses/{classId}` (the limit, and what the check
 says about TEAMS) and `settings/gradingPeriods` outside its transaction, so
 a publish writing the class's TEAMS document never makes a use run again.
+The student's own Late Pass use on the assignment (`latePassUses/{lpu_…}`,
+§14) is read inside the transaction, once, with the student's other
+documents: a Late Pass used meanwhile is seen.
 The student's use-lock document (`uselock_…`) carries `status: 'use-lock'`,
 never `redeemed` or missing, so nothing reading it by id takes it for a use.
 
@@ -587,3 +591,82 @@ ingestion, §5). Counting it toward the Recovery unlock needs ingestion, the
 student runtime and the undo to change together; the plan's "Left out" says
 exactly what.
 
+
+## 14. The Late Pass (plan `docs/plans/2026-12-04-late-pass.md`)
+
+**What it is.** A 24-hour individual extension a student starts on one closed
+assignment by spending a pass. Rules: `functions/shared/latePass.mjs`. Server:
+`functions/shared/latePassStore.mjs`. Not released to screens yet
+(`REWARD_DEFINITIONS.latePass.released === false`).
+
+| Callable | Who | What |
+| --- | --- | --- |
+| `checkLatePassUse({ assignmentId })` | student | The same decision as a use, in plain words (`message`, `sentence`, `windowEndsWords`, `windowCutShort`, `recoveryMayOpen`). Writes nothing. |
+| `useLatePass({ assignmentId })` | student | One transaction: the soonest-expiring Late Pass that leaves at least 2 hours → `redeemed`; `latePassUses/{lpu_…}`; the student's `lateDueAt` = the end of the window: 24 hours, or the pass's expiry (the end of the marking period) if sooner, refused under 2 hours (override change kind `latePass`, never earlier, no attendance stub, with a `latePass` marker so the Warm-Up and exit ticket keep the cutoff from before); the staff history entry; lazy expiry of other passes. A retry returns `alreadyUsed`; two at once open one window (the second conflicts and is re-run). |
+| `undoLatePassUse({ useId, reason })` | the class's teacher | The use → `reversed`; the pass comes back as a `restored` grant (`rlp_…`): a pass from the owner's grant keeps its own expiry (the end of the marking period); any other lasts at least 7 more days. **The window is not shortened** (the cutoff merges with the shared copy by "the later one wins"; at most 24 hours remain) and work done in it stands; until it ends it still counts as the student's open window. |
+
+**Where it is read.** Nowhere new: every deadline reader already reads the
+student's override (`resolveStudentDeadlines`), so the work opens, counts on
+time, and is withheld from Grade Transfer and the TEAMS sync until the window
+ends. Two additions:
+
+- The Practice Pass is refused while a Late Pass window is open on the same
+  assignment ("Your Late Pass is open on this assignment. Do the Practice now.").
+  The use throws it (`failed-precondition`, reason `late-pass-open`); the
+  check (`checkPracticePassUse`) answers it as a refusal, code
+  `late-pass-open`, and spends nothing, like every other check refusal
+  (review of #690, S8). After the window ends the Practice Pass's own rules
+  decide: it may still be used on that work, and in TEAMS that Practice
+  counts as 100 (§13; owner policy, kept on purpose).
+- A Practice the teacher graded question by question (`hasTeacherQuestionGrade`)
+  counts as complete: a Late Pass never reopens it, and with nothing else to
+  reopen the pass is refused (`nothing-reopens`) and nothing is spent. A
+  whole-assignment grade the teacher set refuses it (`teacher-set-grade`).
+  Both are the Practice Pass's own rules (§13, review of #690, S6).
+- Review My Work creates `grades/{sid}/reviewMyWorkOpens/{assignmentId}` the
+  first time it shows the worked solutions. A Late Pass is refused on that
+  work. Opens before this was deployed are not known.
+
+**Facts the use reads, in its transaction:** the grade record, the assignment,
+the student's override, the use, the Practice Pass waiver, the class, the class
+policy (`latePassClassPolicies/{classId}`), the class's TEAMS sync record
+(make-up rules, and its TEAMS marking period dates for unstamped work), `settings/gradingPeriods`, the solutions-opened record, the
+storage flag, the student's available Late Passes in the class, and the
+student's uses in the class. Before it: the class's open integrity reviews
+(the TEAMS sync's own read).
+
+**Rules.** `latePassUses`: the student and `authorizedTeacherEmails` read; no
+client writes. `latePassClassPolicies`: the class's teacher and students read;
+no client writes. `reviewMyWorkOpens`: no client reads or writes.
+
+**Tests.** `tests/platform/latePassRules.test.mjs`,
+`tests/platform/latePassStore.test.mjs` (an in-memory database),
+`tests/platform/latePassReviewFixes.test.mjs` (the review findings of 2026-12-05),
+`tests/platform/latePassConcurrency.test.mjs` and
+`tests/integration/latePassConcurrency.test.mjs` (two uses at once; emulator),
+`tests/rules/latePassRules.test.mjs` (emulator),
+`tests/tools/latePassGrant.test.mjs`.
+
+**Deploy.** Functions `checkLatePassUse`, `useLatePass`, `undoLatePassUse`,
+`redeemPracticePass` (the open-window refusal) and `loadMyReviewWork` (Review My Work);
+then `firestore:rules`. No index.
+
+### The teacher's side (phase 4)
+
+Every action is a callable that checks the class's teacher of record (or the
+root administrator) on the server; a student is refused at `rewardTeacher`.
+None of them changes a grade.
+
+| What | Where | Server |
+| --- | --- | --- |
+| Class settings: on or off, open at once (1–4, default 1), a week (1–7, default 4; the owner chose 4 on 2026-12-04). Never a price: not sold (owner, 2026-12-04). | Classes → Class rewards, `LatePassClassSettings.jsx` (lazy) | `setLatePassClassPolicy` → `latePassClassPolicies/{classId}` |
+| Each use: window, reopened work before and now, finished in time or not, **Undo** (reason, confirmed). Undo returns the pass; the window is not cut short. | The student's Rewards, `StudentRewardsPanel.jsx` | `getStudentRewards` (`latePassUses`, `describeLatePassUseForTeacher`), `undoLatePassUse` |
+| Class line: "Late Passes this marking period: 12 used, 9 finished in time." | Gradebook, `LatePassClassLine.jsx` (lazy) | `getLatePassClassSummary` |
+| Give one, always with an end date (7, 14 or 30 days). | Give a reward | `awardRewardGrant` (refuses a Late Pass with no end date) |
+| Per assignment: "Yes (not if it is a make-up)" / "Yes, even as a make-up" / "No"; on a quiz, test or Test Cycle one line says why there is none. | Assignment Review, `LatePassAssignmentSwitch.jsx` | `rewardPolicy.latePassEligible` (missing / `true` / `false`), read by `latePassAssignmentAllowed` |
+
+**Finished in time:** the window has ended, every reopened question has an
+answer, and at least one was answered inside the window.
+
+**Deploy (phase 4).** Functions `setLatePassClassPolicy`, `getLatePassClassSummary`,
+`getStudentRewards`, `awardRewardGrant`; then Hosting. No rules or index change.

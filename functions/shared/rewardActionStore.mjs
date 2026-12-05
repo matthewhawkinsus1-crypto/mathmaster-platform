@@ -43,6 +43,7 @@ import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
+import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen } from './latePassStore.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -245,12 +246,17 @@ export async function redeemPracticePass(db, {
       .where('studentId', '==', student)
       .where('classId', '==', classId);
     const useLockRef = db.collection(COLLECTIONS.REDEMPTIONS).doc(practicePassUseLockId({ studentId: student, classId }));
+    // A Late Pass reopened this assignment: its Practice is the work to do,
+    // not to excuse (docs/plans/2026-12-04-late-pass.md, Q6). Read inside the
+    // transaction: it is this student's own document for this assignment, and
+    // a Late Pass used meanwhile must be seen.
+    const latePassRef = db.collection(LATE_PASS_USES_COLLECTION).doc(latePassUseId({ studentId: student, classId, assignmentId: assignmentKey }));
     // The class's TEAMS settings and the marking periods are read OUTSIDE the
     // transaction (review of #690): every use and every publish touches the
     // class's TEAMS document, and a transaction that read it would be run
     // again each time a publish wrote it. Neither is changed by a use; a
     // setting saved during a use applies from the next one.
-    const [[teamsClassSnap, periodsSnap], redemptionSnap, accountSnap, classSnap, passesSnap, usesSnap, useLockSnap] = await Promise.all([
+    const [[teamsClassSnap, periodsSnap], redemptionSnap, accountSnap, classSnap, passesSnap, usesSnap, useLockSnap, latePassSnap] = await Promise.all([
       readOutside(classId),
       transaction.get(redemptionRef),
       transaction.get(accountRef),
@@ -258,6 +264,7 @@ export async function redeemPracticePass(db, {
       payWith === PRACTICE_PASS_PAYMENT.PASS ? transaction.get(passesQuery) : Promise.resolve(null),
       transaction.get(usesQuery),
       transaction.get(useLockRef),
+      transaction.get(latePassRef),
     ]);
     // Written with every use that goes through (see practicePassUseLockId).
     const nextUseLock = { kind: 'practicePassUseLock', status: PRACTICE_PASS_USE_LOCK_STATUS, uses: (Number(useLockSnap.exists ? useLockSnap.data()?.uses : 0) || 0) + 1, updatedAt: new Date(nowMs).toISOString() };
@@ -311,6 +318,14 @@ export async function redeemPracticePass(db, {
     });
     if (!consistency.authorized && check) return refused('roster-out-of-sync', 'Your class is not set up for rewards right now. Ask your teacher.');
     if (!consistency.authorized) fail(consistency.reason, consistency.message);
+
+    // A check never throws on a business rule (review of #690, S8): it answers
+    // with the refusal, and spends nothing. The use refuses as before.
+    if (latePassWindowOpen(latePassSnap.exists ? latePassSnap.data() : null, nowMs)) {
+      const latePassOpenMessage = 'Your Late Pass is open on this assignment. Do the Practice now.';
+      if (check) return refused('late-pass-open', latePassOpenMessage);
+      fail('failed-precondition', latePassOpenMessage, { reason: 'late-pass-open' });
+    }
 
     const { assignedToClass, isTestCycleAssignment, practiceIndices } = assess({ assignment, classId }) || {};
     const indices = Array.isArray(practiceIndices) ? practiceIndices : [];
@@ -627,6 +642,9 @@ export async function awardRewardGrant(db, {
       fail('invalid-argument', `A reward can last from 1 to ${MAX_TEACHER_GRANT_EXPIRY_DAYS} days, or have no end date.`);
     }
   }
+  // A Late Pass a teacher gives always ends: it is a safety net, not a
+  // standing late policy (docs/plans/2026-12-04-late-pass.md, phase 4).
+  if (definition.rewardCode === 'latePass' && days === null) fail('invalid-argument', 'Choose when this Late Pass ends.');
   const teacherEmail = cleanText(teacher.email, 200).toLowerCase();
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
 
@@ -758,7 +776,7 @@ export async function loadStudentRewardsForTeacher(db, {
     classId: cls,
   });
 
-  const [grantsSnap, redemptionsSnap, transactionsSnap, accountSnap, matchesSnap] = await Promise.all([
+  const [grantsSnap, redemptionsSnap, transactionsSnap, accountSnap, matchesSnap, latePassSnap] = await Promise.all([
     db.collection(COLLECTIONS.GRANTS).where('studentId', '==', student).where('classId', '==', cls).get(),
     db.collection(COLLECTIONS.REDEMPTIONS).where('studentId', '==', student).where('classId', '==', cls).get(),
     db.collection(COLLECTIONS.TRANSACTIONS)
@@ -768,6 +786,8 @@ export async function loadStudentRewardsForTeacher(db, {
     db.collection('liveChallengeMatchResults')
       .where('studentIds', 'array-contains', student)
       .orderBy('finalizedAtMs', 'desc').limit(REWARD_DIAGNOSTIC_MATCH_LIMIT * 2).get(),
+    // The student's Late Pass uses in this class (plan phase 4): an equality query, a handful of documents.
+    db.collection(LATE_PASS_USES_COLLECTION).where('studentId', '==', student).where('classId', '==', cls).get(),
   ]);
 
   const matches = matchesSnap.docs.map((entry) => ({ roomId: entry.id, ...entry.data() }))
@@ -811,5 +831,9 @@ export async function loadStudentRewardsForTeacher(db, {
     challenges: matches.map((match) => explainStudentChallengeRewards({
       matchResult: match, job: jobsByRoom.get(match.roomId) || null, studentId: student,
     })),
+    // Each use with its window, before and after, and whether it was finished in time,
+    // worked out from the grade record this read already holds.
+    latePassUses: latePassSnap.docs
+      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
   };
 }

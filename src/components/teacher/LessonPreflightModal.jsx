@@ -80,6 +80,8 @@ import {
 import AdaptivePreview from './AdaptivePreview.jsx';
 import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
 import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
+import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
+import LatePassAssignmentSwitch from './LatePassAssignmentSwitch.jsx';
 import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
 import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
 import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
@@ -170,6 +172,8 @@ const initialReviewDraft = (draft = {}) => {
     guidedNotesBySection: { classwork: 'automatic', practice: 'off' },
     // Students may use a Practice Pass on it unless the teacher turns that off (LC23).
     allowPracticePasses: true,
+    // Late Passes: the default (allowed, a make-up excepted) unless the teacher chooses (plan phase 4).
+    latePassChoice: LATE_PASS_CHOICE.DEFAULT,
     warmupEnabled: true,
     warmupMinutesBeforeStart: 7,
     warmupInstructionDate: '',
@@ -1042,6 +1046,10 @@ export const LessonPreflightModal = ({
   const allowPracticePasses = draft.allowPracticePasses !== false;
   const setAllowPracticePasses = (allow) => setDraft((current) => ({ ...current, allowPracticePasses: allow }));
   const showPracticePassSwitch = practicePassSwitchApplies(activityRoles, { testCycle: isTestCycleAssignment(effectiveAssignmentV5) });
+  // The Late Passes switch (plan phase 4): a choice where Classwork or Practice
+  // could reopen; one line of why on a quiz, a test or a Test Cycle.
+  const latePassSwitch = latePassSwitchState(activityRoles, { testCycle: isTestCycleAssignment(effectiveAssignmentV5) });
+  const setLatePassChoice = (choice) => setDraft((current) => ({ ...current, latePassChoice: choice }));
   const outputProfileEnabled = (key) => (
     draft.outputProfiles?.[key]?.enabled
     ?? assignmentV5?.outputProfiles?.[key]?.enabled
@@ -1813,6 +1821,16 @@ export const LessonPreflightModal = ({
             {REWARD_DEFINITIONS.practicePass.gradeEffect} A pass is never available on a quiz, a test or a Test Cycle, or once a student has started Practice, whatever this says. Turning this off does not undo a pass a student has already used; undo that from the student&apos;s rewards.
           </p>
         </fieldset>
+      )}
+
+      {latePassSwitch !== 'none' && (
+        <LatePassAssignmentSwitch
+          applies={latePassSwitch === 'switch'}
+          choice={draft.latePassChoice}
+          onChange={setLatePassChoice}
+          fieldsetStyle={fieldsetStyle}
+          legendStyle={legendStyle}
+        />
       )}
 
       <fieldset style={fieldsetStyle} data-preflight-calculator>

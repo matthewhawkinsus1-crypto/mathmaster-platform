@@ -209,6 +209,9 @@ export const ClassRewardCatalogEditor = teacherPanel(() => import('../components
 export const ClassRewardRequestsPanel = teacherPanel(() => import('../components/rewards/ClassRewardRequestsPanel.jsx'));
 // The Practice Pass limit, for every class (decision C on #690).
 export const PracticePassLimitSetting = teacherPanel(() => import('../components/rewards/PracticePassLimitSetting.jsx'));
+// The Late Pass, the teacher's side (docs/plans/2026-12-04-late-pass.md, phase 4): loaded only where shown.
+export const LatePassClassSettings = teacherPanel(() => import('../components/rewards/LatePassClassSettings.jsx'));
+export const LatePassClassLine = teacherPanel(() => import('../components/rewards/LatePassClassLine.jsx'));
 export const WeeklyPathControls = teacherPanel(() => import('../components/teacher/WeeklyPathControls.jsx'));
 export const SignInAccess = teacherPanel(() => import('../SignInAccess.jsx'));
 export const ClassesAdmin = teacherPanel(() => import('../components/admin/ClassesAdmin.jsx'));

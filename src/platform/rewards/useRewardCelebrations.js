@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { celebrationMessage, newlyEarnedGrants } from './rewardWallet.js';
+import { celebrationMessages, newlyEarnedGrants } from './rewardWallet.js';
 
 /*
  * A NEW REWARD IS ANNOUNCED ONCE.
@@ -39,7 +39,8 @@ export function useRewardCelebrations({ studentId, grants, onCelebrate }) {
     const fresh = newlyEarnedGrants({ previousIds: previousIds.current, grants, seenIds: seen, nowMs: Date.now() });
     previousIds.current = new Set(grants.map((grant) => grant.grantId));
     if (!fresh.length) return;
-    fresh.forEach((grant) => { seen.add(grant.grantId); celebrate.current?.(celebrationMessage(grant), grant); });
+    fresh.forEach((grant) => seen.add(grant.grantId));
+    celebrationMessages(fresh).forEach(({ message, grant }) => celebrate.current?.(message, grant));
     try { window.localStorage.setItem(storageKey, JSON.stringify([...seen].slice(-200))); } catch { /* private mode: may repeat once */ }
     setNewIds((current) => new Set([...current, ...fresh.map((grant) => grant.grantId)]));
   }, [grants, studentId]);
