@@ -258,7 +258,7 @@ test('a class with `makeups` links and no rule stores exactly what it stored bef
 
 /* ───────────── the stored rule and the request ───────────── */
 
-test('a rule is stored in the plan\'s shape, one option for now, and a cleared one is gone', () => {
+test('a rule is stored in the plan\'s shape, and a cleared one is gone', () => {
   const sections = [{ sectionRef: SECTION }, { sectionRef: SECOND }];
   const columns = [{ sectionRef: SECTION, columnId: 'C1' }, { sectionRef: SECOND, columnId: 'D1' }];
   const ask = (rule, list = columns) => normalizeTeamsMakeupRuleRequest({ columns: list, rule }, { sections });
@@ -266,8 +266,12 @@ test('a rule is stored in the plan\'s shape, one option for now, and a cleared o
   assert.deepEqual(ask({ options: [{ assignmentId: 'mu1', section: 'dol' }], cap: 85, effect: 'link' }).rule, { options: [{ assignmentId: 'mu1', section: 'dol' }], need: 1, cap: 85, effect: 'link' });
   assert.equal(ask(null).rule, null);
   for (const [bad, message] of [
-    [{ options: [{ assignmentId: 'a' }, { assignmentId: 'b' }] }, /one make-up for now/],
-    [{ options: [{ assignmentId: 'a' }], need: 2 }, /needs one make-up for now/],
+    // Phase 3 allows several options (tests/platform/teamsMakeupRulesPhase3.test.mjs); these are still refused.
+    [{ options: [{ assignmentId: 'a' }, { assignmentId: 'a' }] }, /listed twice/],
+    [{ options: Array.from({ length: 7 }, (_, index) => ({ assignmentId: `a${index}` })) }, /at most 6 options/],
+    [{ options: [{ assignmentId: 'a' }], need: 2 }, /from 1 to 1, or all/],
+    [{ options: [{ assignmentId: 'a' }, { assignmentId: 'b' }], need: 0 }, /from 1 to 2, or all/],
+    [{ options: [{ assignmentId: 'a' }, { assignmentId: 'b' }], need: 1.5 }, /from 1 to 2, or all/],
     [{ options: [] }, /Choose the make-up/],
     [undefined, /Choose the make-up/],
     [{ options: [{ assignmentId: 'no/slashes' }] }, /not a MathMaster assignment/],
@@ -296,8 +300,10 @@ test('a rule is stored in the plan\'s shape, one option for now, and a cleared o
   const full = Object.fromEntries(Array.from({ length: 400 }, (_, index) => [`${SECTION}|X${index}`, { assignmentId: 'a', title: '' }]));
   assert.throws(() => applyTeamsMakeupRuleRequest({ sections, makeups: full }, ask({ options: [{ assignmentId: 'b' }] }, [columns[0]]), { classId: CLASS }), /at most 400 make-ups/);
   assert.equal(Object.keys(applyTeamsMakeupRuleRequest({ sections, makeups: full }, ask({ options: [{ assignmentId: 'b' }] }, [{ sectionRef: SECTION, columnId: 'X0' }]), { classId: CLASS }).makeupRules).length, 1, 'changing one of the 400 is allowed');
-  // A stored rule this phase cannot work out changes no grade.
-  for (const stored of [{ ...rule(), options: [...rule().options, ...rule().options] }, { ...rule(), need: 2 }, { ...rule(), effect: 'replace' }, { ...rule(), options: [] }, 'raise', null]) {
+  // A stored rule that cannot be worked out changes no grade: the same option
+  // twice, a need it cannot meet, more than 6 options, an unknown effect.
+  const seven = Array.from({ length: 7 }, (_, index) => ({ assignmentId: `a${index}`, section: '' }));
+  for (const stored of [{ ...rule(), options: [...rule().options, ...rule().options] }, { ...rule(), need: 2 }, { ...rule(), options: seven }, { ...rule(), effect: 'replace' }, { ...rule(), options: [] }, 'raise', null]) {
     assert.deepEqual(effectiveTeamsMakeupRules({ makeupRules: { [`${SECTION}|C1`]: stored } }), {}, JSON.stringify(stored));
   }
 });
@@ -771,7 +777,9 @@ test('a make-up under integrity review does not count until the review is closed
   assert.deepEqual(rowsOf(under, QUIZ), { 'u-ben': 40, 'u-cal': 70 }, 'Ben and Dee wait; Cal is raised');
   assert.deepEqual(under.makeupRaised, { [QUIZ]: { 'u-cal': 70 } });
   assert.equal(rowOf(under, MAKEUP, 'u-ben').grade, 95, 'the make-up\'s own grade is its own');
-  assert.deepEqual(rules.teamsMakeupOptionScore({ classId: CLASS, rule: rule(), targetOf: new Map(held([{ studentId: 'u-ben', assignmentId: 'mu1' }]).map((target) => [target.key, target])), studentId: 'u-ben' }), { final: false, score: null, review: true });
+  // (The answer also lists each option since phase 3; a held option is not final and says so.)
+  const heldScore = rules.teamsMakeupOptionScore({ classId: CLASS, rule: rule(), targetOf: new Map(held([{ studentId: 'u-ben', assignmentId: 'mu1' }]).map((target) => [target.key, target])), studentId: 'u-ben' });
+  assert.deepEqual({ final: heldScore.final, score: heldScore.score, review: heldScore.review }, { final: false, score: null, review: true });
   // The review is closed with no consequence: the next publish raises them.
   assert.deepEqual(rowsOf(apply(held([]), stateOf({ makeupRaised: under.makeupRaised })), QUIZ), { 'u-ben': 70, 'u-cal': 70, 'u-dee': 70 });
   // It is closed with a zero: the make-up counts as 0.
