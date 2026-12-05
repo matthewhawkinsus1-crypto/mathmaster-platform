@@ -12,7 +12,7 @@ import {
   DEFAULT_VIEWPORT, ENTRY_KINDS, parseGraphEntries, parseGraphEntry, tableOfValues, viewportFromWindow,
 } from '../../src/platform/assessment/graphingCalculatorModel.js';
 import {
-  POINT_KINDS, describePoint, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest,
+  POINT_KINDS, describePoint, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest,
 } from '../../src/platform/assessment/graphingCalculatorPoints.js';
 
 const VIEW = [...DEFAULT_VIEWPORT]; // x −10…10, y −10…10
@@ -219,4 +219,45 @@ test('the floating panel is 604×604 at most, kept on screen by the shared geome
   assert.match(PANEL, /const panelHeight = Math\.min\(604, viewportSize\.height - 16\);/);
   assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)/);
   assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0,/, 'full screen on a phone');
+});
+
+/*
+ * PR #705 review. An equation whose sides never meet (2x + 1 = 2x + 3: no
+ * solution) or are one line (2(x + 1) = 2x + 2: every x) showed no point and
+ * the hint "Move or zoom to look somewhere else" — wrong advice for the two
+ * equation types STAAR asks about by name (A.5A). The calculator now says
+ * which it is, wherever the student looks.
+ */
+test('an equation with no solution, or every x a solution, says so instead of "move or zoom"', () => {
+  assert.equal(equationSidesRelation(parseGraphEntry('2x + 1 = 2x + 3')), 'never-meet');
+  assert.equal(equationSidesRelation(parseGraphEntry('3(x - 4) = 3x + 5')), 'never-meet');
+  assert.equal(equationSidesRelation(parseGraphEntry('2(x + 1) = 2x + 2')), 'same');
+  assert.equal(equationSidesRelation(parseGraphEntry('0.1x + 0.2 = 0.1(x + 2)')), 'same', 'decimals that round differently are still one line');
+  assert.equal(equationSidesRelation(parseGraphEntry('2x + 3 = 7')), null, 'one solution');
+  assert.equal(equationSidesRelation(parseGraphEntry('x^2 = x^2 + 1')), 'never-meet');
+  assert.equal(equationSidesRelation(parseGraphEntry('x^2 = 4')), null);
+  assert.equal(equationSidesRelation(parseGraphEntry('y = 2x')), null, 'not an equation in x');
+  assert.equal(equationSidesRelation(null), null);
+  // The hint in the panel reads it.
+  const hint = region(PANEL, '<p data-graphing-point-hint=""', '</p>', 'the point hint');
+  assert.match(hint, /equationSidesRelation\(parsed\[selectedIndex\]\)/);
+  // The line's own caption agrees: it never says "they cross at the solution" when they do not.
+  const caption = region(PANEL, 'const describeEntry = (entry, style) => {', '\n};', 'the line caption');
+  assert.match(caption, /const relation = equationSidesRelation\(entry\);/);
+  assert.match(caption, /relation === 'never-meet'\) return `Both sides graphed as the \$\{style\.name\}\. They never meet: no solution\.`/);
+});
+
+/*
+ * mathjs reads "0x…" as the start of a hexadecimal number, so y = 0x + 5 —
+ * how Algebra I writes a horizontal line with slope 0 — was refused as
+ * unreadable (PR #705 review).
+ */
+test('a coefficient of 0 on x is read as zero times x, not a hexadecimal number', () => {
+  const horizontal = parseGraphEntry('y = 0x + 5');
+  assert.equal(horizontal.kind, ENTRY_KINDS.FUNCTION);
+  assert.equal(horizontal.evaluate(3), 5);
+  assert.equal(parseGraphEntry('0x + 3y = 6').evaluate(4), 2);
+  assert.equal(parseGraphEntry('y = 10x').evaluate(2), 20, '10x is still ten x');
+  assert.equal(parseGraphEntry('y = 2.0x').evaluate(2), 4);
+  assert.deepEqual(ofKind(pointsFor(['0x + 3y = 6']), POINT_KINDS.Y_INTERCEPT), [[0, 2]]);
 });

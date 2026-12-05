@@ -196,6 +196,9 @@ export const normalizeEntryText = (raw) => absoluteBars(String(raw ?? '')
   .replace(/√\s*\(/g, 'sqrt(')
   .replace(/√\s*(\d+(?:\.\d+)?|[A-Za-z])/g, 'sqrt($1)')
   .toLowerCase()
+  // mathjs reads "0x…" as a hexadecimal number, so y = 0x + 5 (a horizontal
+  // line, slope 0) could not be read. A lone 0 before x is zero times x.
+  .replace(/(^|[^0-9a-z_.])0(?=x)/g, '$10*')
   .trim());
 
 /**

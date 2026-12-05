@@ -125,6 +125,33 @@ export const pointsOfInterest = (entries, selected, view) => {
   return merged.sort((a, b) => a.x - b.x || a.y - b.y).slice(0, MAX_POINTS);
 };
 
+/*
+ * AN EQUATION IN x WHOSE SIDES NEVER MEET, OR ARE ONE LINE (A.5A: "no
+ * solution" and "infinitely many solutions"). Its sides differ by the same
+ * amount at every x: 0 means they are one line (every x is a solution), any
+ * other number means they never meet (no solution). Read at x across a wide
+ * range, not only on screen, because the answer does not depend on where the
+ * student is looking. 'same' | 'never-meet' | null (anything else, including
+ * one or more crossings, and anything that is not an equation in x).
+ */
+const RELATION_XS = Object.freeze(Array.from({ length: 41 }, (unused, index) => (index - 20) * 50 + 0.37 * (index % 7)));
+export const equationSidesRelation = (entry) => {
+  if (entry?.kind !== ENTRY_KINDS.EQUATION || !Array.isArray(entry.sides) || entry.sides.length !== 2) return null;
+  const [left, right] = entry.sides;
+  const gaps = [];
+  for (const x of RELATION_XS) {
+    const a = left.evaluate(x);
+    const b = right.evaluate(x);
+    if (a === null || b === null || !Number.isFinite(a) || !Number.isFinite(b)) continue;
+    gaps.push({ gap: a - b, size: Math.max(1, Math.abs(a), Math.abs(b)) });
+  }
+  if (gaps.length < 10) return null;
+  const tolerance = (size) => 1e-9 * size;
+  const first = gaps[0].gap;
+  if (!gaps.every(({ gap, size }) => Math.abs(gap - first) <= tolerance(size))) return null;
+  return gaps.every(({ gap, size }) => Math.abs(gap) <= tolerance(size)) ? 'same' : 'never-meet';
+};
+
 /** A coordinate as the label beside a point shows it: at most 4 decimals. */
 export const labelNumber = (value) => {
   const rounded = Number(Number(value).toFixed(4));

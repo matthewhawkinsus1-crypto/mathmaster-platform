@@ -186,6 +186,51 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.close();
 }
 
+// PR #705 review: a phone with a TOUCH screen (taps, not clicks), keyboard
+// only on the gray points, and an equation with no solution or with every x.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: shots ? 2 : 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
+  await page.goto(url('layout=floating&theme=light'), { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  await line(page, 1).fill('y = 2x + 3');
+  await line(page, 1).press('Enter');
+  await line(page, 2).fill('y = 7');
+  // Touch: tap line 2 on the graph, then tap its gray crossing.
+  const onLine2 = await screenOf(page, -6, 7);
+  await page.touchscreen.tap(onLine2.x, onLine2.y);
+  await page.waitForFunction(() => document.querySelector('[data-graphing-points]')?.getAttribute('aria-label') === 'Points on line 2');
+  await point(page, 'Intersection of lines 1 and 2: (2, 7)').tap();
+  assert.match(await page.locator('[data-graphing-point-label]').textContent(), /^\(2, 7\)intersection$/, 'touch: the tapped point shows its coordinates');
+  // Keyboard only: Tab from the line box reaches the gray points; Enter shows one.
+  await line(page, 1).focus();
+  await page.waitForFunction(() => document.querySelector('[data-graphing-points]')?.getAttribute('aria-label') === 'Points on line 1');
+  const yIntercept = point(page, 'Y-intercept: (0, 3)');
+  await yIntercept.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await yIntercept.getAttribute('aria-pressed'), 'true', 'keyboard: Enter shows the point');
+  assert.match(await page.locator('[data-graphing-point-label]').textContent(), /^\(0, 3\)y-intercept$/);
+  // No solution and every x: said plainly, never "move or zoom".
+  await line(page, 2).fill('');
+  await page.getByRole('button', { name: 'Remove line 2' }).click();
+  await line(page, 1).fill('2x + 1 = 2x + 3');
+  await line(page, 1).focus();
+  await page.waitForFunction(() => /never meet, wherever you look: the equation has no solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
+  assert.match(await page.locator('[data-graphing-line="1"]').textContent(), /They never meet: no solution\./, 'the line caption agrees');
+  await shot(page, '05-no-solution-390-touch-light');
+  await line(page, 1).fill('2(x + 1) = 2x + 2');
+  await page.waitForFunction(() => /every x is a solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
+  assert.doesNotMatch(await page.locator('[data-graphing-point-hint]').textContent(), /Move or zoom/);
+  // y = 0x + 5, slope 0, is read.
+  await line(page, 1).fill('y = 0x + 5');
+  await point(page, 'Y-intercept: (0, 5)').waitFor();
+  assert.deepEqual(errors, [], 'touch phone: no page errors');
+  results.push('390x844 touch: tap a line and a point, keyboard Enter on a point, no-solution and every-x hints, y = 0x + 5');
+  await context.close();
+}
+
 // The docked layout still docks (the secure exam's and an assignment's).
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

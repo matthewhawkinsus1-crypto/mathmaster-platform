@@ -5,7 +5,7 @@ import {
   panViewport, parseGraphEntries, readNumberEntry, tableOfValues, tapTraceText, viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
 import {
-  describePoint, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
+  describePoint, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
 } from '../../platform/assessment/graphingCalculatorPoints.js';
 import {
   CALCULATOR_CORNERS, calculatorCornerPosition, clampCalculatorPosition, nextCalculatorCorner, nudgeCalculatorPosition,
@@ -212,7 +212,13 @@ const Swatch = ({ style, dark }) => (
 
 const describeEntry = (entry, style) => {
   if (!entry || entry.kind === ENTRY_KINDS.EMPTY) return '';
-  if (entry.kind === ENTRY_KINDS.EQUATION) return `Both sides graphed as the ${style.name}. They cross at the solution.`;
+  if (entry.kind === ENTRY_KINDS.EQUATION) {
+    // Never "they cross at the solution" for an equation with none, or with every x.
+    const relation = equationSidesRelation(entry);
+    if (relation === 'never-meet') return `Both sides graphed as the ${style.name}. They never meet: no solution.`;
+    if (relation === 'same') return `Both sides graphed as the ${style.name}. They are the same line: every x is a solution.`;
+    return `Both sides graphed as the ${style.name}. They cross at the solution.`;
+  }
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}: the ${style.name}.`;
@@ -1107,6 +1113,11 @@ export default function GraphingCalculatorPanel({
                 <p data-graphing-point-hint="" style={{ margin: '6px 0 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4 }}>
                   {!selectedDraws
                     ? 'Tap a line to see its points.'
+                    // No solution / every x (A.5A): true wherever the student looks.
+                    : equationSidesRelation(parsed[selectedIndex]) === 'never-meet'
+                      ? `The two sides of line ${selectedIndex + 1} never meet, wherever you look: the equation has no solution.`
+                    : equationSidesRelation(parsed[selectedIndex]) === 'same'
+                      ? `The two sides of line ${selectedIndex + 1} are the same line: every x is a solution (infinitely many solutions).`
                     : points.length
                       ? `Tap a gray point on line ${selectedIndex + 1} to see its coordinates.`
                       : `Line ${selectedIndex + 1} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`}
