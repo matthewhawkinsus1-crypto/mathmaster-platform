@@ -789,7 +789,8 @@ export default function GraphingCalculatorPanel({
     const [left, top, right, bottom] = view;
     return { left: ((x - left) / (right - left)) * boardSize.width, top: ((top - y) / (top - bottom)) * boardSize.height };
   };
-  const pointColor = dark ? '#b4b8bf' : '#6b6f76';
+  // The theme's muted text colour: a mid gray in light and dark (audit:theme-colors).
+  const pointColor = 'var(--mm-text-muted)';
   // An equation's sides are traced and tabled once they are lines of their own.
   const noLineText = parsed.some((entry) => entry.kind === ENTRY_KINDS.EQUATION)
     ? 'Press "Make each side its own line" to trace an equation or see its table.'
