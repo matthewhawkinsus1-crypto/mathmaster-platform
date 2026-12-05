@@ -311,6 +311,7 @@ const compileSide = (side, context) => {
       refuse('syntax', 'This line could not be read.'); // explained below
     }
     compiled = compileNode(tree, context, 0);
+    context.tree = tree;
   } catch (error) {
     if (!(error instanceof EntryError) || !['syntax', 'unsupported'].includes(error.code)) throw error;
     const unreadable = firstUnreadable(side);
@@ -341,6 +342,44 @@ const compileSide = (side, context) => {
  * (a = 5) is refused as before: nothing here gives a letter a value.
  */
 const SAMPLE_XS = Object.freeze([-3.7, -1.2, 0.4, 1.9, 5.3]);
+
+/*
+ * HOW y ENTERS A SIDE, READ FROM ITS TREE: 0 (not at all), 1 (linearly), or
+ * Infinity (any other way: y², |y − 3|, 1/y, sin y). Proof from the shape of
+ * what was typed, never from samples: |y − 3| agrees with a straight line at
+ * every sample below its corner (Codex review, #705).
+ */
+const NOT_LINEAR = Infinity;
+const degreeInY = (node) => {
+  switch (node?.type) {
+    case 'ConstantNode':
+      return 0;
+    case 'SymbolNode':
+      return node.name === 'y' ? 1 : 0;
+    case 'ParenthesisNode':
+      return degreeInY(node.content);
+    case 'OperatorNode': {
+      const args = Array.isArray(node.args) ? node.args : [];
+      const degrees = args.map(degreeInY);
+      if (args.length === 1) return degrees[0]; // unary minus or plus
+      const [a, b] = degrees;
+      if (node.fn === 'add' || node.fn === 'subtract') return Math.max(a, b);
+      if (node.fn === 'multiply') return a + b > 1 ? NOT_LINEAR : a + b;
+      if (node.fn === 'divide') return b === 0 ? a : NOT_LINEAR;
+      if (node.fn === 'pow') return a === 0 && b === 0 ? 0 : NOT_LINEAR;
+      return NOT_LINEAR;
+    }
+    case 'FunctionNode': {
+      const args = Array.isArray(node.args) ? node.args : [];
+      const degrees = args.map(degreeInY);
+      // x(…) is a product: x times what is inside.
+      if (node.fn?.type === 'SymbolNode' && node.fn.name === VARIABLE && args.length === 1) return degrees[0];
+      return degrees.every((degree) => degree === 0) ? 0 : NOT_LINEAR;
+    }
+    default:
+      return NOT_LINEAR;
+  }
+};
 const sideText = (original, index) => original.split('=')[index].trim();
 
 const readEquation = (original, left, right, degrees) => {
@@ -373,6 +412,9 @@ const readEquation = (original, left, right, degrees) => {
       },
     });
     return { kind: ENTRY_KINDS.EQUATION, text: original, sides: [side(leftSide, 0), side(rightSide, 1)] };
+  }
+  if (Math.max(degreeInY(leftContext.tree), degreeInY(rightContext.tree)) > 1) {
+    refuse('not-linear-in-y', 'This calculator graphs equations it can solve for y, like 2x + 3y = 6. Try writing it as y = … .');
   }
   const g = (x, y) => leftSide(x, y) - rightSide(x, y);
   let solvable = false;

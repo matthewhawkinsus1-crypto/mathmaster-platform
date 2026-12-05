@@ -144,6 +144,15 @@ export const describePoint = (point) => {
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}: ${pointLabel(point)}`;
 };
 
+// The distance from the origin (the tap) to the segment from a to b.
+const distanceToSegment = ([ax, ay], [bx, by]) => {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const length = dx * dx + dy * dy;
+  const t = length === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / length));
+  return Math.hypot(ax + t * dx, ay + t * dy);
+};
+
 /**
  * THE LINE A TAP LANDED ON, within `radius` pixels, or null. A tap means a
  * place on screen, so distance is measured in pixels: along a steep line the
@@ -165,10 +174,16 @@ export const nearestLine = (entries, tap, { unitsPerPixelX, unitsPerPixelY, radi
       if (graph.kind === ENTRY_KINDS.VERTICAL) {
         distance = Math.abs(graph.x - tap.x) / ux;
       } else {
+        // In pixels from the tap: each sample, and each piece of line between
+        // two samples, since a steep line crosses many pixels between two
+        // (Codex review, #705).
+        let previous = null;
         for (let step = -radius; step <= radius; step += 1) {
           const y = graph.evaluate(tap.x + step * ux);
-          if (y === null) continue;
-          distance = Math.min(distance, Math.hypot(step, (y - tap.y) / uy));
+          const here = y === null ? null : [step, (y - tap.y) / uy];
+          if (here) distance = Math.min(distance, Math.hypot(here[0], here[1]));
+          if (here && previous) distance = Math.min(distance, distanceToSegment(previous, here));
+          previous = here;
         }
       }
       if (distance <= radius && (!best || distance < best.distance)) best = { index, distance };

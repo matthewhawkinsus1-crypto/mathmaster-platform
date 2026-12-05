@@ -119,7 +119,9 @@ test('anything that is not a line draws no points', () => {
 });
 
 test('equations it cannot graph say what to write instead', () => {
-  for (const text of ['x^2 + y^2 = 25', 'y^2 = x', '|y| = x', 'y - y = x']) {
+  // Linear in y is read from what was typed, not from samples: |y − 3| looks
+  // straight at every y below its corner (Codex review, #705).
+  for (const text of ['x^2 + y^2 = 25', 'y^2 = x', '|y| = x', 'y - y = x', 'x = abs(y - 3)', 'x = 1/y', 'x * y * y = 1', 'sin(y) = x', '2^y = x']) {
     const entry = parseGraphEntry(text);
     assert.equal(entry.kind, ENTRY_KINDS.ERROR, text);
     assert.equal(entry.code, 'not-linear-in-y', text);
@@ -141,6 +143,14 @@ test('a tap selects the line it landed on, measured in pixels', () => {
   assert.equal(nearestLine(entries, { x: 8, y: -8 }, scale), null, 'far from every line');
   // Steep: y = 100x at x = 0.1 is 10 units up; a tap 4 pixels to its side is near it.
   assert.equal(nearestLine(parseGraphEntries(['y = 100x']), { x: 0.3, y: 10 }, scale), 0);
+  // Between two samples: y = 100x crosses y = 0 at x = 0, 2.4 px from a tap
+  // at x = 0.12 — no sample lands near it, the piece between two does (Codex review, #705).
+  assert.equal(nearestLine(parseGraphEntries(['y = 100x']), { x: 0.12, y: 0 }, scale), 0);
+  assert.equal(nearestLine(parseGraphEntries(['y = 100x']), { x: 0.8, y: 0 }, scale), null, '16 px away is not a tap on it');
+  // Still linear in y, still graphed.
+  for (const text of ['x * y = 1', '(2x + 3y)/4 = 6', 'x(y + 1) = 2', '-(y) + sqrt(4) x = 0']) {
+    assert.equal(parseGraphEntry(text).kind, ENTRY_KINDS.FUNCTION, text);
+  }
   assert.equal(nearestLine(entries, { x: 0, y: 0 }, { unitsPerPixelX: 0, unitsPerPixelY: 1 }), null);
 });
 
