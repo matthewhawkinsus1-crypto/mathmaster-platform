@@ -77,6 +77,38 @@ const ANSWER_CASES = [
   // A key the rule does not follow (Backspace) leaves the field exactly as
   // MathLive builds it: the old behaviour, and never a stray bracket.
   ['sqrt(x+2{Backspace}1)/2', '\\sqrt{\\frac{\\left(x+1\\right)}{2}}'],
+  // TWO-DIGIT EXPONENTS (typedExponentEntry.js; audits of #702, #714): a run
+  // of digits after `^` is the exponent, x¹⁰ and never x¹0, and a bracket
+  // typed straight after `^` is the exponent's own: not drawn, and its `)`
+  // leaves the power. One digit still leaves at once, so x^2y is x²y.
+  ['x^10', 'x^{10}'],
+  ['x^(10)', 'x^{10}'],
+  ['x^10+1', 'x^{10}+1'],
+  ['x^(10)+1', 'x^{10}+1'],
+  ['4a^14b^3', '4a^{14}b^3'],
+  ['-30c^13', '-30c^{13}'],
+  ['2^10x', '2^{10}x'],
+  ['x^100', 'x^{100}'],
+  ['x^(n+1)+2', 'x^{n+1}+2'],
+  ['x^(-4)', 'x^{-4}'],
+  ['x^( 10 )', 'x^{10}'],
+  ['x^(2(n+1))-1', 'x^{2\\left(n+1\\right)}-1'],
+  ['x^(1/2)+x', 'x^{\\frac12}+x'],
+  ['(x+1)^(10)', '\\left(x+1\\right)^{10}'],
+  ['x^2', 'x^2'],
+  ['x^2y', 'x^2y'],
+  ['x^-4', 'x^{-4}'],
+  ['3x^2+5x', '3x^2+5x'],
+  // A key the rule does not follow ends it: the next digit goes after the power.
+  ['x^1{ArrowRight}0', 'x^10'],
+  // Inside a typed root the root still ends at its own `)` (PR #724 review):
+  // sqrt(x^10)/2 is √(x¹⁰)/2, as sqrt(x^2)/2 is √(x²)/2.
+  ['sqrt(x^10)/2', '\\frac{\\sqrt{\\left(x^{10}\\right)}}{2}'],
+  ['sqrt(x^(10))/2', '\\frac{\\sqrt{\\left(x^{10}\\right)}}{2}'],
+  ['y^4sqrt(x^10)/x^4', '\\frac{y^4\\sqrt{\\left(x^{10}\\right)}}{x^4}'],
+  ['cbrt(x^12)/3', '\\frac{\\sqrt[3]{\\left(x^{12}\\right)}}{3}'],
+  ['1/x^10+1', '\\frac{1}{x^{10}+1}'],
+  ['x^10/2', '\\frac{x^{10}}{2}'],
 ];
 
 // An ordered pair types its brackets as characters (no smart fences): the
@@ -157,6 +189,17 @@ const SPELLING_ANSWERS = [
   ['y=-1(x- 3)^2+ 0', 'equation', 'y=(x-3)^2', false],
   ['x^2+ 2x- 8=0', 'equation', '2x-8+x^2=0', true],
   ['x^2+ 2x- 8=0', 'equation', '8-2x+x^2=0', false],
+  // Two-digit exponents, as the box now holds them (x^{10}): still right, and
+  // a wrong exponent still wrong.
+  ['x^10', 'expression', 'x^10', true],
+  ['x^10', 'expression', 'x^(10)', true],
+  ['x^10', 'expression', 'x^(01)', false],
+  ['x^10', 'expression', 'x^11', false],
+  ['4a^14', 'expression', '4a^14', true],
+  ['4a^14', 'expression', '4a^(14)', true],
+  ['4a^14', 'expression', '4a^41', false],
+  ['x^10+1', 'expression', 'x^(10)+1', true],
+  ['x^10+1', 'expression', 'x^(10+1)', false],
 ];
 const spellingQuestion = (key, inputProfile) => ({
   questionId: 'grader-spellings',
@@ -174,6 +217,10 @@ const CALCULATOR_CASES = [
   // the calculator computes what it shows (groupBuiltFractions), not 6/(2·3).
   ['6/2(1+2)', '9'],
   ['3/4(8)', '6'],
+  // The calculator types powers the same way: 2^10 is 2¹⁰.
+  ['2^10', '1024'],
+  ['2^(10)', '1024'],
+  ['2^10+1', '1025'],
 ];
 
 const launch = { args: ['--no-sandbox'] };
