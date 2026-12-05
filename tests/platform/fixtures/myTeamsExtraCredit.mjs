@@ -12,10 +12,11 @@
  *                   Unit 3 Test 55 (Test, the teacher's): low, with a retest
  *                   Bonus: Puzzle week (Daily, the teacher's own, "Extra
  *                     Credit Only" Y in TEAMS): no grade for Ada
- *                   Challenge: Systems puzzle (a MathMaster lesson routed
- *                     Extra credit; the sync made it with Y): 90
+ *                   Challenge: Systems puzzle (a MathMaster Warm-Up routed
+ *                     Extra credit; the sync made it with Y): 45, below 70,
+ *                     and its Warm-Up Recovery is open: still no make-up
  *                   2. Practice: Slope (closed, nothing turned in): missing
- *                                                          average 73
+ *                                                          average 60
  *   not in TEAMS    Extra practice: Graphing lines (routed Extra credit,
  *                   closed, Ada's grade 0): a 0 is never sent for it
  *
@@ -46,7 +47,7 @@ const DAY = 24 * 60 * 60 * 1000;
 /**
  * The planner's two halves for Ada. `routes: false, bonusExtraCredit: false`
  * is the same class with no extra credit at all (the Challenge an ordinary
- * lesson, the Bonus ordinary work): TEAMS's 73 is then what MathMaster's sum
+ * lesson, the Bonus ordinary work): TEAMS's 60 is then what MathMaster's sum
  * gives, so the estimate is shown, and only extra credit hides it.
  */
 export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EXTRA_CLASS_ID, className = 'Algebra I — Period 2', work = {}, bonusExtraCredit = true, routes = true } = {}) => {
@@ -60,7 +61,7 @@ export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EX
     withheld: [], excused: [],
     unresolved: nothing ? [{ studentId: STUDENT.studentId, sisStudentId: STUDENT.sisStudentId, reason: 'No finalized canonical grade' }] : [],
   });
-  const challenge = key(ids.challenge, 'classwork');
+  const challenge = key(ids.challenge, 'warmup');
   const slope = key(ids.slope, 'practice');
   const graphing = key(ids.graphing, 'practice');
   const copy = {
@@ -75,7 +76,7 @@ export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EX
     // Someone else has a Bonus grade, so for Ada the Bonus would be "missing"
     // if it were ordinary work.
     students: [
-      { sis: STUDENT.sisStudentId, average: 73, grades: { HW: 80, T1: 55, CH: 90 } },
+      { sis: STUDENT.sisStudentId, average: 60, grades: { HW: 80, T1: 55, CH: 45 } },
       { sis: '150022', average: 90, grades: { HW: 90, T1: 90, BN: 100, CH: 100, SL: 80 } },
     ],
   };
@@ -92,7 +93,7 @@ export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EX
     },
     copies: [{ sectionRef: TEAMS_EXTRA_SECTION, copy }],
     targets: [
-      lesson(challenge, TEAMS_EXTRA_NAMES.challenge, 'Daily', day(-4), { grade: 90 }),
+      lesson(challenge, TEAMS_EXTRA_NAMES.challenge, 'Daily', day(-4), { grade: 45 }),
       lesson(slope, TEAMS_EXTRA_NAMES.slope, 'Daily', day(-3), { nothing: true }),
       lesson(graphing, TEAMS_EXTRA_NAMES.graphing, 'Daily', day(-2), { grade: 0 }),
       lesson(key(ids.unit3), TEAMS_EXTRA_NAMES.test, 'Test', day(-8), { grade: 55 }),
@@ -101,4 +102,9 @@ export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EX
 };
 
 /** What getMyTeamsGrades answers for Ada: `{ classes: [one] }`. */
-export const buildMyTeamsExtraCreditFixture = (options = {}) => planExtraCreditClass(options).finish({ [TEAMS_EXTRA_WORK.unit3]: { retest: 70, recovery: {} }, ...(options.work?.unit3 ? { [options.work.unit3]: { retest: 70, recovery: {} } } : {}) }, {});
+// What each assignment's own rules let a retest or Recovery reach (capsOfAssignment).
+export const extraCreditCaps = (work = {}) => {
+  const ids = { ...TEAMS_EXTRA_WORK, ...work };
+  return { [ids.unit3]: { retest: 70, recovery: {} }, [ids.challenge]: { retest: null, recovery: { warmup: 85 } } };
+};
+export const buildMyTeamsExtraCreditFixture = (options = {}) => planExtraCreditClass(options).finish(extraCreditCaps(options.work), {});
