@@ -197,6 +197,10 @@
               "id": "function",
               "label": "The function f",
               "answer": "f(x) = {{m|coef}}x {{b|signed}}",
+              "acceptedAnswers": [
+                "f(x) = {{m|coef}}x {{b|signed}}",
+                "y = {{m|coef}}x {{b|signed}}"
+              ],
               "inputProfile": "equation",
               "equivalence": "polynomialRelation"
             }

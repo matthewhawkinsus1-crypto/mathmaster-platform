@@ -142,6 +142,8 @@ const q02 = {
       id: 'function',
       label: 'The function f',
       answer: 'f(x) = {{m|coef}}x {{b|signed}}',
+      // A correct y = mx + b names the same line; the owner accepts it (review of #706, 2026-12-05).
+      acceptedAnswers: ['f(x) = {{m|coef}}x {{b|signed}}', 'y = {{m|coef}}x {{b|signed}}'],
       inputProfile: 'equation',
       equivalence: 'polynomialRelation',
     },
