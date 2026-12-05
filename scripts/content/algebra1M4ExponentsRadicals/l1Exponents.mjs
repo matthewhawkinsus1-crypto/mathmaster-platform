@@ -628,7 +628,7 @@ const practiceRegular = (P) => [
       commonError: 'Cubing only the variable: ({{c}}y^{{k}})³ has {{c}}³ = {{c3}} in front.',
     },
     generator: {
-      parameters: { a: { type: 'int', min: 2, max: 6 }, b: { type: 'int', min: 2, max: 6 }, m: { type: 'int', min: 2, max: 5 }, n: { type: 'int', min: 1, max: 4 }, c: { type: 'int', min: 2, max: 4 }, k: { type: 'int', min: 2, max: 4 } },
+      parameters: { a: { type: 'int', min: 2, max: 6 }, b: { type: 'int', min: 2, max: 6 }, m: { type: 'int', min: 2, max: 5 }, n: { type: 'int', min: 2, max: 4 }, c: { type: 'int', min: 2, max: 4 }, k: { type: 'int', min: 2, max: 4 } },
       derived: { ab: 'a*b', s: 'm + n', c3: 'c^3', k3: '3*k' },
       constraints: ['a != b', 'm != n'],
     },
@@ -812,7 +812,7 @@ const dol = (P) => [
       commonError: 'Leaving {{a}} unsquared.',
     },
     generator: {
-      parameters: { a: { type: 'int', min: 2, max: 6 }, m: { type: 'int', min: 2, max: 5 }, n: { type: 'int', min: 1, max: 6 } },
+      parameters: { a: { type: 'int', min: 2, max: 6 }, m: { type: 'int', min: 2, max: 5 }, n: { type: 'int', min: 2, max: 6 } },
       derived: { a2: 'a*a', m2: '2*m', t: '2*m + n' },
     },
   }),

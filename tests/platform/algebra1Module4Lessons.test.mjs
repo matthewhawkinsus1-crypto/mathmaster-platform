@@ -31,9 +31,11 @@ import { ALGEBRA1_M4_LESSONS, ALGEBRA1_M4_PAIRS, expectedFileText } from '../../
 import { inspectHonorsRigor } from '../../src/platform/rigor/courseRigor.js';
 import { HONORS_CCMR_STATUS } from '../../src/platform/assignments/canonicalCcmrHydration.js';
 import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
+import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import {
   VERSIONS,
   auditedItemFindings,
+  versionsOf,
   backUpFindings,
   compiled,
   directionFindings,
@@ -125,6 +127,23 @@ for (const entry of ALGEBRA1_M4_LESSONS) {
     assert.ok(versionsChecked >= VERSIONS, `${versionsChecked} versions graded`);
   });
 
+  // Audit 2026-12-05: a generator drew an exponent of 1, so students read
+  // "6x^1 units wide" and "(4x^2)^2 · x^1". No version shows a power of 1
+  // unless the question is about one (Lesson 1's 2³, 2², 2¹ pattern is).
+  test(`${name}: no generated version writes an exponent of 1`, () => {
+    const problems = compiled(text).questions.filter((question) => question.questionFamily).flatMap((question) => versionsOf(question, 80)
+      .map((version) => version.prompt)
+      .filter((prompt) => /[a-z]\^\{\s*1\s*\}|[a-z]\^1(?![0-9])/.test(prompt)))
+      .filter((prompt, index, all) => all.indexOf(prompt) === index);
+    assert.deepEqual(problems, []);
+  });
+
+  // Audit 2026-12-05: the math renderer draws \dots as a red error
+  // ("12, 24, 48, \dots" on screen); \ldots is drawn as an ellipsis.
+  test(`${name}: no prompt or worked example uses \\dots, which the math renderer does not draw`, () => {
+    assert.equal(text.includes('\\\\dots'), false);
+  });
+
   test(`${name}: students work in the rich tools, and every one has a worked solution`, () => {
     const { questions } = compiled(text);
     const rich = new Set(questions.map((question) => question.type).filter((type) => type !== 'multiAnswer'));
@@ -171,5 +190,36 @@ for (const { regular, honors } of ALGEBRA1_M4_PAIRS) {
     const prompts = (text) => JSON.parse(text).sections.find((section) => section.role === 'classwork').questions.map((question) => question.prompt);
     assert.deepEqual(prompts(honorsText), prompts(regularText));
     assert.ok(deepCount(honorsText) > deepCount(regularText), `${deepCount(honorsText)} > ${deepCount(regularText)}`);
+  });
+}
+
+// Audit 2026-12-05 (Lesson 3, both files).
+const lesson3Files = ALGEBRA1_M4_LESSONS.filter((entry) => /Geometric Sequences/.test(entry.lesson.assignment.title));
+const versionOf = (text, suffix) => {
+  const question = compiled(text).questions.find((candidate) => candidate.questionId.endsWith(suffix));
+  return versionsOf(question, 1)[0];
+};
+const fieldVerdict = (version, fieldId, value) => {
+  const fields = (version.answerFields || []).map((field) => ({ id: field.id, value: field.id === fieldId ? value : String(field.answer) }));
+  return gradeServerResponse({ question: version, response: { kind: 'fields', fields } }).parts.find((part) => part.id === fieldId).isCorrect;
+};
+for (const entry of lesson3Files) {
+  const text = readRepoFile(entry.file);
+  const name = entry.lesson.assignment.title;
+  // The key is 0.078125 graded to ±0.001; a student who rounded to the
+  // hundredth (0.08) was marked wrong by a rule the question never stated.
+  test(`${name}: the magician's rope says how to round the length it grades to the thousandth`, () => {
+    const version = versionOf(text, '-cw-5');
+    const field = version.answerFields.find((candidate) => candidate.id === 'after7');
+    assert.match(`${version.prompt} ${field.label}`, /nearest thousandth/);
+    assert.equal(fieldVerdict(version, 'after7', '0.078'), true);
+    assert.equal(fieldVerdict(version, 'after7', '5/64'), true);
+    assert.equal(fieldVerdict(version, 'after7', '0.156'), false);
+  });
+  // The box is labelled "f(x) =", so a student types "f(x) = 3 · 4^x".
+  test(`${name}: the selfie model takes "f(x) = …" and "y = …", and refuses a wrong model written the same way`, () => {
+    const version = versionOf(text, '-cw-4');
+    ['f(x) = 3·4^x', 'f(x)=3(4)^x', 'y = 3*4^x', '3(4)^x', '3*4^x'].forEach((typed) => assert.equal(fieldVerdict(version, 'model', typed), true, typed));
+    ['f(x) = 12(4)^x', 'y = 4(3)^x', 'f(x) = 3x^4', 'f(x) = 3(4)^(x-1)'].forEach((typed) => assert.equal(fieldVerdict(version, 'model', typed), false, typed));
   });
 }

@@ -36,7 +36,7 @@ const EXAMPLES = [
   example({
     id: 'ex-classify',
     skill: 'sequences.classify',
-    problem: tex`Arithmetic, geometric or neither? $\;5, 10, 20, 40, \dots$`,
+    problem: tex`Arithmetic, geometric or neither? $\;5, 10, 20, 40, \ldots$`,
     steps: [
       [tex`$10 - 5 = 5,\quad 20 - 10 = 10$`, 'Subtract neighbours: the differences change.'],
       [tex`$${cut('+5')},\ ${cut('+10')}$`, 'Not the same difference: not arithmetic.'],
@@ -47,7 +47,7 @@ const EXAMPLES = [
   example({
     id: 'ex-sequence',
     skill: 'sequences.geometricRule',
-    problem: tex`Write the explicit rule for $2, 10, 50, 250, \dots$ and find $a_6$.`,
+    problem: tex`Write the explicit rule for $2, 10, 50, 250, \ldots$ and find $a_6$.`,
     steps: [
       [tex`$a_1 = ${blue('2')}$`, 'The first term is the start.'],
       [tex`$r = \dfrac{10}{2} = ${purple('5')}$`, 'Divide any term by the one before.'],
@@ -113,7 +113,7 @@ const warmup = (P) => [
     alignment: teks('A.12D', 'A.12C'),
     dok: 1,
     band: 1,
-    prompt: tex`Add or multiply? Find the next term of each sequence. (A) $ {{a}}, {{a1}}, {{a2}}, {{a3}}, \dots $ (B) $ {{g}}, {{g1}}, {{g2}}, {{g3}}, \dots $ Then say how (B) changes.`,
+    prompt: tex`Add or multiply? Find the next term of each sequence. (A) $ {{a}}, {{a1}}, {{a2}}, {{a3}}, \ldots $ (B) $ {{g}}, {{g1}}, {{g2}}, {{g3}}, \ldots $ Then say how (B) changes.`,
     steps: ['Find what happens from term to term in (A).', 'Find what happens from term to term in (B).', 'Say how (B) changes.'],
     responses: [
       number('nextA', 'Next term of (A)', '{{a4}}'),
@@ -301,7 +301,7 @@ const classwork = (P) => [
     responses: [
       number('b', 'b =', '4'),
       number('a', 'a =', '3'),
-      expression('model', 'f(x) =', '3(4)^x', { acceptedAnswers: ['3(4^x)'] }),
+      expression('model', 'f(x) =', '3(4)^x', { acceptedAnswers: ['3(4^x)', 'f(x)=3(4)^x', 'y=3(4)^x'] }),
       number('day6', 'Selfies on day 6', '12288'),
       choice('meaning', 'In this model, a means…', [
         'the value the pattern gives for day 0, before the table starts',
@@ -336,7 +336,7 @@ const classwork = (P) => [
     taskType: 'modeling',
     dok: 2,
     band: 3,
-    prompt: tex`The magician’s rope. A rope is 10 feet long, and each cut leaves half of it: $L(c) = 10 \left(\dfrac{1}{2}\right)^c$ after $c$ cuts. The graph shows $L$. Find $a$ and $b$, the length after 7 cuts, whether this is growth or decay, and what happens to the graph as $c$ grows.`,
+    prompt: tex`The magician’s rope. A rope is 10 feet long, and each cut leaves half of it: $L(c) = 10 \left(\dfrac{1}{2}\right)^c$ after $c$ cuts. The graph shows $L$. Find $a$ and $b$, the length after 7 cuts to the nearest thousandth of a foot, whether this is growth or decay, and what happens to the graph as $c$ grows.`,
     graph: {
       xMin: -1, xMax: 9, yMin: -1, yMax: 11,
       functions: [{ type: 'exponential', a: 10, base: 0.5 }],
@@ -346,7 +346,7 @@ const classwork = (P) => [
     responses: [
       number('a', 'a =', '10'),
       number('b', 'b =', '1/2'),
-      number('after7', 'Length after 7 cuts (feet)', '0.078125', { numericTolerance: 0.001 }),
+      number('after7', 'Length after 7 cuts (feet, nearest thousandth)', '0.078125', { numericTolerance: 0.001 }),
       choice('kind', 'Growth or decay?', ['decay: b is between 0 and 1', 'growth: a is greater than 1', 'decay: a is greater than b', 'growth: the rope is cut more times'], 'decay: b is between 0 and 1'),
       choice('asymptote', 'As c grows, the graph…', ['gets closer and closer to y = 0 but never reaches it', 'reaches y = 0 after 10 cuts, when the rope is gone', 'crosses the c-axis and goes negative after enough cuts', 'levels off at y = 1 and stays there for every cut'], 'gets closer and closer to y = 0 but never reaches it'),
     ],
@@ -435,7 +435,7 @@ const practiceRegular = (P) => [
     alignment: SEQ,
     dok: 1,
     band: 2,
-    prompt: tex`Find the common ratio and the 5th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \dots $`,
+    prompt: tex`Find the common ratio and the 5th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \ldots $`,
     steps: ['Divide a term by the one before.', 'Multiply until the 5th term.'],
     responses: [number('r', 'r =', '{{r}}'), number('fifth', 'a₅ =', '{{a4}}')],
     hints: ['What do you multiply the first term by to get the second?', 'Multiply the first term by the ratio four times.'],
@@ -651,7 +651,7 @@ const dol = (P) => [
     alignment: SEQ,
     dok: 1,
     band: 2,
-    prompt: tex`Find the common ratio and the 6th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \dots $`,
+    prompt: tex`Find the common ratio and the 6th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \ldots $`,
     steps: ['Find the common ratio.', 'Find the 6th term.'],
     responses: [number('r', 'r =', '{{r}}'), number('sixth', 'a₆ =', '{{a5}}')],
     slips: [slip('sixth', '{{a4}}', 'That is the 5th term.')],

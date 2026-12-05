@@ -25,7 +25,7 @@
         "id": "ex-classify",
         "skill": "sequences.classify",
         "source": "authored",
-        "problem": "Arithmetic, geometric or neither? $\\;5, 10, 20, 40, \\dots$",
+        "problem": "Arithmetic, geometric or neither? $\\;5, 10, 20, 40, \\ldots$",
         "steps": [
           {
             "show": "$10 - 5 = 5,\\quad 20 - 10 = 10$",
@@ -53,7 +53,7 @@
         "id": "ex-sequence",
         "skill": "sequences.geometricRule",
         "source": "authored",
-        "problem": "Write the explicit rule for $2, 10, 50, 250, \\dots$ and find $a_6$.",
+        "problem": "Write the explicit rule for $2, 10, 50, 250, \\ldots$ and find $a_6$.",
         "steps": [
           {
             "show": "$a_1 = \\textcolor{var(--mm-info-text)}{2}$",
@@ -234,7 +234,7 @@
           ],
           "dok": 1,
           "difficultyBand": 1,
-          "prompt": "Add or multiply? Find the next term of each sequence. (A) $ {{a}}, {{a1}}, {{a2}}, {{a3}}, \\dots $ (B) $ {{g}}, {{g1}}, {{g2}}, {{g3}}, \\dots $ Then say how (B) changes.",
+          "prompt": "Add or multiply? Find the next term of each sequence. (A) $ {{a}}, {{a1}}, {{a2}}, {{a3}}, \\ldots $ (B) $ {{g}}, {{g1}}, {{g2}}, {{g3}}, \\ldots $ Then say how (B) changes.",
           "directionSteps": [
             "Find what happens from term to term in (A).",
             "Find what happens from term to term in (B).",
@@ -975,7 +975,9 @@
               "answer": "3(4)^x",
               "inputProfile": "expression",
               "acceptedAnswers": [
-                "3(4^x)"
+                "3(4^x)",
+                "f(x)=3(4)^x",
+                "y=3(4)^x"
               ]
             },
             {
@@ -1066,7 +1068,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "The magician’s rope. A rope is 10 feet long, and each cut leaves half of it: $L(c) = 10 \\left(\\dfrac{1}{2}\\right)^c$ after $c$ cuts. The graph shows $L$. Find $a$ and $b$, the length after 7 cuts, whether this is growth or decay, and what happens to the graph as $c$ grows.",
+          "prompt": "The magician’s rope. A rope is 10 feet long, and each cut leaves half of it: $L(c) = 10 \\left(\\dfrac{1}{2}\\right)^c$ after $c$ cuts. The graph shows $L$. Find $a$ and $b$, the length after 7 cuts to the nearest thousandth of a foot, whether this is growth or decay, and what happens to the graph as $c$ grows.",
           "directionSteps": [
             "Read a and b from the function.",
             "Evaluate the length after 7 cuts.",
@@ -1117,7 +1119,7 @@
             },
             {
               "id": "after7",
-              "label": "Length after 7 cuts (feet)",
+              "label": "Length after 7 cuts (feet, nearest thousandth)",
               "answer": "0.078125",
               "inputProfile": "number",
               "numericTolerance": 0.001
@@ -1393,7 +1395,7 @@
           ],
           "dok": 1,
           "difficultyBand": 2,
-          "prompt": "Find the common ratio and the 5th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \\dots $",
+          "prompt": "Find the common ratio and the 5th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \\ldots $",
           "directionSteps": [
             "Divide a term by the one before.",
             "Multiply until the 5th term."
@@ -2407,7 +2409,7 @@
           ],
           "dok": 1,
           "difficultyBand": 2,
-          "prompt": "Find the common ratio and the 6th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \\dots $",
+          "prompt": "Find the common ratio and the 6th term of the geometric sequence $ {{a}}, {{a1}}, {{a2}}, \\ldots $",
           "directionSteps": [
             "Find the common ratio.",
             "Find the 6th term."
