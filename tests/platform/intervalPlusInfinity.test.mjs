@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseCanonicalIntervalNotation, sameIntervalNotation } from '../../functions/shared/answerEquivalence.mjs';
 import { pathAnalysisTextMatches } from '../../functions/shared/pathToolContracts.mjs';
 import { notationMatchesFlexible, normalizeIntervals } from '../../functions/shared/toolMath/intervalNumberLine/intervalMath.mjs';
+import { gradeStage } from '../../functions/shared/toolMath/workflow/workflowGrading.mjs';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
@@ -50,6 +51,13 @@ test('a graph-analysis box takes +∞ for every interval kind, and still refuses
   assert.equal(pathAnalysisTextMatches('(-∞, 0) and (0, +∞)', ['(-inf,0)u(0,inf)'], { kind: 'decreasing', notation: 'interval' }), true);
   assert.equal(pathAnalysisTextMatches('[1, +∞]', ['[1,inf)'], { kind: 'range', notation: 'interval' }), false);
   assert.equal(pathAnalysisTextMatches('(1, +∞)', ['[1,inf)'], { kind: 'range', notation: 'interval' }), false);
+});
+
+test('a composed-workflow domain or range box (the DOL #2 review graph analysis) takes +∞ too', () => {
+  const stage = { id: 'range', kind: 'rangeInput', notation: 'interval' };
+  assert.equal(gradeStage({ stage, rule: '[-4, inf)', responses: { range: '[-4, +\\infty)' } }).isCorrect, true);
+  assert.equal(gradeStage({ stage, rule: '[-4, inf)', responses: { range: '[-4, +\\infty]' } }).isCorrect, false);
+  assert.equal(gradeStage({ stage, rule: '[-4, inf)', responses: { range: '(-4, +\\infty)' } }).isCorrect, false);
 });
 
 test('the real lesson item: L1 Day 1 classwork 5 (f(x) = √(x + 2) + 1) is right with +∞, through the server grader', () => {
