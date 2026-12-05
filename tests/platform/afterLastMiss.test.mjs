@@ -423,12 +423,14 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
   // steps: its 72 unit questions, all Classwork, and the six audited SAT items
   // of its Practice section);
   // and the Algebra I Thanksgiving Break Packet and its Honors file (119: 54
-  // and 65 Classwork questions, every one with authored steps); and the
+  // and 65 Classwork questions, every one with authored steps); the
   // Algebra I Module 4 Topic 1 lessons, regular and Honors (113: 18 and 23,
-  // 15 and 20, 16 and 21, every one with steps, the audited SAT items too).
+  // 15 and 20, 16 and 21, every one with steps, the audited SAT items too);
+  // and the Algebra I DOL #5 Review and its Honors file (59: 26 and 33
+  // Practice questions, every one with steps, the five audited SAT items too).
   const practiceLike = itemsByRole().filter((item) => ['warmup', 'classwork', 'practice'].includes(item.role));
-  assert.equal(practiceLike.length, 265 + 59 + 13 + 16 + 33 + 144 + 146 + 132 + 137 + 26 + 90 + 133 + 27 + 78 + 119 + 113);
-  assert.equal(practiceLike.filter((item) => workedSolutionDepth(item.question) === 'steps').length, 204 + 59 + 13 + 16 + 33 + 144 + 146 + 132 + 137 + 9 + 12 + 17 + 16 + 2 + 1 + 11 + 2 + 3 + 2 + 90 + 133 + 27 + 78 + 119 + 113);
+  assert.equal(practiceLike.length, 265 + 59 + 13 + 16 + 33 + 144 + 146 + 132 + 137 + 26 + 90 + 133 + 27 + 78 + 119 + 113 + 59);
+  assert.equal(practiceLike.filter((item) => workedSolutionDepth(item.question) === 'steps').length, 204 + 59 + 13 + 16 + 33 + 144 + 146 + 132 + 137 + 9 + 12 + 17 + 16 + 2 + 1 + 11 + 2 + 3 + 2 + 90 + 133 + 27 + 78 + 119 + 113 + 59);
   // Wired into Pre-Flight as advice the teacher sees in the Check step, and
   // never as a diagnostic: any warning diagnostic makes an assignment "Needs
   // Review", which students never see (isUnpublishedDraft) — and most real
