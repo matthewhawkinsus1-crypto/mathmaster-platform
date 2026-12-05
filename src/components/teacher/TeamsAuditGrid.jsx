@@ -127,7 +127,11 @@ function AuditTable({ grid, shown, rows, className, selected, onOpen }) {
     setActive({ row, col });
     const box = scroller.current;
     if (box && (row * ROW_HEIGHT < box.scrollTop || (row + 1) * ROW_HEIGHT > box.scrollTop + box.clientHeight - ROW_HEIGHT)) box.scrollTop = Math.max(0, (row - 2) * ROW_HEIGHT);
-    requestAnimationFrame(() => box?.querySelector(`[data-r="${row}"][data-c="${col}"]`)?.focus());
+    // At once when the cell is drawn, so a quick second key starts from it;
+    // after the next frame when the window of rows has to move first.
+    const target = box?.querySelector(`[data-r="${row}"][data-c="${col}"]`);
+    if (target) target.focus();
+    else requestAnimationFrame(() => box?.querySelector(`[data-r="${row}"][data-c="${col}"]`)?.focus());
   };
   const open = useCallback((row, columnIndex, rowIndex, position) => { setActive({ row: rowIndex, col: position }); onOpen(row, columnIndex); }, [onOpen]);
   return (

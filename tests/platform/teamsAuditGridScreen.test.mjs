@@ -27,7 +27,8 @@ test('the grid is its own chunk, drawn only once its disclosure is open, in a cl
 });
 
 test('neither a student\'s nor a teacher\'s first load reaches the grid or the routing screen', () => {
-  const files = ['src/components/teacher/TeamsAuditGrid.jsx', 'src/platform/gradeTransfer/teamsAuditGrid.js', 'src/components/teacher/teamsAudit.css'].map((file) => path.join(repo, file));
+  const files = ['src/components/teacher/TeamsAuditGrid.jsx', 'src/platform/gradeTransfer/teamsAuditGrid.js', 'src/components/teacher/teamsAudit.css',
+    'src/components/teacher/TeamsRoutingScreen.jsx', 'src/platform/gradeTransfer/teamsRoutingModel.js'].map((file) => path.join(repo, file));
   const student = firstLoadGraph();
   const teacher = teacherFirstLoadGraph();
   for (const file of files) {
