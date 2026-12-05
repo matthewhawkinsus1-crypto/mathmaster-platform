@@ -359,6 +359,13 @@ test('the screen: "Use a Late Pass on <lesson>", "Up to +N on your average", and
   assert.equal(realisticBoxes(cardWith([PASS_MOVE])).length, 0);
 });
 
+test('the screen: when the passes end before 24 hours are up, the step says the shorter window, never "24 hours"', () => {
+  const short = { ...PASS_MOVE, latePass: { ...PASS_MOVE.latePass, windowEndsWords: 'Fri 11:59 pm', windowCutShort: true } };
+  const [step] = buildTeamsNextSteps(cardWith([short]), { now: new Date(TEAMS_STEPS_NOW) }).stepsFor('impact');
+  assert.equal(step.notes[0], 'Reopens Classwork and Practice until Fri 11:59 pm. That is less than 24 hours: your Late Passes end with the marking period. Finish it and it counts as on time.');
+  assert.ok(!step.notes.some((note) => /24 hours,/.test(note)));
+});
+
 test('the screen: a goal out of reach with open work points at the Late Pass step, and only when there is one', () => {
   const withGoal = (moves) => {
     const card = cardWith(moves);
