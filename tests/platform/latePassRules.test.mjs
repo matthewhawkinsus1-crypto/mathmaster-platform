@@ -68,7 +68,7 @@ test('each refusal has its own code and one plain sentence, and nothing is eligi
     [{ uses: [
       { assignmentId: 'b', usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR },
       { assignmentId: 'c', usedAtMs: NOW - 26 * HOUR, windowEndsAtMs: NOW - 2 * HOUR },
-    ] }, CODE.WEEK_LIMIT],
+    ], policy: { perWeek: 2 } }, CODE.WEEK_LIMIT],
     [{ passesHeld: 0 }, CODE.NO_PASS],
   ];
   for (const [change, code] of cases) {
@@ -168,13 +168,19 @@ test('the weekly limit counts uses started Monday to Sunday, school time; an und
   // perWeek 0 is no weekly limit.
   const twoThisWeek = [{ usedAtMs: NOW - 30 * HOUR, windowEndsAtMs: NOW - 6 * HOUR }, { usedAtMs: NOW - 26 * HOUR, windowEndsAtMs: NOW - 2 * HOUR }];
   assert.equal(evaluateLatePassEligibility(facts({ uses: twoThisWeek, policy: { perWeek: 0 } })).eligible, true);
+  // By default a student can use all 4 passes in one week (owner 2026-12-04), one open at a time.
+  assert.equal(evaluateLatePassEligibility(facts({ uses: twoThisWeek })).eligible, true);
+  const fourThisWeek = [0, 1, 2, 3].map((i) => ({ usedAtMs: NOW - (50 - i * 10) * HOUR, windowEndsAtMs: NOW - HOUR })); // Monday 8 am to Tuesday 2 pm, all closed
+  assert.equal(evaluateLatePassEligibility(facts({ uses: fourThisWeek.slice(0, 3) })).eligible, true);
+  assert.equal(evaluateLatePassEligibility(facts({ uses: fourThisWeek })).code, CODE.WEEK_LIMIT);
   assert.equal(evaluateLatePassEligibility(facts({ uses: twoThisWeek.slice(1) })).eligible, true);
 });
 
 test('the class policy: defaults, and anything invalid falls back', () => {
-  assert.deepEqual(normalizeLatePassPolicy(null), { enabled: true, pricePoints: null, perWeek: 2, openAtOnce: 1 });
+  // The weekly limit defaults to 4, the whole grant (owner 2026-12-04).
+  assert.deepEqual(normalizeLatePassPolicy(null), { enabled: true, pricePoints: null, perWeek: 4, openAtOnce: 1 });
   assert.deepEqual(normalizeLatePassPolicy({ enabled: false, pricePoints: 300, perWeek: 1, openAtOnce: 2 }), { enabled: false, pricePoints: 300, perWeek: 1, openAtOnce: 2 });
-  assert.deepEqual(normalizeLatePassPolicy({ pricePoints: 5, perWeek: -1, openAtOnce: 0 }), { enabled: true, pricePoints: null, perWeek: 2, openAtOnce: 1 });
+  assert.deepEqual(normalizeLatePassPolicy({ pricePoints: 5, perWeek: -1, openAtOnce: 0 }), { enabled: true, pricePoints: null, perWeek: 4, openAtOnce: 1 });
   assert.equal(normalizeLatePassPolicy({ pricePoints: '300' }).pricePoints, null);
 });
 

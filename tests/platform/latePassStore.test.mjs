@@ -209,13 +209,19 @@ test('every refusal the server can see spends nothing and writes nothing', async
   await assert.rejects(use(db, 'a1', { readOpenReview: async ({ studentId, assignmentId }) => studentId === 's1' && assignmentId === 'a1' }), (error) => error.detail?.reason === 'integrity-review');
 });
 
-test('one window at a time; then two a week', async () => {
-  const db = memoryDb(world({ 'rewardGrants/lp3': pass('lp3'), 'assignments/a3': { ...LESSON, title: 'Lesson 4.5' } }));
+test('one window at a time; then the class\'s weekly limit (here 2; the default is 4)', async () => {
+  const db = memoryDb(world({ 'rewardGrants/lp3': pass('lp3'), 'assignments/a3': { ...LESSON, title: 'Lesson 4.5' }, 'latePassClassPolicies/c1': { perWeek: 2 } }));
   await use(db, 'a1');
   await assert.rejects(use(db, 'a2'), (error) => error.detail?.reason === 'window-open');
   // A day later the first window has ended: a second use this week is fine, a third is not.
   await spendLatePass(db, { studentId: 's1', assignmentId: 'a2', assess, nowMs: NOW + 25 * HOUR });
   await assert.rejects(spendLatePass(db, { studentId: 's1', assignmentId: 'a3', assess, nowMs: NOW + 50 * HOUR }), (error) => error.detail?.reason === 'week-limit');
+  // With no class setting, the third pass that week is fine (owner 2026-12-04: up to 4 a week).
+  const open = memoryDb(world({ 'rewardGrants/lp3': pass('lp3'), 'assignments/a3': { ...LESSON, title: 'Lesson 4.5' } }));
+  await use(open, 'a1');
+  await spendLatePass(open, { studentId: 's1', assignmentId: 'a2', assess, nowMs: NOW + 25 * HOUR });
+  const third = await spendLatePass(open, { studentId: 's1', assignmentId: 'a3', assess, nowMs: NOW + 50 * HOUR });
+  assert.equal(third.outcome, 'used');
 });
 
 test('a Late Pass never shortens a later cutoff the student already has', async () => {
