@@ -143,7 +143,7 @@ switched on by any of:
 
 STAAR's exact 27/24-px control heights apply on a fine pointer (trackpad,
 mouse); on a touch screen the platform's 44-px target rule stands. In the dark
-theme the STAAR look uses STAAR's own "White on Black" scheme.
+theme the STAAR look keeps its shapes and sizes and takes the theme's dark tokens (light text on a dark page). STAAR's light palette is kept on purpose in `scripts/theme-token-baseline.json`.
 
 ## Access
 
