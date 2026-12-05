@@ -1,3 +1,5 @@
+import { layoutQuestionFigure } from '../figures/questionFigure.js';
+import { figureSvgMarkup } from '../figures/figureSvg.js';
 import {
   evaluateStaticGraphFunction,
   fitStaticGraphViewport,
@@ -443,8 +445,19 @@ const graphChoicesVisual = (visual = {}) => {
   return wrap;
 };
 
+// A question's drawn figure, black on the page, at its natural size or the
+// column's width, whichever is smaller (the same markup as the screen).
+const figureVisual = (visual = {}) => {
+  const layout = layoutQuestionFigure(visual.figure);
+  if (!layout) return null;
+  const wrap = make('div', { margin: '10px auto 4px', color: '#000', maxWidth: `${layout.width}px`, breakInside: 'avoid' });
+  wrap.innerHTML = figureSvgMarkup(layout);
+  return wrap;
+};
+
 export const renderWorksheetVisual = (visual = {}) => {
   if (!visual || typeof visual !== 'object') return null;
+  if (visual.kind === 'figure') return figureVisual(visual);
   if (visual.kind === 'graph') return graphVisual(visual);
   if (visual.kind === 'blankGraph') return graphVisual(visual, { blank: true });
   if (visual.kind === 'table') return tableVisual(visual);
@@ -456,6 +469,7 @@ export const renderWorksheetVisual = (visual = {}) => {
 };
 
 export const SUPPORTED_WORKSHEET_VISUAL_KINDS = Object.freeze([
+  'figure',
   'graph',
   'blankGraph',
   'table',
