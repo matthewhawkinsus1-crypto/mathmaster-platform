@@ -6,7 +6,7 @@
     "folder": "Algebra I/DOL Reviews",
     "instructionalPurpose": "review",
     "gradingPurpose": "practice",
-    "instructions": "Review for District DOL #5. Its 13 questions follow the DOL #5 blueprint, one for each question on the test, and they are written like STAAR questions: tables, graphs and situations, with no multiple choice. You type each answer or build it on a graph. Every student gets their own numbers. You have 3 tries on each question, and hints are there when you need them."
+    "instructions": "Review for District DOL #5. It has 26 questions, twice as many as the DOL: questions 1–13 follow the DOL #5 blueprint, one for each question on the test, and questions 14–26 cover the same skills again from a different angle (a graph instead of a table, working backward, finding a mistake). They are written like STAAR questions, with no multiple choice. You type each answer or build it on a graph. Every student gets their own numbers. You have 3 tries on each question, and hints are there when you need them. You do not have to finish in one sitting: work on it over several days."
   },
   "variantPolicy": {
     "mode": "personalized",
@@ -20,7 +20,7 @@
     {
       "id": "dol5-review-practice",
       "title": "DOL #5 Review — Practice",
-      "recommendedMinutes": 75,
+      "recommendedMinutes": 150,
       "role": "practice",
       "feedbackMode": "immediate",
       "hintsAllowed": true,
@@ -1274,7 +1274,7 @@
           "dok": 2,
           "difficultyBand": 3,
           "questionWeight": 1,
-          "prompt": "Maria and Jordan are each saving money. The graph shows the total amount each one has saved, y dollars, after x weeks. Maria starts with more money, and Jordan saves more each week. Use the graph to estimate the solution of the system: when have they saved the same amount, and about how much is it?",
+          "prompt": "A recreation center rents lockers on two plans. Plan A has a higher sign-up fee and a lower monthly charge. Plan B has a lower sign-up fee and a higher monthly charge. The graph shows the total cost of each plan, y dollars, after x months. Use the graph to estimate the solution of the system: after about how many months do the two plans cost the same, and about how much is that cost?",
           "graph": {
             "xMin": 0,
             "xMax": 12,
@@ -1283,28 +1283,28 @@
             "xStep": 1,
             "yStep": 10,
             "xAxisLabel": "Time",
-            "xAxisUnit": "weeks",
-            "yAxisLabel": "Amount saved",
+            "xAxisUnit": "months",
+            "yAxisLabel": "Total cost",
             "yAxisUnit": "dollars",
             "functions": [
               {
                 "type": "line",
                 "m": "{{rm}}",
                 "b": "{{sm}}",
-                "label": "Maria"
+                "label": "Plan A"
               },
               {
                 "type": "line",
                 "m": "{{rj}}",
                 "b": "{{sj}}",
-                "label": "Jordan"
+                "label": "Plan B"
               }
             ]
           },
           "responses": [
             {
-              "id": "weeks",
-              "label": "About how many weeks (x)?",
+              "id": "months",
+              "label": "About how many months (x)?",
               "answer": "{{xs}}",
               "inputProfile": "number",
               "numericTolerance": 0.5
@@ -1318,12 +1318,12 @@
             }
           ],
           "hints": [
-            "Each line shows one person’s savings. The solution of the system is where the two lines cross.",
-            "From the crossing point, follow straight down to the x-axis to read the weeks.",
+            "Each line shows the total cost of one plan. The solution of the system is where the two lines cross.",
+            "From the crossing point, follow straight down to the x-axis to read the months.",
             "From the crossing point, follow straight across to the y-axis to read the dollars. An estimate close to the crossing is fine."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. Maria and Jordan have saved the same amount where the two lines…",
+            "prompt": "Let’s back up. The two plans cost the same where the two lines…",
             "options": [
               "cross",
               "start"
@@ -1331,15 +1331,15 @@
             "correct": "cross"
           },
           "solutionReview": {
-            "headline": "They have about ${{ys}} each after about {{xs}} weeks.",
+            "headline": "Both plans cost about ${{ys}} after about {{xs}} months.",
             "reasoning": [
-              "Maria’s line starts at ${{sm}} and rises ${{rm}} each week: y = {{rm}}x + {{sm}}. Jordan’s starts at ${{sj}} and rises ${{rj}} each week: y = {{rj}}x + {{sj}}.",
+              "Plan A’s line starts at ${{sm}} and rises ${{rm}} each month: y = {{rm}}x + {{sm}}. Plan B’s starts at ${{sj}} and rises ${{rj}} each month: y = {{rj}}x + {{sj}}.",
               "The lines cross at about ({{xs}}, {{ys}}).",
               "Check with the equations: {{rm}}({{xs}}) + {{sm}} = {{ys}} and {{rj}}({{xs}}) + {{sj}} = {{ys}}.",
-              "After about {{xs}} weeks they have both saved about ${{ys}}. An answer within half a week and $5 of this is a good estimate."
+              "After about {{xs}} months both plans cost about ${{ys}}. An answer within half a month and $5 of this is a good estimate."
             ],
             "answerSummary": "about ({{xs}}, {{ys}})",
-            "commonError": "Reading where a line crosses the y-axis. That is a starting amount, not the solution; the solution is where the two lines cross each other."
+            "commonError": "Reading where a line crosses the y-axis. That is a sign-up fee, not the solution; the solution is where the two lines cross each other."
           },
           "generator": {
             "parameters": {
@@ -1375,6 +1375,1365 @@
             },
             "constraints": [
               "(rm + gap)*h/2 + sj <= 130"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q14",
+          "standard": "A.2A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "readGraph",
+            "analyzeDomain",
+            "analyzeRange"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "Luis is reading a novel at a steady pace. The graph shows the number of pages he has left to read, y, after x hours of reading, from when he starts until he finishes the book. What are the reasonable domain and range for this situation? Write each one as an inequality.",
+          "function": {
+            "family": "linear",
+            "m": "{{m}}",
+            "b": "{{N}}",
+            "domain": {
+              "min": 0,
+              "max": "{{H}}",
+              "minClosed": true,
+              "maxClosed": true
+            }
+          },
+          "graph": {
+            "xMin": -1,
+            "xMax": 18,
+            "yMin": -40,
+            "yMax": 680,
+            "xAxisLabel": "Time reading",
+            "xAxisUnit": "hours",
+            "yAxisLabel": "Pages left",
+            "yAxisUnit": "pages",
+            "accessibleDescription": "A line segment that falls from left to right. It starts at a closed dot on the vertical axis and ends at a closed dot on the horizontal axis. The horizontal axis is time reading in hours, and the vertical axis is pages left."
+          },
+          "correctDomain": "0 <= x <= {{H}}",
+          "correctRange": "0 <= y <= {{N}}",
+          "notation": "inequality",
+          "hints": [
+            "The domain is the x-values the graph covers: the hours from the start to the end of the segment.",
+            "The range is the y-values the graph covers: from the lowest point of the segment to the highest.",
+            "Both ends are closed dots, so both end values are included: use ≤. Write the smaller number on the left."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The range of this graph is the set of…",
+            "options": [
+              "pages left",
+              "hours of reading"
+            ],
+            "correct": "pages left"
+          },
+          "solutionReview": {
+            "headline": "Domain 0 ≤ x ≤ {{H}}; range 0 ≤ y ≤ {{N}}.",
+            "reasoning": [
+              "The segment starts at x = 0 and ends at x = {{H}}, and both dots are closed: 0 ≤ x ≤ {{H}}.",
+              "Its highest point is y = {{N}} (the whole book) and its lowest is y = 0 (finished): 0 ≤ y ≤ {{N}}."
+            ],
+            "answerSummary": "domain 0 ≤ x ≤ {{H}}; range 0 ≤ y ≤ {{N}}",
+            "commonError": "Writing the range as {{N}} ≤ y ≤ 0, in the order the graph is drawn. An inequality goes from the smaller number to the larger: 0 ≤ y ≤ {{N}}."
+          },
+          "generator": {
+            "parameters": {
+              "H": {
+                "type": "int",
+                "min": 8,
+                "max": 16,
+                "step": 2
+              },
+              "r": {
+                "type": "int",
+                "min": 10,
+                "max": 40,
+                "step": 5
+              }
+            },
+            "derived": {
+              "N": "H*r",
+              "m": "-r"
+            },
+            "constraints": [
+              "H*r <= 640"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q15",
+          "taskType": "application",
+          "standard": "A.2C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "A company rents scooters for a flat fee plus a charge for each mile. The total cost is a linear function of the miles driven. A {{d1}}-mile trip costs ${{c1}}, and a {{d2}}-mile trip costs ${{c2}}. Which equation gives the total cost, y, in dollars, of a trip of x miles?",
+          "responses": [
+            {
+              "id": "cost",
+              "label": "Equation for the total cost",
+              "answer": "y = {{r}}x + {{f}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            }
+          ],
+          "hints": [
+            "The two trips are two points: (miles, cost). Use them to find the slope, the cost for each mile.",
+            "Slope = change in cost ÷ change in miles. It can be a decimal.",
+            "Put the slope and one trip into y = mx + b to find b, the flat fee."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. In this situation, the slope is the…",
+            "options": [
+              "cost for each mile",
+              "flat fee"
+            ],
+            "correct": "cost for each mile"
+          },
+          "solutionReview": {
+            "headline": "y = {{r}}x + {{f}}",
+            "reasoning": [
+              "The points are ({{d1}}, {{c1}}) and ({{d2}}, {{c2}}).",
+              "Slope: ({{c2}} − {{c1}}) ÷ ({{d2}} − {{d1}}) = {{dc}} ÷ {{dd}} = {{r}} dollars per mile.",
+              "Use ({{d1}}, {{c1}}): {{c1}} = {{r}}({{d1}}) + b = {{rd1}} + b, so b = {{f}}.",
+              "y = {{r}}x + {{f}}: a ${{f}} fee plus ${{r}} for each mile."
+            ],
+            "answerSummary": "y = {{r}}x + {{f}}",
+            "commonError": "Dividing the cost of one trip by its miles, {{c1}} ÷ {{d1}}. That mixes in the flat fee; the rate comes from the change between the two trips."
+          },
+          "generator": {
+            "parameters": {
+              "r": {
+                "type": "choice",
+                "values": [
+                  0.25,
+                  0.5,
+                  0.75,
+                  1.25,
+                  1.5
+                ]
+              },
+              "f": {
+                "type": "int",
+                "min": 10,
+                "max": 40,
+                "step": 5
+              },
+              "d1": {
+                "type": "int",
+                "min": 12,
+                "max": 40,
+                "step": 4
+              },
+              "d2": {
+                "type": "int",
+                "min": 80,
+                "max": 160,
+                "step": 20
+              }
+            },
+            "derived": {
+              "c1": "r*d1 + f",
+              "c2": "r*d2 + f",
+              "dc": "r*(d2 - d1)",
+              "dd": "d2 - d1",
+              "rd1": "r*d1"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q16",
+          "standard": "A.2I",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2I",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.2C",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "readGraph",
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "The graph shows two lines. Line 1 rises from left to right, and Line 2 falls from left to right. What system of equations do the two lines represent? Write each equation in the form y = mx + b.",
+          "graph": {
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -10,
+            "yMax": 10,
+            "functions": [
+              {
+                "type": "line",
+                "m": "{{m1}}",
+                "b": "{{b1}}",
+                "label": "Line 1"
+              },
+              {
+                "type": "line",
+                "m": "{{m2}}",
+                "b": "{{b2}}",
+                "label": "Line 2"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "line1",
+              "label": "Line 1 (rises)",
+              "answer": "y = {{m1|coef}}x {{b1|signed}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            },
+            {
+              "id": "line2",
+              "label": "Line 2 (falls)",
+              "answer": "y = {{m2|coef}}x {{b2|signed}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            }
+          ],
+          "hints": [
+            "Work on one line at a time. Its y-intercept is where it crosses the y-axis.",
+            "From the y-intercept, move right 1 grid unit and count how far up or down you go to get back to the line. That is the slope.",
+            "A line that falls from left to right has a negative slope. Write each line as y = mx + b."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. A line that falls from left to right has a slope that is…",
+            "options": [
+              "negative",
+              "positive"
+            ],
+            "correct": "negative"
+          },
+          "solutionReview": {
+            "headline": "y = {{m1|coef}}x {{b1|signed}} and y = {{m2|coef}}x {{b2|signed}}",
+            "reasoning": [
+              "Line 1 crosses the y-axis at (0, {{b1}}). From there, 1 unit right and {{m1}} up reaches (1, {{p1}}), so its slope is {{m1}}.",
+              "Line 1 is y = {{m1|coef}}x {{b1|signed}}.",
+              "Line 2 crosses the y-axis at (0, {{b2}}). From there, 1 unit right and {{am2}} down reaches (1, {{p2}}), so its slope is {{m2}}.",
+              "Line 2 is y = {{m2|coef}}x {{b2|signed}}. Together they make the system."
+            ],
+            "answerSummary": "y = {{m1|coef}}x {{b1|signed}}; y = {{m2|coef}}x {{b2|signed}}",
+            "commonError": "Giving the falling line a positive slope. When a line goes down as you move right, its slope is negative."
+          },
+          "generator": {
+            "parameters": {
+              "m1": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "b1": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              },
+              "m2": {
+                "type": "int",
+                "min": -3,
+                "max": -1
+              },
+              "b2": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              }
+            },
+            "derived": {
+              "p1": "m1 + b1",
+              "p2": "m2 + b2",
+              "am2": "-m2"
+            },
+            "constraints": [
+              "b1 != b2"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q17",
+          "taskType": "application",
+          "standard": "A.2I",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2I",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "Student tickets to the school play cost ${{s}} each, and adult tickets cost ${{a}} each. The play sold {{n}} tickets in all, for a total of ${{t}}. Let x be the number of student tickets and y be the number of adult tickets. What system of equations can be used to find how many of each kind were sold?",
+          "responses": [
+            {
+              "id": "count",
+              "label": "Equation for the number of tickets",
+              "answer": "x + y = {{n}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            },
+            {
+              "id": "money",
+              "label": "Equation for the money collected",
+              "answer": "{{s}}x + {{a}}y = {{t}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            }
+          ],
+          "hints": [
+            "One equation counts tickets. The other counts dollars.",
+            "Tickets: the student tickets plus the adult tickets make all {{n}} tickets.",
+            "Dollars: each student ticket brings in ${{s}} and each adult ticket brings in ${{a}}. Multiply each price by its number of tickets."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The money from x student tickets at ${{s}} each is…",
+            "options": [
+              "{{s}}x dollars",
+              "x + {{s}} dollars"
+            ],
+            "correct": "{{s}}x dollars"
+          },
+          "solutionReview": {
+            "headline": "x + y = {{n}} and {{s}}x + {{a}}y = {{t}}",
+            "reasoning": [
+              "Count the tickets: x student tickets and y adult tickets make {{n}} tickets, so x + y = {{n}}.",
+              "Count the dollars: x tickets at ${{s}} bring in {{s}}x, and y tickets at ${{a}} bring in {{a}}y. Together that is ${{t}}, so {{s}}x + {{a}}y = {{t}}.",
+              "The system is x + y = {{n}} and {{s}}x + {{a}}y = {{t}}. (Its solution is x = {{x}} and y = {{y}}.)"
+            ],
+            "answerSummary": "x + y = {{n}}; {{s}}x + {{a}}y = {{t}}",
+            "commonError": "Writing x + y = {{t}}. The total number of tickets is {{n}}; ${{t}} is money, so it belongs in the price equation."
+          },
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              },
+              "g": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "x": {
+                "type": "int",
+                "min": 40,
+                "max": 120,
+                "step": 5
+              },
+              "y": {
+                "type": "int",
+                "min": 20,
+                "max": 90,
+                "step": 5
+              }
+            },
+            "derived": {
+              "a": "s + g",
+              "n": "x + y",
+              "t": "s*x + (s + g)*y"
+            },
+            "constraints": [
+              "x != y"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q18",
+          "standard": "A.3C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "questionWeight": 1,
+          "prompt": "What are the x-intercept and the y-intercept of the line {{A}}x {{B|signed}}y = {{C}}? Write each one as an ordered pair.",
+          "responses": [
+            {
+              "id": "xIntercept",
+              "label": "x-intercept (x, y)",
+              "answer": "({{xi}}, 0)",
+              "inputProfile": "orderedPair",
+              "answerFormat": "orderedPair"
+            },
+            {
+              "id": "yIntercept",
+              "label": "y-intercept (x, y)",
+              "answer": "(0, {{yi}})",
+              "inputProfile": "orderedPair",
+              "answerFormat": "orderedPair"
+            }
+          ],
+          "hints": [
+            "On the x-axis, y is 0. Put 0 in for y and solve for x.",
+            "On the y-axis, x is 0. Put 0 in for x and solve for y.",
+            "Write each intercept as a point: the x-intercept is (x, 0) and the y-intercept is (0, y)."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. To find the x-intercept, replace…",
+            "options": [
+              "y with 0",
+              "x with 0"
+            ],
+            "correct": "y with 0"
+          },
+          "solutionReview": {
+            "headline": "x-intercept ({{xi}}, 0); y-intercept (0, {{yi}}).",
+            "reasoning": [
+              "x-intercept: let y = 0. Then {{A}}x = {{C}}, so x = {{C}} ÷ {{A}} = {{xi}}. The point is ({{xi}}, 0).",
+              "y-intercept: let x = 0. Then {{B}}y = {{C}}, so y = {{C}} ÷ {{B|paren}} = {{yi}}. The point is (0, {{yi}}).",
+              "The zero of the function is {{xi}}, the x-value where the graph crosses the x-axis."
+            ],
+            "answerSummary": "({{xi}}, 0) and (0, {{yi}})",
+            "commonError": "Dividing by the wrong coefficient. For the x-intercept y is 0, so divide {{C}} by the number in front of x, {{A}}."
+          },
+          "generator": {
+            "parameters": {
+              "xi": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              "yi": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  -1,
+                  0,
+                  1
+                ]
+              }
+            },
+            "derived": {
+              "A": "abs(yi)",
+              "B": "xi*sign(yi)",
+              "C": "abs(yi)*xi"
+            },
+            "constraints": [
+              "gcd(abs(xi), abs(yi)) == 1",
+              "abs(xi) != abs(yi)"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q19",
+          "taskType": "application",
+          "standard": "A.3C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.2A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "A pool is being drained at a steady rate. The function y = −{{r}}x + {{w}} gives the number of gallons of water left in the pool, y, after x minutes. Complete each sentence to say what the intercepts mean.",
+          "responses": [
+            {
+              "id": "start",
+              "label": "The y-intercept means the pool starts with ___ gallons.",
+              "answer": "{{w}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "empty",
+              "label": "The x-intercept means the pool is empty after ___ minutes.",
+              "answer": "{{e}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "The y-intercept is the value of y when x = 0: the water in the pool before any time has passed.",
+            "The x-intercept is the value of x when y = 0: the time when no water is left.",
+            "Set y = 0 in the equation and solve for x."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The pool is empty when…",
+            "options": [
+              "y = 0",
+              "x = 0"
+            ],
+            "correct": "y = 0"
+          },
+          "solutionReview": {
+            "headline": "The pool starts with {{w}} gallons and is empty after {{e}} minutes.",
+            "reasoning": [
+              "y-intercept: when x = 0, y = −{{r}}(0) + {{w}} = {{w}}. Before any draining, the pool holds {{w}} gallons.",
+              "x-intercept: when y = 0, 0 = −{{r}}x + {{w}}, so {{r}}x = {{w}} and x = {{e}}.",
+              "After {{e}} minutes there is no water left: the pool is empty."
+            ],
+            "answerSummary": "{{w}} gallons; {{e}} minutes",
+            "commonError": "Giving the rate, {{r}} gallons a minute, as the starting amount. The starting amount is the constant term, {{w}}."
+          },
+          "generator": {
+            "parameters": {
+              "r": {
+                "type": "int",
+                "min": 15,
+                "max": 60,
+                "step": 5
+              },
+              "e": {
+                "type": "int",
+                "min": 20,
+                "max": 90,
+                "step": 5
+              }
+            },
+            "derived": {
+              "w": "r*e"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q20",
+          "standard": "A.5A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "What value of x makes the equation ({{p}}/{{q}})x + {{r}} = {{s}} − x true? Write it as a fraction in simplest form.",
+          "responses": [
+            {
+              "id": "x",
+              "label": "x =",
+              "answer": "{{xn}}/{{xd}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Get the x-terms on one side: add x to both sides.",
+            "To clear the fraction, multiply every term on both sides by {{q}}.",
+            "Then get the numbers on the other side and divide. Write the answer as a fraction in simplest form."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Multiplying ({{p}}/{{q}})x by {{q}} gives…",
+            "options": [
+              "{{p|coef}}x",
+              "{{pq}}x"
+            ],
+            "correct": "{{p|coef}}x"
+          },
+          "solutionReview": {
+            "headline": "x = {{xn}}/{{xd}}",
+            "reasoning": [
+              "Multiply every term by {{q}}: {{p|coef}}x + {{qr}} = {{qs}} − {{q}}x.",
+              "Add {{q}}x to both sides: {{pq}}x + {{qr}} = {{qs}}.",
+              "Subtract {{qr}} from both sides: {{pq}}x = {{num}}.",
+              "Divide both sides by {{pq}}: x = {{num}}/{{pq}}. In simplest form, x = {{xn}}/{{xd}}."
+            ],
+            "answerSummary": "x = {{xn}}/{{xd}}",
+            "commonError": "Multiplying only the fraction term by {{q}}. Every term on both sides must be multiplied, or the equation changes."
+          },
+          "generator": {
+            "parameters": {
+              "p": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "r": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              }
+            },
+            "derived": {
+              "s": "r + d",
+              "pq": "p + q",
+              "qr": "q*r",
+              "qs": "q*(r + d)",
+              "num": "q*d",
+              "xn": "q*d/gcd(q*d, p + q)",
+              "xd": "(p + q)/gcd(q*d, p + q)"
+            },
+            "constraints": [
+              "p < q",
+              "gcd(p, q) == 1",
+              "(p + q)/gcd(q*d, p + q) != 1"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q21",
+          "standard": "A.5A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "Kai solved the equation {{a}}(x − {{d}}) = {{c}}x + {{e}}. The table shows Kai’s work. Kai made one mistake, so Kai’s answer is wrong. Find the mistake. What is the correct solution?",
+          "table": {
+            "columns": [
+              {
+                "key": "step",
+                "label": "Step"
+              },
+              {
+                "key": "work",
+                "label": "Kai’s work"
+              }
+            ],
+            "rows": [
+              {
+                "step": "1",
+                "work": "{{a}}x − {{d}} = {{c}}x + {{e}}"
+              },
+              {
+                "step": "2",
+                "work": "{{g|coef}}x − {{d}} = {{e}}"
+              },
+              {
+                "step": "3",
+                "work": "{{g|coef}}x = {{ed}}"
+              },
+              {
+                "step": "4",
+                "work": "x = {{xk}}"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "x",
+              "label": "The correct solution: x =",
+              "answer": "{{x}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Check each step against the one before it. Start with Step 1: is {{a}}(x − {{d}}) really {{a}}x − {{d}}?",
+            "The number outside the parentheses multiplies both terms inside, so {{a}}(x − {{d}}) = {{a}}x − {{ad}}.",
+            "Solve again from the corrected Step 1: get the x-terms on one side and the numbers on the other."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. {{a}}(x − {{d}}) is equal to…",
+            "options": [
+              "{{a}}x − {{ad}}",
+              "{{a}}x − {{d}}"
+            ],
+            "correct": "{{a}}x − {{ad}}"
+          },
+          "solutionReview": {
+            "headline": "The mistake is in Step 1. The correct solution is x = {{x}}.",
+            "reasoning": [
+              "Step 1 is wrong: {{a}}(x − {{d}}) = {{a}}x − {{ad}}, not {{a}}x − {{d}}.",
+              "Correct Step 1: {{a}}x − {{ad}} = {{c}}x + {{e}}.",
+              "Subtract {{c}}x from both sides: {{g|coef}}x − {{ad}} = {{e}}. Add {{ad}} to both sides: {{g|coef}}x = {{ead}}.",
+              "x = {{x}}. Check: {{a}}({{x}} − {{d}}) = {{chk}} and {{c}}({{x}}) + {{e}} = {{chk}}."
+            ],
+            "answerSummary": "x = {{x}}",
+            "commonError": "Giving Kai’s answer, {{xk}}, or fixing a later step. The first wrong step is Step 1, and every step after it carries that mistake."
+          },
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 4,
+                "max": 7
+              },
+              "g": {
+                "type": "int",
+                "min": 2,
+                "max": 3
+              },
+              "d": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "e": {
+                "type": "int",
+                "min": 1,
+                "max": 12
+              }
+            },
+            "derived": {
+              "c": "a - g",
+              "ad": "a*d",
+              "ed": "e + d",
+              "ead": "e + a*d",
+              "x": "(e + a*d)/g",
+              "xk": "(e + d)/g",
+              "chk": "a*((e + a*d)/g - d)"
+            },
+            "constraints": [
+              "(e + a*d) % g == 0",
+              "(e + d) % g == 0",
+              "a - g >= 2"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q22",
+          "standard": "A.5C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "questionWeight": 1,
+          "prompt": "Solve the system of equations {{a}}x + {{b}}y = {{r1}} and {{c}}x − {{b}}y = {{r2}}. Write the solution as an ordered pair (x, y).",
+          "responses": [
+            {
+              "id": "solution",
+              "label": "Solution (x, y)",
+              "answer": "({{x}}, {{y}})",
+              "inputProfile": "orderedPair",
+              "answerFormat": "orderedPair"
+            }
+          ],
+          "hints": [
+            "The y-terms are +{{b}}y and −{{b}}y. Adding the two equations makes them cancel.",
+            "Add the equations: ({{a}} + {{c}})x = {{r1}} + {{r2|paren}}. Solve for x.",
+            "Put your x-value into either equation and solve for y. Write the answer as (x, y)."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Adding {{b}}y and −{{b}}y gives…",
+            "options": [
+              "0",
+              "{{b2}}y"
+            ],
+            "correct": "0"
+          },
+          "solutionReview": {
+            "headline": "({{x}}, {{y}})",
+            "reasoning": [
+              "Add the two equations. The y-terms cancel: {{ac}}x = {{rs}}.",
+              "Divide by {{ac}}: x = {{x}}.",
+              "Put x = {{x}} into the first equation: {{a}}({{x}}) + {{b}}y = {{r1}}, so {{b}}y = {{by}} and y = {{y}}.",
+              "Check in the second equation: {{c}}({{x}}) − {{b}}({{y}}) = {{r2}}. The solution is ({{x}}, {{y}})."
+            ],
+            "answerSummary": "({{x}}, {{y}})",
+            "commonError": "Subtracting the equations instead of adding them. Subtracting doubles the y-terms ({{b2}}y) instead of cancelling them."
+          },
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "c": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "x": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              },
+              "y": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              }
+            },
+            "derived": {
+              "r1": "a*x + b*y",
+              "r2": "c*x - b*y",
+              "ac": "a + c",
+              "rs": "(a + c)*x",
+              "by": "b*y",
+              "b2": "2*b"
+            },
+            "constraints": [
+              "x != y",
+              "a != c",
+              "a*x + b*y != 0",
+              "c*x - b*y != 0"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q23",
+          "standard": "A.5C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "The solution of the system kx + {{b}}y = {{r1}} and {{c}}x − y = {{r2}} is ({{x}}, {{y}}). What is the value of k?",
+          "responses": [
+            {
+              "id": "k",
+              "label": "k =",
+              "answer": "{{k}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "The solution is a point on both lines, so x = {{x}} and y = {{y}} make both equations true.",
+            "Put x = {{x}} and y = {{y}} into the equation that has k.",
+            "Simplify, then solve that equation for k. Check the point in the other equation too."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Putting the solution into kx + {{b}}y = {{r1}} gives…",
+            "options": [
+              "k({{x}}) + {{b}}({{y}}) = {{r1}}",
+              "k({{y}}) + {{b}}({{x}}) = {{r1}}"
+            ],
+            "correct": "k({{x}}) + {{b}}({{y}}) = {{r1}}"
+          },
+          "solutionReview": {
+            "headline": "k = {{k}}",
+            "reasoning": [
+              "Check the point in the second equation: {{c}}({{x}}) − ({{y}}) = {{r2}}. It is on that line.",
+              "Put x = {{x}} and y = {{y}} into the first equation: k({{x}}) + {{b}}({{y}}) = {{r1}}.",
+              "Simplify: {{x}}k + {{by}} = {{r1}}, so {{x}}k = {{kx}}.",
+              "Divide by {{x}}: k = {{k}}."
+            ],
+            "answerSummary": "k = {{k}}",
+            "commonError": "Putting the coordinates in the wrong places. In ({{x}}, {{y}}), x = {{x}} goes with k and y = {{y}} goes with {{b}}."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": -6,
+                "max": 7,
+                "exclude": [
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              "b": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "x": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "y": {
+                "type": "int",
+                "min": -5,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              }
+            },
+            "derived": {
+              "r1": "k*x + b*y",
+              "r2": "c*x - y",
+              "by": "b*y",
+              "kx": "k*x"
+            },
+            "constraints": [
+              "x != y",
+              "x != abs(y)",
+              "k != b",
+              "k + b*c != 0"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q24",
+          "standard": "A.3A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "questionWeight": 1,
+          "prompt": "The table shows some points on a line. What is the slope of the line? Write it as a fraction in simplest form.",
+          "table": {
+            "columns": [
+              {
+                "key": "x",
+                "label": "x"
+              },
+              {
+                "key": "y",
+                "label": "y"
+              }
+            ],
+            "rows": [
+              {
+                "x": "{{x1}}",
+                "y": "{{y1}}"
+              },
+              {
+                "x": "{{x2}}",
+                "y": "{{y2}}"
+              },
+              {
+                "x": "{{x3}}",
+                "y": "{{y3}}"
+              },
+              {
+                "x": "{{x4}}",
+                "y": "{{y4}}"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "slope",
+              "label": "Slope",
+              "answer": "{{sp}}/{{q}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Slope is the change in y divided by the change in x. Use any two rows.",
+            "Here x goes up by {{q}} from one row to the next. Find how much y changes over the same rows.",
+            "Put the change in y on top and the change in x on the bottom. Keep the sign."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Slope is…",
+            "options": [
+              "change in y ÷ change in x",
+              "change in x ÷ change in y"
+            ],
+            "correct": "change in y ÷ change in x"
+          },
+          "solutionReview": {
+            "headline": "The slope is {{sp}}/{{q}}.",
+            "reasoning": [
+              "From the first row to the second, x changes by {{x2}} − {{x1|paren}} = {{q}}.",
+              "Over the same rows, y changes by {{y2}} − {{y1|paren}} = {{sp}}.",
+              "Slope = {{sp}} ÷ {{q}} = {{sp}}/{{q}}. The other rows give the same rate."
+            ],
+            "answerSummary": "slope {{sp}}/{{q}}",
+            "commonError": "Dividing the change in x by the change in y, which gives {{q}}/{{sp}}. The change in y goes on top."
+          },
+          "generator": {
+            "parameters": {
+              "p": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              },
+              "s": {
+                "type": "choice",
+                "values": [
+                  -1,
+                  1
+                ]
+              },
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "x1": {
+                "type": "int",
+                "min": -6,
+                "max": -1
+              },
+              "y1": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              }
+            },
+            "derived": {
+              "sp": "s*p",
+              "x2": "x1 + q",
+              "x3": "x1 + 2*q",
+              "x4": "x1 + 3*q",
+              "y2": "y1 + s*p",
+              "y3": "y1 + 2*s*p",
+              "y4": "y1 + 3*s*p"
+            },
+            "constraints": [
+              "gcd(p, q) == 1",
+              "p != q"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q25",
+          "standard": "A.3F",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3F",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "graphSystem"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Graph the system of equations y = {{m|coef}}x {{b1|signed}} and {{A}}x + {{k}}y = {{C}}. Then tell how many solutions the system has. If it has exactly one, give it.",
+          "system": {
+            "m1": "{{m}}",
+            "b1": "{{b1}}",
+            "m2": "{{m}}",
+            "b2": "{{b2}}"
+          },
+          "graph": {
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -10,
+            "yMax": 10
+          },
+          "interaction": "construct",
+          "equationLabels": [
+            "y = {{m|coef}}x {{b1|signed}}",
+            "{{A}}x + {{k}}y = {{C}}"
+          ],
+          "hints": [
+            "Solve the second equation for y, so both are in the form y = mx + b. Then graph each line.",
+            "Compare the two slopes and the two y-intercepts.",
+            "A solution is a point on both lines. Do these lines ever share a point?"
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Two lines with the same slope and different y-intercepts are…",
+            "options": [
+              "parallel",
+              "the same line"
+            ],
+            "correct": "parallel"
+          },
+          "solutionReview": {
+            "headline": "No solution: the lines are parallel.",
+            "reasoning": [
+              "Solve {{A}}x + {{k}}y = {{C}} for y: {{k}}y = {{mA}}x {{C|signed}}, then divide every term by {{k}}: y = {{m|coef}}x {{b2|signed}}.",
+              "Graph y = {{m|coef}}x {{b1|signed}} through (0, {{b1}}) and y = {{m|coef}}x {{b2|signed}} through (0, {{b2}}).",
+              "Both lines have slope {{m}}, but their y-intercepts are different ({{b1}} and {{b2}}), so they are parallel.",
+              "Parallel lines never cross, so the system has no solution."
+            ],
+            "answerSummary": "no solution",
+            "commonError": "Reading {{A}} as the slope of the second line. Solve for y first: its slope is {{m}}, the same as the first line’s."
+          },
+          "generator": {
+            "parameters": {
+              "m": {
+                "type": "int",
+                "min": -3,
+                "max": 3,
+                "exclude": [
+                  0
+                ]
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 3
+              },
+              "b1": {
+                "type": "int",
+                "min": -6,
+                "max": 6
+              },
+              "b2": {
+                "type": "int",
+                "min": -6,
+                "max": 6
+              }
+            },
+            "derived": {
+              "A": "-m*k",
+              "C": "b2*k",
+              "mA": "m*k"
+            },
+            "constraints": [
+              "b1 != b2"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-review-q26",
+          "taskType": "application",
+          "standard": "A.3G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3G",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "readGraph",
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "Maria and Jordan are each saving money. The graph shows the total amount each one has saved, y dollars, after x weeks. Maria starts with more money, and Jordan saves more each week. Use the graph: for what numbers of weeks, x, has Jordan saved more money than Maria? Write an inequality.",
+          "graph": {
+            "xMin": 0,
+            "xMax": 12,
+            "yMin": 0,
+            "yMax": 160,
+            "xStep": 1,
+            "yStep": 10,
+            "xAxisLabel": "Time",
+            "xAxisUnit": "weeks",
+            "yAxisLabel": "Amount saved",
+            "yAxisUnit": "dollars",
+            "functions": [
+              {
+                "type": "line",
+                "m": "{{rm}}",
+                "b": "{{sm}}",
+                "label": "Maria"
+              },
+              {
+                "type": "line",
+                "m": "{{rj}}",
+                "b": "{{sj}}",
+                "label": "Jordan"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "weeks",
+              "label": "Jordan has saved more when…",
+              "answer": "x > {{h}}",
+              "inputProfile": "inequality"
+            }
+          ],
+          "hints": [
+            "The two lines cross where Maria and Jordan have saved the same amount. Read the number of weeks there.",
+            "Before the crossing, Maria’s line is higher. After it, Jordan’s line is higher.",
+            "At the crossing they have the same amount, so that week is not included: use > or <, not ≥ or ≤."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Jordan has saved more than Maria where Jordan’s line is…",
+            "options": [
+              "above Maria’s line",
+              "below Maria’s line"
+            ],
+            "correct": "above Maria’s line"
+          },
+          "solutionReview": {
+            "headline": "x > {{h}}: after {{h}} weeks, Jordan has saved more.",
+            "reasoning": [
+              "The lines cross at ({{h}}, {{y0}}): after {{h}} weeks, both have saved ${{y0}}.",
+              "Before week {{h}}, Maria’s line is above Jordan’s. After week {{h}}, Jordan’s line is above Maria’s, because Jordan saves more each week.",
+              "At exactly {{h}} weeks they are equal, so Jordan has saved more only when x > {{h}}.",
+              "Check with the equations: at x = {{h1}}, Maria has {{rm}}({{h1}}) + {{sm}} = {{ym}} and Jordan has {{rj}}({{h1}}) + {{sj}} = {{yj}}."
+            ],
+            "answerSummary": "x > {{h}}",
+            "commonError": "Writing x < {{h}}. Before the crossing Maria is ahead; Jordan’s faster saving puts Jordan ahead only after the lines cross."
+          },
+          "generator": {
+            "parameters": {
+              "rm": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              },
+              "gap": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5
+                ]
+              },
+              "sj": {
+                "type": "int",
+                "min": 0,
+                "max": 20,
+                "step": 5
+              },
+              "h": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              }
+            },
+            "derived": {
+              "rj": "rm + gap",
+              "sm": "sj + gap*h",
+              "y0": "(rm + gap)*h + sj",
+              "h1": "h + 1",
+              "ym": "rm*(h + 1) + sj + gap*h",
+              "yj": "(rm + gap)*(h + 1) + sj"
+            },
+            "constraints": [
+              "(rm + gap)*(h + 2) + sj <= 150",
+              "sj + gap*h <= 60"
             ]
           },
           "questionFamily": {

@@ -10,27 +10,33 @@
  * fails if a committed file is not exactly what this writes.
  *
  * The spec is docs/plans/2026-12-04-staar-mode-and-dol5-review.md (PR #704),
- * sections 1, 2, 5 and 6 (run A). The review follows the district DOL #5
- * blueprint, 13 questions:
+ * sections 1, 2, 5 and 6 (run A), expanded on the owner's direction of
+ * 2026-12-04: twice as many questions as the DOL ("over prepared, not
+ * under"), and each TEKS approached differently, not just with other numbers.
+ * The district DOL #5 blueprint has 13 questions:
  *
  *   A.2A 1  A.2C 1  A.2I 2  A.3C 2  A.5A 2  A.5C 2  A.3A 1  A.3F 1  A.3G 1
  *
- * Eleven of them mirror one of the 13 items of the 2026 STAAR Algebra I
- * released test on these TEKS: the same skill, representation and difficulty,
- * with new numbers and new situations, and no STAAR wording. A.3F and A.3G
- * are not on that form, so those two are written from the TEKS. There is no
- * multiple choice: every STAAR multiple-choice item becomes a typed answer,
- * and the graphing item stays a graph.
+ * The regular review is that blueprint twice, 26 questions: questions 1–13
+ * follow it once, and questions 14–26 follow it again from new angles. Every
+ * question on a TEKS comes at it from a different angle than the others on
+ * that TEKS (DOL5_ANGLES, the owner's list, and QUESTION_ANGLE below).
+ *
+ * Questions mirror the 13 items of the 2026 STAAR Algebra I released test on
+ * these TEKS (RELEASED_ITEM): the same skill, representation and difficulty,
+ * with new numbers and new situations, and no STAAR wording. The rest are
+ * written from the TEKS and the angle list. There is no multiple choice:
+ * every answer is typed or built on a graph.
  *
  * Every question is an assignment-local Question Family (`generator`), so
  * each student gets their own numbers. Each generator's constraints keep the
- * answer clean (whole numbers, or a fraction where STAAR's is one) and the
- * graph readable (points on grid lines, the crossing inside the window).
+ * answer clean (whole numbers, or a fraction where the angle calls for one)
+ * and the graph readable (points on grid lines, the crossing inside the
+ * window).
  *
- * The Honors file is the same 13 questions, except that question 10 asks for
- * the whole solution (x and y) in the systems workspace, then three Honors
- * questions that mirror the other released items on the same TEKS (#44, #40)
- * and add the no-solution case of A.3F.
+ * The Honors file is the same 26 places, except three harder versions of the
+ * same angle (8, 10, 22), then seven Honors questions on the harder angles
+ * (27–33). Five of its questions are audited SAT items (HONORS_CCMR_DOCUMENTS).
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -672,7 +678,7 @@ const q12 = {
   questionFamily: family,
 };
 
-// 13 · A.3G · from the TEKS: estimate a real-world solution from a graph.
+// 13 · A.3G · angle 1 · from the TEKS: estimate where two pricing plans cost the same.
 const q13 = {
   questionId: 'dol5-review-q13',
   taskType: 'application',
@@ -682,39 +688,39 @@ const q13 = {
   dok: 2,
   difficultyBand: 3,
   questionWeight: 1,
-  prompt: 'Maria and Jordan are each saving money. The graph shows the total amount each one has saved, y dollars, after x weeks. Maria starts with more money, and Jordan saves more each week. Use the graph to estimate the solution of the system: when have they saved the same amount, and about how much is it?',
+  prompt: 'A recreation center rents lockers on two plans. Plan A has a higher sign-up fee and a lower monthly charge. Plan B has a lower sign-up fee and a higher monthly charge. The graph shows the total cost of each plan, y dollars, after x months. Use the graph to estimate the solution of the system: after about how many months do the two plans cost the same, and about how much is that cost?',
   graph: {
     xMin: 0, xMax: 12, yMin: 0, yMax: 160, xStep: 1, yStep: 10,
-    xAxisLabel: 'Time', xAxisUnit: 'weeks', yAxisLabel: 'Amount saved', yAxisUnit: 'dollars',
+    xAxisLabel: 'Time', xAxisUnit: 'months', yAxisLabel: 'Total cost', yAxisUnit: 'dollars',
     functions: [
-      { type: 'line', m: '{{rm}}', b: '{{sm}}', label: 'Maria' },
-      { type: 'line', m: '{{rj}}', b: '{{sj}}', label: 'Jordan' },
+      { type: 'line', m: '{{rm}}', b: '{{sm}}', label: 'Plan A' },
+      { type: 'line', m: '{{rj}}', b: '{{sj}}', label: 'Plan B' },
     ],
   },
   responses: [
-    { id: 'weeks', label: 'About how many weeks (x)?', answer: '{{xs}}', inputProfile: 'number', numericTolerance: 0.5 },
+    { id: 'months', label: 'About how many months (x)?', answer: '{{xs}}', inputProfile: 'number', numericTolerance: 0.5 },
     { id: 'dollars', label: 'About how many dollars (y)?', answer: '{{ys}}', inputProfile: 'number', numericTolerance: 5 },
   ],
   hints: [
-    'Each line shows one person’s savings. The solution of the system is where the two lines cross.',
-    'From the crossing point, follow straight down to the x-axis to read the weeks.',
+    'Each line shows the total cost of one plan. The solution of the system is where the two lines cross.',
+    'From the crossing point, follow straight down to the x-axis to read the months.',
     'From the crossing point, follow straight across to the y-axis to read the dollars. An estimate close to the crossing is fine.',
   ],
   scaffold: {
-    prompt: 'Let’s back up. Maria and Jordan have saved the same amount where the two lines…',
+    prompt: 'Let’s back up. The two plans cost the same where the two lines…',
     options: ['cross', 'start'],
     correct: 'cross',
   },
   solutionReview: {
-    headline: 'They have about ${{ys}} each after about {{xs}} weeks.',
+    headline: 'Both plans cost about ${{ys}} after about {{xs}} months.',
     reasoning: [
-      'Maria’s line starts at ${{sm}} and rises ${{rm}} each week: y = {{rm}}x + {{sm}}. Jordan’s starts at ${{sj}} and rises ${{rj}} each week: y = {{rj}}x + {{sj}}.',
+      'Plan A’s line starts at ${{sm}} and rises ${{rm}} each month: y = {{rm}}x + {{sm}}. Plan B’s starts at ${{sj}} and rises ${{rj}} each month: y = {{rj}}x + {{sj}}.',
       'The lines cross at about ({{xs}}, {{ys}}).',
       'Check with the equations: {{rm}}({{xs}}) + {{sm}} = {{ys}} and {{rj}}({{xs}}) + {{sj}} = {{ys}}.',
-      'After about {{xs}} weeks they have both saved about ${{ys}}. An answer within half a week and $5 of this is a good estimate.',
+      'After about {{xs}} months both plans cost about ${{ys}}. An answer within half a month and $5 of this is a good estimate.',
     ],
     answerSummary: 'about ({{xs}}, {{ys}})',
-    commonError: 'Reading where a line crosses the y-axis. That is a starting amount, not the solution; the solution is where the two lines cross each other.',
+    commonError: 'Reading where a line crosses the y-axis. That is a sign-up fee, not the solution; the solution is where the two lines cross each other.',
   },
   generator: {
     parameters: {
@@ -767,9 +773,9 @@ const q10Honors = {
   questionFamily: family,
 };
 
-// Honors 14 · A.2A · mirrors released item 44 (a graph of a real situation; range and domain).
-const h14 = {
-  questionId: 'dol5-honors-q14',
+// 14 · A.2A · angle 2 · mirrors released item 44 (a graph of a real situation; range and domain).
+const q14 = {
+  questionId: 'dol5-review-q14',
   standard: 'A.2A',
   alignments: teks('A.2A'),
   studentActions: ['readGraph', 'analyzeDomain', 'analyzeRange'],
@@ -816,9 +822,9 @@ const h14 = {
   questionFamily: family,
 };
 
-// Honors 15 · A.2C · mirrors released item 40 (two trips and their costs; a decimal rate).
-const h15 = {
-  questionId: 'dol5-honors-q15',
+// 15 · A.2C · angle 2 · mirrors released item 40 (two trips and their costs; a decimal rate).
+const q15 = {
+  questionId: 'dol5-review-q15',
   taskType: 'application',
   standard: 'A.2C',
   alignments: teks('A.2C', 'A.3A'),
@@ -863,9 +869,9 @@ const h15 = {
   questionFamily: family,
 };
 
-// Honors 16 · A.3F · from the TEKS: a system whose graph shows no solution, one line in standard form.
-const h16 = {
-  questionId: 'dol5-honors-q16',
+// 25 · A.3F · angle 2 · from the TEKS: a system whose graph shows no solution, one line in standard form.
+const q25 = {
+  questionId: 'dol5-review-q25',
   standard: 'A.3F',
   alignments: teks('A.3F', 'A.3A'),
   studentActions: ['graphSystem'],
@@ -911,20 +917,740 @@ const h16 = {
   questionFamily: family,
 };
 
+/* ------------------------------------------- the second pass: new angles */
+
+// 16 · A.2I · angle 3 · a system from a graph of two lines.
+const q16 = {
+  questionId: 'dol5-review-q16',
+  standard: 'A.2I',
+  alignments: teks('A.2I', 'A.2C'),
+  studentActions: ['readGraph', 'multipleResponses'],
+  dok: 2,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'The graph shows two lines. Line 1 rises from left to right, and Line 2 falls from left to right. What system of equations do the two lines represent? Write each equation in the form y = mx + b.',
+  graph: {
+    xMin: -10, xMax: 10, yMin: -10, yMax: 10,
+    functions: [
+      { type: 'line', m: '{{m1}}', b: '{{b1}}', label: 'Line 1' },
+      { type: 'line', m: '{{m2}}', b: '{{b2}}', label: 'Line 2' },
+    ],
+  },
+  responses: [
+    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+  ],
+  hints: [
+    'Work on one line at a time. Its y-intercept is where it crosses the y-axis.',
+    'From the y-intercept, move right 1 grid unit and count how far up or down you go to get back to the line. That is the slope.',
+    'A line that falls from left to right has a negative slope. Write each line as y = mx + b.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. A line that falls from left to right has a slope that is…',
+    options: ['negative', 'positive'],
+    correct: 'negative',
+  },
+  solutionReview: {
+    headline: 'y = {{m1|coef}}x {{b1|signed}} and y = {{m2|coef}}x {{b2|signed}}',
+    reasoning: [
+      'Line 1 crosses the y-axis at (0, {{b1}}). From there, 1 unit right and {{m1}} up reaches (1, {{p1}}), so its slope is {{m1}}.',
+      'Line 1 is y = {{m1|coef}}x {{b1|signed}}.',
+      'Line 2 crosses the y-axis at (0, {{b2}}). From there, 1 unit right and {{am2}} down reaches (1, {{p2}}), so its slope is {{m2}}.',
+      'Line 2 is y = {{m2|coef}}x {{b2|signed}}. Together they make the system.',
+    ],
+    answerSummary: 'y = {{m1|coef}}x {{b1|signed}}; y = {{m2|coef}}x {{b2|signed}}',
+    commonError: 'Giving the falling line a positive slope. When a line goes down as you move right, its slope is negative.',
+  },
+  generator: {
+    parameters: {
+      m1: { type: 'int', min: 1, max: 3 },
+      b1: { type: 'int', min: -6, max: 6, exclude: [0] },
+      m2: { type: 'int', min: -3, max: -1 },
+      b2: { type: 'int', min: -6, max: 6, exclude: [0] },
+    },
+    derived: { p1: 'm1 + b1', p2: 'm2 + b2', am2: '-m2' },
+    constraints: ['b1 != b2'],
+  },
+  questionFamily: family,
+};
+
+// 17 · A.2I · angle 4 · a system from words: a total count and a total value.
+const q17 = {
+  questionId: 'dol5-review-q17',
+  taskType: 'application',
+  standard: 'A.2I',
+  alignments: teks('A.2I'),
+  studentActions: ['multipleResponses'],
+  dok: 2,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'Student tickets to the school play cost ${{s}} each, and adult tickets cost ${{a}} each. The play sold {{n}} tickets in all, for a total of ${{t}}. Let x be the number of student tickets and y be the number of adult tickets. What system of equations can be used to find how many of each kind were sold?',
+  responses: [
+    { id: 'count', label: 'Equation for the number of tickets', answer: 'x + y = {{n}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'money', label: 'Equation for the money collected', answer: '{{s}}x + {{a}}y = {{t}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+  ],
+  hints: [
+    'One equation counts tickets. The other counts dollars.',
+    'Tickets: the student tickets plus the adult tickets make all {{n}} tickets.',
+    'Dollars: each student ticket brings in ${{s}} and each adult ticket brings in ${{a}}. Multiply each price by its number of tickets.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. The money from x student tickets at ${{s}} each is…',
+    options: ['{{s}}x dollars', 'x + {{s}} dollars'],
+    correct: '{{s}}x dollars',
+  },
+  solutionReview: {
+    headline: 'x + y = {{n}} and {{s}}x + {{a}}y = {{t}}',
+    reasoning: [
+      'Count the tickets: x student tickets and y adult tickets make {{n}} tickets, so x + y = {{n}}.',
+      'Count the dollars: x tickets at ${{s}} bring in {{s}}x, and y tickets at ${{a}} bring in {{a}}y. Together that is ${{t}}, so {{s}}x + {{a}}y = {{t}}.',
+      'The system is x + y = {{n}} and {{s}}x + {{a}}y = {{t}}. (Its solution is x = {{x}} and y = {{y}}.)',
+    ],
+    answerSummary: 'x + y = {{n}}; {{s}}x + {{a}}y = {{t}}',
+    commonError: 'Writing x + y = {{t}}. The total number of tickets is {{n}}; ${{t}} is money, so it belongs in the price equation.',
+  },
+  generator: {
+    parameters: {
+      s: { type: 'int', min: 3, max: 6 },
+      g: { type: 'int', min: 2, max: 5 },
+      x: { type: 'int', min: 40, max: 120, step: 5 },
+      y: { type: 'int', min: 20, max: 90, step: 5 },
+    },
+    derived: { a: 's + g', n: 'x + y', t: 's*x + (s + g)*y' },
+    constraints: ['x != y'],
+  },
+  questionFamily: family,
+};
+
+// 18 · A.3C · angle 3 · the intercepts (the zero) of a line in standard form.
+const q18 = {
+  questionId: 'dol5-review-q18',
+  standard: 'A.3C',
+  alignments: teks('A.3C'),
+  studentActions: ['multipleResponses'],
+  dok: 2,
+  difficultyBand: 2,
+  questionWeight: 1,
+  prompt: 'What are the x-intercept and the y-intercept of the line {{A}}x {{B|signed}}y = {{C}}? Write each one as an ordered pair.',
+  responses: [
+    { id: 'xIntercept', label: 'x-intercept (x, y)', answer: '({{xi}}, 0)', inputProfile: 'orderedPair', answerFormat: 'orderedPair' },
+    { id: 'yIntercept', label: 'y-intercept (x, y)', answer: '(0, {{yi}})', inputProfile: 'orderedPair', answerFormat: 'orderedPair' },
+  ],
+  hints: [
+    'On the x-axis, y is 0. Put 0 in for y and solve for x.',
+    'On the y-axis, x is 0. Put 0 in for x and solve for y.',
+    'Write each intercept as a point: the x-intercept is (x, 0) and the y-intercept is (0, y).',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. To find the x-intercept, replace…',
+    options: ['y with 0', 'x with 0'],
+    correct: 'y with 0',
+  },
+  solutionReview: {
+    headline: 'x-intercept ({{xi}}, 0); y-intercept (0, {{yi}}).',
+    reasoning: [
+      'x-intercept: let y = 0. Then {{A}}x = {{C}}, so x = {{C}} ÷ {{A}} = {{xi}}. The point is ({{xi}}, 0).',
+      'y-intercept: let x = 0. Then {{B}}y = {{C}}, so y = {{C}} ÷ {{B|paren}} = {{yi}}. The point is (0, {{yi}}).',
+      'The zero of the function is {{xi}}, the x-value where the graph crosses the x-axis.',
+    ],
+    answerSummary: '({{xi}}, 0) and (0, {{yi}})',
+    commonError: 'Dividing by the wrong coefficient. For the x-intercept y is 0, so divide {{C}} by the number in front of x, {{A}}.',
+  },
+  generator: {
+    parameters: {
+      xi: { type: 'int', min: -6, max: 6, exclude: [-1, 0, 1] },
+      yi: { type: 'int', min: -6, max: 6, exclude: [-1, 0, 1] },
+    },
+    // Ax + By = C through (xi, 0) and (0, yi), with A > 0 and no common factor.
+    derived: { A: 'abs(yi)', B: 'xi*sign(yi)', C: 'abs(yi)*xi' },
+    constraints: ['gcd(abs(xi), abs(yi)) == 1', 'abs(xi) != abs(yi)'],
+  },
+  questionFamily: family,
+};
+
+// 19 · A.3C · angle 4 · what the intercepts mean in a real situation.
+const q19 = {
+  questionId: 'dol5-review-q19',
+  taskType: 'application',
+  standard: 'A.3C',
+  alignments: teks('A.3C', 'A.2A'),
+  studentActions: ['multipleResponses'],
+  dok: 2,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'A pool is being drained at a steady rate. The function y = −{{r}}x + {{w}} gives the number of gallons of water left in the pool, y, after x minutes. Complete each sentence to say what the intercepts mean.',
+  responses: [
+    { id: 'start', label: 'The y-intercept means the pool starts with ___ gallons.', answer: '{{w}}', inputProfile: 'number' },
+    { id: 'empty', label: 'The x-intercept means the pool is empty after ___ minutes.', answer: '{{e}}', inputProfile: 'number' },
+  ],
+  hints: [
+    'The y-intercept is the value of y when x = 0: the water in the pool before any time has passed.',
+    'The x-intercept is the value of x when y = 0: the time when no water is left.',
+    'Set y = 0 in the equation and solve for x.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. The pool is empty when…',
+    options: ['y = 0', 'x = 0'],
+    correct: 'y = 0',
+  },
+  solutionReview: {
+    headline: 'The pool starts with {{w}} gallons and is empty after {{e}} minutes.',
+    reasoning: [
+      'y-intercept: when x = 0, y = −{{r}}(0) + {{w}} = {{w}}. Before any draining, the pool holds {{w}} gallons.',
+      'x-intercept: when y = 0, 0 = −{{r}}x + {{w}}, so {{r}}x = {{w}} and x = {{e}}.',
+      'After {{e}} minutes there is no water left: the pool is empty.',
+    ],
+    answerSummary: '{{w}} gallons; {{e}} minutes',
+    commonError: 'Giving the rate, {{r}} gallons a minute, as the starting amount. The starting amount is the constant term, {{w}}.',
+  },
+  generator: {
+    parameters: {
+      r: { type: 'int', min: 15, max: 60, step: 5 },
+      e: { type: 'int', min: 20, max: 90, step: 5 },
+    },
+    derived: { w: 'r*e' },
+  },
+  questionFamily: family,
+};
+
+// 20 · A.5A · angle 3 · fraction coefficients, variables on both sides; a fraction answer.
+const q20 = {
+  questionId: 'dol5-review-q20',
+  standard: 'A.5A',
+  alignments: teks('A.5A'),
+  studentActions: ['multipleResponses'],
+  dok: 2,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'What value of x makes the equation ({{p}}/{{q}})x + {{r}} = {{s}} − x true? Write it as a fraction in simplest form.',
+  responses: [
+    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
+  ],
+  hints: [
+    'Get the x-terms on one side: add x to both sides.',
+    'To clear the fraction, multiply every term on both sides by {{q}}.',
+    'Then get the numbers on the other side and divide. Write the answer as a fraction in simplest form.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. Multiplying ({{p}}/{{q}})x by {{q}} gives…',
+    options: ['{{p|coef}}x', '{{pq}}x'],
+    correct: '{{p|coef}}x',
+  },
+  solutionReview: {
+    headline: 'x = {{xn}}/{{xd}}',
+    reasoning: [
+      'Multiply every term by {{q}}: {{p|coef}}x + {{qr}} = {{qs}} − {{q}}x.',
+      'Add {{q}}x to both sides: {{pq}}x + {{qr}} = {{qs}}.',
+      'Subtract {{qr}} from both sides: {{pq}}x = {{num}}.',
+      'Divide both sides by {{pq}}: x = {{num}}/{{pq}}. In simplest form, x = {{xn}}/{{xd}}.',
+    ],
+    answerSummary: 'x = {{xn}}/{{xd}}',
+    commonError: 'Multiplying only the fraction term by {{q}}. Every term on both sides must be multiplied, or the equation changes.',
+  },
+  generator: {
+    parameters: {
+      p: { type: 'int', min: 1, max: 4 },
+      q: { type: 'int', min: 2, max: 5 },
+      r: { type: 'int', min: 1, max: 9 },
+      d: { type: 'int', min: 1, max: 9 },
+    },
+    derived: {
+      s: 'r + d', pq: 'p + q', qr: 'q*r', qs: 'q*(r + d)', num: 'q*d',
+      xn: 'q*d/gcd(q*d, p + q)', xd: '(p + q)/gcd(q*d, p + q)',
+    },
+    constraints: ['p < q', 'gcd(p, q) == 1', '(p + q)/gcd(q*d, p + q) != 1'],
+  },
+  questionFamily: family,
+};
+
+// 21 · A.5A · angle 4 · find the error in a worked solution, then solve it correctly.
+const q21 = {
+  questionId: 'dol5-review-q21',
+  standard: 'A.5A',
+  alignments: teks('A.5A'),
+  studentActions: ['multipleResponses'],
+  dok: 3,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'Kai solved the equation {{a}}(x − {{d}}) = {{c}}x + {{e}}. The table shows Kai’s work. Kai made one mistake, so Kai’s answer is wrong. Find the mistake. What is the correct solution?',
+  table: {
+    columns: [{ key: 'step', label: 'Step' }, { key: 'work', label: 'Kai’s work' }],
+    rows: [
+      { step: '1', work: '{{a}}x − {{d}} = {{c}}x + {{e}}' },
+      { step: '2', work: '{{g|coef}}x − {{d}} = {{e}}' },
+      { step: '3', work: '{{g|coef}}x = {{ed}}' },
+      { step: '4', work: 'x = {{xk}}' },
+    ],
+  },
+  responses: [
+    { id: 'x', label: 'The correct solution: x =', answer: '{{x}}', inputProfile: 'number' },
+  ],
+  hints: [
+    'Check each step against the one before it. Start with Step 1: is {{a}}(x − {{d}}) really {{a}}x − {{d}}?',
+    'The number outside the parentheses multiplies both terms inside, so {{a}}(x − {{d}}) = {{a}}x − {{ad}}.',
+    'Solve again from the corrected Step 1: get the x-terms on one side and the numbers on the other.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. {{a}}(x − {{d}}) is equal to…',
+    options: ['{{a}}x − {{ad}}', '{{a}}x − {{d}}'],
+    correct: '{{a}}x − {{ad}}',
+  },
+  solutionReview: {
+    headline: 'The mistake is in Step 1. The correct solution is x = {{x}}.',
+    reasoning: [
+      'Step 1 is wrong: {{a}}(x − {{d}}) = {{a}}x − {{ad}}, not {{a}}x − {{d}}.',
+      'Correct Step 1: {{a}}x − {{ad}} = {{c}}x + {{e}}.',
+      'Subtract {{c}}x from both sides: {{g|coef}}x − {{ad}} = {{e}}. Add {{ad}} to both sides: {{g|coef}}x = {{ead}}.',
+      'x = {{x}}. Check: {{a}}({{x}} − {{d}}) = {{chk}} and {{c}}({{x}}) + {{e}} = {{chk}}.',
+    ],
+    answerSummary: 'x = {{x}}',
+    commonError: 'Giving Kai’s answer, {{xk}}, or fixing a later step. The first wrong step is Step 1, and every step after it carries that mistake.',
+  },
+  generator: {
+    parameters: {
+      a: { type: 'int', min: 4, max: 7 },
+      // The x-coefficient after Step 2 is 2 or 3, so every step changes the line.
+      g: { type: 'int', min: 2, max: 3 },
+      d: { type: 'int', min: 2, max: 6 },
+      e: { type: 'int', min: 1, max: 12 },
+    },
+    derived: {
+      c: 'a - g', ad: 'a*d', ed: 'e + d', ead: 'e + a*d', x: '(e + a*d)/g', xk: '(e + d)/g', chk: 'a*((e + a*d)/g - d)',
+    },
+    constraints: ['(e + a*d) % g == 0', '(e + d) % g == 0', 'a - g >= 2'],
+  },
+  questionFamily: family,
+};
+
+// 22 · A.5C · angle 3 · elimination from standard form; the solution as an ordered pair.
+const q22 = {
+  questionId: 'dol5-review-q22',
+  standard: 'A.5C',
+  alignments: teks('A.5C'),
+  studentActions: ['multipleResponses'],
+  dok: 2,
+  difficultyBand: 2,
+  questionWeight: 1,
+  prompt: 'Solve the system of equations {{a}}x + {{b}}y = {{r1}} and {{c}}x − {{b}}y = {{r2}}. Write the solution as an ordered pair (x, y).',
+  responses: [
+    { id: 'solution', label: 'Solution (x, y)', answer: '({{x}}, {{y}})', inputProfile: 'orderedPair', answerFormat: 'orderedPair' },
+  ],
+  hints: [
+    'The y-terms are +{{b}}y and −{{b}}y. Adding the two equations makes them cancel.',
+    'Add the equations: ({{a}} + {{c}})x = {{r1}} + {{r2|paren}}. Solve for x.',
+    'Put your x-value into either equation and solve for y. Write the answer as (x, y).',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. Adding {{b}}y and −{{b}}y gives…',
+    options: ['0', '{{b2}}y'],
+    correct: '0',
+  },
+  solutionReview: {
+    headline: '({{x}}, {{y}})',
+    reasoning: [
+      'Add the two equations. The y-terms cancel: {{ac}}x = {{rs}}.',
+      'Divide by {{ac}}: x = {{x}}.',
+      'Put x = {{x}} into the first equation: {{a}}({{x}}) + {{b}}y = {{r1}}, so {{b}}y = {{by}} and y = {{y}}.',
+      'Check in the second equation: {{c}}({{x}}) − {{b}}({{y}}) = {{r2}}. The solution is ({{x}}, {{y}}).',
+    ],
+    answerSummary: '({{x}}, {{y}})',
+    commonError: 'Subtracting the equations instead of adding them. Subtracting doubles the y-terms ({{b2}}y) instead of cancelling them.',
+  },
+  generator: {
+    parameters: {
+      a: { type: 'int', min: 2, max: 5 },
+      c: { type: 'int', min: 1, max: 4 },
+      b: { type: 'int', min: 2, max: 5 },
+      x: { type: 'int', min: -6, max: 6, exclude: [0] },
+      y: { type: 'int', min: -6, max: 6, exclude: [0] },
+    },
+    derived: { r1: 'a*x + b*y', r2: 'c*x - b*y', ac: 'a + c', rs: '(a + c)*x', by: 'b*y', b2: '2*b' },
+    constraints: ['x != y', 'a != c', 'a*x + b*y != 0', 'c*x - b*y != 0'],
+  },
+  questionFamily: family,
+};
+
+// 23 · A.5C · angle 4 · the missing coefficient that gives the system a known solution.
+const q23 = {
+  questionId: 'dol5-review-q23',
+  standard: 'A.5C',
+  alignments: teks('A.5C'),
+  studentActions: ['multipleResponses'],
+  dok: 3,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'The solution of the system kx + {{b}}y = {{r1}} and {{c}}x − y = {{r2}} is ({{x}}, {{y}}). What is the value of k?',
+  responses: [
+    { id: 'k', label: 'k =', answer: '{{k}}', inputProfile: 'number' },
+  ],
+  hints: [
+    'The solution is a point on both lines, so x = {{x}} and y = {{y}} make both equations true.',
+    'Put x = {{x}} and y = {{y}} into the equation that has k.',
+    'Simplify, then solve that equation for k. Check the point in the other equation too.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. Putting the solution into kx + {{b}}y = {{r1}} gives…',
+    options: ['k({{x}}) + {{b}}({{y}}) = {{r1}}', 'k({{y}}) + {{b}}({{x}}) = {{r1}}'],
+    correct: 'k({{x}}) + {{b}}({{y}}) = {{r1}}',
+  },
+  solutionReview: {
+    headline: 'k = {{k}}',
+    reasoning: [
+      'Check the point in the second equation: {{c}}({{x}}) − ({{y}}) = {{r2}}. It is on that line.',
+      'Put x = {{x}} and y = {{y}} into the first equation: k({{x}}) + {{b}}({{y}}) = {{r1}}.',
+      'Simplify: {{x}}k + {{by}} = {{r1}}, so {{x}}k = {{kx}}.',
+      'Divide by {{x}}: k = {{k}}.',
+    ],
+    answerSummary: 'k = {{k}}',
+    commonError: 'Putting the coordinates in the wrong places. In ({{x}}, {{y}}), x = {{x}} goes with k and y = {{y}} goes with {{b}}.',
+  },
+  generator: {
+    parameters: {
+      k: { type: 'int', min: -6, max: 7, exclude: [-1, 0, 1] },
+      b: { type: 'int', min: 2, max: 5 },
+      c: { type: 'int', min: 2, max: 4 },
+      x: { type: 'int', min: 2, max: 6 },
+      y: { type: 'int', min: -5, max: 6, exclude: [0] },
+    },
+    derived: { r1: 'k*x + b*y', r2: 'c*x - y', by: 'b*y', kx: 'k*x' },
+    // k + b·c = 0 would make the two lines parallel: no solution at all.
+    constraints: ['x != y', 'x != abs(y)', 'k != b', 'k + b*c != 0'],
+  },
+  questionFamily: family,
+};
+
+// 24 · A.3A · angle 2 · the slope from a table; a fraction.
+const q24 = {
+  questionId: 'dol5-review-q24',
+  standard: 'A.3A',
+  alignments: teks('A.3A'),
+  studentActions: ['multipleResponses'],
+  dok: 2,
+  difficultyBand: 2,
+  questionWeight: 1,
+  prompt: 'The table shows some points on a line. What is the slope of the line? Write it as a fraction in simplest form.',
+  table: {
+    columns: [{ key: 'x', label: 'x' }, { key: 'y', label: 'y' }],
+    rows: [
+      { x: '{{x1}}', y: '{{y1}}' },
+      { x: '{{x2}}', y: '{{y2}}' },
+      { x: '{{x3}}', y: '{{y3}}' },
+      { x: '{{x4}}', y: '{{y4}}' },
+    ],
+  },
+  responses: [
+    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number' },
+  ],
+  hints: [
+    'Slope is the change in y divided by the change in x. Use any two rows.',
+    'Here x goes up by {{q}} from one row to the next. Find how much y changes over the same rows.',
+    'Put the change in y on top and the change in x on the bottom. Keep the sign.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. Slope is…',
+    options: ['change in y ÷ change in x', 'change in x ÷ change in y'],
+    correct: 'change in y ÷ change in x',
+  },
+  solutionReview: {
+    headline: 'The slope is {{sp}}/{{q}}.',
+    reasoning: [
+      'From the first row to the second, x changes by {{x2}} − {{x1|paren}} = {{q}}.',
+      'Over the same rows, y changes by {{y2}} − {{y1|paren}} = {{sp}}.',
+      'Slope = {{sp}} ÷ {{q}} = {{sp}}/{{q}}. The other rows give the same rate.',
+    ],
+    answerSummary: 'slope {{sp}}/{{q}}',
+    commonError: 'Dividing the change in x by the change in y, which gives {{q}}/{{sp}}. The change in y goes on top.',
+  },
+  generator: {
+    parameters: {
+      p: { type: 'int', min: 1, max: 5 },
+      s: { type: 'choice', values: [-1, 1] },
+      q: { type: 'int', min: 2, max: 4 },
+      x1: { type: 'int', min: -6, max: -1 },
+      y1: { type: 'int', min: -8, max: 8 },
+    },
+    derived: {
+      sp: 's*p', x2: 'x1 + q', x3: 'x1 + 2*q', x4: 'x1 + 3*q',
+      y2: 'y1 + s*p', y3: 'y1 + 2*s*p', y4: 'y1 + 3*s*p',
+    },
+    constraints: ['gcd(p, q) == 1', 'p != q'],
+  },
+  questionFamily: family,
+};
+
+// 26 · A.3G · angle 2 · interpret the crossing of two savings lines: when one is ahead.
+const q26 = {
+  questionId: 'dol5-review-q26',
+  taskType: 'application',
+  standard: 'A.3G',
+  alignments: teks('A.3G', 'A.3F'),
+  studentActions: ['readGraph', 'multipleResponses'],
+  dok: 3,
+  difficultyBand: 3,
+  questionWeight: 1,
+  prompt: 'Maria and Jordan are each saving money. The graph shows the total amount each one has saved, y dollars, after x weeks. Maria starts with more money, and Jordan saves more each week. Use the graph: for what numbers of weeks, x, has Jordan saved more money than Maria? Write an inequality.',
+  graph: {
+    xMin: 0, xMax: 12, yMin: 0, yMax: 160, xStep: 1, yStep: 10,
+    xAxisLabel: 'Time', xAxisUnit: 'weeks', yAxisLabel: 'Amount saved', yAxisUnit: 'dollars',
+    functions: [
+      { type: 'line', m: '{{rm}}', b: '{{sm}}', label: 'Maria' },
+      { type: 'line', m: '{{rj}}', b: '{{sj}}', label: 'Jordan' },
+    ],
+  },
+  responses: [
+    { id: 'weeks', label: 'Jordan has saved more when…', answer: 'x > {{h}}', inputProfile: 'inequality' },
+  ],
+  hints: [
+    'The two lines cross where Maria and Jordan have saved the same amount. Read the number of weeks there.',
+    'Before the crossing, Maria’s line is higher. After it, Jordan’s line is higher.',
+    'At the crossing they have the same amount, so that week is not included: use > or <, not ≥ or ≤.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. Jordan has saved more than Maria where Jordan’s line is…',
+    options: ['above Maria’s line', 'below Maria’s line'],
+    correct: 'above Maria’s line',
+  },
+  solutionReview: {
+    headline: 'x > {{h}}: after {{h}} weeks, Jordan has saved more.',
+    reasoning: [
+      'The lines cross at ({{h}}, {{y0}}): after {{h}} weeks, both have saved ${{y0}}.',
+      'Before week {{h}}, Maria’s line is above Jordan’s. After week {{h}}, Jordan’s line is above Maria’s, because Jordan saves more each week.',
+      'At exactly {{h}} weeks they are equal, so Jordan has saved more only when x > {{h}}.',
+      'Check with the equations: at x = {{h1}}, Maria has {{rm}}({{h1}}) + {{sm}} = {{ym}} and Jordan has {{rj}}({{h1}}) + {{sj}} = {{yj}}.',
+    ],
+    answerSummary: 'x > {{h}}',
+    commonError: 'Writing x < {{h}}. Before the crossing Maria is ahead; Jordan’s faster saving puts Jordan ahead only after the lines cross.',
+  },
+  generator: {
+    parameters: {
+      rm: { type: 'int', min: 3, max: 6 },
+      gap: { type: 'choice', values: [2, 3, 5] },
+      sj: { type: 'int', min: 0, max: 20, step: 5 },
+      h: { type: 'int', min: 3, max: 9 },
+    },
+    derived: {
+      rj: 'rm + gap', sm: 'sj + gap*h', y0: '(rm + gap)*h + sj', h1: 'h + 1', ym: 'rm*(h + 1) + sj + gap*h', yj: '(rm + gap)*(h + 1) + sj',
+    },
+    constraints: ['(rm + gap)*(h + 2) + sj <= 150', 'sj + gap*h <= 60'],
+  },
+  questionFamily: family,
+};
+
+/* ------------------------------------------- the Honors-only new angles */
+
+// Honors 27 · A.2A · angle 3 · a graphed segment with one open and one closed end.
+const h27 = {
+  questionId: 'dol5-honors-q27',
+  standard: 'A.2A',
+  alignments: teks('A.2A'),
+  studentActions: ['readGraph', 'analyzeDomain', 'analyzeRange'],
+  dok: 2,
+  difficultyBand: 4,
+  questionWeight: 1,
+  prompt: 'The graph shows a linear function. Its left end is an open circle and its right end is a closed dot. What are the domain and the range of the function? Write each one as an inequality.',
+  function: { family: 'linear', m: '{{m}}', b: '{{b}}', domain: { min: '{{x1}}', max: '{{x2}}', minClosed: false, maxClosed: true } },
+  graph: {
+    xMin: -10, xMax: 10, yMin: -10, yMax: 10,
+    accessibleDescription: 'A line segment on a coordinate grid that falls from left to right. Its left end is an open circle and its right end is a closed dot.',
+  },
+  correctDomain: '{{x1}} < x <= {{x2}}',
+  correctRange: '{{yc}} <= y < {{yo}}',
+  notation: 'inequality',
+  hints: [
+    'The domain is the x-values the segment covers, from its left end to its right end.',
+    'An open circle means that end is not included (use <). A closed dot means it is included (use ≤).',
+    'For the range, find the lowest and highest y-values. The line falls, so the highest y-value is at the left end: the open one.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. An open circle at an end of the graph means that point is…',
+    options: ['not included', 'included'],
+    correct: 'not included',
+  },
+  solutionReview: {
+    headline: 'Domain {{x1}} < x ≤ {{x2}}; range {{yc}} ≤ y < {{yo}}.',
+    reasoning: [
+      'The segment runs from x = {{x1}} (open circle) to x = {{x2}} (closed dot): {{x1}} < x ≤ {{x2}}.',
+      'The line falls. Its highest point is the open circle at y = {{yo}}, which is not included. Its lowest point is the closed dot at y = {{yc}}, which is included.',
+      'Write the range from the smaller value to the larger: {{yc}} ≤ y < {{yo}}.',
+    ],
+    answerSummary: 'domain {{x1}} < x ≤ {{x2}}; range {{yc}} ≤ y < {{yo}}',
+    commonError: 'Copying the domain’s symbols into the range, {{yc}} < y ≤ {{yo}}. The line falls, so the open circle gives the larger y-value: the < goes on the right.',
+  },
+  generator: {
+    parameters: {
+      m: { type: 'int', min: -3, max: -1 },
+      b: { type: 'int', min: -3, max: 3 },
+      x1: { type: 'int', min: -5, max: -1 },
+      x2: { type: 'int', min: 1, max: 5 },
+    },
+    derived: { yo: 'm*x1 + b', yc: 'm*x2 + b' },
+    constraints: ['m*x1 + b <= 9', 'm*x2 + b >= -9'],
+  },
+  questionFamily: family,
+};
+
+// Honors 28 · A.2A · angle 4 · from words: decide discrete or continuous, and write the reasonable domain.
+const h28 = {
+  questionId: 'dol5-honors-q28',
+  taskType: 'application',
+  standard: 'A.2A',
+  alignments: teks('A.2A'),
+  studentActions: ['multipleResponses'],
+  dok: 3,
+  difficultyBand: 4,
+  questionWeight: 1,
+  prompt: 'Situation A: Kim buys muffins in boxes. She will buy at least {{lo}} boxes and at most {{hi}} boxes. The function gives her total cost for x boxes. Situation B: a car’s gas tank holds {{g}} gallons. The function gives how far the car can drive on x gallons of gas in the tank. Decide whether each domain is discrete or continuous. Then write each reasonable domain: a set for a discrete domain, an inequality for a continuous one.',
+  responses: [
+    { id: 'boxes', label: 'Situation A: reasonable domain', answer: '{ {{lo}}, {{l1}}, {{l2}}, {{hi}} }', type: 'set', toolProfile: 'set' },
+    { id: 'gallons', label: 'Situation B: reasonable domain', answer: '0 <= x <= {{g}}', inputProfile: 'inequality' },
+  ],
+  hints: [
+    'Ask: can x be a part, such as 2.5? Kim cannot buy half a box, but a tank can hold 2.5 gallons.',
+    'A discrete domain is a list of separate values: write it as a set in braces. A continuous domain includes every number between its ends: write it as an inequality.',
+    'Use the limits in the words: Kim buys from {{lo}} to {{hi}} boxes; the tank holds from 0 to {{g}} gallons.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. The number of boxes Kim buys is…',
+    options: ['discrete: only whole numbers', 'continuous: any number in between'],
+    correct: 'discrete: only whole numbers',
+  },
+  solutionReview: {
+    headline: 'A is discrete: { {{lo}}, {{l1}}, {{l2}}, {{hi}} }. B is continuous: 0 ≤ x ≤ {{g}}.',
+    reasoning: [
+      'Situation A: Kim buys whole boxes, from {{lo}} to {{hi}}. Only those whole numbers make sense, so the domain is discrete.',
+      'Write it as a set, listing every whole number from {{lo}} to {{hi}}: { {{lo}}, {{l1}}, {{l2}}, {{hi}} }.',
+      'Situation B: the tank can hold any amount from empty, 0 gallons, to full, {{g}} gallons, including parts of a gallon. The domain is continuous.',
+      'Write it as an inequality: 0 ≤ x ≤ {{g}}.',
+    ],
+    answerSummary: 'A: { {{lo}}, {{l1}}, {{l2}}, {{hi}} }; B: 0 ≤ x ≤ {{g}}',
+    commonError: 'Writing {{lo}} ≤ x ≤ {{hi}} for the boxes. That includes {{lo}}.5 boxes; a count of boxes is discrete, so list the whole numbers as a set.',
+  },
+  generator: {
+    parameters: {
+      lo: { type: 'int', min: 2, max: 6 },
+      g: { type: 'int', min: 12, max: 20 },
+    },
+    derived: { l1: 'lo + 1', l2: 'lo + 2', hi: 'lo + 3' },
+  },
+  questionFamily: family,
+};
+
+// Honors 29 · A.2C · angle 3 · the equation of a graphed line with a fraction slope.
+const h29 = {
+  questionId: 'dol5-honors-q29',
+  standard: 'A.2C',
+  alignments: teks('A.2C', 'A.3A'),
+  studentActions: ['readGraph', 'multipleResponses'],
+  dok: 2,
+  difficultyBand: 4,
+  questionWeight: 1,
+  prompt: 'The graph of a linear function is shown. What is the equation of the line? Write it in the form y = mx + b.',
+  graph: {
+    xMin: -10, xMax: 10, yMin: -10, yMax: 10,
+    functions: [{ type: 'line', m: '{{m}}', b: '{{b}}' }],
+  },
+  responses: [
+    { id: 'line', label: 'Equation of the line', answer: 'y = {{sp}}/{{q}}x {{b|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+  ],
+  hints: [
+    'Read the y-intercept where the line crosses the y-axis. That is b.',
+    'Find a second point where the line crosses grid lines exactly. Count the rise and the run from the y-intercept to that point.',
+    'The slope is rise ÷ run. It is a fraction here; keep its sign.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. From (0, 1) to (3, 3), the rise and run give a slope of…',
+    options: ['2/3', '3/2'],
+    correct: '2/3',
+  },
+  solutionReview: {
+    headline: 'y = {{sp}}/{{q}}x {{b|signed}}',
+    reasoning: [
+      'The line crosses the y-axis at (0, {{b}}), so b = {{b}}.',
+      'It also passes through the grid point ({{q}}, {{y2}}). From (0, {{b}}) to ({{q}}, {{y2}}), the rise is {{sp}} and the run is {{q}}.',
+      'The slope is {{sp}}/{{q}}.',
+      'The equation is y = {{sp}}/{{q}}x {{b|signed}}.',
+    ],
+    answerSummary: 'y = {{sp}}/{{q}}x {{b|signed}}',
+    commonError: 'Writing the slope as run over rise, {{q}}/{{sp}}. The slope is the rise (up or down) over the run (across).',
+  },
+  generator: {
+    parameters: {
+      p: { type: 'int', min: 1, max: 4 },
+      q: { type: 'int', min: 2, max: 5 },
+      s: { type: 'choice', values: [-1, 1] },
+      b: { type: 'int', min: -4, max: 4, exclude: [0] },
+    },
+    derived: { sp: 's*p', m: 's*p/q', y2: 'b + s*p' },
+    constraints: ['gcd(p, q) == 1', 'p != q'],
+  },
+  questionFamily: family,
+};
+
+// Honors 30 · A.2C · angle 4 · from a slope and a point, in standard form.
+const h30 = {
+  questionId: 'dol5-honors-q30',
+  standard: 'A.2C',
+  alignments: teks('A.2C', 'A.3A'),
+  studentActions: ['multipleResponses'],
+  dok: 3,
+  difficultyBand: 4,
+  questionWeight: 1,
+  prompt: 'A line has a slope of −{{p}}/{{q}} and passes through the point ({{x1}}, {{y1}}). Write an equation of the line in standard form, Ax + By = C, where A, B and C are integers and A is positive.',
+  responses: [
+    { id: 'line', label: 'Equation in standard form', answer: '{{p}}x + {{q}}y = {{C}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+  ],
+  hints: [
+    'Start with point-slope form: y − y₁ = m(x − x₁), using the point and the slope.',
+    'Multiply both sides by {{q}} to clear the fraction.',
+    'Move the x-term to the left side and the numbers to the right side, so it looks like Ax + By = C with A positive.',
+  ],
+  scaffold: {
+    prompt: 'Let’s back up. Point-slope form for slope m through (x₁, y₁) is…',
+    options: ['y − y₁ = m(x − x₁)', 'y − x₁ = m(x − y₁)'],
+    correct: 'y − y₁ = m(x − x₁)',
+  },
+  solutionReview: {
+    headline: '{{p}}x + {{q}}y = {{C}}',
+    reasoning: [
+      'Point-slope form: y − {{y1|paren}} = −({{p}}/{{q}})(x − {{x1|paren}}).',
+      'Multiply both sides by {{q}}: {{q}}(y − {{y1|paren}}) = −{{p}}(x − {{x1|paren}}), so {{q}}y {{qy1|term}} = −{{p}}x {{px1|term}}.',
+      'Add {{p}}x to both sides and move the number: {{p}}x + {{q}}y = {{C}}.',
+      'Check the point: {{p}}({{x1}}) + {{q}}({{y1}}) = {{C}}.',
+    ],
+    answerSummary: '{{p}}x + {{q}}y = {{C}}',
+    commonError: 'Dropping the minus sign of the slope, which gives {{p}}x − {{q}}y. A negative slope in standard form has A and B with the same sign.',
+  },
+  generator: {
+    parameters: {
+      p: { type: 'int', min: 1, max: 4 },
+      q: { type: 'int', min: 2, max: 5 },
+      x1: { type: 'int', min: -5, max: 5, exclude: [0] },
+      y1: { type: 'int', min: -5, max: 5, exclude: [0] },
+    },
+    derived: { C: 'p*x1 + q*y1', qy1: '-q*y1', px1: 'p*x1' },
+    constraints: ['gcd(p, q) == 1', 'p != q', 'p*x1 + q*y1 != 0', 'x1 != y1'],
+  },
+  questionFamily: family,
+};
+
 /*
- * Honors 8 and 11 · two audited CCMR items from MathMaster's Digital SAT bank,
- * each a harder version of the regular question in the same place: variables
- * on both sides with a term outside the parentheses (item 36, A.5A), and the
- * unknown coefficient of a standard-form line with a given slope (item 24,
- * A.3A). Both are student-produced responses: no choices.
+ * Five audited CCMR items from MathMaster's Digital SAT bank. Each is a harder
+ * version of a regular question or a harder angle on the same TEKS, and each
+ * is a student-produced response: no choices.
+ *
+ *   Honors 8   A.5A  variables on both sides with a term outside the parentheses (item 36, harder)
+ *   Honors 22  A.5C  elimination when neither variable cancels yet (place 22, harder)
+ *   Honors 31  A.3A  the slope from two points, with negative coordinates (A.3A angle 3)
+ *   Honors 32  A.3A  the unknown coefficient of a standard-form line with a given slope (item 24, reversed)
+ *   Honors 33  A.5A  when two rental companies charge the same (an equation from words)
  *
  * Why they are written into the file: for an Honors class Pre-Flight makes
- * about 15% of Practice audited CCMR items, replacing questions from the end
- * when the file has too few. Without these two it replaced question 13 (A.3G)
- * and question 15 with two multiple-choice SAT items. With them, the target is
- * met and nothing is replaced. As in the DOL #3 Honors review
- * (build-algebra1-dol3-honors.mjs), the bank's prompt, answer, generator and
- * provenance are kept, and the supports every question here has are added.
+ * about 15% of Practice audited CCMR items (round(0.15 × 33) = 5), replacing
+ * questions from the end when the file has too few, and the replacements can
+ * be multiple-choice SAT items. With these five, the target is met and nothing
+ * is replaced. As in the DOL #3 Honors review (build-algebra1-dol3-honors.mjs),
+ * the bank's prompt, answer, generator and provenance are kept, and the
+ * supports every question here has are added.
  */
 export const HONORS_CCMR_DOCUMENTS = Object.freeze([
   {
@@ -943,14 +1669,49 @@ export const HONORS_CCMR_DOCUMENTS = Object.freeze([
   },
   {
     framework: 'digitalSAT',
+    documentId: 'mm_sat_A_5C_2_elimination_pair_v21',
+    questionId: 'dol5-honors-q22',
+    teks: 'A.5C',
+    scaffold: {
+      prompt: 'Let’s back up. To eliminate x from 2x + 3y = 12 and 5x + 4y = 23, multiply the first equation by 5 and the second by…',
+      options: ['2', '5'],
+      correct: '2',
+    },
+    commonError: 'Multiplying only one side of an equation, or only some of its terms. When you scale an equation to eliminate a variable, multiply every term on both sides.',
+  },
+  {
+    framework: 'digitalSAT',
+    documentId: 'mm_sat_A_3A_1_slope-two-points_v21',
+    questionId: 'dol5-honors-q31',
+    teks: 'A.3A',
+    scaffold: {
+      prompt: 'Let’s back up. From (−2, 5) to (1, −4), the change in y is…',
+      options: ['−9', '−1'],
+      correct: '−9',
+    },
+  },
+  {
+    framework: 'digitalSAT',
     documentId: 'mm_sat_A_3A_challenge_1_parameter-from-slope_v21',
-    questionId: 'dol5-honors-q11',
+    questionId: 'dol5-honors-q32',
     teks: 'A.3A',
     scaffold: {
       prompt: 'Let’s back up. Solved for y, the line 2x + 5y = 10 has slope…',
       options: ['−2/5', '2/5'],
       correct: '−2/5',
     },
+  },
+  {
+    framework: 'digitalSAT',
+    documentId: 'mm_sat_A_5A_challenge_2_equal_cost_v21',
+    questionId: 'dol5-honors-q33',
+    teks: 'A.5A',
+    scaffold: {
+      prompt: 'Let’s back up. A charge of $20 plus $7 per hour, for h hours, is…',
+      options: ['20 + 7h', '27h'],
+      correct: '20 + 7h',
+    },
+    commonError: 'Setting the hourly rates equal, or the fees equal. The companies charge the same when their whole totals, fee plus hourly charge, are equal.',
   },
 ]);
 const loadBankDocument = ({ framework, documentId }) => {
@@ -963,7 +1724,10 @@ const loadBankDocument = ({ framework, documentId }) => {
 // placeholders such as {{B}}), read as a/b, the way this review writes one.
 const PART = '((?:\\{\\{[A-Za-z0-9_|]+\\}\\}|[^{}])*)';
 const FRACTION = new RegExp(`\\\\frac\\{${PART}\\}\\{${PART}\\}`, 'g');
-const plainLine = (text) => plainSolutionText(String(text).replace(FRACTION, '$1/$2').replace(/-\s*(\w+)\/(\{\{\w+\}\})/g, '−$1/$2'));
+// A part that is itself a sum or difference, such as {{y2}}-{{y1}}, keeps its
+// parentheses: (44 − 8)/(9 − 3), not 44 − 8/9 − 3.
+const fractionPart = (part) => (/^-?[^+-]+$/.test(part.trim()) ? part : `(${part})`);
+const plainLine = (text) => plainSolutionText(String(text).replace(FRACTION, (_, top, bottom) => `${fractionPart(top)}/${fractionPart(bottom)}`).replace(/-\s*(\w+)\/(\{\{\w+\}\})/g, '−$1/$2'));
 
 /** The audited item as the bank converts it for a Practice place, with this review's supports (as DOL #3 does). */
 const honorsCcmrQuestion = (reference) => {
@@ -988,9 +1752,12 @@ const honorsCcmrQuestion = (reference) => {
     questionWeight: 1,
   };
 };
-const [h08, h11] = HONORS_CCMR_DOCUMENTS.map(honorsCcmrQuestion);
-// The bank's worked solution for the A.5A item is one line; the steps a student
-// takes are added after it, as support, in the bank's own letters.
+const [h08, h22, h31, h32, h33] = HONORS_CCMR_DOCUMENTS.map(honorsCcmrQuestion);
+// A.3A angle 3 is two points WITH negative coordinates: the bank's first point
+// can be anywhere from x = −6 to 3, so this review keeps it in quadrant III.
+h31.generator = { ...h31.generator, constraints: [...(h31.generator.constraints || []), 'x1 < 0', 'y1 < 0'] };
+// Where a bank's worked solution is one line, the steps a student takes are
+// added after it, as support, in the bank's own letters.
 h08.solutionReview.reasoning = [
   ...h08.solutionReview.reasoning,
   'Distribute {{a}} to both terms in the parentheses, then combine the constant terms on the left side.',
@@ -1002,24 +1769,182 @@ h08.hints = [
   'Combine the numbers on the left side. Then get the x-terms on one side of the equation.',
   'Get the numbers on the other side, and divide by the coefficient of x. Check your value.',
 ];
-h11.hints = [
+// The bank's note for this item is about how it was generated, not how to solve
+// it; the worked steps replace it.
+h22.solutionReview.headline = 'The solution is ({{x}}, {{y}}).';
+h22.solutionReview.reasoning = [
+  'Make the x-terms match: multiplying the first equation by {{c}} and the second by {{a}} gives both the same x-coefficient. (If they already match, go straight to the next step.)',
+  'Subtract one equation from the other. The x-terms cancel, leaving an equation in y alone. Solve it: y = {{y}}.',
+  'Put y = {{y}} into the first equation, {{a}}x + {{b}}y = {{r1}}, and solve for x: x = {{x}}.',
+  'Check ({{x}}, {{y}}) in the second equation: {{c}}({{x}}) + {{d}}({{y}}) = {{r2}}.',
+];
+h22.solutionReview.answerSummary = '({{x}}, {{y}})';
+h22.hints = [
+  'Look at the coefficients. If the x-terms do not match yet, multiply one or both equations by a number so they do.',
+  'Subtract the equations so the x-terms cancel. Solve the equation that is left for y.',
+  'Put y into one of the original equations to find x. Write the answer as (x, y).',
+];
+h31.hints = [
+  'Slope is the change in y divided by the change in x.',
+  'Subtract in the same order for both: second y minus first y, and second x minus first x.',
+  'Watch the negative signs: subtracting a negative number is adding.',
+];
+h32.hints = [
   'Solve kx + {{B}}y = {{C}} for y, keeping k as a letter.',
   'After you subtract kx and divide by {{B}}, the slope is the coefficient of x. Write it in terms of k.',
   'Set that slope equal to {{m}} and solve for k.',
 ];
+h33.solutionReview.reasoning = [
+  ...h33.solutionReview.reasoning,
+  'Company A’s total for h hours is {{baseA}} + {{rateA}}h. Company B’s total is {{baseB}} + {{rateB}}h.',
+  'Set them equal: {{baseA}} + {{rateA}}h = {{baseB}} + {{rateB}}h. Subtract {{rateB}}h and {{baseA}} from both sides.',
+  'Divide by the difference of the rates to find h = {{hours}}. Check: both companies charge the same for {{hours}} hours.',
+];
+h33.hints = [
+  'Write an expression for each company’s total charge for h hours: the fee plus the rate times h.',
+  'The charges are the same when the two expressions are equal. Write that equation.',
+  'Get the h-terms on one side and the numbers on the other, then divide.',
+];
 
 /* ---------------------------------------------------------------- the files */
 
-export const REGULAR_QUESTIONS = Object.freeze([q01, q02, q03, q04, q05, q06, q07, q08, q09, q10, q11, q12, q13]);
-export const HONORS_QUESTIONS = Object.freeze([q01, q02, q03, q04, q05, q06, q07, h08, q09, q10Honors, h11, q12, q13, h14, h15, h16]);
+export const REGULAR_QUESTIONS = Object.freeze([
+  // Part 1: one question for each DOL #5 question, in blueprint order.
+  q01, q02, q03, q04, q05, q06, q07, q08, q09, q10, q11, q12, q13,
+  // Part 2: the blueprint again, each TEKS from a new angle.
+  q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26,
+]);
+export const HONORS_QUESTIONS = Object.freeze([
+  q01, q02, q03, q04, q05, q06, q07, h08, q09, q10Honors, q11, q12, q13,
+  q14, q15, q16, q17, q18, q19, q20, q21, h22, q23, q24, q25, q26,
+  // Honors: the harder angles.
+  h27, h28, h29, h30, h31, h32, h33,
+]);
 
-/** Which released STAAR item (2026 Algebra I) each question mirrors; null when written from the TEKS. */
+/** Questions per TEKS in the review: twice the DOL #5 blueprint. */
+export const REVIEW_BLUEPRINT = Object.freeze(Object.fromEntries(Object.entries(DOL5_BLUEPRINT).map(([code, n]) => [code, 2 * n])));
+
+/*
+ * THE ANGLES. Every question on a TEKS comes at it from a different angle
+ * than the others on that TEKS in the same file: a different representation,
+ * direction, context or thinking demand (the owner, 2026-12-04). The angles are
+ * the owner's list, in its order; the regular file takes the first
+ * REVIEW_BLUEPRINT[code] of each, the Honors file takes all of them, and
+ * `honors: true` marks an angle only Honors gets.
+ */
+export const DOL5_ANGLES = Object.freeze({
+  'A.2A': [
+    { id: 'A.2A-1', text: 'Discrete domain as a set, from a table of a real situation' },
+    { id: 'A.2A-2', text: 'Continuous range as an inequality, from a graph of a real situation' },
+    { id: 'A.2A-3', text: 'Domain and range of a graphed segment with an open and a closed end', honors: true },
+    { id: 'A.2A-4', text: 'Decide discrete or continuous from words, and write the reasonable domain', honors: true },
+  ],
+  'A.2C': [
+    { id: 'A.2C-1', text: 'From a table whose x-values skip' },
+    { id: 'A.2C-2', text: 'From words with two data points (a flat fee plus a rate)' },
+    { id: 'A.2C-3', text: 'From a graph with a fraction slope', honors: true },
+    { id: 'A.2C-4', text: 'From a slope and a point, in standard form', honors: true },
+  ],
+  'A.2I': [
+    { id: 'A.2I-1', text: 'From two tables' },
+    { id: 'A.2I-2', text: 'From words: two purchases of the same two items' },
+    { id: 'A.2I-3', text: 'From a graph of two lines' },
+    { id: 'A.2I-4', text: 'From words: a total count and a total value' },
+  ],
+  'A.3A': [
+    { id: 'A.3A-1', text: 'From Ax + By = C' },
+    { id: 'A.3A-2', text: 'From a table' },
+    { id: 'A.3A-3', text: 'From two points with negative coordinates', honors: true },
+    { id: 'A.3A-4', text: 'Backward: the coefficient that gives a standard-form line its slope', honors: true },
+  ],
+  'A.3C': [
+    { id: 'A.3C-1', text: 'Graph y = mx + b with a fraction slope' },
+    { id: 'A.3C-2', text: 'Read the y-intercept (and the zero) from a graph' },
+    { id: 'A.3C-3', text: 'The x-intercept (zero) from standard form' },
+    { id: 'A.3C-4', text: 'What the intercepts mean in a real situation' },
+  ],
+  'A.3F': [
+    { id: 'A.3F-1', text: 'Graph two lines and state the intersection' },
+    { id: 'A.3F-2', text: 'Parallel lines: no solution' },
+  ],
+  'A.3G': [
+    { id: 'A.3G-1', text: 'Estimate where two pricing plans cost the same, within a tolerance' },
+    { id: 'A.3G-2', text: 'Interpret the crossing: when one is ahead after that point' },
+  ],
+  'A.5A': [
+    { id: 'A.5A-1', text: 'Distributive property with variables on both sides' },
+    { id: 'A.5A-2', text: 'Geometry: a perimeter' },
+    { id: 'A.5A-3', text: 'Fraction coefficients' },
+    { id: 'A.5A-4', text: 'Find the error in a worked solution, then solve it' },
+    { id: 'A.5A-5', text: 'An equation from words: when two companies charge the same', honors: true },
+  ],
+  'A.5C': [
+    { id: 'A.5C-1', text: 'Word problem: a count plus a value' },
+    { id: 'A.5C-2', text: 'Substitution giving a fraction' },
+    { id: 'A.5C-3', text: 'Elimination from standard form' },
+    { id: 'A.5C-4', text: 'The missing coefficient that gives the system a known solution' },
+  ],
+});
+
+/** What the student is given, for each question: one of REPRESENTATIONS. */
+export const REPRESENTATIONS = Object.freeze([
+  'table', 'two tables', 'graph', 'graph of a situation', 'words', 'words: a count and a value',
+  'equation', 'equations', 'standard-form equation', 'standard-form equations', 'two points', 'point and slope',
+  'geometry figure', 'worked solution',
+]);
+
+/** Each question's angle (an id from DOL5_ANGLES) and representation. A harder Honors version keeps its angle. */
+export const QUESTION_ANGLE = Object.freeze({
+  'dol5-review-q01': { angle: 'A.2A-1', representation: 'table' },
+  'dol5-review-q02': { angle: 'A.2C-1', representation: 'table' },
+  'dol5-review-q03': { angle: 'A.2I-1', representation: 'two tables' },
+  'dol5-review-q04': { angle: 'A.2I-2', representation: 'words' },
+  'dol5-review-q05': { angle: 'A.3C-1', representation: 'equation' },
+  'dol5-review-q06': { angle: 'A.3C-2', representation: 'graph' },
+  'dol5-review-q07': { angle: 'A.5A-2', representation: 'geometry figure' },
+  'dol5-review-q08': { angle: 'A.5A-1', representation: 'equation' },
+  'dol5-review-q09': { angle: 'A.5C-1', representation: 'words: a count and a value' },
+  'dol5-review-q10': { angle: 'A.5C-2', representation: 'equations' },
+  'dol5-review-q11': { angle: 'A.3A-1', representation: 'standard-form equation' },
+  'dol5-review-q12': { angle: 'A.3F-1', representation: 'equations' },
+  'dol5-review-q13': { angle: 'A.3G-1', representation: 'graph of a situation' },
+  'dol5-review-q14': { angle: 'A.2A-2', representation: 'graph of a situation' },
+  'dol5-review-q15': { angle: 'A.2C-2', representation: 'words' },
+  'dol5-review-q16': { angle: 'A.2I-3', representation: 'graph' },
+  'dol5-review-q17': { angle: 'A.2I-4', representation: 'words: a count and a value' },
+  'dol5-review-q18': { angle: 'A.3C-3', representation: 'standard-form equation' },
+  'dol5-review-q19': { angle: 'A.3C-4', representation: 'words' },
+  'dol5-review-q20': { angle: 'A.5A-3', representation: 'equation' },
+  'dol5-review-q21': { angle: 'A.5A-4', representation: 'worked solution' },
+  'dol5-review-q22': { angle: 'A.5C-3', representation: 'standard-form equations' },
+  'dol5-review-q23': { angle: 'A.5C-4', representation: 'equations' },
+  'dol5-review-q24': { angle: 'A.3A-2', representation: 'table' },
+  'dol5-review-q25': { angle: 'A.3F-2', representation: 'standard-form equation' },
+  'dol5-review-q26': { angle: 'A.3G-2', representation: 'graph of a situation' },
+  'dol5-honors-q08': { angle: 'A.5A-1', representation: 'equation' },
+  'dol5-honors-q10': { angle: 'A.5C-2', representation: 'equations' },
+  'dol5-honors-q22': { angle: 'A.5C-3', representation: 'standard-form equations' },
+  'dol5-honors-q27': { angle: 'A.2A-3', representation: 'graph' },
+  'dol5-honors-q28': { angle: 'A.2A-4', representation: 'words' },
+  'dol5-honors-q29': { angle: 'A.2C-3', representation: 'graph' },
+  'dol5-honors-q30': { angle: 'A.2C-4', representation: 'point and slope' },
+  'dol5-honors-q31': { angle: 'A.3A-3', representation: 'two points' },
+  'dol5-honors-q32': { angle: 'A.3A-4', representation: 'standard-form equation' },
+  'dol5-honors-q33': { angle: 'A.5A-5', representation: 'words' },
+});
+
+/** Which released STAAR item (2026 Algebra I) each question mirrors; null when written from the TEKS and the angle list. */
 export const RELEASED_ITEM = Object.freeze({
   'dol5-review-q01': 23, 'dol5-review-q02': 29, 'dol5-review-q03': 7, 'dol5-review-q04': 50,
   'dol5-review-q05': 9, 'dol5-review-q06': 49, 'dol5-review-q07': 17, 'dol5-review-q08': 36,
   'dol5-review-q09': 3, 'dol5-review-q10': 38, 'dol5-review-q11': 24, 'dol5-review-q12': null,
-  'dol5-review-q13': null, 'dol5-honors-q08': 36, 'dol5-honors-q10': 38, 'dol5-honors-q11': 24, 'dol5-honors-q14': 44, 'dol5-honors-q15': 40,
-  'dol5-honors-q16': null,
+  'dol5-review-q13': null, 'dol5-review-q14': 44, 'dol5-review-q15': 40, 'dol5-review-q16': null,
+  'dol5-review-q17': null, 'dol5-review-q18': null, 'dol5-review-q19': null, 'dol5-review-q20': null,
+  'dol5-review-q21': null, 'dol5-review-q22': null, 'dol5-review-q23': null, 'dol5-review-q24': null,
+  'dol5-review-q25': null, 'dol5-review-q26': null,
+  'dol5-honors-q08': 36, 'dol5-honors-q10': 38, 'dol5-honors-q22': null, 'dol5-honors-q27': null,
+  'dol5-honors-q28': null, 'dol5-honors-q29': null, 'dol5-honors-q30': null, 'dol5-honors-q31': null,
+  'dol5-honors-q32': 24, 'dol5-honors-q33': null,
 });
 
 const VARIANTS = { mode: 'personalized', sectionModes: { practice: 'personalized' }, avoidRecentTemplates: true, avoidDuplicateParameters: true };
@@ -1033,13 +1958,13 @@ export const buildRegular = () => ({
     folder: 'Algebra I/DOL Reviews',
     instructionalPurpose: 'review',
     gradingPurpose: 'practice',
-    instructions: 'Review for District DOL #5. Its 13 questions follow the DOL #5 blueprint, one for each question on the test, and they are written like STAAR questions: tables, graphs and situations, with no multiple choice. You type each answer or build it on a graph. Every student gets their own numbers. You have 3 tries on each question, and hints are there when you need them.',
+    instructions: 'Review for District DOL #5. It has 26 questions, twice as many as the DOL: questions 1–13 follow the DOL #5 blueprint, one for each question on the test, and questions 14–26 cover the same skills again from a different angle (a graph instead of a table, working backward, finding a mistake). They are written like STAAR questions, with no multiple choice. You type each answer or build it on a graph. Every student gets their own numbers. You have 3 tries on each question, and hints are there when you need them. You do not have to finish in one sitting: work on it over several days.',
   },
   variantPolicy: clone(VARIANTS),
   sections: [{
     id: 'dol5-review-practice',
     title: 'DOL #5 Review — Practice',
-    recommendedMinutes: 75,
+    recommendedMinutes: 150,
     ...SECTION,
     questions: clone(REGULAR_QUESTIONS),
   }],
@@ -1053,13 +1978,13 @@ export const buildHonors = () => ({
     folder: 'Algebra I/DOL Reviews',
     instructionalPurpose: 'review',
     gradingPurpose: 'practice',
-    instructions: 'Review for District DOL #5. Questions 1–13 follow the DOL #5 blueprint, one for each question on the test, and they are written like STAAR questions, with no multiple choice. Questions 8, 10 and 11 are harder versions of the same skills (8 and 11 are SAT questions). Questions 14–16 go further: the range of a real situation from its graph, a cost equation with a decimal rate, and a system with no solution. Every student gets their own numbers. You have 3 tries on each question, and hints are there when you need them.',
+    instructions: 'Review for District DOL #5. It has 33 questions. Questions 1–13 follow the DOL #5 blueprint, one for each question on the test, and questions 14–26 cover the same skills again from a different angle. Questions 8, 10 and 22 are harder versions of the same skills. Questions 27–33 go further: open and closed endpoints, discrete or continuous, an equation from a graph or from a slope and a point, slope from two points or backward from standard form, and an equation from a cost comparison. Questions 8, 22, 31, 32 and 33 are SAT questions. They are written like STAAR questions, with no multiple choice. Every student gets their own numbers. You have 3 tries on each question, and hints are there when you need them. You do not have to finish in one sitting: work on it over several days.',
   },
   variantPolicy: clone(VARIANTS),
   sections: [{
     id: 'dol5-honors-review-practice',
     title: 'DOL #5 Review — Honors Practice',
-    recommendedMinutes: 95,
+    recommendedMinutes: 195,
     ...SECTION,
     questions: clone(HONORS_QUESTIONS),
   }],
