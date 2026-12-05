@@ -456,3 +456,35 @@ test('Grade Export: rows read several options and how many are needed; one make-
   assert.equal(buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECOND}|D3`]: multi(1) } })[0].current, 'mixed');
   assert.notEqual(buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECOND}|D3`]: multi(2) } })[0].current, 'mixed');
 });
+
+// Review of #727 (Codex): the card offers only what the rule can still give.
+test('the card offers what the open options can still reach, keeps an "any" rule open to improvement, and links every open option', () => {
+  const quiz = (grade = 40) => lesson(QUIZ, 'Quiz 3', { 'u-ben': grade });
+  const publishThen = (rule, options, original = 40) => apply([quiz(original), ...options], stateOf(rule)).targets;
+  // 1. "All" of two, A final at 0, B open: 100 on B gives (0 + 100) / 2 = 50, not 70.
+  const allZero = quizItem(cardOf({ classState: stateOf(multi('all', ['A', 'B'])), targets: publishThen(multi('all', ['A', 'B']), [option('A', { grades: { 'u-ben': 0 } }), openOption('B')]) }));
+  assert.deepEqual([allZero.makeup.more, allZero.makeup.cap, allZero.whatIf], [1, 50, { min: 40, max: 50 }]);
+  // And Sync agrees: B at 100 sends 50.
+  assert.deepEqual(rowsOf(apply([quiz(), option('A', { grades: { 'u-ben': 0 } }), option('B', { grades: { 'u-ben': 100 } })], stateOf(multi('all', ['A', 'B']))), QUIZ), { 'u-ben': 50 });
+  // Nothing open can lift it past what the student has: nothing offered.
+  const noHope = quizItem(cardOf({ classState: stateOf(multi('all', ['A', 'B'])), targets: publishThen(multi('all', ['A', 'B']), [option('A', { grades: { 'u-ben': 0 } }), openOption('B')], 55) , copy: cardCopy(55) }));
+  assert.equal(noHope.whatIf, null, '55 now, 50 at best: no make-up step');
+  // 2. "Any one", A final at 50 (the grade is raised to 50), B open: B can still reach 70.
+  const targets = publishThen(multi(1, ['A', 'B']), [option('A', { grades: { 'u-ben': 50 } }), openOption('B')]);
+  assert.equal(targets.find((target) => target.key === QUIZ).rows[0].grade, 50);
+  const anyOne = cardOf({ classState: stateOf(multi(1, ['A', 'B'])), targets });
+  assert.deepEqual([quizItem(anyOne).makeup.more, quizItem(anyOne).makeup.cap, quizItem(anyOne).whatIf], [1, 70, { min: 40, max: 70 }]);
+  assert.equal(anyOne.moves.filter((move) => move.needs).length, 1, 'still a step');
+  assert.equal(studentWords(anyOne).items.find((entry) => entry.name === 'Quiz 3').raiseLine, 'Finish 1 more of these to raise Quiz 3 (up to 70): Practice B. Done: Practice A.');
+  // "Any 2", A and B final at 0, C and D... (three options: C open): 2 more would be needed but only 1 is open.
+  const anyTwo = quizItem(cardOf({ classState: stateOf(multi(2)), targets: publishThen(multi(2), [option('A', { grades: { 'u-ben': 0 } }), option('B', { grades: { 'u-ben': 0 } }), openOption('C')]) }));
+  assert.deepEqual([anyTwo.makeup.more, anyTwo.makeup.cap], [1, 50], 'best two of 0, 0, 100 is 50');
+  // The fewest open options that reach the best: two of them here.
+  const twoOpen = quizItem(cardOf({ classState: stateOf(multi(2)), targets: publishThen(multi(2), [option('A', { grades: { 'u-ben': 10 } }), openOption('B'), openOption('C')]) }));
+  assert.deepEqual([twoOpen.makeup.more, twoOpen.makeup.cap], [2, 70]);
+  // 3. "Link only" with several open options: a button for each.
+  const link = cardOf({ classState: stateOf(multi(1, ['A', 'B'], { effect: 'link' })), targets: [quiz(), openOption('A'), openOption('B')] });
+  assert.deepEqual(quizItem(link).makeup.choices.map((choice) => choice.open), [true, true]);
+  assert.deepEqual([quizItem(link).makeup.cap, quizItem(link).whatIf], [null, null], 'a link promises nothing');
+  assert.deepEqual(studentWords(link).items.find((entry) => entry.name === 'Quiz 3').actions.map((action) => action.target.assignmentId).slice(0, 2), ['muA', 'muB']);
+});

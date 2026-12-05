@@ -349,7 +349,10 @@ export const planMyTeamsGrades = ({
     // options still open are at least the ones still needed; then the
     // student is told "Finish N more of these" and nothing else is promised.
     // A rule with one option is worked out exactly as before.
-    const optionStates = raisable ? raiseRule.options.map((option, index) => {
+    // Each option of a rule, for this student: open (can still be done),
+    // done (final), or shut. Worked out for a "Link only" rule too, so its
+    // open options can be offered as links (review of #727).
+    const statesOf = (rule) => (rule ? rule.options.map((option, index) => {
       const target = everyTarget.get(teamsMakeupOptionTargetKey(classId, option)) || null;
       const optionState = target ? lessonStateOf(target, studentId, today) : null;
       // Shut: anything but open or extended. A closed make-up under integrity
@@ -357,14 +360,40 @@ export const planMyTeamsGrades = ({
       // teacher's decision moves it (review of #686, 2026-12-04). An option
       // not published yet is not shut: as with one option, it may still open.
       const shut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
-      const done = makeupScore.options?.[index]?.final === true;
-      return { option, target, shut, done, open: !shut && !done, closes: text(target?.closesOn) || text(target?.dueDate) || null };
-    }) : [];
+      const own = rule === raiseRule && makeupScore ? makeupScore.options?.[index] : teamsMakeupOptionScore({ classId, rule: { ...rule, options: [option], need: 1 }, targetOf: everyTarget, studentId });
+      const done = own?.final === true;
+      return { option, target, shut, done, score: done ? own.score : null, open: !shut && !done, closes: text(target?.closesOn) || text(target?.dueDate) || null };
+    }) : []);
+    const optionStates = raisable ? statesOf(raiseRule) : [];
     const several = raisable && raiseRule.options.length > 1;
-    const makeupMore = several && !makeupScore.final ? Math.max(0, makeupScore.need - makeupScore.done) : null;
     const stillOpen = optionStates.filter((entry) => entry.open);
-    const makeupShut = several ? !(makeupMore > 0 && stillOpen.length >= makeupMore) : Boolean(optionStates[0]?.shut);
-    const makeupCap = raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null;
+    // SEVERAL OPTIONS: what the student can still reach, by the rule's own
+    // arithmetic (review of #727). The best N of the final scores and the
+    // open options taken at 100, averaged and held to the cap, is the most
+    // Sync could send; `makeupMore` is the fewest open options that reach it.
+    // An "any" rule whose final options already give a score can still be
+    // improved by an open option; one whose best is no higher than what the
+    // student has is not offered at all.
+    let makeupMore = null;
+    let reachable = null;
+    if (several) {
+      const need = makeupScore.need;
+      const finals = optionStates.filter((entry) => entry.done).map((entry) => entry.score);
+      const scoreWith = (opened) => {
+        const pool = [...finals, ...Array(opened).fill(100)].sort((left, right) => right - left);
+        return pool.length < need ? null : Math.min(raiseRule.cap, Math.round(pool.slice(0, need).reduce((total, value) => total + value, 0) / need));
+      };
+      const now = makeupScore.final ? Math.min(makeupScore.score, raiseRule.cap) : null;
+      const best = scoreWith(stillOpen.length);
+      if (best !== null && (now === null || best > now)) {
+        reachable = best;
+        for (let opened = 1; opened <= stillOpen.length; opened += 1) {
+          if (scoreWith(opened) === best) { makeupMore = opened; break; }
+        }
+      }
+    }
+    const makeupShut = several ? reachable === null : Boolean(optionStates[0]?.shut);
+    const makeupCap = several ? reachable : (raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null);
     const firstOpen = several ? [...stillOpen].sort((left, right) => text(left.closes || '9999').localeCompare(text(right.closes || '9999')))[0] || null : null;
     const makeupCloses = makeupCap !== null ? (several ? firstOpen?.closes : optionStates[0]?.closes) || null : null;
 
@@ -381,13 +410,15 @@ export const planMyTeamsGrades = ({
         // SEVERAL OPTIONS: every one is named, each saying whether it is done
         // or still open. The make-up's own button opens the one that closes
         // first among those still open.
-        // (The raise rule is the same rule in every linked section, option for option.)
-        const stateAt = (index) => (optionStates.length === picked.options.length ? optionStates[index] : null);
+        // (The raise rule is the same rule in every linked section, option
+        // for option; a "Link only" rule is read on its own.)
+        const linkStates = optionStates.length === picked.options.length ? optionStates : statesOf(picked);
+        const stateAt = (index) => linkStates[index] || null;
         const choices = picked.options.map((entry, index) => ({
           assignmentId: entry.assignmentId, section: entry.section || null, label: entry.title || 'Make-up assignment',
           done: stateAt(index)?.done === true, open: stateAt(index) ? stateAt(index).open : null,
         }));
-        const first = firstOpen?.option || option;
+        const first = firstOpen?.option || linkStates.find((entry) => entry.open)?.option || option;
         makeup = {
           assignmentId: first.assignmentId, section: first.section || null, kind: 'assignment', label: first.title || 'Make-up assignment',
           choices,
