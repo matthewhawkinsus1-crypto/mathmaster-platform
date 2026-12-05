@@ -45,6 +45,8 @@ const { hydrateGradeData } = require("./gradeDetailStore");
 
 const RESPONSE_INSPECTION_EVIDENCE_COLLECTION = "responseInspectionEvidence";
 const GRADE_OVERRIDE_AUDITS_COLLECTION = "gradeOverrideAudits";
+// latePassStore.mjs REVIEW_MY_WORK_OPENS_COLLECTION (asserted equal in tests/platform/latePassStore.test.mjs).
+const REVIEW_MY_WORK_OPENS_COLLECTION = "reviewMyWorkOpens";
 const CLASS_POINT_REWARD_REDEMPTIONS_COLLECTION = "classPointRewardRedemptions";
 const ASSIGNMENT_GRADE_OVERRIDE_KEY = "__assignment";
 const SECTION_ZERO_SOURCE = "teacher-section-zero";
@@ -627,6 +629,39 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
       .get()).docs.map((snapshot) => snapshot.data() || {})
     : [];
 
+  // The first time the worked solutions are shown, it is recorded: a Late
+  // Pass cannot reopen work whose solutions the student has seen
+  // (docs/plans/2026-12-04-late-pass.md, Q6; latePassStore.mjs). Only the
+  // first open is written (`create`).
+  //
+  // In ONE transaction that reads the student's own override, the document a
+  // Late Pass writes (latePassStore.mjs spendLatePass reads this record and
+  // writes that one): a Late Pass and this open cannot both succeed. If a
+  // pass reopened the work since the check above, nothing is shown.
+  const openRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId);
+  const overrideRef = overrideId ? db.collection(deps.overrides.STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(overrideId) : null;
+  let stillClosed = true;
+  // Only a stand-in database with no transactions (an older unit test) skips
+  // the record; any real failure fails the request, and the student retries.
+  if (typeof db.runTransaction === "function") {
+    stillClosed = await db.runTransaction(async (transaction) => {
+      const [overrideNow, openNow] = await Promise.all([
+        overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
+        transaction.get(openRef),
+      ]);
+      const closeNow = deps.deadlines.assignmentFinalCloseAt(
+        assignment, null, studentId, gradeData.profile || null,
+        { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
+      );
+      if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
+      if (!openNow.exists) transaction.create(openRef, { assignmentId, firstOpenedAtMs: Number(now) });
+      return true;
+    });
+  }
+  if (!stillClosed) {
+    throw new HttpsError("failed-precondition", "Your answers and solutions appear here after this assignment closes.");
+  }
+
   return projectReviewMyWork({
     assignment, assignmentId, studentId, classId, gradeData, evidenceByIndex, audits, omitted, excused, withholdWarmup, deps,
   });
@@ -634,6 +669,7 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
 
 module.exports = {
   INTEGRITY_REASON_LABELS,
+  REVIEW_MY_WORK_OPENS_COLLECTION,
   OUTCOME,
   PART_VERDICT,
   SOLUTION_SOURCE,

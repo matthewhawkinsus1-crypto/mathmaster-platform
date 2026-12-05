@@ -2,6 +2,7 @@
 // Only this file and panel.js touch chrome.*; the rest is plain modules.
 
 import { teamsAttendancePage } from './teamsAttendancePage.js';
+import { teamsEmailPage } from './teamsEmailPage.js';
 import { teamsPage } from './teamsPage.js';
 
 export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*', 'https://mathmasterlearning.com/*'];
@@ -86,4 +87,48 @@ export const callMathMaster = (tabId) => async (method, payload) => {
   if (result?.missing) throw new Error('Open Grade Transfer in MathMaster (Teacher → Grade Transfer) and leave it open while the sync runs.');
   if (result?.error) throw new Error(result.error);
   return result?.value;
+};
+
+/**
+ * One call to window.mathmasterTeamsNotices in the MathMaster tab, installed on
+ * every teacher screen (emails to families through TEAMS: teamsEmailRunner.js).
+ * A refusal keeps the server's code (`failed-precondition`, …), so the runner
+ * can tell "no" from a lost connection, which it retries.
+ */
+export const callMathMasterNotices = (tabId) => async (method, payload) => {
+  const result = await execute(tabId, async (name, input) => {
+    const api = window.mathmasterTeamsNotices;
+    if (!api || api.version !== 1) return { missing: true };
+    try {
+      return { value: await api[name](input) };
+    } catch (error) {
+      return { error: String(error?.message || error), code: String(error?.code || '') };
+    }
+  }, [method, payload]);
+  if (result?.missing) throw new Error('Open MathMaster in a tab, signed in as you, and leave it open while emails send.');
+  if (result?.error) throw Object.assign(new Error(result.error), { code: result.code || '' });
+  return result?.value;
+};
+
+/** One teamsEmailPage step (Email Parents) in a TEAMS tab; page errors come back as throws. */
+export const runInTeamsEmail = (tabId) => async (action, args) => {
+  const result = await execute(tabId, teamsEmailPage, [action, args]);
+  if (result === null || result === undefined) throw Object.assign(new Error('navigating'), { navigating: true });
+  if (result.error) throw new Error(result.error);
+  return result.value;
+};
+
+/**
+ * TEAMS's Email Parents opens with window.open, which a script's click
+ * cannot do (a popup needs a real click). The extension opens the same
+ * address in a tab of its own, beside the teacher's TEAMS tab, and closes it
+ * when the email is done.
+ */
+export const openTeamsEmailTab = async (url) => {
+  if (!String(url).startsWith('https://desoto.teams.hosting/')) throw new Error('That is not a DeSoto TEAMS address. Nothing was opened.');
+  const tab = await chrome.tabs.create({ url, active: true });
+  return tab.id;
+};
+export const closeTeamsEmailTab = async (tabId) => {
+  try { await chrome.tabs.remove(tabId); } catch { /* already closed */ }
 };

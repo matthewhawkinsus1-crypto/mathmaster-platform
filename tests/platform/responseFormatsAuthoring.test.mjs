@@ -28,6 +28,7 @@ import responseFormatsGrader from '../../functions/shared/serverGrading/tools/re
 import { readResponseFormatsQuestion, responseFormatsKeyWork } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
 import { buildToolSolutionReviewModel } from '../../src/tools/shared/toolSolutionReview.js';
 import { splitQuestion } from '../../functions/shared/assignmentKeySplit.mjs';
+import { resolveFamilyQuestionInstance } from '../../functions/shared/questionFamilyInstance.mjs';
 
 const SAMPLE_PATH = 'docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json';
 const SAMPLE_TEXT = readFileSync(new URL(`../../${SAMPLE_PATH}`, import.meta.url), 'utf8');
@@ -41,7 +42,7 @@ const compileOne = (question) => compileAuthoringIntentV5({
 
 const MULTI = { options: ['$y = -3x + 8$', '$3x + y = 8$', '$y = 8x - 3$', '$3x - y = 8$'], correctChoices: ['$y = -3x + 8$', '$3x + y = 8$'], selectCount: 2 };
 const INLINE = { sentence: 'The solution is [[a]].', dropdowns: [{ id: 'a', options: ['1', '2'], correctOption: '2' }] };
-const TILES = { tiles: ['0', '400', '≤', '<'], reuseTiles: true, lines: ['[[a]] [[b]] y [[c]] [[d]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '≤' }, { id: 'c', correctTile: '≤' }, { id: 'd', correctTile: '400' }] };
+const TILES = { tiles: ['0', '240', '≤', '<'], reuseTiles: true, lines: ['[[a]] [[b]] y [[c]] [[d]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '≤' }, { id: 'c', correctTile: '≤' }, { id: 'd', correctTile: '240' }] };
 const TABLE = { columns: ['Yes', 'No'], rows: [{ id: 'p', label: '(1, 2)', correctColumn: 'Yes' }, { id: 'q', label: '(2, 1)', correctColumn: 'No' }] };
 
 const toolErrors = (question) => {
@@ -74,7 +75,7 @@ test('the compiler carries every field the tool reads, and only its own mode\'s'
   assert.equal(multi.selectCount, 2);
   assert.equal(multi.partialCredit, 'perPart');
   assert.equal(multi.presentation, 'staar', 'the STAAR look survives compile for a host to read');
-  const tiles = compileOne({ studentActions: ['placeTiles'], ...TILES, acceptedPlacements: [{ a: '0', b: '≤', c: '≤', d: '400' }], options: ['stray'] });
+  const tiles = compileOne({ studentActions: ['placeTiles'], ...TILES, acceptedPlacements: [{ a: '0', b: '≤', c: '≤', d: '240' }], options: ['stray'] });
   assert.deepEqual(tiles.lines, TILES.lines);
   assert.equal(tiles.reuseTiles, true);
   assert.deepEqual(tiles.boxes, TILES.boxes);
@@ -161,6 +162,53 @@ test('mathematics drawn as MathText raises no raw-LaTeX warning; LaTeX outside $
   assert.deepEqual(validateQuestionSemantics(clean, { label: 'Q' }).warnings.filter((warning) => /raw LaTeX/.test(warning)), []);
   const raw = compileOne({ studentActions: ['selectMultiple'], ...MULTI, options: [...MULTI.options.slice(0, 3), '\\frac{1}{2}x'] });
   assert.ok(validateQuestionSemantics(raw, { label: 'Q' }).warnings.some((warning) => /raw LaTeX/.test(warning)));
-  const tileRaw = compileOne({ studentActions: ['placeTiles'], ...TILES, tiles: ['0', '400', '\\le', '<'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '\\le' }, { id: 'c', correctTile: '\\le' }, { id: 'd', correctTile: '400' }] });
+  const tileRaw = compileOne({ studentActions: ['placeTiles'], ...TILES, tiles: ['0', '240', '\\le', '<'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '\\le' }, { id: 'c', correctTile: '\\le' }, { id: 'd', correctTile: '240' }] });
   assert.ok(validateQuestionSemantics(tileRaw, { label: 'Q' }).warnings.some((warning) => /raw LaTeX/.test(warning)), 'a bare \\le tile is still raw');
+});
+
+/*
+ * A QUESTION FAMILY fills numbers into the options and the key, so labels are
+ * numerals in a different order for each student. A key used to be read as a
+ * POSITION first ("1" = the first option): for x = 1 the options [2, 1, 3]
+ * and key 1 named the option 2, and a student who chose 1 was marked wrong
+ * (PR #709 review). Every instance must accept its own key's label.
+ */
+test('a Question Family of drop-downs grades every student\'s version by the label its key names', () => {
+  const family = JSON.stringify({
+    schemaVersion: 5,
+    assignment: { title: 'Family', courseId: 'algebra1' },
+    sections: [{ role: 'practice', title: 'Practice', questions: [{
+      questionId: 'fam-1', standard: 'A.5A', dok: 1, studentActions: ['chooseFromDropdown'], prompt: 'Solve $x + {{a}} = {{s}}$.',
+      sentence: '$x =$ [[ans]]',
+      dropdowns: [{ id: 'ans', options: ['{{w1}}', '{{x}}', '{{w2}}'], correctOption: '{{x}}' }],
+      hints: ['Subtract {{a}} from both sides.'],
+      generator: { parameters: { a: { type: 'int', min: 1, max: 9 }, x: { type: 'int', min: 1, max: 6 } }, derived: { s: 'a + x', w1: 'x + 1', w2: 'x + 2' } },
+      questionFamily: { scope: 'assignment' },
+    }] }],
+  });
+  const { questions } = compileTeacherImport(family);
+  const seen = new Set();
+  for (let index = 0; index < 60; index += 1) {
+    const resolved = resolveFamilyQuestionInstance({ question: questions[0], assignmentId: 'A', storageIndex: 0, slotKey: 's', allocation: { index } });
+    assert.ok(resolved.question, `instance ${index} resolves`);
+    const dropdown = resolved.question.dropdowns[0];
+    const model = readResponseFormatsQuestion(resolved.question);
+    assert.deepEqual(model.errors, [], `instance ${index}`);
+    const chosen = model.dropdowns[0].options.find((option) => option.label === String(dropdown.correctOption)).id;
+    seen.add(String(dropdown.correctOption));
+    assert.equal(responseFormatsGrader.grade(resolved.question, { choices: [['ans', chosen]] }).isCorrect, true, `x = ${dropdown.correctOption}: options ${JSON.stringify(dropdown.options)}`);
+  }
+  assert.ok(seen.size >= 3, 'several keys were tried');
+});
+
+test('the compiled student copy keeps how many to select, and draws after the key split', () => {
+  const { selectCount: _omit, ...noCount } = MULTI;
+  const compiled = compileOne({ studentActions: ['selectMultiple'], ...noCount });
+  assert.equal(compiled.selectCount, 2, 'the compiler writes selectCount from correctChoices');
+  const { publicQuestion } = splitQuestion(compiled);
+  assert.equal(publicQuestion.correctChoices, undefined);
+  const studentView = readResponseFormatsQuestion(publicQuestion, { allowKeyless: true });
+  assert.deepEqual(studentView.errors, []);
+  assert.equal(studentView.selectCount, 2);
+  assert.equal(compileOne({ studentActions: ['selectMultiple'], ...MULTI, shuffleOptions: false }).shuffleOptions, false, 'shuffleOptions is carried');
 });

@@ -35,6 +35,7 @@ import {
   buildWhatIfRequest,
   describeWhatIfAnswer,
   impactWords,
+  lockInSummary,
   readWhatIfEntry,
   resolveTeamsTarget,
   sendRequestView,
@@ -302,6 +303,8 @@ test('the filters count what they show, and an empty one is not offered', () => 
     { id: TEAMS_FILTER.LOWERING, label: 'Lowering my grade', count: 5 },
     { id: TEAMS_FILTER.MISSING, label: 'Missing', count: 2 },
     { id: TEAMS_FILTER.NOT_COUNTED, label: 'Not counted yet', count: 3 },
+    // The grades the server says can be locked in now (the lock-in line's "Show them").
+    { id: TEAMS_FILTER.LOCK_IN, label: 'Ready to lock in', count: 1 },
     { id: TEAMS_FILTER.ALL, label: 'All grades', count: 14 },
   ]);
   gradebook.filters.forEach((filter) => {
@@ -455,4 +458,63 @@ test('nothing the contract does not name reaches the screen: no classmate, no cl
   for (const secret of ['Someone Else', '1500101', 'staff@example.org', 'unexcused', 'absenceCode', 'classAverage', 'roster', 'otherScores', '81', '77']) {
     assert.equal(shown.includes(secret), false, secret);
   }
+});
+
+/* ---------------------------------------------------------------------------
+ * Tap a grade to open it; the lock-in line.
+ * ------------------------------------------------------------------------- */
+
+test('a grade with something to open is one button doing its first action, named for what it opens and its score', () => {
+  const gradebook = gradebookFor();
+  const open = (key) => itemOf(gradebook, key).open;
+  // The first action, the one that fixes it first, and nothing else.
+  for (const item of gradebook.items) {
+    if (!item.actions.length) assert.equal(item.open, null, `${item.key}: nothing to open, no button`);
+    else assert.equal(item.open.action, item.actions[0], `${item.key}: the primary action`);
+  }
+  // "Open this work": "Open <name>, <score> out of <max>".
+  assert.equal(open('col-daily-1').action.id, TEAMS_ACTION.OPEN);
+  assert.match(open('col-daily-1').label, /^Open 1\. [^,]+, \d+ out of 100$/);
+  // A make-up leads with its own words; a Missing grade says so in place of a score.
+  assert.match(open('col-daily-2').label, /^Exit ticket Recovery: 2\. Exit ticket: Two-step equations, 60 out of 100/);
+  assert.match(open('col-test-1').label, /^Retest: Unit 3 Test: Linear Functions, 42 out of 100/);
+  assert.match(open('col-daily-4').label, /^Open the reopened work: 4\. Practice: Slope from two points, Missing$/);
+  // "Hide grade": the same words with no number.
+  for (const item of gradebook.items.filter((entry) => entry.open)) {
+    assert.doesNotMatch(item.open.hiddenLabel, /\d+ out of|, \d/, item.key);
+    if (item.scoreText) assert.match(item.open.hiddenLabel, /, grade hidden/, item.key);
+  }
+  // Not out of 100: the real maximum.
+  const fifty = gradebookFor(withItem('col-daily-1', { max: 50, score: 45 }));
+  assert.match(itemOf(fifty, 'col-daily-1').open.label, /, 45 out of 50$/);
+  // A grade with nothing to open stays plain text.
+  assert.equal(open('col-daily-6'), null);
+});
+
+test('the lock-in line counts the grades the server says can be locked in, and is not there when none can', () => {
+  const gradebook = gradebookFor();
+  const lockable = gradebook.items.filter((item) => item.canLockIn).map((item) => item.key);
+  assert.deepEqual(lockable, ['col-daily-7'], 'only canRequest: an asked-for grade is not counted again');
+  assert.deepEqual(gradebook.lockIn, {
+    count: 1,
+    line: '1 grade can be locked in.',
+    explained: 'Locking in asks your teacher to send it to TEAMS next. It does not change your grade.',
+    button: 'Show it',
+  });
+  assert.deepEqual(teamsItemsFor(gradebook, TEAMS_FILTER.LOCK_IN).flatMap((group) => group.items.map((item) => item.key)), ['col-daily-7']);
+  assert.equal(lockInSummary(2).line, '2 grades can be locked in.');
+  assert.equal(lockInSummary(2).button, 'Show them');
+  assert.match(lockInSummary(2).explained, /send them to TEAMS next/);
+  assert.equal(lockInSummary(0), null);
+  // Held to the grades it showed: one just locked in (the server now says it
+  // cannot be asked for) stays in the list the student is on.
+  const after = gradebookFor(withItem('col-daily-7', { sendRequest: { canRequest: false, status: 'requested', requestedAt: new Date(TEAMS_FIXTURE_NOW).toISOString(), sentAt: null, reason: null } }));
+  assert.deepEqual(teamsItemsFor(after, TEAMS_FILTER.LOCK_IN).flatMap((group) => group.items), [], 'by the filter alone it would leave');
+  assert.deepEqual(teamsItemsFor(after, TEAMS_FILTER.LOCK_IN, { lockInKeys: ['col-daily-7'] }).flatMap((group) => group.items.map((item) => [item.key, item.send.statusLine.startsWith('Asked')])), [['col-daily-7', true]]);
+  // Only that list is held: every other filter is the filter.
+  assert.equal(teamsItemsFor(after, TEAMS_FILTER.MISSING, { lockInKeys: ['col-daily-7'] }).flatMap((group) => group.items).length, 2);
+  // A server that does not send the field: no line, and no filter for it.
+  const older = gradebookFor(buildMyTeamsGradesFixture({ sendRequests: false }));
+  assert.equal(older.lockIn, null);
+  assert.ok(!older.filters.some((filter) => filter.id === TEAMS_FILTER.LOCK_IN));
 });

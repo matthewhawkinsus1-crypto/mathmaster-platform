@@ -22,7 +22,7 @@ test('contact history groups canonical student IDs and always resolves the curre
 });
 
 test('contact draft requires the communication facts and permits every required category', () => {
-  for (const category of ['academics', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other']) {
+  for (const category of ['academics', 'failingGrade', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other']) {
     assert.deepEqual(validateContactDraft({ studentId: 'S1', occurredAt: '2026-09-17T09:30', method: 'phone', category, outcome: 'Reached guardian' }), []);
   }
   assert.ok(validateContactDraft({}).length >= 4);

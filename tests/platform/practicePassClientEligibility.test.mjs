@@ -120,8 +120,10 @@ test('a canonical attempted response (totalAttempts > 0) blocks a redemption on 
       assignment: lesson(),
       classId: 'class-a',
       assignmentTracker: { 1: attempted },
+      nowValue: WHILE_OPEN,
     }),
     false,
+    'while the assignment is open, Practice already started refuses a pass',
   );
 });
 
@@ -137,6 +139,8 @@ test('practicePassEligibleAssignments returns a picklist shape sorted by due dat
     // when the calendar reaches its hard-coded late deadline.
     nowValue: Date.parse('2026-09-09T12:00:00.000Z'),
   });
-  assert.deepEqual(list.map((entry) => entry.assignmentId), ['a2', 'a1']);
-  assert.deepEqual(Object.keys(list[0]).sort(), ['assignmentId', 'dueAt', 'title'].sort());
+  // Since 2026-12-04 the closed one is offered too, and says it is closed.
+  assert.deepEqual(list.map((entry) => entry.assignmentId), ['a2', 'a1', 'a3']);
+  assert.deepEqual(list.map((entry) => entry.closed), [false, false, true]);
+  assert.deepEqual(Object.keys(list[0]).sort(), ['assignmentId', 'closed', 'dueAt', 'title'].sort());
 });

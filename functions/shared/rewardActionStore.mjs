@@ -11,11 +11,13 @@ import {
   PRACTICE_PASS_PAYMENT,
   PRACTICE_PASS_REWARD_CODE,
   REDEMPTION_STATUS,
+  assignmentCreditLifecycle,
   buildPracticePassLedgerTransaction,
   buildPracticePassRedemption,
   buildPracticePassRefundTransaction,
   evaluatePracticePassEligibility,
   isActivePracticePassRedemption,
+  practicePassesUsedThisPeriod,
   practicePassRedemptionId,
   practicePassRefundTransactionId,
   redemptionCycle,
@@ -38,6 +40,10 @@ import { persistExpiredGrants } from './rewardGrantStore.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
+import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
+import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
+import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
+import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen } from './latePassStore.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -88,6 +94,23 @@ const DAY_MS = 86_400_000;
 export const RESTORED_PASS_MIN_DAYS = 7;
 export const MAX_TEACHER_GRANT_EXPIRY_DAYS = 365;
 
+/*
+ * THE LIMIT HOLDS WHEN TWO USES ARRIVE TOGETHER. The limit is counted from a
+ * query, and a transaction does not see a document another transaction adds
+ * to a query's answer while it runs. So every use also reads one small
+ * document of the student's own in this class, and a use that goes through
+ * writes it: two uses at once then collide on it, the second runs again, and
+ * its count includes the first. It lives beside the uses and is deliberately
+ * NOT one: it carries no studentId, classId, rewardCode or status, so no
+ * query for a student's or a class's uses returns it and no client can read
+ * it (firestore.rules reads a use by those fields). Its id is a hash. Its
+ * `status` is 'use-lock', never 'redeemed' or missing, so a reader that
+ * fetches it by id can never take it for an active use
+ * (isActivePracticePassRedemption reads a missing status as 'redeemed').
+ */
+export const PRACTICE_PASS_USE_LOCK_STATUS = 'use-lock';
+export const practicePassUseLockId = ({ studentId, classId }) => `uselock_${sha(`${studentId}\u0000${classId}`).slice(0, 40)}`;
+
 /** The grant id of a teacher's award: one per (class, student, requestId), so a retried award is the same grant. */
 export const teacherGrantId = ({ classId, studentId, requestId }) => `tgr_${sha(`${classId}\u0000${studentId}\u0000${requestId}`).slice(0, 40)}`;
 
@@ -136,6 +159,25 @@ async function readClassAndStudent(transaction, db, { classId, studentId }) {
  * `assess({ assignment, classId })` supplies the facts only functions/index.js
  * can compute (audience, Test Cycle, Practice's current-content indices):
  * { assignedToClass, isTestCycleAssignment, practiceIndices }.
+ *
+ * SINCE 2026-12-04 (a pass gives 100 in TEAMS and works on closed work) a
+ * use also reads, for the rules in evaluatePracticePassEligibility:
+ *   1  teamsSyncClasses/{classId}   the class's limit, and whether this
+ *                                   Practice counts in TEAMS (the answer's
+ *                                   `teams`); outside the transaction
+ *   1  settings/gradingPeriods      the current marking period; outside the
+ *                                   transaction
+ *   R  the student's own redemption records in this class (one query; R is
+ *      the passes they have ever used there), for the per-period limit
+ * `gradeEffect({ assignment, gradeData, practiceIndices })` (async) answers
+ * `{ before, after }`: the student's MathMaster grade on the assignment as it
+ * is and with Practice excused. It is asked only for closed work whose
+ * Practice already has a score, the one case where excusing can lower it.
+ *
+ * `check: true` decides and answers `{ outcome: 'check', eligible, code,
+ * message, teams }` and WRITES NOTHING: the wallet asks it before the student
+ * confirms. (A separate callable serves it, so an older server can never
+ * mistake a check for a use.)
  */
 export async function redeemPracticePass(db, {
   studentId,
@@ -144,6 +186,8 @@ export async function redeemPracticePass(db, {
   preferredGrantId = null,
   actor = {},
   assess,
+  gradeEffect = null,
+  check = false,
   nowMs = Date.now(),
 } = {}) {
   const student = cleanText(studentId, 64);
@@ -162,6 +206,17 @@ export async function redeemPracticePass(db, {
   // from the request.
   const overrideRef = db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION)
     .doc(studentAssignmentOverrideId(student, assignmentKey));
+  // Plain reads, once per class however often the transaction runs again.
+  const outsideReads = new Map();
+  const readOutside = (classId) => {
+    if (!outsideReads.has(classId)) {
+      outsideReads.set(classId, Promise.all([
+        db.collection('teamsSyncClasses').doc(classId).get(),
+        db.collection('settings').doc('gradingPeriods').get(),
+      ]));
+    }
+    return outsideReads.get(classId);
+  };
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap, overrideSnap] = await Promise.all([
@@ -185,17 +240,45 @@ export async function redeemPracticePass(db, {
       .where('classId', '==', classId)
       .where('rewardCode', '==', PRACTICE_PASS_REWARD_CODE)
       .where('status', '==', REWARD_GRANT_STATUS.AVAILABLE);
-    const [redemptionSnap, accountSnap, classSnap, passesSnap] = await Promise.all([
+    // The student's own uses in this class (never another student's): for
+    // the per-marking-period limit.
+    const usesQuery = db.collection(COLLECTIONS.REDEMPTIONS)
+      .where('studentId', '==', student)
+      .where('classId', '==', classId);
+    const useLockRef = db.collection(COLLECTIONS.REDEMPTIONS).doc(practicePassUseLockId({ studentId: student, classId }));
+    // A Late Pass reopened this assignment: its Practice is the work to do,
+    // not to excuse (docs/plans/2026-12-04-late-pass.md, Q6). Read inside the
+    // transaction: it is this student's own document for this assignment, and
+    // a Late Pass used meanwhile must be seen.
+    const latePassRef = db.collection(LATE_PASS_USES_COLLECTION).doc(latePassUseId({ studentId: student, classId, assignmentId: assignmentKey }));
+    // The class's TEAMS settings and the marking periods are read OUTSIDE the
+    // transaction (review of #690): every use and every publish touches the
+    // class's TEAMS document, and a transaction that read it would be run
+    // again each time a publish wrote it. Neither is changed by a use; a
+    // setting saved during a use applies from the next one.
+    const [[teamsClassSnap, periodsSnap], redemptionSnap, accountSnap, classSnap, passesSnap, usesSnap, useLockSnap, latePassSnap] = await Promise.all([
+      readOutside(classId),
       transaction.get(redemptionRef),
       transaction.get(accountRef),
       transaction.get(classRef),
       payWith === PRACTICE_PASS_PAYMENT.PASS ? transaction.get(passesQuery) : Promise.resolve(null),
+      transaction.get(usesQuery),
+      transaction.get(useLockRef),
+      transaction.get(latePassRef),
     ]);
+    // Written with every use that goes through (see practicePassUseLockId).
+    const nextUseLock = { kind: 'practicePassUseLock', status: PRACTICE_PASS_USE_LOCK_STATUS, uses: (Number(useLockSnap.exists ? useLockSnap.data()?.uses : 0) || 0) + 1, updatedAt: new Date(nowMs).toISOString() };
     const existing = redemptionSnap.exists ? redemptionSnap.data() : null;
+    const teamsClassState = teamsClassSnap.exists ? teamsClassSnap.data() || {} : {};
+    // Whether a pass here changes the student's TEAMS grade: said before it
+    // is used, and again in the answer.
+    const teams = practicePassTeamsEffect({ classId, classState: teamsClassState, assignmentId: assignmentKey });
+    const refused = (code, message) => ({ outcome: 'check', eligible: false, code, message, teams });
 
     // The same assignment again: Practice is already excused. Whatever the
     // student tried to pay with this time was not spent.
     if (isActivePracticePassRedemption(existing)) {
+      if (check) return refused('already-redeemed', 'You already used a Practice Pass on this assignment.');
       return {
         outcome: 'alreadyExcused',
         replay: true,
@@ -223,6 +306,7 @@ export async function redeemPracticePass(db, {
     // A class with no teacher of record is a roster out of sync, as it always
     // read here (the actor check below refuses it as permission-denied).
     if (classRecord && !String(classRecord.teacherOfRecord || '').trim()) {
+      if (check) return refused('roster-out-of-sync', 'Your class is not set up for rewards right now. Ask your teacher.');
       fail('failed-precondition', "This class's roster authorization is out of sync. An administrator must resave the class before Class Points can be issued or reversed.");
     }
     const consistency = authorizeClassPointsActor({
@@ -232,7 +316,16 @@ export async function redeemPracticePass(db, {
       studentRecord: gradeData,
       requestedClassId: classId,
     });
+    if (!consistency.authorized && check) return refused('roster-out-of-sync', 'Your class is not set up for rewards right now. Ask your teacher.');
     if (!consistency.authorized) fail(consistency.reason, consistency.message);
+
+    // A check never throws on a business rule (review of #690, S8): it answers
+    // with the refusal, and spends nothing. The use refuses as before.
+    if (latePassWindowOpen(latePassSnap.exists ? latePassSnap.data() : null, nowMs)) {
+      const latePassOpenMessage = 'Your Late Pass is open on this assignment. Do the Practice now.';
+      if (check) return refused('late-pass-open', latePassOpenMessage);
+      fail('failed-precondition', latePassOpenMessage, { reason: 'late-pass-open' });
+    }
 
     const { assignedToClass, isTestCycleAssignment, practiceIndices } = assess({ assignment, classId }) || {};
     const indices = Array.isArray(practiceIndices) ? practiceIndices : [];
@@ -244,6 +337,22 @@ export async function redeemPracticePass(db, {
     });
     const account = accountSnap.exists ? accountSnap.data() : emptyAccount({ studentId: student, classId });
 
+    const privateOverride = overrideSnap.exists ? overrideSnap.data() : null;
+    const periodSettings = periodsSnap.exists ? periodsSnap.data() || {} : {};
+    const currentPeriodId = currentMarkingPeriodId(periodSettings);
+    const usedThisPeriod = practicePassesUsedThisPeriod({
+      redemptions: usesSnap.docs.map((entry) => entry.data()), currentPeriodId, nowMs,
+    });
+    // Excusing Practice can lower the student's own grade on the assignment
+    // only when that Practice already has a score, which a pass allows only
+    // on closed work. Asked only then.
+    let wouldLowerGrade = false;
+    if (hasCreditBearingAttempt && typeof gradeEffect === 'function'
+      && assignmentCreditLifecycle(assignment, nowMs, student, { privateOverride }).isPracticeOnly) {
+      const effect = await gradeEffect({ assignment, gradeData, practiceIndices: indices });
+      wouldLowerGrade = Number.isFinite(effect?.before) && Number.isFinite(effect?.after) && effect.after < effect.before;
+    }
+
     const decision = evaluatePracticePassEligibility({
       assignment,
       assignedToClass: Boolean(assignedToClass),
@@ -254,9 +363,27 @@ export async function redeemPracticePass(db, {
       balance: account.balance,
       nowValue: nowMs,
       studentId: student,
-      privateOverride: overrideSnap.exists ? overrideSnap.data() : null,
+      privateOverride,
       paymentMethod: payWith,
+      inCurrentMarkingPeriod: assignmentInCurrentMarkingPeriod(assignment, periodSettings),
+      usedThisPeriod,
+      periodLimit: practicePassLimit(teamsClassState),
+      // An integrity zero, or any whole-assignment grade the teacher set: the
+      // teacher's number stands and a pass would change nothing.
+      // A Practice the teacher graded question by question is the teacher's
+      // too (owner 2026-12-04, #690 question A).
+      teacherDecidedGrade: hasConfirmedIntegrityVerdict(gradeData, assignmentKey, 'practice') || hasTeacherSetAssignmentGrade(gradeData, assignmentKey)
+        || hasTeacherQuestionGrade(gradeData, assignmentKey, indices),
+      wouldLowerGrade,
     });
+    if (check) {
+      // A check with a pass also says so when the student holds none to use.
+      if (decision.eligible && payWith === PRACTICE_PASS_PAYMENT.PASS
+        && !pickGrantToSpend(passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() })), PRACTICE_PASS_REWARD_CODE, nowMs)) {
+        return refused('no-pass', 'You do not have a Practice Pass to use right now.');
+      }
+      return { outcome: 'check', eligible: decision.eligible, code: decision.code, message: decision.message, teams };
+    }
     if (!decision.eligible) fail('failed-precondition', decision.message, { reason: decision.code });
 
     const at = new Date(nowMs).toISOString();
@@ -295,9 +422,11 @@ export async function redeemPracticePass(db, {
         paidWith: PRACTICE_PASS_PAYMENT.PASS,
         grantId: chosen.grantId,
         previousRedemptions,
+        markingPeriodId: currentPeriodId || '',
       });
       transaction.set(db.collection(COLLECTIONS.GRANTS).doc(chosen.grantId), { ...plan.next, updatedAt: FieldValue.serverTimestamp() });
       transaction.set(redemptionRef, redemption);
+      transaction.set(useLockRef, nextUseLock);
       // LAZY EXPIRY (LC23): any other pass this student holds that is past its
       // end date is recorded as expired in this same commit. It already read as
       // expired everywhere; this makes the stored status say so. A use refused
@@ -309,7 +438,7 @@ export async function redeemPracticePass(db, {
         }
       });
       return {
-        outcome: 'redeemed', replay: false, redemptionId, redemption, grantId: chosen.grantId, account: accountSnap.exists ? account : null,
+        outcome: 'redeemed', replay: false, redemptionId, redemption, grantId: chosen.grantId, account: accountSnap.exists ? account : null, teams,
       };
     }
 
@@ -344,12 +473,14 @@ export async function redeemPracticePass(db, {
       at,
       paidWith: PRACTICE_PASS_PAYMENT.CLASS_POINTS,
       previousRedemptions,
+      markingPeriodId: currentPeriodId || '',
     });
     transaction.set(transactionRef, ledgerTransaction);
     transaction.set(accountRef, nextAccount);
     transaction.set(redemptionRef, redemption);
+    transaction.set(useLockRef, nextUseLock);
     return {
-      outcome: 'redeemed', replay: false, redemptionId, redemption, account: nextAccount, transaction: ledgerTransaction,
+      outcome: 'redeemed', replay: false, redemptionId, redemption, account: nextAccount, transaction: ledgerTransaction, teams,
     };
   });
 }
@@ -391,6 +522,15 @@ export async function undoPracticePassRedemption(db, {
     if (redemption.status === REDEMPTION_STATUS.REVERSED) {
       return { outcome: 'alreadyApplied', redemptionId: id, redemption };
     }
+    // THE UNDO REACHES TEAMS (review of #690, 2026-12-04). A pass's grade is
+    // kept on the class's TEAMS sync document (teamsPracticePass.mjs
+    // passRaised) and never lowered by anything else. The teacher's undo is
+    // marked there, and the next publish holds the student at the TEAMS
+    // grade they had before the pass, never below it. Only a class linked to
+    // TEAMS has that document; nothing is created for another class.
+    const teamsClassRef = db.collection('teamsSyncClasses').doc(classId);
+    const teamsClassSnap = await transaction.get(teamsClassRef);
+    const undoneAssignment = cleanText(redemption.assignmentId, 200);
 
     const cycle = redemptionCycle(redemption);
     const at = new Date(nowMs).toISOString();
@@ -463,6 +603,9 @@ export async function undoPracticePassRedemption(db, {
       refund,
     };
     transaction.set(redemptionRef, next);
+    if (teamsClassSnap.exists && undoneAssignment && studentId) {
+      transaction.set(teamsClassRef, { passUndone: { [`${classId}__${undoneAssignment}`]: { [studentId]: at } } }, { merge: true });
+    }
     return { outcome: 'undone', redemptionId: id, redemption: next };
   });
 }
@@ -499,6 +642,9 @@ export async function awardRewardGrant(db, {
       fail('invalid-argument', `A reward can last from 1 to ${MAX_TEACHER_GRANT_EXPIRY_DAYS} days, or have no end date.`);
     }
   }
+  // A Late Pass a teacher gives always ends: it is a safety net, not a
+  // standing late policy (docs/plans/2026-12-04-late-pass.md, phase 4).
+  if (definition.rewardCode === 'latePass' && days === null) fail('invalid-argument', 'Choose when this Late Pass ends.');
   const teacherEmail = cleanText(teacher.email, 200).toLowerCase();
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
 
@@ -630,7 +776,7 @@ export async function loadStudentRewardsForTeacher(db, {
     classId: cls,
   });
 
-  const [grantsSnap, redemptionsSnap, transactionsSnap, accountSnap, matchesSnap] = await Promise.all([
+  const [grantsSnap, redemptionsSnap, transactionsSnap, accountSnap, matchesSnap, latePassSnap] = await Promise.all([
     db.collection(COLLECTIONS.GRANTS).where('studentId', '==', student).where('classId', '==', cls).get(),
     db.collection(COLLECTIONS.REDEMPTIONS).where('studentId', '==', student).where('classId', '==', cls).get(),
     db.collection(COLLECTIONS.TRANSACTIONS)
@@ -640,6 +786,8 @@ export async function loadStudentRewardsForTeacher(db, {
     db.collection('liveChallengeMatchResults')
       .where('studentIds', 'array-contains', student)
       .orderBy('finalizedAtMs', 'desc').limit(REWARD_DIAGNOSTIC_MATCH_LIMIT * 2).get(),
+    // The student's Late Pass uses in this class (plan phase 4): an equality query, a handful of documents.
+    db.collection(LATE_PASS_USES_COLLECTION).where('studentId', '==', student).where('classId', '==', cls).get(),
   ]);
 
   const matches = matchesSnap.docs.map((entry) => ({ roomId: entry.id, ...entry.data() }))
@@ -683,5 +831,9 @@ export async function loadStudentRewardsForTeacher(db, {
     challenges: matches.map((match) => explainStudentChallengeRewards({
       matchResult: match, job: jobsByRoom.get(match.roomId) || null, studentId: student,
     })),
+    // Each use with its window, before and after, and whether it was finished in time,
+    // worked out from the grade record this read already holds.
+    latePassUses: latePassSnap.docs
+      .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
   };
 }

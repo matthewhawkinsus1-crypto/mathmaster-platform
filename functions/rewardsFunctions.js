@@ -6,7 +6,7 @@
 
 const { getFirestore } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { runtimeIncludedQuestionIndicesForSection } = require("./lib/assignmentRuntime");
+const { runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const authLib = require("./lib/auth");
 const {
   CLASS_POINT_ACCOUNTS_COLLECTION,
@@ -19,6 +19,7 @@ const {
   requireStudent,
   requireTeacher,
   secureAssignmentMode,
+  serverAssignmentTrackerGrade,
   studentMatchesAssignmentAudience,
 } = require("./functionsCommon");
 
@@ -345,9 +346,13 @@ exports.reverseClassPointAward = onCall(async (request) => {
  * runtimeIncludedQuestionIndicesForSection -- the SAME projection the
  * classwork/DOL denominators already use server-side.
  */
-exports.redeemPracticePass = onCall(async (request) => {
-  const { studentId } = requireStudent(request);
-
+/*
+ * What one use, or one check, of a Practice Pass hands the store
+ * (rewardActionStore.mjs redeemPracticePass). The two callables below differ
+ * only in `check`: a check decides by the same rules, from the same reads,
+ * and writes nothing. `studentId` is the caller's, from the verified token.
+ */
+async function practicePassStoreInput(request, studentId, { check }) {
   const rewards = await classPointRewards();
   let input;
   try {
@@ -364,22 +369,56 @@ exports.redeemPracticePass = onCall(async (request) => {
   const payWith = request.data?.payWith === rewards.PRACTICE_PASS_PAYMENT.PASS
     ? rewards.PRACTICE_PASS_PAYMENT.PASS
     : rewards.PRACTICE_PASS_PAYMENT.CLASS_POINTS;
+  return {
+    studentId,
+    assignmentId: input.assignmentId,
+    payWith,
+    preferredGrantId: String(request.data?.grantId || "").trim() || null,
+    actor: { uid: request.auth.uid, email: callerEmail(request) },
+    check: check === true,
+    // Every fact the eligibility rule needs that only this file can compute,
+    // from the assignment the transaction itself just read.
+    assess: ({ assignment, classId }) => ({
+      assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
+      isTestCycleAssignment: secureAssignmentMode(assignment) || assignment.secure === true,
+      practiceIndices: runtimeIncludedQuestionIndicesForSection(assignment, "practice"),
+    }),
+    // The student's MathMaster grade on the assignment as it is, and with
+    // Practice excused: the server's own grade (functionsCommon.js), from
+    // the record the transaction read. Asked only for closed work whose
+    // Practice has a score; a pass that would lower the grade is refused.
+    gradeEffect: async ({ assignment, gradeData, practiceIndices }) => ({
+      before: await serverAssignmentTrackerGrade({ assignment, gradeData }),
+      after: await serverAssignmentTrackerGrade({ assignment, gradeData, practiceWaived: practiceIndices }),
+    }),
+  };
+}
+
+exports.redeemPracticePass = onCall(async (request) => {
+  const { studentId } = requireStudent(request);
+  const input = await practicePassStoreInput(request, studentId, { check: false });
   const store = await rewardActionStore();
   try {
-    return await store.redeemPracticePass(getFirestore(), {
-      studentId,
-      assignmentId: input.assignmentId,
-      payWith,
-      preferredGrantId: String(request.data?.grantId || "").trim() || null,
-      actor: { uid: request.auth.uid, email: callerEmail(request) },
-      // Every fact the eligibility rule needs that only this file can compute,
-      // from the assignment the transaction itself just read.
-      assess: ({ assignment, classId }) => ({
-        assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
-        isTestCycleAssignment: secureAssignmentMode(assignment) || assignment.secure === true,
-        practiceIndices: runtimeIncludedQuestionIndicesForSection(assignment, "practice"),
-      }),
-    });
+    return await store.redeemPracticePass(getFirestore(), input);
+  } catch (error) {
+    throw translateRewardActionError(error);
+  }
+});
+
+/**
+ * "Can I use a Practice Pass here, and what will it do?" The wallet asks this
+ * before the student confirms. It answers `{ outcome: 'check', eligible, code,
+ * message, teams: { effect, counts, sentence } }` by the rules a use is held
+ * to, about the caller's own class and record only, and writes nothing. Its
+ * own callable, so a browser that asks an older server gets "not found" and
+ * never a use.
+ */
+exports.checkPracticePassUse = onCall(async (request) => {
+  const { studentId } = requireStudent(request);
+  const input = await practicePassStoreInput(request, studentId, { check: true });
+  const store = await rewardActionStore();
+  try {
+    return await store.redeemPracticePass(getFirestore(), input);
   } catch (error) {
     throw translateRewardActionError(error);
   }
@@ -464,6 +503,130 @@ exports.undoPracticePassRedemption = onCall(async (request) => {
     });
   } catch (error) {
     throw translateRewardActionError(error);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// THE LATE PASS (docs/plans/2026-12-04-late-pass.md, phase 2): a student
+// reopens one closed assignment for 24 hours. The rules are
+// functions/shared/latePass.mjs and the transaction functions/shared/
+// latePassStore.mjs; this file supplies the facts only the functions runtime
+// can compute from the assignment the transaction itself read.
+// ---------------------------------------------------------------------------
+
+let latePassStoreModule = null;
+async function latePassStore() {
+  if (!latePassStoreModule) latePassStoreModule = await import("./shared/latePassStore.mjs");
+  return latePassStoreModule;
+}
+
+function translateLatePassError(error) {
+  if (error?.name === "LatePassError") {
+    const code = REWARD_ACTION_HTTPS_CODES.has(error.code) ? error.code : "failed-precondition";
+    return new HttpsError(code, error.message, error.detail || undefined);
+  }
+  return translateRewardActionError(error);
+}
+
+async function latePassFacts() {
+  const [store, deadlines] = await Promise.all([latePassStore(), import("./shared/sectionDeadline.mjs")]);
+  return ({ assignment, classId }) => ({
+    assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
+    // A test of any kind is never reopened (review finding N1): a secure exam,
+    // a Test Cycle in either shape (declaresTestCycle), or a quiz, test,
+    // retest or corrections section or question.
+    isAssessment: store.latePassIsAssessment(assignment, { secureMode: Boolean(secureAssignmentMode(assignment)) }),
+    indicesByRole: Object.fromEntries(["warmup", "classwork", "practice", "dol"]
+      .map((role) => [role, runtimeIncludedQuestionIndicesForSection(assignment, role)])),
+    // The questions the indices point into: what finishes each one (attempt
+    // limit, a new variant) is read from them (review finding S5).
+    questions: runtimeQuestionsFromAssignment(assignment),
+    manuallyClosedRoles: ["classwork", "practice"]
+      .filter((role) => deadlines.manualSectionCloseAt({ assignment, activityRole: role, classId }) !== null),
+  });
+}
+
+async function readOpenLatePassReview(db) {
+  const [{ readClassIntegrityReviewEvents }, holds] = await Promise.all([
+    Promise.resolve(require("./lib/teamsSyncReviewHolds")),
+    import("./shared/integrityReviewHolds.mjs"),
+  ]);
+  return async ({ classId, studentId, assignmentId }) => holds
+    .openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, holds.INTEGRITY_REVIEW_EVENT_KINDS))
+    .some((review) => review.studentId === studentId && review.assignmentId === assignmentId);
+}
+
+async function runLatePass(request, { check }) {
+  const { studentId } = requireStudent(request);
+  const assignmentId = String(request.data?.assignmentId || "").trim().slice(0, 200);
+  if (!assignmentId) throw new HttpsError("invalid-argument", "Choose an assignment.");
+  const db = getFirestore();
+  const store = await latePassStore();
+  try {
+    return await store.spendLatePass(db, {
+      studentId,
+      assignmentId,
+      check,
+      assess: await latePassFacts(),
+      readOpenReview: await readOpenLatePassReview(db),
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+}
+
+/** What a Late Pass would do on one assignment, for the confirm step. Writes nothing. */
+exports.checkLatePassUse = onCall((request) => runLatePass(request, { check: true }));
+
+/** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
+exports.useLatePass = onCall((request) => runLatePass(request, { check: false }));
+
+/** A teacher undoes a Late Pass use: the pass comes back; work done in the window stands. */
+exports.undoLatePassUse = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const store = await latePassStore();
+  try {
+    return await store.undoLatePassUse(getFirestore(), {
+      useId: request.data?.useId,
+      reason: request.data?.reason,
+      teacher,
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+});
+
+/**
+ * A teacher saves the class's Late Pass settings (plan phase 4, Q8): on or
+ * off, how many open at once, how many a week. The class's teacher of record
+ * only, checked in the store. Not sold for Class Points (owner, 2026-12-04).
+ */
+exports.setLatePassClassPolicy = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const data = request.data || {};
+  const store = await latePassStore();
+  try {
+    return await store.setLatePassClassPolicy(getFirestore(), {
+      classId: data.classId,
+      enabled: data.enabled,
+      openAtOnce: data.openAtOnce,
+      perWeek: data.perWeek,
+      pricePoints: data.pricePoints ?? null,
+      teacher,
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+});
+
+/** The gradebook's class line: Late Passes used this marking period, and how many were finished in time. */
+exports.getLatePassClassSummary = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const store = await latePassStore();
+  try {
+    return await store.loadLatePassClassSummary(getFirestore(), { classId: request.data?.classId, teacher });
+  } catch (error) {
+    throw translateLatePassError(error);
   }
 });
 

@@ -27,6 +27,7 @@ import { GRADING_AUTHORITY } from '../../functions/shared/serverGrading/gradingA
 import {
   RESPONSE_FORMAT_MODES,
   readResponseFormatsQuestion,
+  responseFormatsDisplayOrder,
   responseFormatsKeyWork,
   responseFormatsWork,
   validateResponseFormatsQuestion,
@@ -43,30 +44,30 @@ const gradeAsSent = (question, work) => gradeWorkWithGrader({ grader: responseFo
 
 const MULTI = Object.freeze({
   type: 'responseFormats', mode: 'multiselect', prompt: 'Which are true?',
-  options: [{ id: 'a', label: 'slope −2/3' }, { id: 'b', label: 'y-intercept (0, 2)' }, { id: 'c', label: 'x-intercept (2, 0)' }, { id: 'd', label: 'rises' }, { id: 'e', label: 'slope 3/2' }],
+  options: [{ id: 'a', label: 'slope −3/4' }, { id: 'b', label: 'y-intercept (0, 3)' }, { id: 'c', label: 'x-intercept (3, 0)' }, { id: 'd', label: 'rises' }, { id: 'e', label: 'slope 4/3' }],
   correctChoices: ['a', 'b'], selectCount: 2,
 });
 const INLINE = Object.freeze({
-  type: 'responseFormats', mode: 'inlineChoice', prompt: 'Solve 3(v + 2) = 2(v − 9).',
-  sentences: ['The solution is v = [[solution]].', 'The equation has [[count]].'],
+  type: 'responseFormats', mode: 'inlineChoice', prompt: 'Solve 5(w − 3) = 2(w + 6).',
+  sentences: ['The solution is w = [[solution]].', 'The equation has [[count]].'],
   dropdowns: [
-    { id: 'solution', options: ['-24', '-12', '-3', '24'], correctOption: '-24' },
+    { id: 'solution', options: ['9', '3', '-1', '27'], correctOption: '9' },
     { id: 'count', options: ['exactly one solution', 'no solution', 'infinitely many solutions'], correctOption: 'exactly one solution' },
   ],
 });
 const TILES = Object.freeze({
   type: 'responseFormats', mode: 'tileBoxes', prompt: 'Range of y.',
-  tiles: [{ id: '0', label: '0' }, { id: '16', label: '16' }, { id: '400', label: '400' }, { id: 'le', label: '≤' }, { id: 'lt', label: '<' }],
+  tiles: [{ id: '0', label: '0' }, { id: '12', label: '12' }, { id: '240', label: '240' }, { id: 'le', label: '≤' }, { id: 'lt', label: '<' }],
   reuseTiles: true,
   lines: ['[[low]] [[op1]] $y$ [[op2]] [[high]]'],
-  boxes: [{ id: 'low', correctTile: '0' }, { id: 'op1', correctTile: 'le' }, { id: 'op2', correctTile: 'le' }, { id: 'high', correctTile: '400' }],
+  boxes: [{ id: 'low', correctTile: '0' }, { id: 'op1', correctTile: 'le' }, { id: 'op2', correctTile: 'le' }, { id: 'high', correctTile: '240' }],
 });
 const FRACTION = Object.freeze({
-  type: 'responseFormats', mode: 'tileBoxes', prompt: 'Slope of 5x + 2y = 8.',
-  tiles: [{ id: 'n5', label: '-5' }, { id: 'p5', label: '5' }, { id: 'p2', label: '2' }, { id: 'n2', label: '-2' }],
+  type: 'responseFormats', mode: 'tileBoxes', prompt: 'Slope of 7x + 3y = 6.',
+  tiles: [{ id: 'n7', label: '-7' }, { id: 'p7', label: '7' }, { id: 'p3', label: '3' }, { id: 'n3', label: '-3' }],
   lines: ['slope = [[frac:num/den]]'],
-  boxes: [{ id: 'num', correctTile: 'n5' }, { id: 'den', correctTile: 'p2' }],
-  acceptedPlacements: [{ num: 'p5', den: 'n2' }],
+  boxes: [{ id: 'num', correctTile: 'n7' }, { id: 'den', correctTile: 'p3' }],
+  acceptedPlacements: [{ num: 'p7', den: 'n3' }],
 });
 const TABLE = Object.freeze({
   type: 'responseFormats', mode: 'matchTable', prompt: 'x + y = 5 and 2x − y = 1.',
@@ -177,31 +178,31 @@ test('ids that would set a prototype are refused by Pre-Flight', () => {
   }
 });
 
-test('tiles: the inequality 0 ≤ y ≤ 400 with reusable tiles; one wrong box is wrong, an empty box incomplete', () => {
+test('tiles: the inequality 0 ≤ y ≤ 240 with reusable tiles; one wrong box is wrong, an empty box incomplete', () => {
   const work = (low, op1, op2, high) => ({ placements: [['low', low], ['op1', op1], ['op2', op2], ['high', high]] });
-  assert.equal(grade(TILES, work('0', 'le', 'le', '400')).isCorrect, true, 'the same ≤ tile is used twice');
-  const strict = grade(TILES, work('0', 'lt', 'le', '400'));
+  assert.equal(grade(TILES, work('0', 'le', 'le', '240')).isCorrect, true, 'the same ≤ tile is used twice');
+  const strict = grade(TILES, work('0', 'lt', 'le', '240'));
   assert.equal(strict.isCorrect, false);
   assert.equal(strict.score, 0);
   assert.deepEqual(strict.parts.map((part) => part.isCorrect), [true, false, true, true]);
-  assert.equal(grade({ ...TILES, partialCredit: 'perPart' }, work('0', 'lt', 'le', '400')).score, 0.75);
+  assert.equal(grade({ ...TILES, partialCredit: 'perPart' }, work('0', 'lt', 'le', '240')).score, 0.75);
   const empty = grade({ ...TILES, partialCredit: 'perPart' }, { placements: [['low', '0'], ['op1', 'le'], ['op2', 'le']] });
   assert.equal(empty.isComplete, false);
   assert.equal(empty.score, 0);
-  assert.equal(grade(TILES, work('400', 'le', 'le', '0')).isCorrect, false, 'the boxes are ordered');
+  assert.equal(grade(TILES, work('240', 'le', 'le', '0')).isCorrect, false, 'the boxes are ordered');
 });
 
 test('tiles: a fraction box accepts the key and an authored equivalent, nothing else', () => {
   const work = (num, den) => ({ placements: [['num', num], ['den', den]] });
-  assert.equal(grade(FRACTION, work('n5', 'p2')).isCorrect, true);
-  assert.equal(grade(FRACTION, work('p5', 'n2')).isCorrect, true, 'acceptedPlacements');
-  assert.equal(grade(FRACTION, work('p5', 'p2')).isCorrect, false);
-  assert.equal(grade(FRACTION, work('n5', 'n2')).isCorrect, false, 'half of each accepted answer is not an answer');
+  assert.equal(grade(FRACTION, work('n7', 'p3')).isCorrect, true);
+  assert.equal(grade(FRACTION, work('p7', 'n3')).isCorrect, true, 'acceptedPlacements');
+  assert.equal(grade(FRACTION, work('p7', 'p3')).isCorrect, false);
+  assert.equal(grade(FRACTION, work('n7', 'n3')).isCorrect, false, 'half of each accepted answer is not an answer');
 });
 
 test('tiles: correctTiles lists several right tiles for one box', () => {
-  const question = { ...TILES, boxes: [{ id: 'low', correctTile: '0' }, { id: 'op1', correctTiles: ['le', 'lt'] }, { id: 'op2', correctTile: 'le' }, { id: 'high', correctTile: '400' }] };
-  assert.equal(grade(question, { placements: [['low', '0'], ['op1', 'lt'], ['op2', 'le'], ['high', '400']] }).isCorrect, true);
+  const question = { ...TILES, boxes: [{ id: 'low', correctTile: '0' }, { id: 'op1', correctTiles: ['le', 'lt'] }, { id: 'op2', correctTile: 'le' }, { id: 'high', correctTile: '240' }] };
+  assert.equal(grade(question, { placements: [['low', '0'], ['op1', 'lt'], ['op2', 'le'], ['high', '240']] }).isCorrect, true);
 });
 
 test('single-use tiles: Pre-Flight refuses a key no placement can reach, and the key work uses each tile once', () => {
@@ -222,13 +223,13 @@ test('single-use tiles: Pre-Flight refuses a key no placement can reach, and the
 
 test('an option or column id longer than a draft keeps is refused', () => {
   const long = 'x'.repeat(41);
-  assert.ok(validateResponseFormatsQuestion({ ...INLINE, dropdowns: [{ ...INLINE.dropdowns[0], options: [{ id: long, label: '-24' }, { id: 'b', label: '-12' }], correctOption: long }, INLINE.dropdowns[1]] }).some((error) => /option id/.test(error)));
+  assert.ok(validateResponseFormatsQuestion({ ...INLINE, dropdowns: [{ ...INLINE.dropdowns[0], options: [{ id: long, label: '9' }, { id: 'b', label: '3' }], correctOption: long }, INLINE.dropdowns[1]] }).some((error) => /option id/.test(error)));
   assert.ok(validateResponseFormatsQuestion({ ...TABLE, columns: [{ id: long, label: 'In' }, { id: 'out', label: 'Out' }], rows: TABLE.rows.map((row) => ({ ...row, correctColumn: 'out' })) }).some((error) => /column id/.test(error)));
 });
 
 test('tiles: a single-use tile placed in two boxes (only a tampered response can) counts in the first only', () => {
   const question = { ...FRACTION, acceptedPlacements: [] };
-  const result = grade(question, { placements: [['num', 'n5'], ['den', 'n5']] });
+  const result = grade(question, { placements: [['num', 'n7'], ['den', 'n7']] });
   assert.equal(result.isComplete, false);
   assert.equal(result.parts[1].response, '');
 });
@@ -258,7 +259,7 @@ const recorded = (question, work) => {
 };
 
 test('the recorded partial credit follows the rule: all or nothing records 0, perPart the share, incomplete 0', () => {
-  const threeOfFour = { placements: [['low', '0'], ['op1', 'lt'], ['op2', 'le'], ['high', '400']] };
+  const threeOfFour = { placements: [['low', '0'], ['op1', 'lt'], ['op2', 'le'], ['high', '240']] };
   assert.equal(recorded(TILES, threeOfFour), 0, 'all or nothing: 3 of 4 boxes records 0');
   assert.equal(recorded({ ...TILES, partialCredit: 'perPart' }, threeOfFour), 75);
   assert.equal(recorded({ ...TILES, partialCredit: 'perPart' }, { placements: [['low', '0'], ['op1', 'le'], ['op2', 'le']] }), 0, 'incomplete records 0');
@@ -274,7 +275,7 @@ test('a part\'s label and recorded response are plain words, not $…$ source', 
   const question = { ...TABLE, rows: TABLE.rows.map((row) => ({ ...row, label: `$${row.label}$` })) };
   const result = grade(question, { rows: [['r1', 'c1']] });
   assert.equal(result.parts[0].label, '(2, 3)');
-  assert.equal(grade(MULTI, { selected: ['a', 'b'] }).parts[0].response, 'slope −2/3 | y-intercept (0, 2)');
+  assert.equal(grade(MULTI, { selected: ['a', 'b'] }).parts[0].response, 'slope −3/4 | y-intercept (0, 3)');
 });
 
 test('a question Pre-Flight would reject is not graded', () => {
@@ -292,11 +293,11 @@ test('Pre-Flight names what is wrong with each broken question', () => {
     [{ ...INLINE, sentences: ['[[solution]] only'] }, /not placed in the text/],
     [{ ...INLINE, sentences: ['[[solution]] [[count]] [[extra]]'] }, /no drop-down has that id/],
     [{ ...INLINE, dropdowns: [{ ...INLINE.dropdowns[0], correctOption: 'nope' }, INLINE.dropdowns[1]] }, /correctOption/],
-    [{ ...INLINE, dropdowns: [{ ...INLINE.dropdowns[0], options: ['-24'] }, INLINE.dropdowns[1]] }, /at least 2 options/],
+    [{ ...INLINE, dropdowns: [{ ...INLINE.dropdowns[0], options: ['9'] }, INLINE.dropdowns[1]] }, /at least 2 options/],
     [{ ...TILES, reuseTiles: false }, /single-use/],
     [{ ...TILES, boxes: TILES.boxes.slice(0, 3) }, /not placed|no box has/],
     [{ ...TILES, boxes: [{ id: 'low', correctTile: 'nine' }, ...TILES.boxes.slice(1)] }, /correctTile/],
-    [{ ...FRACTION, acceptedPlacements: [{ num: 'p5' }] }, /acceptedPlacements/],
+    [{ ...FRACTION, acceptedPlacements: [{ num: 'p7' }] }, /acceptedPlacements/],
     [{ ...TABLE, rows: [{ ...TABLE.rows[0], correctColumn: 'Maybe' }, ...TABLE.rows.slice(1)] }, /correctColumn/],
     [{ ...TABLE, columns: ['Only one'] }, /at least 2 `columns`/],
     [{ ...TABLE, partialCredit: 'half' }, /partialCredit/],
@@ -310,7 +311,7 @@ test('Pre-Flight names what is wrong with each broken question', () => {
 test('the solution review states the key and is null for a question that cannot be graded', () => {
   const review = buildResponseFormatsReview(TILES);
   assert.ok(review);
-  assert.deepEqual(review.items.map((item) => item.value), ['0', '≤', '≤', '400']);
+  assert.deepEqual(review.items.map((item) => item.value), ['0', '≤', '≤', '240']);
   const table = buildResponseFormatsReview(TABLE);
   assert.deepEqual(table.items.map((item) => item.value), ['In the solution set', 'Not in the solution set', 'Not in the solution set', 'Not in the solution set']);
   assert.match(buildResponseFormatsReview(FRACTION).why, /accepted/);
@@ -356,7 +357,7 @@ const rng = (seed) => () => {
 test('a seeded fuzz of random work and random questions never throws and never marks junk correct', () => {
   const next = rng(20261205);
   const pickOne = (list) => list[Math.floor(next() * list.length)];
-  const atoms = ['a', 'b', 'c', '1', '2', 'le', '0', '400', 'r1', 'c1', 'c2', 'n5', 'p2', 'solution', 'count', '', null, 7, {}, [], '__proto__', 'x'.repeat(2000)];
+  const atoms = ['a', 'b', 'c', '1', '2', 'le', '0', '240', 'r1', 'c1', 'c2', 'n7', 'p3', 'solution', 'count', '', null, 7, {}, [], '__proto__', 'x'.repeat(2000)];
   const randomValue = (depth = 0) => {
     const roll = next();
     if (depth > 3 || roll < 0.45) return pickOne(atoms);
@@ -378,4 +379,95 @@ test('a seeded fuzz of random work and random questions never throws and never m
       assert.equal(device.score, server.score, `case ${index}`);
     }
   }
+});
+
+/* ------------------------------------------------ review fixes (PR #709 review) */
+
+// The id a student's work carries for the option drawn with this label.
+const idForLabel = (list, label) => list.find((entry) => entry.label === label)?.id;
+
+test('a key names the option with that LABEL: numeric options in any order are never read by position', () => {
+  // Plain-string options get positional ids ("1", "2", …). A key "3" used to
+  // resolve to the THIRD option ("7") before the option labelled "3", so a
+  // student who chose 3 was marked wrong and one who chose 7 was marked right.
+  const dropdown = {
+    type: 'responseFormats', mode: 'inlineChoice', prompt: 'Solve x + 2 = 5.', sentence: '$x =$ [[ans]]',
+    dropdowns: [{ id: 'ans', options: ['3', '5', '7', '10'], correctOption: '3' }],
+  };
+  assert.deepEqual(validateResponseFormatsQuestion(dropdown), []);
+  const model = readResponseFormatsQuestion(dropdown);
+  const right = gradeAsSent(dropdown, { choices: [['ans', idForLabel(model.dropdowns[0].options, '3')]] });
+  assert.equal(right.isCorrect, true, 'choosing 3 is right');
+  assert.equal(gradeAsSent(dropdown, { choices: [['ans', idForLabel(model.dropdowns[0].options, '7')]] }).isCorrect, false, 'choosing 7 is wrong');
+
+  const multi = { type: 'responseFormats', mode: 'multiselect', prompt: 'Which are solutions?', options: ['5', '1', '2', '7'], correctChoices: ['1', '2'], selectCount: 2 };
+  const multiModel = readResponseFormatsQuestion(multi);
+  assert.equal(gradeAsSent(multi, { selected: [idForLabel(multiModel.options, '1'), idForLabel(multiModel.options, '2')] }).isCorrect, true, '1 and 2 are right');
+  assert.equal(gradeAsSent(multi, { selected: [idForLabel(multiModel.options, '5'), idForLabel(multiModel.options, '1')] }).isCorrect, false, '5 and 1 are wrong');
+
+  const table = { type: 'responseFormats', mode: 'matchTable', prompt: 'p', columns: ['c2', 'c1'], rows: [{ id: 'p', label: 'P', correctColumn: 'c1' }, { id: 'q', label: 'Q', correctColumn: 'c2' }] };
+  const tableModel = readResponseFormatsQuestion(table);
+  assert.equal(gradeAsSent(table, { rows: [['p', idForLabel(tableModel.columns, 'c1')], ['q', idForLabel(tableModel.columns, 'c2')]] }).isCorrect, true, 'column headings named c1/c2 are read as headings');
+});
+
+test('a key matching one option\'s id and a different option\'s label is refused, not guessed', () => {
+  const question = {
+    type: 'responseFormats', mode: 'multiselect', prompt: 'p',
+    options: [{ id: 'a', label: 'b' }, { id: 'b', label: 'c' }, { id: 'c', label: 'd' }, { id: 'd', label: 'e' }],
+    correctChoices: ['a', 'b'], selectCount: 2,
+  };
+  assert.ok(validateResponseFormatsQuestion(question).some((error) => /names option id "b" and the label of a different option/.test(error)));
+  // A key written without the $…$ of its option is matched to that option.
+  const typeset = { type: 'responseFormats', mode: 'inlineChoice', prompt: 'p', sentence: '[[a]]', dropdowns: [{ id: 'a', options: ['$3$', '$5$', '$7$'], correctOption: '3' }] };
+  assert.deepEqual(validateResponseFormatsQuestion(typeset), []);
+  assert.equal(readResponseFormatsQuestion(typeset).dropdowns[0].correct, '1');
+});
+
+test('tampered duplicates are refused: a repeated selection or a part answered twice is not an answer', () => {
+  assert.equal(gradeAsSent(MULTI, { selected: ['a', 'a', 'b'] }).score, 0, 'a repeated selection is too many');
+  assert.equal(gradeAsSent(MULTI, { selected: ['a', 'a', 'b'] }).isComplete, false);
+  const twice = gradeAsSent(TABLE, { rows: [['r1', 'c1'], ['r1', 'c2'], ['r2', 'c2'], ['r3', 'c2'], ['r4', 'c2']] });
+  assert.equal(twice.isComplete, false, 'a row answered twice is not answered');
+  assert.equal(twice.score, 0);
+  const tilesTwice = gradeAsSent(TILES, { placements: [['low', '0'], ['low', '12'], ['op1', 'le'], ['op2', 'le'], ['high', '240']] });
+  assert.equal(tilesTwice.isComplete, false);
+});
+
+test('the student\'s copy (keys split off) still draws: every mode reads without its key, and keeps its count', () => {
+  for (const [mode, question] of [...Object.entries(SAMPLES), ['fraction', FRACTION]]) {
+    const { selectCount: _drop, ...noCount } = question;
+    const authored = mode === 'multiselect' ? noCount : question;
+    const publicQuestion = JSON.parse(JSON.stringify(authored, (key, value) => (/^(correct[A-Z]|accepted[A-Z])/.test(key) ? undefined : value)));
+    const studentView = readResponseFormatsQuestion(publicQuestion, { allowKeyless: true });
+    if (mode === 'multiselect') {
+      // Without an authored selectCount the count came from the key, and the
+      // key is not on the student's copy: the compiler now writes it.
+      assert.ok(studentView.errors.length > 0, 'an uncompiled multiselect with no selectCount cannot say how many');
+      const counted = readResponseFormatsQuestion({ ...publicQuestion, selectCount: 2 }, { allowKeyless: true });
+      assert.deepEqual(counted.errors, [], mode);
+      assert.equal(counted.selectCount, 2);
+    } else {
+      assert.deepEqual(studentView.errors, [], mode);
+    }
+    // Pre-Flight and the grader still require the key.
+    assert.ok(validateResponseFormatsQuestion(publicQuestion).length > 0, `${mode}: a question with no key is refused`);
+    assert.equal(gradeAsSent(publicQuestion, {}).graded, false, `${mode}: never graded without its key`);
+  }
+});
+
+test('options are drawn in a stable shuffled order where the author allows it; ids and grading never change', () => {
+  const order = (question, seed) => responseFormatsDisplayOrder(readResponseFormatsQuestion(question), seed);
+  // Multiselect shuffles by default: the authored first option is never drawn first.
+  const shuffled = order(MULTI, 'q-1');
+  assert.deepEqual([...shuffled.options].sort(), ['a', 'b', 'c', 'd', 'e']);
+  assert.notEqual(shuffled.options[0], 'a');
+  assert.deepEqual(order(MULTI, 'q-1'), shuffled, 'the same seed gives the same order (no jumping between tries)');
+  assert.deepEqual(order({ ...MULTI, shuffleOptions: false }, 'q-1').options, ['a', 'b', 'c', 'd', 'e'], 'the author can keep the order');
+  // Drop-downs, tiles and table columns keep the authored order unless the author asks.
+  assert.deepEqual(order(INLINE, 'q-1').dropdowns.count, ['1', '2', '3']);
+  assert.notDeepEqual(order({ ...INLINE, shuffleOptions: true }, 'q-1').dropdowns.solution, ['1', '2', '3', '4']);
+  assert.deepEqual(order(TILES, 'q-1').tiles, ['0', '12', '240', 'le', 'lt']);
+  assert.notDeepEqual(order({ ...TILES, shuffleOptions: true }, 'q-1').tiles, ['0', '12', '240', 'le', 'lt']);
+  // A non-boolean shuffleOptions is refused.
+  assert.ok(validateResponseFormatsQuestion({ ...MULTI, shuffleOptions: 'yes' }).some((error) => /shuffleOptions/.test(error)));
 });

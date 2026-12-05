@@ -41,7 +41,7 @@ const ARTIFACTS = path.resolve(ROOT, process.env.ARTIFACTS_DIR || 'tests/browser
 const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
 
-const JOURNEYS = ['lesson', 'solves', 'misses', 'incomplete', 'keyboard', 'phone', 'looks', 'dol', 'resume'];
+const JOURNEYS = ['lesson', 'solves', 'misses', 'incomplete', 'keyboard', 'phone', 'looks', 'dol', 'resume', 'order', 'keyless'];
 const asked = [...process.argv.slice(2), ...(process.env.ONLY || '').split(',')].map((name) => name.trim()).filter(Boolean);
 const unknown = asked.filter((name) => !JOURNEYS.includes(name));
 if (unknown.length) {
@@ -73,9 +73,9 @@ const SOLUTIONS = {
   'saf-q03': { menus: { relation: 1, reason: 1 } },
   'saf-q04': { menus: { solution: 1, count: 1 } },
   'saf-q05': { menus: { visits: 2, cheaper: 2 } },
-  'saf-q06': { tiles: [['0', 'low'], ['le', 'op1'], ['le', 'op2'], ['400', 'high']] },
-  'saf-q07': { tiles: [['t2', 'pr'], ['t4', 'rq']], drag: true },
-  'saf-q08': { tiles: [['p5', 'num'], ['n2', 'den']] },
+  'saf-q06': { tiles: [['0', 'low'], ['le', 'op1'], ['le', 'op2'], ['240', 'high']] },
+  'saf-q07': { tiles: [['t2', 'width'], ['t4', 'length']], drag: true },
+  'saf-q08': { tiles: [['p7', 'num'], ['n3', 'den']] },
   'saf-q09': { table: { p23: 'both', p05: 'first', p11: 'second', p44: 'neither' } },
   'saf-q10': { table: { e1: 'c1', e2: 'c1', e3: 'c2', e4: 'c2' } },
 };
@@ -233,26 +233,26 @@ const journeys = {
 
     // All-or-nothing tiles: one box wrong is 0, and only that box is marked ✗.
     await s.go('saf-q06');
-    for (const [tile, box] of [['0', 'low'], ['lt', 'op1'], ['le', 'op2'], ['400', 'high']]) {
+    for (const [tile, box] of [['0', 'low'], ['lt', 'op1'], ['le', 'op2'], ['240', 'high']]) {
       await s.press(s.page.locator(`[data-rf-tile="${tile}"]`));
       await s.press(s.page.locator(`[data-rf-box="${box}"]`));
     }
     grade = await s.submit();
-    check(grade?.isCorrect === false && (grade?.partialCreditPercent ?? 0) === 0, `saf-q06: 0 < y ≤ 400 earns 0 (${grade?.partialCreditPercent}%)`);
+    check(grade?.isCorrect === false && (grade?.partialCreditPercent ?? 0) === 0, `saf-q06: 0 < y ≤ 240 earns 0 (${grade?.partialCreditPercent}%)`);
     check(await s.page.locator('[data-rf-mark="wrong"]').count() === 1, 'saf-q06: exactly one box is marked ✗');
     check(await s.recordedCredit('saf-q06') === 0, `saf-q06: the gradebook records 0%, not the 3 of 4 parts (${await s.recordedCredit('saf-q06')}%)`);
     check(!/partial credit so far/.test(await s.page.locator('[data-question-id]').innerText()), 'saf-q06: no "partial credit so far" on an all-or-nothing item');
     await serverAgrees(s.page, grade, 'saf-q06 miss');
     await s.shot('desktop-light-saf-q06-not-yet');
 
-    // An accepted alternative: 5 over −2 for −5/2.
+    // The key itself, −7 over 3 (the solves journey answers with the accepted alternative, 7 over −3).
     await s.go('saf-q08');
-    for (const [tile, box] of [['n5', 'num'], ['p2', 'den']]) {
+    for (const [tile, box] of [['n7', 'num'], ['p3', 'den']]) {
       await s.press(s.page.locator(`[data-rf-tile="${tile}"]`));
       await s.press(s.page.locator(`[data-rf-box="${box}"]`));
     }
     grade = await s.submit();
-    check(grade?.isCorrect === true, 'saf-q08: −5 over 2 is Correct');
+    check(grade?.isCorrect === true, 'saf-q08: −7 over 3 is Correct');
     await serverAgrees(s.page, grade, 'saf-q08 key');
     check(s.errors.length === 0, `no page error (${s.errors.join(' | ')})`);
     await s.context.close();
@@ -266,7 +266,7 @@ const journeys = {
     check(/not complete/.test(await s.page.locator('.mm-rf-notice').first().innerText()), 'saf-q09: and says a table with an empty row is not complete');
     await s.go('saf-q07');
     await s.press(s.page.locator('[data-rf-tile="t2"]'));
-    await s.press(s.page.locator('[data-rf-box="pr"]'));
+    await s.press(s.page.locator('[data-rf-box="width"]'));
     check(await s.submitButton().isDisabled(), 'saf-q07: one box of two keeps Submit off');
     check(await s.page.locator('[data-rf-tile="t2"].is-used').count() === 1, 'saf-q07: the used single-use tile fades');
     await s.go('saf-q01');
@@ -287,7 +287,8 @@ const journeys = {
     await s.page.locator('[data-rf-option="b"] input').focus();
     await s.page.keyboard.press('Space');
     const names = await s.page.locator('[data-rf-option] input').evaluateAll((inputs) => inputs.map((input) => input.getAttribute('aria-label')));
-    check(names.every(Boolean) && /negative 2 over 3|-|minus|2/.test(names[0]), `each checkbox has a spoken name (${names[0]})`);
+    const slopeName = await s.page.locator('[data-rf-option="a"] input').getAttribute('aria-label');
+    check(names.every(Boolean) && /negative 3 over 4/.test(slopeName), `each checkbox has a spoken name, the math in words (${slopeName})`);
     let grade = await s.submit();
     check(grade?.isCorrect === true, 'saf-q01 by keyboard: Correct');
 
@@ -315,12 +316,12 @@ const journeys = {
       await s.page.locator(`[data-rf-box="${box}"]`).focus();
       await s.page.keyboard.press('Enter');
     }
-    check(/Placed 24/.test(await s.page.locator('[data-rf-announcement]').innerText()), 'the placement is announced');
+    check(/Placed 22/.test(await s.page.locator('[data-rf-announcement]').innerText()), 'the placement is announced');
     grade = await s.submit();
     check(grade?.isCorrect === true, 'saf-q07 by keyboard: Correct');
     // Delete empties a box.
     await s.go('saf-q08');
-    await s.page.locator('[data-rf-tile="n5"]').focus();
+    await s.page.locator('[data-rf-tile="n7"]').focus();
     await s.page.keyboard.press('Enter');
     await s.page.locator('[data-rf-box="num"]').focus();
     await s.page.keyboard.press('Enter');
@@ -380,7 +381,7 @@ const journeys = {
                 await s.press(s.page.locator(`[data-rf-tile="${tile}"]`));
                 await s.press(s.page.locator(`[data-rf-box="${box}"]`));
               }
-              await s.press(s.page.locator('[data-rf-tile="400"]'));
+              await s.press(s.page.locator('[data-rf-tile="240"]'));
             }
             if (id === 'saf-q04') {
               await s.press(s.page.locator('[data-rf-dropdown="solution"] [role="combobox"]'));
@@ -390,7 +391,7 @@ const journeys = {
             if (id === 'saf-q01') await s.press(s.page.locator('[data-rf-option="a"]'));
             if (id === 'saf-q09') await s.press(s.page.locator('[data-rf-cell="p23:both"]'));
             if (look === 'staar' && id === 'saf-q06' && device === 'desktop') {
-              const tile = await s.page.locator('[data-rf-tile="16"]').boundingBox();
+              const tile = await s.page.locator('[data-rf-tile="12"]').boundingBox();
               const box = await s.page.locator('[data-rf-box="high"]').boundingBox();
               check(Math.round(tile.height) === 27, `STAAR tile is 27 px tall (${tile.height})`);
               check(Math.round(box.width) === 64, `STAAR answer box is 64 px wide (${box.width})`);
@@ -443,6 +444,55 @@ const journeys = {
     check(filled === 2, `placed tiles survive a reload (${filled} of 2)`);
     await s.go('saf-q03');
     check(/parallel/.test(await s.page.locator('[data-rf-dropdown="relation"] [role="combobox"]').getAttribute('aria-label')), 'a chosen drop-down survives a reload');
+    await s.context.close();
+  },
+
+  // PR #709 review: multiselect cards are drawn in a stable shuffled order
+  // (the authored first card, often a key, is never first) that does not
+  // move between tries or on a reload; a drop-down keeps its authored order.
+  async order() {
+    const s = await session(DESKTOP);
+    const cards = () => s.page.locator('[data-rf-option]').evaluateAll((nodes) => nodes.map((node) => node.dataset.rfOption));
+    await s.go('saf-q01');
+    const first = await cards();
+    check([...first].sort().join() === 'a,b,c,d,e' && first[0] !== 'a', `multiselect cards are shuffled, authored first card not first (${first.join(',')})`);
+    await s.answer('saf-q01');
+    await s.page.locator('[data-rf-option="a"]').click();
+    await s.page.locator('[data-rf-option="c"]').click();
+    const grade = await s.submit();
+    check(grade?.isCorrect === false, 'a wrong pair is still wrong in the shuffled order');
+    check((await cards()).join() === first.join(), 'the order does not move after a try');
+    await s.page.reload({ waitUntil: 'networkidle' });
+    await s.page.waitForFunction(() => Boolean(window.__responseFormats));
+    await s.go('saf-q01');
+    check((await cards()).join() === first.join(), 'the order is the same after a reload');
+    await s.go('saf-q01');
+    await s.answer('saf-q01');
+    check(true, 'answered by id in any order');
+    await s.go('saf-q04');
+    await s.press(s.page.locator('[data-rf-dropdown="solution"] [role="combobox"]'));
+    const menu = await s.page.locator('[data-rf-dropdown="solution"] [role="option"]').allInnerTexts();
+    // Each row's text may carry its spoken words too ("negative 1"): compare the numbers.
+    const numbers = menu.slice(1).map((label) => (label.match(/\d+/) || [''])[0]);
+    check(numbers.join('|') === '9|3|1|27' && /^(-|−|negative)/.test(menu[3].trim()), `a drop-down keeps its authored order (${menu.slice(1).join('|')})`);
+    check(s.errors.length === 0, `no page error (${s.errors.join(' | ')})`);
+    await s.context.close();
+  },
+
+  // PR #709 review: the student's copy with its key split off still draws
+  // every format (it used to say "This question could not be read"), and
+  // the multiselect still says how many to select.
+  async keyless() {
+    const s = await session(DESKTOP, { query: '&keyless=1' });
+    for (const id of IDS) {
+      await s.go(id);
+      const unreadable = await s.page.getByText('This question could not be read').count();
+      check(unreadable === 0, `${id}: the keyless copy draws`);
+    }
+    await s.go('saf-q01');
+    check(/Select\s*TWO\s*correct answers/.test(await s.page.locator('.mm-rf-instruction').first().innerText()), 'the keyless multiselect says Select TWO');
+    await s.shot('desktop-light-keyless-saf-q01');
+    check(s.errors.length === 0, `no page error (${s.errors.join(' | ')})`);
     await s.context.close();
   },
 };

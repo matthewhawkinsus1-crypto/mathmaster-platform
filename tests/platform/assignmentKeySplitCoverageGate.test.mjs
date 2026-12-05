@@ -310,6 +310,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
     // DOL #5 STAAR Format Practice writes them so); its key is correctOption.
     'dropdowns[].label', 'dropdowns[].options', 'dropdowns[].options[].id', 'dropdowns[].options[].label', 'tiles', 'tiles[].id', 'tiles[].label', 'reuseTiles', 'boxes', 'boxes[].id',
     'boxes[].label', 'columns', 'columns[].id', 'columns[].label', 'rowHeader', 'partialCredit',
+    // Whether the screen draws the options in a stable shuffled order: no answer in it.
+    'shuffleOptions',
   ],
   'how an answer is checked: what is asked, required, and how strict (no answer in it)': [
     'ask', 'askDefined', 'askDimensions', 'askEfficiency', 'askInverse', 'buildEquation', 'fillResult', 'judgeInverse',

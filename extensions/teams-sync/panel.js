@@ -4,7 +4,12 @@
 
 import { afterRun, dayState, linksOf } from './lib/attendanceAuto.js';
 import { createAttendanceAdapter, readAttendance } from './lib/attendanceReader.js';
-import { MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, findTab, runInTeams, runInTeamsAttendance } from './lib/chromeTabs.js';
+import {
+  MATHMASTER_URLS, TEAMS_URLS, callMathMaster, callMathMasterAttendance, callMathMasterNotices, closeTeamsEmailTab, findTab, openTeamsEmailTab, runInTeams, runInTeamsAttendance, runInTeamsEmail,
+} from './lib/chromeTabs.js';
+import { createTeamsEmailDriver } from './lib/teamsEmailDriver.js';
+import { createStoragePending } from './lib/teamsEmailPending.js';
+import { replayConfirmedSends, runTeamsEmails } from './lib/teamsEmailRunner.js';
 import { createTeamsAdapter } from './lib/teamsAdapter.js';
 import { runTeamsSync } from './lib/runner.js';
 import { createTeamsLock, markReading, storageArea } from './lib/teamsLock.js';
@@ -313,3 +318,81 @@ $('#attendance-record').onclick = () => runAttendance(false);
 
 $('#refresh').onclick = () => { if (!running) loadClasses(); };
 loadClasses();
+
+/*
+ * EMAILS TO FAMILIES THROUGH TEAMS (lib/teamsEmailRunner.js). The teacher
+ * queues them in MathMaster's Parent Contact → Failure notices; this sends
+ * them, while the teacher watches, only when they press Send queued emails.
+ * An email is sent when TEAMS answers "Email was sent!"; anything else is
+ * "unknown", and the teacher checks TEAMS and chooses in Parent Contact
+ * (lib/teamsEmailDriver.js). A send TEAMS confirmed is saved in this browser
+ * (lib/teamsEmailPending.js) until MathMaster records it, and replayed when
+ * this page opens and before every run.
+ */
+// The MathMaster tab is found again for each call: a retry after the
+// teacher closed and reopened MathMaster reaches the new tab.
+const notices = async () => {
+  const call = async (method, input) => callMathMasterNotices(await findTab(MATHMASTER_URLS, 'MathMaster'))(method, input);
+  return {
+    status: () => call('status'),
+    claim: (input) => call('claim', input),
+    start: (input) => call('start', input),
+    report: (input) => call('report', input),
+    release: (input) => call('release', input),
+  };
+};
+// TEAMS's Email Parents, as mapped read-only on 2026-12-04 (lib/teamsEmailDriver.js).
+// The teacher's TEAMS tab is found before the email tab is opened beside it.
+const teamsEmail = async () => {
+  const tabId = await findTab(TEAMS_URLS, 'DeSoto TEAMS');
+  return createTeamsEmailDriver({
+    gradebook: runInTeams(tabId),
+    gradebookEmail: runInTeamsEmail(tabId),
+    openTab: openTeamsEmailTab,
+    runInTab: runInTeamsEmail,
+    closeTab: closeTeamsEmailTab,
+  });
+};
+let emailStop = false;
+const emailPending = createStoragePending(storageArea(chrome.storage.local));
+
+const showEmailStatus = async () => {
+  const banner = $('#emails-banner');
+  try {
+    const mathmaster = await notices();
+    // A send TEAMS confirmed that MathMaster has not recorded yet goes first.
+    if (!running) await replayConfirmedSends({ mathmaster, pending: emailPending, log, tries: 2 });
+    const status = await mathmaster.status();
+    const waiting = (await emailPending.list()).length;
+    banner.textContent = `${status.mode === 'on' ? 'ON: emails go to the real families in TEAMS.' : 'Emails through TEAMS are turned off in MathMaster.'} ${status.queued} queued · ${status.inFlight} sending now · ${status.needsTeacher} need you in Parent Contact.${waiting ? ` ${waiting} sent, not yet recorded in MathMaster.` : ''}`;
+    $('#emails-send').disabled = running || status.mode !== 'on' || !status.queued || waiting > 0;
+  } catch (error) {
+    banner.textContent = error.navigating ? 'MathMaster is still loading. Wait a moment, then press Refresh.' : error.message;
+    $('#emails-send').disabled = true;
+  }
+};
+
+$('#emails-send').onclick = async () => {
+  if (running) return;
+  emailStop = false;
+  try {
+    await takeTeams();
+  } catch (error) { log(error.message); return; }
+  setRunning(true);
+  $('#emails-stop').disabled = false;
+  try {
+    const result = await runTeamsEmails({ mathmaster: await notices(), teams: await teamsEmail(), runnerId: await runnerId(), pending: emailPending, shouldStop: () => emailStop, log });
+    const { sent, failed, unknown, released, notStarted, unrecorded } = result.counts;
+    log(`Emails ${result.stopped ? `stopped: ${result.reason}` : 'finished'}. Sent ${sent}, not sent ${failed + notStarted}, unknown ${unknown}, given back ${released}.`);
+    if (unrecorded) log('TEAMS sent an email that MathMaster has not recorded yet. It is saved in this browser: keep MathMaster open, signed in, and press Refresh.');
+    if (unknown) log('An email that may have gone waits for you in Parent Contact: check TEAMS, then choose "It was sent" or "Send again".');
+  } catch (error) {
+    log(`Emails stopped: ${error.message}`);
+  } finally {
+    setRunning(false);
+    showEmailStatus();
+  }
+};
+$('#emails-stop').onclick = () => { emailStop = true; log('Stopping the emails after this step…'); };
+$('#emails-refresh').onclick = () => { if (!running) showEmailStatus(); };
+showEmailStatus();

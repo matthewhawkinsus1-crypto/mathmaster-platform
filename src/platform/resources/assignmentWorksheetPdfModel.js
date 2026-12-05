@@ -379,6 +379,13 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
   const visuals = [];
   const type = clean(question.type || question.toolId).toLowerCase();
 
+  // A drawn figure (a triangle, angles on a line: questionFigure.js) prints
+  // first, above the question's other visuals, as it shows on screen. The
+  // print renderer draws only one it can lay out (Pre-Flight refuses the
+  // rest); the figure code is not imported here, so the student screens that
+  // load this model carry none of it.
+  if (isObject(question.figure)) visuals.push({ kind: 'figure', figure: question.figure });
+
   const table = safeTable(question.table);
   if (table) visuals.push({ kind: 'table', table });
   // The named matrices a question shows (a Matrix Lab question, or any

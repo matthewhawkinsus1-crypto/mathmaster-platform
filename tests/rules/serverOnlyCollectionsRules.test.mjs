@@ -84,6 +84,8 @@ const SERVER_ONLY = [
   'disciplineSettings', // a teacher's principal address and names for messages
   'disciplineStatus', // the last check of the district's violation form, and the SchoolStatus switch
   'familyMessages', // a family message queued for the extension to send through SchoolStatus
+  'teamsNoticeJobs', // an email to families queued for the extension to send through TEAMS
+  'teamsNoticeSettings', // a teacher's saved default text for those emails
   'teamsSyncClasses', // which TEAMS sections a class is linked to, and the batch a sync runner holds
   'teamsSyncTargets', // the grades Grade Transfer published for the TEAMS sync to send
   'teamsSyncLedger', // what MathMaster wrote to each TEAMS cell

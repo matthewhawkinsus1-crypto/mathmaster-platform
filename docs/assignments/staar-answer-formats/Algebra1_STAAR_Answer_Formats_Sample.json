@@ -26,23 +26,23 @@
           "studentActions": ["selectMultiple"],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A line has the equation $y = -\\frac{2}{3}x + 2$. Which statements about the line are true?",
+          "prompt": "Consider the function $h(x) = -\\frac{3}{4}x + 3$. Which statements about the line it describes are true?",
           "options": [
-            { "id": "a", "label": "The slope is $-\\frac{2}{3}$." },
-            { "id": "b", "label": "The y-intercept is $(0, 2)$." },
-            { "id": "c", "label": "The x-intercept is $(2, 0)$." },
+            { "id": "a", "label": "The slope is $-\\frac{3}{4}$." },
+            { "id": "b", "label": "The y-intercept is $(0, 3)$." },
+            { "id": "c", "label": "The x-intercept is $(3, 0)$." },
             { "id": "d", "label": "The line rises from left to right." },
-            { "id": "e", "label": "The slope is $\\frac{3}{2}$." }
+            { "id": "e", "label": "The slope is $\\frac{4}{3}$." }
           ],
           "correctChoices": ["a", "b"],
           "selectCount": 2,
           "hints": [
             "In y = mx + b, m is the slope and b is the y-intercept.",
             "A negative slope means the line falls from left to right.",
-            "To find the x-intercept, set y = 0 and solve: 0 = −(2/3)x + 2."
+            "To find the x-intercept, set h(x) = 0 and solve: 0 = −(3/4)x + 3."
           ],
           "solutionReview": {
-            "commonError": "Choosing the x-intercept (2, 0). Setting y = 0 gives (2/3)x = 2, so x = 3: the x-intercept is (3, 0)."
+            "commonError": "Choosing the x-intercept (3, 0). Setting h(x) = 0 gives (3/4)x = 3, so x = 4: the x-intercept is (4, 0)."
           }
         },
         {
@@ -101,22 +101,22 @@
           "studentActions": ["chooseFromDropdown"],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Solve the equation $3(v + 2) = 2(v - 9)$.",
+          "prompt": "Solve the equation $5(w - 3) = 2(w + 6)$.",
           "sentences": [
-            "The solution is $v =$ [[solution]].",
+            "The solution is $w =$ [[solution]].",
             "The equation has [[count]]."
           ],
           "dropdowns": [
-            { "id": "solution", "label": "The solution", "options": ["$-24$", "$-12$", "$-3$", "$24$"], "correctOption": "$-24$" },
+            { "id": "solution", "label": "The solution", "options": ["$9$", "$3$", "$-1$", "$27$"], "correctOption": "$9$" },
             { "id": "count", "label": "How many solutions", "options": ["exactly one solution", "no solution", "infinitely many solutions"], "correctOption": "exactly one solution" }
           ],
           "hints": [
             "Use the distributive property on both sides first.",
-            "3v + 6 = 2v − 18. Get the v terms on one side.",
-            "Subtract 2v and subtract 6 from both sides."
+            "5w − 15 = 2w + 12. Get the w terms on one side.",
+            "Subtract 2w and add 15 to both sides, then divide by 3."
           ],
           "solutionReview": {
-            "commonError": "Distributing only to the first term: 3v + 2 = 2v − 9 gives v = −11, which is not a choice. Multiply every term inside the parentheses."
+            "commonError": "Distributing only to the first term: 5w − 3 = 2w + 6 gives w = 3. Multiply every term inside the parentheses: 5w − 15 = 2w + 12, so w = 9."
           }
         },
         {
@@ -148,12 +148,12 @@
           "studentActions": ["placeTiles"],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Jada has 400 pages left in a book. She reads at a constant rate and finishes the book in 16 hours. The function y gives the number of pages left after x hours. Move the correct answer to each box to show the range of the function. Each answer may be used more than once.",
+          "prompt": "A rain barrel holds 240 gallons of water. A hose drains it at a constant rate, and the barrel is empty after 12 hours. The function y gives the number of gallons left in the barrel after x hours. Move the correct answer to each box to show the range of the function. Each answer may be used more than once.",
           "tiles": [
             { "id": "0", "label": "0" },
-            { "id": "16", "label": "16" },
-            { "id": "25", "label": "25" },
-            { "id": "400", "label": "400" },
+            { "id": "12", "label": "12" },
+            { "id": "20", "label": "20" },
+            { "id": "240", "label": "240" },
             { "id": "le", "label": "≤" },
             { "id": "lt", "label": "<" }
           ],
@@ -163,15 +163,15 @@
             { "id": "low", "label": "Least value", "correctTile": "0" },
             { "id": "op1", "label": "First symbol", "correctTile": "le" },
             { "id": "op2", "label": "Second symbol", "correctTile": "le" },
-            { "id": "high", "label": "Greatest value", "correctTile": "400" }
+            { "id": "high", "label": "Greatest value", "correctTile": "240" }
           ],
           "hints": [
-            "The range is the set of y-values: the numbers of pages left.",
-            "At the start 400 pages are left. When she finishes, 0 pages are left.",
-            "Both 0 and 400 are values the function reaches, so use ≤ on both sides."
+            "The range is the set of y-values: the numbers of gallons left.",
+            "At the start 240 gallons are in the barrel. When it is empty, 0 gallons are left.",
+            "Both 0 and 240 are values the function reaches, so use ≤ on both sides."
           ],
           "solutionReview": {
-            "commonError": "Using 16 in the range. 16 is the last x-value (hours): it belongs to the domain, not the range."
+            "commonError": "Using 12 in the range. 12 is the last x-value (hours): it belongs to the domain, not the range."
           }
         },
         {
@@ -181,20 +181,20 @@
           "studentActions": ["placeTiles"],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Triangle PQR has sides PR = $x$, PQ = $16$, and RQ = $3(x - 2)$ units long. Its perimeter is $5x$ units. Move the correct answer to each box. Not all answers will be used.",
-          "tiles": ["6", "10", "16", "24", "30", "50"],
-          "lines": ["PR = [[pr]] units", "RQ = [[rq]] units"],
+          "prompt": "A rectangular garden is $x + 1$ meters wide and $3x - 2$ meters long. Its perimeter is $6x + 14$ meters. Move the correct answer to each box. Not all answers will be used.",
+          "tiles": ["8", "9", "11", "22", "31", "62"],
+          "lines": ["Width = [[width]] meters", "Length = [[length]] meters"],
           "boxes": [
-            { "id": "pr", "label": "Length of PR", "correctTile": "10" },
-            { "id": "rq", "label": "Length of RQ", "correctTile": "24" }
+            { "id": "width", "label": "Width of the garden", "correctTile": "9" },
+            { "id": "length", "label": "Length of the garden", "correctTile": "22" }
           ],
           "hints": [
-            "Add the three sides and set the sum equal to the perimeter: x + 16 + 3(x − 2) = 5x.",
-            "Simplify the left side: 4x + 10 = 5x.",
-            "Find x, then substitute it into 3(x − 2) for RQ."
+            "The perimeter of a rectangle is 2 · (width + length): 2((x + 1) + (3x − 2)) = 6x + 14.",
+            "Simplify the left side: 8x − 2 = 6x + 14.",
+            "Find x, then substitute it into x + 1 for the width and 3x − 2 for the length."
           ],
           "solutionReview": {
-            "commonError": "Stopping at x = 10 and giving 10 for RQ too. RQ = 3(10 − 2) = 24."
+            "commonError": "Stopping at x = 8 and giving 8 for the width. The width is x + 1 = 9, and the length is 3(8) − 2 = 22."
           }
         },
         {
@@ -204,28 +204,28 @@
           "studentActions": ["placeTiles"],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "What is the slope of the line $5x + 2y = 8$? Move the correct answer to each box to complete the fraction. Not all answers will be used.",
+          "prompt": "A line has the equation $7x + 3y = 6$. What is the slope of the line? Move the correct answer to each box to complete the fraction. Not all answers will be used.",
           "tiles": [
-            { "id": "n5", "label": "$-5$" },
-            { "id": "p5", "label": "$5$" },
-            { "id": "p2", "label": "$2$" },
-            { "id": "n2", "label": "$-2$" },
-            { "id": "p8", "label": "$8$" },
-            { "id": "p4", "label": "$4$" }
+            { "id": "n7", "label": "$-7$" },
+            { "id": "p7", "label": "$7$" },
+            { "id": "p3", "label": "$3$" },
+            { "id": "n3", "label": "$-3$" },
+            { "id": "p6", "label": "$6$" },
+            { "id": "p2", "label": "$2$" }
           ],
           "lines": ["slope $=$ [[frac:num/den]]"],
           "boxes": [
-            { "id": "num", "label": "Numerator", "correctTile": "n5" },
-            { "id": "den", "label": "Denominator", "correctTile": "p2" }
+            { "id": "num", "label": "Numerator", "correctTile": "n7" },
+            { "id": "den", "label": "Denominator", "correctTile": "p3" }
           ],
-          "acceptedPlacements": [{ "num": "p5", "den": "n2" }],
+          "acceptedPlacements": [{ "num": "p7", "den": "n3" }],
           "hints": [
-            "Solve 5x + 2y = 8 for y.",
-            "Subtract 5x from both sides, then divide every term by 2.",
-            "y = −(5/2)x + 4. The coefficient of x is the slope."
+            "Solve 7x + 3y = 6 for y.",
+            "Subtract 7x from both sides, then divide every term by 3.",
+            "y = −(7/3)x + 2. The coefficient of x is the slope."
           ],
           "solutionReview": {
-            "commonError": "Giving 5/2. When you subtract 5x from both sides, the x term becomes −5x, so the slope is negative."
+            "commonError": "Giving 7/3. When you subtract 7x from both sides, the x term becomes −7x, so the slope is negative."
           }
         },
         {
@@ -265,23 +265,23 @@
           "studentActions": ["matchTableGrid"],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "A store sells packs of white paper for $x$ dollars each and packs of blue paper for $y$ dollars each. 8 packs of white paper and 1 pack of blue paper cost $\\$75.01$. 6 packs of white paper and 2 packs of blue paper cost $\\$70.12$. Decide whether each equation belongs to the system that represents this situation.",
+          "prompt": "A school play sells adult tickets for $x$ dollars each and student tickets for $y$ dollars each. One family pays $\\$62.50$ for 3 adult tickets and 5 student tickets. Another family pays $\\$45.00$ for 2 adult tickets and 4 student tickets. Decide whether each equation belongs to the system that represents this situation.",
           "rowHeader": "Equation",
           "columns": ["In the system", "Not in the system"],
           "rows": [
-            { "id": "e1", "label": "$8x + y = 75.01$", "correctColumn": "In the system" },
-            { "id": "e2", "label": "$6x + 2y = 70.12$", "correctColumn": "In the system" },
-            { "id": "e3", "label": "$8x + 6y = 75.01$", "correctColumn": "Not in the system" },
-            { "id": "e4", "label": "$x + y = 145.13$", "correctColumn": "Not in the system" }
+            { "id": "e1", "label": "$3x + 5y = 62.50$", "correctColumn": "In the system" },
+            { "id": "e2", "label": "$2x + 4y = 45.00$", "correctColumn": "In the system" },
+            { "id": "e3", "label": "$3x + 2y = 62.50$", "correctColumn": "Not in the system" },
+            { "id": "e4", "label": "$x + y = 107.50$", "correctColumn": "Not in the system" }
           ],
           "partialCredit": "perPart",
           "hints": [
-            "Each equation should describe one purchase: (number of white packs)·x + (number of blue packs)·y = total cost.",
-            "The first purchase is 8 white and 1 blue. The second is 6 white and 2 blue.",
-            "Check each equation's coefficients against the packs in one purchase."
+            "Each equation should describe one family's purchase: (number of adult tickets)·x + (number of student tickets)·y = total cost.",
+            "The first family buys 3 adult and 5 student tickets. The second buys 2 adult and 4 student tickets.",
+            "Check each equation's coefficients against the tickets in one purchase."
           ],
           "solutionReview": {
-            "commonError": "Adding the two purchases into one equation. Each purchase gives its own equation."
+            "commonError": "Adding the two purchases into one equation. Each family's purchase gives its own equation."
           }
         }
       ]

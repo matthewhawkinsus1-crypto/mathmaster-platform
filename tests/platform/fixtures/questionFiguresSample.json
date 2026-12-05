@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra I — Question Figures Sample",
+    "courseId": "algebra1",
+    "folder": "Algebra I/Samples",
+    "instructionalPurpose": "review",
+    "gradingPurpose": "practice",
+    "instructions": "Three questions with drawn figures: a triangle's perimeter, two angles on a line and a rectangle."
+  },
+  "variantPolicy": { "mode": "personalized" },
+  "sections": [
+    {
+      "id": "figures-practice",
+      "role": "practice",
+      "title": "Figures — Practice",
+      "recommendedMinutes": 20,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "questions": [
+        {
+          "questionId": "figures-q01",
+          "standard": "A.5A",
+          "alignments": [{ "framework": "teks", "code": "A.5A", "role": "primary" }],
+          "studentActions": ["multipleResponses"],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "Triangle JKL and some of its dimensions are shown. The perimeter of the triangle is {{n}}x units. What are the lengths of JK and JL?",
+          "figure": {
+            "type": "triangle",
+            "vertices": ["J", "K", "L"],
+            "sides": { "JK": "x", "KL": "{{c}}", "JL": "{{k}}(x − {{d}})" },
+            "notToScale": true,
+            "accessibleDescription": "Triangle JKL. Side JK is labeled x, side KL is labeled {{c}}, and side JL is labeled {{k}}(x − {{d}})."
+          },
+          "responses": [
+            { "id": "jk", "label": "JK (units)", "answer": "{{x}}", "inputProfile": "number" },
+            { "id": "jl", "label": "JL (units)", "answer": "{{jl}}", "inputProfile": "number" }
+          ],
+          "hints": [
+            "The perimeter is the sum of the three sides. Write an equation: the sum of the sides equals {{n}}x.",
+            "Use the distributive property on {{k}}(x − {{d}}). Multiply {{k}} by both terms.",
+            "Solve for x. Then put x into JK and JL to find their lengths."
+          ],
+          "solutionReview": {
+            "headline": "JK = {{x}} units and JL = {{jl}} units.",
+            "reasoning": [
+              "Add the sides: x + {{c}} + {{k}}(x − {{d}}) = {{n}}x.",
+              "Distribute and collect: {{k1}}x + {{x}} = {{n}}x, so x = {{x}}.",
+              "JK = x = {{x}} units. JL = {{k}}({{x}} − {{d}}) = {{jl}} units."
+            ],
+            "answerSummary": "JK = {{x}}; JL = {{jl}}",
+            "commonError": "Giving x = {{x}} as the length of JL. After you find x, put it into JL’s expression: {{k}}({{x}} − {{d}})."
+          },
+          "generator": {
+            "parameters": {
+              "k": { "type": "int", "min": 2, "max": 4 },
+              "d": { "type": "int", "min": 1, "max": 4 },
+              "x": { "type": "int", "min": 6, "max": 14 }
+            },
+            "derived": { "n": "k + 2", "k1": "k + 1", "c": "x + k*d", "jl": "k*(x - d)" },
+            "constraints": ["x + k*(x - d) > x + k*d", "x + (x + k*d) > k*(x - d)"]
+          },
+          "questionFamily": { "scope": "assignment" }
+        },
+        {
+          "questionId": "figures-q02",
+          "standard": "A.5A",
+          "alignments": [{ "framework": "teks", "code": "A.5A", "role": "primary" }],
+          "studentActions": ["multipleResponses"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "questionWeight": 1,
+          "prompt": "Angles ABD and DBC form a straight line, as shown. What is the value of x?",
+          "figure": {
+            "type": "anglesOnLine",
+            "angles": ["(2x + 10)°", "(3x − 5)°"],
+            "vertexLabel": "B",
+            "rayLabels": ["A", "D", "C"],
+            "notToScale": true,
+            "accessibleDescription": "Line AC with point B on it. Ray BD goes up from B, making angle ABD on the left labeled (2x + 10) degrees and angle DBC on the right labeled (3x − 5) degrees."
+          },
+          "responses": [
+            { "id": "x", "label": "x =", "answer": "35", "inputProfile": "number" }
+          ],
+          "hints": [
+            "Angles that form a straight line add to 180°.",
+            "Write (2x + 10) + (3x − 5) = 180 and combine like terms."
+          ],
+          "solutionReview": {
+            "headline": "x = 35",
+            "reasoning": ["(2x + 10) + (3x − 5) = 180", "5x + 5 = 180", "5x = 175, so x = 35."],
+            "answerSummary": "x = 35",
+            "commonError": "Setting the two angles equal to each other. They are not equal: together they make 180°."
+          }
+        },
+        {
+          "questionId": "figures-q03",
+          "standard": "A.5A",
+          "alignments": [{ "framework": "teks", "code": "A.5A", "role": "primary" }],
+          "studentActions": ["multipleResponses"],
+          "dok": 2,
+          "difficultyBand": 2,
+          "questionWeight": 1,
+          "prompt": "The perimeter of rectangle ABCD is 62 centimeters. What is the value of x?",
+          "figure": {
+            "type": "rectangle",
+            "vertices": ["A", "B", "C", "D"],
+            "sides": { "AB": "2x + 5", "BC": "x − 1" },
+            "rightAngles": ["A", "B", "C", "D"],
+            "accessibleDescription": "Rectangle ABCD. The top side AB is labeled 2x + 5 and the right side BC is labeled x − 1. Each corner is a right angle."
+          },
+          "responses": [
+            { "id": "x", "label": "x =", "answer": "9", "inputProfile": "number" }
+          ],
+          "hints": [
+            "A rectangle's opposite sides are equal, so the perimeter is 2(2x + 5) + 2(x − 1).",
+            "Set that equal to 62 and solve."
+          ],
+          "solutionReview": {
+            "headline": "x = 9",
+            "reasoning": ["2(2x + 5) + 2(x − 1) = 62", "4x + 10 + 2x − 2 = 62", "6x + 8 = 62, so 6x = 54 and x = 9."],
+            "answerSummary": "x = 9",
+            "commonError": "Adding only the two labeled sides. The perimeter counts all four sides."
+          }
+        }
+      ]
+    }
+  ]
+}
