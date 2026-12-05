@@ -150,6 +150,32 @@ export const hasConfirmedIntegrityVerdict = (gradeData, assignmentId, sectionKey
   const state = section ? overrides[`${SECTION_INTEGRITY_KEY_PREFIX}${section}`] : null;
   return isObject(state) && state.active === true;
 };
+/**
+ * A whole-assignment grade the teacher set (any source, an integrity zero
+ * included): the grade stands, and a Practice Pass changes nothing under it,
+ * in MathMaster or in TEAMS (canonicalGradeProjection.js
+ * practicePassTeamsAssignmentGrade). Read by the pass's check, so a pass is
+ * never spent where it does nothing (review of #690, 2026-12-04).
+ */
+export const hasTeacherSetAssignmentGrade = (gradeData, assignmentId) => {
+  const whole = gradeData?.teacherGradeOverridesByAssignment?.[String(assignmentId ?? '')]?.[ASSIGNMENT_OVERRIDE_KEY];
+  return isObject(whole) && whole.active === true && whole.score !== null && whole.score !== '' && Number.isFinite(Number(whole.score));
+};
+/**
+ * A grade the teacher set on any one of these questions (a question-level
+ * override, active, with a score). A Practice graded this way is the
+ * teacher's: a Practice Pass is refused on it, and a pass already used there
+ * puts no 100 in TEAMS (owner 2026-12-04, PR #690 question A).
+ */
+export const hasTeacherQuestionGrade = (gradeData, assignmentId, questionIndices = []) => {
+  const overrides = gradeData?.teacherGradeOverridesByAssignment?.[String(assignmentId ?? '')];
+  if (!isObject(overrides)) return false;
+  return (Array.isArray(questionIndices) ? questionIndices : []).some((index) => {
+    const entry = overrides[String(index)];
+    return isObject(entry) && entry.active === true && entry.score !== null && entry.score !== '' && Number.isFinite(Number(entry.score));
+  });
+};
+
 const hasDetails = (details) => Boolean(details.note || details.actor || details.participantRole);
 const sameActor = (left, right) => {
   const a = cleanActor(left);

@@ -30,6 +30,10 @@ const ROSTER_ID_REASONS = new Set([MISSING_SIS_TRANSFER_REASON, SHARED_SIS_TRANS
 export const teamsTargetFromTransferUnit = ({
   unit, assignment = {}, teamsSectionRef = '', teamsSectionRefs = null, students = [], provisionalRows = [], provisionalVerdictStudentIds = [], now = Date.now(),
   timeZone = 'America/Chicago', category = null, countedWeight = 1,
+  // The same lesson section "if it were final now" (buildTeamsSyncTargets):
+  // while the lesson is open, who a Practice Pass excuses and what a pass
+  // would make a whole-lesson grade are read from it.
+  provisionalUnit = null,
 }) => {
   // The same district-ID rule as every export (a stored ID wins; an all-digit
   // legacy account ID stands in only when none is stored).
@@ -45,6 +49,32 @@ export const teamsTargetFromTransferUnit = ({
   // A teacher-confirmed integrity verdict (buildTransferUnit): the row says
   // only that its 0 is one. The reason, note and actor stay where they are.
   const verdicts = new Set(closed ? unit.verdictStudentIds || [] : provisionalVerdictStudentIds || []);
+  // THE PRACTICE PASS (owner 2026-12-04). The marks below say only "a pass
+  // excuses this student here" (`pass`) and "with that Practice counted as
+  // 100 this grade would be N" (`passGrade`). The server decides what they
+  // do, by the class's switch (functions/shared/teamsPracticePass.mjs): a
+  // 100 in TEAMS, or nothing, as before. No grade is changed here.
+  const passSource = closed ? unit : provisionalUnit;
+  const passIds = new Set(passSource?.practicePassStudentIds || []);
+  const passGrades = new Map((passSource?.practicePassRaises || []).map((entry) => [entry.studentId, entry.grade]));
+  // `verdict` on an excused student: the teacher zeroed this Practice with a
+  // pass in use. Nothing is sent for it, except that a grade the sync itself
+  // wrote there earlier (the pass's 100) is taken back to 0 (teamsSyncEngine.mjs).
+  // On a lesson sent as one grade the same list marks the row (`passVerdict`):
+  // a grade the pass raised there goes back to the student's own.
+  const passVerdicts = new Set(passSource?.practicePassVerdictStudentIds || []);
+  // `teacherGrade`: the teacher graded this work while a pass was in use; the
+  // server sends their grade in place of the pass's (owner 2026-12-05).
+  const teacherGrades = new Map((passSource?.practicePassTeacherGrades || []).map((entry) => [entry.studentId, entry.grade]));
+  const teacherMark = (studentId) => (Number.isInteger(teacherGrades.get(studentId)) ? { teacherGrade: teacherGrades.get(studentId) } : {});
+  const excusedPerson = (row) => ({
+    ...person(row), ...(passIds.has(row.studentId) ? { pass: true } : {}), ...(passVerdicts.has(row.studentId) ? { verdict: true } : teacherMark(row.studentId)),
+  });
+  // An open lesson lists nobody as excused yet; a student with a pass on it
+  // is, so TEAMS and the student's card show that Practice as excused while
+  // the lesson is open. No 100 is sent before it closes: the server gives
+  // the pass's grade only on a closed lesson (teamsPracticePass.mjs).
+  const excusedRows = closed ? unit.excused || [] : (provisionalUnit?.excused || []).filter((row) => passIds.has(row.studentId) || passVerdicts.has(row.studentId));
   const dueDate = teamsDay(assignment.dueAt || assignment.dueDate || unit.ordinaryDeadline, timeZone);
   // THE LAST DAY WORK COUNTS, when a late window runs past the due date
   // (owner 2026-12-04): the student's card treats the work as open until
@@ -68,9 +98,11 @@ export const teamsTargetFromTransferUnit = ({
       sisStudentId: text(row.sisStudentId),
       grade: Math.max(0, Math.min(100, Math.round(Number(row.grade)))),
       ...(verdicts.has(row.studentId) && Math.round(Number(row.grade)) === 0 ? { verdict: true } : {}),
+      ...(passGrades.has(row.studentId) ? { passGrade: passGrades.get(row.studentId) } : {}),
+      ...(passVerdicts.has(row.studentId) ? { passVerdict: true } : teacherMark(row.studentId)),
     })),
     withheld: closed ? (unit.withheld || []).map(person) : [],
-    excused: (unit.excused || []).map(person),
+    excused: excusedRows.map(excusedPerson),
     // Recovery held, no finalized grade, needs review. A district-ID problem
     // is left out: its ID cannot address a TEAMS row safely.
     unresolved: closed
@@ -142,6 +174,7 @@ export const buildTeamsSyncTargets = ({
       students,
       provisionalRows: provisional.get(part.key)?.allRows || [],
       provisionalVerdictStudentIds: provisional.get(part.key)?.verdictStudentIds || [],
+      provisionalUnit: provisional.get(part.key) || null,
       now,
       timeZone,
     }))
