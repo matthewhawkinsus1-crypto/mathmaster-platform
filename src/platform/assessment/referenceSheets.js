@@ -9,27 +9,23 @@
  * it beside the question (AssignmentReferenceSheet.jsx), the way the graphing
  * calculator opens.
  *
- * NO SHEET IS REGISTERED, ON PURPOSE. The official STAAR Algebra I reference
- * materials belong to the Texas Education Agency; their wording and whether
- * MathMaster may reproduce them are not for this repository to guess, and a
- * "STAAR" sheet that differs from the one on test day teaches a student to lean
- * on a formula the test does not give. Until an entry exists, no question can
- * show a sheet and the work bar is exactly what it was.
+ * ONE SHEET IS REGISTERED: `staarAlgebra1` (staarAlgebra1ReferenceSheet.js),
+ * MathMaster's own typed sheet with the same formulas, sections and order as
+ * the STAAR Algebra I reference materials, and no TEA logo or artwork. The
+ * owner approved its content and design on 2026-12-04 (STAAR mode plan,
+ * decision 1), which is its clearance; it closes TL07 for this sheet. STAAR
+ * mode's References button opens it on every question; an ordinary question
+ * opts in with `"referenceSheet": "staarAlgebra1"`.
  *
- * TO ADD THE STAAR ALGEBRA I SHEET the owner supplies, and nothing else is
- * needed to turn it on:
+ * TO ADD ANOTHER SHEET, supply:
  *
- *   1. The sheet itself, as the student gets it on test day: every formula and
- *      fact, in the order printed, with the exact edition (year) it is from.
- *      Each formula is LaTeX plus the words a screen reader says for it.
- *   2. Written clearance to reproduce it: who confirmed that TEA permits it,
- *      on what date, and the attribution line TEA asks for. These become
- *      `clearance` and `source` below; a sheet without them is refused.
- *   3. Which questions get the button. A question opts in with
- *      `"referenceSheet": "staarAlgebra1"`. Whether exit tickets, quizzes and
- *      tests may carry it is the owner's call (STAAR itself allows it all day,
- *      but a formula-recall item is given away by it); the shell does not
- *      decide, the author does.
+ *   1. The sheet itself, as the student gets it: every formula and fact, in
+ *      the order printed, with the edition (year) it is from. Each formula is
+ *      LaTeX plus the words a screen reader says for it.
+ *   2. Its clearance: who approved it, on what date, and the attribution line
+ *      it shows. These become `clearance` and `source` below; a sheet without
+ *      them is refused.
+ *   3. Which questions get the button (`"referenceSheet": "<id>"`).
  *   4. If the printed sheet has figures, how they are to be drawn (the SAT
  *      sheet draws its own SVGs); this shell shows text and formulas only.
  *
@@ -40,6 +36,7 @@
  *
  * Pure: no DOM.
  */
+import { STAAR_ALGEBRA1_REFERENCE_SHEET, STAAR_ALGEBRA1_SHEET_ID } from './staarAlgebra1ReferenceSheet.js';
 
 /**
  * id -> sheet. A sheet is:
@@ -50,7 +47,9 @@
  *     notes?:    [text],                          // plain lines under the sections
  *     sections:  [{ id, title, items: [{ id, latex, spoken, label?, note? }] }] }
  */
-export const REFERENCE_SHEETS = Object.freeze({});
+export const REFERENCE_SHEETS = Object.freeze({
+  [STAAR_ALGEBRA1_SHEET_ID]: STAAR_ALGEBRA1_REFERENCE_SHEET,
+});
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
