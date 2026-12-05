@@ -432,6 +432,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teamsEmailPage.mjs
+      # The long game (docs/plans/2026-12-05-long-game-grades.md): the Report
+      # Card page steps against a stand-in built from TEAMS's anchors.
+      - name: TEAMS Report Card page steps (stand-in TEAMS page)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teamsReportCardPage.mjs
       - name: Start the screen harness
         if: ${{ !cancelled() }}
         run: |

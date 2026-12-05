@@ -27,6 +27,8 @@ import * as testCyclePolicy from '../../functions/shared/testCyclePolicy.mjs';
 import * as identity from '../../functions/shared/studentIdentity.mjs';
 import * as outlook from '../../functions/shared/classTeamsOutlook.mjs';
 import { serializeTeamsGradebookCopy } from '../../functions/shared/teamsGradebookCopy.mjs';
+import * as longGame from '../../functions/shared/teamsLongGame.mjs';
+import * as reportCard from '../../functions/shared/teamsReportCardCopy.mjs';
 import {
   OUTLOOK_CLASS_ID as CLASS, OUTLOOK_NAMES, OUTLOOK_SECTION as SECTION, OUTLOOK_TEACHER as TEACHER,
   buildClassOutlookSchool, buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture,
@@ -38,7 +40,8 @@ const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const lib = require('../../functions/lib/classTeamsOutlook.js');
 const studentLib = require('../../functions/lib/myTeamsGrades.js');
-const modules = { model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity };
+// (longGame, reportCard: the long game's columns and the student's own long game, 2026-12-05.)
+const modules = { model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity, longGame, reportCard };
 
 const { OUTLOOK_GROUP: GROUP, OUTLOOK_NOTHING, compareOutlookRows, outlookRowOf, planClassTeamsOutlook } = outlook;
 
@@ -222,6 +225,7 @@ test('each assignment\'s make-up rules are asked for once, however many students
 // The gradebook copy's document id, as gradingFunctions.js teamsSyncDocId builds it.
 const copyDocId = (classId, sectionRef) => `${classId}~${createHash('sha256').update(`${classId}|${sectionRef}`).digest('hex').slice(0, 40)}`;
 const copyDoc = (classRef, classId, sectionRef) => classRef.collection('gradebook').doc(copyDocId(classId, sectionRef));
+const reportCardDoc = (classRef, classId, sectionRef) => classRef.collection('reportCard').doc(copyDocId(classId, sectionRef));
 const createStore = (seed = {}) => {
   const docs = new Map(Object.entries(seed));
   const counters = { reads: 0, writes: 0, paths: [] };
@@ -326,7 +330,13 @@ test('the teacher of the class gets the list the rules give, and nothing is writ
     classId, className: fresh.className, classState: fresh.classState, copies: fresh.copies, targets: fresh.targets,
     roster: fresh.roster, sharedWith: [...fresh.roster, ...fresh.otherClassRoster], now: fresh.now,
   }).finish(fresh.caps);
-  assert.deepEqual(answer, expected);
+  // The long game adds its columns to each row and two class facts
+  // (2026-12-05); everything else is exactly the rules' list.
+  const { reportCardRead, longGameNotices, ...rest } = answer;
+  assert.equal(reportCardRead, false, 'no report card read for this class yet');
+  assert.equal(longGameNotices, true, 'the notice is on unless the teacher turns it off');
+  assert.ok(rest.rows.every((row) => row.longGame && row.longGame.read === false));
+  assert.deepEqual({ ...rest, rows: rest.rows.map(({ longGame: _game, ...row }) => row) }, expected);
   assert.deepEqual(answer.rows.map((row) => row.name), ['Cara Nguyen', 'Hugo Diaz', 'Ada Lovelace', 'Gia Russo', 'Dev Patel', 'Eli Brooks', 'Ben Ortiz']);
   assert.equal(db.counters.writes, 0);
   // A class TEAMS has not been linked or read for answers a sentence.
@@ -392,9 +402,10 @@ test('reads are counted: two roster queries, the class once, each assignment onc
   const teachers = fresh.roster.length + fresh.otherClassRoster.length;
   // 1 the caller's class check + 1 class sync state + the class's roster
   // (one query) + the teacher's roster (one query) + 1 copy + 4 targets + 1
-  // class name + 1 assignment's rules (which four students' Recovery needs).
-  assert.equal(db.counters.reads, 1 + 1 + students + teachers + 1 + 4 + 1 + 1);
-  assert.equal(db.counters.reads, 30);
+  // class name + 1 assignment's rules (which four students' Recovery needs)
+  // + 1 report card (the long game: one per linked section, kept with the copies).
+  assert.equal(db.counters.reads, 1 + 1 + students + teachers + 1 + 4 + 1 + 1 + 1);
+  assert.equal(db.counters.reads, 31);
   assert.equal(db.counters.paths.filter((entry) => entry.startsWith('grades?')).length, 2, 'two roster queries');
   assert.ok(!db.counters.paths.some((entry) => entry.startsWith('grades/')), 'no student\'s record is read on its own');
   assert.equal(db.counters.paths.filter((entry) => entry.startsWith('assignments/')).length, 1, 'the assignment\'s rules are read once');
@@ -416,13 +427,13 @@ test('reads are counted: two roster queries, the class once, each assignment onc
   db.docs.set(copyPath, { ...db.docs.get(copyPath), copy: serializeTeamsGradebookCopy(copy) });
   const more = await callOutlook(teacherAuth(), { classId: bigger.classId });
   assert.equal(more.rows.length, 7 + 3);
-  assert.equal(db.counters.reads, 30 + 3 + 3);
+  assert.equal(db.counters.reads, 31 + 3 + 3);
 });
 
 test('"View as student" answers exactly what the student\'s own card is answered', async () => {
   const { classId } = freshSchool();
   const cache = studentLib.createMyTeamsGradesCache();
-  const own = (studentId, data = {}) => studentLib.getMyTeamsGrades({ db, studentId, data, now: Date.now(), cache, modules, copyDoc });
+  const own = (studentId, data = {}) => studentLib.getMyTeamsGrades({ db, studentId, data, now: Date.now(), cache, modules, copyDoc, reportCardDoc });
   // The fixed parts of the answer, with "now" left out of nothing: both are computed in the same moment's day.
   for (const studentId of ['u-ada', 'u-cara', 'u-dev', 'u-eli', 'u-ben']) {
     assert.deepEqual(await callStudent(teacherAuth(), { classId, studentId }), await own(studentId), studentId);

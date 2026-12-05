@@ -24,6 +24,8 @@
  *            minute, so a class opening the page together reads them once.
  *   A        an assignment's Recovery or retest rules, for a low grade with
  *            that make-up. Kept for five minutes.
+ *   S        the class's TEAMS report cards ("the long game", 2026-12-05),
+ *            read with the copies and kept with them for the minute.
  * requestMyTeamsSend reads the same, then one read and ONE write of the class.
  */
 
@@ -66,13 +68,14 @@ function capsOfAssignment(assignment, { recoveryPolicy, testCyclePolicy }) {
  * lessons and its name. Read once and kept for a minute, whoever asks first
  * (a student's own card, or the teacher's class outlook).
  */
-function loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, modules, copyDoc }) {
+function loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, modules, copyDoc, reportCardDoc = null }) {
   const { server } = modules;
   return cached(cache.classes, `${classId}\n${sectionRefs.join("\n")}`, CLASS_CACHE_MS, now, async () => {
-    const [copySnapshots, targetDocs, classRecord] = await Promise.all([
+    const [copySnapshots, targetDocs, classRecord, reportCards] = await Promise.all([
       db.getAll(...sectionRefs.map((sectionRef) => copyDoc(classRef, classId, sectionRef))),
       db.collection("teamsSyncTargets").where("classId", "==", classId).get(),
       db.collection("classes").doc(classId).get(),
+      loadTeamsReportCards({ db, classId, classRef, sectionRefs, modules, reportCardDoc }),
     ]);
     const classData = classRecord.exists ? classRecord.data() || {} : {};
     return {
@@ -82,7 +85,35 @@ function loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, 
         copy: entry.exists ? server.parseTeamsGradebookCopy(entry.data()?.copy) : null,
       })),
       targets: targetDocs.docs.map((entry) => entry.data()?.target).filter(Boolean),
+      reportCards,
     };
+  });
+}
+
+/** The class's TEAMS report-card copies, [{ sectionRef, copy }]; none without the long game's modules. */
+async function loadTeamsReportCards({ db, classId, classRef, sectionRefs, modules, reportCardDoc }) {
+  if (!reportCardDoc || !modules.reportCard || !sectionRefs.length) return [];
+  const snapshots = await db.getAll(...sectionRefs.map((sectionRef) => reportCardDoc(classRef, classId, sectionRef)));
+  return snapshots.map((entry, index) => ({
+    sectionRef: sectionRefs[index],
+    copy: entry.exists ? modules.reportCard.parseTeamsReportCardCopy(entry.data()?.copy) : null,
+  }));
+}
+
+/**
+ * THE LONG GAME for one student's answer (plan 2026-12-05): their own row of
+ * the report card, by the district ID their own load found, and their own
+ * card's open marking period and projected average. Never another row.
+ */
+function longGameFor({ modules, answer, sis, reportCards = [], classState = {} }) {
+  if (!modules.longGame || !modules.reportCard || !answer) return null;
+  const found = modules.reportCard.reportCardRowFor(reportCards, sis);
+  return modules.longGame.buildLongGame({
+    row: found ? found.row : null,
+    currentMp: answer.markingPeriod,
+    current: { projected: answer.projected?.shown === true ? answer.projected.value : null, average: typeof answer.average === "number" ? answer.average : null },
+    asOf: found ? found.asOf : "",
+    noticesOn: classState.longGameNotices !== false,
   });
 }
 
@@ -106,7 +137,7 @@ async function loadTeamsCaps({ db, assignmentIds, now, cache, modules }) {
  * must be in that class, or the answer is `{ notInClass: true }` before
  * anything else about the student is read or said.
  */
-async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, onlyInClassId = "" }) {
+async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, reportCardDoc = null, onlyInClassId = "" }) {
   const { model, districtIds } = modules;
   const id = text(studentId);
   const snapshot = await db.collection("grades").doc(id).get();
@@ -142,7 +173,7 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, on
   if (!sections.length) return { nothing: model.NOTHING_TO_SHOW.NOT_LINKED };
 
   const sectionRefs = sections.map((entry) => text(entry?.sectionRef));
-  const shared = await loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, modules, copyDoc });
+  const shared = await loadTeamsClassShared({ db, classId, classRef, sectionRefs, now, cache, modules, copyDoc, reportCardDoc });
 
   const plan = model.planMyTeamsGrades({
     student: { studentId: id, sisStudentId: sis, createdAt: record.createdAt },
@@ -151,12 +182,15 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, on
   if (plan.nothing) return { nothing: plan.nothing };
 
   const caps = await loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, now, cache, modules });
-  return { classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options) };
+  return {
+    classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options),
+    longGame: (answer) => longGameFor({ modules, answer, sis, reportCards: shared.reportCards, classState }),
+  };
 }
 
 /** getMyTeamsGrades: `{ classes: [...] }`, or `{ classes: [], reason }`. */
-async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, onlyInClassId = "" }) {
-  const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, onlyInClassId });
+async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, reportCardDoc = null, onlyInClassId = "" }) {
+  const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, reportCardDoc, onlyInClassId });
   if (plan.notInClass) return { notInClass: true };
   if (plan.nothing) return { classes: [], reason: plan.nothing };
   // A what-if is for the student's own class or it is not one.
@@ -165,14 +199,24 @@ async function getMyTeamsGrades({ db, studentId, data = {}, now = Date.now(), ca
   // `moves`: a score (0 to 100) for a piece of work, given to every grade it
   // moves. `sandbox`: any score on any grade, after the student's warning.
   const moves = whatIf && whatIf.moves && typeof whatIf.moves === "object" && !Array.isArray(whatIf.moves) ? whatIf.moves : null;
-  return plan.finish(whatIf ? { whatIfScores: scores || {}, whatIfMoves: moves || {}, sandbox: whatIf.sandbox === true } : {});
+  const answer = plan.finish(whatIf ? { whatIfScores: scores || {}, whatIfMoves: moves || {}, sandbox: whatIf.sandbox === true } : {});
+  // The long game rides on the same answer: the student page makes no extra call.
+  return withLongGame(answer, plan.longGame);
+}
+
+/** The answer with `longGame` on its one class (left as it was when there is none). */
+function withLongGame(answer, longGame) {
+  const [first, ...rest] = Array.isArray(answer?.classes) ? answer.classes : [];
+  if (!first || typeof longGame !== "function") return answer;
+  const game = longGame(first);
+  return game ? { ...answer, classes: [{ ...first, longGame: game }, ...rest] } : answer;
 }
 
 /**
  * requestMyTeamsSend: `{ item }` as it stands after the request, or
  * `{ refused }`, a sentence the student can read. One write.
  */
-async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc }) {
+async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), cache, modules, copyDoc, reportCardDoc: _reportCardDoc = null }) {
   const { model, server } = modules;
   const plan = await loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc });
   if (plan.nothing) return { refused: plan.nothing };
@@ -196,4 +240,4 @@ async function requestMyTeamsSend({ db, studentId, data = {}, now = Date.now(), 
   return { item: { ...item, sendRequest: { canRequest: false, status: "requested", requestedAt: result.entry.at, sentAt: null, reason: null } }, added: result.added === true };
 }
 
-module.exports = { capsOfAssignment, createMyTeamsGradesCache, getMyTeamsGrades, loadTeamsCaps, loadTeamsClassShared, requestMyTeamsSend };
+module.exports = { capsOfAssignment, createMyTeamsGradesCache, getMyTeamsGrades, loadTeamsCaps, loadTeamsClassShared, longGameFor, requestMyTeamsSend };

@@ -7,6 +7,7 @@
 // "not there yet", like `{ waiting: true }`.
 
 import { buildTeamsReadback, newColumnId, normalizeTeamsName } from './readback.js';
+import { buildTeamsReportCard } from './reportCard.js';
 
 export const PAGE_TIMEOUT_MS = 45000;
 // Remove from TEAMS waits for the teacher to press TEAMS's own Delete.
@@ -68,8 +69,24 @@ export const createTeamsAdapter = ({ run, wait = (ms) => new Promise((resolve) =
     return { name: column.name, dueDate: due };
   };
 
+  /*
+   * THE REPORT CARD (the long game, 2026-12-05). Read only: the section's
+   * gradebook, its "Report Card" link, the grid read as it is, and back out
+   * with TEAMS's "Return to Search Results". Nothing on the page is changed.
+   */
+  const readReportCard = async (sectionRef) => {
+    await goToGradebook(sectionRef);
+    await until('openReportCard');
+    const { reportCard } = await until('readReportCard');
+    await until('leaveReportCard');
+    const built = buildTeamsReportCard(reportCard);
+    built.notes.forEach((note) => log(`${sectionRef}: ${note}`));
+    return built.reportCard;
+  };
+
   return {
     readSection,
+    readReportCard,
 
     /** The teacher's TEAMS course sections, for linking a class. */
     async listSections() {

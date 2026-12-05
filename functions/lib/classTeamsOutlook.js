@@ -20,6 +20,8 @@
  *              shared with the students' own loads.
  *   A          each assignment's rules ONCE, however many students need them.
  *              Kept for five minutes, and shared likewise.
+ *   S          the class's TEAMS report cards (the long game), read and kept
+ *              with the copies.
  * Nothing is read per student.
  *
  * getStudentTeamsGrades ("View as student") is one student's own load
@@ -32,7 +34,7 @@ const myTeamsGradesLib = require("./myTeamsGrades");
 const text = (value) => String(value ?? "").trim();
 
 /** getClassTeamsOutlook: the class's rows, or `{ rows: [], reason }`. */
-async function getClassTeamsOutlook({ db, classId, teacherOfRecord = "", now = Date.now(), cache, modules, copyDoc }) {
+async function getClassTeamsOutlook({ db, classId, teacherOfRecord = "", now = Date.now(), cache, modules, copyDoc, reportCardDoc = null }) {
   const { outlook, identity } = modules;
   const id = text(classId);
   const classRef = db.collection("teamsSyncClasses").doc(id);
@@ -51,14 +53,42 @@ async function getClassTeamsOutlook({ db, classId, teacherOfRecord = "", now = D
   const empty = (reason) => ({ classId: id, rows: [], reason });
   if (!sectionRefs.length) return empty(outlook.OUTLOOK_NOTHING.NOT_LINKED);
 
-  const shared = await myTeamsGradesLib.loadTeamsClassShared({ db, classId: id, classRef, sectionRefs, now, cache, modules, copyDoc });
+  const shared = await myTeamsGradesLib.loadTeamsClassShared({ db, classId: id, classRef, sectionRefs, now, cache, modules, copyDoc, reportCardDoc });
   const plan = outlook.planClassTeamsOutlook({
     classId: id, className: shared.className, classState, copies: shared.copies, targets: shared.targets,
     roster: recordsOf(members), sharedWith: recordsOf(teacherRoster), now,
   });
   if (plan.nothing) return empty(plan.nothing);
   const caps = await myTeamsGradesLib.loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, now, cache, modules });
-  return plan.finish(caps);
+  const markingPeriod = text(shared.copies.find((entry) => entry.copy)?.copy.markingPeriod);
+  return withLongGameColumns(plan.finish(caps), { modules, records: recordsOf(members), reportCards: shared.reportCards, classState, markingPeriod });
+}
+
+/*
+ * THE LONG GAME'S COLUMNS (plan 2026-12-05): S1 (posted or projected), what
+ * the semester exam needs for 70, and the year. Each from the same
+ * buildLongGame the student's own card gets, fed the row's own numbers and
+ * the report-card row under the student's own district ID. A row is in the
+ * outlook only when that ID is the student's alone (classTeamsOutlook.mjs).
+ */
+function withLongGameColumns(outlook, { modules, records, reportCards = [], classState = {}, markingPeriod = "" }) {
+  if (!outlook || !Array.isArray(outlook.rows) || !modules.longGame || !modules.districtIds) return outlook;
+  const sisOf = new Map(records.map((record) => [text(record.id), modules.districtIds.effectiveDistrictStudentId(record)]));
+  return {
+    ...outlook,
+    reportCardRead: reportCards.some((entry) => entry.copy),
+    longGameNotices: classState.longGameNotices !== false,
+    rows: outlook.rows.map((row) => {
+      const game = myTeamsGradesLib.longGameFor({
+        modules,
+        answer: { markingPeriod, projected: { shown: row.projected !== null, value: row.projected }, average: row.average },
+        sis: sisOf.get(text(row.studentId)) || "",
+        reportCards,
+        classState,
+      });
+      return { ...row, longGame: game ? modules.longGame.longGameColumns(game) : null };
+    }),
+  };
 }
 
 /**
