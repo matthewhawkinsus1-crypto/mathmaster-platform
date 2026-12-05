@@ -305,6 +305,7 @@ test('the 7-day warning also counts failure notices logged by hand (the owner\'s
   const day = 24 * 60 * 60 * 1000;
   const byHand = { studentId: 'c', occurredAt: new Date(T0 - day).toISOString(), category: 'academics', outcome: 'Failure notice sent', method: 'email', source: 'teamsFailureNotice', recordType: 'contact' };
   assert.equal(isFailureNoticeContact(byHand), true);
+  assert.equal(isFailureNoticeContact({ ...byHand, outcome: 'Emailed through TEAMS' }), true, 'the source alone is enough');
   assert.equal(isFailureNoticeContact({ ...byHand, source: undefined }), true, 'academics + "Failure notice" in the outcome');
   assert.equal(isFailureNoticeContact({ ...byHand, source: undefined, outcome: '', notes: 'Sent the failure notice by email.' }), true, 'or in the notes');
   assert.equal(isFailureNoticeContact({ ...byHand, source: undefined, outcome: 'Talked about the test' }), false, 'an academics call is not a notice');
