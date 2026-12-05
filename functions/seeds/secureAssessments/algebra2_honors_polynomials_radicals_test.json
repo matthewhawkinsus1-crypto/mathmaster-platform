@@ -3897,7 +3897,7 @@
           "solutionReview": {
             "headline": "A sum of two cubes.",
             "reasoning": [
-              "8x³ = (2x)³ and 1y³ = (y)³, so a = 2x and b = y.",
+              "8x³ = (2x)³ and y³ = (y)³, so a = 2x and b = y.",
               "a³ + b³ = (a + b)(a² − ab + b²).",
               "a² = 4x², ab = 2xy, b² = y².",
               "So 8x³ + y³ = (2x + y)(4x² − 2xy + y²)."
@@ -3989,7 +3989,7 @@
           "solutionReview": {
             "headline": "A difference of two cubes.",
             "reasoning": [
-              "8x³ = (2x)³ and 1y³ = (y)³, so a = 2x and b = y.",
+              "8x³ = (2x)³ and y³ = (y)³, so a = 2x and b = y.",
               "a³ − b³ = (a − b)(a² + ab + b²).",
               "a² = 4x², ab = 2xy, b² = y².",
               "So 8x³ − y³ = (2x − y)(4x² + 2xy + y²)."
@@ -4633,7 +4633,7 @@
           "solutionReview": {
             "headline": "A sum of two cubes.",
             "reasoning": [
-              "27x³ = (3x)³ and 1y³ = (y)³, so a = 3x and b = y.",
+              "27x³ = (3x)³ and y³ = (y)³, so a = 3x and b = y.",
               "a³ + b³ = (a + b)(a² − ab + b²).",
               "a² = 9x², ab = 3xy, b² = y².",
               "So 27x³ + y³ = (3x + y)(9x² − 3xy + y²)."
@@ -4725,7 +4725,7 @@
           "solutionReview": {
             "headline": "A difference of two cubes.",
             "reasoning": [
-              "27x³ = (3x)³ and 1y³ = (y)³, so a = 3x and b = y.",
+              "27x³ = (3x)³ and y³ = (y)³, so a = 3x and b = y.",
               "a³ − b³ = (a − b)(a² + ab + b²).",
               "a² = 9x², ab = 3xy, b² = y².",
               "So 27x³ − y³ = (3x − y)(9x² + 3xy + y²)."
@@ -5553,7 +5553,7 @@
           "solutionReview": {
             "headline": "A sum of two cubes.",
             "reasoning": [
-              "64x³ = (4x)³ and 1y³ = (y)³, so a = 4x and b = y.",
+              "64x³ = (4x)³ and y³ = (y)³, so a = 4x and b = y.",
               "a³ + b³ = (a + b)(a² − ab + b²).",
               "a² = 16x², ab = 4xy, b² = y².",
               "So 64x³ + y³ = (4x + y)(16x² − 4xy + y²)."
@@ -5645,7 +5645,7 @@
           "solutionReview": {
             "headline": "A difference of two cubes.",
             "reasoning": [
-              "64x³ = (4x)³ and 1y³ = (y)³, so a = 4x and b = y.",
+              "64x³ = (4x)³ and y³ = (y)³, so a = 4x and b = y.",
               "a³ − b³ = (a − b)(a² + ab + b²).",
               "a² = 16x², ab = 4xy, b² = y².",
               "So 64x³ − y³ = (4x − y)(16x² + 4xy + y²)."
@@ -6289,7 +6289,7 @@
           "solutionReview": {
             "headline": "A sum of two cubes.",
             "reasoning": [
-              "125x³ = (5x)³ and 1y³ = (y)³, so a = 5x and b = y.",
+              "125x³ = (5x)³ and y³ = (y)³, so a = 5x and b = y.",
               "a³ + b³ = (a + b)(a² − ab + b²).",
               "a² = 25x², ab = 5xy, b² = y².",
               "So 125x³ + y³ = (5x + y)(25x² − 5xy + y²)."
@@ -6381,7 +6381,7 @@
           "solutionReview": {
             "headline": "A difference of two cubes.",
             "reasoning": [
-              "125x³ = (5x)³ and 1y³ = (y)³, so a = 5x and b = y.",
+              "125x³ = (5x)³ and y³ = (y)³, so a = 5x and b = y.",
               "a³ − b³ = (a − b)(a² + ab + b²).",
               "a² = 25x², ab = 5xy, b² = y².",
               "So 125x³ − y³ = (5x − y)(25x² + 5xy + y²)."
@@ -42422,7 +42422,7 @@
               "Check: (2x + 1)(x² − 4x − 3) + 3 = 2x³ − 7x² − 10x."
             ],
             "answerSummary": "Quotient x² − 4x − 3; remainder 3",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42459,7 +42459,7 @@
               "Check: (2x + 1)(x² − x − 3) − 6 = 2x³ − x² − 7x − 9."
             ],
             "answerSummary": "Quotient x² − x − 3; remainder −6",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42496,7 +42496,7 @@
               "Check: (2x + 1)(x² + 2x − 3) = 2x³ + 5x² − 4x − 3."
             ],
             "answerSummary": "Quotient x² + 2x − 3; remainder 0",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42533,7 +42533,7 @@
               "Check: (2x + 1)(x² + 5x − 3) + 6 = 2x³ + 11x² − x + 3."
             ],
             "answerSummary": "Quotient x² + 5x − 3; remainder 6",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42570,7 +42570,7 @@
               "Check: (2x + 1)(2x² − 4x − 3) − 7 = 4x³ − 6x² − 10x − 10."
             ],
             "answerSummary": "Quotient 2x² − 4x − 3; remainder −7",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42607,7 +42607,7 @@
               "Check: (2x + 1)(2x² − x − 3) − 1 = 4x³ − 7x − 4."
             ],
             "answerSummary": "Quotient 2x² − x − 3; remainder −1",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42644,7 +42644,7 @@
               "Check: (2x + 1)(2x² + 2x − 3) + 5 = 4x³ + 6x² − 4x + 2."
             ],
             "answerSummary": "Quotient 2x² + 2x − 3; remainder 5",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42681,7 +42681,7 @@
               "Check: (2x + 1)(2x² + 5x − 3) − 4 = 4x³ + 12x² − x − 7."
             ],
             "answerSummary": "Quotient 2x² + 5x − 3; remainder −4",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42718,7 +42718,7 @@
               "Check: (2x + 1)(3x² − 4x − 3) − 2 = 6x³ − 5x² − 10x − 5."
             ],
             "answerSummary": "Quotient 3x² − 4x − 3; remainder −2",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42755,7 +42755,7 @@
               "Check: (2x + 1)(3x² − x − 3) + 4 = 6x³ + x² − 7x + 1."
             ],
             "answerSummary": "Quotient 3x² − x − 3; remainder 4",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42792,7 +42792,7 @@
               "Check: (2x + 1)(3x² + 2x − 3) − 5 = 6x³ + 7x² − 4x − 8."
             ],
             "answerSummary": "Quotient 3x² + 2x − 3; remainder −5",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -42829,7 +42829,7 @@
               "Check: (2x + 1)(3x² + 5x − 3) + 1 = 6x³ + 13x² − x − 2."
             ],
             "answerSummary": "Quotient 3x² + 5x − 3; remainder 1",
-            "commonError": "Dividing by x − -1/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 1/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -43310,7 +43310,7 @@
               "Check: (3x + 1)(x² − 4x − 3) − 5 = 3x³ − 11x² − 13x − 8."
             ],
             "answerSummary": "Quotient x² − 4x − 3; remainder −5",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43347,7 +43347,7 @@
               "Check: (3x + 1)(x² − x − 3) + 1 = 3x³ − 2x² − 10x − 2."
             ],
             "answerSummary": "Quotient x² − x − 3; remainder 1",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43384,7 +43384,7 @@
               "Check: (3x + 1)(x² + 2x − 3) + 7 = 3x³ + 7x² − 7x + 4."
             ],
             "answerSummary": "Quotient x² + 2x − 3; remainder 7",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43421,7 +43421,7 @@
               "Check: (3x + 1)(x² + 5x − 3) − 2 = 3x³ + 16x² − 4x − 5."
             ],
             "answerSummary": "Quotient x² + 5x − 3; remainder −2",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43458,7 +43458,7 @@
               "Check: (3x + 1)(2x² − 4x − 3) = 6x³ − 10x² − 13x − 3."
             ],
             "answerSummary": "Quotient 2x² − 4x − 3; remainder 0",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43495,7 +43495,7 @@
               "Check: (3x + 1)(2x² − x − 3) + 6 = 6x³ − x² − 10x + 3."
             ],
             "answerSummary": "Quotient 2x² − x − 3; remainder 6",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43532,7 +43532,7 @@
               "Check: (3x + 1)(2x² + 2x − 3) − 3 = 6x³ + 8x² − 7x − 6."
             ],
             "answerSummary": "Quotient 2x² + 2x − 3; remainder −3",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43569,7 +43569,7 @@
               "Check: (3x + 1)(2x² + 5x − 3) + 3 = 6x³ + 17x² − 4x."
             ],
             "answerSummary": "Quotient 2x² + 5x − 3; remainder 3",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43606,7 +43606,7 @@
               "Check: (3x + 1)(3x² − 4x − 3) + 5 = 9x³ − 9x² − 13x + 2."
             ],
             "answerSummary": "Quotient 3x² − 4x − 3; remainder 5",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43643,7 +43643,7 @@
               "Check: (3x + 1)(3x² − x − 3) − 4 = 9x³ − 10x − 7."
             ],
             "answerSummary": "Quotient 3x² − x − 3; remainder −4",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43680,7 +43680,7 @@
               "Check: (3x + 1)(3x² + 2x − 3) + 2 = 9x³ + 9x² − 7x − 1."
             ],
             "answerSummary": "Quotient 3x² + 2x − 3; remainder 2",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -43717,7 +43717,7 @@
               "Check: (3x + 1)(3x² + 5x − 3) − 7 = 9x³ + 18x² − 4x − 10."
             ],
             "answerSummary": "Quotient 3x² + 5x − 3; remainder −7",
-            "commonError": "Dividing by x − -1/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 1/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -44642,7 +44642,7 @@
               "Check: (2x + 3)(x² − 4x − 3) − 3 = 2x³ − 5x² − 18x − 12."
             ],
             "answerSummary": "Quotient x² − 4x − 3; remainder −3",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44679,7 +44679,7 @@
               "Check: (2x + 3)(x² − x − 3) + 3 = 2x³ + x² − 9x − 6."
             ],
             "answerSummary": "Quotient x² − x − 3; remainder 3",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44716,7 +44716,7 @@
               "Check: (2x + 3)(x² + 2x − 3) − 6 = 2x³ + 7x² − 15."
             ],
             "answerSummary": "Quotient x² + 2x − 3; remainder −6",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44753,7 +44753,7 @@
               "Check: (2x + 3)(x² + 5x − 3) = 2x³ + 13x² + 9x − 9."
             ],
             "answerSummary": "Quotient x² + 5x − 3; remainder 0",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44790,7 +44790,7 @@
               "Check: (2x + 3)(2x² − 4x − 3) + 2 = 4x³ − 2x² − 18x − 7."
             ],
             "answerSummary": "Quotient 2x² − 4x − 3; remainder 2",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44827,7 +44827,7 @@
               "Check: (2x + 3)(2x² − x − 3) − 7 = 4x³ + 4x² − 9x − 16."
             ],
             "answerSummary": "Quotient 2x² − x − 3; remainder −7",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44864,7 +44864,7 @@
               "Check: (2x + 3)(2x² + 2x − 3) − 1 = 4x³ + 10x² − 10."
             ],
             "answerSummary": "Quotient 2x² + 2x − 3; remainder −1",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44901,7 +44901,7 @@
               "Check: (2x + 3)(2x² + 5x − 3) + 5 = 4x³ + 16x² + 9x − 4."
             ],
             "answerSummary": "Quotient 2x² + 5x − 3; remainder 5",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44938,7 +44938,7 @@
               "Check: (2x + 3)(3x² − 4x − 3) + 7 = 6x³ + x² − 18x − 2."
             ],
             "answerSummary": "Quotient 3x² − 4x − 3; remainder 7",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -44975,7 +44975,7 @@
               "Check: (2x + 3)(3x² − x − 3) − 2 = 6x³ + 7x² − 9x − 11."
             ],
             "answerSummary": "Quotient 3x² − x − 3; remainder −2",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -45012,7 +45012,7 @@
               "Check: (2x + 3)(3x² + 2x − 3) + 4 = 6x³ + 13x² − 5."
             ],
             "answerSummary": "Quotient 3x² + 2x − 3; remainder 4",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -45049,7 +45049,7 @@
               "Check: (2x + 3)(3x² + 5x − 3) − 5 = 6x³ + 19x² + 9x − 14."
             ],
             "answerSummary": "Quotient 3x² + 5x − 3; remainder −5",
-            "commonError": "Dividing by x − -3/2 with synthetic division and forgetting to divide the quotient by 2."
+            "commonError": "Dividing by x + 3/2 with synthetic division and forgetting to divide the quotient by 2."
           }
         },
         {
@@ -45086,7 +45086,7 @@
               "Check: (3x + 2)(x² − 4x − 3) + 7 = 3x³ − 10x² − 17x + 1."
             ],
             "answerSummary": "Quotient x² − 4x − 3; remainder 7",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45123,7 +45123,7 @@
               "Check: (3x + 2)(x² − x − 3) − 2 = 3x³ − x² − 11x − 8."
             ],
             "answerSummary": "Quotient x² − x − 3; remainder −2",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45160,7 +45160,7 @@
               "Check: (3x + 2)(x² + 2x − 3) + 4 = 3x³ + 8x² − 5x − 2."
             ],
             "answerSummary": "Quotient x² + 2x − 3; remainder 4",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45197,7 +45197,7 @@
               "Check: (3x + 2)(x² + 5x − 3) − 5 = 3x³ + 17x² + x − 11."
             ],
             "answerSummary": "Quotient x² + 5x − 3; remainder −5",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45234,7 +45234,7 @@
               "Check: (3x + 2)(2x² − 4x − 3) − 3 = 6x³ − 8x² − 17x − 9."
             ],
             "answerSummary": "Quotient 2x² − 4x − 3; remainder −3",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45271,7 +45271,7 @@
               "Check: (3x + 2)(2x² − x − 3) + 3 = 6x³ + x² − 11x − 3."
             ],
             "answerSummary": "Quotient 2x² − x − 3; remainder 3",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45308,7 +45308,7 @@
               "Check: (3x + 2)(2x² + 2x − 3) − 6 = 6x³ + 10x² − 5x − 12."
             ],
             "answerSummary": "Quotient 2x² + 2x − 3; remainder −6",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45345,7 +45345,7 @@
               "Check: (3x + 2)(2x² + 5x − 3) = 6x³ + 19x² + x − 6."
             ],
             "answerSummary": "Quotient 2x² + 5x − 3; remainder 0",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45382,7 +45382,7 @@
               "Check: (3x + 2)(3x² − 4x − 3) + 2 = 9x³ − 6x² − 17x − 4."
             ],
             "answerSummary": "Quotient 3x² − 4x − 3; remainder 2",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45419,7 +45419,7 @@
               "Check: (3x + 2)(3x² − x − 3) − 7 = 9x³ + 3x² − 11x − 13."
             ],
             "answerSummary": "Quotient 3x² − x − 3; remainder −7",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45456,7 +45456,7 @@
               "Check: (3x + 2)(3x² + 2x − 3) − 1 = 9x³ + 12x² − 5x − 7."
             ],
             "answerSummary": "Quotient 3x² + 2x − 3; remainder −1",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         },
         {
@@ -45493,7 +45493,7 @@
               "Check: (3x + 2)(3x² + 5x − 3) + 5 = 9x³ + 21x² + x − 1."
             ],
             "answerSummary": "Quotient 3x² + 5x − 3; remainder 5",
-            "commonError": "Dividing by x − -2/3 with synthetic division and forgetting to divide the quotient by 3."
+            "commonError": "Dividing by x + 2/3 with synthetic division and forgetting to divide the quotient by 3."
           }
         }
       ]
@@ -49139,7 +49139,11 @@
           "id": "standard",
           "label": "P(x) in standard form",
           "inputProfile": "expression",
-          "expected": "-x^3-12x^2-47x-60"
+          "expected": "-x^3-12x^2-47x-60",
+          "accepted": [
+            "P(x)=-x^3-12x^2-47x-60",
+            "y=-x^3-12x^2-47x-60"
+          ]
         }
       ],
       "supportHints": [
@@ -49176,7 +49180,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-12x^2-47x-60"
+              "expected": "-x^3-12x^2-47x-60",
+              "accepted": [
+                "P(x)=-x^3-12x^2-47x-60",
+                "y=-x^3-12x^2-47x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -49213,7 +49221,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-20x^2-58x-40"
+              "expected": "-2x^3-20x^2-58x-40",
+              "accepted": [
+                "P(x)=-2x^3-20x^2-58x-40",
+                "y=-2x^3-20x^2-58x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -49250,7 +49262,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-16x^2-22x+40"
+              "expected": "-2x^3-16x^2-22x+40",
+              "accepted": [
+                "P(x)=-2x^3-16x^2-22x+40",
+                "y=-2x^3-16x^2-22x+40"
+              ]
             }
           ],
           "supportHints": [
@@ -49287,7 +49303,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-14x^2-4x+80"
+              "expected": "-2x^3-14x^2-4x+80",
+              "accepted": [
+                "P(x)=-2x^3-14x^2-4x+80",
+                "y=-2x^3-14x^2-4x+80"
+              ]
             }
           ],
           "supportHints": [
@@ -49324,7 +49344,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-20x^2-62x-60"
+              "expected": "-2x^3-20x^2-62x-60",
+              "accepted": [
+                "P(x)=-2x^3-20x^2-62x-60",
+                "y=-2x^3-20x^2-62x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -49361,7 +49385,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-9x^2-23x-15"
+              "expected": "-x^3-9x^2-23x-15",
+              "accepted": [
+                "P(x)=-x^3-9x^2-23x-15",
+                "y=-x^3-9x^2-23x-15"
+              ]
             }
           ],
           "supportHints": [
@@ -49398,7 +49426,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-7x^2-7x+15"
+              "expected": "-x^3-7x^2-7x+15",
+              "accepted": [
+                "P(x)=-x^3-7x^2-7x+15",
+                "y=-x^3-7x^2-7x+15"
+              ]
             }
           ],
           "supportHints": [
@@ -49435,7 +49467,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-6x^2+x+30"
+              "expected": "-x^3-6x^2+x+30",
+              "accepted": [
+                "P(x)=-x^3-6x^2+x+30",
+                "y=-x^3-6x^2+x+30"
+              ]
             }
           ],
           "supportHints": [
@@ -49472,7 +49508,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+10x^2-18x-90"
+              "expected": "2x^3+10x^2-18x-90",
+              "accepted": [
+                "P(x)=2x^3+10x^2-18x-90",
+                "y=2x^3+10x^2-18x-90"
+              ]
             }
           ],
           "supportHints": [
@@ -49509,7 +49549,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-8x^2-17x-10"
+              "expected": "-x^3-8x^2-17x-10",
+              "accepted": [
+                "P(x)=-x^3-8x^2-17x-10",
+                "y=-x^3-8x^2-17x-10"
+              ]
             }
           ],
           "supportHints": [
@@ -49546,7 +49590,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-6x^2-3x+10"
+              "expected": "-x^3-6x^2-3x+10",
+              "accepted": [
+                "P(x)=-x^3-6x^2-3x+10",
+                "y=-x^3-6x^2-3x+10"
+              ]
             }
           ],
           "supportHints": [
@@ -49583,7 +49631,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-5x^2+4x+20"
+              "expected": "-x^3-5x^2+4x+20",
+              "accepted": [
+                "P(x)=-x^3-5x^2+4x+20",
+                "y=-x^3-5x^2+4x+20"
+              ]
             }
           ],
           "supportHints": [
@@ -49620,7 +49672,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+8x^2-22x-60"
+              "expected": "2x^3+8x^2-22x-60",
+              "accepted": [
+                "P(x)=2x^3+8x^2-22x-60",
+                "y=2x^3+8x^2-22x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -49657,7 +49713,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+6x^2-36x-80"
+              "expected": "2x^3+6x^2-36x-80",
+              "accepted": [
+                "P(x)=2x^3+6x^2-36x-80",
+                "y=2x^3+6x^2-36x-80"
+              ]
             }
           ],
           "supportHints": [
@@ -49694,7 +49754,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+10x^2-2x-10"
+              "expected": "2x^3+10x^2-2x-10",
+              "accepted": [
+                "P(x)=2x^3+10x^2-2x-10",
+                "y=2x^3+10x^2-2x-10"
+              ]
             }
           ],
           "supportHints": [
@@ -49731,7 +49795,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+8x^2-14x-20"
+              "expected": "2x^3+8x^2-14x-20",
+              "accepted": [
+                "P(x)=2x^3+8x^2-14x-20",
+                "y=2x^3+8x^2-14x-20"
+              ]
             }
           ],
           "supportHints": [
@@ -49768,7 +49836,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+9x^2-39x-45"
+              "expected": "3x^3+9x^2-39x-45",
+              "accepted": [
+                "P(x)=3x^3+9x^2-39x-45",
+                "y=3x^3+9x^2-39x-45"
+              ]
             }
           ],
           "supportHints": [
@@ -49805,7 +49877,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+6x^2-57x-60"
+              "expected": "3x^3+6x^2-57x-60",
+              "accepted": [
+                "P(x)=3x^3+6x^2-57x-60",
+                "y=3x^3+6x^2-57x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -49842,7 +49918,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+3x^2-75x-75"
+              "expected": "3x^3+3x^2-75x-75",
+              "accepted": [
+                "P(x)=3x^3+3x^2-75x-75",
+                "y=3x^3+3x^2-75x-75"
+              ]
             }
           ],
           "supportHints": [
@@ -49879,7 +49959,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+6x^2-39x+30"
+              "expected": "3x^3+6x^2-39x+30",
+              "accepted": [
+                "P(x)=3x^3+6x^2-39x+30",
+                "y=3x^3+6x^2-39x+30"
+              ]
             }
           ],
           "supportHints": [
@@ -49916,7 +50000,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+42x-40"
+              "expected": "-2x^3+42x-40",
+              "accepted": [
+                "P(x)=-2x^3+42x-40",
+                "y=-2x^3+42x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -49953,7 +50041,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+2x^2+50x-50"
+              "expected": "-2x^3+2x^2+50x-50",
+              "accepted": [
+                "P(x)=-2x^3+2x^2+50x-50",
+                "y=-2x^3+2x^2+50x-50"
+              ]
             }
           ],
           "supportHints": [
@@ -49990,7 +50082,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+38x-60"
+              "expected": "-2x^3+38x-60",
+              "accepted": [
+                "P(x)=-2x^3+38x-60",
+                "y=-2x^3+38x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -50027,7 +50123,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+2x^2+44x-80"
+              "expected": "-2x^3+2x^2+44x-80",
+              "accepted": [
+                "P(x)=-2x^3+2x^2+44x-80",
+                "y=-2x^3+2x^2+44x-80"
+              ]
             }
           ],
           "supportHints": [
@@ -50064,7 +50164,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+3x^2+25x-75"
+              "expected": "-x^3+3x^2+25x-75",
+              "accepted": [
+                "P(x)=-x^3+3x^2+25x-75",
+                "y=-x^3+3x^2+25x-75"
+              ]
             }
           ],
           "supportHints": [
@@ -50101,7 +50205,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+27x^2+78x+72"
+              "expected": "3x^3+27x^2+78x+72",
+              "accepted": [
+                "P(x)=3x^3+27x^2+78x+72",
+                "y=3x^3+27x^2+78x+72"
+              ]
             }
           ],
           "supportHints": [
@@ -50138,7 +50246,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+24x^2+57x+36"
+              "expected": "3x^3+24x^2+57x+36",
+              "accepted": [
+                "P(x)=3x^3+24x^2+57x+36",
+                "y=3x^3+24x^2+57x+36"
+              ]
             }
           ],
           "supportHints": [
@@ -50175,7 +50287,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+18x^2+15x-36"
+              "expected": "3x^3+18x^2+15x-36",
+              "accepted": [
+                "P(x)=3x^3+18x^2+15x-36",
+                "y=3x^3+18x^2+15x-36"
+              ]
             }
           ],
           "supportHints": [
@@ -50212,7 +50328,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-8x^2+18x+72"
+              "expected": "-2x^3-8x^2+18x+72",
+              "accepted": [
+                "P(x)=-2x^3-8x^2+18x+72",
+                "y=-2x^3-8x^2+18x+72"
+              ]
             }
           ],
           "supportHints": [
@@ -50249,7 +50369,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-2x^2+23x+60"
+              "expected": "-x^3-2x^2+23x+60",
+              "accepted": [
+                "P(x)=-x^3-2x^2+23x+60",
+                "y=-x^3-2x^2+23x+60"
+              ]
             }
           ],
           "supportHints": [
@@ -50286,7 +50410,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+21x^2+42x+24"
+              "expected": "3x^3+21x^2+42x+24",
+              "accepted": [
+                "P(x)=3x^3+21x^2+42x+24",
+                "y=3x^3+21x^2+42x+24"
+              ]
             }
           ],
           "supportHints": [
@@ -50323,7 +50451,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+15x^2+6x-24"
+              "expected": "3x^3+15x^2+6x-24",
+              "accepted": [
+                "P(x)=3x^3+15x^2+6x-24",
+                "y=3x^3+15x^2+6x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -50360,7 +50492,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-6x^2+20x+48"
+              "expected": "-2x^3-6x^2+20x+48",
+              "accepted": [
+                "P(x)=-2x^3-6x^2+20x+48",
+                "y=-2x^3-6x^2+20x+48"
+              ]
             }
           ],
           "supportHints": [
@@ -50397,7 +50533,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-4x^2+32x+64"
+              "expected": "-2x^3-4x^2+32x+64",
+              "accepted": [
+                "P(x)=-2x^3-4x^2+32x+64",
+                "y=-2x^3-4x^2+32x+64"
+              ]
             }
           ],
           "supportHints": [
@@ -50434,7 +50574,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-x^2+22x+40"
+              "expected": "-x^3-x^2+22x+40",
+              "accepted": [
+                "P(x)=-x^3-x^2+22x+40",
+                "y=-x^3-x^2+22x+40"
+              ]
             }
           ],
           "supportHints": [
@@ -50471,7 +50615,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+8x^2-2x-8"
+              "expected": "2x^3+8x^2-2x-8",
+              "accepted": [
+                "P(x)=2x^3+8x^2-2x-8",
+                "y=2x^3+8x^2-2x-8"
+              ]
             }
           ],
           "supportHints": [
@@ -50508,7 +50656,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+9x^2-18x-24"
+              "expected": "3x^3+9x^2-18x-24",
+              "accepted": [
+                "P(x)=3x^3+9x^2-18x-24",
+                "y=3x^3+9x^2-18x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -50545,7 +50697,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+6x^2-33x-36"
+              "expected": "3x^3+6x^2-33x-36",
+              "accepted": [
+                "P(x)=3x^3+6x^2-33x-36",
+                "y=3x^3+6x^2-33x-36"
+              ]
             }
           ],
           "supportHints": [
@@ -50582,7 +50738,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3+3x^2-48x-48"
+              "expected": "3x^3+3x^2-48x-48",
+              "accepted": [
+                "P(x)=3x^3+3x^2-48x-48",
+                "y=3x^3+3x^2-48x-48"
+              ]
             }
           ],
           "supportHints": [
@@ -50619,7 +50779,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-63x-60"
+              "expected": "3x^3-63x-60",
+              "accepted": [
+                "P(x)=3x^3-63x-60",
+                "y=3x^3-63x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -50656,7 +50820,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+26x-24"
+              "expected": "-2x^3+26x-24",
+              "accepted": [
+                "P(x)=-2x^3+26x-24",
+                "y=-2x^3+26x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -50693,7 +50861,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+2x^2+32x-32"
+              "expected": "-2x^3+2x^2+32x-32",
+              "accepted": [
+                "P(x)=-2x^3+2x^2+32x-32",
+                "y=-2x^3+2x^2+32x-32"
+              ]
             }
           ],
           "supportHints": [
@@ -50730,7 +50902,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+4x^2+38x-40"
+              "expected": "-2x^3+4x^2+38x-40",
+              "accepted": [
+                "P(x)=-2x^3+4x^2+38x-40",
+                "y=-2x^3+4x^2+38x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -50767,7 +50943,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+2x^2+28x-48"
+              "expected": "-2x^3+2x^2+28x-48",
+              "accepted": [
+                "P(x)=-2x^3+2x^2+28x-48",
+                "y=-2x^3+2x^2+28x-48"
+              ]
             }
           ],
           "supportHints": [
@@ -50804,7 +50984,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+2x^2+16x-32"
+              "expected": "-x^3+2x^2+16x-32",
+              "accepted": [
+                "P(x)=-x^3+2x^2+16x-32",
+                "y=-x^3+2x^2+16x-32"
+              ]
             }
           ],
           "supportHints": [
@@ -50841,7 +51025,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-6x^2-36x+80"
+              "expected": "2x^3-6x^2-36x+80",
+              "accepted": [
+                "P(x)=2x^3-6x^2-36x+80",
+                "y=2x^3-6x^2-36x+80"
+              ]
             }
           ],
           "supportHints": [
@@ -50878,7 +51066,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-12x^2-22x-12"
+              "expected": "-2x^3-12x^2-22x-12",
+              "accepted": [
+                "P(x)=-2x^3-12x^2-22x-12",
+                "y=-2x^3-12x^2-22x-12"
+              ]
             }
           ],
           "supportHints": [
@@ -50915,7 +51107,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3-8x^2-2x+12"
+              "expected": "-2x^3-8x^2-2x+12",
+              "accepted": [
+                "P(x)=-2x^3-8x^2-2x+12",
+                "y=-2x^3-8x^2-2x+12"
+              ]
             }
           ],
           "supportHints": [
@@ -50952,7 +51148,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-3x^2+4x+12"
+              "expected": "-x^3-3x^2+4x+12",
+              "accepted": [
+                "P(x)=-x^3-3x^2+4x+12",
+                "y=-x^3-3x^2+4x+12"
+              ]
             }
           ],
           "supportHints": [
@@ -50989,7 +51189,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-2x^2+9x+18"
+              "expected": "-x^3-2x^2+9x+18",
+              "accepted": [
+                "P(x)=-x^3-2x^2+9x+18",
+                "y=-x^3-2x^2+9x+18"
+              ]
             }
           ],
           "supportHints": [
@@ -51026,7 +51230,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3-x^2+14x+24"
+              "expected": "-x^3-x^2+14x+24",
+              "accepted": [
+                "P(x)=-x^3-x^2+14x+24",
+                "y=-x^3-x^2+14x+24"
+              ]
             }
           ],
           "supportHints": [
@@ -51063,7 +51271,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+19x+30"
+              "expected": "-x^3+19x+30",
+              "accepted": [
+                "P(x)=-x^3+19x+30",
+                "y=-x^3+19x+30"
+              ]
             }
           ],
           "supportHints": [
@@ -51100,7 +51312,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+6x^2-2x-6"
+              "expected": "2x^3+6x^2-2x-6",
+              "accepted": [
+                "P(x)=2x^3+6x^2-2x-6",
+                "y=2x^3+6x^2-2x-6"
+              ]
             }
           ],
           "supportHints": [
@@ -51137,7 +51353,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+4x^2-10x-12"
+              "expected": "2x^3+4x^2-10x-12",
+              "accepted": [
+                "P(x)=2x^3+4x^2-10x-12",
+                "y=2x^3+4x^2-10x-12"
+              ]
             }
           ],
           "supportHints": [
@@ -51174,7 +51394,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+2x^2-18x-18"
+              "expected": "2x^3+2x^2-18x-18",
+              "accepted": [
+                "P(x)=2x^3+2x^2-18x-18",
+                "y=2x^3+2x^2-18x-18"
+              ]
             }
           ],
           "supportHints": [
@@ -51211,7 +51435,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-26x-24"
+              "expected": "2x^3-26x-24",
+              "accepted": [
+                "P(x)=2x^3-26x-24",
+                "y=2x^3-26x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -51248,7 +51476,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-3x^2-51x-45"
+              "expected": "3x^3-3x^2-51x-45",
+              "accepted": [
+                "P(x)=3x^3-3x^2-51x-45",
+                "y=3x^3-3x^2-51x-45"
+              ]
             }
           ],
           "supportHints": [
@@ -51285,7 +51517,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-21x+18"
+              "expected": "3x^3-21x+18",
+              "accepted": [
+                "P(x)=3x^3-21x+18",
+                "y=3x^3-21x+18"
+              ]
             }
           ],
           "supportHints": [
@@ -51322,7 +51558,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-3x^2-27x+27"
+              "expected": "3x^3-3x^2-27x+27",
+              "accepted": [
+                "P(x)=3x^3-3x^2-27x+27",
+                "y=3x^3-3x^2-27x+27"
+              ]
             }
           ],
           "supportHints": [
@@ -51359,7 +51599,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-6x^2-33x+36"
+              "expected": "3x^3-6x^2-33x+36",
+              "accepted": [
+                "P(x)=3x^3-6x^2-33x+36",
+                "y=3x^3-6x^2-33x+36"
+              ]
             }
           ],
           "supportHints": [
@@ -51396,7 +51640,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+4x^2+18x-36"
+              "expected": "-2x^3+4x^2+18x-36",
+              "accepted": [
+                "P(x)=-2x^3+4x^2+18x-36",
+                "y=-2x^3+4x^2+18x-36"
+              ]
             }
           ],
           "supportHints": [
@@ -51433,7 +51681,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+6x^2+20x-48"
+              "expected": "-2x^3+6x^2+20x-48",
+              "accepted": [
+                "P(x)=-2x^3+6x^2+20x-48",
+                "y=-2x^3+6x^2+20x-48"
+              ]
             }
           ],
           "supportHints": [
@@ -51470,7 +51722,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+8x^2+22x-60"
+              "expected": "-2x^3+8x^2+22x-60",
+              "accepted": [
+                "P(x)=-2x^3+8x^2+22x-60",
+                "y=-2x^3+8x^2+22x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -51507,7 +51763,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+8x^2+18x-72"
+              "expected": "-2x^3+8x^2+18x-72",
+              "accepted": [
+                "P(x)=-2x^3+8x^2+18x-72",
+                "y=-2x^3+8x^2+18x-72"
+              ]
             }
           ],
           "supportHints": [
@@ -51544,7 +51804,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-10x^2-18x+90"
+              "expected": "2x^3-10x^2-18x+90",
+              "accepted": [
+                "P(x)=2x^3-10x^2-18x+90",
+                "y=2x^3-10x^2-18x+90"
+              ]
             }
           ],
           "supportHints": [
@@ -51581,7 +51845,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+4x^2-2x-4"
+              "expected": "2x^3+4x^2-2x-4",
+              "accepted": [
+                "P(x)=2x^3+4x^2-2x-4",
+                "y=2x^3+4x^2-2x-4"
+              ]
             }
           ],
           "supportHints": [
@@ -51618,7 +51886,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3+2x^2-8x-8"
+              "expected": "2x^3+2x^2-8x-8",
+              "accepted": [
+                "P(x)=2x^3+2x^2-8x-8",
+                "y=2x^3+2x^2-8x-8"
+              ]
             }
           ],
           "supportHints": [
@@ -51655,7 +51927,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-14x-12"
+              "expected": "2x^3-14x-12",
+              "accepted": [
+                "P(x)=2x^3-14x-12",
+                "y=2x^3-14x-12"
+              ]
             }
           ],
           "supportHints": [
@@ -51692,7 +51968,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-3x^2-30x-24"
+              "expected": "3x^3-3x^2-30x-24",
+              "accepted": [
+                "P(x)=3x^3-3x^2-30x-24",
+                "y=3x^3-3x^2-30x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -51729,7 +52009,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-6x^2-39x-30"
+              "expected": "3x^3-6x^2-39x-30",
+              "accepted": [
+                "P(x)=3x^3-6x^2-39x-30",
+                "y=3x^3-6x^2-39x-30"
+              ]
             }
           ],
           "supportHints": [
@@ -51766,7 +52050,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-3x^2-12x+12"
+              "expected": "3x^3-3x^2-12x+12",
+              "accepted": [
+                "P(x)=3x^3-3x^2-12x+12",
+                "y=3x^3-3x^2-12x+12"
+              ]
             }
           ],
           "supportHints": [
@@ -51803,7 +52091,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-6x^2-15x+18"
+              "expected": "3x^3-6x^2-15x+18",
+              "accepted": [
+                "P(x)=3x^3-6x^2-15x+18",
+                "y=3x^3-6x^2-15x+18"
+              ]
             }
           ],
           "supportHints": [
@@ -51840,7 +52132,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+8x^2+14x-20"
+              "expected": "-2x^3+8x^2+14x-20",
+              "accepted": [
+                "P(x)=-2x^3+8x^2+14x-20",
+                "y=-2x^3+8x^2+14x-20"
+              ]
             }
           ],
           "supportHints": [
@@ -51877,7 +52173,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+6x^2+8x-24"
+              "expected": "-2x^3+6x^2+8x-24",
+              "accepted": [
+                "P(x)=-2x^3+6x^2+8x-24",
+                "y=-2x^3+6x^2+8x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -51914,7 +52214,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+8x^2+8x-32"
+              "expected": "-2x^3+8x^2+8x-32",
+              "accepted": [
+                "P(x)=-2x^3+8x^2+8x-32",
+                "y=-2x^3+8x^2+8x-32"
+              ]
             }
           ],
           "supportHints": [
@@ -51951,7 +52255,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+10x^2+8x-40"
+              "expected": "-2x^3+10x^2+8x-40",
+              "accepted": [
+                "P(x)=-2x^3+10x^2+8x-40",
+                "y=-2x^3+10x^2+8x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -51988,7 +52296,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+5x^2+2x-24"
+              "expected": "-x^3+5x^2+2x-24",
+              "accepted": [
+                "P(x)=-x^3+5x^2+2x-24",
+                "y=-x^3+5x^2+2x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -52025,7 +52337,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+6x^2+x-30"
+              "expected": "-x^3+6x^2+x-30",
+              "accepted": [
+                "P(x)=-x^3+6x^2+x-30",
+                "y=-x^3+6x^2+x-30"
+              ]
             }
           ],
           "supportHints": [
@@ -52062,7 +52378,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+7x^2-2x-40"
+              "expected": "-x^3+7x^2-2x-40",
+              "accepted": [
+                "P(x)=-x^3+7x^2-2x-40",
+                "y=-x^3+7x^2-2x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -52099,7 +52419,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-4x^2-2x+4"
+              "expected": "2x^3-4x^2-2x+4",
+              "accepted": [
+                "P(x)=2x^3-4x^2-2x+4",
+                "y=2x^3-4x^2-2x+4"
+              ]
             }
           ],
           "supportHints": [
@@ -52136,7 +52460,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-9x^2-3x+9"
+              "expected": "3x^3-9x^2-3x+9",
+              "accepted": [
+                "P(x)=3x^3-9x^2-3x+9",
+                "y=3x^3-9x^2-3x+9"
+              ]
             }
           ],
           "supportHints": [
@@ -52173,7 +52501,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-12x^2-3x+12"
+              "expected": "3x^3-12x^2-3x+12",
+              "accepted": [
+                "P(x)=3x^3-12x^2-3x+12",
+                "y=3x^3-12x^2-3x+12"
+              ]
             }
           ],
           "supportHints": [
@@ -52210,7 +52542,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-15x^2-3x+15"
+              "expected": "3x^3-15x^2-3x+15",
+              "accepted": [
+                "P(x)=3x^3-15x^2-3x+15",
+                "y=3x^3-15x^2-3x+15"
+              ]
             }
           ],
           "supportHints": [
@@ -52247,7 +52583,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "3x^3-12x^2+3x+18"
+              "expected": "3x^3-12x^2+3x+18",
+              "accepted": [
+                "P(x)=3x^3-12x^2+3x+18",
+                "y=3x^3-12x^2+3x+18"
+              ]
             }
           ],
           "supportHints": [
@@ -52284,7 +52624,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+12x^2-6x-20"
+              "expected": "-2x^3+12x^2-6x-20",
+              "accepted": [
+                "P(x)=-2x^3+12x^2-6x-20",
+                "y=-2x^3+12x^2-6x-20"
+              ]
             }
           ],
           "supportHints": [
@@ -52321,7 +52665,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+12x^2-10x-24"
+              "expected": "-2x^3+12x^2-10x-24",
+              "accepted": [
+                "P(x)=-2x^3+12x^2-10x-24",
+                "y=-2x^3+12x^2-10x-24"
+              ]
             }
           ],
           "supportHints": [
@@ -52358,7 +52706,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+14x^2-14x-30"
+              "expected": "-2x^3+14x^2-14x-30",
+              "accepted": [
+                "P(x)=-2x^3+14x^2-14x-30",
+                "y=-2x^3+14x^2-14x-30"
+              ]
             }
           ],
           "supportHints": [
@@ -52395,7 +52747,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-2x^3+16x^2-22x-40"
+              "expected": "-2x^3+16x^2-22x-40",
+              "accepted": [
+                "P(x)=-2x^3+16x^2-22x-40",
+                "y=-2x^3+16x^2-22x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -52432,7 +52788,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+6x^2-11x+6"
+              "expected": "-x^3+6x^2-11x+6",
+              "accepted": [
+                "P(x)=-x^3+6x^2-11x+6",
+                "y=-x^3+6x^2-11x+6"
+              ]
             }
           ],
           "supportHints": [
@@ -52469,7 +52829,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+7x^2-14x+8"
+              "expected": "-x^3+7x^2-14x+8",
+              "accepted": [
+                "P(x)=-x^3+7x^2-14x+8",
+                "y=-x^3+7x^2-14x+8"
+              ]
             }
           ],
           "supportHints": [
@@ -52506,7 +52870,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+8x^2-17x+10"
+              "expected": "-x^3+8x^2-17x+10",
+              "accepted": [
+                "P(x)=-x^3+8x^2-17x+10",
+                "y=-x^3+8x^2-17x+10"
+              ]
             }
           ],
           "supportHints": [
@@ -52543,7 +52911,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "-x^3+8x^2-19x+12"
+              "expected": "-x^3+8x^2-19x+12",
+              "accepted": [
+                "P(x)=-x^3+8x^2-19x+12",
+                "y=-x^3+8x^2-19x+12"
+              ]
             }
           ],
           "supportHints": [
@@ -52580,7 +52952,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-18x^2+46x-30"
+              "expected": "2x^3-18x^2+46x-30",
+              "accepted": [
+                "P(x)=2x^3-18x^2+46x-30",
+                "y=2x^3-18x^2+46x-30"
+              ]
             }
           ],
           "supportHints": [
@@ -52617,7 +52993,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-20x^2+58x-40"
+              "expected": "2x^3-20x^2+58x-40",
+              "accepted": [
+                "P(x)=2x^3-20x^2+58x-40",
+                "y=2x^3-20x^2+58x-40"
+              ]
             }
           ],
           "supportHints": [
@@ -52654,7 +53034,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-18x^2+52x-48"
+              "expected": "2x^3-18x^2+52x-48",
+              "accepted": [
+                "P(x)=2x^3-18x^2+52x-48",
+                "y=2x^3-18x^2+52x-48"
+              ]
             }
           ],
           "supportHints": [
@@ -52691,7 +53075,11 @@
               "id": "standard",
               "label": "P(x) in standard form",
               "inputProfile": "expression",
-              "expected": "2x^3-20x^2+62x-60"
+              "expected": "2x^3-20x^2+62x-60",
+              "accepted": [
+                "P(x)=2x^3-20x^2+62x-60",
+                "y=2x^3-20x^2+62x-60"
+              ]
             }
           ],
           "supportHints": [
@@ -104930,7 +105318,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 7 = x − 8.",
-              "1x = −1, so x = −1.",
+              "x = −1.",
               "Check: both radicands equal −9."
             ],
             "answerSummary": "{−1}",
@@ -104962,7 +105350,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 7 = x − 3.",
-              "1x = 4, so x = 4.",
+              "x = 4.",
               "Check: both radicands equal 1."
             ],
             "answerSummary": "{4}",
@@ -104994,7 +105382,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 3 = x − 6.",
-              "1x = −3, so x = −3.",
+              "x = −3.",
               "Check: both radicands equal −9."
             ],
             "answerSummary": "{−3}",
@@ -105026,7 +105414,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 3 = x − 1.",
-              "1x = 2, so x = 2.",
+              "x = 2.",
               "Check: both radicands equal 1."
             ],
             "answerSummary": "{2}",
@@ -105058,7 +105446,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 1 = x − 2.",
-              "1x = −3, so x = −3.",
+              "x = −3.",
               "Check: both radicands equal −5."
             ],
             "answerSummary": "{−3}",
@@ -105090,7 +105478,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 1 = x + 3.",
-              "1x = 2, so x = 2.",
+              "x = 2.",
               "Check: both radicands equal 5."
             ],
             "answerSummary": "{2}",
@@ -105122,7 +105510,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 1 = x + 7.",
-              "1x = 6, so x = 6.",
+              "x = 6.",
               "Check: both radicands equal 13."
             ],
             "answerSummary": "{6}",
@@ -105154,7 +105542,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 5 = x + 4.",
-              "1x = −1, so x = −1.",
+              "x = −1.",
               "Check: both radicands equal 3."
             ],
             "answerSummary": "{−1}",
@@ -105186,7 +105574,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 5 = x + 11.",
-              "1x = 6, so x = 6.",
+              "x = 6.",
               "Check: both radicands equal 17."
             ],
             "answerSummary": "{6}",
@@ -105218,7 +105606,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 7 = 3x − 6.",
-              "−1x = 1, so x = −1.",
+              "−x = 1, so x = −1.",
               "Check: both radicands equal −9."
             ],
             "answerSummary": "{−1}",
@@ -105250,7 +105638,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 7 = 3x − 11.",
-              "−1x = −4, so x = 4.",
+              "−x = −4, so x = 4.",
               "Check: both radicands equal 1."
             ],
             "answerSummary": "{4}",
@@ -105282,7 +105670,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 3 = 3x.",
-              "−1x = 3, so x = −3.",
+              "−x = 3, so x = −3.",
               "Check: both radicands equal −9."
             ],
             "answerSummary": "{−3}",
@@ -105314,7 +105702,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x − 3 = 3x − 7.",
-              "−1x = −4, so x = 4.",
+              "−x = −4, so x = 4.",
               "Check: both radicands equal 5."
             ],
             "answerSummary": "{4}",
@@ -105346,7 +105734,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 1 = 3x + 4.",
-              "−1x = 3, so x = −3.",
+              "−x = 3, so x = −3.",
               "Check: both radicands equal −5."
             ],
             "answerSummary": "{−3}",
@@ -105378,7 +105766,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 1 = 3x − 1.",
-              "−1x = −2, so x = 2.",
+              "−x = −2, so x = 2.",
               "Check: both radicands equal 5."
             ],
             "answerSummary": "{2}",
@@ -105410,7 +105798,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 1 = 3x − 5.",
-              "−1x = −6, so x = 6.",
+              "−x = −6, so x = 6.",
               "Check: both radicands equal 13."
             ],
             "answerSummary": "{6}",
@@ -105442,7 +105830,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 5 = 3x + 3.",
-              "−1x = −2, so x = 2.",
+              "−x = −2, so x = 2.",
               "Check: both radicands equal 9."
             ],
             "answerSummary": "{2}",
@@ -105474,7 +105862,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 2x + 5 = 3x − 1.",
-              "−1x = −6, so x = 6.",
+              "−x = −6, so x = 6.",
               "Check: both radicands equal 17."
             ],
             "answerSummary": "{6}",
@@ -105794,7 +106182,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x − 7 = 2x − 5.",
-              "1x = 2, so x = 2.",
+              "x = 2.",
               "Check: both radicands equal −1."
             ],
             "answerSummary": "{2}",
@@ -105826,7 +106214,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x − 7 = 2x − 1.",
-              "1x = 6, so x = 6.",
+              "x = 6.",
               "Check: both radicands equal 11."
             ],
             "answerSummary": "{6}",
@@ -105858,7 +106246,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x − 3 = 2x − 4.",
-              "1x = −1, so x = −1.",
+              "x = −1.",
               "Check: both radicands equal −6."
             ],
             "answerSummary": "{−1}",
@@ -105890,7 +106278,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x − 3 = 2x + 1.",
-              "1x = 4, so x = 4.",
+              "x = 4.",
               "Check: both radicands equal 9."
             ],
             "answerSummary": "{4}",
@@ -105922,7 +106310,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x + 1 = 2x.",
-              "1x = −1, so x = −1.",
+              "x = −1.",
               "Check: both radicands equal −2."
             ],
             "answerSummary": "{−1}",
@@ -105954,7 +106342,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x + 1 = 2x + 5.",
-              "1x = 4, so x = 4.",
+              "x = 4.",
               "Check: both radicands equal 13."
             ],
             "answerSummary": "{4}",
@@ -105986,7 +106374,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x + 5 = 2x + 2.",
-              "1x = −3, so x = −3.",
+              "x = −3.",
               "Check: both radicands equal −4."
             ],
             "answerSummary": "{−3}",
@@ -106018,7 +106406,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 3x + 5 = 2x + 7.",
-              "1x = 2, so x = 2.",
+              "x = 2.",
               "Check: both radicands equal 11."
             ],
             "answerSummary": "{2}",
@@ -106626,7 +107014,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x − 7 = 3x − 10.",
-              "1x = −3, so x = −3.",
+              "x = −3.",
               "Check: both radicands equal −19."
             ],
             "answerSummary": "{−3}",
@@ -106658,7 +107046,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x − 7 = 3x − 3.",
-              "1x = 4, so x = 4.",
+              "x = 4.",
               "Check: both radicands equal 9."
             ],
             "answerSummary": "{4}",
@@ -106690,7 +107078,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x − 3 = 3x − 6.",
-              "1x = −3, so x = −3.",
+              "x = −3.",
               "Check: both radicands equal −15."
             ],
             "answerSummary": "{−3}",
@@ -106722,7 +107110,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x − 3 = 3x − 1.",
-              "1x = 2, so x = 2.",
+              "x = 2.",
               "Check: both radicands equal 5."
             ],
             "answerSummary": "{2}",
@@ -106754,7 +107142,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x − 3 = 3x + 3.",
-              "1x = 6, so x = 6.",
+              "x = 6.",
               "Check: both radicands equal 21."
             ],
             "answerSummary": "{6}",
@@ -106786,7 +107174,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x + 1 = 3x + 3.",
-              "1x = 2, so x = 2.",
+              "x = 2.",
               "Check: both radicands equal 9."
             ],
             "answerSummary": "{2}",
@@ -106818,7 +107206,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x + 1 = 3x + 7.",
-              "1x = 6, so x = 6.",
+              "x = 6.",
               "Check: both radicands equal 25."
             ],
             "answerSummary": "{6}",
@@ -106850,7 +107238,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x + 5 = 3x + 4.",
-              "1x = −1, so x = −1.",
+              "x = −1.",
               "Check: both radicands equal 1."
             ],
             "answerSummary": "{−1}",
@@ -106882,7 +107270,7 @@
             "headline": "Equal cube roots, equal radicands.",
             "reasoning": [
               "Cube both sides: 4x + 5 = 3x + 9.",
-              "1x = 4, so x = 4.",
+              "x = 4.",
               "Check: both radicands equal 21."
             ],
             "answerSummary": "{4}",
