@@ -482,6 +482,8 @@ const DRAWINGS = [
   ['src/tools/intervalNumberLine/IntervalNumberLine.jsx', 'svg', 'onKeyDown={handleLineKeyDown}', ''],
   ['src/components/liveChallenge/InequalityNumberLine.jsx', 'svg', 'mm-rush-line', ''],
   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
+  ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+  ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],

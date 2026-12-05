@@ -53,7 +53,7 @@ const itemMarkup = (item) => {
   }
 };
 
-/** The drawing inside the <svg>: lines first, then text over them. */
+/** The drawing inside the svg element: lines first, then text over them. */
 export const figureSvgBody = (layout) => {
   if (!layout) return '';
   const shapes = layout.items.filter((item) => item.kind !== 'text').map(itemMarkup);
@@ -62,11 +62,11 @@ export const figureSvgBody = (layout) => {
 };
 
 /**
- * A whole <svg> element: role="img", named by the figure's accessible
+ * A whole svg element: role="img", named by the figure's accessible
  * description, sized at its natural width and scaling down to its column.
  */
 export const figureSvgMarkup = (layout, { label = '' } = {}) => {
   if (!layout) return '';
   const name = label || layout.description;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" role="img" aria-label="${escapeXml(name)}" font-family="Arial, Helvetica, sans-serif" style="display:block;width:100%;max-width:${layout.width}px;height:auto;margin:0 auto" data-question-figure="${escapeXml(layout.type)}"><title>${escapeXml(name)}</title>${figureSvgBody(layout)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" role="img" aria-label="${escapeXml(name)}" font-family="Arial, Helvetica, sans-serif" style="display:block;width:100%;max-width:${layout.width}px;height:auto;margin:0 auto" data-question-figure="${escapeXml(layout.type)}" data-mm-drawing=""><title>${escapeXml(name)}</title>${figureSvgBody(layout)}</svg>`;
 };
