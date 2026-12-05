@@ -95,6 +95,21 @@ async function followThrough() {
   return followThroughModule;
 }
 
+// A field that asks for a REQUIRED FORM: "factor completely" (factoredForm) or
+// "simplify" (simplestRadicalForm). The classroom grader reads these from a
+// field's `gradingMode` (answerUtils matchesFieldAnswer); a Path or secure
+// item declares them as its `equivalence`, which privateGradingDefinition
+// already stores. Without them a secure item compared the written form only,
+// so (2 + x)(x² − 2x + 4) was wrong for (x + 2)(x² − 2x + 4) and 3 + √5 over
+// 2 wrong for √5 + 3 over 2. The comparators are the classroom's own, so an
+// expanded or unsimplified answer is still refused.
+const FORM_EQUIVALENCES = new Set(['factoredForm', 'simplestRadicalForm']);
+let formSpecificModule = null;
+async function formSpecificComparators() {
+  if (!formSpecificModule) formSpecificModule = await import('../shared/formSpecificFieldGrading.mjs');
+  return formSpecificModule.FORM_SPECIFIC_FIELD_COMPARATORS;
+}
+
 // GR03: whether a line field takes any equation of its line is read from the
 // question's words at issue and stored in the private grading, which keeps no
 // prompt or label (lineFormPolicy.mjs).
@@ -748,7 +763,18 @@ async function valuesEquivalent(actual, field) {
   // (#558), or left with a sign or product sign dangling (#557). The field's
   // own comparison below is not asked, whichever it is.
   if (equivalence.refusesTypedEntry(actual, candidates)) return false;
+  // The required form's comparator, beside the written-form reading below:
+  // the key exactly as written stays right whatever the comparator says.
+  const formComparator = FORM_EQUIVALENCES.has(field.equivalence)
+    ? (await formSpecificComparators())[field.equivalence]
+    : null;
+  // A typed ², · or × read as the editor writes it, the student's side only,
+  // as the classroom grader reads it before the same comparator.
+  const typed = formComparator ? equivalence.typedAsEditorSpelling(String(actual ?? '').trim()) : null;
   return candidates.some((expected) => {
+    if (formComparator && formComparator(typed, String(expected ?? '').trim()) === true) {
+      return true;
+    }
     const left = String(actual ?? '').trim();
     const right = String(expected ?? '').trim();
     if (field.caseSensitive && !Number.isFinite(Number(actual)) && !Number.isFinite(Number(expected))) {

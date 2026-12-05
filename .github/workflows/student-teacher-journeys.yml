@@ -183,6 +183,12 @@ name: Student and Teacher Journeys
 #                          raises two grades as one what-if box, and "Try any
 #                          score" behind the server's warning; answered by the
 #                          server's own rules; Chromebook and phone)
+#   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
+#                          (same job: the teacher's list of who can still
+#                          reach 70 and in how many steps, and "View as
+#                          student", the student's own card read-only with no
+#                          "Lock it in"; answered by the server's own rules;
+#                          Chromebook and phone)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
 #                          (its own job: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
@@ -1000,6 +1006,14 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
+      # The teacher's side of the same card, in Grade Export: one row per
+      # student from the server's own planner (who is 1 to 3 steps from 70
+      # first), and "View as student": that student's card, read-only.
+      - name: TEAMS outlook — who can still reach 70, and "View as student" (read-only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

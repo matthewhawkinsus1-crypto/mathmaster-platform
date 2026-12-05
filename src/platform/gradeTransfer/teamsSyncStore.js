@@ -87,3 +87,19 @@ export const teamsSyncStep = ({ classId, runnerId, readbacks, outcomes = [], una
  * and, in `results`, what became of each: `{ targetKey, ok, error? }`.
  */
 export const setTeamsSyncRemovals = ({ classId, action, targetKeys }) => call('setTeamsSyncRemoval', { classId, action, targetKeys });
+
+/**
+ * The class's TEAMS outlook: one row per student on the class's TEAMS lists,
+ * each worked out by the server with the rules the student's own card uses
+ * (teamsOutlookModel.js reads it). It only reads.
+ */
+export const getClassTeamsOutlook = ({ classId }) => call('getClassTeamsOutlook', { classId });
+
+/**
+ * "View as student": what that student's own "My TEAMS grade" is answered,
+ * and with `whatIf` ({ classId, scores, moves, sandbox }) what typed scores
+ * would give. It changes nothing.
+ */
+export const getStudentTeamsGrades = ({ classId, studentId, whatIf = null }) => (
+  call('getStudentTeamsGrades', { classId, studentId, ...(whatIf ? { whatIf } : {}) })
+);

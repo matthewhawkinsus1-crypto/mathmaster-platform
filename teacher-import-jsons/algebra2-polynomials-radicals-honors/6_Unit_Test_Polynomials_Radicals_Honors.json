@@ -1,0 +1,1602 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra II Honors — Unit Test: Polynomials, Radicals & Rational Exponents",
+    "courseId": "algebra2",
+    "folder": "Algebra II Honors/Polynomials & Radicals",
+    "instructionalPurpose": "review",
+    "gradingPurpose": "test",
+    "essentialQuestion": "How do the structure of a polynomial and the properties of exponents decide how I factor, divide, simplify and solve?",
+    "instructions": "Work through every review task and earn at least 80% to unlock the Test. The Test has 15 questions. Every student gets their own version, and you may use a scientific calculator. There are no hints on the Test. If your released Test score is below 70, do your Corrections, then take the Retest. A Retest can raise your grade to at most 70 and never lowers it.",
+    "teacherNotes": "Unit test over this folder (lessons 1–5): factoring (A2.7E), synthetic and long division with the Remainder and Factor Theorems (A2.7C, A2.7D), radical expressions and rational exponents (A2.7G), and radical, rational-exponent and cube-root equations (A2.7H, A2.4F, A2.4G, A2.6B). Review: 19 tasks, one or more per Test target plus a modeling task (divisions on the Polynomial Workshop), each worked in stages with three hints, a back-up step and a worked solution; 80% review mastery unlocks the Test. Test: 15 secure questions issued by the server, one per target, a separate version for each student, with no hints and a scientific calculator. Take-home: leave the Test day unset and the Test stays open. A student who is absent simply takes it later, as the original Test, with no cap. Corrections: generated for each student who scores below 70 once you release the Test, using parallel questions on the standards they missed, with feedback, hints from the second miss and a worked solution; they are required before the Retest. Retest (make-up): 70% targeted at missed standards and 30% anchor skills; recorded grade = max(Test, min(Retest, 70)). The families need the Cloud Functions deploy that ships functions/seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json; see this folder’s README."
+  },
+  "variantPolicy": {
+    "mode": "personalized"
+  },
+  "assessmentPolicy": {
+    "mode": "testCycle",
+    "passingScore": 70,
+    "review": {
+      "required": true,
+      "minimumMastery": 80
+    },
+    "corrections": {
+      "requiredForRetest": true
+    },
+    "retest": {
+      "maxRecordedGrade": 70
+    }
+  },
+  "testBlueprint": {
+    "blueprintId": "algebra2-honors-polynomials-radicals-unit-test-v1",
+    "version": 1,
+    "title": "Algebra II Honors Unit Test — Polynomials, Radicals & Rational Exponents",
+    "courseId": "algebra2",
+    "calculatorMode": "scientific",
+    "targets": [
+      {
+        "targetId": "a2h-pr-cubes",
+        "label": "Factor a sum or difference of cubes",
+        "alignmentKey": "texas:A2.7E",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": true,
+        "familyIds": [
+          "a2h_pr_gcf_cubes",
+          "a2h_pr_binomial_cubes"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-quadform-grouping",
+        "label": "Factor in quadratic form or by grouping",
+        "alignmentKey": "texas:A2.7E",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_quadratic_form",
+          "a2h_pr_quadratic_form_ac",
+          "a2h_pr_grouping"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-synthetic",
+        "label": "Synthetic division and the Remainder Theorem",
+        "alignmentKey": "texas:A2.7C",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": true,
+        "familyIds": [
+          "a2h_pr_synthetic_quartic",
+          "a2h_pr_synthetic_cubic"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-find-k",
+        "label": "Find k from the Factor or Remainder Theorem",
+        "alignmentKey": "texas:A2.7D",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_factor_find_k",
+          "a2h_pr_remainder_find_k"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-factor-cubic",
+        "label": "Factor a cubic from a known factor or rational root",
+        "alignmentKey": "texas:A2.7E",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_given_factor",
+          "a2h_pr_rational_root_cubic"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-long-division",
+        "label": "Polynomial long division",
+        "alignmentKey": "texas:A2.7C",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_long_division_quadratic",
+          "a2h_pr_long_division_linear"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-radical-variables",
+        "label": "Simplify radicals with variables",
+        "alignmentKey": "texas:A2.7G",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": true,
+        "familyIds": [
+          "a2h_pr_sqrt_variables",
+          "a2h_pr_odd_root_variables"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-rationalize",
+        "label": "Rationalize a denominator",
+        "alignmentKey": "texas:A2.7G",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_rationalize_binomial",
+          "a2h_pr_rationalize_ratio",
+          "a2h_pr_cube_root_denominator"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-multiply-radicals",
+        "label": "Multiply radical expressions",
+        "alignmentKey": "texas:A2.7G",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_multiply_radicals",
+          "a2h_pr_square_radical_binomial"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-rational-exponents",
+        "label": "Evaluate and simplify rational exponents",
+        "alignmentKey": "texas:A2.7G",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": true,
+        "familyIds": [
+          "a2h_pr_evaluate_rational_exponent",
+          "a2h_pr_monomial_rational_power"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-single-power",
+        "label": "Radicals as a single rational power",
+        "alignmentKey": "texas:A2.7G",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_product_of_radicals",
+          "a2h_pr_quotient_or_nested_radicals"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-square-root-equations",
+        "label": "Solve square root equations; extraneous solutions",
+        "alignmentKey": "texas:A2.7H",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": true,
+        "familyIds": [
+          "a2h_pr_sqrt_equation_check",
+          "a2h_pr_two_radical_equation"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-rational-exponent-equations",
+        "label": "Solve equations with rational exponents",
+        "alignmentKey": "texas:A2.7H",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_even_power_rational_equation",
+          "a2h_pr_even_root_rational_equation"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-cube-root-equations",
+        "label": "Solve cube root equations",
+        "alignmentKey": "texas:A2.6B",
+        "dok": 2,
+        "difficultyBand": 3,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_cube_root_equation",
+          "a2h_pr_cube_root_equation_forms"
+        ]
+      },
+      {
+        "targetId": "a2h-pr-reasoning",
+        "label": "Reason with the Factor and Remainder Theorems",
+        "alignmentKey": "texas:A2.7D",
+        "dok": 3,
+        "difficultyBand": 4,
+        "representation": "symbolic",
+        "questionCount": 1,
+        "weight": 1,
+        "anchor": false,
+        "familyIds": [
+          "a2h_pr_two_conditions",
+          "a2h_pr_build_polynomial"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "review",
+      "role": "review",
+      "title": "Review — Polynomials, Radicals & Rational Exponents",
+      "recommendedMinutes": 90,
+      "questions": [
+        {
+          "questionId": "a2h-prt-review-1",
+          "standard": "A2.7E",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "sortIntoCategories"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Plan before you factor. Sort each polynomial by the FIRST step of factoring it completely.",
+          "categories": [
+            {
+              "id": "gcf",
+              "label": "Take out a GCF first"
+            },
+            {
+              "id": "cubes",
+              "label": "Sum or difference of cubes"
+            },
+            {
+              "id": "quadform",
+              "label": "Quadratic form (substitute u)"
+            },
+            {
+              "id": "grouping",
+              "label": "Four terms: factor by grouping"
+            }
+          ],
+          "items": [
+            {
+              "id": "e",
+              "label": "x⁴ − 13x² + 36"
+            },
+            {
+              "id": "a",
+              "label": "3x⁴ + 24x"
+            },
+            {
+              "id": "g",
+              "label": "x³ + 2x² − 9x − 18"
+            },
+            {
+              "id": "c",
+              "label": "27x³ − 8"
+            },
+            {
+              "id": "f",
+              "label": "x⁶ + 7x³ − 8"
+            },
+            {
+              "id": "h",
+              "label": "3x³ − x² + 12x − 4"
+            },
+            {
+              "id": "b",
+              "label": "5x³ − 45x"
+            },
+            {
+              "id": "d",
+              "label": "x³ + 64"
+            }
+          ],
+          "validSchemes": [
+            {
+              "id": "answer",
+              "groups": [
+                {
+                  "id": "gcf",
+                  "itemIds": [
+                    "a",
+                    "b"
+                  ]
+                },
+                {
+                  "id": "cubes",
+                  "itemIds": [
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "quadform",
+                  "itemIds": [
+                    "e",
+                    "f"
+                  ]
+                },
+                {
+                  "id": "grouping",
+                  "itemIds": [
+                    "g",
+                    "h"
+                  ]
+                }
+              ]
+            }
+          ],
+          "hints": [
+            "Always look for a greatest common factor before anything else.",
+            "Two terms that are perfect cubes, such as 27x³ and 8, are a sum or difference of cubes.",
+            "Compare the exponents: when one is twice the other, as in x⁴ and x², the polynomial is in quadratic form."
+          ],
+          "solutionReview": {
+            "headline": "GCF first; then count the terms and compare the exponents.",
+            "reasoning": [
+              "GCF first: 3x⁴ + 24x = 3x(x³ + 8) and 5x³ − 45x = 5x(x² − 9).",
+              "Cubes: 27x³ − 8 = (3x)³ − 2³ and x³ + 64 = x³ + 4³.",
+              "Quadratic form: x⁴ − 13x² + 36 is u² − 13u + 36 with u = x², and x⁶ + 7x³ − 8 is u² + 7u − 8 with u = x³.",
+              "Grouping: x³ + 2x² − 9x − 18 = x²(x + 2) − 9(x + 2), and 3x³ − x² + 12x − 4 = x²(3x − 1) + 4(3x − 1)."
+            ],
+            "answerSummary": "GCF: 3x⁴ + 24x, 5x³ − 45x · Cubes: 27x³ − 8, x³ + 64 · Quadratic form: x⁴ − 13x² + 36, x⁶ + 7x³ − 8 · Grouping: the two four-term polynomials",
+            "commonError": "Sorting 3x⁴ + 24x as a sum of cubes: it becomes one after the GCF 3x is taken out, so the GCF is the first step."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-2",
+          "standard": "A2.7E",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Factor completely: $54x^{4} - 16x$.",
+          "responses": [
+            {
+              "id": "gcf",
+              "label": "The greatest common factor",
+              "answer": "2x",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "left",
+              "label": "What is left after taking out the GCF",
+              "answer": "27x^3-8",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "complete",
+              "label": "Factored completely",
+              "answer": "2x(3x-2)(9x^2+6x+4)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            }
+          ],
+          "hints": [
+            "Both coefficients are even, and both terms contain x.",
+            "What is left is a difference of two cubes: (3x)³ − 2³.",
+            "a³ − b³ = (a − b)(a² + ab + b²): the middle sign of the trinomial is the opposite of the binomial’s sign."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which pattern factors a³ − b³?",
+            "options": [
+              "(a − b)(a² + ab + b²)",
+              "(a − b)(a² − ab + b²)"
+            ],
+            "correct": "(a − b)(a² + ab + b²)"
+          },
+          "solutionReview": {
+            "headline": "GCF first, then the difference of cubes.",
+            "reasoning": [
+              "GCF: 54x⁴ − 16x = 2x(27x³ − 8).",
+              "27x³ − 8 = (3x)³ − 2³, so a = 3x and b = 2.",
+              "a³ − b³ = (a − b)(a² + ab + b²) = (3x − 2)(9x² + 6x + 4).",
+              "The trinomial 9x² + 6x + 4 does not factor over the integers."
+            ],
+            "answerSummary": "2x(3x − 2)(9x² + 6x + 4)",
+            "commonError": "Writing (3x − 2)(9x² − 6x + 4): in a³ − b³ the trinomial’s middle sign is +, the opposite of the binomial’s."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-3",
+          "standard": "A2.7E",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Factor completely over the integers: $x^{4} - 5x^{2} - 36$.",
+          "responses": [
+            {
+              "id": "inU",
+              "label": "With u = x², factor u² − 5u − 36",
+              "answer": "(u-9)(u+4)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            },
+            {
+              "id": "complete",
+              "label": "Back in x, factored completely",
+              "answer": "(x-3)(x+3)(x^2+4)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            }
+          ],
+          "hints": [
+            "x⁴ is the square of x², so let u stand for x².",
+            "Find two numbers whose product is the constant term and whose sum is the middle coefficient.",
+            "After you replace u with x², check whether either factor is a difference of squares."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. With u = x², the polynomial x⁴ − 5x² − 36 becomes…",
+            "options": [
+              "u² − 5u − 36",
+              "u⁴ − 5u − 36"
+            ],
+            "correct": "u² − 5u − 36"
+          },
+          "solutionReview": {
+            "headline": "Substitute u = x², factor the trinomial, then keep factoring.",
+            "reasoning": [
+              "With u = x²: u² − 5u − 36.",
+              "−9 · 4 = −36 and −9 + 4 = −5, so u² − 5u − 36 = (u − 9)(u + 4).",
+              "Back in x: (x² − 9)(x² + 4).",
+              "x² − 9 = (x − 3)(x + 3) is a difference of squares; x² + 4 is a sum of squares and is prime."
+            ],
+            "answerSummary": "(x − 3)(x + 3)(x² + 4)",
+            "commonError": "Stopping at (x² − 9)(x² + 4): x² − 9 still factors."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-4",
+          "standard": "A2.7E",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Factor completely by grouping: $2x^{3} + 3x^{2} - 18x - 27$.",
+          "responses": [
+            {
+              "id": "grouped",
+              "label": "After grouping, the product of two factors",
+              "answer": "(2x+3)(x^2-9)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            },
+            {
+              "id": "complete",
+              "label": "Factored completely",
+              "answer": "(2x+3)(x-3)(x+3)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            }
+          ],
+          "hints": [
+            "Group the first two terms and the last two terms.",
+            "Take a negative common factor out of the second pair so the two binomials match.",
+            "Check whether the factor left over is a difference of squares."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is the GCF of −18x − 27 that makes the binomial match 2x + 3?",
+            "options": [
+              "−9",
+              "9"
+            ],
+            "correct": "−9"
+          },
+          "solutionReview": {
+            "headline": "Group in pairs, take out the common binomial, then keep factoring.",
+            "reasoning": [
+              "x²(2x + 3) − 9(2x + 3).",
+              "The common binomial is 2x + 3: (2x + 3)(x² − 9).",
+              "x² − 9 = (x − 3)(x + 3)."
+            ],
+            "answerSummary": "(2x + 3)(x − 3)(x + 3)",
+            "commonError": "Taking out +9 from the last pair gives 9(−2x − 3), which does not match 2x + 3."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-5",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7D",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Use synthetic division to divide $P(x) = 2x^{4} - 7x^{3} + 9x - 4$ by $x - 3$. A missing power needs a 0. Then read the bottom row: give the quotient and $P(3)$, and decide whether $x - 3$ is a factor of $P(x)$.",
+          "polynomial": {
+            "dividend": [
+              2,
+              -7,
+              0,
+              9,
+              -4
+            ],
+            "candidateRoot": 3,
+            "ask": [
+              "quotient",
+              "value",
+              "factor"
+            ]
+          },
+          "hints": [
+            "Write every power of x from the highest down, with a zero for each missing term.",
+            "Divide by x − r with r in the box: for x − 3 that is positive three.",
+            "Bring the first coefficient down; then multiply by r, add, and repeat. The last number is the remainder."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Dividing by x − 3, which number goes in the synthetic division box?",
+            "options": [
+              "3",
+              "−3"
+            ],
+            "correct": "3"
+          },
+          "solutionReview": {
+            "headline": "Write a zero for the missing x² term, then divide by r = 3.",
+            "reasoning": [
+              "Coefficients: 2, −7, 0, 9, −4. The 0 holds the place of the missing x² term.",
+              "Bring down 2. 2·3 = 6, −7 + 6 = −1. −1·3 = −3, 0 − 3 = −3. −3·3 = −9, 9 − 9 = 0. 0·3 = 0, −4 + 0 = −4.",
+              "Bottom row: 2, −1, −3, 0 | −4. The quotient is one degree lower: 2x³ − x² − 3x + 0.",
+              "The remainder −4 is P(3), and it is not zero, so x − 3 is not a factor."
+            ],
+            "answerSummary": "Quotient 2x³ − x² − 3x, remainder −4; x − 3 is not a factor.",
+            "commonError": "Leaving out the 0 for x²: every later number shifts one place and the quotient is wrong."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-6",
+          "standard": "A2.7D",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7D",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "(a) Find $k$ so that $x + 2$ is a factor of $P(x) = x^{3} + kx^{2} - 4x - 12$, then factor $P(x)$ completely. (b) When $Q(x) = 2x^{3} + kx^{2} - 3x + 5$ is divided by $x - 2$, the remainder is $11$. Find $k$.",
+          "responses": [
+            {
+              "id": "pAtR",
+              "label": "(a) P(−2), in terms of k",
+              "answer": "4k-12",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "kFactor",
+              "label": "(a) k",
+              "answer": "3",
+              "inputProfile": "number"
+            },
+            {
+              "id": "complete",
+              "label": "(a) P(x) factored completely",
+              "answer": "(x+2)(x-2)(x+3)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            },
+            {
+              "id": "qAtR",
+              "label": "(b) Q(2), in terms of k",
+              "answer": "4k+15",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "kRemainder",
+              "label": "(b) k",
+              "answer": "-1",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Factor Theorem: x − r is a factor exactly when P(r) = 0. For x + 2, r is negative two.",
+            "Remainder Theorem: the remainder when dividing by x − r is the value of the polynomial at r.",
+            "Substitute, simplify to an expression in k, and set it equal to what the theorem requires."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x + 2 is a factor of P(x) exactly when…",
+            "options": [
+              "P(−2) = 0",
+              "P(2) = 0"
+            ],
+            "correct": "P(−2) = 0"
+          },
+          "solutionReview": {
+            "headline": "Evaluate at r: zero for a factor, the remainder for a remainder.",
+            "reasoning": [
+              "(a) P(−2) = −8 + 4k + 8 − 12 = 4k − 12. Set 4k − 12 = 0: k = 3.",
+              "P(x) = x³ + 3x² − 4x − 12 = x²(x + 3) − 4(x + 3) = (x + 3)(x² − 4) = (x + 2)(x − 2)(x + 3).",
+              "(b) Q(2) = 16 + 4k − 6 + 5 = 4k + 15. Set 4k + 15 = 11: k = −1."
+            ],
+            "answerSummary": "(a) k = 3, P(x) = (x + 2)(x − 2)(x + 3); (b) k = −1",
+            "commonError": "Evaluating at r = 2 for the factor x + 2: the factor x − r has r = −2."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-7",
+          "standard": "A2.7E",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7D",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Let $P(x) = 2x^{3} - 5x^{2} - 4x + 3$. List the possible rational zeros, show that $x = 3$ is a zero, then factor $P(x)$ completely and list all of its zeros.",
+          "responses": [
+            {
+              "id": "candidates",
+              "label": "Possible rational zeros p/q, as a set",
+              "answer": "{±1, ±3, ±1/2, ±3/2}",
+              "inputProfile": "set"
+            },
+            {
+              "id": "quotient",
+              "label": "Quotient after dividing by x − 3",
+              "answer": "2x^2+x-1",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "complete",
+              "label": "P(x) factored completely",
+              "answer": "(x-3)(2x-1)(x+1)",
+              "inputProfile": "expression",
+              "gradingMode": "factoredForm"
+            },
+            {
+              "id": "zeros",
+              "label": "All zeros of P(x), as a set",
+              "answer": "{-1, 1/2, 3}",
+              "inputProfile": "set"
+            }
+          ],
+          "hints": [
+            "p is a factor of the constant term and q is a factor of the leading coefficient.",
+            "Divide by x − 3 with synthetic division: a remainder of zero confirms the zero.",
+            "Factor the quadratic quotient, then set every factor equal to zero."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. In the Rational Root Theorem, p divides…",
+            "options": [
+              "the constant term",
+              "the leading coefficient"
+            ],
+            "correct": "the constant term"
+          },
+          "solutionReview": {
+            "headline": "Rational Root Theorem, synthetic division, then factor the quotient.",
+            "reasoning": [
+              "p divides 3: ±1, ±3. q divides 2: ±1, ±2. So p/q is ±1, ±3, ±1/2, ±3/2.",
+              "Synthetic division by 3: 2, −5 + 6 = 1, −4 + 3 = −1, 3 − 3 = 0. The remainder is 0, so 3 is a zero.",
+              "The quotient is 2x² + x − 1 = (2x − 1)(x + 1).",
+              "P(x) = (x − 3)(2x − 1)(x + 1), so the zeros are 3, 1/2 and −1."
+            ],
+            "answerSummary": "P(x) = (x − 3)(2x − 1)(x + 1); zeros {−1, 1/2, 3}",
+            "commonError": "Giving 2 as a zero of 2x − 1: the zero is the x that makes 2x − 1 = 0, which is 1/2."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-8",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "dividePolynomial"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide $3x^{4} - 2x^{3} + x - 5$ by $x^{2} + 1$. With a quadratic divisor the remainder can be linear: stop when its degree is less than 2.",
+          "polynomial": {
+            "dividend": [
+              3,
+              -2,
+              0,
+              1,
+              -5
+            ],
+            "divisor": [
+              1,
+              0,
+              1
+            ]
+          },
+          "hints": [
+            "Write the dividend with a zero for the missing x² term, and the divisor x² + 1 as x² + 0x + 1.",
+            "Each step divides the leading term of what is left by x², then multiplies and SUBTRACTS.",
+            "Stop when what is left has a lower degree than the divisor: that is the remainder."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Dividing by x² + 1, the division stops when the remainder’s degree is…",
+            "options": [
+              "less than 2",
+              "zero"
+            ],
+            "correct": "less than 2"
+          },
+          "solutionReview": {
+            "headline": "Divide leading terms, multiply, subtract, repeat.",
+            "reasoning": [
+              "3x⁴ ÷ x² = 3x². Subtract 3x⁴ + 3x²: left −2x³ − 3x² + x − 5.",
+              "−2x³ ÷ x² = −2x. Subtract −2x³ − 2x: left −3x² + 3x − 5.",
+              "−3x² ÷ x² = −3. Subtract −3x² − 3: left 3x − 2, of degree 1 < 2.",
+              "Check: (x² + 1)(3x² − 2x − 3) + 3x − 2 = 3x⁴ − 2x³ + x − 5."
+            ],
+            "answerSummary": "Quotient 3x² − 2x − 3, remainder 3x − 2",
+            "commonError": "Adding instead of subtracting the product: −2x³ − 2x subtracted from −2x³ − 3x² + x leaves +3x, not −x."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-8b",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "dividePolynomial"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Synthetic division needs a divisor of the form $x - r$. For $2x + 1$, use long division: divide $4x^{3} + 8x^{2} - x + 3$ by $2x + 1$.",
+          "polynomial": {
+            "dividend": [
+              4,
+              8,
+              -1,
+              3
+            ],
+            "divisor": [
+              2,
+              1
+            ]
+          },
+          "hints": [
+            "Divide the leading terms first: the first quotient term is the x³ term divided by the x term.",
+            "Multiply that quotient term by the whole divisor, subtract, bring down the next term, and repeat.",
+            "The remainder is a number, because the divisor has degree one."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The first term of the quotient of 4x³ + 8x² − x + 3 by 2x + 1 is…",
+            "options": [
+              "2x²",
+              "4x²"
+            ],
+            "correct": "2x²"
+          },
+          "solutionReview": {
+            "headline": "Long division by a linear divisor whose leading coefficient is not 1.",
+            "reasoning": [
+              "4x³ ÷ 2x = 2x². Subtract 4x³ + 2x²: left 6x² − x + 3.",
+              "6x² ÷ 2x = 3x. Subtract 6x² + 3x: left −4x + 3.",
+              "−4x ÷ 2x = −2. Subtract −4x − 2: left 5.",
+              "Check: (2x + 1)(2x² + 3x − 2) + 5 = 4x³ + 8x² − x − 2 + 5."
+            ],
+            "answerSummary": "Quotient 2x² + 3x − 2, remainder 5",
+            "commonError": "Subtracting only the first term at each step: subtract the whole product of the new quotient term and 2x + 1."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-9",
+          "standard": "A2.7G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Simplify. (a) $\\sqrt{72x^{6}y^{5}}$, where $x$ can be any real number and $y \\ge 0$. (b) $\\sqrt[3]{-54a^{7}b^{3}}$.",
+          "responses": [
+            {
+              "id": "even",
+              "label": "(a) Simplest radical form",
+              "answer": "6|x^3|y^2√(2y)",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "odd",
+              "label": "(b) Simplest radical form",
+              "answer": "-3a^2b∛(2a)",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Split the radicand into the largest perfect square (or cube) and what is left.",
+            "An even root of a variable to an odd power, such as √(x⁶) = |x³|, needs an absolute value; an odd root never does.",
+            "The cube root of a negative number is negative."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. For any real x, √(x⁶) equals…",
+            "options": [
+              "|x³|",
+              "x³"
+            ],
+            "correct": "|x³|"
+          },
+          "solutionReview": {
+            "headline": "Take out perfect powers; use absolute value only for an even root that could be negative.",
+            "reasoning": [
+              "(a) 72x⁶y⁵ = 36 · x⁶ · y⁴ · 2y, and √36 = 6, √(x⁶) = |x³|, √(y⁴) = y².",
+              "So √(72x⁶y⁵) = 6|x³|y²√(2y). y² is never negative, so it needs no absolute value.",
+              "(b) −54a⁷b³ = −27 · a⁶ · b³ · 2a, and ∛(−27) = −3, ∛(a⁶) = a², ∛(b³) = b.",
+              "So ∛(−54a⁷b³) = −3a²b∛(2a)."
+            ],
+            "answerSummary": "(a) 6|x³|y²√(2y); (b) −3a²b∛(2a)",
+            "commonError": "Writing 6x³y²√(2y): x³ is negative when x is, but a square root is never negative."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-10",
+          "standard": "A2.7G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Rationalize each denominator and simplify. (a) $\\dfrac{2 + \\sqrt{3}}{4 - \\sqrt{3}}$ (b) $\\dfrac{6}{\\sqrt[3]{4}}$",
+          "responses": [
+            {
+              "id": "conjugate",
+              "label": "(a) Multiply the numerator and the denominator by",
+              "answer": "4+√3",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "denominator",
+              "label": "(a) The new denominator",
+              "answer": "13",
+              "inputProfile": "number"
+            },
+            {
+              "id": "ratio",
+              "label": "(a) Simplest form",
+              "answer": "(11+6√3)/13",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "cube",
+              "label": "(b) Simplest form",
+              "answer": "3∛2",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "The conjugate of a − √b is a + √b, and a conjugate pair multiplies to a − b with the radical gone.",
+            "For a cube root in the denominator, multiply by the cube root that completes a perfect cube.",
+            "Reduce at the end: a factor common to every term of the numerator and the denominator cancels."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. ∛4 times which cube root gives a whole number?",
+            "options": [
+              "∛2",
+              "∛4"
+            ],
+            "correct": "∛2"
+          },
+          "solutionReview": {
+            "headline": "A conjugate for a square-root binomial; the missing factor for a cube root.",
+            "reasoning": [
+              "(a) Multiply by (4 + √3)/(4 + √3). Denominator: 16 − 3 = 13.",
+              "Numerator: (2 + √3)(4 + √3) = 8 + 2√3 + 4√3 + 3 = 11 + 6√3.",
+              "(b) ∛4 · ∛2 = ∛8 = 2, so multiply by ∛2/∛2: 6∛2/2.",
+              "6∛2/2 = 3∛2."
+            ],
+            "answerSummary": "(a) (11 + 6√3)/13; (b) 3∛2",
+            "commonError": "Multiplying 6/∛4 by ∛4/∛4: the denominator becomes ∛16, which is still not a whole number."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-11",
+          "standard": "A2.7G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$",
+          "responses": [
+            {
+              "id": "product",
+              "label": "(a) Simplest form",
+              "answer": "7√15-14",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "square",
+              "label": "(b) Simplest form",
+              "answer": "17-12√2",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Multiply every term of the first factor by every term of the second.",
+            "√a · √a = a, and √a · √b = √(ab).",
+            "Squaring a binomial gives three terms: the square, twice the product, the square. Do not drop the middle term."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. (3 − 2√2)² equals…",
+            "options": [
+              "9 − 12√2 + 8",
+              "9 + 8"
+            ],
+            "correct": "9 − 12√2 + 8"
+          },
+          "solutionReview": {
+            "headline": "Distribute every term, then combine like radicals and whole numbers.",
+            "reasoning": [
+              "(a) 2√3·√3 = 6, 2√3·4√5 = 8√15, −√5·√3 = −√15, −√5·4√5 = −20.",
+              "6 − 20 + 8√15 − √15 = −14 + 7√15.",
+              "(b) (3 − 2√2)² = 9 − 2·3·2√2 + (2√2)² = 9 − 12√2 + 8.",
+              "= 17 − 12√2."
+            ],
+            "answerSummary": "(a) 7√15 − 14; (b) 17 − 12√2",
+            "commonError": "Squaring term by term, (3 − 2√2)² = 9 + 8: the middle term −12√2 is lost."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-12",
+          "standard": "A2.7G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "(a) Evaluate exactly: $\\left(\\dfrac{8}{27}\\right)^{-\\frac{2}{3}}$. (b) Simplify, with positive exponents only: $\\left(16x^{-8}y^{4}\\right)^{\\frac{3}{4}}$. Assume $x > 0$ and $y > 0$.",
+          "responses": [
+            {
+              "id": "value",
+              "label": "(a) Exact value",
+              "answer": "9/4",
+              "inputProfile": "number"
+            },
+            {
+              "id": "monomial",
+              "label": "(b) Simplified, positive exponents",
+              "answer": "8y^3/x^6",
+              "inputProfile": "expression"
+            }
+          ],
+          "hints": [
+            "A negative exponent means the reciprocal.",
+            "The denominator of the exponent is the root and the numerator is the power: take the root first, while the numbers are small.",
+            "Raise each factor to the power, multiplying the exponents."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. (8/27)^(1/3) equals…",
+            "options": [
+              "2/3",
+              "8/9"
+            ],
+            "correct": "2/3"
+          },
+          "solutionReview": {
+            "headline": "Reciprocal for the negative sign; root, then power.",
+            "reasoning": [
+              "(a) (8/27)^(−2/3) = (27/8)^(2/3).",
+              "∛(27/8) = 3/2, and (3/2)² = 9/4.",
+              "(b) 16^(3/4) = (∜16)³ = 2³ = 8; (x⁻⁸)^(3/4) = x⁻⁶; (y⁴)^(3/4) = y³.",
+              "8x⁻⁶y³ = 8y³/x⁶."
+            ],
+            "answerSummary": "(a) 9/4; (b) 8y³/x⁶",
+            "commonError": "Making the answer negative because the exponent is negative: a negative exponent gives a reciprocal, not a negative number."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-13",
+          "standard": "A2.7G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Write each as a single power of $x$, with the exponent in lowest terms. Assume $x > 0$. (a) $\\sqrt[3]{x^{2}} \\cdot \\sqrt[4]{x^{3}}$ (b) $\\dfrac{\\sqrt[4]{x^{3}}}{\\sqrt[3]{x}}$",
+          "responses": [
+            {
+              "id": "product",
+              "label": "(a) A single power of x",
+              "answer": "x^(17/12)",
+              "inputProfile": "expression"
+            },
+            {
+              "id": "quotient",
+              "label": "(b) A single power of x",
+              "answer": "x^(5/12)",
+              "inputProfile": "expression"
+            }
+          ],
+          "hints": [
+            "Rewrite each radical as a power: the index is the denominator of the exponent.",
+            "Multiplying powers of x adds the exponents; dividing subtracts them.",
+            "Use a common denominator to add or subtract the fractions."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. ∛(x²) written with a rational exponent is…",
+            "options": [
+              "x^(2/3)",
+              "x^(3/2)"
+            ],
+            "correct": "x^(2/3)"
+          },
+          "solutionReview": {
+            "headline": "Radicals to rational exponents, then the exponent rules.",
+            "reasoning": [
+              "∛(x²) = x^(2/3), ∜(x³) = x^(3/4), ∛x = x^(1/3).",
+              "(a) 2/3 + 3/4 = 8/12 + 9/12 = 17/12.",
+              "(b) 3/4 − 1/3 = 9/12 − 4/12 = 5/12."
+            ],
+            "answerSummary": "(a) x^(17/12); (b) x^(5/12)",
+            "commonError": "Writing ∜(x³) as x^(4/3): the index is the denominator, so it is x^(3/4)."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-14",
+          "standard": "A2.7H",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.4G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "(a) Solve $\\sqrt{x + 7} + 5 = x$. (b) Solve $\\sqrt{x + 5} - \\sqrt{x} = 1$. Check every candidate in the ORIGINAL equation.",
+          "responses": [
+            {
+              "id": "candidatesA",
+              "label": "(a) Candidates after squaring, as a set",
+              "answer": "{2, 9}",
+              "inputProfile": "set"
+            },
+            {
+              "id": "solutionsA",
+              "label": "(a) Solution set",
+              "answer": "{9}",
+              "inputProfile": "set"
+            },
+            {
+              "id": "justifyA",
+              "label": "(a) Justify: why is 2 not a solution?",
+              "type": "choice",
+              "options": [
+                "Substituting 2 gives √9 + 5 = 8, which is not 2",
+                "A solution of a radical equation cannot be even",
+                "Squaring both sides never gives a real solution"
+              ],
+              "answer": "Substituting 2 gives √9 + 5 = 8, which is not 2"
+            },
+            {
+              "id": "rootB",
+              "label": "(b) After squaring once and isolating, √x equals",
+              "answer": "2",
+              "inputProfile": "number"
+            },
+            {
+              "id": "solutionsB",
+              "label": "(b) Solution set",
+              "answer": "{4}",
+              "inputProfile": "set"
+            }
+          ],
+          "hints": [
+            "Isolate the radical before you square: square a side that is ONLY a radical.",
+            "With two radicals, put one on each side, square, isolate the radical that is left, and square again.",
+            "Squaring can create extraneous candidates: substitute each one into the original equation."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Before squaring √(x + 7) + 5 = x, the first step is to…",
+            "options": [
+              "subtract 5 from both sides",
+              "square both sides"
+            ],
+            "correct": "subtract 5 from both sides"
+          },
+          "solutionReview": {
+            "headline": "Isolate, square, solve, and check every candidate.",
+            "reasoning": [
+              "(a) √(x + 7) = x − 5. Square: x + 7 = x² − 10x + 25, so x² − 11x + 18 = 0 = (x − 2)(x − 9).",
+              "Check 9: √16 + 5 = 9 ✓. Check 2: √9 + 5 = 8 ≠ 2, so 2 is extraneous.",
+              "(b) √(x + 5) = 1 + √x. Square: x + 5 = 1 + 2√x + x, so 4 = 2√x and √x = 2.",
+              "x = 4. Check: √9 − √4 = 3 − 2 = 1 ✓."
+            ],
+            "answerSummary": "(a) {9} (2 is extraneous); (b) {4}",
+            "commonError": "Keeping both candidates in (a): x = 2 makes the right side x − 5 negative, but a square root is never negative."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-15",
+          "standard": "A2.7H",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.4F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Solve over the real numbers. (a) $2(x - 1)^{\\frac{2}{3}} - 5 = 13$ (b) $(2x + 1)^{\\frac{3}{2}} = 27$",
+          "responses": [
+            {
+              "id": "evenNumerator",
+              "label": "(a) Solution set",
+              "answer": "{-26, 28}",
+              "inputProfile": "set"
+            },
+            {
+              "id": "evenRoot",
+              "label": "(b) Solution set",
+              "answer": "{4}",
+              "inputProfile": "set"
+            }
+          ],
+          "hints": [
+            "Isolate the power first.",
+            "Raise both sides to the reciprocal exponent.",
+            "An even numerator (a square) gives a ± case; an even denominator (a square root) allows only a base that is not negative."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. If (x − 1)^(2/3) = 9, then x − 1 equals…",
+            "options": [
+              "±27",
+              "27 only"
+            ],
+            "correct": "±27"
+          },
+          "solutionReview": {
+            "headline": "Isolate, raise to the reciprocal power, and watch for ± or a domain.",
+            "reasoning": [
+              "(a) 2(x − 1)^(2/3) = 18, so (x − 1)^(2/3) = 9.",
+              "The numerator 2 is a square: (x − 1) = ±9^(3/2) = ±27, since √9 = 3 and 3³ = 27.",
+              "x = 1 + 27 = 28 or x = 1 − 27 = −26.",
+              "(b) Raise to the 2/3 power: 2x + 1 = 27^(2/3) = 3² = 9. The base of a square root cannot be negative, so there is no ± case: x = 4."
+            ],
+            "answerSummary": "(a) {−26, 28}; (b) {4}",
+            "commonError": "Forgetting the ± in (a): both 28 and −26 make (x − 1)² = 729, so both are solutions."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-16",
+          "standard": "A2.6B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.6B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Solve. (a) $\\sqrt[3]{2x - 5} + 4 = 1$ (b) $\\sqrt[3]{x^{2} + 4} = \\sqrt[3]{5x - 2}$",
+          "responses": [
+            {
+              "id": "single",
+              "label": "(a) x",
+              "answer": "-11",
+              "inputProfile": "number"
+            },
+            {
+              "id": "pair",
+              "label": "(b) Solution set",
+              "answer": "{2, 3}",
+              "inputProfile": "set"
+            }
+          ],
+          "hints": [
+            "Isolate the cube root, then cube both sides.",
+            "A cube root can be negative, so a negative right side is not a sign of no solution.",
+            "When a cube root equals a cube root, cube both sides to set the radicands equal."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. ∛(2x − 5) = −3 has…",
+            "options": [
+              "one solution",
+              "no solution"
+            ],
+            "correct": "one solution"
+          },
+          "solutionReview": {
+            "headline": "Isolate and cube. Cubing never creates an extraneous solution.",
+            "reasoning": [
+              "(a) ∛(2x − 5) = −3. Cube: 2x − 5 = −27, so x = −11.",
+              "Check: ∛(−27) + 4 = −3 + 4 = 1 ✓.",
+              "(b) Cube: x² + 4 = 5x − 2, so x² − 5x + 6 = 0 = (x − 2)(x − 3).",
+              "Check: x = 2 gives ∛8 = ∛8, and x = 3 gives ∛13 = ∛13."
+            ],
+            "answerSummary": "(a) x = −11; (b) {2, 3}",
+            "commonError": "Deciding ∛(2x − 5) = −3 has no solution: that is true of a square root, but a cube root of a negative number is negative."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-17",
+          "standard": "A2.7D",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7D",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "secondary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "(a) $P(x) = x^{3} + ax^{2} + bx - 6$ has $x - 1$ as a factor, and leaves a remainder of $-12$ when it is divided by $x + 2$. Find $a$ and $b$. (b) The table shows values of a cubic $Q(x)$. Read its zeros from the table, use $Q(0)$ to find its leading coefficient, and write $Q(x)$ in standard form.",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a) a",
+              "answer": "2",
+              "inputProfile": "number"
+            },
+            {
+              "id": "b",
+              "label": "(a) b",
+              "answer": "3",
+              "inputProfile": "number"
+            },
+            {
+              "id": "zeros",
+              "label": "(b) The zeros of Q, as a set",
+              "answer": "{-2, 1, 3}",
+              "inputProfile": "set"
+            },
+            {
+              "id": "leading",
+              "label": "(b) Leading coefficient",
+              "answer": "2",
+              "inputProfile": "number"
+            },
+            {
+              "id": "standard",
+              "label": "(b) Q(x) in standard form",
+              "answer": "2x^3-4x^2-10x+12",
+              "inputProfile": "expression"
+            }
+          ],
+          "table": {
+            "columns": [
+              {
+                "key": "x",
+                "label": "x"
+              },
+              {
+                "key": "qx",
+                "label": "Q(x)"
+              }
+            ],
+            "rows": [
+              {
+                "x": -3,
+                "qx": -48
+              },
+              {
+                "x": -2,
+                "qx": 0
+              },
+              {
+                "x": -1,
+                "qx": 16
+              },
+              {
+                "x": 0,
+                "qx": 12
+              },
+              {
+                "x": 1,
+                "qx": 0
+              },
+              {
+                "x": 2,
+                "qx": -8
+              },
+              {
+                "x": 3,
+                "qx": 0
+              },
+              {
+                "x": 4,
+                "qx": 36
+              }
+            ]
+          },
+          "hints": [
+            "Each condition is one equation: the Factor Theorem gives one and the Remainder Theorem gives another.",
+            "Solve the two equations in a and b together, by elimination or substitution.",
+            "A cubic with zeros r, s and t is a(x − r)(x − s)(x − t). The zeros are where the table shows zero, and the value at zero fixes a."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. x − 1 is a factor of P(x). Which equation does that give?",
+            "options": [
+              "P(1) = 0",
+              "P(−1) = 0"
+            ],
+            "correct": "P(1) = 0"
+          },
+          "solutionReview": {
+            "headline": "Turn each condition into an equation; a table’s zeros give the factors and one more value fixes the leading coefficient.",
+            "reasoning": [
+              "(a) P(1) = 1 + a + b − 6 = 0, so a + b = 5.",
+              "P(−2) = −8 + 4a − 2b − 6 = −12, so 4a − 2b = 2, that is 2a − b = 1.",
+              "Add: 3a = 6, so a = 2 and b = 3. Check: P(1) = 1 + 2 + 3 − 6 = 0 ✓.",
+              "(b) The table shows Q = 0 at −2, 1 and 3, so Q(x) = a(x + 2)(x − 1)(x − 3). Q(0) = a · 2 · (−1) · (−3) = 6a = 12, so a = 2.",
+              "(x + 2)(x − 1) = x² + x − 2, and (x² + x − 2)(x − 3) = x³ − 2x² − 5x + 6.",
+              "Times 2: 2x³ − 4x² − 10x + 12. Check against the table: Q(2) = 16 − 16 − 20 + 12 = −8 ✓."
+            ],
+            "answerSummary": "(a) a = 2, b = 3; (b) zeros {−2, 1, 3}, Q(x) = 2x³ − 4x² − 10x + 12",
+            "commonError": "Writing the factors as (x − 2)(x + 1)(x + 3): a zero r gives the factor x − r, so the zero −2 gives x + 2."
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "a2h-prt-review-18",
+          "standard": "A2.7H",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7G",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Model a real-world scenario. Accident investigators estimate a car’s speed from its skid marks with the model $s = \\sqrt{24d}$, where $s$ is the speed in miles per hour and $d$ is the length of the skid in feet. (a) A car left a 150-foot skid. How fast was it going? (b) A driver says they were going 36 mph. How long a skid does the model predict? (c) To double the speed, how many times as long is the skid?",
+          "responses": [
+            {
+              "id": "speed",
+              "label": "(a) Speed, in miles per hour",
+              "answer": "60",
+              "inputProfile": "number"
+            },
+            {
+              "id": "skid",
+              "label": "(b) Length of the skid, in feet",
+              "answer": "54",
+              "inputProfile": "number"
+            },
+            {
+              "id": "times",
+              "label": "(c) The skid is this many times as long",
+              "answer": "4",
+              "inputProfile": "number"
+            }
+          ],
+          "taskType": "application",
+          "hints": [
+            "For a given skid length, substitute it for d and simplify the square root.",
+            "For a given speed, substitute it for s, square both sides, and solve for d. Check the answer in the model.",
+            "Speed is the square root of a multiple of d: think about what squaring a doubled speed does."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. To solve 36 = √(24d) for d, the first step is to…",
+            "options": [
+              "square both sides",
+              "divide both sides by 24"
+            ],
+            "correct": "square both sides"
+          },
+          "solutionReview": {
+            "headline": "Evaluate the model for a speed; solve the radical equation for a length.",
+            "reasoning": [
+              "(a) s = √(24 · 150) = √3600 = 60 mph.",
+              "(b) 36 = √(24d). Square: 1296 = 24d, so d = 54 feet. Check: √(24 · 54) = √1296 = 36 ✓.",
+              "(c) Doubling s doubles √(24d), so 24d is multiplied by 2² = 4: the skid is 4 times as long. Check: 60 mph needs 150 ft, and 30 mph needs 37.5 ft, a quarter of 150."
+            ],
+            "answerSummary": "(a) 60 mph; (b) 54 ft; (c) 4 times as long",
+            "commonError": "Answering 2 in (c): speed grows with the square root of the skid length, so doubling the speed takes four times the skid."
+          },
+          "questionWeight": 1
+        }
+      ]
+    }
+  ]
+}

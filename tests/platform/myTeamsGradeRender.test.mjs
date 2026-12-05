@@ -312,8 +312,9 @@ test('Grades asks through the one boundary, and a button opens the work that fix
   assert.equal([...screen.matchAll(/useMyTeamsGrades\(/g)].length, 1);
   assert.doesNotMatch(screen, /myTeamsGradesService|httpsCallable/, 'the screen never reaches the server itself');
   // First on the screen, above the MathMaster summary, masked by the same "Hide grade".
-  assert.match(screen, /<TeamsGrades teams=\{teams\} hidden=\{hidden\} onAction=\{openTeamsWork\} \/>\s*<PeriodSummary/);
-  const section = region(screen, 'function TeamsGrades({ teams, hidden, onAction }) {', '\n}\n', 'TeamsGrades');
+  // (It is also handed the student, for what the device remembers: teamsProgressMemory.test.mjs.)
+  assert.match(screen, /<TeamsGrades teams=\{teams\} hidden=\{hidden\} onAction=\{openTeamsWork\}[^<>]*\/>\s*<PeriodSummary/);
+  const section = region(screen, 'function TeamsGrades({ teams, hidden, onAction', '\n}\n', 'TeamsGrades');
   assert.match(section, /buildTeamsGradebook\(shown, \{ now: new Date\(\) \}\)/);
   assert.match(section, /onWhatIf=\{teams\?\.whatIf \|\| null\}/, 'a what-if goes to the server through the same boundary');
   // "Lock it in" too: the class on screen and the item's key, and nothing else.

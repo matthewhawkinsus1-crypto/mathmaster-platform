@@ -18,6 +18,10 @@
  *                         own rules (tests/platform/fixtures/myTeamsSteps.mjs):
  *                         one make-up that raises two grades, a Practice that
  *                         opens a Recovery, and every what-if worked out for real
+ *   &teamsGrades=stepsLater  the same student a day on: 1. Practice done at
+ *                         100 and in TEAMS, TEAMS read again, average 64
+ *   &teamsGrades=progress `steps` for the first answer of a page, `stepsLater`
+ *                         for every answer after it ("Check again")
  *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
  *   (absent)              no answer at all: the screens draw nothing
  *
@@ -60,6 +64,19 @@ const stepsSchool = () => {
   const { now, classId, className } = school();
   return { now, classId, className, work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' } };
 };
+// TEAMS is read about once a day, so a read has one time however often the
+// page asks: yesterday afternoon, and (a day on) this morning.
+const STEPS_MODES = new Set(['steps', 'stepsLater', 'progress']);
+const HOUR = 60 * 60 * 1000;
+let stepsAnswers = 0;
+const stepsRead = ({ counts = false } = {}) => {
+  const asked = mode();
+  if (counts) stepsAnswers += 1;
+  const later = asked === 'stepsLater' || (asked === 'progress' && stepsAnswers > 1);
+  const school = stepsSchool();
+  const midnight = Math.floor(school.now / (24 * HOUR)) * 24 * HOUR;
+  return { ...school, later, readAt: later ? Math.min(school.now - HOUR, midnight + 16 * HOUR) : midnight - 3 * HOUR };
+};
 const record = (call) => {
   if (typeof window === 'undefined') return;
   (window.__mmTeamsGradesCalls ||= []).push(call);
@@ -77,7 +94,7 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'empty') return answer(buildEmptyTeamsClassFixture(school()));
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
-  if (asked === 'steps') return answer(buildMyTeamsStepsFixture(stepsSchool()));
+  if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
   return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
 };
 
@@ -118,6 +135,6 @@ export const requestMyTeamsSend = ({ classId, key }) => {
 export const loadMyTeamsWhatIf = ({ classId, scores, moves, sandbox }) => {
   record({ kind: 'whatIf', classId, scores, ...(moves ? { moves } : null), ...(sandbox ? { sandbox } : null) });
   if (!mode()) return answer(null);
-  if (mode() === 'steps') return answer(buildMyTeamsStepsWhatIfFixture({ ...stepsSchool(), whatIf: { scores, moves, sandbox } }));
+  if (STEPS_MODES.has(mode())) return answer(buildMyTeamsStepsWhatIfFixture({ ...stepsRead(), whatIf: { scores, moves, sandbox } }));
   return answer(buildMyTeamsWhatIfFixture({ ...school(), reopenWindow: reopenWindow(), average: Object.keys(scores || {}).length > 1 ? 74 : 70 }));
 };
