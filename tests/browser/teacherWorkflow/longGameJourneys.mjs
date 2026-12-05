@@ -53,7 +53,7 @@ const flat = (text) => String(text || '').replace(/\s+/g, ' ').trim();
 const shot = async (page, name, locator = null) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  if (locator) await locator.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+  if (locator) await screenshotKeepingTouch(locator, { path: path.join(SHOTS, `${name}.png`) });
   else await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${name}.png`) });
 };
 const smallControls = (locator) => locator.locator('button, input').evaluateAll((controls) => controls
