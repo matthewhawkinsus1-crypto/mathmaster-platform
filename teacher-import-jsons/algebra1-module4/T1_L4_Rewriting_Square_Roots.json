@@ -1,0 +1,1947 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Rewriting Square Roots (M4 T1 L4)",
+    "courseId": "algebra1",
+    "folder": "Algebra I/Module 4/Topic 1/Lesson 4",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork",
+    "essentialQuestion": "How can you rewrite a square root so that no perfect square is left under the root?",
+    "instructions": "Rewriting square roots, in one class period. Each new kind of question opens a short worked example first: in the colour code, green is the perfect square that comes out of the root, purple is what stays in, and red marks a pair that leaves. Build the simplifying steps in the Radical Workshop when a question opens it. You have 3 tries on each Warm-Up, Classwork and Practice question, with hints. Write every answer in simplest form. The Exit Ticket is one try with no hints.",
+    "teacherNotes": "Algebra I Module 4 Topic 1 Lesson 4 (TEKS A.11A), one 45-minute session in the slides; with the Warm-Up, Practice and Exit Ticket it fills the 90-minute period. Warm-Up closes the gaps Bluebonnet assumes: the perfect squares, the largest perfect-square factor of a number, and which whole numbers a square root lies between. Classwork follows the slides: Isaiah's √20 = 10, Avery's Product Property, extracting perfect squares (√50 and 3√20 in the Radical Workshop, which asks for the perfect square and the leftover before the answer), prime factorization (√126, √600), the Quotient Property, and Talk the Talk's simplest-form sort. Each Classwork question opens its own colour-coded worked example. Answers are graded in simplest form: √75 is not accepted for 5√3. Pacing: Warm-Up 10, Classwork 50, Practice 20, Exit Ticket 10 minutes. Warm-Up and Exit Ticket are generated per student and back Recovery."
+  },
+  "variantPolicy": {
+    "mode": "personalized",
+    "sectionModes": {
+      "warmup": "shared",
+      "classwork": "shared",
+      "practice": "personalized",
+      "dol": "personalized"
+    }
+  },
+  "lessonSupports": {
+    "examples": [
+      {
+        "id": "ex-estimate",
+        "skill": "radicals.estimate",
+        "source": "authored",
+        "problem": "Between which two whole numbers is $\\sqrt{50}$?",
+        "steps": [
+          {
+            "show": "$\\textcolor{var(--mm-info-text)}{49} < 50 < \\textcolor{var(--mm-accent-text)}{64}$",
+            "why": "The perfect squares on each side of 50."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-info-text)}{49}} < \\sqrt{50} < \\sqrt{\\textcolor{var(--mm-accent-text)}{64}}$",
+            "why": "Take the square root of each."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{7} < \\sqrt{50} < \\textcolor{var(--mm-success-text)}{8}$",
+            "why": "√49 = 7 and √64 = 8."
+          },
+          {
+            "show": "$\\sqrt{50} \\ne \\textcolor{var(--mm-error-text)}{\\cancel{25}}$",
+            "why": "A square root undoes squaring, not halving."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-product-root",
+        "skill": "radicals.productProperty",
+        "source": "authored",
+        "problem": "Multiply $\\sqrt{6} \\cdot \\sqrt{10}$ and simplify.",
+        "steps": [
+          {
+            "show": "$\\sqrt{6} \\cdot \\sqrt{10} = \\sqrt{6 \\cdot 10}$",
+            "why": "Product Property: one root of the product."
+          },
+          {
+            "show": "$\\sqrt{60}$",
+            "why": "6 · 10 = 60."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-success-text)}{4} \\cdot \\textcolor{var(--mm-accent-text)}{15}}$",
+            "why": "4 is a perfect square factor of 60."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-success-text)}{4}} \\cdot \\sqrt{\\textcolor{var(--mm-accent-text)}{15}} = \\textcolor{var(--mm-success-text)}{2}\\sqrt{\\textcolor{var(--mm-accent-text)}{15}}$",
+            "why": "Split again: √4 = 2."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-extract",
+        "skill": "radicals.extractPerfectSquare",
+        "source": "authored",
+        "problem": "Simplify $\\sqrt{72}$.",
+        "steps": [
+          {
+            "show": "$72 = \\textcolor{var(--mm-success-text)}{36} \\cdot \\textcolor{var(--mm-accent-text)}{2}$",
+            "why": "36 is the largest perfect square factor."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-success-text)}{36} \\cdot \\textcolor{var(--mm-accent-text)}{2}}$",
+            "why": "Rewrite the radicand."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-success-text)}{36}} \\cdot \\sqrt{\\textcolor{var(--mm-accent-text)}{2}}$",
+            "why": "Product Property: split the root."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{6}\\sqrt{\\textcolor{var(--mm-accent-text)}{2}}$",
+            "why": "The perfect square comes out; 2 stays in."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-coefficient",
+        "skill": "radicals.withCoefficient",
+        "source": "authored",
+        "problem": "Simplify $5\\sqrt{12}$.",
+        "steps": [
+          {
+            "show": "$5\\sqrt{\\textcolor{var(--mm-success-text)}{4} \\cdot \\textcolor{var(--mm-accent-text)}{3}}$",
+            "why": "12 = 4 · 3, with 4 a perfect square."
+          },
+          {
+            "show": "$5 \\cdot \\textcolor{var(--mm-success-text)}{2}\\sqrt{\\textcolor{var(--mm-accent-text)}{3}}$",
+            "why": "√4 = 2 comes out."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-info-text)}{5} \\cdot \\textcolor{var(--mm-success-text)}{2} = 10$",
+            "why": "Multiply what is outside the root."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{10}\\sqrt{\\textcolor{var(--mm-accent-text)}{3}}$",
+            "why": "3 has no perfect square factor: done."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-primes",
+        "skill": "radicals.primeFactorization",
+        "source": "authored",
+        "problem": "Simplify $\\sqrt{180}$ with prime factors.",
+        "steps": [
+          {
+            "show": "$180 = 2 \\cdot 2 \\cdot 3 \\cdot 3 \\cdot 5$",
+            "why": "Break 180 into primes."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-success-text)}{2 \\cdot 2} \\cdot \\textcolor{var(--mm-success-text)}{3 \\cdot 3} \\cdot \\textcolor{var(--mm-accent-text)}{5}}$",
+            "why": "Find the pairs."
+          },
+          {
+            "show": "$\\sqrt{\\textcolor{var(--mm-error-text)}{\\cancel{2 \\cdot 2}} \\cdot \\textcolor{var(--mm-error-text)}{\\cancel{3 \\cdot 3}} \\cdot \\textcolor{var(--mm-accent-text)}{5}}$",
+            "why": "Each pair leaves the root as one number."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{2 \\cdot 3}\\sqrt{\\textcolor{var(--mm-accent-text)}{5}}$",
+            "why": "One 2 and one 3 come out."
+          },
+          {
+            "show": "$\\textcolor{var(--mm-success-text)}{6}\\sqrt{\\textcolor{var(--mm-accent-text)}{5}}$",
+            "why": "Multiply what came out."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-quotient-root",
+        "skill": "radicals.quotientProperty",
+        "source": "authored",
+        "problem": "Simplify $\\sqrt{\\dfrac{50}{9}}$.",
+        "steps": [
+          {
+            "show": "$\\dfrac{\\sqrt{50}}{\\sqrt{9}}$",
+            "why": "Quotient Property: root of the top over root of the bottom."
+          },
+          {
+            "show": "$\\dfrac{\\sqrt{50}}{\\textcolor{var(--mm-success-text)}{3}}$",
+            "why": "9 is a perfect square: √9 = 3."
+          },
+          {
+            "show": "$\\dfrac{\\sqrt{\\textcolor{var(--mm-success-text)}{25} \\cdot \\textcolor{var(--mm-accent-text)}{2}}}{3}$",
+            "why": "50 = 25 · 2."
+          },
+          {
+            "show": "$\\dfrac{\\textcolor{var(--mm-success-text)}{5}\\sqrt{\\textcolor{var(--mm-accent-text)}{2}}}{3}$",
+            "why": "√25 = 5 comes out."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      },
+      {
+        "id": "ex-simplest",
+        "skill": "radicals.simplestForm",
+        "source": "authored",
+        "problem": "Is each in simplest form? $\\;\\sqrt{42},\\;\\; \\sqrt{28},\\;\\; 4\\sqrt{3}$",
+        "steps": [
+          {
+            "show": "$42 = 2 \\cdot 3 \\cdot 7$",
+            "why": "No prime twice: no perfect square factor."
+          },
+          {
+            "show": "$\\sqrt{42}\\ \\ \\textcolor{var(--mm-success-text)}{\\text{simplest}}$",
+            "why": "Nothing can come out."
+          },
+          {
+            "show": "$\\sqrt{28} = \\sqrt{\\textcolor{var(--mm-success-text)}{4} \\cdot \\textcolor{var(--mm-accent-text)}{7}} = 2\\sqrt{7}$",
+            "why": "4 is a factor: not simplest."
+          },
+          {
+            "show": "$4\\sqrt{3}\\ \\ \\textcolor{var(--mm-success-text)}{\\text{simplest}}$",
+            "why": "3 has no perfect square factor."
+          }
+        ],
+        "roles": [
+          "classwork",
+          "practice"
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "warmup",
+      "role": "warmup",
+      "title": "Warm-Up — Perfect Squares and Estimating",
+      "recommendedMinutes": 10,
+      "questions": [
+        {
+          "questionId": "m4t1l4-wu-1",
+          "standard": "8.2B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "8.2B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Perfect squares. Evaluate $\\sqrt{ {{s2}} }$ and $ {{t}}^2 $.",
+          "directionSteps": [
+            "Find the number that, squared, gives the radicand.",
+            "Square the second number."
+          ],
+          "responses": [
+            {
+              "id": "root",
+              "label": "√{{s2}} =",
+              "answer": "{{s}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "square",
+              "label": "{{t}}² =",
+              "answer": "{{t2}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "What number times itself gives {{s2}}?",
+            "Squaring means a number times itself, not times 2."
+          ],
+          "misconceptions": [
+            {
+              "field": "root",
+              "match": [
+                "{{half}}"
+              ],
+              "message": "A square root undoes squaring, not doubling: what number times itself is {{s2}}?"
+            },
+            {
+              "field": "square",
+              "match": [
+                "{{tt}}"
+              ],
+              "message": "Squaring is {{t}} · {{t}}, not {{t}} · 2."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √49 is…",
+            "options": [
+              "the number that, times itself, gives 49",
+              "half of 49"
+            ],
+            "correct": "the number that, times itself, gives 49"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Perfect squares",
+                "instruction": "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, … Each is a whole number times itself."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Squares and square roots undo each other.",
+            "reasoning": [
+              "{{s}} · {{s}} = {{s2}}, so √{{s2}} = {{s}}.",
+              "{{t}}² = {{t}} · {{t}} = {{t2}}."
+            ],
+            "answerSummary": "{{s}}; {{t2}}",
+            "commonError": "Halving instead of taking the square root: half of {{s2}} squared is not {{s2}}."
+          },
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "int",
+                "min": 4,
+                "max": 13
+              },
+              "t": {
+                "type": "int",
+                "min": 4,
+                "max": 15
+              }
+            },
+            "derived": {
+              "s2": "s*s",
+              "half": "s*s/2",
+              "t2": "t*t",
+              "tt": "2*t"
+            },
+            "constraints": [
+              "s != t",
+              "s*s != 2*t",
+              "s != 2*t"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-wu-2",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Largest perfect-square factor. Which perfect square is the largest factor of $ {{N}} $? What is left when you divide $ {{N}} $ by it?",
+          "directionSteps": [
+            "List perfect squares that divide the number.",
+            "Choose the largest one.",
+            "Divide to find what is left."
+          ],
+          "responses": [
+            {
+              "id": "square",
+              "label": "Largest perfect-square factor",
+              "answer": "{{k2}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "left",
+              "label": "What is left",
+              "answer": "{{m}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Try 4, 9, 16, 25, 36: which of them divide {{N}}?",
+            "Take the largest perfect square that divides evenly."
+          ],
+          "misconceptions": [
+            {
+              "field": "square",
+              "match": [
+                "4"
+              ],
+              "message": "4 divides it, but a larger perfect square does too."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. A perfect square is…",
+            "options": [
+              "a whole number times itself",
+              "a whole number times 2"
+            ],
+            "correct": "a whole number times itself"
+          },
+          "solutionReview": {
+            "headline": "The largest perfect square that divides.",
+            "reasoning": [
+              "{{N}} = {{k2}} · {{m}}, and {{k2}} = {{k}}².",
+              "{{m}} has no perfect-square factor but 1."
+            ],
+            "answerSummary": "{{k2}}; {{m}}",
+            "commonError": "Stopping at the first perfect square that divides: look for the largest one."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 3,
+                "max": 7
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            },
+            "derived": {
+              "k2": "k*k",
+              "N": "k*k*m"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-wu-3",
+          "standard": "8.2B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "8.2B",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Estimate. $\\sqrt{ {{n}} }$ lies between which two consecutive whole numbers?",
+          "directionSteps": [
+            "Find the perfect squares just below and just above the number.",
+            "Take their square roots."
+          ],
+          "responses": [
+            {
+              "id": "lower",
+              "label": "Lower whole number",
+              "answer": "{{s}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "upper",
+              "label": "Upper whole number",
+              "answer": "{{s1}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Which perfect square is just below {{n}}? Which is just above?",
+            "Take the square root of each of those perfect squares."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √50 is between…",
+            "options": [
+              "7 and 8",
+              "25 and 26"
+            ],
+            "correct": "7 and 8"
+          },
+          "solutionReview": {
+            "headline": "Trap it between perfect squares.",
+            "reasoning": [
+              "{{sq}} < {{n}} < {{sq1}}.",
+              "So {{s}} < √{{n}} < {{s1}}."
+            ],
+            "answerSummary": "{{s}} and {{s1}}",
+            "commonError": "Halving the radicand: a square root undoes squaring."
+          },
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "int",
+                "min": 3,
+                "max": 12
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              }
+            },
+            "derived": {
+              "n": "s*s + d",
+              "s1": "s + 1",
+              "sq": "s*s",
+              "sq1": "(s+1)*(s+1)"
+            },
+            "constraints": [
+              "d <= 2*s"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        }
+      ]
+    },
+    {
+      "id": "classwork",
+      "role": "classwork",
+      "title": "Classwork — Rewriting Square Roots",
+      "recommendedMinutes": 50,
+      "questions": [
+        {
+          "questionId": "m4t1l4-cw-1",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1C",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Isaiah says $\\sqrt{20} = 10$, because $20 \\div 2 = 10$. (a) Between which two whole numbers is $\\sqrt{20}$? (b) What is wrong with Isaiah’s idea?",
+          "directionSteps": [
+            "Find the perfect squares on each side of the radicand.",
+            "Take their square roots.",
+            "Decide what is wrong with Isaiah’s idea."
+          ],
+          "familyId": "a1m4t1.radicals.estimate",
+          "responses": [
+            {
+              "id": "lower",
+              "label": "(a) Lower whole number",
+              "answer": "4",
+              "inputProfile": "number"
+            },
+            {
+              "id": "upper",
+              "label": "(a) Upper whole number",
+              "answer": "5",
+              "inputProfile": "number"
+            },
+            {
+              "id": "wrong",
+              "label": "(b) Isaiah’s mistake",
+              "type": "choice",
+              "options": [
+                "A square root undoes squaring: 10² = 100, not 20.",
+                "He should have divided by 4, not 2: √20 = 20 ÷ 4 = 5.",
+                "Nothing is wrong: half of 20 is 10, so √20 = 10.",
+                "He should have multiplied instead: √20 = 20 · 2."
+              ],
+              "answer": "A square root undoes squaring: 10² = 100, not 20."
+            }
+          ],
+          "hints": [
+            "Which perfect squares are just below and just above 20?",
+            "Check Isaiah: does his answer, times itself, give 20?"
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √36 is…",
+            "options": [
+              "6",
+              "18"
+            ],
+            "correct": "6"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Square root",
+                "instruction": "√a is the nonnegative number that, times itself, gives a. Check by squaring."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Check a square root by squaring.",
+            "reasoning": [
+              "16 < 20 < 25, so 4 < √20 < 5.",
+              "10 · 10 = 100, not 20: halving does not undo squaring."
+            ],
+            "answerSummary": "4 and 5; a square root undoes squaring",
+            "commonError": "Halving the radicand: a square root undoes squaring, not doubling."
+          },
+          "example": "ex-estimate"
+        },
+        {
+          "questionId": "m4t1l4-cw-2",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Product Property. Avery wrote $\\sqrt{20} = \\sqrt{4 \\cdot 5} = \\sqrt{4} \\cdot \\sqrt{5}$. Use the same idea: find (a) $\\sqrt{4} \\cdot \\sqrt{25}$, (b) $\\sqrt{3} \\cdot \\sqrt{12}$ and (c) $\\sqrt{15} \\cdot \\sqrt{5}$ in simplest form. (d) Which rule is true for all nonnegative $a$ and $b$?",
+          "directionSteps": [
+            "Multiply the roots in (a).",
+            "Multiply under one root in (b).",
+            "Multiply under one root in (c), then simplify.",
+            "Choose the rule."
+          ],
+          "familyId": "a1m4t1.radicals.productProperty",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a)",
+              "answer": "10",
+              "inputProfile": "number"
+            },
+            {
+              "id": "b",
+              "label": "(b)",
+              "answer": "6",
+              "inputProfile": "number"
+            },
+            {
+              "id": "c",
+              "label": "(c)",
+              "answer": "5√3",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "rule",
+              "label": "(d) The rule",
+              "type": "choice",
+              "options": [
+                "√(ab) = √a · √b",
+                "√(a + b) = √a + √b",
+                "√(ab) = a · √b",
+                "√a · √b = √(a + b)"
+              ],
+              "answer": "√(ab) = √a · √b"
+            }
+          ],
+          "hints": [
+            "Can you put the two radicands under one root and multiply?",
+            "In (b) and (c), multiply the radicands first. Is the product a perfect square, or does it have one as a factor?",
+            "In (c), 15 · 5 = 75 = 25 · 3."
+          ],
+          "misconceptions": [
+            {
+              "field": "c",
+              "match": [
+                "√75"
+              ],
+              "message": "Simplify: 75 has a perfect square factor."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √4 · √9 equals…",
+            "options": [
+              "√36",
+              "√13"
+            ],
+            "correct": "√36"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Product Property",
+                "instruction": "√(ab) = √a · √b for a, b ≥ 0. Use it both ways: to multiply roots, and to split a root."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "One root of the product.",
+            "reasoning": [
+              "(a) √4 · √25 = 2 · 5 = 10.",
+              "(b) √3 · √12 = √36 = 6.",
+              "(c) √15 · √5 = √75 = √(25 · 3) = 5√3. (d) √(ab) = √a · √b."
+            ],
+            "answerSummary": "10; 6; 5√3; √(ab) = √a · √b",
+            "commonError": "Splitting a root over a sum: the Product Property is for multiplying, never for adding."
+          },
+          "example": "ex-product-root"
+        },
+        {
+          "questionId": "m4t1l4-cw-3",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "simplifyRadical"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Extract the perfect square. Simplify $\\sqrt{50}$: write the radicand as a perfect square times what is left, then simplify.",
+          "directionSteps": [
+            "Write the radicand as the largest perfect square times what is left.",
+            "Take the square root of the perfect square.",
+            "Write the simplified radical."
+          ],
+          "familyId": "a1m4t1.radicals.extractPerfectSquare",
+          "radical": {
+            "index": 2,
+            "coefficient": 1,
+            "radicand": "50"
+          },
+          "factorStep": true,
+          "hints": [
+            "Which perfect squares divide 50: 4, 9, 16, 25?",
+            "The perfect square comes out of the root; what is left stays in."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √25 is…",
+            "options": [
+              "5",
+              "12.5"
+            ],
+            "correct": "5"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Simplest form",
+                "instruction": "No perfect-square factor (other than 1) is left under the root."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Perfect square out, the rest stays in.",
+            "reasoning": [
+              "50 = 25 · 2.",
+              "√50 = √25 · √2 = 5√2."
+            ],
+            "answerSummary": "5√2",
+            "commonError": "Picking a perfect square that is not a factor: it must divide the radicand exactly."
+          },
+          "example": "ex-extract"
+        },
+        {
+          "questionId": "m4t1l4-cw-4",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "simplifyRadical"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "A number in front. Simplify $3\\sqrt{20}$: factor the radicand, take out the perfect square, and multiply it by the number in front.",
+          "directionSteps": [
+            "Write the radicand as a perfect square times what is left.",
+            "Take the perfect square out of the root.",
+            "Multiply by the number in front."
+          ],
+          "familyId": "a1m4t1.radicals.withCoefficient",
+          "radical": {
+            "index": 2,
+            "coefficient": 3,
+            "radicand": "20"
+          },
+          "factorStep": true,
+          "hints": [
+            "Which perfect square divides 20?",
+            "What comes out of the root multiplies the number already in front."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. 3 · 2√5 equals…",
+            "options": [
+              "6√5",
+              "5√5"
+            ],
+            "correct": "6√5"
+          },
+          "solutionReview": {
+            "headline": "Out of the root, then multiply.",
+            "reasoning": [
+              "20 = 4 · 5, so √20 = 2√5.",
+              "3 · 2√5 = 6√5."
+            ],
+            "answerSummary": "6√5",
+            "commonError": "Leaving the number in front alone: what comes out of the root multiplies it."
+          },
+          "example": "ex-coefficient"
+        },
+        {
+          "questionId": "m4t1l4-cw-5",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1E",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Prime factorization. $126 = 2 \\cdot 3^{\\square} \\cdot 7$. Find the missing exponent, then simplify $\\sqrt{126}$ and $\\sqrt{600}$ by pairing prime factors.",
+          "directionSteps": [
+            "Break the first radicand into primes.",
+            "Pair equal primes and bring one of each pair out.",
+            "Do the same for the second radicand."
+          ],
+          "familyId": "a1m4t1.radicals.primeFactorization",
+          "responses": [
+            {
+              "id": "exponent",
+              "label": "Missing exponent",
+              "answer": "2",
+              "inputProfile": "number"
+            },
+            {
+              "id": "first",
+              "label": "√126 =",
+              "answer": "3√14",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "second",
+              "label": "√600 =",
+              "answer": "10√6",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Divide 126 by its smallest prime, then by the next prime as many times as you can.",
+            "Each pair of equal primes comes out as one number. Which primes pair up in 600?"
+          ],
+          "misconceptions": [
+            {
+              "field": "second",
+              "match": [
+                "2√150"
+              ],
+              "message": "150 still has a perfect-square factor: keep pairing."
+            },
+            {
+              "field": "second",
+              "match": [
+                "5√24"
+              ],
+              "message": "24 still has a perfect-square factor: keep pairing."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. In √(5 · 5 · 2), the pair 5 · 5…",
+            "options": [
+              "comes out as 5",
+              "comes out as 25"
+            ],
+            "correct": "comes out as 5"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Pairs",
+                "instruction": "Under a square root, each pair of equal primes comes out as one number. Unpaired primes stay in."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Pairs come out.",
+            "reasoning": [
+              "126 = 2 · 3 · 3 · 7: the pair of 3s comes out, so √126 = 3√14.",
+              "600 = 2 · 2 · 2 · 3 · 5 · 5: a pair of 2s and a pair of 5s come out, so √600 = 2 · 5 √(2 · 3) = 10√6."
+            ],
+            "answerSummary": "2; 3√14; 10√6",
+            "commonError": "Stopping too soon: what is left under the root may still have a pair of equal primes."
+          },
+          "example": "ex-primes"
+        },
+        {
+          "questionId": "m4t1l4-cw-6",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Quotient Property. Simplify (a) $\\sqrt{\\dfrac{15}{64}}$, (b) $\\sqrt{\\dfrac{48}{25}}$ and (c) $\\sqrt{\\dfrac{81}{10^2}}$.",
+          "directionSteps": [
+            "Split each root over the numerator and the denominator.",
+            "Simplify the root of each denominator.",
+            "Simplify each numerator."
+          ],
+          "familyId": "a1m4t1.radicals.quotientProperty",
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a)",
+              "answer": "√15/8",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "b",
+              "label": "(b)",
+              "answer": "4√3/5",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "c",
+              "label": "(c)",
+              "answer": "9/10",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "Can you take the root of the top and the bottom separately?",
+            "The denominators are perfect squares. In (b), 48 = 16 · 3."
+          ],
+          "misconceptions": [
+            {
+              "field": "b",
+              "match": [
+                "√48/5"
+              ],
+              "message": "Simplify the numerator: 48 has a perfect-square factor."
+            },
+            {
+              "field": "c",
+              "match": [
+                "81/100"
+              ],
+              "message": "Take the square root of the top and of the bottom."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √(9/4) equals…",
+            "options": [
+              "3/2",
+              "9/2"
+            ],
+            "correct": "3/2"
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Quotient Property",
+                "instruction": "√(a/b) = √a / √b for a ≥ 0 and b > 0."
+              }
+            ]
+          },
+          "solutionReview": {
+            "headline": "Root of the top over root of the bottom.",
+            "reasoning": [
+              "(a) √15 / √64 = √15/8.",
+              "(b) √48 / √25 = 4√3/5, because 48 = 16 · 3.",
+              "(c) √81 / √(10²) = 9/10."
+            ],
+            "answerSummary": "√15/8; 4√3/5; 9/10",
+            "commonError": "Taking the root of only the bottom: the root covers the whole fraction."
+          },
+          "example": "ex-quotient-root"
+        },
+        {
+          "questionId": "m4t1l4-cw-7",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "sortIntoCategories"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Talk the Talk: simplest form or not? Sort each radical. Give a reason for each group.",
+          "directionSteps": [
+            "Look for a perfect-square factor in each radicand.",
+            "Sort each radical.",
+            "Give a reason for each group."
+          ],
+          "familyId": "a1m4t1.radicals.simplestForm",
+          "requireRationale": true,
+          "categories": [
+            {
+              "id": "simplest",
+              "label": "In simplest form"
+            },
+            {
+              "id": "notSimplest",
+              "label": "Can be simplified"
+            }
+          ],
+          "items": [
+            {
+              "id": "n1",
+              "label": "√45"
+            },
+            {
+              "id": "s1",
+              "label": "√35"
+            },
+            {
+              "id": "n3",
+              "label": "√24"
+            },
+            {
+              "id": "s4",
+              "label": "√30"
+            },
+            {
+              "id": "n2",
+              "label": "√81"
+            },
+            {
+              "id": "s2",
+              "label": "5√3"
+            },
+            {
+              "id": "n5",
+              "label": "√(1/4)"
+            },
+            {
+              "id": "s3",
+              "label": "2√7"
+            },
+            {
+              "id": "n4",
+              "label": "3√8"
+            }
+          ],
+          "validSchemes": [
+            {
+              "id": "answer",
+              "groups": [
+                {
+                  "id": "simplest",
+                  "itemIds": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4"
+                  ]
+                },
+                {
+                  "id": "notSimplest",
+                  "itemIds": [
+                    "n1",
+                    "n2",
+                    "n3",
+                    "n4",
+                    "n5"
+                  ]
+                }
+              ]
+            }
+          ],
+          "hints": [
+            "For each card: does the radicand have a factor of 4, 9, 16, 25, …?",
+            "A perfect square under the root, or a fraction under the root, can still be simplified.",
+            "√45 = 3√5 and 3√8 = 6√2."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Can √18 be simplified?",
+            "options": [
+              "Yes: 18 = 9 · 2",
+              "No: 18 is not a perfect square"
+            ],
+            "correct": "Yes: 18 = 9 · 2"
+          },
+          "solutionReview": {
+            "headline": "Look for a perfect-square factor.",
+            "reasoning": [
+              "√35, 5√3, 2√7 and √30: no radicand has a perfect-square factor other than 1.",
+              "√45 = 3√5, √81 = 9, √24 = 2√6, 3√8 = 6√2, √(1/4) = 1/2: each can be simplified."
+            ],
+            "commonError": "Calling a radical simplest because its radicand is not a perfect square: it may still have a perfect-square factor."
+          },
+          "example": "ex-simplest"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "role": "practice",
+      "title": "Practice — Simplifying Square Roots",
+      "recommendedMinutes": 20,
+      "questions": [
+        {
+          "questionId": "m4t1l4-pr-1",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt{ {{N}} }$.",
+          "directionSteps": [
+            "Find the largest perfect-square factor.",
+            "Take it out of the root."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{k}}√{{m}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Which perfect squares divide {{N}}?",
+            "Use the largest perfect square that divides evenly."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{j}}√{{mm}}"
+              ],
+              "message": "Not simplest yet: the radicand still has a perfect-square factor."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. A perfect square comes out of the root as…",
+            "options": [
+              "its square root",
+              "itself"
+            ],
+            "correct": "its square root"
+          },
+          "solutionReview": {
+            "headline": "Largest perfect square out.",
+            "reasoning": [
+              "{{N}} = {{k2}} · {{m}}.",
+              "√{{N}} = √{{k2}} · √{{m}} = {{k}}√{{m}}."
+            ],
+            "answerSummary": "{{k}}√{{m}}",
+            "commonError": "Using a smaller perfect square and stopping: the radicand left still has a perfect-square factor."
+          },
+          "example": "ex-extract",
+          "generator": {
+            "parameters": {
+              "j": {
+                "type": "int",
+                "min": 2,
+                "max": 3
+              },
+              "h": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  6,
+                  7,
+                  10,
+                  11
+                ]
+              }
+            },
+            "derived": {
+              "k": "j*h",
+              "k2": "j*j*h*h",
+              "N": "j*j*h*h*m",
+              "mm": "h*h*m"
+            },
+            "constraints": [
+              "j <= h"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-pr-2",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Simplify $ {{c}}\\sqrt{ {{N}} } $.",
+          "directionSteps": [
+            "Take the perfect square out of the root.",
+            "Multiply by the number in front."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{ck}}√{{m}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "What comes out of √{{N}}?",
+            "Multiply what comes out by {{c}}."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "{{k}}√{{m}}"
+              ],
+              "message": "Multiply by the number in front, {{c}}, too."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What comes out of the root…",
+            "options": [
+              "multiplies the number in front",
+              "is added to the number in front"
+            ],
+            "correct": "multiplies the number in front"
+          },
+          "solutionReview": {
+            "headline": "Out, then multiply.",
+            "reasoning": [
+              "√{{N}} = {{k}}√{{m}}.",
+              "{{c}} · {{k}}√{{m}} = {{ck}}√{{m}}."
+            ],
+            "answerSummary": "{{ck}}√{{m}}",
+            "commonError": "Forgetting the number already in front of the root."
+          },
+          "example": "ex-coefficient",
+          "generator": {
+            "parameters": {
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            },
+            "derived": {
+              "N": "k*k*m",
+              "ck": "c*k"
+            },
+            "constraints": [
+              "c != k"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-pr-3",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Multiply, then simplify. (a) $\\sqrt{ {{m}} } \\cdot \\sqrt{ {{km}} }$ (b) $\\sqrt{ {{e}} } \\cdot \\sqrt{ {{f}} }$",
+          "directionSteps": [
+            "Multiply under one root in (a).",
+            "Multiply under one root in (b), then simplify."
+          ],
+          "responses": [
+            {
+              "id": "a",
+              "label": "(a)",
+              "answer": "{{p}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "b",
+              "label": "(b)",
+              "answer": "2√{{gh}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Put the radicands under one root and multiply.",
+            "In (a) the product is a perfect square. In (b) look for a factor of 4."
+          ],
+          "misconceptions": [
+            {
+              "field": "b",
+              "match": [
+                "√{{ef}}"
+              ],
+              "message": "Simplify: {{ef}} has a perfect-square factor."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √a · √b equals…",
+            "options": [
+              "√(a · b)",
+              "√(a + b)"
+            ],
+            "correct": "√(a · b)"
+          },
+          "solutionReview": {
+            "headline": "One root, then simplify.",
+            "reasoning": [
+              "(a) √({{m}} · {{km}}) = √{{p2}} = {{p}}.",
+              "(b) √({{e}} · {{f}}) = √{{ef}} = √(4 · {{gh}}) = 2√{{gh}}."
+            ],
+            "answerSummary": "{{p}}; 2√{{gh}}",
+            "commonError": "Adding the radicands instead of multiplying them."
+          },
+          "example": "ex-product-root",
+          "generator": {
+            "parameters": {
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "g": {
+                "type": "choice",
+                "values": [
+                  3,
+                  5,
+                  7
+                ]
+              },
+              "h": {
+                "type": "choice",
+                "values": [
+                  3,
+                  5,
+                  7
+                ]
+              }
+            },
+            "derived": {
+              "km": "k*k*m",
+              "p": "k*m",
+              "p2": "k*k*m*m",
+              "e": "2*g",
+              "f": "2*h",
+              "ef": "4*g*h",
+              "gh": "g*h"
+            },
+            "constraints": [
+              "g != h"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-pr-4",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Simplify $\\sqrt{\\dfrac{ {{top}} }{ {{d2}} }}$.",
+          "directionSteps": [
+            "Split the root over the numerator and the denominator.",
+            "Simplify each root."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{k}}√{{m}}/{{d}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "hints": [
+            "Take the root of the top and of the bottom separately.",
+            "The bottom is a perfect square. The top has a perfect-square factor."
+          ],
+          "misconceptions": [
+            {
+              "field": "simplified",
+              "match": [
+                "√{{top}}/{{d}}"
+              ],
+              "message": "Simplify the numerator too: it has a perfect-square factor."
+            }
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √(1/9) equals…",
+            "options": [
+              "1/3",
+              "1/9"
+            ],
+            "correct": "1/3"
+          },
+          "solutionReview": {
+            "headline": "Split, then simplify each part.",
+            "reasoning": [
+              "√{{top}} / √{{d2}} = √{{top}} / {{d}}.",
+              "√{{top}} = {{k}}√{{m}}, so the result is {{k}}√{{m}}/{{d}}."
+            ],
+            "answerSummary": "{{k}}√{{m}}/{{d}}",
+            "commonError": "Leaving a perfect-square factor in the numerator."
+          },
+          "example": "ex-quotient-root",
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "d": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  7
+                ]
+              }
+            },
+            "derived": {
+              "top": "k*k*m",
+              "d2": "d*d"
+            },
+            "constraints": [
+              "gcd(k, d) == 1"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-pr-5",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "simplifyRadical"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt{98}$ in the Radical Workshop.",
+          "directionSteps": [
+            "Write the radicand as a perfect square times what is left.",
+            "Take the perfect square out of the root."
+          ],
+          "radical": {
+            "index": 2,
+            "coefficient": 1,
+            "radicand": "98"
+          },
+          "factorStep": true,
+          "hints": [
+            "Which perfect square divides 98?",
+            "98 = 49 · 2."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. √49 is…",
+            "options": [
+              "7",
+              "24.5"
+            ],
+            "correct": "7"
+          },
+          "solutionReview": {
+            "headline": "Perfect square out.",
+            "reasoning": [
+              "98 = 49 · 2.",
+              "√98 = 7√2."
+            ],
+            "answerSummary": "7√2",
+            "commonError": "Halving 98: a square root is not half."
+          },
+          "example": "ex-extract"
+        },
+        {
+          "questionId": "m4t1l4-pr-6",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.1A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Application. A square garden has an area of $ {{A}} $ square feet. Find the exact length of one side in simplest form, and the two whole numbers of feet it lies between.",
+          "directionSteps": [
+            "Write the side as the square root of the area.",
+            "Simplify the root.",
+            "Estimate it between whole numbers."
+          ],
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "side",
+              "label": "Side (feet)",
+              "answer": "{{k}}√{{m}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            },
+            {
+              "id": "lower",
+              "label": "Lower whole number",
+              "answer": "{{lo}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "upper",
+              "label": "Upper whole number",
+              "answer": "{{hi}}",
+              "inputProfile": "number"
+            }
+          ],
+          "hints": [
+            "The side of a square is the square root of its area.",
+            "Which perfect squares are just below and just above {{A}}?"
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. The side of a square is…",
+            "options": [
+              "the square root of its area",
+              "its area divided by 4"
+            ],
+            "correct": "the square root of its area"
+          },
+          "solutionReview": {
+            "headline": "Side = √area.",
+            "reasoning": [
+              "Side = √{{A}} = √({{k2}} · {{m}}) = {{k}}√{{m}} feet.",
+              "{{lo2}} < {{A}} < {{hi2}}, so the side is between {{lo}} and {{hi}} feet."
+            ],
+            "answerSummary": "{{k}}√{{m}}; {{lo}} and {{hi}}",
+            "commonError": "Dividing the area by 4: the side of a square is the square root of its area."
+          },
+          "example": "ex-extract",
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 9
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  6,
+                  7,
+                  10,
+                  11
+                ]
+              }
+            },
+            "derived": {
+              "k2": "k*k",
+              "A": "k*k*m",
+              "lo": "floor(sqrt(k*k*m))",
+              "hi": "floor(sqrt(k*k*m)) + 1",
+              "lo2": "floor(sqrt(k*k*m))^2",
+              "hi2": "(floor(sqrt(k*k*m)) + 1)^2"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dol",
+      "role": "dol",
+      "title": "Exit Ticket (DOL) — Rewriting Square Roots",
+      "recommendedMinutes": 10,
+      "questions": [
+        {
+          "questionId": "m4t1l4-dol-1",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt{ {{N}} }$.",
+          "directionSteps": [
+            "Find the largest perfect-square factor.",
+            "Take it out of the root."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{k}}√{{m}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Largest perfect square out.",
+            "reasoning": [
+              "{{N}} = {{k2}} · {{m}}.",
+              "√{{N}} = {{k}}√{{m}}."
+            ],
+            "answerSummary": "{{k}}√{{m}}",
+            "commonError": "Leaving a perfect-square factor under the root."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 9
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            },
+            "derived": {
+              "k2": "k*k",
+              "N": "k*k*m"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-dol-2",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Multiply and simplify $\\sqrt{ {{u}} } \\cdot \\sqrt{ {{v}} }$.",
+          "directionSteps": [
+            "Multiply under one root.",
+            "Simplify the root."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{c}}√{{gh}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "solutionReview": {
+            "headline": "One root, then simplify.",
+            "reasoning": [
+              "√({{u}} · {{v}}) = √{{uv}}.",
+              "{{uv}} = {{c2}} · {{gh}}, so the result is {{c}}√{{gh}}."
+            ],
+            "answerSummary": "{{c}}√{{gh}}",
+            "commonError": "Adding the radicands instead of multiplying."
+          },
+          "generator": {
+            "parameters": {
+              "c": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5
+                ]
+              },
+              "g": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  7,
+                  11
+                ]
+              },
+              "h": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  7,
+                  11
+                ]
+              }
+            },
+            "derived": {
+              "u": "c*g",
+              "v": "c*h",
+              "uv": "c*c*g*h",
+              "c2": "c*c",
+              "gh": "g*h"
+            },
+            "constraints": [
+              "g != h",
+              "c != g",
+              "c != h"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "m4t1l4-dol-3",
+          "standard": "A.11A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.11A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Simplify $\\sqrt{\\dfrac{ {{top}} }{ {{d2}} }}$.",
+          "directionSteps": [
+            "Split the root over the numerator and the denominator.",
+            "Simplify each root."
+          ],
+          "responses": [
+            {
+              "id": "simplified",
+              "label": "Simplified",
+              "answer": "{{k}}√{{m}}/{{d}}",
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Split, then simplify.",
+            "reasoning": [
+              "√{{top}} / √{{d2}} = √{{top}} / {{d}}.",
+              "√{{top}} = {{k}}√{{m}}."
+            ],
+            "answerSummary": "{{k}}√{{m}}/{{d}}",
+            "commonError": "Leaving a perfect-square factor in the numerator."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "d": {
+                "type": "int",
+                "min": 3,
+                "max": 9
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  2,
+                  3,
+                  5,
+                  7
+                ]
+              }
+            },
+            "derived": {
+              "top": "k*k*m",
+              "d2": "d*d"
+            },
+            "constraints": [
+              "gcd(k, d) == 1"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        }
+      ]
+    }
+  ]
+}

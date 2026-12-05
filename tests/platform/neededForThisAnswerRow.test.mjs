@@ -71,8 +71,28 @@ test('across every lesson file, in every version a student is dealt, no box\'s r
         fields += 1;
         if (answerCandidatesForField(field).length > fieldKeyValues(field).length) alternatives += 1;
         const where = `${path.relative(ROOT, file)} ${version.questionId}.${field.id}`;
-        if (JSON.stringify(rowNow(field)) !== JSON.stringify(rowBefore(field))) changed.push(`${where}: [${rowBefore(field)}] → [${rowNow(field)}]`);
-        if (JSON.stringify(rowOfKeyAlone(field)) !== JSON.stringify(rowBefore(field))) keyAloneChanges.add(`${path.relative(ROOT, file)} ${version.questionId}.${field.id}`);
+        // A box whose accepted forms name the function or the variable
+        // ("f(x) = …", "y = …" for a key typed without one) loses that
+        // relation and those letters: they were never its key's. Nothing
+        // else may change: no symbol added, and no spelling symbol (a⁄b, a
+        // bracket, a power) or symbol of the key's own lost.
+        const now = rowNow(field);
+        const before = rowBefore(field);
+        const ownRow = rowOfKeyAlone(field);
+        const added = now.filter((symbol) => !before.includes(symbol));
+        const dropped = before.filter((symbol) => !now.includes(symbol));
+        const onlyAcceptedFormsNamedIt = dropped.every((symbol) => /^(?:[A-Za-z]|=|<|>|≤|≥|≠)$/.test(symbol) && !ownRow.includes(symbol));
+        if (added.length || !onlyAcceptedFormsNamedIt) changed.push(`${where}: [${before}] → [${now}]`);
+        // Read from the key alone, a box that loses only a relation or a
+        // letter its accepted forms name is the case above; one that loses a
+        // spelling symbol is why spelling keys stay.
+        // Brackets count with them when the only accepted forms that use
+        // brackets are the function's name, "Q(x) = …", and the key has none.
+        const namesTheFunction = (value) => /^\s*[A-Za-z]\s*\(\s*[a-z]\s*\)\s*=/.test(String(value)) && !/[()]/.test(String(value).replace(/^\s*[A-Za-z]\s*\(\s*[a-z]\s*\)\s*=/, ''));
+        const bracketsOnlyName = answerCandidatesForField(field).filter((value) => /[()]/.test(String(value))).every(namesTheFunction);
+        const keyAloneDropsSpelling = before.filter((symbol) => !ownRow.includes(symbol))
+          .some((symbol) => !/^(?:[A-Za-z]|=|<|>|≤|≥|≠)$/.test(symbol) && !(bracketsOnlyName && /^[()]$/.test(symbol)));
+        if (keyAloneDropsSpelling || ownRow.some((symbol) => !before.includes(symbol))) keyAloneChanges.add(`${path.relative(ROOT, file)} ${version.questionId}.${field.id}`);
       });
     }));
   });

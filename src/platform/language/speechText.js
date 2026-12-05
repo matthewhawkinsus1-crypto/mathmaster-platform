@@ -38,6 +38,7 @@ const WORDS = {
     quantity: 'the quantity', by: 'by',
     fraction: 'the fraction', endFraction: 'end fraction', endRoot: 'end root', root: (n) => `the ${n}th root of`,
     degrees: 'degrees', repeating: 'repeating', segment: 'segment', ray: 'ray', sub: 'sub', endSub: '',
+    crossedOut: 'crossed out',
     approx: 'is approximately equal to', cong: 'is congruent to', sim: 'is similar to', parallel: 'is parallel to',
     perp: 'is perpendicular to', angle: 'angle', triangle: 'triangle', in: 'is in', theta: 'theta',
     setOpen: 'the set', setClose: 'end set', squareRootFn: 'the square root of', not: 'not', hat: 'hat',
@@ -103,6 +104,7 @@ const WORDS = {
     quantity: 'la cantidad', by: 'por',
     fraction: 'la fracción', endFraction: 'fin de fracción', endRoot: 'fin de raíz', root: (n) => `la raíz ${n} de`,
     degrees: 'grados', repeating: 'periódico', segment: 'segmento', ray: 'rayo', sub: 'sub', endSub: '',
+    crossedOut: 'tachado',
     approx: `es aproximadamente igual a${PREPOSITION_A}`, cong: 'es congruente con', sim: `es semejante a${PREPOSITION_A}`,
     parallel: `es paralela a${PREPOSITION_A}`, perp: `es perpendicular a${PREPOSITION_A}`, angle: 'ángulo', triangle: 'triángulo',
     in: `pertenece a${PREPOSITION_A}`, theta: 'theta',
@@ -634,6 +636,19 @@ const latexToSpeech = (raw, w) => {
     .replace(/\\\{/g, ` ${w.setOpen} `)
     .replace(/\\\}/g, ` ${w.setClose} `);
   text = rewriteCommand(text, String.raw`\\(?:text|mathrm|textbf|mathbf|operatorname)(?![A-Za-z])\s*`, 1, (body) => ` ${body} `);
+  // COLOUR AND CANCELLATION ARE HOW A STEP IS SHOWN, NOT WHAT IT SAYS. A
+  // worked example colours the parts that go together and strikes out the
+  // factors that cancel (\textcolor{var(--mm-info-text)}{x^4},
+  // \cancel{x}). A colour is never spoken: it was "var times the quantity
+  // negative negative mm minus info minus text x to the power 4". A struck-out
+  // factor is said with its words, "x crossed out", so a listener hears what
+  // the picture shows. Nested either way round, so each is read until none is
+  // left.
+  for (let pass = 0; pass < 4 && /\\(?:textcolor|color|b?x?cancel)(?![A-Za-z])/.test(text); pass += 1) {
+    text = rewriteCommand(text, String.raw`\\textcolor(?![A-Za-z])\s*`, 2, (colour, body) => ` ${body} `);
+    text = rewriteCommand(text, String.raw`\\color(?![A-Za-z])\s*`, 1, () => ' ');
+    text = rewriteCommand(text, String.raw`\\(?:cancel|bcancel|xcancel)(?![A-Za-z])\s*`, 1, (body) => ` ${body} ${w.crossedOut} `);
+  }
   // 0.\overline{3}: a repeating decimal; \overline{AB}: segment AB.
   text = rewriteCommand(text, String.raw`\\overline(?![A-Za-z])\s*`, 1, (body, match) => (
     match[1] ? ` ${match[1]}${body} ${w.repeating} ` : ` ${w.segment} ${body} `

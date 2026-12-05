@@ -479,11 +479,13 @@ const withNewFields = (source) => {
  */
 /*
  * A lesson written since the fields exist authors them itself: the Algebra I
- * Thanksgiving Break Packet is the first. Existing lessons are still not
- * back-filled, so only the lessons named here may carry a field; every other
- * lesson is held as before, and these are held the other way round below.
+ * Thanksgiving Break Packet is the first, and the Algebra I Module 4 Topic 1
+ * lessons (each Classwork skill opens its own authored worked example) the
+ * next. Existing lessons are still not back-filled, so only the lessons named
+ * here may carry a field; every other lesson is held as before, and these are
+ * held the other way round below.
  */
-const AUTHORS_THE_FIELDS = /^teacher-import-jsons\/thanksgiving-packet\//;
+const AUTHORS_THE_FIELDS = /^teacher-import-jsons\/(?:thanksgiving-packet|algebra1-module4)\//;
 const authorsTheFields = (file) => AUTHORS_THE_FIELDS.test(path.relative(ROOT, file).split(path.sep).join('/'));
 const EXISTING_LESSON_FILES = LESSON_FILES.filter((file) => !authorsTheFields(file));
 
