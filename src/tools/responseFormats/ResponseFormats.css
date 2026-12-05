@@ -285,7 +285,12 @@
   .mm-rf-dropdown-button { min-width: 7em; }
 }
 
-/* ======================================================= THE STAAR LOOK */
+/* ======================================================= THE STAAR LOOK
+ * Every STAAR colour is a custom property: its light value is STAAR's own,
+ * measured (kept on purpose in scripts/theme-token-baseline.json, as a fixed
+ * external palette), and its dark value is a theme token (below), so the look
+ * follows the dark theme.
+ */
 .mm-rf--staar,
 [data-presentation='staar'] .mm-rf {
   --rf-ink: #000000;
@@ -295,14 +300,25 @@
   --rf-card-border: transparent;
   --rf-card-selected-bg: #ffffff;
   --rf-card-selected-border: transparent;
+  --rf-card-shadow: rgba(100, 100, 100, 0.3);
   --rf-control-bg: #ebebeb;
   --rf-control-border: #666666;
+  --rf-control-ink: #000000;
   --rf-accent: #216e8b;
   --rf-accent-ink: #ffffff;
   --rf-focus: #000000;
+  --rf-check-border: #666666;
+  --rf-check-on: #333333;
+  --rf-check-mark: #ffffff;
+  --rf-chevron: #333333;
+  --rf-menu-border: #999999;
   --rf-tile-bg: rgba(235, 235, 235, 0.7);
   --rf-tile-border: transparent;
+  --rf-tile-shadow: #cccccc;
+  --rf-held: #1b5391;
+  --rf-box-bg: #ffffff;
   --rf-box-border: #000000;
+  --rf-filled-bg: rgba(235, 235, 235, 0.7);
   --rf-target-bg: #d9ecf7;
   --rf-placed-border: #1b5391;
   --rf-table-border: #cccccc;
@@ -311,6 +327,37 @@
   line-height: 1.4;
   background: var(--rf-bg);
   color: var(--rf-ink);
+}
+/* In the dark theme the STAAR look takes the theme's own dark tokens: the same
+   shapes and sizes, light text on a dark page (as STAAR's "White on Black"). */
+:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) {
+  --rf-ink: var(--mm-text-strong);
+  --rf-muted: var(--mm-text-muted);
+  --rf-bg: var(--mm-page-bg);
+  --rf-card-bg: var(--mm-surface);
+  --rf-card-selected-bg: var(--mm-surface);
+  --rf-card-shadow: var(--mm-border-strong);
+  --rf-control-bg: var(--mm-surface-control-strong);
+  --rf-control-border: var(--mm-control-border);
+  --rf-control-ink: var(--mm-text-strong);
+  --rf-focus: var(--mm-focus);
+  --rf-accent: var(--mm-primary);
+  --rf-accent-ink: var(--mm-on-primary);
+  --rf-check-border: var(--mm-text-strong);
+  --rf-check-on: var(--mm-text-strong);
+  --rf-check-mark: var(--mm-page-bg);
+  --rf-chevron: var(--mm-text-strong);
+  --rf-menu-border: var(--mm-control-border);
+  --rf-tile-bg: var(--mm-surface-control-strong);
+  --rf-tile-border: var(--mm-control-border);
+  --rf-tile-shadow: var(--mm-border);
+  --rf-held: var(--mm-primary-border);
+  --rf-box-bg: var(--mm-page-bg);
+  --rf-box-border: var(--mm-text-strong);
+  --rf-filled-bg: var(--mm-surface-control-strong);
+  --rf-target-bg: var(--mm-primary-soft);
+  --rf-placed-border: var(--mm-primary-border);
+  --rf-table-border: var(--mm-border-strong);
 }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-instruction { font-weight: 400; margin: 0 0 17px; }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-instruction strong { font-weight: 700; }
@@ -324,12 +371,13 @@
   border: 1px solid transparent;
   border-radius: 5px;
   background: var(--rf-card-bg);
-  box-shadow: 0 0 3px rgba(100, 100, 100, 0.3);
+  box-shadow: 0 0 3px var(--rf-card-shadow);
 }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-card:focus-within { outline: 2px dashed #000000; outline-offset: 0; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-checkbox { width: 18px; height: 18px; border: 1px solid #666666; border-radius: 2px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-card:focus-within { outline: 2px dashed var(--rf-focus); outline-offset: 0; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-checkbox { width: 18px; height: 18px; border: 1px solid var(--rf-check-border); border-radius: 2px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) :is(.mm-rf-checkbox, .mm-rf-cell-check)::after { border-color: var(--rf-check-mark); }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-checkbox::after { width: 4px; height: 9px; border-width: 0 2px 2px 0; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-native:checked + .mm-rf-checkbox { background: #333333; border-color: #333333; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-native:checked + :is(.mm-rf-checkbox, .mm-rf-cell-check) { background: var(--rf-check-on); border-color: var(--rf-check-on); }
 
 /* Inline choice: a 195×27 button, #EBEBEB, 1px #666, radius 5, up/down chevron; 36-px menu rows. */
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-sentence { line-height: 1.9; }
@@ -339,17 +387,18 @@
   min-width: 0;
   min-height: 27px;
   padding: 2px 6px;
-  border: 1px solid #666666;
+  border: 1px solid var(--rf-control-border);
   border-radius: 5px;
-  background: #ebebeb;
+  background: var(--rf-control-bg);
+  color: var(--rf-control-ink);
   font-weight: 400;
   font-size: calc(15 * var(--mm-px));
 }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-dropdown-empty { visibility: hidden; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-chevron { color: #333333; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu { width: 261px; max-width: min(261px, calc(100vw - 32px)); border-radius: 0; border-color: #999999; padding: 0; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-chevron { color: var(--rf-chevron); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu { width: 261px; max-width: min(261px, calc(100vw - 32px)); border-radius: 0; border-color: var(--rf-menu-border); padding: 0; }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu-row { min-height: 36px; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu-row.is-active { background: #216e8b; color: #ffffff; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu-row.is-active { background: var(--rf-accent); color: var(--rf-accent-ink); }
 
 /* Tiles 27 tall, rgba(235,235,235,.7), radius 3.4, shadow 0 0 3.4px #CCC; boxes 64×24, 1px dashed. */
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-bank { border: 0; padding: 0 0 8.5px; background: transparent; gap: 8.5px; border-radius: 0; }
@@ -359,13 +408,14 @@
   min-height: 27px;
   height: 27px;
   padding: 0 8.5px;
-  border: 1px solid transparent;
+  border: 1px solid var(--rf-tile-border);
   border-radius: 3.4px;
-  background: rgba(235, 235, 235, 0.7);
-  box-shadow: 0 0 3.4px #cccccc;
+  background: var(--rf-tile-bg);
+  box-shadow: 0 0 3.4px var(--rf-tile-shadow);
+  color: var(--rf-ink);
   font-weight: 400;
 }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile.is-held { border: 1px solid #1b5391; box-shadow: 0 0 3.4px #1b5391; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile.is-held { border: 1px solid var(--rf-held); box-shadow: 0 0 3.4px var(--rf-held); }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile.is-used { opacity: 0.35; }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-math-line { line-height: 2; }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box {
@@ -373,13 +423,14 @@
   min-height: 24px;
   height: auto;
   padding: 0 4px;
-  border: 1px dashed #000000;
+  border: 1px dashed var(--rf-box-border);
   border-radius: 3.4px;
-  background: #ffffff;
+  background: var(--rf-box-bg);
+  color: var(--rf-ink);
   font-weight: 400;
 }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-boxes.is-placing .mm-rf-box.is-target { background: var(--rf-target-bg); border-color: var(--rf-box-border); }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box.is-filled { border: 2px dotted #1b5391; background: rgba(235, 235, 235, 0.7); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box.is-filled { border: 2px dotted var(--rf-placed-border); background: var(--rf-filled-bg); }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-fraction-bar { border-top-width: 1px; }
 
 /* Match table grid: bold header row, 1px #CCC borders, 30-px square checkboxes centred. */
@@ -387,9 +438,8 @@
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table tbody th { font-weight: 400; }
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table th,
 :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table td { padding: 5px 10px; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-cell-check { width: 30px; height: 30px; border: 1px solid #666666; border-radius: 2px; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-native:checked + .mm-rf-cell-check { background: #333333; border-color: #333333; }
-:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table td:focus-within { outline: 2px dashed #000000; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-cell-check { width: 30px; height: 30px; border: 1px solid var(--rf-check-border); border-radius: 2px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table td:focus-within { outline: 2px dashed var(--rf-focus); }
 
 /*
  * STAAR's own control heights on a fine pointer (a Chromebook's trackpad or a
@@ -403,30 +453,6 @@
   :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-dropdown-button { min-height: 27px !important; height: 27px; }
   :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box { min-height: 24px !important; }
 }
-
-/* STAAR's "White on Black" scheme stands in for a dark theme. */
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) {
-  --rf-ink: #ffffff;
-  --rf-muted: #d0d0d0;
-  --rf-bg: #000000;
-  --rf-card-bg: #111111;
-  --rf-target-bg: #0d3550;
-  --rf-box-border: #ffffff;
-  --rf-placed-border: #8ab4f8;
-  --rf-table-border: #666666;
-  --rf-focus: #ffffff;
-}
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) :is(.mm-rf-dropdown-button, .mm-rf-dropdown-button.is-chosen, .mm-rf-tile, .mm-rf-box.is-filled) {
-  background: #333333;
-  border-color: #aaaaaa;
-  color: #ffffff;
-}
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) :is(.mm-rf-box, .mm-rf-checkbox, .mm-rf-cell-check) { background: #000000; border-color: #ffffff; }
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-native:checked + :is(.mm-rf-checkbox, .mm-rf-cell-check) { background: #ffffff; border-color: #ffffff; }
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-native:checked + :is(.mm-rf-checkbox, .mm-rf-cell-check)::after { border-color: #000000; }
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table td:focus-within { outline-color: #ffffff; }
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-chevron { color: #ffffff; }
-:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-card:focus-within { outline-color: #ffffff; }
 
 @media (prefers-reduced-motion: reduce) {
   .mm-rf-bank { transition: none; }
