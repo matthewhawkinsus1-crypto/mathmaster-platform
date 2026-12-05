@@ -315,3 +315,37 @@ test('Grade Export does not call a 0 that extra credit never sends "changed sinc
   // As a counted lesson, the same 0 not in TEAMS would be one to send.
   assert.equal(buildTeamsMirrorView({ sections, targets, routes: {} }).lessons[0].changedSince, 1);
 });
+
+// Review of #728 (Codex): a Y TEAMS kept but nobody read back before the
+// lesson went back to Counted is still the sync's own, so N is set again.
+test('a Y the sync sent is its own even when the lesson is Counted again before TEAMS is read back', async () => {
+  // Set on an existing assignment, the answer lost.
+  const book = gradebook();
+  const server = makeServer();
+  await run(server, book);
+  server.store.classState.routes = extra();
+  const asked = server.step({ readbacks: { [SECTION]: await book.readGradebook(SECTION) } });
+  assert.deepEqual(asked.ops.map((op) => op.type), ['setExtraCredit']);
+  await applyOp(book, asked.ops[0]);
+  server.store.classState.routes = {};
+  const back = await run(server, book);
+  assert.deepEqual(ops(back).filter((op) => op.type === 'setExtraCredit').map((op) => op.value), ['N']);
+  assert.equal(only(book).extraCredit, false);
+  // Made with Y, and Counted again before the first read-back.
+  const made = gradebook();
+  const fresh = makeServer({ routes: extra() });
+  const first = fresh.step({ readbacks: { [SECTION]: await made.readGradebook(SECTION) } });
+  const outcome = await applyOp(made, first.ops.find((op) => op.type === 'createColumn'));
+  fresh.store.classState.routes = {};
+  const later = [];
+  let outcomes = [outcome];
+  for (let round = 0; round < 10; round += 1) {
+    const response = fresh.step({ readbacks: { [SECTION]: await made.readGradebook(SECTION) }, outcomes });
+    later.push(response);
+    if (response.status !== 'work') break;
+    outcomes = [];
+    for (const op of response.ops) outcomes.push(await applyOp(made, op));
+  }
+  assert.deepEqual(ops(later).filter((op) => op.type === 'setExtraCredit').map((op) => op.value), ['N']);
+  assert.equal(only(made).extraCredit, false);
+});
