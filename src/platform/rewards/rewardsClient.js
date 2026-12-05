@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import {
-  collection, getDocs, onSnapshot, query, where,
+  collection, doc, getDoc, getDocs, onSnapshot, query, where,
 } from 'firebase/firestore';
 import { functions } from '../../firebase.js';
 import { loadTeacherGradeTransferState } from '../gradeTransfer/gradeTransferStore.js';
@@ -66,10 +66,53 @@ export const usePracticePass = ({ assignmentId, payWith = 'pass', grantId = null
   ...(grantId ? { grantId: clean(grantId) } : {}),
 });
 
+const checkCallable = call('checkPracticePassUse');
+
+/**
+ * Ask the server, before the student confirms, whether a pass can be used on
+ * this assignment and what it will do in TEAMS. Writes nothing. Answers
+ * `{ eligible, message, teams: { counts, sentence } }`, or null when the
+ * server cannot be asked (offline, or a server from before this call): the
+ * dialog then shows what it always showed and the use itself decides.
+ */
+export const checkPracticePassUse = async ({ assignmentId, payWith = 'pass' }) => {
+  try {
+    const answer = await checkCallable({ assignmentId: clean(assignmentId), payWith: payWith === 'classPoints' ? 'classPoints' : 'pass' });
+    return answer?.outcome === 'check' ? answer : null;
+  } catch {
+    return null;
+  }
+};
+
+// The Late Pass (docs/plans/2026-12-04-late-pass.md). The check writes
+// nothing; the use spends one pass and opens the 24 hours, and a retry of the
+// same assignment spends nothing more.
+export const checkLatePassUse = call('checkLatePassUse');
+const spendLatePassCallable = call('useLatePass');
+export const spendLatePass = ({ assignmentId }) => spendLatePassCallable({ assignmentId: clean(assignmentId) });
+/** The student's own Late Pass uses in their class: one read, when My Rewards opens. */
+export const loadMyLatePassUses = async ({ db, studentId, classId }) => {
+  if (!clean(studentId) || !clean(classId)) return [];
+  const snapshot = await getDocs(query(collection(db, 'latePassUses'), where('studentId', '==', clean(studentId)), where('classId', '==', clean(classId))));
+  return snapshot.docs.map((entry) => ({ useId: entry.id, ...entry.data() }));
+};
 export const awardRewardGrant = call('awardRewardGrant');
 export const revokeRewardGrant = call('revokeRewardGrant');
 export const undoPracticePassRedemption = call('undoPracticePassRedemption');
 export const getStudentRewards = call('getStudentRewards');
+
+// The Late Pass, the teacher's side (docs/plans/2026-12-04-late-pass.md,
+// phase 4). Each is checked on the server: the class's teacher of record.
+export const undoLatePassUse = call('undoLatePassUse');
+export const setLatePassClassPolicy = call('setLatePassClassPolicy');
+export const getLatePassClassSummary = call('getLatePassClassSummary');
+/** The class's saved Late Pass settings, or null when none were saved (the defaults apply). One read. */
+export const loadLatePassClassPolicy = async ({ db, classId }) => {
+  const cls = clean(classId, 120);
+  if (!db || !cls) return null;
+  const snapshot = await getDoc(doc(db, 'latePassClassPolicies', cls));
+  return snapshot.exists() ? snapshot.data() : null;
+};
 
 /**
  * "student__class__assignment" keys of the class's live Practice Pass waivers,

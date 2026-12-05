@@ -894,7 +894,10 @@ test('the rules are applied in the one place both ways of publishing go through,
   // The record of raises is stored with them, only when it changed.
   assert.match(write, /\.\.\.\(makeup\.raisedChanged \? \[\(batch\) => batch\.update\(classRef, \{ makeupRaised: teamsSyncPlain\(makeup\.makeupRaised\), makeupRaisedBy: teamsSyncPlain\(makeup\.makeupRaisedBy\) \}\)\] : \[\]\),/);
   // The gradebook copies are read only for the sections that need them.
-  assert.match(write, /const copySections = module\.teamsMakeupCopySections\(classState\);\s*const copySnapshots = copySections\.length\s*\? await db\.getAll\(\.\.\.copySections\.map\(\(sectionRef\) => teamsGradebookCopyDoc\(classRef, classId, sectionRef\)\)\)\s*: \[\];/);
+  // (Read once, with the sections a new Practice Pass needs, teamsPracticePass.mjs.)
+  assert.match(write, /const makeupCopySections = module\.teamsMakeupCopySections\(classState\);/);
+  assert.match(write, /const copySections = \[\.\.\.new Set\(\[\.\.\.makeupCopySections, \.\.\.passCopySections\]\)\];\s*const copySnapshots = copySections\.length\s*\? await db\.getAll\(\.\.\.copySections\.map\(\(sectionRef\) => teamsGradebookCopyDoc\(classRef, classId, sectionRef\)\)\)\s*: \[\];/);
+  assert.match(write, /module\.applyTeamsMakeupRules\(\{[^}]*copies: copiesFor\(makeupCopySections\),/, 'the rules see only their own sections');
   assert.equal((write.match(/teamsGradebookCopyDoc\(/g) || []).length, 1);
   assert.match(executableSource(functionsDeclaration('publishTeamsSyncTargets')), /return writeTeamsSyncTargets\(/);
   assert.match(executableSource(functionsDeclaration('publishTeamsSyncTargetsOnSchedule')), /=> writeTeamsSyncTargets\(/);

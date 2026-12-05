@@ -71,6 +71,11 @@ import {
   normalizeTeamsMakeupRuleRequest,
   teamsMakeupLinkState,
   teamsMakeupRuleState,
+  TeamsPracticePassError,
+  applyTeamsPracticePassGrades,
+  teamsPracticePassActiveUses,
+  normalizeTeamsPracticePassRequest,
+  teamsPracticePassState,
 } from '../../../functions/shared/teamsSyncServer.mjs';
 import {
   ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION,
@@ -878,7 +883,13 @@ const handlers = {
     const cls = requireClassTeacher(classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     const roster = teamsRosterIndex(rosterPaths().map((path) => ({ id: path.split('/')[1], ...harnessStore.get(path) })).filter((student) => student.classId === cls));
-    const result = teamsSyncHarnessInput(() => normalizeTeamsTargets({ targets, classId: cls, roster, sectionCount: (state.sections || []).length || 1 }));
+    const checked = teamsSyncHarnessInput(() => normalizeTeamsTargets({ targets, classId: cls, roster, sectionCount: (state.sections || []).length || 1 }));
+    // The class's Practice Passes, as the server applies them when it stores
+    // the targets (functions/shared/teamsPracticePass.mjs): the uses are read
+    // from the store, as the server reads them, never taken from the browser.
+    // No reviews here.
+    const activeUses = teamsPracticePassActiveUses({ classId: cls, redemptions: documentsWhere('classPointRewardRedemptions', { classId: cls }) });
+    const result = { ...checked, targets: applyTeamsPracticePassGrades({ classId: cls, classState: state, targets: checked.targets, activeUses, reviews: [] }).targets };
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, classId: cls, targets: result.targets, targetCount: result.targets.length, targetsPublishedAt: new Date().toISOString() });
     return { classId: cls, published: result.targets.length, droppedRows: result.droppedRows };
   },
@@ -981,11 +992,26 @@ const handlers = {
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, routes });
     return { classId: cls, routes: teamsRouteState(routes) };
   },
+  setTeamsSyncPracticePass: (data = {}) => {
+    const cls = requireClassTeacher(data.classId);
+    const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
+    let asked;
+    try {
+      asked = normalizeTeamsPracticePassRequest(data);
+    } catch (error) {
+      if (error instanceof TeamsPracticePassError) throw rejection('invalid-argument', error.message);
+      throw error;
+    }
+    const next = { ...state, classId: cls, ...asked, practicePassUpdatedAt: new Date().toISOString() };
+    harnessStore.set(`teamsSyncClasses/${cls}`, next);
+    return { classId: cls, practicePass: teamsPracticePassState(next) };
+  },
   getTeamsSyncMirror: ({ classId } = {}) => {
     const cls = requireClassTeacher(classId);
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     return {
       classId: cls,
+      practicePass: teamsPracticePassState(state),
       selection: teamsSelectionState(state.selection),
       sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
       makeups: teamsMakeupLinkState(state),
@@ -1319,7 +1345,41 @@ const handlers = {
       challenges: matches.map((match) => explainStudentChallengeRewards({
         matchResult: match, job: harnessStore.get(`liveChallengeAchievementJobs/${match.roomId}`) || null, studentId: student,
       })),
+      // Late Pass uses, as functions/shared/latePassStore.mjs describeLatePassUseForTeacher shapes them.
+      latePassUses: documentsWhere('latePassUses', { studentId: student, classId: cls }).map((use) => ({
+        useId: use.useId || use.id, assignmentId: use.assignmentId, assignmentTitle: use.assignmentTitle || 'Assignment',
+        usedAt: use.usedAt || null, windowEndsAt: use.windowEndsAt || null, reopens: use.reopens || [],
+        beforePercent: null, afterPercent: null, markingPeriodId: use.markingPeriodId || null, reversal: use.reversal || null,
+        state: use.status === 'reversed' ? 'undone' : (Date.parse(use.windowEndsAt || '') > Date.now() ? 'open' : 'nothing'),
+      })),
     };
+  },
+  // The Late Pass, the teacher's side (functions/shared/latePassStore.mjs): the
+  // class's teacher of record only. The harness has no Late Pass uses unless a
+  // journey writes one, so the class line reads "none used yet".
+  getLatePassClassSummary: ({ classId } = {}) => {
+    const cls = String(classId || '').trim();
+    if (!cls) throw rejection('invalid-argument', 'Choose a class.');
+    const classRecord = harnessStore.get(`classes/${cls}`) || null;
+    if (!classRecord) throw rejection('not-found', 'That class was not found.');
+    if (lower(classRecord.teacherOfRecord) !== lower(TEACHER_EMAIL)) throw rejection('permission-denied', "Only this class's teacher of record can do that.");
+    const uses = documentsWhere('latePassUses', { classId: cls }).filter((use) => use.status !== 'reversed');
+    return { classId: cls, used: uses.length, finishedInTime: 0, open: uses.filter((use) => Date.parse(use.windowEndsAt || '') > Date.now()).length, students: new Set(uses.map((use) => use.studentId)).size };
+  },
+  setLatePassClassPolicy: ({ classId, enabled, openAtOnce, perWeek } = {}) => {
+    const cls = String(classId || '').trim();
+    if (!cls) throw rejection('invalid-argument', 'Choose a class.');
+    const classRecord = harnessStore.get(`classes/${cls}`) || null;
+    if (!classRecord) throw rejection('not-found', 'That class was not found.');
+    if (lower(classRecord.teacherOfRecord) !== lower(TEACHER_EMAIL)) throw rejection('permission-denied', "Only this class's teacher of record can do that.");
+    if (typeof enabled !== 'boolean') throw rejection('invalid-argument', 'Say whether Late Passes are on or off.');
+    const open = Number(openAtOnce);
+    const week = Number(perWeek);
+    if (!Number.isInteger(open) || open < 1 || open > 4 || !Number.isInteger(week) || week < 1 || week > 7) throw rejection('invalid-argument', 'Choose the limits from the lists.');
+    const previous = harnessStore.get(`latePassClassPolicies/${cls}`) || {};
+    const policy = { schemaVersion: 1, classId: cls, enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: (Number(previous.revision) || 0) + 1, updatedAt: new Date().toISOString(), updatedByEmail: TEACHER_EMAIL };
+    harnessStore.set(`latePassClassPolicies/${cls}`, policy);
+    return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision } };
   },
   // The signed-in student's frozen weekly Path commitment, if one exists
   // (functions/index.js getStudentWeeklyPathGoalSnapshot).

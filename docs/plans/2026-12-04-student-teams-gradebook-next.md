@@ -332,7 +332,7 @@ card needs no change: a 100 arrives as a grade.
 | 0 | This document | main | #685 |
 | 1 | Server: steps, paths, goals, "best", what-if by work, sandbox | #683 | Built: #686 |
 | 2 | Student screen: next steps and the path choice, "best", goals, what-if by work, "Try any score" with its warning | #682 and phase 1 | Built: #687 |
-| 3 | **Practice Pass: 100 in TEAMS, closed work.** Changes grades | Questions 9 to 17; #683 | Not built |
+| 3 | **Practice Pass: 100 in TEAMS, closed work.** Changes grades | Questions 9 to 17; #683 | Built, not merged: see "Phase 3, as built" |
 | 4 | The pass as a step; real question counts for "Quickest"; whether a Recovery is unlocked, on the server | Phases 2 and 3 | Not built |
 | 5 | Progress: "up 4 since Monday", a finished step is marked done | Phase 2; question 19 | Not built |
 | 6 | Teacher: the steps in "View as student"; a class list of who is 1 to 3 steps from passing | Make-up plan 2a; phase 1 | Not built |
@@ -441,3 +441,244 @@ So every question above is answered with its recommended answer, questions 9
 to 17 (the Practice Pass) included. Phase 3 is no longer waiting. It is still
 its own pull request, labelled as a grade change, with the list of grades that
 change and how a teacher undoes it.
+
+## Phase 3, as built (2026-12-04)
+
+The owner accepted every recommended answer to questions 9 to 17 ("take your
+recommendations"). This is what was built on them, where it differs from the
+proposal above, and what was left out. The full account of the pass is
+`docs/architecture/rewards.md`.
+
+### What a used pass does now
+
+| Where | Before | Now |
+| --- | --- | --- |
+| TEAMS, Practice sent as its own assignment | No grade (excused) | **100**, marked "Practice Pass" in the teacher's mirror |
+| TEAMS, lesson sent as one grade | Practice left out of the grade | Practice counted as 100 inside it, taken only when that is higher |
+| MathMaster's own grade, Google Classroom, Grade Transfer's files | Excused | Excused (unchanged) |
+
+- **Where it happens:** one pure step, `functions/shared/teamsPracticePass.mjs`
+  `applyTeamsPracticePassGrades`, run where the class's sync targets are
+  stored (`writeTeamsSyncTargets`), after the roster check and before the
+  review holds and the make-up rules. Both ways of publishing (the teacher's
+  "Send current grades" and the 30-minute schedule) pass through it. The
+  builder only marks who a pass excuses (`pass` on the excused student) and
+  what a whole-lesson grade would be (`passGrade`); it changes no grade.
+- **The class switch** is on `teamsSyncClasses/{classId}`:
+  `practicePassGrade: 'hundred' | 'excused'` (default `'hundred'`) and
+  `practicePassLimit` (default 3; 0 is no limit). Callable
+  `setTeamsSyncPracticePass`; the control is in Grade Export, under the class's
+  TEAMS gradebook ("Practice Passes in …").
+- **Integrity:** a confirmed zero on the Practice or the assignment is never
+  replaced or raised, in either shape, whether the pass was used before or
+  after the decision, and a pass cannot be used on it at all. If the pass's
+  100 was already in TEAMS when the teacher confirmed the zero, the sync
+  takes that 100 back to 0 (only a grade it wrote itself; a blank, a code and
+  a hand-typed number are left). While the teacher's review
+  of that student's work on that assignment is open, the student stays
+  excused (or keeps their own grade) and the 100 is sent at the first publish
+  after the review is closed.
+- **An open lesson:** no 100 until the lesson closes (changed after review,
+  2026-12-04). The student stays excused meanwhile.
+- **A pass's grade is kept** (added after review): recorded as `passRaised`
+  on the class's TEAMS sync record and never lowered by a later review, the
+  switch to "excused" or an old tab. An undo stops at the TEAMS grade the
+  student had before the pass.
+- **A pass is not make-up work:** its 100 is not a make-up score for a
+  make-up rule (#683), so it raises no other grade.
+
+### When a pass may be used now
+
+| Rule | Built |
+| --- | --- |
+| Closed work | Allowed. "Not opened yet" still refuses |
+| Quiz, test, Test Cycle, the teacher's Practice Passes switch, not assigned | Unchanged, on open and closed work |
+| Practice already started | Refused while the assignment is open for that student; allowed once it has closed |
+| Marking period | Only the current one (see "Differences") |
+| Limit | The class's `practicePassLimit` per student per marking period (see "Differences") |
+| A grade the teacher decided | Refused (added: see "Differences") |
+| A pass that would lower the student's own MathMaster grade | Refused (added: see "Differences") |
+
+Every refusal is one short sentence, held by a test
+(`tests/platform/practicePassEligibilityPhase3.test.mjs`).
+
+### Differences from the proposal, and why
+
+1. **"The marking period TEAMS has open" is MathMaster's current marking
+   period** (`settings/gradingPeriods`, one read). It is the rule the TEAMS
+   publish already uses to decide which lessons are sent at all
+   (`buildTeamsSyncTargetsFromRecords`), so "in the current marking period"
+   is exactly "a pass here can reach TEAMS". TEAMS's own open period is not
+   read at a use: the stored gradebook copy holds a period's id and no dates.
+2. **The limit counts by a stamp, and by nine weeks where there is none.** A
+   use made from now on is stamped with the marking period it was made in and
+   counts while that period is current. A use from before the stamp, and every
+   use in a school with no marking periods set up in MathMaster, counts for 63
+   days from the day it was made. One query of the student's own uses in the
+   class; no read per assignment. A use the teacher undid never counts.
+3. **Going back to "excused" does not blank a 100 already in TEAMS.** The
+   proposal said the cells "go back to blank at the next Sync". DeSoto's TEAMS
+   cannot clear a cell through the Import (observed 2026-11-27), and the sync
+   never lowers or clears a counted grade. The cell is left, and the teacher's
+   mirror says "TEAMS still has the 100 MathMaster sent. Clear it in TEAMS if
+   it should not count". Since the review, the record keeps every pass grade
+   given, so the switch only stops new ones. Undoing one pass does move the
+   cell: back to the TEAMS grade from before the pass, never lower.
+4. **Added: a grade the teacher decided cannot be passed.** Closed work made a
+   new case possible: a student whose Practice the teacher zeroed for
+   integrity buying a pass on it afterwards. The use is refused, and if a pass
+   and a zero ever meet anyway the Practice stays excused with no 100.
+5. **Added: a pass that would lower the student's own grade is refused.** In
+   MathMaster and Classroom a pass removes Practice from the assignment's
+   grade. On closed work that Practice can hold a score, and removing a score
+   that is above the rest lowers the grade (Warm-Up 50, Practice 80: 65
+   becomes 50). The server works out the assignment's grade both ways and
+   refuses when it would fall. **This is a decision for the owner:** the
+   other answer is to allow it, since TEAMS only rises.
+6. **Recovery: half built.** A pass gives a Recovery no evidence, and the
+   Recovery code never reads a pass (held by a test), so a pass does not
+   unlock one. Practice the student answered before the pass still counts.
+   Practice answered *after* a pass on open work is still retired at
+   ingestion and counts for nothing: see "Left out".
+
+### Reads added by the review fixes (2026-12-04)
+
+- The teacher's undo: `teamsSyncClasses/{classId}` (1), and one merge write
+  of `passUndone` when that document exists.
+- A publish: the class's stored gradebook copies (one per linked TEAMS
+  section) only when a closed lesson holds a pass not yet recorded, read
+  together with any the make-up rules need. Otherwise none.
+
+### Reads added to one use of a pass
+
+`teamsSyncClasses/{classId}` (1), `settings/gradingPeriods` (1), one query
+of the student's own redemptions in the class (as many documents as passes
+they have ever used there), and the student's lock document (1; a use that
+goes through also writes it, so two uses at once cannot both pass the
+limit). The check before a use
+(`checkPracticePassUse`) makes the same reads and writes nothing.
+
+### Left out, and what it would take
+
+- **Practice answered after a pass counting toward the Recovery unlock.**
+  Today `ingestOneSubmission` (`functions/gradingFunctions.js`) retires a
+  Practice response for an assignment with an active pass
+  (`practice-pass-redeemed`) before any record is written, so Recovery's
+  reader (`assignmentPracticeEvidence.mjs`, which reads the canonical record)
+  never sees it. To count it, ingestion would have to write that record. Then:
+  (1) every reader of a grade must leave waived Practice out. The browser
+  split, the Classroom passback and `serverAssignmentTrackerGrade` do when
+  handed the waiver; each caller of the last, and the per-section Classroom
+  passback, would need checking. (2) The student runtime skips excused
+  Practice in required navigation, so the student needs a way in. (3) Undoing
+  a pass today means "answer it afresh"; with records kept it would mean
+  "your answers now count", which changes a grade at the undo. (4) The
+  stale-tab test (`practicePassIngestionRace.test.mjs`) pins the opposite.
+  That is a change to ingestion, the runtime and grading together, so it was
+  not made here. Nothing is lost meanwhile: Recovery's own Practice questions
+  still unlock a Recovery for a student who used a pass.
+- **The pass as a step in "Your next steps"** is phase 4.
+- **A journey through the real app for the wallet's new confirm step:** see
+  "Not verified (phase 3)".
+
+### Not verified (phase 3)
+
+- Nothing was run against live TEAMS, live Firestore or the Firestore
+  emulator. The store was run against an in-memory Firestore in
+  `tests/platform`; `tests/integration/rewardActions.test.mjs` and
+  `tests/browser/rewardsQa.mjs` (both need the emulator) had their wording
+  updated and were **not run**.
+- The teacher's control was driven in Chromium against the teacher harness
+  (`tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs`, 1440×900
+  and 390×844, now a CI step). The wallet's confirm step was looked at in
+  Chromium at both sizes with made-up server answers (counts, does not count,
+  limit reached, server not reachable), not through the real app and server:
+  the journey that does that (`rewardsQa.mjs`) needs the emulator.
+- The dry run was run only on synthetic records. Its "from" is MathMaster's
+  stored copy of TEAMS, not live TEAMS.
+- Whether the whole-lesson case ("Practice counted as 100 inside the grade")
+  exists in the live data at all: a pass is refused on a quiz, a test and a
+  Test Cycle, which is what makes a lesson one grade. It was built and tested
+  for the case of a quiz question inside an ordinary section.
+- The limit when two uses arrive together is held by a document both
+  transactions read and the first writes. That was run against an in-memory
+  database that reruns a conflicting transaction as Firestore does, not
+  against Firestore itself.
+- A student whose account is deleted leaves that one small document behind
+  (its id is a hash; it holds a count and a date, no name or id).
+- With a reduced-item-count accommodation, the whole-lesson "Practice at 100"
+  grade is worked out from two passes over the student's required items; it
+  is only ever taken when higher than their own grade.
+
+### Passes already used
+
+They become 100 at the first publish and sync after release, for lessons of
+the current marking period. Before that, run the dry run with your own
+credentials (it has no write mode):
+
+    node scripts/report-practice-pass-teams-changes.mjs --project <id>
+
+It lists every cell (class, student id, lesson, what TEAMS has, what it would
+have) in `release-reports/`, and prints counts only.
+
+### Tests
+
+`tests/platform/teamsPracticePass.test.mjs` (TEAMS, the switch, the card, the
+mirror), `practicePassEligibilityPhase3.test.mjs` (when a pass may be used,
+the store against an in-memory Firestore, Recovery),
+`practicePassTeamsChangesReport.test.mjs` (the dry run). Forty-one rules
+were each broken once and a test failed for each.
+
+### Review of #690 (2026-12-04)
+
+- **Found in review, and real:** in a lesson sent as one grade, a pass used
+  *before* the teacher confirmed a zero on the Practice still counted that
+  Practice as 100 (50 became 75 in the test). Both the projection and the
+  unit now refuse the raise. The same question for Practice as its own TEAMS
+  assignment gave the take-back above.
+- **The limit race** reported with the first version is closed (see "Reads").
+
+## The owner's decisions on the review questions (2026-12-04, later)
+
+After the review fixes the owner said: "Let's go with your recommendations
+on all of these." So:
+
+**#686 (the server)**
+
+- **Open work the student already turned in** stays a step worded "could
+  add up to", until phase 4 can tell how many points are still possible.
+- **Late windows:** built. Each target carries the last day work counts
+  (`closesOn`, the late window's end) when it is after the due date, and the
+  student's card treats work as open until then.
+- **A missing grade on a TEAMS assignment the teacher made by hand** keeps
+  its what-if box (the teacher can still grade it). It is no step.
+
+**#688 (progress)**
+
+- **"Nice work" when the rise came from the teacher** stays. Nothing is
+  stored on the server to tell the two apart.
+
+**#690 (the Practice Pass)**
+
+- **A. A Practice the teacher graded question by question:** built. A pass is
+  refused there, and a pass already used there gives no 100 in TEAMS.
+- **B. On closed work a pass also raises the MathMaster, Classroom and Grade
+  Transfer grade** where Practice was not done. Kept.
+- **C. The limit of 3 per marking period** applies in every class, linked to
+  TEAMS or not. Kept.
+
+### Review of #690, second round (2026-12-05)
+
+- **The teacher's later grade wins** (owner direction, consistent with A). A
+  Practice question graded, or the whole assignment's grade set, *after* a
+  pass's grade was given: the record entry is cleared, the teacher's grade is
+  sent, and the mirror no longer labels the cell "Practice Pass".
+- **Which passes are in use is read on the server** at every publish, never
+  taken from the browser, so an old Grade Export tab cannot undo the
+  teacher's undo.
+- **A Practice zero confirmed after a whole-lesson raise** takes the lesson
+  back to the student's own grade.
+- **The limit's control** is also under each class's rewards, for classes not
+  linked to TEAMS.
+- The rest (the undo's floor, entry-by-entry writes of the record, a full
+  record, the use's reads) is in `docs/architecture/rewards.md` §13.

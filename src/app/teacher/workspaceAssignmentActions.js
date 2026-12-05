@@ -41,6 +41,7 @@ import { TEST_CYCLE_CONTRACT_EDIT, planTestCycleContractEdit } from '../../platf
 import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods.js';
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
+import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
 
 
 export function createAssignmentActions(scope) {
@@ -375,7 +376,8 @@ export function createAssignmentActions(scope) {
 
       // "Students can use a Practice Pass on this assignment" (LC23): only the
       // teacher's "no" is stored, as rewardPolicy.practicePassEligible = false.
-      const newRewardPolicy = rewardPolicyForNewAssignment(teacherReview.allowPracticePasses);
+      // The Late Passes switch (plan phase 4): only a choice other than the default is stored.
+      const newRewardPolicy = rewardPolicyAfterSwitches(undefined, rewardPolicyForNewAssignment(teacherReview.allowPracticePasses), teacherReview.latePassChoice);
 
       const assignmentPayloadBase = {
         schemaVersion: 5,
@@ -810,7 +812,12 @@ export function createAssignmentActions(scope) {
     // "Students can use a Practice Pass on this assignment" (LC23): written only
     // when the switch changed (the "no" added, or removed again), beside whatever
     // else the stored policy holds.
-    const nextRewardPolicy = rewardPolicyAfterEdit(existing.rewardPolicy, draft.allowPracticePasses);
+    // The Late Passes switch (plan phase 4) the same way: only a change is written.
+    const nextRewardPolicy = rewardPolicyAfterSwitches(
+      existing.rewardPolicy,
+      rewardPolicyAfterEdit(existing.rewardPolicy, draft.allowPracticePasses),
+      draft.latePassChoice,
+    );
 
     const patch = {
       ...persistence,
@@ -1388,6 +1395,7 @@ export function createAssignmentActions(scope) {
           lateDueAt: editingAssignmentDates.lateDueAt || '',
           // A teacher's "no Practice Passes" goes with the assignment to the classes it is given to.
           allowPracticePasses: practicePassesAllowed(assignment),
+          latePassChoice: latePassChoiceOf(assignment),
           assignedClassIds: editedClassIds,
           assignedClassPeriods: editedPeriods,
           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
@@ -1424,6 +1432,7 @@ export function createAssignmentActions(scope) {
           dueAt: editingAssignmentDates.dueAt,
           lateDueAt: editingAssignmentDates.lateDueAt || '',
           allowPracticePasses: practicePassesAllowed(assignment),
+          latePassChoice: latePassChoiceOf(assignment),
           assignedClassIds: addedClassIds,
           assignedClassPeriods: addedPeriods,
           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',

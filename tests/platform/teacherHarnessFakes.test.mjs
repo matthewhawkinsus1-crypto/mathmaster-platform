@@ -324,7 +324,9 @@ test('the callables the journeys reach answer as their real functions do — sha
 
   // getStudentRewards (rewardActionStore.loadStudentRewardsForTeacher): the response shape, empty when nothing is stored.
   const rewards = await call('getStudentRewards', { studentId: '910002', classId: student.classId });
-  assert.deepEqual(Object.keys(rewards).sort(), ['account', 'challenges', 'classId', 'grants', 'redemptions', 'studentId', 'transactions']);
+  // latePassUses: the Late Pass phase 4 added the student's uses to the same read.
+  assert.deepEqual(Object.keys(rewards).sort(), ['account', 'challenges', 'classId', 'grants', 'latePassUses', 'redemptions', 'studentId', 'transactions']);
+  assert.deepEqual(rewards.latePassUses, []);
   assert.deepEqual(rewards.account, { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0 });
   await rejectsWith(call('getStudentRewards', { studentId: '910002', classId: 'c-lab-p3' }), 'failed-precondition');
   await rejectsWith(call('getStudentRewards', { studentId: '', classId: student.classId }), 'invalid-argument');

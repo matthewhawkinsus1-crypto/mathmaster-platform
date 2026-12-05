@@ -145,15 +145,21 @@ export const groupTeamsExceptions = (exceptions = [], labelFor = (row) => row.si
   return groups.filter((group) => group.items.length);
 };
 
-/** What "Send now" reports back. */
-export const publishResultMessage = ({ published = 0, droppedRows = 0 } = {}, className = 'this class') => {
+/**
+ * What "Send now" reports back. `practicePasses.recordFull` (review of #690):
+ * passes whose 100 was not given because the class's record of pass grades
+ * is full. The teacher is told, since nothing else would show it.
+ */
+export const publishResultMessage = ({ published = 0, droppedRows = 0, practicePasses = null } = {}, className = 'this class') => {
   const sent = `Sent ${published} lesson section${published === 1 ? '' : 's'} for ${className} to the sync.`;
   const next = ' The MathMaster extension in your TEAMS tab applies them on its next run.';
-  if (!droppedRows) return { tone: 'success', text: `${sent}${next}` };
-  return {
-    tone: 'warning',
-    text: `${sent} ${droppedRows} grade${droppedRows === 1 ? ' was' : 's were'} left out because the student is not in this class under that district ID. Check the district IDs above.${next}`,
-  };
+  const full = Math.max(0, Math.floor(Number(practicePasses?.recordFull) || 0));
+  const warnings = [
+    droppedRows ? `${droppedRows} grade${droppedRows === 1 ? ' was' : 's were'} left out because the student is not in this class under that district ID. Check the district IDs above.` : '',
+    full ? `${full} Practice Pass${full === 1 ? ' was' : 'es were'} not given 100 in TEAMS: this class's record of Practice Pass grades is full. Those students stay excused in TEAMS for now. Room is made as lessons stop being sent (for example, an earlier marking period's).` : '',
+  ].filter(Boolean);
+  if (!warnings.length) return { tone: 'success', text: `${sent}${next}` };
+  return { tone: 'warning', text: `${sent} ${warnings.join(' ')}${next}` };
 };
 
 /*

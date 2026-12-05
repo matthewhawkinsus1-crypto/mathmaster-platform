@@ -341,7 +341,8 @@ test('a value a screen asks for is worked out when it asks, from the inputs as t
 const DEFERRED = {
   studentRecoverySummariesNow: ['recoverySummaries', 'studentRecoveryKit, user?.role, user?.id, user?.classId, user?.classPeriod, user?.timingProfile, assignments, tracker, teacherGradeOverridesByAssignment, sectionRecoveryByAssignment, classSchedule, studentRecoveryMinute', 'studentRecoveryKit.buildRecoverySummariesByAssignment('],
   studentGradeCenterNow: ['gradeCenter', 'user, assignments, now, gradeDisplayTracker, testCycleGrades, classworkGradesByAssignment, gradingPeriodSettings, classroomSyncStatusByAssignment, studentClassPoints.redemptionsByAssignment, sectionRecoveryByAssignment, teacherGradeOverridesByAssignment', 'buildStudentGradeCenter('],
-  studentPracticePassEligibleNow: ['practicePassEligible', 'user, assignments, gradeDisplayTracker, studentClassPoints.redemptionsByAssignment, now', 'practicePassEligibleAssignments('],
+  // gradingPeriodSettings: a pass is offered only on this marking period's work (2026-12-04).
+  studentPracticePassEligibleNow: ['practicePassEligible', 'user, assignments, gradeDisplayTracker, studentClassPoints.redemptionsByAssignment, now, gradingPeriodSettings', 'practicePassEligibleAssignments('],
   studentPathOptionsNow: ['pathOptions', 'studentRecord, studentPathAssignments, studentCourseId, studentStoredPacing, studentOverrides, studentServerMasteryProfiles', 'buildStudentPathOptions('],
 };
 
