@@ -139,7 +139,12 @@ test('the workspace hands only a STAAR section to the screen, its question stage
   const section = executableSource(read('src/components/staar/StaarSection.jsx'));
   const finish = region(section, 'const finish = () => {', '  };', 'Submit Test');
   assert.match(finish, /if \(nextTarget\) goTo\(nextTarget\.index\);\s*else if \(preview\) leave\(\);\s*else openResults\(\);/);
-  assert.match(section, /entries=\{section\.entries\.map\(\(entry\) => \(\{ index: entry\.index, status: statusOf\(entry\)\.status, available: availableOf\(entry\) \}\)\)\}/);
+  // Each item is the entry's index, its navigator status and whether it can be
+  // opened (and, from the record, whether it was answered: staarScreenReviewFixes).
+  const items = region(section, 'entries={section.entries.map((entry) => ({', '}))}', 'the items');
+  assert.match(items, /index: entry\.index,/);
+  assert.match(items, /status: statusOf\(entry\)\.status,/);
+  assert.match(items, /available: availableOf\(entry\),/);
   assert.match(section, /onSave=\{preview \? null : save\}/);
   assert.match(section, /persistenceStatus=\{preview \? 'idle' : persistence\}/);
   assert.match(section, /<StaarShell[^]*>\s*\{children\}\s*<\/StaarShell>/);
