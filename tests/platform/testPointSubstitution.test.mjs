@@ -33,6 +33,12 @@ test('the side with the arithmetic is the one worked out, written as the student
   assert.deepEqual(at('y ≤ −(1/3)x + 4', [6, 1]), { side: '−(1/3)x + 4', text: '−(1/3)(6) + 4', value: 2 });
   // A negative coordinate is bracketed; a bare fraction is grouped.
   assert.deepEqual(at('y > −x + 6', [-8, 2]), { side: '−x + 6', text: '−(−8) + 6', value: 14 });
+  // A negated variable is bracketed at any value, so (0, 0) never reads "−0 + 4"
+  // (the 2026-12-05 audit: Alg I M3 L5, y ≤ −x + 4 tested at the origin).
+  assert.deepEqual(at('y ≤ −x + 4', [0, 0]), { side: '−x + 4', text: '−(0) + 4', value: 4 });
+  assert.deepEqual(at('y > −x − 3', [3, 1]), { side: '−x − 3', text: '−(3) − 3', value: -6 });
+  assert.deepEqual(at('−x + y ≤ 3', [0, 0]), { side: '−x + y', text: '−(0) + 0', value: 0 });
+  assert.equal(substitutedText('−x + 6', [0, 0]), '−(0) + 6');
   assert.deepEqual(at('y > 3/5x + 3', [-4, 10]), { side: '3/5x + 3', text: '(3/5)(−4) + 3', value: 0.6 });
   // A lone variable against a number asks for that coordinate.
   assert.deepEqual(at('x ≥ −5', [2, 3]), { side: 'x', text: 'x', value: 2 });
