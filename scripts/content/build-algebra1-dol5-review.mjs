@@ -934,7 +934,9 @@ export const HONORS_CCMR_DOCUMENTS = Object.freeze([
     teks: 'A.5A',
     scaffold: {
       prompt: 'Let’s back up. 3(x − 2) + 4 is equal to…',
-      options: ['3x − 2', '3x − 6 + 4'],
+      // The other choice is the usual slip, distributing to the first term only;
+      // it must not be an equal expression (3x − 2 IS 3x − 6 + 4).
+      options: ['3x − 2 + 4', '3x − 6 + 4'],
       correct: '3x − 6 + 4',
     },
     commonError: 'Multiplying only the first term in the parentheses. The number outside multiplies both terms; the number after the parentheses is added once, after you distribute.',

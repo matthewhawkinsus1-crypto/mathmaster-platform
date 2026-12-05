@@ -560,6 +560,12 @@ test('every question carries three hints, a "Let\'s back up" step, a worked solu
       assert.ok(backUpStepWritten(step), `${question.questionId} has a back-up step (${step.source})`);
       assert.equal(step.options.length, 2, question.questionId);
       assert.ok(step.options.includes(step.correct), question.questionId);
+      // A back-up step whose other option equals the right one would reject correct algebra.
+      if (question.questionId === 'dol5-honors-q08') {
+        const value = (expression) => num(exact.evaluate(ascii(expression).replace(/(\d)\(/g, '$1*(').replace(/(\d)x/g, '$1*x'), { x: fraction(7) }));
+        const [other] = step.options.filter((option) => option !== step.correct);
+        assert.notEqual(value(other), value(step.correct), `${question.questionId}: the back-up step's other option is really wrong`);
+      }
       assert.equal(workedSolutionDepth(question), 'steps', `${question.questionId} shows steps`);
       assert.ok(hasAuthoredCommonError(question), `${question.questionId} names the usual mistake`);
     });

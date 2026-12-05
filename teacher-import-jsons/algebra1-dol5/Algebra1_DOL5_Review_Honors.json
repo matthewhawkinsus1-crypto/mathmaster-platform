@@ -919,7 +919,7 @@
           "scaffold": {
             "prompt": "Let’s back up. 3(x − 2) + 4 is equal to…",
             "options": [
-              "3x − 2",
+              "3x − 2 + 4",
               "3x − 6 + 4"
             ],
             "correct": "3x − 6 + 4"
