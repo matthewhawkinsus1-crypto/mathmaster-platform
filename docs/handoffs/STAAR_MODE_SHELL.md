@@ -63,8 +63,18 @@ through `StaarHostContext`; the question then:
   Strikethrough then works on it (it is faded while a question has none).
 - The question body carries `data-staar-question-type="<tool type>"`; STAAR-mode styling for a new type goes in
   `StaarShell.css` under that selector (as `graphing2` and `systemsWorkspace` do).
-- "Answered" is what the assignment navigator says (`assignmentNavigator.js`): any submitted try. A type that
-  can be partly answered is unanswered until it is submitted.
+- "Answered" is what the question's record says (`staarTestModel.js` `isAnsweredRecord`, the navigator's own
+  rule): any submitted try. A type that can be partly answered is unanswered until it is submitted. The
+  navigator's status alone is not enough: a question whose section closed before it was started reads "closed".
+
+## What the screen covers, and what it must not
+
+The ordinary screen is still drawn behind the STAAR screen, so everything beside it is made `inert`
+(`src/platform/staar/staarInert.js`) — except the app's three live regions (`[data-question-announcer]`,
+`[data-screen-announcement]`, `[data-classroom-announcement]`): `inert` would silence them, and the first is how a
+screen-reader user hears "Practice, question 2 of 5" after Next. A new overlay that must stay usable on the STAAR
+screen needs a z-index above `.staar-shell`'s 21500 while `body.mm-staar-active` is set, as the teacher's
+Teacher review panel (`[data-teacher-question-review]`) has in `StaarShell.css`.
 
 ## Tests
 
@@ -75,6 +85,8 @@ through `StaarHostContext`; the question then:
   notes, settings, zoom, colour schemes.
 - `tests/platform/staarShell.test.mjs` — the screen's markup and measured CSS, the hand-off, the lazy chunk,
   the work bar under the STAAR toolbar.
+- `tests/platform/staarScreenReviewFixes.test.mjs` — the review of 2026-12-05: the live regions stay audible,
+  "answered" follows the record, the Teacher review panel is above the screen in a preview.
 - `tests/browser/teacherWorkflow/staarModeJourneys.mjs` — the real App (harness, `?questions=staar`,
   `staarLesson.js`) at 1440×900 and 390×844, light and dark. Screenshots:
   `docs/screenshots/claude/staar-mode-shell-20261205/`.

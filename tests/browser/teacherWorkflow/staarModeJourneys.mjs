@@ -17,7 +17,8 @@
 //   - the Practice opens on the STAAR screen: Items, progress, title and name,
 //     Help, Pause; Back (faded on question 1), Next, Save and the eight tools;
 //     the #216E8B number badge; the TestShell font at 17px;
-//   - Next on an unanswered question warns; No stays, Yes goes on;
+//   - Next on an unanswered question warns; No stays, Yes goes on; a screen
+//     reader hears "question 2 of 5" (the live regions are not made inert);
 //   - Mark for Review puts a flag by the number and in the Items strip, where
 //     an unanswered question has its ▲;
 //   - a wrong answer is told it is wrong at once, with tries left and a Hint
@@ -29,6 +30,8 @@
 //   - after the last question, Next opens the review page; Submit asks first
 //     about unanswered questions;
 //   - the Classwork, with no presentation, is the ordinary screen;
+//   - a teacher's preview of the Practice keeps the Teacher review panel above
+//     the test screen;
 //   - no sideways scrolling, and no page errors.
 //
 // Exit code 1 on any finding.
@@ -160,6 +163,16 @@ for (const device of DEVICES) {
     await page.locator(tool('next')).click();
     await page.locator('[data-staar-warning="yes"]').click();
     check(await eventually(() => badge(page), (value) => value === '2') === '2', `${at}: Yes goes to question 2`);
+    // A screen reader is told where it went: the workspace's announcer (and the
+    // app's other live regions) stay out of the `inert` behind the test screen.
+    const heard = await eventually(() => page.evaluate(() => {
+      const announcer = document.querySelector('[data-question-announcer]');
+      return {
+        text: announcer?.textContent || '',
+        silenced: [...document.querySelectorAll('[data-question-announcer], [data-screen-announcement], [data-classroom-announcement]')].some((node) => node.closest('[inert]')),
+      };
+    }), (value) => /question 2 of 5/.test(value.text));
+    check(/question 2 of 5/.test(heard.text) && !heard.silenced, `${at}: a screen reader hears "question 2 of 5"`, JSON.stringify(heard));
 
     // Mark for Review: a flag by the number and in the Items strip.
     await page.locator(`${SHELL} .staar-qmenu-button`).click();
@@ -344,6 +357,33 @@ for (const device of DEVICES) {
     check(!errors.length, `${at}: no page errors`, errors.slice(0, 3).join(' | '));
     await context.close();
   }
+}
+
+// A teacher's preview of the STAAR Practice: the Teacher review panel (flag or
+// fix a question) is above the test screen, where the teacher can press it.
+if (DEVICES.some((device) => device.name === 'chromebook')) {
+  const context = await newSchoolContext(browser, { viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+  const page = await context.newPage();
+  const TEACHER = 'questions=staar&server=1';
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${TEACHER}&reset=1`, { timeout: 180_000 });
+  await page.waitForTimeout(2000);
+  await page.goto(`${ORIGIN}/teacher/preview/a-today?${TEACHER}`, { timeout: 180_000 });
+  const picker = page.locator('select:has(option:text-is("Practice Q1"))').first();
+  await picker.waitFor({ timeout: 120_000 });
+  await picker.selectOption({ label: 'Practice Q1' });
+  await page.locator(SHELL).waitFor({ timeout: 120_000 });
+  await page.waitForTimeout(1500);
+  const onTop = await page.evaluate(() => {
+    // Found by what it says, not by an attribute: the panel portalled to the page.
+    const panel = [...document.querySelectorAll('body > div')].find((node) => getComputedStyle(node).position === 'fixed' && /Teacher review/.test(node.textContent));
+    const box = panel?.getBoundingClientRect();
+    if (!box || !box.width) return { found: false };
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return { found: true, onTop: panel.contains(hit), hit: hit?.className?.toString?.() || hit?.tagName };
+  });
+  check(onTop.found && onTop.onTop, 'teacher preview: the Teacher review panel is above the STAAR screen', JSON.stringify(onTop));
+  await shot(page, '17-teacher-preview-review-panel-1440x900-light');
+  await context.close();
 }
 
 await browser.close();

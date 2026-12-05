@@ -15,15 +15,17 @@
 import StaarShell from './StaarShell.jsx';
 import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../platform/studentName.js';
 import { staarSessionKey } from '../../platform/staar/staarSessionKey.js';
+import { isAnsweredRecord } from '../../platform/staar/staarTestModel.js';
+import { normalizeQuestionRecord } from '../../attemptPolicy.js';
 
 /**
  * @param host  { assignment, assignmentId, section, sectionLabel, currentIndex, question,
- *               statusOf(entry), availableOf(entry), user, preview, goTo(index), leave(),
+ *               statusOf(entry), recordOf(entry), availableOf(entry), user, preview, goTo(index), leave(),
  *               openResults(), nextTarget, nextLabel, save(), notices, saveProblem, persistence }
  */
 export default function StaarSection({ host, children }) {
   const {
-    assignment, assignmentId, section, sectionLabel, currentIndex, question, statusOf, availableOf, user, preview,
+    assignment, assignmentId, section, sectionLabel, currentIndex, question, statusOf, recordOf, availableOf, user, preview,
     goTo, leave, openResults, nextTarget, nextLabel, save, notices, saveProblem, persistence,
   } = host;
   const finish = () => {
@@ -36,7 +38,14 @@ export default function StaarSection({ host, children }) {
       title={assignment?.title || ''}
       sectionLabel={sectionLabel}
       studentName={preview ? 'Teacher Preview' : formatStudentName(user, { lastFirst: false, neutralLabel: STUDENT_SELF_NEUTRAL_LABEL })}
-      entries={section.entries.map((entry) => ({ index: entry.index, status: statusOf(entry).status, available: availableOf(entry) }))}
+      entries={section.entries.map((entry) => ({
+        index: entry.index,
+        status: statusOf(entry).status,
+        available: availableOf(entry),
+        // Answered is what the record says: a question its section closed
+        // on before it was started reads "closed", and it was not answered.
+        ...(recordOf ? { answered: isAnsweredRecord(normalizeQuestionRecord(recordOf(entry))) } : {}),
+      }))}
       currentIndex={currentIndex}
       persistenceStatus={preview ? 'idle' : persistence}
       onGoTo={goTo}

@@ -45,6 +45,7 @@ import Dialog from '../../ui/Dialog.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import { scrollMotion } from '../../motionPreference.js';
 import { StaarHostContext } from '../../platform/staar/staarHostContext.js';
+import { makeInertBehind } from '../../platform/staar/staarInert.js';
 import './StaarShell.css';
 
 const PHONE_QUERY = '(max-width: 700px)';
@@ -234,20 +235,11 @@ export default function StaarShell({
   // The ordinary screen is still drawn behind this one (the question itself is
   // this screen's child): nothing behind can be reached with Tab or a screen
   // reader while the test is up. Portals at the page's top (the question's
-  // tools, dialogs and toasts) are not behind it and stay reachable.
+  // tools, dialogs and toasts) are not behind it and stay reachable, and so do
+  // the live regions beside it: "question 2 of 5" after Next is said by the
+  // workspace's announcer (staarInert.js).
   const shellRef = useRef(null);
-  useEffect(() => {
-    const made = [];
-    const stop = document.getElementById('root') || document.body;
-    for (let node = shellRef.current; node && node !== stop && node.parentElement; node = node.parentElement) {
-      [...node.parentElement.children].forEach((sibling) => {
-        if (sibling === node || sibling.hasAttribute('inert')) return;
-        sibling.setAttribute('inert', '');
-        made.push(sibling);
-      });
-    }
-    return () => made.forEach((element) => element.removeAttribute('inert'));
-  }, []);
+  useEffect(() => makeInertBehind(shellRef.current, document.getElementById('root') || document.body), []);
 
   const items = useMemo(() => buildStaarItems({ entries, marked: marks, current: currentIndex }), [entries, marks, currentIndex]);
   const current = items.find((item) => item.current) || null;

@@ -17,9 +17,20 @@ const UNANSWERED_STATUSES = new Set(['notStarted', 'locked']);
 export const isAnsweredStatus = (status) => Boolean(status) && !UNANSWERED_STATUSES.has(String(status));
 
 /**
+ * Has the student submitted an answer to it? The navigator's own rule
+ * (assignmentNavigator.js `answered`), read from the question's normalized
+ * record (attemptPolicy.js normalizeQuestionRecord). The status alone cannot
+ * say: a question whose section closed before it was started is "closed",
+ * which is not an answer.
+ */
+export const isAnsweredRecord = (record) => Boolean(record)
+  && ((Number(record.totalAttempts) || 0) > 0 || ['correct', 'expired'].includes(record.status));
+
+/**
  * The section's items, one per question the student is given, in order.
  *
- * @param entries   [{ index, status, available? }] — storage index and navigator status
+ * @param entries   [{ index, status, available?, answered? }] — storage index, navigator
+ *                  status and, when known, whether an answer was submitted
  * @param marked    Set or array of storage indices marked for review
  * @param current   storage index on screen
  */
@@ -29,7 +40,8 @@ export const buildStaarItems = ({ entries = [], marked = [], current = null } = 
     index: entry.index,
     number: position + 1,
     status: entry.status || 'notStarted',
-    answered: isAnsweredStatus(entry.status),
+    // The record's word when the host gives it (StaarSection.jsx), else the status's.
+    answered: typeof entry.answered === 'boolean' ? entry.answered : isAnsweredStatus(entry.status),
     marked: markedSet.has(entry.index),
     current: entry.index === current,
     available: entry.available !== false,

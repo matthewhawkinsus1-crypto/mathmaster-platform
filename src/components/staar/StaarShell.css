@@ -85,6 +85,10 @@
 .staar-shell[data-staar-scheme='yellowOnBlue'] { --staar-bg: #000080; --staar-fg: #ffff00; --staar-teal: #ffff00; --staar-link: #ffff66; }
 
 body.mm-staar-active { overflow: hidden; }
+/* A teacher's preview: the Teacher review panel (TeacherQuestionReviewPanel.jsx,
+   portalled at 15000) stays above the test screen, or the teacher could not
+   flag or fix a question while previewing a STAAR-mode section. */
+body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important; }
 
 .staar-shell button { font-family: inherit; }
 .staar-shell :focus-visible { outline: 2px dashed var(--staar-link); outline-offset: 2px; }

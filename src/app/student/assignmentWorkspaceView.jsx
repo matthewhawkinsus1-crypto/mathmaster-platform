@@ -815,7 +815,7 @@ export function createAssignmentWorkspaceView(
       <Suspense fallback={<p role="status">Opening the test screen…</p>}>
         <StaarSection host={{
           assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,
-          currentIndex: currentQuestionIndex, question: questions[currentQuestionIndex], statusOf: navigatorQuestionFor,
+          currentIndex: currentQuestionIndex, question: questions[currentQuestionIndex], statusOf: navigatorQuestionFor, recordOf: (entry) => workingTracker?.[entry.index],
           availableOf: entryIsAvailable, user, preview, goTo: changeQuestion, leave: leaveAssignment,
           openResults: () => openStudentAssignmentResult(activeAssignmentId, { origin: 'assignments' }),
           nextTarget: nextAvailableSectionTarget, nextLabel: nextAvailableSectionMeta?.label,
