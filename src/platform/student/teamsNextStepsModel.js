@@ -52,8 +52,22 @@ export const TEAMS_PATH_EXPLAINED = Object.freeze({
 export const TEAMS_STEPS_SHOWN = 3;
 
 const EFFORT_WORDS = Object.freeze({ 1: 'Quick', 2: 'Medium', 3: 'Long' });
-const STEP_KINDS = new Set(['assignment', TEAMS_MAKEUP_KIND.RECOVERY, TEAMS_MAKEUP_KIND.RETEST]);
-const OPEN_WORDS = Object.freeze({ assignment: 'Open this work', [TEAMS_MAKEUP_KIND.RECOVERY]: 'Go to Recovery', [TEAMS_MAKEUP_KIND.RETEST]: 'Go to the retest' });
+/*
+ * A LATE PASS STEP (Late Pass plan, phase 5): "Use a Late Pass on Lesson 4.3:
+ * up to +3". The server offers it only where the use's own rules allow a pass
+ * now and it is one of the biggest gains (functions/shared/myTeamsLatePass.mjs).
+ * Its one button opens the Late Pass confirm dialog for that lesson: nothing
+ * is spent until the student presses "Use my Late Pass" there.
+ */
+export const TEAMS_LATE_PASS_KIND = 'latePass';
+const STEP_KINDS = new Set(['assignment', TEAMS_MAKEUP_KIND.RECOVERY, TEAMS_MAKEUP_KIND.RETEST, TEAMS_LATE_PASS_KIND]);
+const OPEN_WORDS = Object.freeze({
+  assignment: 'Open this work',
+  [TEAMS_MAKEUP_KIND.RECOVERY]: 'Go to Recovery',
+  [TEAMS_MAKEUP_KIND.RETEST]: 'Go to the retest',
+  [TEAMS_LATE_PASS_KIND]: 'Use a Late Pass',
+});
+const SECTION_NAMES = Object.freeze({ classwork: 'Classwork', practice: 'Practice' });
 
 const raiseOf = (raw) => {
   const key = clean(raw?.key);
@@ -83,6 +97,14 @@ const moveOf = (raw) => {
     effort: EFFORT_WORDS[raw.effort] ? raw.effort : 3,
     unlocks: list(raw.unlocks).map(clean).filter(Boolean),
     unlockGain: Math.max(0, finite(raw.unlockGain) ?? 0),
+    latePass: kind === TEAMS_LATE_PASS_KIND ? {
+      passesHeld: Math.max(0, Math.floor(finite(raw.latePass?.passesHeld) ?? 0)),
+      reopens: list(raw.latePass?.reopens).map(clean).filter((role) => SECTION_NAMES[role]),
+      windowEndsWords: clean(raw.latePass?.windowEndsWords) || null,
+      // The passes end before 24 hours are up: the window is that much shorter.
+      windowCutShort: raw.latePass?.windowCutShort === true,
+      recoveryMayOpen: raw.latePass?.recoveryMayOpen === true,
+    } : null,
   };
 };
 
@@ -123,8 +145,38 @@ export const readTeamsNextSteps = (next) => {
 const points = (value) => whatIfNumber(value);
 const namesOf = (names) => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
+// A Late Pass step, in words: "Use a Late Pass on Lesson 4.3", "Up to +3 on
+// your average". Every number is the server's; the gain is only rounded.
+const latePassStepView = (move, { now }) => {
+  const points = Math.round(move.gain);
+  const { passesHeld, reopens, windowEndsWords, windowCutShort, recoveryMayOpen } = move.latePass;
+  const opens = reopens.map((role) => SECTION_NAMES[role]);
+  const notes = [
+    opens.length && windowCutShort && windowEndsWords
+      ? `Reopens ${opens.join(' and ')} until ${windowEndsWords}. That is less than 24 hours: your Late Passes end with the marking period. Finish it and it counts as on time.`
+      : null,
+    opens.length && !(windowCutShort && windowEndsWords)
+      ? `Reopens ${opens.join(' and ')} for 24 hours${windowEndsWords ? `, until ${windowEndsWords}` : ''}. Finish it and it counts as on time.`
+      : null,
+    recoveryMayOpen ? 'Doing the Practice can unlock its Recovery too.' : null,
+    passesHeld ? `You have ${passesHeld} Late ${passesHeld === 1 ? 'Pass' : 'Passes'}. Each one can be used once.` : null,
+  ].filter(Boolean);
+  return {
+    key: move.key,
+    kind: move.kind,
+    label: `Use a Late Pass on ${move.label}`,
+    gainLabel: points >= 1 ? `Up to +${points} on your average` : null,
+    effortLabel: EFFORT_WORDS[move.effort],
+    closesLabel: move.closes ? `Your Late Passes end ${formatWhenDateKey(move.closes, { now })}` : null,
+    urgentLabel: null,
+    notes,
+    action: { id: 'latePass', label: OPEN_WORDS[TEAMS_LATE_PASS_KIND], ariaLabel: `Use a Late Pass on ${move.label}`, target: { ...move.open, title: move.label }, primary: true },
+  };
+};
+
 // One step, in words. Nothing here is worked out but the rounding of a gain.
 const stepView = (move, byKey, { now }) => {
+  if (move.kind === TEAMS_LATE_PASS_KIND) return latePassStepView(move, { now });
   const gain = impactWords(move.gain);
   const opened = move.unlocks.map((key) => byKey.get(key)?.label).filter(Boolean);
   const others = move.raises.filter((raise) => raise.name !== move.label);
@@ -161,6 +213,7 @@ export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
   if (!read.moves.length && !read.possible) return null;
   const byKey = new Map(read.moves.map((move) => [move.key, move]));
   const views = new Map(read.moves.map((move) => [move.key, stepView(move, byKey, { now })]));
+  const hasLatePass = read.moves.some((move) => move.kind === TEAMS_LATE_PASS_KIND);
   const average = finite(classGrades?.average);
   const best = read.possible ? {
     text: String(read.possible.best),
@@ -198,7 +251,11 @@ export const buildTeamsNextSteps = (classGrades, { now = new Date() } = {}) => {
           ? `${goal.target} is out of reach with the work that is open now.`
           : `${goal.target} is out of reach with the work that is open now. The most you can reach is ${goal.reaches}.`,
         steps: [],
-        note: 'Talk to your teacher about other ways to raise your grade.',
+        // The goals count only work that is open now (a pass is a choice, plan
+        // Q7). When the list offers a Late Pass, say it can reach further.
+        note: hasLatePass
+          ? 'A Late Pass can reopen closed work and add more: see your next steps. Or talk to your teacher about other ways to raise your grade.'
+          : 'Talk to your teacher about other ways to raise your grade.',
       })),
   };
 };
@@ -243,8 +300,12 @@ const gradeBox = (item, range) => ({
  */
 export const realisticBoxes = (classGrades) => {
   const read = readTeamsNextSteps(classGrades?.next);
-  const moved = new Set(read.moves.flatMap((move) => move.raises.map((raise) => raise.key)));
-  const order = read.paths[TEAMS_PATH.IMPACT].map((key) => read.moves.find((move) => move.key === key));
+  // A Late Pass step has no box: the realistic what-if counts only what is
+  // open without spending a pass (plan Q7), and the server's what-if knows
+  // no Late Pass step.
+  const free = read.moves.filter((move) => move.kind !== TEAMS_LATE_PASS_KIND);
+  const moved = new Set(free.flatMap((move) => move.raises.map((raise) => raise.key)));
+  const order = read.paths[TEAMS_PATH.IMPACT].map((key) => free.find((move) => move.key === key)).filter(Boolean);
   return [
     ...order.map(workBox),
     ...list(classGrades?.items).filter((item) => item.whatIf && !moved.has(item.key)).map((item) => gradeBox(item, item.whatIf)),

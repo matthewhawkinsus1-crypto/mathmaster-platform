@@ -183,6 +183,10 @@ name: Student and Teacher Journeys
 #                          raises two grades as one what-if box, and "Try any
 #                          score" behind the server's warning; answered by the
 #                          server's own rules; Chromebook and phone)
+#   Use a Late Pass step   tests/browser/teacherWorkflow/latePassStepJourneys.mjs
+#                          (same job: the step, its confirm dialog, one pass
+#                          spent, and My Rewards' unused-pass line; Chromebook
+#                          and phone, light and dark)
 #   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 #                          (same job: the teacher's list of who can still
 #                          reach 70 and in how many steps, and "View as
@@ -972,6 +976,15 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
+      # "Use a Late Pass on <lesson>: up to +N" (Late Pass phase 5): the step
+      # from the server's own ranking, one press opens the confirm dialog and
+      # spends nothing, "Use my Late Pass" spends one; My Rewards says what an
+      # unused pass turns into (phase 6).
+      - name: My TEAMS grade — the "Use a Late Pass" step and the unused-pass bonus line
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/latePassStepJourneys.mjs
       # The teacher's side of the same card, in Grade Export: one row per
       # student from the server's own planner (who is 1 to 3 steps from 70
       # first), and "View as student": that student's card, read-only.

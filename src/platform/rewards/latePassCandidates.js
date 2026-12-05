@@ -1,7 +1,7 @@
 import { assignmentIsForStudent, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import { isTestCycleAssignment } from '../assessment/testCycle.js';
-import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+import { LATE_PASS_TIME_ZONE, LATE_PASS_UNUSED_BONUS_POINTS, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 
 /*
  * "WHICH CLOSED WORK SHOULD MY REWARDS OFFER A LATE PASS FOR?" A UX FILTER.
@@ -88,4 +88,22 @@ export const latePassFinishByWords = (result, checkAnswer) => {
   const stored = Date.parse(result?.use?.windowEndsAt || '');
   if (Number.isFinite(stored)) return latePassTimeWords(stored);
   return checkAnswer?.windowEndsWords || '';
+};
+
+/*
+ * THE UNUSED-PASS BONUS, SAID BEFORE IT HAPPENS (plan phase 6): "Unused Late
+ * Passes turn into 25 Class Points each on Dec 18." Only for passes from the
+ * owner's grant (`source.type: 'program'`), the only ones it pays
+ * (functions/shared/latePassBonus.mjs), and only before they end. Null when
+ * the student holds none.
+ */
+export const latePassBonusLine = (grants = [], nowMs = Date.now()) => {
+  const ends = (Array.isArray(grants) ? grants : [])
+    .filter((grant) => clean(grant?.source?.type) === 'program')
+    .map((grant) => Date.parse(typeof grant.expiresAt?.toDate === 'function' ? grant.expiresAt.toDate().toISOString() : grant.expiresAt))
+    .filter((ms) => Number.isFinite(ms) && ms > nowMs)
+    .sort((a, b) => a - b);
+  if (!ends.length) return null;
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: LATE_PASS_TIME_ZONE }).format(new Date(ends[0]));
+  return `Unused Late Passes turn into ${LATE_PASS_UNUSED_BONUS_POINTS} Class Points each on ${day}.`;
 };
