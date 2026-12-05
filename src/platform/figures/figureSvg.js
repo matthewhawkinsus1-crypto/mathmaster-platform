@@ -4,8 +4,9 @@
  * screen (QuestionFigure.jsx), the printed worksheet
  * (assignmentWorksheetVisuals.js) and the tests — so they cannot drift.
  *
- * Lines and text are drawn in currentColor: black on paper and in the light
- * theme, the theme's text colour in the dark one. Every authored string is
+ * Lines and text are drawn in currentColor, the text colour of whatever
+ * holds the figure: the page's dark text on paper and in the light theme, the
+ * theme's text colour in the dark one. Every authored string is
  * escaped; nothing here is ever read as markup.
  */
 import { FIGURE_STROKE_WIDTH } from './questionFigure.js';

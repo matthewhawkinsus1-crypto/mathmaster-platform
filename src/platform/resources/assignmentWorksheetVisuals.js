@@ -445,12 +445,13 @@ const graphChoicesVisual = (visual = {}) => {
   return wrap;
 };
 
-// A question's drawn figure, black on the page, at its natural size or the
-// column's width, whichever is smaller (the same markup as the screen).
+// A question's drawn figure, at its natural size or the column's width,
+// whichever is smaller (the same markup as the screen). It is drawn in
+// currentColor, so it takes the question card's dark text colour on paper.
 const figureVisual = (visual = {}) => {
   const layout = layoutQuestionFigure(visual.figure);
   if (!layout) return null;
-  const wrap = make('div', { margin: '10px auto 4px', color: '#000', maxWidth: `${layout.width}px`, breakInside: 'avoid' });
+  const wrap = make('div', { margin: '10px auto 4px', maxWidth: `${layout.width}px`, breakInside: 'avoid' });
   wrap.innerHTML = figureSvgMarkup(layout);
   return wrap;
 };
