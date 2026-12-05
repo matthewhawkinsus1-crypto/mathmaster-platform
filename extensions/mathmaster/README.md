@@ -103,6 +103,9 @@ writes into another").
 From 1.1.4, it waits for a slow TEAMS to show each value it was given, as
 TEAMS Sync 0.5.4 ("Waiting for a slow TEAMS").
 
+From 1.2.0, it reads and sets TEAMS's **Extra Credit Only**, as TEAMS Sync
+0.7.0 (`extensions/teams-sync/README.md`, "Extra credit").
+
 ## TEAMS attendance
 
 As TEAMS Sync 0.5.1 (`extensions/teams-sync/README.md`, "Attendance"): the same
