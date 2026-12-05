@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { functionsDeclaration, functionsModuleDefining } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
-const CALLABLES = ['prepareTeamsNotices', 'saveTeamsNoticeDefault', 'queueTeamsNotices', 'listTeamsNotices', 'resolveTeamsNotice', 'teamsNoticeOutbox'];
+const CALLABLES = ['prepareTeamsNotices', 'saveTeamsNoticeDefault', 'queueTeamsNotices', 'listTeamsNotices', 'resolveTeamsNotice', 'teamsNoticeOutbox', 'setTeamsNoticeSwitch'];
 const body = (name) => executableSource(functionsDeclaration(name));
 
 test('every TEAMS email callable is in parentNoticeFunctions.js, for a signed-in teacher, checked first', () => {
@@ -23,6 +23,23 @@ test('every TEAMS email callable is in parentNoticeFunctions.js, for a signed-in
     const firstUse = source.search(/noticeOutbox\.|noticeClassAuthority\(/);
     assert.ok(firstUse > teacher, `${name} checks the teacher before anything else`);
   }
+});
+
+test('the TEAMS notices switch is the root administrator\'s alone, and its own document', () => {
+  const source = body('setTeamsNoticeSwitch');
+  const root = source.indexOf('await requireRootAdmin(request)');
+  assert.ok(root > source.indexOf('await requireTeacher(request)') && root < source.indexOf('noticeOutbox.setTeamsNoticeSwitch('), 'the root administrator, checked before the write');
+  // The screen shows the switch only to the root administrator; the callable decides anyway.
+  assert.match(body('prepareTeamsNotices'), /canSetSwitch: request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(authority\.email\)/);
+  const outbox = readFileSync('functions/lib/teamsNoticeOutbox.js', 'utf8');
+  assert.match(executableSource(outbox), /const SWITCH_PATH = \["disciplineStatus", "teamsNotices"\];/, 'not SchoolStatus\'s familyMessaging');
+  assert.doesNotMatch(executableSource(outbox), /familyMessaging/);
+  // disciplineStatus/* is already server-only: the switch needs no new rule.
+  assert.match(readFileSync('firestore.rules', 'utf8'), /match \/disciplineStatus\/\{statusId\} \{ allow read, write: if false; \}/);
+});
+
+test('Send again that could repeat an email passes the teacher\'s acknowledgement, and nothing else decides it', () => {
+  assert.match(body('resolveTeamsNotice'), /acknowledged: request\.data\?\.acknowledged === true,/);
 });
 
 test('preparing and queueing a class\'s email is its teacher of record\'s alone', () => {

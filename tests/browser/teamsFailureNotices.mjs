@@ -13,7 +13,9 @@
 //     confirmed count and the message as edited;
 //   - the status follows the job by itself (queued → sending → sent), and
 //     "Check TEAMS" offers It was sent and Send again;
-//   - test mode ticks only test students; off disables Send;
+//   - Send again on "Check TEAMS" asks first ("…get it twice");
+//   - off disables Send; the root administrator turns the switch on after a
+//     confirm that says there is no test mode;
 //   - a late answer for an earlier request never replaces the newer one;
 //   - nothing scrolls sideways.
 // Screenshots: SCREENSHOTS_DIR (default tests/browser/artifacts/teamsFailureNotices).
@@ -36,12 +38,12 @@ const check = (ok, label, detail = '') => {
 const VIEWPORTS = [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x844', width: 390, height: 844 }];
 const THEMES = ['light', 'dark'];
 
-const open = async ({ viewport, theme, mode = 'live' }) => {
+const open = async ({ viewport, theme, mode = 'on', admin = false }) => {
   const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', (error) => check(false, `${viewport.name} ${theme}: page error`, error.message));
-  await page.goto(`${ORIGIN}/tests/browser/teamsFailureNotices.html?theme=${theme}&mode=${mode}`, { waitUntil: 'networkidle' });
+  await page.goto(`${ORIGIN}/tests/browser/teamsFailureNotices.html?theme=${theme}&mode=${mode}${admin ? '&admin=1' : ''}`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Failure notices' }).click();
   await page.locator('[data-teams-notices]').waitFor();
   await page.getByRole('list', { name: 'Students' }).waitFor();
@@ -118,25 +120,42 @@ for (const viewport of VIEWPORTS) {
   await job.waitFor({ timeout: 10000 });
   check(await job.getByRole('button', { name: 'It was sent' }).count() === 1 && await job.getByRole('button', { name: 'Send again' }).count() === 1, 'unknown: It was sent and Send again');
   await shot(page, '1440x900 light-6-check-teams', true);
+  // Send again on an email that may have gone asks first; Cancel sends nothing.
+  await job.getByRole('button', { name: 'Send again' }).click();
+  const again = page.getByRole('alertdialog');
+  check(await again.getByText('If TEAMS already sent it, these 4 families get it twice.').count() === 1, 'Send again on Check TEAMS: the confirm says they get it twice');
+  await shot(page, '1440x900 light-6b-send-again-confirm');
+  await again.getByRole('button', { name: 'Cancel' }).click();
+  check(await page.evaluate(() => window.__teamsNotices.calls.filter(([name]) => name === 'resolve').length) === 0, 'Send again: Cancel resolves nothing');
   await job.getByRole('button', { name: 'It was sent' }).click();
   await page.locator('[data-state="sent"]').waitFor();
   check(true, 'It was sent: the job shows sent');
   await context.close();
 }
 
-// Test mode and off.
-for (const [mode, viewport] of [['test', VIEWPORTS[1]], ['off', VIEWPORTS[0]]]) {
-  const { page, context } = await open({ viewport, theme: 'light', mode });
-  if (mode === 'test') {
-    check(await page.getByText('TEST MODE.').count() === 1, 'test: the banner says so');
-    check(await page.locator('.mm-notices__row input:checked').count() === 1, 'test: only the test student is ticked');
-    check(await page.locator('.mm-notices__row input:disabled').count() === 3, 'test: the others cannot be ticked');
-    await shot(page, `${viewport.name} light-7-test-mode`);
-  } else {
-    check(await page.getByText(/Sending to families is turned off/).count() === 1, 'off: the banner says so');
-    check(await page.getByRole('button', { name: /Send through TEAMS/ }).isDisabled(), 'off: Send is disabled');
-    await shot(page, `${viewport.name} light-8-off`);
-  }
+// Off; a teacher cannot turn it; the root administrator turns it on after a confirm.
+{
+  const { page, context } = await open({ viewport: VIEWPORTS[0], theme: 'light', mode: 'off' });
+  check(await page.getByText(/Emails to families through TEAMS are turned off/).count() === 1, 'off: the banner says so');
+  check(await page.getByRole('button', { name: /Send through TEAMS/ }).isDisabled(), 'off: Send is disabled');
+  check(await page.getByRole('button', { name: 'Turn on' }).count() === 0, 'off: a teacher sees no switch');
+  await shot(page, `${VIEWPORTS[0].name} light-8-off`);
+  await context.close();
+}
+for (const viewport of VIEWPORTS) {
+  const { page, context } = await open({ viewport, theme: 'light', mode: 'off', admin: true });
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  const dialog = page.getByRole('alertdialog');
+  check(await dialog.getByText(/There is no test mode: every email sent goes to the real parents on file in TEAMS/).count() === 1, `${viewport.name} switch: the confirm says there is no test mode`);
+  await shot(page, `${viewport.name} light-7-switch-confirm`);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  check(await page.evaluate(() => window.__teamsNotices.calls.filter(([name]) => name === 'switch').length) === 0, `${viewport.name} switch: Cancel changes nothing`);
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Turn on' }).click();
+  await page.getByText('Emails through TEAMS are on.').waitFor();
+  check(JSON.stringify(await page.evaluate(() => window.__teamsNotices.calls.filter(([name]) => name === 'switch').map(([, input]) => input))) === '[{"mode":"on"}]', `${viewport.name} switch: turned on once`);
+  check(await page.getByRole('button', { name: /Send through TEAMS/ }).isEnabled(), `${viewport.name} switch: Send is offered once it is on`);
+  await noSidewaysScroll(page, `${viewport.name} switch`);
   await context.close();
 }
 
@@ -145,7 +164,7 @@ for (const [mode, viewport] of [['test', VIEWPORTS[1]], ['off', VIEWPORTS[0]]]) 
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   page.on('pageerror', (error) => check(false, 'late answer: page error', error.message));
-  await page.goto(`${ORIGIN}/tests/browser/teamsFailureNotices.html?theme=light&mode=live&slow=failure`, { waitUntil: 'networkidle' });
+  await page.goto(`${ORIGIN}/tests/browser/teamsFailureNotices.html?theme=light&mode=on&slow=failure`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Failure notices' }).click();
   await page.getByRole('button', { name: 'Message to every family' }).click();
   await page.locator('.mm-notices__row', { hasText: 'Ben Ortiz' }).waitFor();

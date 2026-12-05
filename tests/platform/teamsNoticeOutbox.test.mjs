@@ -26,7 +26,9 @@ test('the gradebook copy read is the one gradingFunctions.js writes (same docume
 test('prepare: the students below 70 in TEAMS, with average, read time, section, and why others are not listed', async () => {
   const db = world();
   const prepared = await prepare(db);
-  assert.equal(prepared.mode, 'test');
+  assert.equal(prepared.mode, 'on');
+  assert.equal(prepared.canSetSwitch, false, 'only the root administrator, as the callable decides');
+  assert.equal((await prepare(db, { canSetSwitch: true })).canSetSwitch, true);
   assert.equal(prepared.failingBelow, 70);
   assert.deepEqual(prepared.students.map((s) => [s.name, s.average, s.sectionRef]), [
     ['Ada Lovelace', 64, SECTION], ['Cal Reyes', 52, SECTION], ['Dee Nguyen', 69.4, INCLUSION],
@@ -51,12 +53,29 @@ test('off: nothing is queued and the extension is given nothing', async () => {
   await assert.rejects(queue(db), /turned off/);
   assert.equal(jobsIn(db).length, 0);
   assert.deepEqual(await extension(db).claim(at('09:05')), { mode: 'off', job: null, held: 0 });
+  assert.equal((await prepare(db)).mode, 'off', 'no document (production today): off');
+});
+
+test('the switch is TEAMS notices\' own: SchoolStatus live (or test) does not turn it on, nor the other way round', async () => {
+  const db = world({ mode: null, schoolStatus: { mode: 'live', testDistrictIds: ['1500101'] } });
+  await assert.rejects(queue(db), /turned off/);
+  assert.equal((await extension(db).status(at('09:00'))).mode, 'off');
+  const testDb = world({ mode: null, schoolStatus: { mode: 'test', testDistrictIds: ['1500101', '1500103', '1500104'] } });
+  await assert.rejects(queue(testDb), /turned off/);
+  // Turned on by the root administrator (the callable checks who): only its own document changes.
+  const on = await outbox.setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'Owner@x.org', nowMs: at('08:30') });
+  assert.deepEqual(on, { mode: 'on', updatedAtMs: at('08:30') });
+  assert.deepEqual(db.store.get('disciplineStatus/teamsNotices'), { mode: 'on', updatedAtMs: at('08:30'), updatedByEmail: 'owner@x.org' });
+  assert.deepEqual(db.store.get('disciplineStatus/familyMessaging'), { mode: 'live', testDistrictIds: ['1500101'] }, 'SchoolStatus untouched');
+  assert.equal((await queue(db)).mode, 'on');
+  await assert.rejects(outbox.setTeamsNoticeSwitch({ db, mode: 'test', byEmail: 'o', nowMs: 0 }), /off or on/);
+  assert.deepEqual(outbox.SWITCH_PATH, ['disciplineStatus', 'teamsNotices']);
 });
 
 test('queue: one job per TEAMS section, the server\'s own averages, the text checked, nothing sent yet', async () => {
   const db = world();
   const result = await queue(db);
-  assert.equal(result.mode, 'test');
+  assert.equal(result.mode, 'on');
   assert.equal(result.familyCount, 3);
   const jobs = [SECTION, INCLUSION].map((ref) => jobsIn(db).find((job) => job.sectionRef === ref));
   assert.equal(jobs.length, 2);
@@ -70,28 +89,28 @@ test('queue: one job per TEAMS section, the server\'s own averages, the text che
   assert.equal(contactsIn(db).length, 0);
 });
 
-test('queue: test mode sends only test students and says who was left out', async () => {
-  const db = world({ testDistrictIds: ['1500101'] });
-  await assert.rejects(queue(db), /confirmed 3 families, but 1 would be sent to/);
-  const result = await queue(db, { familyCount: 1 });
-  assert.deepEqual(result.testModeSkipped, ['u-cal', 'u-dee']);
-  assert.deepEqual(jobsIn(db).flatMap((job) => job.students.map((s) => s.studentId)), ['u-ada']);
+test('queue: an empty subject is kept empty, so the extension leaves TEAMS\'s own subject', async () => {
+  const db = world();
+  await queue(db, { subject: '' });
+  assert.deepEqual(jobsIn(db).map((job) => job.subject), ['', '']);
+  const { job } = await extension(db).claim(at('09:05'));
+  assert.equal(job.subject, '');
 });
 
 test('queue: a ticked student not below 70 (or no longer) is refused, nothing queued', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await assert.rejects(queue(db, { studentIds: ['u-ada', 'u-ben'], familyCount: 2 }), /list changed: 1 ticked student is no longer below 70/);
   assert.equal(jobsIn(db).length, 0);
 });
 
 test('queue: the family count the teacher confirmed must match', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await assert.rejects(queue(db, { familyCount: 2 }), /You confirmed 2 families, but 3 would be sent to/);
   assert.equal(jobsIn(db).length, 0);
 });
 
 test('queue: the text may not name a student of the class, by name or district ID', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await assert.rejects(queue(db, { body: 'Ben Ortiz is doing great.' }), /names a student in this class/);
   await assert.rejects(queue(db, { subject: 'About 1500102' }), /names a student in this class/);
   await assert.rejects(queue(db, { body: '' }), /Write the message/);
@@ -99,7 +118,7 @@ test('queue: the text may not name a student of the class, by name or district I
 });
 
 test('queue: one active job per class; a second press is refused until the first is done', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db);
   await assert.rejects(queue(db, { nowMs: at('09:01') }), /still being sent/);
   assert.equal(jobsIn(db).length, 2);
@@ -110,7 +129,7 @@ test('claim → start → sent: one record per student TEAMS sent to, in the sam
   await queue(db);
   const ext = extension(db);
   const { job: handout, mode } = await ext.claim(at('09:05'));
-  assert.equal(mode, 'test');
+  assert.equal(mode, 'on');
   assert.equal(handout.sectionRef, SECTION, 'oldest first, then the section order it was created in');
   assert.deepEqual(handout.districtIds, ['1500101', '1500103']);
   assert.equal(handout.attachGrade, true);
@@ -135,11 +154,12 @@ test('claim → start → sent: one record per student TEAMS sent to, in the sam
   assert.equal(ada.teamsAverage, 64);
   assert.equal(ada.emailSubject, TEXT.subject);
   assert.equal(ada.emailBody, TEXT.body);
-  assert.match(ada.notes, /^TEST EMAIL\. Sent through TEAMS with the student's grade attached\. TEAMS average 64 \(read Fri, 12\/4, 8:10 AM\)\. Subject: /);
-  assert.equal(ada.outcome, 'Failure notice sent through TEAMS (test mode)');
+  assert.match(ada.notes, /^Sent through TEAMS with the student's grade attached\. TEAMS average 64 \(read Fri, 12\/4, 8:10 AM\)\. Subject: /);
+  assert.equal(ada.outcome, 'Failure notice sent through TEAMS');
   assert.deepEqual(ada.authorizedTeacherEmails, [TEACHER]);
   assert.equal(ada.createdAtServer, 'SERVER_TIME');
-  assert.equal(ada.occurredAt, new Date(at('09:07')).toISOString());
+  // When Send was pressed (start), not when the report arrived.
+  assert.equal(ada.occurredAt, new Date(at('09:06')).toISOString());
   // The next claim is the other section's job; this one never comes back.
   const next = await ext.claim(at('09:08'));
   assert.equal(next.job.sectionRef, INCLUSION);
@@ -160,7 +180,7 @@ test('a replayed sent report is refused and writes nothing twice', async () => {
 });
 
 test('a sent report must say what TEAMS had selected; records only for approved students it went to', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db);
   const ext = extension(db);
   const { job } = await ext.claim(at('09:05'));
@@ -170,7 +190,7 @@ test('a sent report must say what TEAMS had selected; records only for approved 
   // TEAMS's own recipient list wins over the selection: Cal had no email.
   const reported = await ext.report(job, 'sent', at('09:07'), { confirmation: { selectedAtSend: ['1500101', '1500103'], sentTo: ['1500101', '1500999'] } });
   assert.equal(reported.recipients, 1);
-  assert.match(reported.reason, /TEAMS also emailed 1 family you did not choose \(district ID 1500999\)\. Record that contact yourself\. 1 approved student was not sent to\./);
+  assert.match(reported.reason, /TEAMS also emailed 1 family you did not choose \(district ID 1500999\)\. Record that contact yourself\. Not sent to 1 student: Cal Reyes \(TEAMS did not select them\)\. Call that family\./);
   assert.deepEqual(contactsIn(db).map((c) => c.studentId), ['u-ada']);
   const stored = jobsIn(db).find((entry) => entry.id === job.jobId);
   assert.deepEqual(stored.notSentStudentIds, ['u-cal']);
@@ -182,7 +202,7 @@ test('failed and unknown write no record; unknown is never handed out again by i
   await queue(db);
   const ext = extension(db);
   const first = (await ext.claim(at('09:05'))).job;
-  await ext.report(first, 'failed', at('09:05'), { reason: 'Not in TEAMS: 1500103' });
+  await ext.report(first, 'failed', at('09:05'), { reason: 'TEAMS did not take the message exactly.' });
   const second = (await ext.claim(at('09:06'))).job;
   await ext.start(second, at('09:06'));
   await ext.report(second, 'unknown', at('09:07'), { reason: 'TEAMS showed nothing after Send.' });
@@ -192,7 +212,7 @@ test('failed and unknown write no record; unknown is never handed out again by i
 });
 
 test('a lapsed claim returns to the queue; a lapsed send becomes unknown and stays out', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const ext = extension(db);
   const first = (await ext.claim(at('09:00'))).job;
@@ -211,27 +231,27 @@ test('a lapsed claim returns to the queue; a lapsed send becomes unknown and sta
 });
 
 test('start refuses when the switch was turned off after the claim: Send is never pressed', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const ext = extension(db);
   const { job } = await ext.claim(at('09:05'));
-  db.store.set('disciplineStatus/familyMessaging', { mode: 'off' });
-  await assert.rejects(ext.start(job, at('09:06')), /Do not send: Sending to families is turned off/);
+  db.store.set('disciplineStatus/teamsNotices', { mode: 'off' });
+  await assert.rejects(ext.start(job, at('09:06')), /Do not send: Emails to families through TEAMS are turned off/);
   assert.equal(jobsIn(db)[0].state, 'claimed');
 });
 
-test('test mode at claim: a job with a student taken off the test list is held, not lost', async () => {
+test('turned off after queueing: the extension is given nothing, and the jobs wait queued, not lost', async () => {
   const db = world();
   await queue(db);
-  db.store.set('disciplineStatus/familyMessaging', { mode: 'test', testDistrictIds: ['1500104'] });
-  const claimed = await extension(db).claim(at('09:05'));
-  assert.equal(claimed.held, 1);
-  assert.equal(claimed.job.sectionRef, INCLUSION);
-  assert.equal(jobsIn(db).find((job) => job.sectionRef === SECTION).state, 'queued');
+  db.store.set('disciplineStatus/teamsNotices', { mode: 'off' });
+  assert.deepEqual(await extension(db).claim(at('09:05')), { mode: 'off', job: null, held: 0 });
+  assert.deepEqual(jobsIn(db).map((job) => job.state), ['queued', 'queued']);
+  db.store.set('disciplineStatus/teamsNotices', { mode: 'on' });
+  assert.ok((await extension(db).claim(at('09:06'))).job);
 });
 
 test('claim cancels a job whose student left the class, or whose class changed teacher', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada', 'u-cal'], familyCount: 2 });
   db.store.set('grades/u-cal', { ...db.store.get('grades/u-cal'), classId: 'other' });
   assert.equal((await extension(db).claim(at('09:05'))).job, null);
@@ -240,14 +260,14 @@ test('claim cancels a job whose student left the class, or whose class changed t
 });
 
 test('a job waiting more than 3 days is cancelled, not sent late', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   assert.equal((await extension(db).claim(at('09:01', '2026-12-08'))).job, null);
   assert.equal(jobsIn(db)[0].state, 'cancelled');
 });
 
 test('only the teacher who queued it: another teacher\'s extension is given nothing and cannot report', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', runnerId: 'ext-other', nowMs: at('09:05') });
   assert.equal(other.job, null);
@@ -256,7 +276,7 @@ test('only the teacher who queued it: another teacher\'s extension is given noth
 });
 
 test('teacher: It was sent writes a record for every approved student; Send again re-queues; cancel only before Send', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada', 'u-cal'], familyCount: 2 });
   const ext = extension(db);
   const { job } = await ext.claim(at('09:05'));
@@ -264,39 +284,85 @@ test('teacher: It was sent writes a record for every approved student; Send agai
   await ext.start(job, at('09:06'));
   await assert.rejects(outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.jobId, action: 'cancel', nowMs: at('09:06'), serverTimestamp }), /being sent right now/);
   await ext.report(job, 'unknown', at('09:07'), { reason: 'Page reloaded after Send.' });
+  // Send again on an email that may have gone: refused until the teacher confirms the warning.
+  await assert.rejects(outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.jobId, action: 'requeue', nowMs: at('09:20'), serverTimestamp }), /If TEAMS already sent it, these 2 families get it twice/);
   const marked = await outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.jobId, action: 'markSent', nowMs: at('09:30'), serverTimestamp });
   assert.equal(marked.state, 'sent');
   const contacts = contactsIn(db);
   assert.deepEqual(contacts.map((c) => c.studentId).sort(), ['u-ada', 'u-cal']);
   assert.match(contacts[0].notes, /\(the teacher confirmed it in TEAMS\)/);
+  // Dated when Send was pressed (09:06), not when the teacher checked (09:30).
+  assert.equal(contacts[0].occurredAt, new Date(at('09:06')).toISOString());
 });
 
-test('teacher: Send again after failed queues the same job; a new press for the class waits for it', async () => {
-  const db = world({ mode: 'live' });
+test('teacher: Send again on an unknown email goes only with acknowledged; turned off, it is refused', async () => {
+  const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const ext = extension(db);
   const { job } = await ext.claim(at('09:05'));
-  await ext.report(job, 'failed', at('09:05'), { reason: 'Not in TEAMS: 1500101' });
+  await ext.start(job, at('09:06'));
+  await ext.report(job, 'unknown', at('09:07'), { reason: 'TEAMS showed nothing.' });
+  db.store.set('disciplineStatus/teamsNotices', { mode: 'off' });
+  await assert.rejects(outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.jobId, action: 'requeue', acknowledged: true, nowMs: at('09:20'), serverTimestamp }), /turned off/);
+  db.store.set('disciplineStatus/teamsNotices', { mode: 'on' });
+  const again = await outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.jobId, action: 'requeue', acknowledged: true, nowMs: at('09:21'), serverTimestamp });
+  assert.equal(again.state, 'queued');
+});
+
+test('teacher: Send again on an old failed email warns when a newer one for the class already went to the same family', async () => {
+  const db = world();
+  await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
+  const ext = extension(db);
+  const old = (await ext.claim(at('09:05'))).job;
+  await ext.report(old, 'failed', at('09:05'), { reason: 'TEAMS did not take the message exactly.' });
+  await queue(db, { studentIds: ['u-ada', 'u-cal'], familyCount: 2, nowMs: at('09:10') });
+  const newer = (await ext.claim(at('09:11'))).job;
+  await ext.start(newer, at('09:12'));
+  await ext.report(newer, 'sent', at('09:13'), sentReport(newer));
+  await assert.rejects(outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: old.jobId, action: 'requeue', nowMs: at('09:20'), serverTimestamp }), /A newer message for this class already went to 1 of these families/);
+  assert.equal((await outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: old.jobId, action: 'requeue', acknowledged: true, nowMs: at('09:21'), serverTimestamp })).state, 'queued');
+});
+
+test('teacher: Send again after failed queues the same job; a new press for the class waits for it', async () => {
+  const db = world();
+  await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
+  const ext = extension(db);
+  const { job } = await ext.claim(at('09:05'));
+  await ext.report(job, 'failed', at('09:05'), { reason: 'TEAMS did not take the message exactly.' });
   await queue(db, { studentIds: ['u-cal'], familyCount: 1, nowMs: at('09:10') });
   await assert.rejects(outbox.resolveTeamsNotice({ db, teacherEmail: TEACHER, jobId: job.jobId, action: 'requeue', nowMs: at('09:11'), serverTimestamp }), /Another message for this class is still being sent/);
 });
 
 test('prepare shows the 7-day warning for a student a failure notice went to', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const ext = extension(db);
   const { job } = await ext.claim(at('09:05'));
   await ext.start(job, at('09:06'));
   await ext.report(job, 'sent', at('09:07'), sentReport(job));
   const prepared = await prepare(db, { nowMs: at('10:00') });
-  assert.equal(prepared.students.find((s) => s.studentId === 'u-ada').recentNoticeAtMs, at('09:07'));
+  assert.equal(prepared.students.find((s) => s.studentId === 'u-ada').recentNoticeAtMs, at('09:06'));
   assert.equal(prepared.students.find((s) => s.studentId === 'u-cal').recentNoticeAtMs, null);
   const eightDaysOn = await prepare(db, { nowMs: at('10:00', '2026-12-12') });
   assert.equal(eightDaysOn.students.find((s) => s.studentId === 'u-ada').recentNoticeAtMs, null);
 });
 
+test('prepare counts failure notices logged by hand in Parent Contacts (the owner\'s sends of 2026-12-04)', async () => {
+  const db = world();
+  // As logged by hand for the owner's real sends: no job, academics, source teamsFailureNotice.
+  db.store.set('parentContactLogs/teamsFailureNotice_20261204_u-cal', {
+    studentId: 'u-cal', occurredAt: new Date(at('15:00', '2026-12-03')).toISOString(), method: 'email', category: 'academics',
+    outcome: 'Failure notice sent', source: 'teamsFailureNotice', recordType: 'contact',
+  });
+  db.store.set('parentContactLogs/hand-2', { studentId: 'u-dee', occurredAt: new Date(at('15:00', '2026-12-03')).toISOString(), category: 'academics', outcome: 'Called about the test', recordType: 'contact' });
+  const prepared = await prepare(db, { nowMs: at('10:00') });
+  assert.equal(prepared.students.find((s) => s.studentId === 'u-cal').recentNoticeAtMs, at('15:00', '2026-12-03'));
+  assert.equal(prepared.students.find((s) => s.studentId === 'u-dee').recentNoticeAtMs, null, 'another academics contact is not a notice');
+  assert.equal(prepared.students.find((s) => s.studentId === 'u-ada').recentNoticeAtMs, null);
+});
+
 test('a class-wide message: no grade attached, every family ticked, recorded under Academics', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await outbox.queueTeamsNotices({
     db, teacherEmail: TEACHER, classId: CLASS_ID, classData: { name: 'Algebra I', period: 'Period 3' }, kind: 'classWide',
     studentIds: ['u-ben'], familyCount: 1, subject: 'Algebra I: test Friday', body: 'Dear Parents and Guardians,\n\nThe unit test is Friday.', nowMs: at('09:00'),
@@ -331,7 +397,7 @@ test('no averages read (the Avg column hidden): nobody is listed as failing, and
 });
 
 test('a district ID corrected after queueing cancels the job: the old number is never handed out', async () => {
-  const db = world({ mode: 'live' });
+  const db = world();
   await queue(db, { studentIds: ['u-ada', 'u-cal'], familyCount: 2 });
   db.store.set('grades/u-cal', { ...db.store.get('grades/u-cal'), sisStudentId: '1500333' });
   assert.equal((await extension(db).claim(at('09:05'))).job, null);

@@ -16,16 +16,20 @@
  * Server-only collections (firestore.rules):
  *   teamsNoticeJobs/{jobId}               one press of TEAMS's Send, queued to sent
  *   teamsNoticeSettings/{teacherEmail}    the teacher's saved default text
- * The switch is SchoolStatus's own: disciplineStatus/familyMessaging.
+ *   disciplineStatus/teamsNotices         the switch: off / on, its own (not
+ *                                         SchoolStatus's), set by the root
+ *                                         administrator (setTeamsNoticeSwitch)
  */
 
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
+const authLib = require("./lib/auth");
 const noticeOutbox = require("./lib/teamsNoticeOutbox");
 const {
   CLASS_COLLECTION,
   callerEmail,
+  requireRootAdmin,
   requireTeacher,
 } = require("./functionsCommon");
 
@@ -78,6 +82,7 @@ exports.prepareTeamsNotices = onCall(async (request) => {
     classId: authority.classId,
     kind: kindOf(request.data?.kind || "failure"),
     fallbackTeacherName: noticeText(request.auth?.token?.name, 120),
+    canSetSwitch: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(authority.email),
     nowMs: Date.now(),
   }));
 });
@@ -145,7 +150,9 @@ exports.resolveTeamsNotice = onCall(async (request) => {
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
   const result = await noticeCall(() => noticeOutbox.resolveTeamsNotice({
-    db: getFirestore(), teacherEmail: email, jobId: noticeText(request.data?.jobId, 80), action, nowMs: Date.now(),
+    db: getFirestore(), teacherEmail: email, jobId: noticeText(request.data?.jobId, 80), action,
+    acknowledged: request.data?.acknowledged === true,
+    nowMs: Date.now(),
     serverTimestamp: () => FieldValue.serverTimestamp(),
   }));
   logger.info("TEAMS email resolved by the teacher", { by: email, jobId: result.id, action, state: result.state });
@@ -157,7 +164,7 @@ const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
 
 /**
  * The extension's one door, called through the teacher's open MathMaster tab
- * (window.mathmasterTeamsNotices, while Parent Contact is open), so it is
+ * (window.mathmasterTeamsNotices, installed on every teacher screen), so it is
  * always the teacher's own session. Jobs are only ever the caller's own:
  *
  *   status   the switch and how many are waiting
@@ -196,6 +203,12 @@ exports.teamsNoticeOutbox = onCall(async (request) => {
         sentTo: ids(confirmation.sentTo),
         familyCount: confirmation.familyCount === null || confirmation.familyCount === undefined ? null : Number(confirmation.familyCount),
         note: noticeText(confirmation.note, 200),
+        // Chosen students TEAMS could not email, by district ID and why (the server names them).
+        skipped: Array.isArray(confirmation.skipped)
+          ? confirmation.skipped.slice(0, 200).map((entry) => ({ sis: noticeText(entry?.sis, 20), why: noticeText(entry?.why, 20) })).filter((entry) => entry.sis)
+          : [],
+        // TEAMS's own subject, as read back before Send, when MathMaster's was empty.
+        subject: noticeText(confirmation.subject, 200),
       },
       nowMs,
       serverTimestamp: () => FieldValue.serverTimestamp(),
@@ -204,4 +217,23 @@ exports.teamsNoticeOutbox = onCall(async (request) => {
     return result;
   }
   throw new HttpsError("invalid-argument", "Choose status, claim, start, report or release.");
+});
+
+/**
+ * The switch for emails to families through TEAMS, for the root administrator
+ * only: off (nothing is queued or handed out) or on. There is no test mode:
+ * TEAMS has no test recipients, so any send reaches the real parents on file.
+ * The Failure notices screen asks to confirm first.
+ */
+exports.setTeamsNoticeSwitch = onCall(async (request) => {
+  await requireTeacher(request);
+  await requireRootAdmin(request);
+  const result = await noticeCall(() => noticeOutbox.setTeamsNoticeSwitch({
+    db: getFirestore(),
+    mode: noticeText(request.data?.mode, 10),
+    byEmail: callerEmail(request),
+    nowMs: Date.now(),
+  }));
+  logger.info("TEAMS notices switch changed", { by: callerEmail(request), mode: result.mode });
+  return result;
 });

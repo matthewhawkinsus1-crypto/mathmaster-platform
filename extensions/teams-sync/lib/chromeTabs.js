@@ -90,8 +90,10 @@ export const callMathMaster = (tabId) => async (method, payload) => {
 };
 
 /**
- * One call to Parent Contact's window.mathmasterTeamsNotices in the MathMaster
- * tab (emails to families through TEAMS: teamsEmailRunner.js).
+ * One call to window.mathmasterTeamsNotices in the MathMaster tab, installed on
+ * every teacher screen (emails to families through TEAMS: teamsEmailRunner.js).
+ * A refusal keeps the server's code (`failed-precondition`, …), so the runner
+ * can tell "no" from a lost connection, which it retries.
  */
 export const callMathMasterNotices = (tabId) => async (method, payload) => {
   const result = await execute(tabId, async (name, input) => {
@@ -100,11 +102,11 @@ export const callMathMasterNotices = (tabId) => async (method, payload) => {
     try {
       return { value: await api[name](input) };
     } catch (error) {
-      return { error: String(error?.message || error) };
+      return { error: String(error?.message || error), code: String(error?.code || '') };
     }
   }, [method, payload]);
-  if (result?.missing) throw new Error('Open Parent Contact → Failure notices in MathMaster and leave it open while emails send.');
-  if (result?.error) throw new Error(result.error);
+  if (result?.missing) throw new Error('Open MathMaster in a tab, signed in as you, and leave it open while emails send.');
+  if (result?.error) throw Object.assign(new Error(result.error), { code: result.code || '' });
   return result?.value;
 };
 

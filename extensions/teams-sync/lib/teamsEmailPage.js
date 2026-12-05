@@ -51,10 +51,15 @@ export function teamsEmailPage(action, args = {}) {
     if (document.querySelector('button#emailParents')) return 'gradebook';
     return 'other';
   };
-  // HTML from the editor as the text a family reads.
+  // HTML from the editor as the text a family reads. A raw newline in HTML is
+  // only whitespace: CKEditor 4's writer puts one after every <br /> and
+  // between paragraphs ("a<br />\nb", "</p>\n\n<p>"), and reading those as
+  // line breaks doubled every one, so every real message failed the
+  // read-back (review of #701). Only <br> and block ends break lines.
   const htmlToText = (html) => {
     const box = document.createElement('div');
     box.innerHTML = String(html || '')
+      .replace(/[\r\n]+/g, ' ')
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(p|div|li|h\d)>/gi, '\n\n')
       .replace(/<li[^>]*>/gi, '- ');
@@ -176,8 +181,10 @@ export function teamsEmailPage(action, args = {}) {
   }
 
   if (action === 'afterSend') {
-    // The words only, never an address: an error line may hold one.
-    const messages = (selector) => [...document.querySelectorAll(selector)].map((node) => text(node));
+    // The words only, never an address: an error line may hold one. An empty
+    // placeholder (a span.error with no words) is not an error: counting it
+    // would make every success "unknown" (review of #701).
+    const messages = (selector) => [...document.querySelectorAll(selector)].map((node) => text(node)).filter(Boolean);
     const label = [...document.querySelectorAll('td')].find((cell) => text(cell) === 'Parents:');
     return ok({
       page: stage(),

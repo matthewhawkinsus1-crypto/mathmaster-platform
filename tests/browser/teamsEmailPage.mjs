@@ -56,9 +56,14 @@ const COMPOSE = `<html><body><table><tr><td>Parents:</td><td>Lovelace, Ann; Love
   <input type="radio" name="report" value="Individual Progress Report (Secondary)" id="r3">
   <button id="sendMail" type="button" onclick="window.__sent = { subject: document.querySelector('#subj').value, html: CKEDITOR.instances.emailMessageField.getData(), report: document.querySelector('input[name=report]:checked').value }">Send</button>
   <script>
-    // CKEditor 4's shape: getData returns HTML, with a newline between blocks as CKEditor writes it.
+    // CKEditor 4's standard writer (htmlwriter): getData returns HTML with a
+    // newline after every <br />, a blank line between paragraphs and a
+    // newline after the last one, and a double space as " &nbsp;". Reading
+    // those raw newlines as line breaks failed every real message (review of #701).
     let data = '';
-    window.CKEDITOR = { instances: { emailMessageField: { status: 'ready', getData: () => data, setData: (html) => { data = html.replace(/<\\/p><p>/g, '</p>\\n\\n<p>').replace(/  /g, ' &nbsp;'); } } } };
+    window.CKEDITOR = { instances: { emailMessageField: { status: 'ready', getData: () => data, setData: (html) => {
+      data = \`\${html.replace(/<br \\/>/g, '<br />\\n').replace(/<\\/p><p>/g, '</p>\\n\\n<p>').replace(/  /g, ' &nbsp;')}\\n\`;
+    } } } };
   </script></body></html>`;
 
 // The gradebook: the jump address, resolved against the page.
@@ -96,7 +101,9 @@ await step('fillCompose', { subject: 'Algebra I: grade below 70', body, attachGr
 result = (await step('readCompose')).value;
 check(result.parents.join('|') === 'Lovelace, Ann|Lovelace, Bob', 'the Parents: names are read', result.parents.join('|'));
 check(result.subject === 'Algebra I: grade below 70', 'subject set');
-check(result.body === body.replace('two  with', 'two with'), 'body round-trips through the editor as text', JSON.stringify(result.body));
+check(result.body === body.replace('two  with', 'two with'), 'body round-trips through the editor as text (CKEditor\'s <br />\\n is one line break)', JSON.stringify(result.body));
+const written = await page.evaluate(() => window.CKEDITOR.instances.emailMessageField.getData());
+check(written.includes('<br />\n') && written.includes('</p>\n\n<p>'), 'the stand-in writes as CKEditor 4 does', JSON.stringify(written.slice(0, 120)));
 check(result.attachGrade === true && result.report === 'Individual Progress Report (Secondary)', 'the Secondary progress report is attached');
 check(result.copyTeacher === 'Y', 'Copy Teacher set to Y');
 await step('fillCompose', { attachGrade: false });
@@ -118,6 +125,10 @@ const ANSWER = (line) => COMPOSE
 await show(ANSWER('<span class="info">Email was sent!</span>'), '/grading2/GradebookSectionEmailParentSubmitSendMailAction.do');
 result = (await step('afterSend', { mark: 'mm-test-1' })).value;
 check(result.samePage === false && result.sent === true && result.errors === 0 && result.parentCount === 2, 'TEAMS\'s answer page: a new page, "Email was sent!", no error, 2 parents', JSON.stringify(result));
+// An empty error placeholder beside "Email was sent!" is not an error.
+await show(ANSWER('<span class="info">Email was sent!</span><span class="error"></span><span class="error">  </span>'), '/grading2/GradebookSectionEmailParentSubmitSendMailAction.do');
+result = (await step('afterSend', { mark: 'mm-test-1' })).value;
+check(result.sent === true && result.errors === 0, 'an empty error placeholder does not make a sent email unknown', JSON.stringify(result));
 await show(ANSWER('<span class="error">Line 2: the address was refused.</span>'), '/grading2/GradebookSectionEmailParentSubmitSendMailAction.do');
 result = (await step('afterSend', { mark: 'mm-test-1' })).value;
 check(result.sent === false && result.errors === 1, 'an error line is read as an error, its words not returned', JSON.stringify(result));

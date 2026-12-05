@@ -6,16 +6,23 @@
 // edits one general message, and presses Send through TEAMS. A confirm names
 // the class and how many families; nothing is queued without it. The
 // MathMaster TEAMS Sync extension then sends it from the teacher's TEAMS,
-// through window.mathmasterTeamsNotices, installed while this screen is open.
-// The status below updates by itself.
+// through window.mathmasterTeamsNotices (installed on every teacher screen by
+// app/teacher/useTeamsNoticeBridge.js, so leaving this view mid-send loses
+// nothing). The status below updates by itself, and on each of the
+// extension's changes (TEAMS_NOTICE_CHANGED_EVENT).
+//
+// The switch (off / on) is TEAMS notices' own. The root administrator turns
+// it here, after a confirm: there is no test mode, every send reaches the
+// real parents on file in TEAMS.
 //
 // The browser only offers: the server rebuilds the list from its own TEAMS
 // reading and checks every student, the text and the confirmed count.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   NOTICE_KIND_LABEL, defaultTicked, isNoticeInFlight, noticeActions, noticeBatches, noticeConfirm, noticeRows, noticeStateTone, noticeStateWords,
-  shortDate, shortDateTime, skippedLine,
+  shortDate, shortDateTime, skippedLine, skippedStudentsLine,
 } from '../../platform/teacher/teamsNoticeModel.js';
+import { TEAMS_NOTICE_CHANGED_EVENT } from '../../platform/teacher/teamsNoticeBridge.js';
 import Dialog from '../../ui/Dialog.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import './teamsFailureNotices.css';
@@ -40,7 +47,11 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
   const [confirming, setConfirming] = useState(null);
   const [busy, setBusy] = useState(false);
   const [jobs, setJobs] = useState([]);
+  // A second question before an action that cannot be undone: turning the
+  // switch, or a Send again that could email a family twice.
+  const [asking, setAsking] = useState(null);
   const cancelRef = useRef(null);
+  const askCancelRef = useRef(null);
 
   const classLabel = myClasses.find((entry) => entry.classId === classId)?.label || '';
   const rows = useMemo(() => noticeRows({ prepared, contacts, nowMs: nowValue }), [prepared, contacts, nowValue]);
@@ -95,17 +106,12 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     return () => clearInterval(timer);
   }, [inFlight, loadJobs]);
 
-  // The extension works through this screen while it is open.
-  const loadJobsRef = useRef(loadJobs);
-  loadJobsRef.current = loadJobs;
+  // The extension reports through the workspace's bridge; each change it makes refreshes this list.
   useEffect(() => {
-    let undo = () => {};
-    let closed = false;
-    import('../../platform/teacher/teamsNoticeBridge.js').then(({ createTeamsNoticeBridge, installTeamsNoticeBridge }) => {
-      if (!closed) undo = installTeamsNoticeBridge(createTeamsNoticeBridge({ api: api || null, onChange: () => loadJobsRef.current() }));
-    }).catch(() => {});
-    return () => { closed = true; undo(); };
-  }, [api]);
+    const changed = () => { loadJobs(); };
+    window.addEventListener(TEAMS_NOTICE_CHANGED_EVENT, changed);
+    return () => window.removeEventListener(TEAMS_NOTICE_CHANGED_EVENT, changed);
+  }, [loadJobs]);
 
   const toggle = (studentId) => setTicked((current) => {
     const next = new Set(current);
@@ -143,12 +149,45 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     } finally { setBusy(false); }
   };
 
-  const resolve = async (job, action) => {
+  const resolve = async (job, action, acknowledged = false) => {
     setError('');
     try {
-      await (await storeApi()).resolveTeamsNotice({ jobId: job.id, action });
+      await (await storeApi()).resolveTeamsNotice({ jobId: job.id, action, acknowledged });
       await load();
     } catch (reason) { setError(message(reason)); }
+  };
+  // Send again that could repeat an email asks first, with how many families.
+  const offer = (job, { action, label, confirm: warning }) => {
+    if (!warning) { resolve(job, action); return; }
+    setAsking({ title: `${label}?`, lines: [warning], yes: 'Send again', run: () => resolve(job, action, true) });
+  };
+
+  // The switch: the root administrator only, after a confirm.
+  const askSwitch = (next) => setAsking(next === 'on'
+    ? {
+      title: 'Turn on emails to families through TEAMS?',
+      lines: [
+        'There is no test mode: every email sent goes to the real parents on file in TEAMS.',
+        'Nothing is sent until a teacher presses Send through TEAMS here and then Send queued emails in the MathMaster TEAMS Sync extension.',
+      ],
+      yes: 'Turn on',
+      run: () => setSwitch('on'),
+    }
+    : { title: 'Turn off emails to families through TEAMS?', lines: ['Queued emails stay queued, and the extension is given none until it is on again.'], yes: 'Turn off', run: () => setSwitch('off') });
+  const setSwitch = async (next) => {
+    setError(''); setNotice('');
+    try {
+      await (await storeApi()).setTeamsNoticeSwitch({ mode: next });
+      // Reload first: it clears the notice line.
+      await load();
+      setNotice(next === 'on' ? 'Emails through TEAMS are on.' : 'Emails through TEAMS are off.');
+    } catch (reason) { setError(message(reason)); }
+  };
+  const answer = async () => {
+    const question = asking;
+    if (!question) return;
+    setBusy(true);
+    try { await question.run(); } finally { setBusy(false); setAsking(null); }
   };
 
   return <section className="mm-notices" aria-labelledby="teams-notices-heading" data-teams-notices>
@@ -168,8 +207,11 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
       </label>
     </div>
 
-    {prepared && mode === 'off' && <p className="mm-notices__banner mm-notices__banner--off" role="status">Sending to families is turned off. You can look and write the message, but nothing can be sent yet.</p>}
-    {prepared && mode === 'test' && <p className="mm-notices__banner" role="status"><strong>TEST MODE.</strong> Only the test students can be sent to.</p>}
+    {prepared && mode !== 'on' && <p className="mm-notices__banner mm-notices__banner--off" role="status">Emails to families through TEAMS are turned off. You can look and write the message, but nothing can be sent yet.</p>}
+    {prepared?.canSetSwitch && <div className="mm-notices__buttons" data-teams-notice-switch>
+      <span className="mm-notices__meta">Emails through TEAMS: <strong>{mode === 'on' ? 'On' : 'Off'}</strong></span>
+      <button type="button" className="mm-notices__button" disabled={busy} onClick={() => askSwitch(mode === 'on' ? 'off' : 'on')}>{mode === 'on' ? 'Turn off' : 'Turn on'}</button>
+    </div>}
     {error && <p className="mm-notices__error" role="alert">{error}</p>}
     {notice && <p className="mm-notices__ok" role="status">{notice}</p>}
     {loading && <p className="mm-notices__meta">Loading…</p>}
@@ -195,7 +237,6 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
           <span className="mm-notices__detail">
             <span>Last contact: {row.lastContactAtMs ? shortDate(row.lastContactAtMs) : 'none'}</span>
             {row.recentNoticeAtMs && <span className="mm-notices__warn">Failure notice sent {shortDate(row.recentNoticeAtMs)}</span>}
-            {!row.sendable && <span className="mm-notices__warn">Test mode: not sent</span>}
           </span>
         </li>)}
       </ul>}
@@ -205,14 +246,15 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     {prepared && prepared.linked && <div className="mm-notices__panel mm-notices__message">
       <h4>Message</h4>
       <p className="mm-notices__meta">{kind === 'failure' ? 'One message for every family. TEAMS attaches each student\'s own grade, so do not put a grade or a name here.' : 'One message for every family. No grade is attached.'}</p>
-      <label>Subject<input value={subject} maxLength={150} onChange={(event) => setSubject(event.target.value)} /></label>
+      {/* Empty keeps TEAMS's own subject, which names you, the course and the section (the owner kept it on every real send). */}
+      <label>Subject (leave empty to keep TEAMS&apos;s own)<input value={subject} maxLength={150} placeholder="TEAMS's subject: From: you, Course: the course and section" onChange={(event) => setSubject(event.target.value)} /></label>
       <label>Message<textarea value={body} maxLength={4000} onChange={(event) => setBody(event.target.value)} /></label>
       <div className="mm-notices__buttons">
         <button type="button" className="mm-notices__button" onClick={saveDefault}>Save as my default</button>
         <button type="button" className="mm-notices__button" onClick={load}>Reload</button>
       </div>
       <div className="mm-notices__buttons">
-        <button type="button" className="mm-notices__button mm-notices__button--primary" disabled={busy || loading || mode === 'off' || !confirm.familyCount || Boolean(activeJob) || !subject.trim() || !body.trim()} onClick={() => setConfirming({ ...confirm, classId, kind, subject, body })}>
+        <button type="button" className="mm-notices__button mm-notices__button--primary" disabled={busy || loading || mode !== 'on' || !confirm.familyCount || Boolean(activeJob) || !body.trim()} onClick={() => setConfirming({ ...confirm, classId, kind, subject, body })}>
           Send through TEAMS{confirm.familyCount ? ` (${confirm.familyCount} famil${confirm.familyCount === 1 ? 'y' : 'ies'})` : ''}
         </button>
         {activeJob && <span className="mm-notices__meta">A message for this class is still on its way. See below.</span>}
@@ -222,13 +264,14 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     {jobs.length > 0 && <div className="mm-notices__status" aria-live="polite">
       <h4>Sent from this class (last 2 weeks)</h4>
       {noticeBatches(jobs).map((batch) => <div key={batch.id} className="mm-notices__batch">
-        <strong>{NOTICE_KIND_LABEL[batch.jobs[0].kind] || 'Message'} · {shortDateTime(batch.queuedAtMs)}{batch.jobs[0].mode === 'test' ? ' · TEST' : ''}</strong>
+        <strong>{NOTICE_KIND_LABEL[batch.jobs[0].kind] || 'Message'} · {shortDateTime(batch.queuedAtMs)}</strong>
         {batch.jobs.map((job) => <div key={job.id} className="mm-notices__job" data-tone={noticeStateTone(job.state)} data-state={job.state}>
           <span><strong>{noticeStateWords(job)}</strong>{batch.jobs.length > 1 ? ` · TEAMS section ${job.sectionRef}` : ''}</span>
           <span className="mm-notices__meta">{job.students.length} student{job.students.length === 1 ? '' : 's'}: {job.students.map((student) => student.name).join(', ')}</span>
           {job.reason && <span className={job.state === 'sent' && !job.unexpectedCount ? 'mm-notices__meta' : 'mm-notices__error'}>{job.reason}</span>}
+          {job.skippedStudents?.length > 0 && <span className="mm-notices__warn">TEAMS could not email: {skippedStudentsLine(job)}. Call {job.skippedStudents.length === 1 ? 'that family' : 'those families'}.</span>}
           {job.state === 'unknown' && <span className="mm-notices__meta">Look in TEAMS&apos;s sent email. If it went, press It was sent (Parent Contacts gets the records). If not, Send again.</span>}
-          {noticeActions(job).length > 0 && <div className="mm-notices__buttons">{noticeActions(job).map(({ action, label }) => <button key={action} type="button" className="mm-notices__button" onClick={() => resolve(job, action)}>{label}</button>)}</div>}
+          {noticeActions(job, jobs).length > 0 && <div className="mm-notices__buttons">{noticeActions(job, jobs).map((entry) => <button key={entry.action} type="button" className="mm-notices__button" onClick={() => offer(job, entry)}>{entry.label}</button>)}</div>}
         </div>)}
       </div>)}
     </div>}
@@ -241,6 +284,17 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
         <div className="mm-notices__buttons">
           <button ref={cancelRef} type="button" className="mm-notices__button" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
           <button type="button" className="mm-notices__button mm-notices__button--primary" onClick={send} disabled={busy}>{busy ? 'Queueing…' : 'Send'}</button>
+        </div>
+      </Dialog>
+    </div>}
+
+    {asking && <div className="mm-notices__dialog-backdrop">
+      <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-ask" onClose={() => setAsking(null)} closeOnEscape={!busy} initialFocusRef={askCancelRef}>
+        <h4 id="teams-notice-ask">{asking.title}</h4>
+        {asking.lines.map((line) => <p key={line}>{line}</p>)}
+        <div className="mm-notices__buttons">
+          <button ref={askCancelRef} type="button" className="mm-notices__button" onClick={() => setAsking(null)} disabled={busy}>Cancel</button>
+          <button type="button" className="mm-notices__button mm-notices__button--primary" onClick={answer} disabled={busy}>{asking.yes}</button>
         </div>
       </Dialog>
     </div>}

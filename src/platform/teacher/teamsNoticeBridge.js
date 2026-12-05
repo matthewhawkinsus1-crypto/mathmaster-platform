@@ -1,7 +1,10 @@
-// What Parent Contact offers the MathMaster TEAMS Sync extension that sends
+// What MathMaster offers the MathMaster TEAMS Sync extension that sends
 // emails to families through TEAMS's Email Parents screen:
-// `window.mathmasterTeamsNotices`, present only while a teacher has Parent
-// Contact open.
+// `window.mathmasterTeamsNotices`, present on EVERY teacher screen
+// (app/teacher/useTeamsNoticeBridge.js, as window.mathmasterTeamsSync is).
+// It used to be installed only inside Parent Contact → Failure notices, so a
+// teacher who left that view while TEAMS was sending lost the report of a
+// confirmed send (review of #701).
 //
 // The extension has no MathMaster sign-in of its own. It runs these calls in
 // the teacher's MathMaster tab, so each goes through the teamsNoticeOutbox
@@ -16,7 +19,10 @@
 //   start({ runnerId, jobId, attemptId })    -> about to press Send; a
 //                                               rejection means do NOT press it
 //   report({ runnerId, jobId, attemptId, outcome: 'sent' | 'failed' | 'unknown',
-//            reason, confirmation: { selectedAtSend, sentTo, familyCount, note } })
+//            reason, confirmation: { selectedAtSend, sentTo, familyCount, note,
+//                                    skipped: [{ sis, why }], subject } })
+//            skipped: chosen students TEAMS could not email (why: notOnRoster |
+//            noParentEmail); subject: TEAMS's own, read back before Send
 //   release({ runnerId, jobId, attemptId, reason })  -> nothing was pressed
 //
 // Only these fields are passed on. The bridge holds no state.
@@ -24,6 +30,9 @@
 const loadStore = () => import('./teamsNoticeStore.js');
 
 export const TEAMS_NOTICE_BRIDGE_VERSION = 1;
+/** Fired on window after each change the extension makes; the Failure notices screen reloads its list. */
+export const TEAMS_NOTICE_CHANGED_EVENT = 'mathmaster:teams-notices-changed';
+const SKIP_WHY = ['notOnRoster', 'noParentEmail'];
 
 const districtIds = (value) => (Array.isArray(value) ? value.map((id) => String(id || '').trim()).filter(Boolean).slice(0, 200) : null);
 
@@ -54,6 +63,10 @@ export const createTeamsNoticeBridge = ({ api = null, onChange = () => {} } = {}
         sentTo: districtIds(input.confirmation?.sentTo),
         familyCount: Number.isFinite(Number(input.confirmation?.familyCount)) && input.confirmation?.familyCount !== null ? Number(input.confirmation.familyCount) : null,
         note: String(input.confirmation?.note || '').slice(0, 200),
+        skipped: (Array.isArray(input.confirmation?.skipped) ? input.confirmation.skipped : [])
+          .map((entry) => ({ sis: String(entry?.sis || '').trim(), why: SKIP_WHY.includes(entry?.why) ? entry.why : 'notOnRoster' }))
+          .filter((entry) => entry.sis).slice(0, 200),
+        subject: String(input.confirmation?.subject || '').slice(0, 200),
       },
     }),
     release: (input = {}) => outbox({ action: 'release', ...ids(input), reason: String(input.reason || '').slice(0, 200) }),

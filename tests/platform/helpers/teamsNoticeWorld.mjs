@@ -97,13 +97,17 @@ export const copyOf = (sectionRef, students, { readAt = '2026-12-04T14:10:00.000
   copy: JSON.stringify({ version: 1, sectionRef, readAt, markingPeriod: '3', averagesRead, columns: [], students }),
 });
 
-export const world = ({ mode = 'test', testDistrictIds = ['1500101', '1500103', '1500104'], grades = ROSTER, copies = null, sections = [SECTION, INCLUSION], teacherOfRecord = TEACHER } = {}) => {
+// `mode`: TEAMS notices' own switch (disciplineStatus/teamsNotices), 'on' or
+// 'off'; null leaves the document out, as it is in production until the root
+// administrator turns it on. `schoolStatus`: SchoolStatus's separate switch
+// (disciplineStatus/familyMessaging), to show it never turns TEAMS notices on.
+export const world = ({ mode = 'on', schoolStatus = null, grades = ROSTER, copies = null, sections = [SECTION, INCLUSION], teacherOfRecord = TEACHER } = {}) => {
   const db = fakeDb({
     grades,
     classes: { [CLASS_ID]: { name: 'Algebra I', period: 'Period 3', teacherOfRecord } },
     teamsSyncClasses: { [CLASS_ID]: { sections: sections.map((sectionRef) => ({ sectionRef })) } },
     disciplineSettings: { [TEACHER]: { teacherName: 'Mr. Hawkins' } },
-    disciplineStatus: mode ? { familyMessaging: { mode, testDistrictIds } } : {},
+    disciplineStatus: { ...(mode ? { teamsNotices: { mode } } : {}), ...(schoolStatus ? { familyMessaging: schoolStatus } : {}) },
   });
   const seeded = copies || {
     [SECTION]: copyOf(SECTION, [

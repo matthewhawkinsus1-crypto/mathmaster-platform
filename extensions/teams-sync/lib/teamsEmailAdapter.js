@@ -14,11 +14,16 @@
 //   where()                       -> { page: 'signin' | 'emailParents' | 'gradebook' | 'other', sectionRef }
 //   openEmailParents({ sectionRef }) -> { ok, reason }
 //                                    open that TEAMS section's Email Parents screen
-//   readScreen()                  -> { sectionRef, students: [{ sis, selected }], subject, body, attachGrade, canSend }
-//                                    every student TEAMS lists, by district ID, and what is ticked
+//   readScreen()                  -> { sectionRef, students: [{ sis, selected, listed, why }], subject, body,
+//                                      attachGrade, report, canSend, parentsMatch, copyTeacherOk }
+//                                    every student TEAMS lists, by district ID, and what is ticked;
+//                                    `listed: false` = TEAMS cannot email them (`why`: notOnRoster,
+//                                    noParentEmail); `report` the chosen report ('No Report' for a
+//                                    class-wide message)
 //   setSelection({ sisIds })      -> tick exactly these students, untick every other
 //                                    (TEAMS auto-selects failing students when it opens)
-//   setMessage({ subject, body })  -> fill subject and body, replacing what is there
+//   setMessage({ subject, body })  -> fill the body, and the subject only when it is a string
+//                                    (undefined keeps TEAMS's own subject)
 //   setAttachGrade({ on })         -> TEAMS's "attach the student's grade" option
 //   pressSend()                    -> press Send. Called only by the runner's pressSendOnce
 //   readConfirmation()            -> { seen, sentTo: [sis] | null, familyCount: number | null, reason }

@@ -32,7 +32,14 @@
 //
 // A student is listed (can be sent to) when TEAMS has at least one row for
 // their district ID in "Scheduled Students With Ownership" with an email.
-// Rows of dropped students and rows with no email are never selected.
+// Rows of dropped students and rows with no email are never selected. A
+// student who is not listed is reported with why: `notOnRoster` (no row, or
+// only rows of a dropped student) or `noParentEmail` (scheduled, but no row
+// with an email); the runner skips them and sends to the rest (owner's real
+// sends, 2026-12-04).
+//
+// The subject is typed only when MathMaster has one: TEAMS's own subject
+// names the teacher, the course and the section, and the owner kept it.
 
 export const EMAIL_PAGE_TIMEOUT_MS = 45000;
 export const AFTER_SEND_WAIT_MS = 60000;
@@ -94,10 +101,15 @@ export const createTeamsEmailDriver = ({
       entry.rows.push(row);
       if (row.scheduled && row.hasEmail) entry.eligible.push(row);
     });
-    // Listed: has a row TEAMS can email. Selected: any of its rows is.
-    return [...bySis.values()]
-      .filter((entry) => entry.eligible.length || entry.rows.some((row) => row.selected))
-      .map((entry) => ({ sis: entry.sis, selected: entry.rows.some((row) => row.selected), listed: entry.eligible.length > 0 }));
+    // Listed: has a row TEAMS can email. Selected: any of its rows is. Not
+    // listed: why (a dropped student is not on the roster; a scheduled one
+    // with no email row has no parent email).
+    return [...bySis.values()].map((entry) => ({
+      sis: entry.sis,
+      selected: entry.rows.some((row) => row.selected),
+      listed: entry.eligible.length > 0,
+      ...(entry.eligible.length ? {} : { why: entry.rows.some((row) => row.scheduled) ? 'noParentEmail' : 'notOnRoster' }),
+    }));
   };
 
   const readSelect = async () => until(page, 'readSelect');
@@ -129,7 +141,7 @@ export const createTeamsEmailDriver = ({
     readScreen: async () => {
       if (composed === null) {
         const { rows } = await readSelect();
-        return { sectionRef: null, students: studentsOf(rows).filter((student) => student.listed || student.selected), subject: '', body: '', attachGrade: false, canSend: false };
+        return { sectionRef: null, students: studentsOf(rows), subject: '', body: '', attachGrade: false, report: '', canSend: false };
       }
       const now = await until(page, 'readCompose');
       composed = now;
@@ -141,8 +153,11 @@ export const createTeamsEmailDriver = ({
         subject: now.subject,
         body: now.body,
         attachGrade: now.attachGrade,
-        canSend: now.canSend && parentsMatch && now.copyTeacher === copyTeacher,
+        report: now.report,
+        canSend: now.canSend,
+        // Each its own reason in the runner's check (review of #701).
         parentsMatch,
+        copyTeacherOk: now.copyTeacher === copyTeacher,
       };
     },
 
@@ -157,7 +172,7 @@ export const createTeamsEmailDriver = ({
       if (indexes.length) await until(page, 'toggleRows', { indexes });
       const after = await readSelect();
       const selectedRows = after.rows.filter((row) => row.selected);
-      chosen = { students: studentsOf(after.rows).filter((student) => student.listed || student.selected), parents: selectedRows.map((row) => row.parent) };
+      chosen = { students: studentsOf(after.rows), parents: selectedRows.map((row) => row.parent) };
       if (selectedRows.length !== indexes.length || selectedRows.some((row) => !indexes.includes(row.index))) {
         throw refused('TEAMS did not select exactly the chosen parents. Nothing was sent.');
       }
@@ -168,7 +183,8 @@ export const createTeamsEmailDriver = ({
       await until(page, 'continue');
       await untilPage('emailCompose');
       composed = await until(page, 'readCompose');
-      await until(page, 'fillCompose', { subject, body, copyTeacher });
+      // `subject` undefined: TEAMS's own subject is left as it is.
+      await until(page, 'fillCompose', { ...(typeof subject === 'string' ? { subject } : {}), body, copyTeacher });
     },
 
     setAttachGrade: async ({ on }) => {

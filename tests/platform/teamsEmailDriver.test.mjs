@@ -29,11 +29,11 @@ const ROWS = [
   { sis: '1500999', parent: 'Gone, Fay', group: DROPPED, failing: true },
   { sis: '1500998', parent: 'Other, Gus', failing: true },
 ];
-const sendOne = async ({ rows = ROWS, studentIds = ['u-ada', 'u-cal'], fakeOptions = {}, confirmTest = async () => true } = {}) => {
-  const db = world({ mode: 'live', sections: [SECTION] });
-  await queue(db, { studentIds, familyCount: studentIds.length });
+const sendOne = async ({ rows = ROWS, studentIds = ['u-ada', 'u-cal'], fakeOptions = {}, queueOptions = {} } = {}) => {
+  const db = world({ sections: [SECTION] });
+  await queue(db, { studentIds, familyCount: studentIds.length, ...queueOptions });
   const fake = createFakeTeamsEmail({ section: SECTION, rows, ...fakeOptions });
-  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest });
+  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', wait: async () => {} });
   return { db, fake, result };
 };
 
@@ -85,12 +85,24 @@ for (const [afterSend, reason] of [
   });
 }
 
-test('an approved student TEAMS lists only as dropped, or only without email, fails before anything is typed', async () => {
+test('an approved student with no parent email in TEAMS is skipped; the rest are sent to, and the student named', async () => {
   const rows = ROWS.map((row) => (row.sis === '1500103' ? { ...row, email: false } : row));
   const { fake, db, result } = await sendOne({ rows });
+  assert.equal(fake.state.sent.length, 1);
+  assert.deepEqual(fake.state.sent[0].to, ['1500101', '1500101'], 'both of Ada\'s parents, nobody else');
+  assert.equal(result.counts.sent, 1);
+  assert.deepEqual(contactsIn(db).map((c) => c.studentId), ['u-ada']);
+  assert.equal(jobsIn(db)[0].reason, 'Not sent to 1 student: Cal Reyes (no parent email in TEAMS). Call that family.');
+});
+
+test('an approved student TEAMS lists only as dropped is skipped as not on its roster; nobody left fails before typing', async () => {
+  const dropped = ROWS.map((row) => (row.sis === '1500103' ? { ...row, group: DROPPED } : row));
+  const partial = await sendOne({ rows: dropped });
+  assert.match(jobsIn(partial.db)[0].reason, /Cal Reyes \(not on TEAMS's roster\)/);
+  const { fake, db, result } = await sendOne({ rows: dropped, studentIds: ['u-cal'] });
   assert.equal(fake.state.sent.length, 0);
   assert.equal(result.counts.failed, 1);
-  assert.match(jobsIn(db)[0].reason, /Not in TEAMS's list: 1500103/);
+  assert.match(jobsIn(db)[0].reason, /TEAMS cannot email the family of any chosen student.*Cal Reyes \(not on TEAMS's roster\)/);
   assert.equal(fake.state.closed.length, 1);
 });
 
@@ -104,14 +116,21 @@ test('Submit Email lists different parents than were selected: not sent', async 
   const { fake, db } = await sendOne({ fakeOptions: { dropParentName: true } });
   assert.equal(fake.state.sent.length, 0);
   assert.equal(jobsIn(db)[0].state, 'failed');
-  assert.match(jobsIn(db)[0].reason, /Send is not available/);
+  assert.match(jobsIn(db)[0].reason, /The parents TEAMS lists on Submit Email are not the ones selected/);
 });
 
-test('test mode: the teacher says no, the tab closes, nothing is sent and the email stays queued', async () => {
+test('no subject in MathMaster: TEAMS\'s own is left in place and read back', async () => {
+  const { fake, db } = await sendOne({ queueOptions: { subject: '' } });
+  assert.equal(fake.state.sent[0].subject, `From: teacher Course:${SECTION}`, 'TEAMS\'s default subject, untouched');
+  assert.equal(jobsIn(db)[0].teamsSubject, `From: teacher Course:${SECTION}`);
+});
+
+test('Stop before Send: the tab closes, nothing is sent and the email stays queued', async () => {
   const db = world({ sections: [SECTION] });
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const fake = createFakeTeamsEmail({ section: SECTION, rows: ROWS });
-  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest: async () => false });
+  let checks = 0;
+  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', shouldStop: () => { checks += 1; return checks > 1; } });
   assert.equal(fake.state.sent.length, 0);
   assert.equal(result.counts.released, 1);
   assert.equal(fake.state.closed.length, 1);
@@ -119,19 +138,19 @@ test('test mode: the teacher says no, the tab closes, nothing is sent and the em
 });
 
 test('a class-wide message goes with No Report', async () => {
-  const db = world({ mode: 'live', sections: [SECTION] });
+  const db = world({ sections: [SECTION] });
   await queue(db, { kind: 'classWide', studentIds: ['u-ben'], familyCount: 1, subject: 'Test Friday', body: 'The unit test is Friday.\n\nThank you,\nMr. Hawkins' });
   const fake = createFakeTeamsEmail({ section: SECTION, rows: ROWS });
-  await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest: async () => true });
+  await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1' });
   assert.equal(fake.state.sent[0].report, 'No Report');
   assert.deepEqual(fake.state.sent[0].to, ['1500102']);
 });
 
 test('signed out: the run stops before claiming', async () => {
-  const db = world({ mode: 'live', sections: [SECTION] });
+  const db = world({ sections: [SECTION] });
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
   const fake = createFakeTeamsEmail({ section: SECTION, rows: ROWS, signedIn: false });
-  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1', confirmTest: async () => true });
+  const result = await runTeamsEmails({ mathmaster: mathmasterFor(db, at('09:05')), teams: driverFor(fake), runnerId: 'ext-runner-1' });
   assert.match(result.reason, /signed out/);
   assert.equal(jobsIn(db)[0].state, 'queued');
 });

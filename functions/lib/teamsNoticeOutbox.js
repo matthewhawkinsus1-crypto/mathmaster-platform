@@ -26,10 +26,11 @@
  * Collections (server-only, firestore.rules):
  *   teamsNoticeJobs/{jobId}                 one job
  *   teamsNoticeSettings/{teacherEmail}      the teacher's saved default text
- *   disciplineStatus/familyMessaging        the switch (shared with SchoolStatus)
+ *   disciplineStatus/teamsNotices           the switch: off / on (its own, not SchoolStatus's)
  *   parentContactLogs/teamsNotice_{jobId}_{n}  the contact a sent job leaves
  * Read: grades (the class roster), classes, teamsSyncClasses/{classId} and its
- * gradebook copies (TEAMS's averages, as the extension last read them).
+ * gradebook copies (TEAMS's averages, as the extension last read them), and
+ * the roster's parentContactLogs (failure notices already logged, by hand too).
  */
 
 const crypto = require("node:crypto");
@@ -50,7 +51,10 @@ const loadShared = async () => {
 
 const JOBS = "teamsNoticeJobs";
 const NOTICE_SETTINGS = "teamsNoticeSettings";
-const SWITCH_PATH = ["disciplineStatus", "familyMessaging"];
+// TEAMS notices' own switch (review of #701): SchoolStatus's
+// disciplineStatus/familyMessaging is a different channel, and turning one on
+// must never turn on the other. Missing, or anything but "on", is off.
+const SWITCH_PATH = ["disciplineStatus", "teamsNotices"];
 const STUDENT_FIELDS = ["classId", "sisStudentId", "firstName", "lastName", "displayName", "googleName", "name", "profile", "mergedInto"];
 const DAY_MS = 86400000;
 const JOB_ID = /^[0-9a-f]{32}$/;
@@ -72,6 +76,28 @@ const switchRef = (db) => db.collection(SWITCH_PATH[0]).doc(SWITCH_PATH[1]);
 async function readSwitch(db) {
   const snapshot = await switchRef(db).get();
   return snapshot.exists ? snapshot.data() || {} : {};
+}
+
+/** The root administrator turns emails through TEAMS on or off (the callable checks who). */
+async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
+  const { notices } = await loadShared();
+  const clean = notices.validateTeamsNoticeSwitch({ mode });
+  const record = { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) };
+  await switchRef(db).set(record);
+  return { mode: clean.mode, updatedAtMs: nowMs };
+}
+
+/**
+ * The class's students' Parent Contacts, for the 7-day "already got a failure
+ * notice" warning. By student id (an `in` query of at most 30 at a time: no
+ * index), so a record logged by hand without a classId still counts.
+ */
+async function rosterContacts(db, studentIds) {
+  const ids = [...new Set(studentIds)].filter(Boolean);
+  const chunks = [];
+  for (let index = 0; index < ids.length; index += 30) chunks.push(ids.slice(index, index + 30));
+  const snapshots = await Promise.all(chunks.map((chunk) => db.collection("parentContactLogs").where("studentId", "in", chunk).get()));
+  return snapshots.flatMap((snapshot) => snapshot.docs.map((entry) => entry.data() || {}));
 }
 
 /** The class's MathMaster students, as the notice rules need them. */
@@ -128,7 +154,7 @@ async function teacherSignature(db, teacher, fallback) {
  * What the Failure notices screen shows for one class: the students, the
  * default text, the switch, the class's jobs. Reads only.
  */
-async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTeacherName = "", nowMs }) {
+async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTeacherName = "", canSetSwitch = false, nowMs }) {
   const { notices } = await loadShared();
   if (!notices.TEAMS_NOTICE_KINDS.includes(kind)) throw new notices.TeamsNoticeError("Choose a failure notice or a class-wide message.", "invalid-argument");
   const teacher = lower(teacherEmail);
@@ -141,8 +167,8 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
     readSwitch(db),
   ]);
   const candidates = notices.teamsNoticeCandidates({ kind, roster, copies: teams.copies });
-  const recent = notices.recentTeamsNotices(jobs.filter((job) => lower(job.teacherOfRecord) === teacher), nowMs);
-  const gate = (sis) => notices.teamsNoticeGate(switchData, sis);
+  const contacts = kind === "failure" ? await rosterContacts(db, candidates.students.map((student) => student.studentId)) : [];
+  const recent = notices.recentTeamsNotices(jobs.filter((job) => lower(job.teacherOfRecord) === teacher), nowMs, undefined, contacts);
   return {
     classId,
     kind,
@@ -158,12 +184,12 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
       readAt: student.readAt,
       sectionRef: student.sectionRef,
       recentNoticeAtMs: recent[student.studentId] || null,
-      // In test mode, whether this student can be sent to at all.
-      sendable: gate(student.sis).allowed,
     })),
     skipped: candidates.skipped.map(({ studentId, name, why }) => ({ studentId, name, why })),
     text: notices.teamsNoticeDefaultText(kind, defaults, signature),
     mode: notices.teamsNoticeMode(switchData),
+    // Only the root administrator may turn the switch (setTeamsNoticeSwitch).
+    canSetSwitch: canSetSwitch === true,
     jobs: jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs)),
   };
 }
@@ -232,7 +258,6 @@ async function queueTeamsNotices({ db, teacherEmail, classId, classData = {}, ki
       batchId,
       jobs: created.map((job) => notices.teamsNoticeView(job, nowMs)),
       familyCount: created.reduce((sum, job) => sum + job.students.length, 0),
-      testModeSkipped: plan.testModeSkipped,
     };
   });
 }
@@ -265,7 +290,7 @@ async function claimNextTeamsNotice({ db, teacherEmail, runnerId, nowMs, newAtte
   const teacher = lower(teacherEmail);
   const settings = await readSwitch(db);
   const mode = notices.teamsNoticeMode(settings);
-  if (mode === "off") return { mode: "off", job: null, held: 0 };
+  if (mode !== "on") return { mode: "off", job: null, held: 0 };
   const candidates = (await db.collection(JOBS).where("teacherOfRecord", "==", teacher).where("state", "in", ["queued", "claimed"]).get()).docs
     .map((entry) => ({ id: entry.id, ...entry.data() }))
     .filter((job) => notices.effectiveTeamsNotice(job, nowMs).state === "queued")
@@ -356,23 +381,32 @@ async function releaseTeamsNotice({ db, teacherEmail, jobId, attemptId, reason =
   });
 }
 
-/** The teacher's own decisions: cancel, requeue (Send again), markSent (It was sent). */
-async function resolveTeamsNotice({ db, teacherEmail, jobId, action, nowMs, serverTimestamp }) {
+/**
+ * The teacher's own decisions: cancel, requeue (Send again), markSent (It was
+ * sent). Send again that could email a family twice (an unknown job, or a
+ * newer email for the class already went to some of the same families) needs
+ * `acknowledged`: the screen's confirm said so first.
+ */
+async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledged = false, nowMs, serverTimestamp }) {
   const { notices } = await loadShared();
   const teacher = lower(teacherEmail);
-  const settings = action === "requeue" ? await readSwitch(db) : null;
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    let classJobs = [];
     if (action === "requeue") {
+      // The switch is read inside the transaction, as start reads it.
+      const switchSnap = await transaction.get(switchRef(db));
+      const settings = switchSnap.exists ? switchSnap.data() : {};
       const blocked = (stored.students || []).map((student) => notices.teamsNoticeGate(settings, student.sis)).find((gate) => !gate.allowed);
       if (blocked) throw new notices.TeamsNoticeError(blocked.reason);
-      // Send again holds the class as a new press would: no second active job.
-      const others = (await transaction.get(db.collection(JOBS).where("classId", "==", stored.classId))).docs
+      classJobs = (await transaction.get(db.collection(JOBS).where("classId", "==", stored.classId))).docs
         .map((entry) => notices.effectiveTeamsNotice({ id: entry.id, ...entry.data() }, nowMs))
-        .filter((job) => job.id !== stored.id && job.batchId !== stored.batchId && notices.TEAMS_NOTICE_ACTIVE_STATES.includes(job.state));
+        .filter((job) => job.id !== stored.id);
+      // Send again holds the class as a new press would: no second active job.
+      const others = classJobs.filter((job) => job.batchId !== stored.batchId && notices.TEAMS_NOTICE_ACTIVE_STATES.includes(job.state));
       if (others.length) throw new notices.TeamsNoticeError("Another message for this class is still being sent. Wait for it first.");
     }
-    const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher });
+    const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher, acknowledged: acknowledged === true, classJobs });
     if (logContacts) {
       const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices });
       return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
@@ -403,6 +437,7 @@ async function teamsNoticeStatus({ db, teacherEmail, nowMs }) {
 }
 
 module.exports = {
+  SWITCH_PATH,
   claimNextTeamsNotice,
   jobIdFor,
   listTeamsNotices,
@@ -412,6 +447,7 @@ module.exports = {
   reportTeamsNotice,
   resolveTeamsNotice,
   saveTeamsNoticeDefault,
+  setTeamsNoticeSwitch,
   startTeamsNotice,
   teamsGradebookCopyRef,
   teamsNoticeStatus,

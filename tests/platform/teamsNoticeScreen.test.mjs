@@ -24,7 +24,7 @@ const prepared = {
   ],
 };
 
-test('rows: last contact and the 7-day warning from Parent Contacts too; test-mode students cannot be ticked', () => {
+test('rows: last contact and the 7-day warning from Parent Contacts too; a student marked not sendable cannot be ticked', () => {
   const contacts = [
     { studentId: 'a', occurredAt: new Date(NOW - 3 * DAY).toISOString(), category: 'failingGrade', recordType: 'contact' },
     { studentId: 'a', occurredAt: new Date(NOW - 1 * DAY).toISOString(), category: 'other', recordType: 'followUpResolution' },
@@ -38,6 +38,54 @@ test('rows: last contact and the 7-day warning from Parent Contacts too; test-mo
   assert.equal(noticeRows({ prepared: { ...prepared, kind: 'classWide' }, contacts, nowMs: NOW })[1].recentNoticeAtMs, null);
   assert.equal(lastContactByStudent(contacts).get('d').atMs, NOW - 9 * DAY);
   assert.equal(recentFailureContacts(contacts, NOW).size, 1);
+});
+
+test('the 7-day warning counts the failure notices logged by hand for the owner\'s first sends', () => {
+  const byHand = { studentId: 'c', occurredAt: new Date(NOW - DAY).toISOString(), category: 'academics', outcome: 'Failure notice sent', method: 'email', source: 'teamsFailureNotice', recordType: 'contact' };
+  assert.equal(recentFailureContacts([byHand], NOW).get('c'), NOW - DAY);
+  assert.equal(recentFailureContacts([{ ...byHand, source: undefined }], NOW).get('c'), NOW - DAY, 'academics + "Failure notice" is enough');
+  assert.equal(recentFailureContacts([{ ...byHand, source: undefined, outcome: 'Talked about tutoring' }], NOW).size, 0);
+  const rows = noticeRows({ prepared, contacts: [byHand], nowMs: NOW });
+  assert.equal(rows[1].recentNoticeAtMs, NOW - DAY);
+});
+
+test('Send again asks first when it could email a family twice: an unknown email, or an older one after a newer send', () => {
+  const unknown = { id: 'j1', state: 'unknown', students: [{ studentId: 'a' }, { studentId: 'c' }] };
+  const [, again] = noticeActions(unknown);
+  assert.equal(again.action, 'requeue');
+  assert.equal(again.confirm, 'If TEAMS already sent it, these 2 families get it twice.');
+  const failed = { id: 'j1', state: 'failed', queuedAtMs: NOW, students: [{ studentId: 'a' }] };
+  assert.equal(noticeActions(failed)[0].confirm, undefined, 'nothing newer: no question');
+  const newer = { id: 'j2', state: 'sent', sentAtMs: NOW + 1000, recipients: ['a'] };
+  assert.match(noticeActions(failed, [failed, newer])[0].confirm, /A newer message for this class already went to 1 of these families/);
+  assert.match(noticeActions({ ...failed, state: 'cancelled' }, [newer])[0].confirm, /already went/);
+  const source = executableSource(readFileSync('src/components/teacher/TeamsFailureNotices.jsx', 'utf8'));
+  const offer = region(source, 'const offer = (job,', 'const askSwitch', 'offer');
+  assert.match(offer, /if \(!warning\) \{ resolve\(job, action\); return; \}/);
+  assert.match(offer, /run: \(\) => resolve\(job, action, true\)/, 'acknowledged only from the confirm');
+  assert.match(source, /noticeActions\(job, jobs\)\.map\(\(entry\) => <button[^>]*onClick=\{\(\) => offer\(job, entry\)\}/);
+});
+
+test('the switch: shown only to the root administrator, turned only after a confirm that says there is no test mode', () => {
+  const source = executableSource(readFileSync('src/components/teacher/TeamsFailureNotices.jsx', 'utf8'));
+  assert.match(source, /\{prepared\?\.canSetSwitch && <div className="mm-notices__buttons" data-teams-notice-switch>/);
+  assert.match(source, /onClick=\{\(\) => askSwitch\(mode === 'on' \? 'off' : 'on'\)\}/);
+  assert.equal(source.match(/setTeamsNoticeSwitch\(/g)?.length, 1, 'one place turns it');
+  const ask = region(source, 'const askSwitch = (next) =>', 'const setSwitch', 'askSwitch');
+  assert.match(ask, /no test mode: every email sent goes to the real parents on file in TEAMS/);
+  assert.match(ask, /run: \(\) => setSwitch\('on'\)/);
+  // Sending is offered only when it is on (anything else is off).
+  assert.match(source, /disabled=\{busy \|\| loading \|\| mode !== 'on' \|\|/);
+  assert.doesNotMatch(source, /TEST MODE|Test mode: not sent/);
+});
+
+test('the bridge is the workspace\'s, not this screen\'s: leaving Failure notices mid-send loses nothing', () => {
+  const source = executableSource(readFileSync('src/components/teacher/TeamsFailureNotices.jsx', 'utf8'));
+  assert.doesNotMatch(source, /installTeamsNoticeBridge/);
+  assert.match(source, /window\.addEventListener\(TEAMS_NOTICE_CHANGED_EVENT, changed\)/);
+  const hook = readFileSync('src/app/teacher/useTeamsNoticeBridge.js', 'utf8');
+  assert.match(hook, /undo = installTeamsNoticeBridge\(createTeamsNoticeBridge\(\{\s*onChange: \(\) => window\.dispatchEvent\(new Event\(TEAMS_NOTICE_CHANGED_EVENT\)\),/);
+  assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /\n {2}useTeamsNoticeBridge\(\);\n/, 'on every teacher screen');
 });
 
 test('the confirm names the class and families, sends only ticked sendable students, and says what to expect', () => {
@@ -91,9 +139,13 @@ test('the bridge passes on only the protocol\'s fields, and refreshes the screen
   await bridge.report({ runnerId: 'ext-1', jobId: 'j', attemptId: 'a1', outcome: 'sent', extra: 'x', confirmation: { selectedAtSend: ['1500101', ''], sentTo: null, familyCount: 2, names: ['Ada'] } });
   assert.deepEqual(sent[1], {
     action: 'report', runnerId: 'ext-1', jobId: 'j', attemptId: 'a1', outcome: 'sent', reason: '',
-    confirmation: { selectedAtSend: ['1500101'], sentTo: null, familyCount: 2, note: '' },
+    confirmation: { selectedAtSend: ['1500101'], sentTo: null, familyCount: 2, note: '', skipped: [], subject: '' },
   });
-  assert.equal(changes, 1, 'status changes nothing');
+  // Skipped students go by district ID and a known reason only.
+  await bridge.report({ runnerId: 'ext-1', jobId: 'j', attemptId: 'a1', outcome: 'sent', confirmation: { selectedAtSend: ['1'], skipped: [{ sis: '1500103', why: 'noParentEmail', name: 'Cal' }, { sis: '', why: 'x' }, { sis: '1500104', why: 'other' }], subject: 'From: T' } });
+  assert.deepEqual(sent[2].confirmation.skipped, [{ sis: '1500103', why: 'noParentEmail' }, { sis: '1500104', why: 'notOnRoster' }]);
+  assert.equal(sent[2].confirmation.subject, 'From: T');
+  assert.equal(changes, 2, 'status changes nothing');
   const target = {};
   const undo = installTeamsNoticeBridge(bridge, target);
   assert.equal(target.mathmasterTeamsNotices, bridge);

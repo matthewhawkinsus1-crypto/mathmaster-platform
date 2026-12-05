@@ -14,5 +14,8 @@ export const queueTeamsNotices = ({ classId, kind, studentIds, subject, body, fa
   call('queueTeamsNotices', { classId, kind, studentIds, subject, body, familyCount })
 );
 export const listTeamsNotices = ({ classId = '' } = {}) => call('listTeamsNotices', classId ? { classId } : {});
-export const resolveTeamsNotice = ({ jobId, action }) => call('resolveTeamsNotice', { jobId, action });
+// `acknowledged`: the teacher confirmed a Send again that could email a family twice.
+export const resolveTeamsNotice = ({ jobId, action, acknowledged = false }) => call('resolveTeamsNotice', { jobId, action, acknowledged: acknowledged === true });
+// The root administrator only (the callable checks): 'off' or 'on'.
+export const setTeamsNoticeSwitch = ({ mode }) => call('setTeamsNoticeSwitch', { mode });
 export const teamsNoticeOutbox = (payload) => call('teamsNoticeOutbox', payload);

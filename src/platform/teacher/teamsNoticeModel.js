@@ -3,6 +3,7 @@
 // own Parent Contacts. Pure: the screen is TeamsFailureNotices.jsx, the
 // rules are the server's (functions/shared/teamsNotices.mjs). Nothing here
 // decides who can be sent to: the server checks every student again.
+import { isFailureNoticeContact, teamsNoticeRequeueWarning, teamsSkippedWords } from '../../../functions/shared/teamsNotices.mjs';
 
 export const RECENT_NOTICE_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -40,13 +41,26 @@ export const noticeStateWords = (job) => {
 export const noticeStateTone = (state) => ({ sent: 'ok', failed: 'bad', unknown: 'warn', cancelled: 'muted' }[state] || 'busy');
 export const isNoticeInFlight = (job) => ['queued', 'claimed', 'sending'].includes(job?.state);
 
-/** The buttons a job offers, in order. */
-export const noticeActions = (job) => {
+/**
+ * The buttons a job offers, in order. `confirm` is set when the action could
+ * email a family twice: Send again on a job TEAMS may already have sent, or
+ * on a failed or cancelled one after a newer email for the class went to the
+ * same families. The screen asks first; the server refuses without it.
+ * `classJobs`: the class's jobs as listed.
+ */
+export const noticeActions = (job, classJobs = []) => {
   if (['queued', 'claimed'].includes(job?.state)) return [{ action: 'cancel', label: 'Cancel' }];
-  if (job?.state === 'unknown') return [{ action: 'markSent', label: 'It was sent' }, { action: 'requeue', label: 'Send again' }];
-  if (['failed', 'cancelled'].includes(job?.state)) return [{ action: 'requeue', label: 'Send again' }];
+  const sendAgain = () => {
+    const warning = teamsNoticeRequeueWarning(job, classJobs);
+    return { action: 'requeue', label: 'Send again', ...(warning ? { confirm: warning } : {}) };
+  };
+  if (job?.state === 'unknown') return [{ action: 'markSent', label: 'It was sent' }, sendAgain()];
+  if (['failed', 'cancelled'].includes(job?.state)) return [sendAgain()];
   return [];
 };
+
+/** Chosen students TEAMS could not email, by name and why: "Ada (not on TEAMS's roster)". */
+export const skippedStudentsLine = (job) => teamsSkippedWords(job?.skippedStudents || []);
 
 /** The newest contact with each student's family, from Parent Contacts. */
 export const lastContactByStudent = (contacts = []) => {
@@ -62,12 +76,17 @@ export const lastContactByStudent = (contacts = []) => {
   return last;
 };
 
-/** Failure notices already logged in Parent Contacts within the window: Map(studentId → atMs). */
+/**
+ * Failure notices already logged in Parent Contacts within the window:
+ * Map(studentId → atMs). The server's own test (isFailureNoticeContact), so
+ * the hand-logged records of the owner's first sends count too (category
+ * academics, outcome "Failure notice sent", source teamsFailureNotice).
+ */
 export const recentFailureContacts = (contacts = [], nowMs, days = RECENT_NOTICE_DAYS) => {
   const since = nowMs - days * DAY_MS;
   const recent = new Map();
   (contacts || []).forEach((contact) => {
-    if (contact?.category !== 'failingGrade') return;
+    if (!isFailureNoticeContact(contact)) return;
     const at = time(contact.occurredAt);
     const id = text(contact.studentId);
     if (id && at >= since) recent.set(id, Math.max(recent.get(id) || 0, at));
@@ -76,9 +95,8 @@ export const recentFailureContacts = (contacts = [], nowMs, days = RECENT_NOTICE
 };
 
 /**
- * The rows the screen draws: each listed student with their last contact, a
- * recent-notice warning (the server's, or a Parent Contacts record), and
- * whether they can be ticked (test mode).
+ * The rows the screen draws: each listed student with their last contact and
+ * a recent-notice warning (the server's, or a Parent Contacts record).
  */
 export const noticeRows = ({ prepared, contacts = [], nowMs }) => {
   const last = lastContactByStudent(contacts);
@@ -94,7 +112,7 @@ export const noticeRows = ({ prepared, contacts = [], nowMs }) => {
   });
 };
 
-/** Who is ticked by default: everyone who can be sent to (owner: all ticked). */
+/** Who is ticked by default: everyone listed (owner: all ticked). */
 export const defaultTicked = (rows = []) => new Set(rows.filter((row) => row.sendable).map((row) => row.studentId));
 
 /** What the confirm says, and what the server is told to expect. */
