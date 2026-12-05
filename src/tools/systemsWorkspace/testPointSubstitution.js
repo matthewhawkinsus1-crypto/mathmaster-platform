@@ -52,14 +52,19 @@ export const substitutedText = (side, point, symbols = ['x', 'y']) => {
   const values = { [symbols[0]]: point[0], [symbols[1]]: point[1] };
   if (lone(parsePolynomial(text.replace(/−/g, '-')) || new Map())) return text;
   const pattern = new RegExp(`(\\(?\\d[\\d.]*\\/\\d[\\d.]*\\)?|\\([^()]*\\)|\\d[\\d.]*)?(${symbols.map(escape).join('|')})(?![A-Za-z])`, 'g');
-  return text.replace(pattern, (whole, coefficient = '', symbol) => {
+  return text.replace(pattern, (whole, coefficient = '', symbol, offset, source) => {
     const value = coordinateText(values[symbol]);
     if (coefficient) {
       // A bare fraction is grouped, so 3/5x reads (3/5)(−4), never 3/5(−4).
       const shown = /^\d[\d.]*\/\d/.test(coefficient) ? `(${coefficient})` : coefficient;
       return `${shown}(${value})`;
     }
-    return values[symbol] < 0 ? `(${value})` : value;
+    // A negated variable is bracketed whatever its value: "−x + 4" at x = 0
+    // reads −(0) + 4, never "−0 + 4", and at x = 3 −(3) + 4, as at −8 it
+    // reads −(−8) + 4. (A minus with a space before the variable, "6 − x",
+    // is a subtraction, and reads 6 − 3.)
+    const negated = /[−-]$/.test(source.slice(0, offset));
+    return values[symbol] < 0 || negated ? `(${value})` : value;
   });
 };
 
