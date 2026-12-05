@@ -42,6 +42,7 @@ import {
   substitutePlaceholders,
 } from './pathQuestionGeneration.mjs';
 import { stableStringify } from './idUtils.mjs';
+import { orderResponseFormatChoices } from './toolMath/responseFormats/responseFormatsChoiceOrder.mjs';
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clean = (value) => String(value ?? '').trim();
@@ -306,7 +307,9 @@ export const buildTemplateFamily = (question, { slotKey = '' } = {}) => {
         if (Array.isArray(filled.choices) && filled.choices.length > 1) {
           filled.choices = shuffleChoices(filled.choices, `${familyId}|${stableStringify(values)}`);
         }
-        return filled;
+        // An Answer Formats question's options, tiles and rows: the right
+        // answer must not sit where the template wrote it for every student.
+        return orderResponseFormatChoices(filled, (items, salt) => shuffleChoices(items, `${familyId}|${salt}|${stableStringify(values)}`));
       },
     },
     defaultTool: toolType,
