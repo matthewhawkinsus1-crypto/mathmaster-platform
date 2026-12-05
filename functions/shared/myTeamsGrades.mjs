@@ -55,12 +55,21 @@ export const MY_TEAMS_STATUS = Object.freeze({
   // A code the teacher typed in TEAMS that is not EX: shown as the code
   // itself (`score`), never called excused (owner 2026-12-03).
   TEACHER_CODE: 'teacherCode',
+  // EXTRA CREDIT (plan section 8) with no grade in TEAMS: never missing,
+  // never a 0. A graded extra credit item keeps its own status and says
+  // `extraCredit`.
+  EXTRA_CREDIT: 'extraCredit',
 });
 
 /** The one TEAMS code that means excused, in any letter case. */
 const isExcusedCode = (value) => text(value).toUpperCase() === 'EX';
 
 export const PROJECTED_DISCLAIMER = 'This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different.';
+// DECISION 15 (owner 2026-12-03): until a live check shows how TEAMS adds an
+// "Extra Credit Only" score to the average, a class with extra credit shows
+// no projected average, no what-if and no "what you could still reach". The
+// TEAMS average itself is still shown. Plain words for a 9th grader.
+export const EXTRA_CREDIT_NO_ESTIMATE = 'This class has extra credit. MathMaster does not know yet how TEAMS adds extra credit to your average, so there is no estimate here. Your TEAMS average is your real grade.';
 export const WHAT_IF_DISCLAIMER = 'This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet.';
 
 // THE SANDBOX (owner 2026-12-04): after a warning the student may type any
@@ -272,9 +281,17 @@ export const planMyTeamsGrades = ({
     // A #Count 0 make-up never counts: only a teacher's own assignment it is
     // matched to, at the #Count TEAMS shows.
     const zeroRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.ZERO;
+    // EXTRA CREDIT: TEAMS says so ("Extra Credit Only" Y, on any assignment,
+    // the teacher's own included), or the teacher set the lesson's route to
+    // Extra credit (the sync sets Y on the assignment it makes for it).
+    const extraCredit = (column?.extraCredit === true) || (Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.EXTRA);
     const count = columnCount > 0 ? columnCount : (target && !zeroRoute ? Number(target.countedWeight) || 1 : 0);
     const weighable = Boolean(category && category in TEAMS_CATEGORY_WEIGHTS) && isNumber(max) && max > 0 && count > 0;
-    const finalGrade = state?.kind === LESSON.FINAL ? state.grade : null;
+    // A 0 on extra credit is never sent (teamsSyncServer.mjs applyTeamsRoutes),
+    // so it is no grade to wait for or to lock in. A teacher's integrity
+    // decision is: its 0 is sent.
+    const extraZero = extraCredit && state?.kind === LESSON.FINAL && state.grade === 0 && state.verdict !== true;
+    const finalGrade = state?.kind === LESSON.FINAL && !extraZero ? state.grade : null;
     // A MathMaster grade is out of 100; a TEAMS assignment may not be.
     const pending = finalGrade !== null && isNumber(max) ? (finalGrade / 100) * max : null;
 
@@ -293,6 +310,8 @@ export const planMyTeamsGrades = ({
       if (counts) inBasis = value;
     } else if (state?.kind === LESSON.EXCUSED) {
       status = MY_TEAMS_STATUS.EXCUSED;
+    } else if (extraZero) {
+      status = MY_TEAMS_STATUS.EXTRA_CREDIT;
     } else if (state?.kind === LESSON.FINAL) {
       status = MY_TEAMS_STATUS.TURNED_IN_NOT_IN_TEAMS;
       score = pending;
@@ -316,6 +335,13 @@ export const planMyTeamsGrades = ({
     } else {
       status = dueDate && column && gradedForSomeone(column.id) && enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
     }
+    // Extra credit is never missing and never a 0: with no grade in TEAMS it
+    // is just extra credit. How TEAMS counts it is not known (decision 15),
+    // so it is in no estimate either.
+    if (extraCredit) {
+      if (status === MY_TEAMS_STATUS.MISSING || (status === MY_TEAMS_STATUS.NOT_COUNTED_YET && !isNumber(value))) status = MY_TEAMS_STATUS.EXTRA_CREDIT;
+      inBasis = null;
+    }
     if (status === MY_TEAMS_STATUS.MISSING && weighable) inBasis = 0;
 
     // A RAISE RULE on this TEAMS assignment. On a lesson's assignment the
@@ -335,6 +361,8 @@ export const planMyTeamsGrades = ({
       raiseRule = teamsHandMadeRaiseRule({ classState, sectionRef, column, rules: makeupRules })?.rule || null;
       raisable = Boolean(raiseRule) && isNumber(value);
     }
+    // Extra credit offers no make-up: it can only help.
+    if (extraCredit) raisable = false;
     const makeupScore = raisable ? makeupScoreFor(raiseRule) : null;
     if (raisable && !target && makeupScore.final && inBasis !== null) {
       inBasis = raisedTeamsGrade({ original: value, score: makeupScore.score, cap: raiseRule.cap });
@@ -353,7 +381,8 @@ export const planMyTeamsGrades = ({
     const makeupCloses = makeupCap !== null ? text(optionTarget?.closesOn) || text(optionTarget?.dueDate) || null : null;
 
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
-    const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
+    // Extra credit is never low: it never lowers a grade, so it never offers a make-up.
+    const low = !extraCredit && (status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET));
 
     // The make-up: the teacher's choice for this TEAMS assignment, else the
     // lesson's own (a Warm-Up or DOL Recovery, a Test's retest).
@@ -373,7 +402,7 @@ export const planMyTeamsGrades = ({
     }
 
     return {
-      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided,
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided, extraCredit,
       // The grade so far on a lesson that is still open (0 with nothing done).
       soFar: state?.kind === LESSON.OPEN && isNumber(state.grade) && isNumber(max) ? (state.grade / 100) * max : 0, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
@@ -413,7 +442,11 @@ export const planMyTeamsGrades = ({
     // in TEAMS, and no estimate built on them is offered.
     // A student TEAMS shows no average for ("NG": no grades yet) gets no
     // estimate either, rather than a projected 0 (owner 2026-12-03).
-    const agrees = copy.averagesRead === true && average !== null && recomputed === average;
+    // DECISION 15: a class with any extra credit gets no estimate at all
+    // (projection, what-if, what can still be reached), until the owner's
+    // live check of how TEAMS counts it.
+    const extraCreditClass = drafts.some((item) => item.extraCredit);
+    const agrees = !extraCreditClass && copy.averagesRead === true && average !== null && recomputed === average;
 
     const entryOf = (item, score) => ({ category: item.category, count: item.count, max: item.max, score });
     const basis = (overrides = new Map()) => drafts.flatMap((item) => {
@@ -516,6 +549,8 @@ export const planMyTeamsGrades = ({
         sandbox: sandboxRange,
         impact,
         sendRequest,
+        // Extra credit (TEAMS's Extra Credit Only, or the lesson's route).
+        ...(item.extraCredit ? { extraCredit: true } : {}),
       };
     });
 
@@ -557,7 +592,11 @@ export const planMyTeamsGrades = ({
       markingPeriod: text(copy.markingPeriod) || null,
       asOf: text(copy.readAt) || null,
       average,
-      projected: { value: rounded(projectedRaw), shown: projectedRaw !== null, disclaimer: PROJECTED_DISCLAIMER },
+      projected: {
+        value: rounded(projectedRaw), shown: projectedRaw !== null, disclaimer: PROJECTED_DISCLAIMER,
+        // Why there is none, when the reason is extra credit (decision 15).
+        ...(extraCreditClass ? { note: EXTRA_CREDIT_NO_ESTIMATE } : {}),
+      },
       // The most the student can still reach, and where they land if they do
       // nothing more. Both by the same sums as the projection.
       possible: planned ? { shown: true, best: rounded(planned.best), ifNothing: rounded(planned.ifNothing), askTeacher: planned.askTeacher } : { shown: false, best: null, ifNothing: null, askTeacher: 0 },

@@ -88,6 +88,8 @@ export const TEAMS_EXCEPTION = Object.freeze({
   MATCHED_COLUMN_MISSING: 'MATCHED_COLUMN_MISSING',
   RAISE_HELD_FOR_REVIEW: 'RAISE_HELD_FOR_REVIEW',
   OVERWRITE_NOT_PERSISTING: 'OVERWRITE_NOT_PERSISTING',
+  EXTRA_CREDIT_NOT_READ: 'EXTRA_CREDIT_NOT_READ',
+  EXTRA_CREDIT_NOT_PERSISTING: 'EXTRA_CREDIT_NOT_PERSISTING',
 });
 
 const EXCEPTION_MESSAGES = Object.freeze({
@@ -115,6 +117,8 @@ const EXCEPTION_MESSAGES = Object.freeze({
   MATCHED_COLUMN_MISSING: 'The TEAMS assignment you matched this lesson to is not in TEAMS. Nothing was created for it. Match it again in Grade Export, or choose a new TEAMS assignment.',
   RAISE_HELD_FOR_REVIEW: 'MathMaster has a higher grade than TEAMS, but you marked this student\'s work on this assignment for integrity review, so the TEAMS grade was kept. A review is not a finding. Close it in Student Support (Open integrity reviews), or confirm a consequence; the next sync after that sends the grade.',
   OVERWRITE_NOT_PERSISTING: 'TEAMS accepted MathMaster\'s grade several times, but the old grade still shows when read back.',
+  EXTRA_CREDIT_NOT_READ: 'This lesson is extra credit, but TEAMS\'s Extra Credit Only setting was not read for its assignment. Update the MathMaster extension (TEAMS Sync 0.7.0, MathMaster 1.2.0 or later) and sync again. Nothing was sent for it.',
+  EXTRA_CREDIT_NOT_PERSISTING: 'MathMaster set Extra Credit Only on this TEAMS assignment several times, but TEAMS still shows the old setting. Set it in TEAMS on the Assignments page.',
 });
 
 const DEFAULT_MAX_ATTEMPTS = 3;
@@ -197,6 +201,9 @@ export const teamsAssignmentName = (title, label = '') => {
  */
 export const TEAMS_MAKEUP_PREFIX = 'MU: ';
 export const TEAMS_ROUTE_ZERO = 'zero';
+// Extra credit (teamsSyncServer.mjs applyTeamsRoutes): TEAMS's "Extra Credit
+// Only" is Y on the assignment the sync makes for it.
+export const TEAMS_ROUTE_EXTRA = 'extra';
 export const teamsMakeupAssignmentName = (name) => {
   const plain = teamsAssignmentName(name);
   return plain.startsWith(TEAMS_MAKEUP_PREFIX) ? plain : teamsAssignmentName(`${TEAMS_MAKEUP_PREFIX}${plain}`);
@@ -301,6 +308,8 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   const countedWeight = target.countedWeight ?? 1;
   // A make-up that never counts (see teamsMakeupAssignmentName).
   const zeroRoute = target.route === TEAMS_ROUTE_ZERO;
+  // Extra credit: "Extra Credit Only" Y on the assignment the sync made.
+  const extraRoute = target.route === TEAMS_ROUTE_EXTRA;
   // A lesson section removed from TEAMS and then sent again starts afresh:
   // its old column is gone, so nothing of the old entry applies.
   const entry = ledgerEntry?.removed && !(target.removal && typeof target.removal === 'object') ? {} : (ledgerEntry || {});
@@ -476,6 +485,13 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   if (!period) { exception(TEAMS_EXCEPTION.NO_MARKING_PERIOD, { dueDate }); holdAll('No marking period'); return result; }
   result.markingPeriod = period.id;
   if (period.locked) { exception(TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, { markingPeriod: period.id }); holdAll('Marking period closed'); return result; }
+  // An extension that cannot read Extra Credit Only cannot set it either, and
+  // cannot show it took: nothing is made or sent for extra credit through it.
+  if (extraRoute && gradebook.extraCreditRead !== true) {
+    exception(TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_READ);
+    holdAll('Extra Credit Only not read from TEAMS');
+    return result;
+  }
 
   // Column: the mapped one, else a single same-named column in this marking
   // period. A same-named column found after MathMaster tried to create one
@@ -527,6 +543,7 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
         // period starts on this period's first day.
         assignedDate: [text(target.assignedDate) || dueDate, period.start].filter(Boolean).sort().pop(),
         dueDate, weight, maxScore: 100,
+        ...(extraRoute ? { extraCredit: true } : {}),
       },
     });
     (target.rows || []).forEach((row) => cell(row, TEAMS_CELL_STATUS.QUEUED, 'Waiting for the TEAMS assignment'));
@@ -576,8 +593,36 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // A make-up that MathMaster made and that counts in TEAMS is set to #Count 0,
   // open or closed. A teacher's own assignment keeps the #Count they gave it.
   const zeroing = zeroRoute && result.columnSource === 'created' && Number(column.weight) !== 0;
+  // EXTRA CREDIT ONLY (decision 16). Only on an assignment the sync made: Y
+  // for an extra credit lesson, and N again on one it set Y when the lesson
+  // is no longer extra credit. A teacher's own assignment keeps the setting
+  // they gave it, whatever the route. Every grade already in TEAMS stays.
+  // New grades wait until TEAMS shows Y, so extra credit is never written
+  // into an assignment TEAMS still counts as ordinary.
+  let extraHold = '';
+  if (result.columnSource === 'created' && (extraRoute || entry.extraCreditSet === true)) {
+    const known = typeof column.extraCredit === 'boolean';
+    const wanted = extraRoute;
+    if (known && column.extraCredit !== wanted) {
+      const pendingFlag = entry.pendingExtraCredit;
+      if (pendingFlag && pendingFlag.value === wanted && (pendingFlag.attempts || 0) >= maxAttempts) {
+        exception(TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_PERSISTING, { columnId: column.id, attempts: pendingFlag.attempts });
+      } else {
+        result.ops.push({ type: 'setExtraCredit', key: target.key, sectionRef: target.teamsSectionRef, columnId: column.id, extraCredit: wanted, name: column.name, dueDate: column.dueDate || '' });
+      }
+    }
+    if (extraRoute && !known) {
+      exception(TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_READ, { columnId: column.id });
+      extraHold = 'Extra Credit Only not read from TEAMS';
+    } else if (extraRoute && column.extraCredit !== true) {
+      extraHold = 'Waiting for Extra Credit Only Y in TEAMS';
+    }
+  }
   let posting = Boolean(target.closed);
-  if (!target.closed) {
+  if (extraHold) {
+    posting = false;
+    holdAll(extraHold);
+  } else if (!target.closed) {
     if (!manageWeight) {
       holdAll(mode === PROVISIONAL_MODE.NONE
         ? 'Posts on closure (provisional grades are off for this district)'
@@ -760,7 +805,8 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   // ledger records it as counted.
   const unsettled = result.cells.some((item) => item.status === TEAMS_CELL_STATUS.QUEUED || item.status === TEAMS_CELL_STATUS.DELIVERED);
   // A #Count 0 make-up is never switched: it stays at 0 for good.
-  if (!zeroRoute && target.closed && stillProvisional && !result.ops.length && !unsettled && !holdCount) {
+  // Nor while extra credit waits for Y: the order is Y, the grades, #Count 1.
+  if (!zeroRoute && !extraHold && target.closed && stillProvisional && !result.ops.length && !unsettled && !holdCount) {
     result.ops.push({ type: 'setWeight', key: target.key, columnId: column.id, weight: countedWeight });
   }
   if (zeroing) result.ops.push({ type: 'setWeight', key: target.key, columnId: column.id, weight: 0 });
@@ -803,6 +849,15 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
   if (column?.markingPeriod && !target?.raiseOnly) next.markingPeriod = column.markingPeriod;
   if (next.pendingDates && column && column.dueDate === next.pendingDates.dueDate && text(column.assignedDate) === next.pendingDates.assignedDate) {
     delete next.pendingDates;
+  }
+  // Extra Credit Only, as TEAMS shows it on an assignment the sync made.
+  // `extraCreditSet`: Y is the sync's own (made with it, or set by it for an
+  // extra credit lesson), so the sync may set N again when the lesson stops
+  // being extra credit. A Y the teacher typed is never recorded as the sync's.
+  if (next.created === true && column && typeof column.extraCredit === 'boolean') {
+    if (next.pendingExtraCredit && next.pendingExtraCredit.value === column.extraCredit) delete next.pendingExtraCredit;
+    if (column.extraCredit === true && target?.route === TEAMS_ROUTE_EXTRA) next.extraCreditSet = true;
+    if (column.extraCredit === false) delete next.extraCreditSet;
   }
   const current = gradebook.cells?.[plan.columnId] || {};
   for (const [sis, value] of Object.entries(next.cells)) {
@@ -987,6 +1042,10 @@ export const recordTeamsIntent = (ledger, op, at) => {
   }
   if (op.type === 'clearScores') op.sisStudentIds.forEach((sis) => { entry.cells[sis] = { ...entry.cells[sis], pendingClear: true }; });
   if (op.type === 'setWeight') entry.pendingWeight = op.weight;
+  if (op.type === 'setExtraCredit') {
+    const same = entry.pendingExtraCredit?.value === op.extraCredit;
+    entry.pendingExtraCredit = { value: op.extraCredit === true, attempts: same ? (entry.pendingExtraCredit.attempts || 0) + 1 : 1, attemptedAt: at };
+  }
   if (op.type === 'setColumnDates') {
     const same = entry.pendingDates?.dueDate === op.dueDate && entry.pendingDates?.assignedDate === op.assignedDate;
     entry.pendingDates = { assignedDate: op.assignedDate, dueDate: op.dueDate, attempts: same ? (entry.pendingDates.attempts || 0) + 1 : 1, attemptedAt: at };
@@ -1067,6 +1126,8 @@ export const runTeamsSync = async ({
           else await adapter.importScores(op.columnId, teamsClearCsv(op.sisStudentIds), { overwrite: true });
         } else if (op.type === 'setWeight') {
           await adapter.setColumnWeight(op.columnId, op.weight);
+        } else if (op.type === 'setExtraCredit') {
+          await adapter.setColumnExtraCredit(op.columnId, op.extraCredit);
         } else if (op.type === 'setColumnDates') {
           await adapter.setColumnDates(op.columnId, { assignedDate: op.assignedDate, dueDate: op.dueDate });
         } else if (op.type === 'deleteColumn') {
