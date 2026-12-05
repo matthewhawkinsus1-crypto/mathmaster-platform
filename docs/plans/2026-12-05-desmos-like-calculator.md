@@ -9,8 +9,8 @@ On the STAAR Algebra I online test, students get the Desmos graphing calculator 
 
 **What students can do after phase 1:**
 
-- Type lines into a list, and each one graphs as they type: `y = 2x + 3`, `f(x) = x^2 − 4`, just `2x + 3`, `x = 4`, standard form `2x + 3y = 6`, or a whole equation like `3(x + 2) = 2(x − 9)`.
-- **Graph both sides of an equation.** Typing an equation draws its left side and its right side. One button, **Make each side its own line**, turns it into the two lines `y = 3(x + 2)` and `y = 2(x − 9)`, which is the STAAR technique.
+- Type lines into a list, and each one graphs as they type: `y = 2x + 3`, `f(x) = x^2 − 4`, just `2x + 3`, `x = 4`, standard form `2x + 3y = 6`, or a whole equation like `2(x + 4) = 3(x + 9)`.
+- **Graph both sides of an equation.** Typing an equation draws its left side and its right side. One button, **Make each side its own line**, turns it into the two lines `y = 2(x + 4)` and `y = 3(x + 9)`, which is the STAAR technique.
 - **Tap a line and see its gray points:** x-intercepts, the y-intercept, the minimum and maximum, where it crosses every other line, and an equation's solution. Tapping a gray point shows its coordinates, for example **(2, 7)**.
 - Read a **table of values** for any line.
 - **Zoom**, move the graph, type a **window** (smallest and largest x and y), and go back to the **default view**.
@@ -56,10 +56,10 @@ Each technique is a short student routine. Phase 1 makes 1–5 work end to end.
 | # | Technique | Student steps | TEKS |
 |---|---|---|---|
 | 1 | **Solve a linear equation by graphing each side** | Type the left side as `y = …` on line 1 and the right side as `y = …` on line 2 (or type the whole equation and press *Make each side its own line*). Tap a line, then tap the gray point where the lines cross. The **x** of the point is the solution. If no point shows, zoom out or set the window until the crossing is on screen. | A.5A |
-| 2 | **Solve a system by intersection** | Type each equation on its own line, as `y = …` or as given (`6x + 3y = 0`). Tap a line, then tap the crossing. The point (x, y) is the solution. No crossing with lines that look parallel means no solution. One line drawn twice means infinitely many. | A.5C, A.3F |
+| 2 | **Solve a system by intersection** | Type each equation on its own line, as `y = …` or as given (`4x + 2y = 0`). Tap a line, then tap the crossing. The point (x, y) is the solution. No crossing with lines that look parallel means no solution. One line drawn twice means infinitely many. | A.5C, A.3F |
 | 3 | **Find intercepts and zeros by tapping** | Type the function. Tap the line. The gray point on the x-axis is the x-intercept (zero); the one on the y-axis is the y-intercept. | A.3C, A.2A |
 | 4 | **Check with a table** | Open *Table of values*, choose the line, and set the start and step. Compare it with the table in the question, or check that a solution makes both sides equal. | A.2C, A.3A, A.5A |
-| 5 | **Estimate a real-world solution** | Type the cost line and the budget line (`y = 0.65x + 20`, `y = 85`). Open *Window*, set x and y to fit the story (for example x 0 to 150, y 0 to 120), and tap the crossing. Answer in words with the right units, rounding as the question asks. | A.3G, A.5C |
+| 5 | **Estimate a real-world solution** | Type the cost line and the budget line (`y = 0.4x + 15`, `y = 55`). Open *Window*, set x and y to fit the story (for example x 0 to 150, y 0 to 120), and tap the crossing. Answer in words with the right units, rounding as the question asks. | A.3G, A.5C |
 | 6 | Find a minimum or maximum (later, quadratics) | Type the function, tap it, and tap the gray turning point. | A.7A |
 | 7 | Domain and range from a graph (phase 4) | Add a restriction `{0 ≤ x ≤ 16}`; read the ends. | A.2A |
 | 8 | Write a line of best fit (phase 6) | Put the data in a table and type `y1 ~ mx1 + b`. | A.4C |

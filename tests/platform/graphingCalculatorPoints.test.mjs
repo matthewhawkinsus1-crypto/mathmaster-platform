@@ -38,14 +38,14 @@ test('graph both sides: an equation in x draws its two sides, and they meet at i
 });
 
 test('a system by intersection, in any form a student types (A.5C, A.3F)', () => {
-  // STAAR 2026 item 38: 6x + 3y = 0 and y = x − 1 → x = 1/3.
-  const standard = parseGraphEntry('6x + 3y = 0');
+  // Standard form and slope-intercept form: 4x + 2y = 0 and y = x − 2 → x = 2/3.
+  const standard = parseGraphEntry('4x + 2y = 0');
   assert.equal(standard.kind, ENTRY_KINDS.FUNCTION, 'standard form is solved for y');
   assert.equal(standard.evaluate(1), -2);
-  const [meet] = ofKind(pointsFor(['6x + 3y = 0', 'y = x - 1']), POINT_KINDS.INTERSECTION);
-  assert.ok(Math.abs(meet[0] - 1 / 3) < 1e-9 && Math.abs(meet[1] + 2 / 3) < 1e-9, `${meet}`);
-  assert.equal(pointLabel({ x: meet[0], y: meet[1] }), '(0.3333, −0.6667)', 'the label rounds to 4 decimals');
-  assert.equal(parseGraphEntry('5x + 2y = 8').evaluate(0), 4, 'A.3A item 24');
+  const [meet] = ofKind(pointsFor(['4x + 2y = 0', 'y = x - 2']), POINT_KINDS.INTERSECTION);
+  assert.ok(Math.abs(meet[0] - 2 / 3) < 1e-9 && Math.abs(meet[1] + 4 / 3) < 1e-9, `${meet}`);
+  assert.equal(pointLabel({ x: meet[0], y: meet[1] }), '(0.6667, −1.3333)', 'the label rounds to 4 decimals');
+  assert.equal(parseGraphEntry('3x + 2y = 10').evaluate(0), 5, 'standard form: its y-intercept (A.3A)');
   assert.equal(parseGraphEntry('x = 2y + 1').evaluate(3), 1, 'x = … with a y is read for y');
   assert.equal(parseGraphEntry('y = 2x + 3').kind, ENTRY_KINDS.FUNCTION);
   assert.equal(parseGraphEntry('f(x) = 2x + 3').kind, ENTRY_KINDS.FUNCTION);
@@ -72,10 +72,10 @@ test('vertical, horizontal and parallel lines', () => {
 });
 
 test('intercepts, minimum and maximum are tapped, not hunted (A.3C)', () => {
-  // y = −(2/3)x + 2 (STAAR 2026 item 9): (3, 0) and (0, 2).
-  const line = pointsFor(['y = -(2/3)x + 2']);
-  assert.deepEqual(ofKind(line, POINT_KINDS.X_INTERCEPT), [[3, 0]]);
-  assert.deepEqual(ofKind(line, POINT_KINDS.Y_INTERCEPT), [[0, 2]]);
+  // y = −(3/4)x + 3, a fractional slope: (4, 0) and (0, 3).
+  const line = pointsFor(['y = -(3/4)x + 3']);
+  assert.deepEqual(ofKind(line, POINT_KINDS.X_INTERCEPT), [[4, 0]]);
+  assert.deepEqual(ofKind(line, POINT_KINDS.Y_INTERCEPT), [[0, 3]]);
   // A parabola: two zeros, a minimum, its y-intercept the minimum too.
   const parabola = pointsFor(['y = x^2 - 4']);
   assert.deepEqual(ofKind(parabola, POINT_KINDS.X_INTERCEPT), [[-2, 0], [2, 0]]);
@@ -102,10 +102,10 @@ test('points off screen are not shown, and appear when the view reaches them', (
 });
 
 test('a real-world estimate: a cost line meets a budget (A.3G)', () => {
-  // A rental: $20 plus $0.65 a mile; a $85 budget meets it at 100 miles.
-  const points = pointsFor(['y = 0.65x + 20', 'y = 85'], 0, [0, 120, 150, 0]);
-  assert.deepEqual(ofKind(points, POINT_KINDS.INTERSECTION), [[100, 85]]);
-  assert.deepEqual(ofKind(points, POINT_KINDS.Y_INTERCEPT), [[0, 20]]);
+  // A rental: $15 plus $0.40 a mile; a $55 budget meets it at 100 miles.
+  const points = pointsFor(['y = 0.4x + 15', 'y = 55'], 0, [0, 120, 150, 0]);
+  assert.deepEqual(ofKind(points, POINT_KINDS.INTERSECTION), [[100, 55]]);
+  assert.deepEqual(ofKind(points, POINT_KINDS.Y_INTERCEPT), [[0, 15]]);
 });
 
 test('anything that is not a line draws no points', () => {
@@ -161,7 +161,7 @@ test('the table of values reads a line, an equation side and a vertical line hon
   assert.deepEqual(tableOfValues(parseGraphEntry('2x + 3y = 6'), { start: 0, step: 3, rows: 2 }), [{ x: 0, y: 2 }, { x: 3, y: 0 }]);
   assert.deepEqual(tableOfValues(parseGraphEntry('y = 1/x'), { start: -1, step: 1, rows: 3 }).map((row) => row.y), [-1, null, 1], 'a gap is a gap');
   assert.deepEqual(tableOfValues(parseGraphEntry('x = 4'), {}), [], 'a vertical line has no y for each x');
-  assert.deepEqual(tableOfValues(parseGraphEntry('0.65x + 20 = 85').sides[0], { start: 0, step: 50, rows: 3 }).map((row) => row.y), [20, 52.5, 85]);
+  assert.deepEqual(tableOfValues(parseGraphEntry('0.4x + 15 = 55').sides[0], { start: 0, step: 50, rows: 3 }).map((row) => row.y), [15, 35, 55]);
 });
 
 test('the window: four numbers in, a view the calculator can show, or a sentence', () => {

@@ -54,7 +54,7 @@ export const ENTRY_KINDS = Object.freeze({
   VERTICAL: 'vertical',
   VALUE: 'value',
   ERROR: 'error',
-  // An equation in x alone (3(x + 2) = 2(x − 9)): each side is drawn as a
+  // An equation in x alone (2(x + 4) = 3(x + 9)): each side is drawn as a
   // graph of its own, and the sides meet at its solutions (`sides`).
   EQUATION: 'equation',
 });
