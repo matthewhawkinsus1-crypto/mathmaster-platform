@@ -5,7 +5,7 @@ import {
   panViewport, parseGraphEntries, readNumberEntry, tableOfValues, tapTraceText, viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
 import {
-  describePoint, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
+  describePoint, equationCaption, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
 } from '../../platform/assessment/graphingCalculatorPoints.js';
 import {
   CALCULATOR_CORNERS, calculatorCornerPosition, clampCalculatorPosition, nextCalculatorCorner, nudgeCalculatorPosition,
@@ -210,15 +210,10 @@ const Swatch = ({ style, dark }) => (
   </svg>
 );
 
-const describeEntry = (entry, style) => {
+const describeEntry = (entry, style, keyPoints) => {
   if (!entry || entry.kind === ENTRY_KINDS.EMPTY) return '';
-  if (entry.kind === ENTRY_KINDS.EQUATION) {
-    // Never "they cross at the solution" for an equation with none, or with every x.
-    const relation = equationSidesRelation(entry);
-    if (relation === 'never-meet') return `Both sides graphed as the ${style.name}. They never meet: no solution.`;
-    if (relation === 'same') return `Both sides graphed as the ${style.name}. They are the same line: every x is a solution.`;
-    return `Both sides graphed as the ${style.name}. They cross at the solution.`;
-  }
+  // How many solutions only where keyPoints is on; otherwise one caption for every equation.
+  if (entry.kind === ENTRY_KINDS.EQUATION) return equationCaption(entry, style.name, { keyPoints });
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}: the ${style.name}.`;
@@ -598,7 +593,7 @@ export default function GraphingCalculatorPanel({
 
   // Say the line being typed in, once the student pauses.
   const activeIndex = lines.findIndex((line) => line.id === activeLineRef.current);
-  const activeStatus = activeIndex >= 0 ? describeEntry(parsed[activeIndex], LINE_STYLES[activeIndex % LINE_STYLES.length]) : '';
+  const activeStatus = activeIndex >= 0 ? describeEntry(parsed[activeIndex], LINE_STYLES[activeIndex % LINE_STYLES.length], keyPoints) : '';
   useEffect(() => {
     if (!open) return undefined;
     const timer = window.setTimeout(() => setAnnouncement(activeStatus ? `Line ${activeIndex + 1}: ${activeStatus}` : ''), 900);
@@ -929,7 +924,7 @@ export default function GraphingCalculatorPanel({
                 {lines.map((line, index) => {
                   const style = LINE_STYLES[index % LINE_STYLES.length];
                   const entry = parsed[index];
-                  const status = describeEntry(entry, style);
+                  const status = describeEntry(entry, style, keyPoints);
                   const inputId = `${baseId}-line-${line.id}`;
                   return (
                     <li key={line.id} data-graphing-line={index + 1} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto', gap: 8, alignItems: 'center' }}>
@@ -1307,7 +1302,7 @@ export default function GraphingCalculatorPanel({
             </details>
             </div>
           </div>
-          <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{announcement}</div>
+          <div aria-live="polite" data-graphing-announcement="" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{announcement}</div>
         </section>
         {onTabOut && <span {...examToolTabEdge('end', panelRef, onTabOut)} />}
         </>,

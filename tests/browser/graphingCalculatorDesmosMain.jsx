@@ -22,8 +22,8 @@ function Harness() {
   return (
     <div className="app-container" style={{ minHeight: '100vh', background: 'var(--mm-bg, var(--mm-surface))', color: 'var(--mm-text)', padding: 24, boxSizing: 'border-box' }}>
       <main style={{ maxWidth: 640 }}>
-        <h1 style={{ fontSize: 'calc(20 * var(--mm-px))' }}>Question 36</h1>
-        <p>What value of v makes the equation 3(v + 2) = 2(v − 9) true?</p>
+        <h1 style={{ fontSize: 'calc(20 * var(--mm-px))' }}>Question 7</h1>
+        <p>What value of x makes the equation 2(x + 4) = 3(x + 9) true?</p>
       </main>
       <GraphingCalculatorPanel
         open

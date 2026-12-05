@@ -12,7 +12,7 @@ import {
   DEFAULT_VIEWPORT, ENTRY_KINDS, parseGraphEntries, parseGraphEntry, tableOfValues, viewportFromWindow,
 } from '../../src/platform/assessment/graphingCalculatorModel.js';
 import {
-  POINT_KINDS, describePoint, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest,
+  POINT_KINDS, describePoint, equationCaption, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest,
 } from '../../src/platform/assessment/graphingCalculatorPoints.js';
 
 const VIEW = [...DEFAULT_VIEWPORT]; // x −10…10, y −10…10
@@ -20,14 +20,14 @@ const pointsFor = (lines, selected = 0, view = VIEW) => pointsOfInterest(parseGr
 const ofKind = (points, kind) => points.filter((point) => point.kinds.includes(kind)).map(({ x, y }) => [x, y]);
 
 test('graph both sides: an equation in x draws its two sides, and they meet at its solution (A.5A)', () => {
-  // STAAR 2026 item 36: 3(v + 2) = 2(v − 9) → −24, off the default screen.
-  const entry = parseGraphEntry('3(x + 2) = 2(x - 9)');
+  // 2(x + 4) = 3(x + 9) → x = −19, off the default screen.
+  const entry = parseGraphEntry('2(x + 4) = 3(x + 9)');
   assert.equal(entry.kind, ENTRY_KINDS.EQUATION);
-  assert.deepEqual(entry.sides.map((side) => side.text), ['3(x + 2)', '2(x - 9)']);
-  assert.deepEqual(entry.sides.map((side) => side.evaluate(-24)), [-66, -66]);
-  assert.deepEqual(pointsFor(['3(x + 2) = 2(x - 9)']), [], 'the solution is off screen, and is not shown until the student moves there');
-  const wide = pointsFor(['3(x + 2) = 2(x - 9)'], 0, [-30, 10, 10, -80]);
-  assert.deepEqual(ofKind(wide, POINT_KINDS.SOLUTION), [[-24, -66]]);
+  assert.deepEqual(entry.sides.map((side) => side.text), ['2(x + 4)', '3(x + 9)']);
+  assert.deepEqual(entry.sides.map((side) => side.evaluate(-19)), [-30, -30]);
+  assert.deepEqual(pointsFor(['2(x + 4) = 3(x + 9)']), [], 'the solution is off screen, and is not shown until the student moves there');
+  const wide = pointsFor(['2(x + 4) = 3(x + 9)'], 0, [-30, 10, 10, -80]);
+  assert.deepEqual(ofKind(wide, POINT_KINDS.SOLUTION), [[-19, -30]]);
 
   // The same technique with two lines: y = 2x + 3 and y = 7 meet at (2, 7).
   const lines = ['y = 2x + 3', 'y = 7'];
@@ -241,10 +241,33 @@ test('an equation with no solution, or every x a solution, says so instead of "m
   // The hint in the panel reads it.
   const hint = region(PANEL, '<p data-graphing-point-hint=""', '</p>', 'the point hint');
   assert.match(hint, /equationSidesRelation\(parsed\[selectedIndex\]\)/);
-  // The line's own caption agrees: it never says "they cross at the solution" when they do not.
-  const caption = region(PANEL, 'const describeEntry = (entry, style) => {', '\n};', 'the line caption');
-  assert.match(caption, /const relation = equationSidesRelation\(entry\);/);
-  assert.match(caption, /relation === 'never-meet'\) return `Both sides graphed as the \$\{style\.name\}\. They never meet: no solution\.`/);
+  // The line's own caption agrees (with keyPoints on): it never says "they cross at the solution" when they do not.
+  const on = { keyPoints: true };
+  assert.equal(equationCaption(parseGraphEntry('2x + 1 = 2x + 3'), 'blue solid line', on), 'Both sides graphed as the blue solid line. They never meet: no solution.');
+  assert.equal(equationCaption(parseGraphEntry('2(x + 1) = 2x + 2'), 'blue solid line', on), 'Both sides graphed as the blue solid line. They are the same line: every x is a solution.');
+  assert.equal(equationCaption(parseGraphEntry('2x + 3 = 7'), 'blue solid line', on), 'Both sides graphed as the blue solid line. They cross at the solution.');
+});
+
+/*
+ * PR #705 review. The caption under an equation's box is also read aloud
+ * (aria-live) as the student types. On an exit ticket, a quiz or a teacher
+ * test before release keyPoints is off — no gray points, no zeros, no "never
+ * meet" hint — and the caption said "no solution" / "every x is a solution"
+ * anyway. With keyPoints off it is now one sentence for every equation, so
+ * comparing captions gives nothing away.
+ */
+test('with keyPoints off, every equation gets the same caption and announcement: the solution count is not given away', () => {
+  const equations = ['2x + 1 = 2x + 3', '2(x + 1) = 2x + 2', '2x + 3 = 7', 'x^2 = 4', '2(x + 4) = 3(x + 9)'];
+  for (const keyPoints of [false, undefined]) {
+    const captions = new Set(equations.map((text) => equationCaption(parseGraphEntry(text), 'red dashed line', keyPoints === undefined ? undefined : { keyPoints })));
+    assert.deepEqual([...captions], ['Both sides graphed as the red dashed line.'], `keyPoints ${keyPoints}`);
+  }
+  // The panel's caption (shown under the box, and announced for the line being typed) passes its keyPoints.
+  const describe = region(PANEL, 'const describeEntry = (entry, style, keyPoints) => {', '\n};', 'the line caption');
+  assert.match(describe, /if \(entry\.kind === ENTRY_KINDS\.EQUATION\) return equationCaption\(entry, style\.name, \{ keyPoints \}\);/);
+  assert.match(PANEL, /const activeStatus = activeIndex >= 0 \? describeEntry\(parsed\[activeIndex\], LINE_STYLES\[activeIndex % LINE_STYLES\.length\], keyPoints\) : '';/, 'the aria-live announcement');
+  assert.match(PANEL, /setAnnouncement\(activeStatus \? `Line \$\{activeIndex \+ 1\}: \$\{activeStatus\}` : ''\)/);
+  assert.match(PANEL, /const status = describeEntry\(entry, style, keyPoints\);/, 'the caption under the box');
 });
 
 /*

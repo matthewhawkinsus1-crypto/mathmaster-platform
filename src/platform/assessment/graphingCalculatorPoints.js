@@ -152,6 +152,22 @@ export const equationSidesRelation = (entry) => {
   return gaps.every(({ gap, size }) => Math.abs(gap) <= tolerance(size)) ? 'same' : 'never-meet';
 };
 
+/*
+ * THE CAPTION UNDER AN EQUATION'S BOX, also read aloud as the student types
+ * (aria-live). With keyPoints on it says how many solutions there are; with it
+ * off (an exit ticket, a quiz, a teacher test before release: the same policy
+ * that hides the gray points) it says the same words for every equation, so
+ * neither the caption nor the announcement gives the answer away.
+ */
+export const equationCaption = (entry, lineName, { keyPoints = false } = {}) => {
+  const graphed = `Both sides graphed as the ${lineName}.`;
+  if (!keyPoints) return graphed;
+  const relation = equationSidesRelation(entry);
+  if (relation === 'never-meet') return `${graphed} They never meet: no solution.`;
+  if (relation === 'same') return `${graphed} They are the same line: every x is a solution.`;
+  return `${graphed} They cross at the solution.`;
+};
+
 /** A coordinate as the label beside a point shows it: at most 4 decimals. */
 export const labelNumber = (value) => {
   const rounded = Number(Number(value).toFixed(4));

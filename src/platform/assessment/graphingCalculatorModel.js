@@ -332,7 +332,7 @@ const compileSide = (side, context) => {
 /*
  * AN EQUATION, AS A STUDENT TYPES ONE (Desmos-like calculator, phase 1).
  *
- *   3(x + 2) = 2(x - 9)    an equation in x: its two sides are drawn as two
+ *   2(x + 4) = 3(x + 9)    an equation in x: its two sides are drawn as two
  *                          graphs, and they cross at its solutions — the
  *                          STAAR technique "graph each side and intersect"
  *   2x + 3y = 6            an equation in x and y that can be solved for y

@@ -10,8 +10,8 @@
  *
  * The core STAAR technique, end to end: type y = 2x + 3 and y = 7, select a
  * line, tap the gray intersection and read (2, 7); tap the other line on the
- * graph and see its own points; type an equation, 3(x + 2) = 2(x − 9), set a
- * window that reaches its solution, tap it and read (−24, −66), then split it
+ * graph and see its own points; type an equation, 2(x + 4) = 3(x + 9), set a
+ * window that reaches its solution, tap it and read (−19, −30), then split it
  * into two lines and find the same point; the table of values; zoom and the
  * default view; drag and keyboard-move the floating panel; and no gray points
  * where the policy turns them off.
@@ -98,7 +98,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     // Graph both sides of an equation; its solution is off the default screen.
     await line(page, 2).fill('');
     await page.getByRole('button', { name: 'Remove line 2' }).click();
-    await line(page, 1).fill('3(x + 2) = 2(x - 9)');
+    await line(page, 1).fill('2(x + 4) = 3(x + 9)');
     assert.match(await page.locator('[data-graphing-line="1"]').textContent(), /Both sides graphed as the blue solid line/);
     await line(page, 1).focus();
     await page.waitForFunction(() => /Move or zoom/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
@@ -108,16 +108,16 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       await page.locator(`[data-graphing-window-field="${key}"]`).fill(value);
     }
     await page.getByRole('button', { name: 'Set window' }).click();
-    await point(page, 'Solution: (−24, −66)').waitFor();
-    await point(page, 'Solution: (−24, −66)').click();
-    assert.match(await label.textContent(), /^\(−24, −66\)solution$/);
+    await point(page, 'Solution: (−19, −30)').waitFor();
+    await point(page, 'Solution: (−19, −30)').click();
+    assert.match(await label.textContent(), /^\(−19, −30\)solution$/);
     await shot(page, `02-equation-both-sides-${width}-${theme}`);
 
     // Make each side its own line: the same point, now an intersection.
     await page.locator('[data-graphing-split]').click();
-    assert.equal(await line(page, 1).inputValue(), 'y = 3(x + 2)');
-    assert.equal(await line(page, 2).inputValue(), 'y = 2(x - 9)');
-    await point(page, 'Intersection of lines 1 and 2: (−24, −66)').waitFor();
+    assert.equal(await line(page, 1).inputValue(), 'y = 2(x + 4)');
+    assert.equal(await line(page, 2).inputValue(), 'y = 3(x + 9)');
+    await point(page, 'Intersection of lines 1 and 2: (−19, −30)').waitFor();
 
     // A window the calculator cannot show says why and changes nothing.
     await page.locator('[data-graphing-window-field="xMax"]').fill('-40');
@@ -135,7 +135,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.getByRole('button', { name: 'Default view' }).click();
     await page.locator('details:has(summary:text("Table of values")) summary').click();
     const rows = await page.locator('[data-graphing-table] tbody tr').allTextContents();
-    assert.deepEqual(rows.slice(0, 3), ['−3−3', '−20', '−13'], `${at}: y = 3(x + 2) from x = −3`);
+    assert.deepEqual(rows.slice(0, 3), ['−32', '−24', '−16'], `${at}: y = 2(x + 4) from x = −3`);
     await page.locator('[data-graphing-table]').scrollIntoViewIfNeeded();
     await shot(page, `03-table-${width}-${theme}`);
 
@@ -182,7 +182,21 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.waitForTimeout(300);
   assert.equal(await page.locator('[data-graphing-points]').count(), 0, 'keyPoints off: no gray points');
   assert.equal(await page.locator('[data-graphing-point-hint]').count(), 0);
-  results.push('keyPoints off: no gray points');
+  // PR #705 review: an equation's caption, and what a screen reader hears,
+  // read the same whether it has no solution, every x, or one: no answer given away.
+  await line(page, 2).fill('');
+  await page.getByRole('button', { name: 'Remove line 2' }).click();
+  const neutral = 'Both sides graphed as the blue solid line.';
+  for (const equation of ['2x + 1 = 2x + 3', '2(x + 1) = 2x + 2', '2(x + 4) = 3(x + 9)']) {
+    await line(page, 1).fill(equation);
+    await line(page, 1).focus();
+    await page.waitForFunction((text) => document.querySelector('[data-graphing-announcement]')?.textContent === text, `Line 1: ${neutral}`);
+    const caption = await page.locator(`[id="${await line(page, 1).getAttribute('aria-describedby')}"]`).textContent();
+    // The caption, then the "Make each side its own line" button inside it.
+    assert.equal(caption.replace('Make each side its own line', ''), neutral, `keyPoints off, ${equation}: the caption`);
+    assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, `keyPoints off, ${equation}`);
+  }
+  results.push('keyPoints off: no gray points; one neutral caption and announcement for every equation');
   await page.close();
 }
 
@@ -219,6 +233,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await line(page, 1).focus();
   await page.waitForFunction(() => /never meet, wherever you look: the equation has no solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
   assert.match(await page.locator('[data-graphing-line="1"]').textContent(), /They never meet: no solution\./, 'the line caption agrees');
+  await page.waitForFunction(() => document.querySelector('[data-graphing-announcement]')?.textContent === 'Line 1: Both sides graphed as the blue solid line. They never meet: no solution.');
   await shot(page, '05-no-solution-390-touch-light');
   await line(page, 1).fill('2(x + 1) = 2x + 2');
   await page.waitForFunction(() => /every x is a solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));

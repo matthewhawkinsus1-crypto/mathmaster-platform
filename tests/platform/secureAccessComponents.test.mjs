@@ -187,7 +187,7 @@ test('the panel is offered only where the policy says, and keeps working without
 });
 
 test('every line names the graph it drew in words, with colour and dash, and the graph has a text description', () => {
-  const describe = region(PANEL, 'const describeEntry = (entry, style) => {', '\n};', 'describeEntry');
+  const describe = region(PANEL, 'const describeEntry = (entry, style, keyPoints) => {', '\n};', 'describeEntry');
   assert.match(describe, /Graphed as the \$\{style\.name\}\./);
   for (const name of ['blue solid line', 'red dashed line', 'green dotted line', 'purple long-dashed line', 'orange dash-dot line', 'teal wide-dashed line']) {
     assert.ok(PANEL.includes(`name: '${name}'`), `${name}: colour is never the only cue`);
