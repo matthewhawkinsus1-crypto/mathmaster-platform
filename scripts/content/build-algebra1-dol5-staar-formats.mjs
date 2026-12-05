@@ -91,7 +91,7 @@ const multiselectMisconceptions = (options, correctIds, messages) => Object.entr
 /* ----------------------------------------------------------- the questions */
 
 // 1 · A.2A · tiles · the range of a draining tank as an inequality
-// (released items 44 and 19: [ ] [ ] y [ ] [ ] with reusable tiles).
+// ([ ] [ ] y [ ] [ ] with reusable tiles).
 const q01 = {
   questionId: 'dol5-staar-q01',
   standard: 'A.2A',
@@ -159,7 +159,7 @@ const q01 = {
 };
 
 // 2 · A.2C · multiselect · two equations for the line through four points
-// (released item 29, a linear function from values; "Select TWO").
+// (a linear function from values; "Select TWO").
 const q02Options = [
   { id: 'a', label: '$f(x) = {{m|coef}}x {{b|signed}}$' },
   { id: 'b', label: '$f(x) = {{m|coef}}(x - 3) {{y3|signed}}$' },
@@ -289,7 +289,7 @@ const q03 = {
   questionFamily: family,
 };
 
-// 4 · A.3A · drop-downs · slope from standard form (released item 24) and
+// 4 · A.3A · drop-downs · slope from standard form and
 // what it says about the line.
 const fracLabel = (sign, top, bottom) => `$${sign}\\frac{ {{${top}}} }{ {{${bottom}}} }$`;
 const q04 = {
@@ -485,7 +485,7 @@ const q06 = {
 };
 
 // 7 · A.5A · drop-down · variables on both sides with the distributive
-// property (released item 36).
+// property. q stays at most 8 on purpose (review on #712): keep it so.
 const q07 = {
   questionId: 'dol5-staar-q07',
   standard: 'A.5A',
@@ -541,7 +541,7 @@ const q07 = {
     parameters: {
       a: { type: 'int', min: 3, max: 7 },
       p: { type: 'int', min: 1, max: 9 },
-      q: { type: 'int', min: 1, max: 9 },
+      q: { type: 'int', min: 1, max: 8 },
     },
     derived: {
       c: 'a - 1', ap: 'a*p', cq: '(a - 1)*q',
@@ -553,8 +553,8 @@ const q07 = {
   questionFamily: family,
 };
 
-// 8 · A.5A · tiles · the triangle's perimeter (released item 17: two side
-// lengths into two boxes; single-use tiles).
+// 8 · A.5A · tiles · a rectangle's perimeter (two side lengths into two
+// boxes; single-use tiles).
 const q08 = {
   questionId: 'dol5-staar-q08',
   taskType: 'application',
@@ -563,52 +563,52 @@ const q08 = {
   studentActions: ['placeTiles'],
   dok: 2,
   difficultyBand: 3,
-  prompt: 'Triangle $PQR$ has side lengths $PQ = {{k}}$, $PR = x$, and $RQ = {{n}}(x - {{d}})$, in units. The perimeter of the triangle is ${{P}}x$ units. What are the lengths of $PR$ and $RQ$?',
+  prompt: 'A rectangular dog run is $x$ feet wide and ${{n}}(x - {{d}})$ feet long. The fence around it is {{S}} feet long. What are the width and the length of the dog run?',
   tiles: [
     { id: 'x', label: '${{x0}}$' },
-    { id: 'rq', label: '${{rq}}$' },
-    { id: 'pq', label: '${{k}}$' },
+    { id: 'len', label: '${{L}}$' },
     { id: 'noN', label: '${{w1}}$' },
     { id: 'firstOnly', label: '${{w2}}$' },
-    { id: 'badX', label: '${{xbad}}$' },
+    { id: 'half', label: '${{H}}$' },
+    { id: 'perimeter', label: '${{S}}$' },
   ],
   reuseTiles: false,
-  lines: ['$PR =$ [[pr]] units', '$RQ =$ [[rqBox]] units'],
+  lines: ['Width $=$ [[width]] feet', 'Length $=$ [[length]] feet'],
   boxes: [
-    { id: 'pr', label: 'Length of PR', correctTile: 'x' },
-    { id: 'rqBox', label: 'Length of RQ', correctTile: 'rq' },
+    { id: 'width', label: 'Width of the dog run', correctTile: 'x' },
+    { id: 'length', label: 'Length of the dog run', correctTile: 'len' },
   ],
   misconceptions: [
-    { match: ['{{xbad}}'], message: 'That value of x comes from writing {{n}}(x − {{d}}) as {{n}}x − {{d}}. Multiply {{n}} by both terms: {{n}}x − {{nd}}.' },
-    { match: ['{{w1}}'], message: '{{w1}} is x − {{d}}. RQ is {{n}}(x − {{d}}), so multiply by {{n}}.' },
+    { match: ['{{w1}}'], message: '{{w1}} is x − {{d}}. The length is {{n}}(x − {{d}}), so multiply by {{n}}.' },
     { match: ['{{w2}}'], message: '{{w2}} is {{n}}x − {{d}}. Multiply {{n}} by both terms in the parentheses: {{n}}({{x0}} − {{d}}).' },
-    { match: ['{{k}}'], message: '{{k}} is PQ, the side you were given. The question asks for PR and RQ.' },
+    { match: ['{{H}}'], message: '{{H}} is the width and the length added together, half of the fence. Each box asks for one side.' },
+    { match: ['{{S}}'], message: '{{S}} feet is the whole fence, all four sides. Each box asks for one side.' },
   ],
   attemptFeedback: [
-    'Write an equation: the three sides add up to the perimeter. Solve it for x, then use x to find each side.',
-    'PR is x itself. RQ is {{n}}(x − {{d}}): substitute your x and multiply.',
+    'Write an equation: the four sides add up to the length of the fence. Solve it for x, then use x to find each side.',
+    'The width is x itself. The length is {{n}}(x − {{d}}): substitute your x and multiply.',
   ],
   hints: [
-    'The perimeter is the sum of the sides: x + {{k}} + {{n}}(x − {{d}}) = {{P}}x.',
-    'Distribute and combine like terms: {{n1}}x + {{kmnd}} = {{P}}x.',
-    'Solve for x. PR = x, and RQ = {{n}}(x − {{d}}).',
+    'A rectangle has two widths and two lengths: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.',
+    'Distribute and combine like terms: {{n2}}x − {{nd2}} = {{S}}.',
+    'Solve for x. The width is x, and the length is {{n}}(x − {{d}}).',
   ],
   scaffold: {
-    prompt: 'Let’s back up. The perimeter of a triangle is…',
-    options: ['the sum of its three sides', 'the product of its three sides'],
-    correct: 'the sum of its three sides',
+    prompt: 'Let’s back up. The fence goes around the dog run, so its length is…',
+    options: ['the sum of all four sides', 'the width times the length'],
+    correct: 'the sum of all four sides',
   },
   solutionReview: {
-    headline: 'PR = {{x0}} units and RQ = {{rq}} units',
+    headline: 'Width {{x0}} feet and length {{L}} feet',
     reasoning: [
-      'The sides add to the perimeter: x + {{k}} + {{n}}(x − {{d}}) = {{P}}x.',
-      'Distribute: x + {{k}} + {{n}}x − {{nd}} = {{P}}x, so {{n1}}x + {{kmnd}} = {{P}}x.',
-      'Subtract {{n1}}x from both sides: {{kmnd}} = x. So PR = {{x0}}.',
-      'RQ = {{n}}({{x0}} − {{d}}) = {{n}}({{w1}}) = {{rq}}. Check: {{x0}} + {{k}} + {{rq}} = {{per}} = {{P}}·{{x0}}.',
-      'Why not the others: {{xbad}} comes from writing {{n}}(x − {{d}}) as {{n}}x − {{d}}. {{w1}} forgets to multiply by {{n}}. {{w2}} multiplies only x by {{n}}. {{k}} is PQ.',
+      'The four sides add to the fence: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.',
+      'Distribute: 2x + {{n2a}}x − {{nd2}} = {{S}}, so {{n2}}x − {{nd2}} = {{S}}.',
+      'Add {{nd2}} to both sides: {{n2}}x = {{Snd}}, so x = {{x0}}. The width is {{x0}} feet.',
+      'Length = {{n}}({{x0}} − {{d}}) = {{n}}({{w1}}) = {{L}} feet. Check: 2 · {{x0}} + 2 · {{L}} = {{S}}.',
+      'Why not the others: {{w1}} forgets to multiply by {{n}}. {{w2}} multiplies only x by {{n}}. {{H}} is the width and the length together, and {{S}} is the whole fence.',
     ],
-    answerSummary: 'PR = {{x0}}; RQ = {{rq}}',
-    commonError: 'Stopping at x − {{d}} = {{w1}} for RQ. RQ is {{n}}(x − {{d}}), so it is {{n}}·{{w1}} = {{rq}}.',
+    answerSummary: 'Width {{x0}}; length {{L}}',
+    commonError: 'Stopping at x − {{d}} = {{w1}} for the length. The length is {{n}}(x − {{d}}), so it is {{n}} · {{w1}} = {{L}}.',
   },
   generator: {
     parameters: {
@@ -617,20 +617,18 @@ const q08 = {
       x0: { type: 'int', min: 4, max: 20 },
     },
     derived: {
-      k: 'x0 + n*d', rq: 'n*(x0 - d)', P: 'n + 2', w1: 'x0 - d', w2: 'n*x0 - d', xbad: 'x0 + (n - 1)*d',
-      nd: 'n*d', n1: 'n + 1', kmnd: 'x0', per: '(n + 2)*x0',
+      L: 'n*(x0 - d)', S: '2*(x0 + n*(x0 - d))', H: 'x0 + n*(x0 - d)', w1: 'x0 - d', w2: 'n*x0 - d',
+      n2: '2*n + 2', n2a: '2*n', nd2: '2*n*d', Snd: '2*(x0 + n*(x0 - d)) + 2*n*d',
     },
     constraints: [
-      'x0 > 2*d', 'x0 + n*d + n*(x0 - d) > x0', 'x0 + n*(x0 - d) > x0 + n*d', 'x0 + (x0 + n*d) > n*(x0 - d)',
-      'x0 != n*(x0 - d)', 'x0 != n*x0 - d', 'x0 + n*d != n*(x0 - d)', 'x0 + n*d != n*x0 - d',
-      'x0 + (n - 1)*d != n*(x0 - d)', 'x0 + (n - 1)*d != n*x0 - d', 'x0 + (n - 1)*d != x0 - d',
+      'x0 > d', 'n*(x0 - d) > x0', 'x0 != n*x0 - d', 'n*x0 - d != x0 + n*(x0 - d)',
     ],
   },
   questionFamily: family,
 };
 
 // 9 · A.5C · match table · which ordered pairs are solutions of the system
-// (released item 42's table: "In the solution set / Not in the solution set").
+// (the table STAAR uses: "In the solution set / Not in the solution set").
 const q09 = {
   questionId: 'dol5-staar-q09',
   standard: 'A.5C',
@@ -692,7 +690,7 @@ const q09 = {
   questionFamily: family,
 };
 
-// 10 · A.5C · drop-downs · a real-world system (released item 3: two prices,
+// 10 · A.5C · drop-downs · a real-world system (two prices,
 // a number of items and a total).
 const q10 = {
   questionId: 'dol5-staar-q10',
@@ -763,7 +761,7 @@ const q10 = {
 };
 
 // 11 · A.2I · multiselect · the two equations of a system from two purchases
-// (released item 50, "Select TWO").
+// ("Select TWO").
 const q11Options = [
   { id: 'a', label: '${{w1}}x + y = {{T1}}$' },
   { id: 'b', label: '${{w2}}x + {{b2}}y = {{T2}}$' },
@@ -779,39 +777,39 @@ const q11 = {
   studentActions: ['selectMultiple'],
   dok: 2,
   difficultyBand: 3,
-  prompt: `Mia bought {{w1}} packs of white paper and 1 pack of blue paper for ${usd('{{T1}}')}. Leo bought {{w2}} packs of white paper and {{b2}} packs of blue paper for ${usd('{{T2}}')}. Let $x$ be the price of one pack of white paper and $y$ be the price of one pack of blue paper, in dollars. Which two equations make a system that can be used to find $x$ and $y$?`,
+  prompt: `Rosa bought {{w1}} notebooks and 1 binder for ${usd('{{T1}}')}. Sam bought {{w2}} notebooks and {{b2}} binders for ${usd('{{T2}}')}. Let $x$ be the price of one notebook and $y$ be the price of one binder, in dollars. Which two equations make a system that can be used to find $x$ and $y$?`,
   options: q11Options,
   correctChoices: ['a', 'b'],
   selectCount: 2,
   misconceptions: multiselectMisconceptions(q11Options, ['a', 'b'], {
-    c: 'One of your choices multiplies y by {{w1}}. Mia bought {{w1}} packs of white paper, and x is the price of white paper, so it is {{w1}}x.',
-    d: 'One of your choices puts Mia’s total, {{T1}}, in Leo’s equation. Each equation uses that person’s own total.',
-    e: 'One of your choices switches Leo’s numbers of packs. He bought {{w2}} white packs (x) and {{b2}} blue packs (y).',
+    c: 'One of your choices multiplies y by {{w1}}. Rosa bought {{w1}} notebooks, and x is the price of a notebook, so it is {{w1}}x.',
+    d: 'One of your choices puts Rosa’s total, {{T1}}, in Sam’s equation. Each equation uses that person’s own total.',
+    e: 'One of your choices switches Sam’s numbers of items. He bought {{w2}} notebooks (x) and {{b2}} binders (y).',
   }),
   attemptFeedback: [
-    'Write one equation for each person: (number of white packs)·x + (number of blue packs)·y = what that person paid.',
-    'Check each choice: is each count of packs multiplied by the right price, and is the total that person’s own?',
+    'Write one equation for each person: (number of notebooks)·x + (number of binders)·y = what that person paid.',
+    'Check each choice: is each count multiplied by the right price, and is the total that person’s own?',
   ],
   hints: [
     'Each person’s purchase gives one equation.',
-    'Mia: {{w1}} packs at x dollars and 1 pack at y dollars cost {{T1}} dollars.',
-    'Leo: {{w2}} packs at x dollars and {{b2}} packs at y dollars cost {{T2}} dollars.',
+    'Rosa: {{w1}} notebooks at x dollars and 1 binder at y dollars cost {{T1}} dollars.',
+    'Sam: {{w2}} notebooks at x dollars and {{b2}} binders at y dollars cost {{T2}} dollars.',
   ],
   scaffold: {
-    prompt: 'Let’s back up. Mia’s {{w1}} packs of white paper cost…',
+    prompt: 'Let’s back up. Rosa’s {{w1}} notebooks cost…',
     options: ['{{w1}}x dollars', '{{w1}}y dollars'],
     correct: '{{w1}}x dollars',
   },
   solutionReview: {
     headline: '{{w1}}x + y = {{T1}} and {{w2}}x + {{b2}}y = {{T2}}',
     reasoning: [
-      'Mia: {{w1}} white packs cost {{w1}}x and 1 blue pack costs y, so {{w1}}x + y = {{T1}}.',
-      'Leo: {{w2}} white packs cost {{w2}}x and {{b2}} blue packs cost {{b2}}y, so {{w2}}x + {{b2}}y = {{T2}}.',
-      '(The system is solved by x = {{x}} and y = {{y}}: a white pack costs {{x}} dollars and a blue pack {{y}} dollars.)',
-      'Why not the others: x + {{w1}}y = {{T1}} puts Mia’s white packs on the blue price. {{w2}}x + {{b2}}y = {{T1}} uses Mia’s total for Leo. {{b2}}x + {{w2}}y = {{T2}} switches Leo’s counts.',
+      'Rosa: {{w1}} notebooks cost {{w1}}x and 1 binder costs y, so {{w1}}x + y = {{T1}}.',
+      'Sam: {{w2}} notebooks cost {{w2}}x and {{b2}} binders cost {{b2}}y, so {{w2}}x + {{b2}}y = {{T2}}.',
+      '(The system is solved by x = {{x}} and y = {{y}}: a notebook costs {{x}} dollars and a binder {{y}} dollars.)',
+      'Why not the others: x + {{w1}}y = {{T1}} puts Rosa’s notebooks on the binder price. {{w2}}x + {{b2}}y = {{T1}} uses Rosa’s total for Sam. {{b2}}x + {{w2}}y = {{T2}} switches Sam’s counts.',
     ],
     answerSummary: '{{w1}}x + y = {{T1}}; {{w2}}x + {{b2}}y = {{T2}}',
-    commonError: 'Multiplying the wrong variable by a count: {{w1}} white packs cost {{w1}}x, because x is the price of white paper.',
+    commonError: 'Multiplying the wrong variable by a count: {{w1}} notebooks cost {{w1}}x, because x is the price of a notebook.',
   },
   generator: {
     parameters: {
@@ -1303,7 +1301,7 @@ const q15 = {
 };
 
 // H16 · A.2C · tiles · an equation from a verbal description with two data
-// points (released item 40: a rental cost).
+// points (a plumber's fee and hourly rate).
 const q16 = {
   questionId: 'dol5-staar-q16',
   taskType: 'application',
@@ -1312,7 +1310,7 @@ const q16 = {
   studentActions: ['placeTiles'],
   dok: 3,
   difficultyBand: 4,
-  prompt: `A bike rental shop charges a fixed fee plus a cost for each hour. Renting a bike for {{d1}} hours costs ${usd('{{C1}}')}, and renting it for {{d2}} hours costs ${usd('{{C2}}')}. Complete the equation for the cost, $y$ dollars, of renting a bike for $x$ hours.`,
+  prompt: `A plumber charges a fixed fee for each visit plus a cost for each hour of work. A job that takes {{d1}} hours costs ${usd('{{C1}}')}, and a job that takes {{d2}} hours costs ${usd('{{C2}}')}. Complete the equation for the cost, $y$ dollars, of a job that takes $x$ hours.`,
   tiles: [
     { id: 'rate', label: '${{m}}$' },
     { id: 'fee', label: '${{b}}$' },
@@ -1333,10 +1331,10 @@ const q16 = {
   ],
   attemptFeedback: [
     'The cost per hour is the slope: (change in cost) ÷ (change in hours). The fixed fee is the cost for 0 hours.',
-    'Check your equation with both rentals: {{d1}} hours must cost {{C1}} dollars and {{d2}} hours {{C2}} dollars.',
+    'Check your equation with both jobs: {{d1}} hours must cost {{C1}} dollars and {{d2}} hours {{C2}} dollars.',
   ],
   hints: [
-    'The two rentals are two points: ({{d1}}, {{C1}}) and ({{d2}}, {{C2}}).',
+    'The two jobs are two points: ({{d1}}, {{C1}}) and ({{d2}}, {{C2}}).',
     'The slope is ({{C2}} − {{C1}}) ÷ ({{d2}} − {{d1}}).',
     'Use the slope and one point to find the y-intercept, the fixed fee.',
   ],

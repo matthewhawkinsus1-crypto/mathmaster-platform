@@ -13,9 +13,17 @@
  *   - tiles that are only a relation or operation symbol (≤ < ≥ > = + −) stay
  *     last, in the order written.
  *
- * Grading is by id, so order never changes a verdict. The seed is the filled
- * instance (the family id and its values), so the device and the server, which
- * both fill the template from the same pin, show and grade the same question.
+ * Grading is by id, so order never changes a verdict. Entries are moved as
+ * they are written, never given ids here: a key names an option's label or an
+ * id its author wrote, never a position (responseFormatsModel's keyed option
+ * lookup), so a key follows its option to wherever it lands. Pinning an entry's
+ * authored position as an id made a numeral key ambiguous — options "2", "3",
+ * "1" keyed "3" named id "3" and the label of another option — and Pre-Flight
+ * refused the question.
+ *
+ * The seed is the filled instance (the family id and its values), so the
+ * device and the server, which both fill the template from the same pin, show
+ * and grade the same question.
  *
  * Pure, and no imports: questionFamilyTemplate.mjs is on the student's first
  * load, and this must not pull the tool's model in with it.
@@ -61,19 +69,6 @@ const numbersThenWords = (items, shuffle, salt) => {
   return [...numbers.map(({ item }) => item), ...shuffled(words, shuffle, salt), ...symbols];
 };
 
-/*
- * An entry without its own id is named by its POSITION (responseFormatsModel's
- * readOptions: "1", "2"… for options, "t1"… for tiles, "r1"… for rows), and a
- * key may name that position. Reordering would silently move the key, so each
- * entry is first given the id its authored position gives it, as an object.
- */
-const pinIds = (items, prefix) => items.map((item, index) => {
-  if (item && typeof item === 'object') {
-    return String(item.id ?? '').trim() ? item : { ...item, id: `${prefix}${index + 1}` };
-  }
-  return { id: `${prefix}${index + 1}`, label: String(item ?? '') };
-});
-
 /**
  * The filled question with its choices in display order. `shuffle(items, salt)`
  * is the template's own deterministic shuffle, already keyed by the instance.
@@ -82,13 +77,13 @@ const pinIds = (items, prefix) => items.map((item, index) => {
 export const orderResponseFormatChoices = (question, shuffle) => {
   if (!question || typeof question !== 'object' || question.type !== 'responseFormats') return question;
   const out = { ...question };
-  if (Array.isArray(out.options)) out.options = shuffled(pinIds(out.options, ''), shuffle, 'options');
-  if (Array.isArray(out.rows)) out.rows = shuffled(pinIds(out.rows, 'r'), shuffle, 'rows');
-  if (Array.isArray(out.tiles)) out.tiles = numbersThenWords(pinIds(out.tiles, 't'), shuffle, 'tiles');
+  if (Array.isArray(out.options)) out.options = shuffled(out.options, shuffle, 'options');
+  if (Array.isArray(out.rows)) out.rows = shuffled(out.rows, shuffle, 'rows');
+  if (Array.isArray(out.tiles)) out.tiles = numbersThenWords(out.tiles, shuffle, 'tiles');
   if (Array.isArray(out.dropdowns)) {
     out.dropdowns = out.dropdowns.map((dropdown, index) => (
       dropdown && typeof dropdown === 'object' && Array.isArray(dropdown.options)
-        ? { ...dropdown, options: numbersThenWords(pinIds(dropdown.options, ''), shuffle, `dropdown:${index}`) }
+        ? { ...dropdown, options: numbersThenWords(dropdown.options, shuffle, `dropdown:${index}`) }
         : dropdown
     ));
   }

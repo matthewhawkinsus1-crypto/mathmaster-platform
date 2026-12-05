@@ -44,7 +44,7 @@ import { resolveQuestionFamilyDefinition } from '../../functions/shared/question
 import { buildFamilyQuestion, buildParameterSpace, decodeParameterIndex, evaluateFamilyCandidate } from '../../functions/shared/questionFamilyEngine.mjs';
 import { gradeServerResponse, gradeToolWork, serverResponseGradingSupport } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
-import { plainMathText, readResponseFormatsQuestion } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
+import { plainMathText, readResponseFormatsQuestion, responseFormatsKeyWork } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
 import { numericValueOf, orderResponseFormatChoices } from '../../functions/shared/toolMath/responseFormats/responseFormatsChoiceOrder.mjs';
 import responseFormatsGrader from '../../functions/shared/serverGrading/tools/responseFormats.mjs';
 import { missFeedback } from '../../src/platform/supports/feedback/attemptFeedbackPlan.js';
@@ -160,42 +160,53 @@ test('Answer Formats shows a miss its own message (the misconceptions this assig
   assert.doesNotMatch(outcome, /showDetail=\{false\}/, 'the miss detail is not switched off');
 });
 
-test('reordering never moves a key that names a choice by its position (Codex review on #712)', () => {
-  // Strings and id-less objects are named by position ("1", "t1", "r1"). A
-  // reversing shuffle moves every one of them.
+test('reordering keeps every key on its option: a key names a label, never a position (review on #709 / #712)', () => {
+  // A Question Family fills numbers into the options and the key, so labels
+  // are often numerals that are also somebody's position ("1", "2", "3").
+  // #709 reads a key as an authored id or a label, never a position; the
+  // reorder must move entries as written and never give them ids, or a key
+  // like "3" names both an id and another option's label and Pre-Flight
+  // refuses the question (ungraded). A reversing shuffle moves every entry.
   const reverse = (items) => [...items].reverse();
   const QUESTIONS = [
-    { type: 'responseFormats', mode: 'inlineChoice', sentence: 'x = [[s]]', dropdowns: [{ id: 's', options: ['14', '10', '24', '12'], correctOption: '1' }] },
-    { type: 'responseFormats', mode: 'multiselect', options: ['a', 'b', { label: 'c' }, 'd'], correctChoices: ['1', '3'], selectCount: 2 },
-    { type: 'responseFormats', mode: 'tileBoxes', tiles: ['9', '3', { label: 'w' }], reuseTiles: false, lines: ['[[a]] [[b]]'], boxes: [{ id: 'a', correctTile: 't1' }, { id: 'b', correctTile: 't3' }] },
+    { type: 'responseFormats', mode: 'inlineChoice', sentence: 'x = [[s]]', dropdowns: [{ id: 's', options: ['2', '3', '1'], correctOption: '3' }] },
+    { type: 'responseFormats', mode: 'inlineChoice', sentence: 'x = [[s]]', dropdowns: [{ id: 's', options: ['14', '10', '24', '12'], correctOption: '14' }] },
+    { type: 'responseFormats', mode: 'multiselect', options: ['5', '1', '2', '7'], correctChoices: ['1', '2'], selectCount: 2 },
+    { type: 'responseFormats', mode: 'multiselect', options: ['a', 'b', { label: 'c' }, 'd'], correctChoices: ['a', 'c'], selectCount: 2 },
+    { type: 'responseFormats', mode: 'tileBoxes', tiles: ['3', '1', '2', { label: 'w' }], reuseTiles: false, lines: ['[[a]] [[b]]'], boxes: [{ id: 'a', correctTile: '1' }, { id: 'b', correctTile: 'w' }] },
     { type: 'responseFormats', mode: 'matchTable', columns: ['Yes', 'No'], rows: [{ label: 'p', correctColumn: 'Yes' }, { label: 'q', correctColumn: 'No' }] },
   ];
+  const label = (list, id) => list.find((entry) => entry.id === id)?.label;
+  const byLabel = (list, text) => list.find((entry) => entry.label === text)?.id;
+  const keyLabels = (model) => {
+    if (model.mode === 'multiselect') return model.correct.map((id) => label(model.options, id)).sort();
+    if (model.mode === 'inlineChoice') return model.dropdowns.map((dropdown) => label(dropdown.options, dropdown.correct));
+    if (model.mode === 'tileBoxes') return model.boxes.map((box) => box.correct.map((id) => label(model.tiles, id)));
+    return model.rows.map((row) => [row.label, label(model.columns, row.correct)]).sort();
+  };
   QUESTIONS.forEach((question) => {
+    const name = `${question.mode} ${JSON.stringify(question.options || question.dropdowns?.[0].options || question.tiles || question.rows.map((row) => row.label))}`;
     const ordered = orderResponseFormatChoices(question, reverse);
     const before = readResponseFormatsQuestion(question);
     const after = readResponseFormatsQuestion(ordered);
-    assert.deepEqual(after.errors, [], `${question.mode}: still valid`);
-    // Every possible answer, named by label, grades the same before and after.
-    const label = (list, id) => list.find((entry) => entry.id === id)?.label;
-    const byLabel = (list, text) => list.find((entry) => entry.label === text)?.id;
+    assert.deepEqual(before.errors, [], `${name}: valid as written`);
+    assert.deepEqual(after.errors, [], `${name}: still valid after reordering`);
+    assert.deepEqual(keyLabels(after), keyLabels(before), `${name}: the key names the same labels`);
+    // The key earns full credit, and every answer, named by label, grades the same before and after.
+    assert.equal(responseFormatsGrader.grade(ordered, responseFormatsKeyWork(after)).isCorrect, true, `${name}: the key is correct`);
     if (question.mode === 'multiselect') {
       for (const p of before.options) for (const q of before.options) {
-        if (p.id >= q.id) continue;
+        if (p.label >= q.label) continue;
         const was = responseFormatsGrader.grade(question, { selected: [p.id, q.id] }).isCorrect;
         const now = responseFormatsGrader.grade(ordered, { selected: [byLabel(after.options, p.label), byLabel(after.options, q.label)] }).isCorrect;
-        assert.equal(now, was, `multiselect ${p.label}+${q.label}`);
+        assert.equal(now, was, `${name}: ${p.label}+${q.label}`);
       }
     } else if (question.mode === 'inlineChoice') {
       before.dropdowns[0].options.forEach((option) => {
         const was = responseFormatsGrader.grade(question, { choices: [['s', option.id]] }).isCorrect;
         const now = responseFormatsGrader.grade(ordered, { choices: [['s', byLabel(after.dropdowns[0].options, option.label)]] }).isCorrect;
-        assert.equal(now, was, `drop-down ${option.label}`);
+        assert.equal(now, was, `${name}: ${option.label}`);
       });
-      assert.equal(label(after.dropdowns[0].options, after.dropdowns[0].correct), '14', 'the key is still 14');
-    } else if (question.mode === 'tileBoxes') {
-      assert.deepEqual(after.boxes.map((box) => box.correct.map((id) => label(after.tiles, id))), [['9'], ['w']]);
-    } else {
-      assert.deepEqual(after.rows.map((row) => [row.label, label(after.columns, row.correct)]).sort(), [['p', 'Yes'], ['q', 'No']]);
     }
   });
 });
@@ -461,25 +472,23 @@ const CHECKS = {
       ],
     };
   },
-  // A.5A · the triangle's perimeter.
+  // A.5A · the rectangle's perimeter.
   'dol5-staar-q08': (v, question) => {
-    const match = /PQ = (\d+)\$, \$PR = x\$, and \$RQ = (\d+)\(x - (\d+)\)\$.*perimeter of the triangle is \$(\d+)x\$/.exec(question.prompt);
-    const [k, n, d, P] = match.slice(1).map(Number);
-    // x + k + n(x − d) = Px  →  (1 + n − P)x = nd − k.
-    const x = (n * d - k) / (1 + n - P);
-    assert.ok(Number.isInteger(x) && x > d, 'a whole-number x that makes every side positive');
-    const sides = [x, k, n * (x - d)];
-    sides.forEach((side, index) => assert.ok(side < sides.reduce((s, t) => s + t, 0) - side, `side ${index} obeys the triangle inequality`));
-    const key = { pr: String(x), rqBox: String(n * (x - d)) };
-    // The x a student gets from n(x − d) = nx − d.
-    const xBad = (d - k) / (1 + n - P);
+    const match = /is \$x\$ feet wide and \$(\d+)\(x - (\d+)\)\$ feet long\. The fence around it is (\d+) feet long/.exec(question.prompt);
+    const [n, d, S] = match.slice(1).map(Number);
+    // 2x + 2n(x − d) = S  →  (2 + 2n)x = S + 2nd.
+    const x = (S + 2 * n * d) / (2 + 2 * n);
+    const length = n * (x - d);
+    assert.ok(Number.isInteger(x) && x > 0 && length > 0, 'a whole-number width and a positive length');
+    assert.equal(2 * x + 2 * length, S, 'the four sides make the fence');
+    const key = { width: String(x), length: String(length) };
     return {
       key,
       slips: [
-        { name: 'n times only x, while solving', answer: { ...key, pr: String(xBad) }, message: /comes from writing/ },
-        { name: 'forgetting the n', answer: { ...key, rqBox: String(x - d) }, message: /so multiply by/ },
-        { name: 'n times only x, for RQ', answer: { ...key, rqBox: String(n * x - d) }, message: /both terms/ },
-        { name: 'the given side', answer: { ...key, pr: String(k) }, message: /the side you were given/ },
+        { name: 'forgetting the n', answer: { ...key, length: String(x - d) }, message: /so multiply by/ },
+        { name: 'n times only x, for the length', answer: { ...key, length: String(n * x - d) }, message: /both terms/ },
+        { name: 'half the fence as a side', answer: { ...key, width: String(x + length) }, message: /half of the fence/ },
+        { name: 'the whole fence as a side', answer: { ...key, length: String(S) }, message: /the whole fence/ },
       ],
     };
   },
@@ -520,22 +529,22 @@ const CHECKS = {
       ],
     };
   },
-  // A.2I · the paper system.
+  // A.2I · the notebooks-and-binders system.
   'dol5-staar-q11': (v, question) => {
     const T1 = v.w1 * v.x + v.y;
     const T2 = v.w2 * v.x + v.b2 * v.y;
     const labels = readResponseFormatsQuestion(question).options.map((option) => option.label);
-    const mia = `${v.w1}x + y = ${T1}`;
-    const leo = `${v.w2}x + ${v.b2}y = ${T2}`;
+    const rosa = `${v.w1}x + y = ${T1}`;
+    const sam = `${v.w2}x + ${v.b2}y = ${T2}`;
     return {
-      key: [mia, leo],
+      key: [rosa, sam],
       // True at the real prices is not enough to be in the system; the
       // distractors must not even be true there.
       truth: Object.fromEntries(labels.map((label) => [label, holds(plainMathText(label), { x: v.x, y: v.y })])),
       slips: [
-        { name: 'x and y switched', answer: [`x + ${v.w1}y = ${T1}`, leo], message: /multiplies y/ },
-        { name: 'the totals switched', answer: [mia, `${v.w2}x + ${v.b2}y = ${T1}`], message: /own total/ },
-        { name: 'Leo’s counts switched', answer: [mia, `${v.b2}x + ${v.w2}y = ${T2}`], message: /switches Leo/ },
+        { name: 'x and y switched', answer: [`x + ${v.w1}y = ${T1}`, sam], message: /multiplies y/ },
+        { name: 'the totals switched', answer: [rosa, `${v.w2}x + ${v.b2}y = ${T1}`], message: /own total/ },
+        { name: 'Sam’s counts switched', answer: [rosa, `${v.b2}x + ${v.w2}y = ${T2}`], message: /switches Sam/ },
       ],
     };
   },
@@ -613,9 +622,9 @@ const CHECKS = {
     const flip = (label) => ({ ...key, [label]: key[label].startsWith('In') ? 'Not in the reasonable domain' : 'In the reasonable domain' });
     return { key, slips: model.rows.map((row) => ({ name: `row ${plainMathText(row.label)}`, answer: flip(row.label), message: null })) };
   },
-  // A.2C · the rental equation from two rentals.
+  // A.2C · the plumber's equation from two jobs.
   'dol5-staar-q16': (v, question) => {
-    const match = /for (\d+) hours costs \$\\\$(\d+)\$, and renting it for (\d+) hours costs \$\\\$(\d+)\$/.exec(question.prompt);
+    const match = /takes (\d+) hours costs \$\\\$(\d+)\$, and a job that takes (\d+) hours costs \$\\\$(\d+)\$/.exec(question.prompt);
     const [d1, C1, d2, C2] = match.slice(1).map(Number);
     const m = (C2 - C1) / (d2 - d1);
     const b = C1 - m * d1;
