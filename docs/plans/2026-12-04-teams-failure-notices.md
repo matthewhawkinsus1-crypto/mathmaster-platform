@@ -126,21 +126,28 @@ That is the server's guard against two jobs for the same families.
 
 ## The switch
 
-The **same switch as SchoolStatus family messages**
-(`disciplineStatus/familyMessaging`: `off` / `test` / `live`, set by the root
-administrator, test list of at most 5 district IDs) *assumed, Q1*. Default
-stays `off`.
+**Changed 2026-12-05 (review of #701): TEAMS notices have their own switch**,
+`disciplineStatus/teamsNotices`, `off` / `on` only. Default, a missing
+document and any other value are `off`. It is server-only (the
+`disciplineStatus/*` rule already forbids every client read and write). The
+root administrator turns it from Parent Contact → Failure notices, after a
+confirm (callable `setTeamsNoticeSwitch`).
+
+Why not SchoolStatus's switch (`disciplineStatus/familyMessaging`), as first
+assumed (Q1): that document does not exist in production, so both channels
+were off, and turning it on for one would have turned on the other.
+
+**There is no test mode.** TEAMS has no test recipients: a "test" send emails
+the real parents on file. A test mode can come back only if a real test
+student exists whose family email in TEAMS is the owner's (Q2, still open).
 
 - `off`: nothing can be queued, and the extension is given nothing.
-- `test`: only students on the test list can be queued or handed out. Others
-  are listed as "Test mode: not sent". In TEAMS the extension selects only
-  those students, and stops for the teacher to confirm each test email in its
-  page.
-- `live`: every approved student.
+- `on`: every approved student.
 
 The switch is checked when the teacher queues, again when the extension
-claims (a job that no longer passes is **held**, not lost), and again inside
-`start`, immediately before Send.
+claims (a job queued before it was turned off waits, **held**, not lost),
+inside `start` immediately before Send, at Send again, and by the extension
+before it claims anything.
 
 ## What the server checks (the browser only offers)
 
@@ -383,12 +390,14 @@ and the extension PR builds the real driver from it:
 floods the inbox).** Q2 (a TEAMS test student whose family email is the
 owner's) and Q15 (one supervised first send) are still to do.
 
-1. **Same switch as SchoolStatus, or its own?** Recommend the **same** switch
-   and test list, as you asked. *Agreed.* (A separate TEAMS switch is one
-   field if you want to go live on one and not the other.)
-2. **Which students does test mode send to?** The SchoolStatus test students.
-   Their family email in TEAMS must be one you control. *Agreed.* Is there such
-   a student in TEAMS?
+1. **Same switch as SchoolStatus, or its own?** First assumed the same.
+   **Changed 2026-12-05 (review of #701): its own**, off / on
+   (`disciplineStatus/teamsNotices`). SchoolStatus's document does not exist in
+   production, and one switch for both meant turning one on turned on the
+   other. See *The switch*.
+2. **Which students does test mode send to?** **Removed 2026-12-05:** TEAMS
+   has no test recipients, so a test send emails the real parents. It comes
+   back only if a TEAMS test student exists whose family email is yours.
 3. **The 7-day warning: warn only, or untick?** Recommend **warn, stay
    ticked** (you said all ticked), and the confirm says "2 of them got one in
    the last 7 days". *Agreed.*
@@ -408,9 +417,16 @@ owner's) and Q15 (one supervised first send) are still to do.
    you press *Send queued emails* in the extension's page, so a send never
    happens in a TEAMS tab you are not looking at. *Agreed.*
 9. **A student TEAMS cannot find** (not on the section, or no guardian email):
-   recommend the whole job **fails before Send**, naming the student, and you
-   untick and send again. *Agreed.* (Sending the rest silently would leave a
-   family out without anyone noticing.)
+   first recommended that the whole job fail before Send. **Changed
+   2026-12-05, assumed:** the owner's real sends (2026-12-04, 8 sections)
+   showed that failing students who dropped the class, or have no parent
+   email, are simply not among TEAMS's emailable rows, and failing the whole
+   section for them is worse. Now the extension **skips** those students,
+   sends to the rest, writes Parent Contacts only for students actually sent
+   to, and MathMaster names the skipped ones with why ("not on TEAMS's
+   roster" / "no parent email in TEAMS") on the job, so you can call those
+   families. Nobody left: the email fails before anything is typed. Not
+   silent: the names are on the screen.
 10. **Inclusion classes:** one email per TEAMS section, under one press.
     *Agreed.*
 11. **Class-wide records:** one Parent Contacts record per student for a class-
@@ -431,7 +447,9 @@ owner's) and Q15 (one supervised first send) are still to do.
 
 ### The default failure notice (teacher-editable)
 
-> **Subject:** Your child's grade in my class is below 70
+> **Subject:** *(empty: TEAMS's own, "From: <teacher> Course:<course>/<section>
+> - <title>". The owner kept it on every real send, 2026-12-04; the extension
+> types a subject only when you write one in MathMaster.)*
 >
 > Dear Parent or Guardian,
 >
@@ -453,3 +471,19 @@ owner's) and Q15 (one supervised first send) are still to do.
 
 A teacher's own message (dates, tutoring times, Late Passes) is better: write
 it once on the screen and press **Save as my default**.
+
+## Changes after the code review (2026-12-05, #701)
+
+- A send TEAMS confirmed ("Email was sent!") is never left as *Check TEAMS*
+  for want of a report: the extension retries the report, keeps it in
+  `chrome.storage.local` until MathMaster takes it, and replays it on the next
+  run or when its page opens. The bridge (`window.mathmasterTeamsNotices`) is
+  installed on every teacher screen, not only inside Failure notices.
+- *Send again* asks first when it could email a family twice (an unknown
+  email; or a failed or cancelled one after a newer email for the class went
+  to the same families); the server refuses it without that confirmation.
+- Parent Contacts are dated when Send was pressed, also for *It was sent*.
+- The 7-day warning also counts failure notices logged by hand (category
+  academics with "failure notice" in the outcome or notes, or source
+  `teamsFailureNotice`).
+- `failed` is accepted only before `start`; anything after it is `unknown`.

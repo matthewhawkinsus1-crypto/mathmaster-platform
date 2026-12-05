@@ -1099,7 +1099,7 @@ service cloud.firestore {
         && request.resource.data.originClassId == request.resource.data.classId
         && request.resource.data.authorizedTeacherEmails == [request.auth.token.email]
         && request.resource.data.method in ['phone', 'email', 'text', 'conference', 'voicemail', 'other']
-        && request.resource.data.category in ['academics', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other']
+        && request.resource.data.category in ['academics', 'failingGrade', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other']
         && get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('assignedTeacherEmail', null) == request.auth.token.email
         && request.resource.data.get('classId', null) == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classId', null)
       );
@@ -2521,6 +2521,11 @@ service cloud.firestore {
     // Messages to families, queued for the MathMaster extension to send
     // through the teacher's SchoolStatus (lib/familyMessageOutbox.js).
     match /familyMessages/{messageId} { allow read, write: if false; }
+    // Emails to families through the teacher's TEAMS (Parent Contact →
+    // Failure notices), queued for the MathMaster TEAMS Sync extension, and
+    // the teacher's saved default text (lib/teamsNoticeOutbox.js).
+    match /teamsNoticeJobs/{jobId} { allow read, write: if false; }
+    match /teamsNoticeSettings/{teacherEmail} { allow read, write: if false; }
 
     /*
      * Immutable SIS transfer evidence. A teacher can create a snapshot only

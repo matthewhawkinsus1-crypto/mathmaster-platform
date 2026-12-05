@@ -1558,6 +1558,10 @@ test('parent contact logs are private, append-only, teacher-of-record records wi
   await assertSucceeds(setDoc(doc(teacherA(), 'parentContactLogs/resolution-a'), { ...contact, recordType: 'followUpResolution', parentContactId: 'contact-a', method: 'other', category: 'other', notes: '', outcome: 'Follow-up completed', followUpDate: null }));
   await assertFails(updateDoc(doc(teacherA(), 'parentContactLogs/contact-a'), { notes: 'rewritten' }));
   await assertFails(deleteDoc(doc(teacherA(), 'parentContactLogs/contact-a')));
+  // "Failing grade" (failure notices through TEAMS) is a reason a teacher may log by hand too;
+  // a reason not on the list is still refused.
+  await assertSucceeds(setDoc(doc(teacherA(), 'parentContactLogs/failing-a'), { ...contact, method: 'email', category: 'failingGrade' }));
+  await assertFails(setDoc(doc(teacherA(), 'parentContactLogs/made-up-reason'), { ...contact, category: 'failingNotice' }));
 });
 
 /* ---------- Live Challenge engine and reward grants ---------- */

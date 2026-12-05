@@ -44,6 +44,7 @@ export const CONTACT_METHOD_LABEL = Object.freeze({
 // Parent Contacts' own names for its reasons (ParentContactCenter.jsx).
 export const CONTACT_CATEGORY_LABEL = Object.freeze({
   academics: 'Academics',
+  failingGrade: 'Failing grade',
   missingWork: 'Missing work',
   attendance: 'Attendance',
   behavior: 'Behavior',
