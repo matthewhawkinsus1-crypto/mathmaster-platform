@@ -690,6 +690,29 @@ answer, and at least one was answered inside the window.
   (`tests/platform/latePassBonusNotAnnounced.test.mjs`). The script pays
   nothing unless the owner runs it.
 
+### "With your passes": the second "best" number (owner 2026-12-05)
+
+- **What it is.** "Best with open work: 69" and "With your passes: 85" on the
+  student's TEAMS card, shown only when the second is higher. It assumes the
+  student uses each pass where it gains the most and does the reopened work
+  at full marks. It never counts unused Late Passes turning into Class Points.
+- **Where it is decided.** `myTeamsGrades.mjs finish({ passes })` lists the
+  closed Classwork and Practice grades a pass could raise and works out each
+  gain with the card's own sum on top of "best"; `myTeamsMoves.mjs
+  planTeamsPassUses` places the passes (exact, a small two-kind knapsack);
+  `myTeamsPassFacts.mjs decideTeamsPasses` applies each pass's own rules
+  (`decideLatePassUse`, `evaluatePracticePassEligibility`,
+  `practicePassTeamsEffect`) and counts the passes that can really be used
+  (`latePass.mjs latePassUsesPossible`: one window at a time, the weekly
+  limit, the passes' end; Practice Passes held plus balance / 100, within the
+  class's limit per marking period).
+- **Who reads.** The student's card: `functions/lib/latePassSteps.js
+  addLatePassSteps` (the same reads as the Late Pass step, plus the balance
+  and the Practice Pass uses). The teacher's Outlook: `decideClassPasses`
+  (three class queries, then per student with a pass to use their grade
+  record, balance and 2 documents a lesson). Both call `decideTeamsPasses`,
+  so they cannot disagree. View as student is the student's own answer.
+
 **Deploy (phases 5 and 6).** Functions `getMyTeamsGrades`, `checkLatePassUse`,
 `useLatePass` (they share the decision now); then Hosting. No rules or index
 change. The bonus script needs no deploy.
