@@ -191,6 +191,7 @@ const teacher = async (page, viewport) => {
   const after = card(page).locator(`[data-teams-mirror-lesson="${graded.key}"]`);
   await after.waitFor({ timeout: 10000 });
   expect('E3', await after.locator('[data-teams-extra-set]').isVisible().catch(() => false), `Grade Export shows Extra Credit Only Y (${await text(after)})`);
+  expect('E3', !/changed since/.test(await text(after)), `a 0 that extra credit never sends is not "changed since" (${await text(after)})`);
   await after.scrollIntoViewIfNeeded();
   await shot(page, 'E3-in-teams');
   expect('E3', await noSideways(page), 'nothing scrolls sideways');
