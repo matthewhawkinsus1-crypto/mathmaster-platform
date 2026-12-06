@@ -38,8 +38,8 @@
  *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
  *   &teamsGrades=extra    a class with extra credit, answered by the server's
  *                         own rules (tests/platform/fixtures/myTeamsExtraCredit.mjs):
- *                         "Extra credit" grades, never missing, and no
- *                         projected average (decision 15)
+ *                         "Extra credit" grades, never missing, and the
+ *                         projected average (decision 15 lifted, 2026-12-06)
  *   (absent)              no answer at all: the screens draw nothing
  *
  * A what-if answers a fixed average per request, as a server would answer its

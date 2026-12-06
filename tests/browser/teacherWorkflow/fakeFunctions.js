@@ -63,6 +63,7 @@ import {
   normalizeTeamsMakeupRequest,
   normalizeTeamsRouteRequest,
   applyTeamsRouteRequest,
+  teamsExtraCreditWritesOn,
   teamsRoutesInForce,
   teamsRouteState,
   normalizeTeamsSendOnceRequest,
@@ -996,7 +997,7 @@ const handlers = {
     if (!(state.sections || []).length) throw rejection('failed-precondition', 'Link this class to its TEAMS section first.');
     const asked = teamsSyncHarnessInput(() => normalizeTeamsRouteRequest(data, cls));
     // As the server: the class's stored switch, never the request's.
-    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString(), extraCreditWrites: state.capabilities?.extraCreditWrites === true }));
+    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString(), extraCreditWrites: teamsExtraCreditWritesOn(state.capabilities) }));
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, routes });
     return { classId: cls, routes: teamsRouteState(teamsRoutesInForce({ ...state, routes })) };
   },
