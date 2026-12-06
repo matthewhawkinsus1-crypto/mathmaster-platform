@@ -1,0 +1,653 @@
+/*
+ * THE STAAR TEST SCREEN (StaarShell.jsx). Every size is the measured one from
+ * docs/plans/2026-12-04-staar-mode-and-dol5-review.md, section 3, at 1X.
+ * Everything here is scoped to .staar-shell (or to body.mm-staar-active for the
+ * question's calculator, which is portalled to the body): no other screen
+ * changes.
+ */
+
+.staar-shell {
+  /* The test's own colours. */
+  --staar-teal: #216e8b;
+  --staar-green: #00a651;
+  --staar-ring: #c2c2c2;
+  --staar-link: #337ab7;
+  --staar-progress: #1b5391;
+  --staar-bg: var(--mm-surface);
+  --staar-fg: var(--mm-text-strong);
+  --staar-chrome-bg: var(--mm-surface);
+  --staar-chrome-fg: var(--mm-text-strong);
+  --staar-muted: #666666;
+  --staar-control: #ebebeb;
+  /* Text on the teal badge, menus' headers and Submit: white in every theme. */
+  --staar-on-teal: #fff;
+  /* Dark text on a control that stays light in every theme (Items, Help, Pause). */
+  --staar-ink: #000;
+  --staar-panel: var(--mm-surface-raised);
+  --staar-mm-px-base: calc(1rem / 18);
+
+  position: fixed;
+  inset: 0;
+  /* Above the student's identity bar (StudentIdentityBar.jsx, 21000), below
+     the question's own tools and dialogs, which are portalled far above. */
+  z-index: 21500;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--staar-bg);
+  color: var(--staar-fg);
+  /* The TestShell font stack: on a Chromebook, Arimo, Verdana's Arial-metric stand-in. */
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: calc(17 * var(--mm-px));
+  line-height: 1.4;
+  text-align: left;
+  letter-spacing: normal;
+}
+@media (max-width: 1024px) {
+  .staar-shell { --staar-mm-px-base: calc(1rem / 16); }
+}
+:root[data-theme='dark'] .staar-shell[data-staar-scheme='default'] {
+  --staar-bg: var(--mm-surface);
+  --staar-fg: var(--mm-text-strong);
+  --staar-chrome-bg: var(--mm-surface-raised, #202124);
+  --staar-chrome-fg: var(--mm-text-strong);
+  --staar-muted: var(--mm-text-muted);
+  --staar-control: var(--mm-surface-control);
+  --staar-panel: var(--mm-surface-raised, #202124);
+  --staar-teal: #3b8fb0;
+  --staar-link: #8ab4f8;
+  --staar-ring: var(--mm-border-strong);
+  --staar-ink: var(--mm-text-strong);
+}
+
+/* A fixed colour scheme recolours the question too (its tokens). The nine
+   schemes below are the test's own fixed palettes, the same in either theme by
+   design (a student who needs Yellow on Blue needs it in dark mode too): they
+   are listed in scripts/theme-token-baseline.json for that reason, as the Live
+   Challenge arena's always-dark palette is. */
+.staar-shell:not([data-staar-scheme='default']) .staar-scroll,
+.staar-shell:not([data-staar-scheme='default']) .staar-floating {
+  --mm-surface: var(--staar-bg);
+  --mm-surface-raised: var(--staar-bg);
+  --mm-surface-muted: var(--staar-bg);
+  --mm-surface-sunken: var(--staar-bg);
+  --mm-surface-tint: var(--staar-bg);
+  --mm-surface-control: var(--staar-bg);
+  --mm-graph-bg: var(--staar-bg);
+  --mm-text: var(--staar-fg);
+  --mm-text-strong: var(--staar-fg);
+  --mm-text-muted: var(--staar-fg);
+  --mm-text-subtle: var(--staar-fg);
+  --mm-graph-label: var(--staar-fg);
+  --mm-border: var(--staar-fg);
+  --mm-border-strong: var(--staar-fg);
+  --mm-tint-border: var(--staar-fg);
+  color: var(--staar-fg);
+}
+.staar-shell[data-staar-scheme='blackOnWhite'] { --staar-bg: #ffffff; --staar-fg: #000000; }
+.staar-shell[data-staar-scheme='grayOnGreen'] { --staar-bg: #ccffcc; --staar-fg: #3a3a3a; }
+.staar-shell[data-staar-scheme='lightBlue'] { --staar-bg: #c6e2f5; --staar-fg: #000000; }
+.staar-shell[data-staar-scheme='lightMagenta'] { --staar-bg: #f7cff0; --staar-fg: #000000; }
+.staar-shell[data-staar-scheme='lightYellow'] { --staar-bg: #ffffcc; --staar-fg: #000000; }
+.staar-shell[data-staar-scheme='redOnWhite'] { --staar-bg: #ffffff; --staar-fg: #b00000; }
+.staar-shell[data-staar-scheme='whiteOnBlack'] { --staar-bg: #000000; --staar-fg: #ffffff; --staar-teal: #4fb3d9; --staar-link: #9fd3ff; }
+.staar-shell[data-staar-scheme='whiteOnRed'] { --staar-bg: #8b0000; --staar-fg: #ffffff; --staar-teal: #ffd0d0; --staar-link: #ffe0e0; }
+.staar-shell[data-staar-scheme='yellowOnBlue'] { --staar-bg: #000080; --staar-fg: #ffff00; --staar-teal: #ffff00; --staar-link: #ffff66; }
+
+body.mm-staar-active { overflow: hidden; }
+/* A teacher's preview: the Teacher review panel (TeacherQuestionReviewPanel.jsx,
+   portalled at 15000) stays above the test screen, or the teacher could not
+   flag or fix a question while previewing a STAAR-mode section. */
+body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important; }
+
+.staar-shell button { font-family: inherit; }
+.staar-shell :focus-visible { outline: 2px dashed var(--staar-link); outline-offset: 2px; }
+/* A control drawn smaller than a finger is still a finger's size to press. */
+.staar-items-button,
+.staar-help-button,
+.staar-pause-button { position: relative; }
+.staar-items-button::after,
+.staar-help-button::after,
+.staar-pause-button::after { content: ''; position: absolute; inset: -12px -4px; }
+
+/* ----------------------------------------------------------------- top bar */
+.staar-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+  padding: 6px 10px;
+  background: var(--staar-chrome-bg);
+  color: var(--staar-chrome-fg);
+  font-size: calc(11 * var(--mm-px));
+  line-height: calc(20 * var(--mm-px));
+  white-space: nowrap;
+}
+.staar-items-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 46px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #666;
+  border-radius: 5px;
+  background: var(--staar-control);
+  color: var(--staar-ink);
+  font-size: calc(11 * var(--mm-px));
+  cursor: pointer;
+}
+.staar-progress { display: inline-flex; align-items: center; gap: 6px; }
+.staar-progress-track { display: inline-block; width: 165px; height: 18px; border: 1px solid var(--mm-border-strong); box-sizing: border-box; background: var(--staar-panel); }
+.staar-progress-fill { display: block; height: 100%; background: var(--staar-progress); }
+.staar-progress-text { font-size: calc(11 * var(--mm-px)); }
+.staar-topbar-names { display: flex; gap: 14px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.staar-topbar-names > span { overflow: hidden; text-overflow: ellipsis; }
+.staar-test-name { font-weight: bold; }
+.staar-help-button,
+.staar-pause-button {
+  width: 24px;
+  height: 17px;
+  padding: 0;
+  border-radius: 3px;
+  font-size: calc(11 * var(--mm-px));
+  line-height: calc(15 * var(--mm-px));
+  font-weight: bold;
+  cursor: pointer;
+}
+.staar-help-button { background: var(--staar-panel); border: 1px solid #666; color: var(--staar-fg); }
+.staar-pause-button { background: #ffe0ba; border: 1px solid #f7941d; color: #3d2200; }
+
+/* ------------------------------------------------------------ items strip */
+.staar-items-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--mm-border);
+  border-bottom: 1px solid var(--mm-border);
+  background: var(--staar-chrome-bg);
+  max-height: 30vh;
+  overflow-y: auto;
+}
+.staar-item-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 30px;
+  padding: 2px 12px;
+  border: 1px solid var(--staar-teal);
+  border-radius: 999px;
+  background: var(--staar-panel);
+  color: var(--staar-fg);
+  font-size: calc(14 * var(--mm-px));
+  cursor: pointer;
+}
+.staar-item-pill.is-current { background: var(--staar-teal); border-color: var(--staar-teal); color: var(--staar-on-teal); }
+.staar-item-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+.staar-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: calc(12 * var(--mm-px)); }
+.staar-legend li { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------------------------------------------------------------- toolbar */
+.staar-toolbar {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 10px 2px;
+  background: var(--staar-chrome-bg);
+}
+.staar-toolbar-nav,
+.staar-toolbar-tools { display: flex; align-items: flex-start; gap: 4px; }
+.staar-tool {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 52px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--staar-chrome-fg);
+  cursor: pointer;
+}
+.staar-tool-ring {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 1.8px solid var(--staar-ring);
+  border-radius: 50%;
+  background: var(--staar-panel);
+  color: var(--staar-green);
+}
+.staar-tool-ring.is-small { width: 30px; height: 30px; }
+.staar-tool-label { font-size: calc(9 * var(--mm-px)); line-height: calc(11 * var(--mm-px)); white-space: nowrap; }
+.staar-tool:disabled { cursor: not-allowed; }
+.staar-tool:disabled .staar-tool-ring { color: rgba(0, 166, 81, 0.35); border-color: rgba(194, 194, 194, 0.6); }
+.staar-tool:disabled .staar-tool-label { opacity: 0.5; }
+.staar-tool[aria-pressed='true'] .staar-tool-ring { border-color: var(--staar-green); box-shadow: 0 0 0 2px rgba(0, 166, 81, 0.25); }
+.staar-tools-menu {
+  position: absolute;
+  right: 8px;
+  top: 52px;
+  z-index: 20;
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--mm-border-strong);
+  border-radius: 6px;
+  background: var(--staar-panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.staar-tools-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--staar-fg);
+  font-size: calc(15 * var(--mm-px));
+  text-align: left;
+  cursor: pointer;
+}
+.staar-tools-menu-item:disabled { opacity: 0.45; }
+.staar-tools-menu-item[aria-pressed='true'] { background: rgba(0, 166, 81, 0.12); }
+
+/* The decorative rule under the toolbar: small black dots and dashes and light-blue rings. */
+.staar-divider {
+  height: 8px;
+  flex: 0 0 auto;
+  background-color: var(--staar-chrome-bg);
+  background-image:
+    radial-gradient(circle at 4px 4px, transparent 1.6px, #9fd3ef 1.7px, #9fd3ef 2.6px, transparent 2.7px),
+    radial-gradient(circle at 12px 4px, #000 1px, transparent 1.2px),
+    linear-gradient(90deg, transparent 15px, #000 15px, #000 19px, transparent 19px);
+  background-size: 24px 8px, 24px 8px, 24px 8px;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
+}
+
+.staar-notices { padding: 4px 10px; background: var(--staar-chrome-bg); }
+.staar-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0; font-size: calc(13 * var(--mm-px)); }
+.staar-notice.is-problem { padding: 6px 8px; border: 1px solid #f9ab00; border-radius: 4px; background: var(--mm-warning-bg); color: var(--mm-warning-text); font-weight: bold; }
+
+/* ---------------------------------------------------------- the question */
+.staar-scroll {
+  position: relative;
+  /* The question's own layers (its sticky work bar, its menus) stay inside the
+     question: the test's bars and dialogs are always above them. */
+  z-index: 0;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--staar-bg);
+  -webkit-overflow-scrolling: touch;
+}
+.staar-column {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 0 8px 24px;
+  /* 17px at 1X and the student's default text size, times the test's zoom. */
+  font-size: calc(17 * var(--mm-px) * var(--staar-zoom, 1));
+}
+.staar-qheader {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-bottom: 1px solid var(--staar-teal);
+  background: var(--staar-bg);
+}
+.staar-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 35px;
+  height: 45px;
+  box-sizing: border-box;
+  padding: 6px;
+  background: var(--staar-teal);
+  color: var(--staar-on-teal);
+  font-size: calc(20.4 * var(--mm-px));
+  font-weight: bold;
+}
+.staar-qflag { display: inline-flex; align-self: center; }
+.staar-qheader-space { flex: 1 1 auto; }
+.staar-name-tab {
+  align-self: flex-end;
+  margin-bottom: 2px;
+  padding: 1px 8px;
+  border: 1px solid var(--mm-border);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  color: var(--staar-muted);
+  font-size: calc(10.2 * var(--mm-px));
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.staar-qmenu { position: relative; align-self: center; margin-bottom: 3px; }
+.staar-qmenu-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--staar-teal);
+  border-radius: 50%;
+  background: var(--staar-panel);
+  color: var(--staar-link);
+  font-size: calc(14 * var(--mm-px));
+  cursor: pointer;
+}
+.staar-qmenu-list {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  z-index: 10;
+  display: grid;
+  min-width: 240px;
+  padding: 4px;
+  border: 1px solid var(--mm-border-strong);
+  border-radius: 4px;
+  background: var(--staar-panel);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.staar-qmenu-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--staar-fg);
+  font-size: calc(14 * var(--mm-px));
+  text-align: left;
+  cursor: pointer;
+}
+.staar-qmenu-list button:hover:not(:disabled) { background: rgba(33, 110, 139, 0.12); }
+.staar-qmenu-list button:disabled { opacity: 0.55; cursor: not-allowed; }
+.staar-qmenu-list svg { color: var(--staar-green); width: 18px; height: 18px; }
+.staar-strike-note { margin: 6px 0 0; font-size: calc(13 * var(--mm-px)); color: var(--staar-muted); }
+
+.staar-question {
+  /* MathMaster's sizes (calc(N * var(--mm-px))) follow the test's zoom. */
+  --mm-px: calc(var(--staar-mm-px-base) * var(--staar-zoom, 1));
+  padding: 8.5px 8.5px 17px;
+}
+.staar-question em, .staar-question i { font-style: italic; }
+.staar-question p { margin: 0 0 1em; }
+.staar-question [data-staar-option][data-staar-struck] { text-decoration: line-through; opacity: 0.55; }
+.staar-question[data-staar-strike-mode] [data-staar-option] { cursor: crosshair; }
+/* The question's own surface is the test's page, not a card. */
+.staar-question .mathmaster-question-engine { font-family: inherit; }
+
+.staar-end-bar { height: 4px; margin-top: 8px; background: transparent; }
+.staar-end-bar.is-shown { background: var(--staar-green); }
+.staar-scroll-cue {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #8c8c8c;
+  color: var(--staar-on-teal);
+  font-size: calc(22 * var(--mm-px));
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ------------------------------------------------ STAAR graphs (graphing2, systems) */
+/* A 400px grid with a 2px blue border, light grid, magenta axes, teal points
+   with halos and a 4px teal line; Graph 2 of a system in purple. */
+.staar-question[data-staar-question-type='graphing2'],
+.staar-question[data-staar-question-type='systemsWorkspace'] {
+  --mm-graph-grid: #cccccc;
+  --mm-graph-grid-minor: #eeeeee;
+  --mm-graph-axis: #e41674;
+}
+.staar-question[data-staar-question-type='graphing2'] svg[data-mm-plane],
+.staar-question[data-staar-question-type='systemsWorkspace'] svg[data-mm-plane] {
+  max-width: 400px !important;
+  height: auto !important;
+  border: 2px solid #0000ff !important;
+  border-radius: 0 !important;
+}
+.staar-question[data-staar-question-type='graphing2'] [data-mm-plane-part='axis'],
+.staar-question[data-staar-question-type='systemsWorkspace'] [data-mm-plane-part='axis'] { stroke-width: 3px; }
+.staar-question[data-staar-question-type='graphing2'] [data-mm-plane-part='point'],
+.staar-question[data-staar-question-type='graphing2'] [data-mm-plane-part='held'],
+.staar-question[data-staar-question-type='systemsWorkspace'] [data-mm-plane-part='point'],
+.staar-question[data-staar-question-type='systemsWorkspace'] [data-mm-plane-part='held'] {
+  fill: #1e6264;
+  /* The halo: radius 32 at 10%, drawn as the point's own wide stroke. */
+  stroke: rgba(30, 98, 100, 0.1);
+  stroke-width: 48px;
+  paint-order: stroke;
+}
+.staar-question[data-staar-question-type='graphing2'] circle[data-mm-plane-part='point'],
+.staar-question[data-staar-question-type='graphing2'] circle[data-mm-plane-part='held'],
+.staar-question[data-staar-question-type='systemsWorkspace'] circle[data-mm-plane-part='point'],
+.staar-question[data-staar-question-type='systemsWorkspace'] circle[data-mm-plane-part='held'] { r: 8px; }
+.staar-question[data-staar-question-type='graphing2'] [data-mm-plane-part='held'] { outline: none; filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.6)); }
+.staar-question[data-staar-question-type='graphing2'] [data-mm-plane-part='line'][stroke='#1a73e8'],
+.staar-question[data-staar-question-type='systemsWorkspace'] [data-mm-plane-part='line'][stroke='#1a73e8'] {
+  stroke: #1e6264;
+  stroke-width: 4px;
+}
+.staar-question[data-staar-question-type='systemsWorkspace'] [data-mm-plane-part='line'][stroke='#d93025'] {
+  stroke: #7b2d8e;
+  stroke-width: 4px;
+}
+.staar-question[data-staar-question-type='systemsWorkspace'] [data-mm-plane-part='shade'] { fill: #5f8f8f; }
+
+/* --------------------------------------------------------- review page */
+.staar-review { padding: 24px 8px; }
+.staar-review h1 { margin: 0 0 12px; font-family: inherit; font-size: calc(24 * var(--mm-px)); font-weight: bold; letter-spacing: normal; color: var(--staar-fg); }
+.staar-review p { margin: 0 0 1em; }
+.staar-review .staar-legend { margin: 0 0 16px; font-size: calc(14 * var(--mm-px)); }
+.staar-review-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.staar-review-pills .staar-item-pill { min-width: 64px; min-height: 36px; font-size: calc(16 * var(--mm-px)); }
+/* Not checked yet: the answer is there but does not count (staarTestModel.js `unchecked`). */
+.staar-item-pill[data-unchecked="true"] { border-style: dashed; border-width: 2px; }
+.staar-review-unchecked { padding: 8px 10px; border: 2px dashed #8A5A00; border-radius: 6px; }
+.staar-review-unchecked svg { vertical-align: -2px; }
+/* "Check it" puts focus on the question's own Submit: make it plain where that is. */
+.staar-question .mathmaster-bar-submit:focus { outline: 3px solid var(--staar-teal); outline-offset: 3px; }
+.staar-unchecked-list { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.staar-unchecked-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.staar-unchecked-list li > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.staar-review-where { color: var(--staar-muted); font-size: calc(15 * var(--mm-px)); }
+.staar-submit-button,
+.staar-pill-button {
+  min-height: 40px;
+  padding: 6px 22px;
+  border: 1px solid var(--staar-teal);
+  border-radius: 999px;
+  background: var(--staar-panel);
+  color: var(--staar-teal);
+  font-size: calc(15 * var(--mm-px));
+  font-weight: bold;
+  cursor: pointer;
+}
+.staar-submit-button { background: var(--staar-teal); color: var(--staar-on-teal); font-size: calc(17 * var(--mm-px)); min-height: 44px; }
+.staar-pill-button.is-primary { background: var(--staar-teal); color: var(--staar-on-teal); }
+
+/* ------------------------------------------------------------- dialogs */
+.staar-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.staar-modal {
+  display: flex;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: 4px;
+  background: var(--staar-panel);
+  color: var(--staar-fg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+.staar-modal.is-warning { border-top: 4px solid #2bc4e8; }
+.staar-modal.is-notepad { width: min(640px, 100%); }
+.staar-modal-side { display: grid; place-items: start center; flex: 0 0 64px; padding-top: 20px; background: var(--staar-teal); color: var(--staar-on-teal); }
+.staar-modal-main { flex: 1 1 auto; min-width: 0; padding: 18px 20px 16px; }
+.staar-modal-title { margin: 0 0 10px; font-family: inherit; font-size: calc(20 * var(--mm-px)); font-weight: bold; letter-spacing: normal; color: var(--staar-fg); }
+.staar-modal-body { font-size: calc(16 * var(--mm-px)); }
+.staar-modal-body p { margin: 0 0 12px; }
+.staar-modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.staar-help-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.staar-help-list svg { vertical-align: -2px; }
+.staar-notepad-warning { font-size: calc(14 * var(--mm-px)); color: var(--staar-muted); }
+.staar-notepad-area {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 200px;
+  padding: 8px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: var(--staar-bg);
+  color: var(--staar-fg);
+  font-family: inherit;
+  font-size: calc(16 * var(--mm-px));
+  resize: vertical;
+}
+.staar-notepad-count { margin: 4px 0 0; font-size: calc(12 * var(--mm-px)); color: var(--staar-muted); text-align: right; }
+.staar-settings-group { display: grid; gap: 6px; margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--mm-border); border-radius: 4px; }
+.staar-scheme-option { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.staar-scheme-swatch { display: inline-grid; place-items: center; width: 34px; height: 24px; border: 1px solid var(--mm-border-strong); background: var(--staar-bg); color: var(--staar-fg); font-size: calc(13 * var(--mm-px)); }
+.staar-settings-zoom { display: flex; align-items: center; gap: 10px; }
+.staar-settings-zoom select { min-height: 36px; font-size: calc(15 * var(--mm-px)); }
+
+/* ------------------------------------------------------- floating panel */
+.staar-floating {
+  position: fixed;
+  top: 110px;
+  right: 24px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(604px, calc(100vw - 16px));
+  height: min(604px, calc(100dvh - 24px));
+  min-width: 280px;
+  min-height: 200px;
+  box-sizing: border-box;
+  border: 1px solid #666;
+  border-radius: 6px;
+  background: var(--staar-panel);
+  color: var(--staar-fg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  resize: both;
+  overflow: hidden;
+  outline: none;
+}
+.staar-floating.is-sheet { inset: auto 0 0 0; width: 100%; height: min(80dvh, 604px); border-radius: 12px 12px 0 0; resize: none; }
+.staar-floating-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--staar-teal);
+  color: var(--staar-on-teal);
+  cursor: move;
+  touch-action: none;
+}
+.staar-floating-title h2 { margin: 0; font-family: inherit; font-size: calc(15 * var(--mm-px)); font-weight: bold; letter-spacing: normal; color: var(--staar-on-teal); }
+.staar-floating-close { min-width: 36px; min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 4px; background: transparent; color: var(--staar-on-teal); font-size: calc(16 * var(--mm-px)); cursor: pointer; }
+.staar-floating-body { flex: 1 1 auto; overflow: auto; padding: 12px 16px; }
+.staar-sheet-title { margin: 0 0 10px; font-size: calc(17 * var(--mm-px)); text-align: center; }
+
+/* ----------------------------------------------------------- line reader */
+.staar-line-reader {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  border-top: 2px solid #3a8fd6;
+  border-bottom: 2px solid #3a8fd6;
+  background: rgba(140, 200, 255, 0.28);
+  pointer-events: none;
+}
+.staar-line-reader-controls { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; pointer-events: auto; }
+.staar-line-reader-controls button { min-width: 36px; min-height: 30px; border: 1px solid #3a8fd6; border-radius: 4px; background: var(--staar-panel); color: var(--mm-primary-text); cursor: pointer; }
+
+/* ---------------------------------------- the question's calculator, floated */
+/* Floating, the calculator takes no room from the question: the room it would
+   make for a drawer at the edge (useExamToolRoom's padding) is not made here. */
+.staar-question .mathmaster-question-engine { padding-right: 0 !important; padding-left: 0 !important; }
+/* QuestionEngine's graphing calculator is a drawer at the edge everywhere
+   else; on the STAAR screen it floats at the test's 604×604 and moves by its
+   title bar (StaarShell.jsx, useMovableCalculator). */
+@media (min-width: 701px) {
+  body.mm-staar-active [data-graphing-calculator='drawer'] {
+    top: var(--staar-calc-top, 110px) !important;
+    left: var(--staar-calc-left, calc(100vw - 628px)) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: min(604px, calc(100vw - 16px)) !important;
+    height: min(604px, calc(100dvh - 24px)) !important;
+    border: 1px solid #666 !important;
+    border-radius: 6px;
+  }
+  body.mm-staar-active [data-graphing-calculator='drawer'] > header { cursor: move; touch-action: none; }
+}
+
+/* ------------------------------------------------------------------ phone */
+@media (max-width: 700px) {
+  .staar-topbar { gap: 6px; padding: 6px 8px; flex-wrap: nowrap; }
+  .staar-progress-track { width: 64px; }
+  .staar-student-name, .staar-section-name { display: none; }
+  .staar-toolbar { padding: 4px 6px 2px; }
+  .staar-tool { min-width: 48px; }
+  .staar-column { padding: 0 6px 24px; }
+  .staar-legend { margin-left: 0; }
+  .staar-modal-side { flex-basis: 44px; }
+}
+
+/* The ordinary question stage, on the test's page: no card around it. */
+.staar-question .mathmaster-question-stage {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* A PHONE HELD UPRIGHT: ONE SCREEN, ONE QUESTION. The question's own phone
+   layout (App.css, "One phone viewport = one question") needs a stage of a
+   definite height and scrolls inside it, its action bar at the foot. So here
+   the stage takes what the test's bars and the question header leave, as the
+   ordinary screen gives it what its navigator leaves. */
+@media (max-width: 768px) and (orientation: portrait) {
+  .staar-scroll { display: flex; flex-direction: column; overflow: hidden; }
+  .staar-column { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding-bottom: 0; }
+  .staar-qheader { flex: 0 0 auto; }
+  .staar-question { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding: 4px 0 0; }
+  .staar-question > .mathmaster-question-stage { flex: 1 1 auto; min-height: 0 !important; }
+  .staar-review { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .staar-end-bar { display: none; }
+}
