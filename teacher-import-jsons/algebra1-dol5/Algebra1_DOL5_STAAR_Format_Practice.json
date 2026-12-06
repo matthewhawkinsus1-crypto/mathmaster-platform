@@ -41,11 +41,15 @@
           ],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A tank holds {{W}} gallons of water. It drains at a constant rate of {{r}} gallons per minute until it is empty, which takes {{T}} minutes. Let $y$ be the number of gallons left in the tank $x$ minutes after it starts draining. Complete the inequality that describes the range of this situation.",
+          "prompt": "A tank holds {{W}} gallons of water. It leaks 1 gallon every {{k}} minutes, and it is refilled when {{R}} gallons are left, after {{T}} minutes. Let $y$ be the number of gallons in the tank $x$ minutes after it starts leaking, until it is refilled. Complete the inequality that describes the range of this situation.",
           "tiles": [
             {
               "id": "zero",
               "label": "$0$"
+            },
+            {
+              "id": "left",
+              "label": "${{R}}$"
             },
             {
               "id": "full",
@@ -57,7 +61,7 @@
             },
             {
               "id": "rate",
-              "label": "${{r}}$"
+              "label": "${{k}}$"
             },
             {
               "id": "le",
@@ -76,7 +80,7 @@
             {
               "id": "lo",
               "label": "Least value of y",
-              "correctTile": "zero"
+              "correctTile": "left"
             },
             {
               "id": "op1",
@@ -97,71 +101,85 @@
           "misconceptions": [
             {
               "match": [
-                "{{T}}"
+                "0"
               ],
-              "message": "{{T}} is the number of minutes until the tank is empty. Minutes are x-values, so {{T}} belongs to the domain. The range is about y, the gallons left."
+              "message": "The tank is refilled when {{R}} gallons are left, so it never holds less than {{R}} gallons. The least value of y is {{R}}, not 0."
             },
             {
               "match": [
-                "{{r}}"
+                "{{T}}"
               ],
-              "message": "{{r}} is how fast the tank drains, in gallons per minute. The range is the amounts of water in the tank, from empty to full."
+              "message": "{{T}} is the number of minutes until the tank is refilled. Minutes are x-values, so {{T}} belongs to the domain. The range is about y, the gallons in the tank."
+            },
+            {
+              "match": [
+                "{{k}}"
+              ],
+              "message": "{{k}} is the number of minutes for each gallon that leaks: a rate, not an amount of water. The range is the amounts of water in the tank."
             },
             {
               "match": [
                 "<"
               ],
-              "message": "The tank holds exactly {{W}} gallons at the start and exactly 0 at the end. Both amounts happen, so use ≤ at both ends, not <."
+              "message": "The tank holds exactly {{W}} gallons at the start and exactly {{R}} gallons when it is refilled. Both amounts happen, so use ≤ at both ends, not <."
             }
           ],
           "attemptFeedback": [
             "Check that each number in your inequality is an amount of water, not a time or a rate, and that it reads from least to greatest.",
-            "The tank is full at the start and empty at the end: are both of those amounts included?"
+            "The tank is full at the start and holds {{R}} gallons when it is refilled: are both of those amounts included?"
           ],
           "hints": [
-            "The range is about y: the number of gallons left in the tank, not the time.",
-            "What is the most water the tank ever holds? What is the least?",
-            "The tank is full at the start and empty at the end. Both of those amounts happen, so use ≤ at both ends."
+            "The range is about y: the number of gallons in the tank, not the time.",
+            "What is the most water the tank holds? What is the least, just before it is refilled?",
+            "The tank holds {{W}} gallons at the start and {{R}} gallons at the end. Both of those amounts happen, so use ≤ at both ends."
           ],
           "scaffold": {
             "prompt": "Let’s back up. In this situation, y stands for…",
             "options": [
-              "the gallons of water left",
+              "the gallons of water in the tank",
               "the minutes that have passed"
             ],
-            "correct": "the gallons of water left"
+            "correct": "the gallons of water in the tank"
           },
           "solutionReview": {
-            "headline": "0 ≤ y ≤ {{W}}",
+            "headline": "{{R}} ≤ y ≤ {{W}}",
             "reasoning": [
-              "The range is the set of y-values: the gallons of water left in the tank.",
-              "At the start (x = 0) the tank is full: y = {{W}}. After {{T}} minutes it is empty: y = 0.",
-              "The amount goes down steadily from {{W}} to 0, so y can be any amount from 0 to {{W}}.",
-              "Both endpoints happen, so both symbols are ≤: 0 ≤ y ≤ {{W}}.",
-              "Why not the others: {{T}} is a time, so it belongs to the domain, 0 ≤ x ≤ {{T}}. {{r}} is a rate, not an amount of water. Using < would leave out the full tank and the empty tank."
+              "The range is the set of y-values: the gallons of water in the tank.",
+              "At the start (x = 0) the tank holds {{W}} gallons. After {{T}} minutes it holds {{R}} gallons and is refilled. Check: {{W}} − {{T}} ÷ {{k}} = {{R}}.",
+              "The amount goes down steadily from {{W}} to {{R}}, so y can be any amount from {{R}} to {{W}}.",
+              "Both endpoints happen, so both symbols are ≤: {{R}} ≤ y ≤ {{W}}.",
+              "Why not the others: the tank never gets down to 0 gallons. {{T}} is a time, so it belongs to the domain, 0 ≤ x ≤ {{T}}. {{k}} is a rate, not an amount of water. Using < would leave out the full tank and the last {{R}} gallons."
             ],
-            "answerSummary": "0 ≤ y ≤ {{W}}",
-            "commonError": "Using {{T}} as the greatest value. {{T}} counts minutes, which are x-values, so it belongs to the domain, not the range."
+            "answerSummary": "{{R}} ≤ y ≤ {{W}}",
+            "commonError": "Using {{T}} as an endpoint of the range. {{T}} counts minutes, which are x-values, so it belongs to the domain, not the range."
           },
           "generator": {
             "parameters": {
-              "r": {
+              "W": {
                 "type": "int",
-                "min": 5,
-                "max": 25,
+                "min": 20,
+                "max": 60,
                 "step": 5
               },
-              "T": {
+              "R": {
                 "type": "int",
-                "min": 8,
-                "max": 30
+                "min": 5,
+                "max": 50,
+                "step": 5
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 4
               }
             },
             "derived": {
-              "W": "r*T"
+              "T": "(W - R)*k"
             },
             "constraints": [
-              "T != r"
+              "W - R >= 5",
+              "(W - R)*k != W",
+              "(W - R)*k != R"
             ]
           },
           "questionFamily": {
@@ -326,7 +344,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "The drama club sold {{N}} tickets to its play for a total of $\\${{T}}$. Adult tickets cost $\\${{a}}$ each, and student tickets cost $\\${{s}}$ each. The auditorium has {{C}} seats. Let $x$ be the number of adult tickets sold and $y$ be the number of student tickets sold. Complete the system of equations that can be used to find $x$ and $y$.",
+          "prompt": "The drama club put on its play on Friday and Saturday and sold {{N}} tickets in all, for a total of $\\${{T}}$. Friday tickets cost $\\${{a}}$ each, and Saturday tickets cost $\\${{s}}$ each. The club also sold {{C}} bags of popcorn, and its goal had been to raise $\\${{G}}$. Let $x$ be the number of Friday tickets sold and $y$ be the number of Saturday tickets sold. Complete the system of equations that can be used to find $x$ and $y$.",
           "tiles": [
             {
               "id": "count",
@@ -337,16 +355,20 @@
               "label": "${{T}}$"
             },
             {
-              "id": "adult",
+              "id": "friday",
               "label": "${{a}}$"
             },
             {
-              "id": "student",
+              "id": "saturday",
               "label": "${{s}}$"
             },
             {
-              "id": "seats",
+              "id": "popcorn",
               "label": "${{C}}$"
+            },
+            {
+              "id": "goal",
+              "label": "${{G}}$"
             }
           ],
           "reuseTiles": false,
@@ -363,12 +385,12 @@
             {
               "id": "ap",
               "label": "Coefficient of x",
-              "correctTile": "adult"
+              "correctTile": "friday"
             },
             {
               "id": "sp",
               "label": "Coefficient of y",
-              "correctTile": "student"
+              "correctTile": "saturday"
             },
             {
               "id": "total",
@@ -381,13 +403,19 @@
               "match": [
                 "{{C}}"
               ],
-              "message": "{{C}} is the number of seats in the auditorium. Not every seat was sold, so it is not part of the system: the club sold {{N}} tickets."
+              "message": "{{C}} is the number of bags of popcorn, not tickets, so it is not part of the system: the club sold {{N}} tickets."
             },
             {
               "match": [
                 "{{s}}"
               ],
-              "message": "x is the number of adult tickets, so x is multiplied by the adult price, {{a}}. Each student ticket costs {{s}}, so {{s}} goes with y."
+              "message": "x is the number of Friday tickets, so x is multiplied by the Friday price, {{a}}. Each Saturday ticket costs {{s}}, so {{s}} goes with y."
+            },
+            {
+              "match": [
+                "{{G}}"
+              ],
+              "message": "{{G}} dollars was the club’s goal, not the money it took in. The money equation equals the {{T}} dollars the tickets brought in."
             },
             {
               "match": [
@@ -402,9 +430,9 @@
             "Not every number in the story belongs in the system."
           ],
           "hints": [
-            "One equation counts tickets. Adult tickets plus student tickets is the number sold.",
-            "The other equation counts money: (price of an adult ticket)·x + (price of a student ticket)·y = total dollars.",
-            "The number of seats tells you how many people could come, not how many tickets were sold."
+            "One equation counts tickets. Friday tickets plus Saturday tickets is the number sold.",
+            "The other equation counts money: (price of a Friday ticket)·x + (price of a Saturday ticket)·y = total dollars.",
+            "The bags of popcorn are not tickets: they are not part of either equation."
           ],
           "scaffold": {
             "prompt": "Let’s back up. In the equation x + y = ?, the right side is…",
@@ -417,43 +445,49 @@
           "solutionReview": {
             "headline": "x + y = {{N}} and {{a}}x + {{s}}y = {{T}}",
             "reasoning": [
-              "Tickets: adult tickets plus student tickets is the number sold, so x + y = {{N}}.",
-              "Money: each adult ticket brings in {{a}} dollars and each student ticket {{s}} dollars, so {{a}}x + {{s}}y = {{T}}.",
-              "The system is x + y = {{N}} and {{a}}x + {{s}}y = {{T}}. (It is solved by x = {{A}} adult tickets and y = {{S}} student tickets.)",
-              "Why not the others: {{C}} is the number of seats, not tickets sold. Putting {{s}} with x would mean adult tickets cost {{s}}. Putting {{T}} in the ticket equation mixes a number of dollars with a number of tickets."
+              "Tickets: Friday tickets plus Saturday tickets is the number sold, so x + y = {{N}}.",
+              "Money: each Friday ticket brings in {{a}} dollars and each Saturday ticket {{s}} dollars, so {{a}}x + {{s}}y = {{T}}.",
+              "The system is x + y = {{N}} and {{a}}x + {{s}}y = {{T}}. (It is solved by x = {{A}} Friday tickets and y = {{S}} Saturday tickets.)",
+              "Why not the others: {{C}} is the number of bags of popcorn, not tickets sold. Putting {{s}} with x would mean Friday tickets cost {{s}}. Putting {{T}} in the ticket equation mixes a number of dollars with a number of tickets, and {{G}} dollars was only the goal."
             ],
             "answerSummary": "x + y = {{N}}; {{a}}x + {{s}}y = {{T}}",
-            "commonError": "Using the {{C}} seats as the number of tickets. The club sold {{N}} tickets, and that is what x + y counts."
+            "commonError": "Using the {{C}} bags of popcorn as the number of tickets. The club sold {{N}} tickets, and that is what x + y counts."
           },
           "generator": {
             "parameters": {
               "a": {
                 "type": "int",
-                "min": 8,
-                "max": 14
+                "min": 5,
+                "max": 12
               },
               "s": {
                 "type": "int",
-                "min": 3,
-                "max": 7
+                "min": 5,
+                "max": 12
               },
               "A": {
                 "type": "int",
                 "min": 20,
-                "max": 60
+                "max": 60,
+                "step": 10
               },
               "S": {
                 "type": "int",
                 "min": 25,
-                "max": 70
+                "max": 65,
+                "step": 10
               },
               "C": {
-                "type": "choice",
-                "values": [
-                  200,
-                  250,
-                  300
-                ]
+                "type": "int",
+                "min": 30,
+                "max": 150,
+                "step": 40
+              },
+              "G": {
+                "type": "int",
+                "min": 300,
+                "max": 1500,
+                "step": 200
               }
             },
             "derived": {
@@ -461,7 +495,9 @@
               "T": "a*A + s*S"
             },
             "constraints": [
-              "T != C"
+              "a != s",
+              "A + S != C",
+              "a*A + s*S != G"
             ]
           },
           "questionFamily": {
@@ -877,7 +913,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Solve the equation ${{a}}(x + {{p}}) = {{c}}(x - {{q}})$.",
+          "prompt": "Solve the equation ${{a}}(x + {{p}}) = {{c}}(x + {{q}})$.",
           "sentence": "The solution is $x =$ [[solution]].",
           "dropdowns": [
             {
@@ -893,11 +929,11 @@
                   "label": "${{w1}}$"
                 },
                 {
-                  "id": "sign",
+                  "id": "addAp",
                   "label": "${{w2}}$"
                 },
                 {
-                  "id": "negQ",
+                  "id": "sign",
                   "label": "${{w3}}$"
                 }
               ],
@@ -915,13 +951,13 @@
               "match": [
                 "{{w2}}"
               ],
-              "message": "That is the opposite of the solution. When you move {{ap}} to the other side, subtract it: {{a}}x − {{c}}x = −{{cq}} − {{ap}}."
+              "message": "That answer adds {{ap}} to the other side. To move +{{ap}}, subtract {{ap}} from both sides: {{d|coef}}x = {{cq}} − {{ap}}."
             },
             {
               "match": [
                 "{{w3}}"
               ],
-              "message": "That answer comes from {{c}}(x − {{q}}) = {{c}}x + {{cq}}. Multiplying {{c}} by −{{q}} gives −{{cq}}."
+              "message": "That is the opposite of the solution. Check each sign as you collect the terms, and when the x-term is −x, multiply both sides by −1."
             }
           ],
           "attemptFeedback": [
@@ -929,9 +965,9 @@
             "Check your answer: substitute it into both sides. They must be equal."
           ],
           "hints": [
-            "Use the distributive property on both sides: {{a}}(x + {{p}}) and {{c}}(x − {{q}}).",
-            "{{a}}x + {{ap}} = {{c}}x − {{cq}}. Subtract {{c}}x from both sides.",
-            "Then subtract {{ap}} from both sides."
+            "Use the distributive property on both sides: {{a}}(x + {{p}}) and {{c}}(x + {{q}}).",
+            "{{a}}x + {{ap}} = {{c}}x + {{cq}}. Subtract {{c}}x from both sides, then subtract {{ap}} from both sides.",
+            "You get {{d|coef}}x = {{rhs}}. If the x-term is −x, multiply both sides by −1."
           ],
           "scaffold": {
             "prompt": "Let’s back up. {{a}}(x + {{p}}) is the same as…",
@@ -944,14 +980,14 @@
           "solutionReview": {
             "headline": "x = {{x0}}",
             "reasoning": [
-              "Distribute: {{a}}x + {{ap}} = {{c}}x − {{cq}}.",
-              "Subtract {{c}}x from both sides: x + {{ap}} = −{{cq}}.",
-              "Subtract {{ap}} from both sides: x = −{{cq}} − {{ap}} = {{x0}}.",
-              "Check: {{a}}({{x0}} + {{p}}) = {{lhs}} and {{c}}({{x0}} − {{q}}) = {{lhs}}.",
-              "Why not the others: {{w1}} comes from multiplying only x. {{w2}} has the wrong sign. {{w3}} comes from writing −{{c}}·{{q}} as +{{cq}}."
+              "Distribute: {{a}}x + {{ap}} = {{c}}x + {{cq}}.",
+              "Subtract {{c}}x from both sides: {{d|coef}}x + {{ap}} = {{cq}}.",
+              "Subtract {{ap}} from both sides: {{d|coef}}x = {{cq}} − {{ap}} = {{rhs}}, so x = {{x0}}.",
+              "Check: {{a}}({{x0}} + {{p}}) = {{lhs}} and {{c}}({{x0}} + {{q}}) = {{lhs}}.",
+              "Why not the others: {{w1}} comes from multiplying only x. {{w2}} comes from adding {{ap}} instead of subtracting it. {{w3}} has the wrong sign."
             ],
             "answerSummary": "x = {{x0}}",
-            "commonError": "Multiplying only the x: {{a}}x + {{p}} = {{c}}x − {{q}} gives x = {{w1}}. Multiply every term in the parentheses."
+            "commonError": "Multiplying only the x: {{a}}x + {{p}} = {{c}}x + {{q}} gives x = {{w1}}. Multiply every term in the parentheses."
           },
           "generator": {
             "parameters": {
@@ -959,6 +995,13 @@
                 "type": "int",
                 "min": 3,
                 "max": 7
+              },
+              "d": {
+                "type": "choice",
+                "values": [
+                  -1,
+                  1
+                ]
               },
               "p": {
                 "type": "int",
@@ -968,22 +1011,26 @@
               "q": {
                 "type": "int",
                 "min": 1,
-                "max": 8
+                "max": 9
               }
             },
             "derived": {
-              "c": "a - 1",
+              "c": "a - d",
               "ap": "a*p",
-              "cq": "(a - 1)*q",
-              "x0": "-((a - 1)*q + a*p)",
-              "w1": "-(p + q)",
-              "w2": "(a - 1)*q + a*p",
-              "w3": "(a - 1)*q - a*p",
-              "lhs": "a*(-((a - 1)*q + a*p) + p)"
+              "cq": "(a - d)*q",
+              "rhs": "(a - d)*q - a*p",
+              "x0": "d*((a - d)*q - a*p)",
+              "w1": "d*(q - p)",
+              "w2": "d*((a - d)*q + a*p)",
+              "w3": "-d*((a - d)*q - a*p)",
+              "lhs": "a*(d*((a - d)*q - a*p) + p)"
             },
             "constraints": [
-              "(a - 1)*q - a*p != -(p + q)",
-              "(a - 1)*q - a*p != 0"
+              "(a - d)*q - a*p != 0",
+              "q != p",
+              "d*(q - p) != d*((a - d)*q - a*p)",
+              "d*(q - p) != -d*((a - d)*q - a*p)",
+              "d*(q - p) != d*((a - d)*q + a*p)"
             ]
           },
           "questionFamily": {
@@ -1006,7 +1053,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "A rectangular dog run is $x$ feet wide and ${{n}}(x - {{d}})$ feet long. The fence around it is {{S}} feet long. What are the width and the length of the dog run?",
+          "prompt": "A rectangular dog run has two sides that meet at a corner: one side is $x$ feet long, and the other is ${{n}}(x - {{d}})$ feet long. The fence around the dog run is {{S}} feet long. How long is each of those two sides?",
           "tiles": [
             {
               "id": "x",
@@ -1035,18 +1082,18 @@
           ],
           "reuseTiles": false,
           "lines": [
-            "Width $=$ [[width]] feet",
-            "Length $=$ [[length]] feet"
+            "The side $x$ is [[width]] feet.",
+            "The side ${{n}}(x - {{d}})$ is [[length]] feet."
           ],
           "boxes": [
             {
               "id": "width",
-              "label": "Width of the dog run",
+              "label": "The side x, in feet",
               "correctTile": "x"
             },
             {
               "id": "length",
-              "label": "Length of the dog run",
+              "label": "The other side, in feet",
               "correctTile": "len"
             }
           ],
@@ -1055,7 +1102,7 @@
               "match": [
                 "{{w1}}"
               ],
-              "message": "{{w1}} is x − {{d}}. The length is {{n}}(x − {{d}}), so multiply by {{n}}."
+              "message": "{{w1}} is x − {{d}}. The other side is {{n}}(x − {{d}}), so multiply by {{n}}."
             },
             {
               "match": [
@@ -1067,7 +1114,7 @@
               "match": [
                 "{{H}}"
               ],
-              "message": "{{H}} is the width and the length added together, half of the fence. Each box asks for one side."
+              "message": "{{H}} is the two sides added together, half of the fence. Each box asks for one side."
             },
             {
               "match": [
@@ -1078,12 +1125,12 @@
           ],
           "attemptFeedback": [
             "Write an equation: the four sides add up to the length of the fence. Solve it for x, then use x to find each side.",
-            "The width is x itself. The length is {{n}}(x − {{d}}): substitute your x and multiply."
+            "The first side is x itself. The other side is {{n}}(x − {{d}}): substitute your x and multiply."
           ],
           "hints": [
-            "A rectangle has two widths and two lengths: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.",
+            "A rectangle has two sides of each length: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.",
             "Distribute and combine like terms: {{n2}}x − {{nd2}} = {{S}}.",
-            "Solve for x. The width is x, and the length is {{n}}(x − {{d}})."
+            "Solve for x. One side is x, and the other is {{n}}(x − {{d}})."
           ],
           "scaffold": {
             "prompt": "Let’s back up. The fence goes around the dog run, so its length is…",
@@ -1094,16 +1141,16 @@
             "correct": "the sum of all four sides"
           },
           "solutionReview": {
-            "headline": "Width {{x0}} feet and length {{L}} feet",
+            "headline": "The sides are {{x0}} feet and {{L}} feet",
             "reasoning": [
               "The four sides add to the fence: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.",
               "Distribute: 2x + {{n2a}}x − {{nd2}} = {{S}}, so {{n2}}x − {{nd2}} = {{S}}.",
-              "Add {{nd2}} to both sides: {{n2}}x = {{Snd}}, so x = {{x0}}. The width is {{x0}} feet.",
-              "Length = {{n}}({{x0}} − {{d}}) = {{n}}({{w1}}) = {{L}} feet. Check: 2 · {{x0}} + 2 · {{L}} = {{S}}.",
-              "Why not the others: {{w1}} forgets to multiply by {{n}}. {{w2}} multiplies only x by {{n}}. {{H}} is the width and the length together, and {{S}} is the whole fence."
+              "Add {{nd2}} to both sides: {{n2}}x = {{Snd}}, so x = {{x0}}. The side x is {{x0}} feet.",
+              "The other side = {{n}}({{x0}} − {{d}}) = {{n}}({{w1}}) = {{L}} feet. Check: 2 · {{x0}} + 2 · {{L}} = {{S}}.",
+              "Why not the others: {{w1}} forgets to multiply by {{n}}. {{w2}} multiplies only x by {{n}}. {{H}} is the two sides together, and {{S}} is the whole fence."
             ],
-            "answerSummary": "Width {{x0}}; length {{L}}",
-            "commonError": "Stopping at x − {{d}} = {{w1}} for the length. The length is {{n}}(x − {{d}}), so it is {{n}} · {{w1}} = {{L}}."
+            "answerSummary": "x side {{x0}} feet; other side {{L}} feet",
+            "commonError": "Stopping at x − {{d}} = {{w1}} for the other side. That side is {{n}}(x − {{d}}), so it is {{n}} · {{w1}} = {{L}}."
           },
           "generator": {
             "parameters": {
@@ -1115,7 +1162,7 @@
               "d": {
                 "type": "int",
                 "min": 1,
-                "max": 5
+                "max": 8
               },
               "x0": {
                 "type": "int",
@@ -1136,7 +1183,7 @@
             },
             "constraints": [
               "x0 > d",
-              "n*(x0 - d) > x0",
+              "n*(x0 - d) != x0",
               "x0 != n*x0 - d",
               "n*x0 - d != x0 + n*(x0 - d)"
             ]

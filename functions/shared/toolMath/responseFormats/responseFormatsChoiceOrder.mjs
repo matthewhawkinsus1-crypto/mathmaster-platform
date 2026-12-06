@@ -11,7 +11,13 @@
  *   - a drop-down's options and the tile bank: numbers from least to greatest
  *     (as STAAR lists them), and any words shuffled;
  *   - tiles that are only a relation or operation symbol (≤ < ≥ > = + −) stay
- *     last, in the order written.
+ *     last, shuffled among themselves (in the order written, a template that
+ *     lists ≤ before < would show the key in the same place for everyone).
+ *
+ * Sorting numbers is STAAR's order, so it cannot hide the key by itself: a
+ * template whose distractors all sit on one side of its key would put the key
+ * in the same place every time. Each generator chooses its distractors so the
+ * key moves (algebra1Dol5StaarFormatPractice.test.mjs checks every version).
  *
  * Grading is by id, so order never changes a verdict. Entries are moved as
  * they are written, never given ids here: a key names an option's label or an
@@ -54,7 +60,7 @@ export const numericValueOf = (choice) => {
 
 const shuffled = (items, shuffle, salt) => (items.length > 1 ? shuffle(items, salt) : [...items]);
 
-/** Numbers ascending, then words shuffled, then lone symbols as written. */
+/** Numbers ascending, then words shuffled, then lone symbols shuffled. */
 const numbersThenWords = (items, shuffle, salt) => {
   const numbers = [];
   const words = [];
@@ -66,7 +72,7 @@ const numbersThenWords = (items, shuffle, salt) => {
     else words.push(item);
   });
   numbers.sort((left, right) => left.value - right.value);
-  return [...numbers.map(({ item }) => item), ...shuffled(words, shuffle, salt), ...symbols];
+  return [...numbers.map(({ item }) => item), ...shuffled(words, shuffle, salt), ...shuffled(symbols, shuffle, `${salt}:symbols`)];
 };
 
 /**

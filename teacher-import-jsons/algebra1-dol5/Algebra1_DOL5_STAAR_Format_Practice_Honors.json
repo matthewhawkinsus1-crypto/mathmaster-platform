@@ -42,19 +42,27 @@
           "dok": 3,
           "difficultyBand": 4,
           "partialCredit": "perPart",
-          "prompt": "A tank holds {{W}} gallons of water. A pump drains it at a constant rate of {{r}} gallons per minute and shuts off when {{R}} gallons are left, after {{T}} minutes. Let $y$ be the number of gallons in the tank $x$ minutes after the pump starts. Complete the domain and the range of this situation.",
+          "prompt": "At noon a tank holds {{W}} gallons of water. At {{s}} minutes after noon, a valve is opened, and the tank loses 1 gallon every {{k}} minutes. The valve is closed {{T}} minutes later, when {{R}} gallons are left. Let $y$ be the number of gallons in the tank $x$ minutes after noon, while the valve is open. Complete the domain and the range of this situation.",
           "tiles": [
             {
               "id": "zero",
               "label": "$0$"
             },
             {
-              "id": "reserve",
-              "label": "${{R}}$"
+              "id": "open",
+              "label": "${{s}}$"
+            },
+            {
+              "id": "close",
+              "label": "${{e}}$"
             },
             {
               "id": "time",
               "label": "${{T}}$"
+            },
+            {
+              "id": "left",
+              "label": "${{R}}$"
             },
             {
               "id": "full",
@@ -62,7 +70,7 @@
             },
             {
               "id": "rate",
-              "label": "${{r}}$"
+              "label": "${{k}}$"
             },
             {
               "id": "le",
@@ -82,7 +90,7 @@
             {
               "id": "d1",
               "label": "Least value of x",
-              "correctTile": "zero"
+              "correctTile": "open"
             },
             {
               "id": "d2",
@@ -97,12 +105,12 @@
             {
               "id": "d4",
               "label": "Greatest value of x",
-              "correctTile": "time"
+              "correctTile": "close"
             },
             {
               "id": "r1",
               "label": "Least value of y",
-              "correctTile": "reserve"
+              "correctTile": "left"
             },
             {
               "id": "r2",
@@ -125,89 +133,109 @@
               "match": [
                 "0"
               ],
-              "message": "The pump shuts off with {{R}} gallons left, so the tank never holds less than {{R}} gallons. The least value of y is {{R}}, not 0."
-            },
-            {
-              "match": [
-                "{{W}}"
-              ],
-              "message": "{{W}} is an amount of water, a y-value. The domain is about x, the minutes the pump runs."
+              "message": "0 is not a value in this situation: x counts minutes after noon and the valve opens at {{s}} minutes, and the tank never holds less than {{R}} gallons."
             },
             {
               "match": [
                 "{{T}}"
               ],
-              "message": "{{T}} is a number of minutes, an x-value. The range is about y, the gallons in the tank."
+              "message": "{{T}} is how long the valve is open, not a time after noon. The valve opens at {{s}} minutes after noon, so it closes at {{s}} + {{T}} = {{e}} minutes after noon."
             },
             {
               "match": [
-                "{{r}}"
+                "{{k}}"
               ],
-              "message": "{{r}} is the rate in gallons per minute. It is not a time or an amount of water."
+              "message": "{{k}} is the number of minutes for each gallon: a rate. It is not a time after noon or an amount of water."
+            },
+            {
+              "match": [
+                "{{W}}",
+                "{{R}}"
+              ],
+              "message": "That is an amount of water, a y-value: it belongs in the range. The domain is about x, the minutes after noon."
+            },
+            {
+              "match": [
+                "{{s}}",
+                "{{e}}"
+              ],
+              "message": "That is a time, an x-value: the valve is open from {{s}} to {{e}} minutes after noon. It belongs in the domain. The range is about y, the gallons."
             },
             {
               "match": [
                 "<"
               ],
-              "message": "Every endpoint happens: the pump starts at 0 minutes with {{W}} gallons and stops at {{T}} minutes with {{R}} gallons. Use ≤ at each end."
+              "message": "Every endpoint happens: the valve opens at {{s}} minutes with {{W}} gallons and closes at {{e}} minutes with {{R}} gallons. Use ≤ at each end."
             }
           ],
           "attemptFeedback": [
-            "The domain is the minutes the pump runs. The range is the gallons in the tank. Check that every number is the right kind.",
-            "The tank does not empty: check the least amount of water."
+            "The domain is about x, the minutes after noon while the valve is open. The range is about y, the gallons in the tank.",
+            "x counts from noon, and the valve opens {{s}} minutes after noon: when does it close?"
           ],
           "hints": [
-            "The domain is about x, the minutes: from when the pump starts to when it shuts off.",
-            "The range is about y, the gallons: from the least the tank holds to the most.",
-            "The pump stops with {{R}} gallons left, so the tank never goes below {{R}}."
+            "The domain is the x-values: the minutes after noon while the valve is open. When does it open, and when does it close?",
+            "The valve is open for {{T}} minutes, starting {{s}} minutes after noon, so it closes at {{s}} + {{T}} minutes after noon.",
+            "The range is the y-values: the water goes from {{W}} gallons down to {{R}} gallons. Every endpoint happens, so use ≤."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. The domain of this situation is about…",
+            "prompt": "Let’s back up. In this situation, x stands for…",
             "options": [
-              "the minutes the pump runs",
-              "the gallons in the tank"
+              "the minutes after noon",
+              "the minutes since the valve opened"
             ],
-            "correct": "the minutes the pump runs"
+            "correct": "the minutes after noon"
           },
           "solutionReview": {
-            "headline": "Domain 0 ≤ x ≤ {{T}}; range {{R}} ≤ y ≤ {{W}}",
+            "headline": "Domain {{s}} ≤ x ≤ {{e}}; range {{R}} ≤ y ≤ {{W}}",
             "reasoning": [
-              "x is the time since the pump started: from 0 minutes to {{T}} minutes, when it shuts off. Domain: 0 ≤ x ≤ {{T}}.",
-              "y is the water in the tank: {{W}} gallons at the start, then down to {{R}} gallons when the pump stops. Range: {{R}} ≤ y ≤ {{W}}.",
-              "Check: {{W}} − {{r}}·{{T}} = {{R}}.",
+              "x is the time after noon while the valve is open: it opens at {{s}} minutes and closes {{T}} minutes later, at {{s}} + {{T}} = {{e}}. Domain: {{s}} ≤ x ≤ {{e}}.",
+              "y is the water in the tank: {{W}} gallons when the valve opens, then down to {{R}} gallons when it closes. Range: {{R}} ≤ y ≤ {{W}}.",
+              "Check: losing 1 gallon every {{k}} minutes for {{T}} minutes loses {{T}} ÷ {{k}} gallons, and {{W}} − {{T}} ÷ {{k}} = {{R}}.",
               "Every endpoint happens, so every symbol is ≤.",
-              "Why not the others: 0 gallons never happens, because the pump leaves {{R}}. {{r}} is a rate. {{W}} belongs to the range and {{T}} to the domain."
+              "Why not the others: x does not start at 0, because the valve opens at {{s}} minutes after noon, and {{T}} is how long it is open, not when it closes. {{k}} is a rate. 0 gallons never happens."
             ],
-            "answerSummary": "0 ≤ x ≤ {{T}}; {{R}} ≤ y ≤ {{W}}",
-            "commonError": "Starting the range at 0. The pump shuts off with {{R}} gallons left, so the least value of y is {{R}}."
+            "answerSummary": "{{s}} ≤ x ≤ {{e}}; {{R}} ≤ y ≤ {{W}}",
+            "commonError": "Starting the domain at 0 and ending it at {{T}}. x counts minutes after noon, so the valve is open from {{s}} to {{e}}."
           },
           "generator": {
             "parameters": {
-              "r": {
+              "W": {
                 "type": "int",
-                "min": 5,
-                "max": 25,
+                "min": 20,
+                "max": 60,
                 "step": 5
-              },
-              "T": {
-                "type": "int",
-                "min": 8,
-                "max": 30
               },
               "R": {
                 "type": "int",
-                "min": 20,
-                "max": 100,
-                "step": 10
+                "min": 5,
+                "max": 50,
+                "step": 5
+              },
+              "k": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "s": {
+                "type": "int",
+                "min": 5,
+                "max": 30,
+                "step": 5
               }
             },
             "derived": {
-              "W": "R + r*T"
+              "T": "(W - R)*k",
+              "e": "s + (W - R)*k"
             },
             "constraints": [
-              "T != r",
-              "R != T",
-              "R != r"
+              "W - R >= 5",
+              "s != R",
+              "s != W",
+              "(W - R)*k != W",
+              "(W - R)*k != R",
+              "(W - R)*k != s",
+              "s + (W - R)*k != W",
+              "s + (W - R)*k != R"
             ]
           },
           "questionFamily": {
@@ -372,7 +400,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "The drama club sold {{N}} tickets to its play for a total of $\\${{T}}$. Adult tickets cost $\\${{a}}$ each, and student tickets cost $\\${{s}}$ each. The auditorium has {{C}} seats. Let $x$ be the number of adult tickets sold and $y$ be the number of student tickets sold. Complete the system of equations that can be used to find $x$ and $y$.",
+          "prompt": "The drama club put on its play on Friday and Saturday and sold {{N}} tickets in all, for a total of $\\${{T}}$. Friday tickets cost $\\${{a}}$ each, and Saturday tickets cost $\\${{s}}$ each. The club also sold {{C}} bags of popcorn, and its goal had been to raise $\\${{G}}$. Let $x$ be the number of Friday tickets sold and $y$ be the number of Saturday tickets sold. Complete the system of equations that can be used to find $x$ and $y$.",
           "tiles": [
             {
               "id": "count",
@@ -383,16 +411,20 @@
               "label": "${{T}}$"
             },
             {
-              "id": "adult",
+              "id": "friday",
               "label": "${{a}}$"
             },
             {
-              "id": "student",
+              "id": "saturday",
               "label": "${{s}}$"
             },
             {
-              "id": "seats",
+              "id": "popcorn",
               "label": "${{C}}$"
+            },
+            {
+              "id": "goal",
+              "label": "${{G}}$"
             }
           ],
           "reuseTiles": false,
@@ -409,12 +441,12 @@
             {
               "id": "ap",
               "label": "Coefficient of x",
-              "correctTile": "adult"
+              "correctTile": "friday"
             },
             {
               "id": "sp",
               "label": "Coefficient of y",
-              "correctTile": "student"
+              "correctTile": "saturday"
             },
             {
               "id": "total",
@@ -427,13 +459,19 @@
               "match": [
                 "{{C}}"
               ],
-              "message": "{{C}} is the number of seats in the auditorium. Not every seat was sold, so it is not part of the system: the club sold {{N}} tickets."
+              "message": "{{C}} is the number of bags of popcorn, not tickets, so it is not part of the system: the club sold {{N}} tickets."
             },
             {
               "match": [
                 "{{s}}"
               ],
-              "message": "x is the number of adult tickets, so x is multiplied by the adult price, {{a}}. Each student ticket costs {{s}}, so {{s}} goes with y."
+              "message": "x is the number of Friday tickets, so x is multiplied by the Friday price, {{a}}. Each Saturday ticket costs {{s}}, so {{s}} goes with y."
+            },
+            {
+              "match": [
+                "{{G}}"
+              ],
+              "message": "{{G}} dollars was the club’s goal, not the money it took in. The money equation equals the {{T}} dollars the tickets brought in."
             },
             {
               "match": [
@@ -448,9 +486,9 @@
             "Not every number in the story belongs in the system."
           ],
           "hints": [
-            "One equation counts tickets. Adult tickets plus student tickets is the number sold.",
-            "The other equation counts money: (price of an adult ticket)·x + (price of a student ticket)·y = total dollars.",
-            "The number of seats tells you how many people could come, not how many tickets were sold."
+            "One equation counts tickets. Friday tickets plus Saturday tickets is the number sold.",
+            "The other equation counts money: (price of a Friday ticket)·x + (price of a Saturday ticket)·y = total dollars.",
+            "The bags of popcorn are not tickets: they are not part of either equation."
           ],
           "scaffold": {
             "prompt": "Let’s back up. In the equation x + y = ?, the right side is…",
@@ -463,43 +501,49 @@
           "solutionReview": {
             "headline": "x + y = {{N}} and {{a}}x + {{s}}y = {{T}}",
             "reasoning": [
-              "Tickets: adult tickets plus student tickets is the number sold, so x + y = {{N}}.",
-              "Money: each adult ticket brings in {{a}} dollars and each student ticket {{s}} dollars, so {{a}}x + {{s}}y = {{T}}.",
-              "The system is x + y = {{N}} and {{a}}x + {{s}}y = {{T}}. (It is solved by x = {{A}} adult tickets and y = {{S}} student tickets.)",
-              "Why not the others: {{C}} is the number of seats, not tickets sold. Putting {{s}} with x would mean adult tickets cost {{s}}. Putting {{T}} in the ticket equation mixes a number of dollars with a number of tickets."
+              "Tickets: Friday tickets plus Saturday tickets is the number sold, so x + y = {{N}}.",
+              "Money: each Friday ticket brings in {{a}} dollars and each Saturday ticket {{s}} dollars, so {{a}}x + {{s}}y = {{T}}.",
+              "The system is x + y = {{N}} and {{a}}x + {{s}}y = {{T}}. (It is solved by x = {{A}} Friday tickets and y = {{S}} Saturday tickets.)",
+              "Why not the others: {{C}} is the number of bags of popcorn, not tickets sold. Putting {{s}} with x would mean Friday tickets cost {{s}}. Putting {{T}} in the ticket equation mixes a number of dollars with a number of tickets, and {{G}} dollars was only the goal."
             ],
             "answerSummary": "x + y = {{N}}; {{a}}x + {{s}}y = {{T}}",
-            "commonError": "Using the {{C}} seats as the number of tickets. The club sold {{N}} tickets, and that is what x + y counts."
+            "commonError": "Using the {{C}} bags of popcorn as the number of tickets. The club sold {{N}} tickets, and that is what x + y counts."
           },
           "generator": {
             "parameters": {
               "a": {
                 "type": "int",
-                "min": 8,
-                "max": 14
+                "min": 5,
+                "max": 12
               },
               "s": {
                 "type": "int",
-                "min": 3,
-                "max": 7
+                "min": 5,
+                "max": 12
               },
               "A": {
                 "type": "int",
                 "min": 20,
-                "max": 60
+                "max": 60,
+                "step": 10
               },
               "S": {
                 "type": "int",
                 "min": 25,
-                "max": 70
+                "max": 65,
+                "step": 10
               },
               "C": {
-                "type": "choice",
-                "values": [
-                  200,
-                  250,
-                  300
-                ]
+                "type": "int",
+                "min": 30,
+                "max": 150,
+                "step": 40
+              },
+              "G": {
+                "type": "int",
+                "min": 300,
+                "max": 1500,
+                "step": 200
               }
             },
             "derived": {
@@ -507,7 +551,9 @@
               "T": "a*A + s*S"
             },
             "constraints": [
-              "T != C"
+              "a != s",
+              "A + S != C",
+              "a*A + s*S != G"
             ]
           },
           "questionFamily": {
@@ -1004,11 +1050,13 @@
               "c": {
                 "type": "int",
                 "min": 2,
-                "max": 6
+                "max": 7
               },
               "g": {
                 "type": "choice",
                 "values": [
+                  -3,
+                  -2,
                   2,
                   3
                 ]
@@ -1040,7 +1088,8 @@
               "(p + q) % g == 0",
               "(c*q - (c + g)*p) % g == 0",
               "(p + q) / g != (c*q - (c + g)*p) / g",
-              "(c*q - (c + g)*p) != 0"
+              "(c*q - (c + g)*p) != 0",
+              "c + g >= 2"
             ]
           },
           "questionFamily": {
@@ -1063,7 +1112,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "A rectangular dog run is $x$ feet wide and ${{n}}(x - {{d}})$ feet long. The fence around it is {{S}} feet long. What are the width and the length of the dog run?",
+          "prompt": "A rectangular dog run has two sides that meet at a corner: one side is $x$ feet long, and the other is ${{n}}(x - {{d}})$ feet long. The fence around the dog run is {{S}} feet long. How long is each of those two sides?",
           "tiles": [
             {
               "id": "x",
@@ -1092,18 +1141,18 @@
           ],
           "reuseTiles": false,
           "lines": [
-            "Width $=$ [[width]] feet",
-            "Length $=$ [[length]] feet"
+            "The side $x$ is [[width]] feet.",
+            "The side ${{n}}(x - {{d}})$ is [[length]] feet."
           ],
           "boxes": [
             {
               "id": "width",
-              "label": "Width of the dog run",
+              "label": "The side x, in feet",
               "correctTile": "x"
             },
             {
               "id": "length",
-              "label": "Length of the dog run",
+              "label": "The other side, in feet",
               "correctTile": "len"
             }
           ],
@@ -1112,7 +1161,7 @@
               "match": [
                 "{{w1}}"
               ],
-              "message": "{{w1}} is x − {{d}}. The length is {{n}}(x − {{d}}), so multiply by {{n}}."
+              "message": "{{w1}} is x − {{d}}. The other side is {{n}}(x − {{d}}), so multiply by {{n}}."
             },
             {
               "match": [
@@ -1124,7 +1173,7 @@
               "match": [
                 "{{H}}"
               ],
-              "message": "{{H}} is the width and the length added together, half of the fence. Each box asks for one side."
+              "message": "{{H}} is the two sides added together, half of the fence. Each box asks for one side."
             },
             {
               "match": [
@@ -1135,12 +1184,12 @@
           ],
           "attemptFeedback": [
             "Write an equation: the four sides add up to the length of the fence. Solve it for x, then use x to find each side.",
-            "The width is x itself. The length is {{n}}(x − {{d}}): substitute your x and multiply."
+            "The first side is x itself. The other side is {{n}}(x − {{d}}): substitute your x and multiply."
           ],
           "hints": [
-            "A rectangle has two widths and two lengths: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.",
+            "A rectangle has two sides of each length: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.",
             "Distribute and combine like terms: {{n2}}x − {{nd2}} = {{S}}.",
-            "Solve for x. The width is x, and the length is {{n}}(x − {{d}})."
+            "Solve for x. One side is x, and the other is {{n}}(x − {{d}})."
           ],
           "scaffold": {
             "prompt": "Let’s back up. The fence goes around the dog run, so its length is…",
@@ -1151,16 +1200,16 @@
             "correct": "the sum of all four sides"
           },
           "solutionReview": {
-            "headline": "Width {{x0}} feet and length {{L}} feet",
+            "headline": "The sides are {{x0}} feet and {{L}} feet",
             "reasoning": [
               "The four sides add to the fence: 2x + 2 · {{n}}(x − {{d}}) = {{S}}.",
               "Distribute: 2x + {{n2a}}x − {{nd2}} = {{S}}, so {{n2}}x − {{nd2}} = {{S}}.",
-              "Add {{nd2}} to both sides: {{n2}}x = {{Snd}}, so x = {{x0}}. The width is {{x0}} feet.",
-              "Length = {{n}}({{x0}} − {{d}}) = {{n}}({{w1}}) = {{L}} feet. Check: 2 · {{x0}} + 2 · {{L}} = {{S}}.",
-              "Why not the others: {{w1}} forgets to multiply by {{n}}. {{w2}} multiplies only x by {{n}}. {{H}} is the width and the length together, and {{S}} is the whole fence."
+              "Add {{nd2}} to both sides: {{n2}}x = {{Snd}}, so x = {{x0}}. The side x is {{x0}} feet.",
+              "The other side = {{n}}({{x0}} − {{d}}) = {{n}}({{w1}}) = {{L}} feet. Check: 2 · {{x0}} + 2 · {{L}} = {{S}}.",
+              "Why not the others: {{w1}} forgets to multiply by {{n}}. {{w2}} multiplies only x by {{n}}. {{H}} is the two sides together, and {{S}} is the whole fence."
             ],
-            "answerSummary": "Width {{x0}}; length {{L}}",
-            "commonError": "Stopping at x − {{d}} = {{w1}} for the length. The length is {{n}}(x − {{d}}), so it is {{n}} · {{w1}} = {{L}}."
+            "answerSummary": "x side {{x0}} feet; other side {{L}} feet",
+            "commonError": "Stopping at x − {{d}} = {{w1}} for the other side. That side is {{n}}(x − {{d}}), so it is {{n}} · {{w1}} = {{L}}."
           },
           "generator": {
             "parameters": {
@@ -1172,7 +1221,7 @@
               "d": {
                 "type": "int",
                 "min": 1,
-                "max": 5
+                "max": 8
               },
               "x0": {
                 "type": "int",
@@ -1193,7 +1242,7 @@
             },
             "constraints": [
               "x0 > d",
-              "n*(x0 - d) > x0",
+              "n*(x0 - d) != x0",
               "x0 != n*x0 - d",
               "n*x0 - d != x0 + n*(x0 - d)"
             ]
@@ -2543,6 +2592,10 @@
               "label": "${{xs}}$"
             },
             {
+              "id": "closing",
+              "label": "${{rs}}$"
+            },
+            {
               "id": "amount",
               "label": "${{ys}}$"
             },
@@ -2590,6 +2643,12 @@
             },
             {
               "match": [
+                "{{rs}}"
+              ],
+              "message": "{{rs}} is how many gallons the gap closes each minute, {{ra}} + {{rb}}. It is a rate, not a number of minutes or gallons: divide the {{dW}}-gallon gap by it."
+            },
+            {
+              "match": [
                 "{{A0}}",
                 "{{B0}}"
               ],
@@ -2619,7 +2678,7 @@
               "Tank A: y = −{{ra}}x + {{A0}}. Tank B: y = {{rb}}x + {{B0}}.",
               "The graphs intersect where −{{ra}}x + {{A0}} = {{rb}}x + {{B0}}: {{dW}} = {{rs}}x, so x = {{xs}}.",
               "y = {{rb}}·{{xs}} + {{B0}} = {{ys}}. Check Tank A: {{A0}} − {{ra}}·{{xs}} = {{ys}} ✓. The intersection is ({{xs}}, {{ys}}).",
-              "Why not the others: {{dW}} is the starting gap before dividing by {{rs}}. {{A0}} and {{B0}} are where the graphs start. Switching {{xs}} and {{ys}} mixes up minutes and gallons."
+              "Why not the others: {{dW}} is the starting gap before dividing by {{rs}}, and {{rs}} is the rate the gap closes. {{A0}} and {{B0}} are where the graphs start. Switching {{xs}} and {{ys}} mixes up minutes and gallons."
             ],
             "answerSummary": "{{xs}} minutes; {{ys}} gallons",
             "commonError": "Stopping at the {{dW}}-gallon gap. Each minute the gap closes by {{rs}} gallons, so the tanks match after {{dW}} ÷ {{rs}} = {{xs}} minutes."
@@ -2657,7 +2716,8 @@
             "constraints": [
               "(ra + rb)*xs != B0",
               "(ra + rb)*xs != B0 + rb*xs",
-              "xs != B0"
+              "xs != B0",
+              "ra + rb != xs"
             ]
           },
           "questionFamily": {

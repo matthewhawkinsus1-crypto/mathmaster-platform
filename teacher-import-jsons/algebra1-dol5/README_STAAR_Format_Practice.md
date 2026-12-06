@@ -19,7 +19,10 @@ the formats before DOL #5 (week of Dec 7, 2026) and STAAR:
 Every question uses one of these formats; there is no plain multiple choice
 and nothing typed. Each format appears at least three times, across the
 TEKS. Every wrong choice is one real mistake, and the question names it when
-a student makes it. Every student gets their own numbers. One Practice
+a student makes it. Every student gets their own numbers. Numbers in a
+drop-down or a tile bank are listed least to greatest, as on STAAR, and the
+wrong choices fall on both sides of the right one, so the right answer is
+not in the same place for everyone. One Practice
 section: immediate feedback, hints, 3 tries, and a worked solution with a
 "Watch out" line.
 

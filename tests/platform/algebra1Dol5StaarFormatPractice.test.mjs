@@ -214,9 +214,10 @@ test('reordering keeps every key on its option: a key names a label, never a pos
 /* --------------------------------------------------- versions and grading */
 
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
-// 24 in CI. DOL5_STAAR_VERSIONS=1000 sweeps more of each question's numbers
-// (up to its whole space) by hand.
-const VERSIONS_PER_QUESTION = Number(process.env.DOL5_STAAR_VERSIONS) || 24;
+// 60 in CI (review round 2 asked for at least 60 per question).
+// DOL5_STAAR_VERSIONS=1000 sweeps more of each question's numbers (up to its
+// whole space) by hand.
+const VERSIONS_PER_QUESTION = Number(process.env.DOL5_STAAR_VERSIONS) || 60;
 const versionsOf = (question) => {
   const definition = resolveQuestionFamilyDefinition(question, { slotKey: `test|${question.questionId}` });
   assert.ok(!definition.error, `${question.questionId}: ${definition.error}`);
@@ -233,7 +234,7 @@ const versionsOf = (question) => {
     });
   }
   // Every valid version when the space is smaller than the sweep asked for.
-  assert.ok(versions.length >= Math.min(VERSIONS_PER_QUESTION, 24), `${question.questionId}: ${versions.length} versions`);
+  assert.ok(versions.length >= Math.min(VERSIONS_PER_QUESTION, 60), `${question.questionId}: ${versions.length} versions`);
   return versions;
 };
 
@@ -295,27 +296,31 @@ const holds = (equation, scope) => {
 const CHECKS = {
   // A.2A · the tank's range.
   'dol5-staar-q01': (v) => {
-    const W = v.r * v.T;
-    const key = { lo: '0', op1: '≤', op2: '≤', hi: String(W) };
+    // Losing 1 gallon every k minutes for T minutes leaves R gallons.
+    assert.equal(v.W - v.T / v.k, v.R, 'the leak ends at the gallons left');
+    const key = { lo: String(v.R), op1: '≤', op2: '≤', hi: String(v.W) };
     return {
       key,
       slips: [
         { name: 'the time as the greatest value', answer: { ...key, hi: String(v.T) }, message: /minutes/ },
-        { name: 'the rate as the greatest value', answer: { ...key, hi: String(v.r) }, message: /how fast/ },
+        { name: 'the rate as the greatest value', answer: { ...key, hi: String(v.k) }, message: /a rate/ },
+        { name: 'the range starting at 0', answer: { ...key, lo: '0' }, message: /never holds less than/ },
         { name: 'endpoints left out', answer: { ...key, op1: '<', op2: '<' }, message: /≤ at both ends/ },
       ],
     };
   },
   'dol5-staar-q01-honors': (v) => {
-    const W = v.R + v.r * v.T;
-    const key = { d1: '0', d2: '≤', d3: '≤', d4: String(v.T), r1: String(v.R), r2: '≤', r3: '≤', r4: String(W) };
+    assert.equal(v.e, v.s + v.T, 'the valve closes T minutes after it opens');
+    assert.equal(v.W - v.T / v.k, v.R, 'the leak ends at the gallons left');
+    const key = { d1: String(v.s), d2: '≤', d3: '≤', d4: String(v.e), r1: String(v.R), r2: '≤', r3: '≤', r4: String(v.W) };
     return {
       key,
       slips: [
-        { name: 'the range starting at 0', answer: { ...key, r1: '0' }, message: /never holds less than/ },
-        { name: 'gallons in the domain', answer: { ...key, d4: String(W) }, message: /a y-value/ },
-        { name: 'minutes in the range', answer: { ...key, r4: String(v.T) }, message: /an x-value/ },
-        { name: 'the rate as an endpoint', answer: { ...key, d4: String(v.r) }, message: /the rate/ },
+        { name: 'the domain starting at 0', answer: { ...key, d1: '0' }, message: /not a value in this situation/ },
+        { name: 'how long, not when', answer: { ...key, d4: String(v.T) }, message: /how long the valve is open/ },
+        { name: 'gallons in the domain', answer: { ...key, d4: String(v.W) }, message: /a y-value/ },
+        { name: 'minutes in the range', answer: { ...key, r4: String(v.e) }, message: /an x-value/ },
+        { name: 'the rate as an endpoint', answer: { ...key, d4: String(v.k) }, message: /a rate/ },
         { name: 'open endpoints', answer: { ...key, d2: '<', d3: '<' }, message: /Every endpoint/ },
       ],
     };
@@ -349,9 +354,10 @@ const CHECKS = {
     return {
       key,
       slips: [
-        { name: 'the seats as the tickets sold', answer: { ...key, tickets: String(v.C) }, message: /seats/ },
-        { name: 'the prices switched', answer: { ...key, ap: String(v.s), sp: String(v.a) }, message: /adult price/ },
+        { name: 'the popcorn as the tickets sold', answer: { ...key, tickets: String(v.C) }, message: /popcorn/ },
+        { name: 'the prices switched', answer: { ...key, ap: String(v.s), sp: String(v.a) }, message: /Friday price/ },
         { name: 'the totals switched', answer: { ...key, tickets: String(T), total: String(N) }, message: /counts tickets/ },
+        { name: 'the goal as the money taken in', answer: { ...key, total: String(v.G) }, message: /goal/ },
       ],
     };
   },
@@ -441,18 +447,20 @@ const CHECKS = {
   },
   // A.5A · a(x + p) = c(x − q).
   'dol5-staar-q07': (v, question) => {
-    const c = v.a - 1;
-    const solves = (x) => v.a * (x + v.p) === c * (x - v.q);
+    const c = v.a - v.d;
+    assert.ok(c >= 2, 'c is a coefficient of 2 or more');
+    const solves = (x) => v.a * (x + v.p) === c * (x + v.q);
     const options = dropdownNumbers(question, 'solution');
     const roots = options.filter(solves);
     assert.equal(roots.length, 1, 'exactly one option solves the equation');
     const key = { solution: String(roots[0]) };
+    // (a − c)x = cq − ap; a − c is 1 or −1.
     return {
       key,
       slips: [
-        { name: 'multiplying only x', answer: { solution: String(-(v.p + v.q)) }, message: /only the x/ },
-        { name: 'a sign moving a term', answer: { solution: String(-roots[0]) }, message: /opposite/ },
-        { name: 'c times −q', answer: { solution: String(c * v.q - v.a * v.p) }, message: /Multiplying/ },
+        { name: 'multiplying only x', answer: { solution: String((v.q - v.p) / (v.a - c)) }, message: /only the x/ },
+        { name: 'adding ap instead of subtracting it', answer: { solution: String((c * v.q + v.a * v.p) / (v.a - c)) }, message: /subtract/ },
+        { name: 'the opposite sign', answer: { solution: String(-roots[0]) }, message: /opposite/ },
       ],
     };
   },
@@ -474,12 +482,12 @@ const CHECKS = {
   },
   // A.5A · the rectangle's perimeter.
   'dol5-staar-q08': (v, question) => {
-    const match = /is \$x\$ feet wide and \$(\d+)\(x - (\d+)\)\$ feet long\. The fence around it is (\d+) feet long/.exec(question.prompt);
+    const match = /one side is \$x\$ feet long, and the other is \$(\d+)\(x - (\d+)\)\$ feet long\. The fence around the dog run is (\d+) feet long/.exec(question.prompt);
     const [n, d, S] = match.slice(1).map(Number);
     // 2x + 2n(x − d) = S  →  (2 + 2n)x = S + 2nd.
     const x = (S + 2 * n * d) / (2 + 2 * n);
     const length = n * (x - d);
-    assert.ok(Number.isInteger(x) && x > 0 && length > 0, 'a whole-number width and a positive length');
+    assert.ok(Number.isInteger(x) && x > 0 && length > 0, 'a whole-number side x and a positive other side');
     assert.equal(2 * x + 2 * length, S, 'the four sides make the fence');
     const key = { width: String(x), length: String(length) };
     return {
@@ -683,6 +691,7 @@ const CHECKS = {
       slips: [
         { name: 'x and y switched', answer: { minutes: String(y), gallons: String(x) }, message: /\(minutes, gallons\)/ },
         { name: 'the starting gap', answer: { ...key, minutes: String(A0 - B0) }, message: /gap/ },
+        { name: 'the closing rate as the minutes', answer: { ...key, minutes: String(ra + rb) }, message: /a rate/ },
         { name: 'a starting amount', answer: { ...key, gallons: String(A0) }, message: /starts/ },
       ],
     };
@@ -777,5 +786,83 @@ for (const authored of ALL_QUESTIONS) {
       });
     });
     if (authored.mode === 'multiselect') assert.ok(keyPositions.size >= 4, `${authored.questionId}: the right answers are not in the same places for everyone (${[...keyPositions].join(' / ')})`);
+  });
+}
+
+/* ------------------------------------- where the key sits, every version */
+
+/*
+ * Numbers in a drop-down or a tile bank are shown least to greatest (STAAR's
+ * order), and nothing shuffles them afterwards. So a generator whose
+ * distractors all fall on one side of its key puts the key in the same place
+ * for every student: review round 2 found Q7's key first in every version,
+ * Honors Q7's last, Q8's two sides always tiles 2 and 3, Honors Q18's minutes
+ * always tile 1, and Q1's 0 always the first tile. Each generator now picks
+ * distractors (and contexts) whose numbers fall on either side of the key.
+ *
+ * This walks EVERY valid version of each drop-down and tile question (the
+ * whole parameter space, not a sample) as the student is shown it, and holds:
+ *   - each drop-down's key and each box's key sit in at least two places, and
+ *     no single place holds 95% or more of the versions;
+ *   - no two choices in a list read the same or have the same value, so no
+ *     distractor can ever equal a key.
+ * Multiselect options and table rows are shuffled per version (their sampled
+ * check is above).
+ */
+const SORTED_MODES = new Set(['inlineChoice', 'tileBoxes']);
+const everyVersionOf = (question) => {
+  const definition = resolveQuestionFamilyDefinition(question, { slotKey: `test|${question.questionId}` });
+  assert.ok(!definition.error, `${question.questionId}: ${definition.error}`);
+  const space = buildParameterSpace(definition.family, definition.constraintValues);
+  const versions = [];
+  for (let index = 0; index < space.size; index += 1) {
+    const candidate = evaluateFamilyCandidate(definition.family, definition.constraintValues, decodeParameterIndex(space, index));
+    if (!candidate.valid) continue;
+    versions.push({
+      values: candidate.instance.values,
+      question: buildFamilyQuestion({ family: definition.family, instance: candidate.instance, constraintValues: definition.constraintValues, authored: question, tool: definition.tool }),
+    });
+  }
+  return versions;
+};
+
+/** Where each key sits: `dropdown:<id>` → index of its option; `box:<id>` → index of its tile. */
+const keyPlaces = (model) => {
+  const places = {};
+  if (model.mode === 'inlineChoice') {
+    model.dropdowns.forEach((dropdown) => { places[`dropdown:${dropdown.id}`] = dropdown.options.findIndex((option) => option.id === dropdown.correct); });
+  } else if (model.mode === 'tileBoxes') {
+    model.boxes.forEach((box) => { places[`box:${box.id}`] = box.correct.map((id) => model.tiles.findIndex((tile) => tile.id === id)).join('|'); });
+  }
+  return places;
+};
+
+for (const authored of ALL_QUESTIONS.filter((question) => SORTED_MODES.has(question.mode))) {
+  test(`${authored.questionId}: over every version, the key is not in one fixed place, and no distractor equals a key`, () => {
+    const versions = everyVersionOf(authored);
+    assert.ok(versions.length >= 60, `${authored.questionId}: ${versions.length} versions`);
+    const seen = {};
+    versions.forEach(({ values, question }) => {
+      const where = `${authored.questionId} ${JSON.stringify(values)}`;
+      const model = readResponseFormatsQuestion(question);
+      assert.deepEqual(model.errors, [], `${where}: the generated version is valid`);
+      const lists = [model.tiles, ...(model.dropdowns || []).map((dropdown) => dropdown.options)].filter((list) => list?.length);
+      lists.forEach((list) => {
+        const texts = list.map((entry) => squash(entry.label));
+        assert.equal(new Set(texts).size, texts.length, `${where}: every choice reads differently (${texts.join(' · ')})`);
+        const numbers = list.map(numericValueOf).filter((value) => value !== null);
+        assert.equal(new Set(numbers).size, numbers.length, `${where}: no two choices have the same value (${numbers.join(' · ')})`);
+      });
+      Object.entries(keyPlaces(model)).forEach(([slot, place]) => {
+        assert.ok(!String(place).split('|').includes('-1'), `${where}: ${slot}'s key is among the choices`);
+        ((seen[slot] ||= new Map()).set(place, (seen[slot].get(place) || 0) + 1));
+      });
+    });
+    Object.entries(seen).forEach(([slot, places]) => {
+      const counts = [...places.values()];
+      const describe = [...places.entries()].map(([place, count]) => `${place}: ${count}`).join(', ');
+      assert.ok(places.size >= 2, `${authored.questionId} ${slot}: the key is in the same place in all ${versions.length} versions (${describe})`);
+      assert.ok(Math.max(...counts) / versions.length < 0.95, `${authored.questionId} ${slot}: one place holds 95% or more of the versions (${describe})`);
+    });
   });
 }
