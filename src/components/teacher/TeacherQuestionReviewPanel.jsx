@@ -579,7 +579,9 @@ export default function TeacherQuestionReviewPanel({
   if (!assignmentId || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 15000, display: 'grid', justifyItems: 'end', gap: 8 }}>
+    // `data-teacher-question-review`: the STAAR screen (StaarShell.css) lifts
+    // this above itself in a teacher's preview of a STAAR-mode section.
+    <div data-teacher-question-review="" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 15000, display: 'grid', justifyItems: 'end', gap: 8 }}>
       {expanded && (
         <aside aria-label="Teacher question review" style={panelStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>

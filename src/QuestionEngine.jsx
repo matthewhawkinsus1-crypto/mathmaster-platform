@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { StaarHostContext, staarPresentationProps } from './platform/staar/staarHostContext.js';
 import { CHECKPOINT_DEBOUNCE_MS, responseSignature, studentChangedResponse } from './platform/performance/responseCheckpoint.js';
 import GraphLine from './GraphLine';
 import NumberLine from './NumberLine';
@@ -82,7 +83,7 @@ import ProblemUnderstandingPanel from './components/ProblemUnderstandingPanel';
 import MobileViewportContainer, { isMobileQuestionViewport } from './components/student/MobileViewportContainer';
 import { normalizeContextualQuestion } from './platform/context/wordProblemLayer';
 import { getEffectiveActivityPolicy, isActivityRole } from './platform/policies/activityPolicies';
-import { CALCULATOR_MODES, calculatorKeyPointsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
+import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
 import { getToolDefinition } from './tools/toolRegistry';
 import { buildRawPathResponse } from './platform/path/pathToolResponses';
 import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
@@ -422,6 +423,20 @@ function QuestionEngineBody({
   partByPart = false,
   // The teacher's View as Student: the screen is drawn as the student's own.
   viewAsStudent = false,
+  // STAAR MODE (src/platform/staar/staarPresentation.js): the question sits on
+  // the STAAR test screen (src/components/staar/StaarShell.jsx), whose toolbar
+  // carries the calculator, the graph paper and the reference sheet. The work
+  // bar then draws none of those three (one of each on screen), and tells the
+  // host what its calculator and scratchpad can do through `onHostTools`.
+  // Grading, feedback, hints and tries are untouched: a presentation, not a
+  // test lock (owner decision 3). Null everywhere else.
+  presentation = null,
+  // ({ calculator, scratchpad, toggleCalculator, openScratchpad } | null) =>
+  // void; called when any of them changes, and with null as the question goes.
+  onHostTools = null,
+  // STAAR mode: (true | false | null) => void — whether the answer on screen
+  // was changed by the student and not checked yet (see the effect below).
+  onDraftState = null,
   // Supplied by the QuestionEngine wrapper: prepare this question again from
   // scratch (a remount). Offered only for a failure a retry can clear.
   onResolutionRetry = null,
@@ -1354,6 +1369,8 @@ function QuestionEngineBody({
     markCalculatorOpened();
     setCalculatorOpen(true);
   };
+  // STAAR mode: the host's toolbar has the calculator, graph paper and sheet.
+  const hostToolbar = presentation === 'staar';
   // READ ALOUD READS THE WHOLE QUESTION (pass 3, HELP-6): the "Let's back
   // up" question while it blocks the work, the prompt, "Information you need",
   // the matrices and system the question shows, a composed question's current
@@ -3059,6 +3076,43 @@ function QuestionEngineBody({
 
   const barContinueAction = closedQuestionWayOn;
 
+  // What the STAAR toolbar's Calculator and Graph/Draw do on this question,
+  // told to the host whenever it changes (the functions always reach this
+  // render's handlers, so a change of handler alone tells nothing).
+  const hostToolHandlersRef = useRef(null);
+  hostToolHandlersRef.current = { toggleCalculator: handleCalculatorControl, openScratchpad };
+  const hostCalculatorAvailable = Boolean(calculatorPolicy?.available);
+  useEffect(() => {
+    if (!onHostTools) return;
+    onHostTools({
+      calculator: { available: hostCalculatorAvailable, open: calculatorOpen, label: calculatorName, reason: hostCalculatorAvailable ? '' : calculatorUnavailableReason },
+      scratchpad: { available: true, open: scratchpadOpen, loading: scratchpadLoading },
+      toggleCalculator: () => hostToolHandlersRef.current?.toggleCalculator(),
+      openScratchpad: () => hostToolHandlersRef.current?.openScratchpad(),
+    });
+  }, [onHostTools, hostCalculatorAvailable, calculatorOpen, calculatorName, calculatorUnavailableReason, scratchpadOpen, scratchpadLoading]);
+  useEffect(() => () => onHostTools?.(null), [onHostTools]);
+
+  // STAAR MODE: IS THERE AN ANSWER HERE THAT DOES NOT COUNT YET? An answer the
+  // student changed and has not checked is a draft: nothing grades it and the
+  // test screen's Submit Test does not send it (that would spend a try). The
+  // screen shows such a question as "Not checked yet" and names it before
+  // Submit Test (StaarShell.jsx). Told only what this question knows: true
+  // for a changed, unchecked answer; false once it is checked, emptied, or the
+  // question is locked; null when it cannot tell — nothing touched since the
+  // question opened, or the answer is as it opened (a draft from earlier, or
+  // the tool's starting state): the screen then keeps its last word.
+  // Read only; nothing here submits or grades.
+  const draftUnchecked = (() => {
+    if (locked || responseAlreadySubmitted) return false;
+    if (!studentInteractedRef.current) return null;
+    if (!answerState.responseKey) return false;
+    return studentChangedResponse({ interacted: true, openingSignature: openingResponseSignatureRef.current, answerState }) ? true : null;
+  })();
+  useEffect(() => {
+    if (onDraftState && !submitting) onDraftState(draftUnchecked);
+  }, [onDraftState, draftUnchecked, submitting]);
+
   // UNDO BELONGS WHERE THE HANDS ARE. These lived in a centred row above the
   // tool, which meant that on any question tall enough to scroll — which is most
   // graph questions — the student was several screens away from the control that
@@ -3072,10 +3126,11 @@ function QuestionEngineBody({
           accessible name. */}
       {/* No Undo for work that has no history (pass 3, TOOL-2): a greyed ↶ Undo that can never work is hidden, not shown. */}
       {!scratchpadOpen && undoController ? <UniversalUndoButton className="mm-button-neutral mathmaster-work-bar-tool" controller={undoController} disabled={undoUnavailable} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: undoController?.canUndo && !undoUnavailable ? 'pointer' : 'not-allowed', opacity: undoController?.canUndo && !undoUnavailable ? 1 : 0.45 }} /> : null}
-      <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
+      {/* STAAR mode: the toolbar's Graph/Draw opens this scratchpad. */}
+      {!hostToolbar && <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
         {scratchpadLoading ? 'Opening…' : <><span aria-hidden="true">✎</span><span className="mathmaster-action-label"> Scratchpad</span></>}
-      </button>
-      {!calculatorInToolbar && <button
+      </button>}
+      {!calculatorInToolbar && !hostToolbar && <button
         type="button"
         className="mathmaster-work-bar-tool"
         onClick={handleCalculatorControl}
@@ -3099,7 +3154,8 @@ function QuestionEngineBody({
           ? <><CalculatorIcon /><span className="mathmaster-action-label"> {calculatorName}</span></>
           : <><CalculatorIcon unavailable /><span className="mathmaster-action-label"> Calculator</span></>}
       </button>}
-      {referenceSheet ? (
+      {/* STAAR mode: the toolbar's References opens the Algebra I sheet. */}
+      {referenceSheet && !hostToolbar ? (
         <button
           type="button"
           className="mathmaster-work-bar-tool"
@@ -3713,6 +3769,7 @@ function QuestionEngineBody({
     <div
       ref={questionEngineRef}
       data-directions-in-notes={toolDirections ? 'true' : undefined}
+      data-presentation={hostToolbar ? 'staar' : undefined}
       className={`mathmaster-question-engine mathmaster-question-engine-has-anchor ${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`}
       // Any press, keystroke or edit inside the question (portals included:
       // React delivers their events here too) is the student interacting.
@@ -4104,6 +4161,10 @@ function QuestionEngineBody({
               // Zeros, minimum and maximum: not where they would state the
               // answer before the assessment is released (calculatorPolicy.js).
               keyPoints={calculatorKeyPointsShown({ policy: calculatorPolicy, assessmentReviewReleased })}
+              // How many solutions, an equation's solution point and where two
+              // lines meet: practice and classwork only, never on an exit
+              // ticket, quiz or test, even once released (calculatorPolicy.js).
+              solutionHints={calculatorSolutionHintsShown({ policy: calculatorPolicy })}
               // The student's lines stay for the whole assignment (TL18).
               keepLinesKey={graphingLinesKeyFor(draftKey)}
               fallback={keypadCalculator}
@@ -4181,7 +4242,7 @@ function QuestionEngineBody({
         </div>
       )}
 
-      <ScratchpadOverlay open={scratchpadOpen} questionKey={processedQuestion?.questionId ?? processedQuestion?.id ?? null} questionDetails={scratchpadQuestionDetails} initialDataUrl={scratchpadDataUrl} initialPages={scratchpadPages} onSave={saveScratchpad} onClose={() => setScratchpadOpen(false)} readOnly={locked} gridBackground={supportPresentation.graphPaper === true} />
+      <ScratchpadOverlay open={scratchpadOpen} questionKey={processedQuestion?.questionId ?? processedQuestion?.id ?? null} questionDetails={scratchpadQuestionDetails} initialDataUrl={scratchpadDataUrl} initialPages={scratchpadPages} onSave={saveScratchpad} onClose={() => setScratchpadOpen(false)} readOnly={locked} gridBackground={supportPresentation.graphPaper === true || hostToolbar} />
     </div>
     </KeypadConstantsProvider>
     </WorkViewUndoProvider>
@@ -4206,6 +4267,9 @@ function QuestionEngineBody({
 export default function QuestionEngine(props) {
   const [resolutionAttempt, setResolutionAttempt] = useState(0);
   const retry = useCallback(() => setResolutionAttempt((value) => value + 1), []);
+  // On the STAAR screen (StaarShell.jsx) the question is presented the STAAR
+  // way and its own Next goes where the toolbar's does. Nothing else changes.
+  const staarHost = useContext(StaarHostContext);
   const { question, generationKey, assignmentId, activityRole, executionScope, onNextQuestion, nextQuestionLabel, questionRecord } = props;
   const record = questionRecord && typeof questionRecord === 'object' ? questionRecord : {};
   // Read defensively: this runs above the boundary, on a question that may be
@@ -4233,7 +4297,7 @@ export default function QuestionEngine(props) {
       savedWorkNote={props.resolutionSavedWorkNote || ''}
       draftKey={props.draftKey || null}
     >
-      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} />
+      <QuestionEngineBody key={resolutionAttempt} {...props} explicitActivityRole={activityRole ?? null} onResolutionRetry={retry} {...staarPresentationProps(staarHost, props)} />
     </QuestionResolutionBoundary>
   );
 }

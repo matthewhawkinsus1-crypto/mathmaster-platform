@@ -204,7 +204,11 @@ test('the work bar offers the button only for a sheet the question has, and load
   assert.doesNotMatch(engine, /^import [^\n]*AssignmentReferenceSheet[^\n]*from/m);
   // The button is in the work bar and only when there is a sheet.
   const bar = region(engine, 'const questionWorkBar = (', '    </>\n  );', 'the work bar');
-  const button = bar.slice(bar.indexOf('{referenceSheet ? ('), bar.indexOf(') : null}', bar.indexOf('{referenceSheet ? (')));
+  // On the STAAR screen the toolbar's References opens the sheet instead
+  // (hostToolbar, staarShell.test.mjs): one button for it, never two.
+  const opener = '{referenceSheet && !hostToolbar ? (';
+  assert.ok(bar.includes(opener), 'the work bar offers it only for a sheet, and not under the STAAR toolbar');
+  const button = bar.slice(bar.indexOf(opener), bar.indexOf(') : null}', bar.indexOf(opener)));
   assert.match(button, /className="mathmaster-work-bar-tool"/);
   assert.match(button, /aria-haspopup="dialog"/);
   assert.match(button, /aria-expanded=\{referenceSheetOpen\}/);

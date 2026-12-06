@@ -506,6 +506,8 @@ const NOT_A_DRAWING = [
   ['src/tools/systemsWorkspace/InequalityControls.jsx', 'viewBox="0 0 24 24"', 'the show and hide icon, in currentColor'],
   ['src/tools/radicalWorkshop/RadicalWorkshop.jsx', 'viewBox="0 0 20 100"', 'the radical sign\'s hook beside its slot, in currentColor'],
   ['src/tools/representationBridge/BridgeStageSteps.jsx', 'viewBox="0 0 16 16"', 'a locked step\'s padlock on a phone, in currentColor'],
+  ['src/components/staar/staarIcons.jsx', 'data-staar-icon', 'the STAAR screen\'s toolbar glyphs, in currentColor, and its flag and ▲ marks, decoration beside their words'],
+  ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
 ];
 
 test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {

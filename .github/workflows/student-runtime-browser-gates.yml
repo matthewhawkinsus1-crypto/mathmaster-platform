@@ -51,6 +51,11 @@ name: Student Runtime Browser Gates
 #                       Work View, records calculatorUsed, never submits on
 #                       Enter; an exit ticket keeps the stricter rule; secure
 #                       items and no setting unchanged (pass 3, PR-25/PR-26)
+#   graphingCalculatorDesmos  the Desmos-like calculator, phase 1: two lines or
+#                       an equation, tap the gray intersection / solution and
+#                       read it, a typed window, the table, zoom; the 604×604
+#                       floating panel drags and stays on screen, full screen
+#                       on a phone; no gray points where key points are off
 #   figureDescriptions  number lines, the 3D planes, the static question graph,
 #                       the legacy graph workspace and the story sketch say what
 #                       they show in the accessibility tree, follow the student's
@@ -327,6 +332,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/assignmentGraphingCalculator.mjs
+      - name: The Desmos-like calculator's core STAAR technique (graph, tap the point, read it)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/graphingCalculatorDesmos.mjs
       - name: The inequality workspace takes a student through every step without hunting
         if: ${{ !cancelled() }}
         env:
@@ -733,4 +744,29 @@ jobs:
         with:
           name: radical-workshop
           path: tests/browser/artifacts/radicalWorkshop
+          if-no-files-found: ignore
+
+  response-formats:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/response-formats-vite.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/responseFormats.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/response-formats-vite.log; exit 1
+      - name: Answer Formats (STAAR multiselect, drop-downs, tiles, match table) solved, missed and graded, laptop and phone, both looks
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/responseFormats.mjs
+      - name: Upload Answer Formats artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: response-formats
+          path: tests/browser/artifacts/responseFormats
           if-no-files-found: ignore

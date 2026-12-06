@@ -164,6 +164,12 @@ const ACTION_ALIASES = Object.freeze({
   simplifyradical: 'simplifyRadical', simplifyradicals: 'simplifyRadical', simplifyradicalexpression: 'simplifyRadical',
   radicaltoexponent: 'radicalToExponent', radicaltorationalexponent: 'radicalToExponent', writewithrationalexponent: 'radicalToExponent',
   exponenttoradical: 'exponentToRadical', rationalexponenttoradical: 'exponentToRadical', writeasradical: 'exponentToRadical',
+  // STAAR's own non-multiple-choice answer types (Answer Formats;
+  // docs/platform/RESPONSE_FORMATS_TOOL.md).
+  selectmultiple: 'selectMultiple', multiselect: 'selectMultiple', selecttwo: 'selectMultiple', selectthree: 'selectMultiple', selectallthatapply: 'selectMultiple', selectmultipleanswers: 'selectMultiple',
+  choosefromdropdown: 'chooseFromDropdown', inlinechoice: 'chooseFromDropdown', inlinedropdown: 'chooseFromDropdown', dropdown: 'chooseFromDropdown', dropdowninsentence: 'chooseFromDropdown', choosefromdropdowns: 'chooseFromDropdown',
+  placetiles: 'placeTiles', dragtiles: 'placeTiles', dragtilestoboxes: 'placeTiles', tilestoboxes: 'placeTiles', tileboxes: 'placeTiles', draganddrop: 'placeTiles', dragdrop: 'placeTiles', movetiles: 'placeTiles',
+  matchtablegrid: 'matchTableGrid', matchtable: 'matchTableGrid', tablegrid: 'matchTableGrid', yesnotable: 'matchTableGrid', choosecolumnforeachrow: 'matchTableGrid',
 });
 
 // Which Matrix Lab view each matrix action asks for. An authored `mode` wins.
@@ -188,6 +194,19 @@ const RADICAL_WORKSHOP_ACTION_MODES = Object.freeze({
 const radicalWorkshopModeFor = (actions) => {
   const action = actions.find((candidate) => RADICAL_WORKSHOP_ACTION_MODES[candidate]);
   return action ? RADICAL_WORKSHOP_ACTION_MODES[action] : null;
+};
+
+// Which Answer Formats view each STAAR answer-type action asks for. An authored
+// `mode` wins.
+const RESPONSE_FORMAT_ACTION_MODES = Object.freeze({
+  selectMultiple: 'multiselect',
+  chooseFromDropdown: 'inlineChoice',
+  placeTiles: 'tileBoxes',
+  matchTableGrid: 'matchTable',
+});
+const responseFormatModeFor = (actions) => {
+  const action = actions.find((candidate) => RESPONSE_FORMAT_ACTION_MODES[candidate]);
+  return action ? RESPONSE_FORMAT_ACTION_MODES[action] : null;
 };
 
 const normalizeActions = (question = {}) => {
@@ -1185,6 +1204,11 @@ const resolveIntentType = (q, actions) => {
   // here, before the polynomial and exponential rules, which would otherwise
   // read a `radical` or an `exponent` as theirs.
   if (radicalWorkshopModeFor(actions)) return 'radicalWorkshop';
+  // STAAR's answer formats (multiselect, drop-downs in a sentence, tiles into
+  // boxes, a match table). Decided here, before the table, choice and
+  // inequality rules below, which would otherwise read `rows`, `options` or
+  // an inequality template as theirs.
+  if (responseFormatModeFor(actions)) return 'responseFormats';
   if (q.labDefinition || actions.includes('modelingLab')) return 'modelingLab';
   if (actions.includes('calculateCorrelation')) return 'regressionCalculator';
   if (q.data || q.points && actions.some((a) => ['analyzeData','fitDataModel','predictFromModel'].includes(a))) return 'dataModelingLab';
@@ -2326,6 +2350,42 @@ const compileOne = (q, index, repairs) => {
       Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
       break;
     }
+    case 'responseFormats': {
+      const mode = ['multiselect', 'inlineChoice', 'tileBoxes', 'matchTable'].includes(q.mode) ? q.mode : (responseFormatModeFor(actions) || 'multiselect');
+      out = copyCommon(q, {
+        type,
+        mode,
+        presentation: q.presentation,
+        partialCredit: q.partialCredit,
+        shuffleOptions: q.shuffleOptions,
+        ...(mode === 'multiselect' ? {
+          options: q.options,
+          correctChoices: q.correctChoices,
+          // How many to select is public ("Select TWO"): written here so the
+          // student's copy keeps it after the answer-key split moves
+          // correctChoices off (responseFormatsModel.mjs, carriesKey).
+          selectCount: q.selectCount ?? (Array.isArray(q.correctChoices) ? q.correctChoices.length : undefined),
+        } : {}),
+        ...(mode === 'inlineChoice' ? {
+          sentences: q.sentences ?? q.sentence,
+          dropdowns: q.dropdowns,
+        } : {}),
+        ...(mode === 'tileBoxes' ? {
+          tiles: q.tiles,
+          reuseTiles: q.reuseTiles,
+          lines: q.lines ?? q.template ?? q.sentences ?? q.sentence,
+          boxes: q.boxes,
+          acceptedPlacements: q.acceptedPlacements,
+        } : {}),
+        ...(mode === 'matchTable' ? {
+          rowHeader: q.rowHeader,
+          columns: q.columns,
+          rows: q.rows,
+        } : {}),
+      });
+      Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
+      break;
+    }
     case 'expressionMeaning': {
       out = copyCommon(q, {
         type,
@@ -2514,4 +2574,5 @@ export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
   'proveConstantRate','interpretExpressionMeaning','connectLinearRepresentations',
   'locateMatrixElements','operateOnMatrices','writeMatrixEquation','solveMatrixEquation','completeSingularSystem',
   'simplifyRadical','radicalToExponent','exponentToRadical',
+  'selectMultiple','chooseFromDropdown','placeTiles','matchTableGrid',
 ]);

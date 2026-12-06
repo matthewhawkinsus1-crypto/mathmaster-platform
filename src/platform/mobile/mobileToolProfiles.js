@@ -31,6 +31,8 @@ export const MOBILE_TOOL_PROFILES = Object.freeze({
   representationBridge: { interaction: 'tap-canvas', overflow: 'stack', dragWithTapFallback: false },
   matrixLab: { interaction: 'form', overflow: 'stack', dragWithTapFallback: false },
   radicalWorkshop: { interaction: 'form', overflow: 'stack', dragWithTapFallback: false },
+  // Tiles drag, and tap-a-tile-then-tap-a-box does the same on a phone.
+  responseFormats: { interaction: 'tap-select', overflow: 'stack', dragWithTapFallback: true },
 });
 
 export const MOBILE_WORKFLOW_SURFACES = Object.freeze({

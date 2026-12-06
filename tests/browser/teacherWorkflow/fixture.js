@@ -252,6 +252,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     : questionSet === 'lmr' ? lmrLessonSections
       : questionSet === 'systems' ? systemsLessonSections
         : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
+          // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
+          : questionSet === 'staar' && compiledSections ? compiledSections
           : lessonSections;
   // `?p3StartMin=<n>`: Period 3 began n minutes ago (default 0: it begins
   // now). Under 10, the Warm-Up is still inside its default ten-minute window,
@@ -345,6 +347,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     dueAt: endOfDay(dueMs),
     lateDueAt: endOfDay(lateMs),
     sections: sectionsFor(id),
+    // The STAAR review (`?questions=staar`) is set to the graphing calculator, as a STAAR Algebra I assignment is.
+    ...(questionSet === 'staar' ? { toolPolicy: { calculator: 'graphing' } } : {}),
     warmup: { enabled: true, instructionDate: instructionMs ? dateKey(instructionMs) : null, minutesBeforeStart: 7, closeMinutesAfterStart: 10 },
     dol: { enabled: true, instructionDate: instructionMs ? dateKey(instructionMs) : null, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5 },
     gradingPeriod: period,

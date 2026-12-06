@@ -69,6 +69,8 @@ export const KEYBOARD_OPERABLE = Object.freeze([
   'multiAnswer', 'algebra', 'system',
   // Typed slots only (the Radical Workshop): labelled inputs in reading order.
   'radicalWorkshop',
+  // Checkboxes, native drop-downs, radio rows and tile/box buttons (Answer Formats).
+  'responseFormats',
 ]);
 
 /** Tools that draw their own mathematics and need their own contrast handling. */

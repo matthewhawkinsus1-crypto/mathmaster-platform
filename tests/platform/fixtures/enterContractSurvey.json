@@ -777,6 +777,19 @@
           }
         }
       ]
+    },
+    {
+      "toolId": "responseFormats",
+      "typedFields": 0,
+      "otherAnswerControls": 0,
+      "ownsEnter": 0,
+      "declared": [
+        {
+          "kind": "submit",
+          "text": "Check answers"
+        }
+      ],
+      "enters": []
     }
   ]
 }

@@ -3,7 +3,7 @@
  *
  * Moved verbatim from App.jsx. These are plain functions that return what App draws: not components, so React sees the same tree in the same place and nothing remounts. No state, no effects, no hooks. App builds them on every render, as it did when they were written inline, and passes what they read by position (tests/platform/appSplitViews.test.mjs holds the two sides to the same names in the same order). App calls this below the student navigation, the last thing these read; nothing reads them during render before that point.
  */
-import { Fragment } from 'react';
+import { Fragment, Suspense } from 'react';
 import StudentSupportTools from '../../components/student/StudentSupportTools.jsx';
 import { CLOSED_WORK, EXIT_TICKET, EXIT_TICKET_SPELLED_OUT, exitTicketInSentence } from '../../platform/student/studentWords.js';
 import { describeDolClose, DOL_OPEN_NOTICE } from '../../platform/assessment/dolCloseCopy.js';
@@ -35,7 +35,8 @@ import { projectCurrentAssignmentContent } from '../../platform/assignments/curr
 import { splitGrade, splitGradesBySection } from '../../platform/teacher/gradeEvidence.js';
 import { resolveAssignmentHandoff, resolveSkippedQuestion } from '../../platform/student/assignmentHandoff.js';
 import { assignmentFeedbackWasReleased, assignmentHasHeldTeacherFeedback, createPracticeAssignmentTracker } from './assignmentRuntimeHelpers.js';
-import { QuestionEngine, TeacherQuestionReviewPanel, WarmupChallengeGate } from '../lazyScreens.js';
+import { QuestionEngine, StaarSection, TeacherQuestionReviewPanel, WarmupChallengeGate } from '../lazyScreens.js';
+import { isStaarPresentation } from '../../platform/staar/staarPresentation.js';
 import { questionAssessmentFramework } from '../../platform/student/questionAssessmentFramework.js';
 import { FRAMEWORK_LABELS } from '../../platform/ccmr/frameworkLabels.js';
 import { resolveDeliveredQuestionMetadata } from '../../platform/assignments/assignmentAdaptation.js';
@@ -797,6 +798,36 @@ export function createAssignmentWorkspaceView(
       setActiveAssignmentId(null);
     };
 
+    /*
+     * STAAR MODE (platform/staar/staarPresentation.js): a section whose own
+     * `presentation`, or the assignment's, is "staar" is shown on the STAAR test
+     * screen (components/staar/StaarSection.jsx, its own lazy chunk). The question
+     * stage below is handed to it unchanged, so the question keeps its section's
+     * feedback, hints and tries (a presentation, not a test lock). Every other
+     * section, and every assignment without the option, is drawn as before. The
+     * workspace's own values go over raw; the screen's props are made there.
+     */
+    const staarSectionShown = Boolean(currentNavigationSection) && isStaarPresentation(assignment, {
+      sectionId: projectedEntries.find((entry) => entry.storageIndex === currentQuestionIndex)?.logicalSectionId,
+      role: currentNavigationSection?.role,
+    });
+    const placeQuestionStage = (stage) => (!staarSectionShown ? stage : (
+      <Suspense fallback={<p role="status">Opening the test screen…</p>}>
+        <StaarSection host={{
+          assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,
+          currentIndex: currentQuestionIndex, question: questions[currentQuestionIndex], statusOf: navigatorQuestionFor, recordOf: (entry) => workingTracker?.[entry.index],
+          availableOf: entryIsAvailable, user, preview, goTo: changeQuestion, leave: leaveAssignment,
+          openResults: () => openStudentAssignmentResult(activeAssignmentId, { origin: 'assignments' }),
+          nextTarget: nextAvailableSectionTarget, nextLabel: nextAvailableSectionMeta?.label,
+          save: () => flushAssignmentActivity(activeAssignmentId), notices: assignmentStatusLines,
+          saveProblem: studentDraftSaveProblem, persistence: studentPersistenceStatus,
+        }}
+        >
+          {stage}
+        </StaarSection>
+      </Suspense>
+    ));
+
     // While the Warm-Up challenge is live it IS the screen. Rendering the
     // assignment underneath would leave a student scrolling between a timed
     // round and the work it replaced.
@@ -1389,6 +1420,7 @@ export function createAssignmentWorkspaceView(
             position={`${currentSectionMeta.label}, question ${currentSectionQuestionNumber} of ${currentSectionQuestionCount}`}
             containerRef={assignmentQuestionStageRef}
           />
+          {placeQuestionStage(
           <main ref={assignmentQuestionStageRef} className="mathmaster-question-stage" style={{ background: 'var(--mm-surface)', borderRadius: '12px', padding: '10px', minHeight: '500px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
             {questions[currentQuestionIndex]?.instructionalPhase
               // Only where students are shown it: View as Student shows what they see.
@@ -1607,6 +1639,7 @@ export function createAssignmentWorkspaceView(
               )}
             </div>
           </main>
+          )}
         </div>
       </div>
     );

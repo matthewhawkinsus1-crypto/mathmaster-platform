@@ -25,14 +25,18 @@ import { useExamToolRoom } from '../assessment/examToolDrawerHooks.js';
  * listed vertex would be the answer. On an exit ticket, quiz or test it
  * computes only what the student types, exactly as a handheld would; whether
  * a graphing calculator is allowed there at all is the calculator policy's
- * decision, made before this file is ever loaded.
+ * decision, made before this file is ever loaded. Where two lines meet, an
+ * equation's solution point and how many solutions it has (`solutionHints`)
+ * are the policy's `solutionHintsAllowed`: practice and classwork only, never
+ * an exit ticket, quiz, test or anything graded as an assessment, released or
+ * not (PR #705 review).
  *
  * ROOM. On a wide screen the panel docks at the left edge, as it does in a
  * secure test, and the question moves clear of it: `roomRef` is the element
  * holding the question (QuestionEngine's root), padded on the left by exactly
  * how far the open drawer reaches into it (examToolLayout.js examToolRoom).
  */
-export default function AssignmentGraphingCalculator({ open = false, onOpenChange = null, roomRef = null, keyPoints = false, keepLinesKey = null }) {
+export default function AssignmentGraphingCalculator({ open = false, onOpenChange = null, roomRef = null, keyPoints = false, solutionHints = false, keepLinesKey = null }) {
   const room = useExamToolRoom(roomRef || { current: null }, { graphingCalculatorOpen: open });
   useEffect(() => {
     const element = roomRef?.current;
@@ -49,6 +53,7 @@ export default function AssignmentGraphingCalculator({ open = false, onOpenChang
       onOpenChange={onOpenChange}
       showLauncher={false}
       keyPoints={keyPoints}
+      solutionHints={solutionHints}
       keepLinesKey={keepLinesKey}
     />
   );

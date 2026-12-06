@@ -1,0 +1,463 @@
+/*
+ * Answer Formats (ResponseFormats.jsx). Two looks, one behaviour.
+ *
+ *   .mm-rf--default   MathMaster: theme tokens, 44-px targets, light and dark.
+ *   .mm-rf--staar     STAAR, measured from the 2026 released test
+ *                     (docs/plans/2026-12-04-staar-mode-and-dol5-review.md §3).
+ *
+ * The STAAR look is switched on by the class (a `presentation="staar"` prop or
+ * the question's own `presentation`) OR by any ancestor with
+ * data-presentation="staar" — the hook a STAAR-mode screen sets once.
+ */
+
+.mm-rf {
+  --rf-ink: var(--mm-text-strong);
+  --rf-muted: var(--mm-text-muted);
+  --rf-bg: var(--mm-surface);
+  --rf-card-bg: var(--mm-surface);
+  --rf-card-border: var(--mm-tint-border);
+  --rf-card-selected-bg: var(--mm-primary-subtle);
+  --rf-card-selected-border: var(--mm-primary);
+  --rf-control-bg: var(--mm-surface-control);
+  --rf-control-border: var(--mm-control-border);
+  --rf-accent: var(--mm-primary);
+  --rf-accent-ink: var(--mm-on-primary);
+  --rf-focus: var(--mm-focus);
+  --rf-tile-bg: var(--mm-surface-control);
+  --rf-tile-border: var(--mm-border-strong);
+  --rf-box-border: var(--mm-border-strong);
+  --rf-target-bg: var(--mm-primary-soft);
+  --rf-placed-border: var(--mm-primary);
+  --rf-table-border: var(--mm-border);
+  --rf-right: var(--mm-success);
+  --rf-wrong: var(--mm-danger);
+  color: var(--rf-ink);
+  font-size: calc(17 * var(--mm-px));
+  line-height: 1.45;
+  text-align: left;
+}
+
+.mm-rf-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mm-rf-instruction {
+  margin: 4px 0 12px;
+  padding: 0;
+  font-weight: 600;
+  color: var(--rf-ink);
+}
+.mm-rf-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.mm-rf-fieldset > legend { float: left; width: 100%; }
+.mm-rf-fieldset > legend + * { clear: left; }
+
+/* ------------------------------------------------------------ multiselect */
+.mm-rf-cards { display: grid; gap: 10px; }
+.mm-rf-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--rf-card-border);
+  border-radius: 10px;
+  background: var(--rf-card-bg);
+  cursor: pointer;
+}
+.mm-rf-card.is-selected { border: 2px solid var(--rf-card-selected-border); background: var(--rf-card-selected-bg); padding: 9px 13px; }
+.mm-rf-card:focus-within { outline: 3px solid var(--rf-focus); outline-offset: 2px; }
+.mm-rf-card-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/*
+ * The native checkbox or radio is invisible and covers its whole card or
+ * cell: the target is the card (never under 44 px), the semantics are the
+ * browser's own (Space toggles, arrow keys move along a row's radios), and the
+ * square beside it is drawn.
+ */
+.mm-rf-card,
+.mm-rf-table td { position: relative; }
+.mm-rf-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+/* A locked (answered) question disables the inputs, and index.css's
+   `#root input:disabled { opacity: 1 }` outranks the rule above: the native
+   checkbox then showed as a grey square across each card and cell. */
+#root .mm-rf-native:disabled { opacity: 0; }
+.mm-rf-checkbox,
+.mm-rf-cell-check {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 2px solid var(--rf-control-border);
+  border-radius: 4px;
+  background: var(--rf-bg);
+  display: inline-grid;
+  place-content: center;
+  vertical-align: middle;
+}
+.mm-rf-checkbox::after,
+.mm-rf-cell-check::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  border: solid var(--rf-accent-ink);
+  border-width: 0 3px 3px 0;
+  transform: translateY(-1px) rotate(45deg);
+  opacity: 0;
+}
+.mm-rf-native:checked + .mm-rf-checkbox,
+.mm-rf-native:checked + .mm-rf-cell-check { background: var(--rf-accent); border-color: var(--rf-accent); }
+.mm-rf-native:checked + .mm-rf-checkbox::after,
+.mm-rf-native:checked + .mm-rf-cell-check::after { opacity: 1; }
+.mm-rf-table td:focus-within { outline: 3px solid var(--rf-focus); outline-offset: -3px; }
+
+/* ------------------------------------------------------- part marks, check */
+.mm-rf-mark { display: inline-flex; align-items: center; margin: 0 4px; font-weight: 900; }
+.mm-rf-mark.is-right { color: var(--rf-right); }
+.mm-rf-mark.is-wrong { color: var(--rf-wrong); }
+.mm-rf-check { margin-top: 16px; }
+.mm-rf-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mm-rf-primary {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mm-primary);
+  color: var(--mm-on-primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mm-rf-primary:disabled { background: var(--mm-surface-control); color: var(--mm-text-muted); cursor: not-allowed; }
+.mm-rf-progress { color: var(--rf-muted); font-size: 0.85em; }
+.mm-rf-notice { margin: 8px 0 0; color: var(--rf-muted); font-size: 0.9em; }
+
+/* ---------------------------------------------------------- inline choice */
+.mm-rf-sentences { display: grid; gap: 6px; }
+.mm-rf-sentence { margin: 0 0 6px; line-height: 2.4; overflow-wrap: anywhere; }
+.mm-rf-dropdown { position: relative; display: inline-flex; align-items: center; vertical-align: middle; max-width: 100%; margin: 2px 4px; line-height: 1.3; }
+.mm-rf-dropdown-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 9em;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--rf-control-border);
+  border-radius: 8px;
+  background: var(--rf-control-bg);
+  color: var(--rf-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mm-rf-dropdown-button.is-chosen { border-color: var(--rf-accent); background: var(--rf-card-selected-bg); font-weight: 600; }
+.mm-rf-dropdown-button:focus-visible { outline: 3px solid var(--rf-focus); outline-offset: 2px; }
+.mm-rf-dropdown-value { min-width: 0; overflow-wrap: anywhere; }
+.mm-rf-dropdown-empty { color: var(--rf-muted); font-weight: 400; }
+.mm-rf-chevron { flex: 0 0 auto; display: inline-flex; color: var(--rf-muted); }
+.mm-rf-menu {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  min-width: 12em;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--rf-control-border);
+  border-radius: 8px;
+  background: var(--rf-bg);
+  box-shadow: var(--mm-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.2));
+}
+.mm-rf-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px 4px 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: var(--rf-ink);
+}
+.mm-rf-menu-row.is-active { background: var(--mm-primary-soft); }
+.mm-rf-menu-row.is-selected { font-weight: 700; }
+.mm-rf-menu-check { flex: 0 0 18px; text-align: center; font-weight: 900; }
+
+/* ------------------------------------------------------------ tile boxes */
+.mm-rf-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--rf-card-border);
+  border-radius: 10px;
+  background: var(--mm-surface-sunken);
+  transition: opacity 0.2s;
+}
+.mm-rf-bank.is-complete { opacity: 0.6; }
+.mm-rf-bank.is-complete:focus-within,
+.mm-rf-bank.is-complete:hover { opacity: 1; }
+.mm-rf-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--rf-tile-border);
+  border-radius: 8px;
+  background: var(--rf-tile-bg);
+  color: var(--rf-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: grab;
+  touch-action: manipulation;
+}
+.mm-rf-tile.is-held { border: 2px solid var(--rf-accent); box-shadow: 0 0 0 3px var(--mm-primary-soft); }
+.mm-rf-tile.is-used { opacity: 0.4; }
+.mm-rf-tile:focus-visible { outline: 3px solid var(--rf-focus); outline-offset: 2px; }
+.mm-rf-math-line { line-height: 2.6; }
+.mm-rf-box-wrap { display: inline-flex; align-items: center; vertical-align: middle; margin: 2px 3px; line-height: 1.2; }
+.mm-rf-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  border: 2px dashed var(--rf-box-border);
+  border-radius: 8px;
+  background: var(--rf-bg);
+  color: var(--rf-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mm-rf-boxes.is-placing .mm-rf-box.is-target { background: var(--rf-target-bg); border-color: var(--rf-accent); }
+.mm-rf-box.is-filled { border: 2px dotted var(--rf-placed-border); background: var(--rf-card-selected-bg); }
+.mm-rf-box:focus-visible { outline: 3px solid var(--rf-focus); outline-offset: 2px; }
+.mm-rf-fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; gap: 2px; margin: 0 4px; }
+.mm-rf-fraction .mm-rf-box-wrap { margin: 0; }
+.mm-rf-fraction-bar { align-self: stretch; border-top: 2px solid var(--rf-ink); }
+
+/* ----------------------------------------------------------- match table */
+/* `contain: inline-size`: a wide table never widens the question; it scrolls in its own box. */
+.mm-rf-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; contain: inline-size; }
+.mm-rf-table { border-collapse: collapse; margin: 0 auto; min-width: min(100%, 420px); }
+.mm-rf-table th,
+.mm-rf-table td { border: 1px solid var(--rf-table-border); padding: 8px 10px; text-align: center; vertical-align: middle; }
+.mm-rf-table thead th { font-weight: 800; background: var(--mm-surface-sunken); }
+.mm-rf-table tbody th { font-weight: 600; white-space: nowrap; }
+.mm-rf-row-label { display: inline-flex; align-items: center; gap: 4px; }
+.mm-rf-table .mm-rf-cell-check { width: 30px; height: 30px; }
+.mm-rf-table .mm-rf-cell-check::after { width: 8px; height: 15px; }
+
+/* ------------------------------------------------------------- phone */
+@media (max-width: 560px) {
+  .mm-rf-table th,
+  .mm-rf-table td { padding: 6px 4px; font-size: 0.9em; }
+  .mm-rf-table tbody th { white-space: normal; }
+  .mm-rf-dropdown-button { min-width: 7em; }
+}
+
+/* ======================================================= THE STAAR LOOK
+ * Every STAAR colour is a custom property: its light value is STAAR's own,
+ * measured (kept on purpose in scripts/theme-token-baseline.json, as a fixed
+ * external palette), and its dark value is a theme token (below), so the look
+ * follows the dark theme.
+ */
+.mm-rf--staar,
+[data-presentation='staar'] .mm-rf {
+  --rf-ink: #000000;
+  --rf-muted: #444444;
+  --rf-bg: #ffffff;
+  --rf-card-bg: #ffffff;
+  --rf-card-border: transparent;
+  --rf-card-selected-bg: #ffffff;
+  --rf-card-selected-border: transparent;
+  --rf-card-shadow: rgba(100, 100, 100, 0.3);
+  --rf-control-bg: #ebebeb;
+  --rf-control-border: #666666;
+  --rf-control-ink: #000000;
+  --rf-accent: #216e8b;
+  --rf-accent-ink: #ffffff;
+  --rf-focus: #000000;
+  --rf-check-border: #666666;
+  --rf-check-on: #333333;
+  --rf-check-mark: #ffffff;
+  --rf-chevron: #333333;
+  --rf-menu-border: #999999;
+  --rf-tile-bg: rgba(235, 235, 235, 0.7);
+  --rf-tile-border: transparent;
+  --rf-tile-shadow: #cccccc;
+  --rf-held: #1b5391;
+  --rf-box-bg: #ffffff;
+  --rf-box-border: #000000;
+  --rf-filled-bg: rgba(235, 235, 235, 0.7);
+  --rf-target-bg: #d9ecf7;
+  --rf-placed-border: #1b5391;
+  --rf-table-border: #cccccc;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: calc(17 * var(--mm-px));
+  line-height: 1.4;
+  background: var(--rf-bg);
+  color: var(--rf-ink);
+}
+/* In the dark theme the STAAR look takes the theme's own dark tokens: the same
+   shapes and sizes, light text on a dark page (as STAAR's "White on Black"). */
+:root[data-theme='dark'] :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) {
+  --rf-ink: var(--mm-text-strong);
+  --rf-muted: var(--mm-text-muted);
+  --rf-bg: var(--mm-page-bg);
+  --rf-card-bg: var(--mm-surface);
+  --rf-card-selected-bg: var(--mm-surface);
+  --rf-card-shadow: var(--mm-border-strong);
+  --rf-control-bg: var(--mm-surface-control-strong);
+  --rf-control-border: var(--mm-control-border);
+  --rf-control-ink: var(--mm-text-strong);
+  --rf-focus: var(--mm-focus);
+  --rf-accent: var(--mm-primary);
+  --rf-accent-ink: var(--mm-on-primary);
+  --rf-check-border: var(--mm-text-strong);
+  --rf-check-on: var(--mm-text-strong);
+  --rf-check-mark: var(--mm-page-bg);
+  --rf-chevron: var(--mm-text-strong);
+  --rf-menu-border: var(--mm-control-border);
+  --rf-tile-bg: var(--mm-surface-control-strong);
+  --rf-tile-border: var(--mm-control-border);
+  --rf-tile-shadow: var(--mm-border);
+  --rf-held: var(--mm-primary-border);
+  --rf-box-bg: var(--mm-page-bg);
+  --rf-box-border: var(--mm-text-strong);
+  --rf-filled-bg: var(--mm-surface-control-strong);
+  --rf-target-bg: var(--mm-primary-soft);
+  --rf-placed-border: var(--mm-primary-border);
+  --rf-table-border: var(--mm-border-strong);
+}
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-instruction { font-weight: 400; margin: 0 0 17px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-instruction strong { font-weight: 700; }
+
+/* Answer cards: full width, radius 5, padding 12.8, 8.5 apart, soft shadow; an 18-px square checkbox. */
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-cards { gap: 8.5px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-card,
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-card.is-selected {
+  min-height: 58px;
+  padding: 12.8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--rf-card-bg);
+  box-shadow: 0 0 3px var(--rf-card-shadow);
+}
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-card:focus-within { outline: 2px dashed var(--rf-focus); outline-offset: 0; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-checkbox { width: 18px; height: 18px; border: 1px solid var(--rf-check-border); border-radius: 2px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) :is(.mm-rf-checkbox, .mm-rf-cell-check)::after { border-color: var(--rf-check-mark); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-checkbox::after { width: 4px; height: 9px; border-width: 0 2px 2px 0; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-native:checked + :is(.mm-rf-checkbox, .mm-rf-cell-check) { background: var(--rf-check-on); border-color: var(--rf-check-on); }
+
+/* Inline choice: a 195×27 button, #EBEBEB, 1px #666, radius 5, up/down chevron; 36-px menu rows. */
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-sentence { line-height: 1.9; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-dropdown-button,
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-dropdown-button.is-chosen {
+  width: 195px;
+  min-width: 0;
+  min-height: 27px;
+  padding: 2px 6px;
+  border: 1px solid var(--rf-control-border);
+  border-radius: 5px;
+  background: var(--rf-control-bg);
+  color: var(--rf-control-ink);
+  font-weight: 400;
+  font-size: calc(15 * var(--mm-px));
+}
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-dropdown-empty { visibility: hidden; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-chevron { color: var(--rf-chevron); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu { width: 261px; max-width: min(261px, calc(100vw - 32px)); border-radius: 0; border-color: var(--rf-menu-border); padding: 0; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu-row { min-height: 36px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-menu-row.is-active { background: var(--rf-accent); color: var(--rf-accent-ink); }
+
+/* Tiles 27 tall, rgba(235,235,235,.7), radius 3.4, shadow 0 0 3.4px #CCC; boxes 64×24, 1px dashed. */
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-bank { border: 0; padding: 0 0 8.5px; background: transparent; gap: 8.5px; border-radius: 0; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-bank.is-complete { opacity: 0.5; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile {
+  min-width: 0;
+  min-height: 27px;
+  height: 27px;
+  padding: 0 8.5px;
+  border: 1px solid var(--rf-tile-border);
+  border-radius: 3.4px;
+  background: var(--rf-tile-bg);
+  box-shadow: 0 0 3.4px var(--rf-tile-shadow);
+  color: var(--rf-ink);
+  font-weight: 400;
+}
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile.is-held { border: 1px solid var(--rf-held); box-shadow: 0 0 3.4px var(--rf-held); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile.is-used { opacity: 0.35; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-math-line { line-height: 2; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box {
+  min-width: 64px;
+  min-height: 24px;
+  height: auto;
+  padding: 0 4px;
+  border: 1px dashed var(--rf-box-border);
+  border-radius: 3.4px;
+  background: var(--rf-box-bg);
+  color: var(--rf-ink);
+  font-weight: 400;
+}
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-boxes.is-placing .mm-rf-box.is-target { background: var(--rf-target-bg); border-color: var(--rf-box-border); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box.is-filled { border: 2px dotted var(--rf-placed-border); background: var(--rf-filled-bg); }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-fraction-bar { border-top-width: 1px; }
+
+/* Match table grid: bold header row, 1px #CCC borders, 30-px square checkboxes centred. */
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table thead th { background: transparent; font-weight: 700; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table tbody th { font-weight: 400; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table th,
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table td { padding: 5px 10px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-cell-check { width: 30px; height: 30px; border: 1px solid var(--rf-check-border); border-radius: 2px; }
+:is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-table td:focus-within { outline: 2px dashed var(--rf-focus); }
+
+/*
+ * STAAR's own control heights on a fine pointer (a Chromebook's trackpad or a
+ * mouse). The student container holds every button to 44 px with !important
+ * (the platform's touch-target rule); STAAR's 27-px tiles and drop-downs and
+ * 24-px boxes still meet WCAG 2.5.8 (24 px), so they take their measured size
+ * here. On a touch screen the 44-px rule stands.
+ */
+@media (pointer: fine) {
+  :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-tile { min-height: 27px !important; height: 27px; }
+  :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-dropdown-button { min-height: 27px !important; height: 27px; }
+  :is(.mm-rf--staar, [data-presentation='staar'] .mm-rf) .mm-rf-box { min-height: 24px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-rf-bank { transition: none; }
+}

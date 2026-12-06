@@ -48,7 +48,12 @@ test('graph paper reaches the scratchpad only for a student entitled to it', () 
   assert.equal(getStudentSupportPresentation({ accommodations: ['graph-paper'] }).graphPaper, true);
   assert.equal(getStudentSupportPresentation({ accommodations: ['text-to-speech'] }).graphPaper, false);
   const engine = readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8');
-  assert.match(engine, /gridBackground=\{supportPresentation\.graphPaper === true\}/);
+  // The STAAR screen's Graph/Draw is graph paper for every student on it, as
+  // the test's is (STAAR mode, staarShell.test.mjs): a tool of that screen,
+  // not the support. Anywhere else, only a student entitled to it; and only
+  // that student's opening is recorded as the support used (below).
+  assert.match(engine, /gridBackground=\{supportPresentation\.graphPaper === true \|\| hostToolbar\}/);
+  assert.match(engine, /const hostToolbar = presentation === 'staar';/);
   const open = region(engine, 'const openScratchpad = async () => {', '\n  };', 'openScratchpad');
   assert.match(open, /if \(supportPresentation\.graphPaper\) reportSupportEvidence\('graph-paper', 'used'\);/);
   const overlay = readFileSync(new URL('../../src/ScratchpadOverlay.jsx', import.meta.url), 'utf8');
