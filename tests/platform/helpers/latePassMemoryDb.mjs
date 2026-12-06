@@ -28,6 +28,7 @@ export const memoryDb = (seed = {}) => {
         const actual = entry.data()[field];
         if (op === '==') return actual === value;
         if (op === 'array-contains') return Array.isArray(actual) && actual.includes(value);
+        if (op === 'in') return Array.isArray(value) && value.includes(actual);
         throw new Error(`memoryDb: unsupported operator ${op}`);
       }));
     if (order) {
@@ -78,7 +79,7 @@ export const memoryDb = (seed = {}) => {
     store,
     log,
     collection: (name) => collectionRef(name),
-    getAll: async (...refs) => refs.map((ref) => snap(ref.path)),
+    getAll: async (...refs) => { log.reads += refs.length; return refs.map((ref) => snap(ref.path)); },
     runTransaction: async (fn) => {
       const pending = [];
       const result = await fn({

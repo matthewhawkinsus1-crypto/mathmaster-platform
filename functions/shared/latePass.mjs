@@ -91,6 +91,17 @@ export const LATE_PASS_GRANT_DEFAULTS = Object.freeze({
   count: 4,
 });
 
+/*
+ * THE UNUSED-PASS BONUS (decided, question 4; plan phase 6): each pass from
+ * the owner's grant still unused when it expires (the end of marking period
+ * 3) becomes this many Class Points, once (functions/shared/latePassBonus.mjs,
+ * scripts/pay-late-pass-bonus.mjs). 4 unused = 100, one Practice Pass.
+ * NOT ANNOUNCED to students (owner, 2026-12-05): it may not be paid this
+ * marking period. No student screen may mention it and no card number may
+ * count it (tests/platform/latePassBonusNotAnnounced.test.mjs).
+ */
+export const LATE_PASS_UNUSED_BONUS_POINTS = 25;
+
 /** Sections a Late Pass reopens. Warm-Up and DOL never reopen: they use Recovery. */
 export const LATE_PASS_REOPENS = Object.freeze(['classwork', 'practice']);
 export const LATE_PASS_STAYS_CLOSED = Object.freeze(['warmup', 'dol']);
@@ -378,4 +389,62 @@ export const latePassExpiryInstant = (dateKey, timeZone = LATE_PASS_TIME_ZONE) =
   const ms = parseInstant(key, { endOfDay: true, timeZone });
   if (ms === null || zonedDateKey(ms, timeZone) !== key) throw new TypeError(`"${key}" is not a real day.`);
   return new Date(ms).toISOString();
+};
+
+/*
+ * HOW MANY LATE PASSES CAN STILL REALLY BE USED (owner 2026-12-05, "With your
+ * passes" on the TEAMS card): not the passes held, but how many uses the
+ * rules let the student start before the passes end, if they start each one
+ * as early as the rules allow:
+ *   - `openAtOnce` windows at a time (default 1), each 24 hours long (or cut
+ *     short by the pass's own end, latePassWindow): the next use waits until
+ *     a window closes;
+ *   - `perWeek` uses started in one school week, Monday to Sunday (default
+ *     4; 0 is no limit): a full week waits for Monday;
+ *   - a pass is spent only with at least LATE_PASS_MIN_WINDOW_MS (2 hours)
+ *     left before it ends (WINDOW_TOO_SHORT), soonest-ending first;
+ *   - a class with Late Passes off uses none.
+ * `uses`: the student's uses as the limits read them ({ usedAtMs,
+ * windowEndsAtMs, status }), so a window open now, and this week's uses,
+ * count. `expiries`: each usable pass's end in ms (null: never ends).
+ *
+ * It never answers more than the passes held. The clock moves in whole steps
+ * (a window's end, or an hour toward Monday), so it can only start a use
+ * later than the rules would, never earlier: it can under-count, never
+ * over-count. Pure.
+ */
+const HOUR_MS = 60 * 60 * 1000;
+export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null, nowMs, timeZone = LATE_PASS_TIME_ZONE } = {}) => {
+  const start = finite(nowMs);
+  if (start === null) throw new TypeError('Late Pass uses possible needs the server clock.');
+  const rules = normalizeLatePassPolicy(policy);
+  if (!rules.enabled) return 0;
+  let left = (Array.isArray(expiries) ? expiries : [])
+    .map((value) => (value === null || value === undefined ? Number.POSITIVE_INFINITY : finite(value)))
+    .filter((value) => value !== null)
+    .sort((a, b) => a - b);
+  const planned = (Array.isArray(uses) ? uses : []).filter(Boolean).map((use) => ({ ...use }));
+  let at = start;
+  let count = 0;
+  // Every step either spends a pass, drops one that ended, or moves the clock
+  // forward; a bound keeps a damaged input from looping.
+  for (let guard = 0; guard < 2000 && left.length; guard += 1) {
+    left = left.filter((end) => end - at >= LATE_PASS_MIN_WINDOW_MS);
+    if (!left.length) break;
+    const open = openLatePassUses(planned, at);
+    if (open.length >= rules.openAtOnce) {
+      at = Math.max(at + 1, Math.min(...open.map((use) => Number(use.windowEndsAtMs))));
+      continue;
+    }
+    if (rules.perWeek > 0 && latePassUsesThisWeek(planned, at, timeZone) >= rules.perWeek) {
+      const week = latePassWeekKey(at, timeZone);
+      while (latePassWeekKey(at, timeZone) === week) at += HOUR_MS;
+      continue;
+    }
+    const end = left.shift();
+    const { windowEndsAtMs } = latePassWindow({ usedAtMs: at, passExpiresAtMs: Number.isFinite(end) ? end : null });
+    planned.push({ usedAtMs: at, windowEndsAtMs, status: 'redeemed' });
+    count += 1;
+  }
+  return count;
 };

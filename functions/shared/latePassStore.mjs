@@ -126,7 +126,7 @@ export const restoredLatePassGrantId = (useId, cycle = 0) => `rlp_${sha(`${text(
 export const isActiveLatePassUse = (use) => isObject(use) && text(use.status || LATE_PASS_USE_STATUS.REDEEMED) === LATE_PASS_USE_STATUS.REDEEMED;
 
 /** The use, as the limits read it. */
-const factsOfUse = (use) => ({
+export const latePassUseFacts = (use) => ({
   assignmentId: text(use.assignmentId),
   usedAtMs: toMs(use.usedAt),
   windowEndsAtMs: toMs(use.windowEndsAt),
@@ -280,6 +280,116 @@ const creditSnapshot = (tracker = {}, indices = []) => Object.fromEntries(indice
   return [String(index), Math.max(0, Math.min(100, Number(record.bestPartialCredit) || 0))];
 }));
 
+
+/**
+ * THE ONE DECISION: may this student use a Late Pass on this assignment now,
+ * and what would it open? Pure: every input is a document the caller read
+ * (the use's transaction, or the TEAMS card's step, functions/lib/
+ * latePassSteps.js), never a value a browser sent. `checkLatePassUse`,
+ * `useLatePass` and the "Use a Late Pass" step all decide through this, so a
+ * step is offered exactly where the confirm step would say yes.
+ *
+ *   assignment            the assignment document, with its id
+ *   gradeData             grades/{studentId}
+ *   facts                 assess({ assignment, classId }) (rewardsFunctions.js latePassFacts)
+ *   existingOverride      the student's private override for the assignment, or null
+ *   existingUse           latePassUses/{lpu_…} for the assignment, or null
+ *   practicePassRedemption the Practice Pass redemption for the assignment, or null
+ *   policy, syncState, periods   latePassClassPolicies/{classId}, teamsSyncClasses/{classId}, settings/gradingPeriods
+ *   solutionsViewed       Review My Work's solutions were opened
+ *   integrityReview       an open integrity review on this work
+ *   grants                the student's available Late Pass grants ({ grantId, ... })
+ *   uses                  every latePassUses document of the student in the class
+ */
+export const decideLatePassUse = ({
+  assignment,
+  gradeData = {},
+  studentId,
+  facts = {},
+  existingOverride = null,
+  existingUse = null,
+  practicePassRedemption = null,
+  policy = null,
+  syncState = null,
+  periods = null,
+  solutionsViewed = false,
+  integrityReview = false,
+  grants = [],
+  uses = [],
+  nowMs,
+} = {}) => {
+  const student = text(studentId, 64);
+  const assignmentKey = text(assignment?.id);
+  const indicesByRole = isObject(facts.indicesByRole) ? facts.indicesByRole : {};
+  const runtimeQuestions = Array.isArray(facts.questions) ? facts.questions : [];
+  const tracker = gradeData?.gradesByAssignment?.[assignmentKey] || {};
+  // A Practice Pass already excused Practice: there is nothing to reopen there.
+  const practiceExcused = isActivePracticePassRedemption(practicePassRedemption);
+  const sections = Object.entries(indicesByRole)
+    .filter(([, indices]) => Array.isArray(indices) && indices.length)
+    .map(([role, indices]) => ({
+      role,
+      manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
+      complete: (role === 'practice' && practiceExcused)
+        || practiceGradedByTeacher(gradeData, assignmentKey, role, indices)
+        || sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices })),
+    }));
+
+  const timeZone = LATE_PASS_TIME_ZONE;
+  const studentView = gradeData.profile ? withStudentSupportDates(assignment, student, gradeData.profile) : assignment;
+  const override = resolveStudentOverride({ assignment: studentView, studentId: student, privateOverride: existingOverride });
+  const deadlines = resolveStudentDeadlines({ assignment: studentView, override, timeZone });
+  const usable = (Array.isArray(grants) ? grants : []).filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
+  const chosen = pickLatePassToSpend(usable, nowMs);
+  const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
+  const useFacts = (Array.isArray(uses) ? uses : []).map((entry) => latePassUseFacts(entry || {}));
+  const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
+    || LATE_PASS_FALLBACK_PERIOD_START;
+
+  const decision = evaluateLatePassEligibility({
+    assignedToClass: Boolean(facts.assignedToClass),
+    policy,
+    assignment,
+    alreadyUsed: isActiveLatePassUse(existingUse),
+    isAssessment: Boolean(facts.isAssessment),
+    isMakeup: isTeamsMakeupAssignment(syncState, assignmentKey),
+    integrityZero: hasConfirmedIntegrityVerdict(gradeData, assignmentKey),
+    integrityReview: integrityReview === true,
+    teacherSetGrade: teacherSetAssignmentGrade(gradeData, assignmentKey),
+    inCurrentMarkingPeriod: latePassInCurrentMarkingPeriod(assignment, periods, {
+      dueAtMs: deadlines.classDueAtMs, periodStartKey, timeZone,
+    }),
+    classDueAtMs: deadlines.classDueAtMs,
+    finalCloseAtMs: deadlines.finalCloseAtMs,
+    solutionsViewed: solutionsViewed === true,
+    sections,
+    uses: useFacts,
+    passesHeld: usable.length,
+    passExpiresAtMs,
+    nowMs,
+    timeZone,
+  });
+  const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs });
+  const answer = {
+    allowed: decision.eligible,
+    reason: decision.code,
+    message: decision.message,
+    reopens: decision.reopens,
+    staysClosed: decision.staysClosed,
+    sentence: decision.eligible ? latePassSectionsSentence(decision) : null,
+    windowEndsAt: decision.eligible ? new Date(window.windowEndsAtMs).toISOString() : null,
+    windowEndsWords: decision.eligible ? latePassTimeWords(window.windowEndsAtMs, timeZone) : null,
+    // The marking period ends first: the window is shorter than 24 hours (S9).
+    windowCutShort: decision.eligible && window.cutShort,
+    // Doing the Practice can unlock the Warm-Up or exit ticket's second try.
+    recoveryMayOpen: decision.eligible && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
+    passesHeld: usable.length,
+  };
+  return {
+    decision, window, answer, chosen, usable, deadlines, indicesByRole, tracker,
+  };
+};
+
 /**
  * A student checks or uses a Late Pass on one assignment.
  *
@@ -365,72 +475,26 @@ export async function spendLatePass(db, {
     if (!consistency.authorized) fail(consistency.reason, consistency.message);
 
     const facts = assess({ assignment, classId }) || {};
-    const indicesByRole = isObject(facts.indicesByRole) ? facts.indicesByRole : {};
-    const runtimeQuestions = Array.isArray(facts.questions) ? facts.questions : [];
-    const tracker = gradeData?.gradesByAssignment?.[assignmentKey] || {};
-    // A Practice Pass already excused Practice: there is nothing to reopen there.
-    const practiceExcused = isActivePracticePassRedemption(waiverSnap.exists ? waiverSnap.data() : null);
-    const sections = Object.entries(indicesByRole)
-      .filter(([, indices]) => Array.isArray(indices) && indices.length)
-      .map(([role, indices]) => ({
-        role,
-        manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
-        complete: (role === 'practice' && practiceExcused)
-          || practiceGradedByTeacher(gradeData, assignmentKey, role, indices)
-          || sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices })),
-      }));
-
-    const timeZone = LATE_PASS_TIME_ZONE;
-    const studentView = gradeData.profile ? withStudentSupportDates(assignment, student, gradeData.profile) : assignment;
-    const override = resolveStudentOverride({ assignment: studentView, studentId: student, privateOverride: existingPrivate });
-    const deadlines = resolveStudentDeadlines({ assignment: studentView, override, timeZone });
     const held = passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() }));
-    const usable = held.filter((grant) => pickGrantToSpend([grant], LATE_PASS_REWARD_CODE, nowMs));
-    const chosen = pickLatePassToSpend(usable, nowMs);
-    const passExpiresAtMs = chosen ? toMs(chosen.expiresAt) : null;
-    const uses = usesSnap.docs.map((entry) => factsOfUse(entry.data() || {}));
-    const periodStartKey = teamsCurrentPeriodStart(syncSnap.exists ? syncSnap.data() : null, zonedDateKey(nowMs, timeZone))
-      || LATE_PASS_FALLBACK_PERIOD_START;
-
-    const decision = evaluateLatePassEligibility({
-      assignedToClass: Boolean(facts.assignedToClass),
-      policy: policySnap.exists ? policySnap.data() : null,
+    const {
+      decision, window, answer, chosen, deadlines, indicesByRole, tracker,
+    } = decideLatePassUse({
       assignment,
-      alreadyUsed: isActiveLatePassUse(existing),
-      isAssessment: Boolean(facts.isAssessment),
-      isMakeup: isTeamsMakeupAssignment(syncSnap.exists ? syncSnap.data() : null, assignmentKey),
-      integrityZero: hasConfirmedIntegrityVerdict(gradeData, assignmentKey),
-      integrityReview,
-      teacherSetGrade: teacherSetAssignmentGrade(gradeData, assignmentKey),
-      inCurrentMarkingPeriod: latePassInCurrentMarkingPeriod(assignment, periodsSnap.exists ? periodsSnap.data() : null, {
-        dueAtMs: deadlines.classDueAtMs, periodStartKey, timeZone,
-      }),
-      classDueAtMs: deadlines.classDueAtMs,
-      finalCloseAtMs: deadlines.finalCloseAtMs,
+      gradeData,
+      studentId: student,
+      facts,
+      existingOverride: existingPrivate,
+      existingUse: existing,
+      practicePassRedemption: waiverSnap.exists ? waiverSnap.data() : null,
+      policy: policySnap.exists ? policySnap.data() : null,
+      syncState: syncSnap.exists ? syncSnap.data() : null,
+      periods: periodsSnap.exists ? periodsSnap.data() : null,
       solutionsViewed: opensSnap.exists,
-      sections,
-      uses,
-      passesHeld: usable.length,
-      passExpiresAtMs,
+      integrityReview,
+      grants: held,
+      uses: usesSnap.docs.map((entry) => entry.data() || {}),
       nowMs,
-      timeZone,
     });
-    const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs });
-    const answer = {
-      allowed: decision.eligible,
-      reason: decision.code,
-      message: decision.message,
-      reopens: decision.reopens,
-      staysClosed: decision.staysClosed,
-      sentence: decision.eligible ? latePassSectionsSentence(decision) : null,
-      windowEndsAt: decision.eligible ? new Date(window.windowEndsAtMs).toISOString() : null,
-      windowEndsWords: decision.eligible ? latePassTimeWords(window.windowEndsAtMs, timeZone) : null,
-      // The marking period ends first: the window is shorter than 24 hours (S9).
-      windowCutShort: decision.eligible && window.cutShort,
-      // Doing the Practice can unlock the Warm-Up or exit ticket's second try.
-      recoveryMayOpen: decision.eligible && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
-      passesHeld: usable.length,
-    };
     if (check) return { outcome: 'checked', ...answer };
     if (!decision.eligible) fail('failed-precondition', decision.message, { reason: decision.code });
 

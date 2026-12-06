@@ -217,15 +217,16 @@ test('two that ask for TEAMS together: exactly one gets it (Codex, #644)', async
 test('on the page, everything that moves the TEAMS tab holds TEAMS: a sync, linking sections, attendance', () => {
   const panel = executableSource(read('extensions/mathmaster/panel.js'));
   assert.match(region(panel, 'const usingTeams = async (work) => {', '\n};', 'holding TEAMS'), /await withTeamsLock\(work\);[\s\S]*if \(outcome\.locked\) throw new Error\(/);
-  const syncClass = region(panel, 'const syncClass = async (entry, card, dryRun) => {', 'const linkSections', 'a class by hand');
+  const syncClass = region(panel, 'const syncClass = async (entry, card, dryRun) => {', 'const readReportCards', 'a class by hand');
+  const reportCard = region(panel, 'const readReportCards = async (entry, card) => {', 'const linkSections', 'the report card');
   const link = region(panel, 'const linkSections = async (entry, card) => {', 'const loadClasses', 'linking');
   const attendance = region(panel, 'const runAttendance = async (dryRun) => {', 'const localToday', 'attendance');
-  for (const [name, source, uses] of [['sync', syncClass, /readSection|runTeamsSync/], ['link', link, /listSections/], ['attendance', attendance, /readDay/]]) {
+  for (const [name, source, uses] of [['sync', syncClass, /readSection|runTeamsSync/], ['link', link, /listSections/], ['attendance', attendance, /readDay/], ['report card', reportCard, /adapter\.readReportCard\(/]]) {
     const start = source.indexOf('await usingTeams(');
     assert.ok(start > 0 && source.search(uses) > start, `${name}: nothing touches TEAMS before it is held`);
   }
   // No other way into the TEAMS tab.
-  assert.equal((panel.match(/\bteams\(\)/g) || []).length, 2, 'the adapter is made in the sync and in linking, and nowhere else');
+  assert.equal((panel.match(/\bteams\(\)/g) || []).length, 3, 'the adapter is made in the sync, in linking and in reading the report card, and nowhere else');
   assert.equal((panel.match(/runInTeams\(/g) || []).length, 1);
   assert.equal((panel.match(/runInTeamsAttendance\(/g) || []).length, 1);
   assert.match(region(panel, 'const readDay = async', 'const runAttendance', 'one read'), /finally \{\s*await unmark\(\);\s*\}/, 'its marker goes before TEAMS does');

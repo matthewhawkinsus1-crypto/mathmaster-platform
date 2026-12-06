@@ -199,12 +199,26 @@ name: Student and Teacher Journeys
 #                          and teamsMakeupRulesJourneys.mjs (same job: a make-up
 #                          with several options, "any one", "any N" or "all",
 #                          on the student's card and in Grade Export)
+#   Use a Late Pass step   tests/browser/teacherWorkflow/latePassStepJourneys.mjs
+#                          (same job: the step, its confirm dialog, one pass
+#                          spent, and no screen promising unused-pass points; Chromebook
+#                          and phone, light and dark)
+#   With your passes       tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
+#                          (same job: the second "best" number on the card,
+#                          and the Outlook's column and View as student;
+#                          Chromebook and phone, light and dark)
 #   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 #                          (same job: the teacher's list of who can still
 #                          reach 70 and in how many steps, and "View as
 #                          student", the student's own card read-only with no
 #                          "Lock it in"; answered by the server's own rules;
 #                          Chromebook and phone)
+#   the long game          tests/browser/teacherWorkflow/longGameJourneys.mjs
+#                          (same job: "My year" on Grades, MP1-MP6 with MP3
+#                          projected, the exam and the year, the once-a-day
+#                          below-70 notice, Hide grade, the Outlook's semester
+#                          & year column, the notice switch and View as
+#                          student; 1440x900 and 390x844, light and dark)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
 #                          (its own job: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
@@ -443,6 +457,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teamsEmailPage.mjs
+      # The long game (docs/plans/2026-12-05-long-game-grades.md): the Report
+      # Card page steps against a stand-in built from TEAMS's anchors.
+      - name: TEAMS Report Card page steps (stand-in TEAMS page)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teamsReportCardPage.mjs
       - name: Start the screen harness
         if: ${{ !cancelled() }}
         run: |
@@ -1034,6 +1055,24 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsNextStepsJourneys.mjs
+      # "Use a Late Pass on <lesson>: up to +N" (Late Pass phase 5): the step
+      # from the server's own ranking, one press opens the confirm dialog and
+      # spends nothing, "Use my Late Pass" spends one; no screen says unused
+      # passes turn into Class Points (owner 2026-12-05: not announced).
+      - name: My TEAMS grade — the "Use a Late Pass" step, and no unused-pass bonus promise
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/latePassStepJourneys.mjs
+      # "With your passes" (owner 2026-12-05): the second "best" number on
+      # the student's card ("Best with open work: 69", "With your passes: 85",
+      # how, a pass to buy), and the teacher's Outlook column, the students
+      # who pass only with passes, and View as student showing the same.
+      - name: My TEAMS grade — "With your passes", and the Outlook's "With passes" column
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsPassesJourneys.mjs
       # The teacher's side of the same card, in Grade Export: one row per
       # student from the server's own planner (who is 1 to 3 steps from 70
       # first), and "View as student": that student's card, read-only.
@@ -1056,6 +1095,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs
+      # The long game (docs/plans/2026-12-05-long-game-grades.md): "My year"
+      # on Grades, the below-70 notice, and the Outlook's semester & year column.
+      - name: The long game — My year, the notice, and the Outlook's semester & year
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/longGameJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

@@ -193,6 +193,9 @@ const classOf = (raw) => {
     // drawn (teamsNextStepsModel.js), which loads with Grades, not with Home.
     next: { possible: raw.possible, moves: raw.moves, paths: raw.paths, goals: raw.goals, sandboxWarning: raw.sandboxWarning },
     items: list(raw.items).map(itemOf).filter(Boolean),
+    // The long game (plan 2026-12-05), as the server sent it. It is read where
+    // it is drawn (longGameModel.js), which loads with Grades, not with Home.
+    longGame: isObject(raw.longGame) ? raw.longGame : null,
   };
 };
 

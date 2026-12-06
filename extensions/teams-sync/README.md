@@ -255,6 +255,22 @@ has a name, and the stopped attempts had none. Checked on the fake TEAMS
 pages with every edit answered 5 s late; the code before the fix stops there
 with the same message as live.
 
+## The report card: the long game (0.8.0)
+
+**Read report card** (one button per linked class) reads TEAMS's *Section
+Report Card Grades* page for each linked section: MP1–MP6, EX1, S1, EX2, SM2
+and F. It is read only: the gradebook's link whose text is exactly **Report
+Card**, the grid as shown, then TEAMS's own **Return to Search Results**.
+It never presses Finalize, Show Values or Initiate Grade Change. Blank cells
+stay blank; only Local IDs and grades are sent, never names. MathMaster keeps
+one server-only copy per section, and each student sees only their own
+semester and year (`docs/plans/2026-12-05-long-game-grades.md`). Run it after
+report-card grades post. The combined MathMaster extension (1.1.5) carries the
+same page code.
+
+Version note: PR #728 also moves this extension to 0.7.0. This change uses
+0.8.0; whichever merges second keeps the higher number.
+
 ## Known limits
 
 - One marking period per sync: the one TEAMS opens (the current one). The
