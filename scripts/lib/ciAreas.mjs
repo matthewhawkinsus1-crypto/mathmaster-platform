@@ -300,6 +300,7 @@ export const CI_AREAS = {
     'tests/browser/assessmentLeakGates*',
     'tests/browser/support/assessmentLadderWords*',
     'tests/browser/assignmentGraphingCalculator*',
+    'tests/browser/graphingCalculatorDesmos*',
     'tests/browser/systemsWorkspaceStudio*',
     'tests/browser/relationWorkspaceDriver.mjs',
     'tests/browser/clickMapLetterbox*',

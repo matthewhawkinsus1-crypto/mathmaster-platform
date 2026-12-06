@@ -326,6 +326,25 @@ node scripts/report-assignment-calculator-settings.mjs --project mathmaster-alek
 An exit ticket counts as open for its whole school day (the bell schedule is not read), and a student's private
 extension is not read either; the script's header ("WHICH ASSESSMENTS ARE OPEN") says exactly what a quiet answer covers.
 
+## Authoring: which calculator setting to use (PR #705 review, 2026-12-06)
+
+**For practice with a graphing calculator, set the assignment-level `toolPolicy.calculator: "graphing"`. Do not set
+a per-question `calculatorPolicy: "graphing"` on a quiz or an exit ticket (DOL).** On an exit ticket, quiz or test a
+question that authors `calculatorPolicy: "graphing"` turns the calculator's key points on (`keyPointsAllowed`:
+intercepts, minimum and maximum of a line), which can state the answer the item asks for. The assignment-level
+setting gives practice and classwork the full calculator and, on assessment work, can only narrow a question's own
+calculator, never widen it.
+
+Whatever the author sets, the Desmos-like calculator (PR #705) never says how many solutions an equation has ("They
+never meet: no solution", "every x is a solution"), never offers an equation's solution point or a crossing as a
+tappable point, and never lists "Where two lines meet" on assessment work: `solutionHintsAllowed` in
+`src/platform/policies/calculatorPolicy.js` is false for the roles `dol`, `quiz` and `test`, for any activity whose
+outcome feedback waits (`feedback` / `feedbackMode` not `immediate`), and for any assessment context (a secure exam
+or practice test, a course Test); released or not. The calculator enforces it where the hints are computed
+(`graphingCalculatorPoints.js`, `solutions`), so captions and aria-live announcements follow it. Graph, table,
+trace, zoom and one line's intercepts stay. Practice, classwork, warm-ups, review and corrections keep the full
+hints. Tests: `tests/platform/graphingCalculatorSolutionHints.test.mjs`.
+
 ## Decisions for the owner
 
 1. **Assignment above question.** As asked, the assignment's setting now beats a question's own authored mode on

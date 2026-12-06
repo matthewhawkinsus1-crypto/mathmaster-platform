@@ -54,6 +54,9 @@ export const ENTRY_KINDS = Object.freeze({
   VERTICAL: 'vertical',
   VALUE: 'value',
   ERROR: 'error',
+  // An equation in x alone (2(x + 4) = 3(x + 9)): each side is drawn as a
+  // graph of its own, and the sides meet at its solutions (`sides`).
+  EQUATION: 'equation',
 });
 
 /** The view a fresh calculator opens on: JSXGraph's [left, top, right, bottom]. */
@@ -124,11 +127,11 @@ const power = (base, exponent) => {
 };
 
 const OPERATORS = Object.freeze({
-  add: (a, b) => (x) => a(x) + b(x),
-  subtract: (a, b) => (x) => a(x) - b(x),
-  multiply: (a, b) => (x) => a(x) * b(x),
-  divide: (a, b) => (x) => a(x) / b(x),
-  pow: (a, b) => (x) => power(a(x), b(x)),
+  add: (a, b) => (x, y) => a(x, y) + b(x, y),
+  subtract: (a, b) => (x, y) => a(x, y) - b(x, y),
+  multiply: (a, b) => (x, y) => a(x, y) * b(x, y),
+  divide: (a, b) => (x, y) => a(x, y) / b(x, y),
+  pow: (a, b) => (x, y) => power(a(x, y), b(x, y)),
 });
 
 class EntryError extends Error {
@@ -193,9 +196,15 @@ export const normalizeEntryText = (raw) => absoluteBars(String(raw ?? '')
   .replace(/√\s*\(/g, 'sqrt(')
   .replace(/√\s*(\d+(?:\.\d+)?|[A-Za-z])/g, 'sqrt($1)')
   .toLowerCase()
+  // mathjs reads "0x…" as a hexadecimal number, so y = 0x + 5 (a horizontal
+  // line, slope 0) could not be read. A lone 0 before x is zero times x.
+  .replace(/(^|[^0-9a-z_.])0(?=x)/g, '$10*')
   .trim());
 
-/** Compile one checked tree node into a function of x. */
+/**
+ * Compile one checked tree node into a function of x (and of y, only where
+ * the line is an equation in x and y that is read for y: 2x + 3y = 6).
+ */
 const compileNode = (node, context, depth) => {
   context.nodes += 1;
   if (context.nodes > GRAPHING_LIMITS.maxNodes) refuse('too-long', 'That line is too long. Split it into shorter lines.');
@@ -221,6 +230,10 @@ const compileNode = (node, context, depth) => {
       if (Object.prototype.hasOwnProperty.call(FUNCTIONS, name)) {
         refuse('needs-brackets', `Put brackets after ${name}, like ${name}(x).`);
       }
+      if (name === 'y' && context.allowY) {
+        context.usesY = true;
+        return (x, y) => y;
+      }
       if (name === 'y') refuse('use-x', 'Write the right-hand side using x, like y = 2x + 1.');
       refuse('unknown-symbol', `"${name}" is not something this calculator knows. Use x for the variable and numbers for everything else.`);
       break;
@@ -233,7 +246,7 @@ const compileNode = (node, context, depth) => {
       const args = Array.isArray(node.args) ? node.args : [];
       if (node.fn === 'unaryMinus' && args.length === 1) {
         const inner = compileNode(args[0], context, depth);
-        return (x) => -inner(x);
+        return (x, y) => -inner(x, y);
       }
       if (node.fn === 'unaryPlus' && args.length === 1) return compileNode(args[0], context, depth);
       const build = Object.prototype.hasOwnProperty.call(OPERATORS, node.fn) ? OPERATORS[node.fn] : null;
@@ -249,7 +262,7 @@ const compileNode = (node, context, depth) => {
       if (name === VARIABLE && args.length === 1) {
         context.usesX = true;
         const inner = compileNode(args[0], context, depth + 1);
-        return (x) => x * inner(x);
+        return (x, y) => x * inner(x, y);
       }
       const spec = name && Object.prototype.hasOwnProperty.call(FUNCTIONS, name) ? FUNCTIONS[name] : null;
       if (!spec) {
@@ -258,11 +271,11 @@ const compileNode = (node, context, depth) => {
       if (!spec.arity.includes(args.length)) refuse('arity', `${name} takes ${spec.arity.join(' or ')} input${spec.arity.length === 1 && spec.arity[0] === 1 ? '' : 's'}.`);
       const compiled = args.map((arg) => compileNode(arg, context, depth + 1));
       const { apply, trig } = spec;
-      if (compiled.length === 2) return (x) => apply(compiled[0](x), compiled[1](x));
+      if (compiled.length === 2) return (x, y) => apply(compiled[0](x, y), compiled[1](x, y));
       const [inner] = compiled;
-      if (trig === 'in') return (x) => apply(context.degrees ? inner(x) * DEG : inner(x));
-      if (trig === 'out') return (x) => (context.degrees ? apply(inner(x)) / DEG : apply(inner(x)));
-      return (x) => apply(inner(x));
+      if (trig === 'in') return (x, y) => apply(context.degrees ? inner(x, y) * DEG : inner(x, y));
+      if (trig === 'out') return (x, y) => (context.degrees ? apply(inner(x, y)) / DEG : apply(inner(x, y)));
+      return (x, y) => apply(inner(x, y));
     }
     case 'AssignmentNode':
     case 'FunctionAssignmentNode':
@@ -285,6 +298,154 @@ const splitEquation = (text) => {
   return { left: parts[0].replace(/\s+/g, ''), right: parts[1] };
 };
 
+/*
+ * One side of a line, compiled, with the keypad's explanations for the two
+ * general refusals. A sentence that already names the problem (the
+ * allowlist's "not a function this calculator has", "Put brackets after
+ * sin") stands.
+ */
+const compileSide = (side, context) => {
+  let compiled;
+  try {
+    let tree;
+    try {
+      tree = parse(side);
+    } catch {
+      refuse('syntax', 'This line could not be read.'); // explained below
+    }
+    compiled = compileNode(tree, context, 0);
+    context.tree = tree;
+  } catch (error) {
+    if (!(error instanceof EntryError) || !['syntax', 'unsupported'].includes(error.code)) throw error;
+    const unreadable = firstUnreadable(side);
+    if (unreadable && !NAMED_BELOW.has(unreadable)) refuseFor('symbol', unreadable);
+    if (error.code === 'unsupported') throw error;
+    const brackets = bracketProblem(side);
+    refuseFor(brackets ? `bracket-${brackets}` : 'syntax');
+  }
+  // mathjs reads "#" as the start of a comment, so y = 2x # 3 parsed as
+  // y = 2x. A line is graphed only when all of it was read.
+  if (side.includes('#')) refuseFor('symbol', '#');
+  return compiled;
+};
+
+/*
+ * AN EQUATION, AS A STUDENT TYPES ONE (Desmos-like calculator, phase 1).
+ *
+ *   2(x + 4) = 3(x + 9)    an equation in x: its two sides are drawn as two
+ *                          graphs, and they cross at its solutions — the
+ *                          STAAR technique "graph each side and intersect"
+ *   2x + 3y = 6            an equation in x and y that can be solved for y
+ *   x = 2y + 1             (it is linear in y): drawn as y = (6 − 2x)/3
+ *
+ * Linear in y is tested, not assumed: at several x the equation's value at
+ * y = −1.5, 0, 1 and 2 must lie on one straight line in y. An equation it
+ * cannot solve for y (x^2 + y^2 = 25) is refused with a sentence that says
+ * how to write it instead. A left side that is a letter other than x or y
+ * (a = 5) is refused as before: nothing here gives a letter a value.
+ */
+const SAMPLE_XS = Object.freeze([-3.7, -1.2, 0.4, 1.9, 5.3]);
+
+/*
+ * HOW y ENTERS A SIDE, READ FROM ITS TREE: 0 (not at all), 1 (linearly), or
+ * Infinity (any other way: y², |y − 3|, 1/y, sin y). Proof from the shape of
+ * what was typed, never from samples: |y − 3| agrees with a straight line at
+ * every sample below its corner (Codex review, #705).
+ */
+const NOT_LINEAR = Infinity;
+const degreeInY = (node) => {
+  switch (node?.type) {
+    case 'ConstantNode':
+      return 0;
+    case 'SymbolNode':
+      return node.name === 'y' ? 1 : 0;
+    case 'ParenthesisNode':
+      return degreeInY(node.content);
+    case 'OperatorNode': {
+      const args = Array.isArray(node.args) ? node.args : [];
+      const degrees = args.map(degreeInY);
+      if (args.length === 1) return degrees[0]; // unary minus or plus
+      const [a, b] = degrees;
+      if (node.fn === 'add' || node.fn === 'subtract') return Math.max(a, b);
+      if (node.fn === 'multiply') return a + b > 1 ? NOT_LINEAR : a + b;
+      if (node.fn === 'divide') return b === 0 ? a : NOT_LINEAR;
+      if (node.fn === 'pow') return a === 0 && b === 0 ? 0 : NOT_LINEAR;
+      return NOT_LINEAR;
+    }
+    case 'FunctionNode': {
+      const args = Array.isArray(node.args) ? node.args : [];
+      const degrees = args.map(degreeInY);
+      // x(…) is a product: x times what is inside.
+      if (node.fn?.type === 'SymbolNode' && node.fn.name === VARIABLE && args.length === 1) return degrees[0];
+      return degrees.every((degree) => degree === 0) ? 0 : NOT_LINEAR;
+    }
+    default:
+      return NOT_LINEAR;
+  }
+};
+const sideText = (original, index) => original.split('=')[index].trim();
+
+const readEquation = (original, left, right, degrees) => {
+  const leftContext = { nodes: 0, usesX: false, usesY: false, allowY: true, degrees };
+  const rightContext = { nodes: 0, usesX: false, usesY: false, allowY: true, degrees };
+  let leftSide;
+  try {
+    leftSide = compileSide(left, leftContext);
+  } catch (error) {
+    // a = 5, g = 2: a name on the left is not something this calculator sets.
+    // (2x + q = 5 keeps its own sentence about q.)
+    if (error instanceof EntryError && /^[a-z]\w*$/.test(left)) {
+      refuse('left-side', 'Start with y =, or x = for a vertical line.');
+    }
+    throw error;
+  }
+  const rightSide = compileSide(right, rightContext);
+  const usesX = leftContext.usesX || rightContext.usesX;
+  const usesY = leftContext.usesY || rightContext.usesY;
+  if (!usesY) {
+    // 5 = 5 or 2 = 3: nothing to graph.
+    if (!usesX) refuse('left-side', 'Start with y =, or x = for a vertical line.');
+    const side = (compiled, index) => ({
+      kind: ENTRY_KINDS.FUNCTION,
+      text: sideText(original, index),
+      label: 'y',
+      evaluate: (x) => {
+        const value = finite(Number(x));
+        return value === null ? null : finite(compiled(value, 0));
+      },
+    });
+    return { kind: ENTRY_KINDS.EQUATION, text: original, sides: [side(leftSide, 0), side(rightSide, 1)] };
+  }
+  if (Math.max(degreeInY(leftContext.tree), degreeInY(rightContext.tree)) > 1) {
+    refuse('not-linear-in-y', 'This calculator graphs equations it can solve for y, like 2x + 3y = 6. Try writing it as y = … .');
+  }
+  const g = (x, y) => leftSide(x, y) - rightSide(x, y);
+  let solvable = false;
+  for (const x of SAMPLE_XS) {
+    const [gm, g0, g1, g2] = [-1.5, 0, 1, 2].map((y) => g(x, y));
+    if (![gm, g0, g1, g2].every(Number.isFinite)) continue;
+    const slope = g1 - g0;
+    const size = Math.max(1, Math.abs(gm), Math.abs(g0), Math.abs(g1), Math.abs(g2));
+    const straight = Math.abs(g2 - g0 - 2 * slope) <= 1e-9 * size && Math.abs(gm - g0 + 1.5 * slope) <= 1e-9 * size;
+    if (!straight) {
+      refuse('not-linear-in-y', 'This calculator graphs equations it can solve for y, like 2x + 3y = 6. Try writing it as y = … .');
+    }
+    if (Math.abs(slope) > 1e-12 * size) solvable = true;
+  }
+  if (!solvable) refuse('not-linear-in-y', 'This calculator graphs equations it can solve for y, like 2x + 3y = 6. Try writing it as y = … .');
+  const evaluate = (x) => {
+    const value = finite(Number(x));
+    if (value === null) return null;
+    const g0 = g(value, 0);
+    const g1 = g(value, 1);
+    if (!Number.isFinite(g0) || !Number.isFinite(g1)) return null;
+    const slope = g1 - g0;
+    if (Math.abs(slope) <= 1e-12 * Math.max(1, Math.abs(g0), Math.abs(g1))) return null;
+    return finite(-g0 / slope + 0); // + 0: never −0
+  };
+  return { kind: ENTRY_KINDS.FUNCTION, text: original, label: 'y', evaluate, solvedForY: true };
+};
+
 /**
  * Read one line.
  *
@@ -292,6 +453,7 @@ const splitEquation = (text) => {
  *   kind 'function'  evaluate(x) → number|null (null where undefined)
  *   kind 'vertical'  x
  *   kind 'value'     value
+ *   kind 'equation'  sides: two FUNCTION entries, the left and right sides
  *   kind 'error'     error (a sentence for the student), code
  *   kind 'empty'
  */
@@ -305,36 +467,24 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) =
     if (!right.trim()) refuse('empty-side', 'Type something after the = sign.');
     let label = null;
     let vertical = false;
+    let equation = false;
     if (left !== null) {
       if (left === 'y') label = 'y';
       else if (/^[a-wz]\(x\)$/.test(left)) label = left; // a label for the graph, not a definition
       else if (left === 'x') vertical = true;
-      else refuse('left-side', 'Start with y =, or x = for a vertical line.');
+      else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
     }
-    const context = { nodes: 0, usesX: false, degrees: angleMode === ANGLE_MODES.DEGREES };
+    const degrees = angleMode === ANGLE_MODES.DEGREES;
+    if (equation) return readEquation(original, left, right, degrees);
+    const context = { nodes: 0, usesX: false, degrees };
     let compiled;
     try {
-      let tree;
-      try {
-        tree = parse(right);
-      } catch {
-        refuse('syntax', 'This line could not be read.'); // explained below
-      }
-      compiled = compileNode(tree, context, 0);
+      compiled = compileSide(right, context);
     } catch (error) {
-      // Only the two general refusals are explained further; a sentence that
-      // already names the problem (the allowlist's "not a function this
-      // calculator has", "Put brackets after sin") stands.
-      if (!(error instanceof EntryError) || !['syntax', 'unsupported'].includes(error.code)) throw error;
-      const unreadable = firstUnreadable(right);
-      if (unreadable && !NAMED_BELOW.has(unreadable)) refuseFor('symbol', unreadable);
-      if (error.code === 'unsupported') throw error;
-      const brackets = bracketProblem(right);
-      refuseFor(brackets ? `bracket-${brackets}` : 'syntax');
+      // x = 2y + 1 is an equation in x and y, read for y like any other.
+      if (vertical && error instanceof EntryError && error.code === 'use-x') return readEquation(original, left, right, degrees);
+      throw error;
     }
-    // mathjs reads "#" as the start of a comment, so y = 2x # 3 parsed as
-    // y = 2x. A line is graphed only when all of it was read.
-    if (right.includes('#')) refuseFor('symbol', '#');
     const evaluate = (x) => {
       const value = finite(Number(x));
       return value === null ? null : finite(compiled(value));
@@ -855,6 +1005,24 @@ export const panViewport = (box, dx = 0, dy = 0) => {
   const shiftX = (right - left) * (Number(dx) || 0);
   const shiftY = (top - bottom) * (Number(dy) || 0);
   return clampBox([left + shiftX, top + shiftY, right + shiftX, bottom + shiftY]) || [...box];
+};
+
+/*
+ * THE WINDOW, AS A STUDENT TYPES IT (Desmos-like calculator, phase 1): four
+ * numbers, x from xMin to xMax and y from yMin to yMax. A window the
+ * calculator cannot show says why, in a sentence, and changes nothing.
+ *
+ * @returns {{ box: number[] } | { error: string }}
+ */
+export const viewportFromWindow = ({ xMin, xMax, yMin, yMax } = {}) => {
+  const values = [xMin, xMax, yMin, yMax].map((value) => (typeof value === 'number' ? value : null));
+  if (values.some((value) => value === null || !Number.isFinite(value))) return { error: 'Type a number in each box.' };
+  const [left, right, bottom, top] = values;
+  if (!(left < right)) return { error: 'The smallest x must be less than the largest x.' };
+  if (!(bottom < top)) return { error: 'The smallest y must be less than the largest y.' };
+  const box = clampBox([left, top, right, bottom]);
+  if (!box) return { error: 'That window is too large or too small for this calculator.' };
+  return { box };
 };
 
 export default parseGraphEntry;

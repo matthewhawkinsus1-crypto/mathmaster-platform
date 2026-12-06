@@ -82,7 +82,7 @@ import ProblemUnderstandingPanel from './components/ProblemUnderstandingPanel';
 import MobileViewportContainer, { isMobileQuestionViewport } from './components/student/MobileViewportContainer';
 import { normalizeContextualQuestion } from './platform/context/wordProblemLayer';
 import { getEffectiveActivityPolicy, isActivityRole } from './platform/policies/activityPolicies';
-import { CALCULATOR_MODES, calculatorKeyPointsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
+import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
 import { getToolDefinition } from './tools/toolRegistry';
 import { buildRawPathResponse } from './platform/path/pathToolResponses';
 import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
@@ -4104,6 +4104,10 @@ function QuestionEngineBody({
               // Zeros, minimum and maximum: not where they would state the
               // answer before the assessment is released (calculatorPolicy.js).
               keyPoints={calculatorKeyPointsShown({ policy: calculatorPolicy, assessmentReviewReleased })}
+              // How many solutions, an equation's solution point and where two
+              // lines meet: practice and classwork only, never on an exit
+              // ticket, quiz or test, even once released (calculatorPolicy.js).
+              solutionHints={calculatorSolutionHintsShown({ policy: calculatorPolicy })}
               // The student's lines stay for the whole assignment (TL18).
               keepLinesKey={graphingLinesKeyFor(draftKey)}
               fallback={keypadCalculator}

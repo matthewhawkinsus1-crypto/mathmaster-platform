@@ -225,7 +225,11 @@ const closeWithEscape = async (page, tool, label) => {
 const markEntry = () => {
   const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, math-field, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
   const usable = (scope) => [...scope.querySelectorAll(TABBABLE)].filter((element) => !element.hasAttribute('data-secure-focus-guard')
-    && !element.hasAttribute('data-exam-tool-tab-edge') && !element.closest('[inert]') && element.getClientRects().length > 0);
+    && !element.hasAttribute('data-exam-tool-tab-edge') && !element.closest('[inert]') && element.getClientRects().length > 0
+    // A control inside a closed <details> still has client rects in Chromium
+    // but cannot take focus (tabRound skips it: "a hidden control silently
+    // refuses"); the same visibility rule as drawerControls above.
+    && (typeof element.checkVisibility !== 'function' || element.checkVisibility()));
   const root = document.querySelector('[data-secure-exam-status]');
   const drawers = [...document.querySelectorAll('[data-exam-tool-panel]')];
   document.querySelectorAll('[data-mm-entry]').forEach((element) => element.removeAttribute('data-mm-entry'));
