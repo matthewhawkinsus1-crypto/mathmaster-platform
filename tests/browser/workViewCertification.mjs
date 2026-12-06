@@ -213,6 +213,20 @@ const makeStatefulEdit = async (page, shell, toolId, toolRoot) => {
     }
   }
 
+  if (toolId === 'responseFormats') {
+    // Answer Formats' bench sample is its match table: every answer is a native
+    // radio (a checkbox in multiselect), which the generic probes below skip.
+    // Checking one writes the draft-backed row answer and shows as input:checked.
+    const choice = surface.locator('input.mm-rf-native:not(:checked):not([disabled])').first();
+    if (await choice.count()) {
+      try {
+        await choice.check({ timeout: 2500, force: true });
+        const result = await changed('chose an answer in a table row');
+        if (result) return result;
+      } catch { /* continue through the generic strategies */ }
+    }
+  }
+
   const select = surface.locator('select:visible:not([disabled])').first();
   if (await select.count()) {
     const options = await select.locator('option:not([disabled])').evaluateAll((nodes) => nodes.map((node) => node.value));

@@ -265,8 +265,8 @@ test('CI walks the Math Tools Lab with a tool on the page and in every Work View
   assert.match(lab, /\{ id: 'matrix-lab', run: labTool\('Matrix Lab'\) \}/);
   assert.match(lab, /\.\.\.MATH_TOOLS_LAB_WORK_VIEW_TOOLS\.map\(\(\{ toolId, label \}\) => \(\{ id: `\$\{toolId\}-work-view`, run: openLabWorkView\(label\) \}\)\),/, 'a scene for each Work View, opened as the certification opens it');
   assert.match(driver, /import \{ MATH_TOOLS_LAB_WORK_VIEW_TOOLS, TEACHER_SCREENS, openLabWorkView, openTeacherApp \} from '\.\/accessibilityTeacherScreens\.mjs';/);
-  // 25 since the Radical Workshop joined the catalog.
-  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 25, 'every one the Lab\'s tools open, the Matrix Lab\'s among them');
+  // 26 since Answer Formats joined the catalog.
+  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 26, 'every one the Lab\'s tools open, the Matrix Lab\'s among them');
   assert.ok(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.some((tool) => tool.toolId === 'matrixLab'));
   // Opened as a teacher opens it, and the tool chosen from the Lab's own list; a Work View it opened on its own is closed.
   assert.match(region(driver, 'const openMathToolsLab = async', '\n};', 'the Lab'), /button\[title="Math Tools Lab"\][\s\S]*getByRole\('heading', \{ name: \/\^Math Tools Lab\$\/ \}\)/);

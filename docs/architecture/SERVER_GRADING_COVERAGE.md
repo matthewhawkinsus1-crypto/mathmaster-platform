@@ -814,11 +814,11 @@ On `main` the Step Algebra family final-answer path also existed, but only
 Section Recovery and Pre-Flight called it (§2).
 
 <!-- grading-coverage:after:start (generated: node scripts/report-server-grading-coverage.mjs --write) -->
-51 surfaces, 147 surface/mode rows.
+52 surfaces, 151 surface/mode rows.
 
 | After | Surface/mode rows |
 | --- | ---: |
-| shared server grader | 137 |
+| shared server grader | 141 |
 | specialized server subsystem | 1 |
 | client-graded (documented blocker) | 3 |
 | non-graded / read-only | 6 |
@@ -972,6 +972,10 @@ Section Recovery and Pre-Flight called it (§2).
 | `radicalWorkshop` | tool | `simplify` | shared server grader |  |
 | `radicalWorkshop` | tool | `toExponent` | shared server grader |  |
 | `radicalWorkshop` | tool | `toRadical` | shared server grader |  |
+| `responseFormats` | tool | `multiselect` | shared server grader |  |
+| `responseFormats` | tool | `inlineChoice` | shared server grader |  |
+| `responseFormats` | tool | `tileBoxes` | shared server grader |  |
+| `responseFormats` | tool | `matchTable` | shared server grader |  |
 <!-- grading-coverage:after:end -->
 
 ## 11. What is still graded on the device, and why

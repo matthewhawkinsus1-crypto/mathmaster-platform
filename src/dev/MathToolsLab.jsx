@@ -89,6 +89,21 @@ export const SAMPLE_SPECS = {
     coefficient:3,
     radicand:'72x^5y^2',
   },
+  // Answer Formats' match table (docs/platform/RESPONSE_FORMATS_TOOL.md): native radio rows, which the
+  // draft sweep (tests/browser/toolDraftSyncSweep.mjs) answers like a student. The row ids are named like
+  // keys on purpose: the draft keeps ids as values, so the server backup still takes it.
+  responseFormats: {
+    questionId:'preview-response-formats',
+    mode:'matchTable',
+    prompt:'Consider the system x + y = 5 and 2x − y = 1. Select the correct answer in each row.',
+    rowHeader:'Ordered Pair',
+    columns:['In the solution set','Not in the solution set'],
+    rows:[
+      {id:'solution',label:'$(2, 3)$',correctColumn:'In the solution set'},
+      {id:'score',label:'$(0, 5)$',correctColumn:'Not in the solution set'},
+      {id:'p3',label:'$(1, 1)$',correctColumn:'Not in the solution set'},
+    ],
+  },
 };
 
 export default function MathToolsLab() {

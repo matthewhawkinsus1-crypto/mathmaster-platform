@@ -50,7 +50,7 @@ const without = (record, field) => Object.fromEntries(Object.entries(record).fil
 // The last test fails when a tool joins or leaves without this list.
 const TOOLS_WITH_SAVED_HISTORY = [
   'complexPlaneLab', 'dataModelingLab', 'exponentialLogBridge', 'functionOperationsLab', 'inverseCompositionLab', 'openSortBoard',
-  'parabolaGeometryLab', 'polynomialWorkshop', 'radicalWorkshop', 'representationBridge', 'representationMatch', 'signSolutionAnalyzer', 'systemsWorkspace',
+  'parabolaGeometryLab', 'polynomialWorkshop', 'radicalWorkshop', 'representationBridge', 'representationMatch', 'responseFormats', 'signSolutionAnalyzer', 'systemsWorkspace',
 ];
 
 // Every key a saved history records names the draft field it is restored

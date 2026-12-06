@@ -33,6 +33,8 @@ export const TOOL_CATALOG = Object.freeze({
   matrixLab: { label: 'Matrix Lab', courses: ['Algebra II'] },
   // Radicals and rational exponents (docs/platform/RADICAL_EXPRESSIONS_TOOL.md).
   radicalWorkshop: { label: 'Radical Workshop', courses: ['Algebra I', 'Algebra II'] },
+  // STAAR's non-multiple-choice answer types (docs/platform/RESPONSE_FORMATS_TOOL.md).
+  responseFormats: { label: 'Answer Formats', courses: ['Algebra I', 'Algebra II'] },
 });
 
 export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));

@@ -24,6 +24,10 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
   { id: 'sequenceExplorer-fullBridge', type: 'sequenceExplorer', mode: 'fullBridge', sequence: { kind: 'arithmetic', first: 3, difference: 2 }, displayCount: 5, targetN: 8 },
   { id: 'matrixLab-operate', type: 'matrixLab', mode: 'operate', operation: 'subtract', left: 'A', right: 'B', matrices: { A: { rows: [[1, 2], [3, 4]] }, B: { rows: [[0, 1], [1, 0]] } } },
   { id: 'radicalWorkshop-toExponent', type: 'radicalWorkshop', mode: 'toExponent', index: 4, coefficient: 5, base: 'x', power: 3 },
+  // Answer Formats' other three views (the bench sample is its match table).
+  { id: 'responseFormats-multiselect', type: 'responseFormats', mode: 'multiselect', options: ['a', 'b', 'c', 'd'], correctChoices: ['a', 'b'], selectCount: 2 },
+  { id: 'responseFormats-inlineChoice', type: 'responseFormats', mode: 'inlineChoice', sentence: 'It is [[solution]].', dropdowns: [{ id: 'solution', options: ['yes', 'no'], correctOption: 'yes' }] },
+  { id: 'responseFormats-tileBoxes', type: 'responseFormats', mode: 'tileBoxes', tiles: ['0', '240', '≤'], reuseTiles: true, lines: ['[[a]] [[b]] y [[c]] [[d]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '≤' }, { id: 'c', correctTile: '≤' }, { id: 'd', correctTile: '240' }] },
   { id: 'radicalWorkshop-toRadical', type: 'radicalWorkshop', mode: 'toRadical', coefficient: 7, base: 'm', numerator: 3, denominator: 2 },
   { id: 'matrixLab-completeSystem', type: 'matrixLab', mode: 'completeSystem', targets: [{ id: 'none', classification: 'none' }, { id: 'many', classification: 'many' }], equations: ['5x - 3y + z = -4', 'x + 2y - 3z = 0'] },
   { id: 'transformationsLab-identify', type: 'transformationsLab', mode: 'identify', family: 'exponential', function: { type: 'exponential', a: 2, h: 1, k: -3, base: 2 } },

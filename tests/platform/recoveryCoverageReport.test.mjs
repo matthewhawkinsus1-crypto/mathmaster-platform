@@ -53,12 +53,17 @@ const PINNED = Object.freeze({
   'docs/assignments/Algebra_II_Honors_3x3_Systems_Day2_V5.json': ['0/0/2 unavailable', '0/0/2 unavailable'],
   'docs/assignments/Algebra_II_Honors_3x3_Systems_Day2_V5_FINAL.json': ['0/0/2 unavailable', '0/0/2 unavailable'],
   'docs/assignments/algebra1-linear-multiple-representations-final-v5.json': ['0/2/2 ready', '0/1/1 ready'],
+  // Answer Formats' sample: one Practice section, no Warm-Up or DOL.
+  'docs/assignments/staar-answer-formats/Algebra1_STAAR_Answer_Formats_Sample.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json': ['0/4/4 ready', '0/0/8 unavailable'],
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   // The DOL #5 review, as DOL #3's: one Practice section, no Warm-Up or DOL to recover.
   'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
+  // The DOL #5 STAAR Format Practice, as DOL #3's review: one Practice section, no Warm-Up or DOL to recover.
+  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
+  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json': ['0/3/3 ready', '0/3/3 ready'],
