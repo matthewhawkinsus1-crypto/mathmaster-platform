@@ -6,14 +6,17 @@
 .tw-outlook { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin-top: 8px; }
 /* (The dashboard gives every table a 640px floor so it scrolls in its own box, App.css; this one reflows instead.) */
 .tw-outlook .tw-outlook__table { width: 100%; min-width: 0; border-collapse: collapse; font-size: calc(13 * var(--mm-px)); }
-.tw-outlook__table :is(th, td) { padding: 8px; border-bottom: 1px solid var(--mm-tint-border); text-align: left; vertical-align: middle; overflow-wrap: break-word; }
+.tw-outlook__table :is(th, td) { padding: 8px 6px; border-bottom: 1px solid var(--mm-tint-border); text-align: left; vertical-align: middle; overflow-wrap: break-word; }
 .tw-outlook__table thead th { font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); font-weight: 700; vertical-align: bottom; }
 .tw-outlook__table tbody th { font-weight: 700; color: var(--mm-text-strong); }
 .tw-outlook__name { display: block; margin-bottom: 4px; }
 .tw-outlook__view { white-space: nowrap; }
 .tw-outlook__num { text-align: right; font-variant-numeric: tabular-nums; }
 .tw-outlook__table :is(thead th, td).tw-outlook__num { text-align: right; }
-.tw-outlook__table .tw-pill { white-space: nowrap; }
+/* Ten columns ("With passes" and "Semester & year" both) must fit a 748px panel
+   on a 1440px Chromebook: a long "Steps to 70" pill wraps as a rounded box, as
+   on a phone, and cells keep 6px at the sides. */
+.tw-outlook__table .tw-pill { white-space: normal; display: inline-block; max-width: 100%; border-radius: 12px; line-height: 1.35; }
 .tw-outlook__student { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface-muted); }
 .tw-outlook__student-card { max-width: 640px; min-width: 0; }
 
