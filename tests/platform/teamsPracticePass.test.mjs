@@ -813,12 +813,19 @@ test('a pass is not make-up work: its 100 raises no other grade through a make-u
   const { targets } = stored({ practicePasses: passesOf(ADA) });
   const targetMap = new Map(targets.map((target) => [target.key, target]));
   const rule = { effect: 'raise', cap: 70, options: [{ assignmentId: 'a1', section: 'practice' }] };
-  assert.deepEqual(teamsMakeupOptionScore({ classId: CLASS, rule, targetOf: targetMap, studentId: ADA }), { final: false, score: null });
+  // (Make-up rules phase 3 gave the answer more fields: which options were
+  // used, how many are done and needed. What a pass may not change is the
+  // score and whether it is final, so those two are what is checked.)
+  const scoreOf = (args) => { const { final, score } = teamsMakeupOptionScore(args); return { final, score }; };
+  assert.deepEqual(scoreOf({ classId: CLASS, rule, targetOf: targetMap, studentId: ADA }), { final: false, score: null });
   // Ben did the Practice himself: his own score is his make-up score, as before.
-  assert.deepEqual(teamsMakeupOptionScore({ classId: CLASS, rule, targetOf: targetMap, studentId: BEN }), { final: true, score: 0 });
+  assert.deepEqual(scoreOf({ classId: CLASS, rule, targetOf: targetMap, studentId: BEN }), { final: true, score: 0 });
   // A lesson sent as one grade counts as the student's own grade, without the pass.
   const whole = new Map([[WHOLE_KEY, { key: WHOLE_KEY, closed: true, rows: [{ studentId: ADA, sisStudentId: ADA, grade: 75, pass: true, passFrom: 50 }] }]]);
-  assert.deepEqual(teamsMakeupOptionScore({ classId: CLASS, rule: { ...rule, options: [{ assignmentId: 'a1', section: '' }] }, targetOf: whole, studentId: ADA }), { final: true, score: 50 });
+  assert.deepEqual(scoreOf({ classId: CLASS, rule: { ...rule, options: [{ assignmentId: 'a1', section: '' }] }, targetOf: whole, studentId: ADA }), { final: true, score: 50 });
+  // And with several options, the pass still is no score: Ada's raise comes from nothing.
+  const two = { ...rule, options: [{ assignmentId: 'a1', section: 'practice' }, { assignmentId: 'a9', section: '' }] };
+  assert.deepEqual(teamsMakeupOptionScore({ classId: CLASS, rule: two, targetOf: targetMap, studentId: ADA }).used, []);
 });
 
 // --- The student's card ------------------------------------------------------

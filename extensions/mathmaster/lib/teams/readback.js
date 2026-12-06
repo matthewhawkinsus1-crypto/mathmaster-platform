@@ -3,9 +3,10 @@
 //
 //   { markingPeriods: [{ id, start, end, locked }],
 //     roster: [{ sisStudentId, enteredOn, leftOn }],
-//     columns: [{ id, name, category, markingPeriod, assignedDate, dueDate, weight, max }],
+//     columns: [{ id, name, category, markingPeriod, assignedDate, dueDate, weight, max, extraCredit }],
 //     cells: { [columnId]: { [sisStudentId]: number | code } },
-//     averages: { [sisStudentId]: number | code } }   (only when TEAMS showed its Avg)
+//     averages: { [sisStudentId]: number | code },  (only when TEAMS showed its Avg)
+//     extraCreditRead: true }  (only when the Assignments grid showed Extra Credit Only)
 //
 // Two TEAMS pages hold it (observed on DeSoto's TEAMS, 2026-11-27):
 //   - the gradebook ("Enter Classroom Grading", one marking-period tab): each
@@ -85,7 +86,8 @@ const SCHEDULED = /^Scheduled Students\b/i;
  *   per gradebook row), cells: { [columnId]: [value per roster row] },
  *   averagesShown } (`average` is the row's Avg, read when averagesShown)
  * `assignments`: { cycle: { id, start, end }, rows: [{ name, category,
- *   assignedDate, dueDate, maxValue, count, cycle }] } (dates MM-DD-YYYY), or
+ *   assignedDate, dueDate, maxValue, count, cycle, extraCredit }],
+ *   extraCreditColumn } (dates MM-DD-YYYY; extraCredit 'Y', 'N' or ''), or
  *   null when the Assignments grid was not read.
  *
  * Returns { sectionRef, readback, notes }: `notes` lists what could not be
@@ -146,6 +148,9 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
       weight,
       // The gradebook's Maximum Value ("100x1"), so an average can be checked.
       ...(header ? { max: header.max } : {}),
+      // TEAMS's Extra Credit Only (0.7.0): only from a matched Assignments row
+      // that shows Y or N. Every assignment, the teacher's own too.
+      ...(assignments?.extraCreditColumn === true && row && ['Y', 'N'].includes(text(row.extraCredit).toUpperCase()) ? { extraCredit: text(row.extraCredit).toUpperCase() === 'Y' } : {}),
     });
   }
 
@@ -195,7 +200,7 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
 
   return {
     sectionRef,
-    readback: { markingPeriods, roster, columns, cells, ...(gradebook.averagesShown === true ? { averages } : {}) },
+    readback: { markingPeriods, roster, columns, cells, ...(gradebook.averagesShown === true ? { averages } : {}), ...(assignments?.extraCreditColumn === true ? { extraCreditRead: true } : {}) },
     notes,
   };
 };

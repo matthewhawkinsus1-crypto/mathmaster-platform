@@ -91,3 +91,21 @@ test('the make-up list shows each TEAMS assignment with its make-up, and says wh
   assert.match(none, /This class has no MathMaster assignments to choose yet\./);
   assert.equal(renderToStaticMarkup(React.createElement(TeamsMakeupList, { rows: [], assignments: [] })), '');
 });
+
+// Review round 2 of #727: a row whose sections differ shows each section's
+// stored rule, and a several-option one can be given to every section whole.
+test('a make-up row whose sections differ shows each section\'s stored rule', async () => {
+  const { TeamsMakeupList } = await screen();
+  const several = { assignmentId: 'm1', title: 'Practice A', section: '', effect: 'raise', cap: 70, options: [{ assignmentId: 'm1', section: '', title: 'Practice A' }, { assignmentId: 'm2', section: '', title: 'Practice B' }], need: 'all' };
+  const one = { assignmentId: 'm1', title: 'Practice A', section: '', effect: 'raise', cap: 70 };
+  const rows = [{ key: 'quiz|daily', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', mathmaster: true, columns: [], current: 'mixed', stored: [
+    { sectionRef: '15001/05', columnId: 'C3', choice: several },
+    { sectionRef: '15001/55', columnId: 'D3', choice: one },
+  ] }];
+  const markup = renderToStaticMarkup(React.createElement(TeamsMakeupList, { rows, assignments: [{ id: 'm1', title: 'Practice A' }, { id: 'm2', title: 'Practice B' }] }));
+  const shown = text(markup);
+  assert.match(shown, /TEAMS 15001\/05: Raises Quiz 3 to the average of all 2, at most 70, once a student finishes every one: Practice A and Practice B\./);
+  assert.match(shown, /TEAMS 15001\/55: Raises Quiz 3 to the make-up score, at most 70, once a student finishes Practice A\./);
+  assert.equal((markup.match(/data-teams-makeup-use-everywhere/g) || []).length, 1, 'only the several-option rule offers "Use this in every section"');
+});
+

@@ -96,6 +96,8 @@ export const TEAMS_MOVE_ORDER = Object.freeze({
  *   { itemKey, name, floor, ceiling, max,          in the TEAMS assignment's own points
  *     kind, work: { assignmentId, section }, label, closes, cap, category,
  *     askTeacher }                                  kind null: no MathMaster work moves it
+ *   and, for a make-up rule with several options (phase 3),
+ *     group, needs: { more, of: [labels] }          one step for the set
  * `averageWith(Map<itemKey, score>)`: the average with those grades set.
  *
  * Answers `{ moves, paths, goals, best, ifNothing, askTeacher }`.
@@ -114,7 +116,9 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
 
   const groups = new Map();
   usable.filter((reach) => reach.kind && text(reach.work?.assignmentId)).forEach((reach) => {
-    const key = teamsMoveKey(reach.kind, reach.work);
+    // A make-up rule with several options is one step for the SET of them
+    // (`group`, from myTeamsGrades.mjs), never merged with one piece of work.
+    const key = text(reach.group) || teamsMoveKey(reach.kind, reach.work);
     const group = groups.get(key) || groups.set(key, []).get(key);
     group.push(reach);
   });
@@ -141,6 +145,9 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
       unlocks: [],
       unlockGain: 0,
       reaches: list,
+      // Several options (phase 3): how many more to finish, and which are
+      // still open: "Finish 1 more of these to raise Quiz 3 (up to 70)".
+      ...(own.needs ? { needs: { more: own.needs.more, of: [...own.needs.of] } } : {}),
     };
   });
 
@@ -148,7 +155,7 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
   // is what unlocks its Warm-Up and DOL second tries. The Practice step says
   // which it opens, and is ordered by what it opens as well as what it earns.
   drafts.forEach((move) => {
-    if (move.kind !== TEAMS_MOVE_KINDS.WORK || move.open.section !== 'practice') return;
+    if (move.kind !== TEAMS_MOVE_KINDS.WORK || move.open.section !== 'practice' || move.needs) return;
     const opened = drafts.filter((other) => other.kind === TEAMS_MOVE_KINDS.RECOVERY && other.open.assignmentId === move.open.assignmentId);
     if (!opened.length) return;
     move.unlocks = opened.map((other) => other.key).sort();

@@ -29,13 +29,14 @@
 // signed-in student's id and district ID; nothing here reads another row.
 
 import { teamsDay } from './teamsSyncEngine.mjs';
-import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
+import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
-  TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey,
+  TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { planTeamsMoves, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
+import { TEAMS_COPY_SOURCE } from './teamsGradebookCopy.mjs';
 
 const text = (value) => String(value ?? '').trim();
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -55,12 +56,21 @@ export const MY_TEAMS_STATUS = Object.freeze({
   // A code the teacher typed in TEAMS that is not EX: shown as the code
   // itself (`score`), never called excused (owner 2026-12-03).
   TEACHER_CODE: 'teacherCode',
+  // EXTRA CREDIT (plan section 8) with no grade in TEAMS: never missing,
+  // never a 0. A graded extra credit item keeps its own status and says
+  // `extraCredit`.
+  EXTRA_CREDIT: 'extraCredit',
 });
 
 /** The one TEAMS code that means excused, in any letter case. */
 const isExcusedCode = (value) => text(value).toUpperCase() === 'EX';
 
 export const PROJECTED_DISCLAIMER = 'This is an estimate, not your grade. It counts missing work as 0 and adds MathMaster grades that are not in TEAMS yet. Changes your teacher makes in TEAMS can make it different.';
+// DECISION 15 (owner 2026-12-03): until a live check shows how TEAMS adds an
+// "Extra Credit Only" score to the average, a class with extra credit shows
+// no projected average, no what-if and no "what you could still reach". The
+// TEAMS average itself is still shown. Plain words for a 9th grader.
+export const EXTRA_CREDIT_NO_ESTIMATE = 'This class has extra credit. MathMaster does not know yet how TEAMS adds extra credit to your average, so there is no estimate here. Your TEAMS average is your real grade.';
 export const WHAT_IF_DISCLAIMER = 'This is an estimate, not your grade. It uses the scores you typed, counts other missing work as 0, and adds MathMaster grades that are not in TEAMS yet.';
 
 // THE SANDBOX (owner 2026-12-04): after a warning the student may type any
@@ -227,9 +237,11 @@ export const planMyTeamsGrades = ({
   // asked for, and an assignment it had in TEAMS is shown as TEAMS has it.
   // (A make-up rule's raises for a hand-made TEAMS assignment are stored as a
   // target too, teamsMakeupRules.mjs: that is no lesson either.)
+  // An extra credit route counts only while the class's extra credit writes are on (teamsRoutesInForce).
+  const routesInForce = teamsRoutesInForce(classState);
   const published = (targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`) && !isTeamsMakeupRaiseKey(classId, target.key));
   const targetOf = new Map(published
-    .filter((target) => teamsRouteOf(classState?.routes, target.key) !== TEAMS_ROUTE_POSTS.NONE)
+    .filter((target) => teamsRouteOf(routesInForce, target.key) !== TEAMS_ROUTE_POSTS.NONE)
     .map((target) => [text(target.key), target]));
   // MAKE-UP RULES (teamsMakeupRules.mjs, the module the sync's publish uses).
   // A make-up's score is read from every published lesson, sent to TEAMS or not.
@@ -275,10 +287,27 @@ export const planMyTeamsGrades = ({
     // TEAMS has none (no assignment yet, or one posted at #Count 0).
     // A #Count 0 make-up never counts: only a teacher's own assignment it is
     // matched to, at the #Count TEAMS shows.
-    const zeroRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.ZERO;
+    const zeroRoute = Boolean(target) && teamsRouteOf(routesInForce, target.key) === TEAMS_ROUTE_POSTS.ZERO;
+    // EXTRA CREDIT (review of #728, 2026-12-05). Where TEAMS's own "Extra
+    // Credit Only" was read (true or false), it is trusted: the sync never
+    // changes a teacher's own assignment, so a lesson routed Extra credit but
+    // matched to one TEAMS shows as N is an ordinary grade, and the card must
+    // not tell the student skipping it does not count. The lesson's route is
+    // used only where the setting is unknown AND the sync makes the
+    // assignment: no TEAMS assignment yet (the sync will make it with Y), or
+    // one the sync created. A matched assignment with the setting unread is
+    // not called extra credit.
+    const extraRoute = Boolean(target) && teamsRouteOf(routesInForce, target.key) === TEAMS_ROUTE_POSTS.EXTRA;
+    const teamsSays = typeof column?.extraCredit === 'boolean' ? column.extraCredit : null;
+    const syncMakes = !column || text(column.source) === TEAMS_COPY_SOURCE.CREATED;
+    const extraCredit = teamsSays !== null ? teamsSays : (extraRoute && syncMakes);
     const count = columnCount > 0 ? columnCount : (target && !zeroRoute ? Number(target.countedWeight) || 1 : 0);
     const weighable = Boolean(category && category in TEAMS_CATEGORY_WEIGHTS) && isNumber(max) && max > 0 && count > 0;
-    const finalGrade = state?.kind === LESSON.FINAL ? state.grade : null;
+    // A 0 on extra credit is never sent (teamsSyncServer.mjs applyTeamsRoutes),
+    // so it is no grade to wait for or to lock in. A teacher's integrity
+    // decision is: its 0 is sent.
+    const extraZero = extraCredit && state?.kind === LESSON.FINAL && state.grade === 0 && state.verdict !== true;
+    const finalGrade = state?.kind === LESSON.FINAL && !extraZero ? state.grade : null;
     // A MathMaster grade is out of 100; a TEAMS assignment may not be.
     const pending = finalGrade !== null && isNumber(max) ? (finalGrade / 100) * max : null;
 
@@ -297,6 +326,8 @@ export const planMyTeamsGrades = ({
       if (counts) inBasis = value;
     } else if (state?.kind === LESSON.EXCUSED) {
       status = MY_TEAMS_STATUS.EXCUSED;
+    } else if (extraZero) {
+      status = MY_TEAMS_STATUS.EXTRA_CREDIT;
     } else if (state?.kind === LESSON.FINAL) {
       status = MY_TEAMS_STATUS.TURNED_IN_NOT_IN_TEAMS;
       score = pending;
@@ -320,6 +351,13 @@ export const planMyTeamsGrades = ({
     } else {
       status = dueDate && column && gradedForSomeone(column.id) && enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
     }
+    // Extra credit is never missing and never a 0: with no grade in TEAMS it
+    // is just extra credit. How TEAMS counts it is not known (decision 15),
+    // so it is in no estimate either.
+    if (extraCredit) {
+      if (status === MY_TEAMS_STATUS.MISSING || (status === MY_TEAMS_STATUS.NOT_COUNTED_YET && !isNumber(value))) status = MY_TEAMS_STATUS.EXTRA_CREDIT;
+      inBasis = null;
+    }
     if (status === MY_TEAMS_STATUS.MISSING && weighable) inBasis = 0;
 
     // A RAISE RULE on this TEAMS assignment. On a lesson's assignment the
@@ -339,6 +377,8 @@ export const planMyTeamsGrades = ({
       raiseRule = teamsHandMadeRaiseRule({ classState, sectionRef, column, rules: makeupRules })?.rule || null;
       raisable = Boolean(raiseRule) && isNumber(value);
     }
+    // Extra credit offers no make-up: it can only help.
+    if (extraCredit) raisable = false;
     const makeupScore = raisable ? makeupScoreFor(raiseRule) : null;
     if (raisable && !target && makeupScore.final && inBasis !== null) {
       inBasis = raisedTeamsGrade({ original: value, score: makeupScore.score, cap: raiseRule.cap });
@@ -347,17 +387,83 @@ export const planMyTeamsGrades = ({
     // A make-up that has closed for this student earns nothing more (its
     // score is final, or it was never done and can no longer be): the
     // realistic what-if and the next steps never offer it.
-    const optionTarget = raisable ? everyTarget.get(teamsMakeupOptionTargetKey(classId, raiseRule.options[0])) || null : null;
-    const optionState = optionTarget ? lessonStateOf(optionTarget, studentId, today) : null;
-    // Shut: anything but open or extended. A closed make-up under integrity
-    // review is shut too: there is no more work to do on it, and only the
-    // teacher's decision moves it (review of #686, 2026-12-04).
-    const makeupShut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
-    const makeupCap = raisable && !makeupScore.final && !makeupShut ? raiseRule.cap : null;
-    const makeupCloses = makeupCap !== null ? text(optionTarget?.closesOn) || text(optionTarget?.dueDate) || null : null;
+    //
+    // SEVERAL OPTIONS (phase 3). Each option is open for the student, done
+    // (final), or shut. The rule can still raise the grade only while the
+    // options still open are at least the ones still needed; then the
+    // student is told "Finish N more of these" and nothing else is promised.
+    // A rule with one option is worked out exactly as before.
+    // Each option of a rule, for this student: open (can still be done),
+    // done (final), or shut. Worked out for a "Link only" rule too, so its
+    // open options can be offered as links (review of #727).
+    const statesOf = (rule) => (rule ? rule.options.map((option, index) => {
+      const target = everyTarget.get(teamsMakeupOptionTargetKey(classId, option)) || null;
+      const optionState = target ? lessonStateOf(target, studentId, today) : null;
+      // Shut: anything but open or extended. A closed make-up under integrity
+      // review is shut too: there is no more work to do on it, and only the
+      // teacher's decision moves it (review of #686, 2026-12-04). An option
+      // not published yet is not shut: as with one option, it may still open.
+      const shut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
+      const own = rule === raiseRule && makeupScore ? makeupScore.options?.[index] : teamsMakeupOptionScore({ classId, rule: { ...rule, options: [option], need: 1 }, targetOf: everyTarget, studentId });
+      const done = own?.final === true;
+      return { option, target, shut, done, score: done ? own.score : null, open: !shut && !done, closes: text(target?.closesOn) || text(target?.dueDate) || null };
+    }) : []);
+    const optionStates = raisable ? statesOf(raiseRule) : [];
+    const several = raisable && raiseRule.options.length > 1;
+    const stillOpen = optionStates.filter((entry) => entry.open);
+    // SEVERAL OPTIONS: what the student can still reach, by the rule's own
+    // arithmetic (review of #727). The best N of the final scores and the
+    // open options taken at 100, averaged and held to the cap, is the most
+    // Sync could send; `makeupMore` is the fewest open options that reach it.
+    // An "any" rule whose final options already give a score can still be
+    // improved by an open option; one whose best is no higher than what the
+    // student has is not offered at all.
+    //
+    // ABOVE THE STUDENT'S CURRENT GRADE (review of #727, 2026-12-05). The
+    // sync sends a raised grade only where it is higher than what the student
+    // already has: the lesson's published grade (which holds any raise given
+    // so before) and the number TEAMS holds, compared as the sync compares
+    // them (teamsSyncEngine.mjs: `desired > score`; on a hand-made assignment
+    // raisedTeamsGrade over TEAMS's own number). Both sides are whole numbers
+    // the rule's arithmetic made (rounded, .5 up, then held to the cap), so a
+    // make-up that cannot beat the current grade is never promised.
+    const syncNow = Math.max(
+      isNumber(finalGrade) ? finalGrade : (state?.kind === LESSON.NOTHING ? 0 : -Infinity),
+      isNumber(value) ? value : -Infinity,
+    );
+    const beatsNow = (reach) => reach !== null && reach > syncNow;
+    let makeupMore = null;
+    let reachable = null;
+    let makeupSet = null;
+    if (several) {
+      const need = makeupScore.need;
+      const finals = optionStates.filter((entry) => entry.done).map((entry) => entry.score);
+      // The rule's own arithmetic (teamsMakeupOptionScore, then the cap) with
+      // `opened` open options finished at `each`.
+      const scoreWith = (opened, each = 100) => {
+        const pool = [...finals, ...Array(opened).fill(each)].sort((left, right) => right - left);
+        return pool.length < need ? null : Math.min(raiseRule.cap, Math.round(pool.slice(0, need).reduce((total, value) => total + value, 0) / need));
+      };
+      // The set's what-if (review of #727): the number typed is the score on
+      // EACH open option, put with the ones done exactly as the rule does.
+      makeupSet = { scoreFor: (each) => scoreWith(stillOpen.length, each) };
+      const now = makeupScore.final ? Math.min(makeupScore.score, raiseRule.cap) : null;
+      const best = scoreWith(stillOpen.length);
+      if (best !== null && (now === null || best > now) && beatsNow(best)) {
+        reachable = best;
+        for (let opened = 1; opened <= stillOpen.length; opened += 1) {
+          if (scoreWith(opened) === best) { makeupMore = opened; break; }
+        }
+      }
+    }
+    const makeupShut = several ? reachable === null : Boolean(optionStates[0]?.shut);
+    const makeupCap = several ? reachable : (raisable && !makeupScore.final && !makeupShut && beatsNow(raiseRule.cap) ? raiseRule.cap : null);
+    const firstOpen = several ? [...stillOpen].sort((left, right) => text(left.closes || '9999').localeCompare(text(right.closes || '9999')))[0] || null : null;
+    const makeupCloses = makeupCap !== null ? (several ? firstOpen?.closes : optionStates[0]?.closes) || null : null;
 
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
-    const low = status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET);
+    // Extra credit is never low: it never lowers a grade, so it never offers a make-up.
+    const low = !extraCredit && (status === MY_TEAMS_STATUS.MISSING || (percent !== null && percent < LOW_GRADE_BELOW && status !== MY_TEAMS_STATUS.NOT_COUNTED_YET));
 
     // The make-up: the teacher's choice for this TEAMS assignment, else the
     // lesson's own (a Warm-Up or DOL Recovery, a Test's retest).
@@ -365,7 +471,28 @@ export const planMyTeamsGrades = ({
     let makeup = null;
     if (low && !decided) {
       const option = picked ? picked.options[0] : null;
-      if (option) {
+      if (option && picked.options.length > 1) {
+        // SEVERAL OPTIONS: every one is named, each saying whether it is done
+        // or still open. The make-up's own button opens the one that closes
+        // first among those still open.
+        // (The raise rule is the same rule in every linked section, option
+        // for option; a "Link only" rule is read on its own.)
+        const linkStates = optionStates.length === picked.options.length ? optionStates : statesOf(picked);
+        const stateAt = (index) => linkStates[index] || null;
+        const choices = picked.options.map((entry, index) => ({
+          assignmentId: entry.assignmentId, section: entry.section || null, label: entry.title || 'Make-up assignment',
+          done: stateAt(index)?.done === true, open: stateAt(index) ? stateAt(index).open : null,
+        }));
+        const first = firstOpen?.option || linkStates.find((entry) => entry.open)?.option || option;
+        makeup = {
+          assignmentId: first.assignmentId, section: first.section || null, kind: 'assignment', label: first.title || 'Make-up assignment',
+          choices,
+          // How many are needed, how many of them, and how many more this student must finish.
+          need: picked.need === TEAMS_MAKEUP_NEED_ALL ? 'all' : teamsMakeupNeedCount(picked),
+          more: makeupCap !== null ? makeupMore : null,
+          cap: makeupCap,
+        };
+      } else if (option) {
         makeup = { assignmentId: option.assignmentId, section: option.section || null, kind: 'assignment', label: option.title || 'Make-up assignment' };
       } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
         makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
@@ -377,7 +504,8 @@ export const planMyTeamsGrades = ({
     }
 
     return {
-      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided,
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided, extraCredit,
+      makeupSet: makeupCap !== null ? makeupSet : null,
       // The grade so far on a lesson that is still open (0 with nothing done).
       soFar: state?.kind === LESSON.OPEN && isNumber(state.grade) && isNumber(max) ? (state.grade / 100) * max : 0, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
       name: text(column?.name) || text(target?.name) || 'Assignment',
@@ -417,7 +545,11 @@ export const planMyTeamsGrades = ({
     // in TEAMS, and no estimate built on them is offered.
     // A student TEAMS shows no average for ("NG": no grades yet) gets no
     // estimate either, rather than a projected 0 (owner 2026-12-03).
-    const agrees = copy.averagesRead === true && average !== null && recomputed === average;
+    // DECISION 15: a class with any extra credit gets no estimate at all
+    // (projection, what-if, what can still be reached), until the owner's
+    // live check of how TEAMS counts it.
+    const extraCreditClass = drafts.some((item) => item.extraCredit);
+    const agrees = !extraCreditClass && copy.averagesRead === true && average !== null && recomputed === average;
 
     const entryOf = (item, score) => ({ category: item.category, count: item.count, max: item.max, score });
     const basis = (overrides = new Map()) => drafts.flatMap((item) => {
@@ -520,6 +652,8 @@ export const planMyTeamsGrades = ({
         sandbox: sandboxRange,
         impact,
         sendRequest,
+        // Extra credit (TEAMS's Extra Credit Only, or the lesson's route).
+        ...(item.extraCredit ? { extraCredit: true } : {}),
       };
     });
 
@@ -547,9 +681,19 @@ export const planMyTeamsGrades = ({
       // grade is the teacher's to accept, like one with no make-up at all.
       if (!item.makeup || (item.makeup.kind === 'assignment' && from.makeupCap === null)) return [{ ...common, kind: null, askTeacher: true }];
       const kind = item.makeup.kind === 'assignment' ? TEAMS_MOVE_KINDS.WORK : item.makeup.kind;
+      // SEVERAL OPTIONS: no one piece of work raises the grade by itself
+      // unless it is the last one needed, so the step is the SET: "Finish 1
+      // more of these to raise Quiz 3 (up to 70)". Grades with the same set
+      // of options and the same number still to finish are one step.
+      const set = item.makeup.choices ? {
+        group: `makeupSet|${item.makeup.need}|${item.makeup.more}|${item.makeup.choices.map((choice) => `${choice.assignmentId}:${choice.section || ''}`).join(',')}`,
+        needs: { more: item.makeup.more, of: item.makeup.choices.filter((choice) => choice.open).map((choice) => choice.label) },
+        label: `Make-up for ${item.name}`,
+      } : null;
       return [{
         ...common, kind, work: { assignmentId: item.makeup.assignmentId, section: item.makeup.section }, label: item.makeup.label,
         closes: item.makeup.kind === 'assignment' ? from.makeupCloses : null, cap: capOf(from), category: item.category, raisesOther: true,
+        ...set,
       }];
     });
     const averageWith = (scores) => teamsAverageOf(basis(scores));
@@ -561,7 +705,11 @@ export const planMyTeamsGrades = ({
       markingPeriod: text(copy.markingPeriod) || null,
       asOf: text(copy.readAt) || null,
       average,
-      projected: { value: rounded(projectedRaw), shown: projectedRaw !== null, disclaimer: PROJECTED_DISCLAIMER },
+      projected: {
+        value: rounded(projectedRaw), shown: projectedRaw !== null, disclaimer: PROJECTED_DISCLAIMER,
+        // Why there is none, when the reason is extra credit (decision 15).
+        ...(extraCreditClass ? { note: EXTRA_CREDIT_NO_ESTIMATE } : {}),
+      },
       // The most the student can still reach, and where they land if they do
       // nothing more. Both by the same sums as the projection.
       possible: planned ? { shown: true, best: rounded(planned.best), ifNothing: rounded(planned.ifNothing), askTeacher: planned.askTeacher } : { shown: false, best: null, ifNothing: null, askTeacher: 0 },
@@ -575,11 +723,19 @@ export const planMyTeamsGrades = ({
       // A score for a piece of WORK (0 to 100) is given to every grade that
       // work moves, each held to its own range: a make-up capped at 70 gives
       // 70 at most to each grade it raises, and never less than the grade has.
+      // For a SET of make-up options the score is the one expected on each
+      // option still open; the grade gets what the rule makes of it with the
+      // options already done (never more than the sync would send).
       const fromMoves = new Map();
       (planned ? planned.moves : []).forEach((move) => {
         const percent = whatIfMoves?.[move.key];
         if (!isNumber(percent)) return;
-        move.raises.forEach((raise) => fromMoves.set(raise.key, (Math.min(100, Math.max(0, percent)) / 100) * raise.max));
+        const each = Math.min(100, Math.max(0, percent));
+        move.raises.forEach((raise) => {
+          const set = draftOf.get(raise.key)?.makeupSet;
+          const score = set ? set.scoreFor(each) : each;
+          if (isNumber(score)) fromMoves.set(raise.key, (score / 100) * raise.max);
+        });
       });
       // Each typed score is held to its item's range; anything else is ignored.
       const held = (range) => {

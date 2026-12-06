@@ -496,3 +496,128 @@ on one the teacher made by hand.
   take it back; lowering the cap does not lower grades already raised; when
   the record is full a new raise is not given and the publish reports it.
 - **Not built (phase 3):** several options, "any N" and "all".
+
+## Phase 3 as built (2026-12-05)
+
+Owner, 2026-12-03: "Confirm that a single make-up assignment or test can be
+used for more than 1 assignment to update a grade. Or that more than one
+assignment option can be used as a makeup option, or the makeup grade is
+conditioned on completion of 2 or more assignments."
+
+- **Several options a rule**, up to 6, and how many are needed (`need`):
+  - **1, "any one":** the best final option counts.
+  - **2 to n-1, "any N":** the average of the best N final options
+    (decision 8), rounded to a whole number, .5 up. With fewer than N final,
+    nothing is raised yet.
+  - **'all':** every option must be final; their average counts. Until then
+    nothing is raised.
+  - The make-up score is then held to the cap and only ever raises, as in 1b.
+  - Ties are taken in the rule's own order, so the same options are named each
+    time; the average does not depend on which tied one is used.
+- **Stored:** `makeupRules[key].need` is a number or `'all'`. A rule with one
+  option is always `need: 1` (an `'all'` of one is read as 1), so every phase
+  1b rule reads and works exactly as before. A rule that cannot be worked out
+  (the same option twice, more than 6, a `need` it cannot meet) changes no
+  grade. `setTeamsSyncMakeupRule` takes `need`; no new callable, no Firestore
+  rules change, no new collection.
+- **One make-up for several TEAMS assignments** works end to end: each rule is
+  worked out on its own, from the make-up's own score (no chains).
+- **Integrity:** an option under review does not count until the review is
+  closed (for "all", the rule waits). A confirmed zero on an option is a final
+  0: the raise it helped give is taken back and worked out again from the
+  options left ("any" rules use the others; "all" averages the 0 in).
+- **Which options raised whom: per student** (owner 2026-12-05, "Track per
+  student"; review of #727). The record is
+  `makeupRaisedBy["<targetKey>"]["<studentId>"] = ["<option target key>", ...]`,
+  the options whose scores made the raise that student now holds (a higher
+  raise later replaces the list). A confirmed zero on an option takes back
+  only the raise of a student it actually raised; a removed or changed rule
+  never lowers a grade otherwise. One student's list is at most 6 keys; the
+  record has its own budget (250 kB) beside the raises' (200 kB); when full,
+  the raise is not given and the publish reports it, as before. The class
+  document is written only when the record actually changes.
+  - **An older record** (one list a lesson, written before 2026-12-05) is read
+    as that list for every student the lesson's record holds. With one key
+    (every 1b rule never changed) that is exact. With several, which one
+    raised whom was never stored: **ASSUMED** a confirmed zero on any of them
+    still takes the raise back, as it always did, rather than let a cheating
+    zero keep a raise. Each student's own list replaces it at their next
+    raise or take-back.
+- **The student's card** (myTeamsGrades.mjs, the same module): a grade whose
+  make-up has several options names each, says which are done, and, while
+  enough are still open, "Finish 1 more of these to raise Quiz 3 (up to 70):
+  A or B." Each open option is a button. In next steps the set is one step
+  ("Make-up for Quiz 3"), never one option claiming to raise the grade alone;
+  its what-if box takes the score the student expects on EACH option still
+  open, put with the ones done exactly as the rule does and held to the cap
+  (review of #727: it used to take the combined make-up score). When too few
+  options are left open (shut, or under review), nothing is promised and the
+  options are only named.
+- **Only above the current grade** (review of #727). The card offers a
+  ceiling (the sentence, the next step and the what-if) only when it is
+  higher than the student's current grade as the sync compares them: the
+  lesson's published grade (which holds any raise already given) and TEAMS's
+  own number, whole numbers by the rule's rounding. A grade of 65 with "all of
+  2", one done at 20 and the other open, reaches (20 + 100) / 2 = 60: nothing
+  is promised, the options are only named. The same check now holds a
+  one-option rule whose cap is at or below the current grade (before, such a
+  card offered "up to" the cap; no pinned one-option answer changed).
+- **Grade Export:** each make-up row can "Add another option" (each with its
+  own part and a Remove), "How many are needed" (Any one / Any 2 … / All of
+  them), a one-line summary of what the rule does, and "Also makes up: …" when
+  the same work is the make-up for another TEAMS assignment. Removing options
+  down to one saves a one-option rule exactly as 1b did.
+- **Two TEAMS sections** must agree on the options and on `need`, as on the
+  cap and the effect.
+
+## Phase 1c as built (2026-12-05): the extra credit route
+
+Built before the live check, on the owner's decisions 14-16. Nothing about
+how TEAMS counts extra credit is assumed: the student's card shows no
+estimate in a class with extra credit (decision 15).
+
+- **The route:** `routes["<targetKey>"] = { post: "extra", at, by }`, chosen
+  in Grade Export beside Counted, #Count 0 and Not sent
+  (`setTeamsSyncRoute`, no new callable, no rules change).
+- **Sync** (`teamsSyncServer.mjs applyTeamsRoutes`, `teamsSyncEngine.mjs`):
+  makes the assignment with "Extra Credit Only" Y, #Count 0 while open and 1
+  on closure. On an assignment it made earlier it sets Y (op
+  `setExtraCredit`), and N again when the route changes back, but only where
+  its ledger says the Y was its own (`extraCreditSet`). New grades wait until
+  TEAMS shows Y; three tries, then `EXTRA_CREDIT_NOT_PERSISTING`. Every grade
+  already in TEAMS stays (decision 16). A teacher's own matched assignment is
+  never changed. A 0 is never sent for extra credit (the student is listed
+  as excused, "Extra credit: no 0 is sent"); an integrity decision's 0 still
+  is. A read without the setting (an extension older than 0.7.0) makes and
+  sends nothing for extra credit (`EXTRA_CREDIT_NOT_READ`).
+- **Reading it:** the extension (TEAMS Sync 0.7.0, MathMaster 1.2.0) reads
+  Extra Credit Only on every Assignments row; the read-back, `teamsColumns`,
+  the mirror and the whole-gradebook copy keep it (`extraCredit`).
+- **The student's card:** an assignment TEAMS marks Extra Credit Only, or a
+  lesson routed Extra credit, says "Extra credit"; it is never missing,
+  offers no make-up, and is never in "what is lowering your grade". A class
+  with any extra credit gets no projected average, what-if or "what you can
+  still reach", and says why (`EXTRA_CREDIT_NO_ESTIMATE`).
+- **Review of #728 (2026-12-05):**
+  - **The card trusts TEAMS's own setting.** Where Extra Credit Only was
+    read (Y or N), it decides; the route is used only where the setting is
+    unknown AND the sync makes the assignment (none yet, or one it created).
+    A lesson routed Extra credit but matched to the teacher's own assignment
+    that TEAMS shows N is an ordinary grade on the card (the sync never
+    changes the teacher's own assignment).
+  - **The anchors were guessed, not mapped live.** An ordinary read of the
+    Assignments page never stops on them: 0 or 2+ candidate columns read as
+    "not found", and extra credit is simply not read; only the extra-credit
+    steps refuse two candidates.
+  - **Extra credit writes are OFF** until the owner's live check
+    (`DESOTO_TEAMS_CAPABILITIES.extraCreditWrites: false`): a lesson routed
+    Extra credit is held, nothing is made, set or sent for it, and the
+    teacher sees `EXTRA_CREDIT_OFF` under "Extra credit not set in TEAMS".
+    **ASSUMED:** turned on per class by setting
+    `teamsSyncClasses/{classId}.capabilities.extraCreditWrites = true` after
+    the check; no screen offers it yet.
+- **Not verified on the live TEAMS:** where Extra Credit Only sits on the
+  Assignments page and its column id, that it is a Y/N list like High/Low
+  Drop, that choosing it leaves #Count alone, how TEAMS counts it, whether it
+  needs #Count above 0, and what a parent sees.
+

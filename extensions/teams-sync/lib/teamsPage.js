@@ -32,6 +32,12 @@
 //              #add; BUTTON_<row>_Import; a row saves when focus leaves it;
 //              choosing Category resets #Count (write test, 2026-11-27).
 //              "Return to Gradebook" (#assignments).
+//              "Extra Credit Only" (Y/N): seen 2026-11-27 only as a new
+//              row's default (N), beside "High/Low Drop" (lcstgbcaCnsdrHgh
+//              LowDrpFlg, a Y/N list). Its column id was not recorded, so
+//              it is found by its header ("Extra Credit Only") or by an id
+//              that says extra credit, and is chosen from its Y/N list the
+//              way High/Low Drop is (0.7.0, not yet run on the live TEAMS).
 //   import     #importAssignmentGradesContent: input[type=file][name=file];
 //              combos fileDelimiter, textQualifier, headerRow,
 //              overwriteExistingGrades (ComboBoxHandler.all: hidden value +
@@ -114,13 +120,47 @@ export async function teamsPage(action, args = {}) {
         throw new Error(`The TEAMS Assignments grid has no ${id} column.`);
       };
       const COLS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaMaxValue', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
+      // TEAMS's "Extra Credit Only" column. Found by its header text, else by
+      // an id that names extra credit. THE ANCHORS WERE GUESSED, not mapped
+      // on the live TEAMS (review of #728): an ordinary read never stops on
+      // them. `extraCreditIndex` answers -1 (not found: extra credit is
+      // simply not read) for no candidate AND for two or more; only the
+      // extra-credit steps themselves (`extraCreditIndexForWrite`) refuse two
+      // candidates rather than guess between them.
+      const extraCreditCandidates = (g) => {
+        const found = [];
+        for (let i = 0; i < 40; i += 1) {
+          let colId;
+          try { colId = g.getColumnId(i); } catch { break; }
+          if (colId === undefined) break;
+          let label = '';
+          for (const read of ['getColLabel', 'getColumnLabel', 'getHeaderCol']) {
+            if (label || typeof g[read] !== 'function') continue;
+            try { label = norm(String(g[read](i) ?? '').replace(/<[^>]*>/g, '')); } catch { label = ''; }
+          }
+          if (/^extra credit only$/i.test(label) || /extra.?cr|extr.?crd|xtr.?crd/i.test(String(colId))) found.push(i);
+        }
+        return found;
+      };
+      const extraCreditIndex = (g) => {
+        const found = extraCreditCandidates(g);
+        return found.length === 1 ? found[0] : -1;
+      };
+      const extraCreditIndexForWrite = (g) => {
+        const found = extraCreditCandidates(g);
+        if (found.length > 1) throw new Error('The TEAMS Assignments grid has more than one Extra Credit Only column, so extra credit was not set.');
+        return found.length ? found[0] : -1;
+      };
       const gridRows = () => {
         const g = grid();
         const at = Object.fromEntries(COLS.map((id) => [id, columnIndex(g, id)]));
+        const extraAt = extraCreditIndex(g);
         const value = (rowId, id) => norm(String(g.cells(rowId, at[id]).getValue()).replace(/<[^>]*>/g, ''));
         return Array.from({ length: g.getRowsNum() }, (_, index) => {
           const rowId = g.getRowId(index);
           return {
+            // 'Y', 'N', or '' when the grid has no Extra Credit Only column.
+            extraCredit: extraAt >= 0 ? norm(String(g.cells(rowId, extraAt).getValue()).replace(/<[^>]*>/g, '')).toUpperCase() : '',
             rowId: String(rowId),
             category: value(rowId, 'rfdDistGbacNm'),
             name: value(rowId, 'lcstgbcaName'),
@@ -363,7 +403,8 @@ export async function teamsPage(action, args = {}) {
         const hiddenCycle = document.querySelector('input[name="campusGradeTypeComboId"]')?.value || '';
         const rows = gridRows();
         const cycles = [...new Set(rows.map((row) => row.cycle).filter(Boolean))];
-        return { assignments: { cycle: { id: cycles.length === 1 ? cycles[0] : '', label: hiddenCycle, ...cycleDates() }, rows: rows.map(({ rowId: _rowId, ...row }) => row) } };
+        // `extraCreditColumn`: the grid showed Extra Credit Only, so each row's Y or N is TEAMS's own.
+        return { assignments: { cycle: { id: cycles.length === 1 ? cycles[0] : '', label: hiddenCycle, ...cycleDates() }, extraCreditColumn: extraCreditIndex(grid()) >= 0, rows: rows.map(({ rowId: _rowId, ...row }) => row) } };
       }
 
       if (action === 'addAssignment') {
@@ -374,9 +415,13 @@ export async function teamsPage(action, args = {}) {
         const name = norm(fields['Assignment Name']);
         if (!name || name.length > 64) throw new Error('The new TEAMS assignment needs a name of at most 64 characters.');
         if (!['Daily', 'Test'].includes(norm(fields.Category))) throw new Error('A TEAMS category is Daily or Test.');
+        const extraCredit = norm(fields['Extra Credit Only'] ?? '');
+        if (extraCredit && !['Y', 'N'].includes(extraCredit)) throw new Error('TEAMS Extra Credit Only is Y or N.');
         // Nothing is read or pressed until every row is there (gridLoaded).
         if (!(await gridLoaded(args.knownRows))) return { waiting: true };
         if (gridRows().some((row) => norm(row.name).toLowerCase() === name.toLowerCase())) throw new Error(`TEAMS already has an assignment named "${name}" in this cycle.`);
+        // Extra credit is made with Y or not at all: never as an ordinary assignment to fix later.
+        if (extraCredit === 'Y' && extraCreditIndexForWrite(liveGrid()) < 0) throw new Error('The TEAMS Assignments grid shows no Extra Credit Only column, so the extra credit assignment was not added.');
         const before = new Set(rowIds());
         click(one([...document.querySelectorAll('#add')].filter(visible), 'Add button'));
         const added = () => rowIds().filter((id) => !before.has(id));
@@ -415,6 +460,8 @@ export async function teamsPage(action, args = {}) {
         await typeCell(rowId, at('lcstgbcaScaleValue'), 100);
         await typeCell(rowId, at('lcstgbcaMaxValue'), fields['Maximum Value'] ?? 100);
         if (!cellText(rowId, at('lcstgbcaCnsdrHghLowDrpFlg'))) await chooseCell(rowId, at('lcstgbcaCnsdrHghLowDrpFlg'), 'N');
+        // Extra Credit Only, before #Count (as Category, it might reset it).
+        if (extraCredit === 'Y') await chooseCell(rowId, extraCreditIndexForWrite(liveGrid()), 'Y');
         await typeCell(rowId, at('lcstgbcaNumCatCount'), fields['#Count']);
         await leaveRow(rowId);
         return { done: true };
@@ -426,6 +473,23 @@ export async function teamsPage(action, args = {}) {
         const row = rowFor(args);
         await typeCell(row.rowId, columnIndex(g, 'lcstgbcaNumCatCount'), args.count);
         await leaveRow(row.rowId);
+        return { done: true };
+      }
+
+      if (action === 'setExtraCredit') {
+        // Extra Credit Only, Y or N, on an assignment MathMaster made (the
+        // server's setExtraCredit). Chosen from TEAMS's own list; the row
+        // saves when it is left.
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
+        const wanted = norm(args.value).toUpperCase();
+        if (!['Y', 'N'].includes(wanted)) throw new Error('TEAMS Extra Credit Only is Y or N.');
+        const index = extraCreditIndexForWrite(grid());
+        if (index < 0) throw new Error('The TEAMS Assignments grid shows no Extra Credit Only column.');
+        const row = rowFor(args);
+        if (cellText(row.rowId, index).toUpperCase() !== wanted) {
+          await chooseCell(row.rowId, index, wanted);
+          await leaveRow(row.rowId);
+        }
         return { done: true };
       }
 

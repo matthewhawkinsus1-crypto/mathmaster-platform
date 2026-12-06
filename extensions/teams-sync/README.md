@@ -95,6 +95,32 @@ show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebo
   and one of your own keeps the `#Count` you gave it. Setting `#Count` from 1
   to 0 on an assignment that already counts has not yet been done on the live
   TEAMS.
+- **Extra credit** (0.7.0; owner 2026-12-03, decisions 14-16): a fourth way
+  a lesson can go. Its TEAMS assignment is made with **Extra Credit Only** Y
+  (#Count 0 while the lesson is open and 1 once it closes, as any counted
+  lesson). A lesson made extra credit after students did it: Y is set on the
+  assignment MathMaster made, and every grade already there stays. Back to
+  Counted: N again, only where MathMaster set Y. An assignment you made in
+  TEAMS keeps the setting you gave it. A 0 is never sent for extra credit
+  (an integrity decision's 0 still is), and new grades wait until TEAMS
+  shows Y. The extension reads Extra Credit Only on every row of the
+  Assignments page, your own assignments included, for the students' TEAMS
+  card; an older extension cannot, and nothing is made or sent for extra
+  credit through it. **Not yet run on the live TEAMS:** the setting was seen
+  only as a new row's default ("Extra Credit Only N", 2026-11-27). The
+  extension finds its column by the header "Extra Credit Only" or by a
+  column id that says extra credit, and chooses Y or N from its list as for
+  High/Low Drop; it stops, changing nothing, if it finds neither. How TEAMS
+  counts an extra credit score in the average is not known, so students see
+  no projected average in a class with extra credit until it is checked.
+  **These anchors were guessed, not mapped on the live TEAMS.** So an
+  ordinary read never stops on them: no candidate column, or two of them,
+  is "not found" and the sync simply goes on without extra credit; only the
+  extra-credit steps (making an assignment with Y, setting Y or N) refuse
+  two candidates. **Extra credit writes are off** until the owner's live
+  check: the server makes, sets and sends nothing for a lesson routed Extra
+  credit and says so (`EXTRA_CREDIT_OFF`). After the check, the class's
+  stored `capabilities.extraCreditWrites: true` turns them on.
 - MathMaster keeps grades in the mirror only for the lessons it sends and the
   students it sends them for. Your other TEAMS assignments stay names and dates
   there (but see the whole gradebook below).

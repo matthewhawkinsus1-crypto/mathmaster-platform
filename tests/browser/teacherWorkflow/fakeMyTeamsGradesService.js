@@ -22,7 +22,15 @@
  *                         100 and in TEAMS, TEAMS read again, average 64
  *   &teamsGrades=progress `steps` for the first answer of a page, `stepsLater`
  *                         for every answer after it ("Check again")
+ *   &teamsGrades=makeupSet  make-ups with several options (make-up rules
+ *                         phase 3, tests/platform/fixtures/myTeamsMakeupSet.mjs):
+ *                         "any one" of two on Quiz 3, "all" of three on Quiz 4,
+ *                         answered by the server's own rules
  *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
+ *   &teamsGrades=extra    a class with extra credit, answered by the server's
+ *                         own rules (tests/platform/fixtures/myTeamsExtraCredit.mjs):
+ *                         "Extra credit" grades, never missing, and no
+ *                         projected average (decision 15)
  *   (absent)              no answer at all: the screens draw nothing
  *
  * A what-if answers a fixed average per request, as a server would answer its
@@ -41,6 +49,8 @@ import {
 } from '../../platform/fixtures/myTeamsGrades.mjs';
 
 import { buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
+import { buildMyTeamsMakeupSetFixture, buildMyTeamsMakeupSetWhatIfFixture } from '../../platform/fixtures/myTeamsMakeupSet.mjs';
+import { buildMyTeamsExtraCreditFixture } from '../../platform/fixtures/myTeamsExtraCredit.mjs';
 
 import { harnessStore } from './fakeFirestore.js';
 import { TEAMS_SLOPE_LESSON_ID, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
@@ -63,6 +73,11 @@ const school = () => {
 const stepsSchool = () => {
   const { now, classId, className } = school();
   return { now, classId, className, work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' } };
+};
+// The make-up set fixture's work, as lessons of the harness's school to open.
+const setSchool = () => {
+  const { now, classId, className } = school();
+  return { now, classId, className, work: { quiz3: TEAMS_UNIT3_LESSON_ID, quiz4: TEAMS_SLOPE_LESSON_ID, practiceA: 'a-today', practiceB: 'a-lastweek', practiceC: 'a-yesterday' } };
 };
 // TEAMS is read about once a day, so a read has one time however often the
 // page asks: yesterday afternoon, and (a day on) this morning.
@@ -95,6 +110,11 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
   if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
+  if (asked === 'makeupSet') return answer(buildMyTeamsMakeupSetFixture(setSchool()));
+  if (asked === 'extra') {
+    const { now, classId, className } = school();
+    return answer(buildMyTeamsExtraCreditFixture({ now, classId, className, work: { challenge: 'a-lastweek', slope: 'a-yesterday', graphing: 'a-today', unit3: 'a-today' } }));
+  }
   return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
 };
 
@@ -136,5 +156,6 @@ export const loadMyTeamsWhatIf = ({ classId, scores, moves, sandbox }) => {
   record({ kind: 'whatIf', classId, scores, ...(moves ? { moves } : null), ...(sandbox ? { sandbox } : null) });
   if (!mode()) return answer(null);
   if (STEPS_MODES.has(mode())) return answer(buildMyTeamsStepsWhatIfFixture({ ...stepsRead(), whatIf: { scores, moves, sandbox } }));
+  if (mode() === 'makeupSet') return answer(buildMyTeamsMakeupSetWhatIfFixture({ ...setSchool(), whatIf: { scores, moves, sandbox } }));
   return answer(buildMyTeamsWhatIfFixture({ ...school(), reopenWindow: reopenWindow(), average: Object.keys(scores || {}).length > 1 ? 74 : 70 }));
 };

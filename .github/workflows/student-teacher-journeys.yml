@@ -41,6 +41,13 @@ name: Student and Teacher Journeys
 #                          Passes in ..." shows 100 and 3 by default, stores
 #                          "excused" and a limit in one request each, and
 #                          shows the saved choice after a reload)
+#   extra credit           tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs
+#                          (in the district ID job: Grade Export's route
+#                          picker offers Extra credit with one line saying
+#                          what it does; the next sync sets Extra Credit Only
+#                          Y on the same assignment and keeps its grades; the
+#                          student's card says "Extra credit", never missing,
+#                          and shows no projected average)
 #   action center reopen   tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 #                          (in the district ID job: reopened, the Action
 #                          Center shows last time's grade-export rows at once
@@ -188,6 +195,10 @@ name: Student and Teacher Journeys
 #                          raises two grades as one what-if box, and "Try any
 #                          score" behind the server's warning; answered by the
 #                          server's own rules; Chromebook and phone)
+#   make-up options        tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
+#                          and teamsMakeupRulesJourneys.mjs (same job: a make-up
+#                          with several options, "any one", "any N" or "all",
+#                          on the student's card and in Grade Export)
 #   TEAMS outlook          tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
 #                          (same job: the teacher's list of who can still
 #                          reach 70 and in how many steps, and "View as
@@ -563,6 +574,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1440x900,390x844"
         run: node tests/browser/teacherWorkflow/practicePassTeamsJourneys.mjs
+      - name: Extra credit in Grade Export and on the student's TEAMS card
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1440x900,390x844"
+        run: node tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs
       - name: Reopened, the Action Center shows its grade exports at once, and full records stay loaded between screens
         if: ${{ !cancelled() }}
         env:
@@ -1025,6 +1042,20 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
+      # Make-up rules with several options (phase 3): the student's card says
+      # "Finish 1 more of these to raise Quiz 3 (up to 70)", answered by the
+      # server's own rules; Grade Export adds options, "How many are
+      # needed", a one-line summary and "Also makes up".
+      - name: Make-ups with several options — the student's card and next steps
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsMakeupSetJourneys.mjs
+      - name: Make-ups with several options — Grade Export's make-up list
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsMakeupRulesJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:
