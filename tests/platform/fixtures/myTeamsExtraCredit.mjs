@@ -16,12 +16,15 @@
  *                     Extra credit; the sync made it with Y): 45, below 70,
  *                     and its Warm-Up Recovery is open: still no make-up
  *                   2. Practice: Slope (closed, nothing turned in): missing
- *                                                          average 60
+ *                                                          average 97
+ *   (TEAMS's measured rule, 2026-12-06: the Challenge's 45 is extra credit,
+ *   so it adds 45 to Daily's earned points and nothing to its possible:
+ *   Daily (80 + 45) / 100 = 125, Test 55, 0.6 x 125 + 0.4 x 55 = 97.)
  *   not in TEAMS    Extra practice: Graphing lines (routed Extra credit,
  *                   closed, Ada's grade 0): a 0 is never sent for it
  *
- * Decision 15: the class has extra credit, so there is no projected average,
- * no what-if and nothing about what the average could reach.
+ * Decision 15 is lifted: the sums with extra credit give TEAMS's 97, so the
+ * projection is shown: Slope missing as 0 (Daily 125 / 200), 60.
  *
  * All invented. Nothing here reaches a Firebase project.
  */
@@ -47,10 +50,10 @@ const DAY = 24 * 60 * 60 * 1000;
 /**
  * The planner's two halves for Ada. `routes: false, bonusExtraCredit: false`
  * is the same class with no extra credit at all (the Challenge an ordinary
- * lesson, the Bonus ordinary work): TEAMS's 60 is then what MathMaster's sum
- * gives, so the estimate is shown, and only extra credit hides it.
+ * lesson, the Bonus ordinary work): TEAMS's average is then 60.
+ * `average`: another TEAMS average for Ada (one the sums do not give).
  */
-export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EXTRA_CLASS_ID, className = 'Algebra I — Period 2', work = {}, bonusExtraCredit = true, routes = true } = {}) => {
+export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EXTRA_CLASS_ID, className = 'Algebra I — Period 2', work = {}, bonusExtraCredit = true, routes = true, average = null } = {}) => {
   const ids = { ...TEAMS_EXTRA_WORK, ...work };
   const day = (days) => teamsDay(now + days * DAY, 'America/Chicago');
   const key = (assignmentId, section = '') => `${classId}__${assignmentId}${section ? `__${section}` : ''}`;
@@ -76,7 +79,7 @@ export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EX
     // Someone else has a Bonus grade, so for Ada the Bonus would be "missing"
     // if it were ordinary work.
     students: [
-      { sis: STUDENT.sisStudentId, average: 60, grades: { HW: 80, T1: 55, CH: 45 } },
+      { sis: STUDENT.sisStudentId, average: average ?? (routes ? 97 : 60), grades: { HW: 80, T1: 55, CH: 45 } },
       { sis: '150022', average: 90, grades: { HW: 90, T1: 90, BN: 100, CH: 100, SL: 80 } },
     ],
   };

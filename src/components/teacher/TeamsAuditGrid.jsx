@@ -200,7 +200,7 @@ function AuditList({ grid, columnIndex, rows, selected, onOpen }) {
   );
 }
 
-export default function TeamsAuditGrid({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', api = DEFAULT_API, extraCreditWrites = false }) {
+export default function TeamsAuditGrid({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', api = DEFAULT_API, extraCreditWrites = true }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
   const [sectionRef, setSectionRef] = useState('');

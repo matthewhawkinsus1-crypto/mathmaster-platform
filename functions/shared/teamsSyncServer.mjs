@@ -121,8 +121,19 @@ export const normalizeTeamsCapabilities = (input = null) => {
   if (!input) return { ...DESOTO_TEAMS_CAPABILITIES };
   const provisional = text(input.provisional) || DESOTO_TEAMS_CAPABILITIES.provisional;
   if (!Object.values(PROVISIONAL_MODE).includes(provisional)) fail('Unknown provisional mode.');
-  // Extra credit writes only where the class's capabilities turn them on (owner's live check).
-  return { provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: input.extraCreditWrites === true };
+  // Extra credit writes are on unless the class's stored capabilities say false (live check of 2026-12-06).
+  return { provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: teamsExtraCreditWritesOn(input) };
+};
+
+/**
+ * Whether a class's extra credit writes are on, from its STORED capabilities
+ * (teamsSyncClasses/{classId}.capabilities, never a request's). On unless
+ * they say `extraCreditWrites: false`; an absent document, field or
+ * capabilities object is on (DESOTO_TEAMS_CAPABILITIES).
+ */
+export const teamsExtraCreditWritesOn = (capabilities = null) => {
+  if (!capabilities || typeof capabilities !== 'object' || !('extraCreditWrites' in capabilities)) return DESOTO_TEAMS_CAPABILITIES.extraCreditWrites === true;
+  return capabilities.extraCreditWrites !== false;
 };
 
 /**
@@ -448,7 +459,7 @@ export const normalizeTeamsRouteRequest = (input = {}, classId = '') => {
 };
 
 /** The words for an extra credit route asked for while the class's writes are off. */
-export const TEAMS_EXTRA_CREDIT_OFF_REFUSAL = 'Extra credit turns on after a live check in TEAMS. Until then choose Counted, #Count 0 or Not sent for this lesson.';
+export const TEAMS_EXTRA_CREDIT_OFF_REFUSAL = 'Extra credit is turned off for this class. Choose Counted, #Count 0 or Not sent for this lesson.';
 
 /**
  * The class's routes with one set or cleared. `extraCreditWrites`: the
@@ -457,7 +468,7 @@ export const TEAMS_EXTRA_CREDIT_OFF_REFUSAL = 'Extra credit turns on after a liv
  * the lesson would be held whole while the teacher and the student were told
  * it was extra credit in TEAMS.
  */
-export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '', extraCreditWrites = false } = {}) => {
+export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '', extraCreditWrites = DESOTO_TEAMS_CAPABILITIES.extraCreditWrites } = {}) => {
   const next = { ...(routes && typeof routes === 'object' ? routes : {}) };
   if (!request.post) { delete next[request.targetKey]; return next; }
   if (request.post === TEAMS_ROUTE_POSTS.EXTRA && extraCreditWrites !== true) fail(TEAMS_EXTRA_CREDIT_OFF_REFUSAL);
@@ -484,7 +495,7 @@ export const teamsRouteState = (routes = null) => Object.fromEntries(
 export const teamsRoutesInForce = (classState = null) => {
   const routes = classState && typeof classState === 'object' ? classState.routes : null;
   if (!routes || typeof routes !== 'object') return routes ?? null;
-  if (classState.capabilities?.extraCreditWrites === true) return routes;
+  if (teamsExtraCreditWritesOn(classState.capabilities)) return routes;
   return Object.fromEntries(Object.entries(routes).filter(([, value]) => value?.post !== TEAMS_ROUTE_POSTS.EXTRA));
 };
 

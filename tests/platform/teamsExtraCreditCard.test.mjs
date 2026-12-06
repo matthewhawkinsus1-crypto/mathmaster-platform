@@ -1,9 +1,10 @@
 // EXTRA CREDIT ON THE STUDENT'S TEAMS CARD (owner 2026-12-03, decisions 14
-// and 15). An extra credit assignment says "Extra credit"; it is never
-// missing, never offers a make-up, and never appears in "what is lowering
-// your grade". Until the owner's live check of how TEAMS counts it, a class
-// with extra credit shows no projected average (nor a what-if, nor what can
-// still be reached), and still shows TEAMS's own average.
+// and 15; decision 15 lifted after the live check of 2026-12-06). An extra
+// credit assignment says "Extra credit"; it is never missing, never offers a
+// make-up, and never appears in "what is lowering your grade". Its score is
+// in the sums by TEAMS's measured rule (earned points only), so a class with
+// extra credit shows its projected average whenever the sums give TEAMS's
+// own, as any class does.
 // functions/shared/myTeamsGrades.mjs (the server), src/platform/student/
 // (the client's reader and the card's words), MyTeamsGrade.jsx (the screen).
 // The class is tests/platform/fixtures/myTeamsExtraCredit.mjs, answered by
@@ -12,7 +13,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 
-import { EXTRA_CREDIT_NO_ESTIMATE, MY_TEAMS_STATUS } from '../../functions/shared/myTeamsGrades.mjs';
+import { MY_TEAMS_STATUS } from '../../functions/shared/myTeamsGrades.mjs';
+import * as cardModule from '../../functions/shared/myTeamsGrades.mjs';
 import { normalizeMyTeamsGrades } from '../../src/platform/student/myTeamsGrades.js';
 import { buildTeamsGradebook, teamsItemsFor, TEAMS_FILTER } from '../../src/platform/student/teamsGradebookModel.js';
 import { buildMyTeamsExtraCreditFixture, extraCreditCaps, planExtraCreditClass, TEAMS_EXTRA_NAMES, TEAMS_EXTRA_NOW } from './fixtures/myTeamsExtraCredit.mjs';
@@ -40,27 +42,35 @@ test('an extra credit assignment says "Extra credit" and is never missing, never
   assert.equal('extraCredit' in named(sent.items, TEAMS_EXTRA_NAMES.homework), false);
 });
 
-test('decision 15: a class with extra credit shows TEAMS\'s average and no estimate of any kind', () => {
+test('decision 15 lifted: a class with extra credit shows the projection when the sums give TEAMS\'s average', () => {
   const sent = answer();
-  assert.equal(sent.average, 60);
-  assert.deepEqual([sent.projected.shown, sent.projected.value, sent.projected.note], [false, null, EXTRA_CREDIT_NO_ESTIMATE]);
-  assert.equal(sent.possible.shown, false);
-  assert.deepEqual(sent.moves, []);
-  sent.items.forEach((item) => assert.deepEqual([item.whatIf, item.sandbox, item.impact], [null, null, 0], item.name));
-  // A what-if gets no average either.
+  assert.equal(sent.average, 97, 'TEAMS: Daily (80 + 45 extra credit) / 100, Test 55');
+  assert.deepEqual([sent.projected.shown, sent.projected.value, 'note' in sent.projected], [true, 60, false], 'Slope missing as 0: Daily 125 / 200');
+  assert.equal(sent.possible.shown, true);
+  assert.equal(cardModule.EXTRA_CREDIT_NO_ESTIMATE, undefined, 'the class-wide "no estimate" sentence is gone');
+  // Extra credit is never a cost: no impact, and a graded one has no what-if (nothing raises it).
+  for (const name of [TEAMS_EXTRA_NAMES.bonus, TEAMS_EXTRA_NAMES.challenge, TEAMS_EXTRA_NAMES.graphing]) {
+    const item = named(sent.items, name);
+    assert.deepEqual([item.impact, item.whatIf], [0, null], name);
+  }
+  // Ordinary work still costs: the missing Slope is lowering the grade.
+  assert.ok(named(sent.items, TEAMS_EXTRA_NAMES.slope).impact > 0);
+  // A what-if gets its average: the Slope at 100 is Daily 225 / 200 = 112.5, 0.6 x 112.5 + 0.4 x 55 = 89.5, 90.
   const asked = planExtraCreditClass().finish(extraCreditCaps(), { whatIfScores: { [named(sent.items, TEAMS_EXTRA_NAMES.slope).key]: 100 } }).classes[0];
-  assert.equal(asked.whatIf.average, null);
-  // The same class with no extra credit: the estimate is back. Only extra credit hid it.
+  assert.equal(asked.whatIf.average, null, 'a closed lesson with no make-up earns nothing more, so the realistic what-if has nothing to hold');
+  const pretend = planExtraCreditClass().finish(extraCreditCaps(), { sandbox: true, whatIfScores: { [named(sent.items, TEAMS_EXTRA_NAMES.slope).key]: 100 } }).classes[0];
+  assert.equal(pretend.whatIf.average, 90);
+  // TEAMS's average not what the sums give: no estimate, exactly as for any class.
+  const differs = answer({ average: 60 });
+  assert.deepEqual([differs.average, differs.projected.shown, differs.possible.shown, differs.moves], [60, false, false, []]);
+  // The same class with no extra credit: the Bonus skipped is missing.
   const plain = answer({ routes: false, bonusExtraCredit: false });
   assert.equal(plain.projected.shown, true);
-  assert.equal(plain.projected.note, undefined);
   assert.equal(named(plain.items, TEAMS_EXTRA_NAMES.bonus).status, MY_TEAMS_STATUS.MISSING, 'ordinary work skipped is missing');
   assert.ok(named(plain.items, TEAMS_EXTRA_NAMES.bonus).impact > 0);
-  // Extra credit TEAMS marks on the teacher's own assignment alone is enough.
-  assert.equal(answer({ routes: false }).projected.shown, false);
 });
 
-test('the card: "Extra credit" in plain words, never under Missing or "Lowering my grade", and the note in place of the estimate', () => {
+test('the card: "Extra credit" in plain words, never under Missing or "Lowering my grade", and the projection shown', () => {
   const view = card();
   const bonus = named(view.items, TEAMS_EXTRA_NAMES.bonus);
   assert.equal(bonus.statusLabel, 'Extra credit');
@@ -71,22 +81,21 @@ test('the card: "Extra credit" in plain words, never under Missing or "Lowering 
   const challenge = named(view.items, TEAMS_EXTRA_NAMES.challenge);
   assert.deepEqual([challenge.statusLabel, challenge.scoreText, challenge.lowering, challenge.raiseLine], ['Extra credit', '45', false, null]);
   assert.ok(challenge.notes.includes('Extra credit. It can only help your grade.'));
-  assert.equal(view.projected, null);
-  assert.equal(view.projectedNote, EXTRA_CREDIT_NO_ESTIMATE);
-  assert.deepEqual(view.whatIfItems, []);
+  assert.equal(view.projected?.text, '60');
+  assert.equal('projectedNote' in view, false);
   const listed = (filter) => teamsItemsFor(view, filter).flatMap((group) => group.items).map((item) => item.name);
   for (const name of [TEAMS_EXTRA_NAMES.bonus, TEAMS_EXTRA_NAMES.challenge, TEAMS_EXTRA_NAMES.graphing]) {
     assert.ok(!listed(TEAMS_FILTER.MISSING).includes(name), `${name} is not missing`);
     assert.ok(!view.lowering.some((item) => item.name === name), `${name} is not lowering the grade`);
   }
   assert.ok(listed(TEAMS_FILTER.MISSING).includes(TEAMS_EXTRA_NAMES.slope));
-  // Every sentence a 9th grader reads here is short and plain.
-  for (const sentence of EXTRA_CREDIT_NO_ESTIMATE.split(/(?<=\.)\s/)) assert.ok(sentence.split(/\s+/).length <= 20, sentence);
+  // "Lowering my grade" is no longer empty in a class with extra credit.
+  assert.deepEqual(view.lowering.map((item) => item.name).sort(), [TEAMS_EXTRA_NAMES.slope, TEAMS_EXTRA_NAMES.test].sort());
 });
 
-test('the screen draws the note where the projected average would be, and marks extra credit grades', () => {
+test('the screen marks extra credit grades and has no "no estimate" note any more', () => {
   const screen = fs.readFileSync(new URL('../../src/components/student/MyTeamsGrade.jsx', import.meta.url), 'utf8');
-  assert.match(screen, /\{!gradebook\.projected && gradebook\.projectedNote && \(\s*<p data-teams-projected-note[^>]*>\s*\{gradebook\.projectedNote\}/);
+  assert.doesNotMatch(screen, /data-teams-projected-note|projectedNote/);
   assert.match(screen, /data-teams-extra-credit=\{item\.extraCredit \? 'true' : undefined\}/);
 });
 

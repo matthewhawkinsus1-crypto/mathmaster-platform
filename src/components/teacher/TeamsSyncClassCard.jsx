@@ -340,7 +340,7 @@ function TeamsSyncClassCard({
           {asked.audit && !auditOpen && <div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}
           {auditOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}>
-              <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} extraCreditWrites={server?.capabilities?.extraCreditWrites === true} />
+              <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} extraCreditWrites={server?.capabilities?.extraCreditWrites !== false} />
             </Suspense>
           )}
         </details>
@@ -366,7 +366,7 @@ function TeamsSyncClassCard({
           {asked.mirror && !mirrorOpen && <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}
           {mirrorOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
-              <TeamsGradebookMirror classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={load} extraCreditWrites={server?.capabilities?.extraCreditWrites === true} />
+              <TeamsGradebookMirror classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={load} extraCreditWrites={server?.capabilities?.extraCreditWrites !== false} />
             </Suspense>
           )}
         </details>

@@ -75,40 +75,45 @@ test('editing the linked sections keeps the class\'s stored capabilities: writes
   assert.deepEqual(db.doc.data.capabilities, on);
 });
 
-test('editing the linked sections never turns extra credit writes on from the request', async () => {
-  for (const stored of [undefined, { classId: CLASS, sections: [] }, { classId: CLASS, sections: [], capabilities: { provisional: 'assignment-weight-zero', canClearCells: true, extraCreditWrites: false } }]) {
+test('editing the linked sections never changes extra credit writes from the request', async () => {
+  // No stored switch: on (the default since the live check of 2026-12-06). A stored false stays false.
+  for (const [stored, expected] of [
+    [undefined, true],
+    [{ classId: CLASS, sections: [] }, true],
+    [{ classId: CLASS, sections: [], capabilities: { provisional: 'assignment-weight-zero', canClearCells: true, extraCreditWrites: false } }, false],
+  ]) {
     const db = fakeDb(stored);
-    const answer = await callable('setTeamsSyncSections', db)(request({ sections: [{ sectionRef: SECTION }], capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: true } }));
-    assert.equal(db.doc.data.capabilities.extraCreditWrites, false, JSON.stringify(stored));
-    assert.equal(answer.capabilities.extraCreditWrites, false);
+    const answer = await callable('setTeamsSyncSections', db)(request({ sections: [{ sectionRef: SECTION }], capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: !expected } }));
+    assert.equal(db.doc.data.capabilities.extraCreditWrites, expected, JSON.stringify(stored));
+    assert.equal(answer.capabilities.extraCreditWrites, expected);
   }
 });
 
 const BONUS = `${CLASS}__bonus__classwork`;
-test('an extra credit route is refused while the class\'s writes are off, whatever the request says', async () => {
-  for (const capabilities of [undefined, { provisional: 'assignment-weight-zero' }, { provisional: 'assignment-weight-zero', extraCreditWrites: false }]) {
-    const db = fakeDb({ classId: CLASS, sections: [{ sectionRef: SECTION, label: '' }], ...(capabilities ? { capabilities } : {}) });
-    await assert.rejects(
-      callable('setTeamsSyncRoute', db)(request({ targetKey: BONUS, post: 'extra', capabilities: { extraCreditWrites: true } })),
-      (error) => error.code === 'invalid-argument' && /Extra credit turns on after a live check in TEAMS/.test(error.message),
-    );
-    assert.equal(db.doc.data.routes, undefined, 'nothing is saved');
-    // Every other route saves as before.
-    const saved = await callable('setTeamsSyncRoute', db)(request({ targetKey: BONUS, post: 'zero' }));
-    assert.equal(saved.routes[BONUS].post, 'zero');
+test('an extra credit route is refused only where the class\'s stored writes are false, whatever the request says', async () => {
+  const db = fakeDb({ classId: CLASS, sections: [{ sectionRef: SECTION, label: '' }], capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: false } });
+  await assert.rejects(
+    callable('setTeamsSyncRoute', db)(request({ targetKey: BONUS, post: 'extra', capabilities: { extraCreditWrites: true } })),
+    (error) => error.code === 'invalid-argument' && /Extra credit is turned off for this class/.test(error.message),
+  );
+  assert.equal(db.doc.data.routes, undefined, 'nothing is saved');
+  // Every other route saves as before.
+  const zero = await callable('setTeamsSyncRoute', db)(request({ targetKey: BONUS, post: 'zero' }));
+  assert.equal(zero.routes[BONUS].post, 'zero');
+  // On by default (no switch stored, or no capabilities at all), or stored true: saved.
+  for (const capabilities of [undefined, { provisional: 'assignment-weight-zero' }, { provisional: 'assignment-weight-zero', extraCreditWrites: true }]) {
+    const on = fakeDb({ classId: CLASS, sections: [{ sectionRef: SECTION, label: '' }], ...(capabilities ? { capabilities } : {}) });
+    const saved = await callable('setTeamsSyncRoute', on)(request({ targetKey: BONUS, post: 'extra', capabilities: { extraCreditWrites: false } }));
+    assert.equal([saved.routes[BONUS].post, on.doc.data.routes[BONUS].post].join(), 'extra,extra', JSON.stringify(capabilities));
   }
-  // On, for this class: saved.
-  const db = fakeDb({ classId: CLASS, sections: [{ sectionRef: SECTION, label: '' }], capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: true } });
-  const saved = await callable('setTeamsSyncRoute', db)(request({ targetKey: BONUS, post: 'extra' }));
-  assert.equal([saved.routes[BONUS].post, db.doc.data.routes[BONUS].post].join(), 'extra,extra');
 });
 
 // The student's card while writes are off: teamsExtraCreditCard.test.mjs.
 
 test('Grade Export: the route picker is told the class\'s stored switch, and asks before it saves', () => {
   const card = readFileSync(new URL('../../src/components/teacher/TeamsSyncClassCard.jsx', import.meta.url), 'utf8');
-  assert.match(card, /<TeamsGradebookMirror [^>]*extraCreditWrites=\{server\?\.capabilities\?\.extraCreditWrites === true\}/, 'from getTeamsSyncState, never a guess');
+  assert.match(card, /<TeamsGradebookMirror [^>]*extraCreditWrites=\{server\?\.capabilities\?\.extraCreditWrites !== false\}/, 'from getTeamsSyncState, never a guess');
   const screen = readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8');
   const setRoute = screen.slice(screen.indexOf('const setRoute = (targetKey, post) => {'), screen.indexOf('routeQueue.current = routeQueue.current.then'));
-  assert.ok(setRoute.indexOf("if (post === 'extra' && extraCreditWrites !== true)") > 0 && setRoute.indexOf("if (post === 'extra' && extraCreditWrites !== true)") < setRoute.indexOf('setPendingRoutes'), 'refused before it is shown or sent');
+  assert.ok(setRoute.indexOf("if (post === 'extra' && extraCreditWrites === false)") > 0 && setRoute.indexOf("if (post === 'extra' && extraCreditWrites === false)") < setRoute.indexOf('setPendingRoutes'), 'refused before it is shown or sent');
 });

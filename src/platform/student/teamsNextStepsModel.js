@@ -103,6 +103,7 @@ const moveOf = (raw) => {
     effort: EFFORT_WORDS[raw.effort] ? raw.effort : 3,
     unlocks: list(raw.unlocks).map(clean).filter(Boolean),
     unlockGain: Math.max(0, finite(raw.unlockGain) ?? 0),
+    ...(raw.extraCredit === true ? { extraCredit: true } : {}),
     // A make-up with several options (phase 3): how many more, of which.
     needs: needsOf(raw.needs),
     latePass: kind === TEAMS_LATE_PASS_KIND ? {
@@ -224,6 +225,7 @@ const stepView = (move, byKey, { now }) => {
     // A make-up that raises grades other than its own: which, and how far.
     notes.push(`Raises ${others.length === 1 ? 'your grade on' : `${others.length} grades:`} ${namesOf(others.map((raise) => raise.name))}.`);
   }
+  if (move.extraCredit) notes.push('Extra credit. It can only help your grade.');
   if (move.cap !== null && !move.needs) notes.push(`The most it can give is ${points(move.cap)}.`);
   if (opened.length) notes.push(`Doing this can open ${namesOf(opened)}.`);
   if (move.kind === TEAMS_MAKEUP_KIND.RECOVERY) notes.push('Practice opens a Recovery. If it is locked, it will say what to do.');

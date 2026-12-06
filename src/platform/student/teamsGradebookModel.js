@@ -407,8 +407,6 @@ export const buildTeamsGradebook = (classGrades, { now = new Date() } = {}) => {
     projected: classGrades.projected.shown
       ? { text: String(classGrades.projected.value), disclaimer: classGrades.projected.disclaimer }
       : null,
-    // Why there is no estimate, in the server's words (extra credit, decision 15).
-    projectedNote: !classGrades.projected.shown && classGrades.projected.note ? classGrades.projected.note : null,
     items,
     lowering,
     filters,

@@ -4284,7 +4284,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
     const next = teamsSyncInput(module, () => module.applyTeamsRouteRequest(existing.routes, asked, {
       by: authority.email, at: new Date().toISOString(),
       // The class's own stored capability, never the request's.
-      extraCreditWrites: existing.capabilities?.extraCreditWrites === true,
+      extraCreditWrites: module.teamsExtraCreditWritesOn(existing.capabilities),
     }));
     transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
     // The whole map is replaced, so a cleared route is gone, not merged back.

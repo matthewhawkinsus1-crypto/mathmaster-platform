@@ -24,7 +24,7 @@ import './teamsAudit.css';
  * callable the other lists use; nothing here works out a grade. A choice is
  * shown at once and saved in the order made; one the server refuses goes back.
  * The route choices are TEAMS_ROUTE_CHOICES (teamsRouteChoices): Extra credit
- * is shown but cannot be chosen until the class's extra credit writes are on.
+ * is shown but cannot be chosen in a class whose extra credit writes are off.
  *
  * Its own chunk (TeamsSyncClassCard lazy-loads it). It reads getTeamsSyncMirror
  * once when opened (the copy, for the teacher's own TEAMS assignments, and the
@@ -114,7 +114,7 @@ const MakeupControl = memo(function MakeupControl({ row, label, assignments, pen
   );
 });
 
-const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, assignments, actions, partsFor, countsOnItsOwn, extraCreditWrites = false }) {
+const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, assignments, actions, partsFor, countsOnItsOwn, extraCreditWrites = true }) {
   const isLesson = line.kind === 'lesson';
   return (
     <li className="tw-route__row tw-small" data-routing-line={line.key} data-routing-kind={line.kind} data-unmatched={line.unmatched || undefined}>
@@ -197,7 +197,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
 
   const state = givenState || ownState;
   // The class's stored switch (getTeamsSyncState's capabilities), never a guess.
-  const extraCreditWrites = state?.capabilities?.extraCreditWrites === true;
+  const extraCreditWrites = state?.capabilities?.extraCreditWrites !== false;
   // A match saved here is shown until the class's own state catches up. When
   // that state changes (this save's refresh, or a save in Match lessons), it
   // is the truth again, so a later save here never replaces a newer match.
