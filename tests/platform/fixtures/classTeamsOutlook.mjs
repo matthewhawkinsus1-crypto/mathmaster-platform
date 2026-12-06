@@ -29,7 +29,7 @@
  * All invented. Nothing here reaches a Firebase project.
  */
 import { planClassTeamsOutlook } from '../../../functions/shared/classTeamsOutlook.mjs';
-import { NOTHING_TO_SHOW, planMyTeamsGrades } from '../../../functions/shared/myTeamsGrades.mjs';
+import { NO_GRADE_REASON, NOTHING_TO_SHOW, planMyTeamsGrades, withPassesAnswer } from '../../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_COPY_VERSION } from '../../../functions/shared/teamsGradebookCopy.mjs';
 import { teamsDay } from '../../../functions/shared/teamsSyncEngine.mjs';
 import { teamsRosterIndex } from '../../../functions/shared/teamsSyncServer.mjs';
@@ -38,7 +38,7 @@ export const OUTLOOK_NOW = Date.parse('2026-12-02T17:00:00Z');
 export const OUTLOOK_CLASS_ID = 'alg1-p1';
 export const OUTLOOK_SECTION = '15001/05';
 export const OUTLOOK_TEACHER = 'teacher@example.org';
-export const OUTLOOK_WORK = Object.freeze({ lesson1: 'a-lesson-1', lesson2: 'a-lesson-2', makeup: 'a-unit3-makeup' });
+export const OUTLOOK_WORK = Object.freeze({ lesson1: 'a-lesson-1', lesson2: 'a-lesson-2', makeup: 'a-unit3-makeup', lesson0: 'a-lesson-0' });
 export const OUTLOOK_NAMES = Object.freeze({
   practice: '1. Practice: Two-step equations',
   exitTicket: '2. Exit ticket: Slope from two points',
@@ -48,7 +48,14 @@ export const OUTLOOK_NAMES = Object.freeze({
   warmup: '1. Warm-Up: Two-step equations',
   homework: 'Homework check',
   notebook: 'Notebook check',
+  // `passes: true` only: a lesson that closed last week.
+  lesson0: '0. Solving one-step equations',
+  classwork0: '0. Classwork: One-step equations',
+  practice0: '0. Practice: One-step equations',
 });
+// `passes: true`: the students who missed lesson 0 (no Classwork, no
+// Practice). Everyone else has 100 on both.
+const MISSED_LESSON0 = Object.freeze(['u-dev', 'u-gia']);
 
 const JOINED = '2026-08-13T14:00:00Z';
 // `teams`: the student's TEAMS row. `warmup`: their final Warm-Up grade in
@@ -73,15 +80,15 @@ const DAY = 24 * 60 * 60 * 1000;
  * copy, the published lessons, the roster (grades/{id} records) and each
  * assignment's own make-up caps.
  */
-export const buildClassOutlookSchool = ({ now = OUTLOOK_NOW, classId = OUTLOOK_CLASS_ID, className = 'Algebra I — Period 1', work = {} } = {}) => {
+export const buildClassOutlookSchool = ({ now = OUTLOOK_NOW, classId = OUTLOOK_CLASS_ID, className = 'Algebra I — Period 1', work = {}, passes = false } = {}) => {
   const ids = { ...OUTLOOK_WORK, ...work };
   const day = (days) => teamsDay(now + days * DAY, 'America/Chicago');
   const key = (assignmentId, section = '') => `${classId}__${assignmentId}${section ? `__${section}` : ''}`;
   const column = (id, name, category, dueDate, extra = {}) => ({ id, name, category, markingPeriod: '3', assignedDate: dueDate, dueDate, count: 1, max: 100, source: 'teams', lessonKey: '', ...extra });
   const rowsOf = (field) => STUDENTS.filter((student) => typeof student[field] === 'number')
     .map((student) => ({ studentId: student.id, sisStudentId: student.sis, grade: student[field] }));
-  const lesson = (targetKey, name, category, dueDate, { closed = false, rows = [] } = {}) => ({
-    key: targetKey, classId, name, category, assignedDate: day(-14), dueDate, closed, countedWeight: 1, rows, withheld: [], excused: [], unresolved: [],
+  const lesson = (targetKey, name, category, dueDate, { closed = false, rows = [], unresolved = [] } = {}) => ({
+    key: targetKey, classId, name, category, assignedDate: day(-14), dueDate, closed, countedWeight: 1, rows, withheld: [], excused: [], unresolved,
   });
   const warmup = key(ids.lesson1, 'warmup');
   const makeup = key(ids.makeup);
@@ -120,6 +127,12 @@ export const buildClassOutlookSchool = ({ now = OUTLOOK_NOW, classId = OUTLOOK_C
       lesson(key(ids.lesson1, 'practice'), OUTLOOK_NAMES.practice, 'Daily', day(2)),
       lesson(key(ids.lesson2, 'dol'), OUTLOOK_NAMES.exitTicket, 'Daily', day(1), { rows: rowsOf('exitTicket') }),
       lesson(makeup, OUTLOOK_NAMES.makeup, 'Test', day(7)),
+      ...(passes ? ['classwork', 'practice'].map((section) => lesson(key(ids.lesson0, section), OUTLOOK_NAMES[`${section}0`], 'Daily', day(-5), {
+        closed: true,
+        rows: STUDENTS.filter((student) => student.teams && !MISSED_LESSON0.includes(student.id)).map((student) => ({ studentId: student.id, sisStudentId: student.sis, grade: 100 })),
+        // Nothing turned in on a closed lesson: the sync's "no grade" row.
+        unresolved: MISSED_LESSON0.map((studentId) => ({ studentId, reason: NO_GRADE_REASON })),
+      })) : []),
     ],
     // grades/{id}, as the class's roster query returns them.
     roster: [
@@ -137,13 +150,31 @@ export const buildClassOutlookSchool = ({ now = OUTLOOK_NOW, classId = OUTLOOK_C
   };
 };
 
+/*
+ * `passes: true`: every student holds 2 Late Passes, no Practice Pass and
+ * too few Class Points to buy one, and the passes' rules allow lesson 0. The
+ * decision stands in for the server's reads (functions/lib/latePassSteps.js
+ * decideClassPasses, unit-tested in tests/platform/teamsBestWithPasses.test.mjs);
+ * the plan and every number are the server's own (finish({ passes }),
+ * withPassesAnswer).
+ */
+export const OUTLOOK_LATE_PASSES = 2;
+const standInDecision = (passPlan) => {
+  if (!passPlan?.lessons?.length) return null;
+  const allowed = new Map(passPlan.lessons.map((lesson) => [lesson.assignmentId, { label: OUTLOOK_NAMES.lesson0, late: lesson.sections, practice: false }]));
+  return { ...passPlan.plan({ allowed, latePasses: OUTLOOK_LATE_PASSES, practicePasses: 0 }), practiceToBuy: 0 };
+};
+
 /** What getClassTeamsOutlook answers for the class. */
 export const buildClassTeamsOutlookFixture = (options = {}) => {
   const school = buildClassOutlookSchool(options);
-  return planClassTeamsOutlook({
+  const plan = planClassTeamsOutlook({
     classId: school.classId, className: school.className, classState: school.classState, copies: school.copies, targets: school.targets,
     roster: school.roster, sharedWith: [...school.roster, ...school.otherClassRoster], now: school.now,
-  }).finish(school.caps);
+  });
+  if (!options.passes) return plan.finish(school.caps);
+  const decided = new Map(plan.passPlans(school.caps).map(({ studentId, passPlan }) => [studentId, standInDecision(passPlan)]).filter(([, value]) => value));
+  return plan.finish(school.caps, { passes: decided });
 };
 
 /**
@@ -165,5 +196,9 @@ export const buildStudentTeamsGradesFixture = ({ studentId = '', whatIf = null, 
     classId: school.classId, className: school.className, classState: school.classState, copies: school.copies, targets: school.targets, now: school.now,
   });
   if (plan.nothing) return { classes: [], reason: plan.nothing };
-  return plan.finish(school.caps, whatIf ? { whatIfScores: whatIf.scores || {}, whatIfMoves: whatIf.moves || {}, sandbox: whatIf.sandbox === true } : {});
+  if (whatIf) return plan.finish(school.caps, { whatIfScores: whatIf.scores || {}, whatIfMoves: whatIf.moves || {}, sandbox: whatIf.sandbox === true });
+  if (!options.passes) return plan.finish(school.caps);
+  // Exactly what the student's own card says (getMyTeamsGrades with "With your passes").
+  const { passes: passPlan, classes } = plan.finish(school.caps, { passes: true });
+  return { classes: [withPassesAnswer(classes[0], standInDecision(passPlan))] };
 };

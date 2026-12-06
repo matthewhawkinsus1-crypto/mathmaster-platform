@@ -21,10 +21,14 @@ export default function UseLatePassDialog({
   onUse,
   onClose,
   nowMs = Date.now(),
+  // OPTIONAL { assignmentId, title }: the lesson a "Use a Late Pass" step on
+  // the TEAMS card named (StudentGradeCenter). The dialog opens on that lesson
+  // and asks the server at once; there is no list to go back to.
+  start = null,
 }) {
-  const [step, setStep] = useState('choose');
-  const [assignmentId, setAssignmentId] = useState('');
-  const [chosen, setChosen] = useState(null);
+  const [step, setStep] = useState(start ? 'checking' : 'choose');
+  const [assignmentId, setAssignmentId] = useState(start?.assignmentId || '');
+  const [chosen, setChosen] = useState(start || null);
   const [answer, setAnswer] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -38,7 +42,7 @@ export default function UseLatePassDialog({
     headingRef.current?.focus();
   }, [step]);
 
-  const selected = candidates.find((entry) => entry.assignmentId === assignmentId) || null;
+  const selected = candidates.find((entry) => entry.assignmentId === assignmentId) || (start?.assignmentId === assignmentId ? start : null);
 
   const check = async () => {
     if (inFlight.current || !selected) return;
@@ -52,11 +56,21 @@ export default function UseLatePassDialog({
       setStep('confirm');
     } catch (checkError) {
       setError(latePassErrorMessage(checkError));
+      if (start) setStep('checking');
     } finally {
       inFlight.current = false;
       setBusy(false);
     }
   };
+
+  // Opened from a step: the server's check runs once, straight away. Nothing is spent here.
+  const checkedStart = useRef(false);
+  useEffect(() => {
+    if (!start || checkedStart.current) return;
+    checkedStart.current = true;
+    check();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const use = async () => {
     if (inFlight.current || !chosen || !answer?.allowed) return;
@@ -74,6 +88,9 @@ export default function UseLatePassDialog({
       setBusy(false);
     }
   };
+
+  // The server's own count when it answered (the TEAMS card holds no wallet).
+  const heldNow = Number.isInteger(answer?.passesHeld) ? answer.passesHeld : passesHeld;
 
   return (
     <RewardDialog titleId="use-late-pass-title" describedById="use-late-pass-description" onClose={onClose} busy={busy}>
@@ -118,6 +135,18 @@ export default function UseLatePassDialog({
         </>
       )}
 
+      {step === 'checking' && chosen && (
+        <>
+          <h2 id="use-late-pass-title" ref={headingRef} tabIndex={-1}>{LATE_PASS.icon} Use a Late Pass on {chosen.title}?</h2>
+          <p id="use-late-pass-description" className="rw-text" role="status">{busy || !error ? 'Checking what it would reopen…' : ''}</p>
+          {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}
+          <div className="rw-actions">
+            {error && <button type="button" className="rw-button" disabled={busy} onClick={check}>Try again</button>}
+            <button type="button" className="rw-button rw-button--quiet" disabled={busy} onClick={onClose}>Cancel</button>
+          </div>
+        </>
+      )}
+
       {step === 'confirm' && chosen && answer && (
         <>
           <h2 id="use-late-pass-title" ref={headingRef} tabIndex={-1}>
@@ -126,7 +155,7 @@ export default function UseLatePassDialog({
           <div id="use-late-pass-description">
             {answer.allowed ? (
               <>
-                <p className="rw-text"><strong>Uses 1 Late Pass.</strong> {passesHeld - 1 === 1 ? 'You will have 1 left.' : `You will have ${Math.max(0, passesHeld - 1)} left.`}</p>
+                <p className="rw-text"><strong>Uses 1 Late Pass.</strong> {heldNow - 1 === 1 ? 'You will have 1 left.' : `You will have ${Math.max(0, heldNow - 1)} left.`}</p>
                 <ul className="rw-steps">
                   <li>{answer.sentence}</li>
                   {answer.recoveryMayOpen && <li>Doing the Practice can unlock their Recovery.</li>}
@@ -148,7 +177,7 @@ export default function UseLatePassDialog({
                 {busy ? 'Using…' : error ? 'Try again' : 'Use my Late Pass'}
               </button>
             )}
-            <button type="button" className="rw-button rw-button--quiet" disabled={busy} onClick={() => { setError(''); setStep('choose'); }}>
+            <button type="button" className="rw-button rw-button--quiet" disabled={busy} onClick={() => { setError(''); if (start) onClose(); else setStep('choose'); }}>
               {answer.allowed ? 'Not now' : 'Back'}
             </button>
           </div>

@@ -1,4 +1,4 @@
-// MAKE-UP RULES FOR TEAMS GRADES (plan 2026-12-03, phase 1b).
+// MAKE-UP RULES FOR TEAMS GRADES (plan 2026-12-03, phases 1b and 3).
 //
 // A rule belongs to one TEAMS assignment and names the MathMaster work that
 // makes it up. With the effect "raise" it changes a grade:
@@ -33,13 +33,29 @@
 //
 // Stored on teamsSyncClasses/{classId}:
 //   makeupRules["<sectionRef>|<columnId>"] = {
-//     options: [{ assignmentId, section, title }], need: 1, cap, effect, at, by }
+//     options: [{ assignmentId, section, title }], need, cap, effect, at, by }
+// `need` is how many options a student must finish (phase 3, owner 2026-12-05):
+//   1          "any one": the best option counts
+//   2 .. n-1   "any N": the average of the best N (decision 8)
+//   'all'      every option must be final, and their average counts
+// A rule with one option is always need 1, exactly as in phase 1b.
 // An older `makeups` entry ({ assignmentId, title }) is READ as a rule with
 // the effect "link": a link for the student and no change to any grade, which
 // is what it has always done. Nothing stored is rewritten to read it.
 //
-// This phase: one option a rule. Several options, "any N" and "all" are
-// phase 3.
+// SEVERAL OPTIONS (phase 3). The make-up score of a rule is worked out per
+// student from the options that are FINAL for them (teamsMakeupRuleScore):
+//   - an option under integrity review does not count yet;
+//   - a confirmed integrity zero on an option is a final 0;
+//   - with fewer final options than needed, the rule does nothing yet;
+//   - else the average of the best `need` final scores, rounded to a whole
+//     number (.5 goes up), is the make-up score, held to the cap as before.
+// The options that made a student's score are recorded, FOR THAT STUDENT, as
+// having raised the grade (makeupRaisedBy, owner 2026-12-05 "Track per
+// student"), so a confirmed zero on one of them takes back that student's
+// raise and the next publish works it out again from the options left. A
+// confirmed zero on an option that did not make a student's raise takes
+// nothing from them.
 //
 // Pure: no Firestore, no clock.
 
@@ -51,15 +67,22 @@ export const TEAMS_MAKEUP_DEFAULT_CAP = 70;
 export const TEAMS_MAKEUP_EFFECTS = Object.freeze({ RAISE: 'raise', LINK: 'link' });
 export const TEAMS_MAKEUP_RULE_LIMITS = Object.freeze({
   rulesPerClass: 400,
-  optionsPerRule: 1,
+  optionsPerRule: 6,
   columnsPerRequest: 3,
   // The record of raises given, kept on the class document (1 MiB in all).
   raisedBytes: 200000,
-  // How many make-ups are remembered as having raised one lesson.
-  raisedByPerTarget: 8,
+  // How many make-ups an OLDER record (one list a lesson, phases 1b and 3
+  // before 2026-12-05) may name. Read only; nothing writes that shape now.
+  raisedByPerTarget: 16,
+  // The record of which options made each student's raise, kept beside the
+  // record of raises (one student's list is at most optionsPerRule keys when
+  // written; a list expanded from an older record may hold raisedByPerTarget).
+  raisedByBytes: 250000,
 });
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
 export const TEAMS_NO_GRADE_REASON = 'No finalized canonical grade';
+/** "All of these": every option of the rule is needed. */
+export const TEAMS_MAKEUP_NEED_ALL = 'all';
 /** The part of an assignment an option names; '' is the whole assignment. */
 export const TEAMS_MAKEUP_SECTIONS = Object.freeze(['', 'warmup', 'classwork', 'practice', 'dol']);
 
@@ -118,17 +141,39 @@ const cleanOption = (option) => {
   return { assignmentId, section, title: text(option?.title).slice(0, 200) };
 };
 
+const optionId = (option) => `${option.assignmentId}|${option.section}`;
+
+/**
+ * `need` as stored, for a rule of `count` options: 1 to count, or 'all'; null
+ * when it cannot be met. Absent is 1. One option is always 1, so a phase 1b
+ * rule reads exactly as it did. "All" of two or more stays 'all', so the
+ * teacher's words stay theirs when options are added later.
+ */
+const readNeed = (value, count) => {
+  if (value === undefined || value === null) return 1;
+  if (value === TEAMS_MAKEUP_NEED_ALL) return count === 1 ? 1 : TEAMS_MAKEUP_NEED_ALL;
+  const need = Number(value);
+  if (!Number.isInteger(need) || need < 1 || need > count) return null;
+  return need;
+};
+
+/** How many final options a rule needs: a number. */
+export const teamsMakeupNeedCount = (rule) => (rule?.need === TEAMS_MAKEUP_NEED_ALL ? (rule.options || []).length : Math.max(1, Number(rule?.need) || 1));
+
 /** One stored rule as it is read, or null when it cannot be used. */
 const readRule = (value) => {
   if (!value || typeof value !== 'object') return null;
   const options = (Array.isArray(value.options) ? value.options : []).map(cleanOption);
-  // A rule this phase cannot work out (several options, or "any 2") changes
-  // no grade and is not guessed at: it is read as nothing.
-  if (options.length !== 1 || options.some((option) => !option)) return null;
-  if (value.need !== undefined && Number(value.need) !== 1) return null;
+  // A rule that cannot be worked out (no option, too many, one twice, or a
+  // `need` it cannot meet) changes no grade and is not guessed at: it is
+  // read as nothing.
+  if (!options.length || options.length > TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule || options.some((option) => !option)) return null;
+  if (new Set(options.map(optionId)).size !== options.length) return null;
+  const need = readNeed(value.need, options.length);
+  if (need === null) return null;
   const effect = text(value.effect);
   if (!Object.values(TEAMS_MAKEUP_EFFECTS).includes(effect)) return null;
-  return { options, need: 1, cap: teamsMakeupCap(value.cap), effect };
+  return { options, need, cap: teamsMakeupCap(value.cap), effect };
 };
 
 /** An older `makeups` entry, read as a link: it changes no grade. */
@@ -190,8 +235,7 @@ export const normalizeTeamsMakeupRuleRequest = (input = {}, { sections = [] } = 
   const rule = input?.rule;
   if (!rule || typeof rule !== 'object') fail('Choose the make-up for this TEAMS assignment.');
   if (!Array.isArray(rule.options) || !rule.options.length) fail('Choose the make-up for this TEAMS assignment.');
-  if (rule.options.length > TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule) fail('A make-up rule has one make-up for now.');
-  if (rule.need !== undefined && Number(rule.need) !== 1) fail('A make-up rule needs one make-up for now.');
+  if (rule.options.length > TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule) fail(`A make-up rule can have at most ${TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule} options.`);
   const options = rule.options.map((option) => {
     const assignmentId = text(option?.assignmentId);
     const section = text(option?.section);
@@ -199,11 +243,14 @@ export const normalizeTeamsMakeupRuleRequest = (input = {}, { sections = [] } = 
     if (!TEAMS_MAKEUP_SECTIONS.includes(section)) fail('That is not a part of a MathMaster assignment.');
     return { assignmentId, section };
   });
+  if (new Set(options.map(optionId)).size !== options.length) fail('The same make-up is listed twice. Choose each option once.');
+  const need = rule.need === undefined || rule.need === '' ? 1 : readNeed(rule.need, options.length);
+  if (need === null) fail(`Choose how many make-ups are needed: from 1 to ${options.length}, or all of them.`);
   const effect = rule.effect === undefined ? TEAMS_MAKEUP_EFFECTS.RAISE : text(rule.effect);
   if (!Object.values(TEAMS_MAKEUP_EFFECTS).includes(effect)) fail('Choose "Link only" or "Raise the grade".');
   const cap = rule.cap === undefined || rule.cap === null || rule.cap === '' ? TEAMS_MAKEUP_DEFAULT_CAP : Number(rule.cap);
   if (!Number.isInteger(cap) || cap < 1 || cap > 100) fail('The highest grade a make-up can give is a whole number from 1 to 100.');
-  return { columns, rule: { options, need: 1, cap, effect } };
+  return { columns, rule: { options, need, cap, effect } };
 };
 
 // The lessons that write to one TEAMS assignment of one section, by the
@@ -246,7 +293,7 @@ export const applyTeamsMakeupRuleRequest = (classState = {}, request = {}, { cla
     if (request.rule.options.some((option) => own.has(teamsMakeupOptionTargetKey(classId, option)))) fail('A make-up cannot be the make-up for its own TEAMS assignment. Choose other work.');
     makeupRules[key] = {
       options: request.rule.options.map((option) => ({ ...option, title: text(titles?.[option.assignmentId]).slice(0, 200) })),
-      need: 1,
+      need: request.rule.need === undefined ? 1 : request.rule.need,
       cap: request.rule.cap,
       effect: request.rule.effect,
       at: text(at),
@@ -258,7 +305,7 @@ export const applyTeamsMakeupRuleRequest = (classState = {}, request = {}, { cla
   return { makeupRules, makeups };
 };
 
-const sameRule = (left, right) => left.cap === right.cap && left.effect === right.effect
+const sameRule = (left, right) => left.cap === right.cap && left.effect === right.effect && left.need === right.need
   && left.options.length === right.options.length
   && left.options.every((option, index) => option.assignmentId === right.options[index].assignmentId && option.section === right.options[index].section);
 
@@ -319,13 +366,12 @@ export const teamsHandMadeRaiseRule = ({ classState = {}, sectionRef = '', colum
 };
 
 /**
- * One student's score on a rule's make-up, from the class's published
- * targets AS PUBLISHED (before any rule: no chains).
- * `{ final, score }`: final only when the make-up has closed for the student.
- * A confirmed integrity zero is a final 0.
+ * One student's score on ONE option, from the class's published targets AS
+ * PUBLISHED (before any rule: no chains).
+ * `{ final, score, review? }`: final only when the option has closed for the
+ * student. A confirmed integrity zero is a final 0.
  */
-export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = new Map(), studentId = '' } = {}) => {
-  const option = rule?.options?.[0];
+export const teamsMakeupOneOptionScore = ({ classId = '', option = null, targetOf = new Map(), studentId = '' } = {}) => {
   const target = option ? targetOf.get(teamsMakeupOptionTargetKey(classId, option)) || null : null;
   if (!target || target.closed !== true) return { final: false, score: null };
   const row = (Array.isArray(target.rows) ? target.rows : []).find((entry) => text(entry?.studentId) === text(studentId));
@@ -354,6 +400,43 @@ export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = n
 };
 
 /**
+ * One student's MAKE-UP SCORE on a rule: the one number the cap is applied
+ * to. Decision 8 (owner 2026-12-03): the average of the best N final options,
+ * N being how many the rule needs ("any 1": the best one; "all": every one).
+ *
+ *   { final, score, used, done, need, review, options }
+ *
+ *   final    the rule has enough final options to give a score
+ *   score    that score, a whole number (the average rounded, .5 up), or null
+ *   used     the option target keys that made the score (best first)
+ *   done     how many options are final for the student
+ *   need     how many are needed
+ *   review   an option is held by an integrity review
+ *   options  each option's own `{ key, final, score, review }`, in rule order
+ *
+ * Ties: equal scores are taken in the rule's own order, so the same options
+ * are named each time. The average does not depend on which tied one is used.
+ * A rule with one option answers what phase 1b answered: its score, final
+ * or not, and `review` when it is held.
+ */
+export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = new Map(), studentId = '' } = {}) => {
+  const options = (rule?.options || []).map((option, index) => ({
+    index, key: teamsMakeupOptionTargetKey(classId, option), ...teamsMakeupOneOptionScore({ classId, option, targetOf, studentId }),
+  }));
+  const need = rule ? teamsMakeupNeedCount(rule) : 1;
+  const finals = options.filter((entry) => entry.final).sort((left, right) => right.score - left.score || left.index - right.index);
+  const review = options.some((entry) => entry.review === true);
+  const each = options.map(({ key, final, score, review: held }) => ({ key, final, score, review: held === true }));
+  const common = { done: finals.length, need, review, options: each };
+  if (!options.length || finals.length < need) {
+    return { final: false, score: null, used: [], ...common };
+  }
+  const best = finals.slice(0, need);
+  const score = Math.round(best.reduce((total, entry) => total + entry.score, 0) / need);
+  return { final: true, score, used: best.map((entry) => entry.key), ...common };
+};
+
+/**
  * What a raise rule does to one grade on a lesson.
  * `{ grade, raised, from?, waiting?, to? }`. `waiting: 'review'`: the raise is
  * held while the teacher reviews the student's work on the original.
@@ -366,7 +449,7 @@ export const teamsMakeupOutcome = ({ rule, original, verdict = false, holdRaise 
   const grade = raisedTeamsGrade({ original, score: option.score, cap: rule.cap });
   if (!(grade > original)) return same;
   if (holdRaise === true) return { ...same, waiting: 'review', to: grade };
-  return { grade, raised: true, from: original };
+  return { grade, raised: true, from: original, used: option.used || [] };
 };
 
 /*
@@ -383,6 +466,14 @@ export const teamsMakeupOutcome = ({ rule, original, verdict = false, holdRaise 
  * raise (makeupRaisedBy). (A hand-made TEAMS assignment needs no
  * record: the sync never lowers a grade there.)
  */
+// JSON with every object's keys and every list in order: two records that
+// say the same thing read the same.
+const canonicalText = (value) => JSON.stringify(value, (key, entry) => {
+  if (Array.isArray(entry)) return [...entry].sort();
+  if (entry && typeof entry === 'object') return Object.fromEntries(Object.entries(entry).sort(([left], [right]) => left.localeCompare(right)));
+  return entry;
+});
+
 export const teamsMakeupRaisedState = (classState = {}) => {
   const out = {};
   Object.entries(asMap(classState?.makeupRaised)).forEach(([targetKey, students]) => {
@@ -394,21 +485,56 @@ export const teamsMakeupRaisedState = (classState = {}) => {
 };
 
 /*
- * WHICH MAKE-UPS RAISED A LESSON, kept beside the record of raises:
+ * WHICH MAKE-UPS RAISED EACH STUDENT'S GRADE, kept beside the record of
+ * raises (owner 2026-12-05, "Track per student"):
  *
- *   makeupRaisedBy["<targetKey>"] = ["<the make-up's target key>", ...]
+ *   makeupRaisedBy["<targetKey>"]["<studentId>"] = ["<option target key>", ...]
  *
- * So a confirmed integrity zero on a make-up takes back the raise it gave
- * (owner 2026-12-03), even after its rule is removed or made a link.
+ * the options whose scores made the raise the student now holds (the `used`
+ * of teamsMakeupOptionScore). So a confirmed integrity zero on a make-up takes
+ * back a raise only from a student that option actually raised, even after
+ * the rule is removed or made a link. A higher raise later replaces the list
+ * with the options that made it.
+ *
+ * AN OLDER RECORD named the make-ups that raised anyone on a lesson:
+ *   makeupRaisedBy["<targetKey>"] = ["<option target key>", ...]
+ * It is read as that list for each student the lesson's record holds. With
+ * one key (every phase 1b rule that was never changed) that is exact. With
+ * several, which one raised whom was never stored, so each is kept as it
+ * always worked (ASSUMED 2026-12-05: a confirmed zero on any of them still
+ * takes the raise back, rather than letting a cheating zero keep a raise).
+ * The next raise or take-back for that student writes their own list.
  */
+const optionKeyList = (value, limit) => (Array.isArray(value)
+  ? [...new Set(value.filter((key) => typeof key === 'string' && TARGET_KEY.test(key)))].slice(0, limit)
+  : []);
 export const teamsMakeupRaisedByState = (classState = {}, raised = teamsMakeupRaisedState(classState)) => {
   const out = {};
-  Object.entries(asMap(classState?.makeupRaisedBy)).forEach(([targetKey, options]) => {
-    if (!raised[targetKey] || !Array.isArray(options)) return;
-    const keys = [...new Set(options.filter((key) => typeof key === 'string' && TARGET_KEY.test(key)))].slice(0, TEAMS_MAKEUP_RULE_LIMITS.raisedByPerTarget);
-    if (keys.length) out[targetKey] = keys;
+  Object.entries(asMap(classState?.makeupRaisedBy)).forEach(([targetKey, value]) => {
+    const students = raised[targetKey];
+    if (!students) return;
+    const entries = Array.isArray(value)
+      ? (() => {
+        const keys = optionKeyList(value, TEAMS_MAKEUP_RULE_LIMITS.raisedByPerTarget);
+        return keys.length ? Object.keys(students).map((studentId) => [studentId, keys]) : [];
+      })()
+      : Object.entries(asMap(value))
+        .filter(([studentId]) => students[studentId] !== undefined)
+        // Read back as long as an older record may have made it (above): a
+        // student's list expanded from a lesson's list of up to
+        // raisedByPerTarget keys is written as it stands, and must read back
+        // whole, or a confirmed zero on a dropped key would keep its raise.
+        .map(([studentId, keys]) => [studentId, optionKeyList(keys, TEAMS_MAKEUP_RULE_LIMITS.raisedByPerTarget)])
+        .filter(([, keys]) => keys.length);
+    if (entries.length) out[targetKey] = Object.fromEntries(entries);
   });
   return out;
+};
+
+/** The options recorded as having made one student's raise on one lesson. */
+export const teamsMakeupRaisedByOf = (raisedBy = {}, targetKey = '', studentId = '') => {
+  const keys = asMap(raisedBy)[targetKey]?.[studentId];
+  return Array.isArray(keys) ? keys : [];
 };
 
 /** The linked sections whose gradebook copy a publish must read: those with a raise rule on a hand-made assignment. */
@@ -458,23 +584,54 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
   const skip = (key, reason) => report.skipped.push({ key, reason });
 
   let raisedChanged = false;
+  // A record taken back and given again in the same publish (a confirmed
+  // zero on one option, the grade worked out again from the others) is no
+  // change: the class document is written only when the record differs.
+  const recordText = () => canonicalText([kept, keptBy]);
+  const recordBefore = recordText();
   let bytes = JSON.stringify(kept).length;
+  let byBytes = JSON.stringify(keptBy).length;
   const keptOf = (targetKey, studentId) => kept[targetKey]?.[studentId];
   // Record a raise before it is given. False: the record is full, so the
   // raise is not given at all (a raise that is not recorded could be lost).
-  const record = (targetKey, studentId, grade, optionKey) => {
+  // `optionKeys`: the options that made THIS STUDENT's score
+  // (teamsMakeupOptionScore `used`), remembered for this student alone.
+  // THE BYTE COUNTERS MOVE BOTH WAYS (review round 2 of #727): what an
+  // entry costs when it is added is what it frees when it is removed. A
+  // raise taken back and given again in the same publish (an "all" rule
+  // with a confirmed zero on one option does that on every publish) then
+  // costs nothing, so a record near its limit cannot refuse the raise the
+  // student already holds and let Sync lower its own TEAMS grade.
+  const raisedCost = (targetKey, studentId, alone) => studentId.length + 8 + (alone ? targetKey.length + 6 : 0);
+  const byListCost = (targetKey, studentId, keys, alone) => JSON.stringify(keys).length + studentId.length + 4 + (alone ? targetKey.length + 6 : 0);
+  const dropBy = (targetKey, studentId) => {
+    const was = teamsMakeupRaisedByOf(keptBy, targetKey, studentId);
+    if (!was.length) return;
+    const { [studentId]: _old, ...others } = keptBy[targetKey];
+    const alone = !Object.keys(others).length;
+    if (alone) delete keptBy[targetKey]; else keptBy[targetKey] = others;
+    byBytes -= byListCost(targetKey, studentId, was, alone);
+  };
+  const record = (targetKey, studentId, grade, optionKeys) => {
     const before = keptOf(targetKey, studentId);
     if (before >= grade) return true;
-    const by = keptBy[targetKey] || [];
-    if (!by.includes(optionKey)) {
-      if (by.length >= TEAMS_MAKEUP_RULE_LIMITS.raisedByPerTarget) return false;
-      keptBy[targetKey] = [...by, optionKey];
-      raisedChanged = true;
-    }
+    const keys = optionKeyList(optionKeys, TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule);
+    const was = teamsMakeupRaisedByOf(keptBy, targetKey, studentId);
+    const othersBy = Object.keys(keptBy[targetKey] || {}).filter((id) => id !== studentId).length;
+    const byCost = keys.length ? byListCost(targetKey, studentId, keys, !othersBy) - (was.length ? byListCost(targetKey, studentId, was, !othersBy) : 0) : 0;
+    if (keys.length && byBytes + byCost > TEAMS_MAKEUP_RULE_LIMITS.raisedByBytes) return false;
     if (before === undefined) {
-      const cost = studentId.length + 8 + (kept[targetKey] ? 0 : targetKey.length + 6);
+      const cost = raisedCost(targetKey, studentId, !kept[targetKey]);
       if (bytes + cost > TEAMS_MAKEUP_RULE_LIMITS.raisedBytes) return false;
       bytes += cost;
+    }
+    // The options that made the raise the student now holds: a higher raise
+    // replaces the list, so it never names an option that gave them nothing.
+    if (keys.length) {
+      keptBy[targetKey] = { ...keptBy[targetKey], [studentId]: keys };
+      byBytes += byCost;
+    } else {
+      dropBy(targetKey, studentId);
     }
     kept[targetKey] = { ...kept[targetKey], [studentId]: grade };
     raisedChanged = true;
@@ -483,7 +640,10 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
   const forget = (targetKey, studentId) => {
     if (keptOf(targetKey, studentId) === undefined) return;
     const { [studentId]: _gone, ...rest } = kept[targetKey];
-    if (Object.keys(rest).length) kept[targetKey] = rest; else { delete kept[targetKey]; delete keptBy[targetKey]; }
+    const alone = !Object.keys(rest).length;
+    if (alone) delete kept[targetKey]; else kept[targetKey] = rest;
+    bytes -= raisedCost(targetKey, studentId, alone);
+    dropBy(targetKey, studentId);
     raisedChanged = true;
   };
   const decidedZero = (optionKey, studentId) => (targetOf.get(optionKey)?.rows || []).some((row) => text(row?.studentId) === studentId && row.verdict === true);
@@ -496,13 +656,15 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
     if (!rule && !kept[key]) return target;
     let changed = false;
     let full = false;
-    const optionKey = rule ? teamsMakeupOptionTargetKey(classId, rule.options[0]) : '';
     const optionFor = (studentId) => (rule ? teamsMakeupOptionScore({ classId, rule, targetOf, studentId }) : { final: false, score: null });
     // A CONFIRMED INTEGRITY ZERO ON A MAKE-UP takes back the raise it gave
-    // (owner 2026-12-03), as one on the original does. The next publish
-    // sends the grade without it.
+    // (owner 2026-12-03), as one on the original does: only from a student
+    // whose raise that option made (owner 2026-12-05, "Track per student").
+    // With several options (phase 3) the grade is then worked out again,
+    // below, from the options left: the zeroed one is a final 0, so "any"
+    // rules use the others and an "all" rule averages the 0 in.
     Object.keys(kept[key] || {}).forEach((studentId) => {
-      if ((keptBy[key] || []).some((by) => decidedZero(by, studentId))) forget(key, studentId);
+      if (teamsMakeupRaisedByOf(keptBy, key, studentId).some((by) => decidedZero(by, studentId))) forget(key, studentId);
     });
     const rows = (target.rows || []).map((row) => {
       const studentId = text(row.studentId);
@@ -511,7 +673,7 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
       const outcome = teamsMakeupOutcome({ rule, original: row.grade, holdRaise: row.holdRaise === true, option: optionFor(studentId) });
       let grade = row.grade;
       if (outcome.raised) {
-        if (record(key, studentId, outcome.grade, optionKey)) grade = outcome.grade; else full = true;
+        if (record(key, studentId, outcome.grade, outcome.used)) grade = outcome.grade; else full = true;
       }
       // A raise once given stays: after the rule is removed or made a link,
       // and after a later, lower make-up score.
@@ -533,7 +695,7 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
         const option = optionFor(studentId);
         let grade = option.final ? raisedTeamsGrade({ original: 0, score: option.score, cap: rule.cap }) : 0;
         if (grade > 0) {
-          if (!record(key, studentId, grade, optionKey)) { full = true; grade = 0; }
+          if (!record(key, studentId, grade, option.used)) { full = true; grade = 0; }
         }
         grade = Math.max(grade, keptOf(key, studentId) || 0);
         if (!(grade > 0)) return true;
@@ -611,5 +773,5 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
       unresolved: [],
     });
   });
-  return { targets: out, ...report, makeupRaised: kept, makeupRaisedBy: keptBy, raisedChanged };
+  return { targets: out, ...report, makeupRaised: kept, makeupRaisedBy: keptBy, raisedChanged: raisedChanged && recordText() !== recordBefore };
 };

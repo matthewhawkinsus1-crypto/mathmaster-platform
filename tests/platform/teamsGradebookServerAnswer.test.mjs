@@ -95,7 +95,9 @@ test('the card shows every grade the server sent, in its order, with the server\
   assert.deepEqual(card.projected, { text: String(answer.projected.value), disclaimer: PROJECTED_DISCLAIMER });
   // Every status the server can send has words; each of these is in the class.
   const statuses = new Set(answer.items.map((item) => item.status));
-  for (const status of Object.values(MY_TEAMS_STATUS)) assert.ok(statuses.has(status), `${status} is in the synthetic class`);
+  // (Extra credit hides the projection this test reads, decision 15, so its
+  // status has a class of its own: teamsExtraCreditCard.test.mjs.)
+  for (const status of Object.values(MY_TEAMS_STATUS).filter((value) => value !== MY_TEAMS_STATUS.EXTRA_CREDIT)) assert.ok(statuses.has(status), `${status} is in the synthetic class`);
   card.items.forEach((item) => assert.ok(item.status && (item.statusLabel || item.scoreText !== null), `${item.name}: says where it stands`));
   // "What is lowering my grade" is the server's impact, largest first, and nothing else.
   assert.deepEqual(card.lowering.map((item) => item.key), answer.items.filter((item) => item.impact > 0).sort((a, b) => b.impact - a.impact).map((item) => item.key));

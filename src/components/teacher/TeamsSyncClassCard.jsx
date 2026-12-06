@@ -25,6 +25,11 @@ import TeamsRemovalList from './TeamsRemovalList.jsx';
 const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
 // So is the class's outlook, which brings the student's own card with it.
 const TeamsClassOutlook = lazy(() => import('./TeamsClassOutlook.jsx'));
+// The audit grid (phase 2b): its own chunk too, read only when opened.
+const TeamsAuditGrid = lazy(() => import('./TeamsAuditGrid.jsx'));
+// The routing screen (phase 2b): route, match and make-up in one place. It is
+// in the gradebook's chunk (see TeamsGradebookMirror.jsx), loaded only when opened.
+const TeamsRoutingScreen = lazy(() => import('./TeamsGradebookMirror.jsx').then((module) => ({ default: module.TeamsRoutingScreen })));
 
 // The browser draws what was just set ("Sending…") before the work that follows.
 const afterPaint = () => new Promise((resolve) => {
@@ -83,8 +88,10 @@ function TeamsSyncClassCard({
   // what the teacher opened, set at the click; the list itself is drawn right
   // after, a little at a time (a transition), so opening 200 dropdowns does
   // not hold the click, and says "Loading…" until it is there.
-  const [asked, setAsked] = useState({ outlook: false, mirror: false, matches: false, removals: false });
+  const [asked, setAsked] = useState({ outlook: false, audit: false, routing: false, mirror: false, matches: false, removals: false });
   const [outlookOpen, setOutlookOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [routingOpen, setRoutingOpen] = useState(false);
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [matchOpen, setMatchOpen] = useState(false);
   const [removalOpen, setRemovalOpen] = useState(false);
@@ -326,6 +333,32 @@ function TeamsSyncClassCard({
         </details>
       )}
       {linked && (
+        <details data-teams-sync-audit onToggle={toggled('audit', setAuditOpen)}>
+          <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+            Audit grid: TEAMS beside MathMaster, cell by cell, with the reason for every difference
+          </summary>
+          {asked.audit && !auditOpen && <div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}
+          {auditOpen && (
+            <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}>
+              <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} extraCreditWrites={server?.capabilities?.extraCreditWrites === true} />
+            </Suspense>
+          )}
+        </details>
+      )}
+      {linked && (
+        <details data-teams-sync-routing onToggle={toggled('routing', setRoutingOpen)}>
+          <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+            Routing: every lesson and TEAMS assignment, its route, its TEAMS match and its make-up
+          </summary>
+          {asked.routing && !routingOpen && <div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}
+          {routingOpen && (
+            <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}>
+              <TeamsRoutingScreen classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} state={state} onSaved={load} />
+            </Suspense>
+          )}
+        </details>
+      )}
+      {linked && (
         <details data-teams-sync-mirror onToggle={toggled('mirror', setMirrorOpen)}>
           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
             TEAMS gradebook: every TEAMS grade and average, what has synced, and what to sync
@@ -333,7 +366,7 @@ function TeamsSyncClassCard({
           {asked.mirror && !mirrorOpen && <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}
           {mirrorOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
-              <TeamsGradebookMirror classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={load} />
+              <TeamsGradebookMirror classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={load} extraCreditWrites={server?.capabilities?.extraCreditWrites === true} />
             </Suspense>
           )}
         </details>

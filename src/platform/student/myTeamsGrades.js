@@ -51,6 +51,8 @@ export const TEAMS_ITEM_STATUS = Object.freeze({
   NOT_DUE_YET: 'notDueYet',
   // A code the teacher typed in TEAMS that is not EX. The code is the score.
   TEACHER_CODE: 'teacherCode',
+  // Extra credit with no grade in TEAMS: never missing, never a 0.
+  EXTRA_CREDIT: 'extraCredit',
 });
 const STATUSES = new Set(Object.values(TEAMS_ITEM_STATUS));
 
@@ -64,11 +66,28 @@ const workTarget = (value) => {
   return assignmentId ? { assignmentId, section: clean(value?.section) || null } : null;
 };
 
+// SEVERAL OPTIONS (make-up rules phase 3): the server names each option and
+// says how many more this student must finish and the most it can give.
+// Absent for a make-up with one option, which reads exactly as before.
+const choiceOf = (value) => {
+  const target = workTarget(value);
+  return target ? { ...target, label: clean(value?.label) || 'Make-up assignment', done: value?.done === true, open: value?.open === true } : null;
+};
 const makeupOf = (value) => {
   const target = workTarget(value);
   const kind = clean(value?.kind);
   if (!target || !MAKEUP_KINDS.has(kind)) return null;
-  return { ...target, kind, label: clean(value?.label) || null };
+  const made = { ...target, kind, label: clean(value?.label) || null };
+  const choices = Array.isArray(value?.choices) ? value.choices.map(choiceOf).filter(Boolean) : [];
+  if (kind !== TEAMS_MAKEUP_KIND.ASSIGNMENT || choices.length < 2) return made;
+  const more = finite(value.more);
+  const cap = finite(value.cap);
+  return {
+    ...made,
+    choices,
+    more: Number.isInteger(more) && more > 0 && cap !== null ? more : null,
+    cap: more !== null && more > 0 ? cap : null,
+  };
 };
 
 const reopenedOf = (value) => {
@@ -137,6 +156,9 @@ const itemOf = (raw) => {
     sandbox: whatIfOf(raw.sandbox),
     // Never negative, never NaN: an item with no impact costs nothing.
     impact: Math.max(0, finite(raw.impact) ?? 0),
+    // Extra credit (TEAMS's "Extra Credit Only", or the teacher's route):
+    // said on the grade, whatever its status. Only ever true or absent.
+    ...(raw.extraCredit === true ? { extraCredit: true } : {}),
   };
 };
 
@@ -156,6 +178,9 @@ const classOf = (raw) => {
       // A number is shown only when the server says so AND sent one.
       shown: projected.shown === true && finite(projected.value) !== null,
       disclaimer: clean(projected.disclaimer) || null,
+      // Why no estimate is shown, when the server says (extra credit,
+      // decision 15). Its sentence, kept as written; absent otherwise.
+      ...(typeof projected.note === 'string' && clean(projected.note) ? { note: projected.note } : {}),
     },
     // Present only on the answer to a what-if (services/myTeamsGradesService.js).
     whatIf: whatIf ? {
@@ -168,6 +193,9 @@ const classOf = (raw) => {
     // drawn (teamsNextStepsModel.js), which loads with Grades, not with Home.
     next: { possible: raw.possible, moves: raw.moves, paths: raw.paths, goals: raw.goals, sandboxWarning: raw.sandboxWarning },
     items: list(raw.items).map(itemOf).filter(Boolean),
+    // The long game (plan 2026-12-05), as the server sent it. It is read where
+    // it is drawn (longGameModel.js), which loads with Grades, not with Home.
+    longGame: isObject(raw.longGame) ? raw.longGame : null,
   };
 };
 

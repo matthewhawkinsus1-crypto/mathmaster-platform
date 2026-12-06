@@ -63,6 +63,7 @@ import {
   normalizeTeamsMakeupRequest,
   normalizeTeamsRouteRequest,
   applyTeamsRouteRequest,
+  teamsRoutesInForce,
   teamsRouteState,
   normalizeTeamsSendOnceRequest,
   teamsMakeupState,
@@ -130,7 +131,9 @@ import { recoveryContextFor } from './recoveryFixture.js';
 import { ingestStudentSubmissions as ingestLikeTheServer } from './fakeServer.js';
 import { adminScreenHandlers, classroomCourseMappings } from './fakeAdminScreens.js';
 import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs';
+import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
+import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
 
 const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
 const harness = (typeof window !== 'undefined' && (window.__mmHarness = window.__mmHarness || {})) || {};
@@ -171,10 +174,14 @@ const requireClassTeacher = (classId) => {
 };
 // The TEAMS outlook's synthetic class, as this harness class (see the fakes).
 const teamsOutlookMode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('teamsOutlook'));
+const longGameMode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('longGame'));
 const teamsOutlookCalls = () => (typeof window === 'undefined' ? [] : (window.__mmTeamsOutlookCalls ||= []));
+// `&teamsOutlook=passes`: the same class with a lesson two students missed,
+// and "With passes" (the fixture's `passes`).
 const teamsOutlookSchool = (classId) => ({
   now: Date.now(), classId, className: harnessStore.get(`classes/${classId}`)?.name || 'Algebra I — Period 1',
   work: { lesson1: 'a-lastweek', lesson2: 'a-today', makeup: 'a-yesterday' },
+  passes: teamsOutlookMode() === 'passes',
 });
 // The documents of a top-level collection whose fields match.
 const documentsWhere = (collectionName, fields) => harnessStore.paths(`${collectionName}/`)
@@ -988,9 +995,10 @@ const handlers = {
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     if (!(state.sections || []).length) throw rejection('failed-precondition', 'Link this class to its TEAMS section first.');
     const asked = teamsSyncHarnessInput(() => normalizeTeamsRouteRequest(data, cls));
-    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString() }));
+    // As the server: the class's stored switch, never the request's.
+    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString(), extraCreditWrites: state.capabilities?.extraCreditWrites === true }));
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, routes });
-    return { classId: cls, routes: teamsRouteState(routes) };
+    return { classId: cls, routes: teamsRouteState(teamsRoutesInForce({ ...state, routes })) };
   },
   setTeamsSyncPracticePass: (data = {}) => {
     const cls = requireClassTeacher(data.classId);
@@ -1016,7 +1024,7 @@ const handlers = {
       sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
       makeups: teamsMakeupLinkState(state),
       makeupRules: teamsMakeupRuleState(state),
-      routes: teamsRouteState(state.routes),
+      routes: teamsRouteState(teamsRoutesInForce(state)),
       sections: (state.sections || []).map(({ sectionRef }) => {
         const stored = state.mirror?.[sectionRef] || null;
         const copy = state.copies?.[sectionRef] || null;
@@ -1047,17 +1055,28 @@ const handlers = {
     if (asked === 'error') throw rejection('unavailable', 'The server could not be reached.');
     const linked = (harnessStore.get(`teamsSyncClasses/${cls}`)?.sections || []).length > 0;
     if (!linked) return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_LINKED };
-    if (asked !== '1') return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_READ };
-    return buildClassTeamsOutlookFixture(teamsOutlookSchool(cls));
+    if (asked !== '1' && asked !== 'passes') return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_READ };
+    const outlook = buildClassTeamsOutlookFixture(teamsOutlookSchool(cls));
+    // The long game (plan 2026-12-05), `&longGame=1`: S1, EX1 and the year per row.
+    return longGameMode() ? withLongGameOutlook(outlook, { noticesOn: harnessStore.get(`teamsSyncClasses/${cls}`)?.longGameNotices !== false }) : outlook;
+  },
+  setTeamsLongGameNotices: ({ classId, on } = {}) => {
+    const cls = requireClassTeacher(classId);
+    if (typeof on !== 'boolean') throw rejection('invalid-argument', 'Say on (true) or off (false).');
+    teamsOutlookCalls().push({ name: 'setTeamsLongGameNotices', classId: cls, on });
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...(harnessStore.get(`teamsSyncClasses/${cls}`) || {}), longGameNotices: on });
+    return { classId: cls, on };
   },
   getStudentTeamsGrades: ({ classId, studentId, whatIf } = {}) => {
     const cls = requireClassTeacher(classId);
     teamsOutlookCalls().push({ name: 'getStudentTeamsGrades', classId: cls, studentId, ...(whatIf ? { whatIf } : null) });
-    const answer = teamsOutlookMode() === '1'
+    const answer = ['1', 'passes'].includes(teamsOutlookMode())
       ? buildStudentTeamsGradesFixture({ ...teamsOutlookSchool(cls), studentId: String(studentId || ''), whatIf: whatIf && whatIf.classId === cls ? whatIf : null })
       : null;
     if (!answer) throw rejection('permission-denied', 'That student is not in this class.');
-    return answer;
+    if (!longGameMode()) return answer;
+    const row = buildClassTeamsOutlookFixture(teamsOutlookSchool(cls)).rows.findIndex((entry) => entry.studentId === String(studentId || ''));
+    return withLongGameForStudent(answer, row);
   },
   teamsSyncStep: ({ classId, runnerId, readbacks, outcomes, dryRun } = {}) => {
     const cls = requireClassTeacher(classId);
@@ -1071,7 +1090,9 @@ const handlers = {
       // The whole-gradebook copy, one per section read, beside the mirror.
       ...(result.copies ? { copies: { ...state.copies, ...Object.fromEntries(Object.entries(result.copies).map(([ref, value]) => [ref, { readAt: value.readAt, preview: dryRun === true, copy: serializeTeamsGradebookCopy(value) || '' }])) } } : {}),
     };
-    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, ...JSON.parse(JSON.stringify(result.classState)), ledger: JSON.parse(JSON.stringify(result.ledger)) });
+    // The new mirror and copy go last: the class state carries the old ones
+    // (it is the stored document), and must not put them back over these.
+    if (result.changed) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...JSON.parse(JSON.stringify(result.classState)), ...mirrorDocs, ledger: JSON.parse(JSON.stringify(result.ledger)) });
     // A preview keeps only what TEAMS showed, as the callable does.
     else if (result.teamsColumns) harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, ...mirrorDocs, teamsColumns: JSON.parse(JSON.stringify(result.teamsColumns)) });
     return result.response;
@@ -1381,6 +1402,25 @@ const handlers = {
     harnessStore.set(`latePassClassPolicies/${cls}`, policy);
     return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision } };
   },
+  // The Late Pass, the student's side (functions/shared/latePassStore.mjs
+  // spendLatePass), for the "Use a Late Pass" step (latePassStepJourneys.mjs).
+  // Not the server's decision: the harness answers "allowed" while the student
+  // holds a pass and has no window open, with the server's own words.
+  checkLatePassUse: ({ assignmentId } = {}) => latePassAnswer(assignmentId),
+  useLatePass: ({ assignmentId } = {}) => {
+    const answer = latePassAnswer(assignmentId);
+    if (!answer.allowed) throw rejection('failed-precondition', answer.message);
+    const student = harnessStudentId();
+    const [grant] = availableLatePasses(student);
+    const assignment = harnessStore.get(`assignments/${assignmentId}`) || {};
+    const use = {
+      useId: `lpu_${student}_${assignmentId}`, studentId: student, classId: harnessStore.get(`grades/${student}`)?.classId || null, assignmentId,
+      assignmentTitle: assignment.title || 'Assignment', status: 'redeemed', grantId: grant.id, usedAt: new Date().toISOString(), windowEndsAt: answer.windowEndsAt, reopens: answer.reopens,
+    };
+    harnessStore.set(`latePassUses/${use.useId}`, use);
+    harnessStore.set(`rewardGrants/${grant.id}`, { ...harnessStore.get(`rewardGrants/${grant.id}`), status: 'redeemed' });
+    return { outcome: 'used', replay: false, useId: use.useId, use, ...answer, passesHeld: answer.passesHeld - 1 };
+  },
   // The signed-in student's frozen weekly Path commitment, if one exists
   // (functions/index.js getStudentWeeklyPathGoalSnapshot).
   getStudentWeeklyPathGoalSnapshot: ({ weekKey } = {}) => {
@@ -1523,6 +1563,27 @@ const responseBytes = (value) => { try { return JSON.stringify(value ?? {}).leng
 // next <count> calls fail as the server's own failure would.
 // `window.__mmHarness.call(name, data)`: a callable, called as the extension
 // would call it (a probe on the production build cannot import this module).
+const harnessStudentId = () => (typeof window !== 'undefined' ? window.__mmHarnessAuth?.currentStudentId?.() : null) || '';
+const availableLatePasses = (student) => harnessStore.paths('rewardGrants/')
+  .map((path) => ({ id: path.slice('rewardGrants/'.length), ...harnessStore.get(path) }))
+  .filter((grant) => grant.studentId === student && grant.rewardCode === 'latePass' && grant.status === 'available');
+const latePassAnswer = (assignmentId) => {
+  const student = harnessStudentId();
+  const held = availableLatePasses(student).length;
+  const open = documentsWhere('latePassUses', { studentId: student }).some((use) => use.status === 'redeemed' && Date.parse(use.windowEndsAt || '') > Date.now());
+  const refuse = (reason, message) => ({ outcome: 'checked', allowed: false, reason, message, reopens: [], staysClosed: [], passesHeld: held });
+  if (!harnessStore.get(`assignments/${assignmentId}`)) return refuse('not-assigned-to-class', 'This assignment is not in your class.');
+  if (open) return refuse('window-open', 'You have a Late Pass open already. Finish that one first.');
+  if (!held) return refuse('no-pass', 'You have no Late Passes left.');
+  const reopens = ['classwork', 'practice'];
+  const endsAt = Date.now() + 24 * 60 * 60 * 1000;
+  return {
+    outcome: 'checked', allowed: true, reason: null, message: null, reopens, staysClosed: [...LATE_PASS_STAYS_CLOSED],
+    sentence: latePassSectionsSentence({ reopens, staysClosed: [...LATE_PASS_STAYS_CLOSED] }),
+    windowEndsAt: new Date(endsAt).toISOString(), windowEndsWords: latePassTimeWords(endsAt), windowCutShort: false, recoveryMayOpen: true, passesHeld: held,
+  };
+};
+
 export const httpsCallable = (_functions, name) => async (data) => {
   harness.calls.push({ name, at: Date.now() });
   if (Number(harness.callableDelayMs) > 0) await new Promise((resolve) => { setTimeout(resolve, Number(harness.callableDelayMs)); });

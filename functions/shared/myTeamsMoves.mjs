@@ -96,6 +96,8 @@ export const TEAMS_MOVE_ORDER = Object.freeze({
  *   { itemKey, name, floor, ceiling, max,          in the TEAMS assignment's own points
  *     kind, work: { assignmentId, section }, label, closes, cap, category,
  *     askTeacher }                                  kind null: no MathMaster work moves it
+ *   and, for a make-up rule with several options (phase 3),
+ *     group, needs: { more, of: [labels] }          one step for the set
  * `averageWith(Map<itemKey, score>)`: the average with those grades set.
  *
  * Answers `{ moves, paths, goals, best, ifNothing, askTeacher }`.
@@ -114,7 +116,9 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
 
   const groups = new Map();
   usable.filter((reach) => reach.kind && text(reach.work?.assignmentId)).forEach((reach) => {
-    const key = teamsMoveKey(reach.kind, reach.work);
+    // A make-up rule with several options is one step for the SET of them
+    // (`group`, from myTeamsGrades.mjs), never merged with one piece of work.
+    const key = text(reach.group) || teamsMoveKey(reach.kind, reach.work);
     const group = groups.get(key) || groups.set(key, []).get(key);
     group.push(reach);
   });
@@ -141,6 +145,9 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
       unlocks: [],
       unlockGain: 0,
       reaches: list,
+      // Several options (phase 3): how many more to finish, and which are
+      // still open: "Finish 1 more of these to raise Quiz 3 (up to 70)".
+      ...(own.needs ? { needs: { more: own.needs.more, of: [...own.needs.of] } } : {}),
     };
   });
 
@@ -148,7 +155,7 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
   // is what unlocks its Warm-Up and DOL second tries. The Practice step says
   // which it opens, and is ordered by what it opens as well as what it earns.
   drafts.forEach((move) => {
-    if (move.kind !== TEAMS_MOVE_KINDS.WORK || move.open.section !== 'practice') return;
+    if (move.kind !== TEAMS_MOVE_KINDS.WORK || move.open.section !== 'practice' || move.needs) return;
     const opened = drafts.filter((other) => other.kind === TEAMS_MOVE_KINDS.RECOVERY && other.open.assignmentId === move.open.assignmentId);
     if (!opened.length) return;
     move.unlocks = opened.map((other) => other.key).sort();
@@ -211,6 +218,84 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
     goals,
     best,
     ifNothing,
+    // Every grade where it stands, for a step worked out beside these
+    // (a Late Pass step, myTeamsLatePass.mjs). Not sent to the browser.
+    floors,
+    // Every grade as "best" counts it: the floors, with every reachable
+    // grade at its ceiling. The passes are added on top of this
+    // (planTeamsPassUses). Not sent to the browser.
+    bestScores: new Map([...floors, ...at(reachable, 'ceiling')]),
     askTeacher: usable.filter((reach) => reach.askTeacher).length,
+  };
+};
+
+/*
+ * "WITH YOUR PASSES" (owner 2026-12-05): the most the student can reach if
+ * they use each pass where it gains the most and do the reopened work at
+ * full credit, on top of "best" (every open step done).
+ *
+ * `options`: one per lesson a pass could raise, already decided by the
+ * server's own rules (myTeamsPassFacts.mjs):
+ *   { assignmentId, label,
+ *     late:     gain of a Late Pass here (its reopened Classwork and
+ *               Practice at full marks), or null when one cannot be used,
+ *     practice: gain of a Practice Pass here (that Practice at 100), or null,
+ *     both:     gain of both together (their grades counted once), or null }
+ * `latePasses`, `practicePasses`: how many of each can really be used.
+ *
+ * EXACT, NOT GREEDY. Each pass goes on at most one lesson and each lesson
+ * takes a Late Pass, a Practice Pass, both, or nothing. Within one lesson
+ * the grades a Late Pass and a Practice Pass raise overlap (Practice), so
+ * `both` counts that Practice once and is never more than the two apart.
+ * Across lessons the gains add: every grade a pass raises is already in the
+ * average (myTeamsGrades.mjs lists only grades that count), so raising one
+ * changes only its own points, never another's weight. That makes it a small
+ * knapsack with two kinds of pass, solved over every lesson by dynamic
+ * programming: (lessons) × (Late Passes + 1) × (Practice Passes + 1) states.
+ * The answer is the true best over the options given; a lesson left out (not
+ * checked, or refused by a rule) can only make it lower, never higher.
+ *
+ * Answers `{ gain, uses: [{ assignmentId, label, latePass, practicePass, gain }] }`,
+ * biggest gain first. Ties keep fewer passes, then the earlier lesson.
+ */
+export const planTeamsPassUses = ({ options = [], latePasses = 0, practicePasses = 0 } = {}) => {
+  const L = Math.max(0, Math.floor(Number(latePasses) || 0));
+  const lessons = (Array.isArray(options) ? options : []).filter((option) => text(option?.assignmentId));
+  const P = Math.min(Math.max(0, Math.floor(Number(practicePasses) || 0)), lessons.length);
+  const gainOf = (value) => (isNumber(value) && value > 0 ? value : null);
+  const choices = lessons.map((option) => [
+    gainOf(option.late) !== null ? { late: 1, practice: 0, gain: option.late } : null,
+    gainOf(option.practice) !== null ? { late: 0, practice: 1, gain: option.practice } : null,
+    gainOf(option.both) !== null ? { late: 1, practice: 1, gain: option.both } : null,
+  ].filter(Boolean));
+  // best[l][p]: the most gained with at most l Late Passes and p Practice Passes.
+  const empty = () => Array.from({ length: L + 1 }, () => Array.from({ length: P + 1 }, () => ({ gain: 0, passes: 0, picks: [] })));
+  const better = (left, right) => gainRank(left.gain) > gainRank(right.gain)
+    || (gainRank(left.gain) === gainRank(right.gain) && left.passes < right.passes);
+  let table = empty();
+  choices.forEach((list, index) => {
+    const next = empty();
+    for (let l = 0; l <= L; l += 1) {
+      for (let p = 0; p <= P; p += 1) {
+        let held = table[l][p];
+        list.forEach((choice) => {
+          if (choice.late > l || choice.practice > p) return;
+          const before = table[l - choice.late][p - choice.practice];
+          const candidate = { gain: before.gain + choice.gain, passes: before.passes + choice.late + choice.practice, picks: [...before.picks, { index, ...choice }] };
+          if (better(candidate, held)) held = candidate;
+        });
+        next[l][p] = held;
+      }
+    }
+    table = next;
+  });
+  const chosen = table[L][P];
+  return {
+    gain: chosen.gain,
+    uses: chosen.picks
+      .map(({ index, late, practice, gain }) => ({
+        assignmentId: text(lessons[index].assignmentId), label: text(lessons[index].label) || 'Assignment', latePass: late === 1, practicePass: practice === 1, gain,
+      }))
+      .sort((left, right) => right.gain - left.gain || left.assignmentId.localeCompare(right.assignmentId)),
   };
 };

@@ -528,33 +528,13 @@ function translateLatePassError(error) {
   return translateRewardActionError(error);
 }
 
-async function latePassFacts() {
-  const [store, deadlines] = await Promise.all([latePassStore(), import("./shared/sectionDeadline.mjs")]);
-  return ({ assignment, classId }) => ({
-    assignedToClass: studentMatchesAssignmentAudience({ assignment, classId }),
-    // A test of any kind is never reopened (review finding N1): a secure exam,
-    // a Test Cycle in either shape (declaresTestCycle), or a quiz, test,
-    // retest or corrections section or question.
-    isAssessment: store.latePassIsAssessment(assignment, { secureMode: Boolean(secureAssignmentMode(assignment)) }),
-    indicesByRole: Object.fromEntries(["warmup", "classwork", "practice", "dol"]
-      .map((role) => [role, runtimeIncludedQuestionIndicesForSection(assignment, role)])),
-    // The questions the indices point into: what finishes each one (attempt
-    // limit, a new variant) is read from them (review finding S5).
-    questions: runtimeQuestionsFromAssignment(assignment),
-    manuallyClosedRoles: ["classwork", "practice"]
-      .filter((role) => deadlines.manualSectionCloseAt({ assignment, activityRole: role, classId }) !== null),
-  });
-}
-
-async function readOpenLatePassReview(db) {
-  const [{ readClassIntegrityReviewEvents }, holds] = await Promise.all([
-    Promise.resolve(require("./lib/teamsSyncReviewHolds")),
-    import("./shared/integrityReviewHolds.mjs"),
-  ]);
-  return async ({ classId, studentId, assignmentId }) => holds
-    .openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, holds.INTEGRITY_REVIEW_EVENT_KINDS))
-    .some((review) => review.studentId === studentId && review.assignmentId === assignmentId);
-}
+// The facts are read the same way for the TEAMS card's "Use a Late Pass"
+// step (functions/lib/latePassFacts.js), so the step and the confirm step agree.
+const latePassFactsLib = require("./lib/latePassFacts");
+const latePassFacts = () => latePassFactsLib.createLatePassAssessor({
+  studentMatchesAssignmentAudience, secureAssignmentMode, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment,
+});
+const readOpenLatePassReview = async (db) => latePassFactsLib.createOpenReviewReader(db);
 
 async function runLatePass(request, { check }) {
   const { studentId } = requireStudent(request);

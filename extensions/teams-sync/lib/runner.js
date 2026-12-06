@@ -13,6 +13,7 @@
 //   teams.readSection(sectionRef) → read-back (readback.js)
 //   teams.createColumn(sectionRef, op) → TEAMS id of the new column
 //   teams.setCount(sectionRef, columnId, count)
+//   teams.setExtraCredit(sectionRef, columnId, 'Y' | 'N')
 //   teams.importFile(sectionRef, columnId, { body, overwrite, rows }) → { errors }
 //   teams.setDates(sectionRef, columnId, teamsFields)
 //   teams.deleteColumn(sectionRef, columnId, { name, gradeCount })
@@ -32,6 +33,11 @@ export const applyTeamsOp = async (teams, op) => {
     if (op.type === 'setWeight') {
       if (op.teamsField !== '#Count') throw new Error(`Unexpected weight field ${op.teamsField}.`);
       await teams.setCount(op.sectionRef, op.columnId, op.weight);
+      return { opId: op.opId, ok: true };
+    }
+    if (op.type === 'setExtraCredit') {
+      if (op.teamsField !== 'Extra Credit Only' || !['Y', 'N'].includes(op.value)) throw new Error('The Extra Credit Only change is not Y or N.');
+      await teams.setExtraCredit(op.sectionRef, op.columnId, op.value);
       return { opId: op.opId, ok: true };
     }
     if (op.type === 'setColumnDates') {

@@ -381,5 +381,8 @@ test('the panel sends only on Send queued emails, under the TEAMS lock, through 
   assert.doesNotMatch(panel, /confirmTest|TEST MODE/, 'no test mode: TEAMS has no test recipients');
   assert.doesNotMatch(readFileSync('extensions/teams-sync/panel.html', 'utf8'), /Keep Parent Contact open|TEST EMAIL/);
   // 0.6.1: behaviour changed (review of #701); the slow-TEAMS wait of 0.5.4 is kept.
-  assert.equal(JSON.parse(readFileSync('extensions/teams-sync/manifest.json', 'utf8')).version, '0.6.1');
+  // Later versions (0.7.0: TEAMS's Extra Credit Only; 0.8.0: the report card) keep both, so the
+  // version is held to at least 0.6.1, not pinned to it.
+  const version = JSON.parse(readFileSync('extensions/teams-sync/manifest.json', 'utf8')).version.split('.').map(Number);
+  assert.ok(version[0] > 0 || version[1] > 6 || (version[1] === 6 && version[2] >= 1), `0.6.1 or later, not ${version.join('.')}`);
 });

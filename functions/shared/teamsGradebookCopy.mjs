@@ -67,6 +67,10 @@ export const buildTeamsGradebookCopy = ({ gradebook, plans = [], at = '' }) => {
       dueDate: text(column.dueDate),
       count: Number(column.weight),
       max: Number.isFinite(column.max) ? column.max : null,
+      // TEAMS's "Extra Credit Only" (extension 0.7.0 on): true or false as
+      // read, null when it was not read. Every assignment, the teacher's own
+      // included, so the student's card knows a hand-made extra credit one.
+      extraCredit: typeof column.extraCredit === 'boolean' ? column.extraCredit : null,
       source: lesson ? lesson.source : TEAMS_COPY_SOURCE.TEAMS,
       lessonKey: lesson ? lesson.lessonKey : '',
     };

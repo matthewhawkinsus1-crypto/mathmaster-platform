@@ -1,16 +1,23 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildTeamsMirrorView, mirrorCellText, PRACTICE_PASS_GRADE_CHOICES, PRACTICE_PASS_LIMIT_CHOICES, practicePassLimitLabel,
-  practicePassSavedText, practicePassSetting, routeSavedText, selectionToSave, TEAMS_ROUTE_CHOICES,
+  practicePassSavedText, practicePassSetting, routeSavedText, selectionToSave, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_EXTRA_CREDIT_OFF_NOTE, teamsRouteChoices,
 } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
-  buildTeamsCopyView, buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText,
-  TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
+  addMakeupOption, buildTeamsCopyView, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupCapOf, makeupChoiceOptions,
+  makeupCountsOnItsOwn, makeupMixedRefusal, makeupNeedChoices, makeupNeedOf, makeupRuleSummary, makeupRuleToSave, makeupSavedText, setMakeupNeed,
+  TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, TEAMS_MAKEUP_MAX_OPTIONS, TEAMS_MAKEUP_NEED_ALL, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import { getTeamsSyncMirror, setTeamsSyncMakeupRule, setTeamsSyncPracticePass, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './gradeExport.css';
+
+// The routing screen ships in this chunk (TeamsSyncClassCard lazy-loads it
+// from here): it shares this chunk's make-up and copy models, and a chunk of
+// its own split a module the student's first load uses into a file of its
+// own (first-load budget, 2026-12-05).
+export { default as TeamsRoutingScreen } from './TeamsRoutingScreen.jsx';
 
 /*
  * THE TEAMS GRADEBOOK MIRROR, inside one class of Grade Export's "Automatic
@@ -66,10 +73,10 @@ export const TeamsGradebookCopy = memo(function TeamsGradebookCopy({ section, cl
               <th scope="col">Student</th>
               <th scope="col" className="tw-teams-grid__strong" title="TEAMS's own average for this marking period">TEAMS average</th>
               {section.columns.map((column) => (
-                <th key={column.id} scope="col" title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
+                <th key={column.id} scope="col" title={[column.category, column.due && `due ${column.due}`, column.count === 0 && 'not counted (#Count 0)', column.extraCredit && 'Extra Credit Only: Y', column.lesson && `lesson: ${column.lesson}`].filter(Boolean).join(', ')}>
                   {column.name}
                   <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 400 }}>
-                    {[column.category, column.due].filter(Boolean).join(' · ')}{column.count === 0 ? ' · not counted' : ''}
+                    {[column.category, column.due].filter(Boolean).join(' · ')}{column.count === 0 ? ' · not counted' : ''}{column.extraCredit ? ' · extra credit' : ''}
                   </span>
                   {SOURCE_WORDS[column.source] && (
                     <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-accent-text)', fontWeight: 400 }}>{SOURCE_WORDS[column.source]}</span>
@@ -109,56 +116,82 @@ const neverCounts = () => false;
 // One TEAMS assignment's make-up: the work, and what it does (a link only, or
 // raise the grade up to a cap). `pending` is a choice the server has not
 // answered yet: it is shown at once, and the controls stay usable.
-const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending, onChoose, partsFor = noParts, countsOnItsOwn = neverCounts }) {
+//
+// SEVERAL OPTIONS (phase 3): "Add another option" lists more work, and "How
+// many are needed" says any one, any N, or all of them. Each rule ends in one
+// line saying what it does, and a make-up used by other TEAMS assignments
+// says which ("Also makes up: …").
+const noAlso = Object.freeze([]);
+const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending, onChoose, partsFor = noParts, countsOnItsOwn = neverCounts, also = noAlso }) {
+  const [adding, setAdding] = useState(false);
   const waiting = pending !== undefined;
   const mixed = !waiting && row.current === 'mixed';
   const shown = waiting ? pending : (row.current && row.current !== 'mixed' ? row.current : null);
   const assignmentId = shown?.assignmentId || '';
+  const options = makeupChoiceOptions(shown);
+  const several = options.length > 1;
   // A new make-up starts as "Raise the grade" (owner 2026-12-03); one saved
   // before make-up rules is a link.
   const effect = shown?.effect === 'link' ? 'link' : 'raise';
   const cap = makeupCapOf(shown?.cap) ?? TEAMS_MAKEUP_DEFAULT_CAP;
-  const section = shown?.section || '';
-  const parts = assignmentId ? partsFor(assignmentId) : [];
   const raising = Boolean(assignmentId) && effect === 'raise';
-  const choose = (change) => onChoose(row, { assignmentId, effect, cap, section, ...change });
-  const chooseWork = (id) => onChoose(row, chooseMakeupWork(shown, id, partsFor(id)));
+  const need = several ? makeupNeedOf(shown?.need, options.length) : 1;
+  const choose = (change) => onChoose(row, { ...shown, assignmentId, effect, cap, section: options[0]?.section || '', ...change });
   const chooseCap = (typed) => {
     const next = makeupCapOf(typed);
     if (next !== null && next !== cap) choose({ cap: next });
   };
-  return (
-    <li className="tw-small tw-stack" style={{ gap: 4, minWidth: 0 }} data-teams-makeup-effect={assignmentId ? effect : undefined}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
-        <label htmlFor={`makeup-${row.key}`} style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
-          <span className="tw-strong">{row.name}</span>
-          <span className="tw-muted"> · {[row.category, row.due && `due ${row.due}`, row.mathmaster ? 'MathMaster' : 'in TEAMS only'].filter(Boolean).join(' · ')}</span>
-        </label>
+  const titleOf = (id) => assignments.find((entry) => entry.id === id)?.title || '';
+  const named = (option) => option.title || titleOf(option.assignmentId) || 'An assignment no longer listed';
+  const summary = assignmentId ? makeupRuleSummary({ name: row.name, choice: { ...shown, effect, cap }, titleOf }) : '';
+  const workSelect = (option, index) => {
+    const parts = partsFor(option.assignmentId);
+    const label = index === 0 ? undefined : `Option ${index + 1} for ${row.name}`;
+    return (
+      <div key={`${index}:${option.assignmentId}`} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }} data-teams-makeup-option={index + 1}>
+        {index > 0 && <span className="tw-muted" style={{ flex: '0 0 auto' }}>{need === 1 ? 'or' : 'and'}</span>}
         <select
-          id={`makeup-${row.key}`}
+          id={index === 0 ? `makeup-${row.key}` : undefined}
+          aria-label={label}
           className="tw-input"
           style={{ flex: '1 1 220px', minWidth: 0, maxWidth: '100%' }}
           disabled={disabled}
-          value={mixed ? '__mixed' : assignmentId}
+          value={index === 0 && mixed ? '__mixed' : option.assignmentId}
           data-saving={waiting || undefined}
-          onChange={(event) => chooseWork(event.target.value)}
+          onChange={(event) => {
+            const id = event.target.value;
+            // "No make-up" on the first clears the make-up: every option.
+            if (index === 0 && !id) { onChoose(row, null); return; }
+            onChoose(row, changeMakeupOption(shown, index, id, partsFor(id)));
+          }}
         >
-          {mixed && <option value="__mixed" disabled>Different in each section</option>}
-          <option value="">No make-up</option>
-          {assignmentId && !assignments.some((entry) => entry.id === assignmentId) && (
-            <option value={assignmentId}>{shown.title || 'An assignment no longer listed'}</option>
+          {index === 0 && mixed && <option value="__mixed" disabled>Different in each section</option>}
+          {index === 0 && <option value="">No make-up</option>}
+          {option.assignmentId && !assignments.some((entry) => entry.id === option.assignmentId) && (
+            <option value={option.assignmentId}>{named(option)}</option>
           )}
           {assignments.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
         </select>
+        {raising && parts.length > 1 && (
+          <select className="tw-input" style={{ flex: '0 1 150px', minWidth: 0, maxWidth: '100%' }} aria-label={several ? `Which part of option ${index + 1} counts for ${row.name}` : `Which part of the make-up counts for ${row.name}`} disabled={disabled} value={option.section} onChange={(event) => onChoose(row, changeMakeupOptionPart(shown, index, event.target.value))}>
+            {!parts.some((part) => part.section === option.section) && <option value={option.section}>Choose a part</option>}
+            {parts.map((part) => <option key={part.section} value={part.section}>{part.label}</option>)}
+          </select>
+        )}
+        {several && (
+          <button type="button" className="tw-btn tw-btn--sm" disabled={disabled} aria-label={`Remove ${named(option)} from the make-up for ${row.name}`} onClick={() => onChoose(row, changeMakeupOption(shown, index, '', []))}>
+            Remove
+          </button>
+        )}
+      </div>
+    );
+  };
+  // What the make-up does and its cap: beside the work with one option, under the options with several.
+  const effectAndCap = (
+    <>
         {assignmentId && (
           <select className="tw-input" style={{ flex: '0 1 170px', minWidth: 0, maxWidth: '100%' }} aria-label={`What the make-up does for ${row.name}`} disabled={disabled} value={effect} onChange={(event) => choose({ effect: event.target.value })}>
             {TEAMS_MAKEUP_EFFECT_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
-          </select>
-        )}
-        {raising && parts.length > 1 && (
-          <select className="tw-input" style={{ flex: '0 1 150px', minWidth: 0, maxWidth: '100%' }} aria-label={`Which part of the make-up counts for ${row.name}`} disabled={disabled} value={section} onChange={(event) => choose({ section: event.target.value })}>
-            {!parts.some((part) => part.section === section) && <option value={section}>Choose a part</option>}
-            {parts.map((part) => <option key={part.section} value={part.section}>{part.label}</option>)}
           </select>
         )}
         {raising && (
@@ -180,20 +213,97 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
             />
           </label>
         )}
+    </>
+  );
+  const noGrades = raising ? options.filter((option) => !partsFor(option.assignmentId).some((part) => part.section === option.section)) : [];
+  const twice = raising ? options.filter((option) => countsOnItsOwn(option.assignmentId, option.section)) : [];
+  return (
+    <li className="tw-small tw-stack" style={{ gap: 4, minWidth: 0 }} data-teams-makeup-effect={assignmentId ? effect : undefined} data-teams-makeup-need={several ? String(need) : undefined}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+        <label htmlFor={`makeup-${row.key}`} style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
+          <span className="tw-strong">{row.name}</span>
+          <span className="tw-muted"> · {[row.category, row.due && `due ${row.due}`, row.mathmaster ? 'MathMaster' : 'in TEAMS only'].filter(Boolean).join(' · ')}</span>
+        </label>
+        {workSelect(options[0] || { assignmentId: '', section: '' }, 0)}
+        {!several && effectAndCap}
       </div>
+      {options.slice(1).map((option, index) => workSelect(option, index + 1))}
+      {assignmentId && !mixed && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
+          {several && effectAndCap}
+          {several && (
+            <label className="tw-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              How many are needed
+              <select className="tw-input" style={{ minWidth: 0, maxWidth: '100%' }} disabled={disabled} value={String(need)} data-teams-makeup-need-choice onChange={(event) => onChoose(row, setMakeupNeed(shown, event.target.value))}>
+                {makeupNeedChoices(options.length).map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+              </select>
+            </label>
+          )}
+          {adding ? (
+            <select
+              className="tw-input"
+              style={{ flex: '1 1 220px', minWidth: 0, maxWidth: '100%' }}
+              aria-label={`Another option for ${row.name}`}
+              disabled={disabled}
+              value=""
+              autoFocus
+              onBlur={() => setAdding(false)}
+              onChange={(event) => {
+                setAdding(false);
+                if (event.target.value) onChoose(row, addMakeupOption(shown, event.target.value, partsFor(event.target.value)));
+              }}
+            >
+              <option value="">Choose another option</option>
+              {assignments.filter((entry) => !options.some((option) => option.assignmentId === entry.id)).map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
+            </select>
+          ) : options.length < TEAMS_MAKEUP_MAX_OPTIONS && assignments.some((entry) => !options.some((option) => option.assignmentId === entry.id)) && (
+            <button type="button" className="tw-btn tw-btn--sm" disabled={disabled} data-teams-makeup-add onClick={() => setAdding(true)}>
+              Add another option
+            </button>
+          )}
+        </div>
+      )}
+      {summary && !mixed && <span className="tw-strong" data-teams-makeup-summary>{summary}</span>}
+      {also.length > 0 && !mixed && (
+        <span className="tw-muted" data-teams-makeup-also>Also makes up: {also.join(', ')}. Each is raised on its own, so one make-up can raise all of them.</span>
+      )}
       {mixed && <span className="tw-muted">The sections have different make-ups. Choose one here to give every section the same. A grade is raised only when every section has the same make-up.</span>}
+      {mixed && (
+        <ul className="tw-small" style={{ margin: 0, paddingLeft: 18, minWidth: 0 }} data-teams-makeup-stored>
+          {(row.stored || []).map((entry) => {
+            const severalStored = makeupChoiceOptions(entry.choice).length > 1;
+            return (
+              <li key={`${entry.sectionRef}|${entry.columnId}`} style={{ overflowWrap: 'anywhere' }} data-teams-makeup-stored-several={severalStored || undefined}>
+                TEAMS {entry.sectionRef}: {entry.choice ? makeupRuleSummary({ name: row.name, choice: entry.choice, titleOf }) : 'No make-up.'}
+                {severalStored && (
+                  <>
+                    {' '}
+                    <button type="button" className="tw-btn tw-btn--sm" disabled={disabled} data-teams-makeup-use-everywhere onClick={() => onChoose(row, entry.choice)}>
+                      Use this in every section
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {raising && (
         <span className="tw-muted" data-teams-makeup-raise-note>
-          When a student finishes this make-up and it closes, the next sync raises their grade here to their make-up score, up to {cap}. It never lowers a grade, and a grade it has raised stays raised if you change this later.
+          {several
+            ? `When a student has finished ${need === TEAMS_MAKEUP_NEED_ALL ? 'every option' : need === 1 ? 'one option' : `${need} options`} and ${need === 1 ? 'it has' : 'they have'} closed, the next sync raises their grade here, up to ${cap}. An option under integrity review does not count until you close the review. It never lowers a grade, and a grade it has raised stays raised if you change this later.`
+            : `When a student finishes this make-up and it closes, the next sync raises their grade here to their make-up score, up to ${cap}. It never lowers a grade, and a grade it has raised stays raised if you change this later.`}
           {row.mathmaster ? ' A student who turned nothing in counts as 0.' : ' This assignment is only in TEAMS, so only a grade already there is raised: a blank stays blank.'}
         </span>
       )}
-      {raising && !parts.some((part) => part.section === section) && (
-        <span className="tw-notice tw-small" data-tone="warning" role="status">This make-up has no grades to send yet, so it raises nothing until it does.</span>
+      {noGrades.length > 0 && (
+        <span className="tw-notice tw-small" data-tone="warning" role="status">
+          {several ? `${noGrades.map(named).join(', ')} ${noGrades.length === 1 ? 'has' : 'have'} no grades to send yet, so ${noGrades.length === 1 ? 'it counts' : 'they count'} for nothing until ${noGrades.length === 1 ? 'it does' : 'they do'}.` : 'This make-up has no grades to send yet, so it raises nothing until it does.'}
+        </span>
       )}
-      {raising && countsOnItsOwn(assignmentId, section) && (
+      {twice.length > 0 && (
         <span className="tw-notice tw-small" data-tone="warning" role="status" data-teams-makeup-twice>
-          This make-up also counts in TEAMS as its own grade, so the same work helps a student twice. To stop that, set it to Not sent or #Count 0 in the lesson list below.
+          {several ? `${twice.map(named).join(', ')} also ${twice.length === 1 ? 'counts' : 'count'} in TEAMS as ${twice.length === 1 ? 'its own grade' : 'their own grades'}, so the same work helps a student twice.` : 'This make-up also counts in TEAMS as its own grade, so the same work helps a student twice.'} To stop that, set it to Not sent or #Count 0 in the lesson list below.
         </span>
       )}
     </li>
@@ -201,6 +311,8 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
 });
 
 export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assignments = [], saving = false, pending = NO_PENDING, onChoose = noChoice, partsFor = noParts, countsOnItsOwn = neverCounts }) {
+  // One make-up for several TEAMS assignments: each row names the others.
+  const also = useMemo(() => makeupAlsoFor(rows), [rows]);
   if (!rows.length) return null;
   return (
     <section className="tw-stack" style={{ gap: 6, minWidth: 0 }} aria-label="Make-ups for TEAMS grades below 70" data-teams-makeups>
@@ -208,11 +320,12 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
       <p className="tw-small tw-muted" style={{ margin: 0 }}>
         Choose the MathMaster assignment that makes up each TEAMS assignment, Daily or Test, yours too. A student below 70 on it is sent there once their TEAMS grades are on their own screen.
         Then choose what it does. Raise the grade: a finished make-up raises the student's grade, up to the highest grade you set (70 unless you change it). Link only: students get the link and no grade changes.
+        Add another option to give students a choice, or to ask for more than one: any one counts the best score, any 2 the average of the best 2, and all of them the average of every one.
       </p>
       {!assignments.length && <p className="tw-small" style={{ margin: 0 }}>This class has no MathMaster assignments to choose yet.</p>}
-      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
+      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
         {rows.map((row) => (
-          <MakeupRow key={row.key} row={row} assignments={assignments} disabled={saving || !assignments.length} pending={pending[row.key]} onChoose={onChoose} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} />
+          <MakeupRow key={row.key} row={row} assignments={assignments} disabled={saving || !assignments.length} pending={pending[row.key]} onChoose={onChoose} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} also={also[row.key] || noAlso} />
         ))}
       </ul>
     </section>
@@ -221,7 +334,7 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
 
 // One lesson section's line. Drawn again only when its own state changes: a
 // tick in one box used to draw every line and every grade of the class.
-export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions }) {
+export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions, extraCreditWrites = false }) {
   // `route` is the teacher's choice as just made; `lesson.route` as saved.
   const notSent = route === 'none';
   return (
@@ -233,9 +346,11 @@ export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing
       <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
       {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
       {route === 'zero' && lesson.own && <span className="tw-pill" data-tone="neutral">Your own TEAMS assignment: its #Count and name stay as you set them</span>}
+      {route === 'extra' && lesson.own && <span className="tw-pill" data-tone="neutral" data-teams-extra-own>Your own TEAMS assignment: its Extra Credit Only stays as you set it{lesson.extraCreditInTeams ? ` (${lesson.extraCreditInTeams})` : ''}</span>}
+      {route === 'extra' && !lesson.own && lesson.extraCreditInTeams === 'Y' && <span className="tw-pill" data-tone="success" data-teams-extra-set>Extra Credit Only: Y in TEAMS</span>}
       {lesson.current && !lesson.removal && (
         <select className="tw-input" style={{ flex: '0 1 220px', minWidth: 0, maxWidth: '100%' }} aria-label={`How ${lesson.name} goes to TEAMS`} value={route} disabled={saving} onChange={(event) => actions.setRoute(lesson.targetKey, event.target.value)}>
-          {TEAMS_ROUTE_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+          {teamsRouteChoices(extraCreditWrites).map((choice) => <option key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</option>)}
         </select>
       )}
       {lesson.current && !lesson.removal && !notSent && (
@@ -338,7 +453,7 @@ function TeamsPracticePassSetting({ classId, className, state, onSaved }) {
   );
 }
 
-export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {} }) {
+export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {}, extraCreditWrites = false }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
   const [mode, setMode] = useState('all');
@@ -422,17 +537,21 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // Choosing a make-up: shown at once, saved one at a time in the order
   // chosen. A choice the server refuses goes back to what it was, and the
   // notice says which and why.
-  // `choice`: { assignmentId, effect, cap, section }, or null for no make-up.
+  // `choice`: { assignmentId, effect, cap, section[, options, need] }, or null for no make-up.
   const chooseMakeup = useCallback((row, choice) => {
     const chosen = choice && choice.assignmentId ? choice : null;
+    // A row whose sections differ never replaces a several-option rule it does not show.
+    const refused = makeupMixedRefusal(row, chosen);
+    if (refused) { setNotice({ tone: 'danger', text: refused }); return; }
     setPendingMakeups((current) => ({ ...current, [row.key]: chosen }));
     setNotice(null);
     const save = async () => {
       try {
         const result = await setTeamsSyncMakeupRule({ classId, columns: row.columns, rule: makeupRuleToSave(chosen) });
         setLoaded((current) => ({ ...current, makeups: result.makeups || {}, makeupRules: result.makeupRules || {} }));
-        const title = chosen ? makeupOptions.find((entry) => entry.id === chosen.assignmentId)?.title || '' : '';
-        setNotice({ tone: 'success', text: makeupSavedText({ name: row.name, title, choice: chosen }) });
+        const titleOf = (id) => makeupOptions.find((entry) => entry.id === id)?.title || '';
+        const title = chosen ? titleOf(chosen.assignmentId) : '';
+        setNotice({ tone: 'success', text: makeupSavedText({ name: row.name, title, choice: chosen, titleOf }) });
       } catch (failure) {
         setNotice({ tone: 'danger', text: `Not saved: ${failure.message} The make-up for ${row.name} is as it was.` });
       } finally {
@@ -451,6 +570,8 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // order chosen. One the server refuses goes back to what it was.
   const setRoute = (targetKey, post) => {
     const name = view?.lessons.find((lesson) => lesson.targetKey === targetKey)?.name || 'That lesson';
+    // The server refuses it as well (applyTeamsRouteRequest).
+    if (post === 'extra' && extraCreditWrites !== true) { setNotice({ tone: 'danger', text: `Not saved: ${TEAMS_EXTRA_CREDIT_OFF_NOTE} ${name} goes to TEAMS as it did before.` }); return; }
     setPendingRoutes((current) => ({ ...current, [targetKey]: post }));
     setNotice(null);
     const saveRoute = async () => {
@@ -580,8 +701,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
           </div>
         )}
         <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-note>
-          Each lesson below is Counted, #Count 0 or Not sent. A #Count 0 lesson is a make-up: a new TEAMS assignment for it is named "MU: ..." and never counts in the average, and parents can see it in TEAMS. A lesson that is Not sent stays in MathMaster only. To send every lesson except a few, choose Every lesson and set those few to Not sent.
+          Each lesson below is Counted, #Count 0, Extra credit or Not sent. A #Count 0 lesson is a make-up: a new TEAMS assignment for it is named "MU: ..." and never counts in the average, and parents can see it in TEAMS. A lesson that is Not sent stays in MathMaster only. To send every lesson except a few, choose Every lesson and set those few to Not sent.
         </p>
+        <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-extra-note>{extraCreditWrites ? TEAMS_EXTRA_CREDIT_EXPLAINED : TEAMS_EXTRA_CREDIT_OFF_NOTE}</p>
         {mode === 'chosen' && checkedCount === 0 && <div className="tw-small" role="status">Nothing is checked, so a sync changes nothing for this class.</div>}
         <div className="tw-row" style={{ gap: 6 }}>
           <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={saving || !unsaved} onClick={() => save()}>{saving ? 'Saving…' : 'Save what to sync'}</button>
@@ -613,6 +735,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
             saving={saving}
             sendingOnce={loaded.sendOnce?.targetKey === lesson.targetKey}
             actions={lessonActions}
+            extraCreditWrites={extraCreditWrites}
           />
         ))}
       </ul>

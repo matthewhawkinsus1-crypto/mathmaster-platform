@@ -169,6 +169,44 @@ const syncClass = async (entry, card, dryRun) => {
   }
 };
 
+/*
+ * READ THE REPORT CARD (the long game, 2026-12-05), as TEAMS Sync 0.8.0 does:
+ * MP1-MP6, the semester exams, S1, SM2 and F for each linked section, read
+ * only, kept by MathMaster so each student sees their own semester and year.
+ */
+const readReportCards = async (entry, card) => {
+  if (teamsBusy) return;
+  setTeamsBusy(true);
+  try {
+    const answer = await usingTeams(async () => {
+      const call = await mathmaster();
+      const adapter = await teams();
+      const reportCards = {};
+      for (const section of entry.sections) {
+        log(`Reading the TEAMS report card of ${section.sectionRef} (read only)…`);
+        // eslint-disable-next-line no-await-in-loop
+        reportCards[section.sectionRef] = await adapter.readReportCard(section.sectionRef);
+      }
+      try {
+        return await call('postReportCards', { classId: entry.classId, reportCards });
+      } catch (error) {
+        if (/is not a function/.test(error.message)) throw new Error('MathMaster does not know the report card yet. Reload the MathMaster tab and try again.');
+        throw error;
+      }
+    });
+    const students = (answer?.sections || []).reduce((sum, section) => sum + Number(section.students || 0), 0);
+    log(`Report card kept for ${entry.label}: ${students} student(s).`);
+    card.querySelector('.result')?.remove();
+    card.append(el('div', { className: 'result' }, el('p', { className: 'ok' }, `Report card read: ${students} student(s). Nothing was changed in TEAMS. Students now see their semester and year.`)));
+  } catch (error) {
+    log(`Stopped: ${error.message}`);
+    card.querySelector('.result')?.remove();
+    card.append(el('div', { className: 'result' }, el('p', { className: 'bad' }, `Stopped: ${error.message}`)));
+  } finally {
+    setTeamsBusy(false);
+  }
+};
+
 const linkSections = async (entry, card) => {
   if (teamsBusy) return;
   setTeamsBusy(true);
@@ -232,7 +270,9 @@ const loadClasses = async () => {
         preview.onclick = () => syncClass(entry, card, true);
         const sync = el('button', { type: 'button', className: 'primary' }, 'Sync');
         sync.onclick = () => syncClass(entry, card, false);
-        buttons.append(preview, sync);
+        const reportCard = el('button', { type: 'button', title: 'Reads MP1-MP6, the semester exams, S1, SM2 and F. Changes nothing in TEAMS.' }, 'Read report card');
+        reportCard.onclick = () => readReportCards(entry, card);
+        buttons.append(preview, sync, reportCard);
       }
       card.append(buttons);
       list.append(card);

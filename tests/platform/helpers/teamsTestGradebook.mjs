@@ -46,16 +46,20 @@ export const createTeamsTestGradebook = ({
   canClearCells = false,
   // DeSoto's route: no separate clear action, only the Import.
   importOnly = false,
+  // Extension 0.7.0 on: each column's "Extra Credit Only" (Y/N) is read from
+  // the Assignments page (`extraCredit`, and `extraCreditRead` on the read).
+  readsExtraCredit = false,
   faults = {},
 } = {}) => {
   const state = { sections: clone(sections), columns: new Map(), cells: new Map(), nextId: 1 };
-  const calls = { createColumn: 0, setColumnWeight: [], importScores: [], clearScores: 0, setColumnDates: [], deleteColumn: [] };
+  const calls = { createColumn: 0, setColumnWeight: [], importScores: [], clearScores: 0, setColumnDates: [], deleteColumn: [], setColumnExtraCredit: [] };
   const pendingFaults = {
     phantomSaves: new Map(Object.entries(faults.phantomSaves || {})), // sis -> remaining phantom saves
     dropImportAfter: faults.dropImportAfter ?? null, // first import writes this many rows, then throws
     loseCreateResponse: Boolean(faults.loseCreateResponse),
     ignoreDates: Number(faults.ignoreDates || 0), // date edits that report success and reopen unchanged
     ignoreDeletes: Number(faults.ignoreDeletes || 0), // deletes that report success and leave the row
+    ignoreExtraCredit: Number(faults.ignoreExtraCredit || 0), // Extra Credit Only edits that report success and reopen unchanged
   };
 
   const section = (ref) => {
@@ -82,8 +86,9 @@ export const createTeamsTestGradebook = ({
         sectionRef: ref,
         markingPeriods: found.markingPeriods || [],
         roster: found.roster || [],
-        columns: columns.map(({ sectionRef: _sectionRef, ...rest }) => rest),
+        columns: columns.map(({ sectionRef: _sectionRef, extraCredit, ...rest }) => ({ ...rest, ...(readsExtraCredit ? { extraCredit: extraCredit === true } : {}) })),
         cells: Object.fromEntries(columns.map((item) => [item.id, Object.fromEntries(state.cells.get(item.id))])),
+        ...(readsExtraCredit ? { extraCreditRead: true } : {}),
       });
     },
 
@@ -98,7 +103,7 @@ export const createTeamsTestGradebook = ({
       if (!(section(ref).categories || {})[spec.category]) throw new Error(`Category ${spec.category} is not set up for this class`);
       if (Number(spec.weight) === 0 && !allowZeroAssignmentWeight) throw new Error('Assignment weight must be greater than 0');
       const id = `A${state.nextId++}`;
-      state.columns.set(id, { id, sectionRef: ref, ...clone(spec), name: storedName(spec.name), weight: Number(spec.weight) });
+      state.columns.set(id, { id, sectionRef: ref, ...clone(spec), name: storedName(spec.name), weight: Number(spec.weight), extraCredit: spec.extraCredit === true });
       state.cells.set(id, new Map());
       if (pendingFaults.loseCreateResponse) {
         pendingFaults.loseCreateResponse = false;
@@ -111,6 +116,14 @@ export const createTeamsTestGradebook = ({
       calls.setColumnWeight.push({ id, weight });
       if (Number(weight) === 0 && !allowZeroAssignmentWeight) throw new Error('Assignment weight must be greater than 0');
       column(id).weight = Number(weight);
+    },
+
+    // "Extra Credit Only" on the Assignments grid (extension 0.7.0).
+    async setColumnExtraCredit(id, extraCredit) {
+      calls.setColumnExtraCredit.push({ id, extraCredit });
+      column(id);
+      if (pendingFaults.ignoreExtraCredit > 0) { pendingFaults.ignoreExtraCredit -= 1; return; } // "saved", reopens unchanged
+      column(id).extraCredit = extraCredit === true;
     },
 
     /** TEAMS's per-assignment Import: a file body, one "id,grade" row per line. */
@@ -176,13 +189,14 @@ export const createTeamsTestGradebook = ({
     // --- what a teacher does by hand in the TEAMS screen ---
     teacherCreateColumn(ref, spec) {
       const id = `A${state.nextId++}`;
-      state.columns.set(id, { id, sectionRef: ref, weight: 1, maxScore: 100, ...clone(spec), name: storedName(spec.name) });
+      state.columns.set(id, { id, sectionRef: ref, weight: 1, maxScore: 100, extraCredit: false, ...clone(spec), name: storedName(spec.name) });
       state.cells.set(id, new Map());
       return id;
     },
     teacherEnter(id, sis, value) { state.cells.get(id).set(sis, value); },
     teacherClear(id, sis) { state.cells.get(id).delete(sis); },
     teacherSetWeight(id, weight) { column(id).weight = Number(weight); },
+    teacherSetExtraCredit(id, extraCredit) { column(id).extraCredit = extraCredit === true; },
     // A row edited on the Assignments page: its name and dates change, its id and grades stay.
     teacherRename(id, { name, assignedDate, dueDate } = {}) {
       const item = column(id);

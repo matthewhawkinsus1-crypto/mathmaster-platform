@@ -75,6 +75,7 @@ const STATUS_WORDS = Object.freeze({
   [TEAMS_ITEM_STATUS.NOT_COUNTED_YET]: { label: 'Not counted yet', tone: 'info' },
   [TEAMS_ITEM_STATUS.EXCUSED]: { label: 'Excused', tone: 'neutral' },
   [TEAMS_ITEM_STATUS.NOT_DUE_YET]: { label: 'Not due yet', tone: 'neutral' },
+  [TEAMS_ITEM_STATUS.EXTRA_CREDIT]: { label: 'Extra credit', tone: 'info' },
   // No chip: the code the teacher typed is shown where the score goes.
 });
 // "Not counted yet" with no grade at all: a teacher's own TEAMS assignment
@@ -98,6 +99,8 @@ const statusMeaning = (item, { projected }) => {
       return 'Not due yet, so it is not in your average.';
     case TEAMS_ITEM_STATUS.TEACHER_CODE:
       return 'Your teacher put a code here, not a number. Ask your teacher what it means.';
+    case TEAMS_ITEM_STATUS.EXTRA_CREDIT:
+      return 'Extra credit. It can only help your grade. Skipping it does not count against you.';
     default:
       return null;
   }
@@ -154,6 +157,15 @@ export const actionsFor = (item, { now = new Date() } = {}) => {
       label: makeupLabel(item.makeup),
       target: { assignmentId: item.makeup.assignmentId, section: item.makeup.section, kind: item.makeup.kind },
     });
+    // SEVERAL OPTIONS: a button for each other one still open, so the
+    // student chooses which to do. (The first is the one closing soonest.)
+    (item.makeup.choices || [])
+      .filter((choice) => choice.open && !(choice.assignmentId === item.makeup.assignmentId && choice.section === item.makeup.section))
+      .forEach((choice, index) => actions.push({
+        id: `${TEAMS_ACTION.MAKEUP}-${index + 2}`,
+        label: choice.label,
+        target: { assignmentId: choice.assignmentId, section: choice.section, kind: item.makeup.kind },
+      }));
   }
   if (item.open) {
     const target = { assignmentId: item.open.assignmentId, section: item.open.section, kind: null };
@@ -171,10 +183,32 @@ export const actionsFor = (item, { now = new Date() } = {}) => {
  * neither.
  */
 const raiseWords = ({ item, reopened }) => {
-  if (reopened && item.makeup) return `${reopened.line}. Or use the make-up: ${makeupLabel(item.makeup)}.`;
+  const several = item.makeup?.choices ? makeupChoiceWords(item) : null;
+  if (reopened && item.makeup) return `${reopened.line}. Or use the make-up: ${several || `${makeupLabel(item.makeup)}.`}`;
   if (reopened) return `${reopened.line}.`;
+  if (several) return several;
   if (item.makeup) return `You can raise this grade: ${makeupLabel(item.makeup)}.`;
   return null;
+};
+
+const listWords = (names) => (names.length <= 2 ? names.join(' or ') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
+
+/*
+ * A MAKE-UP WITH SEVERAL OPTIONS (phase 3), in plain words. Only what the
+ * server's own rules still allow is promised: "Finish 1 more of these to
+ * raise Quiz 3 (up to 70)" while enough options are open, else the options
+ * are only named.
+ */
+export const makeupChoiceWords = (item) => {
+  const { choices = [], more = null, cap = null } = item.makeup || {};
+  if (!choices.length) return null;
+  const open = choices.filter((choice) => choice.open).map((choice) => choice.label);
+  const done = choices.filter((choice) => choice.done).map((choice) => choice.label);
+  const doneWords = done.length ? ` Done: ${done.join(', ')}.` : '';
+  if (more !== null && cap !== null && open.length) {
+    return `Finish ${more} more of these to raise ${item.name} (up to ${whatIfNumber(cap)}): ${more === 1 ? listWords(open) : open.join(', ')}.${doneWords}`;
+  }
+  return `Make-up for this grade: ${choices.map((choice) => choice.label).join(', ')}.${doneWords}`;
 };
 
 /*
@@ -241,7 +275,9 @@ export const sendRequestView = (item, { now = new Date() } = {}) => {
 };
 
 const itemView = (item, { now, projected = false }) => {
-  const status = item.status === TEAMS_ITEM_STATUS.NOT_COUNTED_YET && item.score === null ? NOT_GRADED_YET : STATUS_WORDS[item.status] || null;
+  const plain = item.status === TEAMS_ITEM_STATUS.NOT_COUNTED_YET && item.score === null ? NOT_GRADED_YET : STATUS_WORDS[item.status] || null;
+  // A graded extra credit grade keeps its score and says "Extra credit" too.
+  const status = item.extraCredit === true && !plain && item.status !== TEAMS_ITEM_STATUS.TEACHER_CODE ? STATUS_WORDS[TEAMS_ITEM_STATUS.EXTRA_CREDIT] : plain;
   const category = CATEGORY_WORDS[item.category] || (item.category ? { label: item.category, heading: item.category } : null);
   const reopened = describeReopenedWork(reopenedOfferFor(item), { now });
   const actions = actionsFor(item, { now });
@@ -249,7 +285,9 @@ const itemView = (item, { now, projected = false }) => {
   const notes = [
     statusMeaning(item, { projected }),
     // A graded item TEAMS leaves out, which no status above has explained.
-    item.status === TEAMS_ITEM_STATUS.GRADED && !item.counts ? 'This is not in your average.' : null,
+    item.status === TEAMS_ITEM_STATUS.GRADED && !item.counts && item.extraCredit !== true ? 'This is not in your average.' : null,
+    // A graded extra credit grade (no status above said so).
+    item.extraCredit === true && item.status !== TEAMS_ITEM_STATUS.EXTRA_CREDIT ? 'Extra credit. It can only help your grade.' : null,
     // A number typed into TEAMS by the teacher (never said of a blank or a code).
     item.source === 'teams' && typeof item.score === 'number' ? 'Your teacher put this grade in TEAMS.' : null,
     // Lowering the grade with nothing to open: say so, and who can help.
@@ -267,6 +305,7 @@ const itemView = (item, { now, projected = false }) => {
     // "out of 50" only when it is not out of 100.
     maxText,
     status: item.status,
+    extraCredit: item.extraCredit === true,
     statusLabel: status?.label || null,
     statusTone: status?.tone || null,
     counts: item.counts,
@@ -368,6 +407,8 @@ export const buildTeamsGradebook = (classGrades, { now = new Date() } = {}) => {
     projected: classGrades.projected.shown
       ? { text: String(classGrades.projected.value), disclaimer: classGrades.projected.disclaimer }
       : null,
+    // Why there is no estimate, in the server's words (extra credit, decision 15).
+    projectedNote: !classGrades.projected.shown && classGrades.projected.note ? classGrades.projected.note : null,
     items,
     lowering,
     filters,

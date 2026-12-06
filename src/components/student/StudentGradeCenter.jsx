@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import WorkloadReceipt from './WorkloadReceipt.jsx';
 import { EmptyState } from '../../ui/primitives';
 import GradeSectionBreakdown from './GradeSectionBreakdown.jsx';
@@ -16,8 +16,21 @@ import MyExtensions from './MyExtensions.jsx';
 import MyTeamsGrade from './MyTeamsGrade.jsx';
 import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
-import { buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
+import { TEAMS_LATE_PASS_KIND, buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
+import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+
+// The Late Pass confirm dialog (#694), loaded only when a "Use a Late Pass"
+// step is pressed: never with Grades, never with Home.
+const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
+const DEFAULT_LATE_PASS = Object.freeze({
+  onCheck: ({ assignmentId }) => checkLatePassUse({ assignmentId }),
+  onUse: ({ assignmentId }) => spendLatePass({ assignmentId }),
+});
 import useTeamsProgress from '../../platform/student/useTeamsProgress.js';
+
+// "My year" (the long game, plan 2026-12-05): its own chunk, loaded once Grades
+// has a TEAMS answer that carries it, so a student's first load does not grow.
+const MyYear = lazy(() => import('./MyYear.jsx').catch(() => ({ default: () => null })));
 
 /*
  * THE STUDENT GRADE CENTER.
@@ -468,6 +481,7 @@ function TeamsGrades({ teams, hidden, onAction, studentId = null }) {
     );
   }
   return (
+    <>
     <MyTeamsGrade
       gradebook={gradebook}
       classes={classes}
@@ -482,6 +496,12 @@ function TeamsGrades({ teams, hidden, onAction, studentId = null }) {
       progress={progress}
       headingLevel={2}
     />
+    {shown?.longGame && (
+      <Suspense fallback={null}>
+        <MyYear longGame={shown.longGame} studentId={studentId} hidden={hidden} headingLevel={2} />
+      </Suspense>
+    )}
+    </>
   );
 }
 
@@ -522,13 +542,29 @@ export default function StudentGradeCenter({
   // handler that opens one: a TEAMS grade's Recovery make-up opens it.
   recoveryOpportunities = [],
   onOpenRecovery = null,
+  // OPTIONAL { onCheck, onUse }: the Late Pass callables. By default the
+  // ones My Rewards uses (rewardsClient.js checkLatePassUse, spendLatePass):
+  // a "Use a Late Pass" step opens the confirm dialog for its lesson. A test
+  // or a story passes its own.
+  latePass = DEFAULT_LATE_PASS,
 }) {
   const [hidden, setHidden] = useState(false);
   const loadedTeamsGrades = useMyTeamsGrades({ studentId, enabled: teamsGrades === undefined });
   const teams = teamsGrades === undefined ? loadedTeamsGrades : teamsGrades;
+  // The lesson a "Use a Late Pass" step named: { assignmentId, title }.
+  const [latePassFor, setLatePassFor] = useState(null);
+  const latePassUsed = useRef(false);
   // A button on a TEAMS grade: the make-up, the reopened work, or the work
   // itself (teamsGradebookModel.js resolveTeamsTarget says which screen).
   const openTeamsWork = (action) => {
+    // A Late Pass step only ever OPENS the confirm dialog: the pass is spent
+    // there, by "Use my Late Pass", after the server's own check.
+    if (action?.target?.kind === TEAMS_LATE_PASS_KIND) {
+      if (latePass?.onCheck && latePass?.onUse && action.target.assignmentId) {
+        setLatePassFor({ assignmentId: action.target.assignmentId, title: action.target.title || 'this lesson' });
+      }
+      return;
+    }
     const go = resolveTeamsTarget(action?.target, { recoveries: recoveryOpportunities });
     if (!go) return;
     if (go.destination === TEAMS_DESTINATION.RECOVERY && onOpenRecovery) onOpenRecovery(go.opportunity);
@@ -570,6 +606,21 @@ export default function StudentGradeCenter({
           <h1 style={{ margin: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', color: 'var(--mm-primary-text)' }}>My Grades</h1>
         </header>
 
+        {latePassFor && latePass && (
+          <Suspense fallback={null}>
+            <UseLatePassDialog
+              start={latePassFor}
+              onCheck={latePass.onCheck}
+              onUse={async (input) => { const result = await latePass.onUse(input); latePassUsed.current = true; return result; }}
+              // After a pass was used the card asks the server again, so its
+              // step goes and the lesson shows as open. "Not now" reads nothing.
+              onClose={() => {
+                setLatePassFor(null);
+                if (latePassUsed.current) { latePassUsed.current = false; teams?.reload?.(); }
+              }}
+            />
+          </Suspense>
+        )}
         <TeamsGrades teams={teams} hidden={hidden} onAction={openTeamsWork} studentId={studentId} />
 
         <PeriodSummary

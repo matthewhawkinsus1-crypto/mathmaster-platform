@@ -32,12 +32,31 @@
 //              #add; BUTTON_<row>_Import; a row saves when focus leaves it;
 //              choosing Category resets #Count (write test, 2026-11-27).
 //              "Return to Gradebook" (#assignments).
+//              "Extra Credit Only" (Y/N): seen 2026-11-27 only as a new
+//              row's default (N), beside "High/Low Drop" (lcstgbcaCnsdrHgh
+//              LowDrpFlg, a Y/N list). Its column id was not recorded, so
+//              it is found by its header ("Extra Credit Only") or by an id
+//              that says extra credit, and is chosen from its Y/N list the
+//              way High/Low Drop is (0.7.0, not yet run on the live TEAMS).
 //   import     #importAssignmentGradesContent: input[type=file][name=file];
 //              combos fileDelimiter, textQualifier, headerRow,
 //              overwriteExistingGrades (ComboBoxHandler.all: hidden value +
 //              shown text); #studentIdColumn, #gradeColumnNo; button#import;
 //              Cancel runs closeImportFilePopup(). The answer is the reloaded
 //              page's div.message (span.info / span.error by line number).
+//   report card /grading/SectionFinalGradesStartAction.do (title "Section
+//              Report Card Grades"; mapped read only 2026-12-05), reached by
+//              the gradebook's link whose text is exactly "Report Card".
+//              Left grid #tablebotLeft1 > table#tableHeaderTable: Local ID,
+//              Student Name, GL, SCH (a group row has one cell). Right grid
+//              #tablebottomRight1 > table#tableHeaderTable, row for row; the
+//              header #tabletopRight1 td.borderLeftHeading names its columns
+//              (MP1 MP2 MP3 EX1 S1 MP4 MP5 MP6 EX2 SM2 F, read in the order
+//              shown). A value is <td cellkey="<id>~2^…"><span>90</span></td>;
+//              a blank cell is empty. "Return to Search Results" (#return)
+//              leaves it for the section list. Its other buttons (Finalize,
+//              Show Values, Initiate Grade Change) are never touched: the
+//              extension only reads this page.
 
 export async function teamsPage(action, args = {}) {
   // The whole step runs inside this try: an injected function cannot reach
@@ -53,8 +72,10 @@ export async function teamsPage(action, args = {}) {
       };
       const path = location.pathname;
       const onSections = /EntryPointSectionGradingSearchResultsAction|SectionFinalGradesReturnAction/.test(path) && !!document.querySelector('#resultsTableTable');
+      // The Report Card has the gradebook's grid layout, so it is told apart first.
+      const onReportCard = (/SectionFinalGradesStartAction/.test(path) || norm(document.title) === 'Section Report Card Grades') && !!document.querySelector('#tablebottomRight1 table');
       // The section box fills in after the grid draws: empty means still loading.
-      const onGradebook = !!document.querySelector('#tabletopRight1 table') && !!norm(document.querySelector('#selectedSectiontxt')?.value);
+      const onGradebook = !onReportCard && !!document.querySelector('#tabletopRight1 table') && !!norm(document.querySelector('#selectedSectiontxt')?.value);
       const gridHost = document.getElementById('grid');
       const onAssignments = /GradebookSectionAssignmentsAction|TeacherGradebookAssignment/.test(path) && !!gridHost?.grid;
       // TEAMS posts every grid edit to its server (JSON-RPC) and redraws the
@@ -94,6 +115,7 @@ export async function teamsPage(action, args = {}) {
           const tab = document.querySelector('[id^="MP"][id$="_TAB"].tabsActive');
           return { page: 'gradebook', sectionRef: sectionRefOf(document.querySelector('#selectedSectiontxt').value), markingPeriod: tab ? tab.id.replace(/_TAB$/, '') : '' };
         }
+        if (onReportCard) return { page: 'reportCard' };
         if (onAssignments) return { page: 'assignments', importOpen: visible(document.querySelector('#importAssignmentGradesContent')) };
         if (onSections) return { page: 'sections' };
         return { page: 'other', path };
@@ -114,13 +136,47 @@ export async function teamsPage(action, args = {}) {
         throw new Error(`The TEAMS Assignments grid has no ${id} column.`);
       };
       const COLS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaMaxValue', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
+      // TEAMS's "Extra Credit Only" column. Found by its header text, else by
+      // an id that names extra credit. THE ANCHORS WERE GUESSED, not mapped
+      // on the live TEAMS (review of #728): an ordinary read never stops on
+      // them. `extraCreditIndex` answers -1 (not found: extra credit is
+      // simply not read) for no candidate AND for two or more; only the
+      // extra-credit steps themselves (`extraCreditIndexForWrite`) refuse two
+      // candidates rather than guess between them.
+      const extraCreditCandidates = (g) => {
+        const found = [];
+        for (let i = 0; i < 40; i += 1) {
+          let colId;
+          try { colId = g.getColumnId(i); } catch { break; }
+          if (colId === undefined) break;
+          let label = '';
+          for (const read of ['getColLabel', 'getColumnLabel', 'getHeaderCol']) {
+            if (label || typeof g[read] !== 'function') continue;
+            try { label = norm(String(g[read](i) ?? '').replace(/<[^>]*>/g, '')); } catch { label = ''; }
+          }
+          if (/^extra credit only$/i.test(label) || /extra.?cr|extr.?crd|xtr.?crd/i.test(String(colId))) found.push(i);
+        }
+        return found;
+      };
+      const extraCreditIndex = (g) => {
+        const found = extraCreditCandidates(g);
+        return found.length === 1 ? found[0] : -1;
+      };
+      const extraCreditIndexForWrite = (g) => {
+        const found = extraCreditCandidates(g);
+        if (found.length > 1) throw new Error('The TEAMS Assignments grid has more than one Extra Credit Only column, so extra credit was not set.');
+        return found.length ? found[0] : -1;
+      };
       const gridRows = () => {
         const g = grid();
         const at = Object.fromEntries(COLS.map((id) => [id, columnIndex(g, id)]));
+        const extraAt = extraCreditIndex(g);
         const value = (rowId, id) => norm(String(g.cells(rowId, at[id]).getValue()).replace(/<[^>]*>/g, ''));
         return Array.from({ length: g.getRowsNum() }, (_, index) => {
           const rowId = g.getRowId(index);
           return {
+            // 'Y', 'N', or '' when the grid has no Extra Credit Only column.
+            extraCredit: extraAt >= 0 ? norm(String(g.cells(rowId, extraAt).getValue()).replace(/<[^>]*>/g, '')).toUpperCase() : '',
             rowId: String(rowId),
             category: value(rowId, 'rfdDistGbacNm'),
             name: value(rowId, 'lcstgbcaName'),
@@ -283,6 +339,7 @@ export async function teamsPage(action, args = {}) {
         if (onGradebook && sectionRefOf(document.querySelector('#selectedSectiontxt').value) === args.sectionRef) return { done: true };
         if (onGradebook) { one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button').click(); return { waiting: true }; }
         if (onAssignments) { one([...document.querySelectorAll('button')].filter((b) => visible(b) && norm(b.innerText) === 'Return to Gradebook'), 'Return to Gradebook button').click(); return { waiting: true }; }
+        if (onReportCard) { if (!busy()) { const back = one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button'); setTimeout(() => back.click(), 0); } return { waiting: true }; }
         // TEAMS binds the rows' click handlers (resultsTableOnClick) only once
         // the page has loaded, which can be 15 s after the list shows: a click
         // before that is lost (2026-11-29). So nothing is clicked until then.
@@ -344,6 +401,46 @@ export async function teamsPage(action, args = {}) {
         };
       }
 
+      // ---- the Report Card (the long game, 2026-12-05): read only -------------
+      if (action === 'openReportCard') {
+        if (onReportCard) return { done: true };
+        if (!onGradebook || busy()) return { waiting: true };
+        one([...document.querySelectorAll('a')].filter((a) => visible(a) && norm(a.innerText) === 'Report Card'), '"Report Card" link').click();
+        return { waiting: true };
+      }
+
+      if (action === 'readReportCard') {
+        if (!onReportCard || busy()) return { waiting: true };
+        // Pure reading: no click, no field, no button on this page.
+        const left = document.querySelector('#tablebotLeft1 table');
+        const right = document.querySelector('#tablebottomRight1 table');
+        if (!left || !right || left.rows.length !== right.rows.length) throw new Error('The TEAMS report card\'s roster and grades do not line up.');
+        const headers = [...document.querySelectorAll('#tabletopRight1 table td.borderLeftHeading')].map((cell) => norm(cell.innerText));
+        if (!headers.length) return { waiting: true };
+        const rows = [...left.rows].map((row, index) => {
+          if (row.cells.length === 1) return { label: norm(row.cells[0].innerText) };
+          // The Local ID only: no name leaves the page.
+          const grades = right.rows[index];
+          return {
+            id: norm(row.cells[0]?.innerText),
+            cells: grades && grades.cells.length === headers.length ? [...grades.cells].map((cell) => norm(cell.innerText)) : null,
+          };
+        });
+        return { reportCard: { headers, rows } };
+      }
+
+      if (action === 'leaveReportCard') {
+        if (onSections || onGradebook) return { done: true };
+        if (!onReportCard || busy()) return { waiting: true };
+        // TEAMS's own way out, "Return to Search Results". It runs
+        // confirmBeforeExit; nothing was changed on the page, so it has
+        // nothing to confirm. Pressed after this step returns, so a dialog
+        // (if TEAMS ever shows one) cannot hold the step open.
+        const back = one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button');
+        setTimeout(() => back.click(), 0);
+        return { waiting: true };
+      }
+
       if (action === 'openAssignments') {
         if (onAssignments) return { done: true };
         if (!onGradebook || busy()) return { waiting: true };
@@ -363,7 +460,8 @@ export async function teamsPage(action, args = {}) {
         const hiddenCycle = document.querySelector('input[name="campusGradeTypeComboId"]')?.value || '';
         const rows = gridRows();
         const cycles = [...new Set(rows.map((row) => row.cycle).filter(Boolean))];
-        return { assignments: { cycle: { id: cycles.length === 1 ? cycles[0] : '', label: hiddenCycle, ...cycleDates() }, rows: rows.map(({ rowId: _rowId, ...row }) => row) } };
+        // `extraCreditColumn`: the grid showed Extra Credit Only, so each row's Y or N is TEAMS's own.
+        return { assignments: { cycle: { id: cycles.length === 1 ? cycles[0] : '', label: hiddenCycle, ...cycleDates() }, extraCreditColumn: extraCreditIndex(grid()) >= 0, rows: rows.map(({ rowId: _rowId, ...row }) => row) } };
       }
 
       if (action === 'addAssignment') {
@@ -374,9 +472,13 @@ export async function teamsPage(action, args = {}) {
         const name = norm(fields['Assignment Name']);
         if (!name || name.length > 64) throw new Error('The new TEAMS assignment needs a name of at most 64 characters.');
         if (!['Daily', 'Test'].includes(norm(fields.Category))) throw new Error('A TEAMS category is Daily or Test.');
+        const extraCredit = norm(fields['Extra Credit Only'] ?? '');
+        if (extraCredit && !['Y', 'N'].includes(extraCredit)) throw new Error('TEAMS Extra Credit Only is Y or N.');
         // Nothing is read or pressed until every row is there (gridLoaded).
         if (!(await gridLoaded(args.knownRows))) return { waiting: true };
         if (gridRows().some((row) => norm(row.name).toLowerCase() === name.toLowerCase())) throw new Error(`TEAMS already has an assignment named "${name}" in this cycle.`);
+        // Extra credit is made with Y or not at all: never as an ordinary assignment to fix later.
+        if (extraCredit === 'Y' && extraCreditIndexForWrite(liveGrid()) < 0) throw new Error('The TEAMS Assignments grid shows no Extra Credit Only column, so the extra credit assignment was not added.');
         const before = new Set(rowIds());
         click(one([...document.querySelectorAll('#add')].filter(visible), 'Add button'));
         const added = () => rowIds().filter((id) => !before.has(id));
@@ -415,6 +517,8 @@ export async function teamsPage(action, args = {}) {
         await typeCell(rowId, at('lcstgbcaScaleValue'), 100);
         await typeCell(rowId, at('lcstgbcaMaxValue'), fields['Maximum Value'] ?? 100);
         if (!cellText(rowId, at('lcstgbcaCnsdrHghLowDrpFlg'))) await chooseCell(rowId, at('lcstgbcaCnsdrHghLowDrpFlg'), 'N');
+        // Extra Credit Only, before #Count (as Category, it might reset it).
+        if (extraCredit === 'Y') await chooseCell(rowId, extraCreditIndexForWrite(liveGrid()), 'Y');
         await typeCell(rowId, at('lcstgbcaNumCatCount'), fields['#Count']);
         await leaveRow(rowId);
         return { done: true };
@@ -426,6 +530,23 @@ export async function teamsPage(action, args = {}) {
         const row = rowFor(args);
         await typeCell(row.rowId, columnIndex(g, 'lcstgbcaNumCatCount'), args.count);
         await leaveRow(row.rowId);
+        return { done: true };
+      }
+
+      if (action === 'setExtraCredit') {
+        // Extra Credit Only, Y or N, on an assignment MathMaster made (the
+        // server's setExtraCredit). Chosen from TEAMS's own list; the row
+        // saves when it is left.
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
+        const wanted = norm(args.value).toUpperCase();
+        if (!['Y', 'N'].includes(wanted)) throw new Error('TEAMS Extra Credit Only is Y or N.');
+        const index = extraCreditIndexForWrite(grid());
+        if (index < 0) throw new Error('The TEAMS Assignments grid shows no Extra Credit Only column.');
+        const row = rowFor(args);
+        if (cellText(row.rowId, index).toUpperCase() !== wanted) {
+          await chooseCell(row.rowId, index, wanted);
+          await leaveRow(row.rowId);
+        }
         return { done: true };
       }
 
