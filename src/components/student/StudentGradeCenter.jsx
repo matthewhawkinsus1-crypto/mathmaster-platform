@@ -28,6 +28,10 @@ const DEFAULT_LATE_PASS = Object.freeze({
 });
 import useTeamsProgress from '../../platform/student/useTeamsProgress.js';
 
+// "My year" (the long game, plan 2026-12-05): its own chunk, loaded once Grades
+// has a TEAMS answer that carries it, so a student's first load does not grow.
+const MyYear = lazy(() => import('./MyYear.jsx').catch(() => ({ default: () => null })));
+
 /*
  * THE STUDENT GRADE CENTER.
  *
@@ -477,6 +481,7 @@ function TeamsGrades({ teams, hidden, onAction, studentId = null }) {
     );
   }
   return (
+    <>
     <MyTeamsGrade
       gradebook={gradebook}
       classes={classes}
@@ -491,6 +496,12 @@ function TeamsGrades({ teams, hidden, onAction, studentId = null }) {
       progress={progress}
       headingLevel={2}
     />
+    {shown?.longGame && (
+      <Suspense fallback={null}>
+        <MyYear longGame={shown.longGame} studentId={studentId} hidden={hidden} headingLevel={2} />
+      </Suspense>
+    )}
+    </>
   );
 }
 

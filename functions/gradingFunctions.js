@@ -3871,6 +3871,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
       .forEach((entry) => {
         transaction.delete(teamsSyncMirrorDoc(ref, authority.classId, entry.sectionRef));
         transaction.delete(teamsGradebookCopyDoc(ref, authority.classId, entry.sectionRef));
+        transaction.delete(teamsReportCardDoc(ref, authority.classId, entry.sectionRef));
       });
     transaction.set(ref, {
       classId: authority.classId,
@@ -4088,6 +4089,12 @@ function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, 
  * server-only place, one document per section, replaced whole.
  */
 const teamsGradebookCopyDoc = (classRef, classId, sectionRef) => classRef.collection("gradebook").doc(teamsSyncDocId(classId, sectionRef));
+/*
+ * The TEAMS report card copy (teamsReportCardCopy.mjs, "the long game",
+ * 2026-12-05): each student's posted MP1-MP6, EX1, S1, EX2, SM2 and F, one
+ * document per linked section, server-only like the gradebook copy.
+ */
+const teamsReportCardDoc = (classRef, classId, sectionRef) => classRef.collection("reportCard").doc(teamsSyncDocId(classId, sectionRef));
 function writeTeamsGradebookCopies({ transaction, module, classRef, classId, copies, preview }) {
   Object.entries(copies || {}).forEach(([sectionRef, value]) => {
     const json = module.serializeTeamsGradebookCopy(value);
@@ -4407,7 +4414,7 @@ let myTeamsGradesModules = null;
 // teacher's views (below) use the same ones, and the class outlook's own.
 const myTeamsGradesModulesLoaded = async () => {
   if (!myTeamsGradesModules) {
-    const [model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity] = await Promise.all([
+    const [model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity, longGame, reportCard] = await Promise.all([
       import("./shared/myTeamsGrades.mjs"),
       import("./shared/studentDistrictId.mjs"),
       teamsSyncServer(),
@@ -4415,8 +4422,11 @@ const myTeamsGradesModulesLoaded = async () => {
       import("./shared/testCyclePolicy.mjs"),
       import("./shared/classTeamsOutlook.mjs"),
       import("./shared/studentIdentity.mjs"),
+      // The long game (2026-12-05): semester and year grades from the report card.
+      import("./shared/teamsLongGame.mjs"),
+      import("./shared/teamsReportCardCopy.mjs"),
     ]);
-    myTeamsGradesModules = { model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity };
+    myTeamsGradesModules = { model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity, longGame, reportCard };
   }
   return myTeamsGradesModules;
 };
@@ -4427,7 +4437,7 @@ const myTeamsGradesContext = async (request) => {
   const studentId = String(token.studentId);
   return {
     db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
   };
 };
 
@@ -4509,7 +4519,7 @@ exports.getClassTeamsOutlook = onCall(async (request) => {
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   return classTeamsOutlookLib.getClassTeamsOutlook({
     db, classId: authority.classId, teacherOfRecord: authority.classData.teacherOfRecord, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
     // "With your passes", decided as each student's own card decides it.
     passes: await myTeamsClassPasses(db),
   });
@@ -4526,14 +4536,69 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const answer = await classTeamsOutlookLib.getStudentTeamsGrades({
     db, classId: authority.classId, studentId: request.data?.studentId, data: { whatIf: request.data?.whatIf }, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
-    // Exactly what the student sees, "With your passes" and the Late Pass
-    // step included (owner 2026-12-05). It reads; it never spends.
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    // Exactly what the student sees, "With your passes", the Late Pass step
+    // and the long game included (owner 2026-12-05). It reads; it never spends.
     latePassSteps: await myTeamsLatePassSteps(db),
   });
   // Not in this class: the same answer whether or not the student exists.
   if (answer.notInClass) throw new HttpsError("permission-denied", "That student is not in this class.");
   return answer;
+});
+
+/*
+ * THE LONG GAME (plan 2026-12-05): the TEAMS report card, read by the
+ * extension (read only in TEAMS) and posted here by the teacher of record.
+ * `reportCards`: { [sectionRef]: { headers, rows } } for the class's linked
+ * sections (teamsReportCardCopy.mjs normalizeTeamsReportCard). Each section's
+ * copy is replaced whole. READS: the authority check, 1 class. WRITES: one
+ * per section sent (at most 3).
+ */
+exports.postTeamsReportCards = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const { reportCard } = await myTeamsGradesModulesLoaded();
+  const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
+  const classState = (await classRef.get()).data() || {};
+  const linked = new Set((classState.sections || []).map((entry) => String(entry?.sectionRef || "")));
+  const sent = request.data?.reportCards && typeof request.data.reportCards === "object" ? Object.entries(request.data.reportCards) : [];
+  if (!sent.length || sent.length > reportCard.TEAMS_REPORT_CARD_LIMITS.sections) throw new HttpsError("invalid-argument", "Send one to three TEAMS sections' report cards.");
+  const at = new Date().toISOString();
+  const copies = sent.map(([sectionRef, input]) => {
+    if (!linked.has(sectionRef)) throw new HttpsError("failed-precondition", `TEAMS section ${sectionRef} is not linked to this class.`);
+    let normalized;
+    try {
+      normalized = reportCard.normalizeTeamsReportCard(input, sectionRef);
+    } catch (error) {
+      throw new HttpsError("invalid-argument", String(error?.message || error).slice(0, 200));
+    }
+    const copy = reportCard.buildTeamsReportCardCopy({ sectionRef, reportCard: normalized, at });
+    const json = reportCard.serializeTeamsReportCardCopy(copy);
+    if (!json) throw new HttpsError("invalid-argument", `The report card for ${sectionRef} is too large.`);
+    return { sectionRef, json, students: normalized.students.length, columns: normalized.columns, notes: normalized.notes };
+  });
+  const batch = db.batch();
+  copies.forEach(({ sectionRef, json }) => batch.set(teamsReportCardDoc(classRef, authority.classId, sectionRef), {
+    classId: authority.classId, sectionRef, readAt: at, copy: json, updatedAt: FieldValue.serverTimestamp(),
+  }));
+  await batch.commit();
+  logger.info("TEAMS report cards read", { classId: authority.classId, sections: copies.map(({ sectionRef, students, columns }) => ({ sectionRef, students, columns })) });
+  return { readAt: at, sections: copies.map(({ sectionRef, students, columns, notes }) => ({ sectionRef, students, columns, notes })) };
+});
+
+/*
+ * The teacher's switch for the long game's "the year is still winnable"
+ * notice to students below 70 (plan 2026-12-05). On unless turned off.
+ * READS: the authority check. WRITES: 1.
+ */
+exports.setTeamsLongGameNotices = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  if (typeof request.data?.on !== "boolean") throw new HttpsError("invalid-argument", "Say on (true) or off (false).");
+  await db.collection("teamsSyncClasses").doc(authority.classId).set({ longGameNotices: request.data.on }, { merge: true });
+  return { classId: authority.classId, on: request.data.on };
 });
 
 /*

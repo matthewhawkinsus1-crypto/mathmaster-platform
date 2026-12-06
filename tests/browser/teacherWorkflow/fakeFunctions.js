@@ -132,6 +132,7 @@ import { adminScreenHandlers, classroomCourseMappings } from './fakeAdminScreens
 import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs';
 import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
+import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
 
 const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
 const harness = (typeof window !== 'undefined' && (window.__mmHarness = window.__mmHarness || {})) || {};
@@ -172,6 +173,7 @@ const requireClassTeacher = (classId) => {
 };
 // The TEAMS outlook's synthetic class, as this harness class (see the fakes).
 const teamsOutlookMode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('teamsOutlook'));
+const longGameMode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('longGame'));
 const teamsOutlookCalls = () => (typeof window === 'undefined' ? [] : (window.__mmTeamsOutlookCalls ||= []));
 // `&teamsOutlook=passes`: the same class with a lesson two students missed,
 // and "With passes" (the fixture's `passes`).
@@ -1052,7 +1054,16 @@ const handlers = {
     const linked = (harnessStore.get(`teamsSyncClasses/${cls}`)?.sections || []).length > 0;
     if (!linked) return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_LINKED };
     if (asked !== '1' && asked !== 'passes') return { classId: cls, rows: [], reason: OUTLOOK_NOTHING.NOT_READ };
-    return buildClassTeamsOutlookFixture(teamsOutlookSchool(cls));
+    const outlook = buildClassTeamsOutlookFixture(teamsOutlookSchool(cls));
+    // The long game (plan 2026-12-05), `&longGame=1`: S1, EX1 and the year per row.
+    return longGameMode() ? withLongGameOutlook(outlook, { noticesOn: harnessStore.get(`teamsSyncClasses/${cls}`)?.longGameNotices !== false }) : outlook;
+  },
+  setTeamsLongGameNotices: ({ classId, on } = {}) => {
+    const cls = requireClassTeacher(classId);
+    if (typeof on !== 'boolean') throw rejection('invalid-argument', 'Say on (true) or off (false).');
+    teamsOutlookCalls().push({ name: 'setTeamsLongGameNotices', classId: cls, on });
+    harnessStore.set(`teamsSyncClasses/${cls}`, { ...(harnessStore.get(`teamsSyncClasses/${cls}`) || {}), longGameNotices: on });
+    return { classId: cls, on };
   },
   getStudentTeamsGrades: ({ classId, studentId, whatIf } = {}) => {
     const cls = requireClassTeacher(classId);
@@ -1061,7 +1072,9 @@ const handlers = {
       ? buildStudentTeamsGradesFixture({ ...teamsOutlookSchool(cls), studentId: String(studentId || ''), whatIf: whatIf && whatIf.classId === cls ? whatIf : null })
       : null;
     if (!answer) throw rejection('permission-denied', 'That student is not in this class.');
-    return answer;
+    if (!longGameMode()) return answer;
+    const row = buildClassTeamsOutlookFixture(teamsOutlookSchool(cls)).rows.findIndex((entry) => entry.studentId === String(studentId || ''));
+    return withLongGameForStudent(answer, row);
   },
   teamsSyncStep: ({ classId, runnerId, readbacks, outcomes, dryRun } = {}) => {
     const cls = requireClassTeacher(classId);

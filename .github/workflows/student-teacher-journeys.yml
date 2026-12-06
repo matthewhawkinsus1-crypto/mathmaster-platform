@@ -202,6 +202,12 @@ name: Student and Teacher Journeys
 #                          student", the student's own card read-only with no
 #                          "Lock it in"; answered by the server's own rules;
 #                          Chromebook and phone)
+#   the long game          tests/browser/teacherWorkflow/longGameJourneys.mjs
+#                          (same job: "My year" on Grades, MP1-MP6 with MP3
+#                          projected, the exam and the year, the once-a-day
+#                          below-70 notice, Hide grade, the Outlook's semester
+#                          & year column, the notice switch and View as
+#                          student; 1440x900 and 390x844, light and dark)
 #   real URLs              tests/browser/teacherWorkflow/appUrlJourneys.mjs
 #                          (its own job: refresh on every student screen and
 #                          question, Back/Forward Home -> question -> Grades,
@@ -440,6 +446,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teamsEmailPage.mjs
+      # The long game (docs/plans/2026-12-05-long-game-grades.md): the Report
+      # Card page steps against a stand-in built from TEAMS's anchors.
+      - name: TEAMS Report Card page steps (stand-in TEAMS page)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teamsReportCardPage.mjs
       - name: Start the screen harness
         if: ${{ !cancelled() }}
         run: |
@@ -1051,6 +1064,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsOutlookJourneys.mjs
+      # The long game (docs/plans/2026-12-05-long-game-grades.md): "My year"
+      # on Grades, the below-70 notice, and the Outlook's semester & year column.
+      - name: The long game — My year, the notice, and the Outlook's semester & year
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/longGameJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

@@ -53,6 +53,9 @@ import { buildMyTeamsLatePassRanking, buildMyTeamsStepsFixture, buildMyTeamsStep
 import { withLatePassSteps } from '../../../functions/shared/myTeamsLatePass.mjs';
 import { withPassesAnswer } from '../../../functions/shared/myTeamsGrades.mjs';
 import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+// The long game (plan 2026-12-05): `&longGame=winnable|close|passing|unread`
+// adds the server's own `longGame` to the answer (fixtures/longGame.mjs).
+import { withLongGame } from '../../platform/fixtures/longGame.mjs';
 
 import { harnessStore } from './fakeFirestore.js';
 import { TEAMS_LATE_PASS_ENDS, TEAMS_SLOPE_LESSON_ID, TEAMS_SLOPE_LESSON_TITLE, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
@@ -143,9 +146,12 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
   if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
-  if (asked === 'latePass') return answer(latePassCard());
-  if (asked === 'passes' || asked === 'passesBuy') return answer(passesCard(asked === 'passesBuy'));
-  return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
+  // The long game rides on every answer, as on the server (`&longGame=...`).
+  const longGame = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('longGame');
+  const withYear = (payload) => (payload && longGame ? withLongGame(payload, longGame) : payload);
+  if (asked === 'latePass') return answer(withYear(latePassCard()));
+  if (asked === 'passes' || asked === 'passesBuy') return answer(withYear(passesCard(asked === 'passesBuy')));
+  return answer(withYear(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null));
 };
 
 /*

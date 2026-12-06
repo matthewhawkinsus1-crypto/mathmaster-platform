@@ -38,6 +38,19 @@
 //              shown text); #studentIdColumn, #gradeColumnNo; button#import;
 //              Cancel runs closeImportFilePopup(). The answer is the reloaded
 //              page's div.message (span.info / span.error by line number).
+//   report card /grading/SectionFinalGradesStartAction.do (title "Section
+//              Report Card Grades"; mapped read only 2026-12-05), reached by
+//              the gradebook's link whose text is exactly "Report Card".
+//              Left grid #tablebotLeft1 > table#tableHeaderTable: Local ID,
+//              Student Name, GL, SCH (a group row has one cell). Right grid
+//              #tablebottomRight1 > table#tableHeaderTable, row for row; the
+//              header #tabletopRight1 td.borderLeftHeading names its columns
+//              (MP1 MP2 MP3 EX1 S1 MP4 MP5 MP6 EX2 SM2 F, read in the order
+//              shown). A value is <td cellkey="<id>~2^…"><span>90</span></td>;
+//              a blank cell is empty. "Return to Search Results" (#return)
+//              leaves it for the section list. Its other buttons (Finalize,
+//              Show Values, Initiate Grade Change) are never touched: the
+//              extension only reads this page.
 
 export async function teamsPage(action, args = {}) {
   // The whole step runs inside this try: an injected function cannot reach
@@ -53,8 +66,10 @@ export async function teamsPage(action, args = {}) {
       };
       const path = location.pathname;
       const onSections = /EntryPointSectionGradingSearchResultsAction|SectionFinalGradesReturnAction/.test(path) && !!document.querySelector('#resultsTableTable');
+      // The Report Card has the gradebook's grid layout, so it is told apart first.
+      const onReportCard = (/SectionFinalGradesStartAction/.test(path) || norm(document.title) === 'Section Report Card Grades') && !!document.querySelector('#tablebottomRight1 table');
       // The section box fills in after the grid draws: empty means still loading.
-      const onGradebook = !!document.querySelector('#tabletopRight1 table') && !!norm(document.querySelector('#selectedSectiontxt')?.value);
+      const onGradebook = !onReportCard && !!document.querySelector('#tabletopRight1 table') && !!norm(document.querySelector('#selectedSectiontxt')?.value);
       const gridHost = document.getElementById('grid');
       const onAssignments = /GradebookSectionAssignmentsAction|TeacherGradebookAssignment/.test(path) && !!gridHost?.grid;
       // TEAMS posts every grid edit to its server (JSON-RPC) and redraws the
@@ -94,6 +109,7 @@ export async function teamsPage(action, args = {}) {
           const tab = document.querySelector('[id^="MP"][id$="_TAB"].tabsActive');
           return { page: 'gradebook', sectionRef: sectionRefOf(document.querySelector('#selectedSectiontxt').value), markingPeriod: tab ? tab.id.replace(/_TAB$/, '') : '' };
         }
+        if (onReportCard) return { page: 'reportCard' };
         if (onAssignments) return { page: 'assignments', importOpen: visible(document.querySelector('#importAssignmentGradesContent')) };
         if (onSections) return { page: 'sections' };
         return { page: 'other', path };
@@ -283,6 +299,7 @@ export async function teamsPage(action, args = {}) {
         if (onGradebook && sectionRefOf(document.querySelector('#selectedSectiontxt').value) === args.sectionRef) return { done: true };
         if (onGradebook) { one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button').click(); return { waiting: true }; }
         if (onAssignments) { one([...document.querySelectorAll('button')].filter((b) => visible(b) && norm(b.innerText) === 'Return to Gradebook'), 'Return to Gradebook button').click(); return { waiting: true }; }
+        if (onReportCard) { if (!busy()) { const back = one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button'); setTimeout(() => back.click(), 0); } return { waiting: true }; }
         // TEAMS binds the rows' click handlers (resultsTableOnClick) only once
         // the page has loaded, which can be 15 s after the list shows: a click
         // before that is lost (2026-11-29). So nothing is clicked until then.
@@ -342,6 +359,46 @@ export async function teamsPage(action, args = {}) {
             averagesShown: avgAt >= 0,
           },
         };
+      }
+
+      // ---- the Report Card (the long game, 2026-12-05): read only -------------
+      if (action === 'openReportCard') {
+        if (onReportCard) return { done: true };
+        if (!onGradebook || busy()) return { waiting: true };
+        one([...document.querySelectorAll('a')].filter((a) => visible(a) && norm(a.innerText) === 'Report Card'), '"Report Card" link').click();
+        return { waiting: true };
+      }
+
+      if (action === 'readReportCard') {
+        if (!onReportCard || busy()) return { waiting: true };
+        // Pure reading: no click, no field, no button on this page.
+        const left = document.querySelector('#tablebotLeft1 table');
+        const right = document.querySelector('#tablebottomRight1 table');
+        if (!left || !right || left.rows.length !== right.rows.length) throw new Error('The TEAMS report card\'s roster and grades do not line up.');
+        const headers = [...document.querySelectorAll('#tabletopRight1 table td.borderLeftHeading')].map((cell) => norm(cell.innerText));
+        if (!headers.length) return { waiting: true };
+        const rows = [...left.rows].map((row, index) => {
+          if (row.cells.length === 1) return { label: norm(row.cells[0].innerText) };
+          // The Local ID only: no name leaves the page.
+          const grades = right.rows[index];
+          return {
+            id: norm(row.cells[0]?.innerText),
+            cells: grades && grades.cells.length === headers.length ? [...grades.cells].map((cell) => norm(cell.innerText)) : null,
+          };
+        });
+        return { reportCard: { headers, rows } };
+      }
+
+      if (action === 'leaveReportCard') {
+        if (onSections || onGradebook) return { done: true };
+        if (!onReportCard || busy()) return { waiting: true };
+        // TEAMS's own way out, "Return to Search Results". It runs
+        // confirmBeforeExit; nothing was changed on the page, so it has
+        // nothing to confirm. Pressed after this step returns, so a dialog
+        // (if TEAMS ever shows one) cannot hold the step open.
+        const back = one([...document.querySelectorAll('#return')].filter(visible), 'Return to Search Results button');
+        setTimeout(() => back.click(), 0);
+        return { waiting: true };
       }
 
       if (action === 'openAssignments') {

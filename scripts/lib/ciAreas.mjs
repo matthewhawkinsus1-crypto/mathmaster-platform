@@ -393,6 +393,7 @@ export const CI_AREAS = {
     // and the teacher's screen (job teams-family-emails).
     'extensions/teams-sync/**',
     'tests/browser/teamsEmailPage*',
+    'tests/browser/teamsReportCardPage*',
     'tests/browser/teamsFailureNotices*',
     'functions/lib/ccmrAssignmentBank.js',
     'tests/browser/teacherWorkflow/**',

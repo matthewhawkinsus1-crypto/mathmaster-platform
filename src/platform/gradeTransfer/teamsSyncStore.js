@@ -112,3 +112,13 @@ export const getClassTeamsOutlook = ({ classId }) => call('getClassTeamsOutlook'
 export const getStudentTeamsGrades = ({ classId, studentId, whatIf = null }) => (
   call('getStudentTeamsGrades', { classId, studentId, ...(whatIf ? { whatIf } : {}) })
 );
+
+/*
+ * THE LONG GAME (plan 2026-12-05). The TEAMS report card the extension read
+ * for the class's linked sections ({ [sectionRef]: { headers, rows } }); the
+ * server keeps one server-only copy per section.
+ */
+export const postTeamsReportCards = ({ classId, reportCards }) => call('postTeamsReportCards', { classId, reportCards });
+
+/** The teacher's switch for the "the year is still winnable" notice to students below 70. */
+export const setTeamsLongGameNotices = ({ classId, on }) => call('setTeamsLongGameNotices', { classId, on: on === true });

@@ -439,7 +439,8 @@ test('the screen: a Late Pass step only OPENS the confirm dialog; the pass is sp
 test('the server: the student\'s card and the teacher\'s View as student ask for Late Pass steps; never a what-if or the class list', () => {
   const lib = executableSource(readFileSync(new URL('../../functions/lib/myTeamsGrades.js', import.meta.url), 'utf8'));
   const body = lib.slice(lib.indexOf('async function getMyTeamsGrades'), lib.indexOf('async function requestMyTeamsSend'));
-  assert.match(body, /if \(whatIf\) return plan\.finish\(\{ whatIfScores/);
+  // A what-if returns its own finish (the long game may wrap it), with no `latePass`.
+  assert.match(body, /if \(whatIf\) return (?:withLongGame\()?plan\.finish\(\{ whatIfScores: [^\n]*sandbox: whatIf\.sandbox === true \}\)/);
   assert.ok(body.indexOf('if (whatIf) return') < body.indexOf('latePassSteps.add'), 'a what-if answers before any step is asked for');
   assert.match(body, /plan\.finish\(latePassSteps \? \{ latePass: true \} : \{\}\)/);
   // The ranking and the pass plan never reach the browser.

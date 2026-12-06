@@ -380,6 +380,8 @@ test('the panel sends only on Send queued emails, under the TEAMS lock, through 
   assert.ok(panel.indexOf("const tabId = await findTab(TEAMS_URLS, 'DeSoto TEAMS');") < panel.indexOf('openTab: openTeamsEmailTab'), 'the teacher\'s TEAMS tab is found before a second is opened');
   assert.doesNotMatch(panel, /confirmTest|TEST MODE/, 'no test mode: TEAMS has no test recipients');
   assert.doesNotMatch(readFileSync('extensions/teams-sync/panel.html', 'utf8'), /Keep Parent Contact open|TEST EMAIL/);
-  // 0.6.1: behaviour changed (review of #701); the slow-TEAMS wait of 0.5.4 is kept.
-  assert.equal(JSON.parse(readFileSync('extensions/teams-sync/manifest.json', 'utf8')).version, '0.6.1');
+  // 0.6.1: behaviour changed (review of #701); the slow-TEAMS wait of 0.5.4 is
+  // kept. A later version (0.8.0, the report card) keeps all of it.
+  const [major, minor, patch] = JSON.parse(readFileSync('extensions/teams-sync/manifest.json', 'utf8')).version.split('.').map(Number);
+  assert.ok(major > 0 || minor > 6 || (minor === 6 && patch >= 1), 'at least 0.6.1');
 });

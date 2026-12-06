@@ -108,6 +108,16 @@ export const createTeamsSyncBridge = ({ getContext, api = null }) => {
       return { targetCount: targets.length, ...result };
     },
 
+    /**
+     * The long game (2026-12-05): the TEAMS report card the extension read
+     * (read only) for the class's linked sections, kept server-only. An
+     * extension older than 0.8.0 never calls it.
+     */
+    async postReportCards({ classId, reportCards }) {
+      authorized(classId);
+      return (await callables()).postTeamsReportCards({ classId, reportCards });
+    },
+
     /** One round trip of the sync, or a preview that records nothing. */
     async step({ classId, runnerId, readbacks = {}, outcomes = [], dryRun = false, unattended = false }) {
       authorized(classId);

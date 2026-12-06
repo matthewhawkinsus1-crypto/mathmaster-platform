@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MyTeamsGrade from '../student/MyTeamsGrade.jsx';
+import MyYear from '../student/MyYear.jsx';
 import { normalizeMyTeamsGrades, nothingToShowReason } from '../../platform/student/myTeamsGrades.js';
 import { buildTeamsGradebook } from '../../platform/student/teamsGradebookModel.js';
 import { buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
 import { buildTeamsOutlookView, outlookRowsFor, studentWhatIfRequest } from '../../platform/gradeTransfer/teamsOutlookModel.js';
-import { getClassTeamsOutlook, getStudentTeamsGrades } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { getClassTeamsOutlook, getStudentTeamsGrades, setTeamsLongGameNotices } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import './teamsClassOutlook.css';
 
 /*
@@ -92,6 +93,7 @@ function StudentCard({ classId, student, onBack }) {
             onReload={load}
             headingLevel={4}
           />
+          {shown?.longGame && <MyYear longGame={shown.longGame} headingLevel={4} storage={null} />}
         </div>
       )}
     </div>
@@ -124,6 +126,19 @@ export default function TeamsClassOutlook({ classId, className }) {
   }, [load]);
 
   const view = useMemo(() => buildTeamsOutlookView(state.answer, { now: Date.now() }), [state.answer]);
+  // The long game's notice switch (on unless turned off), saved on the class.
+  const [notices, setNotices] = useState({ busy: false, on: null, error: null });
+  const noticesOn = notices.on === null ? view?.longGameNotices !== false : notices.on;
+  const toggleNotices = async () => {
+    const on = !noticesOn;
+    setNotices({ busy: true, on, error: null });
+    try {
+      await setTeamsLongGameNotices({ classId, on });
+      if (alive.current) setNotices({ busy: false, on, error: null });
+    } catch (error) {
+      if (alive.current) setNotices({ busy: false, on: !on, error: error?.message || 'Not saved. Try again.' });
+    }
+  };
   const active = view?.filters.some((entry) => entry.id === filter) ? filter : view?.defaultFilter;
   const rows = useMemo(() => outlookRowsFor(view, active), [view, active]);
 
@@ -180,6 +195,7 @@ export default function TeamsClassOutlook({ classId, className }) {
                   <th role="columnheader" scope="col" className="tw-outlook__num">Missing</th>
                   <th role="columnheader" scope="col" className="tw-outlook__num" title="Work in MathMaster that can still raise the grade">Steps open</th>
                   <th role="columnheader" scope="col">First step</th>
+                  <th role="columnheader" scope="col" title="S1: Semester 1, posted or projected. EX1: the semester exam score that brings S1 to 70. Year: what Semester 2 needs so the two semesters average 70 (credit for both).">Semester &amp; year</th>
                 </tr>
               </thead>
               <tbody role="rowgroup">
@@ -205,12 +221,29 @@ export default function TeamsClassOutlook({ classId, className }) {
                     <td role="cell" className="tw-outlook__num" data-label="Missing" data-teams-outlook-missing>{row.missingText}</td>
                     <td role="cell" className="tw-outlook__num" data-label="Steps open" data-teams-outlook-steps>{row.stepsText}</td>
                     <td role="cell" className="tw-outlook__wide" data-label="First step" data-teams-outlook-top>{row.topStepText}</td>
+                    <td role="cell" className="tw-outlook__wide" data-label="Semester & year" data-teams-outlook-long-game-cell>
+                      <span style={{ display: 'block' }}>S1 <strong data-teams-outlook-s1>{row.longGame.s1Text}</strong>{row.longGame.s1Note ? <span className="tw-small tw-muted"> {row.longGame.s1Note}</span> : null}</span>
+                      <span style={{ display: 'block' }}>EX1 for 70: <strong data-teams-outlook-exam>{row.longGame.examText}</strong></span>
+                      <span style={{ display: 'block' }}>Year: <strong data-teams-outlook-year>{row.longGame.yearText}</strong></span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
           {view.notShownLine && <p className="tw-small tw-muted" data-teams-outlook-not-shown style={{ margin: 0 }}>{view.notShownLine}</p>}
+          <div className="tw-row" style={{ gap: 8, alignItems: 'center' }} data-teams-outlook-long-game>
+            <span className="tw-small" style={{ flex: '1 1 260px' }}>
+              {view.reportCardRead
+                ? 'S1, EX1 and Year come from TEAMS’s report card and MP3’s projected average. Year: what Semester 2 needs for (S1 + SM2) ÷ 2 ≥ 70, credit for both semesters.'
+                : 'S1, EX1 and Year need TEAMS’s report card: press “Read report card” in the MathMaster TEAMS extension (it changes nothing in TEAMS).'}
+            </span>
+            <label className="tw-small tw-row" style={{ gap: 6, alignItems: 'center' }}>
+              <input type="checkbox" data-teams-outlook-notices checked={noticesOn} disabled={notices.busy} onChange={toggleNotices} />
+              Tell students below 70 the year is still winnable
+            </label>
+            {notices.error && <span className="tw-small" role="alert" data-tone="danger">{notices.error}</span>}
+          </div>
         </>
       )}
     </div>
