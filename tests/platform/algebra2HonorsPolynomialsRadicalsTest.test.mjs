@@ -619,3 +619,59 @@ test('the review divides on the Polynomial Workshop: its polynomials are the pro
     }
   }
 });
+
+/* ------------------------------------------------- audit, 2026-12-05 */
+
+// A worked solution is read by a student in Corrections and after the
+// teacher releases worked solutions: "x − -1/2", "1y³" and "1x = −1" were in
+// 91 versions. Checked over every version's solution and feedback text.
+test('no worked solution or feedback line writes "− -n", a coefficient of 1, or "1x"', async () => {
+  const generation = await mathPath.pathGeneration();
+  const problems = [];
+  for (const family of families) {
+    for (const { template } of generation.effectivePathVariants(family)) {
+      const text = JSON.stringify([template.solutionReview, template.attemptFeedback, template.supportHints]);
+      const found = text.match(/[−-]\s*-\d|(?:^|[^\d.\w])1[a-z]/);
+      if (found) problems.push(`${family.id}: "${found[0]}" in ${template.prompt}`);
+    }
+  }
+  assert.deepEqual([...new Set(problems)].slice(0, 5), []);
+});
+
+// The boxes are labelled "P(x) in standard form" and "Q(x) in standard form":
+// a student who writes the function's name in front is right.
+test('a standard-form box takes "P(x) = …" or "Q(x) = …", and still refuses a wrong polynomial written that way', async () => {
+  const generation = await mathPath.pathGeneration();
+  let checked = 0;
+  for (const { template } of generation.effectivePathVariants(byId.get('a2h_pr_build_polynomial'))) {
+    const grading = mathPath.privateGradingDefinition({ ...template, id: 'a2h_pr_build_polynomial' });
+    const right = Object.fromEntries(template.responseFields.map((entry) => [entry.id, entry.expected]));
+    const key = right.standard;
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal((await mathPath.gradeResponse(grading, { responses: { ...right, standard: `P(x) = ${key}` } })).isCorrect, true, key);
+    const negated = key.startsWith('-') ? key.slice(1) : `-${key}`;
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal((await mathPath.gradeResponse(grading, { responses: { ...right, standard: `P(x) = ${negated}` } })).isCorrect, false, negated);
+    checked += 1;
+  }
+  assert.equal(checked, 96);
+  const compiled = compileTeacherImport(assignmentText);
+  const review17 = compiled.questions.find((question) => question.questionId === 'a2h-prt-review-17');
+  const right17 = Object.fromEntries(review17.answerFields.map((entry) => [entry.id, String(entry.answer)]));
+  assert.equal(gradeMultiAnswerResponse(review17, { ...right17, standard: 'Q(x) = 2x^3 - 4x^2 - 10x + 12' }).isCorrect, true);
+  assert.equal(gradeMultiAnswerResponse(review17, { ...right17, standard: 'Q(x) = 2x^3 - 4x^2 - 10x - 12' }).isCorrect, false);
+});
+
+// "P(−2), in terms of k" asks for a value, not a form: 4(k − 3) is 4k − 12.
+test('review 6 takes P(−2) and Q(2) in any equivalent form, and refuses a wrong one', () => {
+  const compiled = compileTeacherImport(assignmentText);
+  const review6 = compiled.questions.find((question) => question.questionId === 'a2h-prt-review-6');
+  const right = Object.fromEntries(review6.answerFields.map((entry) => [entry.id, String(entry.answer)]));
+  const verdict = (id, typed) => gradeMultiAnswerResponse(review6, { ...right, [id]: typed }).isCorrect;
+  assert.equal(verdict('pAtR', '4(k-3)'), true);
+  assert.equal(verdict('pAtR', '-12+4k'), true);
+  assert.equal(verdict('pAtR', '4k+12'), false);
+  assert.equal(verdict('pAtR', '4(k+3)'), false);
+  assert.equal(verdict('qAtR', '15+4k'), true);
+  assert.equal(verdict('qAtR', '4k-15'), false);
+});

@@ -171,10 +171,10 @@ export const REVIEW_TASKS = [
     secondary: ['A2.7C'],
     prompt: '(a) Find $k$ so that $x + 2$ is a factor of $P(x) = x^{3} + kx^{2} - 4x - 12$, then factor $P(x)$ completely. (b) When $Q(x) = 2x^{3} + kx^{2} - 3x + 5$ is divided by $x - 2$, the remainder is $11$. Find $k$.',
     responses: [
-      expression('pAtR', '(a) P(−2), in terms of k', '4k-12'),
+      expression('pAtR', '(a) P(−2), in terms of k', '4k-12', { gradingMode: 'equivalentExpression' }),
       number('kFactor', '(a) k', 3),
       factored('complete', '(a) P(x) factored completely', '(x+2)(x-2)(x+3)'),
-      expression('qAtR', '(b) Q(2), in terms of k', '4k+15'),
+      expression('qAtR', '(b) Q(2), in terms of k', '4k+15', { gradingMode: 'equivalentExpression' }),
       number('kRemainder', '(b) k', -1),
     ],
     hints: [
@@ -501,7 +501,7 @@ export const REVIEW_TASKS = [
       number('b', '(a) b', 3),
       set('zeros', '(b) The zeros of Q, as a set', '{-2, 1, 3}'),
       number('leading', '(b) Leading coefficient', 2),
-      expression('standard', '(b) Q(x) in standard form', '2x^3-4x^2-10x+12'),
+      expression('standard', '(b) Q(x) in standard form', '2x^3-4x^2-10x+12', { acceptedAnswers: ['Q(x)=2x^3-4x^2-10x+12', 'y=2x^3-4x^2-10x+12'] }),
     ],
     extra: {
       table: {

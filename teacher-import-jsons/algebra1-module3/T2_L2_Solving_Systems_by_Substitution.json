@@ -1925,12 +1925,12 @@
             "Solve the system by substitution, then reread the last question before you answer it."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. A total cost with a fee plus a rate per hour is…",
+            "prompt": "Let’s back up. A total cost with a fee plus a rate for each hour or month is…",
             "options": [
-              "rate × hours + fee",
-              "fee × hours + rate"
+              "rate × time + fee",
+              "fee × time + rate"
             ],
-            "correct": "rate × hours + fee"
+            "correct": "rate × time + fee"
           },
           "attemptFeedback": [
             "Check each equation against the situation: does it say the same thing as the sentence it came from?",

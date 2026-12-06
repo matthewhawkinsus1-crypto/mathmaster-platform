@@ -1163,8 +1163,8 @@ const practiceHonors = (P) => [
     // One try: a reason for each option, in the bank's option order.
     optionRationales: {
       answer: [
-        'Right: y ≥ {{m}}x + k gives k ≤ y − {{m}}x, and at ({{x}}, {{y}}) the greatest integer k is this value.',
-        'This adds the x-term to y instead of subtracting it: y ≥ {{m}}x + k gives k ≤ y − {{m}}x.',
+        'Right: y ≥ {{m}}x + k gives k ≤ y − {{m|paren}}x, and at ({{x}}, {{y}}) the greatest integer k is this value.',
+        'This adds the x-term to y instead of subtracting it: y ≥ {{m}}x + k gives k ≤ y − {{m|paren}}x.',
         'This leaves out the x-term: at x = {{x}}, the boundary’s {{m}}x term is {{m}}({{x}}).',
         'This swaps the coordinates: in ({{x}}, {{y}}), x is {{x}} and y is {{y}}.',
       ],
