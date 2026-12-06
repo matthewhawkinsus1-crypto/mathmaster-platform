@@ -31,14 +31,17 @@ test('"My year" draws the six marking periods, S1, the exam and the year, each l
   assert.equal(view.periods[2].current, true);
   assert.equal(view.semesters[0].valueText, 'About 58');
   assert.equal(view.semesters[0].note, 'if your exam matches your class average');
-  assert.equal(view.semesters[0].needs.find((n) => n.target === 70).text, 'Not reachable, even with 100');
+  // MP3 is still open: the exam alone can't do it with MP3 at 55, but raising
+  // MP3 can, so it is never "not reachable" (review of #733, round 2).
+  assert.equal(view.semesters[0].needs.find((n) => n.target === 70).text, 'Raise MP3 first');
+  assert.equal(view.semesters[0].needLabel, 'EX1 (semester exam) to pass');
   assert.equal(view.year.text, 'Semester 2: about 82');
   assert.match(view.year.rule, /credit for both/);
   assert.equal(view.mood, 'winnable');
   assert.equal(view.headline, 'The year is still winnable.');
   assert.match(view.notice.text, /still winnable/);
   assert.equal(myYearView(passing).notice, null);
-  assert.equal(myYearView(passing).semesters[0].needs.find((n) => n.target === 70).text, 'About 35');
+  assert.equal(myYearView(passing).semesters[0].needs.find((n) => n.target === 70).text, 'About 35 if MP3 holds');
   assert.equal(myYearView(null), null);
 });
 
@@ -63,11 +66,11 @@ test('the teacher\'s Outlook cells come from the same long game', () => {
     classId: 'c1', passing: 70, reportCardRead: true, longGameNotices: false,
     rows: [{ studentId: 'u1', name: 'A', group: 'passing', average: 75, projected: 74, longGame: longGameColumns(winnable) }],
   });
-  assert.deepEqual(view.rows[0].longGame, { read: true, s1Text: '58', s1Note: 'projected', examText: 'Not reachable', yearText: 'SM2 82', notice: true });
+  assert.deepEqual(view.rows[0].longGame, { read: true, s1Text: '58', s1Note: 'projected', examText: 'Raise MP3 first', yearText: 'SM2 82', notice: true });
   assert.equal(view.reportCardRead, true);
   assert.equal(view.longGameNotices, false);
   assert.deepEqual(outlookLongGame(null), { s1Text: '—', s1Note: null, examText: '—', yearText: '—', notice: false, read: false });
-  assert.equal(outlookLongGame(longGameColumns(passing)).examText, '35');
+  assert.equal(outlookLongGame(longGameColumns(passing)).examText, '35 if MP3 holds');
 });
 
 test('Grades lazy-loads "My year" from the answer it already holds: no new call, no first-load weight', () => {
@@ -88,4 +91,39 @@ test('the teacher can turn the notice off, and View as student shows "My year"',
   assert.match(outlook, /data-teams-outlook-s1/);
   assert.match(outlook, /data-teams-outlook-exam/);
   assert.match(outlook, /data-teams-outlook-year/);
+});
+
+// ROUND 2 OF REVIEW (#734).
+
+test('grades hidden: no headline and a neutral tone, so nothing hints at how the student is doing', () => {
+  const shown = myYearView(winnable);
+  assert.equal(shown.headline, 'The year is still winnable.');
+  assert.equal(shown.tone, 'info');
+  const hidden = myYearView(winnable, { hidden: true });
+  assert.equal(hidden.headline, null);
+  assert.equal(hidden.tone, 'neutral');
+  assert.equal(hidden.mood, null);
+  const passingHidden = myYearView(passing, { hidden: true });
+  assert.equal(passingHidden.tone, 'neutral', 'not the green of "on track"');
+  // The screen asks the view for the hidden form and draws a headline only when there is one.
+  const year = executableSource(readFileSync('src/components/student/MyYear.jsx', 'utf8'));
+  assert.match(year, /myYearView\(longGame, \{ hidden \}\)/);
+  assert.match(year, /\{view\.headline && <p data-my-year-headline/);
+  assert.doesNotMatch(year, /<p data-my-year-headline[^>]*>\{view\.headline\}<\/p>\s*\n\s*\{view\.line/, 'never an unconditional headline');
+});
+
+test('before the report card is read for the class: "My year" is not drawn (no false "not posted yet")', () => {
+  const unread = buildLongGame({ row: null, currentMp: '3', current: { projected: 75 } });
+  assert.equal(unread.read, false);
+  assert.equal(myYearView(unread), null);
+  assert.equal(myYearView(unread, { hidden: true }), null);
+  assert.notEqual(myYearView(passing), null);
+});
+
+test('exam week (EX1 posted, MP3 open): the tile asks for MP3, and the Outlook says the exam is taken', () => {
+  const game = buildLongGame({ row: { MP1: 60, MP2: 62, EX1: 70 }, currentMp: '3', current: { projected: 63 } });
+  const view = myYearView(game);
+  assert.equal(view.semesters[0].needLabel, 'MP3 to pass');
+  assert.equal(view.semesters[0].needs.find((n) => n.target === 70).text, 'About 87');
+  assert.equal(outlookLongGame(longGameColumns(game)).examText, 'Taken');
 });

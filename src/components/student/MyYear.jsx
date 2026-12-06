@@ -45,7 +45,7 @@ const browserStorage = () => {
 };
 
 export default function MyYear({ longGame, studentId = null, hidden = false, headingLevel = 2, storage = browserStorage() }) {
-  const view = useMemo(() => myYearView(longGame), [longGame]);
+  const view = useMemo(() => myYearView(longGame, { hidden }), [longGame, hidden]);
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState('');
   const detailsId = useId();
@@ -65,7 +65,7 @@ export default function MyYear({ longGame, studentId = null, hidden = false, hea
   const mask = (value) => (hidden ? <HiddenGradeMask dots="•••" /> : value);
 
   return (
-    <section data-my-year data-my-year-mood={view.mood} aria-labelledby={`${detailsId}-h`} style={{ margin: '0 0 18px', padding: 14, borderRadius: 12, border: `1px solid ${tone.border}`, background: tone.background, color: tone.color, textAlign: 'left', minWidth: 0 }}>
+    <section data-my-year data-my-year-mood={view.mood || undefined} aria-labelledby={`${detailsId}-h`} style={{ margin: '0 0 18px', padding: 14, borderRadius: 12, border: `1px solid ${tone.border}`, background: tone.background, color: tone.color, textAlign: 'left', minWidth: 0 }}>
       <Heading id={`${detailsId}-h`} style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>My year</Heading>
       {showNotice && view.notice && !hidden && (
         <div data-my-year-notice role="status" style={{ margin: '8px 0 0', padding: '10px 12px', borderRadius: 10, border: '2px solid var(--mm-info-border)', background: 'var(--mm-surface)', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -73,7 +73,8 @@ export default function MyYear({ longGame, studentId = null, hidden = false, hea
           <button type="button" data-my-year-notice-ok style={buttonStyle} onClick={() => setDismissed(noticeKey)}>Got it</button>
         </div>
       )}
-      <p data-my-year-headline style={{ ...text, marginTop: 6, fontWeight: 800, color: 'inherit' }}>{view.headline}</p>
+      {/* Hidden grades: no headline (the view sends none) and a neutral tone. */}
+      {view.headline && <p data-my-year-headline style={{ ...text, marginTop: 6, fontWeight: 800, color: 'inherit' }}>{view.headline}</p>}
       {view.line && !hidden && <p data-my-year-line style={{ ...small, marginTop: 2, color: 'inherit' }}>{view.line}</p>}
 
       <ol data-my-year-periods aria-label="Marking periods" style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(88px, 1fr))', gap: 6 }}>
@@ -97,10 +98,10 @@ export default function MyYear({ longGame, studentId = null, hidden = false, hea
         )}
         {s1 && !s1.final && pass && (
           <div data-my-year-exam style={tile}>
-            <span style={{ ...small, fontWeight: 800, display: 'block' }}>{s1.examId} (semester exam) to pass</span>
+            <span style={{ ...small, fontWeight: 800, display: 'block' }}>{s1.needLabel}</span>
             <span style={{ display: 'block', fontSize: 'calc(18 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-strong)' }}>{mask(pass.text)}</span>
             {/* B and A only while they can still be reached: no list of "not reachable". */}
-            {!hidden && <span style={{ ...small, display: 'block' }}>{s1.needs.filter((need) => need.target !== 70 && !/^Not reachable/.test(need.text)).map((need) => `${need.label}: ${need.text.toLowerCase()}`).join(' · ')}</span>}
+            {!hidden && <span style={{ ...small, display: 'block' }}>{s1.needs.filter((need) => need.target !== 70 && !/^Not reachable/.test(need.text)).map((need) => `${need.label}: ${need.text.charAt(0).toLowerCase()}${need.text.slice(1)}`).join(' · ')}</span>}
           </div>
         )}
         <div data-my-year-year style={tile}>
@@ -121,7 +122,6 @@ export default function MyYear({ longGame, studentId = null, hidden = false, hea
             </ul>
             {sm2 && <p style={{ ...small, marginTop: 6, color: 'inherit' }}>Each semester is 0.5 credit. A semester grade is your three marking periods (80%) plus the semester exam (20%).</p>}
             {view.rounding && <p style={{ ...small, marginTop: 6, color: 'inherit' }}>These are estimates. {view.rounding}</p>}
-            {!view.read && <p style={{ ...small, marginTop: 6, color: 'inherit' }}>Your teacher has not loaded the report card from TEAMS yet, so past marking periods may be missing.</p>}
           </div>
         </>
       )}

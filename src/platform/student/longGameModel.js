@@ -37,11 +37,29 @@ const needText = (need, { what = 'exam' } = {}) => {
   return finite(need.score) === null ? null : `About ${need.score}`;
 };
 
+const idsOf = (ifHolds) => list(ifHolds).map((entry) => clean(isObject(entry) ? entry.id : entry)).filter(Boolean).join(' and ');
+
+/*
+ * What the semester exam needs (the server's need.exam): said "if MP3 holds"
+ * when it rests on an open marking period staying where it is, and never
+ * "not reachable" while raising that marking period can still do it.
+ */
+const examNeedText = (exam) => {
+  if (!isObject(exam)) return null;
+  const holds = idsOf(exam.ifHolds);
+  if (exam.state === 'raiseMp') return holds ? `Raise ${holds} first` : null;
+  if (exam.state === 'safe') return holds ? `Safe if ${holds} holds` : 'Already safe';
+  if (exam.state === 'out') return 'Not reachable, even with 100';
+  if (finite(exam.score) === null) return null;
+  return `About ${exam.score}${exam.each ? ' on each' : ''}${holds ? ` if ${holds} holds` : ''}`;
+};
+
 const semesterOf = (raw) => {
   if (!isObject(raw)) return null;
   const value = finite(raw.value);
   const examMatches = finite(raw.examMatches);
   const kind = clean(raw.kind);
+  const examPosted = finite(raw.exam) !== null;
   let valueText = 'Not yet';
   let note = null;
   if (kind === 'final' && value !== null) { valueText = String(value); note = 'posted'; } else if (value !== null) { valueText = `About ${value}`; note = raw.projectedMp ? 'projected' : 'estimate'; } else if (examMatches !== null) { valueText = `About ${examMatches}`; note = 'if your exam matches your class average'; } else if (kind === 'code') { valueText = clean(raw.code) || '—'; note = 'in TEAMS'; } else if (list(raw.waitingFor).length) note = `waiting for ${list(raw.waitingFor).join(', ')}`;
@@ -53,13 +71,26 @@ const semesterOf = (raw) => {
     valueText,
     note,
     final: kind === 'final',
-    needs: list(raw.needs).filter(isObject).map((need) => ({ target: finite(need.target), label: clean(need.label), text: needText(need) })).filter((need) => need.target !== null && need.text),
+    // Once the exam is posted, what is left is a marking period, not the exam.
+    needLabel: examPosted ? `${list(raw.rest).map(clean).join(', ') || 'The rest'} to pass` : `${clean(raw.examId)} (semester exam) to pass`,
+    needs: list(raw.needs).filter(isObject).map((need) => ({
+      target: finite(need.target),
+      label: clean(need.label),
+      text: examPosted || !isObject(need.exam) ? needText(need, { what: examPosted ? 'mp' : 'exam' }) : examNeedText(need.exam),
+    })).filter((need) => need.target !== null && need.text),
   };
 };
 
-/** The "My year" section's view, or null when the server sent no long game. */
-export const myYearView = (raw) => {
-  if (!isObject(raw) || !Array.isArray(raw.periods)) return null;
+/**
+ * The "My year" section's view, or null when there is nothing true to draw:
+ * no long game, or the report card not read for this student yet (before
+ * the teacher's first "Read report card" every past marking period would
+ * look "not posted yet", which is untrue).
+ * `hidden` (grades hidden on this screen): no headline and a neutral tone,
+ * so neither the words nor the colour say how the student is doing.
+ */
+export const myYearView = (raw, { hidden = false } = {}) => {
+  if (!isObject(raw) || !Array.isArray(raw.periods) || raw.read !== true) return null;
   const periods = list(raw.periods).filter(isObject).map((period) => ({
     id: clean(period.id),
     value: finite(period.value),
@@ -82,9 +113,9 @@ export const myYearView = (raw) => {
     periods,
     semesters,
     year: { text: yearText, state: sm2?.state || null, rule: 'Average your two semesters. 70 or higher = credit for both.' },
-    mood,
-    tone: MOOD_TONE[mood] || 'neutral',
-    headline: clean(raw.headline) || 'Your year at a glance.',
+    mood: hidden ? null : mood,
+    tone: hidden ? 'neutral' : (MOOD_TONE[mood] || 'neutral'),
+    headline: hidden ? null : (clean(raw.headline) || 'Your year at a glance.'),
     lines: list(raw.lines).map(clean).filter(Boolean).slice(0, 5),
     line: clean(raw.line) || null,
     notice: isObject(raw.notice) && raw.notice.show === true && clean(raw.notice.text) ? { key: clean(raw.notice.key), text: clean(raw.notice.text) } : null,
@@ -98,10 +129,13 @@ export const outlookLongGame = (raw) => {
   const s1 = finite(raw.s1);
   const kind = clean(raw.s1Kind);
   const exam = isObject(raw.examNeeded) ? raw.examNeeded : null;
-  let examText = kind === 'final' ? 'Taken' : '—';
-  if (exam?.state === 'safe') examText = 'Safe';
+  const holds = idsOf(exam?.ifHolds);
+  let examText = kind === 'final' || raw.examTaken === true ? 'Taken' : '—';
+  if (raw.examTaken === true) examText = 'Taken';
+  else if (exam?.state === 'safe') examText = holds ? `Safe if ${holds} holds` : 'Safe';
   else if (exam?.state === 'out') examText = 'Not reachable';
-  else if (exam?.state === 'need' && finite(exam.score) !== null) examText = String(exam.score);
+  else if (exam?.state === 'raiseMp' && holds) examText = `Raise ${holds} first`;
+  else if (exam?.state === 'need' && finite(exam.score) !== null) examText = `${exam.score}${exam.each ? ' each' : ''}${holds ? ` if ${holds} holds` : ''}`;
   const sm2 = isObject(raw.sm2Needed) ? raw.sm2Needed : null;
   let yearText = '—';
   if (sm2?.state === 'safe') yearText = 'Safe';

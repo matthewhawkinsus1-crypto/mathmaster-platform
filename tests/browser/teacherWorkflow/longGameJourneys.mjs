@@ -60,7 +60,7 @@ const smallControls = (locator) => locator.locator('button, input').evaluateAll(
   .map((control) => ({ label: (control.getAttribute('aria-label') || control.textContent || '').trim().slice(0, 30), box: control.getBoundingClientRect() }))
   .filter(({ box }) => box.height > 0 && box.height < 44).map(({ label, box }) => `${label} ${Math.round(box.height)}`));
 
-const openGrades = async (device, { longGame, colorScheme = 'light', context = null } = {}) => {
+const openGrades = async (device, { longGame, colorScheme = 'light', context = null, expectYear = true } = {}) => {
   const ctx = context || await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch, colorScheme });
   const page = await ctx.newPage();
   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
@@ -70,7 +70,7 @@ const openGrades = async (device, { longGame, colorScheme = 'light', context = n
   await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, colorScheme);
   await page.getByRole('link', { name: 'Grades' }).first().click();
   await page.getByRole('heading', { name: 'My Grades' }).waitFor({ timeout: 60000 });
-  await page.locator('[data-my-year]').waitFor({ timeout: 30000 });
+  await page.locator(expectYear ? '[data-my-year]' : '[data-teams-grade]').waitFor({ timeout: 30000 });
   await page.waitForTimeout(400);
   return { context: ctx, page };
 };
@@ -90,7 +90,9 @@ if (wanted('student')) {
       check(/MP3 61 projected/.test(words), `${tag}: MP3 is the card's projected average`, words.slice(0, 200));
       check(/The year is still winnable\./.test(words), `${tag}: the headline for a student who can still win the year`);
       check(/Semester 2: about 80/.test(words) && /70 or higher = credit for both/.test(words), `${tag}: the year: what Semester 2 needs, and the rule`, words);
-      check(/Not reachable, even with 100/.test(words), `${tag}: the exam: honest when it cannot pass Semester 1`);
+      // MP3 is still open: the exam alone cannot pass Semester 1 with MP3 at
+      // 61, but raising MP3 can, so it is never "not reachable" (review round 2).
+      check(/Raise MP3 first/.test(words) && !/Not reachable/.test(words), `${tag}: the exam: honest that MP3 has to come up first`, words.slice(0, 240));
       if (colorScheme === 'light') {
         check(await page.locator('[data-my-year-notice]').isVisible(), `${tag}: the notice shows to a student below 70`);
         await shot(page, `student-winnable-notice-${tag}`, year);
@@ -120,10 +122,28 @@ if (wanted('student')) {
       await page.waitForTimeout(200);
       const hidden = flat(await year.innerText());
       check(!/\b(58|61|80)\b/.test(hidden), `${tag}: Hide grade masks the numbers`, hidden.slice(0, 160));
+      check(!/still winnable|on track|close/i.test(hidden) && !(await page.locator('[data-my-year-headline]').count()), `${tag}: Hide grade hides the headline too`, hidden.slice(0, 160));
+      check(await year.evaluate((el) => {
+        const probe = document.createElement('div');
+        probe.style.background = 'var(--mm-surface)';
+        el.parentElement.appendChild(probe);
+        const neutral = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return !el.dataset.myYearMood && getComputedStyle(el).backgroundColor === neutral;
+      }), `${tag}: Hide grade: a neutral section, no status colour`);
       await context.close();
     }
   }
-  for (const [mood, headline, line] of [['close', /You're close\. The semester exam can carry you\./, /about 83 on the semester exam passes Semester 1/], ['passing', /You're on track\. Keep stacking points\./, /on track/], ['unread', /Your year at a glance\./, null]]) {
+  // Before the teacher first reads the report card, "My year" is not drawn:
+  // every past marking period would look "not posted yet", which is untrue.
+  {
+    const { context, page } = await openGrades(PHONE, { longGame: 'unread', colorScheme: 'light', expectYear: false });
+    await page.waitForTimeout(600);
+    check(!(await page.locator('[data-my-year]').count()), 'unread: no "My year" until the report card is read');
+    check(!(await page.locator('[data-my-year-notice]').count()), 'unread: no notice without a report card');
+    await context.close();
+  }
+  for (const [mood, headline, line] of [['close', /You're close\. The semester exam can carry you\./, /about 83 on the semester exam passes Semester 1/], ['passing', /You're on track\. Keep stacking points\./, /on track/]]) {
     for (const colorScheme of ['light', 'dark']) {
       const { context, page } = await openGrades(PHONE, { longGame: mood, colorScheme });
       const words = flat(await page.locator('[data-my-year]').innerText());
@@ -131,8 +151,7 @@ if (wanted('student')) {
       if (line) check(line.test(words), `${mood} ${colorScheme}: the line says what to do`, words.slice(0, 240));
       // MP3 is projected at 61 for this student: below 70 now, so the notice
       // comes, worded for a semester that can still pass; never without a report card.
-      if (mood === 'unread') check(!(await page.locator('[data-my-year-notice]').count()), `${mood} ${colorScheme}: no notice without a report card`);
-      else if (colorScheme === 'light') {
+      if (colorScheme === 'light') {
         const notice = flat(await page.locator('[data-my-year-notice]').innerText().catch(() => ''));
         check(/^MP3 is below 70 right now\. Every point you earn this marking period still counts/.test(notice) && !/winnable/.test(notice), `${mood}: the notice says every point still counts, not "winnable"`, notice);
       }
