@@ -332,3 +332,16 @@ test('every point: the assumed exam is held fixed while MP3 rises (60/60/61 to 7
   assert.equal(semesterGrade([60, 60, 71], 60), 63);
   assert.match(game.lines.join(' '), /drops it from 80 to 77/);
 });
+
+test('"close" only when the exam can carry it: when MP3 has to come up first, the year is the hope', () => {
+  // MP1 58, MP2 61, MP3 projected 61: S1 about 60, but even 100 on EX1 with
+  // MP3 at 61 stays below 70. Not "the semester exam can carry you".
+  const game = today({ MP1: 58, MP2: 61 }, 61);
+  assert.equal(game.semesters[0].needs.find((n) => n.target === 70).exam.state, NEED_STATE.RAISE_MP);
+  assert.equal(game.mood, LONG_GAME_MOOD.WINNABLE);
+  assert.doesNotMatch(sentences(game).join(' '), /can carry you/);
+  // MP1 68, MP2 70, MP3 61: the exam can (83 if MP3 holds): close.
+  const close = today({ MP1: 68, MP2: 70 }, 61);
+  assert.equal(close.mood, LONG_GAME_MOOD.CLOSE);
+  assert.equal(close.headline, 'You\'re close. The semester exam can carry you.');
+});
