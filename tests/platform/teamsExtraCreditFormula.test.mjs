@@ -172,3 +172,24 @@ test('the card: open extra credit work can only help, with its gain from the for
   // A class whose stored writes are off: the route goes as Counted.
   assert.equal(cardFor({ average: 34, targets: [target], routes, capabilities: { extraCreditWrites: false } }).items.find((entry) => entry.name === 'Bonus: Puzzle practice').extraCredit, undefined);
 });
+
+// Review of #738 (Codex): a lesson matched to the teacher's own extra credit
+// assignment at #Count 0, its final MathMaster grade not in TEAMS yet. The
+// sync never changes a teacher's own #Count, so that grade will never count:
+// the estimate must not add it (it once made 80 into 180).
+test('the card: a pending grade on the teacher\'s own extra credit assignment at #Count 0 adds nothing', () => {
+  const key = `${CLASS}__a-own-bonus`;
+  const target = {
+    key, classId: CLASS, name: 'Own bonus', category: 'Daily', assignedDate: '2026-11-02', dueDate: '2026-11-03', closed: true, countedWeight: 1,
+    rows: [{ studentId: ME.studentId, sisStudentId: ME.sisStudentId, grade: 100 }], withheld: [], excused: [], unresolved: [],
+  };
+  const own = (source, count) => cardFor({ columns: [column('OB', 'Daily', { name: 'Own bonus', count, source, lessonKey: key, extraCredit: true })], average: 34, targets: [target] });
+  const teachers = own('matched', 0);
+  const item = teachers.items.find((entry) => entry.name === 'Own bonus');
+  assert.equal(item.status, MY_TEAMS_STATUS.TURNED_IN_NOT_IN_TEAMS);
+  assert.deepEqual([teachers.projected.value, teachers.possible.best], [34, 34], 'at #Count 0 it stays out');
+  // The same grade on an assignment the sync made: #Count 1 on closure, so it counts (Daily 730 / 1600 -> 37).
+  assert.equal(own('created', 0).projected.value, 37);
+  // The teacher's own at #Count 1: it counts as TEAMS will count it.
+  assert.equal(own('matched', 1).projected.value, 37);
+});

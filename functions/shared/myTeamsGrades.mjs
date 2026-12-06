@@ -315,7 +315,12 @@ export const planMyTeamsGrades = ({
     const teamsSays = typeof column?.extraCredit === 'boolean' ? column.extraCredit : null;
     const syncMakes = !column || text(column.source) === TEAMS_COPY_SOURCE.CREATED;
     const extraCredit = teamsSays !== null ? teamsSays : (extraRoute && syncMakes);
-    const count = columnCount > 0 ? columnCount : (target && !zeroRoute ? Number(target.countedWeight) || 1 : 0);
+    // EXTRA CREDIT ON A TEACHER'S OWN ASSIGNMENT (review of #738): the sync
+    // never changes its #Count (teamsSyncEngine.mjs), so a #Count 0 there
+    // stays 0 and extra credit at #Count 0 has no effect (measured
+    // 2026-12-06). Only an assignment the sync makes moves off #Count 0.
+    const ownExtraAtZero = extraCredit && Boolean(column) && !syncMakes;
+    const count = columnCount > 0 ? columnCount : (target && !zeroRoute && !ownExtraAtZero ? Number(target.countedWeight) || 1 : 0);
     const weighable = Boolean(category && category in TEAMS_CATEGORY_WEIGHTS) && isNumber(max) && max > 0 && count > 0;
     // A 0 on extra credit is never sent (teamsSyncServer.mjs applyTeamsRoutes),
     // so it is no grade to wait for or to lock in. A teacher's integrity
