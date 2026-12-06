@@ -81,12 +81,19 @@ export const NEED_STATE = Object.freeze({
   NEED: 'need',
   // Even 100 on everything left does not.
   OUT: 'out',
+  // The semester exam only (need.exam): with the open marking period held
+  // where it is, even 100 on the exam does not reach the goal, but raising
+  // that marking period still can. Never said as "not reachable".
+  RAISE_MP: 'raiseMp',
 });
 
 /**
  * The lowest whole score X (0 to 100) that, earned on EVERY marking period
  * still open and on the exam, makes the semester reach `target`.
- * `known`: the marking periods that have a number (posted or projected).
+ * `known`: the marking periods that are settled. A projected or so-far
+ *   marking period is NOT settled: it is still being earned, so it belongs
+ *   to what is left (review of #733, round 2). Pass it in `known` only to ask
+ *   "what if it stays where it is".
  * `exam`: the exam's score when it is known, else null (then it is X too).
  * Answers { state, score, best }: `best` is the semester with 100 on what is left.
  */
@@ -175,31 +182,56 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
   });
   const periodOf = (id) => periods.find((entry) => entry.id === id);
 
+  const isProvisional = (entry) => entry.kind === PERIOD_KIND.PROJECTED || entry.kind === PERIOD_KIND.SO_FAR;
   const semesters = SEMESTERS.map((semester) => {
     const posted = cells[semester.id];
     const exam = cells[semester.exam];
     const mps = semester.mps.map(periodOf);
+    // Every marking period with a number: posted, or the open one's projection.
     const known = mps.filter((entry) => isNumber(entry.value)).map((entry) => entry.value);
-    const unknownPast = mps.filter((entry) => entry.value === null && entry.kind !== PERIOD_KIND.FUTURE).map((entry) => entry.id);
+    // Settled: posted on the report card. The open marking period is not.
+    const settled = mps.filter((entry) => entry.kind === PERIOD_KIND.POSTED).map((entry) => entry.value);
+    const held = mps.filter(isProvisional).map((entry) => ({ id: entry.id, value: entry.value }));
+    // Over but not posted (or a code): no estimate. The open marking period
+    // with no number yet is still being earned, so it does not stop one.
+    const unknownPast = mps
+      .filter((entry) => entry.value === null && entry.kind !== PERIOD_KIND.FUTURE && !(open !== null && mpNumber(entry.id) === open && entry.kind === PERIOD_KIND.WAITING))
+      .map((entry) => entry.id);
     const examValue = exam.value !== null ? roundGrade(exam.value) : null;
     const base = { id: semester.id, label: semester.label, examId: semester.exam, exam: examValue, examCode: exam.code };
     if (posted.value !== null) return { ...base, value: roundGrade(posted.value), kind: 'final', needs: [], waitingFor: [] };
     if (posted.code) return { ...base, value: null, kind: 'code', code: posted.code, needs: [], waitingFor: [] };
-    // A marking period that is over but not posted (or a code): no estimate.
     if (unknownPast.length) return { ...base, value: null, kind: 'unknown', needs: [], waitingFor: unknownPast };
-    const projectedMp = mps.some((entry) => entry.kind === PERIOD_KIND.PROJECTED || entry.kind === PERIOD_KIND.SO_FAR);
+    const projectedMp = held.length > 0;
     const complete = known.length === 3 && examValue !== null;
     const value = complete ? semesterGrade(known, examValue) : null;
     // Before the exam: the semester if the exam matches the marking periods'
-    // own average. Used only for the year view, and labelled so.
+    // own average (ASSUMED). Used only for the year view, and labelled so.
     const examMatches = known.length === 3 && examValue === null
       ? semesterGrade(known, roundGrade(known.reduce((sum, v) => sum + v, 0) / 3))
       : null;
+    // What is left to earn: every marking period not posted (the open one
+    // too, projected or not) and the exam when it is not posted.
+    const rest = [...mps.filter((entry) => entry.kind !== PERIOD_KIND.POSTED).map((entry) => entry.id), ...(examValue === null ? [semester.exam] : [])];
+    const examNeedOf = (target, honest) => {
+      if (examValue !== null) return null;
+      if (!held.length || honest.state !== NEED_STATE.NEED) {
+        return { state: honest.state, score: honest.score, ifHolds: [], each: honest.state === NEED_STATE.NEED && rest.length > 1 };
+      }
+      // "If MP3 stays where it is": what the exam alone (with any later
+      // marking period) then needs.
+      const ifHeld = neededOnRest({ known, exam: null, target });
+      if (ifHeld.state === NEED_STATE.OUT) return { state: NEED_STATE.RAISE_MP, score: null, ifHolds: held, each: false };
+      return { state: ifHeld.state, score: ifHeld.score, ifHolds: held, each: ifHeld.state === NEED_STATE.NEED && rest.length - held.length > 1 };
+    };
+    // `state`/`score`: the honest need on everything left (`on`). `exam`:
+    // what the semester exam needs, when it is not posted yet.
     const needs = known.length || examValue !== null
-      ? SEMESTER_GOALS.map((goal) => ({ ...goal, ...neededOnRest({ known, exam: examValue, target: goal.target }) }))
+      ? SEMESTER_GOALS.map((goal) => {
+        const honest = neededOnRest({ known: settled, exam: examValue, target: goal.target });
+        return { ...goal, ...honest, on: rest, exam: examNeedOf(goal.target, honest) };
+      })
       : [];
-    // What is left to earn: the open marking periods and the exam.
-    const rest = [...mps.filter((entry) => entry.value === null).map((entry) => entry.id), ...(examValue === null ? [semester.exam] : [])];
     return {
       ...base,
       value,
@@ -207,6 +239,7 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
       examMatches,
       needs,
       rest,
+      held,
       waitingFor: [],
       projectedMp,
     };
@@ -218,14 +251,17 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
   let s1Basis = null;
   if (s1.kind === 'final') { s1ForYear = s1.value; s1Basis = 'final'; } else if (isNumber(s1.value)) { s1ForYear = s1.value; s1Basis = s1.projectedMp ? 'projected' : 'estimated'; } else if (isNumber(s1.examMatches)) { s1ForYear = s1.examMatches; s1Basis = 'examMatches'; }
   const sm2Need = sm2NeededForYear(s1ForYear);
+  const inSemester1 = open === null || open <= 3;
+  const sm2Settled = SEMESTERS[1].mps.map(periodOf).filter((p) => p.kind === PERIOD_KIND.POSTED).map((p) => p.value);
   const yearFinal = cells.F.value !== null ? roundGrade(cells.F.value) : null;
   const year = {
     s1: s1ForYear,
     s1Basis,
     sm2Needed: sm2Need,
-    // Semester 2 underway: what its open work needs for the year's credit.
-    sm2Rest: sm2Need && sm2Need.state === NEED_STATE.NEED && (sm2.kind === 'open' || sm2.kind === 'projected' || sm2.kind === 'estimated')
-      ? neededOnRest({ known: SEMESTERS[1].mps.map(periodOf).filter((p) => isNumber(p.value)).map((p) => p.value), exam: sm2.exam, target: sm2Need.score })
+    // Semester 2 underway: what everything still to earn in it (the open
+    // marking period too) needs, on each, for the year's credit.
+    sm2Rest: sm2Need && sm2Need.state === NEED_STATE.NEED && !inSemester1 && ['open', 'projected', 'estimated', 'notStarted'].includes(sm2.kind)
+      ? { ...neededOnRest({ known: sm2Settled, exam: sm2.exam, target: sm2Need.score }), on: sm2.rest }
       : null,
     final: yearFinal,
     creditBoth: isNumber(s1ForYear) && isNumber(sm2.value) && sm2.kind === 'final' ? yearEarnsCredit(s1ForYear, sm2.value) : null,
@@ -238,11 +274,11 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
   if (open !== null && open <= 3 && openPeriod && isNumber(openPeriod.value) && s1.kind !== 'final' && s1Basis) {
     const others = SEMESTERS[0].mps.filter((id) => id !== openPeriod.id).map((id) => periodOf(id).value);
     if (others.every(isNumber)) {
-      const s1With = (mp) => {
-        const mps = [...others, mp];
-        const exam = s1.exam !== null ? s1.exam : roundGrade(mps.reduce((sum, v) => sum + v, 0) / 3);
-        return semesterGrade(mps, exam);
-      };
+      // The exam is held where it is (posted, or ASSUMED to match today's
+      // marking-period average): moving it with the marking period would
+      // count the same points twice (review of #733, round 2).
+      const exam = s1.exam !== null ? s1.exam : roundGrade([...others, openPeriod.value].reduce((sum, v) => sum + v, 0) / 3);
+      const s1With = (mp) => semesterGrade([...others, mp], exam);
       const raised = Math.min(100, openPeriod.value + 10);
       if (raised > openPeriod.value) {
         const before = sm2NeededForYear(s1With(openPeriod.value));
@@ -258,11 +294,10 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
     }
   }
 
-  const inSemester1 = open === null || open <= 3;
   const thisSemester = inSemester1 ? s1 : sm2;
   const currentValue = openPeriod && isNumber(openPeriod.value) ? openPeriod.value : null;
   const passNeed = thisSemester.needs.find((need) => need.target === LONG_GAME_PASSING) || null;
-  const semesterValue = isNumber(thisSemester.value) ? thisSemester.value : (inSemester1 ? s1.examMatches : null);
+  const semesterValue = isNumber(thisSemester.value) ? thisSemester.value : (isNumber(thisSemester.examMatches) ? thisSemester.examMatches : null);
 
   // WHERE THE STUDENT STANDS, for the words.
   let mood = LONG_GAME_MOOD.UNKNOWN;
@@ -273,17 +308,19 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
     else if (sm2Need && sm2Need.state !== NEED_STATE.OUT) mood = LONG_GAME_MOOD.WINNABLE;
     else if (sm2Need) mood = LONG_GAME_MOOD.FRESH_START;
   } else if (sm2Need) {
-    if (sm2Need.state === NEED_STATE.OUT) mood = LONG_GAME_MOOD.FRESH_START;
+    // Semester 2: every mood is about Semester 2 and the year.
+    if (sm2Need.state === NEED_STATE.OUT || year.sm2Rest?.state === NEED_STATE.OUT) mood = LONG_GAME_MOOD.FRESH_START;
     else if (year.sm2Rest?.state === NEED_STATE.SAFE || (isNumber(semesterValue) && semesterValue >= sm2Need.score)) mood = LONG_GAME_MOOD.PASSING;
     else if (year.sm2Rest?.state === NEED_STATE.NEED) mood = (year.sm2Rest.score <= 85 ? LONG_GAME_MOOD.CLOSE : LONG_GAME_MOOD.WINNABLE);
     else mood = LONG_GAME_MOOD.WINNABLE;
   }
 
-  const words = longGameWords({ mood, s1, sm2, year, passNeed, everyPoint, openPeriod, inSemester1 });
+  const words = longGameWords({ mood, s1, sm2, year, passNeed, everyPoint, openPeriod, inSemester1, sm2Pass: sm2.needs.find((need) => need.target === LONG_GAME_PASSING) || null });
   // THE NOTICE (owner: "notice encouragement"): below 70 in the open marking
   // period, and the year can still earn credit for both semesters.
   const belowNow = isNumber(currentValue) && currentValue < LONG_GAME_PASSING;
-  const yearOpen = sm2Need && sm2Need.state !== NEED_STATE.OUT && sm2.kind !== 'final';
+  const yearOpen = sm2Need && sm2Need.state !== NEED_STATE.OUT && sm2.kind !== 'final' && year.sm2Rest?.state !== NEED_STATE.OUT;
+  const later = inSemester1 ? 'next semester' : 'on the rest of Semester 2';
   const notice = noticesOn !== false && belowNow && yearOpen && openPeriod
     ? {
       show: true,
@@ -291,8 +328,8 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
       // Below 70 now, with the semester out of reach: the year is the hope.
       // Below 70 now, with the semester still passable: every point counts there first.
       text: mood === LONG_GAME_MOOD.WINNABLE
-        ? `${openPeriod.id} is below 70 right now, but the year is still winnable. Every point you earn this marking period lowers what you need next semester.`
-        : `${openPeriod.id} is below 70 right now. Every point you earn this marking period still counts: it raises your semester grade and lowers what you need next semester.`,
+        ? `${openPeriod.id} is below 70 right now, but the year is still winnable. Every point you earn this marking period lowers what you need ${later}.`
+        : `${openPeriod.id} is below 70 right now. Every point you earn this marking period still counts: it raises your semester grade and lowers what you need ${later}.`,
     }
     : { show: false, key: '', text: '' };
 
@@ -328,7 +365,12 @@ export const longGameColumns = (game) => {
     read: game.read,
     s1: s1Value,
     s1Kind: s1.kind === 'final' ? 'final' : (isNumber(s1Value) ? (s1.projectedMp ? 'projected' : 'estimated') : 'unknown'),
-    examNeeded: s1.kind === 'final' || !pass ? null : { state: pass.state, score: pass.score },
+    // The exam column says nothing once the exam is taken: what is left
+    // then is a marking period, not the exam (review of #733, round 2).
+    examTaken: s1.kind === 'final' || isNumber(s1.exam),
+    examNeeded: s1.kind === 'final' || isNumber(s1.exam) || !pass?.exam
+      ? null
+      : { state: pass.exam.state, score: pass.exam.score, ifHolds: pass.exam.ifHolds.map((entry) => entry.id), each: pass.exam.each },
     sm2Needed: game.year.sm2Needed,
     mood: game.mood,
     notice: game.notice.show,
@@ -338,19 +380,48 @@ export const longGameColumns = (game) => {
 /*
  * THE WORDS. A 9th grader, short, encouraging, honest, never shaming: say what
  * is true, say what to do, and never promise what the rules do not give.
+ * "Safe" and "can't reach" are said only when they are true whatever happens
+ * on everything still being earned (an open marking period included). In
+ * Semester 2 every sentence is about Semester 2 and the year.
  */
-function longGameWords({ mood, s1, sm2, year, passNeed, everyPoint, openPeriod, inSemester1 }) {
+const listOf = (ids) => (ids.length <= 1 ? ids.join('') : `${ids.slice(0, -1).join(', ')} and ${ids[ids.length - 1]}`);
+const heldText = (held) => held.map((entry) => `${entry.id} stays near ${entry.value}`).join(' and ');
+const onRest = (score, rest, examId) => {
+  if (rest.length === 1 && rest[0] === examId) return `about ${score} on the semester exam`;
+  if (rest.length === 1) return `an ${rest[0]} average of about ${score}`;
+  return `about ${score} on each of ${listOf(rest)}`;
+};
+
+function semester1Lines({ s1, passNeed }) {
+  const lines = [];
+  if (!passNeed || s1.kind === 'final') return lines;
+  const rest = passNeed.on || s1.rest;
+  const exam = passNeed.exam;
+  if (passNeed.state === NEED_STATE.SAFE) {
+    lines.push(`You have already earned enough to pass Semester 1, whatever happens on ${listOf(rest)}.`);
+  } else if (passNeed.state === NEED_STATE.OUT) {
+    lines.push(`Semester 1 can't reach 70 now, even with 100 on ${listOf(rest)}. That's OK: the year can still earn credit for both semesters.`);
+  } else if (exam && exam.ifHolds.length && exam.state === NEED_STATE.NEED && !exam.each) {
+    lines.push(`If ${heldText(exam.ifHolds)}, you need about ${exam.score} on the semester exam to pass Semester 1.`);
+  } else if (exam && exam.ifHolds.length && exam.state === NEED_STATE.SAFE) {
+    lines.push(`If ${heldText(exam.ifHolds)}, you pass Semester 1 whatever happens on ${s1.examId}.`);
+  } else if (exam && exam.state === NEED_STATE.RAISE_MP) {
+    lines.push(`To pass Semester 1, ${listOf(exam.ifHolds.map((entry) => entry.id))} needs to come up: ${onRest(passNeed.score, rest, s1.examId)} would do it.`);
+  } else {
+    lines.push(`To pass Semester 1 you need ${onRest(passNeed.score, rest, s1.examId)}.`);
+  }
+  return lines;
+}
+
+function longGameWords({ mood, s1, sm2, year, passNeed, everyPoint, openPeriod, inSemester1, sm2Pass }) {
   const lines = [];
   const need = year.sm2Needed;
-  const s1Word = year.s1Basis === 'final' ? 'Your Semester 1 grade is' : 'Semester 1 is heading for about';
-  if (inSemester1 && isNumber(year.s1)) lines.push(`${s1Word} ${year.s1}.`);
-  if (inSemester1 && passNeed && s1.kind !== 'final') {
-    if (passNeed.state === NEED_STATE.SAFE) lines.push(`You have already earned enough to pass Semester 1, whatever happens on ${s1.examId}.`);
-    else if (passNeed.state === NEED_STATE.NEED) {
-      lines.push(s1.rest.length === 1
-        ? `To pass Semester 1 you need about ${passNeed.score} on the semester exam.`
-        : `To pass Semester 1 you need about ${passNeed.score} on each of: ${s1.rest.join(', ')}.`);
-    } else lines.push(`Semester 1 can't reach 70 now, even with 100 on the exam. That's OK: the year can still earn credit for both semesters.`);
+  const rest2 = year.sm2Rest;
+  const mp = openPeriod ? openPeriod.id : 'this marking period';
+  if (inSemester1) {
+    const s1Word = year.s1Basis === 'final' ? 'Your Semester 1 grade is' : 'Semester 1 is heading for about';
+    if (isNumber(year.s1)) lines.push(`${s1Word} ${year.s1}.`);
+    lines.push(...semester1Lines({ s1, passNeed }));
   }
   if (need) {
     if (need.state === NEED_STATE.SAFE) lines.push('Your year is already safe for credit, if this holds.');
@@ -360,33 +431,68 @@ function longGameWords({ mood, s1, sm2, year, passNeed, everyPoint, openPeriod, 
         : `For credit for both semesters, Semester 2 needs about ${need.score}. Your two semesters average 70 or more = credit for both.`);
     } else lines.push('The year average can\'t reach 70 from here. Semester 2 is still worth its own credit: pass it and you earn it.');
   }
-  if (everyPoint && everyPoint.needBefore !== null && everyPoint.needAfter !== null && everyPoint.needAfter < everyPoint.needBefore) {
+  if (!inSemester1 && rest2) {
+    if (rest2.state === NEED_STATE.SAFE) lines.push(`You have already earned enough for credit for both semesters, whatever happens on ${listOf(rest2.on)}.`);
+    else if (rest2.state === NEED_STATE.NEED) lines.push(`That means ${onRest(rest2.score, rest2.on, sm2.examId)}.`);
+    else lines.push(`Credit for both semesters can't be reached now, even with 100 on ${listOf(rest2.on)}. Semester 2 is still worth its own credit: pass it and you earn it.`);
+  }
+  if (!inSemester1 && sm2Pass && sm2.kind !== 'final' && (need?.state === NEED_STATE.OUT || rest2?.state === NEED_STATE.OUT)) {
+    if (sm2Pass.state === NEED_STATE.NEED) lines.push(`To pass Semester 2 you need ${onRest(sm2Pass.score, sm2Pass.on, sm2.examId)}.`);
+  }
+  if (inSemester1 && everyPoint && everyPoint.needBefore !== null && everyPoint.needAfter !== null && everyPoint.needAfter < everyPoint.needBefore) {
     lines.push(`Each point you add to ${everyPoint.mp} now lowers what you need next semester: raising ${everyPoint.mp} from ${everyPoint.from} to ${everyPoint.to} drops it from ${everyPoint.needBefore} to ${everyPoint.needAfter}.`);
-  } else if (everyPoint && everyPoint.stateBefore === NEED_STATE.OUT && everyPoint.stateAfter === NEED_STATE.NEED) {
+  } else if (inSemester1 && everyPoint && everyPoint.stateBefore === NEED_STATE.OUT && everyPoint.stateAfter === NEED_STATE.NEED) {
     lines.push(`Raising ${everyPoint.mp} from ${everyPoint.from} to ${everyPoint.to} would put credit for both semesters back in reach.`);
   }
-  if (inSemester1 && s1.kind !== 'final') lines.push(`Every 5 points on the semester exam adds 1 point to your semester grade.`);
+  const thisSemester = inSemester1 ? s1 : sm2;
+  if (thisSemester.kind !== 'final' && !isNumber(thisSemester.exam)) lines.push(`Every 5 points on the semester exam adds 1 point to your semester grade.`);
 
-  const mp = openPeriod ? openPeriod.id : 'this marking period';
-  const headline = {
-    [LONG_GAME_MOOD.PASSING]: 'You\'re on track. Keep stacking points.',
-    [LONG_GAME_MOOD.CLOSE]: 'You\'re close. The semester exam can carry you.',
-    [LONG_GAME_MOOD.WINNABLE]: 'The year is still winnable.',
-    [LONG_GAME_MOOD.FRESH_START]: 'Semester 2 is a fresh start.',
-    [LONG_GAME_MOOD.UNKNOWN]: 'Your year at a glance.',
-  }[mood];
-  const line = {
-    [LONG_GAME_MOOD.PASSING]: need && need.state === NEED_STATE.NEED && need.score < LONG_GAME_PASSING
-      ? `Long game: on track. A strong ${mp} means you'd need only ${need.score} next semester.`
-      : 'Long game: on track. Every point now builds your cushion for next semester.',
-    [LONG_GAME_MOOD.CLOSE]: passNeed?.state === NEED_STATE.NEED
-      ? `Long game: about ${passNeed.score} on the semester exam passes Semester 1.`
-      : 'Long game: you\'re close to passing the semester.',
-    [LONG_GAME_MOOD.WINNABLE]: need?.state === NEED_STATE.NEED
-      ? `Long game: the year is still winnable. Every point in ${mp} lowers the ${need.score} you'd need next semester.`
-      : 'Long game: the year is still winnable. Every point counts.',
-    [LONG_GAME_MOOD.FRESH_START]: 'Long game: Semester 2 is a fresh start, and it earns its own credit.',
-    [LONG_GAME_MOOD.UNKNOWN]: 'Long game: see your whole year on Grades.',
-  }[mood];
+  let headline;
+  let line;
+  if (inSemester1) {
+    const exam = passNeed?.exam;
+    const examCarries = exam && exam.state === NEED_STATE.NEED && !exam.each;
+    headline = {
+      [LONG_GAME_MOOD.PASSING]: 'You\'re on track. Keep stacking points.',
+      [LONG_GAME_MOOD.CLOSE]: examCarries ? 'You\'re close. The semester exam can carry you.' : `You're close. A strong ${mp} can carry you.`,
+      [LONG_GAME_MOOD.WINNABLE]: 'The year is still winnable.',
+      [LONG_GAME_MOOD.FRESH_START]: 'Semester 2 is a fresh start.',
+      [LONG_GAME_MOOD.UNKNOWN]: 'Your year at a glance.',
+    }[mood];
+    let closeLine = 'Long game: you\'re close to passing the semester.';
+    if (passNeed?.state === NEED_STATE.NEED) {
+      closeLine = examCarries
+        ? `Long game: about ${exam.score} on the semester exam passes Semester 1${exam.ifHolds.length ? `, if ${heldText(exam.ifHolds)}` : ''}.`
+        : `Long game: ${onRest(passNeed.score, passNeed.on, s1.examId)} passes Semester 1.`;
+    }
+    line = {
+      [LONG_GAME_MOOD.PASSING]: need && need.state === NEED_STATE.NEED && need.score < LONG_GAME_PASSING
+        ? `Long game: on track. A strong ${mp} means you'd need only ${need.score} next semester.`
+        : 'Long game: on track. Every point now builds your cushion for next semester.',
+      [LONG_GAME_MOOD.CLOSE]: closeLine,
+      [LONG_GAME_MOOD.WINNABLE]: need?.state === NEED_STATE.NEED
+        ? `Long game: the year is still winnable. Every point in ${mp} lowers the ${need.score} you'd need next semester.`
+        : 'Long game: the year is still winnable. Every point counts.',
+      [LONG_GAME_MOOD.FRESH_START]: 'Long game: Semester 2 is a fresh start, and it earns its own credit.',
+      [LONG_GAME_MOOD.UNKNOWN]: 'Long game: see your whole year on Grades.',
+    }[mood];
+  } else {
+    headline = {
+      [LONG_GAME_MOOD.PASSING]: 'You\'re on track for credit for both semesters. Keep stacking points.',
+      [LONG_GAME_MOOD.CLOSE]: 'You\'re close. Semester 2 can earn credit for both semesters.',
+      [LONG_GAME_MOOD.WINNABLE]: 'The year is still winnable.',
+      [LONG_GAME_MOOD.FRESH_START]: 'Semester 2 still earns its own credit.',
+      [LONG_GAME_MOOD.UNKNOWN]: 'Your year at a glance.',
+    }[mood];
+    line = {
+      [LONG_GAME_MOOD.PASSING]: 'Long game: on track for credit for both semesters. Every point builds your cushion.',
+      [LONG_GAME_MOOD.CLOSE]: rest2?.state === NEED_STATE.NEED
+        ? `Long game: ${onRest(rest2.score, rest2.on, sm2.examId)} earns credit for both semesters.`
+        : 'Long game: you\'re close to credit for both semesters.',
+      [LONG_GAME_MOOD.WINNABLE]: `Long game: the year is still winnable. Every point in ${mp} lowers what you need on the rest of Semester 2.`,
+      [LONG_GAME_MOOD.FRESH_START]: 'Long game: Semester 2 earns its own credit. Pass it and you earn it.',
+      [LONG_GAME_MOOD.UNKNOWN]: 'Long game: see your whole year on Grades.',
+    }[mood];
+  }
   return { headline, lines: lines.slice(0, 5), line };
 }

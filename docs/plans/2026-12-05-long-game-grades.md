@@ -63,6 +63,15 @@ Grades (the code is a separate chunk; the student's first load does not grow):
 - **Every point counts**, concretely: "Raising MP3 from 58 to 68 drops what you
   need next semester from 82 to 79." And: "Every 5 points on the semester exam
   adds 1 point to your semester grade."
+- **What is left is still being earned** (review round 2): a projected or
+  so-far marking period is not settled, so it stays in what is left. "Already
+  safe" means 0 on everything left (the open marking period too) still
+  passes; "can't reach 70" means 100 on all of it does not. The exam alone is
+  said "if MP3 stays near N". Once EX1 is posted, the need is an MP3 average,
+  and the Outlook's exam column says "Taken".
+- **Semester 2** (MP4 on): every sentence is about Semester 2 and the year:
+  what MP4–MP6 and EX2 need, on each, for the year average to reach 70 with
+  the final S1. No Semester 1 or "next semester" words.
 - A headline that changes with the situation:
   - **On track** (Semester 1 at or above 70): "You're on track. Keep stacking
     points." A stronger S1 makes Semester 2 easier.
