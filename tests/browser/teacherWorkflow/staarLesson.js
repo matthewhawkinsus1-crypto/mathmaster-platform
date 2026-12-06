@@ -88,10 +88,11 @@ export const STAAR_LESSON = Object.freeze({
         {
           questionId: 'staar-graph-line',
           ...teks('A.3C'),
-          prompt: 'Graph y = −(2/3)x + 2 by plotting two points on the line.',
+          // MathMaster's own line (the repository is public: no released item).
+          prompt: 'Graph y = −(3/5)x + 1 by plotting two points on the line.',
           studentActions: ['constructLine'],
-          lineIntent: { m: -2 / 3, b: 2 },
-          hints: ['The y-intercept is 2: start at (0, 2).', 'From (0, 2), go down 2 and right 3.'],
+          lineIntent: { m: -3 / 5, b: 1 },
+          hints: ['The y-intercept is 1: start at (0, 1).', 'From (0, 1), go down 3 and right 5.'],
         },
         {
           questionId: 'staar-graph-system',

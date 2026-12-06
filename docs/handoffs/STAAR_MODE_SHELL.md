@@ -31,9 +31,13 @@ section always had. Without the option nothing changes.
 - Saved with the assignment: the file's value as a top-level `presentation` field (only when set); a section's
   inside its section. `storedAssignmentToV5` round-trips it.
 - `node scripts/check-teacher-import.mjs <file>` checks it like any other field.
-- For the STAAR look of the calculator, give the questions (or the assignment) the graphing calculator
-  (`"calculatorPolicy": "graphing"` on a question, or `toolPolicy.calculator`). The toolbar's Calculator opens
-  whatever calculator the question's own policy allows, and is faded when it allows none.
+- For the STAAR look of the calculator on **practice and classwork**, give the assignment the graphing
+  calculator with the assignment-level `"toolPolicy": { "calculator": "graphing" }`. Do **not** put a per-question
+  `"calculatorPolicy": "graphing"` on a quiz, exit ticket, DOL or test question: on assessment work the graphing
+  calculator must not name the number of solutions, the solution point or where two lines meet (graphs, tables,
+  intercepts and zoom stay), and a per-question policy is the way that guard has been bypassed before (PR #705,
+  review round 2). The toolbar's Calculator opens whatever calculator the question's policy allows, and is faded
+  when it allows none.
 
 ## Where the code is
 
