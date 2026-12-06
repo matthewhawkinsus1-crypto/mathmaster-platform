@@ -52,24 +52,24 @@
           "studentActions": ["selectMultiple"],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "A line passes through the point $(0, 8)$ and has a slope of $-3$. Which equations represent this line?",
+          "prompt": "A line passes through the point $(0, -5)$ and has a slope of $4$. Which equations represent this line?",
           "options": [
-            { "id": "a", "label": "$y = -3x + 8$" },
-            { "id": "b", "label": "$y = 8x - 3$" },
-            { "id": "c", "label": "$3x + y = 8$" },
-            { "id": "d", "label": "$y = -3x - 8$" },
-            { "id": "e", "label": "$3x - y = 8$" }
+            { "id": "a", "label": "$y = 4x - 5$" },
+            { "id": "b", "label": "$y = -5x + 4$" },
+            { "id": "c", "label": "$4x - y = 5$" },
+            { "id": "d", "label": "$y = 4x + 5$" },
+            { "id": "e", "label": "$4x + y = 5$" }
           ],
           "correctChoices": ["a", "c"],
           "selectCount": 2,
           "partialCredit": "perPart",
           "hints": [
             "Start with slope-intercept form, y = mx + b, where m is the slope and (0, b) is the y-intercept.",
-            "Write y = −3x + 8. Then look for an equation in another form that is the same line.",
-            "Add 3x to both sides of y = −3x + 8. Which standard-form equation do you get?"
+            "Write y = 4x − 5. Then look for an equation in another form that is the same line.",
+            "Subtract y from both sides of y = 4x − 5, then add 5 to both sides. Which standard-form equation do you get?"
           ],
           "solutionReview": {
-            "commonError": "Choosing 3x − y = 8. Solving it for y gives y = 3x − 8, which has slope 3, not −3."
+            "commonError": "Choosing 4x + y = 5. Solving it for y gives y = −4x + 5, which has slope −4, not 4."
           }
         },
         {

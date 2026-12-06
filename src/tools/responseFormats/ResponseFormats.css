@@ -95,6 +95,10 @@
   cursor: pointer;
   z-index: 1;
 }
+/* A locked (answered) question disables the inputs, and index.css's
+   `#root input:disabled { opacity: 1 }` outranks the rule above: the native
+   checkbox then showed as a grey square across each card and cell. */
+#root .mm-rf-native:disabled { opacity: 0; }
 .mm-rf-checkbox,
 .mm-rf-cell-check {
   flex: 0 0 auto;

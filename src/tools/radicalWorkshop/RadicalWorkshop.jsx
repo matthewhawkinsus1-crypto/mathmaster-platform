@@ -47,7 +47,7 @@ const normalizeSlot = draftNormalizer(s.cell({ or: '' }));
 const normalizePlacement = draftNormalizer(s.oneOf(['', 'inside', 'outside'], { or: '' }));
 
 const SHELL = {
-  simplify: { title: 'Radical Workshop', subtitle: 'Simplify a radical: take out every perfect power.', badge: 'Algebra II · Radicals' },
+  simplify: { title: 'Radical Workshop', subtitle: 'Simplify a radical: take out every perfect power.', badge: 'Radicals' },
   toExponent: { title: 'Radical Workshop', subtitle: 'Rewrite a radical with a rational exponent.', badge: 'Algebra II · Rational exponents' },
   toRadical: { title: 'Radical Workshop', subtitle: 'Rewrite a rational exponent as a radical.', badge: 'Algebra II · Rational exponents' },
 };
@@ -249,6 +249,9 @@ function Simplify({ questionData, model, onAction }) {
   const filled = [outside, inside, ...(model.factorStep ? [perfect, leftover] : [])].every((value) => String(value).trim());
   const preview = simplifiedPreview(model.index, outside, inside);
   const radicandLatex = monomialLatex(model.radicand);
+  // A whole-number radicand (Algebra I's √50) needs no word about variables,
+  // exponents or absolute value.
+  const hasVariable = /[a-z]/i.test(radicandLatex.replace(/\\[a-z]+/gi, ''));
   return (
     <>
       <TaskCard
@@ -258,7 +261,7 @@ function Simplify({ questionData, model, onAction }) {
           `Factor the radicand into the largest perfect ${word} and what is left over.`,
           `The ${word} root of the perfect ${word} comes out and multiplies anything already outside.`,
           `What is left over stays inside. Nothing inside may still hold a perfect ${word}.`,
-          ...(model.index % 2 === 0 && !model.assumePositive ? ['An even root is never negative: write an odd power of a variable that comes out in absolute value bars, like |x|.'] : []),
+          ...(hasVariable && model.index % 2 === 0 && !model.assumePositive ? ['An even root is never negative: write an odd power of a variable that comes out in absolute value bars, like |x|.'] : []),
         ]}
       />
       <Given title="The radical" latex={model.givenLatex} />
@@ -281,14 +284,14 @@ function Simplify({ questionData, model, onAction }) {
             <Slot label={labels.inside} value={inside} onChange={edit(setInside)} />
           </RootSign>
         </div>
-        <p style={noteStyle}>Type 1 inside if nothing is left under the root. Write an exponent with ^ (x^3) and absolute value with bars (|y|).</p>
+        <p style={noteStyle}>{`Type 1 inside if nothing is left under the root.${hasVariable ? ' Write an exponent with ^ (x^3) and absolute value with bars (|y|).' : ''}`}</p>
         {preview ? <p aria-live="off" style={{ ...noteStyle, color: 'var(--mm-text)' }}>Your answer reads: <MathText>{`$${preview}$`}</MathText></p> : null}
       </Panel>
       <CheckRow label="Check the radical" onCheck={check} enabled={filled && !blocker} feedback={feedback} fixList={fixList} blocker={blocker} />
       <HintPanel
         hints={[
           `List the perfect ${word}s: ${model.index === 3 ? '8, 27, 64, 125' : '4, 9, 16, 25, 36, 49'}, … Which is the largest that divides the number?`,
-          `For a variable, the largest perfect ${word} has the largest exponent that is a multiple of ${model.index}.`,
+          ...(hasVariable ? [`For a variable, the largest perfect ${word} has the largest exponent that is a multiple of ${model.index}.`] : []),
           'Check by multiplying back: what is outside, raised to the index, times what is inside, gives the radicand.',
         ]}
         onHintUsed={() => onAction?.('HINT_USED')}

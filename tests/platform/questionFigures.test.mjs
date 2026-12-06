@@ -162,17 +162,36 @@ test('a figure on a question type that does not draw it is refused, not silently
   assert.deepEqual(auditQuestionFigures([{ type: 'multiAnswer', teacherExcluded: true, figure: {} }]).errors, []);
 });
 
-test('no figure means no change: no real lesson gains a figure error', () => {
+test('no figure means no change: no real lesson gains a figure error, and only an authored figure is compiled', () => {
   const dir = path.join(root, 'teacher-import-jsons');
   const files = fs.readdirSync(dir, { recursive: true }).filter((file) => String(file).endsWith('.json'));
   assert.ok(files.length > 10);
+  // The question ids whose authored JSON has a `figure` (the DOL #5 Review's
+  // q07 triangle, since the 2026-12-05 audit). Every other question must
+  // compile without one: the compiler carries a figure, it never invents one.
+  const authoredFigures = (node, found = new Set()) => {
+    if (Array.isArray(node)) node.forEach((entry) => authoredFigures(entry, found));
+    else if (node && typeof node === 'object') {
+      if (node.questionId && Object.prototype.hasOwnProperty.call(node, 'figure')) found.add(node.questionId);
+      Object.values(node).forEach((entry) => authoredFigures(entry, found));
+    }
+    return found;
+  };
+  let withFigures = 0;
   files.forEach((file) => {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
     let compiled;
     try { compiled = compileTeacherImport(text); } catch { return; }
     assert.ok(!compiled.model.errors.some((error) => /figure/i.test(error) && /accessibleDescription|not a side|does not show figures/.test(error)), file);
-    compiled.questions.forEach((question) => assert.equal(Object.prototype.hasOwnProperty.call(question, 'figure'), false, `${file} ${question.questionId}`));
+    const authored = authoredFigures(JSON.parse(text));
+    compiled.questions.forEach((question) => {
+      const has = Object.prototype.hasOwnProperty.call(question, 'figure');
+      if (has) withFigures += 1;
+      assert.equal(has, authored.has(question.questionId), `${file} ${question.questionId}: a figure only where the author wrote one`);
+    });
   });
+  // The DOL #5 Review's q07, in the regular and the Honors file.
+  assert.equal(withFigures, 2);
 });
 
 // ---------------------------------------------------------------------------

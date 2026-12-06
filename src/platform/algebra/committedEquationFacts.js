@@ -110,6 +110,24 @@ export const suggestedMove = (equation) => {
   ));
 };
 
+/*
+ * A STRATEGIC HINT NAMES A NUMBER A STUDENT CAN TYPE.
+ *
+ * The suggested move's operand is the solver's own combined constant, a
+ * float. On a side that is not simplified yet it can be a repeating
+ * fraction: for −(1/3)(x + 4) + 14 = 2x + 1 it is 38/3, and the hint read
+ * "Subtract 12.6666666667 on both sides" (Algebra I M3 T1 L1 Honors PR 1,
+ * 2026-12-05 audit). That number is on no term of the board and cannot be
+ * typed exactly. A move whose operand has more than four decimal places is
+ * not offered; the question's own hints still are.
+ */
+export const strategicMoveIsReadable = (move) => {
+  const operand = Number(move?.operand);
+  if (!Number.isFinite(operand)) return false;
+  const scaled = operand * 10000;
+  return Math.abs(scaled - Math.round(scaled)) < 1e-6;
+};
+
 // The strategic hint's two readings, worked out only where the hint can be
 // offered, since nothing else shows them: the suggested move first, as it
 // needs no simplify, and with no move to suggest there is no hint, solved or

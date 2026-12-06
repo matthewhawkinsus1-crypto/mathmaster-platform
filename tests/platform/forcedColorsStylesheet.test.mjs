@@ -482,6 +482,8 @@ const DRAWINGS = [
   ['src/tools/intervalNumberLine/IntervalNumberLine.jsx', 'svg', 'onKeyDown={handleLineKeyDown}', ''],
   ['src/components/liveChallenge/InequalityNumberLine.jsx', 'svg', 'mm-rush-line', ''],
   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
+  ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+  ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
@@ -505,11 +507,6 @@ const NOT_A_DRAWING = [
   ['src/tools/radicalWorkshop/RadicalWorkshop.jsx', 'viewBox="0 0 20 100"', 'the radical sign\'s hook beside its slot, in currentColor'],
   ['src/tools/representationBridge/BridgeStageSteps.jsx', 'viewBox="0 0 16 16"', 'a locked step\'s padlock on a phone, in currentColor'],
   ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
-  // A question's drawn figure (questionFigure.js): every line, dot and label is currentColor, which forced colours give
-  // the theme's text colour, on the card's Canvas. figureSvg.js writes the same markup for the worksheet (its other two
-  // matches are the words "<svg>" in its comments).
-  ['src/components/question/QuestionFigure.jsx', 'data-question-figure={layout.type}', 'a question\'s drawn figure, in currentColor'],
-  ['src/platform/figures/figureSvg.js', '<svg', 'a question\'s drawn figure as markup, in currentColor'],
 ];
 
 test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {

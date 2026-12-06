@@ -40,6 +40,7 @@
  */
 
 import { followThroughPlaceholders } from '../../../functions/shared/followThroughNames.mjs';
+import { presentationErrors } from '../staar/staarPresentationRules.js';
 // The two attempt policies (functions/shared/activityPolicies.mjs ATTEMPT_POLICY),
 // written out so that object stays off the student's first load; a test holds
 // them equal (unlimitedAttemptsAssignment.test.mjs).
@@ -437,6 +438,10 @@ export const validateLessonSupportsV5 = (input = {}) => {
   const warnings = [];
   if (!isObject(input)) return { errors, warnings };
   const sections = Array.isArray(input.sections) ? input.sections.filter(isObject) : [];
+
+  // STAAR mode, on the file or a section (staarPresentationRules.js): judged
+  // here for the same reason as the attempt policy below.
+  errors.push(...presentationErrors(input));
 
   // The assignment's attempt policy (functions/shared/activityPolicies.mjs):
   // judged here, not in validateAssignmentV5, which the student app loads.

@@ -144,7 +144,10 @@ function CheckRow({ label, onCheck, progress, feedback, notice }) {
         <span className="mm-rf-progress" aria-live="polite" data-rf-progress="">{`${progress.done} of ${progress.total} answered`}</span>
       </div>
       {!enabled && notice ? <p className="mm-rf-notice" role="status">{notice}</p> : null}
-      {feedback ? <AttemptOutcome showDetail={false} verdict={verdict} coaching={score} /> : null}
+      {/* The miss's own message (an authored misconception: "That answer
+          multiplies only the x…") is kept. Only the "Focus on" line is left
+          out: the ✓ / ✗ beside each part already says which to revisit. */}
+      {feedback ? <AttemptOutcome showFocus={false} verdict={verdict} coaching={score} /> : null}
     </div>
   );
 }

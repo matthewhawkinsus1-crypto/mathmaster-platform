@@ -657,7 +657,8 @@
               "id": "pAtR",
               "label": "(a) P(−2), in terms of k",
               "answer": "4k-12",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "kFactor",
@@ -676,7 +677,8 @@
               "id": "qAtR",
               "label": "(b) Q(2), in terms of k",
               "answer": "4k+15",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "kRemainder",
@@ -1452,7 +1454,11 @@
               "id": "standard",
               "label": "(b) Q(x) in standard form",
               "answer": "2x^3-4x^2-10x+12",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "acceptedAnswers": [
+                "Q(x)=2x^3-4x^2-10x+12",
+                "y=2x^3-4x^2-10x+12"
+              ]
             }
           ],
           "table": {

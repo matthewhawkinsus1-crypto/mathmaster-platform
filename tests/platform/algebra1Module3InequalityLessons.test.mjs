@@ -303,3 +303,40 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
     assert.deepEqual(problems, []);
   });
 }
+
+/*
+ * NO VERSION READS A DOUBLED SIGN (audit, 2026-12-05). The Honors Lesson 5
+ * PR 16 reasons shown after its one try read "k ≤ y − -4x" in every version
+ * with a negative slope: "y − {{m}}x" with m < 0. Every student-facing string
+ * of every version — prompt, hints, worked solution, the reasons for each
+ * option — is read here for "− -4", "+ -4" and "- -4".
+ */
+const DOUBLED_SIGN = /[+−-]\s*[-−]\s*\d/;
+const studentText = (version) => {
+  const out = [];
+  const walk = (value, key = '') => {
+    if (typeof value === 'string') {
+      if (!/^(questionId|id|answer|expected|sourceConstraints)$/.test(key)) out.push([key, value]);
+    } else if (Array.isArray(value)) value.forEach((entry) => walk(entry, key));
+    else if (value && typeof value === 'object') Object.entries(value).forEach(([childKey, child]) => walk(child, childKey === '0' || /^-?\d+$/.test(childKey) ? key : childKey));
+  };
+  walk({ prompt: version.prompt, hints: version.hints, solutionReview: version.solutionReview, commonError: version.commonError, fields: (version.answerFields || []).map(({ label, options, optionRationales }) => ({ label, options, optionRationales })) });
+  return out;
+};
+
+for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS) {
+  const name = entry.lesson.assignment.title;
+  const text = readRepoFile(entry.file);
+
+  test(`${name}: no version of any question reads a doubled sign such as "y − -4x"`, () => {
+    const problems = [];
+    compiled(text).questions.forEach((question) => versionsOf(question).forEach((version) => {
+      studentText(version).forEach(([key, value]) => {
+        // An inequality symbol before a negative number ("y ≥ -4x") is not a doubled sign.
+        const match = value.replace(/[<>≤≥=]\s*-/g, '').match(DOUBLED_SIGN);
+        if (match) problems.push(`${version.questionId} ${key}: "${value.slice(Math.max(0, match.index - 30), match.index + 20)}"`);
+      });
+    }));
+    assert.deepEqual([...new Set(problems)], []);
+  });
+}

@@ -58,6 +58,9 @@ const PINNED = Object.freeze({
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json': ['0/4/4 ready', '0/0/8 unavailable'],
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
+  // The DOL #5 review, as DOL #3's: one Practice section, no Warm-Up or DOL to recover.
+  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
+  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   'teacher-import-jsons/algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json': ['0/3/3 ready', '0/3/3 ready'],
@@ -73,6 +76,12 @@ const PINNED = Object.freeze({
   'teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
+  'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json': ['3/3/3 ready', '3/3/3 ready'],
+  'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
+  'teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json': ['3/3/3 ready', '3/3/3 ready'],
+  'teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
+  'teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots.json': ['3/3/3 ready', '3/3/3 ready'],
+  'teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json': ['4/4/4 ready', '7/7/7 ready'],
   'teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json': ['3/3/3 ready', '3/3/3 ready'],
@@ -110,8 +119,8 @@ const PINNED = Object.freeze({
 });
 
 const TOTALS = Object.freeze({
-  warmup: { questions: 135, now: 84, prepared: 121, lessonsWithSection: 46, lessonsReady: 41 },
-  dol: { questions: 126, now: 73, prepared: 108, lessonsWithSection: 46, lessonsReady: 40 },
+  warmup: { questions: 153, now: 102, prepared: 139, lessonsWithSection: 52, lessonsReady: 47 },
+  dol: { questions: 144, now: 91, prepared: 126, lessonsWithSection: 52, lessonsReady: 46 },
 });
 
 // What is left: [shape, questions, lessons], most first. A typed-and-chosen
@@ -206,8 +215,10 @@ test('the interval family is what changed: without it the five number-line quest
   // ALEKS bridge lesson's 3 + 2 questions and Warm-Up, and Lesson 4's 2
   // exit-ticket questions, and the District review's Warm-Up Q2–Q4. The last
   // term of each sum is the Step Algebra radical lesson (2026-11-12): 3 + 3
-  // family-slot questions and one lesson, which never needed the interval family.)
-  assert.deepEqual([before.totals.warmup.prepared, before.totals.warmup.lessonsReady, before.totals.dol.prepared], [78 + 21 + 2 + 2 + 1 + 2 + 2 + 3 + 3 + 3, 26 + 7 + 1 + 2 + 1 + 1 + 1 + 1, 67 + 21 + 1 + 3 + 2 + 1 + 3 + 2 + 2 + 2 + 3]);
+  // family-slot questions and one lesson, which never needed the interval family.
+  // After it, Algebra I Module 4 Topic 1 (2026-12-04): six lessons of 3 + 3
+  // family-slot questions each, 18 + 18 and 6 lessons, none on the interval family.)
+  assert.deepEqual([before.totals.warmup.prepared, before.totals.warmup.lessonsReady, before.totals.dol.prepared], [78 + 21 + 2 + 2 + 1 + 2 + 2 + 3 + 3 + 3 + 18, 26 + 7 + 1 + 2 + 1 + 1 + 1 + 1 + 6, 67 + 21 + 1 + 3 + 2 + 1 + 3 + 2 + 2 + 2 + 3 + 18]);
 });
 
 const BASELINE_LMR = 'docs/assignments/algebra1-linear-multiple-representations-final-v5.json';
@@ -451,8 +462,8 @@ test('the import\'s parse, which the report reads, plans exactly as Pre-Flight\'
 test('the printed report says the same', () => {
   const text = renderRecoveryCoverageText(REPORT);
   assert.match(text, /^teacher-import-jsons\/algebra2-honors-module1\/L1_Day1_Interval_Domain_Range\.json +Warm-Up 3\/3 ready +DOL 3\/3 ready$/m);
-  assert.match(text, /^Warm-Up: 121 of 135 questions have Recovery once prepared \(84 with nothing prepared\); 41 of 46 lessons ready\.$/m);
-  assert.match(text, /^DOL: 108 of 126 questions have Recovery once prepared \(73 with nothing prepared\); 40 of 46 lessons ready\.$/m);
+  assert.match(text, /^Warm-Up: 139 of 153 questions have Recovery once prepared \(102 with nothing prepared\); 47 of 52 lessons ready\.$/m);
+  assert.match(text, /^DOL: 126 of 144 questions have Recovery once prepared \(91 with nothing prepared\); 46 of 52 lessons ready\.$/m);
   assert.match(text, /^docs\/assignments\/algebra1-linear-multiple-representations-final-v5\.json +Warm-Up 2\/2 ready +DOL 1\/1 ready$/m);
   assert.match(text, /^ +16 {2}multiAnswer {2}\(7 lessons\)$/m);
   assert.match(text, /L2_Day1_Parent_Functions_Key_Attributes\.json {2}Warm-Up Q2 {2}graphAnalysis · increasing \+ decreasing {2}no-certified-family/);

@@ -71,16 +71,44 @@ test('across every lesson file, in every version a student is dealt, no box\'s r
         fields += 1;
         if (answerCandidatesForField(field).length > fieldKeyValues(field).length) alternatives += 1;
         const where = `${path.relative(ROOT, file)} ${version.questionId}.${field.id}`;
-        if (JSON.stringify(rowNow(field)) !== JSON.stringify(rowBefore(field))) changed.push(`${where}: [${rowBefore(field)}] → [${rowNow(field)}]`);
-        if (JSON.stringify(rowOfKeyAlone(field)) !== JSON.stringify(rowBefore(field))) keyAloneChanges.add(`${path.relative(ROOT, file)} ${version.questionId}.${field.id}`);
+        // A box whose accepted forms name the function or the variable
+        // ("f(x) = …", "y = …" for a key typed without one) loses that
+        // relation and those letters: they were never its key's. Nothing
+        // else may change: no symbol added, and no spelling symbol (a⁄b, a
+        // bracket, a power) or symbol of the key's own lost.
+        const now = rowNow(field);
+        const before = rowBefore(field);
+        const ownRow = rowOfKeyAlone(field);
+        const added = now.filter((symbol) => !before.includes(symbol));
+        const dropped = before.filter((symbol) => !now.includes(symbol));
+        const onlyAcceptedFormsNamedIt = dropped.every((symbol) => /^(?:[A-Za-z]|=|<|>|≤|≥|≠)$/.test(symbol) && !ownRow.includes(symbol));
+        if (added.length || !onlyAcceptedFormsNamedIt) changed.push(`${where}: [${before}] → [${now}]`);
+        // Read from the key alone, a box that loses only a relation or a
+        // letter its accepted forms name is the case above; one that loses a
+        // spelling symbol is why spelling keys stay.
+        // Brackets count with them when the only accepted forms that use
+        // brackets are the function's name, "Q(x) = …", and the key has none.
+        const namesTheFunction = (value) => /^\s*[A-Za-z]\s*\(\s*[a-z]\s*\)\s*=/.test(String(value)) && !/[()]/.test(String(value).replace(/^\s*[A-Za-z]\s*\(\s*[a-z]\s*\)\s*=/, ''));
+        const bracketsOnlyName = answerCandidatesForField(field).filter((value) => /[()]/.test(String(value))).every(namesTheFunction);
+        const keyAloneDropsSpelling = before.filter((symbol) => !ownRow.includes(symbol))
+          .some((symbol) => !/^(?:[A-Za-z]|=|<|>|≤|≥|≠)$/.test(symbol) && !(bracketsOnlyName && /^[()]$/.test(symbol)));
+        if (keyAloneDropsSpelling || ownRow.some((symbol) => !before.includes(symbol))) keyAloneChanges.add(`${path.relative(ROOT, file)} ${version.questionId}.${field.id}`);
       });
     }));
   });
   // The sweep reads the lessons, and the boxes that take more than their key.
   assert.ok(files >= 45 && fields >= 4000 && alternatives >= 40, `${files} files, ${fields} fields, ${alternatives} with other accepted answers`);
+  // The DOL #5 review's q02 (keyed f(x) = mx + b, also takes y = mx + b; review
+  // of #706, 2026-12-05) loses only the y its accepted form names: allowed above.
   assert.deepEqual(changed, []);
-  // Read from the key alone, exactly one box would have changed: the reason spelling keys stay.
-  assert.deepEqual([...keyAloneChanges], ['teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-wu-4.compare']);
+  // Read from the key alone, these boxes would have changed: the reason spelling keys stay.
+  // The DOL #5 review's y-intercept box is keyed as a number (4) and also takes the
+  // point (0, 4), like the "5 / x = 5" case below: its row is the number's.
+  assert.deepEqual([...keyAloneChanges], [
+    'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json dol5-review-q06.yIntercept',
+    'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json dol5-review-q06.yIntercept',
+    'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-wu-4.compare',
+  ]);
 });
 
 test('a relation or a letter only an accepted form needs is left out; a key that only spells one stays', () => {

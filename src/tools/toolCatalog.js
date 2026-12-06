@@ -32,7 +32,7 @@ export const TOOL_CATALOG = Object.freeze({
   representationBridge: { label: 'Representation Bridge', courses: ['Algebra I', 'Algebra II'] },
   matrixLab: { label: 'Matrix Lab', courses: ['Algebra II'] },
   // Radicals and rational exponents (docs/platform/RADICAL_EXPRESSIONS_TOOL.md).
-  radicalWorkshop: { label: 'Radical Workshop', courses: ['Algebra II'] },
+  radicalWorkshop: { label: 'Radical Workshop', courses: ['Algebra I', 'Algebra II'] },
   // STAAR's non-multiple-choice answer types (docs/platform/RESPONSE_FORMATS_TOOL.md).
   responseFormats: { label: 'Answer Formats', courses: ['Algebra I', 'Algebra II'] },
 });

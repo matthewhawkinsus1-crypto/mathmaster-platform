@@ -40,7 +40,7 @@ const compileOne = (question) => compileAuthoringIntentV5({
   sections: [{ role: 'practice', questions: [{ standard: 'A.5A', prompt: 'Answer it.', ...question }] }],
 }).package.sections[0].questions[0];
 
-const MULTI = { options: ['$y = -3x + 8$', '$3x + y = 8$', '$y = 8x - 3$', '$3x - y = 8$'], correctChoices: ['$y = -3x + 8$', '$3x + y = 8$'], selectCount: 2 };
+const MULTI = { options: ['$y = 4x - 5$', '$4x - y = 5$', '$y = -5x + 4$', '$4x + y = 5$'], correctChoices: ['$y = 4x - 5$', '$4x - y = 5$'], selectCount: 2 };
 const INLINE = { sentence: 'The solution is [[a]].', dropdowns: [{ id: 'a', options: ['1', '2'], correctOption: '2' }] };
 const TILES = { tiles: ['0', '240', '≤', '<'], reuseTiles: true, lines: ['[[a]] [[b]] y [[c]] [[d]]'], boxes: [{ id: 'a', correctTile: '0' }, { id: 'b', correctTile: '≤' }, { id: 'c', correctTile: '≤' }, { id: 'd', correctTile: '240' }] };
 const TABLE = { columns: ['Yes', 'No'], rows: [{ id: 'p', label: '(1, 2)', correctColumn: 'Yes' }, { id: 'q', label: '(2, 1)', correctColumn: 'No' }] };
@@ -91,7 +91,7 @@ test('the compiler carries every field the tool reads, and only its own mode\'s'
 
 test('Pre-Flight (the tool schema) refuses a question its grader could not mark', () => {
   const broken = [
-    { studentActions: ['selectMultiple'], ...MULTI, correctChoices: ['$y = -3x + 8$'], selectCount: 1 },
+    { studentActions: ['selectMultiple'], ...MULTI, correctChoices: ['$y = 4x - 5$'], selectCount: 1 },
     { studentActions: ['chooseFromDropdown'], ...INLINE, dropdowns: [{ id: 'a', options: ['1', '2'], correctOption: '3' }] },
     { studentActions: ['placeTiles'], ...TILES, reuseTiles: false },
     { studentActions: ['matchTableGrid'], ...TABLE, rows: [{ id: 'p', label: '(1, 2)' }, TABLE.rows[1]] },
