@@ -3861,7 +3861,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
   // of #728). Grade Export never sends them, so taking them from the request
   // turned extra credit writes off whenever a teacher edited the linked
   // sections, and a hand-made call could turn them on. Only the owner sets
-  // them, after a live check in TEAMS; this keeps what is stored.
+  // them (by hand, on the class document); this keeps what is stored.
   let capabilities = null;
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   await db.runTransaction(async (transaction) => {

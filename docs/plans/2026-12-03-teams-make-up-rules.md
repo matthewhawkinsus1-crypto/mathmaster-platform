@@ -325,7 +325,9 @@ only? Also for a mathmaster assignment that is changed to extra credit?" Then:
   one live check: on a test student, enter one extra credit score and read
   how TEAMS's average moves. The card's math is written to that result. Until
   then the card hides the projection for any class with an extra credit
-  assignment, rather than guess.
+  assignment, rather than guess. **Done 2026-12-06:** extra credit adds
+  points to the category without adding to what is possible (see "Phase 1c:
+  the live check" below).
 
 **Not verified:** where the setting is on the TEAMS Assignments page, how
 TEAMS computes it, whether it needs #Count above 0 to count, and what a parent
@@ -421,7 +423,8 @@ recommendations on 14-16". So:
   first. MathMaster's own grade screens and Google Classroom are unchanged.
 - **15:** until the live check is done, the student's card shows no projected
   average in a class with an extra credit assignment, and still shows TEAMS's
-  own average.
+  own average. **Lifted 2026-12-06** after the live check (see "Phase 1c:
+  the live check" below).
 - **16:** a lesson changed to extra credit after students did it: Sync sets
   "Extra Credit Only" = Y on the assignment it made and keeps every grade
   already there. It never changes the setting on an assignment the teacher
@@ -605,12 +608,13 @@ estimate in a class with extra credit (decision 15).
     A lesson routed Extra credit but matched to the teacher's own assignment
     that TEAMS shows N is an ordinary grade on the card (the sync never
     changes the teacher's own assignment).
-  - **The anchors were guessed, not mapped live.** An ordinary read of the
-    Assignments page never stops on them: 0 or 2+ candidate columns read as
+  - **The anchors were guessed, not mapped live** (true on 2026-12-05;
+    replaced by the observed column on 2026-12-06, below). An ordinary read
+    of the Assignments page never stops on them: 0 or 2+ candidate columns read as
     "not found", and extra credit is simply not read; only the extra-credit
     steps refuse two candidates.
-  - **Extra credit writes are OFF** until the owner's live check
-    (`DESOTO_TEAMS_CAPABILITIES.extraCreditWrites: false`): a lesson routed
+  - **Extra credit writes were OFF** until the owner's live check (on since
+    2026-12-06, below) (`DESOTO_TEAMS_CAPABILITIES.extraCreditWrites: false`): a lesson routed
     Extra credit is held, nothing is made, set or sent for it, and the
     teacher sees `EXTRA_CREDIT_OFF` under "Extra credit not set in TEAMS".
     **ASSUMED:** turned on per class by setting
@@ -620,4 +624,66 @@ estimate in a class with extra credit (decision 15).
   Assignments page and its column id, that it is a Y/N list like High/Low
   Drop, that choosing it leaves #Count alone, how TEAMS counts it, whether it
   needs #Count above 0, and what a parent sees.
+
+## Phase 1c: the live check (2026-12-06)
+
+The teacher read the live TEAMS first, then ran a supervised test on one
+student. Numbers only here; no names, IDs or sections.
+
+**The column.** On the Assignments page the grid's column 9 has the id
+`lcstgbcaAssgnExtraCredFlg` and the header (grid API `getHeaderCol`)
+"Assignment for Extra Credit Only? *". It is a combo (`co`) with Y and N,
+right after `lcstgbcaCnsdrHghLowDrpFlg` ("Consider for High/Low Grade
+Drop? *") and before `gradeTypeGbCycle`. The grid has no `getColLabel` or
+`getColumnLabel`. In 9 sections every assignment read N except one the
+teacher made: Y, #Count 0. On the gradebook page an extra credit column's
+header shows `EC` where any other shows `100x1`.
+
+**Writing it.** TEAMS takes Y on an assignment that already has grades: no
+dialog, the grades stay, #Count is unchanged. Import with overwrite works on
+an extra credit column.
+
+**The formula.** An extra credit score adds score x #Count to its
+category's EARNED points and nothing to its points possible. The average is
+the usual Daily 60% / Test 40% (renormalized when a category is empty),
+rounded to a whole number. One student, before: Daily 630 / 1600 points,
+Test 25 / 100, TEAMS Avg 34.
+
+| Entered on one Daily assignment | TEAMS Avg | The sum |
+| --- | --- | --- |
+| ordinary (N), score 100, #Count 1 | 36 | 35.76 |
+| extra credit, score 100, #Count 1 | 37 | 37.375 |
+| extra credit, score 40, #Count 1 | 35 | 35.125 |
+| extra credit, score 40, #Count 2 | 37 | 36.625 |
+| extra credit, score 40, #Count 0 | 34 | no effect |
+
+Another class: an extra credit assignment at #Count 0 with scores 17, 17 and
+10 left three students' averages (40, 11, 45) unchanged.
+
+**Built on it (this PR):**
+
+- The extension (TEAMS Sync 0.8.1, MathMaster extension 1.2.2) finds the
+  column by that exact id first, then by that header (a trailing " *" taken
+  off), keeping the older fallbacks and the refusal of two candidates for
+  writes. An `EC` gradebook header takes its Maximum Value and #Count from
+  the Assignments row.
+- The card's sums (`teamsAverageOf`) count extra credit by the formula, in
+  the match check, the projection, "best possible", "With your passes", the
+  what-if, the next steps and the Late Pass / Practice Pass gains (the
+  long-game marking-period projection uses the card's projection). A blank
+  extra credit grade is never missing and never 0. A student with extra
+  credit in a category that has no points possible gets no estimate (not
+  measured).
+- Decision 15 is lifted: a class with extra credit shows the projection
+  whenever the sums give TEAMS's own average, as any class does. Open extra
+  credit work may be a next step; it can only help.
+- Extra credit writes are ON. A class whose stored
+  `capabilities.extraCreditWrites` is `false` keeps them off (the refusal,
+  `EXTRA_CREDIT_OFF`, and an extension older than 0.7.0 still make and send
+  nothing).
+
+**Still not verified:** extra credit in the Test category (assumed the same
+rule), a category with no points possible plus extra credit (the card shows
+no estimate), what a parent sees, and adding a new assignment with Y in one
+step on the live page.
 
