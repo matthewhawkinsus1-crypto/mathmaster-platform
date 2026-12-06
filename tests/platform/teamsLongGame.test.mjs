@@ -167,8 +167,22 @@ test('below 70 now while the semester can still pass: the notice says every poin
   assert.doesNotMatch(game.notice.text, /winnable/);
 });
 
+test('"below 70" is the TEAMS average, not the projection (owner, 2026-12-05)', () => {
+  // Projected 55 (missing work counts as 0) but TEAMS says 74: no notice.
+  assert.equal(today({ MP1: 58, MP2: 61 }, 55, 74).notice.show, false);
+  // Projected 72 but TEAMS says 66: the notice, with the same words.
+  const game = today({ MP1: 58, MP2: 61 }, 72, 66);
+  assert.equal(game.notice.show, true);
+  assert.match(game.notice.text, /^MP3 is below 70 right now/);
+  // 69.6 on TEAMS is below 70; exactly 70 is not.
+  assert.equal(today({ MP1: 58, MP2: 61 }, 55, 69.6).notice.show, true);
+  assert.equal(today({ MP1: 58, MP2: 61 }, 55, 70).notice.show, false);
+  // No TEAMS average on the card yet: no notice.
+  assert.equal(buildLongGame({ row: { MP1: 58, MP2: 61 }, currentMp: '3', current: { projected: 55 } }).notice.show, false);
+});
+
 test('the teacher can turn the notice off', () => {
-  const game = buildLongGame({ row: { MP1: 58, MP2: 61 }, currentMp: '3', current: { projected: 55 }, noticesOn: false });
+  const game = buildLongGame({ row: { MP1: 58, MP2: 61 }, currentMp: '3', current: { projected: 55, average: 55 }, noticesOn: false });
   assert.equal(game.notice.show, false);
 });
 
@@ -291,7 +305,7 @@ test('"safe" and "can\'t reach" are said only when true over everything still op
 });
 
 test('Semester 2 (S1 posted 69, MP4 projected 65): every sentence is about Semester 2 and the year', () => {
-  const game = buildLongGame({ row: { MP1: 70, MP2: 66, MP3: 68, EX1: 72, S1: 69 }, currentMp: '4', current: { projected: 65 } });
+  const game = buildLongGame({ row: { MP1: 70, MP2: 66, MP3: 68, EX1: 72, S1: 69 }, currentMp: '4', current: { projected: 65, average: 65 } });
   assert.deepEqual(game.year.sm2Needed, { state: NEED_STATE.NEED, score: 71 });
   assert.deepEqual([game.year.sm2Rest.state, game.year.sm2Rest.score, game.year.sm2Rest.on], [NEED_STATE.NEED, 71, ['MP4', 'MP5', 'MP6', 'EX2']]);
   const words = sentences(game);

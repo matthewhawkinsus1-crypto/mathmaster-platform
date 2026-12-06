@@ -27,7 +27,7 @@ Owner, 2026-12-05:
   else. Passing is 70.
 - MP3 ends Friday, December 18, 2026; EX1 is around then.
 
-### Rounding (ASSUMED, to be checked against TEAMS)
+### Rounding (owner 2026-12-05: keep the strict reading until checked against TEAMS)
 
 TEAMS shows whole numbers, but the rounding is not confirmed. In
 `functions/shared/teamsLongGame.mjs`:
@@ -91,7 +91,9 @@ you'd need next semester." It links to "My year".
 
 ### The notice
 
-A student below 70 in the open marking period, whose year can still earn
+A student whose **TEAMS average** is below 70 (owner 2026-12-05: the number on
+their card and report card, not the projection, which counts missing work as
+0; no TEAMS average yet, no notice), whose year can still earn
 credit for both semesters, sees an in-app notice on Grades/the TEAMS card:
 "MP3 is below 70 right now, but the year is still winnable. Every point you
 earn this marking period lowers what you need next semester."
@@ -100,7 +102,7 @@ earn this marking period lowers what you need next semester."
 - At most once a day per student per device, dismissible ("Got it"); it comes
   back the next day only while it is still true.
 - The teacher can turn it off per class (Grade Export → TEAMS outlook).
-  **Default on (ASSUMED)**: the owner asked for it.
+  **Default on** (owner 2026-12-05).
 - Never when it is not true: not above 70, not when the year is out of reach.
 
 ### Wording rules

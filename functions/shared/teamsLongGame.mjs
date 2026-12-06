@@ -320,7 +320,11 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
   const words = longGameWords({ mood, s1, sm2, year, passNeed, everyPoint, openPeriod, inSemester1, sm2Pass: sm2.needs.find((need) => need.target === LONG_GAME_PASSING) || null });
   // THE NOTICE (owner: "notice encouragement"): below 70 in the open marking
   // period, and the year can still earn credit for both semesters.
-  const belowNow = isNumber(currentValue) && currentValue < LONG_GAME_PASSING;
+  // "Below 70" is the student's TEAMS average (owner, 2026-12-05): the number
+  // on their card and their report card, not the projection, which counts
+  // missing work as 0. No TEAMS average yet: no notice.
+  const teamsNow = isNumber(current?.average) ? current.average : null;
+  const belowNow = isNumber(teamsNow) && teamsNow < LONG_GAME_PASSING;
   const yearOpen = sm2Need && sm2Need.state !== NEED_STATE.OUT && sm2.kind !== 'final' && year.sm2Rest?.state !== NEED_STATE.OUT;
   const later = inSemester1 ? 'next semester' : 'on the rest of Semester 2';
   const notice = noticesOn !== false && belowNow && yearOpen && openPeriod
