@@ -98,12 +98,14 @@ test('the measured look: badge, toolbar circles, top bar controls, the STAAR gra
   };
 
   assert.match(css, /--staar-teal: #216e8b;/);
+  // The Items button's #EBEBEB, through a variable that has a dark-theme value (audit-theme-colors).
+  assert.match(css, /--staar-control: #ebebeb;/);
   assert.match(rule('.staar-badge'), /min-width: 35px;[^]*height: 45px;[^]*background: var\(--staar-teal\);[^]*font-size: calc\(20\.4 \* var\(--mm-px\)\);[^]*font-weight: bold;/);
   assert.match(rule('.staar-qheader'), /position: sticky;[^]*border-bottom: 1px solid var\(--staar-teal\);/);
   assert.match(rule('.staar-tool-ring'), /width: 34px;[^]*height: 34px;[^]*border: 1\.8px solid var\(--staar-ring\);[^]*color: var\(--staar-green\);/);
   assert.match(css, /--staar-green: #00a651;/);
   assert.match(rule('.staar-tool-label'), /font-size: calc\(9 \* var\(--mm-px\)\);/);
-  assert.match(rule('.staar-items-button'), /width: 46px;[^]*height: 20px;[^]*border: 1px solid #666;[^]*border-radius: 5px;[^]*background: #ebebeb;[^]*font-size: calc\(11 \* var\(--mm-px\)\);/);
+  assert.match(rule('.staar-items-button'), /width: 46px;[^]*height: 20px;[^]*border: 1px solid #666;[^]*border-radius: 5px;[^]*background: var\(--staar-control\);[^]*font-size: calc\(11 \* var\(--mm-px\)\);/);
   assert.match(rule('.staar-progress-track'), /width: 165px;[^]*height: 18px;/);
   assert.match(css, /--staar-progress: #1b5391;/);
   assert.match(rule('.staar-pause-button'), /background: #ffe0ba;[^]*border: 1px solid #f7941d;/);

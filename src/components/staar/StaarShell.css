@@ -13,13 +13,17 @@
   --staar-ring: #c2c2c2;
   --staar-link: #337ab7;
   --staar-progress: #1b5391;
-  --staar-bg: #ffffff;
-  --staar-fg: #000000;
-  --staar-chrome-bg: #ffffff;
-  --staar-chrome-fg: #000000;
+  --staar-bg: var(--mm-surface);
+  --staar-fg: var(--mm-text-strong);
+  --staar-chrome-bg: var(--mm-surface);
+  --staar-chrome-fg: var(--mm-text-strong);
   --staar-muted: #666666;
   --staar-control: #ebebeb;
-  --staar-panel: #ffffff;
+  /* Text on the teal badge, menus' headers and Submit: white in every theme. */
+  --staar-on-teal: #fff;
+  /* Dark text on a control that stays light in every theme (Items, Help, Pause). */
+  --staar-ink: #000;
+  --staar-panel: var(--mm-surface-raised);
   --staar-mm-px-base: calc(1rem / 18);
 
   position: fixed;
@@ -52,9 +56,15 @@
   --staar-panel: var(--mm-surface-raised, #202124);
   --staar-teal: #3b8fb0;
   --staar-link: #8ab4f8;
+  --staar-ring: var(--mm-border-strong);
+  --staar-ink: var(--mm-text-strong);
 }
 
-/* A fixed colour scheme recolours the question too (its tokens). */
+/* A fixed colour scheme recolours the question too (its tokens). The nine
+   schemes below are the test's own fixed palettes, the same in either theme by
+   design (a student who needs Yellow on Blue needs it in dark mode too): they
+   are listed in scripts/theme-token-baseline.json for that reason, as the Live
+   Challenge arena's always-dark palette is. */
 .staar-shell:not([data-staar-scheme='default']) .staar-scroll,
 .staar-shell:not([data-staar-scheme='default']) .staar-floating {
   --mm-surface: var(--staar-bg);
@@ -123,13 +133,13 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   padding: 0;
   border: 1px solid #666;
   border-radius: 5px;
-  background: #ebebeb;
-  color: #000;
+  background: var(--staar-control);
+  color: var(--staar-ink);
   font-size: calc(11 * var(--mm-px));
   cursor: pointer;
 }
 .staar-progress { display: inline-flex; align-items: center; gap: 6px; }
-.staar-progress-track { display: inline-block; width: 165px; height: 18px; border: 1px solid #999; box-sizing: border-box; background: #fff; }
+.staar-progress-track { display: inline-block; width: 165px; height: 18px; border: 1px solid var(--mm-border-strong); box-sizing: border-box; background: var(--staar-panel); }
 .staar-progress-fill { display: block; height: 100%; background: var(--staar-progress); }
 .staar-progress-text { font-size: calc(11 * var(--mm-px)); }
 .staar-topbar-names { display: flex; gap: 14px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
@@ -146,8 +156,8 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   font-weight: bold;
   cursor: pointer;
 }
-.staar-help-button { background: #fff; border: 1px solid #666; color: #000; }
-.staar-pause-button { background: #ffe0ba; border: 1px solid #f7941d; color: #000; }
+.staar-help-button { background: var(--staar-panel); border: 1px solid #666; color: var(--staar-fg); }
+.staar-pause-button { background: #ffe0ba; border: 1px solid #f7941d; color: #3d2200; }
 
 /* ------------------------------------------------------------ items strip */
 .staar-items-strip {
@@ -156,8 +166,8 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   align-items: center;
   gap: 6px;
   padding: 8px 10px;
-  border-top: 1px solid #ccc;
-  border-bottom: 1px solid #ccc;
+  border-top: 1px solid var(--mm-border);
+  border-bottom: 1px solid var(--mm-border);
   background: var(--staar-chrome-bg);
   max-height: 30vh;
   overflow-y: auto;
@@ -176,7 +186,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   font-size: calc(14 * var(--mm-px));
   cursor: pointer;
 }
-.staar-item-pill.is-current { background: var(--staar-teal); border-color: var(--staar-teal); color: #fff; }
+.staar-item-pill.is-current { background: var(--staar-teal); border-color: var(--staar-teal); color: var(--staar-on-teal); }
 .staar-item-pill:disabled { opacity: 0.45; cursor: not-allowed; }
 .staar-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: calc(12 * var(--mm-px)); }
 .staar-legend li { display: inline-flex; align-items: center; gap: 5px; }
@@ -214,7 +224,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   box-sizing: border-box;
   border: 1.8px solid var(--staar-ring);
   border-radius: 50%;
-  background: #fff;
+  background: var(--staar-panel);
   color: var(--staar-green);
 }
 .staar-tool-ring.is-small { width: 30px; height: 30px; }
@@ -231,7 +241,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   display: grid;
   min-width: 220px;
   padding: 6px;
-  border: 1px solid #999;
+  border: 1px solid var(--mm-border-strong);
   border-radius: 6px;
   background: var(--staar-panel);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
@@ -269,7 +279,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
 
 .staar-notices { padding: 4px 10px; background: var(--staar-chrome-bg); }
 .staar-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0; font-size: calc(13 * var(--mm-px)); }
-.staar-notice.is-problem { padding: 6px 8px; border: 1px solid #f9ab00; border-radius: 4px; background: #fff4e0; color: #5c3b00; font-weight: bold; }
+.staar-notice.is-problem { padding: 6px 8px; border: 1px solid #f9ab00; border-radius: 4px; background: var(--mm-warning-bg); color: var(--mm-warning-text); font-weight: bold; }
 
 /* ---------------------------------------------------------- the question */
 .staar-scroll {
@@ -313,7 +323,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   box-sizing: border-box;
   padding: 6px;
   background: var(--staar-teal);
-  color: #fff;
+  color: var(--staar-on-teal);
   font-size: calc(20.4 * var(--mm-px));
   font-weight: bold;
 }
@@ -323,7 +333,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   align-self: flex-end;
   margin-bottom: 2px;
   padding: 1px 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--mm-border);
   border-bottom: 0;
   border-radius: 3px 3px 0 0;
   color: var(--staar-muted);
@@ -350,7 +360,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   display: grid;
   min-width: 240px;
   padding: 4px;
-  border: 1px solid #999;
+  border: 1px solid var(--mm-border-strong);
   border-radius: 4px;
   background: var(--staar-panel);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -397,7 +407,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   border: 0;
   border-radius: 50%;
   background: #8c8c8c;
-  color: #fff;
+  color: var(--staar-on-teal);
   font-size: calc(22 * var(--mm-px));
   line-height: 1;
   cursor: pointer;
@@ -477,8 +487,8 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   font-weight: bold;
   cursor: pointer;
 }
-.staar-submit-button { background: var(--staar-teal); color: #fff; font-size: calc(17 * var(--mm-px)); min-height: 44px; }
-.staar-pill-button.is-primary { background: var(--staar-teal); color: #fff; }
+.staar-submit-button { background: var(--staar-teal); color: var(--staar-on-teal); font-size: calc(17 * var(--mm-px)); min-height: 44px; }
+.staar-pill-button.is-primary { background: var(--staar-teal); color: var(--staar-on-teal); }
 
 /* ------------------------------------------------------------- dialogs */
 .staar-modal-backdrop {
@@ -503,7 +513,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
 }
 .staar-modal.is-warning { border-top: 4px solid #2bc4e8; }
 .staar-modal.is-notepad { width: min(640px, 100%); }
-.staar-modal-side { display: grid; place-items: start center; flex: 0 0 64px; padding-top: 20px; background: var(--staar-teal); color: #fff; }
+.staar-modal-side { display: grid; place-items: start center; flex: 0 0 64px; padding-top: 20px; background: var(--staar-teal); color: var(--staar-on-teal); }
 .staar-modal-main { flex: 1 1 auto; min-width: 0; padding: 18px 20px 16px; }
 .staar-modal-title { margin: 0 0 10px; font-family: inherit; font-size: calc(20 * var(--mm-px)); font-weight: bold; letter-spacing: normal; color: var(--staar-fg); }
 .staar-modal-body { font-size: calc(16 * var(--mm-px)); }
@@ -526,9 +536,9 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   resize: vertical;
 }
 .staar-notepad-count { margin: 4px 0 0; font-size: calc(12 * var(--mm-px)); color: var(--staar-muted); text-align: right; }
-.staar-settings-group { display: grid; gap: 6px; margin: 0 0 14px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; }
+.staar-settings-group { display: grid; gap: 6px; margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--mm-border); border-radius: 4px; }
 .staar-scheme-option { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
-.staar-scheme-swatch { display: inline-grid; place-items: center; width: 34px; height: 24px; border: 1px solid #999; background: var(--staar-bg); color: var(--staar-fg); font-size: calc(13 * var(--mm-px)); }
+.staar-scheme-swatch { display: inline-grid; place-items: center; width: 34px; height: 24px; border: 1px solid var(--mm-border-strong); background: var(--staar-bg); color: var(--staar-fg); font-size: calc(13 * var(--mm-px)); }
 .staar-settings-zoom { display: flex; align-items: center; gap: 10px; }
 .staar-settings-zoom select { min-height: 36px; font-size: calc(15 * var(--mm-px)); }
 
@@ -562,12 +572,12 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   gap: 8px;
   padding: 6px 10px;
   background: var(--staar-teal);
-  color: #fff;
+  color: var(--staar-on-teal);
   cursor: move;
   touch-action: none;
 }
-.staar-floating-title h2 { margin: 0; font-family: inherit; font-size: calc(15 * var(--mm-px)); font-weight: bold; letter-spacing: normal; color: #fff; }
-.staar-floating-close { min-width: 36px; min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 4px; background: transparent; color: #fff; font-size: calc(16 * var(--mm-px)); cursor: pointer; }
+.staar-floating-title h2 { margin: 0; font-family: inherit; font-size: calc(15 * var(--mm-px)); font-weight: bold; letter-spacing: normal; color: var(--staar-on-teal); }
+.staar-floating-close { min-width: 36px; min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 4px; background: transparent; color: var(--staar-on-teal); font-size: calc(16 * var(--mm-px)); cursor: pointer; }
 .staar-floating-body { flex: 1 1 auto; overflow: auto; padding: 12px 16px; }
 .staar-sheet-title { margin: 0 0 10px; font-size: calc(17 * var(--mm-px)); text-align: center; }
 
@@ -583,7 +593,7 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
   pointer-events: none;
 }
 .staar-line-reader-controls { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; pointer-events: auto; }
-.staar-line-reader-controls button { min-width: 36px; min-height: 30px; border: 1px solid #3a8fd6; border-radius: 4px; background: #fff; color: #1b5391; cursor: pointer; }
+.staar-line-reader-controls button { min-width: 36px; min-height: 30px; border: 1px solid #3a8fd6; border-radius: 4px; background: var(--staar-panel); color: var(--mm-primary-text); cursor: pointer; }
 
 /* ---------------------------------------- the question's calculator, floated */
 /* Floating, the calculator takes no room from the question: the room it would
