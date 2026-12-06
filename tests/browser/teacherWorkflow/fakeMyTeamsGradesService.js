@@ -22,6 +22,15 @@
  *                         100 and in TEAMS, TEAMS read again, average 64
  *   &teamsGrades=progress `steps` for the first answer of a page, `stepsLater`
  *                         for every answer after it ("Check again")
+ *   &teamsGrades=passes   `latePass` with "With your passes"; `passesBuy`: a
+ *                         Practice Pass to buy with Class Points instead
+ *   &teamsGrades=latePass `steps` with a lesson that closed three days ago
+ *                         (Classwork missing, Practice 40): the server's
+ *                         ranking puts "Use a Late Pass" on it while the
+ *                         student holds a pass and has used none
+ *                         (latePassStepJourneys.mjs). The harness stands in
+ *                         for the server's decision; once a pass is used the
+ *                         step is gone, as the server would answer.
  *   &teamsGrades=refuse   as `closed`, and every "lock it in" request is refused
  *   (absent)              no answer at all: the screens draw nothing
  *
@@ -40,10 +49,13 @@ import {
   buildRequestedTeamsItem,
 } from '../../platform/fixtures/myTeamsGrades.mjs';
 
-import { buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
+import { buildMyTeamsLatePassRanking, buildMyTeamsStepsFixture, buildMyTeamsStepsWhatIfFixture } from '../../platform/fixtures/myTeamsSteps.mjs';
+import { withLatePassSteps } from '../../../functions/shared/myTeamsLatePass.mjs';
+import { withPassesAnswer } from '../../../functions/shared/myTeamsGrades.mjs';
+import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 
 import { harnessStore } from './fakeFirestore.js';
-import { TEAMS_SLOPE_LESSON_ID, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
+import { TEAMS_LATE_PASS_ENDS, TEAMS_SLOPE_LESSON_ID, TEAMS_SLOPE_LESSON_TITLE, TEAMS_UNIT3_LESSON_ID } from './teamsGradesFixture.js';
 
 const mode = () => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('teamsGrades'));
 // The signed-in student's own class, and lessons of the harness's synthetic
@@ -85,6 +97,42 @@ const record = (call) => {
 const reopenWindow = () => mode() === '1';
 const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
 
+// The card with its Late Pass step, as getMyTeamsGrades answers it
+// (functions/lib/latePassSteps.js): the ranking is the server's own; whether a
+// pass can be used stands in for the server's check (fakeFunctions.js).
+const latePassCard = () => {
+  const read = stepsRead({ counts: true });
+  const { classes, latePass } = buildMyTeamsLatePassRanking({ ...read, work: { ...read.work, lesson3: TEAMS_SLOPE_LESSON_ID } });
+  const student = typeof window !== 'undefined' ? window.__mmHarnessAuth?.currentStudentId?.() : null;
+  const held = harnessStore.paths('rewardGrants/').map((path) => harnessStore.get(path))
+    .filter((grant) => grant?.studentId === student && grant.rewardCode === 'latePass' && grant.status === 'available').length;
+  const used = harnessStore.paths('latePassUses/').some((path) => harnessStore.get(path)?.studentId === student);
+  if (!held || used || !latePass.lessons.length) return { classes };
+  const ends = TEAMS_LATE_PASS_ENDS(read.now);
+  const step = {
+    ...latePass.lessons[0], label: TEAMS_SLOPE_LESSON_TITLE,
+    closes: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ends)),
+    passesHeld: held, windowEndsWords: latePassTimeWords(Date.now() + 24 * HOUR), windowCutShort: false, recoveryMayOpen: true,
+  };
+  return { classes: [withLatePassSteps(classes[0], [step])] };
+};
+
+// "With your passes" (owner 2026-12-05), as getMyTeamsGrades answers it: the
+// plan and every number are the server's own (finish({ passes }),
+// withPassesAnswer); which passes the rules allow stands in for the server's
+// reads (functions/lib/latePassSteps.js, unit-tested in
+// tests/platform/teamsBestWithPasses.test.mjs).
+//   passes     2 Late Passes: the Late Pass step, and "With your passes"
+//   passesBuy  no Late Pass, 150 Class Points: one Practice Pass to buy
+const passesCard = (buy) => {
+  const read = stepsRead({ counts: true });
+  const built = buildMyTeamsLatePassRanking({ ...read, work: { ...read.work, lesson3: TEAMS_SLOPE_LESSON_ID } });
+  const allowed = new Map([[TEAMS_SLOPE_LESSON_ID, { label: TEAMS_SLOPE_LESSON_TITLE, late: buy ? null : ['classwork', 'practice'], practice: true }]]);
+  const decided = { ...built.passes.plan({ allowed, latePasses: buy ? 0 : 2, practicePasses: 1 }), practiceToBuy: buy ? 1 : 0 };
+  const card = buy ? { classes: built.classes } : latePassCard();
+  return { classes: [withPassesAnswer(card.classes[0], decided)] };
+};
+
 export const MY_TEAMS_GRADES_WIRED = true;
 
 export const loadMyTeamsGrades = () => {
@@ -95,6 +143,8 @@ export const loadMyTeamsGrades = () => {
   if (asked === 'ng') return answer(buildNoAverageTeamsFixture(school()));
   if (asked === 'none') return answer(buildNothingToShowFixture());
   if (STEPS_MODES.has(asked)) return answer(buildMyTeamsStepsFixture(stepsRead({ counts: true })));
+  if (asked === 'latePass') return answer(latePassCard());
+  if (asked === 'passes' || asked === 'passesBuy') return answer(passesCard(asked === 'passesBuy'));
   return answer(asked ? withRequests(buildMyTeamsGradesFixture({ ...school(), reopenWindow: reopenWindow() })) : null);
 };
 

@@ -4432,7 +4432,50 @@ const myTeamsGradesContext = async (request) => {
 };
 
 /** The signed-in student's TEAMS average and grades; with `whatIf`, what typed scores would give. */
-exports.getMyTeamsGrades = onCall(async (request) => myTeamsGradesLib.getMyTeamsGrades(await myTeamsGradesContext(request)));
+exports.getMyTeamsGrades = onCall(async (request) => {
+  const context = await myTeamsGradesContext(request);
+  return myTeamsGradesLib.getMyTeamsGrades({ ...context, latePassSteps: await myTeamsLatePassSteps(context.db) });
+});
+
+/*
+ * "Use a Late Pass on Lesson 4.3: up to +3" (Late Pass plan, phase 5): the
+ * student's own card only. It decides through the use's own rules, reading the
+ * assignment the way checkLatePassUse does (functions/lib/latePassFacts.js).
+ */
+const latePassFactsLib = require("./lib/latePassFacts");
+const { addLatePassSteps, decideClassPasses } = require("./lib/latePassSteps");
+let myTeamsLatePassAssess = null;
+const myTeamsPracticeGradeEffect = async ({ assignment, gradeData, practiceIndices }) => ({
+  before: await serverAssignmentTrackerGrade({ assignment, gradeData }),
+  after: await serverAssignmentTrackerGrade({ assignment, gradeData, practiceWaived: practiceIndices }),
+});
+const myTeamsLatePassSteps = async (db) => {
+  if (!myTeamsLatePassAssess) {
+    myTeamsLatePassAssess = await latePassFactsLib.createLatePassAssessor({
+      studentMatchesAssignmentAudience, secureAssignmentMode, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment,
+    });
+  }
+  return {
+    add: (input) => addLatePassSteps({
+      ...input, assess: myTeamsLatePassAssess, readOpenReviews: (classId) => latePassFactsLib.readOpenIntegrityReviews(db, classId),
+      // "With your passes": would a Practice Pass lower the MathMaster grade?
+      // The use's own reading (rewardsFunctions.js practicePassStoreInput).
+      gradeEffect: myTeamsPracticeGradeEffect,
+    }),
+    onError: (error) => logger.warn("TEAMS card: the Late Pass step was left out", { message: String(error?.message || error) }),
+  };
+};
+
+const myTeamsClassPasses = async (db) => {
+  await myTeamsLatePassSteps(db);
+  return {
+    decide: (input) => decideClassPasses({
+      ...input, assess: myTeamsLatePassAssess, gradeEffect: myTeamsPracticeGradeEffect,
+      readOpenReviews: (classId) => latePassFactsLib.readOpenIntegrityReviews(db, classId),
+    }),
+    onError: (error) => logger.warn("TEAMS outlook: \"With your passes\" was left out", { message: String(error?.message || error) }),
+  };
+};
 
 /**
  * "Lock it in": the student asks for one of their own grades to go first in
@@ -4467,6 +4510,8 @@ exports.getClassTeamsOutlook = onCall(async (request) => {
   return classTeamsOutlookLib.getClassTeamsOutlook({
     db, classId: authority.classId, teacherOfRecord: authority.classData.teacherOfRecord, now: Date.now(),
     cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
+    // "With your passes", decided as each student's own card decides it.
+    passes: await myTeamsClassPasses(db),
   });
 });
 
@@ -4482,6 +4527,9 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
   const answer = await classTeamsOutlookLib.getStudentTeamsGrades({
     db, classId: authority.classId, studentId: request.data?.studentId, data: { whatIf: request.data?.whatIf }, now: Date.now(),
     cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc,
+    // Exactly what the student sees, "With your passes" and the Late Pass
+    // step included (owner 2026-12-05). It reads; it never spends.
+    latePassSteps: await myTeamsLatePassSteps(db),
   });
   // Not in this class: the same answer whether or not the student exists.
   if (answer.notInClass) throw new HttpsError("permission-denied", "That student is not in this class.");

@@ -35,7 +35,8 @@ import {
   TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
-import { planTeamsMoves, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
+import { planTeamsMoves, planTeamsPassUses, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
+import { LATE_PASS_STEP_SECTIONS, rankLatePassProspects } from './myTeamsLatePass.mjs';
 
 const text = (value) => String(value ?? '').trim();
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -408,7 +409,7 @@ export const planMyTeamsGrades = ({
       });
   }
 
-  const finish = (caps = {}, { whatIfScores = null, whatIfMoves = null, sandbox = false } = {}) => {
+  const finish = (caps = {}, { whatIfScores = null, whatIfMoves = null, sandbox = false, latePass = false, passes = false } = {}) => {
     const average = isNumber(row.average) ? row.average : null;
     const teamsNow = drafts.filter((item) => isNumber(grades[item.column?.id]) && Number(item.column.count) > 0)
       .map((item) => ({ category: item.category, count: Number(item.column.count), max: item.max, score: grades[item.column.id] }));
@@ -609,6 +610,116 @@ export const planMyTeamsGrades = ({
         answer.whatIf = { average: realisticAverage, disclaimer: WHAT_IF_DISCLAIMER };
       }
     }
+    // THE GRADES A PASS COULD RAISE: a closed lesson's Classwork or Practice,
+    // sent to TEAMS on its own (a whole-lesson grade is left out: its cap
+    // needs the canonical grade), in TEAMS's average, below full marks, with
+    // no decision of the teacher's on it (an integrity 0, a review hold, a
+    // code typed in TEAMS, EX). Each is already in the average, so a pass only
+    // changes its own points. Used by the Late Pass step and by "With your
+    // passes"; whether a pass can really be used is decided by the caller,
+    // through each pass's own rules.
+    const passCandidates = planned && (latePass === true || passes === true) ? drafts.filter((item) => {
+      const state = item.state;
+      if (!item.lesson || !LATE_PASS_STEP_SECTIONS.includes(text(item.lesson.section))) return false;
+      if (!item.weighable || item.decided || item.inBasis === null || !isNumber(item.max) || item.inBasis >= item.max) return false;
+      if (state?.kind === LESSON.FINAL) return state.verdict !== true && state.holdRaise !== true;
+      return state?.kind === LESSON.NOTHING && item.status === MY_TEAMS_STATUS.MISSING;
+    }).map((item) => ({
+      itemKey: item.key, name: item.name, floor: item.inBasis, ceiling: item.max, max: item.max,
+      assignmentId: item.lesson.assignmentId, section: item.lesson.section,
+    })) : [];
+    // "WITH YOUR PASSES" (owner 2026-12-05): the lessons, best first, and the
+    // plan for the passes the caller found usable. Every gain is this card's
+    // own sum (`averageWith`) on top of "best" (planned.bestScores), so it is
+    // never counted twice with a free step and never below "best".
+    const passPlan = passCandidates.length ? (() => {
+      const byLesson = new Map();
+      passCandidates.forEach((entry) => {
+        const list = byLesson.get(entry.assignmentId) || byLesson.set(entry.assignmentId, []).get(entry.assignmentId);
+        list.push(entry);
+      });
+      const bestRaw = planned.best;
+      const gainWith = (list) => {
+        const reached = averageWith(new Map([...planned.bestScores, ...list.map((entry) => [entry.itemKey, entry.ceiling])]));
+        return isNumber(reached) && isNumber(bestRaw) ? Math.max(0, reached - bestRaw) : 0;
+      };
+      const lessons = [...byLesson.entries()].map(([assignmentId, list]) => ({
+        assignmentId,
+        sections: [...new Set(list.map((entry) => entry.section))].sort(),
+        // The most any pass could add here: both sections at full marks.
+        potential: gainWith(list),
+      })).filter((lesson) => lesson.potential > 0)
+        .sort((left, right) => right.potential - left.potential || left.assignmentId.localeCompare(right.assignmentId));
+      /*
+       * `allowed`: Map<assignmentId, { label, late: [sections a Late Pass
+       * reopens] | null, practice: true when a Practice Pass puts 100 here }>,
+       * from the passes' own rules. Answers `{ best, gain, uses, goals }`.
+       */
+      const plan = ({ allowed = new Map(), latePasses = 0, practicePasses = 0 } = {}) => {
+        const options = lessons.flatMap((lesson) => {
+          const rule = allowed.get(lesson.assignmentId);
+          if (!rule) return [];
+          const list = byLesson.get(lesson.assignmentId);
+          const lateList = Array.isArray(rule.late) ? list.filter((entry) => rule.late.includes(entry.section)) : [];
+          const practiceList = rule.practice === true ? list.filter((entry) => entry.section === 'practice') : [];
+          const bothList = lateList.length && practiceList.length ? [...new Map([...lateList, ...practiceList].map((entry) => [entry.itemKey, entry])).values()] : [];
+          return [{
+            assignmentId: lesson.assignmentId,
+            label: text(rule.label) || 'Assignment',
+            late: lateList.length ? gainWith(lateList) : null,
+            practice: practiceList.length ? gainWith(practiceList) : null,
+            both: bothList.length ? gainWith(bothList) : null,
+          }];
+        });
+        const chosen = planTeamsPassUses({ options, latePasses, practicePasses });
+        // The average with every chosen pass, worked out once more by the sum
+        // itself (not by adding gains).
+        const raised = chosen.uses.flatMap((use) => {
+          const rule = allowed.get(use.assignmentId);
+          return byLesson.get(use.assignmentId).filter((entry) => (use.latePass && rule.late.includes(entry.section))
+            || (use.practicePass && entry.section === 'practice'));
+        });
+        const reached = raised.length ? averageWith(new Map([...planned.bestScores, ...raised.map((entry) => [entry.itemKey, entry.ceiling])])) : bestRaw;
+        const best = isNumber(reached) && isNumber(bestRaw) ? Math.max(bestRaw, reached) : bestRaw;
+        // A goal "the open work" cannot reach, reached with the fewest of the
+        // chosen passes (biggest first): "Reach 70 with 1 Late Pass".
+        const goals = (answer.goals || []).filter((goal) => !goal.reachable).flatMap((goal) => {
+          let at = bestRaw;
+          const taken = [];
+          for (const use of chosen.uses) {
+            if (isNumber(at) && rounded(at) >= goal.target) break;
+            taken.push(use);
+            at += use.gain;
+          }
+          if (!isNumber(at) || rounded(at) < goal.target || !taken.length) return [];
+          return [{ target: goal.target, latePasses: taken.filter((use) => use.latePass).length, practicePasses: taken.filter((use) => use.practicePass).length }];
+        });
+        return { best, gain: isNumber(best) && isNumber(bestRaw) ? best - bestRaw : 0, uses: chosen.uses, goals };
+      };
+      return { lessons, plan };
+    })() : null;
+
+    if (latePass === true && planned) {
+      // THE LATE PASS STEP (myTeamsLatePass.mjs; plan phase 5). The grades a
+      // pass could raise: a closed lesson's Classwork or Practice, in TEAMS's
+      // average, below full marks, with no decision of the teacher's on it (an
+      // integrity 0, a review hold, a code typed in TEAMS, EX). Ranked by the
+      // same sums as every step. Whether the pass can be used is decided by the
+      // caller, through the use's own rules (functions/lib/latePassSteps.js):
+      // `rank` takes the sections the server says would reopen.
+      const candidates = passCandidates;
+      const rank = (keep = () => true) => rankLatePassProspects({
+        candidates: candidates.filter((entry) => keep(entry)),
+        floors: planned.floors,
+        averageWith,
+        ifNothing: planned.ifNothing,
+        moves: planned.moves,
+      });
+      // Not part of the answer: the caller takes it off before replying.
+      return { classes: [answer], latePass: { rank, lessons: candidates.length ? rank().prospects : [] }, passes: passPlan };
+    }
+    // Not part of the answer: the caller takes it off before replying.
+    if (passes === true && planned) return { classes: [answer], passes: passPlan };
     return { classes: [answer] };
   };
 
@@ -617,5 +728,48 @@ export const planMyTeamsGrades = ({
     // The lesson behind one of the student's own items ('' when none).
     targetKeyOf: (key) => drafts.find((item) => item.key === text(key))?.targetKey || '',
     finish,
+  };
+};
+
+/*
+ * "WITH YOUR PASSES" ON THE ANSWER (owner 2026-12-05). `decided` is
+ * myTeamsPassFacts.mjs decideTeamsPasses. Shown only when it is higher than
+ * "best" as the student sees it (both rounded): never below it, and hidden
+ * when equal. The goals "the open work" cannot reach but the passes can say
+ * how many passes: "Reach 70 with 1 Late Pass".
+ *
+ *   possible.withPasses = {
+ *     best,                 the second number
+ *     latePasses,           Late Passes it uses
+ *     practicePasses,       Practice Passes it uses
+ *     buy,                  of those, how many to buy with Class Points
+ *     uses: [{ assignmentId, label, latePass, practicePass }]  biggest first
+ *   }
+ * Nothing about unused Late Passes turning into Class Points: it is never
+ * counted, and never said.
+ */
+export const withPassesAnswer = (answer, decided) => {
+  if (!answer || answer.possible?.shown !== true || !isNumber(answer.possible.best)) return answer;
+  if (!decided || !isNumber(decided.best)) return answer;
+  const best = rounded(decided.best);
+  if (!(best > answer.possible.best)) return answer;
+  const uses = (decided.uses || []).map((use) => ({ assignmentId: text(use.assignmentId), label: text(use.label) || 'Assignment', latePass: use.latePass === true, practicePass: use.practicePass === true }));
+  const byTarget = new Map((decided.goals || []).map((goal) => [goal.target, goal]));
+  return {
+    ...answer,
+    possible: {
+      ...answer.possible,
+      withPasses: {
+        best,
+        latePasses: uses.filter((use) => use.latePass).length,
+        practicePasses: uses.filter((use) => use.practicePass).length,
+        buy: Math.max(0, Math.floor(Number(decided.practiceToBuy) || 0)),
+        uses,
+      },
+    },
+    goals: (answer.goals || []).map((goal) => {
+      const reached = !goal.reachable ? byTarget.get(goal.target) : null;
+      return reached ? { ...goal, withPasses: { latePasses: reached.latePasses, practicePasses: reached.practicePasses } } : goal;
+    }),
   };
 };

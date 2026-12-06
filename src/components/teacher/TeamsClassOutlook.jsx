@@ -175,6 +175,7 @@ export default function TeamsClassOutlook({ classId, className }) {
                   <th role="columnheader" scope="col" className="tw-outlook__num">TEAMS average</th>
                   <th role="columnheader" scope="col" className="tw-outlook__num" title="Missing work as 0, plus MathMaster grades not in TEAMS yet">Projected</th>
                   <th role="columnheader" scope="col" className="tw-outlook__num" title="Every step at full marks, with every cap applied">Best possible</th>
+                  <th role="columnheader" scope="col" className="tw-outlook__num" title="Also using the student's Late and Practice Passes where they add the most, and doing the reopened work at full marks. The same number the student sees.">With passes</th>
                   <th role="columnheader" scope="col">Steps to {view.passing}</th>
                   <th role="columnheader" scope="col" className="tw-outlook__num">Missing</th>
                   <th role="columnheader" scope="col" className="tw-outlook__num" title="Work in MathMaster that can still raise the grade">Steps open</th>
@@ -199,6 +200,7 @@ export default function TeamsClassOutlook({ classId, className }) {
                     <td role="cell" className="tw-outlook__num" data-label="TEAMS average" data-teams-outlook-average>{row.averageText}</td>
                     <td role="cell" className="tw-outlook__num" data-label="Projected" data-teams-outlook-projected>{row.projectedText}</td>
                     <td role="cell" className="tw-outlook__num" data-label="Best possible" data-teams-outlook-best>{row.bestText}</td>
+                    <td role="cell" className="tw-outlook__num" data-label="With passes" data-teams-outlook-best-passes>{row.bestWithPassesText}</td>
                     <td role="cell" data-label={`Steps to ${view.passing}`} data-teams-outlook-steps-to><span className="tw-pill" data-tone={row.stepsToTone}>{row.stepsToText}</span></td>
                     <td role="cell" className="tw-outlook__num" data-label="Missing" data-teams-outlook-missing>{row.missingText}</td>
                     <td role="cell" className="tw-outlook__num" data-label="Steps open" data-teams-outlook-steps>{row.stepsText}</td>
