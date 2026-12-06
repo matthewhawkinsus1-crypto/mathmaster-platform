@@ -6,8 +6,8 @@ import test from 'node:test';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { buildTeamsRouting, ROUTING_MAKEUP_SEVERAL, routingMakeupToSave, routingMatchPayload, routingTeamsWords, savedRouteOf } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
-import { buildTeamsCopyView } from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
+import { buildTeamsRouting, ROUTING_MAKEUP_MIXED_SEVERAL, ROUTING_MAKEUP_SEVERAL, routingMakeupToSave, routingMatchPayload, routingTeamsWords, savedRouteOf } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
+import { buildTeamsCopyView, buildTeamsMakeupRows } from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { repo } from './helpers/firstLoadGraph.mjs';
 
@@ -125,4 +125,41 @@ test('the routing screen never saves a narrower make-up rule than the one stored
   assert.match(screen, /api\.setTeamsSyncMakeupRule\(\{ classId, columns: row\.columns, rule: saving\.rule \}\)/);
   assert.doesNotMatch(screen, /makeupRuleToSave\(/, 'no other way to build the rule sent');
   assert.match(screen, /if \(shown && makeupChoiceOptions\(shown\)\.length > 1\) \{[\s\S]{0,400}data-routing-makeup-several/);
+});
+
+// Review round 2 of #731 (Note 1): a row whose sections differ skipped the
+// guard above, so choosing one make-up there wrote a one-option rule to every
+// section, replacing a several-option rule the teacher could not see.
+test('a row whose sections differ never replaces a several-option rule, and shows each section\'s stored rule', () => {
+  const B = '15001/55';
+  const twoCopies = [
+    { sectionRef: A, read: true, columns: [{ id: 'Q1', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'teams' }] },
+    { sectionRef: B, read: true, columns: [{ id: 'Q2', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'teams' }] },
+  ];
+  const several = { options: [{ assignmentId: 'mA', section: '', title: 'A' }, { assignmentId: 'mB', section: '', title: 'B' }], need: 'all', effect: 'raise', cap: 70 };
+  const [row] = buildTeamsMakeupRows({ copies: twoCopies, makeupRules: { [`${A}|Q1`]: several, [`${B}|Q2`]: { options: [{ assignmentId: 'mA', section: '', title: 'A' }], effect: 'raise', cap: 70 } } });
+  assert.equal(row.current, 'mixed');
+  assert.deepEqual(routingMakeupToSave(row, { assignmentId: 'mA', effect: 'raise', cap: 70, section: '' }), { refused: ROUTING_MAKEUP_MIXED_SEVERAL }, 'one option for every section would narrow "all of A, B"');
+  assert.deepEqual(routingMakeupToSave(row, { assignmentId: 'mZ', effect: 'link', cap: 70, section: '' }), { refused: ROUTING_MAKEUP_MIXED_SEVERAL });
+  assert.deepEqual(routingMakeupToSave(row, null), { refused: ROUTING_MAKEUP_MIXED_SEVERAL }, 'nor clear it');
+  // The several-option rule itself, given to every section: saved whole.
+  assert.deepEqual(routingMakeupToSave(row, row.stored[0].choice).rule, { options: [{ assignmentId: 'mA', section: '' }, { assignmentId: 'mB', section: '' }], need: 'all', cap: 70, effect: 'raise' });
+  // Sections that differ with one option each: saved as before.
+  const [plain] = buildTeamsMakeupRows({ copies: twoCopies, makeupRules: { [`${A}|Q1`]: { options: [{ assignmentId: 'mA', section: '' }], effect: 'raise', cap: 70 }, [`${B}|Q2`]: { options: [{ assignmentId: 'mB', section: '' }], effect: 'raise', cap: 70 } } });
+  assert.equal(plain.current, 'mixed');
+  assert.deepEqual(routingMakeupToSave(plain, { assignmentId: 'mA', effect: 'raise', cap: 70, section: '' }), { rule: { options: [{ assignmentId: 'mA', section: '' }], cap: 70, effect: 'raise' } });
+  // The screen lists each section's stored rule on such a row.
+  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/TeamsRoutingScreen.jsx'), 'utf8'));
+  assert.match(screen, /\{mixed && \(\s*<ul[^>]*data-routing-makeup-stored>\s*\{\(row\.stored \|\| \[\]\)\.map\(\(entry\) => \([\s\S]{0,400}TEAMS \{entry\.sectionRef\}: \{entry\.choice \? makeupRuleSummary\(/);
+});
+
+// Review round 2 of #728, on this screen too: Extra credit cannot be chosen
+// while the class's extra credit writes are off.
+test('the routing screen\'s route picker offers Extra credit only once the class\'s writes are on', () => {
+  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/TeamsRoutingScreen.jsx'), 'utf8'));
+  assert.match(screen, /const extraCreditWrites = state\?\.capabilities\?\.extraCreditWrites === true;/);
+  assert.match(screen, /\{teamsRouteChoices\(extraCreditWrites\)\.map\(\(choice\) => <option key=\{choice\.value\} value=\{choice\.value\} disabled=\{choice\.disabled\}>/);
+  assert.match(screen, /countsOnItsOwn=\{countsOnItsOwn\} extraCreditWrites=\{extraCreditWrites\} \/>/);
+  const setRoute = screen.slice(screen.indexOf('setRoute: (targetKey, post, name) => {'), screen.indexOf('setMatch: (rowKey, columnId, name) => {'));
+  assert.ok(setRoute.indexOf("if (post === 'extra' && !extraCreditWrites)") > 0 && setRoute.indexOf("if (post === 'extra' && !extraCreditWrites)") < setRoute.indexOf('setPendingRoutes'), 'refused before it is shown or sent');
 });

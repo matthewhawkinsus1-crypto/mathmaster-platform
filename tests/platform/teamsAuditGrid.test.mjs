@@ -14,7 +14,7 @@ import {
 import { parseTeamsGradebookCopy, serializeTeamsGradebookCopy } from '../../functions/shared/teamsGradebookCopy.mjs';
 import { parseTeamsMirror, serializeTeamsMirror } from '../../functions/shared/teamsSyncMirror.mjs';
 import {
-  AUDIT_REASONS, auditCellReason, auditRowWindow, auditSummary, buildTeamsAuditGrid, explainAuditCell, filterAuditGrid,
+  AUDIT_EXTRA_OFF_WORDS, AUDIT_EXTRA_OWN_WORDS, AUDIT_REASONS, auditCellReason, auditRowWindow, auditSummary, buildTeamsAuditGrid, explainAuditCell, filterAuditGrid,
 } from '../../src/platform/gradeTransfer/teamsAuditGrid.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
 
@@ -393,13 +393,43 @@ test('extra credit in "where from": the route, TEAMS\'s Extra Credit Only, and a
     mirror: { version: 1, sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z', lessons: [{ key: 'k', targetKey: `${CLASS}__bonus__classwork`, name: 'Bonus', columnId: 'B1', cells: [['1500001', 'u-ada', 'excused', '', null, 'Extra credit: no 0 is sent']] }] },
     copy: { readAt: '2026-12-04T15:00:00Z', gradebook: { version: 1, sectionRef: SECTION, columns: [{ id: 'B1', name: 'Bonus', category: 'Daily', dueDate: '2026-11-20', count: 1, max: 100, source: 'created', lessonKey: `${CLASS}__bonus__classwork`, extraCredit: true }], students: [{ sis: '1500001', average: 71, grades: {} }] } },
   }];
-  const [grid] = buildTeamsAuditGrid({ sections, routes: { [`${CLASS}__bonus__classwork`]: { post: 'extra' } }, studentIdFor, labelFor });
+  // (Extra credit writes on for this class: the route is in force.)
+  const [grid] = buildTeamsAuditGrid({ sections, routes: { [`${CLASS}__bonus__classwork`]: { post: 'extra' } }, studentIdFor, labelFor, extraCreditWrites: true });
   const cell = grid.rows[0].cells[0];
   assert.deepEqual([cell.reason.code, cell.reason.differs], [R.EXTRA_NO_ZERO, false]);
   const lines = explainAuditCell({ grid, row: grid.rows[0], column: grid.columns[0], cell }).join(' ');
-  assert.match(lines, /Route: Extra credit\./);
+  assert.match(lines, /Route: Extra credit\. The sync makes its TEAMS assignment with Extra Credit Only Y/);
   assert.match(lines, /TEAMS marks this assignment Extra Credit Only\./);
   assert.match(lines, /Extra credit never sends a 0/);
+});
+
+// Review round 2 of #731: "where this grade comes from" says only what is
+// true for the class. With extra credit writes off, the sync makes and sets
+// nothing for it; on the teacher's own assignment it never changes the setting.
+test('extra credit in "where from" is true when writes are off, and on the teacher\'s own assignment', () => {
+  const sectionsWith = (source) => [{
+    sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z',
+    mirror: { version: 1, sectionRef: SECTION, readAt: '2026-12-04T15:00:00Z', lessons: [{ key: 'k', targetKey: `${CLASS}__bonus__classwork`, name: 'Bonus', columnId: 'B1', cells: [['1500001', 'u-ada', 'verified', 90, 90, '']] }] },
+    copy: { readAt: '2026-12-04T15:00:00Z', gradebook: { version: 1, sectionRef: SECTION, columns: [{ id: 'B1', name: 'Bonus', category: 'Daily', dueDate: '2026-11-20', count: 1, max: 100, source, lessonKey: `${CLASS}__bonus__classwork` }], students: [{ sis: '1500001', average: 71, grades: { B1: 90 } }] } },
+  }];
+  const explain = (source, extraCreditWrites) => {
+    const [grid] = buildTeamsAuditGrid({ sections: sectionsWith(source), routes: { [`${CLASS}__bonus__classwork`]: { post: 'extra' } }, studentIdFor, labelFor, extraCreditWrites });
+    return explainAuditCell({ grid, row: grid.rows[0], column: grid.columns[0], cell: grid.rows[0].cells[0] }).join(' ');
+  };
+  for (const source of ['created', 'matched']) {
+    const off = explain(source, false);
+    assert.ok(off.includes(AUDIT_EXTRA_OFF_WORDS), off);
+    assert.doesNotMatch(off, /makes its TEAMS assignment with Extra Credit Only Y/, 'never promised while off');
+  }
+  assert.match(explain('created', true), /makes its TEAMS assignment with Extra Credit Only Y/);
+  const own = explain('matched', true);
+  assert.ok(own.includes(AUDIT_EXTRA_OWN_WORDS), own);
+  assert.doesNotMatch(own, /makes its TEAMS assignment with Extra Credit Only Y/, 'the teacher\'s own is never made or changed');
+  // The screen is told the class's stored switch.
+  const card = readFileSync(new URL('../../src/components/teacher/TeamsSyncClassCard.jsx', import.meta.url), 'utf8');
+  assert.match(card, /<TeamsAuditGrid [^>]*extraCreditWrites=\{server\?\.capabilities\?\.extraCreditWrites === true\}/);
+  const screen = readFileSync(new URL('../../src/components/teacher/TeamsAuditGrid.jsx', import.meta.url), 'utf8');
+  assert.match(screen, /targets, studentIdFor, labelFor, extraCreditWrites,\n {2}\}\) : null\), \[sections, targets, extraCreditWrites\]\)/);
 });
 
 test('speed: 35 students by 40 columns builds well inside a frame budget, and rows are windowed past 60', () => {

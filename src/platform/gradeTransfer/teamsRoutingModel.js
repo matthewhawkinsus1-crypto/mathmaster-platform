@@ -11,7 +11,7 @@
 // Pure: no Firestore, no React.
 
 import { teamsMatchTable } from './teamsSyncMatch.js';
-import { buildTeamsMakeupRows, makeupRuleToSave } from './teamsGradebookCopyView.js';
+import { buildTeamsMakeupRows, makeupMixedRefusal, makeupRuleToSave } from './teamsGradebookCopyView.js';
 
 const text = (value) => String(value ?? '').trim();
 const isMakeupRaiseKey = (targetKey) => text(targetKey).includes('__makeup:');
@@ -27,7 +27,14 @@ const isMakeupRaiseKey = (targetKey) => text(targetKey).includes('__makeup:');
  * `{ rule }` (what setTeamsSyncMakeupRule takes; null clears) or `{ refused }`.
  */
 export const ROUTING_MAKEUP_SEVERAL = 'This make-up has several options. Change it in "Make-ups for grades below 70", in the TEAMS gradebook copy.';
+/*
+ * A ROW WHOSE SECTIONS DIFFER (review round 2 of #731): a choice made on it
+ * is saved to every section, so it is refused when any section's stored rule
+ * has several options (makeupMixedRefusal), unless it is exactly that rule.
+ */
+export const ROUTING_MAKEUP_MIXED_SEVERAL = 'The sections have different make-ups, and one has several options. Choosing here would replace it in every section. Change it in "Make-ups for grades below 70", in the TEAMS gradebook copy.';
 export const routingMakeupToSave = (row = null, choice = null) => {
+  if (makeupMixedRefusal(row, choice && choice.assignmentId ? choice : null)) return { refused: ROUTING_MAKEUP_MIXED_SEVERAL };
   const rule = makeupRuleToSave(choice && choice.assignmentId ? choice : null);
   const stored = row?.current && row.current !== 'mixed' ? makeupRuleToSave(row.current) : null;
   if (stored && stored.options.length > 1) {

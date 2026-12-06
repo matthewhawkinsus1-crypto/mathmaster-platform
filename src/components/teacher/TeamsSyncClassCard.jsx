@@ -340,7 +340,7 @@ function TeamsSyncClassCard({
           {asked.audit && !auditOpen && <div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}
           {auditOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the audit grid…</div>}>
-              <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} />
+              <TeamsAuditGrid classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} extraCreditWrites={server?.capabilities?.extraCreditWrites === true} />
             </Suspense>
           )}
         </details>

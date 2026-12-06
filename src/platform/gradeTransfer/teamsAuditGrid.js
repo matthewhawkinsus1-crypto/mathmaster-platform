@@ -204,6 +204,20 @@ const ROUTE_WORDS = Object.freeze({
   none: 'Route: Not sent. MathMaster sends nothing for it; TEAMS keeps what it has.',
   extra: 'Route: Extra credit. The sync makes its TEAMS assignment with Extra Credit Only Y and never sends a 0 for it.',
 });
+/*
+ * EXTRA CREDIT IN "WHERE THIS GRADE COMES FROM" (review round 2 of #731): only
+ * what is true for this class. While its extra credit writes are off, the
+ * sync makes and sets nothing for extra credit and the lesson goes as
+ * Counted (teamsRoutesInForce); on a teacher's own TEAMS assignment the sync
+ * never changes Extra Credit Only.
+ */
+export const AUDIT_EXTRA_OFF_WORDS = 'Route: Extra credit, which is not on yet: it turns on after a live check in TEAMS. Until then this lesson goes to TEAMS as Counted, and the sync sets no Extra Credit Only.';
+export const AUDIT_EXTRA_OWN_WORDS = 'Route: Extra credit. This is your own TEAMS assignment, so its Extra Credit Only stays as you set it. No 0 is sent for it.';
+const routeWords = (column, grid) => {
+  if (column.route !== 'extra') return ROUTE_WORDS[column.route] || '';
+  if (grid?.extraCreditWrites !== true) return AUDIT_EXTRA_OFF_WORDS;
+  return column.source === 'matched' ? AUDIT_EXTRA_OWN_WORDS : ROUTE_WORDS.extra;
+};
 
 /**
  * "Where this grade comes from": the lines shown when a cell is opened.
@@ -215,7 +229,8 @@ export const explainAuditCell = ({ grid, row, column, cell }) => {
   lines.push(cell.teams ? `TEAMS has ${cell.teams}${readAt}.` : `TEAMS has no grade here${readAt}.`);
   const lessonWords = column.lessonName ? ` (${column.lessonName})` : '';
   lines.push(`This column: ${SOURCE_WORDS[column.source] || SOURCE_WORDS.teams}${lessonWords}.`);
-  if (ROUTE_WORDS[column.route]) lines.push(ROUTE_WORDS[column.route]);
+  const routeLine = routeWords(column, grid);
+  if (routeLine) lines.push(routeLine);
   // Extra credit as TEAMS shows it (Extra Credit Only), on any assignment.
   if (column.extraCredit === true) lines.push('TEAMS marks this assignment Extra Credit Only.');
   if (column.makeup) {
@@ -293,6 +308,7 @@ const dueLabel = (value) => {
  *
  *   sections     getTeamsSyncMirror's sections (each with `mirror` and `copy`)
  *   routes       getTeamsSyncMirror's routes
+ *   extraCreditWrites  the class's stored switch (getTeamsSyncState's capabilities)
  *   selection    getTeamsSyncMirror's selection ({ mode, targetKeys })
  *   makeupRules  getTeamsSyncMirror's makeupRules (and `makeups`, the older links)
  *   targets      the class's current sync targets (buildTargets), or null
@@ -307,7 +323,7 @@ const dueLabel = (value) => {
  */
 export const buildTeamsAuditGrid = ({
   sections = [], routes = null, selection = null, makeupRules = {}, makeups = {}, targets = null,
-  studentIdFor = () => '', labelFor = (row) => row.sisStudentId || '',
+  studentIdFor = () => '', labelFor = (row) => row.sisStudentId || '', extraCreditWrites = false,
 } = {}) => {
   const chosenKeys = selection?.mode === 'chosen' ? new Set(selection.targetKeys || []) : null;
   const targetOf = new Map((targets || []).map((target) => [text(target.key), target]));
@@ -326,7 +342,7 @@ export const buildTeamsAuditGrid = ({
     const copy = section?.copy?.gradebook || null;
     const mirror = section?.mirror || null;
     if (!copy) {
-      return { sectionRef, read: false, tooLarge: section?.copy?.tooLarge === true, columns: [], rows: [], mismatches: 0 };
+      return { sectionRef, read: false, tooLarge: section?.copy?.tooLarge === true, columns: [], rows: [], mismatches: 0, extraCreditWrites: extraCreditWrites === true };
     }
     // Which mirror lesson writes to which TEAMS column: a lesson before a
     // make-up rule's raise (a lesson that claims a column is that column's).
@@ -432,6 +448,8 @@ export const buildTeamsAuditGrid = ({
       columns: shownColumns,
       rows,
       mismatches: shownColumns.reduce((sum, entry) => sum + entry.mismatches, 0),
+      // The class's stored switch, for "where this grade comes from".
+      extraCreditWrites: extraCreditWrites === true,
     };
   });
 };

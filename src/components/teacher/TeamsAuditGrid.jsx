@@ -200,7 +200,7 @@ function AuditList({ grid, columnIndex, rows, selected, onOpen }) {
   );
 }
 
-export default function TeamsAuditGrid({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', api = DEFAULT_API }) {
+export default function TeamsAuditGrid({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', api = DEFAULT_API, extraCreditWrites = false }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
   const [sectionRef, setSectionRef] = useState('');
@@ -226,8 +226,8 @@ export default function TeamsAuditGrid({ classId, className = 'this class', buil
   const targets = useMemo(() => (sections ? buildTargets(classId) || [] : null), [sections, classId, buildTargets]);
   const grids = useMemo(() => (sections ? buildTeamsAuditGrid({
     sections, routes: loaded?.routes, selection: loaded?.selection, makeupRules: loaded?.makeupRules || {}, makeups: loaded?.makeups || {},
-    targets, studentIdFor, labelFor,
-  }) : null), [sections, targets]); // eslint-disable-line react-hooks/exhaustive-deps
+    targets, studentIdFor, labelFor, extraCreditWrites,
+  }) : null), [sections, targets, extraCreditWrites]); // eslint-disable-line react-hooks/exhaustive-deps
   const grid = grids?.find((entry) => entry.sectionRef === sectionRef) || grids?.[0] || null;
   // On a phone one column is shown: the one chosen, else the first that differs.
   const phoneColumn = useMemo(() => {

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildTeamsRouting, routingMakeupToSave, routingMatchPayload, routingTeamsWords } from '../../platform/gradeTransfer/teamsRoutingModel.js';
-import { routeSavedText, TEAMS_ROUTE_CHOICES } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+import { routeSavedText, TEAMS_EXTRA_CREDIT_OFF_NOTE, TEAMS_ROUTE_CHOICES, teamsRouteChoices } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
   buildTeamsCopyView, chooseMakeupWork, makeupCapOf, makeupChoiceOptions, makeupCountsOnItsOwn, makeupRuleSummary, makeupSavedText,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
@@ -23,8 +23,8 @@ import './teamsAudit.css';
  * Unmatched items first. Only the existing setters, each the teacher-of-record
  * callable the other lists use; nothing here works out a grade. A choice is
  * shown at once and saved in the order made; one the server refuses goes back.
- * The route choices are TEAMS_ROUTE_CHOICES, so a fourth route (Extra credit,
- * being built) appears here when it is added there.
+ * The route choices are TEAMS_ROUTE_CHOICES (teamsRouteChoices): Extra credit
+ * is shown but cannot be chosen until the class's extra credit writes are on.
  *
  * Its own chunk (TeamsSyncClassCard lazy-loads it). It reads getTeamsSyncMirror
  * once when opened (the copy, for the teacher's own TEAMS assignments, and the
@@ -98,6 +98,15 @@ const MakeupControl = memo(function MakeupControl({ row, label, assignments, pen
         </div>
       )}
       {mixed && <span className="tw-small tw-muted">The sections have different make-ups. Choose one to give every section the same.</span>}
+      {mixed && (
+        <ul className="tw-small" style={{ margin: 0, paddingLeft: 18, minWidth: 0 }} data-routing-makeup-stored>
+          {(row.stored || []).map((entry) => (
+            <li key={`${entry.sectionRef}|${entry.columnId}`} style={{ overflowWrap: 'anywhere' }} data-routing-makeup-stored-several={makeupChoiceOptions(entry.choice).length > 1 || undefined}>
+              TEAMS {entry.sectionRef}: {entry.choice ? makeupRuleSummary({ name: label, choice: entry.choice, titleOf: (id) => assignments.find((option) => option.id === id)?.title || '' }) : 'No make-up.'}
+            </li>
+          ))}
+        </ul>
+      )}
       {raising && countsOnItsOwn(assignmentId, section) && (
         <span className="tw-small" style={{ color: 'var(--mm-warning-text)' }} data-teams-makeup-twice>The make-up also counts in TEAMS on its own, so the same work helps twice. Set it to Not sent or #Count 0.</span>
       )}
@@ -105,7 +114,7 @@ const MakeupControl = memo(function MakeupControl({ row, label, assignments, pen
   );
 });
 
-const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, assignments, actions, partsFor, countsOnItsOwn }) {
+const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, assignments, actions, partsFor, countsOnItsOwn, extraCreditWrites = false }) {
   const isLesson = line.kind === 'lesson';
   return (
     <li className="tw-route__row tw-small" data-routing-line={line.key} data-routing-kind={line.kind} data-unmatched={line.unmatched || undefined}>
@@ -117,7 +126,7 @@ const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, ass
             <select className="tw-input" aria-label={`How ${line.name} goes to TEAMS`} value={line.route} disabled={saving} data-routing-route={line.key}
               onChange={(event) => actions.setRoute(line.key, event.target.value, line.name)}>
               {!TEAMS_ROUTE_CHOICES.some((choice) => choice.value === line.route) && <option value={line.route}>{line.route}</option>}
-              {TEAMS_ROUTE_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+              {teamsRouteChoices(extraCreditWrites).map((choice) => <option key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</option>)}
             </select>
           </>
         ) : (
@@ -187,6 +196,8 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   useEffect(() => { load(); }, [load]);
 
   const state = givenState || ownState;
+  // The class's stored switch (getTeamsSyncState's capabilities), never a guess.
+  const extraCreditWrites = state?.capabilities?.extraCreditWrites === true;
   // A match saved here is shown until the class's own state catches up. When
   // that state changes (this save's refresh, or a save in Match lessons), it
   // is the truth again, so a later save here never replaces a newer match.
@@ -213,6 +224,8 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   const handlers = useRef({});
   handlers.current = {
     setRoute: (targetKey, post, name) => {
+      // Extra credit only once the class's writes are on; the server refuses it too.
+      if (post === 'extra' && !extraCreditWrites) { setNotice({ tone: 'danger', text: `Not saved: ${TEAMS_EXTRA_CREDIT_OFF_NOTE} ${name} goes to TEAMS as it did before.` }); return; }
       setPendingRoutes((current) => ({ ...current, [targetKey]: post }));
       setNotice(null);
       inTurn(async () => {
@@ -298,7 +311,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
       <ul className="tw-route__list" aria-label={`How ${className}'s lessons and TEAMS assignments are routed`}>
         {shown.map((line) => (
           <RoutingLine key={line.key} line={line} saving={saving} pendingMakeup={line.makeup ? pendingMakeups[line.makeup.key] : undefined}
-            assignments={assignments} actions={actions} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} />
+            assignments={assignments} actions={actions} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} extraCreditWrites={extraCreditWrites} />
         ))}
       </ul>
       {shown.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>Nothing to show.</p>}
