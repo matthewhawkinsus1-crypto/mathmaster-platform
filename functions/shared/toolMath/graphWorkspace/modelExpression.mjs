@@ -232,10 +232,38 @@ export const evaluateNumericValue = (value) => {
   }
 };
 
+/*
+ * A BARE `y = …` IN ONE OTHER LETTER, FOR EVALUATION ONLY.
+ *
+ * parseFunctionModel reads a bare `y = …` as a rule in x, so `y = 4800 − 20m`
+ * is no model. The model step still accepts it where m is the key's own input
+ * letter (asKeyInputRule, workflowGrading.mjs), and the table and graph that
+ * follow are built from what the student wrote. Unreadable, the table was not
+ * checked at all (any numbers scored) and the graph could not be drawn. When
+ * the student's own model is evaluated, its one other letter is its input.
+ * Which rules the model step accepts is unchanged: this is never used there.
+ */
+const bareYRuleInOneLetter = (value) => {
+  const normalized = normalizeLatex(value);
+  const parts = String(normalized || '').split('=');
+  if (parts.length !== 2 || parts[0].trim().toLowerCase() !== 'y' || !parts[1]) return null;
+  try {
+    const letters = [...new Set(parse(parts[1])
+      .filter((node) => node?.isSymbolNode)
+      .map((node) => node.name)
+      .filter((name) => /^[A-Za-z]$/.test(name) && name.toLowerCase() !== 'e'))];
+    if (letters.length !== 1 || ['x', 'y'].includes(letters[0].toLowerCase())) return null;
+    const model = parseFunctionModel(`y(${letters[0]})=${parts[1]}`);
+    return model ? { ...model, raw: String(value ?? ''), normalized } : null;
+  } catch {
+    return null;
+  }
+};
+
 export const evaluateModelAt = (modelOrValue, x) => {
   const model = typeof modelOrValue === 'object' && modelOrValue?.expression
     ? modelOrValue
-    : parseFunctionModel(modelOrValue);
+    : (parseFunctionModel(modelOrValue) || bareYRuleInOneLetter(modelOrValue));
   if (!model || !Number.isFinite(Number(x))) return null;
   try {
     const compiled = compileCached(model.cacheKey || `${model.variable || 'x'}|${model.expression}`, model.expression);
@@ -250,7 +278,7 @@ export const evaluateModelAt = (modelOrValue, x) => {
 };
 
 export const buildExpressionFunctionSpec = (value, { referencePoints = [], domain = null } = {}) => {
-  const model = parseFunctionModel(value);
+  const model = parseFunctionModel(value) || bareYRuleInOneLetter(value);
   if (!model) return null;
   return {
     type: 'expression',

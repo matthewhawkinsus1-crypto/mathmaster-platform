@@ -430,7 +430,7 @@ const keyboardReasoning = async () => {
   check((await bodyText(page)).includes('Your point: (3, 2). Click or tap the graph again to move it'), 'keyboard: the same keys move it');
   // Each inequality is worked out at the point before it is judged (F-SW-TEST-POINT-YESNO).
   const asked = await page.locator('[data-substitution]').allInnerTexts();
-  check(asked.map((text) => text.trim()).join(' | ') === '0.5(3) = | −3 + 6 = | 2(3) =', 'keyboard: each inequality asks for its value at the point', asked.join(' | '));
+  check(asked.map((text) => text.trim()).join(' | ') === '0.5(3) = | −(3) + 6 = | 2(3) =', 'keyboard: each inequality asks for its value at the point', asked.join(' | '));
   await workOut(page, ['1.5', '3', '6']);
   for (const question of ['inequality-1', 'inequality-2', 'inequality-3', 'system']) await page.locator(`[data-question="${question}"] button[data-choice="yes"]`).click();
   await press(page, 'Check this point');

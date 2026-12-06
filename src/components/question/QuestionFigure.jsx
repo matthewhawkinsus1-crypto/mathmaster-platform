@@ -33,6 +33,9 @@ export default function QuestionFigure({ figure, enlargeable = true }) {
       }}
     >
       <PublishFigureReading entry={{ kind: 'figure', label: 'Figure', text: layout.description }} />
+      {/* A drawing on a board of its own (data-mm-drawing, last): under a
+          contrast theme its board is Canvas and its lines and labels, all
+          currentColor, CanvasText. */}
       <svg
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         role="img"
@@ -42,7 +45,8 @@ export default function QuestionFigure({ figure, enlargeable = true }) {
         style={{ display: 'block', width: '100%', maxWidth: `${layout.width}px`, height: 'auto', margin: '0 auto', color: 'inherit' }}
         // Every authored string in it is escaped by figureSvgBody.
         dangerouslySetInnerHTML={{ __html: figureSvgBody(layout) }}
-      />
+        data-mm-drawing=""
+      ></svg>
     </Container>
   );
 }

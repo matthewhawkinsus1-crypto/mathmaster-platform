@@ -714,7 +714,9 @@ const ITEMS = Object.freeze([
   {
     files: [DOL1],
     questionId: 'q_section-3_3_10',
-    raw: { sectionId: 'section-3', prompt: 'A tank fills steadily for 10 minutes, going from 0 gallons to 60 gallons.' },
+    // The prompt is how this file's unnamed items are found. It names x and y
+    // (2026-12-05 audit): the domain and range are inequalities in those letters.
+    raw: { sectionId: 'section-3', prompt: 'A tank fills steadily for 10 minutes, going from 0 gallons to 60 gallons. Let x be the number of minutes the tank has been filling and y be the number of gallons in the tank.' },
     kind: 'model',
     parts: { continuity: [0, 'continuous'], domainContinuous: [1, '0 ≤ x ≤ 10'], rangeContinuous: [2, '0 ≤ y ≤ 60'] },
     summary: [['is continuous', ['continuity']], ['domain 0 ≤ x ≤ 10', ['domainContinuous']], ['range 0 ≤ y ≤ 60', ['rangeContinuous']]],

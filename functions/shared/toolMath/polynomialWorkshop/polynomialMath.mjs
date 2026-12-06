@@ -279,8 +279,11 @@ export const POLYNOMIAL_WORKSHOP_PRESELECTED_SELECTIONS = Object.freeze({
  *   - a stray trailing comma ("1, -2, -11,") adds no coefficient. It used to
  *     append a 0 and turn a correct list wrong.
  */
+// A minus is a minus however it was typed: the workshop's own number boxes
+// (parseNumericAnswer) have always read U+2212 and the dashes, so `−5` copied
+// from a prompt was right in a cell and wrong in the coefficient list beside it.
 export const parseCoefficientList = (text) => {
-  const pieces = String(text ?? '').split(',').map((value) => value.trim());
+  const pieces = String(text ?? '').replace(/[−–—]/g, '-').split(',').map((value) => value.trim());
   while (pieces.length && pieces[pieces.length - 1] === '') pieces.pop();
   return pieces.map(Number).filter(Number.isFinite);
 };

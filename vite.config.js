@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
@@ -49,6 +50,14 @@ export default defineConfig(() => {
       // would otherwise resolve to a SECOND mathjs copy in the bundle — and
       // browser/server grading parity depends on one mathjs parser.
       dedupe: ['mathjs'],
+      // Firestore imports re2js (~50 KB gzip, the largest library in a
+      // student's first load) only for the regex expressions of Firestore
+      // Pipelines, which MathMaster does not use: a stub that throws stands in
+      // (src/platform/runtime/re2jsNotBundled.js,
+      // tests/platform/firstLoadRe2jsAlias.test.mjs).
+      alias: [
+        { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
+      ],
     },
   }
 })

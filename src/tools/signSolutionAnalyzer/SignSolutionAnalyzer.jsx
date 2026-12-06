@@ -238,6 +238,14 @@ function RadicalCheck({ questionData, feedback, submit, onAction }) {
 const stageInputStyle = { width:'100%', padding:9, border:'1px solid var(--mm-tint-border)', borderRadius:8, boxSizing:'border-box', minHeight:44, fontSize:'calc(16 * var(--mm-px))' };
 const stageLabelStyle = { display:'block', fontWeight:800, margin:'14px 0 6px' };
 const stageMathStyle = { fontWeight:800, whiteSpace:'nowrap' };
+// A stage's row: the left side of the equation, then its box. On a phone the
+// box's own minimum width pushed over the label, so a student read
+// "√(−7x + 44" with the bracket and the = sign hidden behind the box (the
+// content audit, 2026-12-05). The label never shrinks; the box takes what is
+// left, and moves under the label when too little is.
+const stageRowStyle = { display:'flex', flexWrap:'wrap', alignItems:'center', gap:8 };
+const stageRowMathStyle = { ...stageMathStyle, flex:'0 0 auto' };
+const stageRowInputStyle = { ...stageInputStyle, flex:'1 1 9rem', width:'auto', minWidth:0 };
 
 /*
  * SOLVE A RADICAL EQUATION, ONE STAGE AT A TIME: isolate the radical, raise
@@ -328,19 +336,19 @@ function RadicalSolve({ questionData, feedback, submit, onAction }) {
       <Panel title="Solve">
         <p style={{ fontSize:'calc(20 * var(--mm-px))', fontWeight:900, margin:'0 0 4px' }}>{radicalEquationReadout(equation, notation)}</p>
         <label style={stageLabelStyle} htmlFor="radical-solve-isolate">1. Isolate the radical</label>
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-          <span style={stageMathStyle}>{radical} =</span>
-          <input id="radical-solve-isolate" value={isolated} onChange={(event) => setIsolated(event.target.value)} style={stageInputStyle} aria-label={`${radical} equals`} autoComplete="off" />
+        <div style={stageRowStyle}>
+          <span style={stageRowMathStyle}>{radical} =</span>
+          <input id="radical-solve-isolate" value={isolated} onChange={(event) => setIsolated(event.target.value)} style={stageRowInputStyle} aria-label={`${radical} equals`} autoComplete="off" />
         </div>
         <label style={stageLabelStyle} htmlFor="radical-solve-raise">2. {raiseBothSidesText(equation.index)}</label>
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-          <span style={stageMathStyle}>{radicand} =</span>
-          <input id="radical-solve-raise" value={raised} onChange={(event) => setRaised(event.target.value)} style={stageInputStyle} aria-label={`${radicand} equals`} autoComplete="off" placeholder={`a number or an expression in ${variable}`} />
+        <div style={stageRowStyle}>
+          <span style={stageRowMathStyle}>{radicand} =</span>
+          <input id="radical-solve-raise" value={raised} onChange={(event) => setRaised(event.target.value)} style={stageRowInputStyle} aria-label={`${radicand} equals`} autoComplete="off" placeholder={`a number or an expression in ${variable}`} />
         </div>
         <label style={stageLabelStyle} htmlFor="radical-solve-candidates">3. Solve for {variable}: the candidates</label>
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-          <span style={stageMathStyle}>{variable} =</span>
-          <input id="radical-solve-candidates" value={candidates} onChange={(event) => setCandidates(event.target.value)} style={stageInputStyle} autoComplete="off" placeholder="separate two values with a comma, or type none" />
+        <div style={stageRowStyle}>
+          <span style={stageRowMathStyle}>{variable} =</span>
+          <input id="radical-solve-candidates" value={candidates} onChange={(event) => setCandidates(event.target.value)} style={stageRowInputStyle} autoComplete="off" placeholder="separate two values with a comma, or type none" />
         </div>
         {typed.kind === 'unreadable' ? <p style={{ color:'var(--mm-text-muted)', margin:'6px 0 0' }}>Type each value as a number or a fraction such as 7/2, separated by commas.</p> : null}
       </Panel>
@@ -366,9 +374,9 @@ function RadicalSolve({ questionData, feedback, submit, onAction }) {
           </fieldset>;
         }) : <p style={{ color:'var(--mm-text-muted)', marginTop:0 }}>{typed.kind === 'none' ? 'No candidates to check.' : 'Your candidates from step 3 appear here to check.'}</p>}
         <label style={stageLabelStyle} htmlFor="radical-solve-final">5. Solution of the original equation</label>
-        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-          <span style={stageMathStyle}>{variable} =</span>
-          <input id="radical-solve-final" value={finalAnswer} onChange={(event) => setFinalAnswer(event.target.value)} style={stageInputStyle} autoComplete="off" disabled={noRealSolution === true} />
+        <div style={stageRowStyle}>
+          <span style={stageRowMathStyle}>{variable} =</span>
+          <input id="radical-solve-final" value={finalAnswer} onChange={(event) => setFinalAnswer(event.target.value)} style={stageRowInputStyle} autoComplete="off" disabled={noRealSolution === true} />
         </div>
         <label style={{ display:'flex', alignItems:'center', gap:8, marginTop:8, minHeight:44 }}>
           <input type="checkbox" checked={noRealSolution === true} onChange={toggleNoRealSolution} style={{ width:20, height:20 }} />

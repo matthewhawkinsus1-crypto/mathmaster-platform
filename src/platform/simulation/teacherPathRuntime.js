@@ -31,6 +31,8 @@ import {
 import { buildFieldGradingDefinition, hasFieldGradableDefinition } from '../../../functions/shared/legacyFieldGrading.mjs';
 import { followThroughKeys, publicFollowThrough } from '../../../functions/shared/followThrough.mjs';
 import { withLineFormGrading } from '../../../functions/shared/lineFormPolicy.mjs';
+import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions/shared/fieldUnits.mjs';
+import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
 import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
 import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
 import * as answerEquivalence from '../../../functions/shared/answerEquivalence.mjs';
@@ -172,6 +174,14 @@ const publicFieldPayload = (question = {}) => ({
 const fieldValuesEquivalent = (actual, field) => {
   const candidates = [field.expected, ...(Array.isArray(field.accepted) ? field.accepted : [])]
     .filter((value) => value !== undefined && value !== null);
+  // As production: a mixed number where the question asked for an improper
+  // fraction, and a number followed by the unit stored from the field's
+  // label is that number (functions/shared/fieldUnits.mjs).
+  if (refusesMixedNumber(actual, field)) return false;
+  if (Array.isArray(field.units) && field.units.length) {
+    const withoutUnit = answerWithoutFieldUnit(actual, field, candidates);
+    if (withoutUnit !== null && fieldValuesEquivalent(withoutUnit, { ...field, units: [] })) return true;
+  }
   return candidates.some((expected) => {
     const actualText = String(actual ?? '').trim();
     const expectedText = String(expected ?? '').trim();
@@ -478,10 +488,11 @@ export const createTeacherPathRuntime = ({
     // server keeps it in `session.currentQuestion`. It is never part of the
     // instance handed to the renderer.
     // As production's buildIssuePlan: a line field that asks for no form is
-    // stored as taking any equation of its line (GR03, lineFormPolicy.mjs).
+    // stored as taking any equation of its line (GR03, lineFormPolicy.mjs),
+    // and the unit a field's label shows is stored beside it (fieldUnits.mjs).
     session.privateGrading = toolPayload
       ? buildPrivateToolGrading(issuedQuestion)
-      : (fieldGraded ? withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion))) : null);
+      : (fieldGraded ? withImproperFractionGrading(issuedQuestion, withFieldUnitGrading(issuedQuestion, withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion))))) : null);
     session.privateGradingMode = toolPayload ? 'tool' : (fieldGraded ? 'fields' : 'canonical');
     // Same rule as production: feedback, hints and the review are held beside
     // the grading definition and released by attempt, never issued with the

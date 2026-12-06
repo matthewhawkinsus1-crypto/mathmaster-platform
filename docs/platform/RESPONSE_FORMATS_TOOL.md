@@ -62,8 +62,8 @@ in this box", box by box. For two answers that may go in either order
 
 ```json
 { "studentActions": ["selectMultiple"], "prompt": "Which equations represent the line?",
-  "options": [{ "id": "a", "label": "$y = -3x + 8$" }, { "id": "b", "label": "$y = 8x - 3$" },
-              { "id": "c", "label": "$3x + y = 8$" }, { "id": "d", "label": "$3x - y = 8$" }],
+  "options": [{ "id": "a", "label": "$y = 4x - 5$" }, { "id": "b", "label": "$y = -5x + 4$" },
+              { "id": "c", "label": "$4x - y = 5$" }, { "id": "d", "label": "$4x + y = 5$" }],
   "correctChoices": ["a", "c"], "selectCount": 2 }
 ```
 

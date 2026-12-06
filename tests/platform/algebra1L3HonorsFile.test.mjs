@@ -266,7 +266,8 @@ const ONE = new Fraction(1);
 // phrase, so a reason that names the other kind, or half of this one, is caught). Written out here.
 const REASON_PHRASES = {
   perpendicular: [/negative reciprocal of the given line’s slope/, /pass through the point/],
-  parallel: [/same slope/, /parallel, not perpendicular/],
+  // (Not "parallel": in some versions this option is ℓ itself; see the test below.)
+  parallel: [/same slope/, /never perpendicular/],
   reciprocalSameSign: [/flipped over/, /sign unchanged/, /multiply to 1, not −1/],
   oppositeNotFlipped: [/opposite of the given slope/, /not flipped over/, /do not multiply to −1/],
 };
@@ -309,6 +310,35 @@ test('on every version of the standard-form item (Practice 12), the key is the o
     });
     assert.equal(kinds.size, 4, `${where}: four different kinds of option`);
     assert.equal(new Set(field.options).size, 4, `${where}: four different options`);
+  });
+});
+
+/*
+ * Audit 2026-12-05. The same-slope option, Ax + By = A·x1 + B·y1, is ℓ ITSELF
+ * whenever the point is on ℓ (versions 37 and 51 of the sixty above, about 1 in
+ * 70 overall). Its reason said "it is parallel, not perpendicular", and in the
+ * lesson's own terms (TEKS A.2E–G: parallel lines are distinct lines with the
+ * same slope) ℓ is not parallel to itself. The reason must be true of the
+ * option in every version, so it says what is always true: same slope, never
+ * perpendicular.
+ */
+test('Practice 12: the reason for the same-slope option is true when that option is ℓ itself', () => {
+  const PROMPT = /^Line \$\\ell\$ is represented by \$(\d+)x\+(\d+)y=(-?\d+)\$\. .* passes through \$\((-?\d+),(-?\d+)\)\$\?$/;
+  const versions = versionsOf('l3-honors-pr-12');
+  const onLine = versions.filter((version) => {
+    const [A, B, C, x1, y1] = PROMPT.exec(version.prompt).slice(1).map(Number);
+    return A * x1 + B * y1 === C;
+  });
+  assert.ok(onLine.length >= 1, 'the sixty versions include one whose point is on ℓ');
+  onLine.forEach((version) => {
+    const [field] = version.answerFields;
+    const [A, B, C] = PROMPT.exec(version.prompt).slice(1, 4);
+    const itself = field.options.find((option) => unwrap(option) === `${A}x+${B}y=${C}`);
+    assert.ok(itself, `${version.prompt}: ℓ itself is an option`);
+    const reason = field.optionRationales[itself];
+    assert.doesNotMatch(reason, /\bparallel\b/, `"${reason}" calls ℓ parallel to itself`);
+    assert.match(reason, /same slope/);
+    assert.match(reason, /never perpendicular/);
   });
 });
 
