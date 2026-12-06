@@ -304,7 +304,9 @@ export const buildLongGame = ({ row = null, currentMp = '', current = {}, asOf =
   if (inSemester1) {
     if (!s1Basis && !passNeed) mood = LONG_GAME_MOOD.UNKNOWN;
     else if (s1.kind === 'final' ? s1.value >= LONG_GAME_PASSING : passNeed?.state === NEED_STATE.SAFE || (isNumber(semesterValue) && semesterValue >= LONG_GAME_PASSING)) mood = LONG_GAME_MOOD.PASSING;
-    else if (passNeed?.state === NEED_STATE.NEED && passNeed.score <= 100 && isNumber(semesterValue) && semesterValue >= LONG_GAME_PASSING - 10) mood = LONG_GAME_MOOD.CLOSE;
+    // Close: 60-69 and the exam can carry it (with the open marking period
+    // held where it is), or, once the exam is taken, the open marking period.
+    else if (passNeed?.state === NEED_STATE.NEED && (!passNeed.exam || passNeed.exam.state === NEED_STATE.NEED) && isNumber(semesterValue) && semesterValue >= LONG_GAME_PASSING - 10) mood = LONG_GAME_MOOD.CLOSE;
     else if (sm2Need && sm2Need.state !== NEED_STATE.OUT) mood = LONG_GAME_MOOD.WINNABLE;
     else if (sm2Need) mood = LONG_GAME_MOOD.FRESH_START;
   } else if (sm2Need) {
