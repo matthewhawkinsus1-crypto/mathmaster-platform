@@ -22,6 +22,7 @@ import { buildMyTeamsLatePassRanking, buildMyTeamsStepsFixture, TEAMS_STEPS_NAME
 import { buildTeamsNextSteps, realisticBoxes } from '../../src/platform/student/teamsNextStepsModel.js';
 import { normalizeMyTeamsGrades } from '../../src/platform/student/myTeamsGrades.js';
 import { practicePassRedemptionId } from '../../functions/shared/classPointRewards.mjs';
+import { latePassUsesPossible } from '../../functions/shared/latePass.mjs';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -300,6 +301,42 @@ test('at most two Late Pass steps, and never more than the passes held', async (
   const three = ['a1', 'a2', 'a3'];
   assert.equal(latePassMoves(await offer(memoryDb(world({ 'rewardGrants/lp3': programPass('lp3') })), { assignmentIds: three })).length, 2);
   assert.equal(latePassMoves(await offer(memoryDb(world({ 'rewardGrants/lp2': programPass('lp2', { status: 'redeemed' }) })), { assignmentIds: three })).length, 1);
+});
+
+// REVIEW ROUND 2 (#711): as many steps as uses the student can still START.
+test('steps shown: only as many as uses that can still start, not passes held (one window at a time, 4 a week, the passes\' end)', async () => {
+  const three = ['a1', 'a2', 'a3'];
+  const lp3 = { 'rewardGrants/lp3': programPass('lp3') };
+  // Friday Dec 18, 10:00 am: a 24-hour window from now runs past the passes'
+  // end (11:59 pm), so a second use could never start. Three passes, one step.
+  const friday = Date.parse('2026-12-18T16:00:00Z');
+  assert.equal(latePassUsesPossible({ expiries: [MP3_END, MP3_END, MP3_END].map(Date.parse), nowMs: friday }), 1);
+  assert.equal(latePassMoves(await offer(memoryDb(world(lp3)), { assignmentIds: three, now: friday })).length, 1);
+  // Thursday Dec 17, 10:00 am: one now, one when its window closes Friday. Two.
+  const thursday = Date.parse('2026-12-17T16:00:00Z');
+  assert.equal(latePassMoves(await offer(memoryDb(world(lp3)), { assignmentIds: three, now: thursday })).length, 2);
+  // Three uses already this week (windows over) and passes that end Sunday:
+  // only a 4th can start before next week, so one step.
+  const monday = Date.parse('2026-12-07T15:00:00Z');
+  const sunday = '2026-12-14T05:59:59.999Z';
+  const uses = Object.assign({}, ...['b1', 'b2', 'b3'].map((id, index) => use(id, monday + index * 2 * HOUR, { windowEndsAt: new Date(monday + index * 2 * HOUR + HOUR).toISOString() })));
+  const endingSunday = Object.fromEntries(['lp1', 'lp2', 'lp3'].map((id) => [`rewardGrants/${id}`, programPass(id, { expiresAt: sunday })]));
+  assert.equal(latePassMoves(await offer(memoryDb(world({ ...endingSunday, ...uses })), { assignmentIds: three })).length, 1);
+});
+
+// REVIEW ROUND 2 (#711): the step's roster check is the one the use makes.
+test('not offered where the confirm dialog would refuse: an archived class, or a student record naming another teacher', async () => {
+  const archived = memoryDb(world({ 'classes/c1': { teacherOfRecord: TEACHER, status: 'archived' } }));
+  assert.equal(await checkSays(archived).catch(() => false), false, 'the use refuses an archived class');
+  assert.equal(latePassMoves(await offer(archived)).length, 0);
+  const otherTeacher = memoryDb(world({ 'grades/s1': { ...GRADE, assignedTeacherEmail: 'someone.else@school.org' } }));
+  assert.equal(await checkSays(otherTeacher).catch(() => false), false, 'the use refuses a record under another teacher');
+  assert.equal(latePassMoves(await offer(otherTeacher)).length, 0);
+  const otherClass = memoryDb(world({ 'grades/s1': { ...GRADE, classId: 'c9' } }));
+  assert.equal(await checkSays(otherClass).catch(() => false), false);
+  assert.equal(latePassMoves(await offer(otherClass)).length, 0);
+  // The same student in good standing still sees it.
+  assert.equal(latePassMoves(await offer(memoryDb(world()))).length, 1);
 });
 
 test('a Practice already excused by a Practice Pass: the step counts only the Classwork it reopens', async () => {
