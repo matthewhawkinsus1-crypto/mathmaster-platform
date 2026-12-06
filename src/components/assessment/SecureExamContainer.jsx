@@ -1134,6 +1134,9 @@ export const SecureExamContainer = ({
         // Digital SAT's Desmos does (TS04). A teacher's secure Test does not:
         // there a listed point could state an answer (keyPointsAllowed).
         keyPoints={!courseTest}
+        // and never `solutionHints`: how many solutions, an equation's
+        // solution point and where two lines meet are the answer on a secure
+        // exam, practice test or not (calculatorPolicy.js solutionHintsAllowed).
         launcherStyle={EXAM_HEADER_CONTROL}
         onOpenChange={setGraphingCalculatorOpen}
         onOpened={() => { if (question?.questionInstanceId) calculatorUsedRef.current.add(question.questionInstanceId); }}

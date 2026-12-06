@@ -18,7 +18,7 @@ On the STAAR Algebra I online test, students get the Desmos graphing calculator 
 
 **What is not there yet:** sliders, inequality shading, regression, restrictions such as `{0 ≤ x ≤ 16}`, undo and redo, hiding a line, choosing colors, a full Desmos-style keypad, and fractions and exponents shown in math layout as you type. The phases below add them in order of how much STAAR students use them.
 
-**Nothing about grading changes.** The calculator is the student's own tool. It never sees the question, the answer or the grade. Where the gray points appear is decided by the same calculator policy that already decides where zeros, minimum and maximum are listed. They're off on an exit ticket, quiz or teacher's secure test before release, and on in practice and classwork.
+**Nothing about grading changes.** The calculator is the student's own tool. It never sees the question, the answer or the grade. Where the gray points appear is decided by the same calculator policy that already decides where zeros, minimum and maximum are listed. They're off on an exit ticket, quiz or teacher's secure test before release, and on in practice and classwork. How many solutions an equation has, its solution point and where two lines meet are stricter (PR #705 review): never on assessment work at all — an exit ticket, quiz, test, secure exam or practice test, or anything graded as an assessment — even where an item authors a graphing calculator (`solutionHintsAllowed`, `calculatorPolicy.js`). Authors give practice a graphing calculator with the assignment-level `toolPolicy.calculator: "graphing"`, not a per-question `calculatorPolicy` on a quiz or exit ticket.
 
 ## What exists today (on `main`, before this work)
 

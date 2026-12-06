@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, findGraphFeatures, findIntersections, formatNumber,
+  ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, findGraphFeatures, formatNumber,
   panViewport, parseGraphEntries, readNumberEntry, tableOfValues, tapTraceText, viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
 import {
-  describePoint, equationCaption, equationSidesRelation, graphsOf, labelNumber, nearestLine, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
+  describePoint, equationCaption, graphsOf, labelNumber, nearestLine, pointHint, pointLabel, pointsOfInterest, POINT_KIND_NAMES, whereLinesMeet,
 } from '../../platform/assessment/graphingCalculatorPoints.js';
 import {
   CALCULATOR_CORNERS, calculatorCornerPosition, clampCalculatorPosition, nextCalculatorCorner, nudgeCalculatorPosition,
@@ -59,9 +59,11 @@ import { readGraphingLines, writeGraphingLines } from '../calculator/graphingLin
  * question's calculator is "graphing", QuestionEngine opens this panel from
  * its own Calculator control, loaded lazily (src/components/calculator/
  * AssignmentGraphingCalculator.jsx). That host passes `open` and
- * `showLauncher={false}`, and `keyPoints` for the zeros, minimum and maximum
- * of a line in the view, and where two lines meet (TL18). The secure exam
- * passes none of the three, so its panel lists no key points.
+ * `showLauncher={false}`, `keyPoints` for the zeros, minimum and maximum
+ * of a line in the view (TL18), and `solutionHints` for where two lines meet
+ * and an equation's solution — practice and classwork only, never assessment
+ * work (calculatorPolicy.js solutionHintsAllowed). The secure exam passes its
+ * own `keyPoints` and never `solutionHints`.
  *
  * TRACE BY TAPPING (TL18), in every host. A tap on the graph (a press that
  * does not move the view) puts its x into the trace box, rounded to what a
@@ -79,7 +81,9 @@ import { readGraphingLines, writeGraphingLines } from '../calculator/graphingLin
  *    coordinates (graphingCalculatorPoints.js). The points are real buttons
  *    over the graph, so a keyboard and a screen reader reach them too. Only
  *    where `keyPoints` is on: the same policy that lists zeros, minimum and
- *    maximum;
+ *    maximum. Where two lines meet, an equation's solution and "no solution"
+ *    / "every x is a solution" need `solutionHints` too (calculatorPolicy.js
+ *    solutionHintsAllowed): never on assessment work (PR #705 review);
  *  - a Window: x and y from and to, typed;
  *  - `layout="floating"`: a 604×604 panel that moves (drag its title, or the
  *    Move button's arrow keys), with the lines beside the graph; full screen
@@ -210,10 +214,10 @@ const Swatch = ({ style, dark }) => (
   </svg>
 );
 
-const describeEntry = (entry, style, keyPoints) => {
+const describeEntry = (entry, style, keyPoints, solutions) => {
   if (!entry || entry.kind === ENTRY_KINDS.EMPTY) return '';
-  // How many solutions only where keyPoints is on; otherwise one caption for every equation.
-  if (entry.kind === ENTRY_KINDS.EQUATION) return equationCaption(entry, style.name, { keyPoints });
+  // How many solutions only where keyPoints and solutions are on; otherwise one caption for every equation.
+  if (entry.kind === ENTRY_KINDS.EQUATION) return equationCaption(entry, style.name, { keyPoints, solutions });
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}: the ${style.name}.`;
@@ -247,6 +251,10 @@ export default function GraphingCalculatorPanel({
   // Optional: list the zeros, minimum and maximum of a line in the view, and
   // where two lines meet.
   keyPoints = false,
+  // Optional, and only with keyPoints: where two lines meet, an equation's
+  // solution point, and how many solutions it has. Never on assessment work
+  // (calculatorPolicy.js calculatorSolutionHintsShown).
+  solutionHints = false,
   // Optional: keep the typed lines under this key for the rest of the
   // assignment (graphingLineMemory.js; an ordinary assignment's panel is
   // mounted per question).
@@ -257,6 +265,7 @@ export default function GraphingCalculatorPanel({
   layout = 'docked',
 }) {
   const baseId = `mm-graphing-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const solutions = keyPoints === true && solutionHints === true;
   const narrow = useNarrowScreen();
   const [open, setOpenState] = useState(Boolean(typeof openProp === 'boolean' ? openProp : defaultOpen));
   const [featureLine, setFeatureLine] = useState(null);
@@ -593,7 +602,7 @@ export default function GraphingCalculatorPanel({
 
   // Say the line being typed in, once the student pauses.
   const activeIndex = lines.findIndex((line) => line.id === activeLineRef.current);
-  const activeStatus = activeIndex >= 0 ? describeEntry(parsed[activeIndex], LINE_STYLES[activeIndex % LINE_STYLES.length], keyPoints) : '';
+  const activeStatus = activeIndex >= 0 ? describeEntry(parsed[activeIndex], LINE_STYLES[activeIndex % LINE_STYLES.length], keyPoints, solutions) : '';
   useEffect(() => {
     if (!open) return undefined;
     const timer = window.setTimeout(() => setAnnouncement(activeStatus ? `Line ${activeIndex + 1}: ${activeStatus}` : ''), 900);
@@ -756,18 +765,8 @@ export default function GraphingCalculatorPanel({
     .filter(({ line, entry }) => line && (entry.kind === ENTRY_KINDS.FUNCTION || entry.kind === ENTRY_KINDS.VERTICAL));
   const meetFirst = meetable.find(({ line }) => line.id === meetLines[0]) || meetable[0] || null;
   const meetSecond = meetable.find(({ line }) => line.id === meetLines[1]) || meetable.find((candidate) => candidate !== meetFirst) || null;
-  const meetText = (() => {
-    if (!keyPoints || !meetFirst || !meetSecond) return '';
-    if (meetFirst === meetSecond) return 'Choose two different lines.';
-    const meeting = findIntersections(meetFirst.entry, meetSecond.entry, { xMin: view[0], xMax: view[2], yMin: view[3], yMax: view[1] });
-    if (!meeting) return '';
-    const names = `Lines ${meetFirst.index + 1} and ${meetSecond.index + 1}`;
-    if (meeting.together === 'all') return `${names} are the same line on screen.`;
-    const crossings = meeting.points.length ? `${meeting.points.map(point).join('; ')}${meeting.more ? '; and more' : ''}` : '';
-    const overlap = meeting.together === 'part' ? `${names} lie on top of each other on part of the screen.` : '';
-    if (!crossings) return overlap || `${names} don't meet on screen.`;
-    return overlap ? `${crossings}. ${overlap}` : crossings;
-  })();
+  // Solutions only: never on assessment work (graphingCalculatorPoints.js).
+  const meetText = whereLinesMeet(meetFirst, meetSecond, view, { solutions });
   const traceTyped = String(traceX).trim() !== '';
   const traceNumber = traceTyped ? readNumberEntry(traceX, { angleMode }) : null;
   const traceValue = traceTyped ? (traceNumber ?? NaN) : null;
@@ -782,8 +781,9 @@ export default function GraphingCalculatorPanel({
     return drawn.length ? `Graph showing ${drawn.join('; ')}. ${extent}.` : `Empty graph, ${extent}.`;
   })();
 
-  // The gray points of the selected line, on screen (keyPoints only).
-  const points = keyPoints && selectedIndex >= 0 ? pointsOfInterest(parsed, selectedIndex, view) : [];
+  // The gray points of the selected line, on screen (keyPoints only); its
+  // crossings and an equation's solution with solutions only.
+  const points = keyPoints && selectedIndex >= 0 ? pointsOfInterest(parsed, selectedIndex, view, { solutions }) : [];
   const pointKey = (point) => `${point.x},${point.y}`;
   const shownPoint = points.find((point) => pointKey(point) === selectedPoint) || null;
   const toScreen = ({ x, y }) => {
@@ -924,7 +924,7 @@ export default function GraphingCalculatorPanel({
                 {lines.map((line, index) => {
                   const style = LINE_STYLES[index % LINE_STYLES.length];
                   const entry = parsed[index];
-                  const status = describeEntry(entry, style, keyPoints);
+                  const status = describeEntry(entry, style, keyPoints, solutions);
                   const inputId = `${baseId}-line-${line.id}`;
                   return (
                     <li key={line.id} data-graphing-line={index + 1} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr) auto', gap: 8, alignItems: 'center' }}>
@@ -1106,16 +1106,7 @@ export default function GraphingCalculatorPanel({
               </div>
               {keyPoints && graphState === 'ready' && anyDrawn && (
                 <p data-graphing-point-hint="" style={{ margin: '6px 0 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4 }}>
-                  {!selectedDraws
-                    ? 'Tap a line to see its points.'
-                    // No solution / every x (A.5A): true wherever the student looks.
-                    : equationSidesRelation(parsed[selectedIndex]) === 'never-meet'
-                      ? `The two sides of line ${selectedIndex + 1} never meet, wherever you look: the equation has no solution.`
-                    : equationSidesRelation(parsed[selectedIndex]) === 'same'
-                      ? `The two sides of line ${selectedIndex + 1} are the same line: every x is a solution (infinitely many solutions).`
-                    : points.length
-                      ? `Tap a gray point on line ${selectedIndex + 1} to see its coordinates.`
-                      : `Line ${selectedIndex + 1} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`}
+                  {pointHint(parsed, selectedDraws ? selectedIndex : -1, points, { solutions })}
                 </p>
               )}
               {/* Seven across on a Chromebook; on a phone the zoom row and

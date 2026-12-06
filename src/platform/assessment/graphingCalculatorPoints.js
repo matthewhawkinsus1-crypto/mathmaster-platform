@@ -13,6 +13,17 @@
  *   intersection  where it meets each other line
  *   solution      for an equation in x (2x + 3 = 7), where its two sides meet
  *
+ * ON ASSESSMENT WORK, NO SOLUTION HINTS (PR #705 review). The last two —
+ * where it meets another line, an equation's solution — and the words "no
+ * solution" / "every x is a solution" are the answer to a question that asks
+ * for them. Every function here that computes one takes `solutions`
+ * (calculatorPolicy.js solutionHintsAllowed: never on an exit ticket, quiz,
+ * test, secure exam or anything graded as an assessment) and, without it,
+ * computes none of them: the gray points, the caption, the hint under the
+ * graph and every announcement made from them cannot say what was never
+ * computed. Off unless a host says otherwise. Intercepts, minimum and maximum
+ * of the one selected line stay wherever key points are on.
+ *
  * Every number comes from graphingCalculatorModel.js (findGraphFeatures,
  * findIntersections), which reads only the lines the student typed. Like the
  * handheld commands it stands for, it finds what is ON SCREEN: a crossing off
@@ -62,10 +73,12 @@ const tidy = (value) => {
  * @param entries   parsed lines (parseGraphEntries)
  * @param selected  the index of the selected line
  * @param view      [left, top, right, bottom], as the board's bounding box
+ * @param solutions where it meets other lines, and an equation's solution:
+ *                  only when true (calculatorPolicy.js solutionHintsAllowed)
  * @returns {{ x, y, kinds: string[], lines: number[] }[]} sorted by x; [] when
  *   the selected line draws nothing
  */
-export const pointsOfInterest = (entries, selected, view) => {
+export const pointsOfInterest = (entries, selected, view, { solutions = false } = {}) => {
   const list = Array.isArray(entries) ? entries : [];
   const entry = list[selected];
   if (!entry || !Array.isArray(view) || view.length !== 4) return [];
@@ -90,6 +103,8 @@ export const pointsOfInterest = (entries, selected, view) => {
   } else if (entry.kind === ENTRY_KINDS.VERTICAL) {
     if (entry.x >= left && entry.x <= right) add(entry.x, 0, POINT_KINDS.X_INTERCEPT);
   } else if (entry.kind === ENTRY_KINDS.EQUATION) {
+    // An equation's only point is its solution.
+    if (solutions !== true) return [];
     const [first, second] = graphsOf(entry);
     const meeting = findIntersections(first, second, range);
     meeting?.points.forEach(({ x, y }) => add(x, y, POINT_KINDS.SOLUTION));
@@ -98,7 +113,7 @@ export const pointsOfInterest = (entries, selected, view) => {
   }
 
   // Where the selected line meets every other line on screen.
-  if (LINE_KINDS.has(entry.kind)) {
+  if (solutions === true && LINE_KINDS.has(entry.kind)) {
     list.slice(0, GRAPHING_LIMITS.maxEntries).forEach((other, index) => {
       if (index === selected || !LINE_KINDS.has(other?.kind)) return;
       const meeting = findIntersections(entry, other, range);
@@ -154,18 +169,63 @@ export const equationSidesRelation = (entry) => {
 
 /*
  * THE CAPTION UNDER AN EQUATION'S BOX, also read aloud as the student types
- * (aria-live). With keyPoints on it says how many solutions there are; with it
- * off (an exit ticket, a quiz, a teacher test before release: the same policy
- * that hides the gray points) it says the same words for every equation, so
- * neither the caption nor the announcement gives the answer away.
+ * (aria-live). It says how many solutions there are only with both keyPoints
+ * and solutions on (practice, classwork); otherwise (an exit ticket, a quiz, a
+ * test, a secure exam) it says the same words for every equation, so neither
+ * the caption nor the announcement gives the answer away.
  */
-export const equationCaption = (entry, lineName, { keyPoints = false } = {}) => {
+export const equationCaption = (entry, lineName, { keyPoints = false, solutions = false } = {}) => {
   const graphed = `Both sides graphed as the ${lineName}.`;
-  if (!keyPoints) return graphed;
+  if (keyPoints !== true || solutions !== true) return graphed;
   const relation = equationSidesRelation(entry);
   if (relation === 'never-meet') return `${graphed} They never meet: no solution.`;
   if (relation === 'same') return `${graphed} They are the same line: every x is a solution.`;
   return `${graphed} They cross at the solution.`;
+};
+
+/*
+ * THE SENTENCE UNDER THE GRAPH while key points are on: what tapping does, or
+ * (with solutions only) that an equation has no solution or every x. Without
+ * solutions an equation's sides are not compared at all.
+ *
+ * @param points  pointsOfInterest for the selected line, with the same `solutions`
+ */
+export const pointHint = (entries, selected, points, { solutions = false } = {}) => {
+  const entry = Array.isArray(entries) ? entries[selected] : null;
+  if (!entry || graphsOf(entry).length === 0) return 'Tap a line to see its points.';
+  const line = selected + 1;
+  if (solutions === true) {
+    // No solution / every x (A.5A): true wherever the student looks.
+    const relation = equationSidesRelation(entry);
+    if (relation === 'never-meet') return `The two sides of line ${line} never meet, wherever you look: the equation has no solution.`;
+    if (relation === 'same') return `The two sides of line ${line} are the same line: every x is a solution (infinitely many solutions).`;
+  }
+  if (Array.isArray(points) && points.length) return `Tap a gray point on line ${line} to see its coordinates.`;
+  if (solutions !== true && entry.kind === ENTRY_KINDS.EQUATION) return `Both sides of line ${line} are graphed. Make each side its own line to see its intercepts.`;
+  return solutions === true
+    ? `Line ${line} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`
+    : `Line ${line} has no intercepts or turns on screen. Move or zoom to look somewhere else.`;
+};
+
+/*
+ * "WHERE TWO LINES MEET", the panel's list of the crossings of two chosen
+ * lines on screen. '' (the section is not drawn) without solutions.
+ *
+ * @param first, second  { index, entry } of two lines (functions or vertical)
+ * @param view           [left, top, right, bottom]
+ */
+export const whereLinesMeet = (first, second, view, { solutions = false } = {}) => {
+  if (solutions !== true || !first || !second || !Array.isArray(view) || view.length !== 4) return '';
+  if (first === second) return 'Choose two different lines.';
+  const meeting = findIntersections(first.entry, second.entry, { xMin: view[0], xMax: view[2], yMin: view[3], yMax: view[1] });
+  if (!meeting) return '';
+  const names = `Lines ${first.index + 1} and ${second.index + 1}`;
+  if (meeting.together === 'all') return `${names} are the same line on screen.`;
+  const point = ({ x, y }) => `(${formatNumber(x)}, ${formatNumber(y)})`;
+  const crossings = meeting.points.length ? `${meeting.points.map(point).join('; ')}${meeting.more ? '; and more' : ''}` : '';
+  const overlap = meeting.together === 'part' ? `${names} lie on top of each other on part of the screen.` : '';
+  if (!crossings) return overlap || `${names} don't meet on screen.`;
+  return overlap ? `${crossings}. ${overlap}` : crossings;
 };
 
 /** A coordinate as the label beside a point shows it: at most 4 decimals. */

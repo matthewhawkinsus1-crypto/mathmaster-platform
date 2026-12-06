@@ -200,6 +200,49 @@ export const calculatorKeyPointsShown = ({ policy = null, assessmentReviewReleas
   policy?.keyPointsAllowed === true || assessmentReviewReleased === true
 );
 
+/*
+ * HOW MANY SOLUTIONS, AND WHERE TWO LINES MEET: NEVER ON ASSESSMENT WORK
+ * (PR #705 review).
+ *
+ * The graphing calculator can say that an equation's two sides "never meet:
+ * no solution" or that "every x is a solution", offer a tappable solution
+ * point, and list where two lines meet. On a question that asks how many
+ * solutions an equation has, or for the solution of a system, that IS the
+ * answer. So `solutionHintsAllowed` (every result) is false on assessment
+ * work, whatever the item authored and whatever keyPointsAllowed says:
+ *
+ *   - an exit ticket (DOL), a quiz or a test: the activity roles above;
+ *   - anything graded as an assessment: an activity whose outcome feedback
+ *     waits (`feedback`, or the enforced shape's `feedbackMode`, not
+ *     'immediate');
+ *   - any assessment context: a secure exam or practice test, a course Test.
+ *
+ * Practice, classwork, warm-ups and the Test Cycle's review and corrections
+ * (feedback immediate) keep them. Graph, trace, table, zoom and one line's
+ * intercepts, minimum and maximum are not affected (keyPointsAllowed decides
+ * those). The calculator enforces this where it computes the hints
+ * (graphingCalculatorPoints.js `solutions`), so the caption, the gray points
+ * and every aria-live announcement follow it, and it fails closed: a host
+ * that passes nothing gets no solution hints.
+ */
+const gradedAsAssessment = (activityPolicy = {}) => (
+  isAssessmentActivity(activityPolicy)
+  || (typeof activityPolicy?.feedbackMode === 'string' && activityPolicy.feedbackMode !== 'immediate')
+);
+export const solutionHintsAllowedFor = ({ activityPolicy = {}, assessmentContext = null } = {}) => (
+  !assessmentContext && !gradedAsAssessment(activityPolicy || {})
+);
+
+/**
+ * Does the graphing calculator say how many solutions an equation has, offer
+ * its solution point, or say where two lines meet? Only where the policy
+ * allows it (solutionHintsAllowed) — never on assessment work, released or
+ * not.
+ */
+export const calculatorSolutionHintsShown = ({ policy = null } = {}) => (
+  policy?.solutionHintsAllowed === true
+);
+
 export const resolveCalculatorPolicy = ({
   questionSpec = {},
   activityPolicy = {},
@@ -215,7 +258,8 @@ export const resolveCalculatorPolicy = ({
   const keyPointsAllowed = !isAssessmentActivity(activityPolicy)
     || explicitQuestionMode === CALCULATOR_MODES.GRAPHING
     || embeddedQuestionMode === CALCULATOR_MODES.GRAPHING;
-  const policy = (result) => ({ ...result, keyPointsAllowed });
+  const solutionHintsAllowed = solutionHintsAllowedFor({ activityPolicy, assessmentContext });
+  const policy = (result) => ({ ...result, keyPointsAllowed, solutionHintsAllowed });
 
   const assessment = normalizeAssessmentContext(assessmentContext);
   if (assessment?.mode === CALCULATOR_MODES.NONE && !assessment.accommodationOverride) {

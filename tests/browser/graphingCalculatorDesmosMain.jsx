@@ -6,6 +6,8 @@
 //                             STAAR-mode screen's 604×604 movable panel)
 //   ?theme=dark               the platform's dark theme
 //   ?keyPoints=0              no gray points (an exit ticket's calculator)
+//   ?solutionHints=0          intercepts and turns, but no solution count,
+//                             solution point or crossings (assessment work)
 //
 // Behind the panel, a stand-in question, so a screenshot shows the panel
 // floating over a page the way the STAAR-mode screen will host it.
@@ -30,6 +32,7 @@ function Harness() {
         showLauncher={false}
         prefetch={false}
         keyPoints={params.get('keyPoints') !== '0'}
+        solutionHints={params.get('solutionHints') !== '0'}
         layout={params.get('layout') || 'floating'}
       />
     </div>
