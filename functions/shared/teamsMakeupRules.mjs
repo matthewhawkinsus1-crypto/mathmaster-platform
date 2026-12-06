@@ -75,7 +75,8 @@ export const TEAMS_MAKEUP_RULE_LIMITS = Object.freeze({
   // before 2026-12-05) may name. Read only; nothing writes that shape now.
   raisedByPerTarget: 16,
   // The record of which options made each student's raise, kept beside the
-  // record of raises (one student's list is at most optionsPerRule keys).
+  // record of raises (one student's list is at most optionsPerRule keys when
+  // written; a list expanded from an older record may hold raisedByPerTarget).
   raisedByBytes: 250000,
 });
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
@@ -519,7 +520,11 @@ export const teamsMakeupRaisedByState = (classState = {}, raised = teamsMakeupRa
       })()
       : Object.entries(asMap(value))
         .filter(([studentId]) => students[studentId] !== undefined)
-        .map(([studentId, keys]) => [studentId, optionKeyList(keys, TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule)])
+        // Read back as long as an older record may have made it (above): a
+        // student's list expanded from a lesson's list of up to
+        // raisedByPerTarget keys is written as it stands, and must read back
+        // whole, or a confirmed zero on a dropped key would keep its raise.
+        .map(([studentId, keys]) => [studentId, optionKeyList(keys, TEAMS_MAKEUP_RULE_LIMITS.raisedByPerTarget)])
         .filter(([, keys]) => keys.length);
     if (entries.length) out[targetKey] = Object.fromEntries(entries);
   });
@@ -591,16 +596,32 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
   // raise is not given at all (a raise that is not recorded could be lost).
   // `optionKeys`: the options that made THIS STUDENT's score
   // (teamsMakeupOptionScore `used`), remembered for this student alone.
+  // THE BYTE COUNTERS MOVE BOTH WAYS (review round 2 of #727): what an
+  // entry costs when it is added is what it frees when it is removed. A
+  // raise taken back and given again in the same publish (an "all" rule
+  // with a confirmed zero on one option does that on every publish) then
+  // costs nothing, so a record near its limit cannot refuse the raise the
+  // student already holds and let Sync lower its own TEAMS grade.
+  const raisedCost = (targetKey, studentId, alone) => studentId.length + 8 + (alone ? targetKey.length + 6 : 0);
+  const byListCost = (targetKey, studentId, keys, alone) => JSON.stringify(keys).length + studentId.length + 4 + (alone ? targetKey.length + 6 : 0);
+  const dropBy = (targetKey, studentId) => {
+    const was = teamsMakeupRaisedByOf(keptBy, targetKey, studentId);
+    if (!was.length) return;
+    const { [studentId]: _old, ...others } = keptBy[targetKey];
+    const alone = !Object.keys(others).length;
+    if (alone) delete keptBy[targetKey]; else keptBy[targetKey] = others;
+    byBytes -= byListCost(targetKey, studentId, was, alone);
+  };
   const record = (targetKey, studentId, grade, optionKeys) => {
     const before = keptOf(targetKey, studentId);
     if (before >= grade) return true;
     const keys = optionKeyList(optionKeys, TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule);
     const was = teamsMakeupRaisedByOf(keptBy, targetKey, studentId);
-    const byCost = JSON.stringify(keys).length - (was.length ? JSON.stringify(was).length : -(studentId.length + 4))
-      + (keptBy[targetKey] ? 0 : targetKey.length + 6);
+    const othersBy = Object.keys(keptBy[targetKey] || {}).filter((id) => id !== studentId).length;
+    const byCost = keys.length ? byListCost(targetKey, studentId, keys, !othersBy) - (was.length ? byListCost(targetKey, studentId, was, !othersBy) : 0) : 0;
     if (keys.length && byBytes + byCost > TEAMS_MAKEUP_RULE_LIMITS.raisedByBytes) return false;
     if (before === undefined) {
-      const cost = studentId.length + 8 + (kept[targetKey] ? 0 : targetKey.length + 6);
+      const cost = raisedCost(targetKey, studentId, !kept[targetKey]);
       if (bytes + cost > TEAMS_MAKEUP_RULE_LIMITS.raisedBytes) return false;
       bytes += cost;
     }
@@ -609,9 +630,8 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
     if (keys.length) {
       keptBy[targetKey] = { ...keptBy[targetKey], [studentId]: keys };
       byBytes += byCost;
-    } else if (was.length) {
-      const { [studentId]: _old, ...others } = keptBy[targetKey];
-      if (Object.keys(others).length) keptBy[targetKey] = others; else delete keptBy[targetKey];
+    } else {
+      dropBy(targetKey, studentId);
     }
     kept[targetKey] = { ...kept[targetKey], [studentId]: grade };
     raisedChanged = true;
@@ -620,11 +640,10 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
   const forget = (targetKey, studentId) => {
     if (keptOf(targetKey, studentId) === undefined) return;
     const { [studentId]: _gone, ...rest } = kept[targetKey];
-    if (Object.keys(rest).length) kept[targetKey] = rest; else delete kept[targetKey];
-    if (keptBy[targetKey]?.[studentId]) {
-      const { [studentId]: _by, ...others } = keptBy[targetKey];
-      if (Object.keys(others).length) keptBy[targetKey] = others; else delete keptBy[targetKey];
-    }
+    const alone = !Object.keys(rest).length;
+    if (alone) delete kept[targetKey]; else kept[targetKey] = rest;
+    bytes -= raisedCost(targetKey, studentId, alone);
+    dropBy(targetKey, studentId);
     raisedChanged = true;
   };
   const decidedZero = (optionKey, studentId) => (targetOf.get(optionKey)?.rows || []).some((row) => text(row?.studentId) === studentId && row.verdict === true);

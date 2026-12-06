@@ -333,8 +333,34 @@ export const buildTeamsMakeupRows = ({ copies = [], makeups = {}, makeupRules = 
     // only where every section has the same rule.
     const kinds = new Set(chosen.map((entry) => (entry ? [makeupChoiceOptions(entry).map((option) => `${option.assignmentId}:${option.section}`).join(','), entry.effect, entry.cap, entry.need ?? 1].join('|') : '')));
     const first = chosen.find(Boolean) || null;
-    return { ...row, current: kinds.size > 1 ? 'mixed' : first };
+    // Each section's own stored rule, so a row whose sections differ can show
+    // them (review round 2 of #727/#731).
+    const stored = row.columns.map(({ sectionRef, columnId }, index) => ({ sectionRef, columnId, choice: chosen[index] }));
+    return { ...row, current: kinds.size > 1 ? 'mixed' : first, stored };
   });
+};
+
+/*
+ * A ROW WHOSE SECTIONS DIFFER NEVER NARROWS A SEVERAL-OPTION RULE (review
+ * round 2 of #727 and #731). A choice made on such a row is saved to every
+ * section, so it would replace a rule with several options that the row
+ * does not show as its current make-up. The save is refused unless it is
+ * exactly one of those several-option rules (the same options, parts and
+ * how many are needed), which gives every section that rule.
+ *
+ * '' when the save may go ahead, or the words saying why not.
+ */
+export const MAKEUP_MIXED_SEVERAL = 'Not saved: the sections have different make-ups, and one has several options. Choosing here would replace it in every section. To give every section that make-up, use "Use this in every section" beside it.';
+const sameOptionsAndNeed = (left, right) => Boolean(left && right)
+  && left.options.length === right.options.length
+  && left.options.every((option, index) => option.assignmentId === right.options[index].assignmentId && option.section === right.options[index].section)
+  && (left.need ?? 1) === (right.need ?? 1);
+export const makeupMixedRefusal = (row = null, choice = null) => {
+  if (!row || row.current !== 'mixed') return '';
+  const several = (row.stored || []).map((entry) => makeupRuleToSave(entry.choice)).filter((rule) => rule && rule.options.length > 1);
+  if (!several.length) return '';
+  const rule = makeupRuleToSave(choice);
+  return several.some((stored) => sameOptionsAndNeed(rule, stored)) ? '' : MAKEUP_MIXED_SEVERAL;
 };
 
 /**
