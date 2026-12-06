@@ -11,7 +11,8 @@
 // Two TEAMS pages hold it (observed on DeSoto's TEAMS, 2026-11-27):
 //   - the gradebook ("Enter Classroom Grading", one marking-period tab): each
 //     column's stable id (the header link's assignmentId), its name,
-//     "100x1" (Maximum Value × #Count), category and due day without a year;
+//     "100x1" (Maximum Value × #Count; "EC" on an extra credit column, live
+//     TEAMS 2026-12-06), category and due day without a year;
 //     the roster by Local ID; every cell.
 //   - the Assignments grid of the same section and grading cycle: full assign
 //     and due dates, #Count and the cycle, plus the cycle's own date range.
@@ -137,6 +138,7 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
     if (assignments && !row) notes.push(`"${name.slice(0, 40)}": ${candidates.length ? 'more than one' : 'no'} Assignments row matches; its dates are left out.`);
     const rowCount = row && text(row.count) !== '' ? Number(row.count) : NaN;
     const weight = Number.isFinite(rowCount) ? rowCount : (header ? header.count : NaN);
+    const rowMax = row && text(row.maxValue) !== '' ? Number(row.maxValue) : NaN;
     if (!Number.isFinite(weight)) { notes.push(`"${name.slice(0, 40)}": no #Count could be read; skipped.`); continue; }
     columns.push({
       id,
@@ -147,7 +149,9 @@ export const buildTeamsReadback = ({ gradebook, assignments = null }) => {
       dueDate: isoFromTeamsDate(row?.dueDate),
       weight,
       // The gradebook's Maximum Value ("100x1"), so an average can be checked.
-      ...(header ? { max: header.max } : {}),
+      // An extra credit column's header shows "EC" instead (live TEAMS,
+      // 2026-12-06): its Maximum Value and #Count come from its Assignments row.
+      ...(header ? { max: header.max } : (Number.isFinite(rowMax) && rowMax > 0 ? { max: rowMax } : {})),
       // TEAMS's Extra Credit Only (0.7.0): only from a matched Assignments row
       // that shows Y or N. Every assignment, the teacher's own too.
       ...(assignments?.extraCreditColumn === true && row && ['Y', 'N'].includes(text(row.extraCredit).toUpperCase()) ? { extraCredit: text(row.extraCredit).toUpperCase() === 'Y' } : {}),

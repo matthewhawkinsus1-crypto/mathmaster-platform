@@ -19,40 +19,46 @@
 // Time is the fake's own: setTimeout and Date.now are replaced while it is
 // installed, so a 20 s wait costs nothing. All data is synthetic.
 //
-// EXTRA CREDIT ONLY (added for extension 0.7.0). Seen on the live TEAMS on
-// 2026-11-27 only as a new row's default, "Extra Credit Only N", listed
-// after "High/Low Drop N" (docs/plans/2026-11-27-frontline-teams-sync.md).
-// ASSUMED here, not seen: that it is a grid column of its own on the
-// Assignments page, right after High/Low Drop; that it is a Y/N list chosen
-// the way High/Low Drop is; that its header reads "Extra Credit Only"; that
-// its column id is `extraCreditId` (default 'lcstgbcaExtrCrdtOnlyFlg', a
-// guess in TEAMS's naming); that a new row shows N; that it saves with the
-// row when the row is left, like every other cell; and that choosing it
-// leaves #Count alone. `extraCreditColumn: false` is a grid without it;
-// `labels: false` a grid whose headers cannot be read. `secondExtraCreditId`
-// adds a second column that also looks like it (an id naming extra credit,
-// headed "Extra Credit Only" too), so the extension finds two candidates.
+// EXTRA CREDIT (extension 0.7.0; the column as the owner read it on the
+// live TEAMS, 2026-12-06, extension 0.8.1). The Assignments grid's column 9
+// has the id 'lcstgbcaAssgnExtraCredFlg', the header (getHeaderCol)
+// "Assignment for Extra Credit Only? *", and is a Y/N combo right after
+// "Consider for High/Low Grade Drop? *" (lcstgbcaCnsdrHghLowDrpFlg) and
+// before gradeTypeGbCycle. The grid has getHeaderCol, not getColLabel or
+// getColumnLabel. TEAMS takes Y on an assignment that already has grades:
+// no dialog, the grades and #Count stay; and the gradebook page's header
+// shows "EC" instead of "100x1" for an extra credit column (`ecHeader`).
+// STILL ASSUMED here: that it saves with the row when the row is left, like
+// every other cell, and which columns come before #Count (one stand-in
+// column, 'lcstgbcaImportBtn', puts it at index 9 as observed).
+// `extraCreditColumn: false` is a grid without it; `labels: false` a grid
+// whose headers cannot be read; `extraCreditId` / `extraCreditHeader` another
+// id or header; `secondExtraCreditId` adds a second column that also looks
+// like it (an id naming extra credit, the same header), so the extension
+// finds two candidates.
 
-const BASE_COLUMNS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaScaleValue', 'lcstgbcaMaxValue', 'lcstgbcaCnsdrHghLowDrpFlg', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
+const BASE_COLUMNS = ['lcstgbcaImportBtn', 'rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaScaleValue', 'lcstgbcaMaxValue', 'lcstgbcaNumCatCount', 'lcstgbcaCnsdrHghLowDrpFlg', 'gradeTypeGbCycle'];
 const LABELS = {
   rfdDistGbacNm: 'Category', lcstgbcaName: 'Assignment Name', lcstgbcaAssignedDt: 'Assign Date', lcstgbcaDueDt: 'Due Date', lcstgbcaScaleValue: 'Scale Value',
-  lcstgbcaMaxValue: 'Maximum Value', lcstgbcaCnsdrHghLowDrpFlg: 'High/Low Drop', lcstgbcaNumCatCount: '#Count', gradeTypeGbCycle: 'GB Grading Cycle',
+  lcstgbcaMaxValue: 'Maximum Value *', lcstgbcaCnsdrHghLowDrpFlg: 'Consider for High/Low Grade Drop? *', lcstgbcaNumCatCount: '#Count *', gradeTypeGbCycle: 'GB Grading Cycle',
+  lcstgbcaImportBtn: 'Import',
 };
-export const TEAMS_FAKE_EXTRA_CREDIT_ID = 'lcstgbcaExtrCrdtOnlyFlg';
+export const TEAMS_FAKE_EXTRA_CREDIT_ID = 'lcstgbcaAssgnExtraCredFlg';
+export const TEAMS_FAKE_EXTRA_CREDIT_HEADER = 'Assignment for Extra Credit Only? *';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SECTION_TEXT = '15001/01 - Algebra I Honor - S1 , S2 - A/01';
 const shown = { getClientRects: () => [1], getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), scrollIntoView() {} };
 
 export const installTeamsAssignmentsFake = ({
   assignments = [], rowsArriveAfterMs = 0, firstRows = 0, restAfterMs = 0, editReplyMs = 0,
-  extraCreditColumn = true, extraCreditId = TEAMS_FAKE_EXTRA_CREDIT_ID, labels = true, secondExtraCreditId = '',
+  extraCreditColumn = true, extraCreditId = TEAMS_FAKE_EXTRA_CREDIT_ID, extraCreditHeader = TEAMS_FAKE_EXTRA_CREDIT_HEADER, labels = true, secondExtraCreditId = '', ecHeader = true,
 } = {}) => {
   const extraIds = [extraCreditId, ...(secondExtraCreditId ? [secondExtraCreditId] : [])];
   const GRID_COLUMNS = extraCreditColumn
     ? [...BASE_COLUMNS.slice(0, BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1), ...extraIds, ...BASE_COLUMNS.slice(BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1)]
     : BASE_COLUMNS;
   const COMBOS = { rfdDistGbacNm: ['Daily', 'Test'], lcstgbcaCnsdrHghLowDrpFlg: ['Y', 'N'], ...(extraCreditColumn ? Object.fromEntries(extraIds.map((id) => [id, ['Y', 'N']])) : {}) };
-  const labelOf = (id) => (extraIds.includes(id) ? 'Extra Credit Only' : LABELS[id] || '');
+  const labelOf = (id) => (extraIds.includes(id) ? extraCreditHeader : LABELS[id] || '');
   const real = { setTimeout: globalThis.setTimeout, now: Date.now, document: globalThis.document, location: globalThis.location, window: globalThis.window, MouseEvent: globalThis.MouseEvent, KeyboardEvent: globalThis.KeyboardEvent };
   let clock = 1_800_000_000_000;
   globalThis.setTimeout = (fn, ms = 0) => real.setTimeout(() => { clock += ms; fn(); }, 0);
@@ -116,12 +122,12 @@ export const installTeamsAssignmentsFake = ({
       for (const key of ['document', 'location', 'window', 'MouseEvent', 'KeyboardEvent']) { if (real[key] === undefined) delete globalThis[key]; else globalThis[key] = real[key]; }
     },
   };
-  world.rows = assignments.map((fields) => makeRow({ rfdDistGbacNm: fields.category || 'Daily', lcstgbcaName: fields.name, lcstgbcaAssignedDt: fields.assignedDate || '11-10-2026', lcstgbcaDueDt: fields.dueDate || '11-12-2026', lcstgbcaScaleValue: '100', lcstgbcaMaxValue: '100', lcstgbcaCnsdrHghLowDrpFlg: 'N', lcstgbcaNumCatCount: fields.count ?? '1', ...(extraCreditColumn && fields.extraCredit ? { [extraCreditId]: fields.extraCredit } : {}) }, true));
+  world.rows = assignments.map((fields) => makeRow({ rfdDistGbacNm: fields.category || 'Daily', lcstgbcaName: fields.name, lcstgbcaAssignedDt: fields.assignedDate || '11-10-2026', lcstgbcaDueDt: fields.dueDate || '11-12-2026', lcstgbcaScaleValue: '100', lcstgbcaMaxValue: fields.max || '100', lcstgbcaCnsdrHghLowDrpFlg: 'N', lcstgbcaNumCatCount: fields.count ?? '1', ...(extraCreditColumn && fields.extraCredit ? { [extraCreditId]: fields.extraCredit } : {}) }, true));
 
   const grid = {
     getColumnId: (index) => GRID_COLUMNS[index],
-    // dhtmlxGrid's header text (assumed: the extension also accepts getColumnLabel and getHeaderCol).
-    ...(labels ? { getColLabel: (index) => labelOf(GRID_COLUMNS[index]) } : {}),
+    // dhtmlxGrid's header text: getHeaderCol, as on the live TEAMS (2026-12-06).
+    ...(labels ? { getHeaderCol: (index) => labelOf(GRID_COLUMNS[index]) } : {}),
     getRowsNum: () => world.visibleRows().length,
     getRowId: (index) => world.visibleRows()[index].rowId,
     cells: (rowId, index) => ({ getValue: () => { world.answer(); return world.rows.find((row) => row.rowId === String(rowId)).values[GRID_COLUMNS[index]]; } }),
@@ -142,7 +148,8 @@ export const installTeamsAssignmentsFake = ({
     const due = (value) => { const m = /^(\d{2})-(\d{2})-\d{4}$/.exec(value); return m ? `${MONTHS[Number(m[1]) - 1]} ${m[2]}` : ''; };
     return table([
       saved.map((row) => cell(row.values.lcstgbcaName, `/x?assignmentId=${row.columnId}`)),
-      saved.map((row) => cell(`${row.values.lcstgbcaMaxValue}x${row.values.lcstgbcaNumCatCount}`)),
+      // An extra credit column's header shows "EC", not "100x1" (live TEAMS, 2026-12-06).
+      saved.map((row) => cell(ecHeader && extraCreditColumn && row.values[extraCreditId] === 'Y' ? 'EC' : `${row.values.lcstgbcaMaxValue}x${row.values.lcstgbcaNumCatCount}`)),
       saved.map((row) => cell(row.values.rfdDistGbacNm)),
       saved.map((row) => cell(due(row.values.lcstgbcaDueDt))),
     ]);

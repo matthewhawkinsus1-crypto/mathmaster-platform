@@ -106,21 +106,22 @@ show it: **Grade Export → Automatic TEAMS sync → the class → TEAMS gradebo
   shows Y. The extension reads Extra Credit Only on every row of the
   Assignments page, your own assignments included, for the students' TEAMS
   card; an older extension cannot, and nothing is made or sent for extra
-  credit through it. **Not yet run on the live TEAMS:** the setting was seen
-  only as a new row's default ("Extra Credit Only N", 2026-11-27). The
-  extension finds its column by the header "Extra Credit Only" or by a
-  column id that says extra credit, and chooses Y or N from its list as for
-  High/Low Drop; it stops, changing nothing, if it finds neither. How TEAMS
-  counts an extra credit score in the average is not known, so students see
-  no projected average in a class with extra credit until it is checked.
-  **These anchors were guessed, not mapped on the live TEAMS.** So an
-  ordinary read never stops on them: no candidate column, or two of them,
-  is "not found" and the sync simply goes on without extra credit; only the
-  extra-credit steps (making an assignment with Y, setting Y or N) refuse
-  two candidates. **Extra credit writes are off** until the owner's live
-  check: the server makes, sets and sends nothing for a lesson routed Extra
-  credit and says so (`EXTRA_CREDIT_OFF`). After the check, the class's
-  stored `capabilities.extraCreditWrites: true` turns them on.
+  credit through it. **Checked on the live TEAMS (2026-12-06, 0.8.1):** the
+  column is "Assignment for Extra Credit Only? *" (id
+  `lcstgbcaAssgnExtraCredFlg`, a Y/N list right after "Consider for High/Low
+  Grade Drop? *"). The extension finds it by that id first, then by that
+  header, and chooses Y or N from its list as for High/Low Drop; it stops,
+  changing nothing, if it finds none. An ordinary read never stops on it: no
+  column, or two candidates, is "not found" and the sync goes on without
+  extra credit; only the extra-credit steps refuse two candidates. TEAMS
+  takes Y on an assignment that already has grades (no dialog, grades and
+  #Count stay). On the gradebook page an extra credit column's header shows
+  `EC` instead of `100x1`; its Maximum Value and #Count are read from the
+  Assignments row. **How TEAMS counts it (measured):** an extra credit score
+  adds score x #Count to its category's earned points and nothing to the
+  points possible; #Count 0 has no effect. **Extra credit writes are on**;
+  a class's stored `capabilities.extraCreditWrites: false` keeps that one
+  class off (`EXTRA_CREDIT_OFF`).
 - MathMaster keeps grades in the mirror only for the lessons it sends and the
   students it sends them for. Your other TEAMS assignments stay names and dates
   there (but see the whole gradebook below).
