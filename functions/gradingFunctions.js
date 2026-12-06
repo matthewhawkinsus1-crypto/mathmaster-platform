@@ -3857,10 +3857,16 @@ exports.setTeamsSyncSections = onCall(async (request) => {
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const sections = teamsSyncInput(module, () => module.normalizeTeamsSections(request.data?.sections));
-  const capabilities = teamsSyncInput(module, () => module.normalizeTeamsCapabilities(request.data?.capabilities || null));
+  // THE CAPABILITIES ARE THE CLASS'S OWN, never the request's (review round 2
+  // of #728). Grade Export never sends them, so taking them from the request
+  // turned extra credit writes off whenever a teacher edited the linked
+  // sections, and a hand-made call could turn them on. Only the owner sets
+  // them, after a live check in TEAMS; this keeps what is stored.
+  let capabilities = null;
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
+    capabilities = teamsSyncInput(module, () => module.normalizeTeamsCapabilities(existing.capabilities || null));
     const pairs = Number(existing.targetCount || 0) * Math.max(1, sections.length);
     if (pairs > module.TEAMS_SYNC_LIMITS.targetSectionPairs) {
       throw new HttpsError("failed-precondition", "Publish fewer lesson sections before linking another TEAMS section.");
@@ -3876,7 +3882,8 @@ exports.setTeamsSyncSections = onCall(async (request) => {
       classId: authority.classId,
       teacherOfRecord: authority.email,
       sections,
-      capabilities,
+      // Stored as read: a class with none gets the defaults (writes off).
+      capabilities: existing.capabilities || capabilities,
       // A batch leased against the old sections must not be completed.
       issued: null,
       updatedAt: FieldValue.serverTimestamp(),
@@ -4126,7 +4133,7 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
     makeups: module.teamsMakeupLinkState(classState),
     makeupRules: module.teamsMakeupRuleState(classState),
     // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
-    routes: module.teamsRouteState(classState.routes),
+    routes: module.teamsRouteState(module.teamsRoutesInForce(classState)),
     // What a used Practice Pass gives in TEAMS, and the limit (setTeamsSyncPracticePass).
     practicePass: module.teamsPracticePassState(classState),
     sections: sections.map((entry, index) => {
@@ -4269,11 +4276,14 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
     const next = teamsSyncInput(module, () => module.applyTeamsRouteRequest(existing.routes, asked, {
       by: authority.email, at: new Date().toISOString(),
+      // The class's own stored capability, never the request's.
+      extraCreditWrites: existing.capabilities?.extraCreditWrites === true,
     }));
     transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
     // The whole map is replaced, so a cleared route is gone, not merged back.
     transaction.update(ref, { routes: teamsSyncPlain(next) });
-    return next;
+    // Answered as they are in force (teamsRoutesInForce), as Grade Export reads them.
+    return module.teamsRoutesInForce({ routes: next, capabilities: existing.capabilities });
   });
   logger.info("TEAMS sync route", { classId: authority.classId, by: authority.email, post: asked.post || "counted" });
   return { classId: authority.classId, routes: module.teamsRouteState(routes) };
@@ -4598,7 +4608,7 @@ exports.getTeamsSyncState = onCall(async (request) => {
     selection: module.teamsSelectionState(classState.selection),
     sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
     // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
-    routes: module.teamsRouteState(classState.routes),
+    routes: module.teamsRouteState(module.teamsRoutesInForce(classState)),
     // What a used Practice Pass gives in TEAMS, and the limit (setTeamsSyncPracticePass).
     practicePass: module.teamsPracticePassState(classState),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,

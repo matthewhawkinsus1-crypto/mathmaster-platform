@@ -63,6 +63,7 @@ import {
   normalizeTeamsMakeupRequest,
   normalizeTeamsRouteRequest,
   applyTeamsRouteRequest,
+  teamsRoutesInForce,
   teamsRouteState,
   normalizeTeamsSendOnceRequest,
   teamsMakeupState,
@@ -988,9 +989,10 @@ const handlers = {
     const state = harnessStore.get(`teamsSyncClasses/${cls}`) || {};
     if (!(state.sections || []).length) throw rejection('failed-precondition', 'Link this class to its TEAMS section first.');
     const asked = teamsSyncHarnessInput(() => normalizeTeamsRouteRequest(data, cls));
-    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString() }));
+    // As the server: the class's stored switch, never the request's.
+    const routes = teamsSyncHarnessInput(() => applyTeamsRouteRequest(state.routes, asked, { by: 'teacher', at: new Date().toISOString(), extraCreditWrites: state.capabilities?.extraCreditWrites === true }));
     harnessStore.set(`teamsSyncClasses/${cls}`, { ...state, routes });
-    return { classId: cls, routes: teamsRouteState(routes) };
+    return { classId: cls, routes: teamsRouteState(teamsRoutesInForce({ ...state, routes })) };
   },
   setTeamsSyncPracticePass: (data = {}) => {
     const cls = requireClassTeacher(data.classId);
@@ -1016,7 +1018,7 @@ const handlers = {
       sendOnce: activeTeamsSendOnce(state.sendOnce, Date.now()),
       makeups: teamsMakeupLinkState(state),
       makeupRules: teamsMakeupRuleState(state),
-      routes: teamsRouteState(state.routes),
+      routes: teamsRouteState(teamsRoutesInForce(state)),
       sections: (state.sections || []).map(({ sectionRef }) => {
         const stored = state.mirror?.[sectionRef] || null;
         const copy = state.copies?.[sectionRef] || null;

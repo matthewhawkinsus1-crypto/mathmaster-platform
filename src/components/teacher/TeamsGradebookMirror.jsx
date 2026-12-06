@@ -1,11 +1,11 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildTeamsMirrorView, mirrorCellText, PRACTICE_PASS_GRADE_CHOICES, PRACTICE_PASS_LIMIT_CHOICES, practicePassLimitLabel,
-  practicePassSavedText, practicePassSetting, routeSavedText, selectionToSave, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_ROUTE_CHOICES,
+  practicePassSavedText, practicePassSetting, routeSavedText, selectionToSave, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_EXTRA_CREDIT_OFF_NOTE, teamsRouteChoices,
 } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
   addMakeupOption, buildTeamsCopyView, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupCapOf, makeupChoiceOptions,
-  makeupCountsOnItsOwn, makeupNeedChoices, makeupNeedOf, makeupRuleSummary, makeupRuleToSave, makeupSavedText, setMakeupNeed,
+  makeupCountsOnItsOwn, makeupMixedRefusal, makeupNeedChoices, makeupNeedOf, makeupRuleSummary, makeupRuleToSave, makeupSavedText, setMakeupNeed,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, TEAMS_MAKEUP_MAX_OPTIONS, TEAMS_MAKEUP_NEED_ALL, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import { getTeamsSyncMirror, setTeamsSyncMakeupRule, setTeamsSyncPracticePass, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
@@ -268,6 +268,26 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
         <span className="tw-muted" data-teams-makeup-also>Also makes up: {also.join(', ')}. Each is raised on its own, so one make-up can raise all of them.</span>
       )}
       {mixed && <span className="tw-muted">The sections have different make-ups. Choose one here to give every section the same. A grade is raised only when every section has the same make-up.</span>}
+      {mixed && (
+        <ul className="tw-small" style={{ margin: 0, paddingLeft: 18, minWidth: 0 }} data-teams-makeup-stored>
+          {(row.stored || []).map((entry) => {
+            const severalStored = makeupChoiceOptions(entry.choice).length > 1;
+            return (
+              <li key={`${entry.sectionRef}|${entry.columnId}`} style={{ overflowWrap: 'anywhere' }} data-teams-makeup-stored-several={severalStored || undefined}>
+                TEAMS {entry.sectionRef}: {entry.choice ? makeupRuleSummary({ name: row.name, choice: entry.choice, titleOf }) : 'No make-up.'}
+                {severalStored && (
+                  <>
+                    {' '}
+                    <button type="button" className="tw-btn tw-btn--sm" disabled={disabled} data-teams-makeup-use-everywhere onClick={() => onChoose(row, entry.choice)}>
+                      Use this in every section
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {raising && (
         <span className="tw-muted" data-teams-makeup-raise-note>
           {several
@@ -314,7 +334,7 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
 
 // One lesson section's line. Drawn again only when its own state changes: a
 // tick in one box used to draw every line and every grade of the class.
-export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions }) {
+export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions, extraCreditWrites = false }) {
   // `route` is the teacher's choice as just made; `lesson.route` as saved.
   const notSent = route === 'none';
   return (
@@ -330,7 +350,7 @@ export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing
       {route === 'extra' && !lesson.own && lesson.extraCreditInTeams === 'Y' && <span className="tw-pill" data-tone="success" data-teams-extra-set>Extra Credit Only: Y in TEAMS</span>}
       {lesson.current && !lesson.removal && (
         <select className="tw-input" style={{ flex: '0 1 220px', minWidth: 0, maxWidth: '100%' }} aria-label={`How ${lesson.name} goes to TEAMS`} value={route} disabled={saving} onChange={(event) => actions.setRoute(lesson.targetKey, event.target.value)}>
-          {TEAMS_ROUTE_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+          {teamsRouteChoices(extraCreditWrites).map((choice) => <option key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</option>)}
         </select>
       )}
       {lesson.current && !lesson.removal && !notSent && (
@@ -433,7 +453,7 @@ function TeamsPracticePassSetting({ classId, className, state, onSaved }) {
   );
 }
 
-export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {} }) {
+export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {}, extraCreditWrites = false }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
   const [mode, setMode] = useState('all');
@@ -520,6 +540,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // `choice`: { assignmentId, effect, cap, section[, options, need] }, or null for no make-up.
   const chooseMakeup = useCallback((row, choice) => {
     const chosen = choice && choice.assignmentId ? choice : null;
+    // A row whose sections differ never replaces a several-option rule it does not show.
+    const refused = makeupMixedRefusal(row, chosen);
+    if (refused) { setNotice({ tone: 'danger', text: refused }); return; }
     setPendingMakeups((current) => ({ ...current, [row.key]: chosen }));
     setNotice(null);
     const save = async () => {
@@ -547,6 +570,8 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // order chosen. One the server refuses goes back to what it was.
   const setRoute = (targetKey, post) => {
     const name = view?.lessons.find((lesson) => lesson.targetKey === targetKey)?.name || 'That lesson';
+    // The server refuses it as well (applyTeamsRouteRequest).
+    if (post === 'extra' && extraCreditWrites !== true) { setNotice({ tone: 'danger', text: `Not saved: ${TEAMS_EXTRA_CREDIT_OFF_NOTE} ${name} goes to TEAMS as it did before.` }); return; }
     setPendingRoutes((current) => ({ ...current, [targetKey]: post }));
     setNotice(null);
     const saveRoute = async () => {
@@ -678,7 +703,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-note>
           Each lesson below is Counted, #Count 0, Extra credit or Not sent. A #Count 0 lesson is a make-up: a new TEAMS assignment for it is named "MU: ..." and never counts in the average, and parents can see it in TEAMS. A lesson that is Not sent stays in MathMaster only. To send every lesson except a few, choose Every lesson and set those few to Not sent.
         </p>
-        <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-extra-note>{TEAMS_EXTRA_CREDIT_EXPLAINED}</p>
+        <p className="tw-small tw-muted" style={{ margin: 0 }} data-teams-route-extra-note>{extraCreditWrites ? TEAMS_EXTRA_CREDIT_EXPLAINED : TEAMS_EXTRA_CREDIT_OFF_NOTE}</p>
         {mode === 'chosen' && checkedCount === 0 && <div className="tw-small" role="status">Nothing is checked, so a sync changes nothing for this class.</div>}
         <div className="tw-row" style={{ gap: 6 }}>
           <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={saving || !unsaved} onClick={() => save()}>{saving ? 'Saving…' : 'Save what to sync'}</button>
@@ -710,6 +735,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
             saving={saving}
             sendingOnce={loaded.sendOnce?.targetKey === lesson.targetKey}
             actions={lessonActions}
+            extraCreditWrites={extraCreditWrites}
           />
         ))}
       </ul>

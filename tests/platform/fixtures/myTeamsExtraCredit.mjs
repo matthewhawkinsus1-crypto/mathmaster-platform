@@ -90,6 +90,8 @@ export const planExtraCreditClass = ({ now = TEAMS_EXTRA_NOW, classId = TEAMS_EX
       // The Unit 3 Test is the teacher's own TEAMS assignment, matched to the lesson.
       matches: { [`${key(ids.unit3)}@${TEAMS_EXTRA_SECTION}`]: { columnId: 'T1', columnName: TEAMS_EXTRA_NAMES.test } },
       routes: routes ? { [challenge]: extra, [graphing]: extra } : {},
+      // Extra credit counts only where the class's writes are on (teamsRoutesInForce).
+      capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: true },
     },
     copies: [{ sectionRef: TEAMS_EXTRA_SECTION, copy }],
     targets: [

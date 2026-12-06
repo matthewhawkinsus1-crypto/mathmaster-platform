@@ -446,7 +446,7 @@ test('setTeamsSyncRoute is the class teacher\'s, checks the lesson, and every re
   assert.match(body, /applyTeamsRouteRequest\(existing\.routes, asked/);
   assert.match(body, /transaction\.update\(ref, \{ routes: teamsSyncPlain\(next\) \}\)/, 'the whole map is replaced, so a cleared route is gone');
   assert.match(body, /Link this class to its TEAMS section first/);
-  assert.equal(source.split('routes: module.teamsRouteState(classState.routes)').length - 1, 2, 'getTeamsSyncMirror and getTeamsSyncState');
+  assert.equal(source.split('routes: module.teamsRouteState(module.teamsRoutesInForce(classState))').length - 1, 2, 'getTeamsSyncMirror and getTeamsSyncState');
   const screen = fs.readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8');
   assert.match(screen, /setTeamsSyncRoute\(\{ classId, targetKey, post: post \|\| null \}\)/);
   assert.match(screen, /data-teams-route-note>\s*Each lesson below is Counted, #Count 0, Extra credit or Not sent\..*parents can see it in TEAMS\./s);

@@ -366,7 +366,7 @@ function TeamsSyncClassCard({
           {asked.mirror && !mirrorOpen && <div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}
           {mirrorOpen && (
             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the TEAMS gradebook…</div>}>
-              <TeamsGradebookMirror classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={load} />
+              <TeamsGradebookMirror classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} onSaved={load} extraCreditWrites={server?.capabilities?.extraCreditWrites === true} />
             </Suspense>
           )}
         </details>

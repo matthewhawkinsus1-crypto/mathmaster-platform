@@ -24,7 +24,13 @@ test('each lesson has a labelled choice of Counted, #Count 0, Extra credit or No
   const markup = await line();
   assert.match(markup, /<select[^>]*aria-label="How Systems Make-Up goes to TEAMS"/);
   // Extra credit was added with the extra credit route (teamsSyncExtraCredit.test.mjs).
-  assert.deepEqual(options(markup), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['extra', 'Extra credit'], ['none', 'Not sent']]);
+  // While the class's extra credit writes are off (the default) it is shown
+  // but cannot be chosen (review round 2 of #728); once on, it can.
+  assert.deepEqual(options(markup), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['extra', 'Extra credit (not on yet)'], ['none', 'Not sent']]);
+  assert.match(markup, /<option value="extra" disabled="">/);
+  const on = await line({ extraCreditWrites: true });
+  assert.deepEqual(options(on), [['', 'Counted'], ['zero', '#Count 0 (make-up, "MU:")'], ['extra', 'Extra credit'], ['none', 'Not sent']]);
+  assert.doesNotMatch(on, /disabled=""/);
   assert.equal(selected(markup), '');
   assert.match(markup, /data-teams-route="counted"/);
   assert.match(markup, /type="checkbox" aria-label="Sync Systems Make-Up"/);
