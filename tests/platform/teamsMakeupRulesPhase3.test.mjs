@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 import * as rules from '../../functions/shared/teamsMakeupRules.mjs';
 import * as card from '../../functions/shared/myTeamsGrades.mjs';
@@ -234,6 +235,50 @@ test('a confirmed zero on an option takes back what it gave, recomputed from the
   assert.deepEqual([rowsOf(again, QUIZ), again.raisedChanged, again.makeupRaisedBy[QUIZ]], [{ 'u-ben': 70, 'u-cal': 60 }, true, { 'u-ben': [KEY.B], 'u-cal': [KEY.B] }]);
   const settled = apply([quiz, option('A', { grades: { 'u-ben': 0 }, flags: { 'u-ben': { verdict: true } } }), option('B', { grades: { 'u-ben': 90, 'u-cal': 60 } })], { ...twoStudents, makeupRaised: again.makeupRaised, makeupRaisedBy: again.makeupRaisedBy });
   assert.equal(settled.raisedChanged, false, 'the next publish has nothing to write');
+});
+
+// REVIEW ROUND 2 OF #727 (HIGH): a raise taken back and given again in one
+// publish must not count against the record's size twice. An "all" rule with
+// a confirmed zero on one option does exactly that on every publish (the
+// zeroed option is always among the options used). With the stored record
+// near its limit, the second record was refused, the grade fell back to the
+// original, and Sync lowered its own TEAMS grade on every other publish.
+test('a record near its size limit: a raise taken back and given again in one publish is kept, publish after publish', () => {
+  const quiz = lesson(QUIZ, 'Quiz 3', { 'u-ben': 30 });
+  const targets = [quiz, option('A', { grades: { 'u-ben': 0 }, flags: { 'u-ben': { verdict: true } } }), option('B', { grades: { 'u-ben': 100 } })];
+  // Pad the record so that one more entry for Ben fits, but two would not.
+  const limit = rules.TEAMS_MAKEUP_RULE_LIMITS.raisedBytes;
+  const filler = {};
+  const size = () => JSON.stringify({ [`${CLASS}__other`]: filler }).length;
+  for (let index = 0; size() <= limit - 61; index += 1) filler[`u-filler-${String(index).padStart(6, '0')}`] = 70;
+  assert.ok(size() <= limit - 32, 'room for exactly one more entry');
+  let record = { makeupRaised: { [`${CLASS}__other`]: filler } };
+  const grades = [];
+  for (let publish = 0; publish < 4; publish += 1) {
+    const result = apply(targets, stateOf(multi('all', ['A', 'B']), record));
+    grades.push(rowsOf(result, QUIZ)['u-ben']);
+    assert.deepEqual(result.skipped, [], `publish ${publish + 1}: nothing refused`);
+    record = { makeupRaised: result.makeupRaised, makeupRaisedBy: result.makeupRaisedBy };
+  }
+  // (0 + 100) / 2 = 50 under the cap of 70; the confirmed 0 is averaged in, as built.
+  assert.deepEqual(grades, [50, 50, 50, 50], 'never lowered back to 30');
+});
+
+// A STUDENT'S LIST EXPANDED FROM AN OLDER RECORD (up to raisedByPerTarget
+// keys) reads back whole, so a confirmed zero on any key it names still takes
+// the raise back after the list has been written per student.
+test('an older record with more keys than a rule holds reads back whole once written per student', () => {
+  const quiz = lesson(QUIZ, 'Quiz 3', { 'u-ben': 40, 'u-cal': 40 });
+  const many = Array.from({ length: rules.TEAMS_MAKEUP_RULE_LIMITS.optionsPerRule + 2 }, (_, index) => `${CLASS}__old${index}`);
+  const old = { makeupRaised: { [QUIZ]: { 'u-ben': 70, 'u-cal': 70 } }, makeupRaisedBy: { [QUIZ]: many } };
+  const expanded = rules.teamsMakeupRaisedByState(old);
+  assert.deepEqual(expanded[QUIZ]['u-ben'], many);
+  // Written as it stands (per student), then read back: nothing is dropped.
+  assert.deepEqual(rules.teamsMakeupRaisedByState({ ...old, makeupRaisedBy: expanded }), expanded);
+  // A confirmed zero on the last key still takes Ben's raise back.
+  const last = lesson(many.at(-1), 'Old make-up', { 'u-ben': 0 }, {}, { 'u-ben': { verdict: true } });
+  const result = apply([quiz, last], { ...stateOf(multi(1, ['A']), { makeupRaised: old.makeupRaised, makeupRaisedBy: expanded }), makeupRules: {} });
+  assert.deepEqual(rowsOf(result, QUIZ), { 'u-ben': 40, 'u-cal': 70 });
 });
 
 // TRACK PER STUDENT (owner 2026-12-05). The record names, for each student,
@@ -556,6 +601,7 @@ test('the set\'s what-if: the typed score is for each open option, counted with 
 
 import {
   addMakeupOption, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupNeedChoices, makeupRuleSummary, makeupRuleToSave,
+  makeupMixedRefusal, MAKEUP_MIXED_SEVERAL, makeupChoiceOptions,
   makeupSavedText, setMakeupNeed,
 } from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
 
@@ -612,6 +658,31 @@ test('Grade Export: rows read several options and how many are needed; one make-
   const two = [copies[0], { sectionRef: SECOND, read: true, columns: [{ id: 'D3', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'created' }] }];
   assert.equal(buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECOND}|D3`]: multi(1) } })[0].current, 'mixed');
   assert.notEqual(buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(2), [`${SECOND}|D3`]: multi(2) } })[0].current, 'mixed');
+});
+
+// Review round 2 of #727: a row whose sections differ is saved to every
+// section, so it must never replace a several-option rule it does not show.
+test('Grade Export: a row whose sections differ never replaces a several-option rule', () => {
+  const two = [
+    { sectionRef: SECTION, read: true, columns: [{ id: 'C3', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'created' }] },
+    { sectionRef: SECOND, read: true, columns: [{ id: 'D3', name: 'Quiz 3', category: 'Daily', due: 'Nov 12', source: 'created' }] },
+  ];
+  const [row] = buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi('all'), [`${SECOND}|D3`]: multi(1, ['A']) } });
+  assert.equal(row.current, 'mixed');
+  assert.deepEqual(row.stored.map((entry) => [entry.sectionRef, makeupChoiceOptions(entry.choice).length]), [[SECTION, 3], [SECOND, 1]], 'each section\'s stored rule is kept on the row');
+  const oneOption = { assignmentId: 'muA', section: '', effect: 'raise', cap: 70 };
+  assert.equal(makeupMixedRefusal(row, oneOption), MAKEUP_MIXED_SEVERAL, 'one option for every section would narrow "all of A, B, C"');
+  assert.equal(makeupMixedRefusal(row, null), MAKEUP_MIXED_SEVERAL, 'nor may it clear it');
+  assert.equal(makeupMixedRefusal(row, row.stored[0].choice), '', 'the several-option rule itself may be given to every section');
+  assert.equal(makeupMixedRefusal(row, { ...row.stored[0].choice, need: 1 }), MAKEUP_MIXED_SEVERAL, 'not with a different "how many"');
+  // Sections that differ with one option each: as before, any choice saves.
+  const [plain] = buildTeamsMakeupRows({ copies: two, makeupRules: { [`${SECTION}|C3`]: multi(1, ['A']), [`${SECOND}|D3`]: multi(1, ['B']) } });
+  assert.equal([plain.current, makeupMixedRefusal(plain, oneOption)].join('|'), 'mixed|');
+  // The screen asks before it saves (the refusal is the first thing chooseMakeup does).
+  const source = executableSource(readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8'));
+  const choose = source.slice(source.indexOf('const chooseMakeup = useCallback'), source.indexOf('makeupQueue.current = makeupQueue.current.then'));
+  assert.ok(choose.indexOf('makeupMixedRefusal(row, chosen)') > 0 && choose.indexOf('makeupMixedRefusal(row, chosen)') < choose.indexOf('setPendingMakeups'), 'refused before anything is shown or saved');
+  assert.match(choose, /if \(refused\) \{ setNotice\(\{ tone: 'danger', text: refused \}\); return; \}/);
 });
 
 // Review of #727 (Codex): the card offers only what the rule can still give.

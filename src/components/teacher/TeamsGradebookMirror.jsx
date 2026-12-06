@@ -5,7 +5,7 @@ import {
 } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
   addMakeupOption, buildTeamsCopyView, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupCapOf, makeupChoiceOptions,
-  makeupCountsOnItsOwn, makeupNeedChoices, makeupNeedOf, makeupRuleSummary, makeupRuleToSave, makeupSavedText, setMakeupNeed,
+  makeupCountsOnItsOwn, makeupMixedRefusal, makeupNeedChoices, makeupNeedOf, makeupRuleSummary, makeupRuleToSave, makeupSavedText, setMakeupNeed,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, TEAMS_MAKEUP_MAX_OPTIONS, TEAMS_MAKEUP_NEED_ALL, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import { getTeamsSyncMirror, setTeamsSyncMakeupRule, setTeamsSyncPracticePass, setTeamsSyncRoute, setTeamsSyncSelection, setTeamsSyncSendOnce } from '../../platform/gradeTransfer/teamsSyncStore.js';
@@ -262,6 +262,26 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
         <span className="tw-muted" data-teams-makeup-also>Also makes up: {also.join(', ')}. Each is raised on its own, so one make-up can raise all of them.</span>
       )}
       {mixed && <span className="tw-muted">The sections have different make-ups. Choose one here to give every section the same. A grade is raised only when every section has the same make-up.</span>}
+      {mixed && (
+        <ul className="tw-small" style={{ margin: 0, paddingLeft: 18, minWidth: 0 }} data-teams-makeup-stored>
+          {(row.stored || []).map((entry) => {
+            const severalStored = makeupChoiceOptions(entry.choice).length > 1;
+            return (
+              <li key={`${entry.sectionRef}|${entry.columnId}`} style={{ overflowWrap: 'anywhere' }} data-teams-makeup-stored-several={severalStored || undefined}>
+                TEAMS {entry.sectionRef}: {entry.choice ? makeupRuleSummary({ name: row.name, choice: entry.choice, titleOf }) : 'No make-up.'}
+                {severalStored && (
+                  <>
+                    {' '}
+                    <button type="button" className="tw-btn tw-btn--sm" disabled={disabled} data-teams-makeup-use-everywhere onClick={() => onChoose(row, entry.choice)}>
+                      Use this in every section
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {raising && (
         <span className="tw-muted" data-teams-makeup-raise-note>
           {several
@@ -514,6 +534,9 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   // `choice`: { assignmentId, effect, cap, section[, options, need] }, or null for no make-up.
   const chooseMakeup = useCallback((row, choice) => {
     const chosen = choice && choice.assignmentId ? choice : null;
+    // A row whose sections differ never replaces a several-option rule it does not show.
+    const refused = makeupMixedRefusal(row, chosen);
+    if (refused) { setNotice({ tone: 'danger', text: refused }); return; }
     setPendingMakeups((current) => ({ ...current, [row.key]: chosen }));
     setNotice(null);
     const save = async () => {
