@@ -31,25 +31,25 @@ Status: plan and measured spec, 2026-12-04. Nothing here is built yet.
 
 ## 2. The 13 released items on these TEKS
 
-Answers are from TEA's key. "Our version" is how a similar MathMaster question asks it without multiple choice.
+The repository is public, so this section names only what each released item tests: no numbers, contexts or answers from TEA's items. "Our version" is the DOL #5 Review question (in `teacher-import-jsons/algebra1-dol5/`) that practises the same skill with our own numbers and context, and without multiple choice.
 
-| # | TEKS | STAAR format | What it asks (summary) | Answer | Our version |
-|---|---|---|---|---|---|
-| 3 | A.5C | MC | Shirts at $15 and $19; 14 shirts for $250; how many of each? | 4 at $15, 10 at $19 (15a + 19(14 − a) = 250 gives a = 4) | Typed number |
-| 7 | A.2I | MC | Two x/y tables (Line 1, Line 2); which system represents the lines? | y = −x + 2, y = 2x − 1 | Two typed equations (equation boxes), or drag-and-drop into `y = [ ]x + [ ]` |
-| 9 | A.3C | Graphing | Graph y = −(2/3)x + 2 by selecting two points | Line through (0, 2) and (3, 0) | Same: click two points |
-| 17 | A.5A | Drag and drop | Triangle sides x, 16, 3(x − 2); perimeter 5x; find PR and RQ | PR = 10, RQ = 24 | Same: tiles into two boxes |
-| 23 | A.2A | MC | Kayak payments table (0–4 payments, $100 to $0); domain? | {0, 1, 2, 3, 4} | Typed set, or drag tiles into `{ }` |
-| 24 | A.3A | MC | Slope of 5x + 2y = 8 | −5/2 | Typed fraction |
-| 29 | A.2C | MC | Table of 4 points of linear f; which function? | f(x) = −3x + 8 | Typed equation |
-| 36 | A.5A | MC | Solve 3(v + 2) = 2(v − 9) | −24 | Typed number |
-| 38 | A.5C | MC | 6x + 3y = 0 and y = x − 1; value of x? | 1/3 | Typed fraction (and y for Honors) |
-| 40 | A.2C | MC | Truck rental: 20 mi for $33, 100 mi for $85; equation? | y = 0.65x + 20 | Typed equation |
-| 44 | A.2A | MC | Graph of pages remaining (400 → 0 over 16 h); range? | 0 ≤ y ≤ 400 | Inequality builder: drag `≤`/`<` and numbers into `[ ] [ ] y [ ] [ ]` (the format STAAR item 19 uses) |
-| 49 | A.3C | MC | Graph of a line; best y-intercept | 1 | Typed number, or click the intercept on the graph |
-| 50 | A.2I | MC | Paper packs: 8 white + 1 blue = $75.01; 6 white + 2 blue = $70.12; which system? | 8x + y = 75.01, 6x + 2y = 70.12 | Two typed equations |
+| # | TEKS | STAAR format | Skill | Our version |
+|---|---|---|---|---|
+| 3 | A.5C | MC | Solve a real-world system (two prices, a total count and a total cost) | `dol5-review-q09`, typed number |
+| 7 | A.2I | MC | Write a system of two linear equations from two tables | `dol5-review-q03`, two typed equations |
+| 9 | A.3C | Graphing | Graph a line given in slope-intercept form with a negative fractional slope | `dol5-review-q05`, plot two points |
+| 17 | A.5A | Drag and drop | Solve a perimeter equation with variables on both sides, then find side lengths | `dol5-review-q07`, typed side lengths |
+| 23 | A.2A | MC | Domain of a discrete real-world function from a table | `dol5-review-q01`, typed set |
+| 24 | A.3A | MC | Slope of a line in standard form | `dol5-review-q11`, typed fraction |
+| 29 | A.2C | MC | Write a linear function from a table | `dol5-review-q02`, typed equation |
+| 36 | A.5A | MC | Solve an equation with the distributive property on both sides | `dol5-review-q08`, typed number |
+| 38 | A.5C | MC | Solve a system of a standard-form and a slope-intercept equation (fraction answer) | `dol5-review-q10`, typed fraction (and y for Honors) |
+| 40 | A.2C | MC | Write a linear equation from two real-world data points | `dol5-review-q15`, typed equation |
+| 44 | A.2A | MC | Range of a continuous real-world function from a graph | `dol5-review-q14`, inequality answer |
+| 49 | A.3C | MC | Read the y-intercept from a graph | `dol5-review-q06`, typed number |
+| 50 | A.2I | MC | Write a system of two linear equations from a verbal description | `dol5-review-q04`, two typed equations |
 
-Other STAAR formats on the same form, which the review should also use so students meet every format: **multiselect** (item 6, "Select TWO correct answers"), **inline choice** (items 13, 21: drop-down menus inside sentences), **match table grid** (item 42: "In the solution set / Not in the solution set" per row), **graphing a system of inequalities** (item 39: Graph 1, Graph 2 with solid or dashed lines, then Solution Set).
+Other STAAR formats on the same form, which the review should also use so students meet every format: **multiselect** (item 6: choose a stated number of correct answers), **inline choice** (items 13, 21: drop-down menus inside sentences), **match table grid** (item 42: one in-or-not-in choice per row), **graphing a system of inequalities** (item 39: Graph 1, Graph 2 with solid or dashed lines, then Solution Set).
 
 ## 3. The STAAR test screen, measured
 
@@ -60,8 +60,8 @@ All sizes are CSS pixels at the default zoom (1X).
 - **Font stack:** `Verdana, Arial, Helvetica, sans-serif`. Chromebooks have no Verdana, so students actually see the Arial-metric font (Arimo; Liberation Sans on Linux). STAAR mode should use the same stack, so it looks the same on the same device.
 - **Body text:** 17px (exactly 17.02), line-height 1.4 (23.8px), black on white. Paragraphs have a 1em bottom margin.
 - **Variables:** italic (`<em>`). Minus signs are true minus or en dashes ("–4"), not hyphens.
-- **Fractions:** stacked, set at body size (built-up math, not "2/3").
-- **Bold:** table headers, table and graph titles, and the key word in "Select **TWO** correct answers."
+- **Fractions:** stacked, set at body size (built-up math, not a slash fraction).
+- **Bold:** table headers, table and graph titles, and the number word in a multiselect instruction (how many answers to choose).
 
 ### Top bar (one line, 20px)
 
@@ -81,7 +81,7 @@ All sizes are CSS pixels at the default zoom (1X).
 
 - **Width:** the content column is centered and up to about 1020px wide.
 - **Number badge:** 35×45, bold 20.4px white on **#216E8B**, padding 6px. The header's bottom border is 1px #216E8B.
-- **Under the header:** a small tab with the student's name (10.2px, #666). After an answer is saved it reads "Last Saved: 6:05 PM".
+- **Under the header:** a small tab with the student's name (10.2px, #666). After an answer is saved it shows the time it was last saved.
 - **Right end:** a 40px circular **question menu** button "≡▾" (1px #216E8B ring, glyph #337AB7). The menu lists:
   - Tutorial;
   - **Mark for Review** (a flag appears next to the number);
@@ -109,20 +109,20 @@ All sizes are CSS pixels at the default zoom (1X).
   - students drag a tile into a box, *or* tap a tile (it gets a blue border, and the empty boxes turn light blue) and then tap a box;
   - a placed answer sits in its box with a blue dotted border;
   - a single-use tile fades once used, and when every box is filled the whole tile row fades;
-  - the instruction reads "Move the correct answer to each box. Not all answers will be used." One variant adds "Each answer may be used more than once."
+  - the instruction tells students to move an answer into each box and that some answers are left over; one variant adds that an answer can be used more than once.
 - **Inline choice (drop-down):**
   - a 195×27 button inside the sentence (background #EBEBEB, 1px #666, radius 5, up/down chevron);
   - it opens a 261px list with 36px rows; the first, empty row shows a check and is highlighted #216E8B;
-  - the instruction reads "Choose the correct answer from each drop-down menu to complete the statement(s)."
+  - the instruction tells students to pick an answer from each drop-down menu to finish the sentence.
 - **Match table grid:**
-  - a table with a bold header row ("Ordered Pair | In the Solution Set | Not in the Solution Set") and 1px #CCC borders;
+  - a table with a bold header row (the thing being tested, then one column per choice, such as in or not in a solution set) and 1px #CCC borders;
   - a 30px square checkbox is centered in each choice cell, one choice per row;
-  - the instruction reads "Select the correct answer in each row." A partly filled table counts as unanswered.
+  - the instruction tells students to choose one answer in every row. A partly filled table counts as unanswered.
 - **Graph a line:**
   - **Grid:** a 400×400 grid with a 2px **#0000FF** border, 1px #CCC grid lines, 3px **#E41674** axes with arrowheads at both ends, 10px tick labels and small x/y letters. The window is −5 to 5 (40px squares) or −6 to 6 (30px squares).
   - **Placing points:** clicking puts a point on the nearest grid point: radius 8, fill **#1E6264**, 1px black edge, with a radius-32 halo of the same color at 10% opacity. The last-touched point's halo has a dashed 2px gray ring at 20% opacity.
   - **The line:** after two points, a 4px #1E6264 line runs edge to edge. Points can be dragged.
-  - **Instruction:** "Select two points on the coordinate grid. A line will connect the points."
+  - **Instruction:** students are told to choose two points on the grid, and that a line will join them.
 - **Graph a system of inequalities:**
   - **Left panel:** **Graph 1** (with a Line Type select, solid or dashed), **Graph 2** (the same) and **Solution Set**. The active one has a thick border and a ▶ pointer.
   - **Lines:** Graph 1 is drawn in #1E6264 and Graph 2 in purple. A dashed line is dashed.
@@ -132,11 +132,11 @@ All sizes are CSS pixels at the default zoom (1X).
 
 - **Next on an unanswered question** opens a modal:
   - **Warning**, with a bell icon on a #216E8B side panel and a cyan stripe;
-  - the text reads "You have not answered one or more parts of a question. Click the [Yes] button to go to the next question or the [No] button to stay on this page.";
+  - the text reads (the one line of TEA wording kept on purpose: STAAR mode, #708, reuses it) "You have not answered one or more parts of a question. Click the [Yes] button to go to the next question or the [No] button to stay on this page.";
   - outlined **Yes** and **No** buttons.
 - **Items** opens a strip of pill buttons, one per question reached. An orange ▲ marks an unanswered question and a flag marks one marked for review.
 - **After the last question, Next opens the review page:**
-  - the heading reads "Congratulations, you reached the end of the test!";
+  - the heading congratulates the student on reaching the end of the test;
   - a legend explains the flag and ▲ symbols;
   - every question appears as a pill button (number plus status), and the current one is filled #216E8B;
   - **Submit Test** is at the bottom.
@@ -148,13 +148,13 @@ All sizes are CSS pixels at the default zoom (1X).
   - **Properties of exponents:** product, quotient, power of a power, rational exponent, negative exponent.
   - **Linear equations:** standard form Ax + By = C; slope-intercept y = mx + b; point-slope y − y₁ = m(x − x₁); slope m = (y₂ − y₁)/(x₂ − x₁).
   - **Quadratic equations:** standard form f(x) = ax² + bx + c; vertex form f(x) = a(x − h)² + k; quadratic formula; axis of symmetry x = −b/2a.
-- **Calculator:** a "Choose A Calculator" panel offers the TI graphing calculator or the **Desmos graphing calculator** (604×604 floating panel, the standard Desmos graphing calculator).
+- **Calculator:** a calculator-choice panel offers the TI graphing calculator or the **Desmos graphing calculator** (604×604 floating panel, the standard Desmos graphing calculator).
 - **Notepad:** a modal with a 10,000-character limit, cut/copy/paste buttons, and "Save and Close". It warns that notes are not scored.
 - **Graph/Draw:** a see-through grid laid over the question, with a transparency slider, grid size, color, Reset, Add Point, Connect Line and Draw.
 - **Line Reader:** highlights one line of text with a light-blue band and border.
 - **Zoom:** 1X is 17px; each Zoom In step multiplies by 1.29 (21.9px, then 27.4px).
 - **System Settings:** color schemes (Black on White default, Gray on Green, Light Blue, Light Magenta, Light Yellow, Red on White, White on Black, White on Red, Yellow on Blue), large mouse pointer, zoom 1X / 1.5X / 1.75X / 2.5X / 3X, and text-to-speech.
-- **Before the test:** a Test Information page ("You may use the scratch paper provided, graph paper, and the available reference materials for this test. You may also use a graphing calculator for this test. Remember, take a deep breath, relax, and just do your best.") with **Begin Test Now**.
+- **Before the test:** a Test Information page that lists what students may use (scratch paper, graph paper, the reference materials and a graphing calculator) and ends with a short word of encouragement, then a button to begin the test.
 
 ## 4. What MathMaster already has, and what is missing
 
@@ -162,7 +162,7 @@ From a read-only inventory of `main` at 1d6ca57f0.
 
 **Already there (answer types, graded on the server):**
 - **Typed answers:** number, expression and equation (`multipleResponses` / `multiAnswer` with `inputProfile`); fraction (`fractionAnswer`).
-- **Inequality, interval or set:** `inputProfile: "inequality"`, plus `correctDomain` / `correctRange`. A set such as {0, 1, 2, 3, 4} is detected automatically.
+- **Inequality, interval or set:** `inputProfile: "inequality"`, plus `correctDomain` / `correctRange`. A set written in braces is detected automatically.
 - **Graphs:** graph a line from two points (`constructLine` → `graphing2`); graph a system of equations (`graphSystem`); graph a system of inequalities with solid or dashed lines and shading (`solveInequalitySystem` → `systemsWorkspace`).
 - **Points and systems:** ordered pair (`stateOrderedPair`); system answers (`solveSystem`).
 - **DOL review format:** V5 JSON with one `practice` section, personalized variants, hints, scaffold and worked solutions (`teacher-import-jsons/algebra1-dol3`, DOL #4 Review in the same shape). It's imported through the teacher import screen and Pre-Flight; `scripts/check-teacher-import.mjs` checks a file.
@@ -193,7 +193,7 @@ From a read-only inventory of `main` at 1d6ca57f0.
 |---|---|---|---|
 | **A: DOL #5 Review content** | `teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json` and `_Honors.json` plus a README. Uses **only answer types that exist today**: typed number, fraction, equation, inequality or set, ordered pair, system, graph a line, graph a system, and graph inequalities. Covers all nine TEKS in the blueprint's counts (Honors adds depth). Mirrors the 13 released items in section 2 with new numbers and contexts, and uses no multiple choice. `check-teacher-import.mjs` passes. | `origin/main` | **Yes**: works in today's player |
 | **B: STAAR mode screen** | A `presentation: "staar"` option for a V5 assignment or section. Lazy-loaded, off by default. It provides the STAAR layout from section 3: top bar, toolbar, question header and badge, one question per page, Back/Next, Items strip, Mark for Review, the "not answered" warning, the end review page, the TestShell font stack and colors, and STAAR styling for `graphing2` and `systemsWorkspace`. Tools: References (decision 1), Calculator (today's graphing calculator in a floating, movable panel), Notepad, Line Reader, Zoom In/Out and color schemes. Each section keeps its own feedback rules (decision 3). | `origin/main` | Yes, if it lands in time; otherwise the review runs in today's player |
-| **C: STAAR answer types** | Multiselect, inline drop-down in a sentence, tiles into answer boxes (drag and tap-to-place, single-use or reusable tiles; also builds inequalities such as `[0] [≤] y [≤] [400]`), and match table grid. Each comes with V5 authoring fields, server grading, the catalog, default and STAAR-mode looks, and tests. | `origin/main` | Nice to have; adds format-practice questions in a follow-up |
+| **C: STAAR answer types** | Multiselect, inline drop-down in a sentence, tiles into answer boxes (drag and tap-to-place, single-use or reusable tiles; also builds inequalities such as `[a] [≤] y [≤] [b]`), and match table grid. Each comes with V5 authoring fields, server grading, the catalog, default and STAAR-mode looks, and tests. | `origin/main` | Nice to have; adds format-practice questions in a follow-up |
 | **D: Desmos-like calculator** | A plan plus a first phase growing `GraphingCalculatorPanel` toward the Desmos workflow students meet on STAAR: an expression list, graphing both sides of an equation, tapping intersections, zeros and extrema, a table, zoom and window, and the keypad. Built to be used for teaching calculator techniques. | `origin/main` | No |
 | **E (after C): format questions** | Adds C's new formats to the DOL #5 Review (and can later convert Algebra I practice). | C's branch | Follow-up |
 
