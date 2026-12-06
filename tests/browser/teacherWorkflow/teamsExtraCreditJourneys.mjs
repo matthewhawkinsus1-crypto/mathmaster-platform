@@ -244,7 +244,7 @@ const student = async (page) => {
   expect('E4', /My TEAMS grade 97 /.test(words), `TEAMS's own average is shown (${words.slice(0, 120)})`);
   // Decision 15 lifted: the sums with extra credit give TEAMS's 97, so the projection shows.
   const projected = squash(await page.locator('[data-teams-projected]').innerText().catch(() => ''));
-  expect('E4', /^Projected average: 60\./.test(projected), `the projected average is shown (${projected.slice(0, 80)})`);
+  expect('E4', projected.startsWith('Projected average: 60.'), `the projected average is shown (${projected.slice(0, 80)})`);
   expect('E4', !(await page.locator('[data-teams-projected-note]').count()), 'no "no estimate" sentence');
   await shot(page, 'E4-top');
   // Every grade: the filter that shows them all.
