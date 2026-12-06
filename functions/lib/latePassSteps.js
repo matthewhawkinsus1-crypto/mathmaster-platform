@@ -17,6 +17,10 @@
  * "best" number, deciding through functions/shared/myTeamsPassFacts.mjs, the
  * same decision the teacher's Outlook makes. Both share the reads below.
  *
+ * Steps shown: at most as many as uses the student can still start before
+ * the passes end (latePass.mjs latePassUsesPossible), never more than
+ * LATE_PASS_STEPS_MAX.
+ *
  * READS, beyond the card's own (which already reads grades/{studentId} and
  * teamsSyncClasses/{classId}, and both are handed in). A query costs at least
  * 1 read, and 1 per document it returns:
@@ -166,9 +170,16 @@ async function addLatePassSteps({
       opened: opened.exists,
     }];
   }));
-  // A class whose roster is out of sync takes no pass (spendLatePass refuses it too).
+  // A class whose roster is out of sync takes no pass: the same check
+  // spendLatePass makes (authorizeClassPointsActor: an archived class, a
+  // student record in another class or naming another teacher), so a step
+  // never shows where the confirm dialog would refuse.
   const classRecord = classFacts.classRecord;
   if (!classRecord || !text(classRecord.teacherOfRecord)) return answer;
+  const roster = m.points.authorizeClassPointsActor({
+    isRootAdmin: false, teacherEmail: classRecord.teacherOfRecord, classRecord, studentRecord: gradeData && Object.keys(gradeData).length ? gradeData : null, requestedClassId: cid,
+  });
+  if (!roster.authorized) return answer;
   const uses = useDocs.docs.map((entry) => entry.data() || {});
 
   // "WITH YOUR PASSES": the same decision the teacher's Outlook makes.
@@ -218,7 +229,23 @@ async function addLatePassSteps({
   // Ranked again with only what would really reopen: a Practice the student
   // already excused with a Practice Pass, or finished, adds nothing.
   const { prospects } = ranking.rank((entry) => allowed.get(entry.assignmentId)?.verdict.reopens.includes(entry.section));
-  const limit = Math.min(usable.length, m.steps.LATE_PASS_STEPS_MAX);
+  // As many steps as uses the student can still START, not passes held:
+  // one window at a time, the weekly limit, and each pass's end (latePass.mjs
+  // latePassUsesPossible, the count "With your passes" uses).
+  const toMs = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value?.toMillis === "function") return value.toMillis();
+    if (typeof value?.toDate === "function") return value.toDate().getTime();
+    const parsed = typeof value === "number" ? value : Date.parse(String(value));
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const startable = m.rules.latePassUsesPossible({
+    expiries: usable.map((grant) => toMs(grant.expiresAt)),
+    uses: uses.map((use) => m.store.latePassUseFacts(use)),
+    policy: classFacts.policy,
+    nowMs: now,
+  });
+  const limit = Math.min(usable.length, startable, m.steps.LATE_PASS_STEPS_MAX);
   const steps = prospects.slice(0, limit).map((prospect) => {
     const { title, verdict, closes } = allowed.get(prospect.assignmentId);
     return {
