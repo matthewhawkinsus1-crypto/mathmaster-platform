@@ -53,12 +53,12 @@ const fakeDb = (stored) => {
 const callable = (name, db) => {
   const helpers = ['teamsSyncInput', 'teamsSyncPlain'].map((helper) => topLevelDeclaration(SOURCE, helper)).join('\n');
   const factory = new Function(
-    'onCall', 'HttpsError', 'getFirestore', 'FieldValue', 'logger', 'requireTeacher', 'teamsSyncServer', 'gradeTransferClassAuthority', 'teamsSyncMirrorDoc', 'teamsGradebookCopyDoc',
+    'onCall', 'HttpsError', 'getFirestore', 'FieldValue', 'logger', 'requireTeacher', 'teamsSyncServer', 'gradeTransferClassAuthority', 'teamsSyncMirrorDoc', 'teamsGradebookCopyDoc', 'teamsReportCardDoc',
     `"use strict";\n${helpers}\nconst exports = {};\n${topLevelDeclaration(SOURCE, `exports.${name}`)}\nreturn exports.${name};`,
   );
   return factory(
     (handler) => handler, HttpsError, () => db, { serverTimestamp: () => 'now' }, { info() {} }, async () => {},
-    async () => serverModule, async () => ({ classId: CLASS, email: 'teacher@example.org' }), () => ({}), () => ({}),
+    async () => serverModule, async () => ({ classId: CLASS, email: 'teacher@example.org' }), () => ({}), () => ({}), () => ({}),
   );
 };
 const request = (data) => ({ auth: { uid: 'uid-teacher' }, data: { classId: CLASS, ...data } });
