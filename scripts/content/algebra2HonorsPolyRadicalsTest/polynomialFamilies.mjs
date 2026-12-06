@@ -83,7 +83,7 @@ const binomialCubes = () => {
         [`${linear('key')}(${terms([[m * m, 'x^2'], [n * n, yy(2, 'key')]], 'key')})`, 'The trinomial has a middle term, −ab or +ab. Multiply your answer back to see why it is needed.'],
       ],
       solution: [`A ${kind} of two cubes.`, [
-        `${m ** 3}x³ = (${m}x)³ and ${n ** 3}${yy(3, 'plain')} = (${b})³, so a = ${m}x and b = ${b}.`,
+        `${m ** 3}x³ = (${m}x)³ and ${n ** 3 === 1 && yy(3, 'plain') ? '' : n ** 3}${yy(3, 'plain')} = (${b})³, so a = ${m}x and b = ${b}.`,
         `a³ ${s > 0 ? '+' : '−'} b³ = (a ${s > 0 ? '+' : '−'} b)(a² ${s > 0 ? '−' : '+'} ab + b²).`,
         `a² = ${m * m}x², ab = ${m * n}x${y}, b² = ${n * n === 1 && withY ? '' : n * n}${yy(2, 'plain')}.`,
         `So ${cube('plain')} = ${linear('plain')}${quadratic('plain')}.`,
@@ -478,7 +478,7 @@ const longDivisionLinear = () => {
             ? 'The last subtraction leaves 0: the division is exact, and the remainder is 0.'
             : `The last subtraction leaves ${N(R)}, a constant, so it is the remainder.`,
           `Check: (${P(divisor)})(${P(quotient)})${R === 0 ? '' : ` ${R < 0 ? '−' : '+'} ${Math.abs(R)}`} = ${P(dividend)}.`,
-        ], `Quotient ${P(quotient)}; remainder ${String(R).replace('-', '−')}`, `Dividing by x − ${s}/${m} with synthetic division and forgetting to divide the quotient by ${m}.`],
+        ], `Quotient ${P(quotient)}; remainder ${String(R).replace('-', '−')}`, `Dividing by x ${s < 0 ? '+' : '−'} ${Math.abs(s)}/${m} with synthetic division and forgetting to divide the quotient by ${m}.`],
       }));
     }
   }
@@ -530,7 +530,7 @@ const buildPolynomial = () => {
     const y0 = coefficients[3];
     versions.push(version({
       prompt: `Write the cubic function with zeros $${r1}$, $${r2}$ and $${r3}$ whose graph passes through $(0, ${y0})$. Give its leading coefficient, and write $P(x)$ in standard form.`,
-      fields: [numberField('a', 'Leading coefficient', A), expressionField('standard', 'P(x) in standard form', K(coefficients))],
+      fields: [numberField('a', 'Leading coefficient', A), expressionField('standard', 'P(x) in standard form', K(coefficients), { accepted: [`P(x)=${K(coefficients)}`, `y=${K(coefficients)}`] })],
       hints: [
         'Each zero r gives a factor x − r, so P(x) = a(x − r₁)(x − r₂)(x − r₃) for some number a.',
         'The point on the y-axis fixes a: substitute x = zero and set the result equal to its y-value.',

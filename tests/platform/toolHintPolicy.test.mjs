@@ -153,7 +153,9 @@ test('the systems workspace\'s embedded Step Algebra offers no strategic hint wh
   // (its disclosure, or its rung of the platform ladder — TOOL-5) exists only
   // while showHint is not false.
   const core = read('src/StepByStepAlgebraCore.jsx');
-  assert.match(core, /\n\s*const strategicHint = hintsAllowed && question\.showHint !== false && suggestedMove && !solved\n/);
+  // A later condition may narrow it further (a move with a readable number,
+  // strategicHintReadableNumber.test.mjs); the showHint gate stays first.
+  assert.match(core, /\n\s*const strategicHint = hintsAllowed && question\.showHint !== false && suggestedMove && !solved(?: && [^\n?]+)?\n/);
   assert.match(core, /\{!publishHints && strategicHint && <details/);
 });
 

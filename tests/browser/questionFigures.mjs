@@ -82,7 +82,7 @@ for (const device of DEVICES) {
         const inWorkView = page.locator('[role="dialog"] svg[data-question-figure]');
         await inWorkView.first().waitFor({ timeout: 10000 }).catch(() => {});
         check(await inWorkView.count() === 1, 'Work View shows the figure');
-        await page.screenshot({ path: path.join(ARTIFACTS, 'triangle-work-view-chromebook-1440.png') });
+        await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, 'triangle-work-view-chromebook-1440.png') });
         await page.keyboard.press('Escape');
       } else {
         check(false, 'Work View opener offered beside the figure');

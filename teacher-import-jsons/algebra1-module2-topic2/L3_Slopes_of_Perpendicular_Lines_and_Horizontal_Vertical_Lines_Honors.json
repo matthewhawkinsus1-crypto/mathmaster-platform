@@ -1951,7 +1951,7 @@
               "answer": "${{B}}x-{{A}}y={{D}}$",
               "optionRationales": {
                 "${{B}}x-{{A}}y={{D}}$": "The slope of this line is the negative reciprocal of the given line’s slope, and the constant makes it pass through the point.",
-                "${{A}}x+{{B}}y={{Dpar}}$": "This line keeps the given line’s coefficients, so it has the same slope: it is parallel, not perpendicular.",
+                "${{A}}x+{{B}}y={{Dpar}}$": "This line keeps the given line’s coefficients, so it has the same slope as ℓ, not the negative reciprocal: lines with the same slope are never perpendicular.",
                 "${{B}}x+{{A}}y={{D}}$": "This slope is the given slope flipped over but with its sign unchanged, so the two slopes multiply to 1, not −1.",
                 "${{A}}x-{{B}}y={{D}}$": "This slope is the opposite of the given slope but not flipped over, so the two slopes do not multiply to −1."
               }

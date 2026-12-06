@@ -1283,6 +1283,52 @@ const STARTS = [
     },
   },
   {
+    // The Sequence Explorer's worked sibling (Algebra I Module 4 Lesson 3).
+    name: 'a sequence and its nth term: the stated step fits the four terms, and the term is that many steps on',
+    test: (p) => /^A sequence begins .* Describe how the terms change and find the [a-z]+ term\.$/.test(p),
+    check: (example, p) => {
+      const ORDINAL = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+      const terms = /begins (.+?), …/.exec(p)[1].split(', ').map(Number);
+      const n = ORDINAL.indexOf(/find the ([a-z]+) term/.exec(p)[1]);
+      const answer = plain(example.answer);
+      const kind = /common (difference|ratio) of (-?\d+(?:\.\d+)?); ([a-z]+) term (-?\d+(?:\.\d+)?)/.exec(answer);
+      if (!kind || n < 1) return [`cannot read "${answer}"`];
+      const [, which, stepText, word, valueText] = kind;
+      const step = Number(stepText);
+      const out = [];
+      if (ORDINAL.indexOf(word) !== n) out.push(`the answer names the ${word} term, the prompt the ${ORDINAL[n]}`);
+      for (let index = 1; index < terms.length; index += 1) {
+        const change = which === 'difference' ? terms[index] - terms[index - 1] : terms[index] / terms[index - 1];
+        if (!agree(change, step)) out.push(`terms ${index} to ${index + 1} change by ${change}, not the common ${which} ${step}`);
+      }
+      const nth = which === 'difference' ? terms[0] + (n - 1) * step : terms[0] * step ** (n - 1);
+      if (!agree(nth, Number(valueText))) out.push(`the ${word} term is ${nth}, not ${valueText}`);
+      return out;
+    },
+  },
+  {
+    name: 'a sequence\'s explicit and recursive rules: each gives the four terms',
+    test: (p) => p.startsWith('Write an explicit rule and a recursive rule for the sequence '),
+    check: (example, p) => {
+      const terms = /for the sequence (.+?), …/.exec(p)[1].split(', ').map(Number);
+      const answer = plain(example.answer);
+      const m = /^aₙ = (.+?); first term (-?\d+(?:\.\d+)?), aₙ = (.+)$/.exec(answer);
+      if (!m) return [`cannot read "${answer}"`];
+      const out = [];
+      terms.forEach((term, index) => {
+        const value = at(m[1], { n: index + 1 });
+        if (!agree(value, term)) out.push(`the explicit rule gives ${value} for term ${index + 1}, not ${term}`);
+      });
+      if (!agree(Number(m[2]), terms[0])) out.push(`the first term is ${terms[0]}, not ${m[2]}`);
+      const rule = m[3].replace(/aₙ₋₁/g, 'u');
+      for (let index = 1; index < terms.length; index += 1) {
+        const value = at(rule, { u: terms[index - 1] });
+        if (!agree(value, terms[index])) out.push(`the recursive rule gives ${value} for term ${index + 1}, not ${terms[index]}`);
+      }
+      return out;
+    },
+  },
+  {
     name: 'a situation: its rule is the rate times the input, its table is on the rule, and its domain and range run from 0 to the limit the situation gives',
     test: (p) => /Build a model for this situation\.$|^A [a-z]+ .*Let [a-z] be .* and [A-Z]\([a-z]\) the/.test(p),
     check: (example, p) => {

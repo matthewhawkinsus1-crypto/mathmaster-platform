@@ -48,7 +48,17 @@ const entry = (value) => {
   return '';
 };
 const filled = (value) => entry(value).trim() !== '';
-const matchesNumber = (answer, expected, tolerance) => matchesNumericAnswer(entry(answer), expected, tolerance);
+// A term written with thousands separators is the same number: the worked
+// solution itself prints "a₈ = 10,935", and "10,935" was marked wrong (audit
+// 2026-12-05). Only well-formed groups of three are read this way, so "1,5"
+// or "10,93" stay unreadable rather than becoming another number.
+const THOUSANDS = /^\s*([+\-−]?)(\d{1,3}(?:,\d{3})+)(\.\d+)?\s*$/;
+export const withoutThousandsSeparators = (value) => {
+  const text = entry(value);
+  const match = text.match(THOUSANDS);
+  return match ? `${match[1]}${match[2].replace(/,/g, '')}${match[3] || ''}` : text;
+};
+const matchesNumber = (answer, expected, tolerance) => matchesNumericAnswer(withoutThousandsSeparators(answer), expected, tolerance);
 const pointList = (value) => (Array.isArray(value) ? value : []);
 
 /* ---------- typed explicit and recursive rules ---------- */

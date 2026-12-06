@@ -664,7 +664,7 @@ const cubeRootTwoForms = () => {
       feedback: ['Not yet. After cubing, set the two radicands equal.', 'Collect the x-terms on one side and the numbers on the other.'],
       solution: ['Equal cube roots, equal radicands.', [
         `Cube both sides: ${side(a, b).replace('-', '−')} = ${side(c, d).replace('-', '−')}.`,
-        `${a - c}x = ${N(d - b)}, so x = ${N(x)}.`,
+        `${a - c === 1 ? '' : a - c === -1 ? '−' : N(a - c)}x = ${N(d - b)}${a - c === 1 ? '' : `, so x = ${N(x)}`}.`,
         `Check: both radicands equal ${N(a * x + b)}.`,
       ], `{${N(x)}}`, 'Thinking cubing can create an extraneous solution: it cannot, because every real number has exactly one cube root.'],
     }));

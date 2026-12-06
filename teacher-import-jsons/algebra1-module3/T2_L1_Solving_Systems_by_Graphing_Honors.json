@@ -2632,7 +2632,7 @@
               "Solve: 2x + (x + 1) = 4 → 3x = 3 → x = 1, y = 2.",
               "Check: 2(1) + 2 = 4 and 1 + 1 = 2."
             ],
-            "commonError": "Using C as the x-intercept without dividing by the coefficient of x."
+            "commonError": "Using the constant 4 as the x-intercept without dividing it by 2, the coefficient of x."
           }
         },
         {
