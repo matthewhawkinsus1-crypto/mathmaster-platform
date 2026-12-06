@@ -105,7 +105,7 @@ test('extra credit: TEAMS\'s own Extra Credit Only wins over the route; the rout
   const SECTION = '15001/02';
   const KEY = `${CLASS}__a-quiz`;
   const student = { studentId: 'u-ada', sisStudentId: '150021', createdAt: '2026-08-13T14:00:00Z' };
-  const plan = ({ column, matched = true, route = true }) => planMyTeamsGrades({
+  const plan = ({ column, matched = true, route = true, writes = true }) => planMyTeamsGrades({
     student, classId: CLASS, className: 'Algebra I', now: NOW,
     classState: {
       sections: [{ sectionRef: SECTION, label: '' }],
@@ -113,6 +113,7 @@ test('extra credit: TEAMS\'s own Extra Credit Only wins over the route; the rout
       ...(column && matched ? { matches: { [`${KEY}@${SECTION}`]: { columnId: 'Q1', columnName: 'Quiz' } } } : {}),
       ...(column && !matched ? { columnMap: { [`${KEY}@${SECTION}`]: 'Q1' } } : {}),
       routes: route ? { [KEY]: { post: 'extra', at: '2026-11-29T00:00:00Z', by: 'teacher@example.org' } } : {},
+      capabilities: { provisional: 'assignment-weight-zero', extraCreditWrites: writes },
     },
     copies: [{
       sectionRef: SECTION,
@@ -147,4 +148,12 @@ test('extra credit: TEAMS\'s own Extra Credit Only wins over the route; the rout
   // No TEAMS assignment yet: the sync will make it with Y.
   assert.equal(quiz({ column: null }).extraCredit, true);
   assert.equal(quiz({ column: null, route: false }).extraCredit, undefined);
+  // Review round 2 of #728: while the class's extra credit writes are off, a
+  // route saved before the server refused it is Counted on the card, so it is
+  // never shown as extra credit TEAMS does not have, and the class keeps its
+  // projected average.
+  assert.equal(quiz({ column: null, writes: false }).extraCredit, undefined);
+  assert.equal(quiz({ column: { source: 'created', extraCredit: null }, matched: false, writes: false }).extraCredit, undefined);
+  assert.deepEqual(plan({ column: null, writes: false }).projected, plan({ column: null, route: false }).projected, 'the projection is as for a Counted lesson');
+  assert.notDeepEqual(plan({ column: null }).projected, plan({ column: null, route: false }).projected, '(with writes on, extra credit changes it)');
 });

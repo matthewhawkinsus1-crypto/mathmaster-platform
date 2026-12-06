@@ -15,12 +15,13 @@
 //
 //   E1  Teacher: link Period 1, Send now; the sync makes each lesson's TEAMS
 //       assignment (Extra Credit Only N, TEAMS's default).
-//   E2  In the TEAMS gradebook, the route picker offers Extra credit, with one
-//       line saying what it does. Choosing it for one lesson saves it, and
-//       says so.
-//   E3  With extra credit writes off (the default until the owner's live
-//       check), the next sync sends nothing for it and says why. With the
-//       class's switch on, the next sync sets Extra Credit Only Y on that assignment, the same
+//   E2  With extra credit writes off (the default until the owner's live
+//       check), the route picker shows Extra credit but it cannot be chosen,
+//       and one line says it turns on after a live check in TEAMS (review
+//       round 2 of #728). With the class's switch on, the picker offers it,
+//       with one line saying what it does. Choosing it for one lesson saves
+//       it, and says so.
+//   E3  The next sync sets Extra Credit Only Y on that assignment, the same
 //       one, with every grade in it kept (decision 16); nothing else changes.
 //       Grade Export then shows "Extra Credit Only: Y in TEAMS".
 //   E4  Student (`&teamsGrades=extra`, the server's own answer for a class
@@ -39,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 import { EXTRA_CREDIT_NO_ESTIMATE } from '../../../functions/shared/myTeamsGrades.mjs';
-import { TEAMS_EXTRA_CREDIT_EXPLAINED } from '../../../src/platform/gradeTransfer/teamsGradebookMirror.js';
+import { TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_EXTRA_CREDIT_OFF_NOTE } from '../../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import { TEAMS_EXTRA_NAMES } from '../../platform/fixtures/myTeamsExtraCredit.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -161,6 +162,27 @@ const teacher = async (page, viewport) => {
   expect('E1', Object.keys(gradesBefore).length > 0, `the lesson made extra credit already has grades in TEAMS (${Object.keys(gradesBefore).length})`);
 
   // E2 ------------------------------------------------------------------------
+  // EXTRA CREDIT WRITES ARE OFF until the owner's live check (review of #728):
+  // the choice is shown, cannot be picked, and the line says why.
+  await openMirror(page);
+  const offRow = card(page).locator(`[data-teams-mirror-lesson="${graded.key}"]`);
+  await offRow.waitFor({ timeout: 10000 });
+  const offPicker = offRow.getByRole('combobox', { name: `How ${graded.name} goes to TEAMS` });
+  const offExtra = offPicker.locator('option[value="extra"]');
+  expect('E2', await offExtra.isDisabled() && squash(await offExtra.innerText()) === 'Extra credit (not on yet)', `writes off: Extra credit cannot be chosen (${await offExtra.innerText()})`);
+  expect('E2', squash(await card(page).locator('[data-teams-route-extra-note]').innerText()) === TEAMS_EXTRA_CREDIT_OFF_NOTE, 'writes off: one line says it turns on after a live check');
+  await offPicker.scrollIntoViewIfNeeded();
+  await shot(page, 'E2-off');
+  // The owner turns the class's switch on after the check.
+  await page.evaluate((id) => {
+    const store = window.__mmHarnessStore;
+    const path = `teamsSyncClasses/${id}`;
+    const state = store.get(path) || {};
+    store.set(path, { ...state, capabilities: { ...(state.capabilities || { provisional: 'assignment-weight-zero' }), extraCreditWrites: true } });
+  }, CLASS);
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
+  await openPanel(page);
   await openMirror(page);
   const row = card(page).locator(`[data-teams-mirror-lesson="${graded.key}"]`);
   await row.waitFor({ timeout: 10000 });
@@ -180,19 +202,7 @@ const teacher = async (page, viewport) => {
   await shot(page, 'E2-saved');
 
   // E3 ------------------------------------------------------------------------
-  // EXTRA CREDIT WRITES ARE OFF until the owner's live check (review of #728):
-  // the next sync sends nothing for it and says why. Then the class's switch
-  // is turned on, as the owner would after the check, and the sync sets Y.
-  const offBefore = teams.ops.length;
-  response = await syncOnce(page, sisIds);
-  expect('E3', teams.ops.length === offBefore && column.extraCredit === false, `writes off: nothing is set or sent (${teams.ops.slice(offBefore).map((op) => op.type).join(', ')})`);
-  expect('E3', (response.exceptions || []).some((entry) => entry.code === 'EXTRA_CREDIT_OFF'), `writes off: the teacher is told why (${(response.exceptions || []).map((entry) => entry.code).join(', ')})`);
-  await page.evaluate((id) => {
-    const store = window.__mmHarnessStore;
-    const path = `teamsSyncClasses/${id}`;
-    const state = store.get(path) || {};
-    store.set(path, { ...state, capabilities: { ...(state.capabilities || { provisional: 'assignment-weight-zero' }), extraCreditWrites: true } });
-  }, CLASS);
+  // With the class's switch on, the sync sets Y.
   const opsBefore = teams.ops.length;
   response = await syncOnce(page, sisIds);
   const sent = teams.ops.slice(opsBefore);

@@ -447,10 +447,20 @@ export const normalizeTeamsRouteRequest = (input = {}, classId = '') => {
   return { targetKey, post: asked };
 };
 
-/** The class's routes with one set or cleared. */
-export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '' } = {}) => {
+/** The words for an extra credit route asked for while the class's writes are off. */
+export const TEAMS_EXTRA_CREDIT_OFF_REFUSAL = 'Extra credit turns on after a live check in TEAMS. Until then choose Counted, #Count 0 or Not sent for this lesson.';
+
+/**
+ * The class's routes with one set or cleared. `extraCreditWrites`: the
+ * class's stored capability. While it is not true an extra credit route is
+ * refused (review round 2 of #728): nothing could be made or sent for it, so
+ * the lesson would be held whole while the teacher and the student were told
+ * it was extra credit in TEAMS.
+ */
+export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '', extraCreditWrites = false } = {}) => {
   const next = { ...(routes && typeof routes === 'object' ? routes : {}) };
   if (!request.post) { delete next[request.targetKey]; return next; }
+  if (request.post === TEAMS_ROUTE_POSTS.EXTRA && extraCreditWrites !== true) fail(TEAMS_EXTRA_CREDIT_OFF_REFUSAL);
   if (!next[request.targetKey] && Object.keys(next).length >= TEAMS_SYNC_LIMITS.targetSectionPairs) fail('Too many lessons have their own way of going to TEAMS for this class.');
   next[request.targetKey] = { post: request.post, at: text(at), by: text(by).slice(0, 200) };
   return next;
@@ -462,6 +472,21 @@ export const teamsRouteState = (routes = null) => Object.fromEntries(
     .filter(([key, value]) => TARGET_KEY.test(key) && ROUTE_POSTS.includes(value?.post))
     .map(([key, value]) => [key, { post: value.post, at: text(value.at) || null }]),
 );
+
+/**
+ * THE ROUTES IN FORCE for a class (review round 2 of #728). While the class's
+ * extra credit writes are not on, a lesson routed Extra credit (one saved
+ * before the server refused that) goes as Counted, the route every lesson has
+ * unless the teacher chose another: for Sync, for the student's card, and in
+ * what Grade Export is told. Which route it had before is not stored
+ * (ASSUMED 2026-12-06: Counted). The stored choice is left as it is.
+ */
+export const teamsRoutesInForce = (classState = null) => {
+  const routes = classState && typeof classState === 'object' ? classState.routes : null;
+  if (!routes || typeof routes !== 'object') return routes ?? null;
+  if (classState.capabilities?.extraCreditWrites === true) return routes;
+  return Object.fromEntries(Object.entries(routes).filter(([, value]) => value?.post !== TEAMS_ROUTE_POSTS.EXTRA));
+};
 
 /** How one lesson section goes: 'zero', 'none', 'extra', or '' for counted. */
 export const teamsRouteOf = (routes = null, targetKey = '') => {
@@ -935,7 +960,7 @@ export const teamsSyncStep = ({
     if (target.raiseOnly) return linked.includes(text(target.raiseOnly.sectionRef)) ? [{ ...target, teamsSectionRefs: [text(target.raiseOnly.sectionRef)] }] : [];
     const removal = removalFor(classState.removals, target.key);
     return [{ ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) }];
-  }), classState.routes);
+  }), teamsRoutesInForce(classState));
   const first = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });
   if (!dryRun) state = reconcileTeamsLedger({ units: first.units, plans: first.plans, ledger: state, gradebooks, at: atIso });
   const { units, plans } = planTeamsSync({ targets: routed, ledger: state, gradebooks, capabilities: planCapabilities, matches });

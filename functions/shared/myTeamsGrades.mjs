@@ -29,7 +29,7 @@
 // signed-in student's id and district ID; nothing here reads another row.
 
 import { teamsDay } from './teamsSyncEngine.mjs';
-import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
+import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
   TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
@@ -237,9 +237,11 @@ export const planMyTeamsGrades = ({
   // asked for, and an assignment it had in TEAMS is shown as TEAMS has it.
   // (A make-up rule's raises for a hand-made TEAMS assignment are stored as a
   // target too, teamsMakeupRules.mjs: that is no lesson either.)
+  // An extra credit route counts only while the class's extra credit writes are on (teamsRoutesInForce).
+  const routesInForce = teamsRoutesInForce(classState);
   const published = (targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`) && !isTeamsMakeupRaiseKey(classId, target.key));
   const targetOf = new Map(published
-    .filter((target) => teamsRouteOf(classState?.routes, target.key) !== TEAMS_ROUTE_POSTS.NONE)
+    .filter((target) => teamsRouteOf(routesInForce, target.key) !== TEAMS_ROUTE_POSTS.NONE)
     .map((target) => [text(target.key), target]));
   // MAKE-UP RULES (teamsMakeupRules.mjs, the module the sync's publish uses).
   // A make-up's score is read from every published lesson, sent to TEAMS or not.
@@ -285,7 +287,7 @@ export const planMyTeamsGrades = ({
     // TEAMS has none (no assignment yet, or one posted at #Count 0).
     // A #Count 0 make-up never counts: only a teacher's own assignment it is
     // matched to, at the #Count TEAMS shows.
-    const zeroRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.ZERO;
+    const zeroRoute = Boolean(target) && teamsRouteOf(routesInForce, target.key) === TEAMS_ROUTE_POSTS.ZERO;
     // EXTRA CREDIT (review of #728, 2026-12-05). Where TEAMS's own "Extra
     // Credit Only" was read (true or false), it is trusted: the sync never
     // changes a teacher's own assignment, so a lesson routed Extra credit but
@@ -295,7 +297,7 @@ export const planMyTeamsGrades = ({
     // assignment: no TEAMS assignment yet (the sync will make it with Y), or
     // one the sync created. A matched assignment with the setting unread is
     // not called extra credit.
-    const extraRoute = Boolean(target) && teamsRouteOf(classState?.routes, target.key) === TEAMS_ROUTE_POSTS.EXTRA;
+    const extraRoute = Boolean(target) && teamsRouteOf(routesInForce, target.key) === TEAMS_ROUTE_POSTS.EXTRA;
     const teamsSays = typeof column?.extraCredit === 'boolean' ? column.extraCredit : null;
     const syncMakes = !column || text(column.source) === TEAMS_COPY_SOURCE.CREATED;
     const extraCredit = teamsSays !== null ? teamsSays : (extraRoute && syncMakes);

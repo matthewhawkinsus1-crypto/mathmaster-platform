@@ -25,12 +25,13 @@ import {
   teamsLedgerKeysFor,
   teamsRosterIndex,
   teamsRouteOf,
+  teamsRoutesInForce,
   teamsRouteState,
   teamsSyncStep,
 } from '../../functions/shared/teamsSyncServer.mjs';
 import { TEAMS_EXCEPTION } from '../../functions/shared/teamsSyncEngine.mjs';
 import { buildTeamsGradebookCopy } from '../../functions/shared/teamsGradebookCopy.mjs';
-import { buildTeamsMirrorView, describeMirrorLesson, routeSavedText, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_ROUTE_CHOICES } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';
+import { buildTeamsMirrorView, describeMirrorLesson, routeSavedText, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_ROUTE_CHOICES, teamsRouteChoices } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import { groupTeamsExceptions } from '../../src/platform/gradeTransfer/teamsSyncPanelModel.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
 
@@ -114,7 +115,8 @@ test('Extra credit is a fourth route: chosen, kept, read back, and refused for a
   assert.deepEqual(normalizeTeamsRouteRequest({ targetKey: BONUS, post: 'extra' }, CLASS), { targetKey: BONUS, post: 'extra' });
   assert.throws(() => normalizeTeamsRouteRequest({ targetKey: 'other__bonus', post: 'extra' }, CLASS), /does not belong to this class/);
   assert.throws(() => normalizeTeamsRouteRequest({ targetKey: BONUS, post: 'Extra' }, CLASS), /Counted, #Count 0, Extra credit or Not sent/);
-  const routes = applyTeamsRouteRequest({}, { targetKey: BONUS, post: 'extra' }, { by: 'teacher@example.org', at: AT });
+  // Saved only for a class whose extra credit writes are on (review round 2 of #728).
+  const routes = applyTeamsRouteRequest({}, { targetKey: BONUS, post: 'extra' }, { by: 'teacher@example.org', at: AT, extraCreditWrites: true });
   assert.deepEqual(teamsRouteState(routes), { [BONUS]: { post: 'extra', at: AT } });
   assert.equal(teamsRouteOf(routes, BONUS), 'extra');
   assert.deepEqual(applyTeamsRouteRequest(routes, { targetKey: BONUS, post: null }), {}, 'Counted clears it');
@@ -298,13 +300,14 @@ test('Extra Credit Only is read on every TEAMS assignment, the teacher\'s own in
 
 test('Grade Export: the route picker offers Extra credit, with one line saying what it does', () => {
   assert.deepEqual(TEAMS_ROUTE_CHOICES.find((choice) => choice.value === 'extra'), { value: 'extra', label: 'Extra credit' });
+  assert.deepEqual(teamsRouteChoices(true).find((choice) => choice.value === 'extra'), { value: 'extra', label: 'Extra credit' }, 'offered once the class\'s writes are on');
   assert.match(TEAMS_EXTRA_CREDIT_EXPLAINED, /^Extra credit: .*"Extra Credit Only" set to Y.*0 is never sent.*no projected average/);
   assert.match(routeSavedText('Bonus', 'extra'), /extra credit.*Extra Credit Only.*every grade already there stays.*keeps the setting you gave it/);
   assert.match(describeMirrorLesson([{ ops: { setExtraCredit: 1 }, cells: [], columnId: 'A1' }], { route: 'extra' }).text, /Extra Credit Only to Y/);
   assert.match(describeMirrorLesson([{ ops: { setExtraCredit: 1 }, cells: [], columnId: 'A1' }], { route: '' }).text, /Extra Credit Only to N/);
   const screen = fs.readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8');
-  assert.match(screen, /data-teams-route-extra-note>\{TEAMS_EXTRA_CREDIT_EXPLAINED\}<\/p>/, 'the line is drawn under the route note');
-  assert.match(screen, /\{TEAMS_ROUTE_CHOICES\.map\(\(choice\) => <option key=\{choice\.value\} value=\{choice\.value\}>\{choice\.label\}<\/option>\)\}/, 'every choice is an option of the picker');
+  assert.match(screen, /data-teams-route-extra-note>\{extraCreditWrites \? TEAMS_EXTRA_CREDIT_EXPLAINED : TEAMS_EXTRA_CREDIT_OFF_NOTE\}<\/p>/, 'the line is drawn under the route note');
+  assert.match(screen, /\{teamsRouteChoices\(extraCreditWrites\)\.map\(\(choice\) => <option key=\{choice\.value\} value=\{choice\.value\} disabled=\{choice\.disabled\}>\{choice\.label\}<\/option>\)\}/, 'every choice is an option of the picker');
 });
 
 test('Grade Export does not call a 0 that extra credit never sends "changed since"', async () => {
@@ -355,17 +358,25 @@ test('a Y the sync sent is its own even when the lesson is Counted again before 
 // EXTRA CREDIT WRITES ARE OFF BY DEFAULT (review of #728, 2026-12-05). The
 // extension's anchors for "Extra Credit Only" were guessed, not mapped on the
 // live TEAMS. Until the owner's live check turns `extraCreditWrites` on for a
-// class, a lesson routed Extra credit is held: nothing is made, set or sent
-// for it, and the teacher is told why. Every other lesson syncs as before.
-test('extra credit writes are off until the owner\'s live check: nothing is made, set or sent, and the teacher is told', async () => {
+// class, nothing is made or set for extra credit. Review round 2 of #728: the
+// route cannot be saved then (applyTeamsRouteRequest), and one saved before
+// that goes as Counted (teamsRoutesInForce, ASSUMED 2026-12-06), so the lesson
+// is never held whole by a choice TEAMS cannot carry out.
+test('extra credit writes are off until the owner\'s live check: nothing is made or set for it, and the lesson goes as Counted', async () => {
   const counted = lesson('lesson5__classwork', 'Lesson 5 - Classwork', [80, 70, 60]);
   const server = makeServer({ routes: extra(), capabilities: { provisional: 'assignment-weight-zero' } }, [bonusLesson(), counted]);
   const book = gradebook();
   const seen = await run(server, book);
   assert.equal(ops(seen).some((op) => op.type === 'setExtraCredit' || (op.type === 'createColumn' && op.spec.teamsFields['Extra Credit Only'] === 'Y')), false, 'no extra credit write of any kind');
-  assert.deepEqual(book.columnsIn(SECTION).map((column) => column.name), ['Lesson 5 - Classwork'], 'only the ordinary lesson is made');
-  assert.ok(seen.at(-1).exceptions.some((item) => item.code === TEAMS_EXCEPTION.EXTRA_CREDIT_OFF), JSON.stringify(seen.at(-1).exceptions));
-  assert.equal(groupTeamsExceptions(seen.at(-1).exceptions).some((group) => group.title === 'Extra credit not set in TEAMS'), true, 'the teacher is told why, under its own heading');
+  assert.deepEqual(book.columnsIn(SECTION).map((column) => [column.name, column.extraCredit]).sort(), [['Bonus: Systems puzzle', false], ['Lesson 5 - Classwork', false]], 'the bonus lesson is made as an ordinary lesson');
+  assert.equal(seen.at(-1).exceptions.some((item) => item.code === TEAMS_EXCEPTION.EXTRA_CREDIT_OFF), false, 'nothing is held for it');
+  // The route cannot be saved while writes are off, and Grade Export is told Counted.
+  assert.throws(() => applyTeamsRouteRequest({}, { targetKey: BONUS, post: 'extra' }, { by: 'teacher@example.org', at: AT }), /Extra credit turns on after a live check in TEAMS/);
+  assert.throws(() => applyTeamsRouteRequest({}, { targetKey: BONUS, post: 'extra' }, { by: 'teacher@example.org', at: AT, extraCreditWrites: 'true' }), /live check/, 'only a literal true');
+  assert.deepEqual(teamsRouteState(teamsRoutesInForce({ routes: extra(), capabilities: { provisional: 'assignment-weight-zero' } })), {});
+  assert.deepEqual(teamsRouteState(teamsRoutesInForce({ routes: extra(), capabilities: { extraCreditWrites: true } })), { [BONUS]: { post: 'extra', at: AT } });
+  // The engine's own guard (EXTRA_CREDIT_OFF) is kept behind both, with its heading.
+  assert.equal(groupTeamsExceptions([{ code: TEAMS_EXCEPTION.EXTRA_CREDIT_OFF, key: BONUS }]).some((group) => group.title === 'Extra credit not set in TEAMS'), true, 'its heading is kept');
   // On, for this class, after the live check: the same class makes it with Y.
   assert.deepEqual(normalizeTeamsCapabilities({ provisional: 'assignment-weight-zero', extraCreditWrites: true }).extraCreditWrites, true);
   assert.deepEqual([normalizeTeamsCapabilities(null).extraCreditWrites, normalizeTeamsCapabilities({ provisional: 'assignment-weight-zero' }).extraCreditWrites], [false, false]);
