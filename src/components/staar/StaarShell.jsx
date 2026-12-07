@@ -455,6 +455,14 @@ export default function StaarShell({
     { id: 'zoomIn', label: 'Zoom In', glyph: <ZoomInGlyph />, disabled: zoom >= STAAR_ZOOM_MAX_LEVEL, onClick: () => setZoom(zoom + 1) },
     { id: 'settings', label: 'System Settings', glyph: <SettingsGlyph />, onClick: () => setDialog('settings') },
   ];
+  // The chooser goes away when it is answered. Focus is put back on the button that opened it first (Calculator, or
+  // Tools where the toolbar is folded), so it is never left on nothing, and so the calculator that opens next hands
+  // focus back to that button when it closes.
+  const focusCalculatorButton = () => {
+    const shell = shellRef.current;
+    const button = shell?.querySelector('.staar-tool[data-staar-tool="calculator"]:not([disabled])') || shell?.querySelector('[data-staar-tool="toolsMenu"]');
+    button?.focus({ preventScroll: true });
+  };
   const toolButton = (tool) => (
     <button
       key={tool.id}
@@ -657,8 +665,8 @@ export default function StaarShell({
 
       {panel === 'calculatorChooser' && calculator?.available && !reviewOpen ? (
         <CalculatorChooser
-          onClose={() => setPanel(null)}
-          onChoose={(kind) => { setPanel(null); hostTools?.openCalculator?.(kind); }}
+          onClose={() => { focusCalculatorButton(); setPanel(null); }}
+          onChoose={(kind) => { focusCalculatorButton(); setPanel(null); hostTools?.openCalculator?.(kind); }}
         />
       ) : null}
       {panel === 'references' ? (

@@ -286,6 +286,14 @@ for (const device of DEVICES) {
         const where = await chooser.boundingBox();
         if (!phone) check(where.x < 40 && where.y + where.height > 900 - 40, `${at}: at the lower-left`, `${where.x},${where.y}`);
         await shot(page, `07a-choose-a-calculator-${tag}`);
+        if (!phone) {
+          // Closed without choosing: focus is back on the button that opened it, not on nothing.
+          await page.keyboard.press('Escape');
+          await chooser.waitFor({ state: 'detached', timeout: 5_000 }).catch(() => {});
+          check(await page.evaluate(() => document.activeElement?.getAttribute('data-staar-tool')) === 'calculator', `${at}: Escape closes the chooser and focus is back on Calculator`);
+          await pressTool(page, 'calculator', phone);
+          await chooser.waitFor({ timeout: 10_000 }).catch(() => {});
+        }
         await chooser.locator('[data-staar-calculator-choice="graphing"]').click();
       }
       // (The keypad stands in while the graphing calculator's code loads.)
