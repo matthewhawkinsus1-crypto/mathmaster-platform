@@ -267,11 +267,14 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // asks (40 for the Warm-Up closed, 5 or 8 for it nearly over).
   const p3StartParam = params?.get?.('p3StartMin');
   const p3StartMin = p3StartParam == null || p3StartParam === '' ? 0 : Number(p3StartParam);
-  const p3StartMs = now - (Number.isFinite(p3StartMin) && p3StartMin >= 0 ? p3StartMin : 0) * 60_000;
+  const p3StartMs = now - (params?.get?.('p3Over') === '1' ? 60 : Number.isFinite(p3StartMin) && p3StartMin >= 0 ? p3StartMin : 0) * 60_000;
   // `?p3EndMin=<n>`: Period 3 ends in n minutes (default 50). With 3, the
   // class's DOL (10 minutes, closing 5 before the bell) closed 2 minutes ago.
   const p3EndMin = Number(params?.get?.('p3EndMin'));
-  const p3EndMs = now + (Number.isFinite(p3EndMin) && p3EndMin > 0 ? p3EndMin : 50) * 60_000;
+  // `?p3Over=1`: Period 3 ended 5 minutes ago, so no class is in session (the
+  // new teacher view's Home outside class, tests/browser/teacherViewMeasure.mjs).
+  const p3Over = params?.get?.('p3Over') === '1';
+  const p3EndMs = p3Over ? now - 5 * 60_000 : now + (Number.isFinite(p3EndMin) && p3EndMin > 0 ? p3EndMin : 50) * 60_000;
   const todayKey = dateKey(now);
   const yesterday = previousSchoolDay(now);
   const fixture = {};

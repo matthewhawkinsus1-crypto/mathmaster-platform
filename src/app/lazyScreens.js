@@ -35,6 +35,11 @@ export const TeacherAssignmentPdfDialog = lazy(() => import('../components/teach
 export const AssignmentContentUpgradeModal = lazy(() => import('../components/teacher/AssignmentContentUpgradeModal.jsx'));
 export const ClassesWorkspace = lazy(() => import('../ClassesWorkspace.jsx'));
 export const TeacherHome = lazy(() => import('../TeacherHome.jsx'));
+// The new teacher view (docs/plans/2026-12-07-teacher-view-redesign.md): its frame
+// and its Home, fetched only by a teacher who turned the switch on.
+export const TeacherRail = lazy(() => import('../components/teacher/next/TeacherRail.jsx'));
+export const TeacherTopBar = lazy(() => import('../components/teacher/next/TeacherTopBar.jsx'));
+export const NewTeacherHome = lazy(() => import('../components/teacher/next/NewTeacherHome.jsx'));
 export const TexasStandardsDashboard = lazy(() => import('../TexasStandardsDashboard.jsx'));
 export const MathToolsLab = lazy(() => import('../dev/MathToolsLab.jsx'));
 export const LessonPreflightModal = lazy(() => import('../components/teacher/LessonPreflightModal.jsx'));

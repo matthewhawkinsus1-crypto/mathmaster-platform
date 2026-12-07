@@ -1,0 +1,124 @@
+/*
+ * THE NEW TEACHER VIEW'S PLACES (docs/plans/2026-12-07-teacher-view-redesign.md,
+ * section 3).
+ *
+ * Eight places instead of 23 sidebar entries. A place is a group of the
+ * workspace's own tabs (`teacherTab`, src/app/routes/appUrl.js TEACHER_TABS):
+ * the new view adds no address and removes none, so a link, a bookmark and
+ * the Back button mean the same thing in both views.
+ *
+ * The labels here are the one name each thing has in the new view (section
+ * 3.3). `keywords` are the other names a teacher may type into Find: the old
+ * names, and the features that live on the screen.
+ */
+
+const tab = (id, label, keywords = '') => Object.freeze({ id, label, keywords });
+
+export const TEACHER_PLACES = Object.freeze([
+  Object.freeze({ id: 'home', label: 'Home', tabs: Object.freeze([
+    tab('home', 'Home', 'today live room live class live view warm-up classwork practice dol lesson controls who is stuck needs you'),
+  ]) }),
+  Object.freeze({ id: 'class', label: 'Class', tabs: Object.freeze([
+    tab('classesWorkspace', 'Class page', 'classes roster today lessons'),
+    tab('attendanceHistory', 'Attendance', 'attendance history absent late present excused return check-in extension'),
+    tab('discipline', 'Conduct', 'discipline tracker tardy dress code id violation device collected principal report'),
+    tab('liveChallenge', 'Live Challenge', 'game competition warm-up challenge'),
+  ]) }),
+  Object.freeze({ id: 'grading', label: 'Grading', tabs: Object.freeze([
+    tab('grades', 'Gradebook', 'grades gradebook evidence regrade integrity consequence recovery dol attempt marking periods weekly path grade feedback'),
+    tab('exams', 'Tests', 'secure exams my course tests test cycle retest corrections sat act tsia simulation'),
+    tab('standards', 'Mastery', 'teks mastery standards item analysis ccmr readiness'),
+    tab('analytics', 'Readiness', 'analytics sat act tsia strands groups'),
+  ]) }),
+  Object.freeze({ id: 'teams', label: 'TEAMS', tabs: Object.freeze([
+    tab('gradeTransfer', 'TEAMS & Grade Export', 'teams sync grade export grade transfer csv send now sections outlook audit grid differences routing routes make-ups make-up extra credit match lessons remove lessons teams gradebook district id'),
+  ]) }),
+  Object.freeze({ id: 'families', label: 'Families', tabs: Object.freeze([
+    tab('parentContacts', 'Contact', 'parent contacts family contact failure notices failing email parents follow-up'),
+    tab('actionCenter', 'To do', 'action center to-do follow-ups chores'),
+  ]) }),
+  Object.freeze({ id: 'students', label: 'Students', tabs: Object.freeze([
+    tab('students', 'Students', 'roster student page supports iep accommodations learning profile my math path account'),
+  ]) }),
+  Object.freeze({ id: 'plan', label: 'Plan', tabs: Object.freeze([
+    tab('assignments', 'Assignments', 'assignments create assign lessons dates late pass practice pass switch'),
+    tab('library', 'Library', 'library folders repair center stored lessons'),
+    tab('weeklyPath', 'Weekly Path', 'weekly path goal my math path sessions'),
+    tab('pacing', 'Pacing', 'curriculum pacing skills overrides'),
+  ]) }),
+  Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
+    tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
+    tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
+    tab('classroom', 'Google Classroom', 'google classroom publish passback'),
+    tab('mathTools', 'Math Tools', 'math tools lab try a tool'),
+    tab('simulator', 'Path Simulator', 'path simulator simulated student'),
+    tab('demo', 'Demo', 'demo experience demo classroom'),
+  ]) }),
+]);
+
+const PLACE_BY_TAB = new Map(TEACHER_PLACES.flatMap((place) => place.tabs.map((entry) => [entry.id, place])));
+
+/** Every workspace tab the new view can show, in place order. */
+export const NEW_VIEW_TABS = Object.freeze(TEACHER_PLACES.flatMap((place) => place.tabs.map((entry) => entry.id)));
+
+/** The place a tab belongs to; Home for a tab the new view does not know. */
+export const placeForTab = (tabId) => PLACE_BY_TAB.get(tabId) || TEACHER_PLACES[0];
+
+/** The tab a place opens on: the one the teacher last used there, else its first. */
+export const landingTabFor = (placeId, lastTabByPlace = {}) => {
+  const place = TEACHER_PLACES.find((entry) => entry.id === placeId) || TEACHER_PLACES[0];
+  const remembered = lastTabByPlace?.[place.id];
+  return place.tabs.some((entry) => entry.id === remembered) ? remembered : place.tabs[0].id;
+};
+
+export const tabLabel = (tabId) => placeForTab(tabId).tabs.find((entry) => entry.id === tabId)?.label || 'Home';
+
+/** The phone's bottom bar: four places and More. */
+export const PHONE_BAR_PLACES = Object.freeze(['home', 'class', 'grading', 'teams']);
+
+/*
+ * FIND, FOR SCREENS AND FEATURES (audit finding 17: Find could reach a
+ * student, a class, an assignment or a TEKS code, never a screen).
+ *
+ * Returns the screens whose name, place or keywords hold every word typed,
+ * best first: a match in the name before a match in the place, before a match
+ * only in the keywords.
+ */
+export const findScreens = (query, { limit = 5 } = {}) => {
+  const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length || words.join('').length < 2) return [];
+  const scored = [];
+  TEACHER_PLACES.forEach((place) => place.tabs.forEach((entry) => {
+    const label = entry.label.toLowerCase();
+    const placeLabel = place.label.toLowerCase();
+    const haystack = `${label} ${placeLabel} ${entry.keywords}`;
+    if (!words.every((word) => haystack.includes(word))) return;
+    const score = words.reduce((total, word) => total + (label.startsWith(word) ? 4 : label.includes(word) ? 3 : placeLabel.includes(word) ? 2 : 1), 0);
+    scored.push({ tabId: entry.id, label: entry.label, placeId: place.id, placeLabel: place.label, score });
+  }));
+  return scored.sort((a, b) => b.score - a.score).slice(0, limit);
+};
+
+/*
+ * THE CLASS CHOOSER'S ORDER (audit finding 5: test classes sorted first and
+ * became the default on four screens). Real classes by period, then name;
+ * test classes last, in their own group. A class is a test class when its
+ * name says so: there is no field for it.
+ */
+const TEST_CLASS_NAME = /\b(qa|test|demo|sandbox)\b/i;
+export const isTestClass = (classRecord) => TEST_CLASS_NAME.test(String(classRecord?.name || ''));
+
+const periodNumber = (classRecord) => {
+  const match = /(\d+)/.exec(String(classRecord?.period || ''));
+  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+};
+
+export const orderClassesForChooser = (classes = []) => {
+  const active = (Array.isArray(classes) ? classes : []).filter((entry) => entry?.classId && entry.status !== 'archived');
+  const byPeriod = (a, b) => periodNumber(a) - periodNumber(b)
+    || String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true });
+  return {
+    classes: active.filter((entry) => !isTestClass(entry)).sort(byPeriod),
+    testClasses: active.filter(isTestClass).sort(byPeriod),
+  };
+};

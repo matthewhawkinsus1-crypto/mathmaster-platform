@@ -33,7 +33,7 @@ import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platfo
 import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
 import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
 import { CLASS_SCOPED_TABS } from '../screenScopes.js';
-import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
+import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, NewTeacherHome, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherRail, TeacherSecureExamDashboard, TeacherSidebar, TeacherTopBar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
 import { AssignmentHub, ClassroomSyncReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
@@ -42,6 +42,8 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
+import useNewTeacherView from './useNewTeacherView.js';
+import { findScreens, placeForTab } from '../../platform/teacher/nextView/teacherPlaces.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -329,6 +331,13 @@ export default function TeacherWorkspace({
   // extension reports through this tab on any screen, so a send TEAMS
   // confirmed is recorded even after the teacher leaves Parent Contact.
   useTeamsNoticeBridge();
+  // "Try the new teacher view" (docs/plans/2026-12-07-teacher-view-redesign.md):
+  // this teacher's own switch, off until they turn it on. While it is on the
+  // frame below (navigation, header, class chooser) is the new one and Home is
+  // the new Home; every other screen is the classic screen, unchanged.
+  const newView = useNewTeacherView(auth.session?.uid || user.uid || '');
+  // The tab the teacher last used in each of the new view's places.
+  const [newViewLastTabs, setNewViewLastTabs] = useState({});
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {
@@ -615,6 +624,70 @@ export default function TeacherWorkspace({
   const assignmentListKit = teacherTab === 'assignments' ? (loadedAuthoringKit() || use(loadAuthoringKit())) : null;
   const assignmentsTab = teacherTab === 'assignments' ? (assignmentsView.loaded() || use(assignmentsView.load())) : null;
 
+  // A screen chosen in the new view's navigation: what the classic sidebar
+  // does on a click (its onSelectTab below), and the place remembers the tab.
+  const selectTeacherTab = (tab) => {
+    setNewViewLastTabs((current) => ({ ...current, [placeForTab(tab).id]: tab }));
+    setTeacherTab(tab);
+    setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
+    setHomeNavigationPeriod(null);
+    setLiveFocus(null);
+    setGradebookProgressFilter('all');
+    if (tab === 'gradeTransfer') {
+      setGradeExportScope(activeClass.classId ? { classIds: [activeClass.classId], assignmentId: null, nonce: Date.now() } : null);
+    }
+  };
+  // What the classic Home is given, by name, for the new Home: it reads the
+  // same data and draws the classic Home whole as its Live room
+  // (tests/platform/newTeacherView.test.mjs holds the two lists equal).
+  const teacherHomeProps = newView.on && teacherTab === 'home' ? {
+    onLiveClassChange: reportLiveClass,
+    allStudents: allStudents,
+    studentIdentityIndex: teacherStudentIdentityIndex,
+    assignments: assignments,
+    classSchedule: classSchedule,
+    nowValue: now,
+    presenceById: presenceById,
+    onSelectPeriod: handleGoToClassFromHome,
+    needsAttention: needsAttentionQueue,
+    needsAttentionCompletionCoverage: Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId,
+    needsAttentionAcademicCoverage: teacherStudentDataMode === 'full',
+    learningProfilesByStudentId: teacherLearningProfiles,
+    activeClassId: activeClass.classId,
+    classes: classes,
+    teacherUid: auth.session?.uid || user.uid || '',
+    teacherEmail: user.email || '',
+    teacherLabel: user.displayName || user.name || user.email || 'Your teacher',
+    isRootAdmin: user.isRootAdmin === true,
+    studentSupportEvents: studentSupportEvents,
+    studentSessionSummaries: studentSessionSummaries,
+    onRecordStudentSupportEvent: handleRecordStudentSupportEvent,
+    onRecommendPersonalPath: handlePersonalPathRecommendation,
+    pathInterventionBusyStudentId: pathInterventionBusyStudentId,
+    onOpenWeeklyPath: () => setTeacherTab('weeklyPath'),
+    onOpenAdministration: () => setTeacherWorkspaceMode('administration'),
+    onUnlockDOL: handleUnlockDOLForClass,
+    dolUnlockBusyKey: dolUnlockBusyKey,
+    onGrantDOLAttempt: handleGrantDOLAttemptForClass,
+    dolAttemptGrantBusyKey: dolAttemptGrantBusyKey,
+    onToggleWarmup: handleToggleWarmupForClass,
+    warmupControlBusyKey: warmupControlBusyKey,
+    onToggleSectionAccess: handleToggleSectionAccessForClass,
+    sectionAccessBusyKey: sectionAccessBusyKey,
+    onOpenStudent: setProfileDrawerStudentId,
+    gradingPeriodSettings: gradingPeriodSettings,
+    liveTeachingSession: liveTeachingSession,
+    onTeachAssignment: teachAssignmentLive,
+    onResumeTeaching: resumeLiveTeaching,
+    onEndLiveTeaching: endLiveTeaching,
+    onDolControl: handleDolControlForClass,
+    dolControlBusyKey: dolControlBusyKey,
+    onOpenAssignment: openAssignmentHub,
+    onSelectClass: (classContext) => { setLiveFocus(null); setActiveClass(classContext); },
+    liveFocus: liveFocus,
+    onInspectResponse: (target) => setResponseInspectorTarget(target),
+  } : null;
+
   return (
     <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-sunken)', minHeight: '100vh', padding: '20px' }}>
       {/* The first Tab stop: past the navigation (the collapse button and 22 destinations) and the
@@ -690,7 +763,9 @@ export default function TeacherWorkspace({
         assignments={assignments}
         standards={searchableStandards}
         onClose={() => setQuickSearchOpen(false)}
+        findScreens={newView.on ? findScreens : null}
         onSelect={(result) => {
+          if (result.kind === 'screen') { selectTeacherTab(result.payload.tabId); return; }
           if (result.kind === 'student') { setProfileDrawerStudentId(result.payload.studentId); return; }
           if (result.kind === 'class') {
             setActiveClass({ classId: result.payload.classId, classPeriod: result.payload.classPeriod });
@@ -841,6 +916,11 @@ export default function TeacherWorkspace({
       })()}
 
       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
+        {newView.on ? (
+          <Suspense fallback={null}>
+            <TeacherRail activeTab={teacherTab} lastTabByPlace={newViewLastTabs} onSelectTab={selectTeacherTab} />
+          </Suspense>
+        ) : (
         <TeacherSidebar
           activeTab={teacherTab}
           actionCount={teacherActionOpenCount}
@@ -873,9 +953,27 @@ export default function TeacherWorkspace({
           collapsed={sidebarCollapsed}
           onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
         />
+        )}
         <div style={{ flex: 1, minWidth: 0 }}>
+        {newView.on && (
+          <Suspense fallback={null}>
+            <TeacherTopBar
+              activeTab={teacherTab}
+              onSelectTab={selectTeacherTab}
+              classes={classes}
+              activeClassId={activeClass.classId}
+              onSelectClass={setActiveClass}
+              onFind={() => setQuickSearchOpen(true)}
+              userLabel={user.displayName || user.name || user.email || ''}
+              onClassicView={() => newView.setOn(false)}
+              onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
+              onLogout={handleLogout}
+            />
+          </Suspense>
+        )}
         {/* Wraps on a phone: the title and the Find / workspace / Log Out actions
             used to share one row and the actions ran past the card's edge. */}
+        {!newView.on && (
         <header style={{ padding: 'clamp(18px, 4vw, 28px) clamp(16px, 4vw, 30px)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--mm-border-soft)', gap: '14px 20px' }}>
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
             <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(25 * var(--mm-px))' }}>Instructor Dashboard</h1>
@@ -898,9 +996,12 @@ export default function TeacherWorkspace({
               <kbd style={{ padding: '1px 5px', border: '1px solid var(--mm-border)', borderRadius: 4, background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontFamily: 'inherit' }}>⌘K</kbd>
             </button>
             {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
+            {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
+            <button type="button" onClick={() => newView.setOn(true)} style={{ padding: '8px 13px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-border)', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>Try the new teacher view</button>
             <button onClick={handleLogout} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
           </div>
         </header>
+        )}
 
         {/* The screen is the page's main landmark, which the skip link goes to. The navigation and
             the header are outside it. It is a wrapper of the content area, not the area itself, so
@@ -966,7 +1067,8 @@ export default function TeacherWorkspace({
             Math Tools Lab or Student Access would imply a scoping that does
             not exist there, which is worse than not showing it at all.
           */}
-          {CLASS_SCOPED_TABS[teacherTab] && (
+          {/* In the new view the class chooser is in the top bar, on every screen. */}
+          {!newView.on && CLASS_SCOPED_TABS[teacherTab] && (
             <div style={{ marginBottom: 20 }}>
               <ClassContextBar
                 classes={classes}
@@ -1152,7 +1254,18 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'home' && (
+          {teacherTab === 'home' && newView.on && (
+            <Suspense fallback={<p role="status" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Opening Home…</p>}>
+              <NewTeacherHome
+                TeacherHome={TeacherHome}
+                homeProps={teacherHomeProps}
+                onOpenTab={(tab, classContext) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab); }}
+                onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+              />
+            </Suspense>
+          )}
+
+          {teacherTab === 'home' && !newView.on && (
             <TeacherHome
               onLiveClassChange={reportLiveClass}
               allStudents={allStudents}

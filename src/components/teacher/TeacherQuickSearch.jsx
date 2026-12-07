@@ -23,7 +23,12 @@ const KIND_TONE = {
   [RESULT_KIND.CLASS]: { bg: 'var(--mm-success-subtle)', fg: 'var(--mm-success-text)' },
   [RESULT_KIND.ASSIGNMENT]: { bg: 'var(--mm-accent-soft)', fg: 'var(--mm-accent-text)' },
   [RESULT_KIND.STANDARD]: { bg: 'var(--mm-warning-bg)', fg: 'var(--mm-warning-text)' },
+  screen: { bg: 'var(--mm-surface-muted)', fg: 'var(--mm-text)' },
 };
+
+// A screen of the new teacher view: a kind of result only that view asks for.
+const SCREEN_KIND = 'screen';
+const kindLabel = (kind) => (kind === SCREEN_KIND ? 'Screen' : RESULT_KIND_LABEL[kind]);
 
 export default function TeacherQuickSearch({
   open = false,
@@ -33,14 +38,27 @@ export default function TeacherQuickSearch({
   standards = [],
   onClose = null,
   onSelect = null,
+  // The new teacher view's screens and features by name (query => [{ tabId,
+  // label, placeLabel }], platform/teacher/nextView/teacherPlaces.js
+  // findScreens). Absent in the classic view, which finds what it always did.
+  findScreens = null,
 }) {
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef(null);
 
   const results = useMemo(
-    () => searchTeacherWorkspace({ query, students, classes, assignments, standards }),
-    [query, students, classes, assignments, standards],
+    () => {
+      const found = searchTeacherWorkspace({ query, students, classes, assignments, standards });
+      if (typeof findScreens !== 'function') return found;
+      // Up to three screens first: a teacher who types "late pass" or "audit
+      // grid" is naming a place, and a student named Grid is still listed.
+      const screens = findScreens(query, { limit: 3 }).map((entry) => ({
+        kind: SCREEN_KIND, id: `screen:${entry.tabId}`, title: entry.label, subtitle: entry.placeLabel, payload: { tabId: entry.tabId },
+      }));
+      return [...screens, ...found].slice(0, 8);
+    },
+    [query, students, classes, assignments, standards, findScreens],
   );
 
   useEffect(() => { setCursor(0); }, [query]);
@@ -99,7 +117,7 @@ export default function TeacherQuickSearch({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Student, class, assignment or TEKS code"
+          placeholder={typeof findScreens === 'function' ? 'Student, class, assignment, TEKS code or screen' : 'Student, class, assignment or TEKS code'}
           aria-label="Search"
           style={{
             width: '100%', padding: '17px 20px', border: 0, borderBottom: '1px solid var(--mm-border-soft)',
@@ -137,7 +155,7 @@ export default function TeacherQuickSearch({
                   }}
                 >
                   <span style={{ padding: '2px 8px', borderRadius: 999, background: tone.bg, color: tone.fg, fontSize: 'calc(10.5 * var(--mm-px))', fontWeight: 900, whiteSpace: 'nowrap' }}>
-                    {RESULT_KIND_LABEL[result.kind]}
+                    {kindLabel(result.kind)}
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 800, color: 'var(--mm-text-strong)' }}>{result.title}</span>

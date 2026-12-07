@@ -1,0 +1,286 @@
+/*
+ * THE NEW HOME (docs/plans/2026-12-07-teacher-view-redesign.md, section 3.7;
+ * audit finding 1).
+ *
+ * Outside class: the day, the four daily jobs (each one click away) and the
+ * short list of what needs the teacher. No student tiles.
+ *
+ * In class: the class in session, its lesson strip (the same
+ * ClassLessonControls the class page draws), four counts, and one line for
+ * each student who needs the teacher. Everyone else is one press away.
+ *
+ * THE LIVE ROOM is the classic Home, whole (tiles, Walkthrough, Attention,
+ * Spotlight, projector tiles, attendance, Class Points): `TeacherHome` drawn
+ * as it is, with every prop the workspace gives it. Nothing in it is
+ * re-made here, so its privacy rules (what the projector may show) are the
+ * ones already in force. A "Live view" link from another screen opens it.
+ *
+ * It reads what the workspace already holds on Home and asks for nothing new.
+ */
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import ClassLessonControls from '../ClassLessonControls.jsx';
+import StudentQuestionsPanel from '../StudentQuestionsPanel.jsx';
+import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
+import { projectClassLessons } from '../../../platform/teacher/classLessonControls.js';
+import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
+import {
+  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, roomRowsFor,
+} from '../../../platform/teacher/nextView/homeModel.js';
+import '../teacherWorkspace.css';
+import './teacherNext.css';
+
+const clock = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const greeting = (now) => {
+  const hour = now.getHours();
+  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+};
+const NEEDS_YOU_SHOWN = 5;
+
+export default function NewTeacherHome({ TeacherHome, homeProps, onOpenTab, onOpenStudentWork }) {
+  const {
+    allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+    needsAttention = [], studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
+    onOpenStudent, onOpenAssignment, onSelectClass,
+    onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+    warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+  } = homeProps;
+  const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
+  const [room, setRoom] = useState(Boolean(liveFocus?.nonce));
+  const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
+  const [showAllNeeds, setShowAllNeeds] = useState(false);
+  const [awardStudent, setAwardStudent] = useState(null);
+
+  // "Live view" from an assignment, a class page or the gradebook lands in the room.
+  useEffect(() => { if (liveFocus?.nonce) setRoom(true); }, [liveFocus?.nonce]);
+
+  const day = useMemo(
+    () => buildHomeDay({ classes, students: allStudents, classSchedule, nowValue }),
+    [classes, allStudents, classSchedule, nowValue],
+  );
+  const current = classInSession(day, activeClassId);
+  const monitored = useMemo(
+    () => allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })),
+    [allStudents, presenceById],
+  );
+  const roomModel = useMemo(
+    () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),
+    [monitored, classes, current, studentSupportEvents, nowValue],
+  );
+  const needsYou = useMemo(
+    () => buildNeedsYou({ supportEvents: studentSupportEvents, needsAttention, students: allStudents, classes }),
+    [studentSupportEvents, needsAttention, allStudents, classes],
+  );
+  const jobs = buildHomeJobs({ day, needsYou });
+  const nameOf = (studentId) => {
+    const student = allStudents.find((entry) => entry.id === studentId);
+    return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
+  };
+
+  const follow = (target) => {
+    if (!target) return;
+    if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
+    if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
+    if (target.tab) { onOpenTab(target.tab, target.classId ? { classId: target.classId, classPeriod: target.classPeriod || null } : null); return; }
+    if (target.studentId && onOpenStudent) onOpenStudent(target.studentId);
+  };
+
+  if (room) {
+    return (
+      <div className="tn-home">
+        <div className="tw-row" style={{ marginBottom: 10 }}>
+          <button type="button" className="tw-btn tw-btn--sm" onClick={() => setRoom(false)}>
+            <span aria-hidden="true">←</span> Home
+          </button>
+          <span className="tw-small tw-muted">Live room</span>
+        </div>
+        <Suspense fallback={<p role="status" className="tw-muted">Opening the live room…</p>}>
+          <TeacherHome {...homeProps} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
+  const lessons = current
+    ? projectClassLessons({
+      assignments, classContext, schedule: classSchedule, nowValue,
+      roster: studentsInClass({ students: monitored, classes, classId: current.classId, classPeriod: current.classPeriod }),
+    })
+    : null;
+  const shownRows = roomRowsFor(roomModel, filter);
+  const shownNeeds = showAllNeeds ? needsYou : needsYou.slice(0, NEEDS_YOU_SHOWN);
+  const filters = roomModel ? [
+    [ROOM_FILTER.NEEDS_YOU, 'need you', roomModel.counts.needsYou, 'danger'],
+    [ROOM_FILTER.WORKING, 'working', roomModel.counts.working, 'success'],
+    [ROOM_FILTER.NOT_STARTED, 'not started', roomModel.counts.notStarted, 'warning'],
+    [ROOM_FILTER.ABSENT, 'absent', roomModel.counts.absent, 'neutral'],
+  ] : [];
+
+  return (
+    <div className="tn-home">
+      <div className="tn-home__head">
+        <h2 className="tn-home__title">{greeting(now)}</h2>
+        <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+      </div>
+
+      {day.classes.length > 0 ? (
+        <nav aria-label="Today's classes" className="tn-day">
+          {day.classes.map((entry) => (
+            <button
+              key={entry.classId || entry.period}
+              type="button"
+              className="tn-day__class"
+              data-state={entry.isNow ? 'now' : entry.isOver ? 'over' : day.next === entry ? 'next' : 'later'}
+              onClick={() => onOpenTab('classesWorkspace', { classId: entry.classId, classPeriod: entry.classPeriod })}
+            >
+              <span className="tn-day__name">{entry.name}</span>
+              <span className="tn-day__time">
+                {entry.isNow ? 'Now' : day.next === entry && day.minutesToNext !== null && day.minutesToNext <= 90 ? `in ${day.minutesToNext} min` : clock(entry.startMs)}
+              </span>
+            </button>
+          ))}
+        </nav>
+      ) : (
+        <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
+      )}
+
+      {current && roomModel && (
+        <section aria-labelledby="tn-now" className="tn-now">
+          <div className="tn-now__head">
+            <div>
+              <h3 id="tn-now" className="tn-now__title">{current.name}</h3>
+              <div className="tw-small tw-muted">
+                {roomModel.minutesLeft} min left · {roomModel.counts.total} student{roomModel.counts.total === 1 ? '' : 's'}
+              </div>
+            </div>
+            <div className="tw-row">
+              {day.inSession.length > 1 && day.inSession.map((entry) => (
+                <button
+                  key={entry.classId || entry.period}
+                  type="button"
+                  className="tw-chip"
+                  aria-pressed={entry === current}
+                  onClick={() => onSelectClass && onSelectClass({ classId: entry.classId, classPeriod: entry.classPeriod })}
+                >
+                  {entry.name}
+                </button>
+              ))}
+              <button type="button" className="tw-btn tw-btn--primary" onClick={() => setRoom(true)}>Live room</button>
+            </div>
+          </div>
+
+          <div className="tn-now__body">
+          <div className="tn-now__lesson">
+          <ClassLessonControls
+            lessons={lessons}
+            classContext={classContext}
+            classLabel={current.name}
+            schedule={classSchedule}
+            nowValue={nowValue}
+            onOpenAssignment={onOpenAssignment}
+            handlers={{ onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl }}
+            busy={{ warmup: warmupControlBusyKey, section: sectionAccessBusyKey, dolUnlock: dolUnlockBusyKey, dolGrant: dolAttemptGrantBusyKey, dolControl: dolControlBusyKey }}
+          />
+          </div>
+
+          <div className="tn-now__room">
+          <div className="tn-counts" role="group" aria-label="Show students">
+            {filters.map(([id, label, count, tone]) => (
+              <button key={id} type="button" className="tn-count" data-tone={tone} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+                <span className="tn-count__value">{count}</span>
+                <span className="tn-count__label">{label}</span>
+              </button>
+            ))}
+            <button type="button" className="tn-count" data-tone="neutral" aria-pressed={filter === ROOM_FILTER.ALL} onClick={() => setFilter(ROOM_FILTER.ALL)}>
+              <span className="tn-count__value">{roomModel.rows.length}</span>
+              <span className="tn-count__label">all here</span>
+            </button>
+          </div>
+
+          {shownRows.length === 0 ? (
+            <p className="tn-empty">
+              {filter === ROOM_FILTER.NEEDS_YOU
+                ? (roomModel.inGrace && roomModel.counts.notStarted > 0 ? 'Class just started. Nobody needs you yet.' : 'Nobody needs you right now.')
+                : 'Nobody here.'}
+            </p>
+          ) : (
+            <ul className="tn-roster" aria-label="Students">
+              {shownRows.map((row) => {
+                const student = row.student || allStudents.find((entry) => entry.id === row.id) || null;
+                const name = row.name || (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
+                return (
+                  <li key={row.id} className="tn-roster__row" data-tone={row.tone}>
+                    <button type="button" className="tw-link tn-roster__name" onClick={() => onOpenStudent && onOpenStudent(row.id)}>{name}</button>
+                    <span className="tn-roster__status">{row.status}</span>
+                    {current.classId && student && row.group !== ROOM_FILTER.ABSENT && (
+                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent(student)} aria-label={`Give Class Points to ${name}`}>
+                        + Points
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          </div>
+          </div>
+        </section>
+      )}
+
+      <section aria-label="Daily jobs" className="tn-jobs">
+        {jobs.map((job) => (
+          <button key={job.id} type="button" className="tn-job" data-job={job.id} onClick={() => follow(job.target)}>
+            <span className="tn-job__label">
+              {job.label}
+              {job.count > 0 && <span className="tn-badge tn-badge--inline">{job.count}</span>}
+            </span>
+            <span className="tn-job__line">{job.line}</span>
+            <span className="tn-job__hint">{job.hint}</span>
+          </button>
+        ))}
+      </section>
+
+      <section aria-labelledby="tn-needs" className="tn-needs">
+        <h3 id="tn-needs" className="tn-needs__title">
+          Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
+        </h3>
+        {needsYou.length === 0 && <p className="tn-empty">Nothing is waiting for you.</p>}
+        <ul className="tn-needs__list">
+          {shownNeeds.map((row) => (
+            <li key={row.key} className="tn-needs__row">
+              <span className="tn-needs__what">
+                <strong>{row.title}</strong>
+                {row.studentId && <span> · {nameOf(row.studentId)}</span>}
+                {row.detail && <span className="tw-muted"> · {row.detail}</span>}
+              </span>
+              <button type="button" className="tw-btn tw-btn--sm" onClick={() => follow(row.target)}>{row.action}</button>
+            </li>
+          ))}
+        </ul>
+        {needsYou.length > NEEDS_YOU_SHOWN && (
+          <button type="button" className="tw-link" onClick={() => setShowAllNeeds((value) => !value)}>
+            {showAllNeeds ? 'Show fewer' : `Show all ${needsYou.length}`}
+          </button>
+        )}
+        {/* Questions students left outside class ("Ask my teacher"): folded, and only a count while a class is in session. */}
+        <StudentQuestionsPanel
+          withheld={Boolean(current)}
+          teacherEmail={teacherEmail}
+          students={allStudents}
+          assignments={assignments}
+          onOpenStudent={onOpenStudent}
+        />
+      </section>
+
+      {awardStudent && current?.classId && (
+        <ClassPointsAwardDialog
+          student={awardStudent}
+          classId={current.classId}
+          teacherEmail={teacherEmail}
+          onClose={() => setAwardStudent(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,76 @@
+/*
+ * THE NEW VIEW'S NAVIGATION (docs/plans/2026-12-07-teacher-view-redesign.md,
+ * section 3.1): eight places, all on screen at 1366x768, staying on screen as
+ * the page scrolls. On a phone it is the bar at the bottom: four places and
+ * More.
+ *
+ * It owns no state of the workspace's. A place opens on the tab the teacher
+ * last used there (the workspace remembers which), and the current place is
+ * marked with aria-current. Icons are drawn by the stylesheet, not emoji
+ * (audit: emoji drew as empty boxes on a machine with no emoji font).
+ */
+import { useEffect, useRef } from 'react';
+import { PHONE_BAR_PLACES, TEACHER_PLACES, landingTabFor, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import './teacherNext.css';
+
+export default function TeacherRail({ activeTab, onSelectTab, lastTabByPlace = {}, counts = {} }) {
+  const current = placeForTab(activeTab);
+  const moreRef = useRef(null);
+  const open = (placeId) => {
+    if (moreRef.current) moreRef.current.open = false;
+    onSelectTab(landingTabFor(placeId, lastTabByPlace));
+  };
+  // Escape, or a press outside, closes More.
+  useEffect(() => {
+    const close = (event) => {
+      const more = moreRef.current;
+      if (!more?.open) return;
+      if (event.type === 'keydown' && event.key !== 'Escape') return;
+      if (event.type === 'pointerdown' && more.contains(event.target)) return;
+      more.open = false;
+      if (event.type === 'keydown') more.querySelector('summary')?.focus();
+    };
+    window.addEventListener('keydown', close);
+    window.addEventListener('pointerdown', close);
+    return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', close); };
+  }, []);
+
+  const button = (place, extraClass = '') => {
+    const count = Number(counts[place.id]) || 0;
+    return (
+      <button
+        key={place.id}
+        type="button"
+        className={`tn-rail__item ${extraClass}`}
+        data-place={place.id}
+        aria-current={current.id === place.id ? 'page' : undefined}
+        onClick={() => open(place.id)}
+      >
+        <span className="tn-icon" data-icon={place.id} aria-hidden="true" />
+        <span className="tn-rail__label">{place.label}</span>
+        {count > 0 && <span className="tn-badge" aria-label={`${count} waiting`}>{count > 99 ? '99+' : count}</span>}
+      </button>
+    );
+  };
+  const inPhoneBar = (place) => PHONE_BAR_PLACES.includes(place.id);
+  const morePlaces = TEACHER_PLACES.filter((place) => !inPhoneBar(place));
+
+  return (
+    <nav aria-label="Teacher places" className="tn-rail">
+      <div className="tn-rail__mark" aria-hidden="true">M</div>
+      {TEACHER_PLACES.map((place) => button(place, [
+        inPhoneBar(place) ? '' : 'tn-rail__item--wide-only',
+        place.id === 'setup' ? 'tn-rail__item--last' : '',
+      ].join(' ')))}
+      <details ref={moreRef} className="tn-rail__more">
+        <summary className="tn-rail__item" aria-current={!inPhoneBar(current) ? 'page' : undefined}>
+          <span className="tn-icon" data-icon="more" aria-hidden="true" />
+          <span className="tn-rail__label">More</span>
+        </summary>
+        <div className="tn-rail__sheet">
+          {morePlaces.map((place) => button(place))}
+        </div>
+      </details>
+    </nav>
+  );
+}
