@@ -6,7 +6,7 @@
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/graphingCalculatorDesmos.mjs
- *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-2-20261207 node tests/browser/graphingCalculatorDesmos.mjs
+ *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-7-20261207 node tests/browser/graphingCalculatorDesmos.mjs
  *
  * PHASE 1, the core STAAR technique, end to end: type y = 2x + 3 and y = 7,
  * select a line, tap the gray intersection and read (2, 7); tap the other
@@ -22,6 +22,11 @@
  * colour; Graph settings (the window), zoom and Default view; a table; trace
  * by tapping a line and by the arrow keys; hide and show the list; every
  * control at least 44px.
+ *
+ * PHASE 7, opening like the STAAR test's: the 604×604 panel at the
+ * lower-left, its header (the title, Full size, Close), resized from its
+ * corner handle by dragging or by arrow keys, full size and back, moved by
+ * its title, never off screen and never too small to use.
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -101,7 +106,12 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.equal(await page.locator(PANEL).getAttribute('data-graphing-calculator'), phone ? 'fullscreen' : 'floating', at);
     const box = await page.locator(PANEL).boundingBox();
     if (phone) assert.deepEqual([box.width, box.height], [width, height], `${at}: full screen`);
-    else assert.deepEqual([Math.round(box.width), Math.round(box.height)], [604, 604], `${at}: 604×604`);
+    else {
+      assert.deepEqual([Math.round(box.width), Math.round(box.height)], [604, 604], `${at}: 604×604`);
+      // PHASE 7: it opens at the lower-left, over the question, as the test's does.
+      assert.deepEqual([Math.round(box.x), Math.round(box.y + box.height)], [16, height - 16], `${at}: at the lower-left`);
+      assert.equal((await page.locator(`${PANEL} h2`).textContent()), 'Graphing Calculator');
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at}: no sideways scroll`);
 
     // THE LAYOUT: the list beside the graph, a bit over half the panel; on a phone the graph above the list.
@@ -327,29 +337,71 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.locator('.gc-list').waitFor();
     assert.equal(await line(page, 1).inputValue(), 'y=2(x+4)', `${at}: the lines are still there`);
 
-    // The floating panel moves: drag its title, and the Move button's arrows.
+    // PHASE 7. The floating panel is resized from its corner handle (drag, or its arrow keys), goes full size and
+    // back, and moves by its title (drag, or the Move button's arrows), always kept on screen.
     if (!phone) {
+      const start = await page.locator(PANEL).boundingBox();
+      const handle = await page.locator('[data-graphing-resize]').boundingBox();
+      await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(handle.x + handle.width / 2 + 150, handle.y + handle.height / 2 - 100, { steps: 6 });
+      await page.mouse.up();
+      const resized = await page.locator(PANEL).boundingBox();
+      assert.deepEqual([Math.round(resized.width), Math.round(resized.height)], [754, 504], `${at}: resized from its corner`);
+      assert.deepEqual([Math.round(resized.x), Math.round(resized.y)], [Math.round(start.x), Math.round(start.y)], `${at}: its top-left corner stays put`);
+      const resizedView = await viewOf(page);
+      assert.deepEqual([resizedView.xMin, resizedView.xMax], [-10, 10], `${at}: resized, x keeps its range`);
+      await page.locator('[data-graphing-resize]').focus();
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowDown');
+      const keyed = await page.locator(PANEL).boundingBox();
+      assert.deepEqual([Math.round(keyed.width), Math.round(keyed.height)], [730, 528], `${at}: the handle's arrow keys resize it`);
+      // Dragged tiny, it stops at a size it can still be used at.
+      const small = await page.locator('[data-graphing-resize]').boundingBox();
+      await page.mouse.move(small.x + 22, small.y + 22);
+      await page.mouse.down();
+      await page.mouse.move(small.x - 900, small.y - 900, { steps: 4 });
+      await page.mouse.up();
+      const least = await page.locator(PANEL).boundingBox();
+      assert.deepEqual([Math.round(least.width), Math.round(least.height)], [360, 420], `${at}: never smaller than it can be used at`);
+      assert.equal(await page.locator(PANEL).locator('.gc-work').getAttribute('data-stacked'), 'true', `${at}: narrow, the graph goes above the list`);
+      await shot(page, `09-resized-small-${width}-${theme}`);
+      // Full size, and back to the size it was.
+      await button(page, 'Full size').click();
+      const full = await page.locator(PANEL).boundingBox();
+      assert.deepEqual([Math.round(full.x), Math.round(full.y), Math.round(full.width), Math.round(full.height)], [8, 8, width - 16, height - 16], `${at}: full size fills the window`);
+      assert.equal(await page.locator('[data-graphing-resize]').count(), 0, `${at}: full size has no resize handle`);
+      await shot(page, `10-full-size-${width}-${theme}`);
+      await button(page, 'Full size').click();
+      const restored = await page.locator(PANEL).boundingBox();
+      assert.deepEqual([Math.round(restored.width), Math.round(restored.height)], [360, 420], `${at}: and back to the size it was`);
+      // Back to 604×604 with the handle's keys, then move it.
+      await page.locator('[data-graphing-resize]').focus();
+      for (let n = 0; n < 3; n += 1) await page.keyboard.press('Shift+ArrowRight');
+      for (let n = 0; n < 2; n += 1) await page.keyboard.press('Shift+ArrowDown');
       const before = await page.locator(PANEL).boundingBox();
-      const handle = page.locator('[data-graphing-drag-handle] h2');
-      const grip = await handle.boundingBox();
+      assert.deepEqual([Math.round(before.width), Math.round(before.height)], [648, 612], `${at}: Shift+arrows resize in bigger steps`);
+      const title = page.locator('[data-graphing-drag-handle] h2');
+      const grip = await title.boundingBox();
       await page.mouse.move(grip.x + 10, grip.y + 10);
       await page.mouse.down();
-      await page.mouse.move(grip.x - 290, grip.y + 110, { steps: 6 });
+      await page.mouse.move(grip.x + 310, grip.y - 90, { steps: 6 });
       await page.mouse.up();
       const dragged = await page.locator(PANEL).boundingBox();
-      assert.ok(Math.abs(dragged.x - (before.x - 300)) < 2 && Math.abs(dragged.y - (before.y + 100)) < 2, `${at}: dragged ${JSON.stringify(before)} → ${JSON.stringify(dragged)}`);
+      assert.ok(Math.abs(dragged.x - (before.x + 300)) < 2 && Math.abs(dragged.y - (before.y - 100)) < 2, `${at}: dragged ${JSON.stringify(before)} → ${JSON.stringify(dragged)}`);
       await page.locator('[data-graphing-move]').focus();
       await page.keyboard.press('ArrowLeft');
       const nudged = await page.locator(PANEL).boundingBox();
       assert.ok(Math.abs(nudged.x - (dragged.x - 24)) < 2, `${at}: an arrow key moves it 24px`);
       // Dragged far past the edge, it stays on screen.
-      const grip2 = await handle.boundingBox();
+      const grip2 = await title.boundingBox();
       await page.mouse.move(grip2.x + 10, grip2.y + 10);
       await page.mouse.down();
       await page.mouse.move(grip2.x + 3000, grip2.y + 3000, { steps: 4 });
       await page.mouse.up();
       const kept = await page.locator(PANEL).boundingBox();
       assert.ok(kept.x + kept.width <= width && kept.y + kept.height <= height, `${at}: kept on screen`);
+      assert.deepEqual(await smallControls(page), [], `${at}: the header's and the handle's controls are at least 44px`);
     }
 
     assert.deepEqual(errors, [], `${at}: no page errors`);
@@ -453,7 +505,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.waitForFunction(() => /never meet, wherever you look: the equation has no solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
   assert.match(await row(page, 1).textContent(), /They never meet: no solution\./, 'the line caption agrees');
   await said(page, 'Line 1: Both sides graphed as the blue line. They never meet: no solution.');
-  await shot(page, '09-no-solution-390-touch-light');
+  await shot(page, '11-no-solution-390-touch-light');
   await line(page, 1).fill('2(x + 1) = 2x + 2');
   await page.waitForFunction(() => /every x is a solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
   assert.doesNotMatch(await page.locator('[data-graphing-point-hint]').textContent(), /Move or zoom/);
@@ -477,7 +529,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   const graphBox = await page.locator('.gc-graph').boundingBox();
   const listBox = await page.locator('.gc-list').boundingBox();
   assert.ok(graphBox.y + graphBox.height <= listBox.y + 1, 'docked: the graph is above the list');
-  await shot(page, '10-docked-1440-light');
+  await shot(page, '12-docked-1440-light');
   results.push('docked: drawer with gray points');
   await page.close();
 }
@@ -506,7 +558,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.waitForFunction(() => document.querySelector('[data-graphing-line="20"] input').value === 'y=20x-20+1');
   const took = Date.now() - started;
   assert.ok(took < 1500, `1366x768: two keys with twenty lines took ${took}ms`);
-  await shot(page, '11-chromebook-1366-twenty-lines');
+  await shot(page, '13-chromebook-1366-twenty-lines');
   assert.deepEqual(errors, [], '1366x768: no page errors');
   results.push(`1366x768: 604×604 on screen, twenty lines (two keys in ${took}ms)`);
   await page.close();

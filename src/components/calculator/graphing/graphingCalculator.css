@@ -12,6 +12,9 @@
  * Sizes are in the platform's scaled pixel (--mm-px), so they follow the
  * student's text-size setting.
  */
+/* The panel's corners round its header; the work area rounds the lower ones (the panel itself does not clip: its resize handle sits on its corner). */
+[data-graphing-calculator='floating'] > header { border-radius: 11px 11px 0 0; }
+[data-graphing-calculator='floating'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
 .gc-work {
   --gc-line: var(--mm-border);
   --gc-tint: var(--mm-surface-muted, var(--mm-surface-control, rgba(127, 127, 127, 0.12)));

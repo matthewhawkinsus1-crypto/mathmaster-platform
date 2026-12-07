@@ -277,20 +277,47 @@ for (const device of DEVICES) {
     check(calculatorEnabled, `${at}: the question offers its calculator`);
     if (calculatorEnabled) {
       await pressTool(page, 'calculator', phone);
-      // The keypad stands in while the graphing calculator's code loads.
+      // CHOOSE A CALCULATOR, as on the test: a small panel at the lower-left with a button for each.
+      const chooser = page.locator('[data-staar-calculator-chooser]');
+      const chosen = await chooser.waitFor({ timeout: 10_000 }).then(() => true, () => false);
+      check(chosen, `${at}: Calculator opens "Choose a Calculator" first`);
+      if (chosen) {
+        check((await chooser.locator('h2').textContent()) === 'Choose a Calculator' && await chooser.locator('[data-staar-calculator-choice]').count() === 2, `${at}: with a button for each calculator`);
+        const where = await chooser.boundingBox();
+        if (!phone) check(where.x < 40 && where.y + where.height > 900 - 40, `${at}: at the lower-left`, `${where.x},${where.y}`);
+        await shot(page, `07a-choose-a-calculator-${tag}`);
+        await chooser.locator('[data-staar-calculator-choice="graphing"]').click();
+      }
+      // (The keypad stands in while the graphing calculator's code loads.)
       const graphing = await page.locator('[data-graphing-calculator]').waitFor({ timeout: 60_000 }).then(() => true, () => false);
-      check(graphing, `${at}: it is the graphing calculator (the question's setting)`);
+      check(graphing, `${at}: Graphing Calculator opens the graphing calculator`);
       await page.waitForTimeout(800);
-      if (!phone && await page.locator('[data-graphing-calculator="drawer"]').count()) {
-        const box = await page.locator('[data-graphing-calculator="drawer"]').boundingBox();
+      if (!phone && await page.locator('[data-graphing-calculator="floating"]').count()) {
+        const panel = page.locator('[data-graphing-calculator="floating"]');
+        const box = await panel.boundingBox();
         check(Math.round(box.width) === 604 && Math.round(box.height) === 604, `${at}: the graphing calculator floats at 604×604`, `${box.width}×${box.height}`);
-        const title = await page.locator('[data-graphing-calculator="drawer"] > header').boundingBox();
-        await page.mouse.move(title.x + 40, title.y + 12);
+        check(box.x <= 20 && Math.abs(box.y + box.height - (900 - 16)) <= 2, `${at}: at the lower-left, over the question`, `${box.x},${box.y}`);
+        const title = await page.locator('[data-graphing-calculator="floating"] > header h2').boundingBox();
+        await page.mouse.move(title.x + 40, title.y + 8);
         await page.mouse.down();
-        await page.mouse.move(title.x - 200, title.y + 52, { steps: 4 });
+        await page.mouse.move(title.x + 240, title.y - 32, { steps: 4 });
         await page.mouse.up();
-        const moved = await page.locator('[data-graphing-calculator="drawer"]').boundingBox();
-        check(Math.abs(moved.x - (box.x - 240)) < 6 && Math.abs(moved.y - (box.y + 40)) < 6, `${at}: and moves by its title bar`, `${box.x},${box.y} → ${moved.x},${moved.y}`);
+        const moved = await panel.boundingBox();
+        check(Math.abs(moved.x - (box.x + 200)) < 6 && Math.abs(moved.y - (box.y - 40)) < 6, `${at}: and moves by its title bar`, `${box.x},${box.y} → ${moved.x},${moved.y}`);
+        // The header's way back to the chooser, then the keypad calculator.
+        await panel.locator('[data-graphing-switch]').click();
+        const back = await chooser.waitFor({ timeout: 5_000 }).then(() => true, () => false);
+        check(back && await page.locator('[data-graphing-calculator]').count() === 0, `${at}: Choose a different calculator goes back to the chooser`);
+        if (back) {
+          await chooser.locator('[data-staar-calculator-choice="keypad"]').click();
+          const keypad = await page.locator('.mathmaster-calculator-drawer, [data-calculator-expression]').first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
+          check(keypad && await page.locator('[data-graphing-calculator]').count() === 0, `${at}: Keypad Calculator opens the keypad calculator`);
+          await pressTool(page, 'calculator', phone);
+          await page.waitForTimeout(300);
+          await pressTool(page, 'calculator', phone);
+          await chooser.locator('[data-staar-calculator-choice="graphing"]').click();
+          await page.locator('[data-graphing-calculator]').waitFor({ timeout: 10_000 }).catch(() => {});
+        }
       }
       await shot(page, `07-calculator-${tag}`);
       await page.keyboard.press('Escape');

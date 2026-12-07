@@ -13,7 +13,8 @@ import {
 } from '../../platform/assessment/graphingCalculatorState.js';
 import { spokenMathText } from '../../platform/assessment/graphingMathText.js';
 import {
-  CALCULATOR_CORNERS, calculatorCornerPosition, clampCalculatorPosition, nextCalculatorCorner, nudgeCalculatorPosition,
+  CALCULATOR_CORNERS, GRAPHING_PANEL_SIZE, calculatorCornerPosition, clampCalculatorPosition, clampCalculatorSize, nextCalculatorCorner,
+  nudgeCalculatorPosition, resizeCalculatorByKey,
 } from '../calculatorPanelGeometry.js';
 import {
   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
@@ -23,8 +24,8 @@ import { readGraphingRows, writeGraphingRows } from '../calculator/graphingLineM
 import MathLine from '../calculator/graphing/MathLine.jsx';
 import GraphingKeypad from '../calculator/graphing/GraphingKeypad.jsx';
 import {
-  CloseIcon, GearIcon, HideListIcon, HomeIcon, KeyboardShowIcon, MinusIcon, MoveIcon, PlusIcon, RedoIcon, ShowListIcon, TableIcon, UndoIcon,
-  WarningIcon, WrenchIcon,
+  CloseIcon, ExpandIcon, GearIcon, HideListIcon, HomeIcon, KeyboardShowIcon, MinusIcon, MoveIcon, PlusIcon, RedoIcon, ResizeIcon, ShowListIcon,
+  ShrinkIcon, SwitchIcon, TableIcon, UndoIcon, WarningIcon, WrenchIcon,
 } from '../calculator/graphing/calcIcons.jsx';
 import '../calculator/graphing/graphingCalculator.css';
 
@@ -108,8 +109,16 @@ import '../calculator/graphing/graphingCalculator.css';
  *    and "no solution" / "every x is a solution" need `solutionHints` too
  *    (calculatorPolicy.js solutionHintsAllowed): never on assessment work
  *    (PR #705 review);
- *  - `layout="floating"`: a 604×604 panel that moves (drag its title, or the
- *    Move button's arrow keys); full screen on a phone.
+ *  - `layout="floating"` (phase 7), AS THE STAAR TEST OPENS ITS CALCULATOR: a
+ *    604×604 panel at the lower-left, over the question, with the question
+ *    still in view beside it. Its header has Choose a calculator (where the
+ *    host has more than one), the title, Full size and Close; it moves by its
+ *    header (or the Move button's arrow keys) and is resized from the round
+ *    handle at its lower-right corner (or that handle's arrow keys). Where it
+ *    was put and how big it was made are remembered for the next question.
+ *    Full screen on a phone. Ordinary assignments and the STAAR screen use
+ *    it; a secure practice test keeps `docked`, the layout of the test it
+ *    copies.
  *
  * COLOUR IS NEVER THE ONLY CUE. Every line on the graph carries its row's
  * number, the selected line is drawn bolder, and each row says its colour in
@@ -155,6 +164,11 @@ const LAUNCHER = {
   fontWeight: 800,
   cursor: 'pointer',
 };
+
+// Where the floating panel was put and how big it was made, for the next
+// question's panel (an ordinary assignment mounts one per question). This tab
+// only, never stored.
+const floatingMemory = { position: null, size: null };
 
 // Narrower than this the graph sits above the list (a phone, the secure test's drawer).
 const SIDE_BY_SIDE_FROM = 520;
@@ -245,9 +259,13 @@ export default function GraphingCalculatorPanel({
   // question).
   keepLinesKey = null,
   onTabOut = null,
-  // 'docked' (beside the question, as before) or 'floating': a movable
-  // 604×604 panel, full screen on a phone (the STAAR-mode screen's).
+  // 'docked' (beside the question: a secure practice test's) or 'floating':
+  // a movable, resizable 604×604 panel at the lower-left, full screen on a
+  // phone (the STAAR screen's and an ordinary assignment's).
   layout = 'docked',
+  // Optional: () => void. The host has more than one calculator (the STAAR
+  // screen's chooser): the header offers the way back to choose again.
+  onSwitchCalculator = null,
 }) {
   const baseId = `mm-graphing-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const solutions = keyPoints === true && solutionHints === true;
@@ -284,7 +302,12 @@ export default function GraphingCalculatorPanel({
   const [touch] = useState(() => typeof window !== 'undefined' && coarsePointer());
   const [sideBySide, setSideBySide] = useState(true);
   const floating = layout === 'floating';
-  const [position, setPosition] = useState(null);
+  const [position, setPositionState] = useState(() => floatingMemory.position);
+  const [panelSize, setPanelSizeState] = useState(() => floatingMemory.size);
+  const [expanded, setExpanded] = useState(false);
+  const setPosition = (next) => { floatingMemory.position = next; setPositionState(next); };
+  const setPanelSize = (next) => { floatingMemory.size = next; setPanelSizeState(next); };
+  const resizeRef = useRef(null);
   const [viewportSize, setViewportSize] = useState(() => (typeof window === 'undefined' ? { width: 620, height: 620 } : { width: window.innerWidth, height: window.innerHeight }));
   const dragRef = useRef(null);
   const cornerRef = useRef(CALCULATOR_CORNERS[0]);
@@ -754,15 +777,21 @@ export default function GraphingCalculatorPanel({
     }
   };
 
-  // The floating panel: where it is, and how it moves.
-  const panelWidth = Math.min(604, viewportSize.width - 16);
-  const panelHeight = Math.min(604, viewportSize.height - 16);
-  const panelDimensions = () => ({ panelWidth, panelHeight, viewportWidth: viewportSize.width, viewportHeight: viewportSize.height });
-  const placed = position
+  // The floating panel: how big it is, where it is, and how it moves. Full
+  // size fills the window; back to small it is where and as big as it was.
+  const window_ = { viewportWidth: viewportSize.width, viewportHeight: viewportSize.height };
+  const sized = expanded
+    ? { width: Math.max(0, viewportSize.width - 2 * GRAPHING_PANEL_SIZE.margin), height: Math.max(0, viewportSize.height - 2 * GRAPHING_PANEL_SIZE.margin) }
+    : clampCalculatorSize({ ...(panelSize || GRAPHING_PANEL_SIZE), ...window_ });
+  const panelWidth = sized.width;
+  const panelHeight = sized.height;
+  const panelDimensions = () => ({ panelWidth, panelHeight, ...window_ });
+  // It opens at the lower-left, over the question, as the test's does.
+  const placed = position && !expanded
     ? clampCalculatorPosition({ ...position, ...panelDimensions() })
-    : calculatorCornerPosition('top-right', { ...panelDimensions(), margin: 16 });
+    : calculatorCornerPosition('bottom-left', { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
   const startDrag = (event) => {
-    if (!floating || narrow || event.button > 0 || event.target.closest?.('button')) return;
+    if (!floating || narrow || expanded || event.button > 0 || event.target.closest?.('button')) return;
     dragRef.current = { pointerId: event.pointerId, offsetX: event.clientX - placed.x, offsetY: event.clientY - placed.y };
     event.currentTarget.setPointerCapture?.(event.pointerId);
     event.preventDefault();
@@ -776,6 +805,39 @@ export default function GraphingCalculatorPanel({
     if (dragRef.current?.pointerId !== event.pointerId) return;
     dragRef.current = null;
     event.currentTarget.releasePointerCapture?.(event.pointerId);
+  };
+  // The corner handle: drag it, or use its arrow keys.
+  const startResize = (event) => {
+    if (event.button > 0) return;
+    resizeRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, width: panelWidth, height: panelHeight };
+    // Resizing keeps the corner it started from: the panel's place is fixed first.
+    setPosition(placed);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  };
+  const moveResize = (event) => {
+    const start = resizeRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    setPanelSize(clampCalculatorSize({
+      width: start.width + event.clientX - start.startX,
+      height: start.height + event.clientY - start.startY,
+      // No further than the window's edge from where the panel sits.
+      viewportWidth: viewportSize.width - placed.x + GRAPHING_PANEL_SIZE.margin,
+      viewportHeight: viewportSize.height - placed.y + GRAPHING_PANEL_SIZE.margin,
+    }));
+  };
+  const endResize = (event) => {
+    if (resizeRef.current?.pointerId !== event.pointerId) return;
+    resizeRef.current = null;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  };
+  const resizeByKey = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const next = resizeCalculatorByKey({ width: panelWidth, height: panelHeight }, event, window_);
+    if (!next) return;
+    event.preventDefault();
+    setPanelSize(next);
+    setAnnouncement(`Calculator is ${next.width} by ${next.height}.`);
   };
   const moveByKey = (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -877,7 +939,7 @@ export default function GraphingCalculatorPanel({
   // Floating: a 604×604 panel where it was put; on a phone, the whole screen.
   const floatingPlacement = narrow
     ? { inset: 0 }
-    : { left: placed.x, top: placed.y, width: panelWidth, height: panelHeight, borderRadius: 12, border: '1px solid var(--mm-border)' };
+    : { left: placed.x, top: placed.y, width: panelWidth, height: panelHeight, borderRadius: 12, border: '1px solid var(--mm-border-strong, var(--mm-border))' };
   const placement = floating ? floatingPlacement : dockedPlacement;
 
   return (
@@ -933,7 +995,8 @@ export default function GraphingCalculatorPanel({
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
-            overflow: 'hidden',
+            // A floating panel's resize handle sits on its corner, a little outside it; the list and graph clip themselves.
+            overflow: floating && !narrow ? 'visible' : 'hidden',
             background: 'var(--mm-surface-raised, var(--mm-surface))',
             color: 'var(--mm-text)',
             boxShadow: 'var(--mm-shadow-lg, 0 8px 28px rgba(0,0,0,.22))',
@@ -950,7 +1013,12 @@ export default function GraphingCalculatorPanel({
             data-graphing-drag-handle={floating && !narrow ? '' : undefined}
             style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '4px 8px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)', ...(floating && !narrow ? { cursor: 'grab', touchAction: 'none', userSelect: 'none' } : null) }}
           >
-            {floating && !narrow && (
+            {onSwitchCalculator && (
+              <button type="button" data-graphing-switch="" aria-label="Choose a different calculator" title="Choose a different calculator" onClick={onSwitchCalculator} style={{ ...BUTTON, padding: 0, borderRadius: '50%', display: 'grid', placeItems: 'center' }}>
+                <SwitchIcon />
+              </button>
+            )}
+            {floating && !narrow && !expanded && (
               <button
                 type="button"
                 data-graphing-move=""
@@ -965,8 +1033,13 @@ export default function GraphingCalculatorPanel({
               </button>
             )}
             {floating && !narrow && <span id={`${baseId}-move-help`} hidden>Arrow keys move the calculator. Enter moves it to the next corner.</span>}
-            <h2 id={`${baseId}-title`} style={{ margin: 0, marginRight: 'auto', fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Graphing calculator</h2>
-            <button type="button" onClick={close} aria-label="Close graphing calculator" style={{ ...BUTTON, padding: 0, display: 'grid', placeItems: 'center' }}>
+            <h2 id={`${baseId}-title`} style={{ margin: 0, marginRight: 'auto', fontSize: 'calc(17 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)' }}>Graphing Calculator</h2>
+            {floating && !narrow && (
+              <button type="button" data-graphing-expand="" aria-label="Full size" aria-pressed={expanded} title={expanded ? 'Back to small size' : 'Full size'} onClick={() => { setExpanded((value) => !value); setAnnouncement(expanded ? 'Calculator is back to its small size.' : 'Calculator is full size.'); }} style={{ ...BUTTON, padding: 0, display: 'grid', placeItems: 'center' }}>
+                {expanded ? <ShrinkIcon /> : <ExpandIcon />}
+              </button>
+            )}
+            <button type="button" onClick={close} aria-label="Close graphing calculator" title="Close" style={{ ...BUTTON, padding: 0, display: 'grid', placeItems: 'center' }}>
               <CloseIcon />
             </button>
           </header>
@@ -1308,6 +1381,24 @@ export default function GraphingCalculatorPanel({
 
             {keysOpen && <GraphingKeypad baseId={baseId} narrow={!sideBySide} onKey={pressKey} onHide={() => setKeysOpen(false)} />}
           </div>
+          {floating && !narrow && !expanded && (
+            <button
+              type="button"
+              data-graphing-resize=""
+              aria-label="Resize calculator"
+              aria-describedby={`${baseId}-resize-help`}
+              title="Resize calculator: drag, or use the arrow keys"
+              onPointerDown={startResize}
+              onPointerMove={moveResize}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              onKeyDown={resizeByKey}
+              style={{ position: 'absolute', right: -10, bottom: -10, width: 44, height: 44, padding: 0, border: 'none', background: 'transparent', cursor: 'nwse-resize', touchAction: 'none', display: 'grid', placeItems: 'center', zIndex: 5 }}
+            >
+              <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--mm-primary, #1a73e8)', color: 'var(--mm-on-primary, #fff)', display: 'grid', placeItems: 'center', boxShadow: '0 1px 4px rgba(0,0,0,.35)' }}><ResizeIcon /></span>
+            </button>
+          )}
+          {floating && !narrow && <span id={`${baseId}-resize-help`} hidden>Arrow keys make the calculator wider, narrower, taller or shorter.</span>}
           <div aria-live="polite" data-graphing-announcement="" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{announcement}</div>
         </section>
         {onTabOut && <span {...examToolTabEdge('end', panelRef, onTabOut)} />}

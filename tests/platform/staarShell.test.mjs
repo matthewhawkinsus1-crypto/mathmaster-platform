@@ -182,6 +182,20 @@ test('on the STAAR screen the work bar draws no second calculator, scratchpad or
   assert.match(read('src/components/staar/StaarShell.css'), /\.staar-question \.mathmaster-question-engine \{ padding-right: 0 !important; padding-left: 0 !important; \}/, 'floating, it makes no room');
   const report = region(engine, 'const hostCalculatorAvailable = Boolean(calculatorPolicy?.available);', 'const questionWorkBar = (', 'the report to the toolbar');
   assert.match(report, /calculator: \{ available: hostCalculatorAvailable, open: calculatorOpen/);
+  // Phase 7: the screen's "Choose a calculator" step. The question says whether it has two to offer (the
+  // graphing calculator is its policy's), and opens the one chosen; the policy is not the screen's to change.
+  assert.match(report, /choice: calculatorShowsGraphing \},/);
+  assert.match(report, /openCalculator: \(kind\) => hostToolHandlersRef\.current\?\.openCalculator\(kind\)/);
+  const open = region(engine, 'const openCalculatorOfKind = (kind) => {', '\n  };', 'openCalculatorOfKind');
+  assert.match(open, /if \(!calculatorPolicy\?\.available\) return;/, 'nothing opens where the policy offers no calculator');
+  const shellSource = read('src/components/staar/StaarShell.jsx');
+  const tool = region(shellSource, "id: 'calculator',", "{ id: 'notepad'", 'the Calculator tool');
+  assert.match(tool, /else if \(!calculator\?\.open && calculator\?\.choice\) setPanel\('calculatorChooser'\);\s*else hostTools\?\.toggleCalculator\(\);/);
+  const chooser = region(shellSource, 'function CalculatorChooser(', '\n}\n', 'the chooser');
+  assert.match(chooser, /<h2 id=\{titleId\}>Choose a Calculator<\/h2>/);
+  assert.match(chooser, /data-staar-calculator-choice="graphing" onClick=\{\(\) => onChoose\('graphing'\)\}>Graphing Calculator</);
+  assert.match(chooser, /data-staar-calculator-choice="keypad" onClick=\{\(\) => onChoose\('keypad'\)\}>Keypad Calculator</);
+  assert.doesNotMatch(executableSource(shellSource), /desmos|TI Graphing/i, 'our own names, no one else\'s');
   assert.match(report, /toggleCalculator: \(\) => hostToolHandlersRef\.current\?\.toggleCalculator\(\)/);
   assert.match(report, /openScratchpad: \(\) => hostToolHandlersRef\.current\?\.openScratchpad\(\)/);
   assert.match(report, /useEffect\(\(\) => \(\) => onHostTools\?\.\(null\), \[onHostTools\]\);/);

@@ -73,3 +73,29 @@ export const nudgeCalculatorPosition = (position, { key, shiftKey = false }, dim
   const step = shiftKey ? CALCULATOR_KEY_BIG_STEP : CALCULATOR_KEY_STEP;
   return clampCalculatorPosition({ ...dimensions, x: position.x + delta[0] * step, y: position.y + delta[1] * step });
 };
+
+/*
+ * THE FLOATING GRAPHING CALCULATOR'S SIZE (Desmos-like calculator, phase 7).
+ * On the STAAR test the calculator opens as a 604×604 panel that a student
+ * resizes from its corner. Ours opens the same size, never smaller than it
+ * can be used at, never larger than the window leaves room for.
+ */
+export const GRAPHING_PANEL_SIZE = Object.freeze({ width: 604, height: 604, minWidth: 360, minHeight: 420, margin: 8 });
+
+export const clampCalculatorSize = ({ width, height, viewportWidth, viewportHeight, margin = GRAPHING_PANEL_SIZE.margin } = {}) => {
+  const roomW = Math.max(0, finiteOr(viewportWidth, GRAPHING_PANEL_SIZE.width + margin * 2) - margin * 2);
+  const roomH = Math.max(0, finiteOr(viewportHeight, GRAPHING_PANEL_SIZE.height + margin * 2) - margin * 2);
+  const fit = (value, fallback, least, room) => Math.round(Math.min(room, Math.max(Math.min(least, room), finiteOr(value, fallback))));
+  return {
+    width: fit(width, GRAPHING_PANEL_SIZE.width, GRAPHING_PANEL_SIZE.minWidth, roomW),
+    height: fit(height, GRAPHING_PANEL_SIZE.height, GRAPHING_PANEL_SIZE.minHeight, roomH),
+  };
+};
+
+/** The size after an arrow key on the resize handle (Shift: a bigger step), or null for any other key. */
+export const resizeCalculatorByKey = (size, { key, shiftKey = false }, viewport) => {
+  const delta = ARROW_DELTAS[key];
+  if (!delta || !size) return null;
+  const step = shiftKey ? CALCULATOR_KEY_BIG_STEP : CALCULATOR_KEY_STEP;
+  return clampCalculatorSize({ ...viewport, width: size.width + delta[0] * step, height: size.height + delta[1] * step });
+};

@@ -62,7 +62,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   await page.locator(PANEL).waitFor();
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
   assert.equal(await opener.getAttribute('aria-expanded'), 'true', `${at}: the control knows it is open`);
-  assert.equal(await page.locator(PANEL).getAttribute('data-graphing-calculator'), width < 720 ? 'sheet' : 'drawer');
+  assert.equal(await page.locator(PANEL).getAttribute('data-graphing-calculator'), width < 720 ? 'fullscreen' : 'floating');
 
   // Enter f(x): it graphs, and the key points are there, as gray points on the
   // selected line (Desmos-like, phase 2). A power is typed as on test day: the
@@ -125,17 +125,22 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => window.__mmGraded.length), 0, `${at}: Enter in the calculator submitted nothing`);
 
-  // Beside the question, not on it (a wide screen).
+  // Over the question, as on the STAAR test (phase 7): a 604×604 panel at the
+  // lower-left that moves nothing on the page; the whole screen on a phone.
+  const panelBox = await page.locator(PANEL).boundingBox();
   if (width >= 720) {
-    const drawer = await page.locator(PANEL).boundingBox();
-    const answer = await page.getByLabel('Positive zero').first().boundingBox();
-    assert.ok(answer.x >= drawer.x + drawer.width - 1, `${at}: the answer box is clear of the drawer (${answer.x} vs ${drawer.x + drawer.width})`);
-  }
+    assert.deepEqual([Math.round(panelBox.width), Math.round(panelBox.height)], [604, 604], `${at}: 604×604`);
+    assert.deepEqual([Math.round(panelBox.x), Math.round(panelBox.y + panelBox.height)], [16, height - 16], `${at}: at the lower-left`);
+    assert.equal(await page.locator('[data-graphing-switch]').count(), 0, `${at}: no chooser to go back to outside the STAAR screen`);
+  } else assert.deepEqual([panelBox.width, panelBox.height], [width, height], `${at}: the whole screen on a phone`);
+  const answerOpen = await page.getByLabel('Positive zero').first().boundingBox();
 
   // Escape closes it; focus back on the control.
   await page.getByRole('textbox', { name: 'Line 1', exact: true }).focus();
   await page.keyboard.press('Escape');
   await page.waitForFunction((s) => !document.querySelector(s), PANEL);
+  const answerClosed = await page.getByLabel('Positive zero').first().boundingBox();
+  assert.deepEqual([Math.round(answerOpen.x), Math.round(answerOpen.width)], [Math.round(answerClosed.x), Math.round(answerClosed.width)], `${at}: opening it moved nothing in the question`);
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Graphing calculator', null, { timeout: 5000 })
     .catch(async (error) => {
       console.error(at, 'focus after Escape is on', await page.evaluate(() => document.activeElement?.outerHTML?.slice(0, 200)));
