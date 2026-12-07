@@ -122,7 +122,23 @@ export const normalizeTeamsCapabilities = (input = null) => {
   const provisional = text(input.provisional) || DESOTO_TEAMS_CAPABILITIES.provisional;
   if (!Object.values(PROVISIONAL_MODE).includes(provisional)) fail('Unknown provisional mode.');
   // Extra credit writes are on unless the class's stored capabilities say false (live check of 2026-12-06).
-  return { provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: teamsExtraCreditWritesOn(input) };
+  // Category writes are off unless they say true (not yet seen on the real TEAMS, 2026-12-07).
+  return {
+    provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: teamsExtraCreditWritesOn(input),
+    categoryWrites: teamsCategoryWritesOn(input),
+  };
+};
+
+/**
+ * Whether a class's category writes are on, from its STORED capabilities
+ * (teamsSyncClasses/{classId}.capabilities, never a request's). Off unless
+ * they say `categoryWrites: true` (DESOTO_TEAMS_CAPABILITIES): nobody has
+ * watched a Sync change a Category on the real TEAMS yet, so it is turned on
+ * for one class at a time after a live check.
+ */
+export const teamsCategoryWritesOn = (capabilities = null) => {
+  if (!capabilities || typeof capabilities !== 'object' || !('categoryWrites' in capabilities)) return DESOTO_TEAMS_CAPABILITIES.categoryWrites === true;
+  return capabilities.categoryWrites === true;
 };
 
 /**
@@ -520,6 +536,62 @@ export const applyTeamsRoutes = (targets = [], routes = null) => (targets || [])
 });
 
 /*
+ * DAILY OR TEST (owner 2026-12-07). Each lesson section's TEAMS category,
+ * chosen in Grade Export beside its route. Without a choice a target keeps
+ * the builder's default (teamsSync.js teamsDefaultCategory: a Unit Test is
+ * Test, everything else Daily, a Unit Test's Review too).
+ *
+ * Stored on the class beside the routes: `categories["<targetKey>"] =
+ * { category, at, by }`. Applied by the server wherever targets are stored
+ * (writeTeamsSyncTargets, for "Send now" and the scheduled publish alike) and
+ * on every step (teamsSyncStep), so the category a browser sends never
+ * outranks the teacher's choice, and a change holds from the next sync.
+ */
+export const TEAMS_CATEGORIES = Object.freeze(['Daily', 'Test']);
+
+/** { targetKey, category }: category is 'Daily', 'Test', or null for the default. */
+export const normalizeTeamsCategoryRequest = (input = {}, classId = '') => {
+  const targetKey = text(input?.targetKey);
+  if (!TARGET_KEY.test(targetKey) || !text(classId) || !targetKey.startsWith(`${text(classId)}__`)) fail('That lesson does not belong to this class.');
+  const asked = input?.category === null || input?.category === undefined ? '' : text(input.category);
+  if (asked === '') return { targetKey, category: null };
+  if (!TEAMS_CATEGORIES.includes(asked)) fail('Choose Daily or Test for this lesson.');
+  return { targetKey, category: asked };
+};
+
+/** The class's categories with one set or cleared. */
+export const applyTeamsCategoryRequest = (categories = {}, request, { by = '', at = '' } = {}) => {
+  const next = { ...(categories && typeof categories === 'object' ? categories : {}) };
+  if (!request.category) { delete next[request.targetKey]; return next; }
+  if (!next[request.targetKey] && Object.keys(next).length >= TEAMS_SYNC_LIMITS.targetSectionPairs) fail('Too many lessons have their own TEAMS category for this class.');
+  next[request.targetKey] = { category: request.category, at: text(at), by: text(by).slice(0, 200) };
+  return next;
+};
+
+/** The stored categories as Grade Export reads them: { [targetKey]: { category, at } }. */
+export const teamsCategoryState = (categories = null) => Object.fromEntries(
+  Object.entries(categories && typeof categories === 'object' ? categories : {})
+    .filter(([key, value]) => TARGET_KEY.test(key) && TEAMS_CATEGORIES.includes(value?.category))
+    .map(([key, value]) => [key, { category: value.category, at: text(value.at) || null }]),
+);
+
+/** The category the teacher chose for one lesson section, or ''. */
+export const teamsCategoryOf = (categories = null, targetKey = '') => {
+  const category = categories && typeof categories === 'object' ? categories[text(targetKey)]?.category : '';
+  return TEAMS_CATEGORIES.includes(category) ? category : '';
+};
+
+/**
+ * The targets with the teacher's categories applied. A target without a
+ * choice is returned as it is (the same object), so a class with none
+ * stores exactly what it stored before.
+ */
+export const applyTeamsCategories = (targets = [], categories = null) => (targets || []).map((target) => {
+  const chosen = teamsCategoryOf(categories, target?.key);
+  return chosen && chosen !== target.category ? { ...target, category: chosen } : target;
+});
+
+/*
  * EXTRA CREDIT NEVER SENDS A 0 (plan section 8). A 0 on extra credit is work
  * not done, or done with nothing right: either way it adds nothing, and TEAMS
  * might count it against the student. So a 0 is not sent; the student is
@@ -849,6 +921,14 @@ const wireOp = (op, opId, plan) => {
     };
   }
   if (op.type === 'setWeight') return { ...base, columnId: op.columnId, weight: op.weight, teamsField: '#Count' };
+  // TEAMS's Category on an assignment the sync made, then its #Count again
+  // (TEAMS resets #Count when a Category is chosen). One operation, in that order.
+  if (op.type === 'setCategory') {
+    return {
+      ...base, columnId: op.columnId, category: op.category, weight: op.weight, name: op.name || '', dueDate: op.dueDate || '',
+      teamsFields: { Category: op.category, '#Count': op.weight },
+    };
+  }
   // TEAMS's "Extra Credit Only", Y or N, on an assignment the sync made.
   if (op.type === 'setExtraCredit') return { ...base, columnId: op.columnId, value: op.extraCredit === true ? 'Y' : 'N', teamsField: 'Extra Credit Only' };
   if (op.type === 'setColumnDates') {
@@ -967,7 +1047,8 @@ export const teamsSyncStep = ({
   // A make-up rule's raises on a hand-made TEAMS assignment (`raiseOnly`,
   // teamsMakeupRules.mjs) belong to that assignment's own section and to no
   // lesson: no route, no removal, and nothing if the section is not linked.
-  const routed = applyTeamsRoutes(targets.flatMap((target) => {
+  // The teacher's Daily or Test (applyTeamsCategories), then how each goes.
+  const routed = applyTeamsRoutes(applyTeamsCategories(targets, classState.categories).flatMap((target) => {
     if (target.raiseOnly) return linked.includes(text(target.raiseOnly.sectionRef)) ? [{ ...target, teamsSectionRefs: [text(target.raiseOnly.sectionRef)] }] : [];
     const removal = removalFor(classState.removals, target.key);
     return [{ ...target, teamsSectionRefs: linked, ...(removal ? { removal } : {}) }];
@@ -1116,6 +1197,10 @@ export const teamsSyncStep = ({
         ...(item.gradeCount !== undefined ? { gradeCount: item.gradeCount } : {}),
         ...(item.dueDate !== undefined ? { dueDate: item.dueDate } : {}),
         ...(item.teamsDueDate !== undefined ? { teamsDueDate: item.teamsDueDate } : {}),
+        // A note, not a problem (TEAMS_INFO_EXCEPTIONS), and the categories it names.
+        ...(item.info === true ? { info: true } : {}),
+        ...(item.teamsCategory !== undefined ? { teamsCategory: text(item.teamsCategory).slice(0, 40) } : {}),
+        ...(item.intended !== undefined ? { intended: item.intended } : {}),
       })),
       // Where each removal stands, per lesson and TEAMS section, for Grade
       // Export's "Removed from TEAMS" list.
