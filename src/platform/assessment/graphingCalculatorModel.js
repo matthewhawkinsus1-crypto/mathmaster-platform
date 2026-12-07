@@ -884,6 +884,9 @@ export const readTable = (table, options = {}) => {
  * that call each other, has no value (it is not followed for ever).
  */
 const CALL_DEPTH = 12;
+// One value may call named functions this many times in all. A line that calls itself several times
+// (f(x) = f(x) + f(x)) would otherwise double its work at every level and freeze the page.
+const CALL_BUDGET = 200;
 export const parseCalculatorRows = (rows = [], options = {}) => {
   const list = (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries);
   const lineOf = (row) => (row?.type === 'table' ? null : String(row?.text ?? ''));
@@ -903,12 +906,15 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
   const holders = {};
   const functions = {};
   let depth = 0;
+  let calls = 0;
   list.forEach((row) => {
     const match = /^([a-df-wz])\(x\)=/.exec(normalizeEntryText(lineOf(row) ?? '').replace(/\s+/g, ''));
     if (!match || has(values, match[1]) || has(functions, match[1])) return;
     const name = match[1];
     functions[name] = (value) => {
-      if (depth >= CALL_DEPTH || !holders[name]) return NaN;
+      if (depth === 0) calls = 0;
+      calls += 1;
+      if (depth >= CALL_DEPTH || calls > CALL_BUDGET || !holders[name]) return NaN;
       depth += 1;
       try {
         const result = holders[name](value);
@@ -921,13 +927,20 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
   const scope = { values, functions };
   // The named functions are read first, so a line above the one that names a function can use it (f(3)).
   const read = list.map((row) => (row?.type === 'table' ? null : parseGraphEntry(row?.text, { ...options, scope })));
-  read.forEach((entry) => {
-    if (entry?.kind === ENTRY_KINDS.FUNCTION && entry.defines && has(functions, entry.defines) && !holders[entry.defines]) holders[entry.defines] = entry.evaluate;
-  });
+  const fill = (entries) => entries.reduce((filled, entry) => {
+    if (entry?.kind !== ENTRY_KINDS.FUNCTION || !entry.defines || !has(functions, entry.defines) || holders[entry.defines]) return filled;
+    holders[entry.defines] = entry.evaluate;
+    return true;
+  }, false);
+  fill(read);
+  // A line that needs a named function to be read at all (a limit such as {x < f(2)}, or f(3)) is read again now
+  // that every function is known; one that names a function itself only on this reading is kept as well.
+  const again = () => read.map((entry, index) => (entry === null || entry.kind === ENTRY_KINDS.FUNCTION ? entry : parseGraphEntry(list[index]?.text, { ...options, scope })));
+  let settled = again();
+  if (fill(settled)) settled = again();
   return list.map((row, index) => {
     if (row?.type === 'table') return readTable(row, { ...options, scope });
-    // A value that calls a named function (f(3)) is worked out now that every function is known.
-    const entry = read[index].kind === ENTRY_KINDS.FUNCTION ? read[index] : parseGraphEntry(row?.text, { ...options, scope });
+    const entry = settled[index];
     if (entry.kind === ENTRY_KINDS.SLIDER && setOn[entry.name] !== index) {
       return { kind: ENTRY_KINDS.ERROR, text: entry.text, code: 'set-twice', error: `${entry.name} already has a value on line ${setOn[entry.name] + 1}.` };
     }
