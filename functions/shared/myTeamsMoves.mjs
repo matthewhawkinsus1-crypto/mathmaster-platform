@@ -145,6 +145,8 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
       unlocks: [],
       unlockGain: 0,
       reaches: list,
+      // Every grade it moves is extra credit: it can only help.
+      ...(list.every((reach) => reach.extraCredit === true) ? { extraCredit: true } : {}),
       // Several options (phase 3): how many more to finish, and which are
       // still open: "Finish 1 more of these to raise Quiz 3 (up to 70)".
       ...(own.needs ? { needs: { more: own.needs.more, of: [...own.needs.of] } } : {}),

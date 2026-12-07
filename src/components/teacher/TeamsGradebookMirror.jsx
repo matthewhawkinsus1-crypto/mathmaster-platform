@@ -334,7 +334,7 @@ export const TeamsMakeupList = memo(function TeamsMakeupList({ rows = [], assign
 
 // One lesson section's line. Drawn again only when its own state changes: a
 // tick in one box used to draw every line and every grade of the class.
-export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions, extraCreditWrites = false }) {
+export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing, checked, saving, sendingOnce, actions, extraCreditWrites = true }) {
   // `route` is the teacher's choice as just made; `lesson.route` as saved.
   const notSent = route === 'none';
   return (
@@ -453,7 +453,7 @@ function TeamsPracticePassSetting({ classId, className, state, onSaved }) {
   );
 }
 
-export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {}, extraCreditWrites = false }) {
+export default function TeamsGradebookMirror({ classId, className = 'this class', buildTargets, labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], onSaved = () => {}, extraCreditWrites = true }) {
   const [loaded, setLoaded] = useState(null);
   const [error, setError] = useState('');
   const [mode, setMode] = useState('all');
@@ -571,7 +571,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   const setRoute = (targetKey, post) => {
     const name = view?.lessons.find((lesson) => lesson.targetKey === targetKey)?.name || 'That lesson';
     // The server refuses it as well (applyTeamsRouteRequest).
-    if (post === 'extra' && extraCreditWrites !== true) { setNotice({ tone: 'danger', text: `Not saved: ${TEAMS_EXTRA_CREDIT_OFF_NOTE} ${name} goes to TEAMS as it did before.` }); return; }
+    if (post === 'extra' && extraCreditWrites === false) { setNotice({ tone: 'danger', text: `Not saved: ${TEAMS_EXTRA_CREDIT_OFF_NOTE} ${name} goes to TEAMS as it did before.` }); return; }
     setPendingRoutes((current) => ({ ...current, [targetKey]: post }));
     setNotice(null);
     const saveRoute = async () => {

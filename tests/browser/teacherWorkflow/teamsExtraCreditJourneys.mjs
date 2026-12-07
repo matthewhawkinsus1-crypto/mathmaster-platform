@@ -1,5 +1,6 @@
 // EXTRA CREDIT, IN GRADE EXPORT AND ON THE STUDENT'S TEAMS CARD
-// (owner 2026-12-03, plan section 8, decisions 14-16).
+// (owner 2026-12-03, plan section 8, decisions 14-16; the live check of
+// 2026-12-06: the real column, the measured formula, estimates back, writes on).
 //
 //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
 //   node tests/browser/teacherWorkflow/teamsExtraCreditJourneys.mjs
@@ -11,23 +12,24 @@
 // The real App.jsx with `firebase/*` replaced by the in-memory fakes; the TEAMS
 // sync callables run the real server module (functions/shared/teamsSyncServer.mjs).
 // The extension's side is played here against a TEAMS gradebook kept in this
-// script, which reads and sets "Extra Credit Only" as extension 0.7.0 does.
+// script, which reads and sets "Extra Credit Only" as extension 0.7.0+ does.
 //
 //   E1  Teacher: link Period 1, Send now; the sync makes each lesson's TEAMS
 //       assignment (Extra Credit Only N, TEAMS's default).
-//   E2  With extra credit writes off (the default until the owner's live
-//       check), the route picker shows Extra credit but it cannot be chosen,
-//       and one line says it turns on after a live check in TEAMS (review
-//       round 2 of #728). With the class's switch on, the picker offers it,
-//       with one line saying what it does. Choosing it for one lesson saves
-//       it, and says so.
+//   E2  In a class whose stored switch says `extraCreditWrites: false`, the
+//       route picker shows Extra credit but it cannot be chosen, and one
+//       line says it is turned off for this class. With no switch stored
+//       (on by default since the live check), the picker offers it, with
+//       one line saying what it does. Choosing it for one lesson saves it,
+//       and says so.
 //   E3  The next sync sets Extra Credit Only Y on that assignment, the same
 //       one, with every grade in it kept (decision 16); nothing else changes.
 //       Grade Export then shows "Extra Credit Only: Y in TEAMS".
 //   E4  Student (`&teamsGrades=extra`, the server's own answer for a class
 //       with extra credit): "Extra credit" grades, none missing, none under
-//       "Lowering my grade", no make-up on them, and no projected average, in
-//       its place the server's sentence why. TEAMS's average is shown.
+//       "Lowering my grade", no make-up on them. TEAMS's average (97, with
+//       extra credit by the measured rule) and the projected average (60)
+//       are shown; "Lowering my grade" lists the ordinary low work.
 //
 // At each size: nothing scrolls sideways, and no page error. Exit code 1 on
 // any finding. Screenshots in tests/browser/artifacts/teamsExtraCredit/
@@ -39,7 +41,6 @@ import { fileURLToPath } from 'node:url';
 
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
-import { EXTRA_CREDIT_NO_ESTIMATE } from '../../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_EXTRA_CREDIT_OFF_NOTE } from '../../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import { TEAMS_EXTRA_NAMES } from '../../platform/fixtures/myTeamsExtraCredit.mjs';
 
@@ -162,24 +163,31 @@ const teacher = async (page, viewport) => {
   expect('E1', Object.keys(gradesBefore).length > 0, `the lesson made extra credit already has grades in TEAMS (${Object.keys(gradesBefore).length})`);
 
   // E2 ------------------------------------------------------------------------
-  // EXTRA CREDIT WRITES ARE OFF until the owner's live check (review of #728):
-  // the choice is shown, cannot be picked, and the line says why.
+  // A CLASS WITH EXTRA CREDIT TURNED OFF (its stored switch false): the
+  // choice is shown, cannot be picked, and the line says why.
+  const setSwitch = (value) => page.evaluate(([id, on]) => {
+    const store = window.__mmHarnessStore;
+    const path = `teamsSyncClasses/${id}`;
+    const state = store.get(path) || {};
+    const capabilities = { ...(state.capabilities || { provisional: 'assignment-weight-zero' }) };
+    if (on === null) delete capabilities.extraCreditWrites; else capabilities.extraCreditWrites = on;
+    store.set(path, { ...state, capabilities });
+  }, [CLASS, value]);
+  await setSwitch(false);
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
+  await openPanel(page);
   await openMirror(page);
   const offRow = card(page).locator(`[data-teams-mirror-lesson="${graded.key}"]`);
   await offRow.waitFor({ timeout: 10000 });
   const offPicker = offRow.getByRole('combobox', { name: `How ${graded.name} goes to TEAMS` });
   const offExtra = offPicker.locator('option[value="extra"]');
-  expect('E2', await offExtra.isDisabled() && squash(await offExtra.innerText()) === 'Extra credit (not on yet)', `writes off: Extra credit cannot be chosen (${await offExtra.innerText()})`);
-  expect('E2', squash(await card(page).locator('[data-teams-route-extra-note]').innerText()) === TEAMS_EXTRA_CREDIT_OFF_NOTE, 'writes off: one line says it turns on after a live check');
+  expect('E2', await offExtra.isDisabled() && squash(await offExtra.innerText()) === 'Extra credit (off for this class)', `writes off: Extra credit cannot be chosen (${await offExtra.innerText()})`);
+  expect('E2', squash(await card(page).locator('[data-teams-route-extra-note]').innerText()) === TEAMS_EXTRA_CREDIT_OFF_NOTE, 'writes off: one line says it is turned off for this class');
   await offPicker.scrollIntoViewIfNeeded();
   await shot(page, 'E2-off');
-  // The owner turns the class's switch on after the check.
-  await page.evaluate((id) => {
-    const store = window.__mmHarnessStore;
-    const path = `teamsSyncClasses/${id}`;
-    const state = store.get(path) || {};
-    store.set(path, { ...state, capabilities: { ...(state.capabilities || { provisional: 'assignment-weight-zero' }), extraCreditWrites: true } });
-  }, CLASS);
+  // No switch stored: on, the default since the live check of 2026-12-06.
+  await setSwitch(null);
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
   await openPanel(page);
@@ -202,7 +210,7 @@ const teacher = async (page, viewport) => {
   await shot(page, 'E2-saved');
 
   // E3 ------------------------------------------------------------------------
-  // With the class's switch on, the sync sets Y.
+  // Writes on (the default), the sync sets Y.
   const opsBefore = teams.ops.length;
   response = await syncOnce(page, sisIds);
   const sent = teams.ops.slice(opsBefore);
@@ -233,9 +241,11 @@ const student = async (page) => {
   await grade.waitFor({ timeout: 30000 });
   await settle(page, 500);
   const words = await text(grade);
-  expect('E4', /My TEAMS grade 60 /.test(words), `TEAMS's own average is shown (${words.slice(0, 120)})`);
-  expect('E4', !(await page.locator('[data-teams-projected]').count()), 'no projected average');
-  expect('E4', squash(await page.locator('[data-teams-projected-note]').innerText().catch(() => '')) === EXTRA_CREDIT_NO_ESTIMATE, 'the server\'s sentence says why, in its place');
+  expect('E4', /My TEAMS grade 97 /.test(words), `TEAMS's own average is shown (${words.slice(0, 120)})`);
+  // Decision 15 lifted: the sums with extra credit give TEAMS's 97, so the projection shows.
+  const projected = squash(await page.locator('[data-teams-projected]').innerText().catch(() => ''));
+  expect('E4', projected.startsWith('Projected average: 60.'), `the projected average is shown (${projected.slice(0, 80)})`);
+  expect('E4', !(await page.locator('[data-teams-projected-note]').count()), 'no "no estimate" sentence');
   await shot(page, 'E4-top');
   // Every grade: the filter that shows them all.
   const all = grade.getByRole('button', { name: /All grades/ }).first();
@@ -246,6 +256,7 @@ const student = async (page) => {
   expect('E4', names.every((entry) => /Extra credit/.test(entry) && !/Missing|You can raise this grade|Recovery|Lock it in/.test(entry)), `each says "Extra credit", never missing, no make-up (${names.join(' / ').slice(0, 300)})`);
   expect('E4', !(await page.locator('[data-teams-extra-credit="true"][data-teams-lowering="true"]').count()), 'none is lowering the grade');
   expect('E4', await page.locator(`[data-teams-status="missing"]`).count() === 1, 'the ordinary missing work is still missing');
+  expect('E4', await page.locator('[data-teams-lowering="true"]').count() >= 1, '"Lowering my grade" is not empty: the ordinary low work is in it');
   const bonus = extra.filter({ hasText: TEAMS_EXTRA_NAMES.bonus }).first();
   await bonus.scrollIntoViewIfNeeded();
   await shot(page, 'E4-extra-credit');

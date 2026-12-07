@@ -5,14 +5,13 @@
 //
 // The real page code (teamsPage.js), the real read-back (readback.js), the
 // real adapter (teamsAdapter.js) and the runner run here against the TEAMS
-// stand-in (helpers/teamsAssignmentsPageFake.mjs). WHAT IN THE STAND-IN IS
-// ASSUMED, NOT SEEN: the live TEAMS showed "Extra Credit Only N" only as a new
-// row's default on 2026-11-27. That it is a grid column after High/Low Drop,
-// a Y/N list chosen like High/Low Drop, headed "Extra Credit Only", with the
-// id 'lcstgbcaExtrCrdtOnlyFlg', saved with the row when the row is left, and
-// that choosing it leaves #Count alone, are the stand-in's assumptions. The
-// page code finds the column by its header or by an id naming extra credit,
-// so the tests run it both ways. Synthetic data.
+// stand-in (helpers/teamsAssignmentsPageFake.mjs), which has the column as
+// the owner read it on the live TEAMS on 2026-12-06: index 9, id
+// 'lcstgbcaAssgnExtraCredFlg', header "Assignment for Extra Credit Only? *"
+// read with getHeaderCol, a Y/N combo after High/Low Drop; and the gradebook
+// header "EC" for an extra credit column. The page code finds the column by
+// that id first, then by its header, then by the older fallbacks, so the
+// tests run it each way. Synthetic data.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -21,7 +20,7 @@ import { teamsPage } from '../../extensions/teams-sync/lib/teamsPage.js';
 import { createTeamsAdapter } from '../../extensions/teams-sync/lib/teamsAdapter.js';
 import { buildTeamsReadback } from '../../extensions/teams-sync/lib/readback.js';
 import { applyTeamsOp } from '../../extensions/teams-sync/lib/runner.js';
-import { installTeamsAssignmentsFake, TEAMS_FAKE_SECTION } from './helpers/teamsAssignmentsPageFake.mjs';
+import { installTeamsAssignmentsFake, TEAMS_FAKE_EXTRA_CREDIT_ID, TEAMS_FAKE_SECTION } from './helpers/teamsAssignmentsPageFake.mjs';
 
 const EXISTING = [
   { name: 'Unit 3 Quiz', category: 'Test', dueDate: '11-12-2026' },
@@ -57,14 +56,28 @@ test('the Assignments page is read with each row\'s Extra Credit Only, and the r
   });
 });
 
-test('found by its header alone, or by its id alone; a grid without it reads nothing about extra credit', async () => {
-  await withFake({ assignments: EXISTING, extraCreditId: 'lcstgbcaFlag7' }, async () => {
+test('found by TEAMS\'s exact id, by its real header alone, or by the older fallbacks; a grid without it reads nothing about extra credit', async () => {
+  // The exact id decides even beside a look-alike column (which alone would make two candidates).
+  await withFake({ assignments: EXISTING, secondExtraCreditId: 'lcstgbcaExtraCrPts', labels: false }, async (world) => {
     const read = await adapterFor().readSection(TEAMS_FAKE_SECTION);
-    assert.deepEqual(read.columns.map((column) => column.extraCredit), [false, true], 'by header');
+    assert.equal(read.extraCreditRead, true, 'the exact id alone');
+    assert.deepEqual(read.columns.map((column) => column.extraCredit), [false, true]);
+    assert.equal(world.assignments().length, 2);
   });
-  await withFake({ assignments: EXISTING, labels: false }, async () => {
+  // The real header, with and without its trailing " *" and "?", on an id that says nothing.
+  for (const header of ['Assignment for Extra Credit Only? *', 'Assignment for Extra Credit Only?', 'assignment for extra credit only', 'Extra Credit Only']) {
+    await withFake({ assignments: EXISTING, extraCreditId: 'lcstgbcaFlag7', extraCreditHeader: header }, async () => {
+      const read = await adapterFor().readSection(TEAMS_FAKE_SECTION);
+      assert.deepEqual(read.columns.map((column) => column.extraCredit), [false, true], `by header "${header}"`);
+    });
+  }
+  // A header that only mentions extra credit is not it.
+  await withFake({ assignments: EXISTING, extraCreditId: 'lcstgbcaFlag7', extraCreditHeader: 'Extra Credit Only points' }, async () => {
+    assert.equal((await adapterFor().readSection(TEAMS_FAKE_SECTION)).extraCreditRead, undefined);
+  });
+  await withFake({ assignments: EXISTING, labels: false, extraCreditId: 'lcstgbcaExtrCrdtOnlyFlg' }, async () => {
     const read = await adapterFor().readSection(TEAMS_FAKE_SECTION);
-    assert.deepEqual(read.columns.map((column) => column.extraCredit), [false, true], 'by id');
+    assert.deepEqual(read.columns.map((column) => column.extraCredit), [false, true], 'by an id that names extra credit');
   });
   await withFake({ assignments: EXISTING, extraCreditColumn: false }, async () => {
     const read = await adapterFor().readSection(TEAMS_FAKE_SECTION);
@@ -87,6 +100,24 @@ test('the read-back keeps Extra Credit Only only from a matched row that says Y 
   assert.deepEqual([older.extraCreditRead, older.columns.map((column) => 'extraCredit' in column)], [undefined, [false, false]]);
 });
 
+// THE GRADEBOOK HEADER "EC" (live TEAMS, 2026-12-06): an extra credit
+// column shows "EC" where any other shows "100x1". Its #Count and Maximum
+// Value come from its Assignments row.
+test('an extra credit column headed "EC" on the gradebook keeps its #Count and Maximum Value from the Assignments row', async () => {
+  const gradebook = { sectionText: '15001/01 - Algebra I', markingPeriod: 'MP3', columns: [{ id: '1', name: 'A', maxCount: '100x1', category: 'Daily', dueLabel: 'Nov 12' }, { id: '2', name: 'Bonus', maxCount: 'EC', category: 'Daily', dueLabel: 'Nov 13' }], roster: [], cells: {} };
+  const rows = [{ name: 'A', dueDate: '11-12-2026', count: '1', maxValue: '100', cycle: '3', extraCredit: 'N' }, { name: 'Bonus', dueDate: '11-13-2026', count: '2', maxValue: '50', cycle: '3', extraCredit: 'Y' }];
+  const { readback } = buildTeamsReadback({ gradebook, assignments: { cycle: { id: '3' }, extraCreditColumn: true, rows } });
+  assert.deepEqual(readback.columns.map((column) => [column.id, column.weight, column.max, column.extraCredit]), [['1', 1, 100, false], ['2', 2, 50, true]]);
+  // With no Assignments row to read it from, an "EC" column has no #Count and is left out, as before.
+  const alone = buildTeamsReadback({ gradebook }).readback;
+  assert.deepEqual(alone.columns.map((column) => column.id), ['1']);
+  // On the stand-in page, end to end.
+  await withFake({ assignments: [...EXISTING, { name: 'Bonus two', dueDate: '11-18-2026', extraCredit: 'Y', count: '2', max: '40' }] }, async () => {
+    const read = await adapterFor().readSection(TEAMS_FAKE_SECTION);
+    assert.deepEqual(read.columns.map((column) => [column.name, column.weight, column.max, column.extraCredit]), [['Unit 3 Quiz', 1, 100, false], ['Puzzle bonus', 1, 100, true], ['Bonus two', 2, 40, true]]);
+  });
+});
+
 test('an extra credit assignment is added with Y, before #Count; any other keeps TEAMS\'s N', async () => {
   await withFake({ assignments: EXISTING, rowsArriveAfterMs: 3000 }, async (world) => {
     await run('openAssignments');
@@ -95,7 +126,7 @@ test('an extra credit assignment is added with Y, before #Count; any other keeps
     assert.deepEqual([byName(world, 'Challenge: Systems puzzle').extraCredit, byName(world, 'Challenge: Systems puzzle').count], ['Y', '0']);
     // Every value put into the new row (blank until its name is typed), in order.
     const order = world.typed.filter(([nameBefore]) => !nameBefore || nameBefore === 'Challenge: Systems puzzle').map(([, column]) => column);
-    assert.ok(order.indexOf('lcstgbcaExtrCrdtOnlyFlg') < order.lastIndexOf('lcstgbcaNumCatCount'), 'Y is chosen before #Count is typed');
+    assert.ok(order.indexOf(TEAMS_FAKE_EXTRA_CREDIT_ID) < order.lastIndexOf('lcstgbcaNumCatCount'), 'Y is chosen before #Count is typed');
     // Nothing of another row was touched.
     assert.equal(byName(world, 'Puzzle bonus').extraCredit, 'Y');
     assert.equal(byName(world, 'Unit 3 Quiz').extraCredit, 'N');
@@ -103,7 +134,7 @@ test('an extra credit assignment is added with Y, before #Count; any other keeps
     await until('addAssignment', { fields: fieldsOf('Lesson 6 - Practice'), knownRows: 3 });
     await run('returnToGradebook');
     assert.equal(byName(world, 'Lesson 6 - Practice').extraCredit, 'N');
-    assert.ok(!world.typed.some(([name, column]) => name === 'Lesson 6 - Practice' && column === 'lcstgbcaExtrCrdtOnlyFlg'));
+    assert.ok(!world.typed.some(([name, column]) => name === 'Lesson 6 - Practice' && column === TEAMS_FAKE_EXTRA_CREDIT_ID));
   });
 });
 
@@ -136,8 +167,9 @@ test('the server\'s setExtraCredit sets Y, then N, on that one row, through the 
   });
 });
 
-// THE ANCHORS WERE GUESSED (review of #728, 2026-12-05). Two columns that
-// both look like Extra Credit Only must not stop the sync: every ordinary
+// THE FALLBACKS (review of #728, 2026-12-05; kept after the live check of
+// 2026-12-06 in case TEAMS renames the column). Two columns that both look
+// like Extra Credit Only, neither with TEAMS's exact id, must not stop the sync: every ordinary
 // read of the Assignments page answers "not found" and goes on without extra
 // credit; only the extra-credit steps refuse. On a stand-in page with 0, 1
 // and 2 candidate columns.
@@ -145,7 +177,7 @@ test('0, 1 or 2 candidate Extra Credit Only columns: ordinary reads never stop; 
   const cases = [
     ['none', { extraCreditColumn: false }, undefined],
     ['one', {}, true],
-    ['two', { secondExtraCreditId: 'lcstgbcaExtraCrPts' }, undefined],
+    ['two', { extraCreditId: 'lcstgbcaExtraCrdOnly', secondExtraCreditId: 'lcstgbcaExtraCrPts' }, undefined],
   ];
   for (const [label, options, readFlag] of cases) {
     await withFake({ assignments: [...EXISTING, { name: 'Lesson 5 - Classwork', dueDate: '11-20-2026' }], ...options }, async (world) => {

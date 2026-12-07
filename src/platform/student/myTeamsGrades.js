@@ -178,9 +178,6 @@ const classOf = (raw) => {
       // A number is shown only when the server says so AND sent one.
       shown: projected.shown === true && finite(projected.value) !== null,
       disclaimer: clean(projected.disclaimer) || null,
-      // Why no estimate is shown, when the server says (extra credit,
-      // decision 15). Its sentence, kept as written; absent otherwise.
-      ...(typeof projected.note === 'string' && clean(projected.note) ? { note: projected.note } : {}),
     },
     // Present only on the answer to a what-if (services/myTeamsGradesService.js).
     whatIf: whatIf ? {

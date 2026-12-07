@@ -99,18 +99,18 @@ export const TEAMS_ROUTE_CHOICES = Object.freeze([
 ]);
 
 /*
- * EXTRA CREDIT IS OFF UNTIL THE OWNER'S LIVE CHECK (review round 2 of #728).
- * While the class's `extraCreditWrites` (getTeamsSyncState's capabilities) is
- * not true, the choice is shown but cannot be picked, with this note; the
+ * EXTRA CREDIT IS ON (live check of 2026-12-06). Only a class whose stored
+ * `extraCreditWrites` (getTeamsSyncState's capabilities) is false has it
+ * off: there the choice is shown but cannot be picked, with this note; the
  * server refuses it too (applyTeamsRouteRequest).
  */
-export const TEAMS_EXTRA_CREDIT_OFF_NOTE = 'Extra credit turns on after a live check in TEAMS.';
-export const teamsRouteChoices = (extraCreditWrites = false) => (extraCreditWrites === true
+export const TEAMS_EXTRA_CREDIT_OFF_NOTE = 'Extra credit is turned off for this class.';
+export const teamsRouteChoices = (extraCreditWrites = true) => (extraCreditWrites !== false
   ? TEAMS_ROUTE_CHOICES
-  : TEAMS_ROUTE_CHOICES.map((choice) => (choice.value === 'extra' ? { ...choice, label: 'Extra credit (not on yet)', disabled: true } : choice)));
+  : TEAMS_ROUTE_CHOICES.map((choice) => (choice.value === 'extra' ? { ...choice, label: 'Extra credit (off for this class)', disabled: true } : choice)));
 
 /** The one line under the route picker that says what Extra credit does. */
-export const TEAMS_EXTRA_CREDIT_EXPLAINED = 'Extra credit: its own TEAMS assignment with "Extra Credit Only" set to Y, so it can only help. A 0 is never sent for it, and students see no projected average in this class until you check how TEAMS counts extra credit.';
+export const TEAMS_EXTRA_CREDIT_EXPLAINED = 'Extra credit: its own TEAMS assignment with "Assignment for Extra Credit Only?" set to Y, so it can only help. TEAMS adds its points to what the student earned and nothing to what is possible. A 0 is never sent for it.';
 
 /** What saving a lesson's route tells the teacher. */
 export const routeSavedText = (name, post) => {

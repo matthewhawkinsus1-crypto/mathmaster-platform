@@ -32,12 +32,16 @@
 //              #add; BUTTON_<row>_Import; a row saves when focus leaves it;
 //              choosing Category resets #Count (write test, 2026-11-27).
 //              "Return to Gradebook" (#assignments).
-//              "Extra Credit Only" (Y/N): seen 2026-11-27 only as a new
-//              row's default (N), beside "High/Low Drop" (lcstgbcaCnsdrHgh
-//              LowDrpFlg, a Y/N list). Its column id was not recorded, so
-//              it is found by its header ("Extra Credit Only") or by an id
-//              that says extra credit, and is chosen from its Y/N list the
-//              way High/Low Drop is (0.7.0, not yet run on the live TEAMS).
+//              Extra credit (observed on the live TEAMS, 2026-12-06):
+//              column index 9, id lcstgbcaAssgnExtraCredFlg, header
+//              (getHeaderCol) "Assignment for Extra Credit Only? *", type
+//              co (combo) with Y and N, right after lcstgbcaCnsdrHghLowDrp
+//              Flg ("Consider for High/Low Grade Drop? *") and before
+//              gradeTypeGbCycle. Found by that exact id first, then by that
+//              header; chosen from its Y/N list the way High/Low Drop is.
+//              TEAMS takes Y on an assignment that already has grades: no
+//              dialog, the grades stay, #Count unchanged. (getColLabel and
+//              getColumnLabel do not exist on this grid.)
 //   import     #importAssignmentGradesContent: input[type=file][name=file];
 //              combos fileDelimiter, textQualifier, headerRow,
 //              overwriteExistingGrades (ComboBoxHandler.all: hidden value +
@@ -136,25 +140,36 @@ export async function teamsPage(action, args = {}) {
         throw new Error(`The TEAMS Assignments grid has no ${id} column.`);
       };
       const COLS = ['rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaMaxValue', 'lcstgbcaNumCatCount', 'gradeTypeGbCycle'];
-      // TEAMS's "Extra Credit Only" column. Found by its header text, else by
-      // an id that names extra credit. THE ANCHORS WERE GUESSED, not mapped
-      // on the live TEAMS (review of #728): an ordinary read never stops on
-      // them. `extraCreditIndex` answers -1 (not found: extra credit is
-      // simply not read) for no candidate AND for two or more; only the
-      // extra-credit steps themselves (`extraCreditIndexForWrite`) refuse two
-      // candidates rather than guess between them.
+      // TEAMS's extra credit column ("Assignment for Extra Credit Only? *").
+      // OBSERVED ON THE LIVE TEAMS, 2026-12-06: index 9, id
+      // lcstgbcaAssgnExtraCredFlg, a Y/N combo, header read with
+      // getHeaderCol (getColLabel/getColumnLabel do not exist). Found by
+      // that exact id first; else by its header (a trailing " *" taken off),
+      // else by the older header or an id that names extra credit, kept in
+      // case TEAMS renames it. `extraCreditIndex` answers -1 (not found:
+      // extra credit is simply not read) for no candidate AND for two or
+      // more; only the extra-credit steps themselves
+      // (`extraCreditIndexForWrite`) refuse two candidates rather than guess
+      // between them.
+      const EXTRA_CREDIT_COLUMN_ID = 'lcstgbcaAssgnExtraCredFlg';
+      const isExtraCreditHeader = (label) => {
+        const plain = String(label || '').replace(/\s*\*\s*$/, '').trim();
+        return /^assignment for extra credit only\??$/i.test(plain) || /^extra credit only$/i.test(plain);
+      };
       const extraCreditCandidates = (g) => {
         const found = [];
         for (let i = 0; i < 40; i += 1) {
           let colId;
           try { colId = g.getColumnId(i); } catch { break; }
           if (colId === undefined) break;
+          // The exact id is TEAMS's own: it alone decides.
+          if (colId === EXTRA_CREDIT_COLUMN_ID) return [i];
           let label = '';
-          for (const read of ['getColLabel', 'getColumnLabel', 'getHeaderCol']) {
+          for (const read of ['getHeaderCol', 'getColLabel', 'getColumnLabel']) {
             if (label || typeof g[read] !== 'function') continue;
             try { label = norm(String(g[read](i) ?? '').replace(/<[^>]*>/g, '')); } catch { label = ''; }
           }
-          if (/^extra credit only$/i.test(label) || /extra.?cr|extr.?crd|xtr.?crd/i.test(String(colId))) found.push(i);
+          if (isExtraCreditHeader(label) || /extra.?cr|extr.?crd|xtr.?crd/i.test(String(colId))) found.push(i);
         }
         return found;
       };

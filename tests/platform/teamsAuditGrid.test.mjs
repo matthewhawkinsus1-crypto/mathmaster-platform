@@ -416,6 +416,10 @@ test('extra credit in "where from" is true when writes are off, and on the teach
     const [grid] = buildTeamsAuditGrid({ sections: sectionsWith(source), routes: { [`${CLASS}__bonus__classwork`]: { post: 'extra' } }, studentIdFor, labelFor, extraCreditWrites });
     return explainAuditCell({ grid, row: grid.rows[0], column: grid.columns[0], cell: grid.rows[0].cells[0] }).join(' ');
   };
+  const explainNoSwitch = () => {
+    const [grid] = buildTeamsAuditGrid({ sections: sectionsWith('created'), routes: { [`${CLASS}__bonus__classwork`]: { post: 'extra' } }, studentIdFor, labelFor });
+    return explainAuditCell({ grid, row: grid.rows[0], column: grid.columns[0], cell: grid.rows[0].cells[0] }).join(' ');
+  };
   for (const source of ['created', 'matched']) {
     const off = explain(source, false);
     assert.ok(off.includes(AUDIT_EXTRA_OFF_WORDS), off);
@@ -427,7 +431,10 @@ test('extra credit in "where from" is true when writes are off, and on the teach
   assert.doesNotMatch(own, /makes its TEAMS assignment with Extra Credit Only Y/, 'the teacher\'s own is never made or changed');
   // The screen is told the class's stored switch.
   const card = readFileSync(new URL('../../src/components/teacher/TeamsSyncClassCard.jsx', import.meta.url), 'utf8');
-  assert.match(card, /<TeamsAuditGrid [^>]*extraCreditWrites=\{server\?\.capabilities\?\.extraCreditWrites === true\}/);
+  // On unless the class's stored switch says false (live check of 2026-12-06).
+  assert.match(card, /<TeamsAuditGrid [^>]*extraCreditWrites=\{server\?\.capabilities\?\.extraCreditWrites !== false\}/);
+  // Not told at all: on, as for any class without the stored switch.
+  assert.match(explainNoSwitch(), /makes its TEAMS assignment with Extra Credit Only Y/);
   const screen = readFileSync(new URL('../../src/components/teacher/TeamsAuditGrid.jsx', import.meta.url), 'utf8');
   assert.match(screen, /targets, studentIdFor, labelFor, extraCreditWrites,\n {2}\}\) : null\), \[sections, targets, extraCreditWrites\]\)/);
 });

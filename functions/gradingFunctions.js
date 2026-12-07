@@ -3861,7 +3861,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
   // of #728). Grade Export never sends them, so taking them from the request
   // turned extra credit writes off whenever a teacher edited the linked
   // sections, and a hand-made call could turn them on. Only the owner sets
-  // them, after a live check in TEAMS; this keeps what is stored.
+  // them (by hand, on the class document); this keeps what is stored.
   let capabilities = null;
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   await db.runTransaction(async (transaction) => {
@@ -4284,7 +4284,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
     const next = teamsSyncInput(module, () => module.applyTeamsRouteRequest(existing.routes, asked, {
       by: authority.email, at: new Date().toISOString(),
       // The class's own stored capability, never the request's.
-      extraCreditWrites: existing.capabilities?.extraCreditWrites === true,
+      extraCreditWrites: module.teamsExtraCreditWritesOn(existing.capabilities),
     }));
     transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
     // The whole map is replaced, so a cleared route is gone, not merged back.

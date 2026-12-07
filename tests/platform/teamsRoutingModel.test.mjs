@@ -155,9 +155,9 @@ test('a row whose sections differ never replaces a several-option rule, and show
 
 // Review round 2 of #728, on this screen too: Extra credit cannot be chosen
 // while the class's extra credit writes are off.
-test('the routing screen\'s route picker offers Extra credit only once the class\'s writes are on', () => {
+test('the routing screen\'s route picker offers Extra credit unless the class\'s stored writes are off', () => {
   const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/TeamsRoutingScreen.jsx'), 'utf8'));
-  assert.match(screen, /const extraCreditWrites = state\?\.capabilities\?\.extraCreditWrites === true;/);
+  assert.match(screen, /const extraCreditWrites = state\?\.capabilities\?\.extraCreditWrites !== false;/);
   assert.match(screen, /\{teamsRouteChoices\(extraCreditWrites\)\.map\(\(choice\) => <option key=\{choice\.value\} value=\{choice\.value\} disabled=\{choice\.disabled\}>/);
   assert.match(screen, /countsOnItsOwn=\{countsOnItsOwn\} extraCreditWrites=\{extraCreditWrites\} \/>/);
   const setRoute = screen.slice(screen.indexOf('setRoute: (targetKey, post, name) => {'), screen.indexOf('setMatch: (rowKey, columnId, name) => {'));

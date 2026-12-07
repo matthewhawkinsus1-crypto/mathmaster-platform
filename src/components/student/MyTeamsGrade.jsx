@@ -492,13 +492,6 @@ export default function MyTeamsGrade({
             <strong>Projected average: {gradebook.projected.text}.</strong>{gradebook.projected.disclaimer ? ` ${gradebook.projected.disclaimer}` : ''}
           </p>
         )}
-        {/* No estimate in a class with extra credit (decision 15): the
-            server's sentence says why, in place of the projection. */}
-        {!gradebook.projected && gradebook.projectedNote && (
-          <p data-teams-projected-note style={{ ...small, marginTop: 10, padding: '8px 10px', borderRadius: 10, background: 'var(--mm-info-bg)', border: '1px solid var(--mm-info-border)', color: 'var(--mm-info-text)' }}>
-            {gradebook.projectedNote}
-          </p>
-        )}
         {/* A server that sends the sandbox warning answers a what-if by piece
             of work: the tool. An older answer keeps the grade-by-grade one. */}
         {typeof classGrades?.next?.sandboxWarning === 'string' && classGrades.next.sandboxWarning

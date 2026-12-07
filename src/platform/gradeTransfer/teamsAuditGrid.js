@@ -211,11 +211,11 @@ const ROUTE_WORDS = Object.freeze({
  * Counted (teamsRoutesInForce); on a teacher's own TEAMS assignment the sync
  * never changes Extra Credit Only.
  */
-export const AUDIT_EXTRA_OFF_WORDS = 'Route: Extra credit, which is not on yet: it turns on after a live check in TEAMS. Until then this lesson goes to TEAMS as Counted, and the sync sets no Extra Credit Only.';
+export const AUDIT_EXTRA_OFF_WORDS = 'Route: Extra credit, which is turned off for this class. This lesson goes to TEAMS as Counted, and the sync sets no Extra Credit Only.';
 export const AUDIT_EXTRA_OWN_WORDS = 'Route: Extra credit. This is your own TEAMS assignment, so its Extra Credit Only stays as you set it. No 0 is sent for it.';
 const routeWords = (column, grid) => {
   if (column.route !== 'extra') return ROUTE_WORDS[column.route] || '';
-  if (grid?.extraCreditWrites !== true) return AUDIT_EXTRA_OFF_WORDS;
+  if (grid?.extraCreditWrites === false) return AUDIT_EXTRA_OFF_WORDS;
   return column.source === 'matched' ? AUDIT_EXTRA_OWN_WORDS : ROUTE_WORDS.extra;
 };
 
@@ -323,7 +323,7 @@ const dueLabel = (value) => {
  */
 export const buildTeamsAuditGrid = ({
   sections = [], routes = null, selection = null, makeupRules = {}, makeups = {}, targets = null,
-  studentIdFor = () => '', labelFor = (row) => row.sisStudentId || '', extraCreditWrites = false,
+  studentIdFor = () => '', labelFor = (row) => row.sisStudentId || '', extraCreditWrites = true,
 } = {}) => {
   const chosenKeys = selection?.mode === 'chosen' ? new Set(selection.targetKeys || []) : null;
   const targetOf = new Map((targets || []).map((target) => [text(target.key), target]));
@@ -342,7 +342,7 @@ export const buildTeamsAuditGrid = ({
     const copy = section?.copy?.gradebook || null;
     const mirror = section?.mirror || null;
     if (!copy) {
-      return { sectionRef, read: false, tooLarge: section?.copy?.tooLarge === true, columns: [], rows: [], mismatches: 0, extraCreditWrites: extraCreditWrites === true };
+      return { sectionRef, read: false, tooLarge: section?.copy?.tooLarge === true, columns: [], rows: [], mismatches: 0, extraCreditWrites: extraCreditWrites !== false };
     }
     // Which mirror lesson writes to which TEAMS column: a lesson before a
     // make-up rule's raise (a lesson that claims a column is that column's).
@@ -449,7 +449,7 @@ export const buildTeamsAuditGrid = ({
       rows,
       mismatches: shownColumns.reduce((sum, entry) => sum + entry.mismatches, 0),
       // The class's stored switch, for "where this grade comes from".
-      extraCreditWrites: extraCreditWrites === true,
+      extraCreditWrites: extraCreditWrites !== false,
     };
   });
 };
