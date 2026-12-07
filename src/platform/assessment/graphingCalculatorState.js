@@ -116,6 +116,7 @@ const commit = (state, rows, { nextId = state.nextId, lastEdit = null } = {}) =>
  *   { type: 'add', afterId?, text? }  a new row (after `afterId`, or at the end)
  *   { type: 'addTable', afterId?, formula? }  a new table; with `formula`, of a rule in x
  *   { type: 'setCell', id, column, index, text }  typing in a table's x or y cell
+ *   { type: 'addSliders', afterId, names }  a line for each letter, m = 1 (phase 5)
  *   { type: 'remove', id }            delete a row (the last one is emptied)
  *   { type: 'toggleHidden', id }
  *   { type: 'setColor', id, color }
@@ -143,6 +144,15 @@ export const calculatorReducer = (state, action) => {
       const formula = typeof action.formula === 'string' ? action.formula : '';
       const table = makeTable(state.nextId, nextColor(state.rows), formula ? { x: TABLE_START, formula } : {});
       return commit(state, [...state.rows.slice(0, at), table, ...state.rows.slice(at)], { nextId: state.nextId + 1 });
+    }
+    case 'addSliders': {
+      const names = [...new Set((Array.isArray(action.names) ? action.names : []).filter((name) => /^[a-df-wz]$/.test(String(name))))];
+      if (!names.length || state.rows.length + names.length > GRAPHING_LIMITS.maxEntries) return state;
+      const after = state.rows.findIndex((row) => row.id === action.afterId);
+      const at = after >= 0 ? after + 1 : state.rows.length;
+      const added = [];
+      names.forEach((name, offset) => added.push(makeRow(state.nextId + offset, `${name}=1`, nextColor([...state.rows, ...added]))));
+      return commit(state, [...state.rows.slice(0, at), ...added, ...state.rows.slice(at)], { nextId: state.nextId + added.length });
     }
     case 'setCell': {
       const row = state.rows[index];

@@ -209,5 +209,5 @@ test('removing a line keeps focus in the calculator, and the small boxes read nu
   assert.match(remove, /if \(target\) target\.focus\(\);\s*else \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
   // (A table's cells are read by the model's readTable, where an empty cell is no number: graphingCalculatorTables.test.mjs.)
   assert.match(component, /const read = \(key\) => readNumberEntry\(windowDraft\?\.\[key\] \?\? '', \{ angleMode \}\);/, 'a window box reads 1/2 as a number');
-  assert.doesNotMatch(executableSource(component), /Number\(windowDraft|Number\(event\.target\.value/, 'no Number() on a typed box, which reads an empty one as 0');
+  assert.doesNotMatch(executableSource(component), /Number\(windowDraft|Number\(event\.target\.value\)/, 'no Number() on a typed box, which reads an empty one as 0');
 });

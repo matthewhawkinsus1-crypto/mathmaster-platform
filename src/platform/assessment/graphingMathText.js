@@ -207,6 +207,66 @@ const contextAt = (tree, caret) => {
   return found;
 };
 
+/*
+ * LETTERS SIDE BY SIDE ARE A PRODUCT (phase 5): mx + b is m times x plus b,
+ * as on the test-day calculator. A run of letters is read a word at a time:
+ * a word this calculator knows (pi, a function's name) stays whole, and every
+ * other letter stands alone, with its digits if it has them (x1). So 2pix is
+ * 2 · pi · x, and sinx is sin · x, still refused with "Put brackets after sin".
+ *
+ * @returns {{ at: number, word: string, single: boolean }[]} the pieces of
+ *   each run in a list of nodes: `at` is the index of the piece's first node
+ */
+const WORDS = Object.freeze(['pi', ...MATH_FUNCTION_NAMES].sort((a, b) => b.length - a.length));
+const letterPieces = (nodes) => {
+  const pieces = [];
+  let index = 0;
+  while (index < nodes.length) {
+    const node = nodes[index];
+    if (!(node.k === 'c' && isLetter(node.ch))) {
+      index += 1;
+      continue;
+    }
+    // The run of letters (and name digits) starting here.
+    let end = index;
+    while (end < nodes.length && nodes[end].k === 'c' && (isLetter(nodes[end].ch) || nodes[end].sub)) end += 1;
+    let at = index;
+    let first = true;
+    while (at < end) {
+      const rest = nodes.slice(at, end).map((entry) => entry.ch).join('').toLowerCase();
+      const word = WORDS.find((known) => rest.startsWith(known));
+      let length = word ? word.length : 1;
+      while (!word && at + length < end && nodes[at + length].sub) length += 1;
+      pieces.push({ at, word: rest.slice(0, length), single: !word && length === 1, first });
+      first = false;
+      at += length;
+    }
+    index = end;
+  }
+  return pieces;
+};
+const lettersToMultiply = (nodes) => new Set(letterPieces(nodes).filter((piece) => !piece.first).map((piece) => piece.at));
+
+/** The single letters a line uses (not x1, not pi, not a function's name), in the order they appear. */
+export const lettersIn = (raw) => {
+  const tree = parseMathText(raw);
+  const found = [];
+  const visit = (nodes) => {
+    letterPieces(nodes).forEach((piece) => { if (piece.single) found.push(piece.word); });
+    nodes.forEach((node) => {
+      if (node.k === 'g') visit(node.body);
+      else if (node.k === 'f') visit(node.arg.body);
+      else if (node.k === 's' && node.exp) visit(node.exp.body);
+      else if (node.k === 'q') {
+        visit(node.num.body);
+        visit(node.den.body);
+      }
+    });
+  };
+  visit(tree.nodes);
+  return [...new Set(found)];
+};
+
 /**
  * The text the model evaluates: the line as typed, with each fraction in
  * brackets of its own, so what is computed is what is drawn.
@@ -218,8 +278,11 @@ export const evaluationText = (raw) => {
   const print = (nodes, a, b) => {
     let out = '';
     let at = a;
-    nodes.forEach((node) => {
+    const split = lettersToMultiply(nodes);
+    nodes.forEach((node, index) => {
       out += text.slice(at, node.i);
+      // mx is m times x (phase 5): two letters side by side are a product, not one name.
+      if (split.has(index)) out += '*';
       if (node.k === 'q') out += `((${print(node.num.body, node.num.a, node.num.b)})/(${print(node.den.body, node.den.a, node.den.b)}))`;
       else if (node.k === 'g') out += `${node.open}${print(node.body, node.a, node.b)}${CLOSER[node.open]}`;
       else if (node.k === 'f') out += `${text.slice(node.i, node.arg.i)}(${print(node.arg.body, node.arg.a, node.arg.b)})`;

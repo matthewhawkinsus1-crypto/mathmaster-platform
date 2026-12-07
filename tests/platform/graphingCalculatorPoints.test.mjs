@@ -130,7 +130,7 @@ test('equations it cannot graph say what to write instead', () => {
     assert.equal(entry.code, 'not-linear-in-y', text);
     assert.match(entry.error, /solve for y, like 2x \+ 3y = 6/);
   }
-  assert.equal(parseGraphEntry('a = 5').code, 'left-side', 'a letter is still never given a value');
+  assert.equal(parseGraphEntry('a = 2x').code, 'left-side', 'a letter is never given a rule in x (a number, since phase 5: a slider)');
   assert.equal(parseGraphEntry('5 = 5').code, 'left-side', 'nothing to graph');
   assert.equal(parseGraphEntry('2x + q = 5').code, 'unknown-symbol');
   assert.equal(parseGraphEntry('x = 3x').kind, ENTRY_KINDS.ERROR, 'x = … with x on the right is still refused');

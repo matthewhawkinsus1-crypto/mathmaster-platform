@@ -6,7 +6,7 @@
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/graphingCalculatorDesmos.mjs
- *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-4-20261207 node tests/browser/graphingCalculatorDesmos.mjs
+ *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-5-20261207 node tests/browser/graphingCalculatorDesmos.mjs
  *
  * PHASE 1, the core STAAR technique, end to end: type y = 2x + 3 and y = 7,
  * select a line, tap the gray intersection and read (2, 7); tap the other
@@ -30,6 +30,9 @@
  * PHASE 4, inequalities and restrictions: a shaded side with a dashed or solid
  * edge, two regions overlapping, a line drawn only where its restriction
  * holds, and no crossing of two boundaries where solution hints are off.
+ *
+ * PHASE 5, sliders and named functions: y = mx + b offers sliders for m and
+ * b; a slider writes its own line; f(x) = … is used on another line.
  *
  * PHASE 7, opening like the STAAR test's: the 604×604 panel at the
  * lower-left, its header (the title, Full size, Close), resized from its
@@ -423,6 +426,42 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await button(page, 'Remove line 4').click();
     await button(page, 'Remove line 3').click();
     assert.deepEqual(await drawn(page), { shaded: 0, dashed: 0 });
+
+    // PHASE 5. SLIDERS: a letter with no number offers a slider; moving it moves every graph that uses the letter.
+    await add(page, 'line');
+    await page.keyboard.type('y=mx+b');
+    assert.equal(await line(page, 3).inputValue(), 'y=mx+b');
+    assert.equal(await row(page, 3).locator('[data-graphing-status]').textContent(), '"m" has no value yet. Give it one on its own line, like m = 1.');
+    assert.equal((await row(page, 3).locator('[data-graphing-add-sliders]').textContent()).trim(), 'Add sliders: m, b');
+    await row(page, 3).locator('[data-graphing-add-sliders]').click();
+    assert.deepEqual([await line(page, 4).inputValue(), await line(page, 5).inputValue()], ['m=1', 'b=1'], `${at}: a line for each letter`);
+    assert.equal(await row(page, 3).locator('[data-graphing-add-sliders]').count(), 0, `${at}: nothing more to offer`);
+    await line(page, 3).focus();
+    await point(page, 'Y-intercept: (0, 1)').waitFor();
+    const slider = (name) => page.locator(`[data-graphing-slider="${name}"]`);
+    assert.deepEqual([await slider('m').getAttribute('min'), await slider('m').getAttribute('max'), await slider('m').getAttribute('step')], ['-10', '10', '0.1']);
+    await slider('m').fill('2.5');
+    await slider('b').focus();
+    for (let n = 0; n < 5; n += 1) await page.keyboard.press('ArrowLeft');
+    assert.deepEqual([await line(page, 4).inputValue(), await line(page, 5).inputValue()], ['m=2.5', 'b=0.5'], `${at}: the slider writes its line`);
+    assert.equal(await slider('b').getAttribute('aria-valuetext'), 'b is 0.5');
+    await line(page, 3).focus();
+    await point(page, 'X-intercept: (−0.2, 0)').waitFor();
+    // Typing the number moves the slider; one drag is one undo step.
+    await line(page, 5).fill('b = -3');
+    assert.equal(await slider('b').inputValue(), '-3');
+    await shot(page, `08d-sliders-${width}-${theme}`);
+    // NAMED FUNCTIONS: f(x) = … on one line is used on another.
+    await line(page, 3).fill('f(x) = x^2 - 4');
+    await line(page, 4).fill('f(3)');
+    assert.equal((await row(page, 4).locator('[data-graphing-value]').textContent()).trim(), '= 5', `${at}: f(3)`);
+    await line(page, 5).fill('y = f(x) + 4');
+    await line(page, 5).focus();
+    await point(page, 'X-intercept and y-intercept and minimum: (0, 0)').waitFor();
+    await shot(page, `08e-named-function-${width}-${theme}`);
+    await button(page, 'Remove line 5').click();
+    await button(page, 'Remove line 4').click();
+    await button(page, 'Remove line 3').click();
 
     // HIDE THE LIST: the graph takes the whole calculator; Show list brings it back.
     const narrowGraph = await page.locator('.gc-graph').boundingBox();

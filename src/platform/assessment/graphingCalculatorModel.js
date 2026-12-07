@@ -66,6 +66,9 @@ export const ENTRY_KINDS = Object.freeze({
   // y < 2x + 1, x ≥ 3: a boundary (a FUNCTION or VERTICAL entry) and the side
   // of it that is shaded.
   INEQUALITY: 'inequality',
+  // m = 2: a letter given a number, which the panel shows with a slider
+  // (`name`, `value`). Other lines may use the letter.
+  SLIDER: 'slider',
 });
 
 /** The view a fresh calculator opens on: JSXGraph's [left, top, right, bottom]. */
@@ -112,6 +115,22 @@ const FUNCTIONS = Object.freeze({
 
 const CONSTANTS = Object.freeze({ pi: Math.PI, e: Math.E });
 const VARIABLE = 'x';
+
+/*
+ * WHAT THE OTHER LINES OF THE LIST GIVE A LINE (Desmos-like calculator, phase
+ * 5): the letters that have a number (m = 2, shown with a slider) and the
+ * functions that have a name (f(x) = x^2 − 4, so that f(3) is 5 and
+ * y = f(x) + 2 is a graph). parseCalculatorRows builds it from the list and
+ * holds it here while one line is read; a line read on its own
+ * (parseGraphEntry with no scope) has none, as before. Still no eval and no
+ * scope a line can write: a letter's value is a number the model read from
+ * its own line, and a named function is that line's compiled closure.
+ */
+const NO_SCOPE = Object.freeze({ values: Object.freeze({}), functions: Object.freeze({}) });
+let activeScope = NO_SCOPE;
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+/** The letters a line may give a number or a name to: any but x, y and e. */
+export const isFreeLetter = (name) => /^[a-df-wz]$/.test(String(name));
 
 /*
  * A POWER, AS A SCHOOL CALCULATOR READS IT. (−8)^(1/3) is −2 on a TI and on
@@ -246,6 +265,11 @@ const compileNode = (node, context, depth) => {
         return (x, y) => y;
       }
       if (name === 'y') refuse('use-x', 'Write the right-hand side using x, like y = 2x + 1.');
+      if (has(activeScope.values, name)) {
+        const value = activeScope.values[name];
+        return () => value;
+      }
+      if (isFreeLetter(name)) refuse('unknown-symbol', `"${name}" has no value yet. Give it one on its own line, like ${name} = 1.`);
       refuse('unknown-symbol', `"${name}" is not something this calculator knows. Use x for the variable and numbers for everything else.`);
       break;
     }
@@ -260,6 +284,21 @@ const compileNode = (node, context, depth) => {
         return (x, y) => -inner(x, y);
       }
       if (node.fn === 'unaryPlus' && args.length === 1) return compileNode(args[0], context, depth);
+      // x(x + 1)^2 and a(x − h)^2 are a letter TIMES a power on paper. The parser reads "a(…)" as a call and
+      // squares all of it; here the power is taken first, then the letter multiplies it.
+      if (node.fn === 'pow' && args.length === 2 && args[0]?.type === 'FunctionNode' && args[0].fn?.type === 'SymbolNode'
+        && Array.isArray(args[0].args) && args[0].args.length === 1
+        && (args[0].fn.name === VARIABLE || has(activeScope.values, args[0].fn.name))) {
+        const name = args[0].fn.name;
+        const inner = compileNode(args[0].args[0], context, depth + 1);
+        const exponent = compileNode(args[1], context, depth);
+        if (name === VARIABLE) {
+          context.usesX = true;
+          return (x, y) => x * power(inner(x, y), exponent(x, y));
+        }
+        const value = activeScope.values[name];
+        return (x, y) => value * power(inner(x, y), exponent(x, y));
+      }
       const build = Object.prototype.hasOwnProperty.call(OPERATORS, node.fn) ? OPERATORS[node.fn] : null;
       if (!build || args.length !== 2) {
         refuse('unsupported-operator', `This calculator does not use "${node.op}". Use + − × ÷ and ^.`);
@@ -275,6 +314,18 @@ const compileNode = (node, context, depth) => {
         const inner = compileNode(args[0], context, depth + 1);
         return (x, y) => x * inner(x, y);
       }
+      // a(x − h) with a slider for a is a product too; f(3) with a line f(x) = … is that function at 3.
+      if (name && args.length === 1 && has(activeScope.values, name)) {
+        const value = activeScope.values[name];
+        const inner = compileNode(args[0], context, depth + 1);
+        return (x, y) => value * inner(x, y);
+      }
+      if (name && args.length === 1 && has(activeScope.functions, name)) {
+        const named = activeScope.functions[name];
+        const inner = compileNode(args[0], context, depth + 1);
+        return (x, y) => named(inner(x, y));
+      }
+      if (name && isFreeLetter(name) && args.length === 1) refuse('unknown-symbol', `"${name}" has no value yet. Give it one on its own line, like ${name} = 1.`);
       const spec = name && Object.prototype.hasOwnProperty.call(FUNCTIONS, name) ? FUNCTIONS[name] : null;
       if (!spec) {
         refuse('unknown-function', `"${name || 'that'}" is not a function this calculator has. It has sin, cos, tan, sqrt, abs, log, ln and exp.`);
@@ -708,9 +759,18 @@ const readLine = (original, text, degrees) => {
   let equation = false;
   if (left !== null) {
     if (left === 'y') label = 'y';
-    else if (/^[a-wz]\(x\)$/.test(left)) label = left; // a label for the graph, not a definition
+    else if (/^[a-wz]\(x\)$/.test(left)) label = left; // the graph's name; other lines may call it (parseCalculatorRows)
     else if (left === 'x') vertical = true;
-    else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
+    else if (isFreeLetter(left)) {
+      // m = 2: a letter given a number. Only a number: a line cannot give a letter a rule in x.
+      const context = { nodes: 0, usesX: false, degrees };
+      const compiled = compileSide(right, context);
+      if (context.usesX) refuse('left-side', `Give ${left} a number, like ${left} = 2. For a graph, start with y =.`);
+      const value = finite(compiled(0));
+      if (value === null) refuse('undefined', UNDEFINED_VALUE);
+      if (Math.abs(value) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+      return { kind: ENTRY_KINDS.SLIDER, text: original, name: left, value: value + 0 };
+    } else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
   }
   if (equation) return readEquation(original, left, right, degrees);
   const context = { nodes: 0, usesX: false, degrees };
@@ -735,7 +795,8 @@ const readLine = (original, text, degrees) => {
     return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
   }
   if (context.usesX || label) {
-    return { kind: ENTRY_KINDS.FUNCTION, text: original, label: label || 'y', evaluate };
+    const named = label && label !== 'y' && isFreeLetter(label[0]) ? { defines: label[0] } : null;
+    return { kind: ENTRY_KINDS.FUNCTION, text: original, label: label || 'y', evaluate, ...named };
   }
   const value = finite(compiled(0));
   if (value === null) refuse('undefined', UNDEFINED_VALUE);
@@ -755,9 +816,11 @@ const readLine = (original, text, degrees) => {
  *   kind 'error'     error (a sentence for the student), code
  *   kind 'empty'
  */
-export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) => {
+export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS, scope = null } = {}) => {
   const original = String(raw ?? '');
   if (!original.trim()) return { kind: ENTRY_KINDS.EMPTY, text: '' };
+  const outer = activeScope;
+  activeScope = scope || NO_SCOPE;
   try {
     if (original.length > GRAPHING_LIMITS.maxInputLength) refuse('too-long', 'That line is too long. Split it into shorter lines.');
     const degrees = angleMode === ANGLE_MODES.DEGREES;
@@ -770,6 +833,8 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) =
   } catch (error) {
     if (error instanceof EntryError) return { kind: ENTRY_KINDS.ERROR, text: original, error: error.message, code: error.code };
     return { kind: ENTRY_KINDS.ERROR, text: original, error: 'This line could not be read.', code: 'unreadable' };
+  } finally {
+    activeScope = outer;
   }
 };
 
@@ -810,11 +875,65 @@ export const readTable = (table, options = {}) => {
   };
 };
 
-/** Read every row of the list: a line of text, or a table. */
-export const parseCalculatorRows = (rows = [], options = {}) => (
-  (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries)
-    .map((row) => (row?.type === 'table' ? readTable(row, options) : parseGraphEntry(row?.text, options)))
-);
+/*
+ * Read every row of the list: a line of text, or a table. Lines are read
+ * together (phase 5): a letter given a number on one line (m = 2) is that
+ * number on every other, and a function named on one line (f(x) = …) can be
+ * called on any other, above or below it. A letter set twice keeps its first
+ * value, and the second line says so. A function that calls itself, or two
+ * that call each other, has no value (it is not followed for ever).
+ */
+const CALL_DEPTH = 12;
+export const parseCalculatorRows = (rows = [], options = {}) => {
+  const list = (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries);
+  const lineOf = (row) => (row?.type === 'table' ? null : String(row?.text ?? ''));
+  // First: the letters that have a number, each on its own line.
+  const values = {};
+  const setOn = {};
+  list.forEach((row, index) => {
+    const text = lineOf(row);
+    if (text === null) return;
+    const entry = parseGraphEntry(text, options);
+    if (entry.kind === ENTRY_KINDS.SLIDER && !has(values, entry.name)) {
+      values[entry.name] = entry.value;
+      setOn[entry.name] = index;
+    }
+  });
+  // Then: the functions that have a name. Each is called through a holder filled once its line is read.
+  const holders = {};
+  const functions = {};
+  let depth = 0;
+  list.forEach((row) => {
+    const match = /^([a-df-wz])\(x\)=/.exec(normalizeEntryText(lineOf(row) ?? '').replace(/\s+/g, ''));
+    if (!match || has(values, match[1]) || has(functions, match[1])) return;
+    const name = match[1];
+    functions[name] = (value) => {
+      if (depth >= CALL_DEPTH || !holders[name]) return NaN;
+      depth += 1;
+      try {
+        const result = holders[name](value);
+        return result === null ? NaN : result;
+      } finally {
+        depth -= 1;
+      }
+    };
+  });
+  const scope = { values, functions };
+  // The named functions are read first, so a line above the one that names a function can use it (f(3)).
+  const read = list.map((row) => (row?.type === 'table' ? null : parseGraphEntry(row?.text, { ...options, scope })));
+  read.forEach((entry) => {
+    if (entry?.kind === ENTRY_KINDS.FUNCTION && entry.defines && has(functions, entry.defines) && !holders[entry.defines]) holders[entry.defines] = entry.evaluate;
+  });
+  return list.map((row, index) => {
+    if (row?.type === 'table') return readTable(row, { ...options, scope });
+    // A value that calls a named function (f(3)) is worked out now that every function is known.
+    const entry = read[index].kind === ENTRY_KINDS.FUNCTION ? read[index] : parseGraphEntry(row?.text, { ...options, scope });
+    if (entry.kind === ENTRY_KINDS.SLIDER && setOn[entry.name] !== index) {
+      return { kind: ENTRY_KINDS.ERROR, text: entry.text, code: 'set-twice', error: `${entry.name} already has a value on line ${setOn[entry.name] + 1}.` };
+    }
+    return entry;
+  });
+};
 
 /*
  * ZOOM TO FIT (phase 3): the view that shows every plotted point, with room

@@ -53,7 +53,7 @@ test('a table plots each row that has both numbers; one made from a line works i
   assert.deepEqual(readTable({ x: ['1'], y: ['99'], formula: 'x^(2)' }).points, [{ x: 1, y: 1 }]);
   const broken = readTable({ x: ['1'], formula: '2x+q' });
   assert.deepEqual(broken.points, []);
-  assert.match(broken.formulaError, /"q" is not something this calculator knows/);
+  assert.match(broken.formulaError, /"q" has no value yet/);
   // Where the rule has no value (1/x at 0) the row plots nothing.
   assert.deepEqual(readTable({ x: ['0', '2'], formula: '(1)/(x)' }).points, [{ x: 2, y: 0.5 }]);
   // Bounded, and safe on nothing.

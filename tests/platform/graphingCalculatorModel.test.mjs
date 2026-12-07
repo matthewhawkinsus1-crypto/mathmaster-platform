@@ -78,7 +78,8 @@ test('undefined points are gaps, never Infinity or a complex number', () => {
 test('anything that is not plain mathematics is refused, with a sentence to act on', () => {
   const refused = [
     // assignment and definitions
-    'a = 5', 'y = mx + b', 'g = 2', 'x == 1',
+    // (a = 5 gives a letter a number since phase 5; a rule in x for a letter, and a letter with no number, are refused.)
+    'a = 2x', 'y = mx + b', 'g = x', 'x == 1',
     // mathjs's own functions and objects
     'import(1)', 'evaluate("1")', 'createUnit("foo")', 'parse("x")', 'simplify(x)', 'derivative(x^2, x)', 'compile("x")',
     'config({})', 'typed(1)', 'help(sin)',
@@ -98,12 +99,21 @@ test('anything that is not plain mathematics is refused, with a sentence to act 
   }
   // Refused by the allowlist itself, not by an accident further down: a
   // mathjs function is named as not one of this calculator's.
+  // Since phase 5 letters side by side are a product (mx is m times x), so a mathjs function's name never reaches
+  // the parser as a name at all: import(1) is i·m·p·o·r·t(1), refused at its first letter with no value.
   for (const text of ['import(1)', 'evaluate("1")', 'createUnit("foo")', 'simplify(x)']) {
+    const entry = parseGraphEntry(text);
+    assert.equal(entry.kind, ENTRY_KINDS.ERROR, text);
+    assert.match(entry.code, /^(unknown-symbol|symbol)$/, text);
+  }
+  // A name that does reach the parser (a letter with digits) is still refused by the allowlist itself.
+  for (const text of ['e2(1)', 'x1(2)', 'q7(x)']) {
     const entry = parseGraphEntry(text);
     assert.equal(entry.code, 'unknown-function', text);
     assert.match(entry.error, /sin, cos, tan, sqrt/);
   }
-  assert.equal(parseGraphEntry('a = 5').code, 'left-side');
+  assert.equal(parseGraphEntry('a = 2x').code, 'left-side');
+  assert.deepEqual([parseGraphEntry('a = 5').kind, parseGraphEntry('a = 5').value], [ENTRY_KINDS.SLIDER, 5]);
   assert.equal(parseGraphEntry('x % 2').code, 'unsupported-operator');
   // A character no key makes is named, in the keypad's words (TOOL-8, W6-4).
   assert.equal(parseGraphEntry('[1, 2]').code, 'symbol');
@@ -262,7 +272,9 @@ test('a refused line says what to change, in the keypad calculator\'s words', as
     assert.equal(entry.error, `It could not read “${symbol}”. Use x, numbers, + − × ÷, brackets and the function keys.`, text);
   }
   // A sentence that already names the problem stands.
-  assert.equal(said('evaluate(1)').code, 'unknown-function');
+  // (Letters side by side are a product since phase 5: evaluate(1) is e·v·a·l…, refused at its first letter with no value.)
+  assert.equal(said('evaluate(1)').code, 'unknown-symbol');
+  assert.equal(said('nope2(1)').kind, ENTRY_KINDS.ERROR);
   assert.equal(said('x % 2').code, 'unsupported-operator');
   assert.equal(said('sin').code, 'needs-brackets');
   assert.match(said('1/0').error, /^That has no number answer\. Check for dividing by 0/);

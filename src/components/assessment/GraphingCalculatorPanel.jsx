@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, fitViewport, formatNumber, homeViewport,
+  ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, fitViewport, formatNumber, homeViewport, isFreeLetter,
   panViewport, parseCalculatorRows, readNumberEntry, resizeViewport, sameViewport, tapTraceText, traceStepX,
   viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
@@ -13,7 +13,7 @@ import {
   ROW_COLORS, calculatorReducer, canAddRow, canRedo, canUndo, createCalculatorState, isTable, rowColor, rowsToKeep,
 } from '../../platform/assessment/graphingCalculatorState.js';
 import { inequalityRegions, regionWords } from '../../platform/assessment/graphingCalculatorRegions.js';
-import { spokenMathText } from '../../platform/assessment/graphingMathText.js';
+import { lettersIn, spokenMathText } from '../../platform/assessment/graphingMathText.js';
 import {
   CALCULATOR_CORNERS, GRAPHING_PANEL_SIZE, calculatorCornerPosition, clampCalculatorPosition, clampCalculatorSize, nextCalculatorCorner,
   nudgeCalculatorPosition, resizeCalculatorByKey,
@@ -111,6 +111,11 @@ import '../calculator/graphing/graphingCalculator.css';
  *    (graphingCalculatorRegions.js). And any line may end in a RESTRICTION,
  *    y = 2x + 1 {0 ≤ x ≤ 16}: it is drawn only there, which is how a domain
  *    is shown and how a piecewise function is typed, a line for each piece;
+ *  - a LETTER may stand for a number (phase 5): y = mx + b offers "Add
+ *    slider: m, b", which adds the lines m = 1 and b = 1, each with a slider
+ *    that changes its number and every graph that uses it. And a line that
+ *    names a function, f(x) = x^2 − 4, can be used on another: f(3), or
+ *    y = f(x) + 2;
  *  - a line may be an equation: 2x + 3 = 7 draws both sides (and offers to
  *    split them into two lines), 2x + 3y = 6 is solved for y;
  *  - selecting a line (tapping it, or clicking into its row) shows its gray
@@ -220,6 +225,12 @@ const coarsePointer = () => {
   try { return window.matchMedia?.('(pointer: coarse)')?.matches === true; } catch { return false; }
 };
 
+// A slider runs from −10 to 10 in tenths, as on the test-day calculator; wider when its number was typed past that.
+const sliderRange = (value) => {
+  const reach = Math.max(10, Math.ceil(Math.abs(value) / 10) * 10);
+  return { min: -reach, max: reach, step: 0.1 };
+};
+
 // A hidden row draws nothing and has no points: to the graph it is an empty row.
 const HIDDEN_ENTRY = Object.freeze({ kind: ENTRY_KINDS.EMPTY, text: '' });
 
@@ -239,6 +250,7 @@ const describeEntry = (entry, row, number, keyPoints, solutions) => {
   if (entry.kind === ENTRY_KINDS.EQUATION) return equationCaption(entry, `${color} line`, { keyPoints, solutions });
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
+  if (entry.kind === ENTRY_KINDS.SLIDER) return `${entry.name} is ${formatNumber(entry.value)}. Move the slider or type a number.`;
   if (row.hidden) return 'Hidden: not on the graph.';
   if (entry.kind === ENTRY_KINDS.POINTS) {
     const count = entry.points.length;
@@ -401,6 +413,8 @@ export default function GraphingCalculatorPanel({
     () => parsed.map((entry, index) => (lines[index]?.hidden ? HIDDEN_ENTRY : entry)),
     [parsed, lines],
   );
+  // The letters that have a number or name a function somewhere on the list: no slider is offered for those.
+  const definedLetters = useMemo(() => new Set(parsed.flatMap((entry) => [entry.kind === ENTRY_KINDS.SLIDER ? entry.name : null, entry.defines || null]).filter(Boolean)), [parsed]);
   // The board's tap handler reads the lines as they are now.
   const shownRef = useRef(shown);
   shownRef.current = shown;
@@ -1213,6 +1227,11 @@ export default function GraphingCalculatorPanel({
                     // Shown under the row: a value, what went wrong, an equation's caption. A graph's is read aloud only.
                     const statusShown = isError || entry?.kind === ENTRY_KINDS.EQUATION;
                     const spoken = !table && line.text ? `Reads: ${spokenMathText(line.text)}.` : '';
+                    // Letters with no number yet (y = mx + b): a slider is offered for each.
+                    const ownName = /^([a-df-wz])\(x\)=/.exec(line.text || '')?.[1] || null;
+                    const wanted = entry?.code === 'unknown-symbol'
+                      ? lettersIn(line.text).filter((name) => isFreeLetter(name) && name !== ownName && !definedLetters.has(name))
+                      : [];
                     return (
                       <li
                         key={line.id}
@@ -1309,6 +1328,38 @@ export default function GraphingCalculatorPanel({
                             </div>
                           )}
                           {spoken && <span id={`${inputId}-reads`} className="gc-sr">{spoken}</span>}
+                          {wanted.length > 0 && (
+                            <div className="gc-rowtools">
+                              <button
+                                type="button"
+                                className="gc-text-button"
+                                data-graphing-add-sliders=""
+                                disabled={lines.length + wanted.length > GRAPHING_LIMITS.maxEntries}
+                                onClick={() => {
+                                  dispatch({ type: 'addSliders', afterId: line.id, names: wanted });
+                                  setAnnouncement(`${wanted.length === 1 ? 'Slider' : 'Sliders'} added for ${wanted.join(' and ')}.`);
+                                }}
+                              >
+                                Add {wanted.length === 1 ? 'slider' : 'sliders'}: {wanted.join(', ')}
+                              </button>
+                            </div>
+                          )}
+                          {entry?.kind === ENTRY_KINDS.SLIDER && (
+                            <input
+                              type="range"
+                              className="gc-slider"
+                              data-graphing-slider={entry.name}
+                              aria-label={`${entry.name}`}
+                              aria-valuetext={`${entry.name} is ${formatNumber(entry.value)}`}
+                              {...sliderRange(entry.value)}
+                              value={entry.value}
+                              // The slider writes the line's own text: one undo step for one drag.
+                              // (A range input always holds a number: valueAsNumber, in tenths.)
+                              onChange={(event) => updateLine(line.id, `${entry.name}=${Number(event.target.valueAsNumber.toFixed(1))}`)}
+                              onPointerUp={() => dispatch({ type: 'endEdit' })}
+                              onBlur={() => dispatch({ type: 'endEdit' })}
+                            />
+                          )}
                           {entry?.kind === ENTRY_KINDS.EQUATION && (
                             <div className="gc-rowtools">
                               <button type="button" className="gc-text-button" data-graphing-split="" onClick={() => splitEquation(line.id)} disabled={lines.length >= GRAPHING_LIMITS.maxEntries}>
