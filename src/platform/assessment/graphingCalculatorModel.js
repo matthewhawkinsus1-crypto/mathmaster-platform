@@ -629,7 +629,12 @@ export const fitViewport = (points = []) => {
     const high = Math.max(...values);
     const span = high - low;
     const pad = span > 0 ? span * 0.15 : Math.max(1, Math.abs(low) * 0.5);
-    return [low - pad, high + pad];
+    // Points very close together still get the smallest view there is, round their middle; points at the edge of
+    // what the graph can show get a view that stops at that edge.
+    const least = GRAPHING_LIMITS.minViewWidth * 1.01;
+    const widen = Math.max(0, (least - (span + 2 * pad)) / 2);
+    const limit = GRAPHING_LIMITS.maxCoordinate;
+    return [Math.max(-limit, low - pad - widen), Math.min(limit, high + pad + widen)];
   };
   const [left, right] = range(list.map((point) => point.x));
   const [bottom, top] = range(list.map((point) => point.y));

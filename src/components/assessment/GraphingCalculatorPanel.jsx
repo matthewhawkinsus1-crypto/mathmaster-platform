@@ -1194,6 +1194,10 @@ export default function GraphingCalculatorPanel({
                               readout={entry}
                               baseId={inputId}
                               onCell={(column, at, text) => dispatch({ type: 'setCell', id: line.id, column, index: at, text })}
+                              handleRef={(handle) => {
+                                if (handle) lineHandles.current.set(line.id, handle);
+                                else lineHandles.current.delete(line.id);
+                              }}
                               onFocus={() => {
                                 activeLineRef.current = line.id;
                                 if (selectedLine !== line.id) {
