@@ -61,7 +61,7 @@ One PR per phase, stacked in this order; each PR says what it is stacked on.
 | 3. Tables and points | #744 | #743 |
 | 4. Inequalities and restrictions | #745 | #744 |
 | 5. Sliders and named functions | #746 | #745 |
-| 6. Regression | the PR after #746 | #746 |
+| 6. Regression | #747 | #746 |
 
 **Every row of the feature table further down is now ✅**, with these limits, each noted in its PR: a table's y column takes a rule only from a line's Table button; a slider's range is fixed at −10 to 10 in tenths (wider if a bigger number is typed); a restricted piece has no open or closed dot at its end; an inequality in x alone (`2x + 3 < 7`) is not solved or shaded (question 7 below); and a fit's letters are not yet usable on other lines.
 
