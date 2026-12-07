@@ -63,6 +63,9 @@ export const ENTRY_KINDS = Object.freeze({
   // Points to plot: a line typed as (2, 3) or (1, 2), (3, 4), or a table
   // (`points`: [{ x, y }]).
   POINTS: 'points',
+  // y < 2x + 1, x ≥ 3: a boundary (a FUNCTION or VERTICAL entry) and the side
+  // of it that is shaded.
+  INEQUALITY: 'inequality',
 });
 
 /** The view a fresh calculator opens on: JSXGraph's [left, top, right, bottom]. */
@@ -507,6 +510,238 @@ const readPoints = (original, text, degrees) => {
   return { kind: ENTRY_KINDS.POINTS, text: original, points };
 };
 
+/*
+ * RESTRICTIONS (Desmos-like calculator, phase 4): y = 2x + 1 {0 ≤ x ≤ 16} is
+ * the line only where x is from 0 to 16, which is how a domain is shown
+ * (A.2A) and how a piecewise function is typed, one line for each piece. A
+ * restriction is on x or on y, with numbers for its ends: {x > 2},
+ * {0 ≤ x ≤ 16}, {y < 5}. Several may follow one line.
+ */
+const RELATIONS = Object.freeze({
+  '<': (a, b) => a < b,
+  '≤': (a, b) => a <= b,
+  '>': (a, b) => a > b,
+  '≥': (a, b) => a >= b,
+});
+const FLIPPED = Object.freeze({ '<': '>', '≤': '≥', '>': '<', '≥': '≤' });
+const RESTRICTION_HELP = 'Write a restriction like {0 ≤ x ≤ 16} or {x > 2}.';
+
+const numberOf = (side, degrees, help) => {
+  if (!side.trim()) refuse('restriction', help);
+  const context = { nodes: 0, usesX: false, degrees };
+  const compiled = compileSide(side, context);
+  if (context.usesX) refuse('restriction', help);
+  const value = finite(compiled(0));
+  if (value === null) refuse('undefined', UNDEFINED_VALUE);
+  return value;
+};
+
+const readRestriction = (content, degrees) => {
+  const parts = content.replace(/\s+/g, '').split(/([<>≤≥])/);
+  if (parts.length !== 3 && parts.length !== 5) refuse('restriction', RESTRICTION_HELP);
+  const places = parts.map((part, index) => (index % 2 === 0 && (part === 'x' || part === 'y') ? index : -1)).filter((index) => index >= 0);
+  if (places.length !== 1) refuse('restriction', RESTRICTION_HELP);
+  const at = places[0];
+  if (parts.length === 5 && at !== 2) refuse('restriction', RESTRICTION_HELP);
+  const tests = [];
+  // number relation variable: the variable is on the right of that relation.
+  if (at >= 2) {
+    const bound = numberOf(parts[at - 2], degrees, RESTRICTION_HELP);
+    const holds = RELATIONS[parts[at - 1]];
+    tests.push((value) => holds(bound, value));
+  }
+  if (at + 2 < parts.length) {
+    const bound = numberOf(parts[at + 2], degrees, RESTRICTION_HELP);
+    const holds = RELATIONS[parts[at + 1]];
+    tests.push((value) => holds(value, bound));
+  }
+  return { variable: parts[at], test: (value) => tests.every((check) => check(value)) };
+};
+
+// The line without its restrictions, and the restrictions: { x: test[], y: test[] }.
+const takeRestrictions = (text, degrees) => {
+  const found = { x: [], y: [] };
+  let body = text.trimEnd();
+  while (body.endsWith('}')) {
+    const open = body.lastIndexOf('{');
+    if (open < 0) refuse('restriction', RESTRICTION_HELP);
+    const { variable, test } = readRestriction(body.slice(open + 1, -1), degrees);
+    found[variable].push(test);
+    body = body.slice(0, open).trimEnd();
+  }
+  if (/[{}]/.test(body)) refuse('restriction', 'Put a restriction at the end of the line, like y = 2x + 1 {x > 0}.');
+  return { body, restrictions: found, restricted: found.x.length + found.y.length > 0 };
+};
+
+const restrictFunction = (entry, { x, y }) => {
+  const base = entry.evaluate;
+  return {
+    ...entry,
+    restricted: true,
+    evaluate: (value) => {
+      const at = finite(Number(value));
+      if (at === null || !x.every((test) => test(at))) return null;
+      const result = base(at);
+      return result !== null && y.every((test) => test(result)) ? result : null;
+    },
+  };
+};
+
+const applyRestrictions = (entry, restrictions) => {
+  if (entry.kind === ENTRY_KINDS.FUNCTION) return restrictFunction(entry, restrictions);
+  if (entry.kind === ENTRY_KINDS.EQUATION) return { ...entry, restricted: true, sides: entry.sides.map((side) => restrictFunction(side, restrictions)) };
+  if (entry.kind === ENTRY_KINDS.VERTICAL) {
+    // A vertical line off its own x restriction draws nothing; a y restriction makes it a piece of line.
+    if (!restrictions.x.every((test) => test(entry.x))) return { kind: ENTRY_KINDS.EMPTY, text: entry.text };
+    return { ...entry, restricted: true, includes: (value) => restrictions.y.every((test) => test(value)) };
+  }
+  if (entry.kind === ENTRY_KINDS.INEQUALITY) {
+    if (restrictions.y.length) refuse('restriction', 'With an inequality, use a restriction on x, like {x > 0}.');
+    if (entry.boundary.kind !== ENTRY_KINDS.FUNCTION) refuse('restriction', 'A restriction goes with y < … or y > … .');
+    return { ...entry, restricted: true, boundary: restrictFunction(entry.boundary, restrictions) };
+  }
+  return refuse('restriction', 'A restriction goes after a line, like y = 2x + 1 {x > 0}.');
+};
+
+/*
+ * INEQUALITIES (phase 4): y < 2x + 1 is the region below the line y = 2x + 1,
+ * drawn with a dashed edge because the line itself is not part of it; ≤ and ≥
+ * have a solid edge. x > 3 is the region to the right of a vertical line.
+ * 2x + 3y < 6 is read for y like an equation (and the sign turns round when y
+ * is divided by a negative number). An inequality in x alone, 2x + 3 < 7, is
+ * not shaded: its solution is the answer to a question that asks for it, so
+ * the student solves it and types x < 2.
+ *
+ * @returns {{ kind: 'inequality', relation, strict, side, boundary }}
+ *   side: 'below' | 'above' (of a FUNCTION boundary), 'left' | 'right' (of a VERTICAL one)
+ */
+const readInequality = (original, left, relation, right, degrees) => {
+  const lhs = left.replace(/\s+/g, '');
+  const rhs = right.replace(/\s+/g, '');
+  if (!lhs || !rhs) refuse('empty-side', 'Type something on both sides of the sign.');
+  const made = (boundary, rel) => ({
+    kind: ENTRY_KINDS.INEQUALITY,
+    text: original,
+    relation: rel,
+    strict: rel === '<' || rel === '>',
+    side: boundary.kind === ENTRY_KINDS.VERTICAL ? (rel === '<' || rel === '≤' ? 'left' : 'right') : (rel === '<' || rel === '≤' ? 'below' : 'above'),
+    boundary,
+  });
+  const functionOf = (side) => {
+    const context = { nodes: 0, usesX: false, degrees };
+    const compiled = compileSide(side, context);
+    return {
+      kind: ENTRY_KINDS.FUNCTION,
+      text: side.trim(),
+      label: 'y',
+      evaluate: (x) => {
+        const value = finite(Number(x));
+        return value === null ? null : finite(compiled(value));
+      },
+    };
+  };
+  const verticalAt = (side) => {
+    const x = numberOf(side, degrees, 'For a region left or right of a line, put a number with x, like x > 3.');
+    if (Math.abs(x) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+    return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
+  };
+  const usesY = (side) => /(^|[^a-z])y([^a-z]|$)/.test(side);
+  if (lhs === 'y' && !usesY(rhs)) return made(functionOf(right), relation);
+  if (rhs === 'y' && !usesY(lhs)) return made(functionOf(left), FLIPPED[relation]);
+  if (lhs === 'x' && !usesY(rhs)) return made(verticalAt(right), relation);
+  if (rhs === 'x' && !usesY(lhs)) return made(verticalAt(left), FLIPPED[relation]);
+  // 2x + 3y < 6: read for y. The sign turns round where y's coefficient is negative.
+  const leftContext = { nodes: 0, usesX: false, usesY: false, allowY: true, degrees };
+  const rightContext = { nodes: 0, usesX: false, usesY: false, allowY: true, degrees };
+  const leftSide = compileSide(left, leftContext);
+  const rightSide = compileSide(right, rightContext);
+  if (!leftContext.usesY && !rightContext.usesY) {
+    refuse('inequality-one-variable', 'To shade a region, write it with y, like y < 2x + 1, or with x and a number, like x > 3.');
+  }
+  const cannot = 'This calculator shades inequalities it can solve for y, like 2x + 3y < 6. Try writing it as y < … .';
+  if (Math.max(degreeInY(leftContext.tree), degreeInY(rightContext.tree)) > 1) refuse('not-linear-in-y', cannot);
+  const g = (x, y) => leftSide(x, y) - rightSide(x, y);
+  const signs = new Set();
+  for (const x of SAMPLE_XS) {
+    const g0 = g(x, 0);
+    const g1 = g(x, 1);
+    if (!Number.isFinite(g0) || !Number.isFinite(g1)) continue;
+    const slope = g1 - g0;
+    if (Math.abs(slope) > 1e-12 * Math.max(1, Math.abs(g0), Math.abs(g1))) signs.add(Math.sign(slope));
+  }
+  // y's coefficient must keep one sign: xy < 1 has no one side to shade.
+  if (signs.size !== 1) refuse('not-linear-in-y', cannot);
+  const boundary = {
+    kind: ENTRY_KINDS.FUNCTION,
+    text: original,
+    label: 'y',
+    solvedForY: true,
+    evaluate: (x) => {
+      const value = finite(Number(x));
+      if (value === null) return null;
+      const g0 = g(value, 0);
+      const g1 = g(value, 1);
+      if (!Number.isFinite(g0) || !Number.isFinite(g1)) return null;
+      const slope = g1 - g0;
+      if (Math.abs(slope) <= 1e-12 * Math.max(1, Math.abs(g0), Math.abs(g1))) return null;
+      return finite(-g0 / slope + 0);
+    },
+  };
+  return made(boundary, signs.has(1) ? relation : FLIPPED[relation]);
+};
+
+// One line without restrictions: points, an inequality, an equation, a graph, a vertical line or a value.
+const readLine = (original, text, degrees) => {
+  const plotted = readPoints(original, text, degrees);
+  if (plotted) return plotted;
+  const relations = text.match(/[<>≤≥]/g) || [];
+  if (relations.length > 1) refuse('inequality', 'Use one inequality sign on a line. For 0 ≤ x ≤ 16, add it as a restriction: y = 2x + 1 {0 ≤ x ≤ 16}.');
+  if (relations.length === 1) {
+    if (text.includes('=')) refuse('inequality', 'Use ≤ or ≥ for "or equal to", not = with < or >.');
+    const at = text.search(/[<>≤≥]/);
+    return readInequality(original, text.slice(0, at), text[at], text.slice(at + 1), degrees);
+  }
+  const { left, right } = splitEquation(text);
+  if (!right.trim()) refuse('empty-side', 'Type something after the = sign.');
+  let label = null;
+  let vertical = false;
+  let equation = false;
+  if (left !== null) {
+    if (left === 'y') label = 'y';
+    else if (/^[a-wz]\(x\)$/.test(left)) label = left; // a label for the graph, not a definition
+    else if (left === 'x') vertical = true;
+    else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
+  }
+  if (equation) return readEquation(original, left, right, degrees);
+  const context = { nodes: 0, usesX: false, degrees };
+  let compiled;
+  try {
+    compiled = compileSide(right, context);
+  } catch (error) {
+    // x = 2y + 1 is an equation in x and y, read for y like any other.
+    if (vertical && error instanceof EntryError && error.code === 'use-x') return readEquation(original, left, right, degrees);
+    throw error;
+  }
+  const evaluate = (x) => {
+    const value = finite(Number(x));
+    return value === null ? null : finite(compiled(value));
+  };
+
+  if (vertical) {
+    if (context.usesX) refuse('vertical-with-x', 'For a vertical line, put a number after x =.');
+    const x = finite(compiled(0));
+    if (x === null) refuse('undefined', UNDEFINED_VALUE);
+    if (Math.abs(x) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+    return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
+  }
+  if (context.usesX || label) {
+    return { kind: ENTRY_KINDS.FUNCTION, text: original, label: label || 'y', evaluate };
+  }
+  const value = finite(compiled(0));
+  if (value === null) refuse('undefined', UNDEFINED_VALUE);
+  return { kind: ENTRY_KINDS.VALUE, text: original, value };
+};
+
 /**
  * Read one line.
  *
@@ -516,6 +751,7 @@ const readPoints = (original, text, degrees) => {
  *   kind 'value'     value
  *   kind 'equation'  sides: two FUNCTION entries, the left and right sides
  *   kind 'points'    points: [{ x, y }]
+ *   kind 'inequality' boundary (a function or vertical entry), side, strict
  *   kind 'error'     error (a sentence for the student), code
  *   kind 'empty'
  */
@@ -524,49 +760,13 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) =
   if (!original.trim()) return { kind: ENTRY_KINDS.EMPTY, text: '' };
   try {
     if (original.length > GRAPHING_LIMITS.maxInputLength) refuse('too-long', 'That line is too long. Split it into shorter lines.');
-    const text = normalizeEntryText(original);
     const degrees = angleMode === ANGLE_MODES.DEGREES;
-    const plotted = readPoints(original, text, degrees);
-    if (plotted) return plotted;
-    const { left, right } = splitEquation(text);
-    if (!right.trim()) refuse('empty-side', 'Type something after the = sign.');
-    let label = null;
-    let vertical = false;
-    let equation = false;
-    if (left !== null) {
-      if (left === 'y') label = 'y';
-      else if (/^[a-wz]\(x\)$/.test(left)) label = left; // a label for the graph, not a definition
-      else if (left === 'x') vertical = true;
-      else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
-    }
-    if (equation) return readEquation(original, left, right, degrees);
-    const context = { nodes: 0, usesX: false, degrees };
-    let compiled;
-    try {
-      compiled = compileSide(right, context);
-    } catch (error) {
-      // x = 2y + 1 is an equation in x and y, read for y like any other.
-      if (vertical && error instanceof EntryError && error.code === 'use-x') return readEquation(original, left, right, degrees);
-      throw error;
-    }
-    const evaluate = (x) => {
-      const value = finite(Number(x));
-      return value === null ? null : finite(compiled(value));
-    };
-
-    if (vertical) {
-      if (context.usesX) refuse('vertical-with-x', 'For a vertical line, put a number after x =.');
-      const x = finite(compiled(0));
-      if (x === null) refuse('undefined', UNDEFINED_VALUE);
-      if (Math.abs(x) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
-      return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
-    }
-    if (context.usesX || label) {
-      return { kind: ENTRY_KINDS.FUNCTION, text: original, label: label || 'y', evaluate };
-    }
-    const value = finite(compiled(0));
-    if (value === null) refuse('undefined', UNDEFINED_VALUE);
-    return { kind: ENTRY_KINDS.VALUE, text: original, value };
+    // <= and >= are ≤ and ≥ (a pasted line; a typed one already holds the sign).
+    const text = normalizeEntryText(original).replace(/<=/g, '≤').replace(/>=/g, '≥');
+    const { body, restrictions, restricted } = takeRestrictions(text, degrees);
+    if (!body.trim()) refuse('restriction', 'A restriction goes after a line, like y = 2x + 1 {x > 0}.');
+    const entry = readLine(original, body, degrees);
+    return restricted ? applyRestrictions(entry, restrictions) : entry;
   } catch (error) {
     if (error instanceof EntryError) return { kind: ENTRY_KINDS.ERROR, text: original, error: error.message, code: error.code };
     return { kind: ENTRY_KINDS.ERROR, text: original, error: 'This line could not be read.', code: 'unreadable' };

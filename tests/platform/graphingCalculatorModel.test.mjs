@@ -86,8 +86,9 @@ test('anything that is not plain mathematics is refused, with a sentence to act 
     '[1, 2]', '{a: 1}', 'x.y', 'x[1]', '1:3', 'x ? 1 : 2', 'x; y', '"abc"', 'true', 'null', 'x\'',
     // operators outside + − × ÷ ^
     '3!', 'x % 2', '2 mod 3', 'x & 1', 'x or 1', 'not x', 'x xor 1', '5 to cm', 'x .* 2',
-    // units, unknown names, inequalities, broken lines
-    '2 cm', 'sin x', 'f(2)', 'x < 3', 'y >= 2x', 'x != 1', '|x', 'y =', '= 5', '3.5.2', '1e400',
+    // units, unknown names, broken lines, and inequalities that are not a region to shade
+    // (y < 2x + 1 and x > 3 are read since phase 4: graphingCalculatorRegions.test.mjs)
+    '2 cm', 'sin x', 'f(2)', '2x + 3 < 7', '-2 < x < 3', 'y =< 3', 'x != 1', '|x', 'y =', '= 5', '3.5.2', '1e400',
   ];
   for (const text of refused) {
     const entry = parseGraphEntry(text);
@@ -252,7 +253,9 @@ test('a refused line says what to change, in the keypad calculator\'s words', as
   assert.deepEqual([said('y = (x + 2').code, said('y = (x + 2').error], ['bracket-open', 'A bracket is not closed. Add the missing “)”.']);
   assert.deepEqual([said('y = 2x)').code, said('y = 2x)').error], ['bracket-close', 'A “)” has no “(” to match it.']);
   assert.equal(said('y = 2x +').error, 'It could not read that. Check for a missing number, or two signs side by side.');
-  for (const [text, symbol] of [['y = 2x;', ';'], ['y = [x]', '['], ['y = x {2}', '{'], ['y = 2x # 3', '#'], ['# 3', '#']]) {
+  // (Braces are a restriction since phase 4; one that is not a restriction says how to write one.)
+  assert.deepEqual([said('y = x {2}').code, said('y = x {2}').error], ['restriction', 'Write a restriction like {0 ≤ x ≤ 16} or {x > 2}.']);
+  for (const [text, symbol] of [['y = 2x;', ';'], ['y = [x]', '['], ['y = 2x # 3', '#'], ['# 3', '#']]) {
     const entry = said(text);
     assert.equal(entry.kind, ENTRY_KINDS.ERROR, `${text} is refused, never graphed`);
     assert.equal(entry.code, 'symbol', text);

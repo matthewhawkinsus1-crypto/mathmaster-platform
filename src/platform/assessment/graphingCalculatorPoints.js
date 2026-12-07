@@ -56,9 +56,13 @@ export const MAX_POINTS = 24;
 
 const LINE_KINDS = new Set([ENTRY_KINDS.FUNCTION, ENTRY_KINDS.VERTICAL]);
 
-/** The graphs a line draws: one, or an equation's two sides. */
+// An inequality's line is its boundary: its intercepts, its turns and where it meets other lines are a line's.
+const asLine = (entry) => (entry?.kind === ENTRY_KINDS.INEQUALITY ? entry.boundary : entry);
+
+/** The graphs a line draws: one, an equation's two sides, or an inequality's boundary. */
 export const graphsOf = (entry) => {
   if (!entry) return [];
+  if (entry.kind === ENTRY_KINDS.INEQUALITY) return [entry.boundary];
   if (LINE_KINDS.has(entry.kind)) return [entry];
   if (entry.kind === ENTRY_KINDS.EQUATION && Array.isArray(entry.sides)) return entry.sides;
   return [];
@@ -79,7 +83,7 @@ const tidy = (value) => {
  *   the selected line draws nothing
  */
 export const pointsOfInterest = (entries, selected, view, { solutions = false } = {}) => {
-  const list = Array.isArray(entries) ? entries : [];
+  const list = (Array.isArray(entries) ? entries : []).map(asLine);
   const entry = list[selected];
   if (!entry || !Array.isArray(view) || view.length !== 4) return [];
   const [left, top, right, bottom] = view.map(Number);
@@ -101,7 +105,7 @@ export const pointsOfInterest = (entries, selected, view, { solutions = false } 
     features?.minima.forEach(({ x, y }) => add(x, y, POINT_KINDS.MINIMUM));
     features?.maxima.forEach(({ x, y }) => add(x, y, POINT_KINDS.MAXIMUM));
   } else if (entry.kind === ENTRY_KINDS.VERTICAL) {
-    if (entry.x >= left && entry.x <= right) add(entry.x, 0, POINT_KINDS.X_INTERCEPT);
+    if (entry.x >= left && entry.x <= right && (!entry.includes || entry.includes(0))) add(entry.x, 0, POINT_KINDS.X_INTERCEPT);
   } else if (entry.kind === ENTRY_KINDS.EQUATION) {
     // An equation's only point is its solution.
     if (solutions !== true) return [];
@@ -117,7 +121,10 @@ export const pointsOfInterest = (entries, selected, view, { solutions = false } 
     list.slice(0, GRAPHING_LIMITS.maxEntries).forEach((other, index) => {
       if (index === selected || !LINE_KINDS.has(other?.kind)) return;
       const meeting = findIntersections(entry, other, range);
-      meeting?.points.forEach(({ x, y }) => add(x, y, POINT_KINDS.INTERSECTION, [selected, index].sort((a, b) => a - b)));
+      meeting?.points
+        // A piece of a vertical line (x = 3 {0 ≤ y ≤ 5}) meets a line only where the piece is.
+        .filter(({ y }) => [entry, other].every((line) => !line.includes || line.includes(y)))
+        .forEach(({ x, y }) => add(x, y, POINT_KINDS.INTERSECTION, [selected, index].sort((a, b) => a - b)));
     });
   }
 

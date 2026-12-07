@@ -92,6 +92,8 @@ export const KEYPAD_TABS = Object.freeze([
       fn('asin', 'Inverse sine', 'sin⁻¹'), fn('acos', 'Inverse cosine', 'cos⁻¹'), fn('atan', 'Inverse tangent', 'tan⁻¹'), CBRT, RIGHT,
       fn('ln', 'Natural log'), fn('log', 'Log base 10'), fn('exp', 'e to a power'), ABS, BACKSPACE,
       fn('round', 'Round'), fn('floor', 'Round down'), fn('ceil', 'Round up'), COMMA, ENTER,
+      // For a restriction, y = 2x + 1 {0 ≤ x ≤ 16} (phase 4).
+      char('{', 'Open brace'), char('}', 'Close brace'), AT_MOST, AT_LEAST, X,
     ]),
   }),
   Object.freeze({

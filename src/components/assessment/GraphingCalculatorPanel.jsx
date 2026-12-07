@@ -12,6 +12,7 @@ import {
 import {
   ROW_COLORS, calculatorReducer, canAddRow, canRedo, canUndo, createCalculatorState, isTable, rowColor, rowsToKeep,
 } from '../../platform/assessment/graphingCalculatorState.js';
+import { inequalityRegions, regionWords } from '../../platform/assessment/graphingCalculatorRegions.js';
 import { spokenMathText } from '../../platform/assessment/graphingMathText.js';
 import {
   CALCULATOR_CORNERS, GRAPHING_PANEL_SIZE, calculatorCornerPosition, clampCalculatorPosition, clampCalculatorSize, nextCalculatorCorner,
@@ -104,6 +105,12 @@ import '../calculator/graphing/graphingCalculator.css';
  *    x column to type in and a y column that is typed (points to plot) or
  *    worked out from a line's rule (Edit list, Table). Zoom to fit shows
  *    every plotted point; a tapped point shows its coordinates;
+ *  - a line may be an INEQUALITY (phase 4): y < 2x + 1 shades below a dashed
+ *    line, y ≥ … above a solid one, x > 3 right of a vertical one; where two
+ *    shadings overlap is the region a system's solutions are in
+ *    (graphingCalculatorRegions.js). And any line may end in a RESTRICTION,
+ *    y = 2x + 1 {0 ≤ x ≤ 16}: it is drawn only there, which is how a domain
+ *    is shown and how a piecewise function is typed, a line for each piece;
  *  - a line may be an equation: 2x + 3 = 7 draws both sides (and offers to
  *    split them into two lines), 2x + 3y = 6 is solved for y;
  *  - selecting a line (tapping it, or clicking into its row) shows its gray
@@ -237,6 +244,7 @@ const describeEntry = (entry, row, number, keyPoints, solutions) => {
     const count = entry.points.length;
     return count ? `${count} ${count === 1 ? 'point' : 'points'} plotted in ${color}, numbered ${number} on the graph.` : '';
   }
+  if (entry.kind === ENTRY_KINDS.INEQUALITY) return `${regionWords(entry)}, in ${color}, numbered ${number} on the graph.`;
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}, drawn in ${color} and numbered ${number} on the graph.`;
   return `Graphed in ${color}, numbered ${number} on the graph.`;
 };
@@ -338,6 +346,7 @@ export default function GraphingCalculatorPanel({
   const boardRef = useRef(null);
   const drawnRef = useRef([]);
   const tracedRef = useRef([]);
+  const regionsRef = useRef([]);
   const viewRef = useRef(view);
   viewRef.current = view;
   // The view is the default one until the student moves it.
@@ -549,6 +558,7 @@ export default function GraphingCalculatorPanel({
       cancelled = true;
       drawnRef.current = [];
       tracedRef.current = [];
+      regionsRef.current = [];
       boardRef.current = null;
       if (board && library) {
         try { library.JSXGraph.freeBoard(board); } catch { /* already gone */ }
@@ -588,9 +598,33 @@ export default function GraphingCalculatorPanel({
           graph.mmLineIndex = index;
           drawnRef.current.push(graph);
         });
+      } else if (entry.kind === ENTRY_KINDS.VERTICAL && entry.includes) {
+        // A piece of a vertical line (x = 3 {0 ≤ y ≤ 5}): up the screen, drawn only where the restriction holds.
+        const graph = board.create('curve', [
+          () => entry.x,
+          (t) => (entry.includes(t) ? t : NaN),
+          () => board.getBoundingBox()[3],
+          () => board.getBoundingBox()[1],
+        ], look);
+        markPlanePart(graph, 'line');
+        graph.mmLineIndex = index;
+        drawnRef.current.push(graph);
       } else if (entry.kind === ENTRY_KINDS.VERTICAL) {
         // c + a·x + b·y = 0 is the line x = entry.x.
         const graph = board.create('line', [-entry.x, 1, 0], { ...look, straightFirst: true, straightLast: true });
+        markPlanePart(graph, 'line');
+        graph.mmLineIndex = index;
+        drawnRef.current.push(graph);
+      } else if (entry.kind === ENTRY_KINDS.INEQUALITY) {
+        // The boundary: dashed where the line is not part of the region (< and >), solid for ≤ and ≥.
+        const edge = { ...look, dash: entry.strict ? 2 : 0 };
+        const { boundary } = entry;
+        const graph = boundary.kind === ENTRY_KINDS.VERTICAL
+          ? board.create('line', [-boundary.x, 1, 0], { ...edge, straightFirst: true, straightLast: true })
+          : board.create('functiongraph', [(x) => {
+            const value = boundary.evaluate(x);
+            return value === null ? NaN : value;
+          }], edge);
         markPlanePart(graph, 'line');
         graph.mmLineIndex = index;
         drawnRef.current.push(graph);
@@ -607,6 +641,29 @@ export default function GraphingCalculatorPanel({
     });
     board.unsuspendUpdate();
   }, [shown, lines, graphState, tone]);
+
+  // The shaded side of each inequality, for the part of the plane on screen:
+  // drawn again as the view moves, under the lines.
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board || graphState !== 'ready') return;
+    board.suspendUpdate();
+    regionsRef.current.forEach((element) => {
+      try { board.removeObject(element); } catch { /* already removed */ }
+    });
+    regionsRef.current = [];
+    shown.forEach((entry, index) => {
+      inequalityRegions(entry, view).forEach(({ xs, ys }) => {
+        const color = tone(lines[index]);
+        const region = board.create('curve', [xs, ys], {
+          strokeWidth: 0, strokeOpacity: 0, fillColor: color, fillOpacity: 0.2, highlight: false, fixed: true, withLabel: false, layer: 2,
+        });
+        markPlanePart(region, 'shade');
+        regionsRef.current.push(region);
+      });
+    });
+    board.unsuspendUpdate();
+  }, [shown, lines, view, graphState, tone]);
 
   // The selected line is drawn bolder, as on the test-day calculator.
   const selectedIndex = lines.findIndex((line) => line.id === selectedLine);

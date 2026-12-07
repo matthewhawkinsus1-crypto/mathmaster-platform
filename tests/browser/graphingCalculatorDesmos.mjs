@@ -6,7 +6,7 @@
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/graphingCalculatorDesmos.mjs
- *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-3-20261207 node tests/browser/graphingCalculatorDesmos.mjs
+ *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-4-20261207 node tests/browser/graphingCalculatorDesmos.mjs
  *
  * PHASE 1, the core STAAR technique, end to end: type y = 2x + 3 and y = 7,
  * select a line, tap the gray intersection and read (2, 7); tap the other
@@ -26,6 +26,10 @@
  * PHASE 3, tables and points: a table made from a line, with an x column to
  * type in; a table of typed points, plotted; points typed on a line; Zoom to
  * fit; a tapped point's coordinates.
+ *
+ * PHASE 4, inequalities and restrictions: a shaded side with a dashed or solid
+ * edge, two regions overlapping, a line drawn only where its restriction
+ * holds, and no crossing of two boundaries where solution hints are off.
  *
  * PHASE 7, opening like the STAAR test's: the 604×604 panel at the
  * lower-left, its header (the title, Full size, Close), resized from its
@@ -93,6 +97,15 @@ const closeSettings = async (page) => {
   if (await page.locator('[data-graphing-window]').count()) await button(page, 'Graph settings').click();
 };
 const strokes = (page) => page.evaluate(() => [...document.querySelectorAll('[data-graphing-board] svg path')].map((element) => String(element.getAttribute('stroke') || '').toLowerCase()));
+// The shaded regions on the board (filled, see-through) and the dashed lines.
+const drawn = (page) => page.evaluate(() => {
+  const paths = [...document.querySelectorAll('[data-graphing-board] svg path')];
+  const look = (path) => getComputedStyle(path);
+  return {
+    shaded: paths.filter((path) => path.getAttribute('data-mm-plane-part') === 'shade' && look(path).fill !== 'none' && Number(look(path).fillOpacity) > 0 && Number(look(path).fillOpacity) < 1).length,
+    dashed: paths.filter((path) => path.getAttribute('data-mm-plane-part') === 'line' && look(path).strokeDasharray !== 'none').length,
+  };
+});
 const smallControls = (page) => page.evaluate((scope) => [...document.querySelector(scope).querySelectorAll('button, input:not(.gc-math-input), select')]
   .map((element) => ({ name: (element.getAttribute('aria-label') || element.textContent || element.tagName).trim().slice(0, 30), rect: element.getBoundingClientRect() }))
   .filter(({ rect }) => rect.width > 0 && rect.height > 0 && Math.min(rect.width, rect.height) < 43.5)
@@ -372,6 +385,45 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await button(page, 'Default view').click();
     await waitForView(page, 'xMin === -10 && xMax === 10');
 
+    // PHASE 4. INEQUALITIES: the side that holds is shaded; < and > have a dashed edge; two shadings overlap.
+    await add(page, 'line');
+    await page.keyboard.type('y<2x+1');
+    assert.match(await row(page, 3).locator('[data-graphing-status]').textContent(), /^Shaded below the dashed line \(the line is not part of it\), in green, numbered 3 on the graph\.$/);
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-graphing-board] svg path')].some((path) => path.getAttribute('data-mm-plane-part') === 'shade'));
+    assert.deepEqual(await drawn(page), { shaded: 1, dashed: 1 }, `${at}: one shaded region, one dashed edge`);
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('y>=-x+4');
+    assert.equal(await line(page, 4).inputValue(), 'y≥-x+4', `${at}: >= is typed as ≥`);
+    assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /^Shaded above the solid line, in purple/);
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-graphing-board] svg path')].filter((path) => path.getAttribute('data-mm-plane-part') === 'shade').length === 2);
+    assert.deepEqual(await drawn(page), { shaded: 2, dashed: 1 }, `${at}: two regions; ≥ has a solid edge`);
+    // The boundaries are lines to the gray points: where they cross (practice: solution hints on).
+    await point(page, 'Intersection of lines 3 and 4: (1, 3)').waitFor();
+    // The shading follows the view.
+    await button(page, 'Zoom out').click();
+    await waitForView(page, 'xMin === -20 && xMax === 20');
+    assert.equal((await drawn(page)).shaded, 2, `${at}: still shaded after zooming`);
+    await button(page, 'Default view').click();
+    await waitForView(page, 'xMin === -10 && xMax === 10');
+    await shot(page, `08b-inequalities-${width}-${theme}`);
+    // A RESTRICTION: the line only where it holds. Its points are found only there.
+    await line(page, 3).fill('y = x^2 - 4 {0 <= x <= 5}');
+    assert.equal(await line(page, 3).inputValue(), 'y=x^(2)-4{0≤x≤5}', `${at}: a restriction is kept as typed`);
+    await line(page, 3).focus();
+    await point(page, 'X-intercept: (2, 0)').waitFor();
+    assert.equal(await point(page, 'X-intercept: (−2, 0)').count(), 0, `${at}: no intercept where the line is not drawn`);
+    assert.equal((await drawn(page)).shaded, 1, `${at}: line 3 is a line again, not a region`);
+    // A vertical piece, and what is not a region says how to write one.
+    await line(page, 4).fill('x = 3 {0 <= y <= 5}');
+    assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /^Vertical line at x = 3/);
+    await shot(page, `08c-restrictions-${width}-${theme}`);
+    await line(page, 4).fill('2x + 3 < 7');
+    assert.equal(await row(page, 4).locator('[data-graphing-status]').textContent(), 'To shade a region, write it with y, like y < 2x + 1, or with x and a number, like x > 3.');
+    assert.equal(await line(page, 4).getAttribute('aria-invalid'), 'true');
+    await button(page, 'Remove line 4').click();
+    await button(page, 'Remove line 3').click();
+    assert.deepEqual(await drawn(page), { shaded: 0, dashed: 0 });
+
     // HIDE THE LIST: the graph takes the whole calculator; Show list brings it back.
     const narrowGraph = await page.locator('.gc-graph').boundingBox();
     await button(page, 'Hide list').click();
@@ -509,6 +561,14 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.waitForTimeout(300);
   assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, 'solutionHints off: no solution count');
   assert.equal(await page.locator('[data-graphing-point~="solution"]').count(), 0);
+  // A system of inequalities is drawn (it is what the student typed), but where its boundaries cross is not given.
+  await line(page, 1).fill('y < 2x + 1');
+  await line(page, 2).fill('y >= -x + 4');
+  await line(page, 1).focus();
+  await point(page, 'Y-intercept: (0, 1)').waitFor();
+  assert.equal((await drawn(page)).shaded, 2, 'solutionHints off: both regions are shaded');
+  assert.equal(await page.locator('[data-graphing-point~="intersection"]').count(), 0, 'solutionHints off: no crossing of the two boundaries');
+  assert.doesNotMatch(await page.locator(PANEL).textContent(), /solution/i);
   results.push('solutionHints off: intercepts only; no crossing, solution point or solution count');
   await page.close();
 }
