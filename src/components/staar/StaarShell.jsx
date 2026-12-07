@@ -132,33 +132,41 @@ function FloatingPanel({ title, onClose, children, phone, label }) {
 
 /* --------------------------------------------- the question's calculator */
 
-// The question's own graphing calculator (QuestionEngine's, a black box) is a
-// drawer at the screen's edge; on the STAAR screen StaarShell.css floats it at
-// the test's 604×604, and its title bar moves it, as the test's does.
-const useMovableCalculator = (active) => {
-  useEffect(() => {
-    if (!active) return undefined;
-    const root = document.documentElement;
-    const down = (event) => {
-      const header = event.target.closest?.('[data-graphing-calculator="drawer"] > header');
-      if (!header || event.button !== 0 || event.target.closest('button, input, select, textarea, a')) return;
-      const panel = header.parentElement;
-      const box = panel.getBoundingClientRect();
-      const dx = event.clientX - box.left;
-      const dy = event.clientY - box.top;
-      const move = (moveEvent) => {
-        root.style.setProperty('--staar-calc-left', `${Math.max(0, Math.min(window.innerWidth - 120, moveEvent.clientX - dx))}px`);
-        root.style.setProperty('--staar-calc-top', `${Math.max(0, Math.min(window.innerHeight - 48, moveEvent.clientY - dy))}px`);
-      };
-      const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', stop);
-      event.preventDefault();
-    };
-    document.addEventListener('pointerdown', down, true);
-    return () => document.removeEventListener('pointerdown', down, true);
-  }, [active]);
-};
+/*
+ * CHOOSE A CALCULATOR, AS THE TEST DOES (Desmos-like calculator, phase 7). On
+ * the STAAR test the toolbar's Calculator button first opens a small panel
+ * over the lower-left of the question with two large buttons, one for each
+ * calculator, and a student who has never met that step loses time on test
+ * day. Ours offers MathMaster's two: the graphing calculator and the keypad
+ * calculator. Shown only where the question offers the graphing calculator
+ * (QuestionEngine's `calculator.choice`); where it offers the keypad alone,
+ * the button opens that, as before. Which calculators a question may have is
+ * still the calculator policy's decision, made in QuestionEngine.
+ */
+function CalculatorChooser({ onChoose, onClose }) {
+  const panelRef = useRef(null);
+  const titleId = `staar-chooser-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  useEffect(() => { panelRef.current?.querySelector('[data-staar-calculator-choice]')?.focus({ preventScroll: true }); }, []);
+  return (
+    <section
+      ref={panelRef}
+      role="dialog"
+      aria-labelledby={titleId}
+      className="staar-chooser"
+      data-staar-calculator-chooser=""
+      onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}
+    >
+      <header className="staar-floating-title">
+        <h2 id={titleId}>Choose a Calculator</h2>
+        <button type="button" className="staar-floating-close" onClick={onClose} aria-label="Close Choose a Calculator">✕</button>
+      </header>
+      <div className="staar-chooser-body">
+        <button type="button" className="staar-chooser-pill" data-staar-calculator-choice="graphing" onClick={() => onChoose('graphing')}>Graphing Calculator</button>
+        <button type="button" className="staar-chooser-pill" data-staar-calculator-choice="keypad" onClick={() => onChoose('keypad')}>Keypad Calculator</button>
+      </div>
+    </section>
+  );
+}
 
 /* ------------------------------------------------------------------- shell */
 
@@ -212,7 +220,7 @@ export default function StaarShell({
   const [reviewOpen, setReviewOpen] = useState(false);
   const [itemsOpen, setItemsOpen] = useState(false);
   const [dialog, setDialog] = useState(null); // 'warning' | 'pause' | 'help' | 'notepad' | 'settings' | 'submit'
-  const [panel, setPanel] = useState(null); // 'references'
+  const [panel, setPanel] = useState(null); // 'references' | 'calculatorChooser'
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [questionMenuOpen, setQuestionMenuOpen] = useState(false);
   const [strikeMode, setStrikeMode] = useState(false);
@@ -234,7 +242,6 @@ export default function StaarShell({
     document.body.classList.add('mm-staar-active');
     return () => document.body.classList.remove('mm-staar-active');
   }, []);
-  useMovableCalculator(true);
   // The ordinary screen is still drawn behind this one (the question itself is
   // this screen's child): nothing behind can be reached with Tab or a screen
   // reader while the test is up. Portals at the page's top (the question's
@@ -243,6 +250,23 @@ export default function StaarShell({
   // workspace's announcer (staarInert.js).
   const shellRef = useRef(null);
   useEffect(() => makeInertBehind(shellRef.current, document.getElementById('root') || document.body), []);
+  // The question's graphing calculator is drawn at the page's top, outside
+  // this screen: a fixed colour scheme's two colours go on the body for it
+  // (StaarShell.css), and come off with the scheme or the screen.
+  useEffect(() => {
+    const { body } = document;
+    const shell = shellRef.current;
+    if (!shell || !settings.colorScheme || settings.colorScheme === 'default') return undefined;
+    const look = window.getComputedStyle(shell);
+    body.setAttribute('data-staar-scheme', settings.colorScheme);
+    body.style.setProperty('--staar-bg', look.getPropertyValue('--staar-bg').trim());
+    body.style.setProperty('--staar-fg', look.getPropertyValue('--staar-fg').trim());
+    return () => {
+      body.removeAttribute('data-staar-scheme');
+      body.style.removeProperty('--staar-bg');
+      body.style.removeProperty('--staar-fg');
+    };
+  }, [settings.colorScheme]);
 
   const items = useMemo(() => buildStaarItems({ entries, marked: marks, current: currentIndex, unchecked }), [entries, marks, currentIndex, unchecked]);
   const current = items.find((item) => item.current) || null;
@@ -344,7 +368,8 @@ export default function StaarShell({
   const onDraftState = useCallback((value) => {
     setUncheckedSet((set) => setUnchecked(set, currentIndexRef.current, value));
   }, []);
-  const hostContext = useMemo(() => ({ onHostTools: setHostTools, onNext: onNextFromQuestion, onDraftState }), [onNextFromQuestion, onDraftState]);
+  const onChooseCalculator = useCallback(() => setPanel('calculatorChooser'), []);
+  const hostContext = useMemo(() => ({ onHostTools: setHostTools, onNext: onNextFromQuestion, onDraftState, onChooseCalculator }), [onNextFromQuestion, onDraftState, onChooseCalculator]);
 
   // CHECK IT: Submit Test's warning takes the student to a question whose
   // answer is not checked and puts focus on that question's own Submit (its
@@ -413,10 +438,15 @@ export default function StaarShell({
       id: 'calculator',
       label: 'Calculator',
       glyph: <CalculatorGlyph />,
-      pressed: Boolean(calculator?.open),
+      pressed: Boolean(calculator?.open) || panel === 'calculatorChooser',
       disabled: !reviewOpen && calculator ? !calculator.available : true,
       title: calculator && !calculator.available ? calculator.reason : undefined,
-      onClick: () => hostTools?.toggleCalculator(),
+      // Open: it closes. Closed, with two calculators to offer: the chooser, as on the test. Otherwise the one it has.
+      onClick: () => {
+        if (panel === 'calculatorChooser') setPanel(null);
+        else if (!calculator?.open && calculator?.choice) setPanel('calculatorChooser');
+        else hostTools?.toggleCalculator();
+      },
     },
     { id: 'notepad', label: 'Notepad', glyph: <NotepadGlyph />, disabled: reviewOpen || !current, onClick: () => { noteDraftRef.current = notes[currentIndex] || ''; setDialog('notepad'); } },
     { id: 'graphDraw', label: 'Graph/Draw', glyph: <GraphDrawGlyph />, disabled: reviewOpen || !hostTools?.scratchpad?.available || hostTools?.scratchpad?.loading, onClick: () => hostTools?.openScratchpad() },
@@ -425,6 +455,14 @@ export default function StaarShell({
     { id: 'zoomIn', label: 'Zoom In', glyph: <ZoomInGlyph />, disabled: zoom >= STAAR_ZOOM_MAX_LEVEL, onClick: () => setZoom(zoom + 1) },
     { id: 'settings', label: 'System Settings', glyph: <SettingsGlyph />, onClick: () => setDialog('settings') },
   ];
+  // The chooser goes away when it is answered. Focus is put back on the button that opened it first (Calculator, or
+  // Tools where the toolbar is folded), so it is never left on nothing, and so the calculator that opens next hands
+  // focus back to that button when it closes.
+  const focusCalculatorButton = () => {
+    const shell = shellRef.current;
+    const button = shell?.querySelector('.staar-tool[data-staar-tool="calculator"]:not([disabled])') || shell?.querySelector('[data-staar-tool="toolsMenu"]');
+    button?.focus({ preventScroll: true });
+  };
   const toolButton = (tool) => (
     <button
       key={tool.id}
@@ -625,6 +663,12 @@ export default function StaarShell({
         </div>
       ) : null}
 
+      {panel === 'calculatorChooser' && calculator?.available && !reviewOpen ? (
+        <CalculatorChooser
+          onClose={() => { focusCalculatorButton(); setPanel(null); }}
+          onChoose={(kind) => { focusCalculatorButton(); setPanel(null); hostTools?.openCalculator?.(kind); }}
+        />
+      ) : null}
       {panel === 'references' ? (
         <FloatingPanel title="References" label={STAAR_ALGEBRA1_REFERENCE_SHEET.title} phone={phone} onClose={() => setPanel(null)}>
           <h3 className="staar-sheet-title">{STAAR_ALGEBRA1_REFERENCE_SHEET.title}</h3>

@@ -94,3 +94,25 @@ test('Enter on Move calculator visits the four corners in turn, inside the margi
     ['bottom-right', { x: 692, y: 392 }],
   ]);
 });
+
+// ─── The floating graphing calculator's size (Desmos-like calculator, phase 7) ───
+test('the graphing panel opens 604×604, never smaller than it can be used at, never larger than the window', async () => {
+  const { GRAPHING_PANEL_SIZE, clampCalculatorSize, resizeCalculatorByKey } = await import('../../src/components/calculatorPanelGeometry.js');
+  const chromebook = { viewportWidth: 1366, viewportHeight: 768 };
+  assert.deepEqual(clampCalculatorSize({ ...GRAPHING_PANEL_SIZE, ...chromebook }), { width: 604, height: 604 });
+  assert.deepEqual(clampCalculatorSize({ ...chromebook }), { width: 604, height: 604 }, 'no size yet: the test\'s');
+  assert.deepEqual(clampCalculatorSize({ width: 5000, height: 5000, ...chromebook }), { width: 1350, height: 752 });
+  assert.deepEqual(clampCalculatorSize({ width: 10, height: 10, ...chromebook }), { width: 360, height: 420 });
+  // A window shorter than the least height: all of the room, never more.
+  assert.deepEqual(clampCalculatorSize({ width: 604, height: 604, viewportWidth: 800, viewportHeight: 400 }), { width: 604, height: 384 });
+  assert.deepEqual(clampCalculatorSize({ width: Number.NaN, height: 'x', ...chromebook }), { width: 604, height: 604 });
+  // The handle's arrow keys: 24px a press, 96 with Shift; any other key is not its business.
+  const size = { width: 604, height: 604 };
+  assert.deepEqual(resizeCalculatorByKey(size, { key: 'ArrowRight' }, chromebook), { width: 628, height: 604 });
+  assert.deepEqual(resizeCalculatorByKey(size, { key: 'ArrowUp' }, chromebook), { width: 604, height: 580 });
+  assert.deepEqual(resizeCalculatorByKey(size, { key: 'ArrowLeft', shiftKey: true }, chromebook), { width: 508, height: 604 });
+  assert.deepEqual(resizeCalculatorByKey(size, { key: 'ArrowDown', shiftKey: true }, chromebook), { width: 604, height: 700 });
+  assert.deepEqual(resizeCalculatorByKey({ width: 360, height: 420 }, { key: 'ArrowLeft' }, chromebook), { width: 360, height: 420 });
+  assert.equal(resizeCalculatorByKey(size, { key: 'Enter' }, chromebook), null);
+  assert.equal(resizeCalculatorByKey(null, { key: 'ArrowLeft' }, chromebook), null);
+});

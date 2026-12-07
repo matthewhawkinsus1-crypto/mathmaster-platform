@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import GraphingCalculatorPanel from '../assessment/GraphingCalculatorPanel.jsx';
-import { useExamToolRoom } from '../assessment/examToolDrawerHooks.js';
 
 /*
  * THE GRAPHING CALCULATOR ON AN ORDINARY ASSIGNMENT (pass 3, PR-26).
@@ -31,30 +30,33 @@ import { useExamToolRoom } from '../assessment/examToolDrawerHooks.js';
  * an exit ticket, quiz, test or anything graded as an assessment, released or
  * not (PR #705 review).
  *
- * ROOM. On a wide screen the panel docks at the left edge, as it does in a
- * secure test, and the question moves clear of it: `roomRef` is the element
- * holding the question (QuestionEngine's root), padded on the left by exactly
- * how far the open drawer reaches into it (examToolLayout.js examToolRoom).
+ * OVER THE QUESTION, AS ON THE STAAR TEST (Desmos-like calculator, phase 7).
+ * It opens as the floating panel: 604×604, with the question still in view
+ * beside it, moved by its header and resized from its corner; the whole
+ * screen on a phone. It no longer docks at the edge, so nothing about the
+ * question's own layout changes when it opens.
+ *
+ * WHERE IT OPENS (owner's decision, review of #742–#747): at the lower-LEFT
+ * on the STAAR test screen (`staar`), exactly as the test's does; at the
+ * lower-RIGHT on an ordinary assignment, so it does not open over the answer
+ * box. Same size and behaviour either way. Wherever it is, a focused answer
+ * box is never left behind it: the panel moves to a corner that leaves it
+ * clear (GraphingCalculatorPanel.jsx, uncoverRef).
+ * `onSwitchCalculator` is the STAAR screen's: the way back to its "Choose a
+ * calculator" step.
  */
-export default function AssignmentGraphingCalculator({ open = false, onOpenChange = null, roomRef = null, keyPoints = false, solutionHints = false, keepLinesKey = null }) {
-  const room = useExamToolRoom(roomRef || { current: null }, { graphingCalculatorOpen: open });
-  useEffect(() => {
-    const element = roomRef?.current;
-    if (!element || !room.paddingLeft) return undefined;
-    const before = element.style.paddingLeft;
-    const base = Number.parseFloat(window.getComputedStyle(element).paddingLeft) || 0;
-    element.style.paddingLeft = `${base + room.paddingLeft}px`;
-    return () => { element.style.paddingLeft = before; };
-  }, [roomRef, room.paddingLeft]);
-
+export default function AssignmentGraphingCalculator({ open = false, onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null, staar = false }) {
   return (
     <GraphingCalculatorPanel
       open={open}
       onOpenChange={onOpenChange}
       showLauncher={false}
+      layout="floating"
       keyPoints={keyPoints}
       solutionHints={solutionHints}
       keepLinesKey={keepLinesKey}
+      onSwitchCalculator={onSwitchCalculator}
+      openCorner={staar ? 'bottom-left' : 'bottom-right'}
     />
   );
 }

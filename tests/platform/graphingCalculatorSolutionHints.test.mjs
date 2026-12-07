@@ -186,10 +186,13 @@ test('the panel gets every solution hint from the gated functions, and the hosts
   assert.match(panel, /const solutions = keyPoints === true && solutionHints === true;/);
   // Nothing in the panel reaches the ungated maths directly.
   assert.doesNotMatch(panel, /\bfindIntersections\(|\bequationSidesRelation\(/, 'no direct crossing or solution-count maths in the panel');
-  assert.match(panel, /pointsOfInterest\(parsed, selectedIndex, view, \{ solutions \}\)/);
-  assert.match(panel, /const meetText = whereLinesMeet\(meetFirst, meetSecond, view, \{ solutions \}\);/);
-  assert.match(panel, /return equationCaption\(entry, style\.name, \{ keyPoints, solutions \}\);/);
-  assert.match(panel, /pointHint\(parsed, selectedDraws \? selectedIndex : -1, points, \{ solutions \}\)/);
+  assert.match(panel, /pointsOfInterest\(shown, selectedIndex, view, \{ solutions \}\)/);
+  // Phase 2: the list of where two lines meet is gone (the gray points say it); every call that could
+  // state a crossing or a solution count passes `solutions`.
+  assert.doesNotMatch(panel, /\bwhereLinesMeet\(/);
+  for (const call of panel.match(/\b(?:pointsOfInterest|pointHint|equationCaption)\([^;]*;?/g)) assert.match(call, /\bsolutions\b/, call);
+  assert.match(panel, /return equationCaption\(entry, `\$\{color\} line`, \{ keyPoints, solutions \}\);/);
+  assert.match(panel, /pointHint\(shown, selectedDraws \? selectedIndex : -1, points, \{ solutions \}\)/);
 
   const host = source('src/components/calculator/AssignmentGraphingCalculator.jsx');
   assert.match(region(host, '<GraphingCalculatorPanel', '/>', 'panel element'), /solutionHints=\{solutionHints\}/);
