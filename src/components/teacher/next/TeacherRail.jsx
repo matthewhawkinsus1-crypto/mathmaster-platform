@@ -11,6 +11,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { PHONE_BAR_PLACES, TEACHER_PLACES, landingTabFor, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 export default function TeacherRail({ activeTab, onSelectTab, lastTabByPlace = {}, counts = {} }) {
@@ -48,7 +49,7 @@ export default function TeacherRail({ activeTab, onSelectTab, lastTabByPlace = {
       >
         <span className="tn-icon" data-icon={place.id} aria-hidden="true" />
         <span className="tn-rail__label">{place.label}</span>
-        {count > 0 && <span className="tn-badge" aria-label={`${count} waiting`}>{count > 99 ? '99+' : count}</span>}
+        {count > 0 && <span className="tn-badge">{count > 99 ? '99+' : count}<span className="tw-sr-only"> waiting</span></span>}
       </button>
     );
   };

@@ -12,6 +12,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 const ALL = '__all__';

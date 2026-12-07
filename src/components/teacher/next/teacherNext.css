@@ -53,7 +53,7 @@ html[data-teacher-view='new'] .mm-dashboard-content {
 .tn-badge {
   position: absolute; top: 4px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
   border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
-  font-size: calc(11 * var(--mm-px)); font-weight: 900; line-height: 18px; text-align: center;
+  font-size: calc(11 * var(--mm-px)); font-weight: 900; line-height: 1.64; text-align: center;
 }
 .tn-badge--inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 2px; }
 
@@ -67,7 +67,7 @@ html[data-teacher-view='new'] .mm-dashboard-content {
   min-height: 38px; max-width: 250px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--mm-border);
   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 800;
 }
-.tn-top__place { margin: 0; font-size: calc(17 * var(--mm-px)); font-weight: 900; color: var(--mm-text-strong); white-space: nowrap; }
+.tn-top__place { margin: 0; font-size: calc(17 * var(--mm-px)); font-weight: 800; letter-spacing: normal; color: var(--mm-text-strong); white-space: nowrap; }
 .tn-tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tn-tabs::-webkit-scrollbar { display: none; }
 .tn-tab {

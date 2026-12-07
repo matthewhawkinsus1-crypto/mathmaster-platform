@@ -103,8 +103,10 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
     assert.match(panels, new RegExp(`^export const ${name} = closedPanel\\(`, 'm'), `${name} mounts, and asks for its code, when it first opens`);
     assert.ok(!TEACHER_HOME_KEYS.includes(key), `${name} is not asked for before Home draws`);
   }
-  assert.match(workspace, /\{teacherTab === 'home' && \(\s*<TeacherHome\b/);
-  assert.match(workspace, /\{CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
+  // Home and the class bar are drawn on the Home tab in the classic view (the
+  // new teacher view, off by default, draws its own: newTeacherView.test.mjs).
+  assert.match(workspace, /\{teacherTab === 'home' && !newView\.on && \(\s*<TeacherHome\b/);
+  assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
 });
 
 test('the ratchet fails growth past the allowance and a path with no baseline, and passes a reduction', () => {
