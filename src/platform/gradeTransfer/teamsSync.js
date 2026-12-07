@@ -13,7 +13,7 @@ import {
 import { createGradeTransferProjection } from './gradeTransferProjection.js';
 import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
 import { teacherAssignmentView } from '../../../functions/shared/studentAssignmentOverrides.mjs';
-import { applyTeamsCategories, teamsAssignmentName, teamsDay } from '../../../functions/shared/teamsSyncEngine.mjs';
+import { teamsAssignmentName, teamsDay } from '../../../functions/shared/teamsSyncEngine.mjs';
 
 export * from '../../../functions/shared/teamsSyncEngine.mjs';
 
@@ -152,10 +152,6 @@ export const buildTeamsSyncTargets = ({
   // (assignment) => boolean: e.g. "in the current marking period". Absent: all.
   includeAssignment = null,
   currentUnits = null,
-  // The teacher's Daily or Test per lesson section (the class's stored
-  // `categories`, getTeamsSyncMirror). The server applies the same choice
-  // again wherever targets are stored, so none given changes nothing sent.
-  categories = null,
 } = {}) => {
   const options = { classes, assignments, students, teacherEmail, isRootAdmin, snapshots, practicePasses, ...(resolveStudentFinalDeadline ? { resolveStudentFinalDeadline } : {}) };
   const byId = new Map((assignments || []).map((assignment) => [assignment.id, assignment]));
@@ -189,7 +185,12 @@ export const buildTeamsSyncTargets = ({
     .filter((pair) => wanted(pair) && open.has(pair.assignment.id))
     .flatMap((pair) => [finalNow.projectPair(pair), ...(testCycleIds.has(pair.assignment.id) ? [finalNow.projectReview(pair)].filter(Boolean) : [])])
     .flatMap((unit) => partsOf(unit).map((part) => [part.key, part])));
-  const built = current
+  // DAILY OR TEST: every target leaves here in its DEFAULT category
+  // (teamsDefaultCategory). The teacher's choice is applied in one place, by
+  // the server where targets are stored (teamsSyncServer.mjs
+  // normalizeTeamsTargets), so Send now and the scheduled publish store the
+  // same target, its `categoryDefault` included (review of #739).
+  return current
     .flatMap(partsOf)
     .filter((part) => part.ordinaryDeadline !== null && part.ordinaryDeadline !== undefined)
     .filter((part) => included(part.assignmentId))
@@ -206,7 +207,6 @@ export const buildTeamsSyncTargets = ({
     .filter((target) => !dueOnOrAfter || target.dueDate >= dueOnOrAfter)
     // The server links the TEAMS sections; a target names none of its own.
     .map(({ teamsSectionRefs: _sections, ...target }) => target);
-  return applyTeamsCategories(built, categories);
 };
 
 /**
@@ -227,8 +227,6 @@ export const buildTeamsSyncTargets = ({
 export const buildTeamsSyncTargetsFromRecords = ({
   classId, classRecord = {}, assignmentDocs = [], studentDocs = [], rosterStudentDocs = [], snapshotDocs = [], redemptionDocs = [],
   controlDocs = [], gradingPeriodSettings = {}, now = Date.now(),
-  // teamsSyncClasses/{classId}.categories: the teacher's Daily or Test.
-  categories = null,
 } = {}) => {
   const byAssignment = {};
   (controlDocs || []).forEach((record) => {
@@ -262,6 +260,5 @@ export const buildTeamsSyncTargetsFromRecords = ({
     practicePasses,
     now,
     includeAssignment: (assignment) => resolveAssignmentGradingPeriod(assignment, settings).isCurrent,
-    categories,
   });
 };

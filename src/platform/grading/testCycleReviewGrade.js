@@ -1,7 +1,7 @@
 import { isTestCycleAssignment, normalizeTestCyclePolicy } from '../assessment/testCycle.js';
 import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
-import { supportProfileOf } from './canonicalGradeProjection.js';
+import { projectedAssignmentTrackerFor, supportProfileOf } from './canonicalGradeProjection.js';
 import { hasConfirmedIntegrityVerdict } from '../../../functions/shared/integrityOverridePrivacy.mjs';
 import { resolveStudentWorkload } from '../../../functions/shared/reducedWorkload.mjs';
 import { testCycleReviewIndices, testCycleReviewPercent } from '../../../functions/shared/testCycleReviewScore.mjs';
@@ -49,13 +49,41 @@ export const testCycleReviewTargetIndices = (assignment) => {
  * `reviewWaived` (testCycleFunctions.js testCycleGradeProjection). Only that
  * flag counts: a Test under way with the Review not marked complete is no
  * proof of a waiver (a teacher's force-submit of a never-started session,
- * an older session whose completion was never stored; review of #739). A
- * waiver given before the flag existed shows once its record is written
- * again (the teacher presses Waive review again).
+ * an older session whose completion was never stored; review of #739).
+ *
+ * A waiver given before the flag existed is on the record alone. The server
+ * reads the record itself wherever TEAMS targets are stored, for Send now
+ * and the scheduled publish alike (teamsSyncServer.mjs
+ * applyTeamsReviewWaivers, gradingFunctions.js writeTeamsSyncTargets), so a
+ * waived student's Review is excused in TEAMS whether or not this flag is
+ * there yet. Nothing waits on a teacher pressing anything again.
  */
 export const testCycleReviewWaivedFor = ({ student = null, assignment = null } = {}) => (
   student?.testCycleGrades?.[assignment?.id]?.reviewWaived === true
 );
+
+/*
+ * THE TEACHER'S OWN REGRADES COUNT (review of #739). The Review is read
+ * through the tracker every grade reads (canonicalGradeProjection.js
+ * projectedAssignmentTrackerFor): a per-question override the teacher typed
+ * on a Review question replaces the student's credit there. The override
+ * writes the gradebook's credit (`bestPartialCredit`) and never the exact
+ * credit a mastery bar reads (`bestRawPartialCredit`), so on a question it
+ * applies to, the teacher's score stands in for both. A question with no
+ * override reads exactly as before.
+ *
+ * The Review gate (functions/lib/testCycle.js reviewProgress, the 80% that
+ * unlocks the Test) reads the student's raw saved work and no override; it
+ * is not changed here.
+ */
+const reviewTrackerFor = ({ student, assignment }) => {
+  if (!student?.gradesByAssignment?.[assignment.id]) return null;
+  const projected = projectedAssignmentTrackerFor({ student, assignment }) || {};
+  return Object.fromEntries(Object.entries(projected).map(([index, record]) => [
+    index,
+    record?.teacherGradeOverrideDisplay ? { ...record, bestRawPartialCredit: record.bestPartialCredit } : record,
+  ]));
+};
 
 /**
  * One student's Review grade for TEAMS: the review-gate percent
@@ -68,16 +96,17 @@ export const testCycleReviewWaivedFor = ({ student = null, assignment = null } =
  *   reduced items              the omitted questions leave the denominator
  *   none required (reduced)    null (excused, like a lesson section)
  *
- * Read from the student's own saved answers, as the gate reads them; a
- * teacher's grade typed on the Test (the assignment-level override) is the
- * Test's grade and never this one.
+ * Read from the student's saved answers with the teacher's per-question
+ * regrades applied (reviewTrackerFor); a teacher's grade typed on the Test
+ * (the assignment-level override) is the Test's grade and never this one.
+ * An integrity verdict on the Test section alone never touches it.
  */
 export const canonicalTestCycleReviewGrade = ({ student = null, assignment = null } = {}) => {
   const all = testCycleReviewTargetIndices(assignment);
   if (!all.length) return null;
   if (testCycleReviewWaivedFor({ student, assignment })) return null;
   if (hasConfirmedIntegrityVerdict(student, assignment.id, TEST_CYCLE_REVIEW_SECTION)) return 0;
-  const tracker = student?.gradesByAssignment?.[assignment.id] || null;
+  const tracker = reviewTrackerFor({ student, assignment });
   if (!tracker) return null;
   const { omitted, reviewNeeded } = requiredOmissions({ tracker, assignment, supportProfile: supportProfileOf(student) });
   if (reviewNeeded) return null;

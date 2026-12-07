@@ -3941,7 +3941,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   ]);
   const activeUses = module.teamsPracticePassActiveUses({ classId, redemptions: redemptions.docs.map((entry) => entry.data()) });
   const roster = module.teamsRosterIndex(recordsOf(members), { sharedWith: recordsOf(teacherRoster) });
-  const { targets: normalized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
+  const { targets: categorized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
     targets: targetsInput,
     classId,
     roster,
@@ -3950,6 +3950,15 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     // browser sent (setTeamsSyncCategory). A lesson with none keeps its own.
     categories: classState.categories || null,
   }));
+
+  // A WAIVED REVIEW (review of #739): read from each student's Test Cycle
+  // record, never only from the grade projection the builder saw, so a waiver
+  // given before the projection carried it is honoured before any Unit Test
+  // Review grade is stored (teamsSyncServer.mjs applyTeamsReviewWaivers).
+  // A failed read stops the publish: the class keeps the targets it had.
+  const { readTeamsReviewWaivers } = require("./lib/teamsSyncReviewWaivers");
+  const waiverRecords = await readTeamsReviewWaivers(db, module.teamsReviewWaiverRecordIds({ classId, targets: categorized }));
+  const normalized = module.applyTeamsReviewWaivers({ classId, targets: categorized, waived: module.teamsReviewWaivedRecordIds(waiverRecords) });
 
   const { readClassIntegrityReviewEvents } = require("./lib/teamsSyncReviewHolds");
   const reviews = module.openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, module.INTEGRITY_REVIEW_EVENT_KINDS));

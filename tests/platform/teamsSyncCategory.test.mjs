@@ -42,6 +42,8 @@ import { buildTeamsSyncTargets, buildTeamsSyncTargetsFromRecords, teamsDefaultCa
 import { groupTeamsExceptions, describeTeamsSyncState } from '../../src/platform/gradeTransfer/teamsSyncPanelModel.js';
 import { buildTeamsRouting, routingCategoryToSave, TEAMS_CATEGORY_CHOICES } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
 import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
+import { planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
+import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const CLASS = 'alg1p1';
@@ -95,25 +97,52 @@ test('the teacher\'s choice is applied to the targets built, by key; none given 
   assert.equal(teamsCategoryOf({ [KEY]: { category: 'Quiz' } }, KEY), '');
 });
 
-test('the builder takes the choice (Send now), and the scheduled publish builds the same from the class record', () => {
+test('Send now and the scheduled publish store the same target, its default kept beside the choice (review of #739)', () => {
+  // A DOL moved to Test and a Unit Test moved to Daily: the student card
+  // reads the Unit Test's Retest from its default (myTeamsGrades.mjs), so
+  // the stored target must carry it whichever way it was published.
   const lesson = {
     id: 'quiz1', title: 'Quiz 1', schemaVersion: 5, assignedClassIds: [CLASS], assignedAt: '2026-12-01T14:00:00Z', dueAt: '2026-12-04T23:00:00Z',
     sections: [{ id: 'dol', role: 'dol', questions: [{ questionId: 'd1' }] }],
   };
-  const studentDocs = [{ id: 'u-ada', classId: CLASS, sisStudentId: ADA, gradesByAssignment: { quiz1: { 0: { status: 'correct', totalAttempts: 1 } } } }];
+  const unit = {
+    id: 'ut', title: 'Unit 2 Test', schemaVersion: 5, assignedClassIds: [CLASS], assignedAt: '2026-12-01T14:00:00Z', dueAt: '2026-12-04T23:00:00Z',
+    assessmentPolicy: { mode: 'testCycle', passingScore: 70 },
+    sections: [{ id: 'review', role: 'review', questions: [{ questionId: 'r1' }] }],
+  };
+  const studentDocs = [{
+    id: 'u-ada', classId: CLASS, sisStudentId: ADA,
+    gradesByAssignment: { quiz1: { 0: { status: 'correct', totalAttempts: 1 } }, ut: { 0: { status: 'correct', totalAttempts: 1 } } },
+    testCycleGrades: { ut: { originalTestGrade: 64 } },
+  }];
   const now = Date.parse('2026-12-07T17:00:00Z');
-  const categories = { [KEY]: { category: 'Test', at: AT, by: 'teacher@example.org' } };
+  const UT = `${CLASS}__ut`;
+  const categories = { [KEY]: { category: 'Test', at: AT, by: 'teacher@example.org' }, [UT]: { category: 'Daily', at: AT, by: 'teacher@example.org' } };
   const classRecord = { classId: CLASS, name: 'Algebra 1', teacherOfRecord: 'teacher@example.org' };
-  const plain = buildTeamsSyncTargets({ classId: CLASS, classes: [classRecord], assignments: [lesson], students: studentDocs, teacherEmail: 'teacher@example.org', now });
-  assert.deepEqual(plain.map((entry) => [entry.key, entry.category]), [[KEY, 'Daily']], 'a DOL is Daily by default');
-  const chosen = buildTeamsSyncTargets({ classId: CLASS, classes: [classRecord], assignments: [lesson], students: studentDocs, teacherEmail: 'teacher@example.org', now, categories });
-  assert.deepEqual(chosen, [{ ...plain[0], category: 'Test', categoryDefault: 'Daily' }]);
-  const scheduled = buildTeamsSyncTargetsFromRecords({ classId: CLASS, classRecord, assignmentDocs: [lesson], studentDocs, now, categories });
-  assert.deepEqual(scheduled, chosen, 'the scheduled publish sends what Send now sends');
-  // The scheduled publish reads the class's choice with its records.
-  const reader = fs.readFileSync(new URL('../../functions/lib/teamsSyncScheduledTargets.js', import.meta.url), 'utf8');
-  assert.match(reader, /db\.collection\("teamsSyncClasses"\)\.doc\(classId\)\.get\(\)/);
-  assert.match(reader, /categories: syncSnapshot\?\.exists \? syncSnapshot\.data\(\)\?\.categories \|\| null : null/);
+  // Send now: Grade Export's builder (GradeTransferCenter.jsx buildSyncTargets), then the server's store.
+  const sendNow = buildTeamsSyncTargets({ classId: CLASS, classes: [classRecord], assignments: [lesson, unit], students: studentDocs, teacherEmail: 'teacher@example.org', now });
+  // The schedule: the records the reader returns. A `categories` handed in with them changes nothing built.
+  const scheduled = buildTeamsSyncTargetsFromRecords({ classId: CLASS, classRecord, assignmentDocs: [lesson, unit], studentDocs, now, categories });
+  assert.deepEqual(scheduled, sendNow, 'both build the same targets, in their default categories');
+  assert.deepEqual(sendNow.map((entry) => [entry.key, entry.category]), [[KEY, 'Daily'], [UT, 'Test'], [`${UT}__review`, 'Daily']]);
+  const roster = teamsRosterIndex([{ id: 'u-ada', sisStudentId: ADA }]);
+  const store = (targets) => normalizeTeamsTargets({ targets, classId: CLASS, roster, categories }).targets;
+  const storedNow = store(sendNow);
+  assert.deepEqual(store(scheduled), storedNow, 'the stored targets are the same');
+  const byKey = new Map(storedNow.map((entry) => [entry.key, entry]));
+  assert.deepEqual([byKey.get(KEY).category, byKey.get(KEY).categoryDefault], ['Test', 'Daily']);
+  assert.deepEqual([byKey.get(UT).category, byKey.get(UT).categoryDefault], ['Daily', 'Test'], 'the Unit Test keeps its default');
+  // On the student card, that stored Unit Test still offers its Retest.
+  const card = planMyTeamsGrades({
+    student: { studentId: 'u-ada', sisStudentId: ADA, createdAt: '2026-08-13T14:00:00Z' }, classId: CLASS, className: 'Algebra 1',
+    classState: { sections: [{ sectionRef: SECTION }], matchesReviewedAt: AT, categories },
+    copies: [{ sectionRef: SECTION, copy: { version: TEAMS_COPY_VERSION, sectionRef: SECTION, readAt: AT, markingPeriod: '3', averagesRead: true, columns: [], students: [{ sis: ADA, average: 64, grades: {} }] } }],
+    targets: storedNow, now: Date.parse('2026-12-07T18:00:00Z'),
+  }).finish({ ut: { retest: 70, recovery: {} }, quiz1: { retest: null, recovery: {} } }).classes[0];
+  assert.equal(card.items.find((item) => item.name === 'Unit 2 Test').makeup?.kind, 'retest');
+  // The scheduled publish no longer reads the class's choice to build: the store applies it.
+  const reader = executableSource(fs.readFileSync(new URL('../../functions/lib/teamsSyncScheduledTargets.js', import.meta.url), 'utf8'));
+  assert.doesNotMatch(reader, /categories/);
   assert.match(reader, /builder\.buildTeamsSyncTargetsFromRecords\(\{ \.\.\.records, now \}\)/);
 });
 

@@ -285,8 +285,10 @@ export const DESOTO_TEAMS_CAPABILITIES = Object.freeze({
 /*
  * DAILY OR TEST (owner 2026-12-07): the teacher's choice per lesson section,
  * stored on the class (`categories[targetKey] = { category, at, by }`,
- * teamsSyncServer.mjs). Here so the browser's builder and the server apply
- * it the same way.
+ * teamsSyncServer.mjs). Applied only to targets the builder made in their
+ * default category: by the server where they are stored, on each sync step
+ * and on the student card. The builder itself never applies it, so Send now
+ * and the scheduled publish store the same target (review of #739).
  */
 export const TEAMS_CATEGORIES = Object.freeze(['Daily', 'Test']);
 

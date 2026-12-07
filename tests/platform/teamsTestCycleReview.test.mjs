@@ -18,7 +18,13 @@ import { testCycleReviewPercent, testCycleReviewIndices } from '../../functions/
 import { reviewProgressFromTracker } from '../../src/platform/student/testCycleDiscovery.js';
 import { lessonOfTargetKey, planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
-import { applyTeamsRoutes } from '../../functions/shared/teamsSyncServer.mjs';
+import {
+  applyTeamsCategories, applyTeamsReviewWaivers, applyTeamsRoutes, normalizeTeamsTargets, teamsReviewAssignmentOf,
+  teamsReviewWaivedRecordIds, teamsReviewWaiverRecordIds, teamsRosterIndex,
+} from '../../functions/shared/teamsSyncServer.mjs';
+import teamsReviewWaiverReader from '../../functions/lib/teamsSyncReviewWaivers.js';
+import { functionsDeclaration } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 import testCycleLib from '../../functions/lib/testCycle.js';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 
@@ -104,9 +110,10 @@ test('the Review: its own key and name, Daily, counted, closing with the assignm
   assert.equal(applyTeamsRoutes([review], null)[0], review);
   assert.equal(applyTeamsRoutes([review], { [REVIEW_KEY]: { post: 'none' } }).length, 0);
   assert.equal(applyTeamsRoutes([review], { [REVIEW_KEY]: { post: 'zero' } })[0].countedWeight, 0);
-  // Its category follows the teacher's choice too.
-  assert.equal(byKey(build({ categories: { [REVIEW_KEY]: { category: 'Test' } } })).get(REVIEW_KEY).category, 'Test');
-  assert.equal(byKey(build({ categories: { [REVIEW_KEY]: { category: 'Test' } } })).get(TEST_KEY).category, 'Test');
+  // Its category follows the teacher's choice too, applied where targets are stored.
+  const stored = byKey(applyTeamsCategories(build(), { [REVIEW_KEY]: { category: 'Test' } }));
+  assert.deepEqual([stored.get(REVIEW_KEY).category, stored.get(REVIEW_KEY).categoryDefault], ['Test', 'Daily']);
+  assert.equal(stored.get(TEST_KEY).category, 'Test');
 });
 
 test('no Review target for a lesson, a Test Cycle with no Review questions, or a Review that is not required', () => {
@@ -178,12 +185,133 @@ test('never started and closed: missing (0) like any closed lesson part; no work
   assert.deepEqual(review.unresolved.map((row) => row.reason), ['No finalized canonical grade']);
 });
 
+/* ───────────── a waiver given before the flag existed (review of #739) ───────────── */
+
+// The store as writeTeamsSyncTargets runs it: normalize, then the records read by id, then the waivers.
+const storeWithRecords = async (targets, records) => {
+  const roster = teamsRosterIndex([{ id: 'u-ada', sisStudentId: '1500101' }, { id: 'u-ben', sisStudentId: '1500102' }]);
+  const { targets: normalized } = normalizeTeamsTargets({ targets, classId: CLASS, roster });
+  const reads = [];
+  const db = {
+    collection: (name) => ({ doc: (id) => ({ name, id }) }),
+    getAll: async (...args) => {
+      const options = args.pop();
+      reads.push({ refs: args.map((ref) => `${ref.name}/${ref.id}`), fieldMask: options.fieldMask });
+      return args.map((ref) => ({ id: ref.id, exists: Object.hasOwn(records, ref.id), data: () => records[ref.id] }));
+    },
+  };
+  const found = await teamsReviewWaiverReader.readTeamsReviewWaivers(db, teamsReviewWaiverRecordIds({ classId: CLASS, targets: normalized }));
+  return { stored: applyTeamsReviewWaivers({ classId: CLASS, targets: normalized, waived: teamsReviewWaivedRecordIds(found) }), reads, normalized };
+};
+
+test('a waiver on the Test Cycle record alone (no flag on the projection) is excused before the Review is stored', async () => {
+  // Ada was waived before deploy: her record says so, her projection does not.
+  const ben = student('u-ben', '1500102', { gradesByAssignment: { ut3: { 0: raw(100), 1: raw(100), 2: raw(100) } }, testCycleGrades: { ut3: { originalTestGrade: 90 } } });
+  for (const now of [OPEN, CLOSED]) {
+    const built = build({ students: [ada(), ben], now });
+    assert.deepEqual(byKey(built).get(REVIEW_KEY).rows.map((row) => row.grade), [75, 100], 'the builder alone cannot see the waiver');
+    const { stored, reads, normalized } = await storeWithRecords(built, {
+      'ut3__u-ada': { teacherControls: { reviewWaived: true }, test: { state: 'released' } },
+      'ut3__u-ben': { teacherControls: { reviewWaived: false } },
+    });
+    const review = byKey(stored).get(REVIEW_KEY);
+    assert.deepEqual(review.rows, [{ studentId: 'u-ben', sisStudentId: '1500102', grade: 100 }]);
+    assert.deepEqual(review.excused, [{ studentId: 'u-ada', sisStudentId: '1500101', reason: 'Review waived' }]);
+    // Only the Review target's students are read, by id, and only the waiver field.
+    assert.deepEqual(reads, [{ refs: ['testCycleRecords/ut3__u-ada', 'testCycleRecords/ut3__u-ben'], fieldMask: ['teacherControls.reviewWaived'] }]);
+    // The Test target is never touched: the same object, byte for byte.
+    assert.equal(byKey(stored).get(TEST_KEY), byKey(normalized).get(TEST_KEY));
+  }
+  // A verdict on the Review gives way to a waiver, as in the builder.
+  const zeroed = ada({ teacherGradeOverridesByAssignment: { ut3: { __sectionIntegrity_review: { active: true } } } });
+  const { stored } = await storeWithRecords(build({ students: [zeroed] }), { 'ut3__u-ada': { teacherControls: { reviewWaived: true } } });
+  assert.deepEqual(byKey(stored).get(REVIEW_KEY).rows, []);
+  assert.deepEqual(byKey(stored).get(REVIEW_KEY).excused.map((row) => row.reason), ['Review waived']);
+  // No record, or a record without a waiver: nothing changes (the same object).
+  const { stored: none, normalized } = await storeWithRecords(build(), {});
+  assert.equal(byKey(none).get(REVIEW_KEY), byKey(normalized).get(REVIEW_KEY));
+  // A waived student already excused by the flag stays excused once.
+  const flagged = ada({ testCycleGrades: { ut3: { originalTestGrade: 82, reviewWaived: true } } });
+  const { stored: both } = await storeWithRecords(build({ students: [flagged] }), { 'ut3__u-ada': { teacherControls: { reviewWaived: true } } });
+  assert.deepEqual(byKey(both).get(REVIEW_KEY).excused, [{ studentId: 'u-ada', sisStudentId: '1500101', reason: 'Review waived' }]);
+  // Only a Review key of this class names an assignment.
+  assert.equal(teamsReviewAssignmentOf(CLASS, REVIEW_KEY), 'ut3');
+  assert.equal(teamsReviewAssignmentOf(CLASS, TEST_KEY), '');
+  assert.equal(teamsReviewAssignmentOf(CLASS, `${CLASS}__l1__dol`), '');
+  assert.equal(teamsReviewAssignmentOf('other', REVIEW_KEY), '');
+});
+
+test('both ways of publishing store through the waiver read, before anything else sees the rows', () => {
+  const write = executableSource(functionsDeclaration('writeTeamsSyncTargets'));
+  const at = (pattern) => { const found = write.search(pattern); assert.ok(found >= 0, String(pattern)); return found; };
+  const normalize = at(/const \{ targets: categorized, droppedRows \} = teamsSyncInput\(module, \(\) => module\.normalizeTeamsTargets\(/);
+  const read = at(/await readTeamsReviewWaivers\(db, module\.teamsReviewWaiverRecordIds\(\{ classId, targets: categorized \}\)\)/);
+  const apply = at(/const normalized = module\.applyTeamsReviewWaivers\(\{ classId, targets: categorized, waived: module\.teamsReviewWaivedRecordIds\(waiverRecords\) \}\)/);
+  const passes = at(/module\.applyTeamsPracticePassGrades\(\{ classId, classState, targets: normalized,/);
+  assert.ok(normalize < read && read < apply && apply < passes);
+  assert.equal(write.split('categorized').length - 1, 3, 'nothing else reads the targets before the waivers');
+});
+
+/* ───────────── the teacher's own regrade of a Review question (review of #739) ───────────── */
+
+test('a Review question the teacher regraded counts at the teacher\'s score, with and without a mastery bar; the gate is unchanged', () => {
+  const stamped = (credit) => ({ ...raw(credit), lastAttemptAt: '2026-12-04T15:00:00.000Z' });
+  const tracker = { 0: stamped(100), 1: stamped(0), 2: stamped(100) };
+  const regrade = { active: true, score: 100, totalAttempts: 1, variantIndex: 0, lastAttemptAt: '2026-12-04T15:00:00.000Z', source: 'grantFullCredit' };
+  const regraded = { gradesByAssignment: { ut3: tracker }, teacherGradeOverridesByAssignment: { ut3: { 1: regrade } } };
+  // With the 80% bar: (100 + 2 x 100 + 100) / 4, not (100 + 0 + 100) / 4.
+  assert.equal(canonicalTestCycleReviewGrade({ student: { gradesByAssignment: { ut3: tracker } }, assignment: unitTest() }), 50);
+  assert.equal(canonicalTestCycleReviewGrade({ student: regraded, assignment: unitTest() }), 100);
+  // A partial regrade counts as given.
+  const half = { ...regraded, teacherGradeOverridesByAssignment: { ut3: { 1: { ...regrade, score: 60 } } } };
+  assert.equal(canonicalTestCycleReviewGrade({ student: half, assignment: unitTest() }), 80);
+  // Without a bar, the gradebook's credit, with the regrade.
+  const plain = unitTest({ assessmentPolicy: { mode: 'testCycle' } });
+  assert.equal(canonicalTestCycleReviewGrade({ student: { gradesByAssignment: { ut3: tracker } }, assignment: plain }), 50);
+  assert.equal(canonicalTestCycleReviewGrade({ student: regraded, assignment: plain }), 100);
+  // An override written for an older attempt is not the teacher's grade of this one.
+  const stale = { ...regraded, teacherGradeOverridesByAssignment: { ut3: { 1: { ...regrade, totalAttempts: 0 } } } };
+  assert.equal(canonicalTestCycleReviewGrade({ student: stale, assignment: unitTest() }), 50);
+  // In the TEAMS target too.
+  const target = byKey(build({ students: [ada({ gradesByAssignment: { ut3: tracker }, teacherGradeOverridesByAssignment: { ut3: { 1: regrade } } })] })).get(REVIEW_KEY);
+  assert.deepEqual(target.rows.map((row) => row.grade), [100]);
+  // The Review gate reads the student's own saved work, as before.
+  assert.equal(testCycleLib.reviewProgress(unitTest(), tracker).mastery, 50);
+});
+
 test('a teacher-confirmed integrity zero on the Review is a verdict', () => {
   const zeroed = ada({ teacherGradeOverridesByAssignment: { ut3: { __sectionIntegrity_review: { active: true } } } });
   const review = byKey(build({ students: [zeroed] })).get(REVIEW_KEY);
   assert.deepEqual(review.rows, [{ studentId: 'u-ada', sisStudentId: '1500101', grade: 0, verdict: true }]);
   // The Test is not touched by a Review verdict.
   assert.deepEqual(byKey(build({ students: [zeroed] })).get(TEST_KEY).rows.map((row) => row.grade), [82]);
+});
+
+test('a whole-assignment integrity zero is a 0 on the Review too; a verdict on the Test alone leaves the Review grade as it was', () => {
+  // The owner's rule: a confirmed integrity zero is written as 0. The whole
+  // assignment's covers its Review column.
+  const whole = ada({ teacherGradeOverridesByAssignment: { ut3: { __assignment: { active: true, source: 'teacher-assignment-zero', score: 0 } } } });
+  assert.equal(canonicalTestCycleReviewGrade({ student: whole, assignment: unitTest() }), 0);
+  assert.deepEqual(byKey(build({ students: [whole] })).get(REVIEW_KEY).rows, [{ studentId: 'u-ada', sisStudentId: '1500101', grade: 0, verdict: true }]);
+  // A verdict on the Test section only (its restore state and its per-question
+  // zero copies on Test questions): the Review is the student's own work.
+  const withTest = { 0: raw(100), 1: raw(50), 2: raw(100), 3: { ...raw(90), lastAttemptAt: '2026-12-04T15:00:00.000Z' } };
+  const testOnly = ada({
+    gradesByAssignment: { ut3: withTest },
+    teacherGradeOverridesByAssignment: { ut3: {
+      __sectionIntegrity_test: { active: true, sectionRole: 'test' },
+      3: { active: true, score: 0, persistent: true, source: 'teacher-section-zero' },
+    } },
+  });
+  const sections = [
+    { id: 'review', role: 'review', questions: [{ questionId: 'r1' }, { questionId: 'r2', questionWeight: 2 }, { questionId: 'r3' }] },
+    { id: 'test', role: 'test', questions: [{ questionId: 't1' }] },
+  ];
+  const assignment = unitTest({ sections });
+  assert.equal(canonicalTestCycleReviewGrade({ student: testOnly, assignment }), 75);
+  assert.equal(canonicalTestCycleReviewGrade({ student: ada({ gradesByAssignment: { ut3: withTest } }), assignment }), 75);
+  const review = byKey(build({ assignments: [assignment], students: [testOnly] })).get(REVIEW_KEY);
+  assert.deepEqual(review.rows, [{ studentId: 'u-ada', sisStudentId: '1500101', grade: 75 }], 'no verdict, no 0');
 });
 
 test('reduced items: the Review follows the existing rule, which never reshapes a Test Cycle, so nothing is added as a zero', () => {

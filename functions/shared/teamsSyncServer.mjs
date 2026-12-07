@@ -572,6 +572,71 @@ export const applyTeamsCategoryRequest = (categories = {}, request, { by = '', a
   return next;
 };
 
+/*
+ * A WAIVED REVIEW IS EXCUSED, FROM THE TEST CYCLE RECORD ITSELF (review of
+ * #739). A Unit Test's Review is its own TEAMS target
+ * (`${classId}__${assignmentId}__review`). The teacher's "Waive review" is
+ * kept on the student's server-only record
+ * (`testCycleRecords/{assignmentId}__{studentId}`, `teacherControls.reviewWaived`);
+ * the grade projection the builder reads carries it only once the record is
+ * written again, so a waiver given before that has no flag there. Where
+ * targets are stored (writeTeamsSyncTargets, Send now and the schedule
+ * alike) the server reads the record of every student on a Review target and
+ * moves a waived one to `excused`, 'Review waived', before anything else
+ * sees the row. A waiver always wins, a verdict included, exactly as the
+ * builder orders them (testCycleReviewGrade.js). A target without a waived
+ * student is returned as it is (the same object).
+ */
+const REVIEW_SUFFIX = '__review';
+export const TEAMS_REVIEW_WAIVED_REASON = 'Review waived';
+
+/** The assignment id of a Unit Test's Review target of this class, or ''. */
+export const teamsReviewAssignmentOf = (classId, targetKey) => {
+  const prefix = `${text(classId)}__`;
+  const key = text(targetKey);
+  if (!text(classId) || !key.startsWith(prefix) || !key.endsWith(REVIEW_SUFFIX)) return '';
+  const assignmentId = key.slice(prefix.length, -REVIEW_SUFFIX.length);
+  return assignmentId && !assignmentId.includes('__') ? assignmentId : '';
+};
+
+const reviewPeople = (target) => ['rows', 'withheld', 'unresolved', 'excused']
+  .flatMap((list) => (Array.isArray(target?.[list]) ? target[list] : []))
+  .map((row) => text(row?.studentId))
+  .filter(Boolean);
+
+/** The Test Cycle record ids to read: one per student on each Review target. */
+export const teamsReviewWaiverRecordIds = ({ classId, targets = [] } = {}) => [...new Set((targets || []).flatMap((target) => {
+  const assignmentId = teamsReviewAssignmentOf(classId, target?.key);
+  return assignmentId ? reviewPeople(target).map((studentId) => `${assignmentId}__${studentId}`) : [];
+}))];
+
+/** The record ids (as above) whose record says the Review is waived. */
+export const teamsReviewWaivedRecordIds = (records = []) => new Set((records || [])
+  .filter((record) => record && record.teacherControls?.reviewWaived === true)
+  .map((record) => text(record.recordId) || `${text(record.assignmentId)}__${text(record.studentId)}`));
+
+/** The targets with every waived student of a Review target excused. */
+export const applyTeamsReviewWaivers = ({ classId, targets = [], waived = new Set() } = {}) => (targets || []).map((target) => {
+  const assignmentId = teamsReviewAssignmentOf(classId, target?.key);
+  if (!assignmentId || !waived?.size) return target;
+  const isWaived = (row) => waived.has(`${assignmentId}__${text(row?.studentId)}`);
+  const lists = ['rows', 'withheld', 'unresolved'];
+  const moved = lists.flatMap((list) => (Array.isArray(target[list]) ? target[list].filter(isWaived) : []));
+  const excusedWrong = (target.excused || []).filter((row) => isWaived(row) && row.reason !== TEAMS_REVIEW_WAIVED_REASON);
+  if (!moved.length && !excusedWrong.length) return target;
+  const next = { ...target };
+  lists.forEach((list) => { if (Array.isArray(target[list])) next[list] = target[list].filter((row) => !isWaived(row)); });
+  const excused = (target.excused || []).filter((row) => !isWaived(row));
+  const seen = new Set(excused.map((row) => text(row.sisStudentId)));
+  [...moved, ...(target.excused || []).filter(isWaived)].forEach((row) => {
+    if (seen.has(text(row.sisStudentId))) return;
+    seen.add(text(row.sisStudentId));
+    excused.push({ studentId: text(row.studentId), sisStudentId: text(row.sisStudentId), reason: TEAMS_REVIEW_WAIVED_REASON });
+  });
+  next.excused = excused;
+  return next;
+});
+
 /** The stored categories as Grade Export reads them: { [targetKey]: { category, at } }. */
 export const teamsCategoryState = (categories = null) => Object.fromEntries(
   Object.entries(categories && typeof categories === 'object' ? categories : {})
