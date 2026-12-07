@@ -1,0 +1,141 @@
+/*
+ * A MODEL FITTED TO A TABLE (Desmos-like calculator, phase 6).
+ *
+ * On the test-day calculator a student puts data in a table and types
+ * y1 ~ mx1 + b: the calculator finds the m and b whose line is closest to the
+ * points (least squares) and draws it. The same works for a quadratic,
+ * y1 ~ ax1^2 + bx1 + c, an exponential, y1 ~ ab^x1, and any other rule in x1
+ * with a few letters to find (A.4C; Algebra II's models).
+ *
+ * This module is the arithmetic: given a rule as a function f(x, values) of
+ * the letters' values, and the table's points, the values that fit best.
+ *
+ *   - A rule that is a sum of the letters times something in x (a line, any
+ *     polynomial) is solved exactly, by the normal equations.
+ *   - Any other rule (ab^x) is fitted step by step (Levenberg–Marquardt),
+ *     starting from an exponential's own estimate where the rule is one.
+ *
+ * r² says how close the fit is (1: every point on the curve); r is given for
+ * a straight line only. Bounded: at most MAX_LETTERS letters, the points a
+ * table can hold, and a fixed number of steps. Pure: no DOM, no parser.
+ */
+export const MAX_LETTERS = 4;
+const STEPS = 200;
+
+const solve = (matrix, vector) => {
+  const n = vector.length;
+  const a = matrix.map((row, index) => [...row, vector[index]]);
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let row = col + 1; row < n; row += 1) if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
+    if (Math.abs(a[pivot][col]) < 1e-12) return null;
+    [a[col], a[pivot]] = [a[pivot], a[col]];
+    for (let row = 0; row < n; row += 1) {
+      if (row === col) continue;
+      const factor = a[row][col] / a[col][col];
+      for (let k = col; k <= n; k += 1) a[row][k] -= factor * a[col][k];
+    }
+  }
+  return a.map((row, index) => row[n] / row[index]);
+};
+
+const sumSquares = (values) => values.reduce((sum, value) => sum + value * value, 0);
+
+/**
+ * @param f       (x, values[]) => number: the rule, with the letters' values in `names` order
+ * @param names   the letters to find, e.g. ['m', 'b']
+ * @param points  [{ x, y }] from the table
+ * @returns {{ values: number[], r2: number|null, r: number|null }} or { error: string }
+ */
+export const fitModel = (f, names, points) => {
+  const count = names.length;
+  const data = (Array.isArray(points) ? points : []).filter((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y));
+  if (count < 1) return { error: 'Use a letter to find, like y1 ~ mx1 + b.' };
+  if (count > MAX_LETTERS) return { error: `Use at most ${MAX_LETTERS} letters to find.` };
+  if (data.length < Math.max(2, count)) return { error: `The table needs at least ${Math.max(2, count)} points for this.` };
+  const xs = data.map((point) => point.x);
+  const ys = data.map((point) => point.y);
+  const at = (values) => xs.map((x) => f(x, values));
+  const finiteAll = (list) => list.every(Number.isFinite);
+  const residuals = (values) => at(values).map((value, index) => value - ys[index]);
+
+  let values = null;
+  // Is the rule a sum of the letters times something in x? Then it is solved exactly.
+  const zero = names.map(() => 0);
+  const base = at(zero);
+  const columns = names.map((unused, j) => at(zero.map((value, index) => (index === j ? 1 : 0))));
+  const probe = names.map((unused, j) => 1.7 - 1.1 * j);
+  const probed = at(probe);
+  const linear = finiteAll(base) && columns.every(finiteAll) && finiteAll(probed) && probed.every((value, i) => {
+    const expected = base[i] + columns.reduce((sum, column, j) => sum + probe[j] * (column[i] - base[i]), 0);
+    return Math.abs(value - expected) <= 1e-8 * Math.max(1, Math.abs(value), Math.abs(expected));
+  });
+  if (linear) {
+    const basis = columns.map((column) => column.map((value, i) => value - base[i]));
+    const target = ys.map((y, i) => y - base[i]);
+    const normal = basis.map((a) => basis.map((b) => a.reduce((sum, value, i) => sum + value * b[i], 0)));
+    const right = basis.map((a) => a.reduce((sum, value, i) => sum + value * target[i], 0));
+    values = solve(normal, right);
+    if (!values) return { error: 'These points do not pin the letters down. Add points with different x values.' };
+  } else {
+    // An exponential's own start: a line through (x, ln y) gives a and b of a·b^x.
+    let start = names.map(() => 1);
+    if (count === 2 && ys.every((y) => y > 0)) {
+      const n = xs.length;
+      const mx = xs.reduce((sum, x) => sum + x, 0) / n;
+      const ml = ys.reduce((sum, y) => sum + Math.log(y), 0) / n;
+      const sxx = xs.reduce((sum, x) => sum + (x - mx) ** 2, 0);
+      if (sxx > 0) {
+        const slope = xs.reduce((sum, x, i) => sum + (x - mx) * (Math.log(ys[i]) - ml), 0) / sxx;
+        const guesses = [[Math.exp(ml - slope * mx), Math.exp(slope)], [Math.exp(slope), Math.exp(ml - slope * mx)], [Math.exp(ml - slope * mx), slope]];
+        const best = guesses.filter((guess) => finiteAll(at(guess))).sort((a, b) => sumSquares(residuals(a)) - sumSquares(residuals(b)))[0];
+        if (best && sumSquares(residuals(best)) < sumSquares(residuals(start).map((value) => (Number.isFinite(value) ? value : 1e150)))) start = best;
+      }
+    }
+    if (!finiteAll(at(start))) return { error: 'This rule has no value at some of the table\'s x values.' };
+    values = start;
+    let error = sumSquares(residuals(values));
+    let damping = 1e-3;
+    for (let step = 0; step < STEPS; step += 1) {
+      const here = residuals(values);
+      const jacobian = names.map((unused, j) => {
+        const h = 1e-6 * Math.max(1, Math.abs(values[j]));
+        const moved = residuals(values.map((value, index) => (index === j ? value + h : value)));
+        return moved.map((value, i) => (value - here[i]) / h);
+      });
+      if (!jacobian.every(finiteAll)) break;
+      const normal = jacobian.map((a, r) => jacobian.map((b, c) => a.reduce((sum, value, i) => sum + value * b[i], 0) * (r === c ? 1 + damping : 1)));
+      const right = jacobian.map((a) => -a.reduce((sum, value, i) => sum + value * here[i], 0));
+      const delta = solve(normal, right);
+      if (!delta) break;
+      const next = values.map((value, index) => value + delta[index]);
+      const nextError = finiteAll(at(next)) ? sumSquares(residuals(next)) : Infinity;
+      if (nextError < error) {
+        const gain = error - nextError;
+        values = next;
+        error = nextError;
+        damping = Math.max(1e-9, damping / 3);
+        if (gain <= 1e-14 * Math.max(1, error)) break;
+      } else {
+        damping *= 4;
+        if (damping > 1e12) break;
+      }
+    }
+  }
+
+  const fitted = at(values);
+  if (!finiteAll(fitted) || !values.every(Number.isFinite)) return { error: 'The calculator could not fit this rule to the table.' };
+  const mean = ys.reduce((sum, y) => sum + y, 0) / ys.length;
+  const total = sumSquares(ys.map((y) => y - mean));
+  const left = sumSquares(fitted.map((value, i) => value - ys[i]));
+  const r2 = total > 0 ? Math.max(0, 1 - left / total) : (left < 1e-18 ? 1 : null);
+  // r only for a straight line: the fitted rule rises by the same amount for each step in x.
+  let r = null;
+  if (linear && r2 !== null) {
+    const [a, b, c] = [f(0, values), f(1, values), f(2, values)];
+    const straight = [a, b, c].every(Number.isFinite) && Math.abs(c - 2 * b + a) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b), Math.abs(c));
+    if (straight) r = (b - a < 0 ? -1 : 1) * Math.sqrt(r2);
+  }
+  const tidy = (value) => (Math.abs(value) < 1e-12 ? 0 : Number(value.toPrecision(10)));
+  return { values: values.map(tidy), r2: r2 === null ? null : tidy(r2), r: r === null ? null : tidy(r) };
+};

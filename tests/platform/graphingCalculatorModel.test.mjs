@@ -192,8 +192,12 @@ test('it never runs what was typed as code, and uses mathjs only to parse', () =
     "import { parse } from '../math/mathjs.js';",
     "import { bracketProblem, calculatorErrorMessage, firstUnreadable } from '../policies/calculatorErrorReasons.js';",
     // Phase 2: how a typed fraction is bracketed before it is parsed. Pure text, no imports of its own.
-    "import { evaluationText } from './graphingMathText.js';",
+    "import { evaluationText, lettersIn } from './graphingMathText.js';",
+    // Phase 6: the arithmetic of a fit to a table. Numbers in, numbers out, no imports of its own.
+    "import { MAX_LETTERS, fitModel } from './graphingCalculatorRegression.js';",
   ], 'the only thing taken from mathjs is its parser');
+  const fitting = executableSource(readFileSync(new URL('../../src/platform/assessment/graphingCalculatorRegression.js', import.meta.url), 'utf8'));
+  assert.doesNotMatch(fitting, /^\s*import\b/m, 'the fitting module imports nothing');
   const mathText = executableSource(readFileSync(new URL('../../src/platform/assessment/graphingMathText.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(mathText, /^\s*import\b/m, 'the typed-math module imports nothing');
   assert.doesNotMatch(mathText, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);

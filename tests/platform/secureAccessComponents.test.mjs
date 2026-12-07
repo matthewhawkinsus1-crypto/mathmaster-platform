@@ -171,7 +171,7 @@ test('JSXGraph draws functions the model compiled — it is never handed the tex
   assert.doesNotMatch(executableSource(draw), /\.text\b|line\.text/, 'no typed text reaches the board');
   const code = executableSource(PANEL);
   assert.doesNotMatch(code, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);
-  assert.match(PANEL, /const parsed = useMemo\(\s*\(\) => parseCalculatorRows\(lines, \{ angleMode \}\),/, 'every row is read by the model');
+  assert.match(PANEL, /const parsed = useMemo\(\s*(?:\/\/[^\n]*\n\s*)*\(\) => parseCalculatorRows\(lines, \{ angleMode, regression: keyPoints === true \}\),/, 'every row is read by the model');
 });
 
 test('the panel is offered only where the policy says, and keeps working without the picture', () => {

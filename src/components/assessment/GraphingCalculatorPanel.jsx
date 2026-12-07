@@ -116,6 +116,10 @@ import '../calculator/graphing/graphingCalculator.css';
  *    that changes its number and every graph that uses it. And a line that
  *    names a function, f(x) = x^2 − 4, can be used on another: f(3), or
  *    y = f(x) + 2;
+ *  - a FIT TO A TABLE (phase 6): y1 ~ mx1 + b finds the line closest to
+ *    table 1's points, draws it, and shows m, b and r² under the row
+ *    (graphingCalculatorRegression.js). Only where `keyPoints` is on: a
+ *    fitted line is the answer to a question that asks for one;
  *  - a line may be an equation: 2x + 3 = 7 draws both sides (and offers to
  *    split them into two lines), 2x + 3y = 6 is solved for y;
  *  - selecting a line (tapping it, or clicking into its row) shows its gray
@@ -257,6 +261,10 @@ const describeEntry = (entry, row, number, keyPoints, solutions) => {
     return count ? `${count} ${count === 1 ? 'point' : 'points'} plotted in ${color}, numbered ${number} on the graph.` : '';
   }
   if (entry.kind === ENTRY_KINDS.INEQUALITY) return `${regionWords(entry)}, in ${color}, numbered ${number} on the graph.`;
+  if (entry.fit) {
+    const found = entry.fit.names.map((name, index) => `${name} is ${formatNumber(entry.fit.values[index])}`).join(', ');
+    return `Fitted to table ${entry.fit.table}: ${found}. Drawn in ${color}, numbered ${number} on the graph.`;
+  }
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}, drawn in ${color} and numbered ${number} on the graph.`;
   return `Graphed in ${color}, numbered ${number} on the graph.`;
 };
@@ -404,8 +412,10 @@ export default function GraphingCalculatorPanel({
   }, [setOpen]);
 
   const parsed = useMemo(
-    () => parseCalculatorRows(lines, { angleMode }),
-    [lines, angleMode],
+    // A fit to a table (y1 ~ mx1 + b) is worked out only where key points are shown: the calculator policy's
+    // decision, never on an exit ticket, a quiz or a test before release.
+    () => parseCalculatorRows(lines, { angleMode, regression: keyPoints === true }),
+    [lines, angleMode, keyPoints],
   );
   // What is on the graph: every row that is not hidden. Points, crossings and
   // the tap on a line read this, so a hidden row has none.
@@ -1229,7 +1239,7 @@ export default function GraphingCalculatorPanel({
                     const spoken = !table && line.text ? `Reads: ${spokenMathText(line.text)}.` : '';
                     // Letters with no number yet (y = mx + b): a slider is offered for each.
                     const ownName = /^([a-df-wz])\(x\)=/.exec(line.text || '')?.[1] || null;
-                    const wanted = entry?.code === 'unknown-symbol'
+                    const wanted = entry?.code === 'unknown-symbol' && !line.text.includes('~')
                       ? lettersIn(line.text).filter((name) => isFreeLetter(name) && name !== ownName && !definedLetters.has(name))
                       : [];
                     return (
@@ -1328,6 +1338,15 @@ export default function GraphingCalculatorPanel({
                             </div>
                           )}
                           {spoken && <span id={`${inputId}-reads`} className="gc-sr">{spoken}</span>}
+                          {entry?.fit && (
+                            <div className="gc-fit" data-graphing-fit-result="">
+                              {entry.fit.names.map((name, at) => (
+                                <span key={name}><span className="gc-letter">{name}</span> = {labelNumber(entry.fit.values[at])}</span>
+                              ))}
+                              {entry.fit.r2 !== null && <span data-graphing-fit-r2="">r² = {labelNumber(entry.fit.r2)}</span>}
+                              {entry.fit.r !== null && <span data-graphing-fit-r="">r = {labelNumber(entry.fit.r)}</span>}
+                            </div>
+                          )}
                           {wanted.length > 0 && (
                             <div className="gc-rowtools">
                               <button

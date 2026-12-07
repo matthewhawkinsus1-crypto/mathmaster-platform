@@ -93,7 +93,8 @@ export const KEYPAD_TABS = Object.freeze([
       fn('ln', 'Natural log'), fn('log', 'Log base 10'), fn('exp', 'e to a power'), ABS, BACKSPACE,
       fn('round', 'Round'), fn('floor', 'Round down'), fn('ceil', 'Round up'), COMMA, ENTER,
       // For a restriction, y = 2x + 1 {0 ≤ x ≤ 16} (phase 4).
-      char('{', 'Open brace'), char('}', 'Close brace'), AT_MOST, AT_LEAST, X,
+      // …and ~ for a fit to a table, y1 ~ mx1 + b (phase 6).
+      char('{', 'Open brace'), char('}', 'Close brace'), AT_MOST, AT_LEAST, char('~', 'Fit to a table'),
     ]),
   }),
   Object.freeze({

@@ -52,6 +52,19 @@ One PR per phase, stacked in this order; each PR says what it is stacked on.
 | 5 | **5. Sliders and named functions** | A letter other than x and y becomes a slider (`y = mx + b`, `y = a(x − h)^2 + k`); `f(x) = …` can be used in another line (`f(3)`, `y = f(x) + 2`) | A.3E, A.7C transformations; Algebra II |
 | 6 | **6. Regression** | `y1 ~ mx1 + b` from a table (linear, then quadratic and exponential) | A.4C; Algebra II models |
 
+**Where each phase is (2026-12-07):** all six are built, each in its own pull request, stacked in the order above. None is merged.
+
+| Phase | Pull request | Stacked on |
+|---|---|---|
+| 2. The test-day layout and typing | #742 | `main` |
+| 7. Opens like STAAR | #743 | #742 |
+| 3. Tables and points | #744 | #743 |
+| 4. Inequalities and restrictions | #745 | #744 |
+| 5. Sliders and named functions | #746 | #745 |
+| 6. Regression | the PR after #746 | #746 |
+
+**Every row of the feature table further down is now ✅**, with these limits, each noted in its PR: a table's y column takes a rule only from a line's Table button; a slider's range is fixed at −10 to 10 in tenths (wider if a bigger number is typed); a restricted piece has no open or closed dot at its end; an inequality in x alone (`2x + 3 < 7`) is not solved or shaded (question 7 below); and a fit's letters are not yet usable on other lines.
+
 Algebra II functions (quadratics, polynomials, radicals, absolute value, exponential, logarithmic) already graph in phase 2: `x^(1/3)`, `sqrt`, `cbrt`, `abs`, `ln`, `log` (base 10 or any base), `exp` and `e`.
 
 ### Questions for the owner (2026-12-07)
@@ -64,6 +77,8 @@ Each has my recommended answer. The work goes ahead on it, marked **ASSUMED**.
 4. **On an exit ticket, quiz or test, should regression results (m, b, r²) show?** Recommended: **follow `keyPoints`** (ASSUMED): shown in practice and classwork, and on an assessment only where the question itself authors a graphing calculator. On STAAR itself they do show, so this is the one place the guard and true parity differ; the guard is kept.
 5. **On assessment work the calculator still never shows where two lines cross** (the PR #705 rule), though the test-day calculator does. Recommended: **keep the rule** (ASSUMED). A student on a quiz can still trace along a line or read a table. For STAAR-mode *practice and review* sections the crossings show, which is where the technique gets practised.
 6. **Is 20 lines enough?** Recommended: **yes** (ASSUMED).
+7. **Should an inequality in x alone, such as `2x + 3 < 7`, shade its solution, as on test day?** Recommended: **no** on assessment work, and it is left off everywhere for now (ASSUMED): that picture is the answer to a question that asks for it. A student who has solved it can type `x < 2` and see it. If you want it in practice and classwork, it can follow `solutionHints`.
+8. **Ordinary assignments now open the calculator over the lower-left of the question, as on STAAR**, until the student moves it. Recommended: **keep it the same as STAAR** (ASSUMED), since that is the habit you want; opening at the right instead is a one-line change.
 
 ## What exists today (on `main`, before this work)
 

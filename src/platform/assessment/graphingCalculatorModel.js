@@ -34,7 +34,8 @@
  */
 import { parse } from '../math/mathjs.js';
 import { bracketProblem, calculatorErrorMessage, firstUnreadable } from '../policies/calculatorErrorReasons.js';
-import { evaluationText } from './graphingMathText.js';
+import { evaluationText, lettersIn } from './graphingMathText.js';
+import { MAX_LETTERS, fitModel } from './graphingCalculatorRegression.js';
 
 export const GRAPHING_LIMITS = Object.freeze({
   maxEntries: 20,
@@ -131,6 +132,19 @@ let activeScope = NO_SCOPE;
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 /** The letters a line may give a number or a name to: any but x, y and e. */
 export const isFreeLetter = (name) => /^[a-df-wz]$/.test(String(name));
+// A letter's number while a line is compiled: fixed (a slider's), or looked up each time it is used (a letter a
+// fit is still finding, `live`). null for a letter with neither.
+const letterValue = (name) => {
+  if (activeScope.live && has(activeScope.live, name)) {
+    const { live } = activeScope;
+    return () => live[name];
+  }
+  if (has(activeScope.values, name)) {
+    const value = activeScope.values[name];
+    return () => value;
+  }
+  return null;
+};
 
 /*
  * A POWER, AS A SCHOOL CALCULATOR READS IT. (−8)^(1/3) is −2 on a TI and on
@@ -265,10 +279,13 @@ const compileNode = (node, context, depth) => {
         return (x, y) => y;
       }
       if (name === 'y') refuse('use-x', 'Write the right-hand side using x, like y = 2x + 1.');
-      if (has(activeScope.values, name)) {
-        const value = activeScope.values[name];
-        return () => value;
+      // x1 in y1 ~ mx1 + b: the table's x column, which the fitted rule is a function of.
+      if (activeScope.dataVariable && name === activeScope.dataVariable) {
+        context.usesData = true;
+        return (x) => x;
       }
+      const valued = letterValue(name);
+      if (valued) return valued;
       if (isFreeLetter(name)) refuse('unknown-symbol', `"${name}" has no value yet. Give it one on its own line, like ${name} = 1.`);
       refuse('unknown-symbol', `"${name}" is not something this calculator knows. Use x for the variable and numbers for everything else.`);
       break;
@@ -288,7 +305,7 @@ const compileNode = (node, context, depth) => {
       // squares all of it; here the power is taken first, then the letter multiplies it.
       if (node.fn === 'pow' && args.length === 2 && args[0]?.type === 'FunctionNode' && args[0].fn?.type === 'SymbolNode'
         && Array.isArray(args[0].args) && args[0].args.length === 1
-        && (args[0].fn.name === VARIABLE || has(activeScope.values, args[0].fn.name))) {
+        && (args[0].fn.name === VARIABLE || letterValue(args[0].fn.name))) {
         const name = args[0].fn.name;
         const inner = compileNode(args[0].args[0], context, depth + 1);
         const exponent = compileNode(args[1], context, depth);
@@ -296,8 +313,8 @@ const compileNode = (node, context, depth) => {
           context.usesX = true;
           return (x, y) => x * power(inner(x, y), exponent(x, y));
         }
-        const value = activeScope.values[name];
-        return (x, y) => value * power(inner(x, y), exponent(x, y));
+        const value = letterValue(name);
+        return (x, y) => value() * power(inner(x, y), exponent(x, y));
       }
       const build = Object.prototype.hasOwnProperty.call(OPERATORS, node.fn) ? OPERATORS[node.fn] : null;
       if (!build || args.length !== 2) {
@@ -315,10 +332,10 @@ const compileNode = (node, context, depth) => {
         return (x, y) => x * inner(x, y);
       }
       // a(x − h) with a slider for a is a product too; f(3) with a line f(x) = … is that function at 3.
-      if (name && args.length === 1 && has(activeScope.values, name)) {
-        const value = activeScope.values[name];
+      if (name && args.length === 1 && letterValue(name)) {
+        const value = letterValue(name);
         const inner = compileNode(args[0], context, depth + 1);
-        return (x, y) => value * inner(x, y);
+        return (x, y) => value() * inner(x, y);
       }
       if (name && args.length === 1 && has(activeScope.functions, name)) {
         const named = activeScope.functions[name];
@@ -741,8 +758,66 @@ const readInequality = (original, left, relation, right, degrees) => {
   return made(boundary, signs.has(1) ? relation : FLIPPED[relation]);
 };
 
-// One line without restrictions: points, an inequality, an equation, a graph, a vertical line or a value.
+/*
+ * A MODEL FITTED TO A TABLE (phase 6): y1 ~ mx1 + b finds the m and b whose
+ * line is closest to table 1's points, and draws it. The left side names a
+ * table's y column; the right side is a rule in that table's x column with
+ * letters to find (letters that already have a number keep it). The
+ * arithmetic is graphingCalculatorRegression.js.
+ *
+ * ONLY WHERE THE HOST ALLOWS IT (`scope.regression`, the calculator policy's
+ * key points): a fitted line is the answer to a question that asks for one,
+ * so on an exit ticket, a quiz or a test it is not worked out at all.
+ *
+ * @returns a FUNCTION entry with `fit`: { names, values, r2, r, table }
+ */
+const FIT_HELP = 'Write it like y1 ~ mx1 + b: a table\'s y, then ~, then a rule in that table\'s x.';
+const readRegression = (original, text, degrees) => {
+  const sides = text.replace(/\s+/g, '').split('~');
+  if (sides.length !== 2) refuse('regression', FIT_HELP);
+  const [left, right] = sides;
+  const named = /^y(\d{1,2})$/.exec(left);
+  if (!named || !right) refuse('regression', FIT_HELP);
+  const number = named[1];
+  const points = activeScope.tables && has(activeScope.tables, number) ? activeScope.tables[number] : null;
+  if (!points) refuse('regression', `There is no table ${number} yet. Add a table and type its points first.`);
+  if (activeScope.regression !== true) refuse('regression-withheld', 'A best-fit line is not shown on this kind of work.');
+  const names = lettersIn(right).filter((name) => isFreeLetter(name) && !has(activeScope.values, name));
+  if (!names.length) refuse('regression', 'Use a letter to find, like m and b in y1 ~ mx1 + b.');
+  if (names.length > MAX_LETTERS) refuse('regression', `Use at most ${MAX_LETTERS} letters to find.`);
+  const live = Object.fromEntries(names.map((name) => [name, 1]));
+  const outer = activeScope;
+  activeScope = { ...outer, live, dataVariable: `x${number}` };
+  let compiled;
+  const context = { nodes: 0, usesX: false, usesData: false, degrees };
+  try {
+    compiled = compileSide(right, context);
+  } finally {
+    activeScope = outer;
+  }
+  if (context.usesX || !context.usesData) refuse('regression', `Use x${number}, the table's x column, in the rule: y${number} ~ mx${number} + b.`);
+  const rule = (x, values) => {
+    names.forEach((name, index) => { live[name] = values[index]; });
+    return compiled(x);
+  };
+  const fit = fitModel(rule, names, points);
+  if (fit.error) refuse('regression', fit.error);
+  names.forEach((name, index) => { live[name] = fit.values[index]; });
+  return {
+    kind: ENTRY_KINDS.FUNCTION,
+    text: original,
+    label: 'y',
+    evaluate: (x) => {
+      const value = finite(Number(x));
+      return value === null ? null : finite(compiled(value));
+    },
+    fit: { names, values: fit.values, r2: fit.r2, r: fit.r, table: Number(number) },
+  };
+};
+
+// One line without restrictions: points, a fit, an inequality, an equation, a graph, a vertical line or a value.
 const readLine = (original, text, degrees) => {
+  if (text.includes('~')) return readRegression(original, text, degrees);
   const plotted = readPoints(original, text, degrees);
   if (plotted) return plotted;
   const relations = text.match(/[<>≤≥]/g) || [];
@@ -882,6 +957,9 @@ export const readTable = (table, options = {}) => {
  * called on any other, above or below it. A letter set twice keeps its first
  * value, and the second line says so. A function that calls itself, or two
  * that call each other, has no value (it is not followed for ever).
+ *
+ * @param options.regression  true where a fitted line may be worked out
+ *   (y1 ~ mx1 + b): the calculator policy's key points. Off by default.
  */
 const CALL_DEPTH = 12;
 export const parseCalculatorRows = (rows = [], options = {}) => {
@@ -918,7 +996,13 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
       }
     };
   });
-  const scope = { values, functions };
+  // Each table's points, by its number (table 1 is x1 and y1), for a fit: y1 ~ mx1 + b (phase 6). Whether a fit
+  // is worked out at all is the host's decision (`regression`), off unless it says so.
+  const tables = {};
+  list.filter((row) => row?.type === 'table').forEach((row, index) => {
+    tables[String(index + 1)] = readTable(row, { ...options, scope: { values, functions } }).points;
+  });
+  const scope = { values, functions, tables, regression: options.regression === true };
   // The named functions are read first, so a line above the one that names a function can use it (f(3)).
   const read = list.map((row) => (row?.type === 'table' ? null : parseGraphEntry(row?.text, { ...options, scope })));
   read.forEach((entry) => {

@@ -105,7 +105,7 @@ test('Add sliders puts a line for each letter under the line that needs them, as
 
 test('the panel offers sliders only for letters with no number, and a slider writes its own line', () => {
   const panel = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
-  assert.match(panel, /const wanted = entry\?\.code === 'unknown-symbol'\s*\? lettersIn\(line\.text\)\.filter\(\(name\) => isFreeLetter\(name\) && name !== ownName && !definedLetters\.has\(name\)\)\s*: \[\];/);
+  assert.match(panel, /const wanted = entry\?\.code === 'unknown-symbol' && !line\.text\.includes\('~'\)\s*\? lettersIn\(line\.text\)\.filter\(\(name\) => isFreeLetter\(name\) && name !== ownName && !definedLetters\.has\(name\)\)\s*: \[\];/);
   assert.match(panel, /dispatch\(\{ type: 'addSliders', afterId: line\.id, names: wanted \}\);/);
   const slider = region(panel, 'data-graphing-slider={entry.name}', '/>', 'the slider');
   assert.match(panel, /<input\s+type="range"\s+className="gc-slider"/);

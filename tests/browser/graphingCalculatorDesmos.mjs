@@ -6,7 +6,7 @@
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/graphingCalculatorDesmos.mjs
- *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-5-20261207 node tests/browser/graphingCalculatorDesmos.mjs
+ *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-6-20261207 node tests/browser/graphingCalculatorDesmos.mjs
  *
  * PHASE 1, the core STAAR technique, end to end: type y = 2x + 3 and y = 7,
  * select a line, tap the gray intersection and read (2, 7); tap the other
@@ -33,6 +33,10 @@
  *
  * PHASE 5, sliders and named functions: y = mx + b offers sliders for m and
  * b; a slider writes its own line; f(x) = … is used on another line.
+ *
+ * PHASE 6, a fit to a table: y1 ~ mx1 + b shows m, b, r² and r and draws the
+ * line; it follows the table; and it is not worked out where key points are
+ * off.
  *
  * PHASE 7, opening like the STAAR test's: the 604×604 panel at the
  * lower-left, its header (the title, Full size, Close), resized from its
@@ -470,6 +474,35 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await button(page, 'Remove line 4').click();
     await button(page, 'Remove line 3').click();
 
+    // PHASE 6. A FIT TO A TABLE: y1 ~ mx1 + b finds the line closest to the table's points and draws it.
+    await add(page, 'table');
+    await page.waitForFunction(() => document.activeElement?.getAttribute('data-cell') === 'x-0');
+    for (const [name, value] of [['x-0', '1'], ['y-0', '2'], ['x-1', '2'], ['y-1', '3'], ['x-2', '3'], ['y-2', '5'], ['x-3', '4'], ['y-3', '4']]) await cell(page, 3, name).fill(value);
+    await add(page, 'line');
+    await page.keyboard.type('y1~mx1+b');
+    assert.equal(await line(page, 4).inputValue(), 'y1~mx1+b');
+    assert.equal(await row(page, 4).locator('.gc-sub').count(), 2, `${at}: y1 and x1 are drawn as names`);
+    const fit = row(page, 4).locator('[data-graphing-fit-result]');
+    await fit.waitFor();
+    assert.equal((await fit.textContent()).replace(/\s+/g, ' '), 'm = 0.8b = 1.5r² = 0.64r = 0.8', `${at}: the line of best fit`);
+    assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /^Fitted to table 1: m is 0\.8, b is 1\.5\. Drawn in purple, numbered 4 on the graph\.$/);
+    await page.locator('[data-graphing-tag="4"]').waitFor();
+    // It is a line: its y-intercept is b.
+    await line(page, 4).focus();
+    await point(page, 'Y-intercept: (0, 1.5)').waitFor();
+    // Change a point and the fit follows.
+    await cell(page, 3, 'y-3').fill('8');
+    // (1, 2), (2, 3), (3, 5), (4, 8): Sxy = 10, Sxx = 5, so m = 2 and b = 4.5 − 2 · 2.5 = −0.5.
+    await page.waitForFunction(() => /^m = 2b = −0\.5/.test(document.querySelector('[data-graphing-fit-result]')?.textContent || ''));
+    await row(page, 4).scrollIntoViewIfNeeded();
+    await shot(page, `08f-best-fit-${width}-${theme}`);
+    // What cannot be fitted says why.
+    await fill(page, 4, 'y1 ~ mx + b');
+    assert.equal(await row(page, 4).locator('[data-graphing-status]').textContent(), 'Use x1, the table\'s x column, in the rule: y1 ~ mx1 + b.');
+    assert.equal(await row(page, 4).locator('[data-graphing-add-sliders]').count(), 0, `${at}: a fit's letters are found, not given sliders`);
+    await button(page, 'Remove line 4').click();
+    await button(page, 'Remove line 3').click();
+
     // HIDE THE LIST: the graph takes the whole calculator; Show list brings it back.
     const narrowGraph = await page.locator('.gc-graph').boundingBox();
     await button(page, 'Hide list').click();
@@ -574,6 +607,19 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.mouse.click(onLine.x, onLine.y);
   await page.locator('[data-graphing-trace-label]').waitFor();
   assert.equal(await page.locator('[data-graphing-points]').count(), 0, 'keyPoints off: a traced line still has no gray points');
+  // A fit to a table is not worked out where key points are off (an exit ticket, a quiz): the points are still
+  // plotted, since the student typed them, but no line, no m and b, no r².
+  await add(page, 'table');
+  for (const [name, value] of [['x-0', '1'], ['y-0', '2'], ['x-1', '2'], ['y-1', '3'], ['x-2', '3'], ['y-2', '5']]) await cell(page, 3, name).fill(value);
+  await add(page, 'line');
+  await page.keyboard.type('y1~mx1+b');
+  await page.waitForFunction(() => document.querySelector('[data-graphing-line="4"] [data-graphing-status]')?.textContent === 'A best-fit line is not shown on this kind of work.');
+  assert.equal(await page.locator('[data-graphing-fit-result]').count(), 0, 'keyPoints off: no fit');
+  assert.equal(await page.locator('[data-graphing-tag="4"]').count(), 0, 'keyPoints off: no fitted line on the graph');
+  assert.equal(await page.locator('[data-graphing-tag="3"]').count(), 1, 'keyPoints off: the table\'s own points are plotted');
+  assert.doesNotMatch(await page.locator(PANEL).textContent(), /r² =|m = /, 'keyPoints off: no fitted numbers anywhere');
+  await button(page, 'Remove line 4').click();
+  await button(page, 'Remove line 3').click();
   // PR #705 review: an equation's caption, and what a screen reader hears,
   // read the same whether it has no solution, every x, or one: no answer given away.
   await button(page, 'Remove line 2').click();
