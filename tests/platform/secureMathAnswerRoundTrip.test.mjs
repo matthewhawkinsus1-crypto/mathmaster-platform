@@ -126,11 +126,11 @@ test('the browser capture covers every profile on both screen sizes, a phone\'s 
   }
 });
 
-test('an expression and an equation stay typed text for the reasons that are left: none is the grader\'s', async () => {
-  // The grader's half is gone: the server reads the editor's stacked product
-  // inside a sum or as an equation's side as the same keys typed (TS05, the
-  // owner's decision). What is left is a phone's keypad for these profiles
-  // (SECURE_TEXT_PROFILE_REASONS) and the browser capture.
+test('an expression and an equation moved to the editor: no reason is left, the grader\'s or the keypad\'s', async () => {
+  // The grader's half went first: the server reads the editor's stacked
+  // product inside a sum or as an equation's side as the same keys typed
+  // (TS05, the owner's decision). The keypad's half went with the letter
+  // layer, the subscript key and a kept ⁿ√ (secureExpressionEquationKeypad).
   assert.equal(await grades('\\frac{2A}{h}-b_2', '2A/h-b_2', { profile: 'expression' }), true, 'the editor\'s stacked product in a sum is read');
   assert.equal(await grades('2A/h-b_2', '2A/h-b_2', { profile: 'expression' }), true, 'typed text is read');
   assert.equal(await grades('h=\\frac{2A}{b}', 'h=2A/b', { profile: 'equation' }), true, 'the editor\'s stacked product as an equation\'s side is read');
@@ -140,7 +140,7 @@ test('an expression and an equation stay typed text for the reasons that are lef
   // (TS05, editorKeySpellings.test.mjs) — its typed log base among them.
   assert.equal(await grades('\\log_2\\left(32\\right)=5', 'log_2(32)=5', { profile: 'equation' }), true, 'the editor\'s \\log is read as log');
   assert.equal(await grades('\\log_{_{}2}\\left(32\\right)=5', 'log_2(32)=5', { profile: 'equation' }), true, 'the editor\'s typed log base is read');
-  assert.deepEqual(Object.keys(SECURE_TEXT_PROFILE_REASONS).sort(), ['equation', 'expression']);
+  assert.deepEqual(Object.keys(SECURE_TEXT_PROFILE_REASONS), [], 'no math profile is kept on typed text');
 });
 
 test('an ordered pair and an inequality in the editor\'s own form grade as typed text does, near misses still wrong (H-13)', async () => {
@@ -375,8 +375,8 @@ test('each profile gets the editor and keypad the evidence supports', () => {
     assert.equal(entry.editor, SECURE_ANSWER_EDITORS.MATH, profile);
     assert.equal(entry.toolProfile, toolProfileForInputProfile(profile), `${profile} uses the platform keypad for it`);
   }
-  assert.deepEqual([...SECURE_MATH_EDITOR_PROFILES].sort(), ['inequality', 'interval', 'number', 'orderedPair', 'set']);
-  for (const profile of ['expression', 'equation', 'text', 'choice', '', 'somethingNew']) {
+  assert.deepEqual([...SECURE_MATH_EDITOR_PROFILES].sort(), ['equation', 'expression', 'inequality', 'interval', 'number', 'orderedPair', 'set']);
+  for (const profile of ['text', 'choice', '', 'somethingNew']) {
     const entry = secureAnswerEntryFor({ inputProfile: profile });
     assert.equal(entry.editor, SECURE_ANSWER_EDITORS.TEXT, `${profile || '(none)'} is typed text`);
     assert.equal(entry.inputMode, 'text', `${profile || '(none)'}: a phone keyboard with letters, brackets and a slash`);
@@ -394,7 +394,9 @@ test('the hint under the box says how to type, never what — no example numbers
   }
   assert.match(secureAnswerEntryFor({ inputProfile: 'inequality' }).hint, /≤ and ≥ keys, or type <= and >=/, 'the keys, and how to type them');
   assert.match(secureAnswerEntryFor({ inputProfile: 'orderedPair' }).hint, /a\/b key/, 'the pair\'s editor has the a/b key');
-  assert.doesNotMatch(secureAnswerEntryFor({ inputProfile: 'expression' }).hint, /key/, 'no key the text box does not have');
+  // An expression's editor has the power, fraction and abc keys it names.
+  assert.match(secureAnswerEntryFor({ inputProfile: 'expression' }).hint, /xⁿ key.*a⁄b key.*abc key/, 'the keys the editor has');
+  assert.doesNotMatch(SECURE_ENTRY_HINTS.equation, /sqrt\(/, 'no typed sqrt( on a pad with √');
   assert.equal(secureAnswerEntryFor({ inputProfile: 'interval', responseHint: 'Use interval notation.' }).hint, 'Use interval notation.');
   assert.equal(secureAnswerEntryFor({ inputProfile: 'interval' }).hint, SECURE_ENTRY_HINTS.interval);
 });

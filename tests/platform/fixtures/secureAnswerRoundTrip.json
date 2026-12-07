@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-18T10:48:38.706Z",
+  "generatedAt": "2026-12-07T23:06:27.550Z",
   "source": "tests/browser/secureAccessParity.mjs",
   "trials": [
     {
@@ -446,13 +446,13 @@
     },
     {
       "device": "chromebook",
-      "profile": "equation",
-      "editor": "text",
+      "profile": "expression",
+      "editor": "math",
       "entry": "keyboard",
-      "typed": "log_2(32)=5",
-      "serialized": "log_2(32)=5",
+      "typed": "x^2+3x-4",
+      "serialized": "x^2+3x-4",
       "keys": [
-        "log_2(32)=5"
+        "x^2+3x-4"
       ],
       "equivalence": null,
       "gradedCorrect": true
@@ -460,12 +460,25 @@
     {
       "device": "chromebook",
       "profile": "expression",
-      "editor": "text",
+      "editor": "math",
       "entry": "keyboard",
-      "typed": "2A/h-b_2",
-      "serialized": "2A/h-b_2",
+      "typed": "sqrt(x)+1",
+      "serialized": "\\sqrt{\\left(x\\right)}+1",
       "keys": [
-        "2A/h-b_2"
+        "sqrt(x)+1"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "chromebook",
+      "profile": "equation",
+      "editor": "math",
+      "entry": "keyboard",
+      "typed": "y=2x^2-3",
+      "serialized": "y=2x^2-3",
+      "keys": [
+        "y=2x^2-3"
       ],
       "equivalence": null,
       "gradedCorrect": true
@@ -563,12 +576,12 @@
       "gradedCorrect": true
     },
     {
-      "device": "phone-390",
+      "device": "chromebook",
       "profile": "equation",
-      "editor": "text",
-      "entry": "soft-keyboard",
-      "typed": "log_2(32)=5",
-      "serialized": "log_2(32)=5",
+      "editor": "math",
+      "entry": "keyboard+keypad",
+      "typed": "keys: \"log_2\" [→] [→] \"(32)=5\"",
+      "serialized": "\\log_{_2}\\left(32\\right)=5",
       "keys": [
         "log_2(32)=5"
       ],
@@ -576,14 +589,27 @@
       "gradedCorrect": true
     },
     {
-      "device": "phone-390",
+      "device": "chromebook",
       "profile": "expression",
-      "editor": "text",
-      "entry": "soft-keyboard",
-      "typed": "2A/h-b_2",
-      "serialized": "2A/h-b_2",
+      "editor": "math",
+      "entry": "keyboard+keypad",
+      "typed": "keys: \"2A/h\" [→] \"-b_2\"",
+      "serialized": "\\frac{2A}{h}-b_2",
       "keys": [
         "2A/h-b_2"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "chromebook",
+      "profile": "equation",
+      "editor": "math",
+      "entry": "keyboard+keypad",
+      "typed": "keys: \"P=P_0\" [→] \"(1.05)^t\"",
+      "serialized": "P=P_0\\left(1.05\\right)^{t}",
+      "keys": [
+        "P=P_0(1.05)^t"
       ],
       "equivalence": null,
       "gradedCorrect": true
@@ -1013,6 +1039,84 @@
       "serialized": "x>\\sqrt2",
       "keys": [
         "x>sqrt(2)"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "phone-390",
+      "profile": "expression",
+      "editor": "math",
+      "entry": "keypad",
+      "typed": "keypad: x xⁿ 2 ↷ out + 3 x",
+      "serialized": "x^2+3x",
+      "keys": [
+        "x^2+3x"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "phone-390",
+      "profile": "expression",
+      "editor": "math",
+      "entry": "keypad",
+      "typed": "keypad: √ x ↷ out + 1",
+      "serialized": "\\sqrt{x}+1",
+      "keys": [
+        "sqrt(x)+1"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "phone-390",
+      "profile": "equation",
+      "editor": "math",
+      "entry": "keypad",
+      "typed": "keypad: y = 2 x + 3",
+      "serialized": "y=2x+3",
+      "keys": [
+        "y=2x+3"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "phone-390",
+      "profile": "equation",
+      "editor": "math",
+      "entry": "keypad",
+      "typed": "keypad: abc v 123 = a⁄b abc d 123 ▾ abc t",
+      "serialized": "v=\\frac{d}{t}",
+      "keys": [
+        "v=d/t"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "phone-390",
+      "profile": "equation",
+      "editor": "math",
+      "entry": "keypad",
+      "typed": "keypad: abc ⇧ ABC P 123 = abc ⇧ ABC P 123 xₙ 0 ↷ out ( 1 . 0 5 ) xⁿ abc t",
+      "serialized": "P=P_0(1.05)^{t}",
+      "keys": [
+        "P=P_0(1.05)^t"
+      ],
+      "equivalence": null,
+      "gradedCorrect": true
+    },
+    {
+      "device": "phone-390",
+      "profile": "equation",
+      "editor": "math",
+      "entry": "keypad",
+      "typed": "keypad: y = abc a 123 x x² + abc b 123 x + abc c 123",
+      "serialized": "y=ax^2+bx+c",
+      "keys": [
+        "y=ax^2+bx+c"
       ],
       "equivalence": null,
       "gradedCorrect": true

@@ -140,7 +140,8 @@ test('a laptop leaves an unneeded ⁿ√ off only on practice, before the extra 
   assert.ok(laptop.length > 0, 'the laptop branch');
   // Only where QuestionEngine answers for its item (practice): an assessment
   // and a host with no item hand MathInput no constants, and keep every key.
-  assert.match(laptop, /withExtraKeys\(keypadConstants \? nthRootOnlyWhereNeeded\(profileKeys, \{ toolProfile, requiredTools \}\) : profileKeys, extraKeys\)/);
+  // The caller's own keys are kept too (keepKeys: a secure item's ⁿ√).
+  assert.match(laptop, /withExtraKeys\(keypadConstants \? nthRootOnlyWhereNeeded\(profileKeys, \{ toolProfile, requiredTools, keepKeys: extraKeys \}\) : profileKeys, extraKeys\)/);
   assert.match(source, /import \{ buildMobileMathTools, nthRootOnlyWhereNeeded \} from '\.\/platform\/interaction\/mobileKeypadPolicy\.js';/);
   // The laptop's ⁿ√ key and the needed one type the same spelling, so an
   // answer made with either grades the same.
