@@ -64,8 +64,16 @@ export const NEW_VIEW_TABS = Object.freeze(TEACHER_PLACES.flatMap((place) => pla
 /** The place a tab belongs to; Home for a tab the new view does not know. */
 export const placeForTab = (tabId) => PLACE_BY_TAB.get(tabId) || TEACHER_PLACES[0];
 
+// The tab last shown in each place, for this visit: the rail and the top bar
+// are two components, and both read it.
+const lastTabByPlaceThisVisit = {};
+export const rememberTab = (tabId) => {
+  const place = PLACE_BY_TAB.get(tabId);
+  if (place) lastTabByPlaceThisVisit[place.id] = tabId;
+};
+
 /** The tab a place opens on: the one the teacher last used there, else its first. */
-export const landingTabFor = (placeId, lastTabByPlace = {}) => {
+export const landingTabFor = (placeId, lastTabByPlace = lastTabByPlaceThisVisit) => {
   const place = TEACHER_PLACES.find((entry) => entry.id === placeId) || TEACHER_PLACES[0];
   const remembered = lastTabByPlace?.[place.id];
   return place.tabs.some((entry) => entry.id === remembered) ? remembered : place.tabs[0].id;

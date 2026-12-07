@@ -10,16 +10,18 @@
  * (audit: emoji drew as empty boxes on a machine with no emoji font).
  */
 import { useEffect, useRef } from 'react';
-import { PHONE_BAR_PLACES, TEACHER_PLACES, landingTabFor, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { PHONE_BAR_PLACES, TEACHER_PLACES, landingTabFor, placeForTab, rememberTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
-export default function TeacherRail({ activeTab, onSelectTab, lastTabByPlace = {}, counts = {} }) {
+export default function TeacherRail({ activeTab, onSelectTab, counts = {} }) {
   const current = placeForTab(activeTab);
+  // Whichever way the screen was reached (a tab, Find, a link), its place opens on it next time.
+  rememberTab(activeTab);
   const moreRef = useRef(null);
   const open = (placeId) => {
     if (moreRef.current) moreRef.current.open = false;
-    onSelectTab(landingTabFor(placeId, lastTabByPlace));
+    onSelectTab(landingTabFor(placeId));
   };
   // Escape, or a press outside, closes More.
   useEffect(() => {

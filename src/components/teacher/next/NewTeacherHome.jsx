@@ -17,9 +17,12 @@
  *
  * It reads what the workspace already holds on Home and asks for nothing new.
  */
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+// The classic Home, and the questions panel through it: imported from
+// anywhere else, the store that panel shares with a student's page moved
+// into a chunk of its own on every student's first load.
+import TeacherHome, { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import ClassLessonControls from '../ClassLessonControls.jsx';
-import StudentQuestionsPanel from '../StudentQuestionsPanel.jsx';
 import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
 import { projectClassLessons } from '../../../platform/teacher/classLessonControls.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
@@ -37,7 +40,7 @@ const greeting = (now) => {
 };
 const NEEDS_YOU_SHOWN = 5;
 
-export default function NewTeacherHome({ TeacherHome, homeProps, onOpenTab, onOpenStudentWork }) {
+export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
     needsAttention = [], studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
@@ -94,9 +97,7 @@ export default function NewTeacherHome({ TeacherHome, homeProps, onOpenTab, onOp
           </button>
           <span className="tw-small tw-muted">Live room</span>
         </div>
-        <Suspense fallback={<p role="status" className="tw-muted">Opening the live room…</p>}>
-          <TeacherHome {...homeProps} />
-        </Suspense>
+        <TeacherHome {...homeProps} />
       </div>
     );
   }

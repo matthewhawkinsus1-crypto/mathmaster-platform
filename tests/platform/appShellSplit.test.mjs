@@ -237,9 +237,8 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   // render functions and call none.
   const hooks = [...teacherWorkspaceCode.matchAll(/\b(use(?:[A-Z]\w*)?)\(/g)].map((match) => match[1]);
   // And the new teacher view's switch (app/teacher/useNewTeacherView.js: this
-  // teacher's own choice, read from the device, no state of App's) with the
-  // tab last used in each of its places (one useState of the workspace's own).
-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useState', 'useState', 'useTeamsAttendanceBridge', 'useTeamsNoticeBridge', 'useTeamsSyncBridge'], 'no other hook in the workspace');
+  // teacher's own choice, read from the device, no state of App's).
+  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useState', 'useTeamsAttendanceBridge', 'useTeamsNoticeBridge', 'useTeamsSyncBridge'], 'no other hook in the workspace');
   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);

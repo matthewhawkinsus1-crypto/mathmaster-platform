@@ -74,3 +74,10 @@ export const gradebookView = onDemandCode(() => import('./gradebookTabView.jsx')
 export const administrationView = onDemandCode(() => import('./administrationView.jsx'));
 // The Assignments screen's JSX (app/teacher/TeacherWorkspace.jsx, ./assignmentsTabView.jsx), which the screen waits for with the authoring code.
 export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.jsx'));
+// The new teacher view (docs/plans/2026-12-07-teacher-view-redesign.md): its
+// frame and its Home, asked for only by a teacher who turned the switch on,
+// and named here, not in app/lazyScreens.js, so a student's page carries no
+// line of it.
+export const TeacherRail = drawnPanel(() => import('../../components/teacher/next/TeacherRail.jsx'), "");
+export const TeacherTopBar = drawnPanel(() => import('../../components/teacher/next/TeacherTopBar.jsx'), "This device is offline. The new teacher view opens when it is back online.");
+export const NewTeacherHome = drawnPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");

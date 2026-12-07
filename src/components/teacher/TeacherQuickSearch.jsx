@@ -3,6 +3,7 @@ import Dialog from '../../ui/Dialog.jsx';
 import {
   RESULT_KIND, RESULT_KIND_LABEL, searchTeacherWorkspace,
 } from '../../platform/teacher/teacherSearch.js';
+import { findScreens } from '../../platform/teacher/nextView/teacherPlaces.js';
 
 /*
  * ONE BOX, AND THE KEYBOARD.
@@ -38,10 +39,10 @@ export default function TeacherQuickSearch({
   standards = [],
   onClose = null,
   onSelect = null,
-  // The new teacher view's screens and features by name (query => [{ tabId,
-  // label, placeLabel }], platform/teacher/nextView/teacherPlaces.js
-  // findScreens). Absent in the classic view, which finds what it always did.
-  findScreens = null,
+  // True in the new teacher view: its screens and features are found by name
+  // too (platform/teacher/nextView/teacherPlaces.js findScreens). The classic
+  // view finds what it always did.
+  findScreens: withScreens = false,
 }) {
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
@@ -50,7 +51,7 @@ export default function TeacherQuickSearch({
   const results = useMemo(
     () => {
       const found = searchTeacherWorkspace({ query, students, classes, assignments, standards });
-      if (typeof findScreens !== 'function') return found;
+      if (!withScreens) return found;
       // Up to three screens first: a teacher who types "late pass" or "audit
       // grid" is naming a place, and a student named Grid is still listed.
       const screens = findScreens(query, { limit: 3 }).map((entry) => ({
@@ -58,7 +59,7 @@ export default function TeacherQuickSearch({
       }));
       return [...screens, ...found].slice(0, 8);
     },
-    [query, students, classes, assignments, standards, findScreens],
+    [query, students, classes, assignments, standards, withScreens],
   );
 
   useEffect(() => { setCursor(0); }, [query]);
@@ -117,7 +118,7 @@ export default function TeacherQuickSearch({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={typeof findScreens === 'function' ? 'Student, class, assignment, TEKS code or screen' : 'Student, class, assignment or TEKS code'}
+          placeholder={withScreens ? 'Student, class, assignment, TEKS code or screen' : 'Student, class, assignment or TEKS code'}
           aria-label="Search"
           style={{
             width: '100%', padding: '17px 20px', border: 0, borderBottom: '1px solid var(--mm-border-soft)',

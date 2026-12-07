@@ -19,7 +19,7 @@ import {
   NEW_TEACHER_VIEW_STORAGE_PREFIX, newTeacherViewStorageKey, readNewTeacherView, saveNewTeacherView,
 } from '../../src/platform/teacher/nextView/teacherViewPreference.js';
 import {
-  NEW_VIEW_TABS, PHONE_BAR_PLACES, TEACHER_PLACES, findScreens, isTestClass, landingTabFor, orderClassesForChooser, placeForTab,
+  NEW_VIEW_TABS, PHONE_BAR_PLACES, TEACHER_PLACES, findScreens, isTestClass, landingTabFor, orderClassesForChooser, placeForTab, rememberTab,
 } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import {
   NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, roomRowsFor,
@@ -70,10 +70,15 @@ test('the new view reaches every screen the classic view has, each exactly once,
 });
 
 test('a place opens on the tab last used there, else on its first', () => {
-  assert.equal(landingTabFor('grading'), 'grades');
+  assert.equal(landingTabFor('grading', {}), 'grades');
   assert.equal(landingTabFor('grading', { grading: 'exams' }), 'exams');
   assert.equal(landingTabFor('grading', { grading: 'students' }), 'grades', 'a tab of another place is not remembered here');
   assert.equal(landingTabFor('nowhere'), 'home');
+  // For the visit, a place remembers the screen last shown in it, however it was reached.
+  rememberTab('exams');
+  assert.equal(landingTabFor('grading'), 'exams');
+  rememberTab('notATab');
+  assert.equal(landingTabFor('home'), 'home');
 });
 
 test('Find reaches a screen by its name, its old name, or a feature on it', () => {
@@ -220,17 +225,19 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   assert.match(nav, /\{newView\.on \? \([\s\S]*<TeacherRail\b[\s\S]*\) : \(\s*<TeacherSidebar\b/);
   // The header and its class bar: classic only when the switch is off.
   assert.match(workspace, /\{!newView\.on && \(\s*<header style=/);
-  assert.match(workspace, /\{newView\.on && \(\s*<Suspense fallback=\{null\}>\s*<TeacherTopBar\b/);
+  assert.match(workspace, /\{newView\.on && \(\s*<TeacherTopBar\b/);
   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \(/);
   // Home: one or the other.
   assert.match(workspace, /\{teacherTab === 'home' && !newView\.on && \(\s*<TeacherHome\b/);
-  assert.match(workspace, /\{teacherTab === 'home' && newView\.on && \(\s*<Suspense[^\n]*>\s*<NewTeacherHome\b/);
+  assert.match(workspace, /\{teacherTab === 'home' && newView\.on && \(\s*<NewTeacherHome\b/);
   // The switch itself, both ways.
   assert.match(workspace, /onClick=\{\(\) => newView\.setOn\(true\)\}[^\n]*>Try the new teacher view<\/button>/);
   assert.match(workspace, /onClassicView=\{\(\) => newView\.setOn\(false\)\}/);
   // Every other screen is untouched by the switch: it is read in no other condition.
   const uses = [...workspace.matchAll(/newView\.on\b/g)].length;
   assert.equal(uses, 8, 'the navigation, the top bar, the header, the class bar, Find, Home twice and Home\'s props');
+  // The workspace itself carries none of the new view's model: only the switch.
+  assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });
 
 test('the new Home is given exactly what the classic Home is given', () => {
@@ -243,10 +250,12 @@ test('the new Home is given exactly what the classic Home is given', () => {
 });
 
 test('the new view\'s code is fetched on demand: not on a student\'s page, not on a teacher\'s first load', () => {
-  const lazy = read('src/app/lazyScreens.js');
-  for (const [name, file] of [['TeacherRail', 'TeacherRail'], ['TeacherTopBar', 'TeacherTopBar'], ['NewTeacherHome', 'NewTeacherHome']]) {
-    assert.match(lazy, new RegExp(`^export const ${name} = lazy\\(\\(\\) => import\\('\\.\\./components/teacher/next/${file}\\.jsx'\\)\\);$`, 'm'));
+  const panels = read('src/app/teacher/teacherPanels.js');
+  for (const name of ['TeacherRail', 'TeacherTopBar', 'NewTeacherHome']) {
+    assert.match(panels, new RegExp(`^export const ${name} = drawnPanel\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\), "`, 'm'));
   }
+  // Named with the teacher's panels, so app/lazyScreens.js (part of a student's page) carries no line of it.
+  assert.doesNotMatch(read('src/app/lazyScreens.js'), /teacher\/next\//);
   for (const graph of [firstLoadGraph(), teacherFirstLoadGraph()]) {
     for (const file of ['src/components/teacher/next/TeacherRail.jsx', 'src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/next/NewTeacherHome.jsx', 'src/components/teacher/next/teacherNext.css', 'src/platform/teacher/nextView/homeModel.js']) {
       const target = path.join(repo, file);

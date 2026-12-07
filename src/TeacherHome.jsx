@@ -415,3 +415,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
     </div>
   );
 }
+
+// For the new teacher view's Home (components/teacher/next/NewTeacherHome.jsx),
+// which draws the same panel and takes it from here with this screen.
+export { StudentQuestionsPanel };
