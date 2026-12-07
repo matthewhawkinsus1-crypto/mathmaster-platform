@@ -927,6 +927,9 @@ export const MyMathPathExperience = ({
 // into a real student's Firestore documents.
 export const MyMathPathApp = (props) => {
   const { studentId, assignments } = props;
+  // A teacher's read-only view of a student's Path (Students → My Math Path).
+  // Known before the load below, which reads it.
+  const readOnly = Boolean(props.readOnly);
   const [masteryData, setMasteryData] = useState({ masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} });
   const [evidenceEvents, setEvidenceEvents] = useState([]);
   const [skillProgressByTEKS, setSkillProgressByTEKS] = useState({});
@@ -986,7 +989,6 @@ export const MyMathPathApp = (props) => {
   // THE CCMR PLAN, from the server. Read live for the student and for a
   // teacher's read-only view alike — the teacher sees the student's plan, not
   // whatever their own browser happens to hold.
-  const readOnly = Boolean(props.readOnly);
   const [ccmrPlanState, setCcmrPlanState] = useState({ studentId: null, plan: null, loaded: false, exists: false, fromCache: true, error: null });
   useEffect(() => {
     setCcmrPlanState({ studentId, plan: null, loaded: false, exists: false, fromCache: true, error: null });
