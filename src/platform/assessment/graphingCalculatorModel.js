@@ -356,6 +356,14 @@ const compileSide = (side, context) => {
  * (a = 5) is refused as before: nothing here gives a letter a value.
  */
 const SAMPLE_XS = Object.freeze([-3.7, -1.2, 0.4, 1.9, 5.3]);
+// Where an inequality's y coefficient is checked for one sign: near and far, so (x − 6)y < 1, whose coefficient
+// turns round at 6, is not shaded on one side as if it never did.
+const SIGN_XS = Object.freeze([
+  ...SAMPLE_XS,
+  ...Array.from({ length: 41 }, (unused, index) => index - 20 + 0.37),
+  ...Array.from({ length: 16 }, (unused, index) => 1.37 * 2 ** (index + 4)),
+  ...Array.from({ length: 16 }, (unused, index) => -1.37 * 2 ** (index + 4)),
+]);
 
 /*
  * HOW y ENTERS A SIDE, READ FROM ITS TREE: 0 (not at all), 1 (linearly), or
@@ -544,18 +552,22 @@ const readRestriction = (content, degrees) => {
   const at = places[0];
   if (parts.length === 5 && at !== 2) refuse('restriction', RESTRICTION_HELP);
   const tests = [];
+  const bounds = [];
   // number relation variable: the variable is on the right of that relation.
   if (at >= 2) {
     const bound = numberOf(parts[at - 2], degrees, RESTRICTION_HELP);
     const holds = RELATIONS[parts[at - 1]];
     tests.push((value) => holds(bound, value));
+    bounds.push(bound);
   }
   if (at + 2 < parts.length) {
     const bound = numberOf(parts[at + 2], degrees, RESTRICTION_HELP);
     const holds = RELATIONS[parts[at + 1]];
     tests.push((value) => holds(value, bound));
+    bounds.push(bound);
   }
-  return { variable: parts[at], test: (value) => tests.every((check) => check(value)) };
+  // The numbers the restriction stops at go with it, so a drawing can look exactly there.
+  return { variable: parts[at], test: Object.assign((value) => tests.every((check) => check(value)), { bounds }) };
 };
 
 // The line without its restrictions, and the restrictions: { x: test[], y: test[] }.
@@ -578,6 +590,8 @@ const restrictFunction = (entry, { x, y }) => {
   return {
     ...entry,
     restricted: true,
+    // Where its x restrictions stop: a piece narrower than the gap between two drawn samples is still found.
+    edges: [...(entry.edges || []), ...x.flatMap((test) => test.bounds || [])],
     evaluate: (value) => {
       const at = finite(Number(value));
       if (at === null || !x.every((test) => test(at))) return null;
@@ -662,7 +676,7 @@ const readInequality = (original, left, relation, right, degrees) => {
   if (Math.max(degreeInY(leftContext.tree), degreeInY(rightContext.tree)) > 1) refuse('not-linear-in-y', cannot);
   const g = (x, y) => leftSide(x, y) - rightSide(x, y);
   const signs = new Set();
-  for (const x of SAMPLE_XS) {
+  for (const x of SIGN_XS) {
     const g0 = g(x, 0);
     const g1 = g(x, 1);
     if (!Number.isFinite(g0) || !Number.isFinite(g1)) continue;

@@ -154,3 +154,23 @@ test('the panel shades from numbers the model worked out, dashes a strict bounda
   const regions = executableSource(readFileSync(new URL('../../src/platform/assessment/graphingCalculatorRegions.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(regions, /solution|isSolution|satisf/i);
 });
+
+test('shading is not lost on a narrow piece, is not joined across an asymptote, and a coefficient that turns round is refused', () => {
+  const view = [-10, 10, 10, -10];
+  // A piece narrower than the gap between two samples (22 / 160 is about 0.14) is still shaded, exactly its width.
+  const narrow = inequalityRegions(parseGraphEntry('y<2{1.01<x<1.05}'), view);
+  assert.equal(narrow.length, 1);
+  assert.ok(Math.min(...narrow[0].xs) >= 1.01 && Math.min(...narrow[0].xs) < 1.0101, String(Math.min(...narrow[0].xs)));
+  assert.ok(Math.max(...narrow[0].xs) <= 1.05 && Math.max(...narrow[0].xs) > 1.0499, String(Math.max(...narrow[0].xs)));
+  // y < 1/(x − 1): two regions, one each side of x = 1, with no corner of either on the other side.
+  const split = inequalityRegions(parseGraphEntry('y<1/(x-1)'), view);
+  assert.equal(split.length, 2);
+  assert.ok(Math.max(...split[0].xs) < 1 && Math.min(...split[1].xs) > 1);
+  assert.ok(1 - Math.max(...split[0].xs) < 1e-3 && Math.min(...split[1].xs) - 1 < 1e-3, 'each goes right up to the asymptote');
+  // A steep line is not an asymptote: one region.
+  assert.equal(inequalityRegions(parseGraphEntry('y<500x'), view).length, 1);
+  // (x − 6)y < 1: below the curve left of 6 would be wrong right of it; there is no one side to shade.
+  assert.equal(parseGraphEntry('(x-6)y<1').code, 'not-linear-in-y');
+  assert.equal(parseGraphEntry('(x+300)y<1').code, 'not-linear-in-y');
+  assert.equal(parseGraphEntry('2x+3y<6').kind, ENTRY_KINDS.INEQUALITY);
+});
