@@ -414,17 +414,17 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await waitForView(page, 'xMin === -10 && xMax === 10');
     await shot(page, `08b-inequalities-${width}-${theme}`);
     // A RESTRICTION: the line only where it holds. Its points are found only there.
-    await line(page, 3).fill('y = x^2 - 4 {0 <= x <= 5}');
+    await fill(page, 3, 'y = x^2 - 4 {0 <= x <= 5}');
     assert.equal(await line(page, 3).inputValue(), 'y=x^(2)-4{0≤x≤5}', `${at}: a restriction is kept as typed`);
     await line(page, 3).focus();
     await point(page, 'X-intercept: (2, 0)').waitFor();
     assert.equal(await point(page, 'X-intercept: (−2, 0)').count(), 0, `${at}: no intercept where the line is not drawn`);
     assert.equal((await drawn(page)).shaded, 1, `${at}: line 3 is a line again, not a region`);
     // A vertical piece, and what is not a region says how to write one.
-    await line(page, 4).fill('x = 3 {0 <= y <= 5}');
+    await fill(page, 4, 'x = 3 {0 <= y <= 5}');
     assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /^Vertical line at x = 3/);
     await shot(page, `08c-restrictions-${width}-${theme}`);
-    await line(page, 4).fill('2x + 3 < 7');
+    await fill(page, 4, '2x + 3 < 7');
     assert.equal(await row(page, 4).locator('[data-graphing-status]').textContent(), 'To shade a region, write it with y, like y < 2x + 1, or with x and a number, like x > 3.');
     assert.equal(await line(page, 4).getAttribute('aria-invalid'), 'true');
     await button(page, 'Remove line 4').click();
@@ -569,8 +569,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, 'solutionHints off: no solution count');
   assert.equal(await page.locator('[data-graphing-point~="solution"]').count(), 0);
   // A system of inequalities is drawn (it is what the student typed), but where its boundaries cross is not given.
-  await line(page, 1).fill('y < 2x + 1');
-  await line(page, 2).fill('y >= -x + 4');
+  await fill(page, 1, 'y < 2x + 1');
+  await fill(page, 2, 'y >= -x + 4');
   await line(page, 1).focus();
   await point(page, 'Y-intercept: (0, 1)').waitFor();
   assert.equal((await drawn(page)).shaded, 2, 'solutionHints off: both regions are shaded');
