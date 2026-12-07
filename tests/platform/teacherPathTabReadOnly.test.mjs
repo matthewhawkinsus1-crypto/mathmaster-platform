@@ -38,7 +38,7 @@ test('a read-only Path does not ask for the caller\'s pass progress', () => {
   const container = path.slice(path.indexOf('export const MyMathPathApp = (props) => {'));
   const declared = container.indexOf('const readOnly = Boolean(props.readOnly);');
   assert.ok(declared > 0 && declared < container.indexOf('const loadState = useCallback(async () => {'), 'declared before the load');
-  assert.equal(container.split('const readOnly = ').length - 1, 1, 'and only once');
+  assert.equal((container.match(/\bconst readOnly\b/g) || []).length, 1, 'and only once');
   const load = region(path, 'const loadState = useCallback(async () => {', '}, [studentId, assignments, readOnly]);', 'the Path\'s load');
   assert.match(load, /readOnly \? null : fetchMyMathPathSkillProgress\(\),/);
   assert.equal(load.split('fetchMyMathPathSkillProgress(').length - 1, 1, 'the only call');
