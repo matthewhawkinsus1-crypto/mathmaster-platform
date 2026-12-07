@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useS
 import { createPortal } from 'react-dom';
 import {
   ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, fitViewport, formatNumber, homeViewport, isFreeLetter,
+  letterDefinedBy,
   panViewport, parseCalculatorRows, readNumberEntry, resizeViewport, sameViewport, tapTraceText, traceStepX,
   viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
@@ -10,13 +11,13 @@ import {
   POINT_KIND_NAMES,
 } from '../../platform/assessment/graphingCalculatorPoints.js';
 import {
-  ROW_COLORS, calculatorReducer, canAddRow, canRedo, canUndo, createCalculatorState, isTable, rowColor, rowsToKeep,
+  ROW_COLORS, calculatorReducer, canAddRow, canRedo, canUndo, createCalculatorState, isTable, rowColor, rowsToKeep, sliderReach,
 } from '../../platform/assessment/graphingCalculatorState.js';
 import { inequalityRegions, regionWords } from '../../platform/assessment/graphingCalculatorRegions.js';
 import { lettersIn, spokenMathText } from '../../platform/assessment/graphingMathText.js';
 import {
   CALCULATOR_CORNERS, GRAPHING_PANEL_SIZE, calculatorCornerPosition, clampCalculatorPosition, clampCalculatorSize, nextCalculatorCorner,
-  nudgeCalculatorPosition, resizeCalculatorByKey,
+  calculatorScrollToUncover, nudgeCalculatorPosition, resizeCalculatorByKey, uncoveringCalculatorPosition,
 } from '../calculatorPanelGeometry.js';
 import {
   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
@@ -229,10 +230,20 @@ const coarsePointer = () => {
   try { return window.matchMedia?.('(pointer: coarse)')?.matches === true; } catch { return false; }
 };
 
-// A slider runs from −10 to 10 in tenths, as on the test-day calculator; wider when its number was typed past that.
-const sliderRange = (value) => {
-  const reach = Math.max(10, Math.ceil(Math.abs(value) / 10) * 10);
+// A slider runs from −10 to 10 in tenths (sliderReach, graphingCalculatorState.js); wider when its number was typed past that.
+const sliderRange = (value, held) => {
+  const reach = sliderReach(value, held);
   return { min: -reach, max: reach, step: 0.1 };
+};
+
+// Where a student types or picks an answer: a text box, a list, an editable area, or a role that is one.
+const NOT_ENTRY_INPUTS = new Set(['button', 'submit', 'reset', 'image', 'hidden', 'range', 'color', 'file']);
+const isAnswerEntry = (element) => {
+  const tag = String(element?.tagName || '').toLowerCase();
+  if (tag === 'textarea' || tag === 'select') return true;
+  if (tag === 'input') return !NOT_ENTRY_INPUTS.has(String(element.type || 'text').toLowerCase());
+  if (element?.isContentEditable) return true;
+  return ['textbox', 'combobox', 'spinbutton', 'radio', 'checkbox'].includes(element?.getAttribute?.('role'));
 };
 
 // A hidden row draws nothing and has no points: to the graph it is an empty row.
@@ -254,6 +265,9 @@ const describeEntry = (entry, row, number, keyPoints, solutions) => {
   if (entry.kind === ENTRY_KINDS.EQUATION) return equationCaption(entry, `${color} line`, { keyPoints, solutions });
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
+  // A letter given other letters' numbers (c = 5h + 20) or a sum (a = 2 + 3) shows its value: no slider, so a drag
+  // never overwrites what was typed.
+  if (entry.kind === ENTRY_KINDS.SLIDER && !entry.adjustable) return `= ${formatNumber(entry.value)}`;
   if (entry.kind === ENTRY_KINDS.SLIDER) return `${entry.name} is ${formatNumber(entry.value)}. Move the slider or type a number.`;
   if (row.hidden) return 'Hidden: not on the graph.';
   if (entry.kind === ENTRY_KINDS.POINTS) {
@@ -312,6 +326,9 @@ export default function GraphingCalculatorPanel({
   // Optional: () => void. The host has more than one calculator (the STAAR
   // screen's chooser): the header offers the way back to choose again.
   onSwitchCalculator = null,
+  // Where a floating panel first opens: 'bottom-left' on the STAAR screen (as the test's does), 'bottom-right' on an
+  // ordinary assignment, so it does not open over the answer box. Same size and behaviour either way.
+  openCorner = 'bottom-left',
 }) {
   const baseId = `mm-graphing-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const solutions = keyPoints === true && solutionHints === true;
@@ -356,7 +373,7 @@ export default function GraphingCalculatorPanel({
   const resizeRef = useRef(null);
   const [viewportSize, setViewportSize] = useState(() => (typeof window === 'undefined' ? { width: 620, height: 620 } : { width: window.innerWidth, height: window.innerHeight }));
   const dragRef = useRef(null);
-  const cornerRef = useRef(CALCULATOR_CORNERS[0]);
+  const cornerRef = useRef(CALCULATOR_CORNERS.includes(openCorner) ? openCorner : CALCULATOR_CORNERS[1]);
 
   const launcherRef = useRef(null);
   const addButtonRef = useRef(null);
@@ -412,10 +429,11 @@ export default function GraphingCalculatorPanel({
   }, [setOpen]);
 
   const parsed = useMemo(
-    // A fit to a table (y1 ~ mx1 + b) is worked out only where key points are shown: the calculator policy's
-    // decision, never on an exit ticket, a quiz or a test before release.
-    () => parseCalculatorRows(lines, { angleMode, regression: keyPoints === true }),
-    [lines, angleMode, keyPoints],
+    // A fit to a table (y1 ~ mx1 + b) is worked out only where the calculator policy's solution hints are on
+    // (`solutions`: key points AND solutionHints): a fitted line is the answer to a question that asks for one, so
+    // never on an exit ticket, a quiz, a test or a secure exam (whose panel gets key points but never solutionHints).
+    () => parseCalculatorRows(lines, { angleMode, regression: solutions === true }),
+    [lines, angleMode, solutions],
   );
   // What is on the graph: every row that is not hidden. Points, crossings and
   // the tap on a line read this, so a hidden row has none.
@@ -424,7 +442,12 @@ export default function GraphingCalculatorPanel({
     [parsed, lines],
   );
   // The letters that have a number or name a function somewhere on the list: no slider is offered for those.
-  const definedLetters = useMemo(() => new Set(parsed.flatMap((entry) => [entry.kind === ENTRY_KINDS.SLIDER ? entry.name : null, entry.defines || null]).filter(Boolean)), [parsed]);
+  // (A line that starts "c =" defines c even while it has no number yet: c = 5h + 20 before h has one.)
+  const definedLetters = useMemo(() => new Set(parsed.flatMap((entry, index) => [
+    entry.kind === ENTRY_KINDS.SLIDER ? entry.name : null, entry.defines || null, isTable(lines[index]) ? null : letterDefinedBy(lines[index]?.text),
+  ]).filter(Boolean)), [parsed, lines]);
+  // The slider being held or stepped, and the reach its range had when that began (sliderReach).
+  const [heldSlider, setHeldSlider] = useState(null);
   // The board's tap handler reads the lines as they are now.
   const shownRef = useRef(shown);
   shownRef.current = shown;
@@ -751,6 +774,14 @@ export default function GraphingCalculatorPanel({
     return () => window.removeEventListener('resize', resize);
   }, [floating]);
 
+  // Focus that lands outside the open floating panel, on something it covers, is uncovered (uncoverRef, below).
+  useEffect(() => {
+    if (!open || !floating || typeof document === 'undefined') return undefined;
+    const onFocusIn = (event) => uncoverRef.current?.(event.target);
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, [open, floating]);
+
   // The traced point, on the selected line, in that line's colour.
   const tracedEntry = selectedIndex >= 0 && shown[selectedIndex]?.kind === ENTRY_KINDS.FUNCTION ? shown[selectedIndex] : null;
   const tracedY = tracedEntry && traceX !== null ? evaluateAt(tracedEntry, traceX) : null;
@@ -922,10 +953,38 @@ export default function GraphingCalculatorPanel({
   const panelWidth = sized.width;
   const panelHeight = sized.height;
   const panelDimensions = () => ({ panelWidth, panelHeight, ...window_ });
-  // It opens at the lower-left, over the question, as the test's does.
+  // It opens at the lower-left on the STAAR screen, over the question, as the test's does; at the lower-right on an
+  // ordinary assignment (`openCorner`). Full size always fills the window from its top-left.
+  const firstCorner = CALCULATOR_CORNERS.includes(openCorner) ? openCorner : 'bottom-left';
   const placed = position && !expanded
     ? clampCalculatorPosition({ ...position, ...panelDimensions() })
-    : calculatorCornerPosition('bottom-left', { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
+    : calculatorCornerPosition(expanded ? 'bottom-left' : firstCorner, { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
+  // A focused answer box (or anything else focused outside the panel) is never left behind it (WCAG 2.4.11): the
+  // panel moves to a corner that leaves it clear, or, where none does, the box is scrolled into view. Not while the
+  // student has made it full size or on a phone, where the panel is the whole screen by their choice.
+  const placedRef = useRef(placed);
+  placedRef.current = placed;
+  const uncoverRef = useRef(null);
+  uncoverRef.current = (target) => {
+    if (!floating || narrow || expanded || !target || panelRef.current?.contains(target)) return;
+    if (typeof target.getBoundingClientRect !== 'function' || target === document.body) return;
+    // An answer box: somewhere the student types or picks an answer. Not a button: the STAAR chooser's "Graphing
+    // Calculator" still holds focus for a moment as this panel opens over it, and must not send the panel away.
+    if (!isAnswerEntry(target)) return;
+    const box = target.getBoundingClientRect();
+    if (!(box.width > 0 || box.height > 0)) return;
+    const dims = { ...panelDimensions(), margin: 16 };
+    const next = uncoveringCalculatorPosition(box, placedRef.current, dims);
+    if (next) {
+      if (next.corner) cornerRef.current = next.corner;
+      setPosition({ x: next.x, y: next.y });
+    }
+    // Nowhere clear (a wide box on a short window): scroll the box into the strip above or below the panel.
+    if (!next?.clear) {
+      const by = calculatorScrollToUncover(box, next || placedRef.current, dims);
+      if (by) window.scrollBy?.({ top: by, behavior: 'auto' });
+    }
+  };
   const startDrag = (event) => {
     if (!floating || narrow || expanded || event.button > 0 || event.target.closest?.('button')) return;
     dragRef.current = { pointerId: event.pointerId, offsetX: event.clientX - placed.x, offsetY: event.clientY - placed.y };
@@ -1235,10 +1294,11 @@ export default function GraphingCalculatorPanel({
                     const table = isTable(line);
                     const isError = entry?.kind === ENTRY_KINDS.ERROR;
                     // Shown under the row: a value, what went wrong, an equation's caption. A graph's is read aloud only.
-                    const statusShown = isError || entry?.kind === ENTRY_KINDS.EQUATION;
+                    const statusShown = isError || entry?.kind === ENTRY_KINDS.EQUATION || (entry?.kind === ENTRY_KINDS.SLIDER && !entry.adjustable);
                     const spoken = !table && line.text ? `Reads: ${spokenMathText(line.text)}.` : '';
                     // Letters with no number yet (y = mx + b): a slider is offered for each.
-                    const ownName = /^([a-df-wz])\(x\)=/.exec(line.text || '')?.[1] || null;
+                    // Never the letter the line itself defines: C = 5h + 20 offers h, not c.
+                    const ownName = table ? null : (/^([a-df-wz])\(x\)=/i.exec(line.text || '')?.[1]?.toLowerCase() || letterDefinedBy(line.text));
                     const wanted = entry?.code === 'unknown-symbol' && !line.text.includes('~')
                       ? lettersIn(line.text).filter((name) => isFreeLetter(name) && name !== ownName && !definedLetters.has(name))
                       : [];
@@ -1367,20 +1427,27 @@ export default function GraphingCalculatorPanel({
                               </button>
                             </div>
                           )}
-                          {entry?.kind === ENTRY_KINDS.SLIDER && (
+                          {entry?.kind === ENTRY_KINDS.SLIDER && entry.adjustable && (
                             <input
                               type="range"
                               className="gc-slider"
                               data-graphing-slider={entry.name}
                               aria-label={`${entry.name}`}
                               aria-valuetext={`${entry.name} is ${formatNumber(entry.value)}`}
-                              {...sliderRange(entry.value)}
+                              {...sliderRange(entry.value, heldSlider?.id === line.id ? heldSlider.reach : 0)}
                               value={entry.value}
+                              data-graphing-slider-reach={sliderReach(entry.value, heldSlider?.id === line.id ? heldSlider.reach : 0)}
+                              // Held from the first touch or key until it is let go of: the range does not jump.
+                              onPointerDown={() => setHeldSlider({ id: line.id, reach: sliderReach(entry.value) })}
+                              onFocus={() => setHeldSlider((held) => (held?.id === line.id ? held : { id: line.id, reach: sliderReach(entry.value) }))}
                               // The slider writes the line's own text: one undo step for one drag.
                               // (A range input always holds a number: valueAsNumber, in tenths.)
                               onChange={(event) => updateLine(line.id, `${entry.name}=${Number(event.target.valueAsNumber.toFixed(1))}`)}
                               onPointerUp={() => dispatch({ type: 'endEdit' })}
-                              onBlur={() => dispatch({ type: 'endEdit' })}
+                              onBlur={() => {
+                                setHeldSlider(null);
+                                dispatch({ type: 'endEdit' });
+                              }}
                             />
                           )}
                           {entry?.kind === ENTRY_KINDS.EQUATION && (

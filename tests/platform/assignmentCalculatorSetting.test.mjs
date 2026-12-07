@@ -236,7 +236,7 @@ test('zeros, minimum and maximum are listed only where they cannot state an unre
   assert.match(engine, /import \{ CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy \} from '\.\/platform\/policies\/calculatorPolicy';/);
   const host = source('src/components/calculator/AssignmentGraphingCalculator.jsx');
   assert.match(region(host, '<GraphingCalculatorPanel', '/>', 'panel element'), /keyPoints=\{keyPoints\}/);
-  assert.match(host, /onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null \}\)/, 'off unless the engine says so');
+  assert.match(host, /onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null, staar = false \}\)/, 'off unless the engine says so');
 });
 
 test('the student assignment screen forwards the assignment\'s calculator setting, and QuestionEngine resolves with it', () => {
@@ -310,17 +310,21 @@ test('the graphing calculator is loaded lazily, and a failed load falls back to 
 test('the graphing calculator is given nothing about the question', () => {
   const host = source('src/components/calculator/AssignmentGraphingCalculator.jsx');
   // solutionHints: PR #705 review (graphingCalculatorSolutionHints.test.mjs).
-  assert.match(host, /export default function AssignmentGraphingCalculator\(\{ open = false, onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null \}\)/);
+  // staar: where it opens (review of #742–#747), a flag for the screen, nothing of the question.
+  assert.match(host, /export default function AssignmentGraphingCalculator\(\{ open = false, onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null, staar = false \}\)/);
   const panelElement = region(host, '<GraphingCalculatorPanel', '/>', 'panel element');
   // Phase 7: it floats over the question (layout), and on the STAAR screen offers the way back to the chooser.
   assert.deepEqual(
     [...panelElement.matchAll(/^\s+([a-zA-Z]+)(?:=|$)/gm)].map((match) => match[1]).sort(),
-    ['keepLinesKey', 'keyPoints', 'layout', 'onOpenChange', 'onSwitchCalculator', 'open', 'showLauncher', 'solutionHints'],
+    // openCorner: lower-left on the STAAR screen, lower-right elsewhere (owner's decision; review of #742–#747).
+    ['keepLinesKey', 'keyPoints', 'layout', 'onOpenChange', 'onSwitchCalculator', 'open', 'openCorner', 'showLauncher', 'solutionHints'],
   );
+  assert.match(panelElement, /openCorner=\{staar \? 'bottom-left' : 'bottom-right'\}/);
   assert.match(panelElement, /layout="floating"/);
   const engine = source('src/QuestionEngine.jsx');
   const mount = region(engine, '<AssignmentGraphingCalculator\n', '/>', 'host element');
-  assert.deepEqual([...mount.matchAll(/\s([a-zA-Z]+)=\{/g)].map((match) => match[1]), ['open', 'onOpenChange', 'keyPoints', 'solutionHints', 'keepLinesKey', 'onSwitchCalculator', 'fallback', 'onUnavailable']);
+  assert.deepEqual([...mount.matchAll(/\s([a-zA-Z]+)=\{/g)].map((match) => match[1]), ['open', 'onOpenChange', 'keyPoints', 'solutionHints', 'keepLinesKey', 'onSwitchCalculator', 'staar', 'fallback', 'onUnavailable']);
+  assert.match(mount, /staar=\{hostToolbar\}/, 'the STAAR screen is a presentation flag, not question data');
   // The way back to the chooser closes the calculator and asks the screen; it carries nothing of the question.
   assert.match(mount, /onSwitchCalculator=\{hostToolbar && onChooseCalculator \? \(\) => \{ setCalculatorOpen\(false\); onChooseCalculator\(\); \} : null\}/);
   // Where the student's own lines are kept: the assignment's identity from the

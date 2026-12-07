@@ -144,7 +144,8 @@ test('a table is a row of the list: added, typed in cell by cell, undone, kept',
 
 test('the panel draws points from numbers the model read, and a table cell goes through the reducer', () => {
   const panel = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
-  assert.match(panel, /\(\) => parseCalculatorRows\(lines, \{ angleMode, regression: keyPoints === true \}\),/, 'every row is read by the model');
+  // (A fit follows solution hints since the review of #747: graphingCalculatorRegression.test.mjs.)
+  assert.match(panel, /\(\) => parseCalculatorRows\(lines, \{ angleMode, regression: solutions === true \}\),/, 'every row is read by the model');
   const draw = region(panel, '// Draw every graphable line.', '}, [shown, lines, graphState, tone]);', 'the draw effect');
   const points = region(draw, '} else if (entry.kind === ENTRY_KINDS.POINTS) {', '\n      }', 'the points branch');
   assert.match(points, /entry\.points\.forEach\(\(\{ x, y \}\) => \{\s*const dot = board\.create\('point', \[x, y\],/);

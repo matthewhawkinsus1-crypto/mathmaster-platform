@@ -125,15 +125,47 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => window.__mmGraded.length), 0, `${at}: Enter in the calculator submitted nothing`);
 
-  // Over the question, as on the STAAR test (phase 7): a 604×604 panel at the
-  // lower-left that moves nothing on the page; the whole screen on a phone.
+  // Over the question (phase 7): a 604×604 panel that moves nothing on the page; the whole screen on a phone.
+  // On an ordinary assignment it opens at the lower-RIGHT (owner's decision), clear of the answer box; only the
+  // STAAR screen opens it at the lower-left, as the test's does (staarModeJourneys.mjs).
   const panelBox = await page.locator(PANEL).boundingBox();
   if (width >= 720) {
     assert.deepEqual([Math.round(panelBox.width), Math.round(panelBox.height)], [604, 604], `${at}: 604×604`);
-    assert.deepEqual([Math.round(panelBox.x), Math.round(panelBox.y + panelBox.height)], [16, height - 16], `${at}: at the lower-left`);
+    assert.deepEqual([Math.round(panelBox.x + panelBox.width), Math.round(panelBox.y + panelBox.height)], [width - 16, height - 16], `${at}: at the lower-right`);
     assert.equal(await page.locator('[data-graphing-switch]').count(), 0, `${at}: no chooser to go back to outside the STAAR screen`);
   } else assert.deepEqual([panelBox.width, panelBox.height], [width, height], `${at}: the whole screen on a phone`);
   const answerOpen = await page.getByLabel('Positive zero').first().boundingBox();
+
+  // A FOCUSED ANSWER BOX IS NEVER BEHIND IT (WCAG 2.4.11). Drag the panel over the answer box, then Tab-focus the
+  // box: the panel moves so the box is in view.
+  if (width >= 720) {
+    const answer = page.getByLabel('Positive zero').first();
+    await answer.scrollIntoViewIfNeeded();
+    const target = await answer.boundingBox();
+    // Grab the header by its title (a button does not start a drag), then put the panel on the box.
+    const title = await page.locator(`${PANEL} h2`).boundingBox();
+    const grab = { x: title.x + title.width / 2, y: title.y + title.height / 2 };
+    await page.mouse.move(grab.x, grab.y);
+    await page.mouse.down();
+    await page.mouse.move(target.x + 20, grab.y - (panelBox.y - Math.max(16, target.y - 40)), { steps: 8 });
+    await page.mouse.up();
+    const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    const covering = await page.locator(PANEL).boundingBox();
+    assert.ok(overlap(covering, await answer.boundingBox()), `${at}: (set-up) the panel now covers the answer box`);
+    await answer.focus();
+    // The panel moves off it: clear of it wherever a corner or a place beside it allows, else to the corner that
+    // covers least, with the page scrolled to put the box above the panel when it can scroll. Never entirely hidden
+    // (2.4.11), and here (a 490px box on a 768px-high window that cannot scroll) most of it, the start included.
+    const visibleShare = async () => {
+      const [p, b] = [await page.locator(PANEL).boundingBox(), await answer.boundingBox()];
+      const hiddenWidth = Math.max(0, Math.min(b.x + b.width, p.x + p.width) - Math.max(b.x, p.x));
+      const hiddenHeight = Math.max(0, Math.min(b.y + b.height, p.y + p.height) - Math.max(b.y, p.y));
+      return { share: 1 - (hiddenWidth * hiddenHeight) / (b.width * b.height), startShown: b.x < p.x || b.x >= p.x + p.width || b.y + b.height <= p.y || b.y >= p.y + p.height };
+    };
+    for (let tries = 0; tries < 50 && (await visibleShare()).share < 0.5; tries += 1) await page.waitForTimeout(100);
+    const seen = await visibleShare();
+    assert.ok(seen.share >= 0.5 && seen.startShown, `${at}: the focused answer box is not behind the calculator (${Math.round(seen.share * 100)}% in view)`);
+  }
 
   // Escape closes it; focus back on the control.
   await page.getByRole('textbox', { name: 'Line 1', exact: true }).focus();

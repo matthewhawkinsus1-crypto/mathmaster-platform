@@ -220,11 +220,13 @@ test('a tap on the board selects the line it landed on', () => {
   assert.match(tap, /setSelectedLine\(hit === null \? null : linesRef\.current\[hit\]\?\.id \?\? null\);/);
 });
 
-test('the floating panel opens 604×604 at the lower-left, as the STAAR test\'s does, and is kept on screen by the shared geometry', () => {
+test('the floating panel opens 604×604 at its host\'s corner (lower-left on the STAAR screen), and is kept on screen by the shared geometry', () => {
   // Phase 7. The size comes from the shared geometry (never larger than the window leaves room for)...
   assert.match(PANEL, /: clampCalculatorSize\(\{ \.\.\.\(panelSize \|\| GRAPHING_PANEL_SIZE\), \.\.\.window_ \}\);/);
-  // ...it opens at the lower-left, and a place the student chose is clamped to the window...
-  assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)\s*: calculatorCornerPosition\('bottom-left',/);
+  // ...it opens at its host's corner (lower-left unless told otherwise: the STAAR screen's; an ordinary assignment
+  // asks for lower-right, graphingCalculatorReviewFixes.test.mjs), and a place the student chose is clamped...
+  assert.match(PANEL, /openCorner = 'bottom-left',/);
+  assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)\s*: calculatorCornerPosition\(expanded \? 'bottom-left' : firstCorner,/);
   assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0 \}/, 'full screen on a phone');
   // ...where it was put and how big it was made are kept for the next question's panel, in this tab only.
   assert.match(PANEL, /const setPosition = \(next\) => \{ floatingMemory\.position = next; setPositionState\(next\); \};/);

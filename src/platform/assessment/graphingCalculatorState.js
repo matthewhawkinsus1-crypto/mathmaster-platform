@@ -222,3 +222,12 @@ export const calculatorReducer = (state, action) => {
       return state;
   }
 };
+
+/*
+ * A SLIDER'S RANGE: −10 to 10, as on the test-day calculator, or the next ten
+ * past a number typed beyond that (a = 25 runs −30 to 30). While the student
+ * holds or steps the slider, `held` is the reach it had when that began, and
+ * the range never shrinks under the thumb: dragging a = 25 back to 15 keeps
+ * −30 to 30 until the slider is let go of, instead of jumping to −20 to 20.
+ */
+export const sliderReach = (value, held = 0) => Math.max(10, Math.ceil(Math.abs(Number(value) || 0) / 10) * 10, Number(held) || 0);

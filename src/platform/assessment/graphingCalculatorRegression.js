@@ -171,13 +171,23 @@ export const fitModel = (f, names, points) => {
   const total = sumSquares(ys.map((y) => y - mean));
   const left = sumSquares(fitted.map((value, i) => value - ys[i]));
   const r2 = total > 0 ? Math.max(0, 1 - left / total) : (left < 1e-18 ? 1 : null);
-  // r only for a straight line: the fitted rule rises by the same amount for each step in x.
+  // r only for a straight line with a slope AND a starting value to find (y1 ~ mx1 + b): the data's correlation,
+  // worked out from the points (Pearson's r). For such a fit r² above is exactly r·r. A line through the origin
+  // (y1 ~ mx1) has an r² of its own that is not the correlation squared, so it is given no r (as on the test-day
+  // calculator), rather than a ±√r² that is not the data's r.
   let r = null;
   if (linear && r2 !== null) {
     const [a, b, c] = [f(0, values), f(1, values), f(2, values)];
     const straight = [a, b, c].every(Number.isFinite) && Math.abs(c - 2 * b + a) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b), Math.abs(c));
-    // (A rise too small to be anything but rounding is no rise: a flat line's r is not −1.)
-    if (straight) r = (b - a < -1e-12 * Math.max(1, Math.abs(a), Math.abs(b)) ? -1 : 1) * Math.sqrt(r2);
+    const mx = xs.reduce((sum, x) => sum + x, 0) / xs.length;
+    const sxx = sumSquares(xs.map((x) => x - mx));
+    const sxy = xs.reduce((sum, x, i) => sum + (x - mx) * (ys[i] - mean), 0);
+    if (straight && sxx > 0 && total > 0) {
+      const pearson = Math.max(-1, Math.min(1, sxy / Math.sqrt(sxx * total)));
+      // The fit has a free starting value when its r² is the correlation squared.
+      if (Math.abs(pearson * pearson - r2) <= 1e-9) r = pearson;
+    }
+    // (Every y the same: no correlation to give, so no r.)
   }
   const tidy = (value) => (Math.abs(value) < 1e-12 ? 0 : Number(value.toPrecision(10)));
   return { values: values.map(tidy), r2: r2 === null ? null : tidy(r2), r: r === null ? null : tidy(r) };

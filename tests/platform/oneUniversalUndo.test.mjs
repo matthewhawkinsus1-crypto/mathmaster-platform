@@ -23,10 +23,28 @@ import { executableSource } from './helpers/sourceContract.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const SRC = join(root, 'src');
 // Teacher and admin screens are not the student's work surface.
-// The graphing calculator is not the student's work on the question: it is their own tool, in a panel of its own,
-// laid out as the test-day calculator is, whose list has Undo and Redo (Desmos-like calculator, phase 2). They undo
-// the calculator's list only (graphingCalculatorState.js); nothing in it can reach an answer.
-const SKIP = new Set(['components/teacher', 'components/admin', 'components/common/UniversalUndoButton.jsx', 'components/assessment/GraphingCalculatorPanel.jsx']);
+const SKIP = new Set(['components/teacher', 'components/admin', 'components/common/UniversalUndoButton.jsx']);
+
+/*
+ * THE ONE APPROVED EXCEPTION (owner decision, review of #742–#747): the
+ * graphing calculator's own Undo and Redo for ITS LIST OF LINES. The
+ * calculator is the student's own tool, laid out as the test-day calculator
+ * is, and that calculator has them; students should meet the same buttons
+ * here. They undo the calculator's list only (graphingCalculatorState.js);
+ * nothing in it can reach an answer (the test below proves it).
+ *
+ * The exemption is those two buttons and nothing else: they are cut out of
+ * GraphingCalculatorPanel.jsx by their data attributes, and the rest of the
+ * panel is checked like every other file. Any other Undo in the panel fails.
+ */
+const CALCULATOR_PANEL = 'components/assessment/GraphingCalculatorPanel.jsx';
+const CALCULATOR_LIST_UNDO = /<button\b[^>]*\bdata-graphing-(?:undo|redo)=""[^>]*\bonClick=\{(?:undo|redo)\}[^>]*>[\s\S]*?<\/button>/g;
+const withoutListUndo = (rel, source) => {
+  if (rel !== CALCULATOR_PANEL) return source;
+  const cut = source.match(CALCULATOR_LIST_UNDO) || [];
+  assert.equal(cut.length, 2, 'the calculator\'s list Undo and Redo, exactly: the exemption covers these two buttons only');
+  return source.replace(CALCULATOR_LIST_UNDO, '');
+};
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
@@ -47,7 +65,7 @@ const RENDERED_UNDO = [
 test('no student-facing tool renders an Undo or Redo of its own', () => {
   const offenders = [];
   for (const file of walk(SRC)) {
-    const source = executableSource(readFileSync(file, 'utf8'));
+    const source = withoutListUndo(relative(SRC, file).split('\\').join('/'), executableSource(readFileSync(file, 'utf8')));
     const hits = RENDERED_UNDO.filter((pattern) => pattern.test(source));
     if (hits.length) offenders.push(`${relative(root, file)} (${hits.map(String).join(', ')})`);
   }
@@ -61,6 +79,25 @@ test('the graphing calculator\'s own Undo and Redo touch its list and nothing el
   assert.match(panel, /const redo = \(\) => \{\s*if \(!canRedo\(calculator\)\) return;\s*dispatch\(\{ type: 'redo' \}\);/);
   // And the panel is handed nothing of the question's: no answer, no draft, no way to submit.
   assert.doesNotMatch(panel, /onAnswer|setAnswer|draftKey|onAction|gradeResponse|submitAnswer/);
+});
+
+test('the calculator\'s exemption is only its list Undo and Redo: another Undo in the panel is still caught', () => {
+  const panel = executableSource(readFileSync(join(SRC, CALCULATOR_PANEL), 'utf8'));
+  const rest = withoutListUndo(CALCULATOR_PANEL, panel);
+  assert.ok(!RENDERED_UNDO.some((pattern) => pattern.test(rest)), 'nothing else in the panel is an Undo');
+  // A second Undo added anywhere else in the panel is not exempt.
+  const added = `${panel}\n<button type="button" onClick={undoAnswer}>↶ Undo</button>`;
+  assert.ok(RENDERED_UNDO.some((pattern) => pattern.test(withoutListUndo(CALCULATOR_PANEL, added))));
+});
+
+test('"Choose a different calculator" does not look like an undo arrow', () => {
+  const icons = readFileSync(join(SRC, 'components/calculator/graphing/calcIcons.jsx'), 'utf8');
+  const pathOf = (name) => new RegExp(`export const ${name} = \\(\\) => <Icon><path d="([^"]+)"`).exec(icons)?.[1];
+  const swap = pathOf('SwitchIcon');
+  assert.ok(swap, 'the switch icon is found');
+  // A curved arrow (an arc, "a") is what Undo and Redo use; the switch icon's arrows are straight.
+  assert.doesNotMatch(swap, /[aAcCqQsS]/, 'no curve in the switch icon');
+  assert.match(icons, /export const UndoIcon = \(\) => <Icon><path d="M9 7 4 12l5 5" \/><path d="M4 12h10a6 6 0 0 1 6 6" \/><\/Icon>;/);
 });
 
 test('the patterns catch the controls they were written for', () => {

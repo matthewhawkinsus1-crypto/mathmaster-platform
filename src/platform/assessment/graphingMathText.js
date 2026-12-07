@@ -272,17 +272,24 @@ export const lettersIn = (raw) => {
  * brackets of its own, so what is computed is what is drawn.
  */
 export const evaluationText = (raw) => {
-  const tree = parseMathText(raw);
+  // π is stored as one character (typing p, i or the π key makes it), but it
+  // is a letter-word like any other here: πx is π times x, xπ is x times π.
+  // So it is spelled pi BEFORE letters are split into a product; split first,
+  // and "πx" became the unknown name "pix".
+  const tree = parseMathText(String(raw ?? '').replace(/π/g, 'pi'));
   if (!tree.balanced) return tree.text;
   const { text } = tree;
   const print = (nodes, a, b) => {
     let out = '';
     let at = a;
     const split = lettersToMultiply(nodes);
+    // 2π(x) is 2·π·x: pi is a number, never a function to call.
+    const piPieces = new Set(letterPieces(nodes).filter((piece) => piece.word === 'pi').map((piece) => piece.at + 1));
     nodes.forEach((node, index) => {
       out += text.slice(at, node.i);
       // mx is m times x (phase 5): two letters side by side are a product, not one name.
       if (split.has(index)) out += '*';
+      else if (node.k === 'g' && node.open === '(' && index > 0 && piPieces.has(index - 1) && at === node.i) out += '*';
       if (node.k === 'q') out += `((${print(node.num.body, node.num.a, node.num.b)})/(${print(node.den.body, node.den.a, node.den.b)}))`;
       else if (node.k === 'g') out += `${node.open}${print(node.body, node.a, node.b)}${CLOSER[node.open]}`;
       else if (node.k === 'f') out += `${text.slice(node.i, node.arg.i)}(${print(node.arg.body, node.arg.a, node.arg.b)})`;

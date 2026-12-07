@@ -67,8 +67,11 @@ export const ENTRY_KINDS = Object.freeze({
   // y < 2x + 1, x ≥ 3: a boundary (a FUNCTION or VERTICAL entry) and the side
   // of it that is shaded.
   INEQUALITY: 'inequality',
-  // m = 2: a letter given a number, which the panel shows with a slider
-  // (`name`, `value`). Other lines may use the letter.
+  // m = 2: a letter given a number (`name`, `value`). Other lines may use the
+  // letter. `adjustable` is true only when the line is a plain number (m = 2,
+  // m = -0.5): the panel shows a slider for that one. A letter given anything
+  // else (c = 5h + 20, a = 1/2) shows its value instead, so dragging can never
+  // overwrite what the student typed.
   SLIDER: 'slider',
 });
 
@@ -130,6 +133,8 @@ const VARIABLE = 'x';
 const NO_SCOPE = Object.freeze({ values: Object.freeze({}), functions: Object.freeze({}) });
 let activeScope = NO_SCOPE;
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+// A plain number, with or without a sign: the only line a slider may rewrite.
+const PLAIN_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 /** The letters a line may give a number or a name to: any but x, y and e. */
 export const isFreeLetter = (name) => /^[a-df-wz]$/.test(String(name));
 // A letter's number while a line is compiled: fixed (a slider's), or looked up each time it is used (a letter a
@@ -330,6 +335,15 @@ const compileNode = (node, context, depth) => {
         context.usesX = true;
         const inner = compileNode(args[0], context, depth + 1);
         return (x, y) => x * inner(x, y);
+      }
+      // y = asin(x) with a slider for a is a times sin(x), as on paper. Only when a has a number: with no
+      // a on the list, asin is still the inverse sine (arcsin always is).
+      if (['asin', 'acos', 'atan'].includes(name) && args.length === 1 && letterValue('a')) {
+        const value = letterValue('a');
+        const trigName = name.slice(1);
+        const { apply } = FUNCTIONS[trigName];
+        const inner = compileNode(args[0], context, depth + 1);
+        return (x, y) => value() * apply(context.degrees ? inner(x, y) * DEG : inner(x, y));
       }
       // a(x − h) with a slider for a is a product too; f(3) with a line f(x) = … is that function at 3.
       if (name && args.length === 1 && letterValue(name)) {
@@ -853,13 +867,15 @@ const readLine = (original, text, degrees) => {
     else if (left === 'x') vertical = true;
     else if (isFreeLetter(left)) {
       // m = 2: a letter given a number. Only a number: a line cannot give a letter a rule in x.
+      // c = 5h + 20 is a number too, once h has one: the panel shows its value, not a slider.
+      if (lettersIn(right).includes(left)) refuse('self', `${left} cannot be used to give ${left} its own value.`);
       const context = { nodes: 0, usesX: false, degrees };
       const compiled = compileSide(right, context);
       if (context.usesX) refuse('left-side', `Give ${left} a number, like ${left} = 2. For a graph, start with y =.`);
       const value = finite(compiled(0));
       if (value === null) refuse('undefined', UNDEFINED_VALUE);
       if (Math.abs(value) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
-      return { kind: ENTRY_KINDS.SLIDER, text: original, name: left, value: value + 0 };
+      return { kind: ENTRY_KINDS.SLIDER, text: original, name: left, value: value + 0, adjustable: PLAIN_NUMBER.test(right.trim()) };
     } else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
   }
   if (equation) return readEquation(original, left, right, degrees);
@@ -928,6 +944,23 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS, scope = 
   }
 };
 
+/**
+ * The letter a line gives a number to: "c" for C = 5h + 20 or m = 2, null for y = …, f(x) = …, x = 3, an
+ * inequality or a fit. Read from the text alone, so it is known before any line has a value.
+ */
+export const letterDefinedBy = (raw) => {
+  if (raw === null || raw === undefined) return null;
+  let text;
+  try {
+    text = normalizeEntryText(raw).replace(/\s+/g, '');
+  } catch {
+    return null;
+  }
+  const match = /^([a-z])=(?!=)/.exec(text);
+  if (!match || !isFreeLetter(match[1]) || /[~<>≤≥]/.test(text.replace(/\{[^}]*\}/g, ''))) return null;
+  return match[1];
+};
+
 /** Read every line, never more than the panel shows. */
 export const parseGraphEntries = (lines = [], options = {}) => (
   (Array.isArray(lines) ? lines : []).slice(0, GRAPHING_LIMITS.maxEntries).map((line) => parseGraphEntry(line, options))
@@ -983,18 +1016,27 @@ const CALL_BUDGET = 200;
 export const parseCalculatorRows = (rows = [], options = {}) => {
   const list = (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries);
   const lineOf = (row) => (row?.type === 'table' ? null : String(row?.text ?? ''));
-  // First: the letters that have a number, each on its own line.
+  // First: the letters that have a number, each on its own line. The FIRST line that starts "c =" sets c; a
+  // later one is told so. A letter may be given other letters' numbers (c = 5h + 20 with h = 1 on any line), so
+  // the lines are read again while that gives a letter a number; each letter gets its number once, and a loop
+  // (a = b + 1, b = a + 1) never gets one.
   const values = {};
   const setOn = {};
   list.forEach((row, index) => {
-    const text = lineOf(row);
-    if (text === null) return;
-    const entry = parseGraphEntry(text, options);
-    if (entry.kind === ENTRY_KINDS.SLIDER && !has(values, entry.name)) {
-      values[entry.name] = entry.value;
-      setOn[entry.name] = index;
-    }
+    const name = letterDefinedBy(lineOf(row)); // eslint-disable-line no-use-before-define
+    if (name && !has(setOn, name)) setOn[name] = index;
   });
+  for (let pass = 0, found = true; found && pass <= list.length; pass += 1) {
+    found = false;
+    Object.entries(setOn).forEach(([name, index]) => {
+      if (has(values, name)) return;
+      const entry = parseGraphEntry(lineOf(list[index]), { ...options, scope: { values, functions: {} } });
+      if (entry.kind === ENTRY_KINDS.SLIDER && entry.name === name) {
+        values[name] = entry.value;
+        found = true;
+      }
+    });
+  }
   // Then: the functions that have a name. Each is called through a holder filled once its line is read.
   const holders = {};
   const functions = {};
@@ -1048,8 +1090,15 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
   return list.map((row, index) => {
     if (row?.type === 'table') return readTable(row, { ...options, scope });
     const entry = settled[index];
-    if (entry.kind === ENTRY_KINDS.SLIDER && setOn[entry.name] !== index) {
-      return { kind: ENTRY_KINDS.ERROR, text: entry.text, code: 'set-twice', error: `${entry.name} already has a value on line ${setOn[entry.name] + 1}.` };
+    const own = letterDefinedBy(lineOf(row)); // eslint-disable-line no-use-before-define
+    if (own && has(setOn, own) && setOn[own] !== index && entry.kind !== ENTRY_KINDS.ERROR) {
+      const where = setOn[own] + 1;
+      return {
+        kind: ENTRY_KINDS.ERROR,
+        text: entry.text,
+        code: 'set-twice',
+        error: has(values, own) ? `${own} already has a value on line ${where}.` : `${own} is already set on line ${where}.`,
+      };
     }
     return entry;
   });

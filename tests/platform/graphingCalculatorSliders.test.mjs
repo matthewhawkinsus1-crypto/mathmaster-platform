@@ -50,7 +50,8 @@ test('a letter given a number on one line is that number on every other line', (
   assert.deepEqual([twice[2].kind, twice[2].error], [ENTRY_KINDS.ERROR, 'm already has a value on line 1.']);
   // Only a number: never a rule in x, never x, y or e.
   assert.equal(rows('q=2x')[0].code, 'left-side');
-  assert.equal(rows('m=n', 'n=2')[0].kind, ENTRY_KINDS.ERROR, 'a letter is not given another letter\'s number');
+  // A letter may be given another letter's number (review of #746): it shows that value, with no slider.
+  assert.deepEqual(['kind', 'value', 'adjustable'].map((key) => rows('m=n', 'n=2')[0][key]), [ENTRY_KINDS.SLIDER, 2, false]);
   assert.equal(rows('e=5')[0].kind, ENTRY_KINDS.ERROR);
   assert.equal(rows('x=5')[0].kind, ENTRY_KINDS.VERTICAL, 'x = 5 is still a vertical line');
   // Inequalities, restrictions, points and tables use the letters too.

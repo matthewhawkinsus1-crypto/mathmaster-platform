@@ -31,14 +31,21 @@ import GraphingCalculatorPanel from '../assessment/GraphingCalculatorPanel.jsx';
  * not (PR #705 review).
  *
  * OVER THE QUESTION, AS ON THE STAAR TEST (Desmos-like calculator, phase 7).
- * It opens as the floating panel: 604×604 at the lower-left, with the
- * question still in view beside it, moved by its header and resized from its
- * corner; the whole screen on a phone. It no longer docks at the edge, so
- * nothing about the question's own layout changes when it opens.
+ * It opens as the floating panel: 604×604, with the question still in view
+ * beside it, moved by its header and resized from its corner; the whole
+ * screen on a phone. It no longer docks at the edge, so nothing about the
+ * question's own layout changes when it opens.
+ *
+ * WHERE IT OPENS (owner's decision, review of #742–#747): at the lower-LEFT
+ * on the STAAR test screen (`staar`), exactly as the test's does; at the
+ * lower-RIGHT on an ordinary assignment, so it does not open over the answer
+ * box. Same size and behaviour either way. Wherever it is, a focused answer
+ * box is never left behind it: the panel moves to a corner that leaves it
+ * clear (GraphingCalculatorPanel.jsx, uncoverRef).
  * `onSwitchCalculator` is the STAAR screen's: the way back to its "Choose a
  * calculator" step.
  */
-export default function AssignmentGraphingCalculator({ open = false, onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null }) {
+export default function AssignmentGraphingCalculator({ open = false, onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null, staar = false }) {
   return (
     <GraphingCalculatorPanel
       open={open}
@@ -49,6 +56,7 @@ export default function AssignmentGraphingCalculator({ open = false, onOpenChang
       solutionHints={solutionHints}
       keepLinesKey={keepLinesKey}
       onSwitchCalculator={onSwitchCalculator}
+      openCorner={staar ? 'bottom-left' : 'bottom-right'}
     />
   );
 }

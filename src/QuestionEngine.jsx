@@ -4184,6 +4184,8 @@ function QuestionEngineBody({
               keepLinesKey={graphingLinesKeyFor(draftKey)}
               // The STAAR screen's chooser: back to "Choose a calculator".
               onSwitchCalculator={hostToolbar && onChooseCalculator ? () => { setCalculatorOpen(false); onChooseCalculator(); } : null}
+              // Lower-left on the STAAR screen, as the test's; lower-right on an ordinary assignment.
+              staar={hostToolbar}
               fallback={keypadCalculator}
               onUnavailable={markGraphingCalculatorFailed}
             />

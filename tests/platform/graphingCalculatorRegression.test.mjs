@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { MAX_LETTERS, fitModel } from '../../src/platform/assessment/graphingCalculatorRegression.js';
 import { ENTRY_KINDS, parseCalculatorRows, parseGraphEntry } from '../../src/platform/assessment/graphingCalculatorModel.js';
 import { pointsOfInterest } from '../../src/platform/assessment/graphingCalculatorPoints.js';
-import { calculatorKeyPointsShown, resolveCalculatorPolicy, CALCULATOR_MODES } from '../../src/platform/policies/calculatorPolicy.js';
+import { calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy, CALCULATOR_MODES } from '../../src/platform/policies/calculatorPolicy.js';
 import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';
 import { KEYPAD_TABS } from '../../src/platform/assessment/graphingCalculatorKeypad.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
@@ -29,6 +29,14 @@ test('a straight line is fitted by least squares, with r² and r', () => {
   assert.equal(fitModel((x, [m, b]) => m * x + b, ['m', 'b'], points([[1, 9], [2, 7], [3, 6], [4, 2]])).r < 0, true);
   // Through the origin: one letter.
   close(fitModel((x, [k]) => k * x, ['k'], points([[1, 2], [2, 4.2], [3, 5.8]])).values[0], 27.8 / 14, 'k = Σxy / Σx²');
+  // r is the data's correlation (Pearson's r), never just ±√r². A line through the origin has an r² that is not the
+  // correlation squared, so it gets no r (review of #747: it was given √r², which is not the data's r).
+  const scatter = points([[1, 1], [2, 3], [3, 2], [4, 5], [5, 4]]);
+  const free = fitModel((x, [m, b]) => m * x + b, ['m', 'b'], scatter);
+  close(free.r, 0.8, 'Sxy = 8, Sxx = 10, Syy = 10: r = 8 / 10');
+  close(free.r2, 0.64, 'r² = r·r for y ~ mx + b');
+  const origin = fitModel((x, [k]) => k * x, ['k'], scatter);
+  assert.equal(origin.r, null, `no r through the origin (r² ${origin.r2})`);
 });
 
 test('a quadratic is solved exactly, an exponential step by step; r is for a straight line only', () => {
@@ -56,7 +64,8 @@ test('what cannot be fitted says why, and nothing is guessed', () => {
   assert.ok(fitModel((x, [a]) => a / (x - 2), ['a'], points([[1, 1], [2, 2], [3, 3]])).error, 'a rule with no value at one of the x values');
   assert.equal(fitModel(line, ['m', 'b'], null).error, 'The table needs at least 2 points for this.');
   // Every point the same height: the fit is that height, and r² is 1 (nothing is left over), not a division by zero.
-  assert.deepEqual(fitModel(line, ['m', 'b'], points([[1, 4], [2, 4], [3, 4]])), { values: [0, 4], r2: 1, r: 1 });
+  // r is the data's correlation, and points that do not vary have none: no r (review of #747; it said r = 1).
+  assert.deepEqual(fitModel(line, ['m', 'b'], points([[1, 4], [2, 4], [3, 4]])), { values: [0, 4], r2: 1, r: null });
 });
 
 test('y1 ~ mx1 + b on the list is fitted to table 1 and drawn as a line', () => {
@@ -96,14 +105,23 @@ test('a fit is worked out only where the host allows it: off by default, and off
   }
   // The table's own points are still plotted: they are what the student typed.
   assert.equal(parseCalculatorRows(rows)[0].points.length, 4);
-  // The panel passes the calculator policy's key points, which are off on an exit ticket and on in practice.
+  // The panel passes the calculator policy's SOLUTION HINTS (key points and solutionHints: `solutions`), which are
+  // off on an exit ticket, a quiz, a test and every secure exam, and on in practice. (Review of #747: it passed key
+  // points alone, which a secure practice exam's panel has, so a best-fit line was worked out there.)
   const panel = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
-  assert.match(panel, /\(\) => parseCalculatorRows\(lines, \{ angleMode, regression: keyPoints === true \}\),/);
+  assert.match(panel, /\(\) => parseCalculatorRows\(lines, \{ angleMode, regression: solutions === true \}\),/);
+  assert.match(panel, /const solutions = keyPoints === true && solutionHints === true;/);
   const policyFor = (role, questionSpec = {}) => resolveCalculatorPolicy({ questionSpec, activityPolicy: getEffectiveActivityPolicy(role), assignmentCalculatorMode: CALCULATOR_MODES.GRAPHING });
+  assert.equal(calculatorSolutionHintsShown({ policy: policyFor('practice') }), true, 'practice: solution hints, so a fit');
   assert.equal(calculatorKeyPointsShown({ policy: policyFor('practice') }), true, 'practice: a fit is shown');
   const exitTicket = policyFor('dol', { calculatorPolicy: CALCULATOR_MODES.TEACHER_CHOICE });
   assert.equal(exitTicket.mode, CALCULATOR_MODES.GRAPHING);
   assert.equal(calculatorKeyPointsShown({ policy: exitTicket }), false, 'an exit ticket with the graphing calculator: no fit');
+  assert.equal(calculatorSolutionHintsShown({ policy: exitTicket }), false);
+  // A secure exam's panel is given key points (outside a course test) but never solutionHints: so no fit there.
+  const secure = readFileSync(new URL('../../src/components/assessment/SecureExamContainer.jsx', import.meta.url), 'utf8');
+  const mount = region(executableSource(secure), '<GraphingCalculatorPanel', '/>', 'the secure exam\'s calculator');
+  assert.doesNotMatch(mount, /solutionHints/, 'a secure exam never turns solution hints on');
   // The fit's numbers are shown from the model's entry, never worked out in the panel.
   const shown = region(panel, '<div className="gc-fit" data-graphing-fit-result="">', '</div>', 'the fit under the row');
   assert.match(shown, /labelNumber\(entry\.fit\.values\[at\]\)/);

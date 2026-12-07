@@ -661,7 +661,75 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.equal((await drawn(page)).shaded, 2, 'solutionHints off: both regions are shaded');
   assert.equal(await page.locator('[data-graphing-point~="intersection"]').count(), 0, 'solutionHints off: no crossing of the two boundaries');
   assert.doesNotMatch(await page.locator(PANEL).textContent(), /solution/i);
-  results.push('solutionHints off: intercepts only; no crossing, solution point or solution count');
+  // A best-fit line is a solution readout too: no fit without solution hints, even with key points on (review of #747).
+  await add(page, 'table');
+  await page.waitForFunction(() => document.activeElement?.getAttribute('data-cell') === 'x-0');
+  for (const [name, value] of [['x-0', '1'], ['y-0', '2'], ['x-1', '2'], ['y-1', '3'], ['x-2', '3'], ['y-2', '5']]) await cell(page, 3, name).fill(value);
+  await add(page, 'line');
+  await page.keyboard.type('y1~mx1+b');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('[data-graphing-fit-result]').count(), 0, 'solutionHints off: no fit');
+  assert.doesNotMatch(await page.locator(PANEL).textContent(), /r² =|m = /, 'solutionHints off: no fitted numbers anywhere');
+  results.push('solutionHints off: intercepts only; no crossing, solution point, solution count or best-fit line');
+  await page.close();
+}
+
+// REVIEW FIXES (#742–#747), typed key by key as a student types them.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
+  await page.goto(url('layout=floating'), { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  const typeLine = async (n, keys) => {
+    await settle(page);
+    await line(page, n).focus();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type(keys);
+  };
+  const status = async (n) => (await row(page, n).locator('[data-graphing-status]').textContent()).trim();
+  // π beside a letter: p, i is π, and πx is π times x.
+  for (const [keys, shown] of [['y=pix', 'y=πx'], ['y=2pix', 'y=2πx'], ['y=xpi', 'y=xπ'], ['y=sin(pix', 'y=sin(πx)'], ['y=2pi(x', 'y=2π(x)']]) {
+    await typeLine(1, keys);
+    assert.equal(await line(page, 1).inputValue(), shown, `typed ${keys}`);
+    await page.waitForTimeout(150);
+    assert.match(await status(1), /^Graphed in /, `${shown}: graphed, not "${await status(1)}"`);
+  }
+  // A letter given other letters' numbers: its value, no slider, and "Add sliders" never offers the letter itself.
+  await typeLine(1, 'C=5h+20');
+  await page.waitForTimeout(150);
+  assert.equal((await row(page, 1).locator('[data-graphing-add-sliders]').textContent()).trim(), 'Add slider: h', 'offers h, not c');
+  await row(page, 1).locator('[data-graphing-add-sliders]').click();
+  assert.equal(await line(page, 2).inputValue(), 'h=1');
+  await page.waitForFunction(() => document.querySelector('[data-graphing-line="1"] [data-graphing-status]')?.textContent === '= 25');
+  assert.equal(await page.locator('[data-graphing-slider="c"]').count(), 0, 'no slider for c = 5h + 20');
+  assert.equal(await page.locator('[data-graphing-slider="h"]').count(), 1, 'h = 1 has its slider');
+  assert.doesNotMatch(await page.locator(PANEL).textContent(), /NaN/);
+  await typeLine(2, 'a=2+3');
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('[data-graphing-slider="a"]').count(), 0, 'a = 2 + 3: no slider to overwrite it');
+  assert.equal(await status(2), '= 5');
+  // With a slider for a, asin(x) is a times sin(x).
+  await typeLine(2, 'a=2');
+  await page.locator('[data-graphing-add]').click();
+  await page.locator('[data-graphing-add-line]').click();
+  await page.keyboard.type('y=asin(x');
+  await line(page, 3).focus();
+  await point(page, 'Maximum: (1.5708, 2)').waitFor({ timeout: 5000 });
+  // A slider typed past its range keeps that range while it is dragged back.
+  await typeLine(2, 'a=25');
+  await page.waitForTimeout(150);
+  const slider = page.locator('[data-graphing-slider="a"]');
+  assert.equal(await slider.getAttribute('max'), '30');
+  await slider.focus();
+  for (let n = 0; n < 100; n += 1) await page.keyboard.press('ArrowLeft');
+  assert.equal(await line(page, 2).inputValue(), 'a=15');
+  assert.equal(await slider.getAttribute('max'), '30', 'held: the range does not jump under the thumb');
+  await line(page, 2).focus();
+  await page.waitForFunction(() => document.querySelector('[data-graphing-slider="a"]')?.getAttribute('max') === '20');
+  assert.deepEqual(errors, []);
+  results.push('review fixes: π beside a letter, a letter from other letters, a·sin(x), a slider\'s range while held');
   await page.close();
 }
 
