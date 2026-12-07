@@ -297,7 +297,7 @@ Harness, synthetic school at `gradeExport=scale&fullClass=1`: 7 classes, 165 stu
 
 "Ready" is the time until the text stopped changing after the screen was asked for, on the harness (no network). It compares the two views; it is not the live site's load time.
 
-Against the targets in section 7: Home outside class meets all three. Home in class meets words (392 ≤ 500) and misses screens (2.4 against 2) with a class of 26: the lesson strip is the classic component and is tall. Phase 6 makes the strip compact.
+Against the targets in section 7: Home outside class meets all three. Home in class meets words (392 ≤ 500) and misses screens (2.4 against 2) with a class of 30: the lesson strip is the classic component and is tall. Phase 6 makes the strip compact.
 
 
 ## 5. How each audit finding is resolved
