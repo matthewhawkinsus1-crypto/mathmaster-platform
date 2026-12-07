@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useImperativeHandle, useRef } from 'react';
+import { applyCellKey } from '../../../platform/assessment/graphingCalculatorKeypad.js';
 import { formatNumber } from '../../../platform/assessment/graphingCalculatorModel.js';
 import MathLine from './MathLine.jsx';
 
@@ -16,10 +17,35 @@ import MathLine from './MathLine.jsx';
  * screen reader reads. The numbers come from the model (readTable): this file
  * computes nothing.
  */
-export default function TableRow({ row, number, readout, onCell, onFocus, onBlur, baseId }) {
+export default function TableRow({ row, number, readout, onCell, onFocus, onBlur, baseId, handleRef }) {
   const tableRef = useRef(null);
+  // The cell the student was last in: where the calculator's own keypad types.
+  const lastCell = useRef({ column: 'x', index: 0 });
   const name = `Table ${number}`;
   const focusCell = (column, index) => window.requestAnimationFrame?.(() => tableRef.current?.querySelector(`[data-cell="${column}-${index}"]`)?.focus());
+  // The keypad types into the cell, the way it types into a line (the panel calls press through this handle).
+  useImperativeHandle(handleRef, () => {
+    const box = () => tableRef.current?.querySelector(`[data-cell="${lastCell.current.column}-${lastCell.current.index}"]`);
+    return {
+      focus: () => box()?.focus(),
+      element: () => box() || null,
+      press: (key) => {
+        const cell = box();
+        if (!cell) return;
+        const { column, index } = lastCell.current;
+        const next = applyCellKey(cell.value, cell.selectionStart, cell.selectionEnd, key, { maxLength: cell.maxLength > 0 ? cell.maxLength : 24 });
+        if (next.move) {
+          focusCell(column, Math.min(index + 1, row.x.length - 1));
+          return;
+        }
+        if (next.text !== cell.value) onCell(column, index, next.text);
+        window.requestAnimationFrame?.(() => {
+          const now = tableRef.current?.querySelector(`[data-cell="${column}-${index}"]`);
+          try { now?.setSelectionRange(next.caret, next.caret); } catch { /* a box that cannot hold a cursor */ }
+        });
+      },
+    };
+  }, [onCell, row.x.length]);
   const cellKeys = (column, index) => (event) => {
     if (event.key === 'Enter' || event.key === 'ArrowDown') {
       event.preventDefault();
@@ -50,7 +76,7 @@ export default function TableRow({ row, number, readout, onCell, onFocus, onBlur
         value={value}
         onChange={(event) => onCell(column, index, event.target.value)}
         onKeyDown={cellKeys(column, index)}
-        onFocus={onFocus}
+        onFocus={(event) => { lastCell.current = { column, index }; onFocus?.(event); }}
         onBlur={onBlur}
       />
     );

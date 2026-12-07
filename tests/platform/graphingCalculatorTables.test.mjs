@@ -14,6 +14,7 @@ import {
 } from '../../src/platform/assessment/graphingCalculatorState.js';
 import { readGraphingRows, writeGraphingRows } from '../../src/components/calculator/graphingLineMemory.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { applyCellKey } from '../../src/platform/assessment/graphingCalculatorKeypad.js';
 
 const run = (state, ...actions) => actions.reduce(calculatorReducer, state);
 const VIEW = [-10, 10, 10, -10];
@@ -158,4 +159,37 @@ test('the panel draws points from numbers the model read, and a table cell goes 
   assert.match(table, /aria-invalid=\{bad \? 'true' : undefined\}/);
   assert.doesNotMatch(executableSource(table), /parseGraphEntry|readNumberEntry|evaluate\(|\bNumber\(/, 'the numbers are the model\'s');
   assert.doesNotMatch(executableSource(table), /type="number"/, 'a number input would refuse 1/2');
+});
+
+test('zoom to fit still gives a view for points very close together, or at the edge of the graph', () => {
+  const close = fitViewport([{ x: 0, y: 0 }, { x: 0.0001, y: 0.0001 }]);
+  assert.ok(close, 'a view, not nothing');
+  assert.ok(close[2] - close[0] >= GRAPHING_LIMITS.minViewWidth && close[1] - close[3] >= GRAPHING_LIMITS.minViewWidth);
+  assert.ok(close[0] < 0 && close[2] > 0.0001 && close[3] < 0 && close[1] > 0.0001, 'with both points inside it');
+  const limit = GRAPHING_LIMITS.maxCoordinate;
+  const far = fitViewport([{ x: limit, y: limit }, { x: limit - 10, y: limit - 10 }]);
+  assert.ok(far, 'a view, not nothing');
+  assert.ok(far[2] <= limit && far[1] <= limit && far[0] < limit - 10 && far[3] < limit - 10);
+});
+
+test('the keypad types into a table cell: a key goes in at the cursor, the delete key takes one away', () => {
+  assert.deepEqual(applyCellKey('', 0, 0, '7'), { text: '7', caret: 1 });
+  assert.deepEqual(applyCellKey('12', 1, 1, '.'), { text: '1.2', caret: 2 });
+  assert.deepEqual(applyCellKey('12', 0, 2, '-'), { text: '-', caret: 1 }, 'over what is selected');
+  assert.deepEqual(applyCellKey('12', 2, 2, 'Backspace'), { text: '1', caret: 1 });
+  assert.deepEqual(applyCellKey('12', 0, 0, 'Backspace'), { text: '12', caret: 0 });
+  assert.deepEqual(applyCellKey('12', 0, 2, 'Backspace'), { text: '', caret: 0 });
+  assert.deepEqual(applyCellKey('12', 1, 1, 'ArrowLeft'), { text: '12', caret: 0 });
+  assert.deepEqual(applyCellKey('12', 1, 1, 'ArrowRight'), { text: '12', caret: 2 });
+  assert.deepEqual(applyCellKey('', 0, 0, { insert: 'sqrt()', inside: 5 }), { text: 'sqrt()', caret: 5 });
+  assert.deepEqual(applyCellKey('1', 1, 1, 'Enter'), { move: 'down' });
+  assert.deepEqual(applyCellKey('1'.repeat(24), 24, 24, '2'), { text: '1'.repeat(24), caret: 24 }, 'a full cell takes no more');
+  // The table hands the panel the same handle a line does, so the keypad's press reaches it.
+  const table = executableSource(readFileSync(new URL('../../src/components/calculator/graphing/TableRow.jsx', import.meta.url), 'utf8'));
+  assert.match(table, /useImperativeHandle\(handleRef, \(\) => \{/);
+  assert.match(table, /const next = applyCellKey\(cell\.value, cell\.selectionStart, cell\.selectionEnd, key,/);
+  assert.match(table, /if \(next\.text !== cell\.value\) onCell\(column, index, next\.text\);/);
+  const panel = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
+  const mounted = region(panel, '<TableRow', '/>', 'the mounted table');
+  assert.match(mounted, /handleRef=\{\(handle\) => \{\s*if \(handle\) lineHandles\.current\.set\(line\.id, handle\);/);
 });

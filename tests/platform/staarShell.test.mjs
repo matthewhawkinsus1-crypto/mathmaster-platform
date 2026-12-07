@@ -195,6 +195,14 @@ test('on the STAAR screen the work bar draws no second calculator, scratchpad or
   assert.match(chooser, /<h2 id=\{titleId\}>Choose a Calculator<\/h2>/);
   assert.match(chooser, /data-staar-calculator-choice="graphing" onClick=\{\(\) => onChoose\('graphing'\)\}>Graphing Calculator</);
   assert.match(chooser, /data-staar-calculator-choice="keypad" onClick=\{\(\) => onChoose\('keypad'\)\}>Keypad Calculator</);
+  // Answered or closed, focus goes back to the toolbar button first: never left on nothing, and the calculator that
+  // opens next returns focus there when it closes.
+  const mounted = region(shellSource, '<CalculatorChooser\n', '/>', 'the mounted chooser');
+  assert.match(mounted, /onClose=\{\(\) => \{ focusCalculatorButton\(\); setPanel\(null\); \}\}/);
+  assert.match(mounted, /onChoose=\{\(kind\) => \{ focusCalculatorButton\(\); setPanel\(null\); hostTools\?\.openCalculator\?\.\(kind\); \}\}/);
+  const focusBack = region(shellSource, 'const focusCalculatorButton = () => {', '\n  };', 'focusCalculatorButton');
+  assert.match(focusBack, /\.staar-tool\[data-staar-tool="calculator"\]:not\(\[disabled\]\)/);
+  assert.match(focusBack, /\[data-staar-tool="toolsMenu"\]/);
   assert.doesNotMatch(executableSource(shellSource), /desmos|TI Graphing/i, 'our own names, no one else\'s');
   // A fixed colour scheme reaches the calculator, which is drawn outside the screen's own element: its two
   // colours go on the body while the scheme is on, and come off with it.

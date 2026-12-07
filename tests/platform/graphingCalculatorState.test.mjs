@@ -177,6 +177,10 @@ test('a pressed key and a typed key go through the same function, and a key pres
   assert.match(button, /onPointerDown=\{\(event\) => event\.preventDefault\(\)\}/, 'the press does not take focus from the line');
   assert.match(button, /onClick=\{\(\) => onKey\(entry\.key\)\}/);
   assert.match(button, /aria-label=\{entry\.name\}/);
+  // Every keypad tab is a Tab stop (a secure test's tab-order check reaches each control by Tab alone).
+  const tabButton = region(keypad, 'role="tab"', '</button>', 'a keypad tab');
+  assert.doesNotMatch(tabButton, /tabIndex/);
+  assert.match(tabButton, /onKeyDown=\{tabKeys\}/);
   const panel = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
   const pressKey = region(panel, 'const pressKey = (key) => {', '\n  };', 'pressKey');
   assert.match(pressKey, /handle\.focus\(\);\s*handle\.press\(key\);/);

@@ -123,3 +123,30 @@ export const keypadTab = (id) => KEYPAD_TABS.find((tab) => tab.id === id) || KEY
 export const keypadLayout = (tab, { narrow = false } = {}) => (
   narrow && tab?.narrow ? tab.narrow : { columns: tab.columns, keys: tab.keys }
 );
+
+/**
+ * What a keypad key does to a table cell (a plain text box, not a math line): a character goes in where the cursor
+ * is (over anything selected), ⌫ takes one away, ← and → move. `{ move: 'down' }` for the Enter key.
+ *
+ * @returns {{ text, caret } | { move: 'down' }}
+ */
+export const applyCellKey = (text, start, end, press, { maxLength = 24 } = {}) => {
+  const value = String(text ?? '');
+  const from = Math.max(0, Math.min(value.length, Number.isInteger(start) ? start : value.length));
+  const to = Math.max(from, Math.min(value.length, Number.isInteger(end) ? end : from));
+  const put = (typed, inside = typed.length) => {
+    const next = `${value.slice(0, from)}${typed}${value.slice(to)}`;
+    return next.length > maxLength ? { text: value, caret: to } : { text: next, caret: from + inside };
+  };
+  if (press && typeof press === 'object') return put(String(press.insert ?? ''), press.inside ?? String(press.insert ?? '').length);
+  switch (press) {
+    case 'Enter': return { move: 'down' };
+    case 'ArrowLeft': return { text: value, caret: from === to ? Math.max(0, from - 1) : from };
+    case 'ArrowRight': return { text: value, caret: from === to ? Math.min(value.length, to + 1) : to };
+    case 'Backspace':
+      if (from !== to) return put('');
+      return from === 0 ? { text: value, caret: 0 } : { text: `${value.slice(0, from - 1)}${value.slice(from)}`, caret: from - 1 };
+    case '|': return put('abs()', 4);
+    default: return typeof press === 'string' && press.length === 1 ? put(press) : { text: value, caret: to };
+  }
+};
