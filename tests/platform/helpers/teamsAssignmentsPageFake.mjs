@@ -37,7 +37,7 @@
 // like it (an id naming extra credit, the same header), so the extension
 // finds two candidates.
 //
-// CATEGORY RESETS #COUNT (extension 0.8.2). In TEAMS, choosing a Category on
+// CATEGORY RESETS #COUNT (extension 0.8.3). In TEAMS, choosing a Category on
 // a row resets that row's #Count (write test, 2026-11-27); the fake models it
 // by putting #Count back to TEAMS's default, 1, whenever a Category is chosen
 // (shown when the choice shows, so with `editReplyMs` after the reply), so a

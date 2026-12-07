@@ -1,5 +1,5 @@
-// THE EXTENSION CHANGES AN ASSIGNMENT'S CATEGORY (TEAMS Sync 0.8.2; the
-// MathMaster extension 1.2.3 carries the same files). The server's
+// THE EXTENSION CHANGES AN ASSIGNMENT'S CATEGORY (TEAMS Sync 0.8.3; the
+// MathMaster extension 1.2.4 carries the same files). The server's
 // setCategory op asks for Daily or Test on an existing TEAMS assignment and
 // the #Count to set after it.
 //
@@ -132,6 +132,6 @@ test('both extensions carry it: the same files, panel words, and new versions', 
   }
   const version = (path) => JSON.parse(fs.readFileSync(path, 'utf8')).version.split('.').map(Number);
   const atLeast = (have, want) => have[0] > want[0] || (have[0] === want[0] && (have[1] > want[1] || (have[1] === want[1] && have[2] >= want[2])));
-  assert.ok(atLeast(version('extensions/teams-sync/manifest.json'), [0, 8, 2]));
-  assert.ok(atLeast(version('extensions/mathmaster/manifest.json'), [1, 2, 3]));
+  assert.ok(atLeast(version('extensions/teams-sync/manifest.json'), [0, 8, 3]));
+  assert.ok(atLeast(version('extensions/mathmaster/manifest.json'), [1, 2, 4]));
 });
