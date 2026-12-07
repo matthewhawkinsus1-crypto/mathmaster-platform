@@ -294,3 +294,38 @@ export const nearestLine = (entries, tap, { unitsPerPixelX, unitsPerPixelY, radi
   });
   return best ? best.index : null;
 };
+
+/*
+ * WHERE A LINE'S NUMBER SITS ON THE GRAPH (phase 2). Colour is never the only
+ * cue: each line carries the number of its row. The tag sits on the line, on
+ * screen, at a place of its own (rows take turns along the width) so two tags
+ * rarely land together. null when none of the line is on screen.
+ *
+ * @param entry  a parsed line
+ * @param view   [left, top, right, bottom]
+ * @param index  the row's place in the list
+ * @returns {{ x, y } | null}
+ */
+const TAG_PLACES = Object.freeze([0.82, 0.62, 0.42, 0.22, 0.72, 0.52, 0.32, 0.12, 0.92]);
+export const lineTagPosition = (entry, view, index = 0) => {
+  const graph = graphsOf(entry)[0];
+  if (!graph || !Array.isArray(view) || view.length !== 4) return null;
+  const [left, top, right, bottom] = view.map(Number);
+  if (![left, top, right, bottom].every(Number.isFinite) || right <= left || top <= bottom) return null;
+  const place = TAG_PLACES[Math.abs(index) % TAG_PLACES.length];
+  if (graph.kind === ENTRY_KINDS.VERTICAL) {
+    return graph.x >= left && graph.x <= right ? { x: graph.x, y: top - (top - bottom) * (0.12 + 0.76 * (1 - place)) } : null;
+  }
+  const inset = (top - bottom) * 0.04;
+  // The place of its own first, then outwards from it across the screen.
+  for (let step = 0; step <= 48; step += 1) {
+    for (const side of step === 0 ? [0] : [1, -1]) {
+      const fraction = place + (side * step) / 50;
+      if (fraction < 0.03 || fraction > 0.97) continue;
+      const x = left + (right - left) * fraction;
+      const y = graph.evaluate(x);
+      if (y !== null && y <= top - inset && y >= bottom + inset) return { x, y };
+    }
+  }
+  return null;
+};

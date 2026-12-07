@@ -25,7 +25,7 @@
  * one line could write and another read.
  *
  * BOUNDED. A line is at most 120 characters and 100 tree nodes, with brackets
- * at most 24 deep; at most six lines; a table at most 25 rows; coordinates and
+ * at most 24 deep; at most twenty lines; a table at most 25 rows; coordinates and
  * zoom stay within fixed limits. Nothing a student types can make the page do
  * unbounded work.
  *
@@ -34,9 +34,10 @@
  */
 import { parse } from '../math/mathjs.js';
 import { bracketProblem, calculatorErrorMessage, firstUnreadable } from '../policies/calculatorErrorReasons.js';
+import { evaluationText } from './graphingMathText.js';
 
 export const GRAPHING_LIMITS = Object.freeze({
-  maxEntries: 6,
+  maxEntries: 20,
   maxInputLength: 120,
   maxNodes: 100,
   maxDepth: 24,
@@ -185,7 +186,9 @@ const absoluteBars = (text) => {
   return out;
 };
 
-export const normalizeEntryText = (raw) => absoluteBars(String(raw ?? '')
+// A fraction typed as (top)/(bottom) is one thing, as it is drawn
+// (graphingMathText.js): (1)/(2)x is half of x, never 1 over 2x.
+export const normalizeEntryText = (raw) => absoluteBars(evaluationText(String(raw ?? ''))
   .replace(/[​-‏‪-‮⁠-⁯﻿]/g, '')
   .replace(/[−–—]/g, '-')
   .replace(/[×·⋅∗]/g, '*')
@@ -1023,6 +1026,68 @@ export const viewportFromWindow = ({ xMin, xMax, yMin, yMax } = {}) => {
   const box = clampBox([left, top, right, bottom]);
   if (!box) return { error: 'That window is too large or too small for this calculator.' };
   return { box };
+};
+
+/*
+ * THE VIEW A FRESH CALCULATOR OPENS ON, FOR THE SHAPE OF ITS GRAPH (phase 2).
+ * x runs from −10 to 10 and one unit is as tall as it is wide, as on the
+ * test-day calculator: a graph twice as tall as it is wide shows y from −20
+ * to 20. Without a size (not measured yet) it is the square DEFAULT_VIEWPORT.
+ */
+export const homeViewport = ({ width, height } = {}) => {
+  const w = Number(width);
+  const h = Number(height);
+  if (!(w > 0) || !(h > 0)) return [...DEFAULT_VIEWPORT];
+  const half = Number((10 * (h / w)).toPrecision(6));
+  return [-10, half, 10, -half];
+};
+
+/** Are two views the same, to within a thousandth of their size? */
+export const sameViewport = (a, b) => {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 4 || b.length !== 4) return false;
+  const size = Math.max(Math.abs(a[2] - a[0]), Math.abs(a[1] - a[3]), 1e-9);
+  return a.every((value, index) => Math.abs(value - b[index]) <= size * 1e-3);
+};
+
+/*
+ * The graph changed size (the list was hidden, the panel resized): x keeps
+ * its range, and y keeps its middle and its scale against x, so a circle
+ * stays a circle and a line keeps its steepness on screen.
+ */
+export const resizeViewport = (box, before, after) => {
+  const [left, top, right, bottom] = box;
+  const sizes = [before?.width, before?.height, after?.width, after?.height].map(Number);
+  if (!sizes.every((value) => value > 0)) return [...box];
+  const [w0, h0, w1, h1] = sizes;
+  const perPixelX = (right - left) / w0;
+  const perPixelY = (top - bottom) / h0;
+  const half = ((perPixelY / perPixelX) * ((right - left) / w1) * h1) / 2;
+  const middle = (top + bottom) / 2;
+  return clampBox([left, middle + half, right, middle - half]) || [...box];
+};
+
+/** A round step near `raw`: 1, 2 or 5 times a power of ten. */
+export const niceStep = (raw) => {
+  const value = Math.abs(Number(raw));
+  if (!Number.isFinite(value) || value === 0) return 1;
+  const power = 10 ** Math.floor(Math.log10(value));
+  const scaled = value / power;
+  const round = scaled < 1.5 ? 1 : scaled < 3.5 ? 2 : scaled < 7.5 ? 5 : 10;
+  return Number((round * power).toPrecision(12));
+};
+
+/**
+ * The next x a trace moves to with an arrow key: the next multiple of a round
+ * step (a twentieth of the view; a tenth of that for a fine step), so a
+ * student lands on whole numbers and reads exact values.
+ */
+export const traceStepX = (x, direction, box, { fine = false } = {}) => {
+  const [left, , right] = box;
+  const step = niceStep((right - left) / 20) / (fine ? 10 : 1);
+  const from = Number.isFinite(Number(x)) ? Number(x) : (left + right) / 2;
+  const snapped = direction > 0 ? Math.floor(from / step + 1e-9) * step + step : Math.ceil(from / step - 1e-9) * step - step;
+  const next = Math.min(right, Math.max(left, snapped));
+  return Number(next.toPrecision(12)) + 0;
 };
 
 export default parseGraphEntry;
