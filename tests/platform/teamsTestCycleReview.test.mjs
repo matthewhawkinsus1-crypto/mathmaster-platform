@@ -154,19 +154,17 @@ test('open: the current score goes as a provisional grade; closed: the final gra
   assert.deepEqual(closed.rows, open.rows);
 });
 
-test('waived: excused, from the teacher\'s flag or a student past the gate with no Review done', () => {
+test('waived: excused, from the teacher\'s own flag only', () => {
   const waived = ada({ testCycleGrades: { ut3: { originalTestGrade: 82, reviewWaived: true, testState: 'none' } } });
   const review = byKey(build({ students: [waived] })).get(REVIEW_KEY);
   assert.deepEqual(review.rows, []);
   assert.deepEqual(review.excused.map((row) => [row.studentId, row.reason]), [['u-ada', 'Review waived']]);
-  // Waived before the flag existed: their Test started, yet the server never marked the Review complete.
-  const legacy = ada({ gradesByAssignment: { ut3: { 0: raw(20) } }, testCycleGrades: { ut3: { originalTestGrade: 82, reviewComplete: false, testState: 'released' } } });
-  assert.equal(testCycleReviewWaivedFor({ student: legacy, assignment: unitTest() }), true);
-  assert.deepEqual(byKey(build({ students: [legacy] })).get(REVIEW_KEY).excused.map((row) => row.reason), ['Review waived']);
-  // Passed the gate the ordinary way: graded.
-  const passed = ada({ testCycleGrades: { ut3: { originalTestGrade: 82, reviewComplete: true, testState: 'released' } } });
-  assert.equal(testCycleReviewWaivedFor({ student: passed, assignment: unitTest() }), false);
-  assert.deepEqual(byKey(build({ students: [passed] })).get(REVIEW_KEY).rows.map((row) => row.grade), [75]);
+  // A Test under way with the Review not marked complete is no proof of a
+  // waiver (a force-submitted session, an older one): graded (review of #739).
+  const past = ada({ testCycleGrades: { ut3: { originalTestGrade: 82, reviewComplete: false, testState: 'released' } } });
+  assert.equal(testCycleReviewWaivedFor({ student: past, assignment: unitTest() }), false);
+  assert.deepEqual(byKey(build({ students: [past] })).get(REVIEW_KEY).rows.map((row) => row.grade), [75]);
+  assert.deepEqual(byKey(build({ students: [past] })).get(REVIEW_KEY).excused, []);
 });
 
 test('never started and closed: missing (0) like any closed lesson part; no work saved at all: as a lesson with none', () => {
@@ -252,4 +250,24 @@ test('the student card: the Review is its own item, open with a next step and a 
     columns: [{ id: 'R', name: 'Unit 3 Test - Review', category: 'Daily', markingPeriod: '3', assignedDate: '2026-11-12', dueDate: '2026-12-10', count: 0, max: 100, source: 'created', lessonKey: REVIEW_KEY }],
   });
   assert.equal(inTeams.items.find((item) => item.name === 'Unit 3 Test - Review').category, 'Daily');
+});
+
+test('the student card: a Unit Test keeps its Retest whatever its category, and a quiz moved to Test offers none', () => {
+  const retestOf = (card, name) => card.items.find((item) => item.name === name).makeup;
+  const low = (key, name, category, more = {}) => ({ key, classId: CLASS, name, category, assignedDate: '2026-11-12', dueDate: '2026-11-13', closed: true, countedWeight: 1, rows: [{ studentId: 'u-ada', sisStudentId: '150001', grade: 40 }], withheld: [], excused: [], unresolved: [], ...more });
+  const plan = (targets, categories) => planMyTeamsGrades({
+    student: { studentId: 'u-ada', sisStudentId: '150001', createdAt: '2026-08-13T14:00:00Z' }, classId: CLASS, className: 'Algebra 1',
+    classState: { sections: [{ sectionRef: '15001/05' }], matchesReviewedAt: '2026-12-01T00:00:00Z', categories },
+    copies: [{ sectionRef: '15001/05', copy: { version: TEAMS_COPY_VERSION, sectionRef: '15001/05', readAt: '2026-12-03T12:00:00.000Z', markingPeriod: '3', averagesRead: true, columns: [], students: [{ sis: '150001', average: 40, grades: {} }] } }],
+    targets, now: Date.parse('2026-12-03T18:00:00Z'),
+  }).finish({ ut3: { retest: 70, recovery: {} }, q1: { retest: null, recovery: {} } }).classes[0];
+  // Stored after a publish with the teacher's choices (applyTeamsCategories keeps each default).
+  const unitDaily = low(TEST_KEY, 'Unit 3 Test', 'Daily', { categoryDefault: 'Test' });
+  const quizTest = low(`${CLASS}__q1`, 'Quiz 1', 'Test', { categoryDefault: 'Daily' });
+  const card = plan([unitDaily, quizTest], { [TEST_KEY]: { category: 'Daily' }, [`${CLASS}__q1`]: { category: 'Test' } });
+  assert.equal(retestOf(card, 'Unit 3 Test')?.kind, 'retest');
+  assert.equal(retestOf(card, 'Quiz 1'), null);
+  // The choice cleared since: the Unit Test is Test again, with its Retest.
+  const cleared = plan([unitDaily], {});
+  assert.deepEqual([cleared.items.find((item) => item.name === 'Unit 3 Test').category, retestOf(cleared, 'Unit 3 Test')?.kind], ['Test', 'retest']);
 });

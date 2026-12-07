@@ -34,7 +34,7 @@
 // signed-in student's id and district ID; nothing here reads another row.
 
 import { teamsDay } from './teamsSyncEngine.mjs';
-import { applyTeamsCategories, chosenTeamsTargets, findTeamsSendRequest, teamsCategoryOf, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
+import { applyTeamsCategories, chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
   TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
@@ -293,11 +293,10 @@ export const planMyTeamsGrades = ({
   const reviewed = Boolean(classState?.matchesReviewedAt);
   const capAssignmentIds = new Set();
 
-  // A Unit Test (it has a Retest): Test by default with no choice of the
-  // teacher's, or one with its own Review beside it. A quiz the teacher put
-  // in Test has no Retest to offer.
-  const isUnitTest = (targetKey, target) => (text(target?.category) === 'Test' && !teamsCategoryOf(classState?.categories, targetKey))
-    || everyTarget.has(`${text(targetKey)}__review`);
+  // A Unit Test (it has a Retest): its category by default is Test, whatever
+  // the teacher chose (applyTeamsCategories keeps that default beside a
+  // choice). A quiz the teacher put in Test has no Retest to offer.
+  const isUnitTest = (target) => text(target?.categoryDefault || target?.category) === 'Test';
   const draft = ({ key, column = null, targetKey = '' }) => {
     const target = targetKey ? targetOf.get(targetKey) || null : null;
     const lesson = targetKey ? lessonOfTargetKey(classId, targetKey) : null;
@@ -527,7 +526,7 @@ export const planMyTeamsGrades = ({
       } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
         makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
         capAssignmentIds.add(lesson.assignmentId);
-      } else if (lesson && target && !lesson.section && isUnitTest(targetKey, target)) {
+      } else if (lesson && target && !lesson.section && isUnitTest(target)) {
         makeup = { assignmentId: lesson.assignmentId, section: null, kind: 'retest', label: 'Retest' };
         capAssignmentIds.add(lesson.assignmentId);
       }

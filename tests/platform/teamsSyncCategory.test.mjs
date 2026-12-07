@@ -82,6 +82,15 @@ test('the teacher\'s choice is applied to the targets built, by key; none given 
   assert.equal(applyTeamsCategories(targets, null)[0], targets[0], 'the same object when nothing is chosen');
   const chosen = applyTeamsCategories(targets, { [`${CLASS}__a__dol`]: { category: 'Test' }, [`${CLASS}__ut`]: { category: 'Bogus' } });
   assert.deepEqual(chosen.map((entry) => entry.category), ['Test', 'Test']);
+  assert.equal(chosen[0].categoryDefault, 'Daily', 'the default is kept beside the choice');
+  assert.equal(chosen[1].categoryDefault, undefined, 'a target left as it was carries nothing new');
+  // Cleared later (review of #739): the stored target, already moved, goes back to its default at once.
+  const cleared = applyTeamsCategories(chosen, {});
+  assert.deepEqual(cleared, targets);
+  // Chosen again: the same as choosing it the first time.
+  assert.deepEqual(applyTeamsCategories(chosen, { [`${CLASS}__a__dol`]: { category: 'Test' } }), chosen);
+  // Chosen back to the default: the default, nothing extra.
+  assert.deepEqual(applyTeamsCategories(chosen, { [`${CLASS}__a__dol`]: { category: 'Daily' } })[0], targets[0]);
   assert.equal(teamsCategoryOf({ [KEY]: { category: 'Daily' } }, KEY), 'Daily');
   assert.equal(teamsCategoryOf({ [KEY]: { category: 'Quiz' } }, KEY), '');
 });
@@ -98,7 +107,7 @@ test('the builder takes the choice (Send now), and the scheduled publish builds 
   const plain = buildTeamsSyncTargets({ classId: CLASS, classes: [classRecord], assignments: [lesson], students: studentDocs, teacherEmail: 'teacher@example.org', now });
   assert.deepEqual(plain.map((entry) => [entry.key, entry.category]), [[KEY, 'Daily']], 'a DOL is Daily by default');
   const chosen = buildTeamsSyncTargets({ classId: CLASS, classes: [classRecord], assignments: [lesson], students: studentDocs, teacherEmail: 'teacher@example.org', now, categories });
-  assert.deepEqual(chosen, [{ ...plain[0], category: 'Test' }]);
+  assert.deepEqual(chosen, [{ ...plain[0], category: 'Test', categoryDefault: 'Daily' }]);
   const scheduled = buildTeamsSyncTargetsFromRecords({ classId: CLASS, classRecord, assignmentDocs: [lesson], studentDocs, now, categories });
   assert.deepEqual(scheduled, chosen, 'the scheduled publish sends what Send now sends');
   // The scheduled publish reads the class's choice with its records.
@@ -127,7 +136,15 @@ test('what a browser sends never outranks the stored choice when targets are sto
   const roster = teamsRosterIndex(students);
   const sent = [{ key: KEY, name: 'Quiz 1 - DOL', category: 'Daily', dueDate: '2026-12-04', closed: true, rows: [] }];
   assert.equal(normalizeTeamsTargets({ targets: sent, classId: CLASS, roster }).targets[0].category, 'Daily');
-  assert.equal(normalizeTeamsTargets({ targets: sent, classId: CLASS, roster, categories: { [KEY]: { category: 'Test' } } }).targets[0].category, 'Test');
+  const stored = normalizeTeamsTargets({ targets: sent, classId: CLASS, roster, categories: { [KEY]: { category: 'Test' } } }).targets[0];
+  assert.deepEqual([stored.category, stored.categoryDefault], ['Test', 'Daily']);
+  // A browser cannot send its own default either.
+  assert.equal(normalizeTeamsTargets({ targets: [{ ...sent[0], categoryDefault: 'Test' }], classId: CLASS, roster }).targets[0].categoryDefault, undefined);
+  // The teacher clears the choice after that publish: the next step makes the assignment in Daily.
+  const classState = { sections: normalizeTeamsSections([{ sectionRef: SECTION }]), matchesReviewedAt: AT, capabilities: OFF, categories: {} };
+  const readback = { sectionRef: SECTION, markingPeriods: [PERIOD], columns: [], cells: {}, roster: [] };
+  const step = teamsSyncStep({ classState, targets: [stored], ledger: {}, readbacks: { [SECTION]: readback }, runnerId: 'runner-aaaaaaaa', now: Date.parse(AT) });
+  assert.equal(step.response.ops.find((op) => op.type === 'createColumn').spec.category, 'Daily');
   // Both ways of publishing store through writeTeamsSyncTargets, with the class's own choice.
   const write = executableSource(functionsDeclaration('writeTeamsSyncTargets'));
   assert.match(write, /module\.normalizeTeamsTargets\(\{[^}]*categories: classState\.categories \|\| null,\s*\}\)/s);

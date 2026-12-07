@@ -300,10 +300,22 @@ export const teamsCategoryOf = (categories = null, targetKey = '') => {
  * The targets with the teacher's categories applied. A target without a
  * choice is returned as it is (the same object), so a class with none
  * stores exactly what it stored before.
+ *
+ * A target moved off its default keeps that default beside it
+ * (`categoryDefault`, the builder's: a Unit Test's Test, anything else's
+ * Daily), so a choice cleared later gives the default back at once, on the
+ * next step, without waiting for a new publish (review of #739). Only the
+ * server's own targets carry it: normalizeTeamsTargets never takes it from a
+ * browser. It also says which lesson is a Unit Test whatever its category
+ * (myTeamsGrades.mjs: the Retest).
  */
 export const applyTeamsCategories = (targets = [], categories = null) => (targets || []).map((target) => {
-  const chosen = teamsCategoryOf(categories, target?.key);
-  return chosen && chosen !== target.category ? { ...target, category: chosen } : target;
+  if (!target || typeof target !== 'object') return target;
+  const chosen = teamsCategoryOf(categories, target.key);
+  const { categoryDefault, ...rest } = target;
+  const base = TEAMS_CATEGORIES.includes(categoryDefault) ? categoryDefault : target.category;
+  if (chosen && chosen !== base) return chosen === target.category && categoryDefault === base ? target : { ...rest, category: chosen, categoryDefault: base };
+  return categoryDefault === undefined ? target : { ...rest, category: base };
 });
 
 // One formatter for each zone asked for (in practice one): making a new one

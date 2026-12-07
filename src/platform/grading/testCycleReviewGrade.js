@@ -46,20 +46,16 @@ export const testCycleReviewTargetIndices = (assignment) => {
  * IS THIS STUDENT'S REVIEW WAIVED? The teacher's "Waive review" is stored on
  * the student's server-only Test Cycle record; the grade projection the
  * teacher's screens and the scheduled publish read carries it as
- * `reviewWaived` (testCycleFunctions.js testCycleGradeProjection). A waiver
- * given before that field existed shows in the record only, so one more
- * sign is read: the student is past the Review gate (their Test has started,
- * been submitted or released) while the server never marked their Review
- * complete. The server lets nobody past the gate any other way.
+ * `reviewWaived` (testCycleFunctions.js testCycleGradeProjection). Only that
+ * flag counts: a Test under way with the Review not marked complete is no
+ * proof of a waiver (a teacher's force-submit of a never-started session,
+ * an older session whose completion was never stored; review of #739). A
+ * waiver given before the flag existed shows once its record is written
+ * again (the teacher presses Waive review again).
  */
-export const testCycleReviewWaivedFor = ({ student = null, assignment = null } = {}) => {
-  const view = student?.testCycleGrades?.[assignment?.id];
-  if (!view || typeof view !== 'object') return false;
-  if (view.reviewWaived === true) return true;
-  const past = ['inProgress', 'submitted', 'released'].includes(String(view.testState || ''))
-    || ['inProgress', 'submitted', 'released'].includes(String(view.retestState || ''));
-  return past && view.reviewComplete !== true;
-};
+export const testCycleReviewWaivedFor = ({ student = null, assignment = null } = {}) => (
+  student?.testCycleGrades?.[assignment?.id]?.reviewWaived === true
+);
 
 /**
  * One student's Review grade for TEAMS: the review-gate percent
