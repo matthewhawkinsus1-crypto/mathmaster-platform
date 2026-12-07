@@ -4,7 +4,7 @@
 // (scripts/lib/ciGate.mjs). NEEDS is the job's `toJSON(needs)`, PLAN the
 // changed-areas job's plan, EVENT_NAME the workflow's own event.
 import { appendFileSync } from 'node:fs';
-import { gateVerdict } from './lib/ciGate.mjs';
+import { DRAFT_MESSAGE, gateVerdict } from './lib/ciGate.mjs';
 
 let needs;
 try {
@@ -23,8 +23,11 @@ try {
 const event = process.env.EVENT_NAME || '';
 
 const { ok, rows, problems } = gateVerdict(needs, { event, plan });
-if (plan?.tier === 'fast' && event === 'pull_request') {
-  console.log('Draft pull request, fast tier: the browser workflows have not run. They run when it is marked ready for review.\n');
+const draft = plan?.tier === 'fast' && event === 'pull_request';
+if (draft) {
+  // A draft fails on purpose (scripts/lib/ciGate.mjs): say so first, in plain words.
+  console.log(`${DRAFT_MESSAGE}.`);
+  console.log('This check stays red on a draft so it cannot be merged on the fast tier alone. Below: how the fast tier went.\n');
 }
 rows.forEach(({ job, result }) => console.log(`${result.padEnd(10)} ${job}`));
 console.log(ok ? '\nCI gate: every workflow that had to run passed.' : `\nCI gate FAILED:\n${problems.map((line) => `  - ${line}`).join('\n')}`);
@@ -33,8 +36,8 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
     `### CI gate: ${ok ? 'passed' : 'failed'}`,
     '',
-    ...(plan?.tier === 'fast' && event === 'pull_request'
-      ? ['**Draft pull request, fast tier.** The browser workflows have not run; they run when it is marked ready for review (docs/ci.md).', '']
+    ...(draft
+      ? [`**${DRAFT_MESSAGE}.** This check stays red on a draft, so it cannot be merged on the fast tier alone; the table is how the fast tier went (docs/ci.md).`, '']
       : []),
     '| Job | Result |',
     '| --- | --- |',

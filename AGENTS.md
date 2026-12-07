@@ -87,9 +87,11 @@ written anywhere else never runs — check your new file is inside one of them.
   what a branch would run: `node scripts/ci-changed-areas.mjs --base origin/main`
   (add `--draft` for a draft).
 - **Open a pull request as a draft, and mark it ready when it is finished.** A
-  draft runs the fast tier (10 jobs, no browser workflow); "Ready for review"
-  runs the browser workflows of the areas it changed; the label `full-ci` runs
-  everything. Pull requests take turns at each browser workflow so main's run
+  draft runs the fast tier (10 jobs, no browser workflow) and its CI gate is
+  always red ("Draft: checks run when this is marked Ready for review"; the
+  fast tier's results are listed below that); "Ready for review" runs the
+  browser workflows of the areas it changed; the label `full-ci` runs
+  everything. Two pull requests at a time run browser workflows, so main's run
   is not left waiting for runners. What runs when, how to run everything and
   how to clear the queue: **`docs/ci.md`**.
 - **Adding a browser driver or a workflow:** put its files in the right area,

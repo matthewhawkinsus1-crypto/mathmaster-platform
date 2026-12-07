@@ -18,16 +18,27 @@ export const cancellable = (run) => Boolean(run)
   && run.event === 'pull_request'
   && UNFINISHED.includes(run.status);
 
-const ofPullRequest = (run, { number, headSha }) => (Array.isArray(run.pull_requests) && run.pull_requests.some((entry) => entry?.number === number))
-  // A pull request from a fork is not listed on its runs: its head commit is.
-  || (Boolean(headSha) && run.head_sha === headSha);
+/**
+ * A run is that pull request's only when GitHub lists the pull request's
+ * number on it AND its head branch is in this repository. Nothing else counts:
+ * not a head commit (another open pull request can have the same one, and
+ * would lose its runs), and not a fork's run, which GitHub lists with no pull
+ * request. A fork's runs are left to the "older than" sweep or their own push.
+ */
+const ofPullRequest = (run, { number, repo }) => {
+  const home = repo || run.repository?.full_name;
+  const head = run.head_repository?.full_name;
+  return Boolean(home) && head === home
+    && Array.isArray(run.pull_requests) && run.pull_requests.some((entry) => entry?.number === number);
+};
 
 /**
  * The runs to cancel, oldest first.
  *
  * @param {object[]} runs  GitHub's workflow runs
  * @param {object} ask     one of:
- *   { pullRequest: { number, headSha } }   every unfinished run of that pull request
+ *   { pullRequest: { number, repo } }      every unfinished run of that pull request whose
+ *                                          head is in `repo` (owner/name; default the run's own)
  *   { olderThanMinutes, now }              every unfinished pull-request run created at least that long ago
  */
 export const runsToCancel = (runs, ask = {}) => {

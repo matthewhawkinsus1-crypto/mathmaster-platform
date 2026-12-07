@@ -3,7 +3,7 @@
 // Never a run for main: only event `pull_request` is asked for, and each run
 // is checked again before it is cancelled.
 //
-//   node scripts/ci-cancel-pr-runs.mjs --pr 741 [--head-sha <sha>]   that pull request's runs
+//   node scripts/ci-cancel-pr-runs.mjs --pr 741                      that pull request's runs (from this repository's branches)
 //   node scripts/ci-cancel-pr-runs.mjs --older-than 60               every pull-request run older than 60 minutes
 //   ... --dry-run                                                    list them, cancel nothing
 //
@@ -25,7 +25,6 @@ const token = process.env.GITHUB_TOKEN || '';
 const api = process.env.GITHUB_API_URL || 'https://api.github.com';
 const dryRun = process.argv.includes('--dry-run');
 const pr = wholeNumber(option('--pr'));
-const headSha = /^[0-9a-f]{40}$/.test(option('--head-sha') || '') ? option('--head-sha') : null;
 const olderThan = wholeNumber(option('--older-than'));
 
 if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) {
@@ -62,7 +61,7 @@ for (const status of UNFINISHED) {
   }
 }
 
-const ask = pr !== null ? { pullRequest: { number: pr, headSha } } : { olderThanMinutes: olderThan, now: Date.now() };
+const ask = pr !== null ? { pullRequest: { number: pr, repo } } : { olderThanMinutes: olderThan, now: Date.now() };
 const chosen = runsToCancel([...runs.values()], ask);
 const what = pr !== null ? `pull request #${pr}` : `pull requests, older than ${olderThan} minute(s)`;
 console.log(`${runs.size} unfinished pull-request run(s) of ci.yml; ${chosen.length} to cancel for ${what}${dryRun ? ' (dry run: nothing is cancelled)' : ''}.`);

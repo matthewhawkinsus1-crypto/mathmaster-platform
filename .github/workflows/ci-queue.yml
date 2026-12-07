@@ -16,10 +16,16 @@ name: CI queue
 # conflict sends no `pull_request` event, and a fork's has a read-only token.
 # This workflow checks out and runs the BASE branch's script only, never the
 # pull request's code, and uses the event for nothing but the pull request's
-# number and head commit. It reports no check on the pull request.
+# number. It cancels only runs that GitHub lists under that number AND whose
+# head branch is in this repository (scripts/lib/ciQueue.mjs), so it can never
+# cancel another open pull request's runs. It reports no check on the pull
+# request.
 
 on:
   pull_request_target:
+    # Only pull requests into main: those are the only ones ci.yml runs for,
+    # so a closed pull request into any other branch has nothing to cancel.
+    branches: [main]
     types: [closed]
   workflow_dispatch:
     inputs:
@@ -62,8 +68,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/ci-cancel-pr-runs.mjs --pr "$PR_NUMBER" --head-sha "$HEAD_SHA"
+        run: node scripts/ci-cancel-pr-runs.mjs --pr "$PR_NUMBER"
       - name: Cancel pull-request runs (on demand)
         if: github.event_name == 'workflow_dispatch'
         env:

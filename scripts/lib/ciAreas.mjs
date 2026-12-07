@@ -24,8 +24,9 @@
 //     areas it changed. The label `full-ci` runs every workflow, as main does.
 //   - a workflow can be run in part (AREA_PARTS, SUITE_LIGHT_JOBS) when the
 //     change can only reach some of its jobs.
-//   - pull requests take turns at each heavy workflow (the lanes), so that a
-//     burst of them leaves runners for main. Main is never in a lane.
+//   - pull requests take turns at each heavy workflow (the lanes: two by
+//     default, each run joining the least busy), so that a burst of them
+//     leaves runners for main. Main is never in a lane.
 // A push to main is none of this: every workflow, whole, at once.
 
 /** A change to any of these runs every workflow: CI is checking itself. */
@@ -741,9 +742,56 @@ export const SUITE_LIGHT_JOBS = ['platform-tests', 'live-challenge-finish', 'aud
 /** Workflows that can be called in part, and so declare the `only` input. */
 export const PARTIAL_WORKFLOWS = [SUITE, ...Object.keys(AREA_PARTS)];
 
-const slots = (value, fallback) => {
+/**
+ * How many lanes pull requests share: browser workflows (CI_PR_HEAVY_SLOTS)
+ * and the full platform suite (CI_PR_SUITE_SLOTS). The caps keep the pull-
+ * request work that can sit in the runner queue in front of main bounded
+ * whatever the repository variables say (docs/ci.md works the minutes out).
+ */
+export const LANE_SLOTS = Object.freeze({
+  heavy: { fallback: 2, max: 3 },
+  suite: { fallback: 3, max: 6 },
+});
+
+const slots = (value, { fallback, max }) => {
   const count = Number.parseInt(value, 10);
-  return Number.isInteger(count) && count >= 1 && count <= 20 ? count : fallback;
+  return Number.isInteger(count) && String(count) === String(value).trim() && count >= 1 && count <= max ? count : fallback;
+};
+
+/**
+ * Which of `count` lanes a pull request's run joins: the one the fewest other
+ * pull requests' unfinished runs are in. `busy` is the lane index of each of
+ * those runs (read back from their "Changed areas" job, laneTag below; a run
+ * whose lane could not be read is left out). Ties go round-robin by the run's
+ * number, so with nothing readable runs spread across the lanes in the order
+ * they arrive instead of piling into lane 0, and never by pull-request number
+ * (two numbers with the same remainder used to share a lane while another
+ * stood empty).
+ */
+export const chooseLane = (count, busy = [], runNumber = 0) => {
+  const load = Array.from({ length: count }, () => 0);
+  (Array.isArray(busy) ? busy : []).forEach((lane) => { if (Number.isInteger(lane) && lane >= 0 && lane < count) load[lane] += 1; });
+  const start = (Number.isInteger(Number(runNumber)) && Number(runNumber) >= 0 ? Number(runNumber) : 0) % count;
+  let best = start;
+  for (let step = 1; step < count; step += 1) {
+    const lane = (start + step) % count;
+    if (load[lane] < load[best]) best = lane;
+  }
+  return best;
+};
+
+/**
+ * The lanes a run is in, as the name of a step of its "Changed areas" job
+ * (ci.yml), which is how the next run reads them back through the API.
+ */
+export const laneTag = ({ heavy = null, suite = null } = {}) => `Lanes: heavy=${heavy ?? 'none'} suite=${suite ?? 'none'}`;
+
+/** laneTag's inverse; null for anything else. */
+export const parseLaneTag = (name) => {
+  const match = /^Lanes: heavy=(\d{1,2}|none) suite=(\d{1,2}|none)$/.exec(String(name ?? ''));
+  if (!match) return null;
+  const read = (value) => (value === 'none' ? null : Number(value));
+  return { heavy: read(match[1]), suite: read(match[2]) };
 };
 
 /**
@@ -756,20 +804,25 @@ const slots = (value, fallback) => {
  * @param {string[]} [run.labels]   the pull request's labels
  * @param {number|null} [run.prNumber]
  * @param {string|number} [run.runId]
- * @param {number|string} [run.heavySlots] pull requests that may run one browser workflow at once (default 1)
- * @param {number|string} [run.suiteSlots] pull requests that may run full-platform-suite.yml at once (default 3)
+ * @param {string|number} [run.runNumber] github.run_number: breaks ties between equally busy lanes
+ * @param {number|string} [run.heavySlots] pull requests that may run browser workflows at once (default 2, at most 3)
+ * @param {number|string} [run.suiteSlots] pull requests that may run full-platform-suite.yml at once (default 3, at most 6)
+ * @param {object} [run.busy]       { heavy: number[], suite: number[] }: the lane of each other
+ *                                  pull request's unfinished run (chooseLane)
  *
  * Returns, for every job of ci.yml that calls a workflow:
  *   areas[job]  whether this run calls it (the suite is always called)
  *   only[job]   '' for the whole workflow, or the comma-separated jobs to run
- *   lanes[job]  the concurrency lane: `pr-<n>` shared between pull requests, or `run-<id>`, this run's own
+ *   lanes[job]  the concurrency lane: `pr-<i>` shared between pull requests, or `run-<id>`, this run's own
  *   why[job]    one line for the run's summary
- * and `tier` (fast | full), `required` (the jobs the CI gate must see succeed).
+ * and `tier` (fast | full), `required` (the jobs the CI gate must see succeed),
+ * `lane` ({ heavy, suite }: the shared lane indices this run is in, null for
+ * none) and `laneTag` (the same, as ci.yml names a step with it).
  *
  * Anything that is not a pull request is tier `full`, every workflow, whole,
  * in no shared lane: nothing a pull request does or is labelled can reach it.
  */
-export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumber = null, runId = '', heavySlots, suiteSlots } = {}) => {
+export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumber = null, runId = '', runNumber = 0, heavySlots, suiteSlots, busy = {} } = {}) => {
   const pullRequest = event === 'pull_request';
   const forced = pullRequest && labels.includes(FULL_CI_LABEL);
   const known = pullRequest && Array.isArray(files);
@@ -782,8 +835,12 @@ export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumb
         : `CI changed (${ciChange})`;
 
   const ownLane = `run-${runId || 'local'}`;
-  const number = Number.parseInt(prNumber, 10);
-  const sharedLane = (count) => (pullRequest && Number.isInteger(number) ? `pr-${number % count}` : ownLane);
+  // A pull request's run joins the least busy of the shared lanes; anything
+  // else (and a run that cannot say which pull request it is) is in its own.
+  const shared = pullRequest && Number.isInteger(Number.parseInt(prNumber, 10));
+  const heavyLane = shared ? chooseLane(slots(heavySlots, LANE_SLOTS.heavy), busy?.heavy, Number.parseInt(runNumber, 10)) : null;
+  const suiteLane = shared ? chooseLane(slots(suiteSlots, LANE_SLOTS.suite), busy?.suite, Number.parseInt(runNumber, 10)) : null;
+  let inHeavyLane = false;
 
   const areas = {};
   const only = {};
@@ -793,7 +850,7 @@ export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumb
   const light = known && !everything && files.length > 0 && files.every((file) => reachedBy(file, LIGHT_CHANGE));
   areas[SUITE] = true;
   only[SUITE] = light ? SUITE_LIGHT_JOBS.join(',') : '';
-  lanes[SUITE] = sharedLane(slots(suiteSlots, 3));
+  lanes[SUITE] = shared ? `pr-${suiteLane}` : ownLane;
   why[SUITE] = light ? `runs on every pull request; only lessons and documents changed, so without the emulator jobs they cannot reach` : 'runs on every pull request';
 
   for (const [area, patterns] of Object.entries(CI_AREAS)) {
@@ -809,7 +866,10 @@ export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumb
     only[area] = runsWhole ? '' : [...new Set(partial.flatMap((part) => part.jobs))].join(',');
     // A whole browser workflow takes its turn among pull requests. A part of
     // one, a workflow with no browser, and anything skipped stay out of the lanes.
-    lanes[area] = runsWhole && !fastArea ? sharedLane(slots(heavySlots, 1)) : ownLane;
+    // A draft never runs a browser workflow whole, so it is never in these lanes.
+    const heavy = shared && runsWhole && !fastArea;
+    inHeavyLane ||= heavy;
+    lanes[area] = heavy ? `pr-${heavyLane}` : ownLane;
     why[area] = runsWhole ? whole
       : partial.length ? `${partial.map((part) => part.because).join(', ')}: only ${only[area]}`
         : whole || parts.length ? `draft pull request: runs when it is marked ready for review (${whole || parts[0].because})`
@@ -817,5 +877,6 @@ export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumb
   }
 
   const required = Object.keys(areas).filter((job) => areas[job]);
-  return { event: event || '', tier, everything, areas, only, lanes, why, required };
+  const lane = { heavy: inHeavyLane ? heavyLane : null, suite: shared ? suiteLane : null };
+  return { event: event || '', tier, everything, areas, only, lanes, why, required, lane, laneTag: laneTag(lane) };
 };

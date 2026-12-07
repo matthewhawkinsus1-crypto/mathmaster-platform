@@ -16,7 +16,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   AREA_PARTS, CI_AREAS, DRIVER_LESSONS, FAST_TIER_AREAS, FULL_CI_LABEL, LIGHT_CHANGE, PARTIAL_WORKFLOWS,
-  SUITE, SUITE_LIGHT_JOBS, ciPlan, reachedBy,
+  LANE_SLOTS, SUITE, SUITE_LIGHT_JOBS, chooseLane, ciPlan, laneTag, parseLaneTag, reachedBy,
 } from '../../scripts/lib/ciAreas.mjs';
 import { UNFINISHED, cancellable, runsToCancel } from '../../scripts/lib/ciQueue.mjs';
 import { calledWorkflows, jobsOf, readWorkflow, stepsOf, triggersOf, workflowFiles } from './helpers/ciWorkflows.mjs';
@@ -256,22 +256,69 @@ test('the emulator jobs a lessons-and-documents change leaves out read no lesson
 
 /* --- the lanes -------------------------------------------------------------- */
 
-test('pull requests take turns: one lane per browser workflow, a few for the suite; parts, audits and skipped workflows wait for nobody', () => {
+test('pull requests take turns: two lanes for the browser workflows, three for the suite; parts, audits and skipped workflows wait for nobody', () => {
   const plan = pr(['src/App.jsx', 'teacher-import-jsons/algebra1-module4/New.json']);
+  // One lane index for all of a run's browser workflows: two ready pull
+  // requests run their browser workflows side by side, never interleaved.
   for (const area of BROWSER_AREAS.filter((job) => plan.areas[job])) assert.equal(plan.lanes[area], 'pr-0', area);
-  assert.equal(plan.lanes[SUITE], `pr-${741 % 3}`);
+  assert.equal(plan.lanes[SUITE], 'pr-0');
+  assert.deepEqual(plan.lane, { heavy: 0, suite: 0 });
+  assert.equal(plan.laneTag, 'Lanes: heavy=0 suite=0');
   assert.equal(plan.lanes['answer-acceptance-audit'], 'run-99');
   const skipped = AREAS.filter((job) => !plan.areas[job]);
   assert.ok(skipped.length > 0);
   for (const area of skipped) assert.equal(plan.lanes[area], 'run-99', `${area} is skipped`);
-  // The owner's two knobs (repository variables), and nonsense in them.
-  assert.equal(pr(['src/App.jsx'], { heavySlots: '2' }).lanes['accessibility-certification'], 'pr-1');
-  assert.equal(pr(['src/App.jsx'], { suiteSlots: '5' }).lanes[SUITE], 'pr-1');
-  for (const nonsense of ['', '0', '-1', 'many', '1000', undefined]) {
-    assert.equal(pr(['src/App.jsx'], { heavySlots: nonsense, suiteSlots: nonsense }).lanes['accessibility-certification'], 'pr-0', String(nonsense));
-    assert.equal(pr(['src/App.jsx'], { heavySlots: nonsense, suiteSlots: nonsense }).lanes[SUITE], 'pr-0', String(nonsense));
+  assert.deepEqual(LANE_SLOTS, { heavy: { fallback: 2, max: 3 }, suite: { fallback: 3, max: 6 } });
+  // The owner's two knobs (repository variables), and nonsense in them: the
+  // defaults, never more lanes than the caps.
+  assert.equal(pr(['src/App.jsx'], { heavySlots: '3', runNumber: 5 }).lanes['accessibility-certification'], 'pr-2');
+  assert.equal(pr(['src/App.jsx'], { suiteSlots: '5', runNumber: 4 }).lanes[SUITE], 'pr-4');
+  for (const nonsense of ['', '0', '-1', 'many', '1000', '4', '2.5', undefined]) {
+    const lanes = new Set(Array.from({ length: 12 }, (_, runNumber) => pr(['src/App.jsx'], { heavySlots: nonsense, runNumber }).lanes['accessibility-certification']));
+    assert.deepEqual([...lanes].sort(), ['pr-0', 'pr-1'], `heavy ${String(nonsense)}: the default, two`);
+  }
+  for (const nonsense of ['', '0', '7', 'all', undefined]) {
+    const lanes = new Set(Array.from({ length: 12 }, (_, runNumber) => pr(['src/App.jsx'], { suiteSlots: nonsense, runNumber }).lanes[SUITE]));
+    assert.deepEqual([...lanes].sort(), ['pr-0', 'pr-1', 'pr-2'], `suite ${String(nonsense)}: the default, three`);
   }
   assert.equal(pr(['src/App.jsx'], { prNumber: null }).lanes[SUITE], 'run-99', 'no number, no shared lane');
+  assert.equal(pr(['src/App.jsx'], { prNumber: null }).laneTag, 'Lanes: heavy=none suite=none');
+});
+
+// The review of #740: lanes were `pr-${number % slots}`, so 741 and 744 shared
+// a suite lane while 742's and 743's lanes stood empty, and every ready pull
+// request queued for one browser lane. Now a run joins the least busy lane.
+test('a pull request joins the least busy lane, not the one its number picks', () => {
+  // The two numbers that used to collide get different lanes once one is busy.
+  const first = pr(['src/App.jsx'], { prNumber: 741, runNumber: 10 });
+  const second = pr(['src/App.jsx'], { prNumber: 744, runNumber: 11, busy: { heavy: [first.lane.heavy], suite: [first.lane.suite] } });
+  assert.notEqual(second.lane.heavy, first.lane.heavy, 'two ready pull requests run browser workflows at once');
+  assert.notEqual(second.lane.suite, first.lane.suite);
+  // Whatever the run numbers, as many pull requests as there are lanes never share one.
+  for (let runNumber = 0; runNumber < 12; runNumber += 1) {
+    const busy = { heavy: [], suite: [] };
+    for (let n = 0; n < 3; n += 1) {
+      const plan = pr(['src/App.jsx'], { prNumber: 741 + 3 * n, runNumber: runNumber + n * 6, busy });
+      if (n < 2) assert.ok(!busy.heavy.includes(plan.lane.heavy), `run ${runNumber}: browser lane ${plan.lane.heavy} taken`);
+      assert.ok(!busy.suite.includes(plan.lane.suite), `run ${runNumber}: suite lane ${plan.lane.suite} taken`);
+      busy.heavy.push(plan.lane.heavy);
+      busy.suite.push(plan.lane.suite);
+    }
+  }
+  // Least busy wins; equal load goes round-robin by run number; junk is ignored.
+  assert.equal(chooseLane(2, [0, 0, 1], 0), 1);
+  assert.equal(chooseLane(3, [0, 1, 2, 2], 7), 1, 'lanes 0 and 1 tie; run 7 starts at 1');
+  assert.equal(chooseLane(3, [0, 1, 1, 2, 2], 7), 0);
+  assert.deepEqual([0, 1, 2, 3].map((n) => chooseLane(2, [], n)), [0, 1, 0, 1]);
+  assert.equal(chooseLane(2, [5, -1, 'x', null], 1), 1);
+  // A draft is in a suite lane, never a browser lane.
+  const draft = pr(['src/App.jsx'], { draft: true, busy: { heavy: [], suite: [] } });
+  assert.equal(draft.lane.heavy, null);
+  assert.ok(BROWSER_AREAS.every((area) => !draft.lanes[area].startsWith('pr-')), 'no browser lane for a draft');
+  // The tag a run names its step with reads back to the same lanes.
+  assert.deepEqual(parseLaneTag(laneTag({ heavy: 1, suite: 2 })), { heavy: 1, suite: 2 });
+  assert.deepEqual(parseLaneTag(laneTag({})), { heavy: null, suite: null });
+  for (const name of ['Run node scripts/ci-changed-areas.mjs', 'Lanes: heavy=1', 'Lanes: heavy=x suite=1', '', null]) assert.equal(parseLaneTag(name), null, String(name));
 });
 
 test('every workflow ci.yml calls has its own concurrency group; main\'s is the run\'s own id and nothing in a lane is cancelled', () => {
@@ -284,6 +331,10 @@ test('every workflow ci.yml calls has its own concurrency group; main\'s is the 
     assert.ok(body.includes(`    concurrency:\n${group}      queue: max\n`), `ci.yml ${job}`);
     assert.doesNotMatch(body, /cancel-in-progress/, `${job}: a pull request waiting its turn is never cancelled by the next one`);
   }
+  // The next pull request's run reads this run's lanes from a step's name, so
+  // "Changed areas" names one after them and may read other runs.
+  assert.match(ciJobs.changes, /^ {6}- name: \$\{\{ steps\.areas\.outputs\.lane_tag \}\}$/m);
+  assert.match(ciJobs.changes, /^ {6}actions: read$/m);
   // The gate and the plan wait in no lane.
   for (const job of ['changes', 'gate']) assert.doesNotMatch(ciJobs[job], /concurrency:/, job);
   // One `queue: max` per call, and no lane name written by hand anywhere.
@@ -306,11 +357,11 @@ const runPlan = (payload, env = {}) => {
     const run = spawnSync(process.execPath, [path.join(repo, 'scripts/ci-changed-areas.mjs')], {
       cwd: dir,
       encoding: 'utf8',
-      env: { PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: event, GITHUB_RUN_ID: '77', ...env },
+      env: { PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: event, GITHUB_RUN_ID: '77', GITHUB_RUN_NUMBER: '5', ...env },
     });
     const written = readFileSync(output, 'utf8');
     const read = (name) => JSON.parse(written.match(new RegExp(`^${name}=(.*)$`, 'm'))[1]);
-    return { status: run.status, stdout: run.stdout, areas: read('areas'), only: read('only'), lanes: read('lanes'), plan: read('plan') };
+    return { status: run.status, stdout: run.stdout, areas: read('areas'), only: read('only'), lanes: read('lanes'), plan: read('plan'), laneTag: written.match(/^lane_tag=(.*)$/m)[1] };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -323,14 +374,16 @@ test('the script reads draft, labels and the number from the event, and tells th
   assert.equal(draft.plan.event, 'pull_request');
   assert.equal(draft.areas['accessibility-certification'], false);
   assert.deepEqual(draft.plan.required, Object.keys(draft.areas).filter((job) => draft.areas[job]));
-  assert.equal(draft.lanes[SUITE], 'pr-0');
+  assert.equal(draft.lanes[SUITE], 'pr-2', 'run 5 of 3 lanes, nothing busy');
+  assert.equal(draft.laneTag, 'Lanes: heavy=none suite=2', 'a draft is in no browser lane');
   assert.match(draft.stdout, /Draft pull request: the fast tier/);
 
   const ready = runPlan({ pull_request: { number: 742, draft: false, labels: [] } });
   assert.equal(ready.plan.tier, 'full');
   assert.ok(Object.values(ready.areas).every(Boolean), 'ready, and the change could not be read: everything');
-  assert.equal(ready.lanes['accessibility-certification'], 'pr-0');
-  assert.equal(ready.lanes[SUITE], 'pr-1');
+  assert.equal(ready.lanes['accessibility-certification'], 'pr-1');
+  assert.equal(ready.lanes[SUITE], 'pr-2');
+  assert.equal(ready.laneTag, 'Lanes: heavy=1 suite=2');
 
   const labelled = runPlan({ pull_request: { number: 741, draft: true, labels: [{ name: FULL_CI_LABEL }] } });
   assert.equal(labelled.plan.tier, 'full');
@@ -380,30 +433,129 @@ test('the pull request as GitHub has it now can only widen the run', async () =>
   }
 });
 
+// Each run names a step of its "Changed areas" job after its lanes; the next
+// run reads those names from the other pull requests' unfinished runs.
+test('the script reads the lanes other pull requests\' runs are in and joins the least busy', async () => {
+  const runs = {
+    queued: [{ id: 11, pull_requests: [{ number: 801 }] }],
+    in_progress: [{ id: 12, pull_requests: [{ number: 802 }] }, { id: 13, pull_requests: [{ number: 741 }] }, { id: 77, pull_requests: [{ number: 741 }] }],
+  };
+  const steps = {
+    11: ['Set up job', 'Lanes: heavy=0 suite=0'],
+    12: ['Set up job', 'Lanes: heavy=none suite=1'],
+    // This pull request's own earlier run: cancelled by this one, so not counted.
+    13: ['Lanes: heavy=1 suite=2'],
+  };
+  const asked = [];
+  const server = http.createServer((request, response) => {
+    const url = new URL(request.url, 'http://x');
+    asked.push(url.pathname);
+    const json = (body) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    if (request.headers.authorization !== 'Bearer t') { response.writeHead(401).end('{}'); return; }
+    if (url.pathname === '/repos/o/r/pulls/741') { json({ draft: false, labels: [] }); return; }
+    if (url.pathname === '/repos/o/r/actions/workflows/ci.yml/runs') {
+      assert.equal(url.searchParams.get('event'), 'pull_request');
+      json({ workflow_runs: runs[url.searchParams.get('status')] || [] });
+      return;
+    }
+    const jobs = url.pathname.match(/^\/repos\/o\/r\/actions\/runs\/(\d+)\/jobs$/);
+    if (jobs && steps[jobs[1]]) {
+      json({ jobs: [{ name: 'Changed areas', steps: steps[jobs[1]].map((name) => ({ name })) }, { name: 'CI gate', steps: [{ name: 'Lanes: heavy=0 suite=0' }] }] });
+      return;
+    }
+    response.writeHead(404).end('{}');
+  });
+  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'ci-plan-lanes-'));
+  try {
+    writeFileSync(path.join(dir, 'out'), '');
+    writeFileSync(path.join(dir, 'event.json'), JSON.stringify({ pull_request: { number: 741, draft: false, labels: [] } }));
+    const status = await new Promise((resolve) => {
+      spawn(process.execPath, [path.join(repo, 'scripts/ci-changed-areas.mjs')], {
+        cwd: dir,
+        stdio: 'ignore',
+        env: {
+          PATH: process.env.PATH, GITHUB_OUTPUT: path.join(dir, 'out'), GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: path.join(dir, 'event.json'),
+          GITHUB_RUN_ID: '77', GITHUB_RUN_NUMBER: '0', GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
+        },
+      }).on('close', resolve);
+    });
+    assert.equal(status, 0);
+    const written = readFileSync(path.join(dir, 'out'), 'utf8');
+    // Browser lane 0 is busy (801), so 1; suite lanes 0 (801) and 1 (802) are busy, so 2.
+    // Run number 0 alone would have picked lane 0 for both.
+    assert.match(written, /^lane_tag=Lanes: heavy=1 suite=2$/m);
+    const lanes = JSON.parse(written.match(/^lanes=(.*)$/m)[1]);
+    assert.equal(lanes['accessibility-certification'], 'pr-1');
+    assert.equal(lanes[SUITE], 'pr-2');
+    assert.ok(!asked.includes('/repos/o/r/actions/runs/77/jobs'), 'not its own run');
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// `git diff --name-only` lists a rename by its new path only, so moving a
+// grading file into docs/ read as a documents-only change.
+test('a renamed file counts at its old path as well as its new one', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'ci-plan-rename-'));
+  const git = (...args) => spawnSync('git', ['-c', 'user.name=ci', '-c', 'user.email=ci@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+  try {
+    git('init', '-q', '-b', 'main');
+    mkdirSync(path.join(dir, 'src/components/student'), { recursive: true });
+    const body = 'export const grade = (answer) => answer === 42;\n'.repeat(20);
+    writeFileSync(path.join(dir, 'src/components/student/grading.js'), body);
+    git('add', '-A');
+    git('commit', '-q', '-m', 'base');
+    git('checkout', '-q', '-b', 'move');
+    mkdirSync(path.join(dir, 'docs'), { recursive: true });
+    git('mv', 'src/components/student/grading.js', 'docs/grading.js');
+    git('commit', '-q', '-m', 'move it into docs');
+    const run = spawnSync(process.execPath, [path.join(repo, 'scripts/ci-changed-areas.mjs'), '--base', 'main'], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH } });
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^2 file\(s\) changed since main\./m, 'the old path and the new one');
+    assert.match(run.stdout, /^run {2}student-teacher-journeys\.yml {2}\[src\//m, 'the old path reaches the student journeys');
+    assert.doesNotMatch(run.stdout, /only lessons and documents changed/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 /* --- clearing the queue ----------------------------------------------------- */
 
 const CI = '.github/workflows/ci.yml';
 const at = (minutesAgo, now) => new Date(now - minutesAgo * 60_000).toISOString();
+const HOME = { repository: { full_name: 'o/r' }, head_repository: { full_name: 'o/r' } };
+const FORK = { repository: { full_name: 'o/r' }, head_repository: { full_name: 'someone/r' } };
 const sampleRuns = (now) => [
-  { id: 1, path: CI, event: 'pull_request', status: 'in_progress', head_branch: 'claude/a', head_sha: 'a'.repeat(40), created_at: at(90, now), pull_requests: [{ number: 741 }] },
-  { id: 2, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/b', head_sha: 'b'.repeat(40), created_at: at(10, now), pull_requests: [{ number: 742 }] },
-  { id: 3, path: CI, event: 'push', status: 'in_progress', head_branch: 'main', head_sha: 'c'.repeat(40), created_at: at(200, now), pull_requests: [] },
-  { id: 4, path: CI, event: 'push', status: 'queued', head_branch: 'main', head_sha: 'a'.repeat(40), created_at: at(300, now), pull_requests: [{ number: 741 }] },
-  { id: 5, path: CI, event: 'pull_request', status: 'completed', head_branch: 'claude/a', head_sha: 'a'.repeat(40), created_at: at(400, now), pull_requests: [{ number: 741 }] },
-  { id: 6, path: '.github/workflows/student-teacher-journeys.yml', event: 'schedule', status: 'in_progress', head_branch: 'main', created_at: at(120, now), pull_requests: [] },
-  { id: 7, path: CI, event: 'workflow_dispatch', status: 'in_progress', head_branch: 'claude/a', head_sha: 'a'.repeat(40), created_at: at(120, now), pull_requests: [] },
-  { id: 8, path: CI, event: 'pull_request', status: 'waiting', head_branch: 'fork-branch', head_sha: 'f'.repeat(40), created_at: at(70, now), pull_requests: [] },
+  { id: 1, path: CI, event: 'pull_request', status: 'in_progress', head_branch: 'claude/a', head_sha: 'a'.repeat(40), created_at: at(90, now), pull_requests: [{ number: 741 }], ...HOME },
+  { id: 2, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/b', head_sha: 'b'.repeat(40), created_at: at(10, now), pull_requests: [{ number: 742 }], ...HOME },
+  { id: 3, path: CI, event: 'push', status: 'in_progress', head_branch: 'main', head_sha: 'c'.repeat(40), created_at: at(200, now), pull_requests: [], ...HOME },
+  { id: 4, path: CI, event: 'push', status: 'queued', head_branch: 'main', head_sha: 'a'.repeat(40), created_at: at(300, now), pull_requests: [{ number: 741 }], ...HOME },
+  { id: 5, path: CI, event: 'pull_request', status: 'completed', head_branch: 'claude/a', head_sha: 'a'.repeat(40), created_at: at(400, now), pull_requests: [{ number: 741 }], ...HOME },
+  { id: 6, path: '.github/workflows/student-teacher-journeys.yml', event: 'schedule', status: 'in_progress', head_branch: 'main', created_at: at(120, now), pull_requests: [], ...HOME },
+  { id: 7, path: CI, event: 'workflow_dispatch', status: 'in_progress', head_branch: 'claude/a', head_sha: 'a'.repeat(40), created_at: at(120, now), pull_requests: [], ...HOME },
+  { id: 8, path: CI, event: 'pull_request', status: 'waiting', head_branch: 'fork-branch', head_sha: 'f'.repeat(40), created_at: at(70, now), pull_requests: [], ...FORK },
+  // Another open pull request, 743, opened from the same commit as 741.
+  { id: 9, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/a-copy', head_sha: 'a'.repeat(40), created_at: at(5, now), pull_requests: [{ number: 743 }], ...HOME },
+  // A fork's run that somehow lists 741: its head is not in this repository.
+  { id: 10, path: CI, event: 'pull_request', status: 'queued', head_branch: 'main', head_sha: 'e'.repeat(40), created_at: at(4, now), pull_requests: [{ number: 741 }], ...FORK },
 ];
 
 test('only a pull request\'s unfinished run of ci.yml can be cancelled: never main\'s, a nightly, or a run by hand', () => {
   const now = Date.parse('2026-12-07T12:00:00Z');
   const runs = sampleRuns(now);
   const ids = (ask) => runsToCancel(runs, ask).map((run) => run.id);
-  assert.deepEqual(ids({ olderThanMinutes: 0, now }), [1, 8, 2], 'every pull-request run, oldest first');
+  assert.deepEqual(ids({ olderThanMinutes: 0, now }), [1, 8, 2, 9, 10], 'every pull-request run, oldest first');
   assert.deepEqual(ids({ olderThanMinutes: 60, now }), [1, 8]);
   assert.deepEqual(ids({ olderThanMinutes: 1000, now }), []);
-  assert.deepEqual(ids({ pullRequest: { number: 741, headSha: 'a'.repeat(40) } }), [1], 'not main\'s run of the same commit, not its finished run, not the run by hand');
-  assert.deepEqual(ids({ pullRequest: { number: 800, headSha: 'f'.repeat(40) } }), [8], 'a fork\'s run lists no pull request: its head commit does');
+  assert.deepEqual(ids({ pullRequest: { number: 741, repo: 'o/r' } }), [1], 'not main\'s run of the same commit, not its finished run, not the run by hand');
+  assert.deepEqual(ids({ pullRequest: { number: 741 } }), [1], 'the repository defaults to the run\'s own');
+  // The review of #740: closing 741 cancelled every run with 741's head commit,
+  // so another open pull request on that commit (743) lost its runs.
+  assert.ok(!ids({ pullRequest: { number: 741, repo: 'o/r', headSha: 'a'.repeat(40) } }).includes(9), 'never another open pull request\'s run, whatever its commit');
+  assert.deepEqual(ids({ pullRequest: { number: 743, repo: 'o/r' } }), [9]);
+  assert.deepEqual(ids({ pullRequest: { number: 800, repo: 'o/r', headSha: 'f'.repeat(40) } }), [], 'a fork\'s run is not matched by its commit');
   assert.deepEqual(ids({ pullRequest: { number: 800 } }), []);
   // Nothing asked, or nonsense asked, cancels nothing.
   for (const ask of [undefined, {}, { olderThanMinutes: -1, now }, { olderThanMinutes: NaN, now }, { olderThanMinutes: 5 }, { pullRequest: { number: '741' } }]) {
@@ -448,18 +600,18 @@ test('the cancel script cancels pull-request runs only, even when GitHub lists m
     const dry = await github.run('--older-than', '0', '--dry-run');
     assert.equal(dry.status, 0);
     assert.deepEqual(github.cancelled, []);
-    assert.match(dry.stdout, /3 to cancel .*dry run/);
+    assert.match(dry.stdout, /5 to cancel .*dry run/);
 
     const old = await github.run('--older-than', '60');
     assert.equal(old.status, 0);
     assert.deepEqual(github.cancelled.splice(0).sort(), [1, 8]);
 
-    const one = await github.run('--pr', '741', '--head-sha', 'a'.repeat(40));
+    const one = await github.run('--pr', '741');
     assert.equal(one.status, 0);
-    assert.deepEqual(github.cancelled.splice(0), [1]);
+    assert.deepEqual(github.cancelled.splice(0), [1], 'not 743\'s run on the same commit, not a fork\'s');
 
     const all = await github.run('--older-than', '0');
-    assert.deepEqual(github.cancelled.splice(0).sort(), [1, 2, 8]);
+    assert.deepEqual(github.cancelled.splice(0).sort((a, b) => a - b), [1, 2, 8, 9, 10]);
     assert.equal(all.status, 0);
     assert.ok(github.asked.filter((line) => line.startsWith('GET')).every((line) => line.includes('event=pull_request')), 'it asks GitHub for pull-request runs only');
 
@@ -476,7 +628,8 @@ test('the cancel script cancels pull-request runs only, even when GitHub lists m
 
 test('ci-queue.yml runs the base branch\'s script with the event as data, when a pull request closes or by hand', () => {
   const text = readWorkflow('ci-queue.yml');
-  assert.match(triggersOf(text), /^ {2}pull_request_target:\n {4}types: \[closed\]$/m);
+  // Only pull requests into main: a closed one into another branch has no run of ci.yml to cancel.
+  assert.match(triggersOf(text), /^ {2}pull_request_target:\n(?: {4}#.*\n)* {4}branches: \[main\]\n {4}types: \[closed\]$/m);
   assert.match(triggersOf(text), /^ {2}workflow_dispatch:\n {4}inputs:\n {6}older_than_minutes:/m);
   const jobs = jobsOf(text);
   assert.deepEqual(Object.keys(jobs), ['cancel']);
@@ -487,6 +640,7 @@ test('ci-queue.yml runs the base branch\'s script with the event as data, when a
   assert.doesNotMatch(checkout, /\bref:|repository:/, 'the base branch only');
   assert.match(checkout, /persist-credentials: false/);
   assert.doesNotMatch(text, /head\.ref|head_ref|npm (ci|install)|\.github\/actions\/setup/, 'nothing of the pull request is checked out, installed or run');
+  assert.doesNotMatch(executableYaml(text), /head\.sha|head-sha/, 'a head commit selects nothing: another open pull request can share it');
   // Nothing from the event or the form is pasted into a shell line.
   for (const step of steps) {
     const script = step.split(/^ {8}run: /m)[1] || '';

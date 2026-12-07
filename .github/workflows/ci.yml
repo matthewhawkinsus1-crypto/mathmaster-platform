@@ -11,7 +11,9 @@ name: CI
 # On a pull request, a workflow with an area in scripts/lib/ciAreas.mjs runs
 # only when the pull request changes a file in that area; full-platform-suite.yml
 # always runs. A draft pull request runs the fast tier (no browser workflows)
-# until it is marked ready for review; the label `full-ci` runs everything.
+# until it is marked ready for review, and its CI gate FAILS on purpose ("Draft:
+# checks run when this is marked Ready for review"), so a pull request can never
+# be merged on the fast tier; the label `full-ci` runs everything.
 # The "Changed areas" job decides all of it and hands the gate its plan, and
 # the gate passes a skipped workflow only where the plan left it out.
 #
@@ -24,8 +26,9 @@ on:
   pull_request:
     branches: [main]
     # The default three, and "ready for review", which starts the fuller run of
-    # a pull request that was a draft. No `labeled`: a run for every label
-    # would cancel the one in progress.
+    # a pull request that was a draft. Until that run's gate reports, the
+    # draft run's gate is the commit's "CI gate", and it is red (above). No
+    # `labeled`: a run for every label would cancel the one in progress.
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
@@ -48,10 +51,10 @@ concurrency:
 
 # THE LANES. Each job below that calls a workflow has a concurrency group of
 # its own. For a pull request the group is a lane shared with other pull
-# requests (`pr-<n>`, from the "Changed areas" job): one pull request at a time
-# runs each browser workflow, and a few at a time run the full suite, so a
-# burst of pull requests waits in line (`queue: max`: up to 100 wait, none is
-# cancelled) instead of taking every runner. For main, and a run by hand, the
+# requests (`pr-<i>`, from the "Changed areas" job, which joins the least busy
+# lane): two pull requests at a time run the browser workflows, and three at a
+# time the full suite, so a burst of pull requests waits in line (`queue: max`:
+# up to 100 wait, none is cancelled) instead of taking every runner. For main, and a run by hand, the
 # expression never reads the lane: the group is the run's own id, which
 # nothing else shares, so main never waits behind a pull request. `only` (the
 # jobs of a workflow to run) is read the same way: for main it is always
@@ -66,6 +69,9 @@ jobs:
       contents: read
       # Whether the pull request is a draft, and its labels, as they are now.
       pull-requests: read
+      # Which lanes other pull requests' unfinished runs are in (the step
+      # names below), to join the least busy one.
+      actions: read
     outputs:
       # Which workflows this run calls, which of their jobs (`only`: '' is all
       # of them), each one's lane, and the plan the gate holds the run to.
@@ -81,11 +87,19 @@ jobs:
       - id: areas
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          # Optional repository variables: how many pull requests may run one
-          # browser workflow (default 1) and the full suite (default 3) at once.
+          # Optional repository variables: how many pull requests may run the
+          # browser workflows (default 2, at most 3) and the full suite
+          # (default 3, at most 6) at once.
           CI_PR_HEAVY_SLOTS: ${{ vars.CI_PR_HEAVY_SLOTS }}
           CI_PR_SUITE_SLOTS: ${{ vars.CI_PR_SUITE_SLOTS }}
         run: node scripts/ci-changed-areas.mjs
+      # Does nothing but carry this run's lanes in its name ("Lanes: heavy=1
+      # suite=2"), which the next pull request's run reads through the API to
+      # pick the least busy lane (parseLaneTag in scripts/lib/ciAreas.mjs).
+      - name: ${{ steps.areas.outputs.lane_tag }}
+        run: echo "$LANE_TAG"
+        env:
+          LANE_TAG: ${{ steps.areas.outputs.lane_tag }}
 
   full-platform-suite:
     name: Full Platform Test Suite
@@ -229,7 +243,8 @@ jobs:
     name: CI gate
     # Runs whatever happened above, and fails unless every workflow the plan
     # called passed and the rest were skipped (on main: unless every workflow
-    # passed). A cancelled run fails the gate rather than skipping it, since
+    # passed). On a draft it always fails: it is this job, named "CI gate",
+    # that must be red, since a skipped required check counts as passed. A cancelled run fails the gate rather than skipping it, since
     # branch protection reads a skipped check as passed.
     if: always()
     needs:

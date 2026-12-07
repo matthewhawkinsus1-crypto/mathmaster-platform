@@ -23,7 +23,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { CI_AREAS, RUN_EVERYTHING, changedAreas, patternRegExp, reachedBy } from '../../scripts/lib/ciAreas.mjs';
-import { gateVerdict } from '../../scripts/lib/ciGate.mjs';
+import { DRAFT_MESSAGE, gateVerdict } from '../../scripts/lib/ciGate.mjs';
 import { calledWorkflows, jobsOf, readWorkflow, stepsOf, triggersOf, workflowFiles } from './helpers/ciWorkflows.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -48,7 +48,7 @@ test('ci.yml runs on pull requests to main and on pushes to main, and is the onl
   }
   const queue = triggersOf(readWorkflow('ci-queue.yml'));
   assert.doesNotMatch(queue, /^ {2}(pull_request|push):/m);
-  assert.match(queue, /^ {2}pull_request_target:\n {4}types: \[closed\]$/m, 'ci-queue.yml runs only when a pull request closes (or by hand)');
+  assert.match(queue, /^ {2}pull_request_target:\n(?: {4}#.*\n)* {4}branches: \[main\]\n {4}types: \[closed\]$/m, 'ci-queue.yml runs only when a pull request into main closes (or by hand)');
 });
 
 test('a new push to a pull request replaces its run; a push to main is checked to the end', () => {
@@ -284,6 +284,30 @@ test('a workflow the plan called and GitHub skipped fails the gate; so does a mi
   assert.equal(gateVerdict(needs, pullRequest(['full-platform-suite', 'a-job-the-gate-does-not-wait-on'])).ok, false);
 });
 
+// The review of #740: GitHub creates a run's "CI gate" only when all of its
+// `needs` finish, so while the run "Ready for review" started is still going,
+// the draft run's gate is the commit's only "CI gate". A passing one (or a
+// skipped one: branch protection reads skipped as passed) let a pull request
+// merge on the fast tier alone.
+test('a draft\'s gate fails, with a plain reason, even when everything it ran passed; a ready pull request\'s passes', () => {
+  const needs = { changes: { result: 'success' }, 'full-platform-suite': { result: 'success' }, 'theme-certification': { result: 'skipped' } };
+  const draft = gateVerdict(needs, { event: 'pull_request', plan: { tier: 'fast', required: ['full-platform-suite'] } });
+  assert.equal(draft.ok, false);
+  assert.equal(draft.problems[0], 'Draft: checks run when this is marked Ready for review');
+  assert.equal(DRAFT_MESSAGE, draft.problems[0]);
+  const ready = gateVerdict({ ...needs, 'theme-certification': { result: 'success' } }, { event: 'pull_request', plan: { tier: 'full', required: ['full-platform-suite', 'theme-certification'] } });
+  assert.equal(ready.ok, true, ready.problems.join('; '));
+  for (const tier of [undefined, null, 'ready', 'FAST']) {
+    assert.equal(gateVerdict(needs, { event: 'pull_request', plan: { tier, required: ['full-platform-suite'] } }).ok, false, `tier ${tier}: only "full" can pass`);
+  }
+  // It is the job named "CI gate" that fails: it runs whatever happened above
+  // (never skipped) and its one step is the verdict.
+  assert.match(ciJobs.gate, /^ {4}name: CI gate$/m);
+  assert.match(ciJobs.gate, /^ {4}if: always\(\)$/m);
+  assert.match(ciJobs.gate, /PLAN: \$\{\{ needs\.changes\.outputs\.plan \}\}/);
+  assert.match(ciJobs.gate, /run: node scripts\/ci-gate\.mjs$/m);
+});
+
 // What "passed" means for main does not depend on the plan: a plan that left
 // a workflow out (a bug in the script, a draft's plan replayed) cannot make a
 // skipped workflow pass on a push.
@@ -306,6 +330,12 @@ test('the gate script exits non-zero on a failed workflow and zero on a pass', (
   const skipped = { changes: { result: 'success' }, 'full-platform-suite': { result: 'success' }, 'theme-certification': { result: 'skipped' } };
   const plan = (required) => JSON.stringify({ tier: 'full', required });
   assert.equal(run(skipped, { EVENT_NAME: 'pull_request', PLAN: plan(['full-platform-suite']) }), 0);
+  assert.equal(run(skipped, { EVENT_NAME: 'pull_request', PLAN: JSON.stringify({ tier: 'fast', required: ['full-platform-suite'] }) }), 1, 'a draft is red');
+  const said = spawnSync(process.execPath, [path.join(repo, 'scripts/ci-gate.mjs')], {
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, NEEDS: JSON.stringify(skipped), EVENT_NAME: 'pull_request', PLAN: JSON.stringify({ tier: 'fast', required: ['full-platform-suite'] }) },
+  });
+  assert.match(said.stdout, /^Draft: checks run when this is marked Ready for review\./m, 'it says why first');
   assert.equal(run(skipped, { EVENT_NAME: 'pull_request', PLAN: plan(['full-platform-suite', 'theme-certification']) }), 1);
   assert.equal(run(skipped, { EVENT_NAME: 'pull_request', PLAN: '' }), 1, 'no plan');
   assert.equal(run(skipped, { EVENT_NAME: 'push', PLAN: plan(['full-platform-suite']) }), 1, 'main skips nothing');

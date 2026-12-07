@@ -14,6 +14,15 @@
 // must have succeeded. A push to main passes only when every workflow ran and
 // passed, whatever the plan said.
 //
+// A DRAFT's run (plan tier `fast`) always FAILS the gate, even when every job
+// it ran passed. GitHub creates a run's "CI gate" check only once all of its
+// `needs` have finished, so for the half hour or more that the run started by
+// "Ready for review" is still going, the draft run's gate is the only "CI
+// gate" on that commit. Had it passed (or been skipped: a skipped required
+// check counts as passed), the pull request could be merged on the fast tier
+// alone, and main would find out. So a draft says, in red, that its checks run
+// when it is marked ready; the ready run's own gate replaces it.
+//
 // If the changed-areas job did not succeed, or its plan cannot be read, no
 // workflow can be shown to have run where it should, so that fails the gate.
 // The gate runs even when the run is cancelled (`if: always()`), and then fails.
@@ -24,6 +33,8 @@
  * @param {string} run.event  github.event_name, from the workflow itself
  * @param {object|null} run.plan  { tier, required: string[] } from the changed-areas job
  */
+export const DRAFT_MESSAGE = 'Draft: checks run when this is marked Ready for review';
+
 export const gateVerdict = (needs = {}, { event = '', plan = null } = {}) => {
   const rows = Object.entries(needs).map(([job, value]) => ({ job, result: value?.result ?? 'unknown' }));
   const called = rows.filter(({ job }) => job !== 'changes');
@@ -38,6 +49,9 @@ export const gateVerdict = (needs = {}, { event = '', plan = null } = {}) => {
       .forEach(({ job, result }) => problems.push(`${job}: ${result} — every workflow must pass on ${event || 'a run that is not a pull request'}`));
   } else {
     const required = Array.isArray(plan?.required) ? plan.required : null;
+    // Only the full tier can pass on a pull request; a draft never does.
+    if (plan?.tier === 'fast') problems.push(DRAFT_MESSAGE);
+    else if (plan && plan.tier !== 'full') problems.push(`the plan's tier is ${JSON.stringify(plan.tier ?? null)}, not "full"`);
     if (!required) {
       problems.push('the plan of which workflows had to run is missing or unreadable');
     } else {

@@ -32,12 +32,20 @@ node scripts/ci-changed-areas.mjs --base origin/main --full-ci  # with the label
 ### Draft pull requests
 
 Open a pull request as a **draft** while you are still pushing to it. Each push
-runs the fast tier only. The CI gate says "fast tier" in its summary when it
-passes this way.
+runs the fast tier only, and **the CI gate on a draft is always red**, with
+the reason first: "Draft: checks run when this is marked Ready for review".
+Below that it lists how each fast-tier job went, so a red gate on a draft does
+not mean the fast tier failed: read the list.
+
+Why it is red and not green (or skipped): GitHub creates a run's **CI gate**
+only when everything it waits for has finished. After **Ready for review**, the
+new run takes 40 minutes or more, and until its gate reports, the draft run's
+gate is the only **CI gate** on that commit. A green one (or a skipped one:
+GitHub counts a skipped required check as passed) would let the pull request be
+merged, or main fast-forwarded to it, on the fast tier alone. A red one cannot.
 
 When the work is finished, press **Ready for review**. That starts a new run
-with the browser workflows. A draft cannot be merged, so a pull request cannot
-reach main on the fast tier alone.
+with the browser workflows, and its gate replaces the draft's.
 
 ### Ready pull requests
 
@@ -82,31 +90,75 @@ Any of these:
 
 Pull requests take turns, so that a burst of them leaves runners for main:
 
-- Each browser workflow runs for **one pull request at a time**.
-- The full platform suite runs for **three pull requests at a time**.
-- The others wait in line, in the order they arrived. Nothing waiting is
-  cancelled. Up to 100 can wait.
+- The browser workflows have **two lanes**: two ready pull requests run them
+  at once. A pull request uses one lane for all of its browser workflows.
+- The full platform suite has **three lanes**.
+- A run joins the **least busy lane** when it starts. It reads which lanes the
+  other pull requests' unfinished runs are in (each run names a step of its
+  **Changed areas** job after its lanes, "Lanes: heavy=1 suite=2"), and picks
+  the one with the fewest; ties are taken in turn. So two pull requests never
+  share a lane while another stands empty. (Before, the lane was the pull
+  request's number modulo the lane count, so #741 and #744 could wait for each
+  other while #742's lane was idle.) If the other runs cannot be read, lanes
+  are taken in turn by run number.
+- Drafts are never in a browser lane: they run no browser workflow.
+- The rest wait in line in the lane they joined, in the order they arrived.
+  Nothing waiting is cancelled. Up to 100 can wait per lane and workflow.
 - A new push to the same pull request still cancels that pull request's
-  earlier run, as before.
+  earlier run. The new run picks a lane again, so it starts at once if a lane
+  is free; if both are busy it waits behind the pull requests already in its
+  lane. That is on purpose: a new commit does not jump ahead of other pull
+  requests.
 - **Main never waits in these lines.** Its jobs go straight to the runner
   queue.
 
-GitHub has no "main first" setting for runners. What this does is keep the
-amount of pull-request work in the runner queue small (about one pull
-request's worth), so main's jobs are near the front when they arrive.
+GitHub has no "main first" setting for runners. What the lanes do is cap the
+pull-request work that can be in the runner queue when main's jobs arrive.
+
+The arithmetic, with the figures above (a ready student-UI pull request is
+about 700 runner minutes, a suite about 55; the pool is 20 runners):
+
+| Lanes (browser, suite) | Most pull-request work ahead of main | Of the 20-runner pool |
+| --- | --- | --- |
+| 1, 3 (before) | 700 + 3 × 55 = 865 runner minutes | about 45 minutes |
+| **2, 3 (now)** | 2 × 700 + 3 × 55 = 1,565 runner minutes | about 80 minutes |
+| 3, 6 (the caps) | 3 × 700 + 6 × 55 = 2,430 runner minutes | about 2 hours |
+| none (2026-12-05) | 20 × 697 = 13,900 runner minutes | about 11.5 hours |
+
+That is the worst case: every lane holding a pull request that changed
+`src/`. Most ready pull requests are far smaller (a server change is 17 jobs,
+96 minutes; documents 8 jobs, 46), and drafts never enter a browser lane.
+
+Why two and not one: the pool does about 20 runner minutes a minute, and a
+student-UI pull request needs about 700, so with any number of lanes the pool
+finishes about one such pull request every 35 minutes. With one lane, though,
+the pool sat partly idle whenever the one pull request in the lane was down to
+its last long jobs (theme's 25-minute job, the journeys), and every other ready
+pull request waited for that tail. With two, the second pull request fills
+those runners. Six ready student-UI pull requests take roughly
+6 × 35 = 3.5 hours of the pool either way; with one lane the last one's checks
+also waited through five 25-minute tails in a row. Three lanes would add little
+for runner time and push the bound on main to two hours, so two is the default.
 
 The two limits are repository variables, read when a run starts. If they are
-not set, the defaults apply:
+not set, or are out of range, the defaults apply:
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `CI_PR_HEAVY_SLOTS` | 1 | Pull requests that may run the same browser workflow at once |
-| `CI_PR_SUITE_SLOTS` | 3 | Pull requests that may run the full platform suite at once |
+| Variable | Default | Most | Meaning |
+| --- | --- | --- | --- |
+| `CI_PR_HEAVY_SLOTS` | 2 | 3 | Pull requests that may run browser workflows at once |
+| `CI_PR_SUITE_SLOTS` | 3 | 6 | Pull requests that may run the full platform suite at once |
+
+Set `CI_PR_HEAVY_SLOTS` to 1 to go back to the 45-minute bound on a day when
+main matters more than pull requests.
 
 ## Clear the queue
 
-**It happens by itself when a pull request is closed or merged.** The **CI
-queue** workflow cancels that pull request's unfinished runs.
+**It happens by itself when a pull request into main is closed or merged.**
+The **CI queue** workflow cancels that pull request's unfinished runs: only
+runs GitHub lists under that pull request's number whose branch is in this
+repository. Another open pull request's runs are never touched, even on the
+same commit. A pull request from a fork is not listed on its runs, so its runs
+are not cancelled this way; the "older than" sweep below catches them.
 
 **To clear it by hand:** Actions → **CI queue** → **Run workflow**.
 
@@ -131,7 +183,9 @@ push, or with **Re-run all jobs**.
 
 ## What the CI gate checks
 
-- On a **pull request**: every workflow that Changed areas chose must have
+- On a **draft** (the fast tier): always fails, with "Draft: checks run when
+  this is marked Ready for review" first and the fast tier's results below.
+- On a **ready pull request**: every workflow that Changed areas chose must have
   passed. One that was chosen and then skipped, cancelled or failed fails the
   gate. One that was not chosen must have been skipped.
 - On **main** (and a run by hand): every workflow must have passed. Nothing may
