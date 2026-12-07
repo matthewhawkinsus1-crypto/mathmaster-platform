@@ -796,7 +796,8 @@ const readRegression = (original, text, degrees) => {
   const points = activeScope.tables && has(activeScope.tables, number) ? activeScope.tables[number] : null;
   if (!points) refuse('regression', `There is no table ${number} yet. Add a table and type its points first.`);
   if (activeScope.regression !== true) refuse('regression-withheld', 'A best-fit line is not shown on this kind of work.');
-  const names = lettersIn(right).filter((name) => isFreeLetter(name) && !has(activeScope.values, name));
+  // (A named function on another line, f in y1 ~ a·f(x1) + b, is that function, not a letter to find.)
+  const names = lettersIn(right).filter((name) => isFreeLetter(name) && !has(activeScope.values, name) && !has(activeScope.functions || {}, name));
   if (!names.length) refuse('regression', 'Use a letter to find, like m and b in y1 ~ mx1 + b.');
   if (names.length > MAX_LETTERS) refuse('regression', `Use at most ${MAX_LETTERS} letters to find.`);
   const live = Object.fromEntries(names.map((name) => [name, 1]));
@@ -1019,6 +1020,14 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
   // Each table's points, by its number (table 1 is x1 and y1), for a fit: y1 ~ mx1 + b (phase 6). Whether a fit
   // is worked out at all is the host's decision (`regression`), off unless it says so.
   const tables = {};
+  // (A table whose y column is a rule may call a named function: those lines are read before the tables are.)
+  list.forEach((row) => {
+    const text = lineOf(row);
+    const match = text === null ? null : /^([a-df-wz])\(x\)=/.exec(normalizeEntryText(text).replace(/\s+/g, ''));
+    if (!match || !has(functions, match[1]) || holders[match[1]]) return;
+    const entry = parseGraphEntry(text, { ...options, scope: { values, functions } });
+    if (entry.kind === ENTRY_KINDS.FUNCTION && entry.defines === match[1]) holders[match[1]] = entry.evaluate;
+  });
   list.filter((row) => row?.type === 'table').forEach((row, index) => {
     tables[String(index + 1)] = readTable(row, { ...options, scope: { values, functions } }).points;
   });

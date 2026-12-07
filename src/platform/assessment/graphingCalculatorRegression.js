@@ -40,6 +40,50 @@ const solve = (matrix, vector) => {
 };
 
 const sumSquares = (values) => values.reduce((sum, value) => sum + value * value, 0);
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+
+/*
+ * Least squares for a rule that is a sum of the letters times something in x: the numbers that bring
+ * Σ values[j]·columns[j] closest to target. Worked out by making the columns perpendicular one at a time (each
+ * scaled to length 1 first, and straightened twice), not from the normal equations: those square how nearly alike
+ * the columns are, and with years for x (2000, 2001, …) the columns x², x and 1 are so alike that the squares run
+ * out of digits. null where the points do not pin the letters down.
+ */
+const leastSquares = (columns, target) => {
+  const count = columns.length;
+  const scale = columns.map((column) => Math.sqrt(sumSquares(column)));
+  if (!scale.every((length) => length > 0 && Number.isFinite(length))) return null;
+  const q = [];
+  const r = columns.map(() => columns.map(() => 0));
+  for (let j = 0; j < count; j += 1) {
+    let v = columns[j].map((value) => value / scale[j]);
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (let k = 0; k < j; k += 1) {
+        const along = dot(q[k], v);
+        r[k][j] += along;
+        v = v.map((value, i) => value - along * q[k][i]);
+      }
+    }
+    const length = Math.sqrt(sumSquares(v));
+    if (!(length > 1e-10)) return null;
+    r[j][j] = length;
+    q.push(v.map((value) => value / length));
+  }
+  let rest = [...target];
+  const along = q.map((column) => {
+    const part = dot(column, rest);
+    rest = rest.map((value, i) => value - part * column[i]);
+    return part;
+  });
+  const found = columns.map(() => 0);
+  for (let j = count - 1; j >= 0; j -= 1) {
+    let value = along[j];
+    for (let k = j + 1; k < count; k += 1) value -= r[j][k] * found[k];
+    found[j] = value / r[j][j];
+  }
+  const values = found.map((value, j) => value / scale[j]);
+  return values.every(Number.isFinite) ? values : null;
+};
 
 /**
  * @param f       (x, values[]) => number: the rule, with the letters' values in `names` order
@@ -73,9 +117,7 @@ export const fitModel = (f, names, points) => {
   if (linear) {
     const basis = columns.map((column) => column.map((value, i) => value - base[i]));
     const target = ys.map((y, i) => y - base[i]);
-    const normal = basis.map((a) => basis.map((b) => a.reduce((sum, value, i) => sum + value * b[i], 0)));
-    const right = basis.map((a) => a.reduce((sum, value, i) => sum + value * target[i], 0));
-    values = solve(normal, right);
+    values = leastSquares(basis, target);
     if (!values) return { error: 'These points do not pin the letters down. Add points with different x values.' };
   } else {
     // An exponential's own start: a line through (x, ln y) gives a and b of a·b^x.
@@ -134,7 +176,8 @@ export const fitModel = (f, names, points) => {
   if (linear && r2 !== null) {
     const [a, b, c] = [f(0, values), f(1, values), f(2, values)];
     const straight = [a, b, c].every(Number.isFinite) && Math.abs(c - 2 * b + a) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b), Math.abs(c));
-    if (straight) r = (b - a < 0 ? -1 : 1) * Math.sqrt(r2);
+    // (A rise too small to be anything but rounding is no rise: a flat line's r is not −1.)
+    if (straight) r = (b - a < -1e-12 * Math.max(1, Math.abs(a), Math.abs(b)) ? -1 : 1) * Math.sqrt(r2);
   }
   const tidy = (value) => (Math.abs(value) < 1e-12 ? 0 : Number(value.toPrecision(10)));
   return { values: values.map(tidy), r2: r2 === null ? null : tidy(r2), r: r === null ? null : tidy(r) };

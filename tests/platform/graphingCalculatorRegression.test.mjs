@@ -111,3 +111,38 @@ test('a fit is worked out only where the host allows it: off by default, and off
   // The keys have ~.
   assert.ok(KEYPAD_TABS.find((tab) => tab.id === 'functions').keys.some((key) => key.key === '~'));
 });
+
+test('a quadratic fitted to years keeps its digits, a named function is not a letter to find, and a table may use one', () => {
+  // x in years: x², x and 1 are nearly the same column. The fit still goes through the points.
+  const truth = (x) => 0.5 * (x - 2010) ** 2 + 3 * (x - 2010) + 7;
+  const points = Array.from({ length: 21 }, (unused, index) => ({ x: 2000 + index, y: truth(2000 + index) }));
+  const fit = fitModel((x, [a, b, c]) => a * x * x + b * x + c, ['a', 'b', 'c'], points);
+  assert.ok(!fit.error, fit.error);
+  assert.ok(Math.abs(fit.values[0] - 0.5) < 1e-6, `a = ${fit.values[0]}`);
+  for (const { x, y } of points) {
+    const [a, b, c] = fit.values;
+    assert.ok(Math.abs(a * x * x + b * x + c - y) < 1e-3, `at ${x}: ${a * x * x + b * x + c} for ${y}`);
+  }
+  assert.ok(fit.r2 > 0.999999, `r² = ${fit.r2}`);
+  // Points that do not pin the letters down still say so.
+  assert.ok(fitModel((x, [m, b]) => m * x + b, ['m', 'b'], [{ x: 2, y: 1 }, { x: 2, y: 5 }, { x: 2, y: 9 }]).error);
+
+  // f is the function on line 1, not a third letter: y1 ~ a·f(x1) + b finds a and b only.
+  const rows = parseCalculatorRows([
+    { text: 'f(x)=x^(2)' },
+    { type: 'table', x: ['1', '2', '3'], y: ['5', '11', '21'] },
+    { text: 'y1~af(x1)+b' },
+  ], { regression: true });
+  assert.equal(rows[2].kind, ENTRY_KINDS.FUNCTION, rows[2].error);
+  assert.deepEqual(rows[2].fit.names, ['a', 'b']);
+  assert.ok(Math.abs(rows[2].fit.values[0] - 2) < 1e-9 && Math.abs(rows[2].fit.values[1] - 3) < 1e-9, String(rows[2].fit.values));
+
+  // A table whose y column is a rule that calls a named function gives the fit real points, wherever that line is.
+  const made = parseCalculatorRows([
+    { type: 'table', x: ['1', '2', '3'], y: [], formula: 'g(x)' },
+    { text: 'y1~mx1+b' },
+    { text: 'g(x)=2x+1' },
+  ], { regression: true });
+  assert.equal(made[1].kind, ENTRY_KINDS.FUNCTION, made[1].error);
+  assert.ok(Math.abs(made[1].fit.values[0] - 2) < 1e-9 && Math.abs(made[1].fit.values[1] - 1) < 1e-9, String(made[1].fit.values));
+});
