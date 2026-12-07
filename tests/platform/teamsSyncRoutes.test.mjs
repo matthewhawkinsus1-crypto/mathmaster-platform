@@ -450,7 +450,8 @@ test('setTeamsSyncRoute is the class teacher\'s, checks the lesson, and every re
   const screen = fs.readFileSync(new URL('../../src/components/teacher/TeamsGradebookMirror.jsx', import.meta.url), 'utf8');
   assert.match(screen, /setTeamsSyncRoute\(\{ classId, targetKey, post: post \|\| null \}\)/);
   assert.match(screen, /data-teams-route-note>\s*Each lesson below is Counted, #Count 0, Extra credit or Not sent\..*parents can see it in TEAMS\./s);
-  assert.match(screen, /buildTeamsMirrorView\(\{ sections, selection: [^}]+\}\), routes, targets, labelFor \}\)/);
+  // (The class's saved categories ride along since Daily/Test, owner 2026-12-07.)
+  assert.match(screen, /buildTeamsMirrorView\(\{ sections, selection: [^}]+\}\), routes, targets, labelFor(?:, categories: loaded\?\.categories)? \}\)/);
 });
 
 // No extension change was needed: a #Count is typed as given, 0 included, the
