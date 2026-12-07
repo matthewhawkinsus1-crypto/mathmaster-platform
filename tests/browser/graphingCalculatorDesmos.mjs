@@ -402,6 +402,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     // PHASE 4. INEQUALITIES: the side that holds is shaded; < and > have a dashed edge; two shadings overlap.
     await add(page, 'line');
     await page.keyboard.type('y<2x+1');
+    // The status follows the typing on the next render; a slow runner can still show the half-typed line (CI, #748).
+    await page.waitForFunction(() => (document.querySelector('[data-graphing-line="3"] [data-graphing-status]')?.textContent || '').startsWith('Shaded below the dashed line'), null, { timeout: 15000 });
     assert.match(await row(page, 3).locator('[data-graphing-status]').textContent(), /^Shaded below the dashed line \(the line is not part of it\), in green, numbered 3 on the graph\.$/);
     await page.waitForFunction(() => [...document.querySelectorAll('[data-graphing-board] svg path')].some((path) => path.getAttribute('data-mm-plane-part') === 'shade'));
     assert.deepEqual(await drawn(page), { shaded: 1, dashed: 1 }, `${at}: one shaded region, one dashed edge`);
@@ -715,8 +717,10 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.locator('[data-graphing-add]').click();
   await page.locator('[data-graphing-add-line]').click();
   await page.keyboard.type('y=asin(x');
+  // Wait for the line itself before its points: a slow runner graphs it after the 5 s a point used to get (CI, #748).
+  await page.waitForFunction(() => (document.querySelector('[data-graphing-line="3"] [data-graphing-status]')?.textContent || '').startsWith('Graphed in '), null, { timeout: 15000 });
   await line(page, 3).focus();
-  await point(page, 'Maximum: (1.5708, 2)').waitFor({ timeout: 5000 });
+  await point(page, 'Maximum: (1.5708, 2)').waitFor({ timeout: 15000 });
   // A slider typed past its range keeps that range while it is dragged back.
   await typeLine(2, 'a=25');
   await page.waitForTimeout(150);
