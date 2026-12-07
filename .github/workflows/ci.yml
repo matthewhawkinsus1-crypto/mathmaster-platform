@@ -9,15 +9,27 @@ name: CI
 # one is).
 #
 # On a pull request, a workflow with an area in scripts/lib/ciAreas.mjs runs
-# only when the pull request changes a file in that area, and a skipped one
-# counts as passed; full-platform-suite.yml always runs. A push to main runs
-# every workflow on the very commit that will be deployed, and
-# scripts/release-firebase.mjs deploys only a commit whose gate passed. The
-# nightly and on-demand runs stay with the workflows themselves.
+# only when the pull request changes a file in that area; full-platform-suite.yml
+# always runs. A draft pull request runs the fast tier (no browser workflows)
+# until it is marked ready for review, and its CI gate FAILS on purpose ("Draft:
+# checks run when this is marked Ready for review"), so a pull request can never
+# be merged on the fast tier; the label `full-ci` runs everything.
+# The "Changed areas" job decides all of it and hands the gate its plan, and
+# the gate passes a skipped workflow only where the plan left it out.
+#
+# A push to main runs every workflow, whole, on the very commit that will be
+# deployed, and scripts/release-firebase.mjs deploys only a commit whose gate
+# passed. The nightly and on-demand runs stay with the workflows themselves.
+# docs/ci.md says what runs when in plain words.
 
 on:
   pull_request:
     branches: [main]
+    # The default three, and "ready for review", which starts the fuller run of
+    # a pull request that was a draft. Until that run's gate reports, the
+    # draft run's gate is the commit's "CI gate", and it is red (above). No
+    # `labeled`: a run for every label would cancel the one in progress.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -37,114 +49,203 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# THE LANES. Each job below that calls a workflow has a concurrency group of
+# its own. For a pull request the group is a lane shared with other pull
+# requests (`pr-<i>`, from the "Changed areas" job, which joins the least busy
+# lane): two pull requests at a time run the browser workflows, and three at a
+# time the full suite, so a burst of pull requests waits in line (`queue: max`:
+# up to 100 wait, none is cancelled) instead of taking every runner. For main, and a run by hand, the
+# expression never reads the lane: the group is the run's own id, which
+# nothing else shares, so main never waits behind a pull request. `only` (the
+# jobs of a workflow to run) is read the same way: for main it is always
+# empty, which is every job.
+
 jobs:
   changes:
     name: Changed areas
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      # Whether the pull request is a draft, and its labels, as they are now.
+      pull-requests: read
+      # Which lanes other pull requests' unfinished runs are in (the step
+      # names below), to join the least busy one.
+      actions: read
     outputs:
+      # Which workflows this run calls, which of their jobs (`only`: '' is all
+      # of them), each one's lane, and the plan the gate holds the run to.
       areas: ${{ steps.areas.outputs.areas }}
+      only: ${{ steps.areas.outputs.only }}
+      lanes: ${{ steps.areas.outputs.lanes }}
+      plan: ${{ steps.areas.outputs.plan }}
     steps:
       # The merge of the pull request and its base, which the diff is against.
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
       - id: areas
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Optional repository variables: how many pull requests may run the
+          # browser workflows (default 2, at most 3) and the full suite
+          # (default 3, at most 6) at once.
+          CI_PR_HEAVY_SLOTS: ${{ vars.CI_PR_HEAVY_SLOTS }}
+          CI_PR_SUITE_SLOTS: ${{ vars.CI_PR_SUITE_SLOTS }}
         run: node scripts/ci-changed-areas.mjs
+      # Does nothing but carry this run's lanes in its name ("Lanes: heavy=1
+      # suite=2"), which the next pull request's run reads through the API to
+      # pick the least busy lane (parseLaneTag in scripts/lib/ciAreas.mjs).
+      - name: ${{ steps.areas.outputs.lane_tag }}
+        run: echo "$LANE_TAG"
+        env:
+          LANE_TAG: ${{ steps.areas.outputs.lane_tag }}
 
   full-platform-suite:
     name: Full Platform Test Suite
+    needs: changes
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['full-platform-suite'] || github.run_id }}-full-platform-suite
+      queue: max
     uses: ./.github/workflows/full-platform-suite.yml
+    with:
+      only: ${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.only)['full-platform-suite'] || '' }}
 
   accessibility-certification:
     name: Accessibility Certification (WCAG 2.1 AA)
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['accessibility-certification']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['accessibility-certification'] || github.run_id }}-accessibility-certification
+      queue: max
     uses: ./.github/workflows/accessibility-certification.yml
 
   algebra1-fidelity-v2-certification:
     name: Algebra I Fidelity V2 Certification
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['algebra1-fidelity-v2-certification']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['algebra1-fidelity-v2-certification'] || github.run_id }}-algebra1-fidelity-v2-certification
+      queue: max
     uses: ./.github/workflows/algebra1-fidelity-v2-certification.yml
 
   answer-acceptance-audit:
     name: Correct Answer Acceptance Audit
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['answer-acceptance-audit']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['answer-acceptance-audit'] || github.run_id }}-answer-acceptance-audit
+      queue: max
     uses: ./.github/workflows/answer-acceptance-audit.yml
 
   interactive-capability-certification:
     name: Interactive Capability Certification
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['interactive-capability-certification']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['interactive-capability-certification'] || github.run_id }}-interactive-capability-certification
+      queue: max
     uses: ./.github/workflows/interactive-capability-certification.yml
 
   live-challenge-option-b:
     name: Live Challenge Option B
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['live-challenge-option-b']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['live-challenge-option-b'] || github.run_id }}-live-challenge-option-b
+      queue: max
     uses: ./.github/workflows/live-challenge-option-b.yml
 
   path-tool-browser-contract:
     name: Path Tool Browser Contract
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['path-tool-browser-contract']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['path-tool-browser-contract'] || github.run_id }}-path-tool-browser-contract
+      queue: max
     uses: ./.github/workflows/path-tool-browser-contract.yml
 
   question-family-cases-browser:
     name: Question Family Special Cases (Browser)
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['question-family-cases-browser']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['question-family-cases-browser'] || github.run_id }}-question-family-cases-browser
+      queue: max
     uses: ./.github/workflows/question-family-cases-browser.yml
 
   student-pass3-emulator-journeys:
     name: Student Pass 3 Emulator Journeys
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['student-pass3-emulator-journeys']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['student-pass3-emulator-journeys'] || github.run_id }}-student-pass3-emulator-journeys
+      queue: max
     uses: ./.github/workflows/student-pass3-emulator-journeys.yml
 
   student-runtime-browser-gates:
     name: Student Runtime Browser Gates
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['student-runtime-browser-gates']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['student-runtime-browser-gates'] || github.run_id }}-student-runtime-browser-gates
+      queue: max
     uses: ./.github/workflows/student-runtime-browser-gates.yml
 
   student-teacher-journeys:
     name: Student and Teacher Journeys
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['student-teacher-journeys']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['student-teacher-journeys'] || github.run_id }}-student-teacher-journeys
+      queue: max
     uses: ./.github/workflows/student-teacher-journeys.yml
+    with:
+      only: ${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.only)['student-teacher-journeys'] || '' }}
 
   systems-substitution-browser:
     name: Systems Substitution Browser Certification
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['systems-substitution-browser']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['systems-substitution-browser'] || github.run_id }}-systems-substitution-browser
+      queue: max
     uses: ./.github/workflows/systems-substitution-browser.yml
 
   theme-certification:
     name: Theme Readability Certification
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['theme-certification']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['theme-certification'] || github.run_id }}-theme-certification
+      queue: max
     uses: ./.github/workflows/theme-certification.yml
 
   work-view-browser-matrix:
     name: Work View Browser Matrix
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['work-view-browser-matrix']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['work-view-browser-matrix'] || github.run_id }}-work-view-browser-matrix
+      queue: max
     uses: ./.github/workflows/work-view-browser-matrix.yml
 
   work-view-stage-4-certification:
     name: Universal Work View Stage 4 Certification
     needs: changes
     if: fromJSON(needs.changes.outputs.areas)['work-view-stage-4-certification']
+    concurrency:
+      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['work-view-stage-4-certification'] || github.run_id }}-work-view-stage-4-certification
+      queue: max
     uses: ./.github/workflows/work-view-stage-4-certification.yml
 
   gate:
     name: CI gate
-    # Runs whatever happened above, and fails unless every workflow passed or
-    # was skipped for an unchanged area: a cancelled run fails the gate rather
-    # than skipping it, since branch protection reads a skipped check as passed.
+    # Runs whatever happened above, and fails unless every workflow the plan
+    # called passed and the rest were skipped (on main: unless every workflow
+    # passed). On a draft it always fails: it is this job, named "CI gate",
+    # that must be red, since a skipped required check counts as passed. A cancelled run fails the gate rather than skipping it, since
+    # branch protection reads a skipped check as passed.
     if: always()
     needs:
       - changes
@@ -172,4 +273,6 @@ jobs:
       - name: Every workflow that had to run passed
         env:
           NEEDS: ${{ toJSON(needs) }}
+          PLAN: ${{ needs.changes.outputs.plan }}
+          EVENT_NAME: ${{ github.event_name }}
         run: node scripts/ci-gate.mjs

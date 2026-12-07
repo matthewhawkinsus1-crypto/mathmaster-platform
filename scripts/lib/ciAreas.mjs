@@ -14,6 +14,20 @@
 // crosses folders, dotfiles included (path.matchesGlob skips dotfiles, so it is
 // not used). GitHub gives `?`, `+` and `[]` meanings of its own; no pattern
 // uses them, and tests/platform/ciAreas.test.mjs keeps it that way.
+//
+// Since December 2026 a pull request's run is also sized by its tier and
+// queued in lanes (ciPlan, at the end of this file; docs/ci.md says it in
+// plain words):
+//   - a DRAFT pull request runs the fast tier: full-platform-suite.yml, the
+//     two audits that take under a minute, and one browser job for changed
+//     lessons. Marking it ready for review runs the browser workflows of the
+//     areas it changed. The label `full-ci` runs every workflow, as main does.
+//   - a workflow can be run in part (AREA_PARTS, SUITE_LIGHT_JOBS) when the
+//     change can only reach some of its jobs.
+//   - pull requests take turns at each heavy workflow (the lanes: two by
+//     default, each run joining the least busy), so that a burst of them
+//     leaves runners for main. Main is never in a lane.
+// A push to main is none of this: every workflow, whole, at once.
 
 /** A change to any of these runs every workflow: CI is checking itself. */
 export const RUN_EVERYTHING = [
@@ -22,6 +36,35 @@ export const RUN_EVERYTHING = [
   'scripts/ci-changed-areas.mjs',
   'scripts/lib/ciGate.mjs',
   'scripts/ci-gate.mjs',
+];
+
+/**
+ * The lessons a browser driver other than everyQuestionRenders loads by name
+ * (tests/browser, the fixtures and the platform helpers the drivers build
+ * assignments with). A folder is here whole when a driver reads it as a folder.
+ */
+export const DRIVER_LESSONS = [
+  'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
+  'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
+  'teacher-import-jsons/algebra1-module2-topic2/**',
+  'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
+  'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
+  'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',
+  'teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json',
+  'teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json',
+  'teacher-import-jsons/algebra2-honors-dol2/**',
+  'teacher-import-jsons/algebra2-honors-module1/**',
+  'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json',
+  'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json',
+  'teacher-import-jsons/algebra2-honors-radicals/**',
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json',
+  'teacher-import-jsons/thanksgiving-packet/**',
 ];
 
 export const CI_AREAS = {
@@ -411,10 +454,16 @@ export const CI_AREAS = {
     'tests/browser/familyPinContainment*',
     'tests/browser/feedbackTeaches*',
     'tests/browser/workedExamplePlayer*',
-    // Every question of every lesson renders (its own job): the driver, its
-    // page, and every lesson file it compiles.
+    // Every question of every lesson renders (its own job): the driver and its
+    // page. Every lesson file it compiles is that job's own part (AREA_PARTS
+    // below): a lesson no other driver loads runs that job alone.
     'tests/browser/everyQuestionRenders*',
-    'teacher-import-jsons/**',
+    // The lessons the other drivers of this workflow, and the harness
+    // fixtures, load by name (a folder where one is read as a folder). A
+    // change to one of these runs every job, as any lesson did before.
+    // tests/platform/ciPlan.test.mjs reads the drivers and fails when one
+    // names a lesson that is missing here.
+    ...DRIVER_LESSONS,
     'tests/browser/referenceCards*',
     'tests/browser/stepAlgebraReplay*',
     'tests/browser/radicalReplay*',
@@ -647,3 +696,187 @@ export const changedAreas = (files, areas = CI_AREAS) => {
 
 /** The first changed file that runs `workflow`, for the run's summary; null if none does. */
 export const firstReaching = (files, patterns) => (files || []).find((file) => reachedBy(file, patterns)) ?? null;
+
+/* --- tiers, parts and lanes ------------------------------------------------ */
+
+/** The label that runs every workflow on a pull request, draft or not. */
+export const FULL_CI_LABEL = 'full-ci';
+
+/** The workflow every run calls, whatever changed. */
+export const SUITE = 'full-platform-suite';
+
+/**
+ * The area workflows a draft pull request still runs: no browser, under a
+ * minute each. Every other area workflow drives a browser and waits for the
+ * pull request to be marked ready for review.
+ */
+export const FAST_TIER_AREAS = ['algebra1-fidelity-v2-certification', 'answer-acceptance-audit'];
+
+/**
+ * Jobs of a workflow that a change can reach without reaching the rest of it.
+ * When the changed files reach a workflow only through a part's patterns, the
+ * workflow is called with `only` set to that part's jobs. `fast` parts also
+ * run on a draft. The workflow must declare the `only` input, and each of its
+ * jobs must honour it (tests/platform/ciPlan.test.mjs).
+ */
+export const AREA_PARTS = {
+  'student-teacher-journeys': {
+    // Every question of every lesson compiles and renders: five minutes, and
+    // the one browser job that reads every lesson file.
+    lessons: { jobs: ['every-question-renders'], patterns: ['teacher-import-jsons/**'], fast: true },
+  },
+};
+
+/**
+ * A change made only of these cannot reach the emulator jobs of
+ * full-platform-suite.yml that SUITE_LIGHT_JOBS leaves out: lessons, documents
+ * and plans are read by the platform tests, the audits and one integration
+ * suite (kept), never by the Firestore rules or the other emulator runs
+ * (tests/platform/ciPlan.test.mjs reads those tests to keep it true).
+ */
+export const LIGHT_CHANGE = ['docs/**', 'teacher-import-jsons/**', '*.md'];
+
+/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch, firestore-certifications. */
+export const SUITE_LIGHT_JOBS = ['platform-tests', 'live-challenge-finish', 'audits-and-builds'];
+
+/** Workflows that can be called in part, and so declare the `only` input. */
+export const PARTIAL_WORKFLOWS = [SUITE, ...Object.keys(AREA_PARTS)];
+
+/**
+ * How many lanes pull requests share: browser workflows (CI_PR_HEAVY_SLOTS)
+ * and the full platform suite (CI_PR_SUITE_SLOTS). The caps keep the pull-
+ * request work that can sit in the runner queue in front of main bounded
+ * whatever the repository variables say (docs/ci.md works the minutes out).
+ */
+export const LANE_SLOTS = Object.freeze({
+  heavy: { fallback: 2, max: 3 },
+  suite: { fallback: 3, max: 6 },
+});
+
+const slots = (value, { fallback, max }) => {
+  const count = Number.parseInt(value, 10);
+  return Number.isInteger(count) && String(count) === String(value).trim() && count >= 1 && count <= max ? count : fallback;
+};
+
+/**
+ * Which of `count` lanes a pull request's run joins: the one the fewest other
+ * pull requests' unfinished runs are in. `busy` is the lane index of each of
+ * those runs (read back from their "Changed areas" job, laneTag below; a run
+ * whose lane could not be read is left out). Ties go round-robin by the run's
+ * number, so with nothing readable runs spread across the lanes in the order
+ * they arrive instead of piling into lane 0, and never by pull-request number
+ * (two numbers with the same remainder used to share a lane while another
+ * stood empty).
+ */
+export const chooseLane = (count, busy = [], runNumber = 0) => {
+  const load = Array.from({ length: count }, () => 0);
+  (Array.isArray(busy) ? busy : []).forEach((lane) => { if (Number.isInteger(lane) && lane >= 0 && lane < count) load[lane] += 1; });
+  const start = (Number.isInteger(Number(runNumber)) && Number(runNumber) >= 0 ? Number(runNumber) : 0) % count;
+  let best = start;
+  for (let step = 1; step < count; step += 1) {
+    const lane = (start + step) % count;
+    if (load[lane] < load[best]) best = lane;
+  }
+  return best;
+};
+
+/**
+ * The lanes a run is in, as the name of a step of its "Changed areas" job
+ * (ci.yml), which is how the next run reads them back through the API.
+ */
+export const laneTag = ({ heavy = null, suite = null } = {}) => `Lanes: heavy=${heavy ?? 'none'} suite=${suite ?? 'none'}`;
+
+/** laneTag's inverse; null for anything else. */
+export const parseLaneTag = (name) => {
+  const match = /^Lanes: heavy=(\d{1,2}|none) suite=(\d{1,2}|none)$/.exec(String(name ?? ''));
+  if (!match) return null;
+  const read = (value) => (value === 'none' ? null : Number(value));
+  return { heavy: read(match[1]), suite: read(match[2]) };
+};
+
+/**
+ * What one run of ci.yml calls.
+ *
+ * @param {object} run
+ * @param {string} run.event        github.event_name
+ * @param {string[]|null} run.files the pull request's changed files; null when unknown
+ * @param {boolean} [run.draft]     the pull request is a draft
+ * @param {string[]} [run.labels]   the pull request's labels
+ * @param {number|null} [run.prNumber]
+ * @param {string|number} [run.runId]
+ * @param {string|number} [run.runNumber] github.run_number: breaks ties between equally busy lanes
+ * @param {number|string} [run.heavySlots] pull requests that may run browser workflows at once (default 2, at most 3)
+ * @param {number|string} [run.suiteSlots] pull requests that may run full-platform-suite.yml at once (default 3, at most 6)
+ * @param {object} [run.busy]       { heavy: number[], suite: number[] }: the lane of each other
+ *                                  pull request's unfinished run (chooseLane)
+ *
+ * Returns, for every job of ci.yml that calls a workflow:
+ *   areas[job]  whether this run calls it (the suite is always called)
+ *   only[job]   '' for the whole workflow, or the comma-separated jobs to run
+ *   lanes[job]  the concurrency lane: `pr-<i>` shared between pull requests, or `run-<id>`, this run's own
+ *   why[job]    one line for the run's summary
+ * and `tier` (fast | full), `required` (the jobs the CI gate must see succeed),
+ * `lane` ({ heavy, suite }: the shared lane indices this run is in, null for
+ * none) and `laneTag` (the same, as ci.yml names a step with it).
+ *
+ * Anything that is not a pull request is tier `full`, every workflow, whole,
+ * in no shared lane: nothing a pull request does or is labelled can reach it.
+ */
+export const ciPlan = ({ event, files = null, draft = false, labels = [], prNumber = null, runId = '', runNumber = 0, heavySlots, suiteSlots, busy = {} } = {}) => {
+  const pullRequest = event === 'pull_request';
+  const forced = pullRequest && labels.includes(FULL_CI_LABEL);
+  const known = pullRequest && Array.isArray(files);
+  const ciChange = known ? firstReaching(files, RUN_EVERYTHING) : null;
+  const everything = !known || forced || Boolean(ciChange);
+  const tier = pullRequest && draft && !forced ? 'fast' : 'full';
+  const everythingBecause = !pullRequest ? `${event || 'not a pull request'}: every workflow runs`
+    : forced ? `label ${FULL_CI_LABEL}`
+      : !known ? 'the change could not be read'
+        : `CI changed (${ciChange})`;
+
+  const ownLane = `run-${runId || 'local'}`;
+  // A pull request's run joins the least busy of the shared lanes; anything
+  // else (and a run that cannot say which pull request it is) is in its own.
+  const shared = pullRequest && Number.isInteger(Number.parseInt(prNumber, 10));
+  const heavyLane = shared ? chooseLane(slots(heavySlots, LANE_SLOTS.heavy), busy?.heavy, Number.parseInt(runNumber, 10)) : null;
+  const suiteLane = shared ? chooseLane(slots(suiteSlots, LANE_SLOTS.suite), busy?.suite, Number.parseInt(runNumber, 10)) : null;
+  let inHeavyLane = false;
+
+  const areas = {};
+  const only = {};
+  const lanes = {};
+  const why = {};
+
+  const light = known && !everything && files.length > 0 && files.every((file) => reachedBy(file, LIGHT_CHANGE));
+  areas[SUITE] = true;
+  only[SUITE] = light ? SUITE_LIGHT_JOBS.join(',') : '';
+  lanes[SUITE] = shared ? `pr-${suiteLane}` : ownLane;
+  why[SUITE] = light ? `runs on every pull request; only lessons and documents changed, so without the emulator jobs they cannot reach` : 'runs on every pull request';
+
+  for (const [area, patterns] of Object.entries(CI_AREAS)) {
+    const whole = everything ? everythingBecause : (firstReaching(files, patterns) ?? null);
+    const parts = Object.entries(AREA_PARTS[area] || {})
+      .map(([name, part]) => ({ name, ...part, because: everything ? everythingBecause : (firstReaching(files, part.patterns) ?? null) }))
+      .filter((part) => part.because);
+    const fastArea = FAST_TIER_AREAS.includes(area);
+    const partial = tier === 'fast' && !fastArea ? parts.filter((part) => part.fast) : (whole ? [] : parts);
+    const runsWhole = Boolean(whole) && (tier === 'full' || fastArea);
+
+    areas[area] = runsWhole || partial.length > 0;
+    only[area] = runsWhole ? '' : [...new Set(partial.flatMap((part) => part.jobs))].join(',');
+    // A whole browser workflow takes its turn among pull requests. A part of
+    // one, a workflow with no browser, and anything skipped stay out of the lanes.
+    // A draft never runs a browser workflow whole, so it is never in these lanes.
+    const heavy = shared && runsWhole && !fastArea;
+    inHeavyLane ||= heavy;
+    lanes[area] = heavy ? `pr-${heavyLane}` : ownLane;
+    why[area] = runsWhole ? whole
+      : partial.length ? `${partial.map((part) => part.because).join(', ')}: only ${only[area]}`
+        : whole || parts.length ? `draft pull request: runs when it is marked ready for review (${whole || parts[0].because})`
+          : 'no file in its area changed';
+  }
+
+  const required = Object.keys(areas).filter((job) => areas[job]);
+  const lane = { heavy: inHeavyLane ? heavyLane : null, suite: shared ? suiteLane : null };
+  return { event: event || '', tier, everything, areas, only, lanes, why, required, lane, laneTag: laneTag(lane) };
+};

@@ -1,0 +1,84 @@
+name: CI queue
+
+# Clears pull requests' runs of ci.yml out of the queue (docs/ci.md).
+#
+# - When a pull request is closed or merged, its unfinished runs are cancelled:
+#   nobody is waiting for them, and main's run needs the runners.
+# - "Run workflow" (or the API) cancels every pull-request run older than a
+#   number of minutes, or one pull request's runs, for the day the queue is
+#   full and nobody can cancel runs one at a time.
+#
+# It never cancels a run for main: scripts/lib/ciQueue.mjs selects only event
+# `pull_request` runs, and every deploy waits for main's
+# (scripts/check-deploy-provenance.mjs).
+#
+# `pull_request_target`, not `pull_request`: a closed pull request with a merge
+# conflict sends no `pull_request` event, and a fork's has a read-only token.
+# This workflow checks out and runs the BASE branch's script only, never the
+# pull request's code, and uses the event for nothing but the pull request's
+# number. It cancels only runs that GitHub lists under that number AND whose
+# head branch is in this repository (scripts/lib/ciQueue.mjs), so it can never
+# cancel another open pull request's runs. It reports no check on the pull
+# request.
+
+on:
+  pull_request_target:
+    # Only pull requests into main: those are the only ones ci.yml runs for,
+    # so a closed pull request into any other branch has nothing to cancel.
+    branches: [main]
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      older_than_minutes:
+        description: Cancel every pull-request run of CI created at least this many minutes ago (0 is all of them).
+        type: string
+        default: "60"
+      pull_request:
+        description: Or cancel only this pull request's runs (its number). Leave empty for all pull requests.
+        type: string
+        default: ""
+      dry_run:
+        description: List what would be cancelled, and cancel nothing.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-queue-${{ github.event.pull_request.number || github.run_id }}
+
+jobs:
+  cancel:
+    name: Cancel pull-request runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Cancelling a workflow run.
+      actions: write
+    steps:
+      # The base branch (the default for pull_request_target), scripts only.
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Cancel the closed pull request's unfinished runs
+        if: github.event_name == 'pull_request_target'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/ci-cancel-pr-runs.mjs --pr "$PR_NUMBER"
+      - name: Cancel pull-request runs (on demand)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OLDER_THAN: ${{ inputs.older_than_minutes }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            node scripts/ci-cancel-pr-runs.mjs --pr "$PR_NUMBER" $DRY_RUN
+          else
+            node scripts/ci-cancel-pr-runs.mjs --older-than "$OLDER_THAN" $DRY_RUN
+          fi

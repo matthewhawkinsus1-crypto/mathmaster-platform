@@ -84,10 +84,21 @@ written anywhere else never runs — check your new file is inside one of them.
   workflow runs only when the pull request changes a file in its area,
   `scripts/lib/ciAreas.mjs` (GitHub's `paths` rules: in order, the last match
   wins). A push to main, or any change to CI itself, runs everything. To see
-  what a branch would run: `node scripts/ci-changed-areas.mjs --base origin/main`.
+  what a branch would run: `node scripts/ci-changed-areas.mjs --base origin/main`
+  (add `--draft` for a draft).
+- **Open a pull request as a draft, and mark it ready when it is finished.** A
+  draft runs the fast tier (10 jobs, no browser workflow) and its CI gate is
+  always red ("Draft: checks run when this is marked Ready for review"; the
+  fast tier's results are listed below that); "Ready for review" runs the
+  browser workflows of the areas it changed; the label `full-ci` runs
+  everything. Two pull requests at a time run browser workflows, so main's run
+  is not left waiting for runners. What runs when, how to run everything and
+  how to clear the queue: **`docs/ci.md`**.
 - **Adding a browser driver or a workflow:** put its files in the right area,
-  and a new workflow in `ci.yml` and the gate's `needs`
-  (`tests/platform/ciWorkflow.test.mjs` fails until both are true).
+  and a new workflow in `ci.yml` (with its lane, copied from a neighbour) and
+  the gate's `needs` (`tests/platform/ciWorkflow.test.mjs` and
+  `ciPlan.test.mjs` fail until all are true). A driver that loads a lesson by
+  name adds it to `DRIVER_LESSONS`.
 - **Setup is shared.** Every job uses `.github/actions/setup` (Node, `npm ci`
   and, with `browser: "true"`, Playwright from a cache). Never call
   `actions/setup-node` or `playwright install --with-deps` in a workflow.
