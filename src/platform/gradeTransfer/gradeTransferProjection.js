@@ -4,13 +4,12 @@ import { projectCurrentAssignmentContent } from '../assignments/currentContentPr
 import {
   canonicalPresentedAssignmentGrade,
   canonicalPresentedSectionGrade,
-  canonicalTestCycleReviewGrade,
   recoveryHoldFor,
   sectionNotRequiredForStudent,
-  TEST_CYCLE_REVIEW_SECTION,
-  testCycleReviewExcusal,
-  testCycleReviewTargetIndices,
 } from '../grading/canonicalGradeProjection.js';
+import {
+  canonicalTestCycleReviewGrade, TEST_CYCLE_REVIEW_SECTION, testCycleReviewExcusal, testCycleReviewTargetIndices,
+} from '../grading/testCycleReviewGrade.js';
 import { practicePassTeamsAssignmentGrade } from '../grading/practicePassTeamsGrade.js';
 import { SECTION_GRADE_KEYS } from '../teacher/gradeEvidence.js';
 import { resolveStudentFinalDeadlineFromAssignment } from './studentDeadlineResolver.js';

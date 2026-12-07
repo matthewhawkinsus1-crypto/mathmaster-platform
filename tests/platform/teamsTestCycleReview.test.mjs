@@ -13,7 +13,7 @@ import test from 'node:test';
 import { buildTeamsSyncTargets, teamsTargetFromTransferUnit } from '../../src/platform/gradeTransfer/teamsSync.js';
 import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
 import { TRANSFER_STATE } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
-import { canonicalTestCycleReviewGrade, testCycleReviewWaivedFor } from '../../src/platform/grading/canonicalGradeProjection.js';
+import { canonicalTestCycleReviewGrade, testCycleReviewWaivedFor } from '../../src/platform/grading/testCycleReviewGrade.js';
 import { testCycleReviewPercent, testCycleReviewIndices } from '../../functions/shared/testCycleReviewScore.mjs';
 import { reviewProgressFromTracker } from '../../src/platform/student/testCycleDiscovery.js';
 import { lessonOfTargetKey, planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';

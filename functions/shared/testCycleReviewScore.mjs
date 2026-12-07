@@ -12,7 +12,7 @@
  *                         reviewProgressFromTracker (the student's card); a
  *                         test holds both to this number
  *                         (tests/platform/teamsTestCycleReview.test.mjs)
- *   the TEAMS Review      src/platform/grading/canonicalGradeProjection.js
+ *   the TEAMS Review      src/platform/grading/testCycleReviewGrade.js
  *                         canonicalTestCycleReviewGrade
  *
  * Each question counts by its weight (1 unless it has a positive

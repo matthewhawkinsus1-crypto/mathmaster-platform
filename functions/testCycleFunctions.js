@@ -1634,7 +1634,7 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
     // done. Neither is a score, and neither exists before release reveals it.
     reviewComplete: record.review?.complete === true,
     // The teacher waived this student's Review: their TEAMS Review assignment
-    // is excused (canonicalGradeProjection.js testCycleReviewWaivedFor).
+    // is excused (src/platform/grading/testCycleReviewGrade.js testCycleReviewWaivedFor).
     // Present only when true. A choice, not a score.
     ...(record.teacherControls?.reviewWaived === true ? { reviewWaived: true } : {}),
     // Session states, not scores: "has my Test been opened / am I mid-Test /
