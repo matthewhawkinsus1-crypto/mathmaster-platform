@@ -23,7 +23,10 @@ import { executableSource } from './helpers/sourceContract.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const SRC = join(root, 'src');
 // Teacher and admin screens are not the student's work surface.
-const SKIP = new Set(['components/teacher', 'components/admin', 'components/common/UniversalUndoButton.jsx']);
+// The graphing calculator is not the student's work on the question: it is their own tool, in a panel of its own,
+// laid out as the test-day calculator is, whose list has Undo and Redo (Desmos-like calculator, phase 2). They undo
+// the calculator's list only (graphingCalculatorState.js); nothing in it can reach an answer.
+const SKIP = new Set(['components/teacher', 'components/admin', 'components/common/UniversalUndoButton.jsx', 'components/assessment/GraphingCalculatorPanel.jsx']);
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
@@ -49,6 +52,15 @@ test('no student-facing tool renders an Undo or Redo of its own', () => {
     if (hits.length) offenders.push(`${relative(root, file)} (${hits.map(String).join(', ')})`);
   }
   assert.deepEqual(offenders, [], 'Undo belongs to the work bar; a tool keeps only its Start over or Clear');
+});
+
+test('the graphing calculator\'s own Undo and Redo touch its list and nothing else', () => {
+  const panel = executableSource(readFileSync(join(SRC, 'components/assessment/GraphingCalculatorPanel.jsx'), 'utf8'));
+  // Every undo and redo in the panel is the list reducer's.
+  assert.match(panel, /const undo = \(\) => \{\s*if \(!canUndo\(calculator\)\) return;\s*dispatch\(\{ type: 'undo' \}\);/);
+  assert.match(panel, /const redo = \(\) => \{\s*if \(!canRedo\(calculator\)\) return;\s*dispatch\(\{ type: 'redo' \}\);/);
+  // And the panel is handed nothing of the question's: no answer, no draft, no way to submit.
+  assert.doesNotMatch(panel, /onAnswer|onSubmit\b|setAnswer|draftKey|onAction|gradeResponse/);
 });
 
 test('the patterns catch the controls they were written for', () => {
