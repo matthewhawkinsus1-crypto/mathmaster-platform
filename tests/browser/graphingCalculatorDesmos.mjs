@@ -44,6 +44,13 @@ const browser = await chromium.launch(launchOptions);
 const PANEL = '[data-graphing-calculator]';
 const url = (query) => `${origin}/tests/browser/graphingCalculatorDesmos.html?${query}`;
 const line = (page, n) => page.getByRole('textbox', { name: `Line ${n}`, exact: true });
+// The list hands focus on at the next frame (after a row is added or removed). A fill waits for that, so it
+// replaces the line instead of landing beside a cursor that focus has just put back (seen in CI, PR #742).
+const settle = (page) => page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+const fill = async (page, n, text) => {
+  await settle(page);
+  await line(page, n).fill(text);
+};
 const row = (page, n) => page.locator(`[data-graphing-line="${n}"]`);
 const point = (page, name) => page.locator(`[data-graphing-points] button[aria-label="${name}"]`);
 const button = (page, name) => page.locator(PANEL).getByRole('button', { name, exact: true });
@@ -229,8 +236,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     // PHASE 1's technique: two lines, select one, tap the gray intersection.
     // (A phone's graph is short with the keys open: hidden, y reaches past 7.)
     if (phone) await button(page, 'Hide the keys').click();
-    await line(page, 1).fill('y = 2x + 3');
-    await line(page, 2).fill('y = 7');
+    await fill(page, 1, 'y = 2x + 3');
+    await fill(page, 2, 'y = 7');
     assert.equal(await line(page, 1).inputValue(), 'y=2x+3', `${at}: a pasted line is read into the typed form`);
     await line(page, 1).focus();
     await point(page, 'Intersection of lines 1 and 2: (2, 7)').waitFor();
@@ -268,7 +275,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
 
     // Graph both sides of an equation; its solution is off the default screen.
     await button(page, 'Remove line 2').click();
-    await line(page, 1).fill('2(x + 4) = 3(x + 9)');
+    await fill(page, 1, '2(x + 4) = 3(x + 9)');
     assert.match(await row(page, 1).textContent(), /Both sides graphed as the blue line/);
     await line(page, 1).focus();
     await page.waitForFunction(() => /Move or zoom/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
@@ -416,9 +423,9 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(url('layout=floating&keyPoints=0'), { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-graphing-board="ready"]');
-  await line(page, 1).fill('y = 2x + 3');
+  await fill(page, 1, 'y = 2x + 3');
   await line(page, 1).press('Enter');
-  await line(page, 2).fill('y = 7');
+  await fill(page, 2, 'y = 7');
   await line(page, 1).focus();
   await page.waitForTimeout(300);
   assert.equal(await page.locator('[data-graphing-points]').count(), 0, 'keyPoints off: no gray points');
@@ -433,7 +440,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await button(page, 'Remove line 2').click();
   const neutral = 'Both sides graphed as the blue line.';
   for (const equation of ['2x + 1 = 2x + 3', '2(x + 1) = 2x + 2', '2(x + 4) = 3(x + 9)']) {
-    await line(page, 1).fill(equation);
+    await fill(page, 1, equation);
     await line(page, 1).focus();
     await said(page, `Line 1: ${neutral}`);
     const caption = await page.locator('[data-graphing-line="1"] [data-graphing-status]').textContent();
@@ -450,13 +457,13 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(url('layout=floating&solutionHints=0'), { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-graphing-board="ready"]');
-  await line(page, 1).fill('y = 2x + 3');
+  await fill(page, 1, 'y = 2x + 3');
   await line(page, 1).press('Enter');
-  await line(page, 2).fill('y = 7');
+  await fill(page, 2, 'y = 7');
   await line(page, 1).focus();
   await point(page, 'Y-intercept: (0, 3)').waitFor();
   assert.equal(await page.locator('[data-graphing-point~="intersection"]').count(), 0, 'solutionHints off: no crossing');
-  await line(page, 2).fill('2x + 1 = 2x + 3');
+  await fill(page, 2, '2x + 1 = 2x + 3');
   await line(page, 2).focus();
   await page.waitForTimeout(300);
   assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, 'solutionHints off: no solution count');
@@ -476,9 +483,9 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.waitForSelector('[data-graphing-board="ready"]');
   // On a touch screen the calculator's own keys are the keyboard: the phone's stays down.
   assert.equal(await line(page, 1).getAttribute('inputmode'), 'none');
-  await line(page, 1).fill('y = 2x + 3');
+  await fill(page, 1, 'y = 2x + 3');
   await line(page, 1).press('Enter');
-  await line(page, 2).fill('y = 7');
+  await fill(page, 2, 'y = 7');
   // With the keys hidden, the phone's own keyboard may be used.
   await button(page, 'Hide the keys').tap();
   assert.equal(await line(page, 1).getAttribute('inputmode'), 'text');
@@ -500,17 +507,17 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.match(await page.locator('[data-graphing-point-label]').textContent(), /^\(0, 3\)y-intercept$/);
   // No solution and every x: said plainly, never "move or zoom".
   await button(page, 'Remove line 2').tap();
-  await line(page, 1).fill('2x + 1 = 2x + 3');
+  await fill(page, 1, '2x + 1 = 2x + 3');
   await line(page, 1).focus();
   await page.waitForFunction(() => /never meet, wherever you look: the equation has no solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
   assert.match(await row(page, 1).textContent(), /They never meet: no solution\./, 'the line caption agrees');
   await said(page, 'Line 1: Both sides graphed as the blue line. They never meet: no solution.');
   await shot(page, '11-no-solution-390-touch-light');
-  await line(page, 1).fill('2(x + 1) = 2x + 2');
+  await fill(page, 1, '2(x + 1) = 2x + 2');
   await page.waitForFunction(() => /every x is a solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
   assert.doesNotMatch(await page.locator('[data-graphing-point-hint]').textContent(), /Move or zoom/);
   // y = 0x + 5, slope 0, is read.
-  await line(page, 1).fill('y = 0x + 5');
+  await fill(page, 1, 'y = 0x + 5');
   await point(page, 'Y-intercept: (0, 5)').waitFor();
   assert.deepEqual(errors, [], 'touch phone: no page errors');
   results.push('390x844 touch: own keys, tap a line and a point, keyboard Enter on a point, no-solution and every-x hints, y = 0x + 5');
@@ -523,7 +530,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.goto(url('layout=docked'), { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-graphing-board="ready"]');
   assert.equal(await page.locator(PANEL).getAttribute('data-graphing-calculator'), 'drawer');
-  await line(page, 1).fill('y = x^2 - 4');
+  await fill(page, 1, 'y = x^2 - 4');
   await line(page, 1).focus();
   await point(page, 'X-intercept: (2, 0)').waitFor();
   const graphBox = await page.locator('.gc-graph').boundingBox();
