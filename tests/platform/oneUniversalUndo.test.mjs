@@ -60,7 +60,7 @@ test('the graphing calculator\'s own Undo and Redo touch its list and nothing el
   assert.match(panel, /const undo = \(\) => \{\s*if \(!canUndo\(calculator\)\) return;\s*dispatch\(\{ type: 'undo' \}\);/);
   assert.match(panel, /const redo = \(\) => \{\s*if \(!canRedo\(calculator\)\) return;\s*dispatch\(\{ type: 'redo' \}\);/);
   // And the panel is handed nothing of the question's: no answer, no draft, no way to submit.
-  assert.doesNotMatch(panel, /onAnswer|onSubmit\b|setAnswer|draftKey|onAction|gradeResponse/);
+  assert.doesNotMatch(panel, /onAnswer|setAnswer|draftKey|onAction|gradeResponse|submitAnswer/);
 });
 
 test('the patterns catch the controls they were written for', () => {
