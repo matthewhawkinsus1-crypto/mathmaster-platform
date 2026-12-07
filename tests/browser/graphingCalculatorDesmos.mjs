@@ -455,14 +455,14 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await line(page, 3).focus();
     await point(page, 'X-intercept: (−0.2, 0)').waitFor();
     // Typing the number moves the slider; one drag is one undo step.
-    await line(page, 5).fill('b = -3');
+    await fill(page, 5, 'b = -3');
     assert.equal(await slider('b').inputValue(), '-3');
     await shot(page, `08d-sliders-${width}-${theme}`);
     // NAMED FUNCTIONS: f(x) = … on one line is used on another.
-    await line(page, 3).fill('f(x) = x^2 - 4');
-    await line(page, 4).fill('f(3)');
+    await fill(page, 3, 'f(x) = x^2 - 4');
+    await fill(page, 4, 'f(3)');
     assert.equal((await row(page, 4).locator('[data-graphing-value]').textContent()).trim(), '= 5', `${at}: f(3)`);
-    await line(page, 5).fill('y = f(x) + 4');
+    await fill(page, 5, 'y = f(x) + 4');
     await line(page, 5).focus();
     await point(page, 'X-intercept and y-intercept and minimum: (0, 0)').waitFor();
     await shot(page, `08e-named-function-${width}-${theme}`);
