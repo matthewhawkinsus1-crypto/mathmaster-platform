@@ -132,6 +132,31 @@ const publishIfGradeExportIsOpen = async (call, entry) => {
   }
 };
 
+// A class card's line: its TEAMS sections and the server's record of its
+// last Sync step (a Preview records nothing).
+const classMetaLine = (entry) => {
+  const meta = entry.sections.length ? `TEAMS: ${entry.sections.map((section) => section.sectionRef).join(' + ')}` : 'Not linked to TEAMS yet.';
+  const last = entry.lastStep?.at ? ` · Last sync ${new Date(entry.lastStep.at).toLocaleString()} (${entry.lastStep.status})` : '';
+  return meta + last;
+};
+
+// After a Sync, read the class's last step again, so its card shows this run
+// and not the one from when the panel opened (owner, 2026-12-07: "still
+// showing the last sync was a couple of days ago"). Only the line changes;
+// the run's result stays on the card. If the read fails the old line stays.
+const refreshLastSync = async (entry, card) => {
+  try {
+    const classes = await (await mathmaster())('listClasses');
+    const fresh = (classes || []).find((item) => item.classId === entry.classId);
+    if (!fresh) return;
+    entry.lastStep = fresh.lastStep;
+    const line = card.querySelector('.meta');
+    if (line) line.textContent = classMetaLine({ ...entry, ...fresh });
+  } catch {
+    // The run's own result is already on the card.
+  }
+};
+
 const syncClass = async (entry, card, dryRun) => {
   if (teamsBusy) return;
   setTeamsBusy(true);
@@ -165,6 +190,7 @@ const syncClass = async (entry, card, dryRun) => {
     card.querySelector('.result')?.remove();
     card.append(el('div', { className: 'result' }, el('p', { className: 'bad' }, `Stopped: ${error.message}`)));
   } finally {
+    if (!dryRun) await refreshLastSync(entry, card);
     setTeamsBusy(false);
   }
 };
@@ -258,9 +284,7 @@ const loadClasses = async () => {
     classes.forEach((entry) => {
       const card = el('section', { className: 'card' });
       card.append(el('h3', {}, entry.label));
-      const meta = entry.sections.length ? `TEAMS: ${entry.sections.map((section) => section.sectionRef).join(' + ')}` : 'Not linked to TEAMS yet.';
-      const last = entry.lastStep?.at ? ` · Last sync ${new Date(entry.lastStep.at).toLocaleString()} (${entry.lastStep.status})` : '';
-      card.append(el('p', { className: 'meta' }, meta + last));
+      card.append(el('p', { className: 'meta' }, classMetaLine(entry)));
       const buttons = el('div', { className: 'row' });
       const link = el('button', { type: 'button' }, entry.sections.length ? 'Change TEAMS sections' : 'Link TEAMS sections');
       link.onclick = () => linkSections(entry, card);
