@@ -310,7 +310,7 @@ for (const device of DEVICES) {
         check(back && await page.locator('[data-graphing-calculator]').count() === 0, `${at}: Choose a different calculator goes back to the chooser`);
         if (back) {
           await chooser.locator('[data-staar-calculator-choice="keypad"]').click();
-          const keypad = await page.locator('.mathmaster-calculator-drawer, [data-calculator-expression]').first().waitFor({ timeout: 10_000 }).then(() => true, () => false);
+          const keypad = await page.locator('[data-calculator-expression]').waitFor({ timeout: 10_000 }).then(() => true, () => false);
           check(keypad && await page.locator('[data-graphing-calculator]').count() === 0, `${at}: Keypad Calculator opens the keypad calculator`);
           await pressTool(page, 'calculator', phone);
           await page.waitForTimeout(300);

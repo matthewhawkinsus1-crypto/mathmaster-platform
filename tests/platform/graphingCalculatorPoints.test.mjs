@@ -220,11 +220,26 @@ test('a tap on the board selects the line it landed on', () => {
   assert.match(tap, /setSelectedLine\(hit === null \? null : linesRef\.current\[hit\]\?\.id \?\? null\);/);
 });
 
-test('the floating panel is 604×604 at most, kept on screen by the shared geometry', () => {
-  assert.match(PANEL, /const panelWidth = Math\.min\(604, viewportSize\.width - 16\);/);
-  assert.match(PANEL, /const panelHeight = Math\.min\(604, viewportSize\.height - 16\);/);
-  assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)/);
+test('the floating panel opens 604×604 at the lower-left, as the STAAR test\'s does, and is kept on screen by the shared geometry', () => {
+  // Phase 7. The size comes from the shared geometry (never larger than the window leaves room for)...
+  assert.match(PANEL, /: clampCalculatorSize\(\{ \.\.\.\(panelSize \|\| GRAPHING_PANEL_SIZE\), \.\.\.window_ \}\);/);
+  // ...it opens at the lower-left, and a place the student chose is clamped to the window...
+  assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)\s*: calculatorCornerPosition\('bottom-left',/);
   assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0 \}/, 'full screen on a phone');
+  // ...where it was put and how big it was made are kept for the next question's panel, in this tab only.
+  assert.match(PANEL, /const setPosition = \(next\) => \{ floatingMemory\.position = next; setPositionState\(next\); \};/);
+  assert.match(PANEL, /const setPanelSize = \(next\) => \{ floatingMemory\.size = next; setPanelSizeState\(next\); \};/);
+  assert.match(PANEL, /useState\(\(\) => floatingMemory\.position\);/);
+  assert.doesNotMatch(executableSource(PANEL), /localStorage|sessionStorage/, 'the panel stores nothing itself');
+  // The resize handle is a real button: dragged, or moved with its arrow keys.
+  const handle = region(PANEL, 'data-graphing-resize=""', '</button>', 'the resize handle');
+  assert.match(handle, /aria-label="Resize calculator"/);
+  assert.match(handle, /onPointerDown=\{startResize\}/);
+  assert.match(handle, /onKeyDown=\{resizeByKey\}/);
+  assert.match(PANEL, /const next = resizeCalculatorByKey\(\{ width: panelWidth, height: panelHeight \}, event, window_\);/);
+  // Full size is a toggle that says its state; the way back to a chooser only where a host has one.
+  assert.match(PANEL, /data-graphing-expand="" aria-label="Full size" aria-pressed=\{expanded\}/);
+  assert.match(PANEL, /\{onSwitchCalculator && \(\s*<button type="button" data-graphing-switch="" aria-label="Choose a different calculator"/);
 });
 
 /*

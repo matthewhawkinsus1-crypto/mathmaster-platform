@@ -196,6 +196,12 @@ test('on the STAAR screen the work bar draws no second calculator, scratchpad or
   assert.match(chooser, /data-staar-calculator-choice="graphing" onClick=\{\(\) => onChoose\('graphing'\)\}>Graphing Calculator</);
   assert.match(chooser, /data-staar-calculator-choice="keypad" onClick=\{\(\) => onChoose\('keypad'\)\}>Keypad Calculator</);
   assert.doesNotMatch(executableSource(shellSource), /desmos|TI Graphing/i, 'our own names, no one else\'s');
+  // A fixed colour scheme reaches the calculator, which is drawn outside the screen's own element: its two
+  // colours go on the body while the scheme is on, and come off with it.
+  const scheme = region(shellSource, "if (!shell || !settings.colorScheme || settings.colorScheme === 'default') return undefined;", '}, [settings.colorScheme]);', 'the scheme on the body');
+  assert.match(scheme, /body\.setAttribute\('data-staar-scheme', settings\.colorScheme\);/);
+  assert.match(scheme, /body\.removeAttribute\('data-staar-scheme'\);\s*body\.style\.removeProperty\('--staar-bg'\);\s*body\.style\.removeProperty\('--staar-fg'\);/);
+  assert.match(read('src/components/staar/StaarShell.css'), /body\[data-staar-scheme\]:not\(\[data-staar-scheme='default'\]\) \[data-graphing-calculator\] \{\s*--mm-surface: var\(--staar-bg\);/);
   assert.match(report, /toggleCalculator: \(\) => hostToolHandlersRef\.current\?\.toggleCalculator\(\)/);
   assert.match(report, /openScratchpad: \(\) => hostToolHandlersRef\.current\?\.openScratchpad\(\)/);
   assert.match(report, /useEffect\(\(\) => \(\) => onHostTools\?\.\(null\), \[onHostTools\]\);/);
