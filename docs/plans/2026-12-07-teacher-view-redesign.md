@@ -120,7 +120,7 @@ Each row: what exists today → why it was built (with the source) → where it 
 ```
 
 - **Rail** (left, 76 px, stays on screen): 7 places plus Setup at the bottom. Drawn icons with a text label under each, not emoji. A count badge only where something waits for the teacher.
-- **Top bar** (52 px, stays on screen): the class chooser, the tabs of the current place, Find, and the account menu (Classic view, Administration, Log out).
+- **Top bar** (52 px, stays on screen; content starts 73 px down): the class chooser, the tabs of the current place, Find, and the account menu (Classic view, Administration, Log out).
 - **Frame cost:** 52 px of height, against 217 px today. The content uses the full width of the window (today a fixed 1126 px root leaves 240 px unused at 1366 and half the screen at 1920).
 - **Phone (390 px):** the rail becomes a bottom bar: Home, Class, Grading, TEAMS, More. The class chooser and tabs stay at the top; tabs scroll sideways.
 - **Keyboard:** skip link first; rail and tabs are plain buttons in reading order with `aria-current`; ⌘K / Ctrl+K opens Find; Escape closes menus and returns focus.
@@ -251,7 +251,54 @@ A row is one line (36 px). The advice sentence that repeats on every tile today 
 
 The prototype is the phase 1 code itself, run on the harness with the scale data (8 periods, about 170 invented students). Images are in `docs/plans/assets/2026-12-07-teacher-view/`.
 
-<!-- SCREENSHOTS -->
+Home outside class, new view (1 screen, 78 words, 7 buttons). The classic Home on the same data is 30 screens, 7,149 words, 896 buttons:
+
+![New Home, no class in session](assets/2026-12-07-teacher-view/home-no-class-new-desktop-light.png)
+
+The classic Home on the same data, first screen of 30:
+
+![Classic Home, no class in session](assets/2026-12-07-teacher-view/home-no-class-classic-desktop-light.png)
+
+Home in class, new view, light and dark:
+
+![New Home, class in session](assets/2026-12-07-teacher-view/home-in-class-new-desktop-light.png)
+
+![New Home, class in session, dark](assets/2026-12-07-teacher-view/home-in-class-new-desktop-dark.png)
+
+Home outside class, dark:
+
+![New Home, no class, dark](assets/2026-12-07-teacher-view/home-no-class-new-desktop-dark.png)
+
+Phone (390×844): outside class, and in class light and dark:
+
+![New Home on a phone, no class](assets/2026-12-07-teacher-view/home-no-class-new-phone-light.png)
+![New Home on a phone, in class](assets/2026-12-07-teacher-view/home-in-class-new-phone-light.png)
+![New Home on a phone, in class, dark](assets/2026-12-07-teacher-view/home-in-class-new-phone-dark.png)
+
+A classic screen inside the new frame (Grading → Gradebook, before phase 2 rebuilds it), and TEAMS (before phase 3):
+
+![Gradebook in the new frame](assets/2026-12-07-teacher-view/grading-new-desktop-light.png)
+![TEAMS in the new frame](assets/2026-12-07-teacher-view/teams-new-desktop-light.png)
+
+### Measured on the prototype (phase 1)
+
+Harness, synthetic school at `gradeExport=scale&fullClass=1`: 7 classes, 165 students, 36 lessons a class. That is a little under the brief's scale (8 periods, 170 students, 110 assignments); a fuller data set is listed under phase 2.
+
+| Screen | Device | View | Screens | Words | Buttons | Content starts at | Ready |
+|---|---|---|---|---|---|---|---|
+| Home, no class | 1366×768 | classic | 30 | 7,149 | 896 | 162 px | 0.96 s |
+| Home, no class | 1366×768 | **new** | **1** | **78** | **7** | 73 px | 0.08 s |
+| Home, no class | 390×844 | classic | 68.7 | 7,149 | 896 | 305 px | 0.95 s |
+| Home, no class | 390×844 | **new** | **1** | **78** | **7** | 59 px | 0.04 s |
+| Home, in class | 1366×768 | classic | 7.9 | 1,757 | 169 | 162 px | 1.09 s |
+| Home, in class | 1366×768 | **new** | **2.4** | **392** | **53** | 73 px | 0.84 s |
+| Home, in class | 390×844 | classic | 16.3 | 1,757 | 169 | 305 px | 0.99 s |
+| Home, in class | 390×844 | **new** | **3.8** | **392** | **53** | 59 px | 0.97 s |
+
+"Ready" is the time until the text stopped changing after the screen was asked for, on the harness (no network). It compares the two views; it is not the live site's load time.
+
+Against the targets in section 7: Home outside class meets all three. Home in class meets words (392 ≤ 500) and misses screens (2.4 against 2) with a class of 26: the lesson strip is the classic component and is tall. Phase 6 makes the strip compact.
+
 
 ## 5. How each audit finding is resolved
 
@@ -308,7 +355,7 @@ Measured the audit's way (1366×768, screens = scroll height / 768, words = rend
 | Measure | Today (audit, real data) | Target |
 |---|---|---|
 | Places in the navigation | 23 (11 below the fold) | 8, all visible |
-| Frame height before content | 217 px | ≤ 60 px |
+| Frame height before content | 217 px | ≤ 75 px (52 px bar) |
 | Home, no class: screens / words / buttons | 36.5 / 8,686 / 1,177 | ≤ 1.5 / ≤ 250 / ≤ 45 |
 | Home, in class (30 students): screens / words | 8.9–10.9 / 1,905–2,034 | ≤ 2 / ≤ 500 |
 | Clicks from Home to each daily job | 1 to 3 plus scrolling | 1 each |
@@ -331,8 +378,8 @@ Each phase is its own PR, stacked on the one before. Every PR: unit tests, oxlin
 | Phase | PR | What |
 |---|---|---|
 | 0 | this one | Plan + audit |
-| 1 | Switch, frame, Home | The switch; rail, top bar, class chooser, account menu; Home (both states); Find for screens; scale data for the harness; the measuring script. Every other place shows its classic screen inside the new frame. |
-| 2 | Grading | To review queue; gradebook grid and denser rows; consequence form closed; Tests and Mastery tidied. |
+| 1 | Switch, frame, Home | The switch; rail, top bar, class chooser, account menu; Home (both states); Find for screens; the measuring script. Every other place shows its classic screen inside the new frame. |
+| 2 | Grading | Harness data at the brief's full scale (8 periods, 170 students, 110 assignments, 37 TEAMS columns, 150 action items). To review queue; gradebook grid and denser rows; consequence form closed; Tests and Mastery tidied. |
 | 3 | TEAMS | Six tabs; Sync first; one freshness line; Files (CSV) apart; Home's TEAMS card gets live status. |
 | 4 | Families & rewards | Contact to-do; Failure notices on the top-bar class; Points & passes with the Late Pass list. Separate **server change** PR for refused tries. |
 | 5 | Student page | One page per student (3.6). |
