@@ -12,6 +12,13 @@ name: Full Platform Test Suite
 
 on:
   workflow_call:
+    inputs:
+      # ci.yml names the jobs a change can reach (scripts/lib/ciAreas.mjs).
+      # Empty, as on the nightly and on-demand runs, is every job.
+      only:
+        description: Comma-separated job ids to run; empty runs every job.
+        type: string
+        default: ""
   workflow_dispatch:
 
 permissions:
@@ -19,6 +26,7 @@ permissions:
 
 jobs:
   platform-tests:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',platform-tests,') }}
     name: Platform tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -47,6 +55,7 @@ jobs:
   # it has its own emulator run: sharing one with the parallel integration
   # suites made it fail on their load, not on the game.
   live-challenge-launch:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',live-challenge-launch,') }}
     name: Live Challenge launch at class scale
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -62,6 +71,7 @@ jobs:
   # the report, the Warm-Up credit and the mastery evidence. Source
   # assertions cannot tell a correct write from a wrong field path.
   live-challenge-finish:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',live-challenge-finish,') }}
     name: Live Challenge finish integration suite
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -77,6 +87,7 @@ jobs:
   # own emulator run as before. `!cancelled()` so one failure does not hide
   # the next suite's result.
   firestore-certifications:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications,') }}
     name: Firestore rules and emulator certifications
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -175,6 +186,7 @@ jobs:
   # The standalone tool tests, the release and content audits, the builds and
   # lint.
   audits-and-builds:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',audits-and-builds,') }}
     name: Tool tests, audits, builds and lint
     runs-on: ubuntu-24.04
     timeout-minutes: 20

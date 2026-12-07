@@ -275,6 +275,13 @@ name: Student and Teacher Journeys
 
 on:
   workflow_call:
+    inputs:
+      # ci.yml names the jobs a change can reach (scripts/lib/ciAreas.mjs).
+      # Empty, as on the nightly and on-demand runs, is every job.
+      only:
+        description: Comma-separated job ids to run; empty runs every job.
+        type: string
+        default: ""
   schedule:
     - cron: "17 7 * * *"
   workflow_dispatch:
@@ -284,6 +291,7 @@ permissions:
 
 jobs:
   accommodation-review:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',accommodation-review,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -301,6 +309,7 @@ jobs:
   # The teacher journeys, in three jobs of about ten minutes each: one runner
   # took 29 minutes for them all (PR #513), against a 40-minute limit.
   teacher:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -354,6 +363,7 @@ jobs:
 
   # Case review and held Recovery, on a runner of their own (see teacher).
   teacher-case-review:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-case-review,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -382,6 +392,7 @@ jobs:
 
   # Unfinished work across Chromebooks and the Warm-Up reopen (see teacher).
   teacher-drafts:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-drafts,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -421,6 +432,7 @@ jobs:
   # Pre-Flight's findings, landing after Include was pressed, pushed the
   # refusal back under the dialog's footer.
   question-editor:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',question-editor,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -447,6 +459,7 @@ jobs:
   # TEAMS's two steps, then Parent Contact → Failure notices at 1440x900 and
   # 390x844, light and dark, with the callables stood in.
   teams-family-emails:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teams-family-emails,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -501,7 +514,7 @@ jobs:
   # keeps every journey in exactly one job.
   teacher-nightly-warmup:
     name: teacher-nightly-warmup (${{ matrix.shard.name }})
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: ${{ (!inputs.only || contains(format(',{0},', inputs.only), ',teacher-nightly-warmup,')) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -528,7 +541,7 @@ jobs:
         run: node tests/browser/teacherWorkflow/warmupReopenJourneys.mjs --slow
 
   teacher-nightly-held-recovery:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: ${{ (!inputs.only || contains(format(',{0},', inputs.only), ',teacher-nightly-held-recovery,')) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -546,7 +559,7 @@ jobs:
         run: VIEWPORTS=1366x768 node tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs --slow
 
   teacher-nightly-endurance:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: ${{ (!inputs.only || contains(format(',{0},', inputs.only), ',teacher-nightly-endurance,')) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -567,6 +580,7 @@ jobs:
   # district IDs, Remove from TEAMS and the Action Center reopened, each on
   # desktop and phone.
   district-id:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',district-id,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -611,6 +625,7 @@ jobs:
   # Its own runner: the teacher job is near its time limit. About six
   # minutes: four journeys on desktop, Chromebook and phone.
   honors-ccmr:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',honors-ccmr,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -638,6 +653,7 @@ jobs:
   # browser graded them. Two solves, 1366x768: about 1½ minutes locally
   # (84-87 s in four runs).
   radical-server-grading:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',radical-server-grading,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -657,6 +673,7 @@ jobs:
   # Its own runner: the teacher job is near its time limit. One journey,
   # 1366x768 and 390x844.
   submit-and-finish:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',submit-and-finish,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -676,6 +693,7 @@ jobs:
   # Its own runner: the teacher job is near its time limit, and these journeys
   # run every device size in both storage states (mirrored, retired).
   private-controls:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',private-controls,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -698,6 +716,7 @@ jobs:
   # and the nightly run races the restore 50 times at normal speed and 20
   # times throttled.
   restored-draft-focus:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',restored-draft-focus,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -728,6 +747,7 @@ jobs:
   # speed and twice at 4x CPU throttling; the nightly run races it 25 times at
   # 4x and 25 times at 6x.
   step-algebra-operand:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',step-algebra-operand,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -754,6 +774,7 @@ jobs:
   # Its own runner: the teacher job is near its time limit. A few minutes:
   # every student screen reloaded, on a Chromebook and a phone.
   app-urls:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -800,6 +821,7 @@ jobs:
   # The student journeys on the plain dev server, in two jobs (one runner took
   # 17 minutes for them all).
   student:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',student,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -905,6 +927,7 @@ jobs:
   # student job, which ran past its 35 minutes once the plane replay played
   # every line form and three inequalities (WE-E2: 35:13 against main's 31:37).
   student-replays:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',student-replays,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -963,6 +986,7 @@ jobs:
   # question of each lesson x section x type, about 450 of 1,500, about 3
   # minutes locally. The full run is local: npm run audit:every-question.
   every-question-renders:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',every-question-renders,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -983,6 +1007,7 @@ jobs:
 
   # The representations board, and its Process Mode (see student).
   student-representations:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',student-representations,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -1010,6 +1035,7 @@ jobs:
   # is near its limit. About 7 minutes locally, and about 10 since the matrices
   # lesson on a phone joined them (2.6 minutes of its own, 2026-11-08).
   pass3-student-journeys:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
