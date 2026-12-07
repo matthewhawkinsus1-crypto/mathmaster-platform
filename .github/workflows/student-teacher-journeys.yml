@@ -818,8 +818,9 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/findWorkJourneys.mjs
 
-  # The student journeys on the plain dev server, in two jobs (one runner took
-  # 17 minutes for them all).
+  # The student journeys on the plain dev server, in three jobs (one runner took
+  # 17 minutes for them all, then 28): this one, student-teaching and
+  # student-replays.
   student:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',student,') }}
     runs-on: ubuntu-24.04
@@ -852,10 +853,35 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/familyPinContainment.mjs
+      - name: Question Family pin containment, throttled Chromebook (nightly and on demand)
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/familyPinContainment.mjs --slow
+
+  # What teaches on a question (hints and miss messages, the worked-example
+  # player, reference cards, Show the step, Read aloud and Translate, Review My
+  # Work), on the same plain dev server. Out of the student job, which was the
+  # longest in CI: 28 minutes of its 35 on main (2026-12-07), these steps 15 of
+  # them. Nothing here reads what a step of the student job left behind: each
+  # driver opens its own browser on its own page.
+  student-teaching:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',student-teaching,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the student harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/student-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5199/tests/browser/studentUxPlatform.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/student-harness.log; exit 1
       # Hints, miss messages and worked solutions in the real QuestionEngine,
       # including the transformations / quadratics families (student push J).
       - name: Feedback that teaches (hints, families, worked solutions)
-        if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
@@ -915,12 +941,6 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/reviewMyWork.mjs
-      - name: Question Family pin containment, throttled Chromebook (nightly and on demand)
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-        run: node tests/browser/familyPinContainment.mjs --slow
 
   # The worked-example replays, each on its own tool's engine (Step Algebra,
   # the radical workspace, the plane, the Polynomial Workshop): out of the
@@ -1031,13 +1051,15 @@ jobs:
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/lmrProcessMode.mjs
 
-  # Student pass 3's journeys in the real App. Their own job: the teacher job
-  # is near its limit. About 7 minutes locally, and about 10 since the matrices
-  # lesson on a phone joined them (2.6 minutes of its own, 2026-11-08).
-  pass3-student-journeys:
-    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys,') }}
+  # The student's grade in the real App: My TEAMS grade (what lowers it, next
+  # steps, Late Pass, passes), the teacher's Outlook of the same card, make-ups
+  # with several options, and the long game. Out of pass3-student-journeys,
+  # which had grown to 25 minutes of its 30 on main (2026-12-07), these steps
+  # about 9 of them. They need only the in-memory teacher harness.
+  student-grade-journeys:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',student-grade-journeys,') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -1047,24 +1069,6 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
           cat /tmp/teacher-harness.log; exit 1
-      # The accessibility App harness: the same App and fixture, with snapshot
-      # metadata filled in so a Live Challenge screen renders. Ask my teacher
-      # and the lobby invite's way into the game run on it.
-      - name: Start the accessibility App harness
-        run: |
-          TEACHER_HARNESS_PORT=5189 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
-          for i in {1..120}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
-          cat /tmp/accessibility-app-harness.log; exit 1
-      - name: The assignment's chrome, and the Live Challenge lobby invite inside a lesson
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          LIVE_CHALLENGE_HARNESS_ORIGIN: "http://127.0.0.1:5189"
-        run: node tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-      - name: Every surface names every student the same way
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
       # "My TEAMS grade" on the student's Grades screen, answered by the
       # contract's own synthetic fixture: TEAMS's average and when it was
       # read, what is lowering it (costliest first) with the button that
@@ -1072,7 +1076,6 @@ jobs:
       # server answers, and "Lock it in" (ask for a grade to go first in the
       # next TEAMS sync). The screen adds no number of its own.
       - name: My TEAMS grade — what is lowering it, the work that fixes it, what-if, lock it in
-        if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teamsGradeJourneys.mjs
@@ -1128,6 +1131,41 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/longGameJourneys.mjs
+
+  # Student pass 3's journeys in the real App. Their own job: the teacher job
+  # is near its limit. About 7 minutes locally, and about 10 since the matrices
+  # lesson on a phone joined them (2.6 minutes of its own, 2026-11-08).
+  pass3-student-journeys:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      # The accessibility App harness: the same App and fixture, with snapshot
+      # metadata filled in so a Live Challenge screen renders. Ask my teacher
+      # and the lobby invite's way into the game run on it.
+      - name: Start the accessibility App harness
+        run: |
+          TEACHER_HARNESS_PORT=5189 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/accessibility-app-harness.log; exit 1
+      - name: The assignment's chrome, and the Live Challenge lobby invite inside a lesson
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          LIVE_CHALLENGE_HARNESS_ORIGIN: "http://127.0.0.1:5189"
+        run: node tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+      - name: Every surface names every student the same way
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:

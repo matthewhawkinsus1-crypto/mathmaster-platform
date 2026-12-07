@@ -140,7 +140,7 @@ test('every lesson a browser driver, fixture or helper names is in DRIVER_LESSON
   const sources = [...filesUnder('tests/browser'), ...filesUnder('tests/platform/helpers'), ...filesUnder('tests/platform/fixtures'), ...filesUnder('tests/fixtures')]
     .filter((file) => /\.(mjs|js|jsx|json|html)$/.test(file))
     // The one driver that reads every lesson is the part itself.
-    .filter((file) => !/^tests\/browser\/everyQuestionRenders/.test(file));
+    .filter((file) => !file.startsWith('tests/browser/everyQuestionRenders'));
   assert.ok(sources.length > 300, `${sources.length} files read`);
   const named = new Set();
   for (const file of sources) {
@@ -155,7 +155,7 @@ test('every lesson a browser driver, fixture or helper names is in DRIVER_LESSON
   const journeys = CI_AREAS['student-teacher-journeys'];
   const missing = [...named].filter((lesson) => {
     // A folder, or a glob of one, stands for any lesson in it.
-    const sample = /\.json$/.test(lesson) && !lesson.includes('*') ? lesson : `${lesson.split('/')[0]}/Any_Lesson.json`;
+    const sample = lesson.endsWith('.json') && !lesson.includes('*') ? lesson : `${lesson.split('/')[0]}/Any_Lesson.json`;
     return !reachedBy(`teacher-import-jsons/${sample}`, journeys);
   });
   assert.deepEqual(missing, [], 'add these to DRIVER_LESSONS in scripts/lib/ciAreas.mjs: a change to one must run every journey');

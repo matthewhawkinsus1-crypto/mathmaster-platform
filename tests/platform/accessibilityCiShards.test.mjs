@@ -267,9 +267,11 @@ test('a failed or cancelled shard or part fails the CI gate', () => {
   const gate = jobsOf(readWorkflow('ci.yml')).gate;
   assert.match(gate.slice(gate.indexOf('needs:')), new RegExp(`^ {6}- ${caller}$`, 'm'), 'and the gate waits on that job');
   const passing = { changes: { result: 'success' }, 'full-platform-suite': { result: 'success' }, [caller]: { result: 'success' } };
-  assert.equal(gateVerdict(passing).ok, true, gateVerdict(passing).problems.join('; '));
+  // The run's plan called the workflow (scripts/lib/ciGate.mjs holds the run to it).
+  const run = { event: 'pull_request', plan: { tier: 'full', required: ['full-platform-suite', caller] } };
+  assert.equal(gateVerdict(passing, run).ok, true, gateVerdict(passing, run).problems.join('; '));
   for (const result of ['failure', 'cancelled']) {
-    const verdict = gateVerdict({ ...passing, [caller]: { result } });
+    const verdict = gateVerdict({ ...passing, [caller]: { result } }, run);
     assert.equal(verdict.ok, false, `${caller} ${result}`);
     assert.ok(verdict.problems.includes(`${caller}: ${result}`), verdict.problems.join('; '));
   }

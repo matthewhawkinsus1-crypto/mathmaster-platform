@@ -66,7 +66,8 @@ const DRIVERS = [
   // it went (math-box-focus): a Tab, a held Tab, the page's moves, a blur.
   ['student-runtime-browser-gates.yml', 'student-runtime-3', 'plain', ['mathBoxFocus']],
   // FB10: after a miss, the hint opens under it and Check stays in view.
-  ['student-teacher-journeys.yml', 'student', 'plain', ['feedbackTeachesHintPlace']],
+  // In student-teaching since the student job was split (28 minutes of its 35).
+  ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
   // The worked-example replays, out of the student job and its 35 minutes (WE-E2).
   ['student-teacher-journeys.yml', 'student-replays', 'plain', ['stepAlgebraReplay', 'radicalReplay', 'planeReplay', 'divisionReplay']],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'stubbed', ['secureAccessParity']],
