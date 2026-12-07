@@ -542,7 +542,8 @@ test('My Math Path uses the page\'s week for the live student only, for its fact
   assert.ok(known > -1 && reuse > known, 'a week the page knows frozen is used before the server is asked');
   assert.match(freeze, /const weekAlreadyFrozen = liveWeek \? liveWeek\.frozenGoal\(proposedWeeklyGoal\.weekKey\) : null;\s*if \(weekAlreadyFrozen\) frozenWeeklySnapshotRef\.current = \{ weekKey: weekAlreadyFrozen\.weekKey \|\| proposedWeeklyGoal\.weekKey, snapshot: weekAlreadyFrozen \};\s*const frozen = frozenWeeklySnapshotRef\.current;/);
   assert.match(freeze, /\(liveWeek \? liveWeek\.resolve\(proposedWeeklyGoal\) : resolveWeeklyPathGoalSnapshot\(proposedWeeklyGoal\)\)/);
-  assert.match(freeze, /\}, \[proposedWeeklyGoal, sessionProvider, liveWeek\]\);/);
+  // (and on whether the view is a teacher's read-only one, which freezes nothing: teacherPathTabReadOnly.test.mjs)
+  assert.match(freeze, /\}, \[proposedWeeklyGoal, sessionProvider, liveWeek, readOnly\]\);/);
   const facts = region(path, 'const [weeklySessionFacts, setWeeklySessionFacts]', 'const weeklyProgress = useMemo(', 'weekly session facts');
   const live = region(facts, 'if (liveWeek) {', 'const load = sessionProvider', 'the live week');
   assert.match(live, /const stop = liveWeek\.follow\(weeklyGoalWeekKey, \{ apply: \(\{ facts \}\) => ready\(facts\), fail: failed \}\);/);

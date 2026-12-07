@@ -369,6 +369,11 @@ export const MyMathPathExperience = ({
         : { ...proposedWeeklyGoal, assignmentState: 'simulation' });
       return undefined;
     }
+    // A teacher looking at a student's Path (Students → My Math Path) freezes
+    // nothing: the callable freezes the CALLER's week and refuses a teacher
+    // (403), so each visit made a refused save. The view shows the week
+    // unfrozen, as it did after that refusal.
+    if (readOnly) { setAssignedWeeklyGoal(null); return undefined; }
     // The server freezes a week exactly once, so its snapshot is reused for
     // the rest of that week. The proposal is rebuilt whenever the live mastery
     // profile moves (after every answer); asking the server again each time
@@ -395,7 +400,7 @@ export const MyMathPathExperience = ({
         if (!cancelled) console.error('Could not freeze Weekly Path goal:', caught);
       });
     return () => { cancelled = true; };
-  }, [proposedWeeklyGoal, sessionProvider, liveWeek]);
+  }, [proposedWeeklyGoal, sessionProvider, liveWeek, readOnly]);
 
   // Until the week is frozen it offers no swaps: the server has agreed to none.
   const unfrozenWeeklyGoal = useMemo(() => mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal }), [proposedWeeklyGoal]);
@@ -938,7 +943,9 @@ export const MyMathPathApp = (props) => {
       fetchStudentMasteryState(studentId, { assignments }),
       // The same limit Practice History states ("your 300 most recent answers").
       fetchStudentEvidenceEvents(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT }),
-      fetchMyMathPathSkillProgress(),
+      // The caller's own pass progress: a teacher's view has none to ask for
+      // (the callable refuses a teacher), and shows no pass badges, as before.
+      readOnly ? null : fetchMyMathPathSkillProgress(),
     ]);
     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
     else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
@@ -953,7 +960,7 @@ export const MyMathPathApp = (props) => {
     }
     setLoading(false);
     setLoadedStudentId(studentId);
-  }, [studentId, assignments]);
+  }, [studentId, assignments, readOnly]);
 
   useEffect(() => { loadState(); }, [loadState]);
 
