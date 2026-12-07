@@ -49,6 +49,29 @@ export const routingMakeupToSave = (row = null, choice = null) => {
 /** A lesson's route as saved: 'zero', 'none', another the server knows, or '' (counted). */
 export const savedRouteOf = (routes, targetKey) => text(routes && typeof routes === 'object' ? routes[targetKey]?.post : '');
 
+/** The Daily or Test the teacher saved for a lesson section, or ''. */
+export const savedCategoryOf = (categories, targetKey) => {
+  const value = text(categories && typeof categories === 'object' ? categories[targetKey]?.category : '');
+  return value === 'Daily' || value === 'Test' ? value : '';
+};
+
+/*
+ * DAILY OR TEST (owner 2026-12-07). The choices, and what is saved for one:
+ * `null` when it is the lesson's default (the category the builder gave it,
+ * which is what Grade Export's targets carry), so a lesson set back to its
+ * default keeps nothing stored.
+ */
+export const TEAMS_CATEGORY_CHOICES = Object.freeze([
+  Object.freeze({ value: 'Daily', label: 'Daily' }),
+  Object.freeze({ value: 'Test', label: 'Test' }),
+]);
+export const routingCategoryToSave = (line = {}, category = '') => (category && category !== line.defaultCategory ? category : null);
+
+/** What the routing screen says once a category is saved. */
+export const categorySavedText = (name, category) => (
+  `Saved. ${name} goes to TEAMS as ${category} from the next sync. Your own TEAMS assignments keep the category you gave them.`
+);
+
 /**
  * The lines of the routing screen.
  *
@@ -60,13 +83,16 @@ export const savedRouteOf = (routes, targetKey) => text(routes && typeof routes 
  *   copies       buildTeamsCopyView's sections (to know the teacher's own TEAMS assignments)
  *   makeupRules, makeups   getTeamsSyncMirror's
  *
- * Each line: { key, kind: 'lesson' | 'teams', name, due, route, sections:
+ * Each line: { key, kind: 'lesson' | 'teams', name, due, route, category,
+ * defaultCategory, sections:
  * [{ sectionRef, synced, columnId, columnName, options }], makeup (a make-up
  * list row from buildTeamsMakeupRows, or null), unmatched }.
  */
 export const buildTeamsRouting = ({
   targets = [], sections = [], teamsColumns = {}, matches = {}, columnMap = {}, routes = null,
   pendingRoutes = {}, pendingMatches = {}, copies = [], makeupRules = {}, makeups = {},
+  // getTeamsSyncMirror's categories, and choices not answered yet.
+  categories = null, pendingCategories = {},
 } = {}) => {
   // Saved matches only: nothing is proposed here (Match lessons proposes), so
   // a change saved here never confirms a proposal the teacher did not see.
@@ -106,6 +132,10 @@ export const buildTeamsRouting = ({
     return {
       key: target.key, kind: 'lesson', name: text(target.name), due: text(target.dueDate), closed: target.closed === true,
       route, savedRoute: savedRouteOf(routes, target.key), sections: perSection, makeup, unmatched,
+      // Daily or Test: a choice not answered yet, the saved one, else the default.
+      category: (Object.prototype.hasOwnProperty.call(pendingCategories, target.key) ? text(pendingCategories[target.key]) : '')
+        || savedCategoryOf(categories, target.key) || text(target.category) || 'Daily',
+      defaultCategory: text(target.category) || 'Daily',
     };
   });
 

@@ -13,11 +13,20 @@ import {
 import { createGradeTransferProjection } from './gradeTransferProjection.js';
 import { normalizeGradingPeriodSettings, resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
 import { teacherAssignmentView } from '../../../functions/shared/studentAssignmentOverrides.mjs';
-import { teamsAssignmentName, teamsDay } from '../../../functions/shared/teamsSyncEngine.mjs';
+import { applyTeamsCategories, teamsAssignmentName, teamsDay } from '../../../functions/shared/teamsSyncEngine.mjs';
 
 export * from '../../../functions/shared/teamsSyncEngine.mjs';
 
 const text = (value) => String(value ?? '').trim();
+
+/**
+ * A lesson section's TEAMS category when the teacher has not chosen one
+ * (owner 2026-12-07): a Unit Test (Test Cycle) is Test, everything else
+ * Daily, a DOL or quiz included. A Unit Test's Review is Daily.
+ */
+export const teamsDefaultCategory = ({ assignment = {}, sectionKey = '' } = {}) => (
+  sectionKey !== 'review' && isTestCycleAssignment(assignment) ? 'Test' : 'Daily'
+);
 const ROSTER_ID_REASONS = new Set([MISSING_SIS_TRANSFER_REASON, SHARED_SIS_TRANSFER_REASON]);
 
 /**
@@ -87,7 +96,7 @@ export const teamsTargetFromTransferUnit = ({
     // the engine routes each student by the TEAMS roster.
     teamsSectionRefs: Array.isArray(teamsSectionRefs) ? teamsSectionRefs : [teamsSectionRef].filter(Boolean),
     name: teamsAssignmentName(unit.assignmentTitle, label),
-    category: category || (isTestCycleAssignment(assignment) ? 'Test' : 'Daily'),
+    category: category || teamsDefaultCategory({ assignment, sectionKey: unit.sectionKey }),
     assignedDate: teamsDay(assignment.assignedAt || assignment.startAt || assignment.createdAt, timeZone),
     dueDate,
     ...(closesOn && dueDate && closesOn > dueDate ? { closesOn } : {}),
@@ -143,6 +152,10 @@ export const buildTeamsSyncTargets = ({
   // (assignment) => boolean: e.g. "in the current marking period". Absent: all.
   includeAssignment = null,
   currentUnits = null,
+  // The teacher's Daily or Test per lesson section (the class's stored
+  // `categories`, getTeamsSyncMirror). The server applies the same choice
+  // again wherever targets are stored, so none given changes nothing sent.
+  categories = null,
 } = {}) => {
   const options = { classes, assignments, students, teacherEmail, isRootAdmin, snapshots, practicePasses, ...(resolveStudentFinalDeadline ? { resolveStudentFinalDeadline } : {}) };
   const byId = new Map((assignments || []).map((assignment) => [assignment.id, assignment]));
@@ -152,9 +165,21 @@ export const buildTeamsSyncTargets = ({
   // A list handed in may hold every class's units: keep this class's, so
   // one class's targets never carry another's students.
   let current = Array.isArray(currentUnits) ? currentUnits.filter((unit) => unit.classId === classId) : null;
+  let pass = null;
   if (!current) {
-    const pass = createGradeTransferProjection({ ...options, now });
+    pass = createGradeTransferProjection({ ...options, now });
     current = pass.pairs.filter(wanted).map(pass.projectPair);
+  }
+  // A Unit Test's Review is its own target, right after its Test
+  // (gradeTransferProjection.js projectReview). The Test's unit is untouched.
+  const testCycleIds = new Set(current.filter((unit) => isTestCycleAssignment(byId.get(unit.assignmentId))).map((unit) => unit.assignmentId));
+  if (testCycleIds.size) {
+    pass ||= createGradeTransferProjection({ ...options, now });
+    const reviews = new Map(pass.pairs
+      .filter((pair) => wanted(pair) && testCycleIds.has(pair.assignment.id))
+      .map((pair) => [pair.assignment.id, pass.projectReview(pair)])
+      .filter(([, unit]) => unit));
+    if (reviews.size) current = current.flatMap((unit) => (reviews.has(unit.assignmentId) && !unit.sectionUnits ? [unit, reviews.get(unit.assignmentId)] : [unit]));
   }
   // The lessons with a part not yet closed: only they read "final now" grades.
   const closedAt = (part) => part.ordinaryDeadline !== null && part.ordinaryDeadline !== undefined && now >= part.ordinaryDeadline;
@@ -162,9 +187,9 @@ export const buildTeamsSyncTargets = ({
   const finalNow = createGradeTransferProjection({ ...options, now: PROVISIONAL_NOW });
   const provisional = new Map(finalNow.pairs
     .filter((pair) => wanted(pair) && open.has(pair.assignment.id))
-    .map(finalNow.projectPair)
+    .flatMap((pair) => [finalNow.projectPair(pair), ...(testCycleIds.has(pair.assignment.id) ? [finalNow.projectReview(pair)].filter(Boolean) : [])])
     .flatMap((unit) => partsOf(unit).map((part) => [part.key, part])));
-  return current
+  const built = current
     .flatMap(partsOf)
     .filter((part) => part.ordinaryDeadline !== null && part.ordinaryDeadline !== undefined)
     .filter((part) => included(part.assignmentId))
@@ -181,6 +206,7 @@ export const buildTeamsSyncTargets = ({
     .filter((target) => !dueOnOrAfter || target.dueDate >= dueOnOrAfter)
     // The server links the TEAMS sections; a target names none of its own.
     .map(({ teamsSectionRefs: _sections, ...target }) => target);
+  return applyTeamsCategories(built, categories);
 };
 
 /**
@@ -201,6 +227,8 @@ export const buildTeamsSyncTargets = ({
 export const buildTeamsSyncTargetsFromRecords = ({
   classId, classRecord = {}, assignmentDocs = [], studentDocs = [], rosterStudentDocs = [], snapshotDocs = [], redemptionDocs = [],
   controlDocs = [], gradingPeriodSettings = {}, now = Date.now(),
+  // teamsSyncClasses/{classId}.categories: the teacher's Daily or Test.
+  categories = null,
 } = {}) => {
   const byAssignment = {};
   (controlDocs || []).forEach((record) => {
@@ -234,5 +262,6 @@ export const buildTeamsSyncTargetsFromRecords = ({
     practicePasses,
     now,
     includeAssignment: (assignment) => resolveAssignmentGradingPeriod(assignment, settings).isCurrent,
+    categories,
   });
 };

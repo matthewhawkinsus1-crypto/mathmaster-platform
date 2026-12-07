@@ -209,6 +209,8 @@ export const describeMirrorLesson = (entries = [], { unrouted = 0, route = '' } 
  *   routes     { [targetKey]: { post } } as saved: 'zero' (a make-up at
  *              #Count 0) or 'none' (not sent); a lesson with none is counted
  *   targets    the class's current sync targets (buildTargets)
+ *   categories { [targetKey]: { category } } as saved (Daily or Test); a
+ *              lesson with none keeps its target's default
  *   labelFor   ({ studentId, sisStudentId }) => the student's name
  *
  * { read, unreadSections, lessons, grids, unrouted }: one row per lesson
@@ -216,7 +218,7 @@ export const describeMirrorLesson = (entries = [], { unrouted = 0, route = '' } 
  * grades changed in MathMaster since the reading), one grid per TEAMS section,
  * and the students no one linked section could take, who are in no grid.
  */
-export const buildTeamsMirrorView = ({ sections = [], selection = null, routes = null, targets = [], labelFor = (row) => row.sisStudentId || '' } = {}) => {
+export const buildTeamsMirrorView = ({ sections = [], selection = null, routes = null, targets = [], labelFor = (row) => row.sisStudentId || '', categories = null } = {}) => {
   const chosenKeys = selection?.mode === 'chosen' ? new Set(selection.targetKeys || []) : null;
   const routeOf = (targetKey) => teamsRouteOf(routes, targetKey);
   // A lesson that is not sent is never among the chosen: a sync skips it.
@@ -272,6 +274,8 @@ export const buildTeamsMirrorView = ({ sections = [], selection = null, routes =
       current: Boolean(target),
       chosen: chosen(targetKey),
       route,
+      // Daily or Test in TEAMS: the teacher's choice, else the default (changed in the routing screen).
+      category: ['Daily', 'Test'].includes(categories?.[targetKey]?.category) ? categories[targetKey].category : text(target?.category),
       // TEAMS's Extra Credit Only on its assignment, as last read: 'Y', 'N',
       // or '' when it was not read (an extension older than 0.7.0).
       extraCreditInTeams: entries.some((entry) => entry.extraCredit === true) ? 'Y' : entries.some((entry) => entry.extraCredit === false) ? 'N' : '',

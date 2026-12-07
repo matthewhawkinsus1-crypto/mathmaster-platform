@@ -3941,15 +3941,15 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   ]);
   const activeUses = module.teamsPracticePassActiveUses({ classId, redemptions: redemptions.docs.map((entry) => entry.data()) });
   const roster = module.teamsRosterIndex(recordsOf(members), { sharedWith: recordsOf(teacherRoster) });
-  const { targets: checked, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
+  const { targets: normalized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
     targets: targetsInput,
     classId,
     roster,
     sectionCount: (classState.sections || []).length || 1,
+    // DAILY OR TEST: the teacher's stored choice, never the category a
+    // browser sent (setTeamsSyncCategory). A lesson with none keeps its own.
+    categories: classState.categories || null,
   }));
-  // DAILY OR TEST: the teacher's stored choice, never the category a browser
-  // sent (setTeamsSyncCategory). A lesson with none keeps its default.
-  const normalized = module.applyTeamsCategories(checked, classState.categories);
 
   const { readClassIntegrityReviewEvents } = require("./lib/teamsSyncReviewHolds");
   const reviews = module.openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, module.INTEGRITY_REVIEW_EVENT_KINDS));

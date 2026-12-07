@@ -282,6 +282,30 @@ export const DESOTO_TEAMS_CAPABILITIES = Object.freeze({
   categoryWrites: false,
 });
 
+/*
+ * DAILY OR TEST (owner 2026-12-07): the teacher's choice per lesson section,
+ * stored on the class (`categories[targetKey] = { category, at, by }`,
+ * teamsSyncServer.mjs). Here so the browser's builder and the server apply
+ * it the same way.
+ */
+export const TEAMS_CATEGORIES = Object.freeze(['Daily', 'Test']);
+
+/** The category the teacher chose for one lesson section, or ''. */
+export const teamsCategoryOf = (categories = null, targetKey = '') => {
+  const category = categories && typeof categories === 'object' ? categories[text(targetKey)]?.category : '';
+  return TEAMS_CATEGORIES.includes(category) ? category : '';
+};
+
+/**
+ * The targets with the teacher's categories applied. A target without a
+ * choice is returned as it is (the same object), so a class with none
+ * stores exactly what it stored before.
+ */
+export const applyTeamsCategories = (targets = [], categories = null) => (targets || []).map((target) => {
+  const chosen = teamsCategoryOf(categories, target?.key);
+  return chosen && chosen !== target.category ? { ...target, category: chosen } : target;
+});
+
 // One formatter for each zone asked for (in practice one): making a new one
 // for every date was a tenth of a second for a class's lessons on a Chromebook.
 const DAY_FORMATS = new Map();

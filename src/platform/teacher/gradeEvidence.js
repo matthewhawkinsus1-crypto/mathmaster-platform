@@ -166,6 +166,20 @@ const requiredIndicesFor = ({ projection, assignment, tracker, practicePassRedee
   return { indices: omitted ? base.filter((index) => !omitted.has(index)) : base, omitted, base, reviewNeeded: workload.reviewNeeded === true };
 };
 
+/**
+ * The storage indices this student is responsible for in this assignment
+ * (requiredIndicesFor above): `omitted` is what a reduced-item accommodation
+ * leaves out (a Set, or null), `reviewNeeded` that the reduction needs the
+ * teacher. Read by the TEAMS Review of a Unit Test
+ * (canonicalGradeProjection.js canonicalTestCycleReviewGrade), so its
+ * questions are reduced by the same rule as every lesson section.
+ */
+export const requiredQuestionIndices = ({ tracker = null, assignment = null, supportProfile = null } = {}) => {
+  const projection = projectCurrentAssignmentContent(assignment);
+  const { omitted, reviewNeeded } = requiredIndicesFor({ projection, assignment, tracker, practicePassRedeemed: false, supportProfile });
+  return { projection, omitted: omitted || null, reviewNeeded: reviewNeeded === true };
+};
+
 export const splitGrade = ({
   tracker = null, assignment = null, practicePassRedeemed = false, supportProfile = null,
 } = {}) => {

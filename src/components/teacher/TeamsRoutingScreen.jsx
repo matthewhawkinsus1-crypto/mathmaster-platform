@@ -1,12 +1,14 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { buildTeamsRouting, routingMakeupToSave, routingMatchPayload, routingTeamsWords } from '../../platform/gradeTransfer/teamsRoutingModel.js';
+import {
+  buildTeamsRouting, categorySavedText, routingCategoryToSave, routingMakeupToSave, routingMatchPayload, routingTeamsWords, TEAMS_CATEGORY_CHOICES,
+} from '../../platform/gradeTransfer/teamsRoutingModel.js';
 import { routeSavedText, TEAMS_EXTRA_CREDIT_OFF_NOTE, TEAMS_ROUTE_CHOICES, teamsRouteChoices } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
   buildTeamsCopyView, chooseMakeupWork, makeupCapOf, makeupChoiceOptions, makeupCountsOnItsOwn, makeupRuleSummary, makeupSavedText,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import {
-  getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncMakeupRule, setTeamsSyncMatches, setTeamsSyncRoute,
+  getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncCategory, setTeamsSyncMakeupRule, setTeamsSyncMatches, setTeamsSyncRoute,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import './teamsAudit.css';
 
@@ -17,6 +19,7 @@ import './teamsAudit.css';
  * side by side, with the three things that route a grade:
  *
  *   the route      Counted, #Count 0, Not sent (setTeamsSyncRoute)
+ *   the category   Daily or Test in TEAMS (setTeamsSyncCategory)
  *   the match      which TEAMS assignment the lesson goes to (setTeamsSyncMatches)
  *   the make-up    the rule on that TEAMS assignment (setTeamsSyncMakeupRule)
  *
@@ -30,7 +33,7 @@ import './teamsAudit.css';
  * once when opened (the copy, for the teacher's own TEAMS assignments, and the
  * make-up rules); the class's sync state is the one the card already holds.
  */
-const DEFAULT_API = Object.freeze({ getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncRoute, setTeamsSyncMatches, setTeamsSyncMakeupRule });
+const DEFAULT_API = Object.freeze({ getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncRoute, setTeamsSyncCategory, setTeamsSyncMatches, setTeamsSyncMakeupRule });
 const NO_PENDING = Object.freeze({});
 
 const dueWords = (value) => (value ? `due ${value.slice(5).replace('-', '/')}` : '');
@@ -128,6 +131,10 @@ const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, ass
               {!TEAMS_ROUTE_CHOICES.some((choice) => choice.value === line.route) && <option value={line.route}>{line.route}</option>}
               {teamsRouteChoices(extraCreditWrites).map((choice) => <option key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</option>)}
             </select>
+            <select className="tw-input" aria-label={`TEAMS category for ${line.name}`} value={line.category} disabled={saving} data-routing-category={line.key}
+              onChange={(event) => actions.setCategory(line, event.target.value)}>
+              {TEAMS_CATEGORY_CHOICES.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}{choice.value === line.defaultCategory ? ' (default)' : ''}</option>)}
+            </select>
           </>
         ) : (
           <span className="tw-muted">No MathMaster lesson: your own TEAMS assignment</span>
@@ -175,6 +182,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   const [notice, setNotice] = useState(null);
   const [only, setOnly] = useState('all');
   const [pendingRoutes, setPendingRoutes] = useState(NO_PENDING);
+  const [pendingCategories, setPendingCategories] = useState(NO_PENDING);
   const [pendingMatches, setPendingMatches] = useState(NO_PENDING);
   const [pendingMakeups, setPendingMakeups] = useState(NO_PENDING);
   const [savedMatches, setSavedMatches] = useState(null);
@@ -209,7 +217,8 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   const routing = useMemo(() => (loaded && state ? buildTeamsRouting({
     targets, sections: state.sections || [], teamsColumns: state.teamsColumns || {}, matches, columnMap: state.columnMap || {},
     routes: loaded.routes, pendingRoutes, pendingMatches, copies, makeupRules: loaded.makeupRules || {}, makeups: loaded.makeups || {},
-  }) : null), [loaded, state, targets, matches, pendingRoutes, pendingMatches, copies]);
+    categories: loaded.categories || {}, pendingCategories,
+  }) : null), [loaded, state, targets, matches, pendingRoutes, pendingMatches, copies, pendingCategories]);
 
   const assignments = useMemo(() => makeupOptionsFor(classId) || [], [classId, makeupOptionsFor]);
   const partsFor = useCallback((assignmentId) => teamsMakeupParts(targets, classId, assignmentId), [targets, classId]);
@@ -237,6 +246,22 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
         } catch (failure) {
           setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${name} goes to TEAMS as it did before.` });
         } finally { settle(setPendingRoutes, targetKey, post); }
+      });
+    },
+    // Daily or Test. The lesson's default is saved as no choice at all.
+    setCategory: (line, category) => {
+      const targetKey = line.key;
+      setPendingCategories((current) => ({ ...current, [targetKey]: category }));
+      setNotice(null);
+      inTurn(async () => {
+        try {
+          const result = await api.setTeamsSyncCategory({ classId, targetKey, category: routingCategoryToSave(line, category) });
+          setLoaded((current) => ({ ...current, categories: result.categories || {} }));
+          setNotice({ tone: 'success', text: categorySavedText(line.name, category) });
+          onSaved();
+        } catch (failure) {
+          setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${line.name}'s TEAMS category is as it was.` });
+        } finally { settle(setPendingCategories, targetKey, category); }
       });
     },
     // A match is saved with every other lesson's saved match (setTeamsSyncMatches replaces them all).
@@ -276,6 +301,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   };
   const actions = useMemo(() => ({
     setRoute: (...args) => handlers.current.setRoute(...args),
+    setCategory: (...args) => handlers.current.setCategory(...args),
     setMatch: (...args) => handlers.current.setMatch(...args),
     chooseMakeup: (...args) => handlers.current.chooseMakeup(...args),
   }), []);
@@ -289,7 +315,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
   return (
     <div className="tw-stack" style={{ gap: 10, marginTop: 6, minWidth: 0 }} data-teams-routing={classId}>
       <p className="tw-small tw-muted" style={{ margin: 0 }}>
-        Every MathMaster lesson and every TEAMS assignment of yours that no lesson goes to. For each: how it goes to TEAMS, which TEAMS assignment it goes to, and its make-up rule. Unmatched items are first. A change is saved when you make it, and the next sync uses it.
+        Every MathMaster lesson and every TEAMS assignment of yours that no lesson goes to. For each: how it goes to TEAMS, Daily or Test, which TEAMS assignment it goes to, and its make-up rule. Unmatched items are first. A change is saved when you make it, and the next sync uses it.
       </p>
       <p className="tw-small" style={{ margin: 0 }} data-routing-counts>
         <strong>{counts.lessons} lesson{counts.lessons === 1 ? '' : 's'}</strong>: {counts.unmatched} unmatched, {counts.notSent} not sent. {counts.teamsOnly} TEAMS assignment{counts.teamsOnly === 1 ? '' : 's'} of yours with no lesson. {counts.withMakeup} with a make-up.
@@ -307,7 +333,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
         <button type="button" className="tw-btn tw-btn--sm" onClick={load}>Refresh</button>
       </div>
       <div role="status" className={notice ? 'tw-notice tw-small' : 'tw-sr-only'} data-tone={notice?.tone} data-routing-notice>{notice?.text}</div>
-      <div className="tw-route__head" aria-hidden="true"><span>MathMaster lesson and route</span><span>TEAMS assignment</span><span>Make-up rule</span></div>
+      <div className="tw-route__head" aria-hidden="true"><span>MathMaster lesson, route and category</span><span>TEAMS assignment</span><span>Make-up rule</span></div>
       <ul className="tw-route__list" aria-label={`How ${className}'s lessons and TEAMS assignments are routed`}>
         {shown.map((line) => (
           <RoutingLine key={line.key} line={line} saving={saving} pendingMakeup={line.makeup ? pendingMakeups[line.makeup.key] : undefined}

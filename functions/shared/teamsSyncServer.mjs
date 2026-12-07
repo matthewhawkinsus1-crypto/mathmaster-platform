@@ -23,6 +23,8 @@
 
 import {
   DESOTO_TEAMS_CAPABILITIES,
+  TEAMS_CATEGORIES,
+  applyTeamsCategories,
   PROVISIONAL_MODE,
   TEAMS_ASSIGNMENT_NAME_MAX,
   TEAMS_CELL_STATUS,
@@ -37,6 +39,7 @@ import {
 } from './teamsSyncEngine.mjs';
 import { buildTeamsMirror } from './teamsSyncMirror.mjs';
 import { buildTeamsGradebookCopies } from './teamsGradebookCopy.mjs';
+export { TEAMS_CATEGORIES, applyTeamsCategories, teamsCategoryOf } from './teamsSyncEngine.mjs';
 export { parseTeamsMirror, serializeTeamsMirror } from './teamsSyncMirror.mjs';
 export { parseTeamsGradebookCopy, serializeTeamsGradebookCopy } from './teamsGradebookCopy.mjs';
 export { INTEGRITY_REVIEW_EVENT_KINDS, applyIntegrityReviewHolds, openIntegrityReviews } from './integrityReviewHolds.mjs';
@@ -191,7 +194,7 @@ export const teamsRosterIndex = (students = [], { sharedWith = [] } = {}) => {
  * district ID: a browser cannot put a grade under another class's student or
  * a mistyped number. Dropped rows are counted, not silently lost.
  */
-export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount = 1 }) => {
+export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount = 1, categories = null }) => {
   const cleanClassId = text(classId);
   const list = array(targets, Math.max(1, Math.floor(TEAMS_SYNC_LIMITS.targetSectionPairs / Math.max(1, sectionCount))), 'targets');
   const seen = new Set();
@@ -271,7 +274,9 @@ export const normalizeTeamsTargets = ({ targets, classId, roster, sectionCount =
       unresolved: unique(people(input?.unresolved, { graded: false })),
     };
   });
-  return { targets: normalized, droppedRows };
+  // DAILY OR TEST: the teacher's stored choice outranks the category sent
+  // (applyTeamsCategories); a lesson with none keeps the one checked above.
+  return { targets: applyTeamsCategories(normalized, categories), droppedRows };
 };
 
 /*
@@ -547,7 +552,6 @@ export const applyTeamsRoutes = (targets = [], routes = null) => (targets || [])
  * on every step (teamsSyncStep), so the category a browser sends never
  * outranks the teacher's choice, and a change holds from the next sync.
  */
-export const TEAMS_CATEGORIES = Object.freeze(['Daily', 'Test']);
 
 /** { targetKey, category }: category is 'Daily', 'Test', or null for the default. */
 export const normalizeTeamsCategoryRequest = (input = {}, classId = '') => {
@@ -574,22 +578,6 @@ export const teamsCategoryState = (categories = null) => Object.fromEntries(
     .filter(([key, value]) => TARGET_KEY.test(key) && TEAMS_CATEGORIES.includes(value?.category))
     .map(([key, value]) => [key, { category: value.category, at: text(value.at) || null }]),
 );
-
-/** The category the teacher chose for one lesson section, or ''. */
-export const teamsCategoryOf = (categories = null, targetKey = '') => {
-  const category = categories && typeof categories === 'object' ? categories[text(targetKey)]?.category : '';
-  return TEAMS_CATEGORIES.includes(category) ? category : '';
-};
-
-/**
- * The targets with the teacher's categories applied. A target without a
- * choice is returned as it is (the same object), so a class with none
- * stores exactly what it stored before.
- */
-export const applyTeamsCategories = (targets = [], categories = null) => (targets || []).map((target) => {
-  const chosen = teamsCategoryOf(categories, target?.key);
-  return chosen && chosen !== target.category ? { ...target, category: chosen } : target;
-});
 
 /*
  * EXTRA CREDIT NEVER SENDS A 0 (plan section 8). A 0 on extra credit is work
@@ -1182,7 +1170,9 @@ export const teamsSyncStep = ({
       ...(chosen ? { chosen: chosen.size, notChosen } : {}),
       ...(once ? { sendOnce: once.targetKey } : {}),
       summary: response.summary,
-      exceptionCount: response.exceptions.length,
+      // A note (TEAMS_INFO_EXCEPTIONS) needs no decision: counted apart.
+      exceptionCount: response.exceptions.filter((item) => item.info !== true).length,
+      noteCount: response.exceptions.filter((item) => item.info === true).length,
       // What Grade Transfer shows as "needs your decision": the first 60,
       // with only what a teacher needs to find each one in TEAMS.
       exceptions: response.exceptions.slice(0, 60).map((item) => ({

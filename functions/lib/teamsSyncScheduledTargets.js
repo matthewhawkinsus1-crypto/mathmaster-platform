@@ -27,6 +27,7 @@
  *   gradeTransferSnapshots by class           export history
  *   classPointRewardRedemptions by class      Practice Passes
  *   settings/gradingPeriods                   the current marking period
+ *   teamsSyncClasses/{classId}.categories     the teacher's Daily or Test
  *
  * The builder lives in src/, and Firebase uploads only functions/, so
  * scripts/sync-functions-teams-sync.mjs copies its module closure into
@@ -92,7 +93,7 @@ async function readTeacherRoster(db, email) {
  * reads the teacher's roster; a run passes one that reads each teacher once.
  */
 async function readTeamsSyncRecords(db, classId, { rosterFor = (email) => readTeacherRoster(db, email) } = {}) {
-  const [classSnapshot, byClass, individually, controls, students, snapshots, redemptions, periods] = await Promise.all([
+  const [classSnapshot, byClass, individually, controls, students, snapshots, redemptions, periods, syncSnapshot] = await Promise.all([
     db.collection("classes").doc(classId).get(),
     db.collection("assignments").where("assignedClassIds", "array-contains", classId).get(),
     db.collection("assignments").where("assignedToStudentIndividually", "==", true).get(),
@@ -101,6 +102,8 @@ async function readTeamsSyncRecords(db, classId, { rosterFor = (email) => readTe
     db.collection("gradeTransferSnapshots").where("classId", "==", classId).get(),
     db.collection("classPointRewardRedemptions").where("classId", "==", classId).get(),
     db.collection("settings").doc("gradingPeriods").get(),
+    // The teacher's Daily or Test per lesson (setTeamsSyncCategory).
+    db.collection("teamsSyncClasses").doc(classId).get(),
   ]);
   const assignments = new Map();
   [...docsOf(byClass), ...docsOf(individually)].forEach((entry) => assignments.set(entry.id, entry));
@@ -119,6 +122,7 @@ async function readTeamsSyncRecords(db, classId, { rosterFor = (email) => readTe
     })),
     redemptionDocs: redemptions.docs.map((entry) => entry.data()),
     gradingPeriodSettings: periods.exists ? periods.data() || {} : {},
+    categories: syncSnapshot?.exists ? syncSnapshot.data()?.categories || null : null,
   };
 }
 

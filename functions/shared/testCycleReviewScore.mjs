@@ -7,10 +7,11 @@
  * written by submissionIngestion.mjs and responseCheckpointFinalizer.mjs for
  * activityRole 'review'). This is that number, in one place:
  *
- *   the gate              src/platform/student/testCycleDiscovery.js
- *                         reviewProgressFromTracker (and its server twin,
- *                         functions/lib/testCycle.js reviewProgress, which a
- *                         test holds to this)
+ *   the gate              functions/lib/testCycle.js reviewProgress (the
+ *                         server's) and src/platform/student/testCycleDiscovery.js
+ *                         reviewProgressFromTracker (the student's card); a
+ *                         test holds both to this number
+ *                         (tests/platform/teamsTestCycleReview.test.mjs)
  *   the TEAMS Review      src/platform/grading/canonicalGradeProjection.js
  *                         canonicalTestCycleReviewGrade
  *

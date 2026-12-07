@@ -4,8 +4,12 @@ import { projectCurrentAssignmentContent } from '../assignments/currentContentPr
 import {
   canonicalPresentedAssignmentGrade,
   canonicalPresentedSectionGrade,
+  canonicalTestCycleReviewGrade,
   recoveryHoldFor,
   sectionNotRequiredForStudent,
+  TEST_CYCLE_REVIEW_SECTION,
+  testCycleReviewExcusal,
+  testCycleReviewTargetIndices,
 } from '../grading/canonicalGradeProjection.js';
 import { practicePassTeamsAssignmentGrade } from '../grading/practicePassTeamsGrade.js';
 import { SECTION_GRADE_KEYS } from '../teacher/gradeEvidence.js';
@@ -192,7 +196,41 @@ export const createGradeTransferProjection = ({
 
     return aggregateSectionUnits(sectionUnits);
   };
-  return { authorizedClasses, authorizedClassIds: authorizedClasses.map((entry) => entry.classId), now, pairs, projectPair };
+  /*
+   * A UNIT TEST'S REVIEW, ITS OWN UNIT (owner 2026-12-07). Only the TEAMS
+   * sync asks for it (teamsSync.js buildTeamsSyncTargets): `projectPair`
+   * above, Grade Transfer's file and the Test's unit are exactly what they
+   * were. Null for anything but a Test Cycle with a required Review.
+   *
+   * Key `${classId}__${assignmentId}__review`, label Review. It closes when
+   * the assignment does (its late due date, then each student's own
+   * extension, as every unit here): the Review has no deadline of its own,
+   * and a student who missed the Test still works on it to unlock the
+   * Retest, so the Test's class-time window is not its end. No Practice
+   * Pass and no Recovery apply to it.
+   */
+  const projectReview = ({ classRecord, assignment }) => {
+    if (!testCycleReviewTargetIndices(assignment).length) return null;
+    const eligible = gradeTransferRoster({ students, classes: authorizedClasses, classId: classRecord.classId });
+    const history = snapshots
+      .filter((item) => item.classId === classRecord.classId && item.assignmentId === assignment.id && item.sectionKey === TEST_CYCLE_REVIEW_SECTION)
+      .sort(newestFirst);
+    return buildTransferUnit({
+      classRecord,
+      assignment,
+      now,
+      students: eligible,
+      sectionKey: TEST_CYCLE_REVIEW_SECTION,
+      sectionLabel: 'Review',
+      projectCanonicalGrade: canonicalTestCycleReviewGrade,
+      excusalFor: testCycleReviewExcusal,
+      resolveStudentFinalDeadline: resolveDeadlineOnce,
+      sharedDistrictIds,
+      confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),
+      latestExport: history[0],
+    });
+  };
+  return { authorizedClasses, authorizedClassIds: authorizedClasses.map((entry) => entry.classId), now, pairs, projectPair, projectReview };
 };
 
 /** One projection shared by Grade Transfer and the Action Center. */

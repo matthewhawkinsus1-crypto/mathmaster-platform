@@ -250,6 +250,8 @@ function TeamsSyncClassCard({
 
   const status = describeTeamsSyncState(state);
   const groups = useMemo(() => groupTeamsExceptions(server?.lastStep?.exceptions || [], labelFor), [server, labelFor]);
+  const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
+  const notes = useMemo(() => groups.filter((group) => group.info), [groups]);
   const linked = (state?.sections || []).length > 0;
   const isWorking = working !== null;
   const inputId = `teams-sections-${classId}`;
@@ -297,12 +299,12 @@ function TeamsSyncClassCard({
           already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
       <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone} data-teams-sync-notice>{notice?.text}</div>
       {summary && <div className="tw-small tw-strong">{summary}</div>}
-      {groups.length > 0 && (
+      {decisions.length > 0 && (
         <details data-teams-sync-decisions>
           <summary className="tw-small tw-link" style={{ display: 'inline' }}>
             Needs your decision ({state.lastStep.exceptionCount})
           </summary>
-          {groups.map((group) => (
+          {decisions.map((group) => (
             <div key={group.title} className="tw-stack" style={{ gap: 2, marginTop: 6 }}>
               <span className="tw-small tw-strong">{group.title}</span>
               <ul className="tw-small" style={{ margin: 0, paddingLeft: 18 }}>
@@ -314,9 +316,27 @@ function TeamsSyncClassCard({
               </ul>
             </div>
           ))}
-          {state.lastStep.exceptionCount > (state.lastStep.exceptions || []).length && (
-            <div className="tw-small tw-muted">Showing the first {(state.lastStep.exceptions || []).length}.</div>
+          {state.lastStep.exceptionCount > (state.lastStep.exceptions || []).filter((item) => item.info !== true).length && (
+            <div className="tw-small tw-muted">Showing the first {(state.lastStep.exceptions || []).filter((item) => item.info !== true).length}.</div>
           )}
+        </details>
+      )}
+      {/* Notes only: nothing waits on them (TEAMS_INFO_EXCEPTIONS). */}
+      {notes.length > 0 && (
+        <details data-teams-sync-notes>
+          <summary className="tw-small tw-link" style={{ display: 'inline' }}>
+            Notes ({notes.reduce((sum, group) => sum + group.items.length, 0)})
+          </summary>
+          {notes.map((group) => (
+            <div key={group.title} className="tw-stack" style={{ gap: 2, marginTop: 6 }}>
+              <span className="tw-small tw-strong">{group.title}</span>
+              <ul className="tw-small" style={{ margin: 0, paddingLeft: 18 }}>
+                {group.items.map((item, index) => (
+                  <li key={`${item.code}-${item.where}-${index}`}>{[item.where, item.values].filter(Boolean).join(' · ') || item.message}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </details>
       )}
       {linked && (
