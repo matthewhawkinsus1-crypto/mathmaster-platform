@@ -351,6 +351,18 @@ for (const device of DEVICES) {
     const scheme = await page.locator(`${SHELL} .staar-scroll`).evaluate((node) => [getComputedStyle(node).backgroundColor, getComputedStyle(node).color]);
     check(scheme[0] === 'rgb(0, 0, 128)' && scheme[1] === 'rgb(255, 255, 0)', `${at}: Yellow on Blue`, scheme.join(' / '));
     if (theme === 'light') await shot(page, `11-yellow-on-blue-${tag}`);
+    // The scheme reaches the graphing calculator too, which is drawn outside the screen's own element.
+    if (calculatorEnabled) {
+      await pressTool(page, 'calculator', phone);
+      await page.locator('[data-staar-calculator-choice="graphing"]').click();
+      const panel = page.locator('[data-graphing-calculator]');
+      await panel.waitFor({ timeout: 20_000 }).catch(() => {});
+      const look = await panel.locator('.gc-work').evaluate((node) => [getComputedStyle(node).backgroundColor, getComputedStyle(node).color]).catch(() => []);
+      check(look[0] === 'rgb(0, 0, 128)' && look[1] === 'rgb(255, 255, 0)', `${at}: Yellow on Blue on the graphing calculator`, look.join(' / '));
+      if (theme === 'light') await shot(page, `11a-yellow-on-blue-calculator-${tag}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    }
     await pressTool(page, 'settings', phone);
     await page.locator(`${SHELL} input[value="whiteOnBlack"]`).check();
     await page.keyboard.press('Escape');
