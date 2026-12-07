@@ -18,6 +18,7 @@ export default function GraphingKeypad({ baseId, onKey, onHide, narrow = false }
   const tab = keypadTab(tabId);
   // A phone's screen holds seven keys across at a size a thumb can press.
   const { columns, keys } = keypadLayout(tab, { narrow });
+  // Each tab is its own Tab stop as well: a student who only knows Tab can reach all three.
   const tabKeys = (event) => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
@@ -41,7 +42,6 @@ export default function GraphingKeypad({ baseId, onKey, onHide, narrow = false }
               aria-selected={entry.id === tab.id}
               aria-controls={`${baseId}-keys-panel`}
               aria-label={entry.name}
-              tabIndex={entry.id === tab.id ? 0 : -1}
               className="gc-keys-tab"
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => setTabId(entry.id)}
