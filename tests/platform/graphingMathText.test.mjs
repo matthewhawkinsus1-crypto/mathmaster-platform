@@ -120,7 +120,7 @@ test('a line typed on one line keeps its meaning when it is read into the typed 
   };
   for (const [typed, canonical] of Object.entries(cases)) assert.equal(canonicalMathText(typed), canonical, typed);
   // The same function before and after: every one of these draws the same graph.
-  for (const typed of ['y = 1/2x + 3', 'y=x^2+3', 'y=x/2x', 'y=1/2x^2', 'y=-1/2x', 'y=2^x/4', 'y=3/x', 'y=x^2x', 'y=sqrt(x)/2', 'y=2x/3', 'y=1/x^2', 'y=6/2(1+2)x', 'y=x^1/2']) {
+  for (const typed of ['y = 1/2x + 3', 'y=x^2+3', 'y=x/2x', 'y=1/2x^2', 'y=-1/2x', 'y=2^x/4', 'y=3/x', 'y=x^2x', 'y=sqrt(x)/2', 'y=2x/3', 'y=1/x^2', 'y=6/2(1+2)x', 'y=x^1/2', 'y=1/-2x', 'y=x^-2^2', 'y=2^3^2', 'y=2^-x^2']) {
     const before = parseGraphEntry(typed);
     const after = parseGraphEntry(canonicalMathText(typed));
     assert.equal(after.kind, before.kind, typed);

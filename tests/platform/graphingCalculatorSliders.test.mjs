@@ -116,3 +116,23 @@ test('the panel offers sliders only for letters with no number, and a slider wri
   assert.match(model, /\} finally \{\s*activeScope = outer;\s*\}/);
   assert.doesNotMatch(model, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);
 });
+
+test('a function that calls itself many times over gives no value quickly, and does not freeze the page', () => {
+  const started = Date.now();
+  const [entry, value] = parseCalculatorRows([{ text: 'f(x)=f(x)+f(x)+f(x)+f(x)+f(x)+f(x)' }, { text: 'f(1)' }]);
+  if (entry.kind === ENTRY_KINDS.FUNCTION) {
+    for (let x = -10; x <= 10; x += 0.01) assert.equal(entry.evaluate(x), null);
+  }
+  assert.notEqual(value.kind, ENTRY_KINDS.VALUE);
+  assert.ok(Date.now() - started < 2000, `took ${Date.now() - started} ms`);
+  // The budget is for one value: a long honest chain still works.
+  const rows = parseCalculatorRows([{ text: 'g(x)=x+1' }, { text: 'g(g(g(g(g(g(g(g(1))))))))+g(2)+g(3)+g(4)' }]);
+  assert.equal(rows[1].value, 9 + 3 + 4 + 5);
+});
+
+test('a function that needs another function to be read at all can still be called', () => {
+  const rows = parseCalculatorRows([{ text: 'h(2)' }, { text: 'h(x)=x+1{x<f(2)}' }, { text: 'f(x)=3x' }]);
+  assert.equal(rows[1].kind, ENTRY_KINDS.FUNCTION);
+  assert.equal(rows[0].kind, ENTRY_KINDS.VALUE);
+  assert.equal(rows[0].value, 3);
+});

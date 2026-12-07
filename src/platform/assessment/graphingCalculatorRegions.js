@@ -12,11 +12,13 @@
  * and the view on screen into polygons to fill. The panel hands their
  * corners to JSXGraph as numbers.
  *
- * Pure and bounded: at most REGION_SAMPLES + 1 corners along a boundary.
+ * Pure and bounded: REGION_SAMPLES + 1 corners along a boundary, and a few more at each restriction's end and each
+ * asymptote.
  */
 import { ENTRY_KINDS } from './graphingCalculatorModel.js';
 
 export const REGION_SAMPLES = 160;
+const MAX_EDGES = 8;
 
 /**
  * @param entry  an INEQUALITY entry
@@ -52,17 +54,46 @@ export const inequalityRegions = (entry, view) => {
     }
     run = null;
   };
-  for (let index = 0; index <= REGION_SAMPLES; index += 1) {
-    const x = x0 + ((x1 - x0) * index) / REGION_SAMPLES;
+  // Evenly across the view, and just either side of each number a restriction stops at.
+  const nudge = (x1 - x0) * 1e-7;
+  const xs = Array.from({ length: REGION_SAMPLES + 1 }, (unused, index) => x0 + ((x1 - x0) * index) / REGION_SAMPLES);
+  (Array.isArray(boundary.edges) ? boundary.edges : []).slice(0, MAX_EDGES).forEach((at) => {
+    if (Number.isFinite(at) && at > x0 && at < x1) xs.push(at - nudge, at, at + nudge);
+  });
+  xs.sort((a, b) => a - b);
+  const tall = y1 - y0;
+  let before = null;
+  xs.forEach((x) => {
     const y = boundary.evaluate(x);
     if (y === null) {
       close();
-      continue;
+      before = null;
+      return;
+    }
+    // A change taller than the view between two samples is a steep slope or an asymptote (y < 1/(x − 1) at 1).
+    // Halving the gap tells them apart: a slope's change shrinks with it, an asymptote's does not. At an
+    // asymptote the shading stops on one side and starts again on the other; it is never joined across.
+    if (run && before && Math.abs(y - before.y) > tall) {
+      let [a, b] = [before, { x, y }];
+      for (let step = 0; step < 40 && Math.abs(b.y - a.y) > tall; step += 1) {
+        const mid = (a.x + b.x) / 2;
+        const at = boundary.evaluate(mid);
+        if (at === null || mid === a.x || mid === b.x) break;
+        if (Math.abs(at - a.y) >= Math.abs(b.y - at)) b = { x: mid, y: at };
+        else a = { x: mid, y: at };
+      }
+      if (Math.abs(b.y - a.y) > tall) {
+        run.xs.push(a.x);
+        run.ys.push(clamp(a.y));
+        close();
+        run = { xs: [b.x], ys: [clamp(b.y)] };
+      }
     }
     if (!run) run = { xs: [], ys: [] };
     run.xs.push(x);
     run.ys.push(clamp(y));
-  }
+    before = { x, y };
+  });
   close();
   return regions;
 };

@@ -424,6 +424,14 @@ const compileSide = (side, context) => {
  * (a = 5) is refused as before: nothing here gives a letter a value.
  */
 const SAMPLE_XS = Object.freeze([-3.7, -1.2, 0.4, 1.9, 5.3]);
+// Where an inequality's y coefficient is checked for one sign: near and far, so (x − 6)y < 1, whose coefficient
+// turns round at 6, is not shaded on one side as if it never did.
+const SIGN_XS = Object.freeze([
+  ...SAMPLE_XS,
+  ...Array.from({ length: 41 }, (unused, index) => index - 20 + 0.37),
+  ...Array.from({ length: 16 }, (unused, index) => 1.37 * 2 ** (index + 4)),
+  ...Array.from({ length: 16 }, (unused, index) => -1.37 * 2 ** (index + 4)),
+]);
 
 /*
  * HOW y ENTERS A SIDE, READ FROM ITS TREE: 0 (not at all), 1 (linearly), or
@@ -612,18 +620,22 @@ const readRestriction = (content, degrees) => {
   const at = places[0];
   if (parts.length === 5 && at !== 2) refuse('restriction', RESTRICTION_HELP);
   const tests = [];
+  const bounds = [];
   // number relation variable: the variable is on the right of that relation.
   if (at >= 2) {
     const bound = numberOf(parts[at - 2], degrees, RESTRICTION_HELP);
     const holds = RELATIONS[parts[at - 1]];
     tests.push((value) => holds(bound, value));
+    bounds.push(bound);
   }
   if (at + 2 < parts.length) {
     const bound = numberOf(parts[at + 2], degrees, RESTRICTION_HELP);
     const holds = RELATIONS[parts[at + 1]];
     tests.push((value) => holds(value, bound));
+    bounds.push(bound);
   }
-  return { variable: parts[at], test: (value) => tests.every((check) => check(value)) };
+  // The numbers the restriction stops at go with it, so a drawing can look exactly there.
+  return { variable: parts[at], test: Object.assign((value) => tests.every((check) => check(value)), { bounds }) };
 };
 
 // The line without its restrictions, and the restrictions: { x: test[], y: test[] }.
@@ -646,6 +658,8 @@ const restrictFunction = (entry, { x, y }) => {
   return {
     ...entry,
     restricted: true,
+    // Where its x restrictions stop: a piece narrower than the gap between two drawn samples is still found.
+    edges: [...(entry.edges || []), ...x.flatMap((test) => test.bounds || [])],
     evaluate: (value) => {
       const at = finite(Number(value));
       if (at === null || !x.every((test) => test(at))) return null;
@@ -730,7 +744,7 @@ const readInequality = (original, left, relation, right, degrees) => {
   if (Math.max(degreeInY(leftContext.tree), degreeInY(rightContext.tree)) > 1) refuse('not-linear-in-y', cannot);
   const g = (x, y) => leftSide(x, y) - rightSide(x, y);
   const signs = new Set();
-  for (const x of SAMPLE_XS) {
+  for (const x of SIGN_XS) {
     const g0 = g(x, 0);
     const g1 = g(x, 1);
     if (!Number.isFinite(g0) || !Number.isFinite(g1)) continue;
@@ -962,6 +976,9 @@ export const readTable = (table, options = {}) => {
  *   (y1 ~ mx1 + b): the calculator policy's key points. Off by default.
  */
 const CALL_DEPTH = 12;
+// One value may call named functions this many times in all. A line that calls itself several times
+// (f(x) = f(x) + f(x)) would otherwise double its work at every level and freeze the page.
+const CALL_BUDGET = 200;
 export const parseCalculatorRows = (rows = [], options = {}) => {
   const list = (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries);
   const lineOf = (row) => (row?.type === 'table' ? null : String(row?.text ?? ''));
@@ -981,12 +998,15 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
   const holders = {};
   const functions = {};
   let depth = 0;
+  let calls = 0;
   list.forEach((row) => {
     const match = /^([a-df-wz])\(x\)=/.exec(normalizeEntryText(lineOf(row) ?? '').replace(/\s+/g, ''));
     if (!match || has(values, match[1]) || has(functions, match[1])) return;
     const name = match[1];
     functions[name] = (value) => {
-      if (depth >= CALL_DEPTH || !holders[name]) return NaN;
+      if (depth === 0) calls = 0;
+      calls += 1;
+      if (depth >= CALL_DEPTH || calls > CALL_BUDGET || !holders[name]) return NaN;
       depth += 1;
       try {
         const result = holders[name](value);
@@ -1005,13 +1025,20 @@ export const parseCalculatorRows = (rows = [], options = {}) => {
   const scope = { values, functions, tables, regression: options.regression === true };
   // The named functions are read first, so a line above the one that names a function can use it (f(3)).
   const read = list.map((row) => (row?.type === 'table' ? null : parseGraphEntry(row?.text, { ...options, scope })));
-  read.forEach((entry) => {
-    if (entry?.kind === ENTRY_KINDS.FUNCTION && entry.defines && has(functions, entry.defines) && !holders[entry.defines]) holders[entry.defines] = entry.evaluate;
-  });
+  const fill = (entries) => entries.reduce((filled, entry) => {
+    if (entry?.kind !== ENTRY_KINDS.FUNCTION || !entry.defines || !has(functions, entry.defines) || holders[entry.defines]) return filled;
+    holders[entry.defines] = entry.evaluate;
+    return true;
+  }, false);
+  fill(read);
+  // A line that needs a named function to be read at all (a limit such as {x < f(2)}, or f(3)) is read again now
+  // that every function is known; one that names a function itself only on this reading is kept as well.
+  const again = () => read.map((entry, index) => (entry === null || entry.kind === ENTRY_KINDS.FUNCTION ? entry : parseGraphEntry(list[index]?.text, { ...options, scope })));
+  let settled = again();
+  if (fill(settled)) settled = again();
   return list.map((row, index) => {
     if (row?.type === 'table') return readTable(row, { ...options, scope });
-    // A value that calls a named function (f(3)) is worked out now that every function is known.
-    const entry = read[index].kind === ENTRY_KINDS.FUNCTION ? read[index] : parseGraphEntry(row?.text, { ...options, scope });
+    const entry = settled[index];
     if (entry.kind === ENTRY_KINDS.SLIDER && setOn[entry.name] !== index) {
       return { kind: ENTRY_KINDS.ERROR, text: entry.text, code: 'set-twice', error: `${entry.name} already has a value on line ${setOn[entry.name] + 1}.` };
     }
@@ -1032,7 +1059,12 @@ export const fitViewport = (points = []) => {
     const high = Math.max(...values);
     const span = high - low;
     const pad = span > 0 ? span * 0.15 : Math.max(1, Math.abs(low) * 0.5);
-    return [low - pad, high + pad];
+    // Points very close together still get the smallest view there is, round their middle; points at the edge of
+    // what the graph can show get a view that stops at that edge.
+    const least = GRAPHING_LIMITS.minViewWidth * 1.01;
+    const widen = Math.max(0, (least - (span + 2 * pad)) / 2);
+    const limit = GRAPHING_LIMITS.maxCoordinate;
+    return [Math.max(-limit, low - pad - widen), Math.min(limit, high + pad + widen)];
   };
   const [left, right] = range(list.map((point) => point.x));
   const [bottom, top] = range(list.map((point) => point.y));
