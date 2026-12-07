@@ -191,3 +191,18 @@
   .gc-row[data-active='true']::after { border-color: Highlight; }
   .gc-stop[data-caret='true']::after { border-color: CanvasText; }
 }
+
+/* ----------------------------------------------------------------- tables */
+.gc-datatable-wrap { display: grid; gap: 4px; justify-items: start; padding: 4px 0 2px; }
+.gc-datatable { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gc-datatable th, .gc-datatable td { border: 1px solid var(--gc-line); padding: 0; min-width: 84px; }
+.gc-datatable th { background: var(--gc-tint); padding: 4px 8px; text-align: center; font-weight: 400; font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', Times, serif; font-size: calc(18 * var(--mm-px)); color: var(--mm-text-strong); }
+.gc-math-static { display: inline-block; padding: 0; overflow: visible; font-size: calc(17 * var(--mm-px)); }
+.gc-cell { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; margin: 0; padding: 4px 8px; border: 0; background: var(--mm-surface); color: var(--mm-text-strong); font: inherit; font-size: calc(16 * var(--mm-px)); text-align: right; }
+.gc-cell[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--mm-warning-border, #f9ab00); }
+.gc-work .gc-cell:focus-visible { outline-offset: -3px; }
+.gc-cell-value { display: block; min-height: 44px; box-sizing: border-box; padding: 11px 8px 4px; text-align: right; font-size: calc(16 * var(--mm-px)); color: var(--mm-text-strong); }
+.gc-menu { position: absolute; top: 48px; left: 4px; z-index: 6; display: grid; min-width: 150px; padding: 4px; border: 1px solid var(--gc-line); border-radius: 10px; background: var(--mm-surface-raised, var(--mm-surface)); box-shadow: var(--mm-shadow-lg, 0 8px 28px rgba(0, 0, 0, 0.22)); }
+.gc-menu button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--mm-text-strong); font: inherit; font-weight: 700; font-size: calc(15 * var(--mm-px)); text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.gc-menu button:hover, .gc-menu button:focus-visible { background: var(--mm-primary-soft); }
+.gc-list { position: relative; }

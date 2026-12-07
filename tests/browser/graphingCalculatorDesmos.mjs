@@ -6,7 +6,7 @@
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/graphingCalculatorDesmos.mjs
- *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-7-20261207 node tests/browser/graphingCalculatorDesmos.mjs
+ *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-3-20261207 node tests/browser/graphingCalculatorDesmos.mjs
  *
  * PHASE 1, the core STAAR technique, end to end: type y = 2x + 3 and y = 7,
  * select a line, tap the gray intersection and read (2, 7); tap the other
@@ -22,6 +22,10 @@
  * colour; Graph settings (the window), zoom and Default view; a table; trace
  * by tapping a line and by the arrow keys; hide and show the list; every
  * control at least 44px.
+ *
+ * PHASE 3, tables and points: a table made from a line, with an x column to
+ * type in; a table of typed points, plotted; points typed on a line; Zoom to
+ * fit; a tapped point's coordinates.
  *
  * PHASE 7, opening like the STAAR test's: the 604×604 panel at the
  * lower-left, its header (the title, Full size, Close), resized from its
@@ -50,6 +54,12 @@ const button = (page, name) => page.locator(PANEL).getByRole('button', { name, e
 const shot = async (page, name) => {
   if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) });
 };
+// Add opens a menu: a line, or a table.
+const add = async (page, what) => {
+  await page.locator('[data-graphing-add]').click();
+  await page.locator(`[data-graphing-add-${what}]`).click();
+};
+const cell = (page, n, name) => page.locator(`[data-graphing-line="${n}"] [data-cell="${name}"]`);
 const said = (page, text) => page.waitForFunction((t) => document.querySelector('[data-graphing-announcement]')?.textContent === t, text);
 
 // The view on screen, read from the graph's own description.
@@ -163,7 +173,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     // THE KEYS: three tabs; a pressed key types what a typed key does.
     if (!phone) await button(page, 'Show the keys').click();
     await page.locator('[data-graphing-keypad="numbers"]').waitFor();
-    await button(page, 'Add line').click();
+    await add(page, 'line');
     await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 3');
     for (const name of ['2', 'Fraction', '4', 'Move right', 'Plus', 'Square root', '9']) await page.locator(`[data-graphing-keypad] button[aria-label="${name}"]`).click();
     assert.equal(await line(page, 3).inputValue(), '(2)/(4)+sqrt(9)', `${at}: the keys type a fraction and a root`);
@@ -310,19 +320,57 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.equal(await page.locator('[data-graphing-window]').count(), 0);
     assert.equal(await page.locator(PANEL).count(), 1, `${at}: Escape closed the settings, not the calculator`);
 
-    // A table of values for line 1, from Edit list.
+    // PHASE 3. A TABLE MADE FROM A LINE (Edit list, Table): x from −2 to 2 and the line's values, with an x column to type in.
     await button(page, 'Edit list').click();
     await row(page, 1).locator('[data-graphing-table-toggle]').click();
-    const rows = await row(page, 1).locator('[data-graphing-table] tbody tr').allTextContents();
-    assert.deepEqual(rows.slice(0, 3), ['−32', '−24', '−16'], `${at}: y = 2(x + 4) from x = −3`);
-    await row(page, 1).getByLabel('Start at x =').fill('');
-    assert.equal(await row(page, 1).locator('[data-graphing-table]').count(), 0, `${at}: an empty start is not 0`);
-    await row(page, 1).getByLabel('Start at x =').fill('1/2');
-    assert.equal((await row(page, 1).locator('[data-graphing-table] tbody tr').first().textContent()), '0.59', `${at}: a start of 1/2 is a number`);
-    await row(page, 1).locator('[data-graphing-table]').scrollIntoViewIfNeeded();
-    assert.deepEqual(await smallControls(page), [], `${at}: every control is at least 44px, Edit list open`);
-    await shot(page, `07-table-${width}-${theme}`);
     await button(page, 'Edit list').click();
+    const values = () => row(page, 2).locator('[data-cell-value]').allTextContents();
+    assert.deepEqual((await values()).slice(0, 5), ['4', '6', '8', '10', '12'], `${at}: y = 2(x + 4) from x = −2 to 2`);
+    assert.equal(await row(page, 2).locator('.gc-datatable thead').textContent(), 'x12(x+4)', `${at}: the y column is headed by the line's rule`);
+    await cell(page, 2, 'x-5').fill('1/2');
+    assert.equal((await values())[5], '9', `${at}: a typed x of 1/2 is a number`);
+    assert.equal(await row(page, 2).locator('[data-cell]').count(), 7, `${at}: and a new empty row follows`);
+    await cell(page, 2, 'x-0').fill('');
+    assert.equal((await values())[0], '', `${at}: an empty x is not 0`);
+    await cell(page, 2, 'x-0').fill('two');
+    assert.equal(await cell(page, 2, 'x-0').getAttribute('aria-invalid'), 'true', `${at}: a cell that is not a number says so`);
+    await cell(page, 2, 'x-0').fill('-2');
+    await shot(page, `07-table-from-a-line-${width}-${theme}`);
+    // A TABLE OF POINTS (Add, Table): each row with an x and a y is a point; Zoom to fit shows them all.
+    await add(page, 'table');
+    await page.waitForFunction(() => document.activeElement?.getAttribute('data-cell') === 'x-0');
+    for (const [name, value] of [['x-0', '1'], ['y-0', '40'], ['x-1', '3'], ['y-1', '90'], ['x-2', '6'], ['y-2', '140']]) await cell(page, 4, name).fill(value);
+    assert.equal(await page.locator('[data-graphing-line="4"] .gc-datatable').getAttribute('aria-label'), 'Table 2');
+    assert.equal(await cell(page, 4, 'y-1').getAttribute('aria-label'), 'Table 2, y, row 2');
+    assert.match(await row(page, 4).locator('[data-graphing-status]').textContent(), /3 points plotted in purple, numbered 4 on the graph\./);
+    await button(page, 'Zoom to fit').click();
+    await waitForView(page, 'yMax > 140 && yMin < -1 && xMin < -2 && xMax > 6');
+    await page.locator('[data-graphing-tag="4"]').waitFor();
+    // Tap a plotted point: its row is selected and its coordinates show.
+    const plotted = await screenOf(page, 3, 90);
+    await page.mouse.click(plotted.x, plotted.y);
+    await page.locator('[data-graphing-plotted-label]').waitFor();
+    assert.equal(await page.locator('[data-graphing-plotted-label]').textContent(), '(3, 90)', `${at}: a tapped point shows its coordinates`);
+    assert.equal(await row(page, 4).getAttribute('data-active'), 'true');
+    // POINTS TYPED ON A LINE.
+    await add(page, 'line');
+    await page.keyboard.type('(4,120),(0,20)');
+    assert.equal(await line(page, 5).inputValue(), '(4,120),(0,20)');
+    assert.match(await row(page, 5).locator('[data-graphing-status]').textContent(), /2 points plotted in orange/);
+    assert.match(await page.locator('[data-graphing-board]').getAttribute('aria-label'), /line 5, the points \(4, 120\), \(0, 20\), in orange/);
+    assert.deepEqual(await smallControls(page), [], `${at}: every control is at least 44px, tables open`);
+    await row(page, 4).scrollIntoViewIfNeeded();
+    await shot(page, `08-table-of-points-${width}-${theme}`);
+    // Undo takes the points and the table's typing back; the tables are deleted like any row.
+    await button(page, 'Undo').click();
+    assert.equal(await line(page, 5).inputValue(), '', `${at}: undo takes the typed points back`);
+    await button(page, 'Remove line 5').click();
+    await button(page, 'Remove line 4').click();
+    await button(page, 'Remove line 2').click();
+    assert.equal(await line(page, 2).inputValue(), 'y=3(x+9)', `${at}: the lines are as they were`);
+    assert.equal(await button(page, 'Zoom to fit').count(), 0, `${at}: nothing to fit, no Zoom to fit`);
+    await button(page, 'Default view').click();
+    await waitForView(page, 'xMin === -10 && xMax === 10');
 
     // HIDE THE LIST: the graph takes the whole calculator; Show list brings it back.
     const narrowGraph = await page.locator('.gc-graph').boundingBox();
@@ -332,7 +380,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.ok(phone ? wideGraph.height > narrowGraph.height + 100 : wideGraph.width > narrowGraph.width + 200, `${at}: the graph grows`);
     const hiddenView = await viewOf(page);
     assert.deepEqual([hiddenView.xMin, hiddenView.xMax], [-10, 10], `${at}: x keeps its range`);
-    await shot(page, `08-list-hidden-${width}-${theme}`);
+    await shot(page, `08a-list-hidden-${width}-${theme}`);
     await button(page, 'Show list').click();
     await page.locator('.gc-list').waitFor();
     assert.equal(await line(page, 1).inputValue(), 'y=2(x+4)', `${at}: the lines are still there`);
@@ -550,7 +598,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     if (n < 20) await page.keyboard.press('Enter');
   }
   assert.equal(await page.locator('[data-graphing-line]').count(), 20);
-  assert.equal(await button(page, 'Add line').isDisabled(), true, 'twenty lines at most');
+  assert.equal(await page.locator('[data-graphing-add]').isDisabled(), true, 'twenty lines at most');
   await page.locator('[data-graphing-tag="20"]').waitFor();
   // Typing one more character redraws all twenty lines: well inside a frame budget a student would notice.
   const started = Date.now();

@@ -13,7 +13,13 @@
  * is sent anywhere: the list is kept for the assignment in this tab only
  * (graphingLineMemory.js).
  *
- * Pure and bounded: at most GRAPHING_LIMITS.maxEntries rows, a row's text at
+ * A ROW IS A LINE OR A TABLE (phase 3). A table has an x column the student
+ * types and a y column that is typed too (points to plot) or worked out from
+ * a rule in x (`formula`, when the table was made from a line). It always
+ * ends in one empty row to type the next value into.
+ *
+ * Pure and bounded: at most GRAPHING_LIMITS.maxEntries rows, a table at most
+ * GRAPHING_LIMITS.maxPoints rows of cells of at most CELL_MAX characters, a row's text at
  * most GRAPHING_LIMITS.maxInputLength characters, at most HISTORY_LIMIT steps.
  */
 import { GRAPHING_LIMITS } from './graphingCalculatorModel.js';
@@ -44,6 +50,26 @@ const nextColor = (rows, seed = 0) => ROW_COLORS[(rows.length + seed) % ROW_COLO
 
 const makeRow = (id, text = '', color = ROW_COLORS[0].id) => ({ id, type: 'expression', text: clip(text), color, hidden: false });
 
+export const CELL_MAX = 24;
+/** The x values a table made from a line starts with, as on the test-day calculator. */
+export const TABLE_START = Object.freeze(['-2', '-1', '0', '1', '2']);
+const cell = (value) => String(value ?? '').slice(0, CELL_MAX);
+// Two columns of the same length, ending in exactly one empty row (while there is room for one).
+const tidyColumns = (x, y, formula) => {
+  const xs = (Array.isArray(x) ? x : []).map(cell);
+  const ys = formula ? [] : (Array.isArray(y) ? y : []).map(cell);
+  let length = Math.min(GRAPHING_LIMITS.maxPoints, Math.max(xs.length, ys.length));
+  while (length > 0 && !(xs[length - 1] || '').trim() && !(ys[length - 1] || '').trim()) length -= 1;
+  if (length < GRAPHING_LIMITS.maxPoints) length += 1;
+  const fill = (column) => Array.from({ length }, (unused, index) => column[index] || '');
+  return { x: fill(xs), y: fill(ys) };
+};
+const makeTable = (id, color, { x = [], y = [], formula = '' } = {}) => {
+  const rule = clip(formula);
+  return { id, type: 'table', text: '', color, hidden: false, formula: rule, ...tidyColumns(x, y, rule) };
+};
+export const isTable = (row) => row?.type === 'table';
+
 /**
  * A fresh document. `kept` is what graphingLineMemory.js read back: rows as
  * { text, color?, hidden? } (or plain strings, as before this phase).
@@ -53,6 +79,11 @@ export const createCalculatorState = (kept = []) => {
   const rows = [];
   source.forEach((entry, index) => {
     const row = typeof entry === 'string' ? { text: entry } : (entry || {});
+    const color = ROW_COLORS.some((known) => known.id === row.color) ? row.color : nextColor(rows);
+    if (row.type === 'table') {
+      rows.push({ ...makeTable(index + 1, color, row), hidden: row.hidden === true });
+      return;
+    }
     // A line kept from before this phase ("y = 1/2x + 3") is read into the typed form.
     const made = makeRow(index + 1, canonicalMathText(row.text), ROW_COLORS.some((color) => color.id === row.color) ? row.color : nextColor(rows));
     rows.push({ ...made, hidden: row.hidden === true });
@@ -62,7 +93,9 @@ export const createCalculatorState = (kept = []) => {
 };
 
 /** What graphingLineMemory.js keeps: the rows, without their ids. */
-export const rowsToKeep = (state) => state.rows.map(({ text, color, hidden }) => ({ text, color, hidden }));
+export const rowsToKeep = (state) => state.rows.map((row) => (isTable(row)
+  ? { type: 'table', text: '', x: row.x, y: row.y, formula: row.formula, color: row.color, hidden: row.hidden }
+  : { text: row.text, color: row.color, hidden: row.hidden }));
 
 export const canUndo = (state) => state.past.length > 0;
 export const canRedo = (state) => state.future.length > 0;
@@ -81,6 +114,8 @@ const commit = (state, rows, { nextId = state.nextId, lastEdit = null } = {}) =>
  * Actions:
  *   { type: 'setText', id, text }     typing in a row
  *   { type: 'add', afterId?, text? }  a new row (after `afterId`, or at the end)
+ *   { type: 'addTable', afterId?, formula? }  a new table; with `formula`, of a rule in x
+ *   { type: 'setCell', id, column, index, text }  typing in a table's x or y cell
  *   { type: 'remove', id }            delete a row (the last one is emptied)
  *   { type: 'toggleHidden', id }
  *   { type: 'setColor', id, color }
@@ -93,13 +128,37 @@ export const calculatorReducer = (state, action) => {
   const index = state.rows.findIndex((row) => row.id === action?.id);
   switch (action?.type) {
     case 'setText': {
-      if (index < 0) return state;
+      if (index < 0 || isTable(state.rows[index])) return state;
       const text = clip(action.text);
       if (text === state.rows[index].text) return state;
       const rows = state.rows.map((row, at) => (at === index ? { ...row, text } : row));
       // Typing on in the same row is the same step as the typing before it.
       if (state.lastEdit === action.id && state.past.length) return { ...state, rows, future: [] };
       return commit(state, rows, { lastEdit: action.id });
+    }
+    case 'addTable': {
+      if (!canAddRow(state)) return state;
+      const after = state.rows.findIndex((row) => row.id === action.afterId);
+      const at = after >= 0 ? after + 1 : state.rows.length;
+      const formula = typeof action.formula === 'string' ? action.formula : '';
+      const table = makeTable(state.nextId, nextColor(state.rows), formula ? { x: TABLE_START, formula } : {});
+      return commit(state, [...state.rows.slice(0, at), table, ...state.rows.slice(at)], { nextId: state.nextId + 1 });
+    }
+    case 'setCell': {
+      const row = state.rows[index];
+      const place = Number(action.index);
+      if (!isTable(row) || !['x', 'y'].includes(action.column) || !Number.isInteger(place) || place < 0 || place >= GRAPHING_LIMITS.maxPoints) return state;
+      if (action.column === 'y' && row.formula) return state;
+      const column = [...row[action.column]];
+      while (column.length <= place) column.push('');
+      if (column[place] === cell(action.text)) return state;
+      column[place] = cell(action.text);
+      const next = { ...row, ...tidyColumns(action.column === 'x' ? column : row.x, action.column === 'y' ? column : row.y, row.formula) };
+      const rows = state.rows.map((entry, at) => (at === index ? next : entry));
+      // Typing on in the same table is the same step as the typing before it.
+      const edit = `${row.id}:cells`;
+      if (state.lastEdit === edit && state.past.length) return { ...state, rows, future: [] };
+      return commit(state, rows, { lastEdit: edit });
     }
     case 'endEdit':
       return state.lastEdit === null ? state : { ...state, lastEdit: null };
@@ -115,7 +174,7 @@ export const calculatorReducer = (state, action) => {
       const remaining = state.rows.filter((row) => row.id !== action.id);
       if (remaining.length) return commit(state, remaining);
       // The last row is emptied, not removed: there is always a row to type in.
-      if (!state.rows[0].text && !state.rows[0].hidden) return state;
+      if (!isTable(state.rows[0]) && !state.rows[0].text && !state.rows[0].hidden) return state;
       return commit(state, [makeRow(state.nextId)], { nextId: state.nextId + 1 });
     }
     case 'toggleHidden':
@@ -126,12 +185,12 @@ export const calculatorReducer = (state, action) => {
       return commit(state, state.rows.map((row, at) => (at === index ? { ...row, color: action.color } : row)));
     }
     case 'clear': {
-      if (state.rows.length === 1 && !state.rows[0].text && !state.rows[0].hidden) return state;
+      if (state.rows.length === 1 && !isTable(state.rows[0]) && !state.rows[0].text && !state.rows[0].hidden) return state;
       return commit(state, [makeRow(state.nextId)], { nextId: state.nextId + 1 });
     }
     case 'split': {
       const texts = (Array.isArray(action.texts) ? action.texts : []).map(clip).filter((text) => text.trim());
-      if (index < 0 || texts.length < 2 || state.rows.length + texts.length - 1 > GRAPHING_LIMITS.maxEntries) return state;
+      if (index < 0 || isTable(state.rows[index]) || texts.length < 2 || state.rows.length + texts.length - 1 > GRAPHING_LIMITS.maxEntries) return state;
       const first = { ...state.rows[index], text: texts[0] };
       const rest = [];
       texts.slice(1).forEach((text, offset) => {

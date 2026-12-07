@@ -308,10 +308,16 @@ export const nearestLine = (entries, tap, { unitsPerPixelX, unitsPerPixelY, radi
  */
 const TAG_PLACES = Object.freeze([0.82, 0.62, 0.42, 0.22, 0.72, 0.52, 0.32, 0.12, 0.92]);
 export const lineTagPosition = (entry, view, index = 0) => {
-  const graph = graphsOf(entry)[0];
-  if (!graph || !Array.isArray(view) || view.length !== 4) return null;
+  if (!Array.isArray(view) || view.length !== 4) return null;
   const [left, top, right, bottom] = view.map(Number);
   if (![left, top, right, bottom].every(Number.isFinite) || right <= left || top <= bottom) return null;
+  // Plotted points: the tag sits beside the first one on screen.
+  if (entry?.kind === ENTRY_KINDS.POINTS) {
+    const first = entry.points.find(({ x, y }) => x >= left && x <= right && y >= bottom && y <= top);
+    return first ? { x: first.x + (right - left) * 0.035, y: first.y + (top - bottom) * 0.035 } : null;
+  }
+  const graph = graphsOf(entry)[0];
+  if (!graph) return null;
   const place = TAG_PLACES[Math.abs(index) % TAG_PLACES.length];
   if (graph.kind === ENTRY_KINDS.VERTICAL) {
     return graph.x >= left && graph.x <= right ? { x: graph.x, y: top - (top - bottom) * (0.12 + 0.76 * (1 - place)) } : null;
@@ -328,4 +334,25 @@ export const lineTagPosition = (entry, view, index = 0) => {
     }
   }
   return null;
+};
+
+/**
+ * THE PLOTTED POINT A TAP LANDED ON (phase 3), within `radius` pixels, or
+ * null: { index, point }. A point a student plotted shows its coordinates
+ * when tapped, wherever the calculator is: they are the numbers the student
+ * typed.
+ */
+export const nearestPlottedPoint = (entries, tap, { unitsPerPixelX, unitsPerPixelY, radius = 16 } = {}) => {
+  const ux = Number(unitsPerPixelX);
+  const uy = Number(unitsPerPixelY);
+  if (!(ux > 0) || !(uy > 0) || !Number.isFinite(tap?.x) || !Number.isFinite(tap?.y)) return null;
+  let best = null;
+  (Array.isArray(entries) ? entries : []).slice(0, GRAPHING_LIMITS.maxEntries).forEach((entry, index) => {
+    if (entry?.kind !== ENTRY_KINDS.POINTS) return;
+    entry.points.forEach((point) => {
+      const distance = Math.hypot((point.x - tap.x) / ux, (point.y - tap.y) / uy);
+      if (distance <= radius && (!best || distance < best.distance)) best = { index, point, distance };
+    });
+  });
+  return best ? { index: best.index, point: best.point } : null;
 };

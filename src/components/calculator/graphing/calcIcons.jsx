@@ -46,3 +46,4 @@ export const ExpandIcon = () => <Icon><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 
 export const ShrinkIcon = () => <Icon><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" /></Icon>;
 export const ResizeIcon = () => <Icon size={16}><path d="M8 5H5v3M16 19h3v-3M5 5l14 14" /></Icon>;
 export const SwitchIcon = () => <Icon><path d="M7 4 3 8l4 4M3 8h13a5 5 0 0 1 0 10h-1M17 20l4-4-4-4" /></Icon>;
+export const FitIcon = () => <Icon><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /><circle cx="12" cy="12" r="2.2" /></Icon>;

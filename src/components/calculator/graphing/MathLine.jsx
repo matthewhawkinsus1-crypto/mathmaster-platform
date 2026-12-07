@@ -47,6 +47,8 @@ export default function MathLine({
   ownKeysOnly = false,
   handleRef = null,
   inputId = undefined,
+  // Drawn only, never typed in: a table's rule at the head of its y column.
+  readOnly = false,
 }) {
   const inputRef = useRef(null);
   const viewRef = useRef(null);
@@ -242,6 +244,8 @@ export default function MathLine({
     const kind = node.sub ? 'gc-sub' : letter(ch) ? 'gc-letter' : /[0-9.π]/.test(ch) ? 'gc-digit' : 'gc-sign';
     return <span className={kind} key={key}>{mathGlyph(ch)}</span>;
   }
+
+  if (readOnly) return <span className="gc-math-view gc-math-static">{sequence(tree.nodes, tree.a)}</span>;
 
   return (
     <div

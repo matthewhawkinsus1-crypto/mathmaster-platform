@@ -171,7 +171,7 @@ test('JSXGraph draws functions the model compiled — it is never handed the tex
   assert.doesNotMatch(executableSource(draw), /\.text\b|line\.text/, 'no typed text reaches the board');
   const code = executableSource(PANEL);
   assert.doesNotMatch(code, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);
-  assert.match(PANEL, /const parsed = useMemo\(\s*\(\) => parseGraphEntries\(lines\.map\(\(line\) => line\.text\), \{ angleMode \}\),/, 'every line is read by the model');
+  assert.match(PANEL, /const parsed = useMemo\(\s*\(\) => parseCalculatorRows\(lines, \{ angleMode \}\),/, 'every row is read by the model');
 });
 
 test('the panel is offered only where the policy says, and keeps working without the picture', () => {
@@ -207,7 +207,7 @@ test('removing a line keeps focus in the calculator, and the small boxes read nu
   // where Escape would no longer reach the panel.
   assert.match(remove, /remaining\[Math\.min\(Math\.max\(0, index - 1\), remaining\.length - 1\)\]\.id : calculator\.nextId;/);
   assert.match(remove, /if \(target\) target\.focus\(\);\s*else \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
-  assert.match(component, /start: readNumberEntry\(tableStart, \{ angleMode \}\), step: readNumberEntry\(tableStep, \{ angleMode \}\)/, 'an empty start is not 0');
+  // (A table's cells are read by the model's readTable, where an empty cell is no number: graphingCalculatorTables.test.mjs.)
   assert.match(component, /const read = \(key\) => readNumberEntry\(windowDraft\?\.\[key\] \?\? '', \{ angleMode \}\);/, 'a window box reads 1/2 as a number');
-  assert.doesNotMatch(executableSource(component), /Number\(tableStart\)|Number\(tableStep\)|Number\(windowDraft/, 'no Number() on a typed box, which reads an empty one as 0');
+  assert.doesNotMatch(executableSource(component), /Number\(windowDraft|Number\(event\.target\.value/, 'no Number() on a typed box, which reads an empty one as 0');
 });

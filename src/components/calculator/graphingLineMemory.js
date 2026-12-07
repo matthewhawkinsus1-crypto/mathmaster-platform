@@ -28,15 +28,26 @@ export const graphingLinesKeyFor = (draftKey) => {
 
 // A row as kept: its text, and (since the Desmos-like calculator, phase 2) its
 // colour and whether it is hidden. A row kept before then is a plain string.
+const cells = (value) => (Array.isArray(value) ? value : []).filter((cell) => typeof cell === 'string').map((cell) => cell.slice(0, 24)).slice(0, GRAPHING_LINES_MAX);
+const look = (row) => ({
+  ...(typeof row.color === 'string' ? { color: row.color.slice(0, 20) } : null),
+  ...(row.hidden === true ? { hidden: true } : null),
+});
+// A table (phase 3): its two columns as typed, and the rule its y column follows, if it has one.
+const cleanTable = (row) => ({
+  type: 'table',
+  text: '',
+  x: cells(row.x),
+  y: cells(row.y),
+  ...(typeof row.formula === 'string' && row.formula ? { formula: row.formula.slice(0, LINE_TEXT_MAX) } : null),
+  ...look(row),
+});
 const cleanRows = (value) => (Array.isArray(value) ? value : [])
   .map((row) => (typeof row === 'string' ? { text: row } : row))
-  .filter((row) => row && typeof row === 'object' && typeof row.text === 'string')
-  .map((row) => ({
-    text: row.text.slice(0, LINE_TEXT_MAX),
-    ...(typeof row.color === 'string' ? { color: row.color.slice(0, 20) } : null),
-    ...(row.hidden === true ? { hidden: true } : null),
-  }))
+  .filter((row) => row && typeof row === 'object' && (typeof row.text === 'string' || row.type === 'table'))
+  .map((row) => (row.type === 'table' ? cleanTable(row) : { text: row.text.slice(0, LINE_TEXT_MAX), ...look(row) }))
   .slice(0, GRAPHING_LINES_MAX);
+const holdsSomething = (row) => (row.type === 'table' ? Boolean(row.formula) || [...row.x, ...row.y].some((cell) => cell.trim()) : Boolean(row.text.trim()));
 
 /** The rows kept under `key`: [{ text, color?, hidden? }]. */
 export const readGraphingRows = (key, storage = sessionStore()) => {
@@ -52,7 +63,7 @@ export const writeGraphingRows = (key, rows, storage = sessionStore()) => {
   if (!key || !storage) return;
   try {
     const kept = cleanRows(rows);
-    if (kept.some((row) => row.text.trim())) storage.setItem(key, JSON.stringify(kept));
+    if (kept.some(holdsSomething)) storage.setItem(key, JSON.stringify(kept));
     else storage.removeItem(key);
   } catch {
     // Full or blocked storage: the lines live for this question, as before.

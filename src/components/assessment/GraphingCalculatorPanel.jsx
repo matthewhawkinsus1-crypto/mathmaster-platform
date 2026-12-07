@@ -1,15 +1,16 @@
 import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, formatNumber, homeViewport,
-  panViewport, parseGraphEntries, readNumberEntry, resizeViewport, sameViewport, tableOfValues, tapTraceText, traceStepX,
+  ANGLE_MODES, DEFAULT_VIEWPORT, ENTRY_KINDS, GRAPHING_LIMITS, evaluateAt, fitViewport, formatNumber, homeViewport,
+  panViewport, parseCalculatorRows, readNumberEntry, resizeViewport, sameViewport, tapTraceText, traceStepX,
   viewportFromWindow, zoomViewport,
 } from '../../platform/assessment/graphingCalculatorModel.js';
 import {
-  describePoint, equationCaption, graphsOf, labelNumber, lineTagPosition, nearestLine, pointHint, pointLabel, pointsOfInterest, POINT_KIND_NAMES,
+  describePoint, equationCaption, graphsOf, labelNumber, lineTagPosition, nearestLine, nearestPlottedPoint, pointHint, pointLabel, pointsOfInterest,
+  POINT_KIND_NAMES,
 } from '../../platform/assessment/graphingCalculatorPoints.js';
 import {
-  ROW_COLORS, calculatorReducer, canAddRow, canRedo, canUndo, createCalculatorState, rowColor, rowsToKeep,
+  ROW_COLORS, calculatorReducer, canAddRow, canRedo, canUndo, createCalculatorState, isTable, rowColor, rowsToKeep,
 } from '../../platform/assessment/graphingCalculatorState.js';
 import { spokenMathText } from '../../platform/assessment/graphingMathText.js';
 import {
@@ -23,8 +24,9 @@ import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examTo
 import { readGraphingRows, writeGraphingRows } from '../calculator/graphingLineMemory.js';
 import MathLine from '../calculator/graphing/MathLine.jsx';
 import GraphingKeypad from '../calculator/graphing/GraphingKeypad.jsx';
+import TableRow from '../calculator/graphing/TableRow.jsx';
 import {
-  CloseIcon, ExpandIcon, GearIcon, HideListIcon, HomeIcon, KeyboardShowIcon, MinusIcon, MoveIcon, PlusIcon, RedoIcon, ResizeIcon, ShowListIcon,
+  CloseIcon, ExpandIcon, FitIcon, GearIcon, HideListIcon, HomeIcon, KeyboardShowIcon, MinusIcon, MoveIcon, PlusIcon, RedoIcon, ResizeIcon, ShowListIcon,
   ShrinkIcon, SwitchIcon, TableIcon, UndoIcon, WarningIcon, WrenchIcon,
 } from '../calculator/graphing/calcIcons.jsx';
 import '../calculator/graphing/graphingCalculator.css';
@@ -98,6 +100,10 @@ import '../calculator/graphing/graphingCalculator.css';
  *    and Default view once the view has moved;
  *  - THE KEYS along the bottom when the student opens them (123, f(x), ABC:
  *    GraphingKeypad.jsx); on a touch screen they are the keyboard;
+ *  - a row may be POINTS, (2, 3) or (1, 2), (3, 4), or a TABLE (phase 3): an
+ *    x column to type in and a y column that is typed (points to plot) or
+ *    worked out from a line's rule (Edit list, Table). Zoom to fit shows
+ *    every plotted point; a tapped point shows its coordinates;
  *  - a line may be an equation: 2x + 3 = 7 draws both sides (and offers to
  *    split them into two lines), 2x + 3y = 6 is solved for y;
  *  - selecting a line (tapping it, or clicking into its row) shows its gray
@@ -210,6 +216,14 @@ const coarsePointer = () => {
 // A hidden row draws nothing and has no points: to the graph it is an empty row.
 const HIDDEN_ENTRY = Object.freeze({ kind: ENTRY_KINDS.EMPTY, text: '' });
 
+// The rule a table made from a line follows: the line's right side (y = 2x + 3 gives 2x + 3). None for a line
+// that was solved for y (2x + 3y = 6), which has no right side to copy.
+const ruleOf = (text, entry) => {
+  if (entry?.kind !== ENTRY_KINDS.FUNCTION || entry.solvedForY) return '';
+  const at = String(text).indexOf('=');
+  return at >= 0 ? String(text).slice(at + 1) : String(text);
+};
+
 /** What a row says about itself: read aloud for every row, shown for a value, an error or an equation. */
 const describeEntry = (entry, row, number, keyPoints, solutions) => {
   if (!entry || entry.kind === ENTRY_KINDS.EMPTY) return '';
@@ -219,6 +233,10 @@ const describeEntry = (entry, row, number, keyPoints, solutions) => {
   if (entry.kind === ENTRY_KINDS.ERROR) return entry.error;
   if (entry.kind === ENTRY_KINDS.VALUE) return `= ${formatNumber(entry.value)}`;
   if (row.hidden) return 'Hidden: not on the graph.';
+  if (entry.kind === ENTRY_KINDS.POINTS) {
+    const count = entry.points.length;
+    return count ? `${count} ${count === 1 ? 'point' : 'points'} plotted in ${color}, numbered ${number} on the graph.` : '';
+  }
   if (entry.kind === ENTRY_KINDS.VERTICAL) return `Vertical line at x = ${formatNumber(entry.x)}, drawn in ${color} and numbered ${number} on the graph.`;
   return `Graphed in ${color}, numbered ${number} on the graph.`;
 };
@@ -281,9 +299,9 @@ export default function GraphingCalculatorPanel({
   const [view, setView] = useState(() => [...DEFAULT_VIEWPORT]);
   const [graphState, setGraphState] = useState('idle');
   const [retry, setRetry] = useState(0);
-  const [tableLine, setTableLine] = useState(null);
-  const [tableStart, setTableStart] = useState('-3');
-  const [tableStep, setTableStep] = useState('1');
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  // A plotted point the student tapped: its coordinates show beside it.
+  const [tappedPoint, setTappedPoint] = useState(null);
   // The traced point: an x on the selected line (tapped, or moved by arrow keys).
   const [traceX, setTraceX] = useState(null);
   const [dark, setDark] = useState(false);
@@ -365,7 +383,7 @@ export default function GraphingCalculatorPanel({
   }, [setOpen]);
 
   const parsed = useMemo(
-    () => parseGraphEntries(lines.map((line) => line.text), { angleMode }),
+    () => parseCalculatorRows(lines, { angleMode }),
     [lines, angleMode],
   );
   // What is on the graph: every row that is not hidden. Points, crossings and
@@ -498,10 +516,22 @@ export default function GraphingCalculatorPanel({
         const moved = Math.hypot((event?.clientX ?? start.clientX) - start.clientX, (event?.clientY ?? start.clientY) - start.clientY);
         if (moved > 6 || board.getBoundingBox().join() !== start.view) return;
         const [left, top, right, bottom] = board.getBoundingBox();
-        const hit = nearestLine(shownRef.current, { x: start.x, y: start.y }, {
+        const scale = {
           unitsPerPixelX: (right - left) / Math.max(1, box.clientWidth),
           unitsPerPixelY: (top - bottom) / Math.max(1, box.clientHeight),
-        });
+        };
+        // A plotted point first (it sits on top of any line through it): its row is selected and it shows its coordinates.
+        const plotted = nearestPlottedPoint(shownRef.current, { x: start.x, y: start.y }, scale);
+        if (plotted) {
+          setSelectedLine(linesRef.current[plotted.index]?.id ?? null);
+          setSelectedPoint(null);
+          setTraceX(null);
+          setTappedPoint(plotted.point);
+          setAnnouncement(`Point ${pointLabel(plotted.point)} on line ${plotted.index + 1}.`);
+          return;
+        }
+        setTappedPoint(null);
+        const hit = nearestLine(shownRef.current, { x: start.x, y: start.y }, scale);
         setSelectedLine(hit === null ? null : linesRef.current[hit]?.id ?? null);
         setSelectedPoint(null);
         const traced = hit === null ? '' : tapTraceText(start.x, (right - left) / Math.max(1, box.clientWidth));
@@ -564,6 +594,15 @@ export default function GraphingCalculatorPanel({
         markPlanePart(graph, 'line');
         graph.mmLineIndex = index;
         drawnRef.current.push(graph);
+      } else if (entry.kind === ENTRY_KINDS.POINTS) {
+        // Plotted points (a typed point, a table): numbers the model read, never the typed text.
+        entry.points.forEach(({ x, y }) => {
+          const dot = board.create('point', [x, y], {
+            name: '', withLabel: false, fixed: true, highlight: false, showInfobox: false, size: 4, strokeColor: look.strokeColor, fillColor: look.strokeColor,
+          });
+          markPlanePart(dot, 'closed');
+          drawnRef.current.push(dot);
+        });
       }
     });
     board.unsuspendUpdate();
@@ -576,6 +615,7 @@ export default function GraphingCalculatorPanel({
     if (!board || graphState !== 'ready') return;
     board.suspendUpdate();
     drawnRef.current.forEach((graph) => {
+      if (graph.mmLineIndex === undefined) return; // a plotted point
       try { graph.setAttribute({ strokeWidth: graph.mmLineIndex === selectedIndex ? 4 : 2.5 }); } catch { /* removed */ }
     });
     board.unsuspendUpdate();
@@ -662,6 +702,21 @@ export default function GraphingCalculatorPanel({
   }, [open, activeStatus, activeIndex]);
 
   const updateLine = (id, text) => dispatch({ type: 'setText', id, text });
+
+  const addTable = (afterId = null, formula = '') => {
+    if (!canAddRow(calculator)) return;
+    const id = calculator.nextId;
+    dispatch({ type: 'addTable', afterId, formula });
+    activeLineRef.current = id;
+    setSelectedLine(id);
+    setAnnouncement(formula ? 'Table added under the line. Type your own x values.' : 'Table added. Type x and y values to plot points.');
+    window.requestAnimationFrame?.(() => panelRef.current?.querySelector(`[data-graphing-row-id="${id}"] [data-cell="x-0"]`)?.focus());
+  };
+  // Zoom to fit: every plotted point on screen.
+  const plottedPoints = shown.flatMap((entry) => (entry.kind === ENTRY_KINDS.POINTS ? entry.points : []));
+  const fitted = fitViewport(plottedPoints);
+  // The tapped point's label goes when the point does (a cell retyped, its row hidden or deleted).
+  const labelledPoint = tappedPoint && plottedPoints.some((point) => point.x === tappedPoint.x && point.y === tappedPoint.y) ? tappedPoint : null;
 
   const addLine = (afterId = null) => {
     if (!canAddRow(calculator)) return;
@@ -889,19 +944,14 @@ export default function GraphingCalculatorPanel({
 
   if (!available) return null;
 
-  // The small boxes read numbers the way a line does (1/2, −3, 2pi); an empty
-  // box is no number, never 0.
-  const tableIndex = lines.findIndex((line) => line.id === tableLine);
-  const tableEntry = tableIndex >= 0 && parsed[tableIndex]?.kind === ENTRY_KINDS.FUNCTION ? parsed[tableIndex] : null;
-  const tableRows = tableEntry
-    ? tableOfValues(tableEntry, { start: readNumberEntry(tableStart, { angleMode }), step: readNumberEntry(tableStep, { angleMode }), rows: 7 })
-    : [];
-
   const graphDescription = (() => {
     const drawn = shown
       .map((entry, index) => ({ entry, index }))
-      .filter(({ entry }) => graphsOf(entry).length > 0)
-      .map(({ entry, index }) => `line ${index + 1}, ${spokenMathText(entry.text)}, in ${rowColor(lines[index].color).name}`);
+      .filter(({ entry }) => graphsOf(entry).length > 0 || (entry.kind === ENTRY_KINDS.POINTS && entry.points.length > 0))
+      .map(({ entry, index }) => {
+        const what = entry.kind === ENTRY_KINDS.POINTS ? `the points ${entry.points.slice(0, 8).map(pointLabel).join(', ')}${entry.points.length > 8 ? ' and more' : ''}` : spokenMathText(entry.text);
+        return `line ${index + 1}, ${what}, in ${rowColor(lines[index].color).name}`;
+      });
     const [left, top, right, bottom] = view;
     const extent = `x from ${formatNumber(left)} to ${formatNumber(right)}, y from ${formatNumber(bottom)} to ${formatNumber(top)}`;
     return drawn.length ? `Graph showing ${drawn.join('; ')}. ${extent}.` : `Empty graph, ${extent}.`;
@@ -1048,7 +1098,7 @@ export default function GraphingCalculatorPanel({
             {!listHidden && (
               <div className="gc-list">
                 <div className="gc-listbar" role="toolbar" aria-label="List">
-                  <button ref={addButtonRef} type="button" className="gc-icon-button" aria-label="Add line" title="Add line" onClick={() => addLine()} disabled={!canAddRow(calculator)}>
+                  <button ref={addButtonRef} type="button" className="gc-icon-button" aria-label="Add" title="Add a line or a table" aria-haspopup="menu" aria-expanded={addMenuOpen} data-graphing-add="" onClick={() => setAddMenuOpen((value) => !value)} disabled={!canAddRow(calculator)}>
                     <PlusIcon />
                   </button>
                   <button type="button" className="gc-icon-button" aria-label="Undo" title="Undo" data-graphing-undo="" onClick={undo} disabled={!canUndo(calculator)}>
@@ -1065,6 +1115,29 @@ export default function GraphingCalculatorPanel({
                     <HideListIcon />
                   </button>
                 </div>
+                {addMenuOpen && (
+                  <div
+                    className="gc-menu"
+                    role="menu"
+                    aria-label="Add"
+                    data-graphing-add-menu=""
+                    ref={(menu) => menu?.querySelector('button')?.focus()}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        event.stopPropagation();
+                        setAddMenuOpen(false);
+                        addButtonRef.current?.focus();
+                      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        const items = [...event.currentTarget.querySelectorAll('button')];
+                        items[(items.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+                      }
+                    }}
+                  >
+                    <button type="button" role="menuitem" data-graphing-add-line="" onClick={() => { setAddMenuOpen(false); addLine(); }}><PlusIcon /> Line</button>
+                    <button type="button" role="menuitem" data-graphing-add-table="" onClick={() => { setAddMenuOpen(false); addTable(); }}><TableIcon /> Table</button>
+                  </div>
+                )}
                 {editList && (
                   <div className="gc-editbar" data-graphing-editbar="">
                     <button type="button" className="gc-text-button" data-graphing-clear="" onClick={clearAll}>Clear all</button>
@@ -1077,16 +1150,18 @@ export default function GraphingCalculatorPanel({
                     const entry = parsed[index];
                     const status = describeEntry(entry, line, index + 1, keyPoints, solutions);
                     const inputId = `${baseId}-line-${line.id}`;
-                    const draws = graphsOf(entry).length > 0;
+                    const draws = graphsOf(entry).length > 0 || (entry?.kind === ENTRY_KINDS.POINTS && entry.points.length > 0);
+                    const table = isTable(line);
                     const isError = entry?.kind === ENTRY_KINDS.ERROR;
                     // Shown under the row: a value, what went wrong, an equation's caption. A graph's is read aloud only.
                     const statusShown = isError || entry?.kind === ENTRY_KINDS.EQUATION;
-                    const spoken = line.text ? `Reads: ${spokenMathText(line.text)}.` : '';
+                    const spoken = !table && line.text ? `Reads: ${spokenMathText(line.text)}.` : '';
                     return (
                       <li
                         key={line.id}
                         className="gc-row"
                         data-graphing-line={index + 1}
+                        data-graphing-row-id={line.id}
                         data-active={selectedLine === line.id ? 'true' : undefined}
                         style={{ '--gc-row': tone(line) }}
                       >
@@ -1112,6 +1187,24 @@ export default function GraphingCalculatorPanel({
                           ) : null}
                         </div>
                         <div className="gc-rowmain">
+                          {table ? (
+                            <TableRow
+                              row={line}
+                              number={lines.slice(0, index + 1).filter(isTable).length}
+                              readout={entry}
+                              baseId={inputId}
+                              onCell={(column, at, text) => dispatch({ type: 'setCell', id: line.id, column, index: at, text })}
+                              onFocus={() => {
+                                activeLineRef.current = line.id;
+                                if (selectedLine !== line.id) {
+                                  setSelectedLine(line.id);
+                                  setSelectedPoint(null);
+                                  setTraceX(null);
+                                }
+                              }}
+                              onBlur={() => dispatch({ type: 'endEdit' })}
+                            />
+                          ) : (
                           <MathLine
                             inputId={inputId}
                             handleRef={(handle) => {
@@ -1150,6 +1243,7 @@ export default function GraphingCalculatorPanel({
                             onUndo={undo}
                             onRedo={redo}
                           />
+                          )}
                           {/* The value, shown; said by the line's status below. */}
                           {entry?.kind === ENTRY_KINDS.VALUE && <div className="gc-rowvalue" data-graphing-value="" aria-hidden="true">= {formatNumber(entry.value)}</div>}
                           {status && (
@@ -1183,38 +1277,11 @@ export default function GraphingCalculatorPanel({
                                   </label>
                                 ))}
                               </fieldset>
-                              {entry?.kind === ENTRY_KINDS.FUNCTION && (
-                                <button type="button" className="gc-text-button" data-graphing-table-toggle="" aria-expanded={tableLine === line.id} onClick={() => setTableLine((current) => (current === line.id ? null : line.id))} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                              {ruleOf(line.text, entry) && (
+                                <button type="button" className="gc-text-button" data-graphing-table-toggle="" title="Make a table of this line" disabled={!canAddRow(calculator)} onClick={() => addTable(line.id, ruleOf(line.text, entry))} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                                   <TableIcon /> Table
                                 </button>
                               )}
-                            </div>
-                          )}
-                          {tableLine === line.id && tableEntry && (
-                            <div data-graphing-table-block="" style={{ display: 'grid', gap: 6, justifyItems: 'start' }}>
-                              <div className="gc-tablefields">
-                                <label>
-                                  Start at x =
-                                  <input className="gc-field" type="text" inputMode="decimal" autoComplete="off" value={tableStart} onChange={(event) => setTableStart(event.target.value.slice(0, 24))} />
-                                </label>
-                                <label>
-                                  Step
-                                  <input className="gc-field" type="text" inputMode="decimal" autoComplete="off" value={tableStep} onChange={(event) => setTableStep(event.target.value.slice(0, 24))} />
-                                </label>
-                              </div>
-                              {tableRows.length ? (
-                                <table className="gc-table" data-graphing-table="">
-                                  <caption className="gc-sr">Values for line {index + 1}</caption>
-                                  <thead>
-                                    <tr><th scope="col">x</th><th scope="col">y</th></tr>
-                                  </thead>
-                                  <tbody>
-                                    {tableRows.map((row) => (
-                                      <tr key={row.x}><td>{formatNumber(row.x)}</td><td>{formatNumber(row.y)}</td></tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              ) : <p role="status" className="gc-rownote" data-kind="error" style={{ margin: 0 }}>Type a number to start at and a step that is not 0.</p>}
                             </div>
                           )}
                         </div>
@@ -1277,6 +1344,13 @@ export default function GraphingCalculatorPanel({
                     })}
                   </div>
                 )}
+                {graphState === 'ready' && labelledPoint && boardSize.width > 0 && !shownPoint && (
+                  <div className="gc-overlay" aria-hidden="true">
+                    <div className="gc-point-label" data-graphing-plotted-label="" style={labelPlace(toScreen(labelledPoint))}>
+                      {pointLabel(labelledPoint)}
+                    </div>
+                  </div>
+                )}
                 {graphState === 'ready' && tracedY !== null && boardSize.width > 0 && !shownPoint && (
                   <div className="gc-overlay" aria-hidden="true">
                     <div className="gc-point-label" data-graphing-trace-label="" style={labelPlace(toScreen({ x: traceX, y: tracedY }))}>
@@ -1330,6 +1404,11 @@ export default function GraphingCalculatorPanel({
                 <button type="button" className="gc-icon-button" aria-label="Graph settings" title="Graph settings" aria-expanded={settingsOpen} aria-controls={settingsOpen ? `${baseId}-settings` : undefined} data-graphing-settings-toggle="" onClick={() => setSettingsOpen((value) => !value)}>
                   <WrenchIcon />
                 </button>
+                {fitted && (
+                  <button type="button" className="gc-icon-button" aria-label="Zoom to fit" title="Zoom to fit the points" data-graphing-fit="" onClick={() => applyView(fitted)}>
+                    <FitIcon />
+                  </button>
+                )}
                 <div className="gc-zoom">
                   <button type="button" className="gc-icon-button" aria-label="Zoom in" title="Zoom in" onClick={() => applyView(zoomViewport(view, 0.5))}><PlusIcon /></button>
                   <button type="button" className="gc-icon-button" aria-label="Zoom out" title="Zoom out" onClick={() => applyView(zoomViewport(view, 2))}><MinusIcon /></button>

@@ -42,6 +42,8 @@ export const GRAPHING_LIMITS = Object.freeze({
   maxNodes: 100,
   maxDepth: 24,
   maxTableRows: 25,
+  // A line of points, (1, 2), (3, 4), holds at most this many; so does a table.
+  maxPoints: 20,
   maxCoordinate: 1e6,
   minViewWidth: 1e-3,
   maxViewWidth: 2e6,
@@ -58,6 +60,9 @@ export const ENTRY_KINDS = Object.freeze({
   // An equation in x alone (2(x + 4) = 3(x + 9)): each side is drawn as a
   // graph of its own, and the sides meet at its solutions (`sides`).
   EQUATION: 'equation',
+  // Points to plot: a line typed as (2, 3) or (1, 2), (3, 4), or a table
+  // (`points`: [{ x, y }]).
+  POINTS: 'points',
 });
 
 /** The view a fresh calculator opens on: JSXGraph's [left, top, right, bottom]. */
@@ -449,6 +454,59 @@ const readEquation = (original, left, right, degrees) => {
   return { kind: ENTRY_KINDS.FUNCTION, text: original, label: 'y', evaluate, solvedForY: true };
 };
 
+/*
+ * POINTS, AS A STUDENT TYPES THEM (Desmos-like calculator, phase 3): (2, 3)
+ * is a point, and (1, 2), (3, 4) is two. Each coordinate is a number the way
+ * any line reads one: 1/2, −3, 2pi, sqrt(2). null when the line is not
+ * written as points (so (3 + 4)/2 is still a calculation).
+ */
+const pointGroups = (text) => {
+  const groups = [];
+  let at = 0;
+  while (at < text.length) {
+    if (text[at] !== '(') return null;
+    let depth = 0;
+    let end = -1;
+    const commas = [];
+    for (let i = at; i < text.length; i += 1) {
+      if (text[i] === '(') depth += 1;
+      else if (text[i] === ')') {
+        depth -= 1;
+        if (depth === 0) { end = i; break; }
+      } else if (text[i] === ',' && depth === 1) commas.push(i);
+    }
+    if (end < 0 || commas.length !== 1) return null;
+    groups.push([text.slice(at + 1, commas[0]), text.slice(commas[0] + 1, end)]);
+    at = end + 1;
+    if (at < text.length) {
+      if (text[at] !== ',') return null;
+      at += 1;
+      if (at >= text.length) return null;
+    }
+  }
+  return groups.length ? groups : null;
+};
+
+const readPoints = (original, text, degrees) => {
+  const groups = pointGroups(text.replace(/\s+/g, ''));
+  if (!groups) return null;
+  if (groups.length > GRAPHING_LIMITS.maxPoints) refuse('too-many-points', `A line holds at most ${GRAPHING_LIMITS.maxPoints} points. Put the rest on another line, or use a table.`);
+  const points = groups.map((pair) => {
+    const [x, y] = pair.map((side) => {
+      if (!side.trim()) refuse('point-number', 'A point needs two numbers, like (2, 3).');
+      const context = { nodes: 0, usesX: false, degrees };
+      const compiled = compileSide(side, context);
+      if (context.usesX) refuse('point-number', 'A point needs two numbers, like (2, 3).');
+      const value = finite(compiled(0));
+      if (value === null) refuse('undefined', UNDEFINED_VALUE);
+      if (Math.abs(value) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+      return value + 0;
+    });
+    return { x, y };
+  });
+  return { kind: ENTRY_KINDS.POINTS, text: original, points };
+};
+
 /**
  * Read one line.
  *
@@ -457,6 +515,7 @@ const readEquation = (original, left, right, degrees) => {
  *   kind 'vertical'  x
  *   kind 'value'     value
  *   kind 'equation'  sides: two FUNCTION entries, the left and right sides
+ *   kind 'points'    points: [{ x, y }]
  *   kind 'error'     error (a sentence for the student), code
  *   kind 'empty'
  */
@@ -466,6 +525,9 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) =
   try {
     if (original.length > GRAPHING_LIMITS.maxInputLength) refuse('too-long', 'That line is too long. Split it into shorter lines.');
     const text = normalizeEntryText(original);
+    const degrees = angleMode === ANGLE_MODES.DEGREES;
+    const plotted = readPoints(original, text, degrees);
+    if (plotted) return plotted;
     const { left, right } = splitEquation(text);
     if (!right.trim()) refuse('empty-side', 'Type something after the = sign.');
     let label = null;
@@ -477,7 +539,6 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) =
       else if (left === 'x') vertical = true;
       else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
     }
-    const degrees = angleMode === ANGLE_MODES.DEGREES;
     if (equation) return readEquation(original, left, right, degrees);
     const context = { nodes: 0, usesX: false, degrees };
     let compiled;
@@ -516,6 +577,64 @@ export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) =
 export const parseGraphEntries = (lines = [], options = {}) => (
   (Array.isArray(lines) ? lines : []).slice(0, GRAPHING_LIMITS.maxEntries).map((line) => parseGraphEntry(line, options))
 );
+
+/*
+ * A TABLE (phase 3): an x column the student types, and a y column that is
+ * either typed too (points to plot) or worked out from a rule in x (`formula`:
+ * the right side of a line, 2x + 3). Each cell is read as a number the way a
+ * line reads one; a row with no number for x, or no y, plots nothing.
+ *
+ * @param table  { x: string[], y: string[], formula?: string }
+ * @returns {{ kind: 'points', points: {x,y}[], rows: {x,y}[], formulaError: string|null, table: true }}
+ *   rows: one per table row, x and y each a number or null
+ */
+export const readTable = (table, options = {}) => {
+  const xs = Array.isArray(table?.x) ? table.x : [];
+  const ys = Array.isArray(table?.y) ? table.y : [];
+  const formula = typeof table?.formula === 'string' && table.formula.trim() ? table.formula : null;
+  const rule = formula ? parseGraphEntry(`y=${formula}`, options) : null;
+  const ruleOk = rule?.kind === ENTRY_KINDS.FUNCTION;
+  const count = Math.min(GRAPHING_LIMITS.maxPoints, Math.max(xs.length, formula ? 0 : ys.length));
+  const rows = Array.from({ length: count }, (unused, index) => {
+    const x = readNumberEntry(xs[index] ?? '', options); // eslint-disable-line no-use-before-define
+    if (formula) return { x, y: x !== null && ruleOk ? rule.evaluate(x) : null };
+    return { x, y: readNumberEntry(ys[index] ?? '', options) }; // eslint-disable-line no-use-before-define
+  });
+  return {
+    kind: ENTRY_KINDS.POINTS,
+    text: '',
+    table: true,
+    rows,
+    points: rows.filter((row) => row.x !== null && row.y !== null).map(({ x, y }) => ({ x, y })),
+    formulaError: formula && !ruleOk ? (rule?.error || 'Use a rule in x, like 2x + 3.') : null,
+  };
+};
+
+/** Read every row of the list: a line of text, or a table. */
+export const parseCalculatorRows = (rows = [], options = {}) => (
+  (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries)
+    .map((row) => (row?.type === 'table' ? readTable(row, options) : parseGraphEntry(row?.text, options)))
+);
+
+/*
+ * ZOOM TO FIT (phase 3): the view that shows every plotted point, with room
+ * round them. One point, or points in a line across or up, still get a view
+ * with some width and height. null when there is nothing to fit.
+ */
+export const fitViewport = (points = []) => {
+  const list = (Array.isArray(points) ? points : []).filter((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y));
+  if (!list.length) return null;
+  const range = (values) => {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const span = high - low;
+    const pad = span > 0 ? span * 0.15 : Math.max(1, Math.abs(low) * 0.5);
+    return [low - pad, high + pad];
+  };
+  const [left, right] = range(list.map((point) => point.x));
+  const [bottom, top] = range(list.map((point) => point.y));
+  return clampBox([left, top, right, bottom]); // eslint-disable-line no-use-before-define
+};
 
 /** y at one x for a graphed line, or null where it is undefined. */
 export const evaluateAt = (entry, x) => (entry?.kind === ENTRY_KINDS.FUNCTION ? entry.evaluate(x) : null);

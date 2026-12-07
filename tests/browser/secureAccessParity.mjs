@@ -692,11 +692,14 @@ for (const device of DEVICES) {
     const focusIn = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
     if (focusIn !== 'Line 1') problems.push(`focus went to ${focusIn}, not the first line`);
     await page.locator('[data-graphing-line="1"] .gc-math-input').fill('y = 2x + 1');
-    await page.getByRole('button', { name: 'Add line', exact: true }).click();
+    await page.locator('[data-graphing-add]').click();
+    await page.locator('[data-graphing-add-line]').click();
     await page.locator('[data-graphing-line="2"] .gc-math-input').fill('x^2 - 3');
-    await page.getByRole('button', { name: 'Add line', exact: true }).click();
+    await page.locator('[data-graphing-add]').click();
+    await page.locator('[data-graphing-add-line]').click();
     await page.locator('[data-graphing-line="3"] .gc-math-input').fill('(3+4)/2');
-    await page.getByRole('button', { name: 'Add line', exact: true }).click();
+    await page.locator('[data-graphing-add]').click();
+    await page.locator('[data-graphing-add-line]').click();
     await page.locator('[data-graphing-line="4"] .gc-math-input').fill('y = mx + b');
     await page.waitForSelector('[data-graphing-board="ready"]', { timeout: 20000 }).catch(() => problems.push('the graph did not draw offline'));
     await page.waitForTimeout(400);
@@ -738,19 +741,21 @@ for (const device of DEVICES) {
     await traced('Line 1: (0.5, 2)');
     for (let step = 0; step < 3; step += 1) await page.keyboard.press('ArrowRight');
     await traced('Line 1: (2, 5)');
-    // A table of values, from Edit list.
+    // A table of the line, from Edit list (phase 3): x from −2 to 2 with the line's values, and an x column to type in.
     await page.getByRole('button', { name: 'Edit list', exact: true }).click();
     await page.locator('[data-graphing-line="1"] [data-graphing-table-toggle]').click();
-    await page.waitForSelector('[data-graphing-table]');
-    const table = await page.evaluate(() => [...document.querySelectorAll('[data-graphing-table] tbody tr')].map((row) => [...row.cells].map((cell) => cell.textContent).join(',')));
-    if (table[0] !== '−3,−5' || table.length !== 7) problems.push(`table of y = 2x + 1: ${table.join(' | ')}`);
-    // An empty start box is no number — not a table from 0.
-    const startBox = page.getByLabel('Start at x =');
-    await startBox.fill('');
+    await page.waitForSelector('[data-graphing-line="2"] .gc-datatable');
+    const tableValues = () => page.evaluate(() => [...document.querySelectorAll('[data-graphing-line="2"] [data-cell-value]')].map((cell) => cell.textContent));
+    const table = await tableValues();
+    if (table.slice(0, 5).join(',') !== '−3,−1,1,3,5') problems.push(`table of y = 2x + 1: ${table.join(' | ')}`);
+    // An empty x is no number — not a row at 0.
+    const firstX = page.locator('[data-graphing-line="2"] [data-cell="x-0"]');
+    await firstX.fill('');
     await page.waitForTimeout(120);
-    if (await page.locator('[data-graphing-table]').count()) problems.push('an empty "Start at x =" still drew a table');
-    await startBox.fill('-3');
-    await page.waitForSelector('[data-graphing-table]');
+    if ((await tableValues())[0] !== '') problems.push('an empty x still showed a value');
+    await firstX.fill('1/2');
+    await page.waitForTimeout(120);
+    if ((await tableValues())[0] !== '2') problems.push(`x = 1/2 in the table: ${(await tableValues())[0]}`);
     const calculatorSmall = (await layout(page, '[data-graphing-calculator]')).small;
     if (calculatorSmall.length) problems.push(`graphing controls under ${MIN_TAP}px: ${calculatorSmall.map((entry) => entry.name).join(', ')}`);
     measured = await layout(page);

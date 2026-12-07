@@ -195,7 +195,10 @@ test('the list buttons go through the reducer, and undo and redo are off when th
   const button = (name) => region(bar, `aria-label="${name}"`, '</button>', name);
   assert.match(button('Undo'), /onClick=\{undo\} disabled=\{!canUndo\(calculator\)\}/);
   assert.match(button('Redo'), /onClick=\{redo\} disabled=\{!canRedo\(calculator\)\}/);
-  assert.match(button('Add line'), /onClick=\{\(\) => addLine\(\)\} disabled=\{!canAddRow\(calculator\)\}/);
+  // Add opens a menu of two (a line, a table: phase 3), and is off when the list is full.
+  assert.match(button('Add'), /onClick=\{\(\) => setAddMenuOpen\(\(value\) => !value\)\} disabled=\{!canAddRow\(calculator\)\}/);
+  assert.match(panel, /role="menuitem" data-graphing-add-line="" onClick=\{\(\) => \{ setAddMenuOpen\(false\); addLine\(\); \}\}/);
+  assert.match(panel, /role="menuitem" data-graphing-add-table="" onClick=\{\(\) => \{ setAddMenuOpen\(false\); addTable\(\); \}\}/);
   assert.match(panel, /const undo = \(\) => \{\s*if \(!canUndo\(calculator\)\) return;\s*dispatch\(\{ type: 'undo' \}\);/);
   assert.match(panel, /const redo = \(\) => \{\s*if \(!canRedo\(calculator\)\) return;\s*dispatch\(\{ type: 'redo' \}\);/);
   assert.match(panel, /dispatch\(\{ type: 'toggleHidden', id: line\.id \}\);/);
