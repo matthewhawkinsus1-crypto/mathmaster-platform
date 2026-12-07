@@ -64,54 +64,61 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   assert.equal(await opener.getAttribute('aria-expanded'), 'true', `${at}: the control knows it is open`);
   assert.equal(await page.locator(PANEL).getAttribute('data-graphing-calculator'), width < 720 ? 'sheet' : 'drawer');
 
-  // Enter f(x): it graphs, and the key points are there.
-  await page.keyboard.type('f(x) = x^2 - 4');
+  // Enter f(x): it graphs, and the key points are there, as gray points on the
+  // selected line (Desmos-like, phase 2). A power is typed as on test day: the
+  // right arrow leaves the exponent.
+  const point = (name) => page.locator(`[data-graphing-points] button[aria-label="${name}"]`);
+  await page.keyboard.type('f(x)=x^2');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('-4');
   await page.waitForSelector('[data-graphing-board="ready"]');
-  await page.waitForFunction(() => /x = 2/.test(document.querySelector('[data-graphing-zeros]')?.textContent || ''), null, { timeout: 10000 }).catch(async (error) => {
-    console.error(at, 'line 1 =', await page.getByRole('textbox', { name: 'Line 1', exact: true }).inputValue(), '| key points:', await page.locator('[data-graphing-key-points]').textContent());
+  await point('X-intercept: (2, 0)').waitFor({ timeout: 10000 }).catch(async (error) => {
+    console.error(at, 'line 1 =', await page.getByRole('textbox', { name: 'Line 1', exact: true }).inputValue(), '| points:', await page.locator('[data-graphing-points] button').evaluateAll((buttons) => buttons.map((entry) => entry.getAttribute('aria-label'))));
     throw error;
   });
-  assert.match(await page.locator('[data-graphing-line="1"]').textContent(), /Graphed as the blue solid line/, `${at}: the line says how it is drawn`);
-  assert.equal((await page.locator('[data-graphing-zeros]').textContent()).trim(), 'x = −2; x = 2', `${at}: zeros`);
-  assert.equal((await page.locator('[data-graphing-minima]').textContent()).trim(), '(0, −4)', `${at}: minimum`);
-  assert.equal((await page.locator('[data-graphing-maxima]').textContent()).trim(), 'No turn on screen', `${at}: maximum`);
+  assert.equal(await page.locator('[data-graphing-key-points]').count(), 1, `${at}: this calculator shows key points`);
+  assert.match(await page.locator('[data-graphing-line="1"] [data-graphing-status]').textContent(), /Graphed in blue, numbered 1 on the graph/, `${at}: the line says how it is drawn`);
+  assert.equal(await point('X-intercept: (−2, 0)').count(), 1, `${at}: zeros`);
+  assert.equal(await point('Y-intercept and minimum: (0, −4)').count(), 1, `${at}: minimum`);
+  assert.equal(await page.locator('[data-graphing-point~="maximum"]').count(), 0, `${at}: no maximum`);
 
   // Enter in a line goes to a new line, and never submits the question.
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 2');
-  await page.keyboard.type('y = -(x - 1)^2 + 3');
-  await page.locator(`${PANEL} select`).first().selectOption({ label: 'Line 2' });
-  await page.waitForFunction(() => /\(1, 3\)/.test(document.querySelector('[data-graphing-maxima]')?.textContent || ''));
+  await page.keyboard.type('y=-(x-1)^2');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('+3');
+  assert.equal(await page.getByRole('textbox', { name: 'Line 2', exact: true }).inputValue(), 'y=-(x-1)^(2)+3');
+  await point('Maximum: (1, 3)').waitFor();
 
-  // Trace.
-  await page.getByRole('textbox', { name: 'Find y when x =' }).fill('3');
-  await page.waitForSelector('[data-graphing-trace="1"]');
-  assert.match(await page.locator('[data-graphing-trace="1"]').textContent(), /Line 1: y = 5/, `${at}: trace`);
+  // Where the two lines meet (TL18): x² − 4 = −(x − 1)² + 3 at (1 ± √13)/2. Practice: solution hints are on.
+  await point('Intersection of lines 1 and 2: (−1.3028, −2.3028)').waitFor();
+  assert.equal(await point('Intersection of lines 1 and 2: (2.3028, 1.3028)').count(), 1, `${at}: where the lines meet`);
 
-  // Where the two lines meet (TL18): x² − 4 = −(x − 1)² + 3 at (1 ± √13)/2.
-  await page.waitForFunction(() => /2\.302775638/.test(document.querySelector('[data-graphing-meet]')?.textContent || ''));
-  assert.equal((await page.locator('[data-graphing-meet]').textContent()).trim(), '(−1.302775638, −2.302775638); (2.302775638, 1.302775638)', `${at}: where the lines meet`);
-
-  // Trace by tapping the graph (TL18): a tap at the middle of the view is
-  // x = 0, traced on both lines and marked on them; a drag pans and traces
-  // nothing.
+  // Trace by tapping the graph (TL18): a tap on line 1 where x = −3 (clear of
+  // the gray points) selects it and marks the point there with its
+  // coordinates; a drag pans and leaves the trace alone.
   const board = page.locator('[data-graphing-board="ready"]');
   await board.scrollIntoViewIfNeeded();
   const area = await board.boundingBox();
-  await page.mouse.click(area.x + area.width / 2, area.y + area.height * 0.3);
-  await page.waitForFunction(() => document.querySelector('[data-graphing-trace="2"]')?.textContent?.includes('y = 2'));
-  assert.equal(await page.getByRole('textbox', { name: 'Find y when x =' }).inputValue(), '0', `${at}: a tap puts its x in the trace box`);
-  assert.match(await page.locator('[data-graphing-trace="1"]').textContent(), /Line 1: y = −4/, `${at}: traced on line 1`);
+  const view = await board.evaluate((element) => {
+    const [, xMin, xMax, yMin, yMax] = element.getAttribute('aria-label').replaceAll('−', '-').match(/x from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?), y from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?)/).map(Number);
+    return { xMin, xMax, yMin, yMax };
+  });
+  await page.mouse.click(area.x + ((-3 - view.xMin) / (view.xMax - view.xMin)) * area.width, area.y + ((view.yMax - 5) / (view.yMax - view.yMin)) * area.height);
+  await page.locator('[data-graphing-trace-label]').waitFor();
+  assert.equal(await page.locator('[data-graphing-trace-label]').textContent(), '(−3, 5)', `${at}: the tapped point on line 1`);
+  assert.equal(await page.locator('[data-graphing-line="1"]').getAttribute('data-active'), 'true', `${at}: the tapped line is selected`);
   // (JSXGraph's axes keep four hidden points of their own.)
   const markedPoints = () => board.evaluate((element) => [...element.querySelectorAll('ellipse')].filter((dot) => getComputedStyle(dot).display !== 'none').length);
-  assert.equal(await markedPoints(), 2, `${at}: the traced points are marked on both lines`);
-  await page.mouse.move(area.x + area.width * 0.6, area.y + area.height * 0.5);
+  assert.equal(await markedPoints(), 1, `${at}: the traced point is marked on its line`);
+  await page.mouse.move(area.x + area.width * 0.6, area.y + area.height * 0.9);
   await page.mouse.down();
-  await page.mouse.move(area.x + area.width * 0.4, area.y + area.height * 0.5, { steps: 6 });
+  await page.mouse.move(area.x + area.width * 0.4, area.y + area.height * 0.9, { steps: 6 });
   await page.mouse.up();
   await page.waitForFunction(() => !/x from −10 to 10,/.test(document.querySelector('[data-graphing-board]')?.getAttribute('aria-label') || ''), null, { timeout: 5000 });
-  assert.equal(await page.getByRole('textbox', { name: 'Find y when x =' }).inputValue(), '0', `${at}: a drag pans and leaves the trace alone`);
-  await page.getByRole('button', { name: 'Reset the view' }).click();
+  assert.equal(await page.locator('[data-graphing-trace-label]').textContent(), '(−3, 5)', `${at}: a drag pans and leaves the trace alone`);
+  await page.locator(PANEL).getByRole('button', { name: 'Default view' }).click();
   await page.waitForFunction(() => /x from −10 to 10,/.test(document.querySelector('[data-graphing-board]')?.getAttribute('aria-label') || ''));
 
   await page.getByRole('textbox', { name: 'Line 1', exact: true }).focus();
@@ -139,7 +146,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   // The lines are kept while the question is open.
   await opener.click();
   await page.locator(PANEL).waitFor();
-  assert.equal(await page.getByRole('textbox', { name: 'Line 1', exact: true }).inputValue(), 'f(x) = x^2 - 4', `${at}: lines kept`);
+  assert.equal(await page.getByRole('textbox', { name: 'Line 1', exact: true }).inputValue(), 'f(x)=x^(2)-4', `${at}: lines kept`);
   await page.getByRole('button', { name: 'Close graphing calculator' }).click();
   await page.waitForFunction((s) => !document.querySelector(s), PANEL);
   // close() hands focus back on the next frame, after the panel has gone: wait for it, as for Escape.
@@ -355,12 +362,21 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
   const { page, errors } = await open({ width: 1366, height: 768 }, 'calc=graphing&role=dol&mode=teacherChoice');
   await page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
   await page.locator(PANEL).waitFor();
-  await page.keyboard.type('f(x) = x^2 - 4');
+  await page.keyboard.type('f(x)=x^2');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('-4');
   await page.waitForSelector('[data-graphing-line="1"] [data-graphing-status="function"]');
-  await page.getByRole('textbox', { name: 'Find y when x =' }).fill('2');
-  await page.waitForFunction(() => /Line 1: y = 0/.test(document.querySelector('[data-graphing-trace="1"]')?.textContent || ''));
-  assert.equal(await page.locator('[data-graphing-key-points]').count(), 0, 'DOL, graphing from the assignment: no key points listed');
-  assert.doesNotMatch(await page.locator(PANEL).innerText(), /Minimum|Maximum|Zeros/, 'DOL: no zeros, minimum or maximum anywhere in the panel');
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  // The trace still works, as a handheld's does: the arrow keys move a point along the line.
+  await page.locator('[data-graphing-board-frame]').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelector('[data-graphing-announcement]')?.textContent === 'Line 1: (2, 0)');
+  assert.equal(await page.locator('[data-graphing-key-points]').count(), 0, 'DOL, graphing from the assignment: no key points');
+  assert.equal(await page.locator('[data-graphing-points]').count(), 0, 'DOL: no gray points on the selected line');
+  assert.equal(await page.locator('[data-graphing-point-hint]').count(), 0);
+  assert.doesNotMatch(await page.locator(PANEL).innerText(), /minimum|maximum|zeros|intercept|solution/i, 'DOL: no zeros, minimum or maximum anywhere in the panel');
+  assert.doesNotMatch(await page.locator(PANEL).evaluate((panel) => [...panel.querySelectorAll('[aria-label]')].map((element) => element.getAttribute('aria-label')).join(' | ')), /minimum|maximum|intercept|solution/i, 'DOL: nor in any name a screen reader says');
   await page.keyboard.press('Escape');
   await page.getByLabel('Positive zero').first().click();
   await page.keyboard.type('3');
@@ -376,10 +392,17 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
     const run = await open({ width: 1366, height: 768 }, query);
     await run.page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
     await run.page.locator(PANEL).waitFor();
-    await run.page.keyboard.type('y = (1/2)abs(x - 4) - 2');
+    await run.page.keyboard.type('y=1/2');
+    await run.page.keyboard.press('ArrowRight');
+    await run.page.keyboard.type('abs(x-4');
+    await run.page.keyboard.press('ArrowRight');
+    await run.page.keyboard.type('-2');
+    assert.equal(await run.page.getByRole('textbox', { name: 'Line 1', exact: true }).inputValue(), 'y=(1)/(2)abs(x-4)-2');
     await run.page.waitForSelector('[data-graphing-line="1"] [data-graphing-status="function"]');
-    if (listed) await run.page.waitForFunction(() => /\(4, −2\)/.test(document.querySelector('[data-graphing-minima]')?.textContent || ''));
+    await run.page.waitForSelector('[data-graphing-board="ready"]');
+    if (listed) await run.page.locator('[data-graphing-points] button[aria-label="Minimum: (4, −2)"]').waitFor();
     else await run.page.waitForTimeout(400);
+    assert.equal(await run.page.locator('[data-graphing-points]').count(), listed ? 1 : 0, `${query}: gray points`);
     assert.equal(await run.page.locator('[data-graphing-key-points]').count(), listed ? 1 : 0, `${query}: key points ${listed ? 'listed once the exit ticket is released' : 'withheld on a closed question of an open exit ticket'}`);
     assert.deepEqual(run.errors, []);
     await run.page.close();
@@ -388,8 +411,10 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
   const authoredGraphing = await open({ width: 1366, height: 768 }, 'calc=off&role=dol&mode=graphing');
   await authoredGraphing.page.locator(`${BAR}[aria-label="Graphing calculator"]`).click();
   await authoredGraphing.page.locator(PANEL).waitFor();
-  await authoredGraphing.page.keyboard.type('f(x) = x^2 - 4');
-  await authoredGraphing.page.waitForFunction(() => /x = 2/.test(document.querySelector('[data-graphing-zeros]')?.textContent || ''));
+  await authoredGraphing.page.keyboard.type('f(x)=x^2');
+  await authoredGraphing.page.keyboard.press('ArrowRight');
+  await authoredGraphing.page.keyboard.type('-4');
+  await authoredGraphing.page.locator('[data-graphing-points] button[aria-label="X-intercept: (2, 0)"]').waitFor();
   await authoredGraphing.page.close();
 
   const authored = await open({ width: 1366, height: 768 }, 'calc=graphing&role=dol&mode=basic');

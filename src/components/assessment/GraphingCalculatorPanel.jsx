@@ -995,7 +995,7 @@ export default function GraphingCalculatorPanel({
                 {editList && (
                   <div className="gc-editbar" data-graphing-editbar="">
                     <button type="button" className="gc-text-button" data-graphing-clear="" onClick={clearAll}>Clear all</button>
-                    <span>Pick a color for each line.</span>
+                    <span>Pick a color.</span>
                     <button type="button" className="gc-text-button" style={{ marginLeft: 'auto' }} onClick={() => setEditList(false)}>Done</button>
                   </div>
                 )}
@@ -1047,7 +1047,7 @@ export default function GraphingCalculatorPanel({
                             }}
                             value={line.text}
                             label={`Line ${index + 1}`}
-                            describedBy={status || spoken ? `${inputId}-status` : undefined}
+                            describedBy={[status ? `${inputId}-status` : '', spoken ? `${inputId}-reads` : ''].filter(Boolean).join(' ') || undefined}
                             invalid={isError}
                             placeholder={index === 0 && lines.length === 1 ? 'y = 2x + 1' : ''}
                             maxLength={GRAPHING_LIMITS.maxInputLength}
@@ -1077,13 +1077,14 @@ export default function GraphingCalculatorPanel({
                             onUndo={undo}
                             onRedo={redo}
                           />
-                          {entry?.kind === ENTRY_KINDS.VALUE && <div className="gc-rowvalue" data-graphing-value="">= {formatNumber(entry.value)}</div>}
-                          {(status || spoken) && (
+                          {/* The value, shown; said by the line's status below. */}
+                          {entry?.kind === ENTRY_KINDS.VALUE && <div className="gc-rowvalue" data-graphing-value="" aria-hidden="true">= {formatNumber(entry.value)}</div>}
+                          {status && (
                             <div id={`${inputId}-status`} data-graphing-status={entry.kind} data-kind={isError ? 'error' : undefined} className={statusShown ? 'gc-rownote' : 'gc-sr'}>
-                              {entry?.kind === ENTRY_KINDS.VALUE ? '' : status}
-                              <span className="gc-sr"> {entry?.kind === ENTRY_KINDS.VALUE ? `${status}. ` : ''}{spoken}</span>
+                              {status}
                             </div>
                           )}
+                          {spoken && <span id={`${inputId}-reads`} className="gc-sr">{spoken}</span>}
                           {entry?.kind === ENTRY_KINDS.EQUATION && (
                             <div className="gc-rowtools">
                               <button type="button" className="gc-text-button" data-graphing-split="" onClick={() => splitEquation(line.id)} disabled={lines.length >= GRAPHING_LIMITS.maxEntries}>

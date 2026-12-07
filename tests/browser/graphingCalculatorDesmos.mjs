@@ -146,7 +146,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.equal(await page.locator('[data-graphing-tag]').count(), 2, `${at}: each line carries its number on the graph`);
     // The line says its colour and number to a screen reader.
     assert.match(await row(page, 2).locator('[data-graphing-status]').textContent(), /Graphed in red, numbered 2 on the graph\./);
-    assert.match(await row(page, 1).locator('[data-graphing-status]').textContent(), /Reads: y equals fraction 2 over 3 end fraction x plus 1\./);
+    assert.equal(await row(page, 1).locator('[id$="-reads"]').textContent(), 'Reads: y equals fraction 2 over 3 end fraction x plus 1.');
     await point(page, 'Y-intercept and minimum: (0, −4)').waitFor();
     await shot(page, `01-typed-as-math-${width}-${theme}`);
 
@@ -384,7 +384,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await line(page, 1).fill(equation);
     await line(page, 1).focus();
     await said(page, `Line 1: ${neutral}`);
-    const caption = await page.locator('[data-graphing-line="1"] [data-graphing-status]').evaluate((element) => element.firstChild.textContent);
+    const caption = await page.locator('[data-graphing-line="1"] [data-graphing-status]').textContent();
     assert.equal(caption, neutral, `keyPoints off, ${equation}: the caption`);
     assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, `keyPoints off, ${equation}`);
   }
