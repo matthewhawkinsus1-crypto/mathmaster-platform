@@ -551,6 +551,14 @@ async function runLatePass(request, { check }) {
       readOpenReview: await readOpenLatePassReview(db),
     });
   } catch (error) {
+    // A refused TRY (never the confirm step's check) is counted for the
+    // class's teacher. The student is told what they were always told: the
+    // count is recorded after the refusal, and a count that cannot be written
+    // is logged and changes nothing.
+    if (!check && error?.name === "LatePassError" && error.detail?.reason) {
+      await store.recordLatePassRefusal(db, { studentId, assignmentId, code: error.detail.reason })
+        .catch((logError) => console.error("Late Pass refusal was not counted:", logError?.message || logError));
+    }
     throw translateLatePassError(error);
   }
 }
