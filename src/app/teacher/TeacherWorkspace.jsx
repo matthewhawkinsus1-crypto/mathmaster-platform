@@ -36,7 +36,7 @@ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
 import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
-import { AssignmentHub, ClassroomSyncReview, NewTeacherHome, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+import { AssignmentHub, ClassroomSyncReview, NewTeacherHome, PointsAndPasses, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
@@ -1476,6 +1476,23 @@ export default function TeacherWorkspace({
                 className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
               />
             </section>
+          )}
+
+          {/* Families → Points & passes (the new teacher view): one class's rewards and passes on one page. */}
+          {teacherTab === 'rewards' && (
+            <PointsAndPasses
+              classes={classes}
+              students={allStudents}
+              assignments={assignments}
+              activeClassId={activeClass.classId}
+              onSelectClass={setActiveClass}
+              user={user}
+              nowMs={now}
+              gradingPeriodSettings={gradingPeriodSettings}
+              onOpenAssignment={openAssignmentHub}
+              onChangeAssignment={beginEditAssignmentSetup}
+              parts={{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine }}
+            />
           )}
 
           {teacherTab === 'classes' && (

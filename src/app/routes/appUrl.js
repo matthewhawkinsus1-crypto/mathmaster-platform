@@ -58,6 +58,8 @@ export const TEACHER_TABS = Object.freeze([
   'grades', 'gradeTransfer', 'standards', 'analytics', 'exams',
   'liveChallenge', 'mathTools', 'simulator', 'demo',
   'classes', 'classroom', 'access',
+  // The new teacher view's own screens (platform/teacher/nextView/teacherPlaces.js).
+  'rewards',
 ]);
 export const TEACHER_ADMIN_TABS = Object.freeze(['classes', 'accounts', 'ai', 'coverage', 'reset']);
 

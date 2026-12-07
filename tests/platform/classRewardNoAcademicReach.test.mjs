@@ -61,7 +61,10 @@ const WIRING_LINES = {
   'functions/lib/admin.js': /^\s*"classReward(?:Catalogs|Requests)",$/,
   // The two reward screens in the teacher's workspace, and their lazy load.
   'src/app/lazyScreens.js': /^export const ClassReward(?:CatalogEditor|RequestsPanel) = teacherPanel\(\(\) => import\('\.\.\/components\/rewards\/ClassReward(?:CatalogEditor|RequestsPanel)\.jsx'\)\);$/,
-  'src/app/teacher/TeacherWorkspace.jsx': /^import \{.*\bClassRewardCatalogEditor, ClassRewardRequestsPanel\b.*\} from '\.\.\/lazyScreens\.js';$|^\s*<ClassReward(?:RequestsPanel|CatalogEditor)\s*$/,
+  // (and the same two screens handed, by name, to the new teacher view's Points & passes page)
+  'src/app/teacher/TeacherWorkspace.jsx': /^import \{.*\bClassRewardCatalogEditor, ClassRewardRequestsPanel\b.*\} from '\.\.\/lazyScreens\.js';$|^\s*<ClassReward(?:RequestsPanel|CatalogEditor)\s*$|^\s*parts=\{\{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, [\w, ]+ \}\}$/,
+  // Points & passes draws those two screens for the class, and nothing else of rewards.
+  'src/components/teacher/next/PointsAndPasses.jsx': /^\s*const \{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, [\w, ]+ \} = parts;$|^\s*<ClassReward(?:RequestsPanel|CatalogEditor) [^<>]*\/>$/,
   // The student's rewards page shows the shelf.
   'src/components/student/rewards/StudentRewardsCenter.jsx': /ClassRewardsShelf|[Cc]lassReward|useStudentClassRewards/,
   // The admin reset screen names the two collections it clears.

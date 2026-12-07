@@ -35,13 +35,14 @@ export const TEACHER_PLACES = Object.freeze([
   ]) }),
   Object.freeze({ id: 'families', label: 'Families', tabs: Object.freeze([
     tab('parentContacts', 'Contact', 'parent contacts family contact failure notices failing email parents follow-up'),
+    tab('rewards', 'Points & passes', 'class points rewards reward requests practice pass late pass late passes not allowed refused limit settings'),
     tab('actionCenter', 'To do', 'action center to-do follow-ups chores'),
   ]) }),
   Object.freeze({ id: 'students', label: 'Students', tabs: Object.freeze([
     tab('students', 'Students', 'roster student page supports iep accommodations learning profile my math path account'),
   ]) }),
   Object.freeze({ id: 'plan', label: 'Plan', tabs: Object.freeze([
-    tab('assignments', 'Assignments', 'assignments create assign lessons dates late pass practice pass switch'),
+    tab('assignments', 'Assignments', 'assignments create assign lessons dates'),
     tab('library', 'Library', 'library folders repair center stored lessons'),
     tab('weeklyPath', 'Weekly Path', 'weekly path goal my math path sessions'),
     tab('pacing', 'Pacing', 'curriculum pacing skills overrides'),

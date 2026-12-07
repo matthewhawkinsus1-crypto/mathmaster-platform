@@ -220,3 +220,13 @@ html[data-teacher-view='new'] .mm-dashboard-content {
 .tn-icon[data-icon='more'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.500'/%3E%3Ccircle cx='12' cy='12' r='1.500'/%3E%3Ccircle cx='19' cy='12' r='1.500'/%3E%3C/svg%3E"); }
 .tn-icon[data-icon='find'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.500-4.500'/%3E%3C/svg%3E"); }
 .tn-icon[data-icon='account'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4.500 4-6.500 8-6.500s7 2 8 6.500'/%3E%3C/svg%3E"); }
+
+/* ------------------------------------------------------------ Points & passes */
+.tn-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.tn-two__col { min-width: 0; display: grid; gap: 12px; }
+@media (max-width: 1000px) { .tn-two { grid-template-columns: minmax(0, 1fr); } }
+.tn-fold { border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); text-align: left; }
+.tn-fold > summary { cursor: pointer; padding: 10px 14px; font-weight: 800; color: var(--mm-text-strong); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tn-fold > summary:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; border-radius: 12px; }
+.tn-fold > :not(summary) { margin: 0 12px 12px; }
+.tn-fold__rule { font-weight: 600; }

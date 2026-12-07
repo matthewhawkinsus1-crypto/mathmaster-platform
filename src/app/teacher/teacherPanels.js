@@ -81,3 +81,6 @@ export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.j
 export const TeacherRail = drawnPanel(() => import('../../components/teacher/next/TeacherRail.jsx'), "");
 export const TeacherTopBar = drawnPanel(() => import('../../components/teacher/next/TeacherTopBar.jsx'), "This device is offline. The new teacher view opens when it is back online.");
 export const NewTeacherHome = drawnPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");
+// Families → Points & passes, the new view's page for a class's rewards and
+// passes (and its address in both views).
+export const PointsAndPasses = drawnPanel(() => import('../../components/teacher/next/PointsAndPasses.jsx'), "This device is offline. Points & passes opens when it is back online.");

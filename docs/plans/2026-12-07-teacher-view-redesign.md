@@ -348,6 +348,13 @@ The list is computed in the browser from assignments and the class's make-up rul
 
 Counting starts when that PR ships; earlier tries cannot be recovered. Until then the page shows the list without counts.
 
+**As built (phase 4, first part).** The list is on Families → Points & passes. "Allow" and "Allow again" open the assignment's setup, where the switch already is, so the page itself writes nothing. Make-up rules come from the read the TEAMS gradebook already makes (`getTeamsSyncMirror`); until it answers, tests and switched-off assignments show and the page says it is checking make-ups.
+
+![Points & passes](assets/2026-12-07-teacher-view/points-passes-1366-light.png)
+![Points & passes, dark](assets/2026-12-07-teacher-view/points-passes-1366-dark.png)
+![Points & passes on a phone](assets/2026-12-07-teacher-view/points-passes-390-light.png)
+![Points & passes on a phone, dark](assets/2026-12-07-teacher-view/points-passes-390-dark.png)
+
 ## 7. Targets and how they are proved
 
 Measured the audit's way (1366×768, screens = scroll height / 768, words = rendered text), on the harness with the scale data: 8 periods, about 170 students, about 110 assignments, 37 TEAMS columns a class, about 150 action items.

@@ -91,6 +91,8 @@ test('Find reaches a screen by its name, its old name, or a feature on it', () =
   assert.equal(first('failure notices'), 'parentContacts');
   assert.equal(first('tardy'), 'discipline');
   assert.equal(first('join codes'), 'access');
+  assert.equal(first('late pass'), 'rewards');
+  assert.equal(first('class points'), 'rewards');
   assert.deepEqual(findScreens('q'), [], 'one letter finds nothing');
   assert.deepEqual(findScreens('zzzz'), []);
   assert.ok(findScreens('a', { limit: 2 }).length <= 2);
