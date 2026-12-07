@@ -17,6 +17,10 @@ import { readWorkflow, workflowFiles } from './helpers/ciWorkflows.mjs';
 const MAY_WRITE = Object.freeze({
   // Opens or comments on the issue when a nightly run fails.
   'nightly-failure-issue.yml': ['issues'],
+  // Cancels a closed pull request's unfinished runs of ci.yml, and on demand
+  // the pull-request runs older than N minutes; never a run for main
+  // (scripts/lib/ciQueue.mjs, tests/platform/ciPlan.test.mjs).
+  'ci-queue.yml': ['actions'],
 });
 
 /** Every `permissions:` block in a workflow, top level and per job: { indent, inline, grants }. */
