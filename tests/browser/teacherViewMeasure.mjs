@@ -14,6 +14,9 @@
  * It measures and reports; it asserts nothing, so it is not a CI gate.
  */
 import path from 'node:path';
+// The school's clock, as every driver of this harness (a Wednesday, 11:00 in Chicago): the fixture builds
+// the bell schedule from the browser's clock, so the numbers mean the same thing on every run.
+import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const ORIGIN = `http://127.0.0.1:${process.env.TEACHER_HARNESS_PORT || 5188}`;
@@ -65,7 +68,7 @@ const rows = [];
 for (const view of ['classic', 'new']) {
   for (const [device, width, height] of VIEWPORTS) {
     for (const scheme of shotsDir ? ['light', 'dark'] : ['light']) {
-      const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+      const context = await newSchoolContext(browser, { viewport: { width, height }, colorScheme: scheme });
       if (view === 'new') await context.addInitScript((key) => { try { window.localStorage.setItem(key, 'on'); } catch { /* the choice is only not remembered */ } }, SWITCH_KEY);
       for (const [scene, query, newPress, classicPress] of SCENES) {
         const page = await context.newPage();
