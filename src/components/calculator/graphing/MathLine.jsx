@@ -89,18 +89,28 @@ export default function MathLine({
     commit(applyMathKey(replaces ? '' : value, replaces ? 0 : shownCaret, key, { maxLength }));
   }, [allSelected, commit, maxLength, onDeleteEmpty, onEnter, shownCaret, value]);
 
+  // Focus, with the real text box's cursor where the drawn one is.
+  const focusAt = useCallback((at) => {
+    const input = inputRef.current;
+    if (!input) return;
+    try { input.setSelectionRange(at, at); } catch { /* not focusable yet */ }
+    try { input.focus({ preventScroll: true }); } catch { input.focus(); }
+  }, []);
+
   useImperativeHandle(handleRef, () => ({
     press,
-    focus: () => {
-      try { inputRef.current?.focus({ preventScroll: true }); } catch { inputRef.current?.focus(); }
-    },
+    focus: () => focusAt(shownCaret),
     element: () => inputRef.current,
-  }), [press]);
+  }), [press, focusAt, shownCaret]);
 
-  // The real text box's cursor follows, for a screen reader and a paste.
+  // The real text box's cursor follows the drawn one, for a screen reader and
+  // a paste. Not on focus itself: a box that arrives with all of its text
+  // selected (Tab does that) keeps it selected, and the next key replaces it.
+  const focusedRef = useRef(false);
+  focusedRef.current = focused;
   useLayoutEffect(() => {
     const input = inputRef.current;
-    if (!input || !focused || allSelected) return;
+    if (!input || !focusedRef.current || allSelected) return;
     try { input.setSelectionRange(shownCaret, shownCaret); } catch { /* not focusable yet */ }
     // A long line scrolls to keep the cursor in sight.
     const mark = viewRef.current?.querySelector('[data-caret="true"]');
@@ -110,7 +120,16 @@ export default function MathLine({
       if (offset < view.scrollLeft + 8) view.scrollLeft = Math.max(0, offset - 24);
       else if (offset > view.scrollLeft + view.clientWidth - 8) view.scrollLeft = offset - view.clientWidth + 24;
     }
-  }, [shownCaret, focused, allSelected, value]);
+  }, [shownCaret, allSelected, value]);
+
+  // What the real text box has selected as focus arrives: all of it, or a place.
+  const readSelection = useCallback(() => {
+    const input = inputRef.current;
+    if (!input || document.activeElement !== input) return;
+    const { selectionStart, selectionEnd } = input;
+    if (selectionStart === 0 && selectionEnd === input.value.length && selectionEnd > 0) setAllSelected(true);
+    else if (selectionStart !== null && selectionStart === selectionEnd) setCaret(selectionStart);
+  }, []);
 
   const onKeyDown = (event) => {
     if (event.isComposing) return;
@@ -160,8 +179,9 @@ export default function MathLine({
       if (!best || distance < best.distance) best = { distance, stop: Number(mark.dataset.stop) };
     });
     setAllSelected(false);
-    setCaret(best ? best.stop : value.length);
-    try { inputRef.current?.focus({ preventScroll: true }); } catch { inputRef.current?.focus(); }
+    const at = best ? best.stop : value.length;
+    setCaret(at);
+    focusAt(at);
   };
 
   const stop = (at) => (
@@ -250,6 +270,7 @@ export default function MathLine({
         onKeyDown={onKeyDown}
         onFocus={() => {
           setFocused(true);
+          window.setTimeout(readSelection, 0);
           onFocus?.();
         }}
         onBlur={() => {

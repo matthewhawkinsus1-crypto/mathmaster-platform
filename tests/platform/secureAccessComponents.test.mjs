@@ -164,11 +164,11 @@ test('JSXGraph is loaded on demand, never in the bundle that every secure test d
 });
 
 test('JSXGraph draws functions the model compiled — it is never handed the text a student typed', () => {
-  const draw = region(PANEL, '// Draw every graphable line.', '}, [parsed, graphState, dark]);', 'the draw effect');
+  const draw = region(PANEL, '// Draw every graphable line.', '}, [shown, lines, graphState, tone]);', 'the draw effect');
   assert.match(draw, /const value = entry\.evaluate\(x\);/);
   assert.match(draw, /board\.create\('functiongraph', \[y\], look\)/);
   assert.match(draw, /board\.create\('line', \[-entry\.x, 1, 0\]/);
-  assert.doesNotMatch(executableSource(draw), /\.text\b|lines\[|line\.text/, 'no typed text reaches the board');
+  assert.doesNotMatch(executableSource(draw), /\.text\b|line\.text/, 'no typed text reaches the board');
   const code = executableSource(PANEL);
   assert.doesNotMatch(code, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);
   assert.match(PANEL, /const parsed = useMemo\(\s*\(\) => parseGraphEntries\(lines\.map\(\(line\) => line\.text\), \{ angleMode \}\),/, 'every line is read by the model');
@@ -179,22 +179,22 @@ test('the panel is offered only where the policy says, and keeps working without
   assert.match(component, /\n\s*if \(!available\) return null;/, 'not offered on this item: nothing on screen');
   assert.match(component, /if \(!available && open\) setOpen\(false\);/, 'an open panel closes when the next item does not offer it');
   assert.match(component, /setGraphState\('failed'\)/);
-  assert.match(component, /The graph could not load\. Your lines, the table and the trace still work\./);
+  assert.match(component, /The graph could not load\. Your lines and their tables still work\./);
   assert.match(component, /onClick=\{\(\) => setRetry\(\(count\) => count \+ 1\)\}/, 'and can be tried again');
   const prefetch = region(component, '// Load the graph library while the student is still reading the question.', '}, [available, prefetch]);', 'the prefetch');
   assert.match(prefetch, /if \(!available \|\| !prefetch\) return undefined;/);
   assert.match(prefetch, /loadJsxGraph\(\)\.catch\(\(\) => \{\}\)/);
 });
 
-test('every line names the graph it drew in words, with colour and dash, and the graph has a text description', () => {
+test('every line names the graph it drew in words, colour is never the only cue, and the graph has a text description', () => {
+  // Phase 2 (Desmos-like): lines are solid, because a dashed line means a strict inequality on the test. What tells
+  // two lines apart without colour is the row's number, drawn on the line itself, and said with the colour in words.
   const describe = region(PANEL, 'const describeEntry = (', '\n};', 'describeEntry');
-  assert.match(describe, /Graphed as the \$\{style\.name\}\./);
-  for (const name of ['blue solid line', 'red dashed line', 'green dotted line', 'purple long-dashed line', 'orange dash-dot line', 'teal wide-dashed line']) {
-    assert.ok(PANEL.includes(`name: '${name}'`), `${name}: colour is never the only cue`);
-  }
-  const styles = PANEL.match(/const LINE_STYLES = Object\.freeze\(\[([\s\S]*?)\]\);/)[1];
-  const dashes = [...styles.matchAll(/dash: (\d)/g)].map((match) => match[1]);
-  assert.equal(new Set(dashes).size, dashes.length, 'every line has its own dash pattern');
+  assert.match(describe, /Graphed in \$\{color\}, numbered \$\{number\} on the graph\./);
+  const tags = region(PANEL, '<div className="gc-overlay" aria-hidden="true" data-graphing-tags="">', '</div>', 'the number tags');
+  assert.match(tags, /data-graphing-tag=\{index \+ 1\}[^>]*>\{index \+ 1\}<\/span>/, 'each line on the graph carries its row number');
+  assert.match(PANEL, /shown\.map\(\(entry, index\) => \(\{ index, at: lineTagPosition\(entry, view, index\) \}\)\)/);
+  assert.match(PANEL, /strokeWidth: graph\.mmLineIndex === selectedIndex \? 4 : 2\.5/, 'the selected line is bolder');
   const board = region(PANEL, 'id={`${baseId}-board`}', '/>', 'the board element');
   assert.match(board, /role="img"/);
   assert.match(board, /aria-label=\{graphDescription\}/);
@@ -205,9 +205,9 @@ test('removing a line keeps focus in the calculator, and the small boxes read nu
   const remove = region(component, 'const removeLine = (id) => {', '\n  };', 'removeLine');
   // The pressed button leaves with its line; focus must not fall to the page,
   // where Escape would no longer reach the panel.
-  assert.match(remove, /const target = next\[Math\.min\(Math\.max\(0, index - 1\), next\.length - 1\)\];/);
-  assert.match(remove, /\(inputRefs\.current\.get\(target\.id\) \|\| addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\)/);
-  assert.match(component, /const traceNumber = traceTyped \? readNumberEntry\(traceX, \{ angleMode \}\) : null;/, 'trace x = 1/2 is a number');
+  assert.match(remove, /remaining\[Math\.min\(Math\.max\(0, index - 1\), remaining\.length - 1\)\]\.id : calculator\.nextId;/);
+  assert.match(remove, /if \(target\) target\.focus\(\);\s*else \(addButtonRef\.current \|\| panelRef\.current\)\?\.focus\(\);/);
   assert.match(component, /start: readNumberEntry\(tableStart, \{ angleMode \}\), step: readNumberEntry\(tableStep, \{ angleMode \}\)/, 'an empty start is not 0');
-  assert.doesNotMatch(executableSource(component), /Number\(tableStart\)|Number\(tableStep\)|Number\(String\(traceX\)/, 'no Number() on a typed box, which reads an empty one as 0');
+  assert.match(component, /const read = \(key\) => readNumberEntry\(windowDraft\?\.\[key\] \?\? '', \{ angleMode \}\);/, 'a window box reads 1/2 as a number');
+  assert.doesNotMatch(executableSource(component), /Number\(tableStart\)|Number\(tableStep\)|Number\(windowDraft/, 'no Number() on a typed box, which reads an empty one as 0');
 });

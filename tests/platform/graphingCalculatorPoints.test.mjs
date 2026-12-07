@@ -195,7 +195,9 @@ test('gray points appear only where the key-points policy allows, for the select
   // The same policy that lists zeros, minimum and maximum: off on an exit
   // ticket, quiz or teacher test before release (calculatorPolicy keyPointsAllowed).
   // Crossings and an equation's solution only with `solutions` (never on assessment work).
-  assert.match(executableSource(PANEL), /const points = keyPoints && selectedIndex >= 0 \? pointsOfInterest\(parsed, selectedIndex, view, \{ solutions \}\) : \[\];/);
+  assert.match(executableSource(PANEL), /const points = keyPoints && selectedIndex >= 0 \? pointsOfInterest\(shown, selectedIndex, view, \{ solutions \}\) : \[\];/);
+  // A hidden row is an empty row to the graph: it has no points and no line meets it.
+  assert.match(PANEL, /const shown = useMemo\(\s*\(\) => parsed\.map\(\(entry, index\) => \(lines\[index\]\?\.hidden \? HIDDEN_ENTRY : entry\)\),/);
   const overlay = region(PANEL, '<div role="group" aria-label={`Points on line', '</div>\n                )}', 'the points overlay');
   // Each point is a real button, named in words with its coordinates.
   assert.match(overlay, /\{points\.map\(\(point\) => \{/);
@@ -204,7 +206,7 @@ test('gray points appear only where the key-points policy allows, for the select
 });
 
 test('an equation draws both of its sides from compiled functions, never the typed text', () => {
-  const draw = region(PANEL, '// Draw every graphable line.', '}, [parsed, graphState, dark]);', 'the draw effect');
+  const draw = region(PANEL, '// Draw every graphable line.', '}, [shown, lines, graphState, tone]);', 'the draw effect');
   const equation = region(draw, '} else if (entry.kind === ENTRY_KINDS.EQUATION) {', '} else if (entry.kind === ENTRY_KINDS.VERTICAL) {', 'the equation branch');
   assert.match(equation, /entry\.sides\.forEach\(\(side\) => \{/);
   assert.match(equation, /const value = side\.evaluate\(x\);/);
@@ -214,7 +216,7 @@ test('an equation draws both of its sides from compiled functions, never the typ
 
 test('a tap on the board selects the line it landed on', () => {
   const tap = region(PANEL, "board.on('up', (event) => {", '\n      });', 'the tap handler');
-  assert.match(tap, /const hit = nearestLine\(parsedRef\.current, \{ x: start\.x, y: start\.y \}/);
+  assert.match(tap, /const hit = nearestLine\(shownRef\.current, \{ x: start\.x, y: start\.y \}/);
   assert.match(tap, /setSelectedLine\(hit === null \? null : linesRef\.current\[hit\]\?\.id \?\? null\);/);
 });
 
@@ -222,7 +224,7 @@ test('the floating panel is 604×604 at most, kept on screen by the shared geome
   assert.match(PANEL, /const panelWidth = Math\.min\(604, viewportSize\.width - 16\);/);
   assert.match(PANEL, /const panelHeight = Math\.min\(604, viewportSize\.height - 16\);/);
   assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)/);
-  assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0,/, 'full screen on a phone');
+  assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0 \}/, 'full screen on a phone');
 });
 
 /*
@@ -243,8 +245,8 @@ test('an equation with no solution, or every x a solution, says so instead of "m
   assert.equal(equationSidesRelation(parseGraphEntry('y = 2x')), null, 'not an equation in x');
   assert.equal(equationSidesRelation(null), null);
   // The hint in the panel reads it (pointHint), where solution hints are on.
-  const hint = region(PANEL, '<p data-graphing-point-hint=""', '</p>', 'the point hint');
-  assert.match(hint, /pointHint\(parsed, selectedDraws \? selectedIndex : -1, points, \{ solutions \}\)/);
+  const hint = region(PANEL, '<p className="gc-hint" data-graphing-point-hint=""', '</p>', 'the point hint');
+  assert.match(hint, /pointHint\(shown, selectedDraws \? selectedIndex : -1, points, \{ solutions \}\)/);
   const hintFor = (text) => pointHint(parseGraphEntries([text]), 0, pointsFor([text]), PRACTICE);
   assert.equal(hintFor('2x + 1 = 2x + 3'), 'The two sides of line 1 never meet, wherever you look: the equation has no solution.');
   assert.equal(hintFor('2(x + 1) = 2x + 2'), 'The two sides of line 1 are the same line: every x is a solution (infinitely many solutions).');
@@ -273,11 +275,11 @@ test('with keyPoints off, every equation gets the same caption and announcement:
   // keyPoints off wins even where solutions would be on.
   assert.equal(equationCaption(parseGraphEntry('2x + 1 = 2x + 3'), 'red dashed line', { keyPoints: false, solutions: true }), 'Both sides graphed as the red dashed line.');
   // The panel's caption (shown under the box, and announced for the line being typed) passes its keyPoints and solutions.
-  const describe = region(PANEL, 'const describeEntry = (entry, style, keyPoints, solutions) => {', '\n};', 'the line caption');
-  assert.match(describe, /if \(entry\.kind === ENTRY_KINDS\.EQUATION\) return equationCaption\(entry, style\.name, \{ keyPoints, solutions \}\);/);
-  assert.match(PANEL, /const activeStatus = activeIndex >= 0 \? describeEntry\(parsed\[activeIndex\], LINE_STYLES\[activeIndex % LINE_STYLES\.length\], keyPoints, solutions\) : '';/, 'the aria-live announcement');
+  const describe = region(PANEL, 'const describeEntry = (entry, row, number, keyPoints, solutions) => {', '\n};', 'the line caption');
+  assert.match(describe, /if \(entry\.kind === ENTRY_KINDS\.EQUATION\) return equationCaption\(entry, `\$\{color\} line`, \{ keyPoints, solutions \}\);/);
+  assert.match(PANEL, /const activeStatus = activeIndex >= 0 \? describeEntry\(parsed\[activeIndex\], lines\[activeIndex\], activeIndex \+ 1, keyPoints, solutions\) : '';/, 'the aria-live announcement');
   assert.match(PANEL, /setAnnouncement\(activeStatus \? `Line \$\{activeIndex \+ 1\}: \$\{activeStatus\}` : ''\)/);
-  assert.match(PANEL, /const status = describeEntry\(entry, style, keyPoints, solutions\);/, 'the caption under the box');
+  assert.match(PANEL, /const status = describeEntry\(entry, line, index \+ 1, keyPoints, solutions\);/, 'the caption under the box');
 });
 
 /*

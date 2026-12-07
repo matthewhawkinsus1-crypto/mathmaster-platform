@@ -1,20 +1,27 @@
 /*
- * THE DESMOS-LIKE CALCULATOR, PHASE 1, IN A REAL BROWSER
+ * THE DESMOS-LIKE CALCULATOR IN A REAL BROWSER
  * (docs/plans/2026-12-05-desmos-like-calculator.md) — real Chromium at
  * 1440×900 (a Chromebook-class screen: the 604×604 floating panel) and
- * 390×844 (a phone: full screen), light and dark.
+ * 390×844 (a phone: full screen), light and dark, and at 1366×768.
  *
  *   npx vite --host 127.0.0.1 --port 5199 --strictPort &
  *   node tests/browser/graphingCalculatorDesmos.mjs
- *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-1-20261205 node tests/browser/graphingCalculatorDesmos.mjs
+ *   SHOTS=docs/screenshots/claude/graphing-calculator-desmos-2-20261207 node tests/browser/graphingCalculatorDesmos.mjs
  *
- * The core STAAR technique, end to end: type y = 2x + 3 and y = 7, select a
- * line, tap the gray intersection and read (2, 7); tap the other line on the
- * graph and see its own points; type an equation, 2(x + 4) = 3(x + 9), set a
- * window that reaches its solution, tap it and read (−19, −30), then split it
- * into two lines and find the same point; the table of values; zoom and the
- * default view; drag and keyboard-move the floating panel; and no gray points
- * where the policy turns them off.
+ * PHASE 1, the core STAAR technique, end to end: type y = 2x + 3 and y = 7,
+ * select a line, tap the gray intersection and read (2, 7); tap the other
+ * line on the graph and see its own points; type an equation,
+ * 2(x + 4) = 3(x + 9), set a window that reaches its solution, tap it and
+ * read (−19, −30), then split it into two lines and find the same point; no
+ * gray points where the policy turns them off.
+ *
+ * PHASE 2, the test-day layout and typing: the list beside the graph (above
+ * it on a phone); a fraction typed with "/" and a power with "^", drawn as
+ * math, the cursor staying inside until the right arrow; the on-screen keys
+ * in three tabs; undo, redo, clear all; hide and show a line; a line's
+ * colour; Graph settings (the window), zoom and Default view; a table; trace
+ * by tapping a line and by the arrow keys; hide and show the list; every
+ * control at least 44px.
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -32,46 +39,189 @@ const browser = await chromium.launch(launchOptions);
 const PANEL = '[data-graphing-calculator]';
 const url = (query) => `${origin}/tests/browser/graphingCalculatorDesmos.html?${query}`;
 const line = (page, n) => page.getByRole('textbox', { name: `Line ${n}`, exact: true });
+const row = (page, n) => page.locator(`[data-graphing-line="${n}"]`);
 const point = (page, name) => page.locator(`[data-graphing-points] button[aria-label="${name}"]`);
+const button = (page, name) => page.locator(PANEL).getByRole('button', { name, exact: true });
 const shot = async (page, name) => {
   if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) });
 };
+const said = (page, text) => page.waitForFunction((t) => document.querySelector('[data-graphing-announcement]')?.textContent === t, text);
 
-// The pixel on screen of a graph point, from the board's view.
-const screenOf = async (page, x, y) => page.evaluate(([px, py]) => {
-  const board = document.querySelector('[data-graphing-board]');
-  const rect = board.getBoundingClientRect();
-  const fields = Object.fromEntries([...document.querySelectorAll('[data-graphing-window-field]')].map((input) => [input.dataset.graphingWindowField, Number(input.value.replace('−', '-'))]));
+// The view on screen, read from the graph's own description.
+const viewOf = (page) => page.evaluate(() => {
+  const label = document.querySelector('[data-graphing-board]').getAttribute('aria-label').replaceAll('−', '-');
+  const [, xMin, xMax, yMin, yMax] = label.match(/x from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?), y from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?)/).map(Number);
+  return { xMin, xMax, yMin, yMax };
+});
+const waitForView = (page, test) => page.waitForFunction((source) => {
+  const label = document.querySelector('[data-graphing-board]')?.getAttribute('aria-label')?.replaceAll('−', '-') || '';
+  const match = label.match(/x from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?), y from (-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?)/);
+  // eslint-disable-next-line no-new-func
+  return match ? new Function('xMin', 'xMax', 'yMin', 'yMax', `return ${source}`)(...match.slice(1).map(Number)) : false;
+}, test);
+// The pixel on screen of a graph point.
+const screenOf = async (page, x, y) => {
+  const view = await viewOf(page);
+  const rect = await page.locator('[data-graphing-board]').boundingBox();
   return {
-    x: rect.left + ((px - fields.xMin) / (fields.xMax - fields.xMin)) * rect.width,
-    y: rect.top + ((fields.yMax - py) / (fields.yMax - fields.yMin)) * rect.height,
+    x: rect.x + ((x - view.xMin) / (view.xMax - view.xMin)) * rect.width,
+    y: rect.y + ((view.yMax - y) / (view.yMax - view.yMin)) * rect.height,
   };
-}, [x, y]);
+};
+// The window, typed into Graph settings.
+const setWindow = async (page, values) => {
+  if (!(await page.locator('[data-graphing-window]').count())) await button(page, 'Graph settings').click();
+  for (const [key, value] of Object.entries(values)) await page.locator(`[data-graphing-window-field="${key}"]`).fill(String(value));
+  await button(page, 'Set window').click();
+};
+const closeSettings = async (page) => {
+  if (await page.locator('[data-graphing-window]').count()) await button(page, 'Graph settings').click();
+};
+const strokes = (page) => page.evaluate(() => [...document.querySelectorAll('[data-graphing-board] svg path')].map((element) => String(element.getAttribute('stroke') || '').toLowerCase()));
+const smallControls = (page) => page.evaluate((scope) => [...document.querySelector(scope).querySelectorAll('button, input:not(.gc-math-input), select')]
+  .map((element) => ({ name: (element.getAttribute('aria-label') || element.textContent || element.tagName).trim().slice(0, 30), rect: element.getBoundingClientRect() }))
+  .filter(({ rect }) => rect.width > 0 && rect.height > 0 && Math.min(rect.width, rect.height) < 43.5)
+  .map(({ name, rect }) => `${name} ${Math.round(rect.width)}×${Math.round(rect.height)}`), PANEL);
 
 const results = [];
 for (const [width, height] of [[1440, 900], [390, 844]]) {
   for (const theme of ['light', 'dark']) {
     const at = `${width}x${height} ${theme}`;
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1 });
+    const phone = width < 720;
+    // A phone is a touch screen: the calculator's own keys are its keyboard.
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, ...(phone ? { hasTouch: true, isMobile: true } : null) });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error?.message || error)));
     await page.goto(url(`layout=floating&theme=${theme}`), { waitUntil: 'networkidle' });
     await page.locator(PANEL).waitFor();
     await page.waitForSelector('[data-graphing-board="ready"]');
-    const phone = width < 720;
 
     // Floating: 604×604 on a Chromebook-class screen, the whole screen on a phone.
     assert.equal(await page.locator(PANEL).getAttribute('data-graphing-calculator'), phone ? 'fullscreen' : 'floating', at);
     const box = await page.locator(PANEL).boundingBox();
     if (phone) assert.deepEqual([box.width, box.height], [width, height], `${at}: full screen`);
     else assert.deepEqual([Math.round(box.width), Math.round(box.height)], [604, 604], `${at}: 604×604`);
-    const noScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    assert.ok(noScroll, `${at}: no sideways scroll`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at}: no sideways scroll`);
 
-    // The core technique: two lines, select one, tap the gray intersection.
+    // THE LAYOUT: the list beside the graph, a bit over half the panel; on a phone the graph above the list.
+    const listBox = await page.locator('.gc-list').boundingBox();
+    const graphBox = await page.locator('.gc-graph').boundingBox();
+    if (phone) assert.ok(graphBox.y + graphBox.height <= listBox.y + 1, `${at}: the graph is above the list`);
+    else {
+      assert.ok(listBox.x + listBox.width <= graphBox.x + 1, `${at}: the list is left of the graph`);
+      assert.ok(listBox.width / box.width > 0.5 && listBox.width / box.width < 0.6, `${at}: the list is a bit over half (${listBox.width})`);
+    }
+    // The view opens on x from −10 to 10 with square units.
+    await waitForView(page, 'xMin === -10 && xMax === 10 && yMax !== 10');
+    const first = await viewOf(page);
+    assert.deepEqual([first.xMin, first.xMax], [-10, 10], `${at}: x from −10 to 10`);
+    const board = await page.locator('[data-graphing-board]').boundingBox();
+    assert.ok(Math.abs((first.yMax - first.yMin) / board.height - 20 / board.width) < 0.002, `${at}: one unit is as tall as it is wide`);
+    if (!phone) assert.ok(first.yMax > 15 && first.yMax < 25, `${at}: about −20 to 20 in the 604 panel (${first.yMax})`);
+    assert.equal(await button(page, 'Default view').count(), 0, `${at}: no Default view button until the view moves`);
+    // The keys are open on a touch screen, closed where there is a keyboard.
+    assert.equal(await page.locator('[data-graphing-keypad]').count(), phone ? 1 : 0, `${at}: the keys`);
+
+    // TYPED AS MATH: y = 2/3 → x + 1 is a stacked fraction; y = x^2 → − 4 a raised power.
+    await line(page, 1).focus();
+    await page.keyboard.type('y=2/3');
+    assert.equal(await line(page, 1).inputValue(), 'y=(2)/(3)', `${at}: a slash makes a fraction`);
+    await page.keyboard.type('x');
+    assert.equal(await line(page, 1).inputValue(), 'y=(2)/(3x)', `${at}: the cursor stays in the bottom`);
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('x+1');
+    assert.equal(await line(page, 1).inputValue(), 'y=(2)/(3)x+1', `${at}: the right arrow leaves the fraction`);
+    assert.equal(await row(page, 1).locator('.gc-frac').count(), 1, `${at}: drawn stacked`);
+    assert.equal((await row(page, 1).locator('.gc-math-view').textContent()).replace(/\s/g, ''), 'y=23x+1', `${at}: no brackets drawn round the parts`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 2');
+    await page.keyboard.type('y=x^2');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('-4');
+    assert.equal(await line(page, 2).inputValue(), 'y=x^(2)-4', `${at}: a caret makes a power`);
+    assert.equal(await row(page, 2).locator('.gc-sup').count(), 1, `${at}: drawn raised`);
+    await page.locator('[data-graphing-tag="2"]').waitFor();
+    assert.equal(await page.locator('[data-graphing-tag]').count(), 2, `${at}: each line carries its number on the graph`);
+    // The line says its colour and number to a screen reader.
+    assert.match(await row(page, 2).locator('[data-graphing-status]').textContent(), /Graphed in red, numbered 2 on the graph\./);
+    assert.match(await row(page, 1).locator('[data-graphing-status]').textContent(), /Reads: y equals fraction 2 over 3 end fraction x plus 1\./);
+    await point(page, 'Y-intercept and minimum: (0, −4)').waitFor();
+    await shot(page, `01-typed-as-math-${width}-${theme}`);
+
+    // THE KEYS: three tabs; a pressed key types what a typed key does.
+    if (!phone) await button(page, 'Show the keys').click();
+    await page.locator('[data-graphing-keypad="numbers"]').waitFor();
+    await button(page, 'Add line').click();
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 3');
+    for (const name of ['2', 'Fraction', '4', 'Move right', 'Plus', 'Square root', '9']) await page.locator(`[data-graphing-keypad] button[aria-label="${name}"]`).click();
+    assert.equal(await line(page, 3).inputValue(), '(2)/(4)+sqrt(9)', `${at}: the keys type a fraction and a root`);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Line 3', `${at}: a key press keeps the cursor in the line`);
+    assert.equal((await row(page, 3).locator('[data-graphing-value]').textContent()).trim(), '= 3.5', `${at}: a calculation shows its value`);
+    await page.getByRole('tab', { name: 'Functions' }).click();
+    await page.locator('[data-graphing-keypad="functions"]').waitFor();
+    // Select all, then Delete: the whole line goes (and the row stays, because it was not empty).
+    await page.keyboard.press('Control+a');
+    await page.locator('[data-graphing-keypad] button[aria-label="Delete"]').click();
+    assert.equal(await line(page, 3).inputValue(), '', `${at}: select all, then Delete`);
+    await page.locator('[data-graphing-keypad] button[aria-label="Sine"]').click();
+    await page.getByRole('tab', { name: 'Letters' }).click();
+    await page.locator('[data-graphing-keypad] button[aria-label="x"]').click();
+    assert.equal(await line(page, 3).inputValue(), 'sin(x)', `${at}: f(x) and ABC`);
+    assert.deepEqual(await smallControls(page), [], `${at}: every control is at least 44px`);
+    await shot(page, `02-keys-${width}-${theme}`);
+    await page.getByRole('tab', { name: 'Numbers and signs' }).click();
+    if (!phone) {
+      await button(page, 'Hide the keys').click();
+      assert.equal(await page.locator('[data-graphing-keypad]').count(), 0);
+    }
+
+    // UNDO AND REDO: a whole typed line is one step.
+    assert.equal(await button(page, 'Redo').isDisabled(), true, `${at}: nothing to redo yet`);
+    await button(page, 'Undo').click();
+    assert.equal(await line(page, 3).inputValue(), '', `${at}: undo takes the line's typing back`);
+    await button(page, 'Undo').click();
+    assert.equal(await page.locator('[data-graphing-line]').count(), 2, `${at}: and then the added line`);
+    await button(page, 'Redo').click();
+    await button(page, 'Redo').click();
+    assert.equal(await line(page, 3).inputValue(), 'sin(x)', `${at}: redo brings both back`);
+    await line(page, 3).focus();
+    await page.keyboard.press('Control+z');
+    assert.equal(await line(page, 3).inputValue(), '', `${at}: Ctrl+Z is the list's undo`);
+    await button(page, 'Remove line 3').click();
+    assert.equal(await page.locator('[data-graphing-line]').count(), 2);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Line 2', `${at}: focus stays in the list`);
+
+    // HIDE AND SHOW: a hidden line is off the graph and has no points.
+    const dark = theme === 'dark';
+    const red = dark ? '#f28b82' : '#c5221f';
+    assert.ok((await strokes(page)).includes(red), `${at}: line 2 is drawn in red`);
+    await button(page, 'Show line 2 on the graph').click();
+    await page.waitForFunction(() => !document.querySelector('[data-graphing-tag="2"]'));
+    assert.equal(await button(page, 'Show line 2 on the graph').getAttribute('aria-pressed'), 'false');
+    assert.ok(!(await strokes(page)).includes(red), `${at}: hidden, it is not drawn`);
+    await button(page, 'Show line 2 on the graph').click();
+    await page.locator('[data-graphing-tag="2"]').waitFor();
+
+    // EDIT LIST: a colour for each line, and Clear all (undo brings the lines back).
+    await button(page, 'Edit list').click();
+    await row(page, 2).getByRole('radio', { name: 'purple' }).check({ force: true });
+    await page.waitForFunction((color) => [...document.querySelectorAll('[data-graphing-board] svg path')].some((element) => String(element.getAttribute('stroke')).toLowerCase() === color), dark ? '#c58af9' : '#8430ce');
+    await shot(page, `03-edit-list-${width}-${theme}`);
+    await button(page, 'Clear all').click();
+    assert.equal(await page.locator('[data-graphing-line]').count(), 1, `${at}: clear all leaves one empty line`);
+    assert.equal(await line(page, 1).inputValue(), '');
+    await button(page, 'Undo').click();
+    assert.equal(await line(page, 2).inputValue(), 'y=x^(2)-4', `${at}: undo brings the lines back`);
+    await button(page, 'Clear all').waitFor({ state: 'detached' });
+
+    // PHASE 1's technique: two lines, select one, tap the gray intersection.
+    // (A phone's graph is short with the keys open: hidden, y reaches past 7.)
+    if (phone) await button(page, 'Hide the keys').click();
     await line(page, 1).fill('y = 2x + 3');
-    await line(page, 1).press('Enter');
     await line(page, 2).fill('y = 7');
+    assert.equal(await line(page, 1).inputValue(), 'y=2x+3', `${at}: a pasted line is read into the typed form`);
     await line(page, 1).focus();
     await point(page, 'Intersection of lines 1 and 2: (2, 7)').waitFor();
     assert.equal(await page.locator('[data-graphing-points]').getAttribute('aria-label'), 'Points on line 1');
@@ -82,62 +232,100 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await label.waitFor();
     assert.match(await label.textContent(), /^\(2, 7\)intersection$/, `${at}: the label shows the coordinates`);
     assert.equal(await point(page, 'Intersection of lines 1 and 2: (2, 7)').getAttribute('aria-pressed'), 'true');
-    await shot(page, `01-intersection-${width}-${theme}`);
+    await shot(page, `04-intersection-${width}-${theme}`);
 
-    // Tap line 2 on the graph itself: it is selected and shows its own points.
+    // Tap line 2 on the graph itself: it is selected, shows its own points, and is traced where it was tapped.
     const onLine2 = await screenOf(page, -6, 7);
     await page.mouse.click(onLine2.x, onLine2.y);
     await page.waitForFunction(() => document.querySelector('[data-graphing-points]')?.getAttribute('aria-label') === 'Points on line 2');
     assert.equal(await point(page, 'Y-intercept: (0, 7)').count(), 1, `${at}: line 2's y-intercept`);
     assert.equal(await point(page, 'X-intercept: (−1.5, 0)').count(), 0, `${at}: line 1's points are gone`);
+    assert.equal(await page.locator('[data-graphing-trace-label]').textContent(), '(−6, 7)', `${at}: the tapped point shows its coordinates`);
+    // By keyboard: the arrow keys move the traced point a round step at a time.
+    await line(page, 1).focus();
+    await page.locator('[data-graphing-board-frame]').focus();
+    await page.keyboard.press('ArrowRight');
+    await said(page, 'Line 1: (1, 5)');
+    await page.keyboard.press('ArrowRight');
+    await said(page, 'Line 1: (2, 7)');
+    await page.keyboard.press('Shift+ArrowLeft');
+    await said(page, 'Line 1: (1.9, 6.8)');
+    assert.equal(await page.locator('[data-graphing-trace-label]').textContent(), '(1.9, 6.8)');
     // A tap on empty graph lets go of the line.
     const empty = await screenOf(page, 7, -7);
     await page.mouse.click(empty.x, empty.y);
-    await page.waitForFunction(() => !document.querySelector('[data-graphing-points]'));
+    await page.waitForFunction(() => !document.querySelector('[data-graphing-points]') && !document.querySelector('[data-graphing-trace-label]'));
 
     // Graph both sides of an equation; its solution is off the default screen.
-    await line(page, 2).fill('');
-    await page.getByRole('button', { name: 'Remove line 2' }).click();
+    await button(page, 'Remove line 2').click();
     await line(page, 1).fill('2(x + 4) = 3(x + 9)');
-    assert.match(await page.locator('[data-graphing-line="1"]').textContent(), /Both sides graphed as the blue solid line/);
+    assert.match(await row(page, 1).textContent(), /Both sides graphed as the blue line/);
     await line(page, 1).focus();
     await page.waitForFunction(() => /Move or zoom/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
-    // The window: x from −30 to 10, y from −80 to 10.
-    await page.locator('[data-graphing-window] summary').click();
-    for (const [key, value] of [['xMin', '-30'], ['xMax', '10'], ['yMin', '-80'], ['yMax', '10']]) {
-      await page.locator(`[data-graphing-window-field="${key}"]`).fill(value);
-    }
-    await page.getByRole('button', { name: 'Set window' }).click();
+    // GRAPH SETTINGS, the window: x from −30 to 10, y from −80 to 10.
+    await setWindow(page, { xMin: -30, xMax: 10, yMin: -80, yMax: 10 });
+    await closeSettings(page);
     await point(page, 'Solution: (−19, −30)').waitFor();
     await point(page, 'Solution: (−19, −30)').click();
     assert.match(await label.textContent(), /^\(−19, −30\)solution$/);
-    await shot(page, `02-equation-both-sides-${width}-${theme}`);
+    await shot(page, `05-equation-both-sides-${width}-${theme}`);
 
     // Make each side its own line: the same point, now an intersection.
     await page.locator('[data-graphing-split]').click();
-    assert.equal(await line(page, 1).inputValue(), 'y = 2(x + 4)');
-    assert.equal(await line(page, 2).inputValue(), 'y = 3(x + 9)');
+    assert.equal(await line(page, 1).inputValue(), 'y=2(x+4)');
+    assert.equal(await line(page, 2).inputValue(), 'y=3(x+9)');
     await point(page, 'Intersection of lines 1 and 2: (−19, −30)').waitFor();
+    await button(page, 'Undo').click();
+    assert.equal(await line(page, 1).inputValue(), '2(x+4)=3(x+9)', `${at}: the split is one step to undo`);
+    await button(page, 'Redo').click();
 
     // A window the calculator cannot show says why and changes nothing.
-    await page.locator('[data-graphing-window-field="xMax"]').fill('-40');
-    await page.getByRole('button', { name: 'Set window' }).click();
+    await setWindow(page, { xMax: -40 });
     await page.getByText('The smallest x must be less than the largest x.').waitFor();
     assert.equal(await page.locator('[data-graphing-window-field="xMin"]').inputValue(), '−30');
+    await shot(page, `06-graph-settings-${width}-${theme}`);
+    // Default view (the house appears once the view has moved), then zoom in.
+    await closeSettings(page);
+    await button(page, 'Default view').click();
+    await waitForView(page, 'xMin === -10 && xMax === 10');
+    assert.equal(await button(page, 'Default view').count(), 0, `${at}: at the default view the house is gone`);
+    await button(page, 'Zoom in').click();
+    await waitForView(page, 'xMin === -5 && xMax === 5');
+    await button(page, 'Zoom out').click();
+    await waitForView(page, 'xMin === -10 && xMax === 10');
+    // Escape closes Graph settings first, not the calculator.
+    await button(page, 'Graph settings').click();
+    await page.locator('[data-graphing-window-field="xMin"]').focus();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('[data-graphing-window]').count(), 0);
+    assert.equal(await page.locator(PANEL).count(), 1, `${at}: Escape closed the settings, not the calculator`);
 
-    // Default view, then zoom in: the window boxes follow the view.
-    await page.getByRole('button', { name: 'Default view' }).click();
-    await page.waitForFunction(() => document.querySelector('[data-graphing-window-field="xMax"]').value === '10');
-    await page.getByRole('button', { name: 'Zoom in' }).click();
-    await page.waitForFunction(() => document.querySelector('[data-graphing-window-field="xMax"]').value === '5');
-
-    // The table of values, for line 1.
-    await page.getByRole('button', { name: 'Default view' }).click();
-    await page.locator('details:has(summary:text("Table of values")) summary').click();
-    const rows = await page.locator('[data-graphing-table] tbody tr').allTextContents();
+    // A table of values for line 1, from Edit list.
+    await button(page, 'Edit list').click();
+    await row(page, 1).locator('[data-graphing-table-toggle]').click();
+    const rows = await row(page, 1).locator('[data-graphing-table] tbody tr').allTextContents();
     assert.deepEqual(rows.slice(0, 3), ['−32', '−24', '−16'], `${at}: y = 2(x + 4) from x = −3`);
-    await page.locator('[data-graphing-table]').scrollIntoViewIfNeeded();
-    await shot(page, `03-table-${width}-${theme}`);
+    await row(page, 1).getByLabel('Start at x =').fill('');
+    assert.equal(await row(page, 1).locator('[data-graphing-table]').count(), 0, `${at}: an empty start is not 0`);
+    await row(page, 1).getByLabel('Start at x =').fill('1/2');
+    assert.equal((await row(page, 1).locator('[data-graphing-table] tbody tr').first().textContent()), '0.59', `${at}: a start of 1/2 is a number`);
+    await row(page, 1).locator('[data-graphing-table]').scrollIntoViewIfNeeded();
+    assert.deepEqual(await smallControls(page), [], `${at}: every control is at least 44px, Edit list open`);
+    await shot(page, `07-table-${width}-${theme}`);
+    await button(page, 'Edit list').click();
+
+    // HIDE THE LIST: the graph takes the whole calculator; Show list brings it back.
+    const narrowGraph = await page.locator('.gc-graph').boundingBox();
+    await button(page, 'Hide list').click();
+    await page.waitForFunction(() => !document.querySelector('.gc-list'));
+    const wideGraph = await page.locator('.gc-graph').boundingBox();
+    assert.ok(phone ? wideGraph.height > narrowGraph.height + 100 : wideGraph.width > narrowGraph.width + 200, `${at}: the graph grows`);
+    const hiddenView = await viewOf(page);
+    assert.deepEqual([hiddenView.xMin, hiddenView.xMax], [-10, 10], `${at}: x keeps its range`);
+    await shot(page, `08-list-hidden-${width}-${theme}`);
+    await button(page, 'Show list').click();
+    await page.locator('.gc-list').waitFor();
+    assert.equal(await line(page, 1).inputValue(), 'y=2(x+4)', `${at}: the lines are still there`);
 
     // The floating panel moves: drag its title, and the Move button's arrows.
     if (!phone) {
@@ -166,7 +354,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
 
     assert.deepEqual(errors, [], `${at}: no page errors`);
     results.push(`${at}: ok`);
-    await page.close();
+    console.log(`${at}: ok`);
+    await context.close();
   }
 }
 
@@ -182,21 +371,45 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await page.waitForTimeout(300);
   assert.equal(await page.locator('[data-graphing-points]').count(), 0, 'keyPoints off: no gray points');
   assert.equal(await page.locator('[data-graphing-point-hint]').count(), 0);
+  // The trace still reads the line where the student taps it, as a handheld's does.
+  const onLine = await screenOf(page, 1, 5);
+  await page.mouse.click(onLine.x, onLine.y);
+  await page.locator('[data-graphing-trace-label]').waitFor();
+  assert.equal(await page.locator('[data-graphing-points]').count(), 0, 'keyPoints off: a traced line still has no gray points');
   // PR #705 review: an equation's caption, and what a screen reader hears,
   // read the same whether it has no solution, every x, or one: no answer given away.
-  await line(page, 2).fill('');
-  await page.getByRole('button', { name: 'Remove line 2' }).click();
-  const neutral = 'Both sides graphed as the blue solid line.';
+  await button(page, 'Remove line 2').click();
+  const neutral = 'Both sides graphed as the blue line.';
   for (const equation of ['2x + 1 = 2x + 3', '2(x + 1) = 2x + 2', '2(x + 4) = 3(x + 9)']) {
     await line(page, 1).fill(equation);
     await line(page, 1).focus();
-    await page.waitForFunction((text) => document.querySelector('[data-graphing-announcement]')?.textContent === text, `Line 1: ${neutral}`);
-    const caption = await page.locator(`[id="${await line(page, 1).getAttribute('aria-describedby')}"]`).textContent();
-    // The caption, then the "Make each side its own line" button inside it.
-    assert.equal(caption.replace('Make each side its own line', ''), neutral, `keyPoints off, ${equation}: the caption`);
+    await said(page, `Line 1: ${neutral}`);
+    const caption = await page.locator('[data-graphing-line="1"] [data-graphing-status]').evaluate((element) => element.firstChild.textContent);
+    assert.equal(caption, neutral, `keyPoints off, ${equation}: the caption`);
     assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, `keyPoints off, ${equation}`);
   }
   results.push('keyPoints off: no gray points; one neutral caption and announcement for every equation');
+  await page.close();
+}
+
+// Assessment work with key points on (PR #705 review): intercepts and turns,
+// but no crossing, no solution point and no solution count.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(url('layout=floating&solutionHints=0'), { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  await line(page, 1).fill('y = 2x + 3');
+  await line(page, 1).press('Enter');
+  await line(page, 2).fill('y = 7');
+  await line(page, 1).focus();
+  await point(page, 'Y-intercept: (0, 3)').waitFor();
+  assert.equal(await page.locator('[data-graphing-point~="intersection"]').count(), 0, 'solutionHints off: no crossing');
+  await line(page, 2).fill('2x + 1 = 2x + 3');
+  await line(page, 2).focus();
+  await page.waitForTimeout(300);
+  assert.doesNotMatch(await page.locator(PANEL).textContent(), /no solution|every x|never meet|cross at the solution/i, 'solutionHints off: no solution count');
+  assert.equal(await page.locator('[data-graphing-point~="solution"]').count(), 0);
+  results.push('solutionHints off: intercepts only; no crossing, solution point or solution count');
   await page.close();
 }
 
@@ -209,17 +422,24 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   page.on('pageerror', (error) => errors.push(String(error?.message || error)));
   await page.goto(url('layout=floating&theme=light'), { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-graphing-board="ready"]');
+  // On a touch screen the calculator's own keys are the keyboard: the phone's stays down.
+  assert.equal(await line(page, 1).getAttribute('inputmode'), 'none');
   await line(page, 1).fill('y = 2x + 3');
   await line(page, 1).press('Enter');
   await line(page, 2).fill('y = 7');
+  // With the keys hidden, the phone's own keyboard may be used.
+  await button(page, 'Hide the keys').tap();
+  assert.equal(await line(page, 1).getAttribute('inputmode'), 'text');
   // Touch: tap line 2 on the graph, then tap its gray crossing.
   const onLine2 = await screenOf(page, -6, 7);
   await page.touchscreen.tap(onLine2.x, onLine2.y);
   await page.waitForFunction(() => document.querySelector('[data-graphing-points]')?.getAttribute('aria-label') === 'Points on line 2');
   await point(page, 'Intersection of lines 1 and 2: (2, 7)').tap();
   assert.match(await page.locator('[data-graphing-point-label]').textContent(), /^\(2, 7\)intersection$/, 'touch: the tapped point shows its coordinates');
+  // A tap on a line of math puts the cursor there.
+  await row(page, 1).locator('.gc-math').tap();
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Line 1', 'touch: a tap on the math focuses its line');
   // Keyboard only: Tab from the line box reaches the gray points; Enter shows one.
-  await line(page, 1).focus();
   await page.waitForFunction(() => document.querySelector('[data-graphing-points]')?.getAttribute('aria-label') === 'Points on line 1');
   const yIntercept = point(page, 'Y-intercept: (0, 3)');
   await yIntercept.focus();
@@ -227,14 +447,13 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.equal(await yIntercept.getAttribute('aria-pressed'), 'true', 'keyboard: Enter shows the point');
   assert.match(await page.locator('[data-graphing-point-label]').textContent(), /^\(0, 3\)y-intercept$/);
   // No solution and every x: said plainly, never "move or zoom".
-  await line(page, 2).fill('');
-  await page.getByRole('button', { name: 'Remove line 2' }).click();
+  await button(page, 'Remove line 2').tap();
   await line(page, 1).fill('2x + 1 = 2x + 3');
   await line(page, 1).focus();
   await page.waitForFunction(() => /never meet, wherever you look: the equation has no solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
-  assert.match(await page.locator('[data-graphing-line="1"]').textContent(), /They never meet: no solution\./, 'the line caption agrees');
-  await page.waitForFunction(() => document.querySelector('[data-graphing-announcement]')?.textContent === 'Line 1: Both sides graphed as the blue solid line. They never meet: no solution.');
-  await shot(page, '05-no-solution-390-touch-light');
+  assert.match(await row(page, 1).textContent(), /They never meet: no solution\./, 'the line caption agrees');
+  await said(page, 'Line 1: Both sides graphed as the blue line. They never meet: no solution.');
+  await shot(page, '09-no-solution-390-touch-light');
   await line(page, 1).fill('2(x + 1) = 2x + 2');
   await page.waitForFunction(() => /every x is a solution/.test(document.querySelector('[data-graphing-point-hint]')?.textContent || ''));
   assert.doesNotMatch(await page.locator('[data-graphing-point-hint]').textContent(), /Move or zoom/);
@@ -242,11 +461,11 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await line(page, 1).fill('y = 0x + 5');
   await point(page, 'Y-intercept: (0, 5)').waitFor();
   assert.deepEqual(errors, [], 'touch phone: no page errors');
-  results.push('390x844 touch: tap a line and a point, keyboard Enter on a point, no-solution and every-x hints, y = 0x + 5');
+  results.push('390x844 touch: own keys, tap a line and a point, keyboard Enter on a point, no-solution and every-x hints, y = 0x + 5');
   await context.close();
 }
 
-// The docked layout still docks (the secure exam's and an assignment's).
+// The docked layout still docks (the secure exam's): the graph above the list in its 480px drawer.
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(url('layout=docked'), { waitUntil: 'networkidle' });
@@ -255,10 +474,43 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await line(page, 1).fill('y = x^2 - 4');
   await line(page, 1).focus();
   await point(page, 'X-intercept: (2, 0)').waitFor();
-  await shot(page, '04-docked-1440-light');
+  const graphBox = await page.locator('.gc-graph').boundingBox();
+  const listBox = await page.locator('.gc-list').boundingBox();
+  assert.ok(graphBox.y + graphBox.height <= listBox.y + 1, 'docked: the graph is above the list');
+  await shot(page, '10-docked-1440-light');
   results.push('docked: drawer with gray points');
   await page.close();
 }
 
+// A school Chromebook (1366×768): the 604×604 panel fits, twenty lines stay smooth.
+{
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
+  await page.goto(url('layout=floating'), { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  const box = await page.locator(PANEL).boundingBox();
+  assert.deepEqual([Math.round(box.width), Math.round(box.height)], [604, 604], '1366x768: 604×604');
+  assert.ok(box.y >= 0 && box.y + box.height <= 768, '1366x768: all of it on screen');
+  await line(page, 1).focus();
+  for (let n = 1; n <= 20; n += 1) {
+    await page.keyboard.type(`y=${n}x-${n}`);
+    if (n < 20) await page.keyboard.press('Enter');
+  }
+  assert.equal(await page.locator('[data-graphing-line]').count(), 20);
+  assert.equal(await button(page, 'Add line').isDisabled(), true, 'twenty lines at most');
+  await page.locator('[data-graphing-tag="20"]').waitFor();
+  // Typing one more character redraws all twenty lines: well inside a frame budget a student would notice.
+  const started = Date.now();
+  await page.keyboard.type('+1');
+  await page.waitForFunction(() => document.querySelector('[data-graphing-line="20"] input').value === 'y=20x-20+1');
+  const took = Date.now() - started;
+  assert.ok(took < 1500, `1366x768: two keys with twenty lines took ${took}ms`);
+  await shot(page, '11-chromebook-1366-twenty-lines');
+  assert.deepEqual(errors, [], '1366x768: no page errors');
+  results.push(`1366x768: 604×604 on screen, twenty lines (two keys in ${took}ms)`);
+  await page.close();
+}
+
 await browser.close();
-console.log(results.join('\n'));
+console.log(results.slice(4).join('\n'));

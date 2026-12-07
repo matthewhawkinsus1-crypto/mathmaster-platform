@@ -302,6 +302,7 @@ export default function GraphingCalculatorPanel({
   // The view is the default one until the student moves it.
   const atHomeRef = useRef(true);
   const sizeRef = useRef(boardSize);
+  const descriptionRef = useRef('');
   const lineHandles = useRef(new Map());
   const activeLineRef = useRef(null);
   const onOpenChangeRef = useRef(onOpenChange);
@@ -483,6 +484,9 @@ export default function GraphingCalculatorPanel({
         const traced = hit === null ? '' : tapTraceText(start.x, (right - left) / Math.max(1, box.clientWidth));
         setTraceX(traced === '' ? null : Number(traced));
       });
+      // JSXGraph names its box a "region" with an empty label: it stays the picture this panel describes.
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', descriptionRef.current);
       boardRef.current = board;
       setGraphState('ready');
     }).catch(() => {
@@ -841,6 +845,8 @@ export default function GraphingCalculatorPanel({
     return drawn.length ? `Graph showing ${drawn.join('; ')}. ${extent}.` : `Empty graph, ${extent}.`;
   })();
 
+  descriptionRef.current = graphDescription;
+
   // The gray points of the selected line, on screen (keyPoints only); its
   // crossings and an equation's solution with solutions only.
   const points = keyPoints && selectedIndex >= 0 ? pointsOfInterest(shown, selectedIndex, view, { solutions }) : [];
@@ -1020,8 +1026,6 @@ export default function GraphingCalculatorPanel({
                               type="button"
                               className="gc-rowicon"
                               data-graphing-toggle=""
-                              // A line's key beside the board: drawn in the line's colour (data-mm-plane-key, under a contrast theme).
-                              data-mm-plane-key=""
                               aria-pressed={!line.hidden}
                               aria-label={`Show line ${index + 1} on the graph`}
                               title={line.hidden ? 'Show on the graph' : 'Hide from the graph'}
@@ -1157,7 +1161,8 @@ export default function GraphingCalculatorPanel({
               </div>
             )}
 
-            <div className="gc-graph">
+            {/* data-graphing-key-points: this host shows a selected line's zeros, minimum and maximum (its gray points). */}
+            <div className="gc-graph" data-graphing-key-points={keyPoints ? '' : undefined}>
               <div
                 className="gc-board-frame"
                 tabIndex={0}
@@ -1175,6 +1180,8 @@ export default function GraphingCalculatorPanel({
                   aria-label={graphDescription}
                   data-graphing-board={graphState}
                   className="gc-board"
+                  // Inline, so JSXGraph (which makes a box with no position of its own "relative") leaves it filling the frame.
+                  style={{ position: 'absolute', inset: 0 }}
                   data-mm-plane=""
                 />
                 <span id={`${baseId}-board-keys`} hidden>Left and right arrow keys move a point along the selected line. Up and down arrow keys move the graph. Plus and minus zoom. Home is the default view.</span>
@@ -1220,7 +1227,7 @@ export default function GraphingCalculatorPanel({
                             setSelectedPoint(chosen ? null : pointKey(point));
                             if (!chosen) setAnnouncement(describePoint(point));
                           }}
-                          style={{ left: at.left - 16, top: at.top - 16 }}
+                          style={{ left: at.left - 22, top: at.top - 22 }}
                         >
                           <span aria-hidden="true" />
                         </button>
@@ -1298,7 +1305,7 @@ export default function GraphingCalculatorPanel({
               )}
             </div>
 
-            {keysOpen && <GraphingKeypad baseId={baseId} onKey={pressKey} onHide={() => setKeysOpen(false)} />}
+            {keysOpen && <GraphingKeypad baseId={baseId} narrow={!sideBySide} onKey={pressKey} onHide={() => setKeysOpen(false)} />}
           </div>
           <div aria-live="polite" data-graphing-announcement="" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{announcement}</div>
         </section>

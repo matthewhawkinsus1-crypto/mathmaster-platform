@@ -6,7 +6,7 @@ import React from 'react';
  * Every icon is decoration: the button that holds it has the name.
  */
 const Icon = ({ children, size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+  <svg width={size} height={size} viewBox="0 0 24 24" data-gc-icon="" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     {children}
   </svg>
 );

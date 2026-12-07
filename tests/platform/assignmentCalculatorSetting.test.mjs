@@ -341,8 +341,10 @@ test('the secure test\'s graphing calculator keeps its own launcher and state; k
   assert.match(props, /showLauncher = true,/);
   assert.match(props, /keyPoints = false,/);
   assert.match(panel, /\{showLauncher && <button\n\s+ref=\{launcherRef\}/);
-  assert.match(panel, /const features = keyPoints && featureEntry \? findGraphFeatures\(/);
-  assert.match(panel, /\{keyPoints && \(\n\s+<div data-graphing-key-points="">/);
+  // Zeros, minimum and maximum are the gray points of the selected line: computed only with keyPoints,
+  // and only by the gated function (the panel never reads the features itself).
+  assert.match(panel, /const points = keyPoints && selectedIndex >= 0 \? pointsOfInterest\(shown, selectedIndex, view, \{ solutions \}\) : \[\];/);
+  assert.doesNotMatch(executableSource(panel), /\bfindGraphFeatures\(/);
   // A floating tool over Work View only when a question's control opens it.
   assert.match(panel, /data-work-view-floating-tool=\{showLauncher \? undefined : 'graphing-calculator'\}/);
 });

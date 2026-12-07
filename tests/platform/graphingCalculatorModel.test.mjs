@@ -180,7 +180,12 @@ test('it never runs what was typed as code, and uses mathjs only to parse', () =
   assert.deepEqual(imports, [
     "import { parse } from '../math/mathjs.js';",
     "import { bracketProblem, calculatorErrorMessage, firstUnreadable } from '../policies/calculatorErrorReasons.js';",
+    // Phase 2: how a typed fraction is bracketed before it is parsed. Pure text, no imports of its own.
+    "import { evaluationText } from './graphingMathText.js';",
   ], 'the only thing taken from mathjs is its parser');
+  const mathText = executableSource(readFileSync(new URL('../../src/platform/assessment/graphingMathText.js', import.meta.url), 'utf8'));
+  assert.doesNotMatch(mathText, /^\s*import\b/m, 'the typed-math module imports nothing');
+  assert.doesNotMatch(mathText, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);
   const reasons = executableSource(readFileSync(new URL('../../src/platform/policies/calculatorErrorReasons.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(reasons, /^\s*import\b/m, 'the shared reasons import nothing');
   assert.doesNotMatch(code, /\bmath\.(evaluate|compile)|\.compile\(\)|\.evaluate\(\s*\{/, 'mathjs\'s evaluator is never called');

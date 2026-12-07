@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
-import { KEYPAD_TABS, keypadTab } from '../../../platform/assessment/graphingCalculatorKeypad.js';
+import { KEYPAD_TABS, keypadLayout, keypadTab } from '../../../platform/assessment/graphingCalculatorKeypad.js';
 import { KeyboardHideIcon } from './calcIcons.jsx';
 
 /*
  * THE GRAPHING CALCULATOR'S ON-SCREEN KEYS (Desmos-like calculator, phase 2).
  *
  * Three sets of keys — 123, f(x), ABC — as tabs, laid out from
- * graphingCalculatorKeypad.js. A key types into the line the student is on:
+ * graphingCalculatorKeypad.js: wide in the panel, seven across on a phone, so
+ * every key is at least 44px (the platform's size for anything pressed). A key types into the line the student is on:
  * `onKey(key)` is handed exactly what a hardware key would have typed, so the
  * two cannot differ. Pressing a key never takes the cursor out of the line
  * (the press is cancelled before focus moves), and every key is a real button
  * with a name, so a keyboard and a screen reader reach it too.
  */
-export default function GraphingKeypad({ baseId, onKey, onHide }) {
+export default function GraphingKeypad({ baseId, onKey, onHide, narrow = false }) {
   const [tabId, setTabId] = useState(KEYPAD_TABS[0].id);
   const tab = keypadTab(tabId);
+  // A phone's screen holds seven keys across at a size a thumb can press.
+  const { columns, keys } = keypadLayout(tab, { narrow });
   const tabKeys = (event) => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
@@ -57,9 +60,9 @@ export default function GraphingKeypad({ baseId, onKey, onHide }) {
         id={`${baseId}-keys-panel`}
         aria-labelledby={`${baseId}-keys-tab-${tab.id}`}
         className="gc-keys-grid"
-        style={{ gridTemplateColumns: `repeat(${tab.columns}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
       >
-        {tab.keys.map((entry, index) => (
+        {keys.map((entry, index) => (
           <button
             // The same key may sit on a tab twice (a bracket on ABC): its place is its key.
             key={`${tab.id}-${index}`} // eslint-disable-line react/no-array-index-key
