@@ -298,16 +298,27 @@ export const canonicalMathText = (raw) => {
         nodes.push(node);
         continue;
       }
-      let end = n + 1;
-      if (source[end]?.k === 'c' && source[end].ch === '-') end += 1;
-      if (isNumberNode(source[end])) while (isNumberNode(source[end])) end += 1;
-      else if (source[end] && !isOperatorNode(source[end]) && source[end].k !== 's') end += 1;
-      else end = n + 1;
+      const termEnd = (from) => {
+        let to = from;
+        if (source[to]?.k === 'c' && source[to].ch === '-') to += 1;
+        if (isNumberNode(source[to])) {
+          while (isNumberNode(source[to])) to += 1;
+          return to;
+        }
+        return source[to] && !isOperatorNode(source[to]) && source[to].k !== 's' ? to + 1 : from;
+      };
+      let end = termEnd(n + 1);
       if (end === n + 1) {
         nodes.push(node);
         continue;
       }
-      nodes.push({ k: 'raw', text: `^(${source.slice(n + 1, end).map(printNode).join('')})` });
+      // A power of the power belongs to it (x^-2^2 is x^(-(2^2)), the way the parser reads it).
+      while (source[end]?.k === 's') {
+        const next = source[end].exp ? end + 1 : termEnd(end + 1);
+        if (next === end + 1 && !source[end].exp) break;
+        end = next;
+      }
+      nodes.push({ k: 'raw', text: `^(${printList(source.slice(n + 1, end))})` });
       n = end - 1;
     }
     // A bare "/" makes a fraction of the term before it and the term after.
@@ -322,7 +333,8 @@ export const canonicalMathText = (raw) => {
       while (end < nodes.length && !isOperatorNode(nodes[end])) end += 1;
       const left = nodes.slice(start, slash);
       // 1/2x: a number over a number is the fraction; x multiplies it.
-      if (left.length && left.every(isNumberNode) && isNumberNode(nodes[firstOfRight])) {
+      // (Not with a sign below: 1/-2x is 1 over −2x to the parser.)
+      if (left.length && left.every(isNumberNode) && firstOfRight === slash + 1 && isNumberNode(nodes[firstOfRight])) {
         end = firstOfRight;
         while (isNumberNode(nodes[end])) end += 1;
         while (nodes[end]?.k === 's' || nodes[end]?.k === 'raw') end += 1;
