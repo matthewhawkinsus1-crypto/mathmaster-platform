@@ -36,7 +36,7 @@ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
 import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
-import { AssignmentHub, ClassroomSyncReview, FamiliesContact, FamiliesFailureNotices, GradebookGrid, NewTeacherHome, PointsAndPasses, ToReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+import { AssignmentHub, ClassroomSyncReview, FamiliesContact, FamiliesFailureNotices, GradebookGrid, NewTeacherHome, PointsAndPasses, StudentPageActions, StudentPageSections, ToReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
@@ -645,6 +645,25 @@ export default function TeacherWorkspace({
     setActiveClass(classContext);
     if (teacherTab === 'gradeTransfer') setGradeExportScope({ classIds: classContext?.classId ? [classContext.classId] : [], assignmentId: null, nonce: Date.now() });
   };
+  // The new view: every student name opens the student's profile as one page, with the family, conduct and
+  // gradebook parts it lacked (StudentProfileDrawer's `page`). null in the classic view: the drawer, as always.
+  const studentPage = newView.on && profileDrawerStudent ? {
+    actions: (
+      <StudentPageActions
+        student={profileDrawerStudent}
+        teacherEmail={user.email || ''}
+        onContactFamily={(action) => { setProfileDrawerStudentId(null); setParentContactSourceAction(action); selectTeacherTab('parentContacts'); }}
+      />
+    ),
+    sections: (
+      <StudentPageSections
+        student={profileDrawerStudent}
+        supportEvents={profileDrawerSupportEvents}
+        nowValue={now}
+        onOpenOutlook={() => { setProfileDrawerStudentId(null); setActiveClass({ classId: profileDrawerStudent.classId, classPeriod: profileDrawerStudent.classPeriod || null }); setGradeExportScope({ classIds: [profileDrawerStudent.classId], assignmentId: null, nonce: Date.now() }); setTeacherTab('gradeTransfer'); newView.setView('gradeTransfer', 'outlook'); }}
+      />
+    ),
+  } : null;
   // An Action Center row's own screen: the classic Action Center's handler, and the new view's To review.
   const openActionWorkflow = (item) => {
     if (item.sourceType === 'studentSupportEvent') setParentContactSourceAction(item);
@@ -861,6 +880,7 @@ export default function TeacherWorkspace({
       {/* After the hub, so a student opened from an assignment's hub stacks
           ON TOP of it (closing the student returns to the assignment). */}
       <StudentProfileDrawer
+        page={studentPage}
         open={Boolean(profileDrawerStudent)}
         studentId={profileDrawerStudent?.id || null}
         studentName={profileDrawerStudent ? formatStudentName(profileDrawerStudent) : ''}

@@ -313,7 +313,8 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   // only with the switch off, as before), the gradebook's class grid, and the consequence form's fold. The classic branch of each is unchanged.
   // Phase 3 added one: which part of Grade Export to draw (none in the classic view: the whole screen).
   // Phase 4 added two: Failure notices as a view of Parent Contact's tab, and the to-do drawn above Parent Contact.
-  assert.equal(uses, 15, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Home\'s props; To review and the classic Action Center at its address, the grid, the fold; Grade Export\'s view; Failure notices, the contact to-do');
+  // Phase 5 added one: the student's profile drawn as a page.
+  assert.equal(uses, 16, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Home\'s props; To review and the classic Action Center at its address, the grid, the fold; Grade Export\'s view; Failure notices, the contact to-do; the student page');
   // The workspace itself carries none of the new view's model: only the switch.
   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });

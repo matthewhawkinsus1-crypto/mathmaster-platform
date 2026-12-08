@@ -275,3 +275,9 @@ html[data-teacher-view='new'] [data-teams-focus] .tw-card { gap: 6px; }
 .tn-contact { padding: 0 0 6px; text-align: left; }
 .tn-home__head .tw-link { font-size: calc(13 * var(--mm-px)); font-weight: 600; }
 .tn-overdue { color: var(--mm-error-text); font-weight: 700; }
+
+/* ------------------------------------------------------------ Student page (phase 5) */
+.tn-student { display: grid; gap: 12px; margin-bottom: 18px; text-align: left; }
+.tn-student__head { gap: 8px; }
+.tn-student__actions { gap: 8px; margin-right: 8px; }
+.tn-student__records { display: grid; gap: 8px; }

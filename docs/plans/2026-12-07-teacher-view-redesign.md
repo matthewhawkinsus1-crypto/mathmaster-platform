@@ -471,3 +471,9 @@ Still spread through the code, to become per-district settings later (none chang
 - **Mount points for the creator** are in `familiesModel.js`: `FAMILY_MESSAGE_CREATOR_READY` (false until #760 merges) and `messageFamilyAction` (the source action #760's Parent Contact reads). The PR lists what to wire.
 - **Per-district:** the creator keeps its own district settings on the server (`functions/shared/familyOutreachDistrict.mjs`, PR #759). When settings become per-district, that file and `districtWords.js` (section 13) should be one source.
 - **Not built in this phase** (still to do): recording a contact still starts from Parent Contact's student dropdown unless a to-do row or a student page hands it the student; discipline family messages are counted on To review and handled on Conduct, not listed here.
+
+### Phase 5, the student page (2026-12-08)
+
+- **The page is today's student profile drawn wide, not a new screen.** In the new view every student name already opened the profile drawer; it now opens as a page (the same component with `page`), so Work & grades, Points & passes, supports and history are the parts teachers already know, and nothing about them is re-made. Closing it returns to the screen you were on, in place.
+- **Added on top:** the student's TEAMS average (the read the class Outlook makes for a student's card), what is open about them (integrity reviews, family follow-ups owed), a "Family contacts and conduct" section read when opened (the Case Review's own callable and reading of it), and two buttons: Contact family and + Points.
+- **Not built in this phase** (still to do): the plan's separate Attendance section (attendance marks show in the profile's history, not as their own list); Supports, Path and Account are still on the "full student record" screen, one button away; the page has no address of its own.

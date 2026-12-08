@@ -86,6 +86,10 @@ export const GradebookGrid = drawnPanel(() => import('../../components/teacher/n
 // Families (phase 4): the contact to-do above Parent Contact, and Failure notices as its own tab.
 export const FamiliesContact = drawnPanel(() => import('../../components/teacher/next/FamiliesContact.jsx'), "");
 export const FamiliesFailureNotices = drawnPanel(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'), "This device is offline. Failure notices open when it is back online.");
+// The student page (phase 5): what the new view adds to the student's profile, drawn with it.
+const studentPageParts = () => import('../../components/teacher/next/StudentPageParts.jsx');
+export const StudentPageActions = drawnPanel(() => studentPageParts().then((module) => ({ default: module.StudentPageActions })), "");
+export const StudentPageSections = drawnPanel(() => studentPageParts().then((module) => ({ default: module.StudentPageSections })), "");
 export const NewTeacherHome = drawnPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");
 // Families → Points & passes, the new view's page for a class's rewards and
 // passes (and its address in both views).
