@@ -659,12 +659,12 @@ test('the workspace fetches the closed panels and Home\'s math while the browser
   // Nor the new teacher view's frame and Home (TeacherRail, TeacherTopBar,
   // NewTeacherHome): off by default, so a teacher who never turned the switch
   // on downloads none of it; the workspace draws them only while it is on.
-  const { administrationView, TeacherRail, TeacherTopBar, NewTeacherHome, PointsAndPasses, ToReview, GradebookGrid, FamiliesContact, FamiliesFailureNotices, StudentPageActions, StudentPageSections, ...panels } = await import('../../src/app/teacher/teacherPanels.js');
+  const { administrationView, TeacherRail, TeacherTopBar, NewViewScreens, StudentPageActions, StudentPageSections, ...panels } = await import('../../src/app/teacher/teacherPanels.js');
   const { TEACHER_PANEL_PREFETCH, prefetchTeacherPanels } = await import('../../src/app/teacher/teacherPanelPrefetch.js');
   assert.deepEqual(new Set(TEACHER_PANEL_PREFETCH), new Set(Object.values(panels)));
   assert.equal(TEACHER_PANEL_PREFETCH.length, Object.keys(panels).length);
   assert.ok(!TEACHER_PANEL_PREFETCH.includes(administrationView));
-  for (const newViewPanel of [TeacherRail, TeacherTopBar, NewTeacherHome, PointsAndPasses, ToReview, GradebookGrid, FamiliesContact, FamiliesFailureNotices, StudentPageActions, StudentPageSections]) assert.ok(!TEACHER_PANEL_PREFETCH.includes(newViewPanel), 'the new teacher view is not fetched ahead of the switch');
+  for (const newViewPanel of [TeacherRail, TeacherTopBar, NewViewScreens, StudentPageActions, StudentPageSections]) assert.ok(!TEACHER_PANEL_PREFETCH.includes(newViewPanel), 'the new teacher view is not fetched ahead of the switch');
   assert.match(workspace, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
   TEACHER_PANEL_PREFETCH.forEach((member) => assert.equal(typeof member.prefetch, 'function'));
   // The student screens' rules (studentScreenPrefetch.test.mjs): never when

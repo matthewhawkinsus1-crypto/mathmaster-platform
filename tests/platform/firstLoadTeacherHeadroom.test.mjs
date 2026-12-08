@@ -40,7 +40,8 @@ const handed = (start) => {
   const at = workspace.indexOf(start);
   assert.ok(at >= 0, `the workspace has ${start}`);
   const body = workspace.slice(at + start.length, workspace.indexOf('}', at + start.length));
-  return names(body).sort();
+  // A name, or `name: value` (a hand-off given through the new view's wrapper, `openGradebookFor: handOff.openGradebookFor`).
+  return names(body).map((entry) => entry.split(':')[0].trim()).sort();
 };
 
 test('the workspace still runs each module its code moved into (or teacherWorkspaceSource proves nothing)', () => {

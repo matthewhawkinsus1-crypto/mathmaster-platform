@@ -18,14 +18,15 @@
  * hands the creator's own action (messageFamilyAction) instead.
  */
 import { useEffect, useState } from 'react';
-import { functions } from '../../../firebase.js';
+import { db, functions } from '../../../firebase.js';
 import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
 import { getStudentTeamsGrades } from '../../../platform/gradeTransfer/teamsSyncStore.js';
 import { normalizeMyTeamsGrades } from '../../../platform/student/myTeamsGrades.js';
 import { loadConductEvidence } from '../../../platform/caseReview/caseReviewStore.js';
 import { buildConductRecords } from '../../../platform/caseReview/conductRecords.js';
 import { FAMILY_MESSAGE_CREATOR_READY, messageFamilyAction } from '../../../platform/teacher/nextView/familiesModel.js';
-import { conductWindow, gradebookLine, studentFlags } from '../../../platform/teacher/nextView/studentPageModel.js';
+import { conductWindow, gradebookLine, seesTeamsGrades, studentFlags } from '../../../platform/teacher/nextView/studentPageModel.js';
+import { loadStudentFollowUpSources, mergeStudentEvents } from '../../../platform/teacher/nextView/studentPageReads.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -44,23 +45,25 @@ export function StudentPageActions({ student, teacherEmail = '', onContactFamily
   );
 }
 
-function GradebookLine({ student, onOpenOutlook }) {
+function GradebookLine({ student, teacherOfRecord, nowValue, onOpenOutlook }) {
   const [read, setRead] = useState({ status: 'loading', grades: null });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     setRead({ status: 'loading', grades: null });
     if (!student.classId) { setRead({ status: 'none', grades: null }); return undefined; }
+    // The server shows these to the class's teacher of record only: anyone else is told so, and nothing is asked.
+    if (!teacherOfRecord) { setRead({ status: 'notYours', grades: null }); return undefined; }
     getStudentTeamsGrades({ classId: student.classId, studentId: student.id })
       .then((answer) => {
         if (!live) return;
         const grades = normalizeMyTeamsGrades(answer)?.classes?.[0] || null;
         setRead({ status: grades ? 'ready' : 'none', grades });
       })
-      .catch(() => { if (live) setRead({ status: 'failed', grades: null }); });
+      .catch((error) => { if (live) setRead({ status: /permission-denied/.test(String(error?.code || '')) ? 'notYours' : 'failed', grades: null }); });
     return () => { live = false; };
-  }, [student.id, student.classId, attempt]);
-  const line = gradebookLine(read);
+  }, [student.id, student.classId, teacherOfRecord, attempt]);
+  const line = gradebookLine({ ...read, nowValue });
   return (
     <span className="tw-row">
       <span className="tw-pill" data-tone={line.tone} role={read.status === 'failed' ? 'alert' : 'status'}>{line.text}</span>
@@ -130,14 +133,38 @@ function FamilyAndConduct({ student, nowValue }) {
   );
 }
 
-export function StudentPageSections({ student, supportEvents = [], nowValue = Date.now(), onOpenOutlook = null }) {
+// What is open about the student: the page's own read of their support events and Parent Contact
+// records (studentPageReads.js), loading, ready or failed, counted by Families' own rule.
+function OpenAbout({ student, supportEvents, classes, teacherEmail }) {
+  const [read, setRead] = useState({ status: 'loading', events: [], contacts: [] });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setRead({ status: 'loading', events: [], contacts: [] });
+    loadStudentFollowUpSources({ db, teacherEmail, studentId: student.id })
+      .then((answer) => { if (live) setRead({ status: 'ready', ...answer }); })
+      .catch(() => { if (live) setRead({ status: 'failed', events: [], contacts: [] }); });
+    return () => { live = false; };
+  }, [student.id, teacherEmail, attempt]);
+  const flags = studentFlags({
+    student, status: read.status, classes, parentContacts: read.contacts,
+    supportEvents: mergeStudentEvents(read.events, supportEvents, student.id),
+  });
+  return (
+    <>
+      {flags.map((flag) => <span key={flag.id} className="tw-pill" data-tone={flag.tone} role={flag.failed ? 'alert' : undefined}>{flag.label}</span>)}
+      {read.status === 'failed' && <button type="button" className="tw-btn tw-btn--sm" onClick={() => setAttempt((value) => value + 1)}>Try again</button>}
+    </>
+  );
+}
+
+export function StudentPageSections({ student, supportEvents = [], classes = [], teacherEmail = '', nowValue = Date.now(), onOpenOutlook = null }) {
   if (!student) return null;
-  const flags = studentFlags({ studentId: student.id, supportEvents });
   return (
     <div className="tn-student">
       <div className="tw-row tn-student__head">
-        <GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} onOpenOutlook={onOpenOutlook} />
-        {flags.map((flag) => <span key={flag.id} className="tw-pill" data-tone={flag.tone}>{flag.label}</span>)}
+        <GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} teacherOfRecord={seesTeamsGrades({ classes, classId: student.classId, teacherEmail })} nowValue={nowValue} onOpenOutlook={onOpenOutlook} />
+        <OpenAbout key={student.id} student={student} supportEvents={supportEvents} classes={classes} teacherEmail={teacherEmail} />
       </div>
       <FamilyAndConduct key={student.id} student={student} nowValue={nowValue} />
     </div>

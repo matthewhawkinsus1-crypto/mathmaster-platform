@@ -209,8 +209,11 @@ export default function GradeTransferCenter({
   // 'files': the CSV export only. 'sync' | 'differences' | 'routes' | 'outlook' | 'gradebook': that part
   // of Automatic TEAMS sync only (TeamsSyncPanel's `focus`), for the classes in scope.
   view = null,
-  // The Outlook tab's way on to Families → Failure notices (the new view only).
+  // The Outlook tab's way on to Families → Failure notices (the new view only): (classId) => open it on
+  // the one class this screen shows (its own class filter), or with null on the top bar's class.
   onOpenFailureNotices = null,
+  // The new view: (view) => open that TEAMS tab, keeping this screen's class and assignment.
+  onOpenView = null,
   onOpenGrades = null,
   onOpenAssignment = null,
   // (classIds) => void. The classes this screen can export right now (the
@@ -851,7 +854,7 @@ export default function GradeTransferCenter({
   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
     {view && <div className="tn-home__head">
       <h2 id="grade-transfer-heading" className="tn-home__title">{TEAMS_VIEW_TITLE[view] || 'TEAMS'}</h2>
-      {view === 'outlook' && onOpenFailureNotices && <button type="button" className="tw-link tw-small" onClick={onOpenFailureNotices}>Send failure notices for this class</button>}
+      {view === 'outlook' && onOpenFailureNotices && <button type="button" className="tw-link tw-small" onClick={() => onOpenFailureNotices(syncClasses.length === 1 ? syncClasses[0].classId : null)}>Send failure notices for this class</button>}
     </div>}
     {!view && <div>
       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
@@ -909,7 +912,7 @@ export default function GradeTransferCenter({
     {showsFiles && districtIdList}
 
     {view !== 'files' && syncClasses.length > 0 && (
-      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={teamsFocus} />
+      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={teamsFocus} onOpenFocus={onOpenView} />
     )}
 
     {/* District IDs matter to the sync as well as to the files: on the Sync tab they follow the classes. */}

@@ -78,19 +78,11 @@ export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.j
 // frame and its screens, asked for only by a teacher who turned the switch on,
 // and named here, not in app/lazyScreens.js, so a student's page carries no
 // line of it. Where each is fetched from is in ./nextViewPanels.js, itself
-// fetched with the first of them (it says why).
+// fetched with the first of them (it says why), with the error boundary
+// each is drawn inside.
 const nextScreen = (name, offlineNote = '') => drawnPanel(() => import('./nextViewPanels.js').then((panels) => panels[name]()), offlineNote);
 const NEXT_OFFLINE = 'This device is offline. This screen opens when it is back online.';
 export const TeacherRail = nextScreen('TeacherRail');
 export const TeacherTopBar = nextScreen('TeacherTopBar', NEXT_OFFLINE);
-export const NewTeacherHome = nextScreen('NewTeacherHome', NEXT_OFFLINE);
-// Families → Points & passes, and (phase 4) the contact to-do above Parent Contact and Failure notices as its own tab.
-export const PointsAndPasses = nextScreen('PointsAndPasses', NEXT_OFFLINE);
-export const FamiliesContact = nextScreen('FamiliesContact');
-export const FamiliesFailureNotices = nextScreen('FamiliesFailureNotices', NEXT_OFFLINE);
-// Grading (phase 2): the To review queue and the gradebook's class grid.
-export const ToReview = nextScreen('ToReview', NEXT_OFFLINE);
-export const GradebookGrid = nextScreen('GradebookGrid');
-// The student page (phase 5): what the new view adds to the student's profile, drawn with it.
-export const StudentPageActions = nextScreen('StudentPageActions');
-export const StudentPageSections = nextScreen('StudentPageSections');
+// Every other screen of the new view, and what each is given (./newViewScreens.jsx): one piece here.
+export const NewViewScreens = nextScreen('NewViewScreens', NEXT_OFFLINE);

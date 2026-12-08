@@ -158,8 +158,8 @@ test('the panel loads only when opened, validates sections first, and sends only
   assert.doesNotMatch(source, /getTeamsSyncState|useEffect/, 'the panel itself reads nothing: each class reads its own');
   // Every class is its own card, told whether the panel has been opened.
   const cardElement = region(source, '<TeamsSyncClassCard', '/>', 'a class card');
-  // One card a class (in the new teacher view's tabs the key also carries the tab, so a tab change draws it afresh).
-  assert.match(cardElement, /key=\{focus \? `[^`]*` : entry\.classId\}/);
+  // One card a class, kept across the new teacher view's tabs.
+  assert.match(cardElement, /key=\{entry\.classId\}/);
   // Told whether the panel has been opened; a tab of the new view has no fold to open, so it reads at once.
   assert.match(cardElement, /opened=\{opened \|\| Boolean\(focus\)\}/);
   assert.match(cardElement, /ready=\{ready\}/);
@@ -169,7 +169,9 @@ test('the panel loads only when opened, validates sections first, and sends only
   // A class that joins the list later is a new card, so it reads when it appears.
   const effect = region(card, 'const requested = useRef(false);', '}, [opened, load]);', 'the load effect');
   assert.match(effect, /if \(!opened \|\| requested\.current\) return;\s*requested\.current = true;\s*load\(\);/);
-  assert.equal(card.match(/getTeamsSyncState\(/g).length, 1, 'one place reads the class');
+  // One place reads the class: the server's answer, or (the new teacher view's tabs only) the visit's kept one.
+  assert.equal(card.match(/await \(focus \? getTeamsSyncStateForVisit : getTeamsSyncState\)\(\{ classId \}\)/g).length, 1, 'one place reads the class');
+  assert.equal(card.match(/getTeamsSyncState(ForVisit)?\)?\(/g).length, 1);
   const save = region(card, 'const saveSections = async () => {', 'const sendGrades', 'saveSections');
   assert.ok(save.indexOf('parseTeamsSectionsDraft(') < save.indexOf('setTeamsSyncSections('), 'checked before it is sent');
   assert.match(save, /if \(!parsed\.ok\) \{[\s\S]*return;/);

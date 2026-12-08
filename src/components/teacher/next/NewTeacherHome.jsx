@@ -28,13 +28,13 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
 import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
-  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
+  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
-import { getTeamsSyncState } from '../../../platform/gradeTransfer/teamsSyncStore.js';
-import { supportEventsStatus } from '../../../platform/teacher/supportEventsStatus.js';
+import useTeamsSyncStates from './useTeamsSyncStates.js';
+import useSupportEventsStatus, { settledWaitingStatus, useWaitedTooLong } from './useSupportEventsStatus.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -48,7 +48,7 @@ const NEEDS_YOU_SHOWN = 5;
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
-    needsAttention = [], studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
     onOpenStudent, onOpenAssignment, onSelectClass,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
@@ -80,27 +80,25 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     [studentSupportEvents, needsAttention, allStudents, classes],
   );
   // The questions panel below holds the live list; it tells the Grading card how many wait.
-  const [questions, setQuestions] = useState(null);
-  const reviews = supportEventsStatus(studentSupportEvents);
-  // The gradebook sync, class by class: asked once Home has drawn, for the teacher's own real classes.
+  // Neither source is left "Checking…" for ever: one that never answers (no teacher
+  // e-mail on the account, the teacher preview) is said as unread after a wait.
+  const [reported, setQuestions] = useState(null);
+  const questionsRaw = reported?.status || 'loading';
+  const questionsStatus = settledWaitingStatus(questionsRaw, useWaitedTooLong(questionsRaw));
+  const questions = questionsStatus === questionsRaw ? reported : { status: questionsStatus, count: null, more: false };
+  const { status: reviews, complete: reviewsComplete } = useSupportEventsStatus(studentSupportEvents);
+  // The gradebook sync, class by class, for the teacher's own real classes: asked once Home has
+  // drawn, kept for the visit and shared with the TEAMS place, and asked again when the teacher
+  // comes back to the page (./useTeamsSyncStates.js).
   const syncClassIds = useMemo(
     () => classIdsForTeacher(classes.filter((entry) => entry?.status !== 'archived' && !isTestClass(entry)), teacherEmail),
     [classes, teacherEmail],
   );
-  const syncKey = syncClassIds.join('|');
-  const [teamsRead, setTeamsRead] = useState({ status: 'loading', results: [] });
-  useEffect(() => {
-    let live = true;
-    setTeamsRead({ status: 'loading', results: [] });
-    Promise.all(syncClassIds.map((classId) => getTeamsSyncState({ classId }).then((state) => ({ ok: true, state }), () => ({ ok: false }))))
-      .then((results) => { if (live) setTeamsRead({ status: 'ready', results }); });
-    return () => { live = false; };
-    // The classes are the key: the list is rebuilt on every roster change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [syncKey]);
+  const teamsRead = useTeamsSyncStates(syncClassIds);
   const teams = teamsHomeSummary({ ...teamsRead, now: now.getTime(), gradebookName: DISTRICT_WORDS.gradebookName });
-  const jobs = buildHomeJobs({ day, needsYou, questions, reviews, teams });
-  const grading = gradingWaiting({ needsYou, questions, reviews });
+  const jobs = buildHomeJobs({ day, needsYou, questions, reviews, reviewsComplete, teams });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete });
+  const emptyLine = needsYouEmptyLine({ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
@@ -272,8 +270,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <h3 id="tn-needs" className="tn-needs__title">
           Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
-        {/* Said only when the questions below were read and none wait. */}
-        {needsYou.length === 0 && grading.nothingWaiting && <p className="tn-empty">Nothing is waiting for you.</p>}
+        {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
+        {emptyLine && <p className="tn-empty">{emptyLine}</p>}
         {needsYou.length === 0 && grading.status === 'loading' && <p role="status" className="tn-empty">Checking what is waiting…</p>}
         {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : ''].filter(Boolean).join(' and ')} could not be read. Reload to try again.</p>}
         <ul className="tn-needs__list">
