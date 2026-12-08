@@ -339,7 +339,7 @@ export default function TeacherWorkspace({
   const newView = useNewTeacherView(auth.session?.uid || user.uid || '', teacherTab, setTeacherTab);
   // App's hand-offs into a tab that holds several views, each landing on the view
   // its target lives in (./useNewTeacherView.js HAND_OFF_VIEWS). Called only through this.
-  const handOff = handOffsInto(newView.setView, { openGradebookFor });
+  const handOff = handOffsInto(newView.setView, { openGradebookFor, handleViewClassGradebook });
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {
@@ -890,7 +890,7 @@ export default function TeacherWorkspace({
         onOpenGradebook={(studentId) => {
           const student = allStudents.find((entry) => entry.id === studentId) || null;
           setProfileDrawerStudentId(null);
-          if (student) handleViewClassGradebook(student.classId || student.classPeriod || '', student);
+          if (student) handOff.handleViewClassGradebook(student.classId || student.classPeriod || '', student);
         }}
         studentRecord={profileDrawerStudent}
         assignments={profileDrawerStudent
@@ -1402,7 +1402,7 @@ export default function TeacherWorkspace({
               classSchedule={classSchedule}
               nowValue={now}
               presenceById={presenceById}
-              onViewGradebook={handleViewClassGradebook}
+              onViewGradebook={handOff.handleViewClassGradebook}
               onUnlockDOL={handleUnlockDOLForClass}
               dolUnlockBusyKey={dolUnlockBusyKey}
               onGrantDOLAttempt={handleGrantDOLAttemptForClass}

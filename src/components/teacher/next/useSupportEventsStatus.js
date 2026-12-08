@@ -20,15 +20,3 @@ export default function useSupportEventsStatus(events) {
   const raw = supportEventsStatus(events, { readFailed });
   return { status: raw, slow: useWaitedTooLong(raw), complete: supportEventsComplete(events) };
 }
-
-/**
- * The questions panel's report ("Ask my teacher": { status, count, more }),
- * settled the same way: a panel that never answers (no teacher e-mail: it
- * never subscribes) is 'failed' after the wait. Returns [report, onWaiting].
- */
-export function useSettledQuestions() {
-  const [reported, setReported] = useState(null);
-  const raw = reported?.status || 'loading';
-  const status = settledWaitingStatus(raw, useWaitedTooLong(raw));
-  return [status === raw ? reported : { status, count: null, more: false }, setReported];
-}

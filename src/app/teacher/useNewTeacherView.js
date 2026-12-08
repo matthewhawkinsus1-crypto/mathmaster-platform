@@ -82,6 +82,10 @@ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeac
 export const HAND_OFF_VIEWS = Object.freeze({
   // A student's work, or an assignment's results: the gradebook itself, not the Class grid.
   openGradebookFor: Object.freeze(['grades', null]),
+  // A class's or a student's gradebook ("Open grades" on a student's page, "View gradebook" on the class
+  // page): the gradebook itself too. Called bare it kept the view last open, so after a visit to the
+  // Class grid the teacher landed on the read-only grid (re-review, finding 4).
+  handleViewClassGradebook: Object.freeze(['grades', null]),
 });
 
 export const handOffsInto = (setView, opens = {}) => Object.fromEntries(Object.entries(opens).map(([name, open]) => (

@@ -31,6 +31,7 @@ import {
   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import useWaitingRead from './useWaitingRead.js';
+import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -82,9 +83,11 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // server has confirmed the count (a first answer from the device's cache is not one).
   const [reported, setQuestions] = useState(null);
   const questions = waiting.questions(reported);
+  // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
+  const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
   const said = {
     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
-    slow: waiting.slow, questionsSlow: waiting.questionsSlow,
+    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
   };
   const jobs = buildHomeJobs({ day, ...said });
   const grading = gradingWaiting(said);
@@ -262,8 +265,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </h3>
         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
         {emptyLine && <p className="tn-empty">{emptyLine}</p>}
-        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
-        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={waiting.reload}>Try again</button></p>}
+        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
+        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={waiting.reload}>Try again</button></p>}
         <ul className="tn-needs__list">
           {shownNeeds.map((row) => (
             <li key={row.key} className="tn-needs__row">

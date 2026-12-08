@@ -18,8 +18,7 @@
  *
  * It reads what Home reads (the same props) and asks for nothing new.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { db } from '../../../firebase.js';
+import { useMemo, useState } from 'react';
 // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
 import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
@@ -29,9 +28,8 @@ import { classIdsForTeacher, studentsInClass } from '../../../../functions/share
 import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
 import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
-import { actionQueue, closeReviewRecord, integrityQueue, markedOn, reviewSource } from '../../../platform/teacher/nextView/toReviewModel.js';
-import { loadIntegrityReviewEvents } from '../../../platform/teacher/nextView/integrityReviewRead.js';
-import useSupportEventsStatus, { useSettledQuestions } from './useSupportEventsStatus.js';
+import { actionQueue, closeReviewRecord, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+import useWaitingRead from './useWaitingRead.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -41,27 +39,16 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
     studentSupportEvents = [], studentSessionSummaries = [], needsAttention = [], learningProfilesByStudentId = {},
     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
   } = homeProps;
-  const [questions, setQuestions] = useSettledQuestions();
+  const [reported, setQuestions] = useState(null);
   const [closing, setClosing] = useState('');
   const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
 
   const classRecord = classes.find((entry) => entry.classId === activeClassId) || null;
-  // Every review event of any age, read once: the live list is the newest events only (finding 3).
-  const [allReviews, setAllReviews] = useState({ status: 'loading', events: [] });
-  useEffect(() => {
-    let live = true;
-    setAllReviews({ status: 'loading', events: [] });
-    loadIntegrityReviewEvents({ db, teacherEmail })
-      .then((events) => { if (live) setAllReviews({ status: 'ready', events }); })
-      .catch((error) => { console.error('Older integrity reviews could not be read:', error); if (live) setAllReviews({ status: 'failed', events: [] }); });
-    return () => { live = false; };
-  }, [teacherEmail]);
-  const liveReviews = useSupportEventsStatus(studentSupportEvents);
-  const source = useMemo(
-    () => reviewSource({ live: studentSupportEvents, liveStatus: liveReviews.status, liveComplete: liveReviews.complete, all: allReviews }),
-    [studentSupportEvents, liveReviews.status, liveReviews.complete, allReviews],
-  );
+  // Every event that opens or closes a review, of any age, asked of the server with its own query and a limit
+  // (the read Home's count is made from: useWaitingRead.js); the live list is laid over it.
+  const source = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+  const questions = source.questions(reported);
   const queue = useMemo(
     () => integrityQueue({ supportEvents: source.events, students: allStudents, classes, classId: activeClassId }),
     [source.events, allStudents, classes, activeClassId],
@@ -69,7 +56,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
   const day = useMemo(() => buildHomeDay({ classes, students: allStudents, classSchedule, nowValue }), [classes, allStudents, classSchedule, nowValue]);
   const inSession = Boolean(classInSession(day, activeClassId));
   const reviews = source.status;
-  const waiting = gradingWaiting({ needsYou: queue.map(() => ({ kind: 'integrity' })), questions, reviews, reviewsComplete: source.complete });
+  const waiting = gradingWaiting({ needsYou: queue.map(() => ({ kind: 'integrity' })), questions, reviews, reviewsComplete: source.eventsComplete });
   const actions = useMemo(() => actionQueue({ items: actionItems, classId: activeClassId }), [actionItems, activeClassId]);
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
@@ -110,19 +97,18 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
 
       <section aria-labelledby="tn-review-integrity" className="tn-needs">
         <h3 id="tn-review-integrity" className="tn-needs__title">
-          Integrity reviews {reviews === 'ready' && <span className="tw-muted">({queue.length}{source.complete ? '' : '+'})</span>}
+          Integrity reviews {reviews === 'ready' && <span className="tw-muted">({queue.length}{source.eventsComplete ? '' : '+'})</span>}
         </h3>
         <details className="tn-help">
           <summary>How this works</summary>
           <p>A review you opened and have not closed. While it is open, TEAMS does not raise that student&apos;s grade for that assignment. Open the work to decide; apply a 0 there, or close the review here with no consequence.</p>
         </details>
-        {reviews === 'loading' && <p role="status" className="tn-empty">Checking reviews…</p>}
-        {reviews === 'failed' && <p role="alert" className="tn-empty">Reviews could not be read. Reload to try again.</p>}
-        {/* "None" only when every review event was read (toReviewModel.js reviewSource). */}
-        {reviews === 'ready' && source.complete && queue.length === 0 && <p className="tn-empty">No integrity review is open{classRecord ? ' in this class' : ''}.</p>}
-        {source.checkingOlder && <p role="status" className="tn-empty">Checking older reviews…</p>}
-        {reviews === 'ready' && !source.complete && !source.checkingOlder && (
-          <p role="alert" className="tn-empty">Older reviews could not be read, so this list may be missing some. {queue.length === 0 ? 'None is open among the most recent records. ' : ''}Reload to try again.</p>
+        {reviews === 'loading' && <p role="status" className="tn-empty">{source.slow ? 'Still loading…' : 'Checking reviews…'}</p>}
+        {reviews === 'failed' && <p role="alert" className="tn-empty">Reviews could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
+        {/* "None" only when the server answered and the read was not cut at its limit. */}
+        {reviews === 'ready' && source.eventsComplete && queue.length === 0 && <p className="tn-empty">No integrity review is open{classRecord ? ' in this class' : ''}.</p>}
+        {reviews === 'ready' && !source.eventsComplete && (
+          <p role="status" className="tn-empty">{queue.length === 0 ? 'None is open among the newest records. ' : ''}The oldest review records were not read, so an older review may be missing.</p>
         )}
         <ul className="tn-needs__list">
           {queue.map((row) => (
@@ -146,8 +132,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
       <section aria-labelledby="tn-review-questions" className="tn-needs">
         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
         {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
-        {waiting.questionStatus === 'loading' && <p role="status" className="tn-empty">Checking questions…</p>}
-        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. Reload to try again.</p>}
+        {waiting.questionStatus === 'loading' && <p role="status" className="tn-empty">{source.questionsSlow ? 'Still loading…' : 'Checking questions…'}</p>}
+        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
         {waiting.questionStatus === 'ready' && waiting.questions === 0 && <p className="tn-empty">No question is waiting.</p>}
         <StudentQuestionsPanel
           withheld={inSession}

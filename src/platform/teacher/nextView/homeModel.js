@@ -228,17 +228,25 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
  *
  * `reviewsComplete` false: the read was cut at its limit, so the count is
  * "N or more" and none found is not "none".
+ *
+ * `retests`: the Retest and Recovery follow-ups To review lists ({ status,
+ * count, slow }, counted by toReviewModel.js retestFollowUps from Home's own
+ * read). They are part of the count and of "Nothing waiting": the card said
+ * it while To review listed them (re-review, finding 2).
  */
+const NO_RETESTS = Object.freeze({ status: WAITING.READY, count: 0, slow: false });
 export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
 
 export const gradingWaiting = ({
-  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false,
+  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
 } = {}) => {
   const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
   const reviewStatus = known(reviews);
   const questionStatus = known(questions?.status);
   const integrity = reviewStatus === WAITING.READY ? list(needsYou).filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length : 0;
   const questionCount = questionStatus === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
+  const retestStatus = known(retests?.status);
+  const retestCount = retestStatus === WAITING.READY ? Math.max(0, Number(retests.count) || 0) : 0;
   const olderUnread = reviewStatus === WAITING.READY && reviewsComplete !== true;
   const parts = [
     integrity ? `${integrity}${olderUnread ? '+' : ''} integrity review${integrity === 1 ? '' : 's'}` : '',
@@ -248,10 +256,13 @@ export const gradingWaiting = ({
     reviewStatus === WAITING.FAILED ? 'Reviews could not be read' : '',
     questionStatus === WAITING.LOADING ? (questionsSlow ? 'Questions: still loading…' : 'Checking questions…') : '',
     questionStatus === WAITING.FAILED ? 'Questions could not be read' : '',
+    retestCount ? `${retestCount} retest or Recovery follow-up${retestCount === 1 ? '' : 's'}` : '',
+    retestStatus === WAITING.LOADING ? (retests?.slow ? 'Retests: still loading…' : 'Checking retests…') : '',
+    retestStatus === WAITING.FAILED ? 'Retest follow-ups could not be read' : '',
   ].filter(Boolean);
   // A failure in either source is what the card says first; else loading while either is out.
-  const status = [reviewStatus, questionStatus].includes(WAITING.FAILED) ? WAITING.FAILED
-    : [reviewStatus, questionStatus].includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
+  const statuses = [reviewStatus, questionStatus, retestStatus];
+  const status = statuses.includes(WAITING.FAILED) ? WAITING.FAILED : statuses.includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
   return {
     status,
     reviewStatus,
@@ -259,9 +270,11 @@ export const gradingWaiting = ({
     reviewsComplete: reviewStatus === WAITING.READY && !olderUnread,
     integrity: reviewStatus === WAITING.READY ? integrity : null,
     questions: questionStatus === WAITING.READY ? questionCount : null,
-    count: integrity + questionCount,
+    retestStatus,
+    retests: retestStatus === WAITING.READY ? retestCount : null,
+    count: integrity + questionCount + retestCount,
     line: parts.length ? parts.join(' · ') : 'Nothing waiting',
-    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount === 0,
+    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
   };
 };
 
@@ -299,10 +312,11 @@ export const needsYouEmptyLine = ({ needsYou = [], grading = null, academicCover
  */
 export const buildHomeJobs = ({
   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
+  retests = NO_RETESTS,
 } = {}) => {
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {
