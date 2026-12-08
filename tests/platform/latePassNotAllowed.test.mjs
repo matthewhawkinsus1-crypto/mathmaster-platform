@@ -19,7 +19,8 @@ import {
   latePassNotAllowedView, latePassSectionFacts, teamsMakeupAssignmentIds, teamsPeriodStartKey,
 } from '../../src/platform/rewards/latePassNotAllowed.js';
 import { createVisitReads } from '../../src/platform/gradeTransfer/visitReads.js';
-import { NEW_VIEW_ONLY_TEACHER_TABS, TEACHER_TABS } from '../../src/app/routes/appUrl.js';
+import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
+import { NEW_VIEW_ONLY_TEACHER_TABS } from '../../src/app/teacher/useNewTeacherView.js';
 import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -371,6 +372,7 @@ test('finding 8: the make-up rules are asked once per class per visit, a write d
 // B. /teacher/rewards opened the new page in the classic view.
 test('finding B: with the switch off, Points & passes is not drawn and its address shows Home', () => {
   assert.deepEqual(NEW_VIEW_ONLY_TEACHER_TABS, ['rewards']);
+  assert.doesNotMatch(executableSource(readFileSync(new URL('../../src/app/teacher/useNewTeacherView.js', import.meta.url), 'utf8')), /routes\/appUrl/, 'the switch does not import the routes (that split them out of the student\'s first file)');
   // Every tab the classic view has no screen for is named: a tab of the new view that is not one of main's.
   const MAIN_TABS = ['home', 'classesWorkspace', 'attendanceHistory', 'discipline', 'actionCenter', 'parentContacts', 'students', 'assignments', 'library', 'weeklyPath', 'pacing', 'grades', 'gradeTransfer', 'standards', 'analytics', 'exams', 'liveChallenge', 'mathTools', 'simulator', 'demo', 'classes', 'classroom', 'access'];
   assert.deepEqual(TEACHER_TABS.filter((tab) => !MAIN_TABS.includes(tab)), [...NEW_VIEW_ONLY_TEACHER_TABS]);
