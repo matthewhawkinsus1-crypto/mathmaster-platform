@@ -20,7 +20,7 @@ import {
 export function useAssignmentListeners({
   user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
   studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
-  teacherSharedAssignmentsRef, publishTeacherAssignments,
+  teacherSharedAssignmentsRef, publishTeacherAssignments, onTeacherAssignmentsStatus,
 }) {
   // A changed control, a newly read scope, or a profile revision re-projects
   // the lessons already held: no listener is re-opened for it.
@@ -74,12 +74,14 @@ export function useAssignmentListeners({
         );
         teacherSharedAssignmentsRef.current = liveAssignments;
         publishTeacherAssignments();
+        onTeacherAssignmentsStatus?.('ready');
         // A teacher DOL unlock is an assignment update. Refresh the logical
         // clock with the snapshot so students do not wait for the next 30s
         // lifecycle tick before seeing an early release.
         setNow(Date.now());
       },
-      (error) => console.error('Assignment live update failed:', error),
+      // The list kept is now stale: a screen that must not guess is told.
+      (error) => { console.error('Assignment live update failed:', error); onTeacherAssignmentsStatus?.('failed'); },
     );
 
     return unsubscribe;

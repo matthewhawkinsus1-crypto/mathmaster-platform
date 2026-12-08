@@ -54,6 +54,60 @@ export const teamsMakeupAssignmentIds = (syncState = null) => new Set(
     .filter(Boolean),
 );
 
+/*
+ * WHAT THE LIST MAY SAY, GIVEN WHAT HAS BEEN READ.
+ *
+ * The list is built from three reads: the class's Late Pass settings, its
+ * TEAMS make-up rules, and the assignments. A read that has not come back, or
+ * that failed, is NOT the same as "nothing saved": a class whose settings
+ * could not be read may have passes off, and a make-up nobody could look up
+ * is refused by the server all the same. So the list is drawn only when every
+ * read is in ('ready'); until then it says it is checking, and after a failure
+ * it says which read failed and offers Try again. Nothing is ever said to be
+ * allowed from missing data.
+ */
+export const READ = Object.freeze({ LOADING: 'loading', READY: 'ready', FAILED: 'failed' });
+const READ_LABEL = Object.freeze({
+  policy: 'this class\'s Late Pass settings',
+  makeups: 'this class\'s TEAMS make-up rules',
+  assignments: 'the assignments',
+});
+const readStatus = (read) => (Object.values(READ).includes(read?.status) ? read.status : READ.LOADING);
+
+/**
+ * `reads`: `{ policy, makeups, assignments }`, each `{ status, value }`.
+ * Returns `{ status, failed: [label] }`: 'failed' when any read failed,
+ * else 'loading' while any is out, else 'ready'. A read left out is loading.
+ */
+export const latePassListStatus = (reads = {}) => {
+  const names = Object.keys(READ_LABEL);
+  const failed = names.filter((name) => readStatus(reads?.[name]) === READ.FAILED).map((name) => READ_LABEL[name]);
+  if (failed.length) return { status: READ.FAILED, failed };
+  return { status: names.every((name) => readStatus(reads?.[name]) === READ.READY) ? READ.READY : READ.LOADING, failed: [] };
+};
+
+/**
+ * The list as the page draws it. Until every read is in: no groups, no
+ * count, `allAllowed` false. `allAllowed` ("a Late Pass can be used on every
+ * assignment") needs every read in, at least one assignment, passes on for
+ * the class and nothing refused.
+ */
+export const latePassNotAllowedView = ({ reads = {}, assignments = [], secureModeOf, refusedByAssignment } = {}) => {
+  const { status, failed } = latePassListStatus(reads);
+  if (status !== READ.READY) {
+    return { status, failed, classOff: false, makeupsKnown: false, total: null, groups: [], assignmentCount: null, allAllowed: false };
+  }
+  const makeupIds = reads.makeups.value instanceof Set ? reads.makeups.value : new Set();
+  const list = latePassNotAllowed({
+    assignments, classPolicy: reads.policy.value || null, makeupIds, secureModeOf, refusedByAssignment,
+  });
+  const assignmentCount = (Array.isArray(assignments) ? assignments : []).filter((entry) => isObject(entry) && text(entry.id)).length;
+  return {
+    ...list, status, failed, assignmentCount,
+    allAllowed: assignmentCount > 0 && list.total === 0 && list.classOff === false,
+  };
+};
+
 export const NOT_ALLOWED_GROUP = Object.freeze({ TEST: 'test', MAKEUP: 'makeup', OFF: 'off' });
 
 const GROUPS = Object.freeze([

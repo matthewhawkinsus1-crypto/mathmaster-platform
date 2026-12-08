@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { LATE_PASS_INELIGIBLE, evaluateLatePassEligibility } from '../../functions/shared/latePass.mjs';
 import { isTeamsMakeupAssignment, latePassIsAssessment } from '../../functions/shared/latePassStore.mjs';
 import {
-  NOT_ALLOWED_GROUP, isLatePassAssessment, latePassNotAllowed, teamsMakeupAssignmentIds,
+  NOT_ALLOWED_GROUP, READ, isLatePassAssessment, latePassListStatus, latePassNotAllowed, latePassNotAllowedView, teamsMakeupAssignmentIds,
 } from '../../src/platform/rewards/latePassNotAllowed.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -105,11 +105,89 @@ test('make-up rules that could not be read are said to be unknown, not "no make-
 
 test('the page writes nothing: it reads, and "Change" opens the assignment\'s own setup', () => {
   const page = executableSource(readFileSync(new URL('../../src/components/teacher/next/PointsAndPasses.jsx', import.meta.url), 'utf8'));
-  assert.doesNotMatch(page, /setLatePassClassPolicy|setTeamsSync|updateDoc|setDoc|addDoc|deleteDoc/);
+  assert.doesNotMatch(page, /setLatePassClassPolicy\(|setTeamsSync|updateDoc|setDoc|addDoc|deleteDoc/);
   assert.match(page, /onClick=\{\(\) => onChangeAssignment\(assignment\)\}/);
   // The rewards and pass controls are the class page's own components, handed in.
   assert.match(page, /const \{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine \} = parts;/);
   const workspace = executableSource(readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
   assert.match(workspace, /\{teacherTab === 'rewards' && \(\s*<PointsAndPasses\b/);
   assert.match(workspace, /onChangeAssignment=\{beginEditAssignmentSetup\}/);
+});
+
+// REVIEW FINDING (#754, the important one): a read that failed used to end in
+// "A Late Pass can be used on every assignment": a failed settings read became
+// "no settings saved" (passes on), a failed make-up read became "no make-ups".
+// The server would still refuse. Missing or failed data never reads as allowed.
+const ready = (value) => ({ status: READ.READY, value });
+const ALL_READY = { policy: ready(null), makeups: ready(new Set()), assignments: ready() };
+const PLAIN = [lesson('a'), lesson('b')];
+
+test('nothing is said to be allowed until every read is in, and never after a failed one', () => {
+  const allowed = latePassNotAllowedView({ reads: ALL_READY, assignments: PLAIN });
+  assert.equal(allowed.status, READ.READY);
+  assert.equal(allowed.allAllowed, true, 'every read in, passes on, nothing refused');
+
+  for (const name of ['policy', 'makeups', 'assignments']) {
+    for (const status of [READ.LOADING, READ.FAILED]) {
+      const view = latePassNotAllowedView({ reads: { ...ALL_READY, [name]: { status } }, assignments: PLAIN });
+      assert.equal(view.status, status, `${name} ${status}`);
+      assert.equal(view.allAllowed, false, `${name} ${status}: not "allowed"`);
+      assert.deepEqual(view.groups, [], 'a partial list would read as "the rest are allowed"');
+      assert.equal(view.total, null);
+    }
+    // A read nobody reported is loading, not ready.
+    const { [name]: _left, ...rest } = ALL_READY;
+    assert.equal(latePassNotAllowedView({ reads: rest, assignments: PLAIN }).allAllowed, false);
+  }
+  assert.equal(latePassNotAllowedView({ assignments: PLAIN }).status, READ.LOADING);
+  // A failure wins over a read still out, and names what failed.
+  const failed = latePassListStatus({ policy: { status: READ.FAILED }, makeups: { status: READ.LOADING }, assignments: ready() });
+  assert.equal(failed.status, READ.FAILED);
+  assert.equal(failed.failed.length, 1);
+  assert.match(failed.failed[0], /Late Pass settings/);
+});
+
+test('with every read in, the refusals are the server\'s; a class with no assignments or with passes off is not "allowed on every assignment"', () => {
+  const off = latePassNotAllowedView({ reads: { ...ALL_READY, policy: ready({ enabled: false }) }, assignments: PLAIN });
+  assert.equal(off.classOff, true);
+  assert.equal(off.allAllowed, false);
+  const none = latePassNotAllowedView({ reads: ALL_READY, assignments: [] });
+  assert.equal(none.assignmentCount, 0);
+  assert.equal(none.allAllowed, false);
+  const makeup = latePassNotAllowedView({ reads: { ...ALL_READY, makeups: ready(new Set(['a'])) }, assignments: PLAIN });
+  assert.deepEqual(makeup.groups.map((group) => group.id), [NOT_ALLOWED_GROUP.MAKEUP]);
+  assert.equal(makeup.allAllowed, false);
+});
+
+test('the page draws the list from that view: an error with Try again, and "every assignment" only when the view says so', () => {
+  const page = executableSource(readFileSync(new URL('../../src/components/teacher/next/PointsAndPasses.jsx', import.meta.url), 'utf8'));
+  // The one place the sentence is drawn is behind the view's own flag.
+  assert.match(page, /\{view\.allAllowed && <p className="tn-empty">A Late Pass can be used on every assignment\.<\/p>\}/);
+  assert.equal(page.split('A Late Pass can be used on every assignment').length, 2);
+  // A failed read is a failed read: no catch turns it into a value.
+  assert.match(page, /loadLatePassClassPolicy\(\{ db, classId \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setPolicyRead\(\{ status: READ\.FAILED \}\); \}\)/);
+  assert.match(page, /getTeamsSyncMirror\(\{ classId \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setMakeupsRead\(\{ status: READ\.FAILED \}\); \}\)/);
+  assert.match(page, /view\.status === READ\.FAILED && \(\s*<div role="alert"[\s\S]{0,400}?onClick=\{\(\) => setAttempt\(\(value\) => value \+ 1\)\}>Try again<\/button>/);
+  assert.match(page, /\}, \[classId, attempt\]\);/, 'Try again reads both again');
+  // The assignments' own state reaches the view: the workspace's live list says when it has arrived.
+  assert.match(page, /assignments: \{ status: assignmentsStatus \}/);
+  const workspace = executableSource(readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
+  assert.match(workspace, /<PointsAndPasses\b[\s\S]{0,300}?assignmentsStatus=\{assignmentsStatus\}/);
+  const listeners = executableSource(readFileSync(new URL('../../src/app/shell/useAssignmentListeners.js', import.meta.url), 'utf8'));
+  assert.match(listeners, /publishTeacherAssignments\(\);\s*onTeacherAssignmentsStatus\?\.\('ready'\)/);
+  assert.match(listeners, /onTeacherAssignmentsStatus\?\.\('failed'\)/);
+});
+
+// REVIEW FINDING (#754): the list kept the settings read when the class was
+// chosen, so after "Students can use Late Passes" was switched off and saved it
+// still said a pass could be used. The form now tells the page what it saved.
+test('the list follows a save of the class\'s Late Pass settings', () => {
+  const form = executableSource(readFileSync(new URL('../../src/components/rewards/LatePassClassSettings.jsx', import.meta.url), 'utf8'));
+  assert.match(form, /const next = normalizeLatePassPolicy\(result\?\.policy \|\| draft\);[\s\S]{0,120}?if \(onSaved\) onSaved\(next\);/);
+  const page = executableSource(readFileSync(new URL('../../src/components/teacher/next/PointsAndPasses.jsx', import.meta.url), 'utf8'));
+  assert.match(page, /<LatePassClassSettings [^>]*onSaved=\{\(policy\) => setSavedPolicy\(\{ classId: classRecord\.classId, policy \}\)\}/);
+  assert.match(page, /if \(savedPolicy\?\.classId === classId\) setPolicyRead\(\{ status: READ\.READY, value: savedPolicy\.policy \}\);\s*\}, \[savedPolicy, classId\]\);/);
+  // What the form hands over is what the list reads: passes off, said at once.
+  const saved = { enabled: false, openAtOnce: 1, perWeek: 2 };
+  assert.equal(latePassNotAllowedView({ reads: { ...ALL_READY, policy: ready(saved) }, assignments: PLAIN }).classOff, true);
 });
