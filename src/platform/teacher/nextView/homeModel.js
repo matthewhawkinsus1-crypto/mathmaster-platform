@@ -216,27 +216,38 @@ export const buildNeedsYou = ({ supportEvents = [], needsAttention = [], student
  * integrity reviews (from the support events the workspace holds) and the
  * questions students left ("Ask my teacher", a live list of its own).
  *
- * `questions` is the questions panel's report ({ status, count, more }). Until
- * it has arrived the card says it is checking; if it could not be read the
- * card says so. "Nothing waiting" is said only when every source was read and
+ * `questions` is the questions panel's report ({ status, count, more });
+ * `reviews` is whether the support history has arrived ('loading' | 'ready' |
+ * 'failed', platform/teacher/supportEventsStatus.js). Until a source has
+ * arrived the card says it is checking; if one could not be read the card
+ * says so. "Nothing waiting" is said only when every source was read and
  * holds nothing (review of #750: the card said it with questions waiting).
  */
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-export const gradingWaiting = ({ needsYou = [], questions = null } = {}) => {
-  const integrity = list(needsYou).filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length;
-  const status = Object.values(WAITING).includes(questions?.status) ? questions.status : WAITING.LOADING;
-  const questionCount = status === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
+export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAITING.READY } = {}) => {
+  const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
+  const reviewStatus = known(reviews);
+  const questionStatus = known(questions?.status);
+  const integrity = reviewStatus === WAITING.READY ? list(needsYou).filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length : 0;
+  const questionCount = questionStatus === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
   const parts = [
     integrity ? plural(integrity, 'integrity review') : '',
     questionCount ? `${questionCount}${questions.more ? '+' : ''} ${questionCount === 1 ? 'question' : 'questions'} from students` : '',
-    status === WAITING.LOADING ? 'Checking questions…' : '',
-    status === WAITING.FAILED ? 'Questions could not be read' : '',
+    reviewStatus === WAITING.LOADING ? 'Checking reviews…' : '',
+    reviewStatus === WAITING.FAILED ? 'Reviews could not be read' : '',
+    questionStatus === WAITING.LOADING ? 'Checking questions…' : '',
+    questionStatus === WAITING.FAILED ? 'Questions could not be read' : '',
   ].filter(Boolean);
+  // A failure in either source is what the card says first; else loading while either is out.
+  const status = [reviewStatus, questionStatus].includes(WAITING.FAILED) ? WAITING.FAILED
+    : [reviewStatus, questionStatus].includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
   return {
     status,
-    integrity,
-    questions: status === WAITING.READY ? questionCount : null,
+    reviewStatus,
+    questionStatus,
+    integrity: reviewStatus === WAITING.READY ? integrity : null,
+    questions: questionStatus === WAITING.READY ? questionCount : null,
     count: integrity + questionCount,
     line: parts.length ? parts.join(' · ') : 'Nothing waiting',
     nothingWaiting: status === WAITING.READY && integrity + questionCount === 0,
@@ -248,10 +259,10 @@ export const gradingWaiting = ({ needsYou = [], questions = null } = {}) => {
  * is a fact the teacher can act on; a job with nothing waiting says what it
  * holds instead of a zero.
  */
-export const buildHomeJobs = ({ day, needsYou = [], questions = null } = {}) => {
+export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = WAITING.READY } = {}) => {
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions });
+  const grading = gradingWaiting({ needsYou, questions, reviews });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {
@@ -282,7 +293,8 @@ export const buildHomeJobs = ({ day, needsYou = [], questions = null } = {}) => 
     {
       id: 'families',
       label: 'Families & rewards',
-      line: family ? plural(family, 'follow-up') : 'Nothing waiting',
+      // Follow-ups come from the same history as the reviews: unread is not "nothing".
+      line: family ? plural(family, 'follow-up') : reviews === WAITING.LOADING ? 'Checking…' : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : 'Nothing waiting',
       hint: 'Contact, failure notices, Class Points, passes',
       count: family,
       target: { tab: 'parentContacts' },

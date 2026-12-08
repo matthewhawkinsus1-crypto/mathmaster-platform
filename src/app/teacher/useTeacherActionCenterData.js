@@ -11,6 +11,7 @@ import { TEACHER_PARENT_CONTACT_STREAM_TABS, TEACHER_SESSION_SUMMARY_TABS, TEACH
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 import { SCHOOL_NON_INSTRUCTIONAL_KEYS } from '../shell/schoolCalendarKeys.js';
+import { SUPPORT_EVENTS_FAILED, SUPPORT_EVENTS_NOT_LOADED } from '../../platform/teacher/supportEventsStatus.js';
 import { loadTeacherGradeTransferState } from '../../platform/gradeTransfer/gradeTransferStore.js';
 
 // Whose grade exports, for which classes: what the rows kept from the last
@@ -33,16 +34,23 @@ export function useTeacherActionCenterData(
       return undefined;
     }
     if (teacherWorkspaceMode !== 'teacher' || !TEACHER_SUPPORT_STREAM_TABS.has(teacherTab)) {
-      setStudentSupportEvents([]);
+      setStudentSupportEvents(SUPPORT_EVENTS_NOT_LOADED);
       return undefined;
     }
     // The support store loads with the teacher kit; this runs again once it has.
     if (teacherPreviewRuntimeActive || !teacherKit) return undefined;
+    // Empty until the list answers: an empty array that says "not read yet", so a screen
+    // counting what waits does not say "nothing" early (platform/teacher/supportEventsStatus.js).
+    setStudentSupportEvents((current) => (current.length ? current : SUPPORT_EVENTS_NOT_LOADED));
     return teacherKit.subscribeStudentSupportEvents({
       db,
       teacherEmail: user.email,
       onChange: setStudentSupportEvents,
-      onError: (error) => console.error('Student support history failed:', error),
+      onError: (error) => {
+        console.error('Student support history failed:', error);
+        // A list already shown stays; one that never arrived is marked as failed, not as empty.
+        setStudentSupportEvents((current) => (current === SUPPORT_EVENTS_NOT_LOADED ? SUPPORT_EVENTS_FAILED : current));
+      },
     });
   }, [user?.role, user?.email, teacherWorkspaceMode, teacherPreviewRuntimeActive, teacherTab, teacherKit]);
 
