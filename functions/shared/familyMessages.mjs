@@ -36,6 +36,23 @@ import { effectiveDistrictStudentId, isValidDistrictStudentId } from './studentD
 
 const text = (value) => String(value ?? '').trim();
 
+/*
+ * TWO KINDS OF MESSAGE SHARE THE QUEUE (2026-12-08,
+ * docs/plans/2026-12-08-family-message-creator.md):
+ *   discipline  drafted from a day's violations (every record before that
+ *               date, which carries no `kind`)
+ *   outreach    a message the teacher framed in "Message a family", often
+ *               with the student's plan. It covers no violation, so nothing
+ *               can be undone under it; every other rule here is the same.
+ */
+export const FAMILY_MESSAGE_KINDS = Object.freeze({ DISCIPLINE: 'discipline', OUTREACH: 'outreach' });
+export const familyMessageKind = (message) => (message?.kind === FAMILY_MESSAGE_KINDS.OUTREACH ? FAMILY_MESSAGE_KINDS.OUTREACH : FAMILY_MESSAGE_KINDS.DISCIPLINE);
+/** The Parent Contact reasons a queued message may be logged under, by kind. */
+const CONTACT_CATEGORIES_BY_KIND = Object.freeze({
+  [FAMILY_MESSAGE_KINDS.DISCIPLINE]: ['cellphone', 'behavior', 'attendance'],
+  [FAMILY_MESSAGE_KINDS.OUTREACH]: ['academics', 'failingGrade', 'missingWork', 'positiveContact', 'attendance', 'behavior', 'other'],
+});
+
 export const FAMILY_MESSAGE_STATES = Object.freeze(['queued', 'claimed', 'sending', 'sent', 'failed', 'unknown', 'cancelled']);
 export const FAMILY_MESSAGING_MODES = Object.freeze(['off', 'test', 'live']);
 
@@ -329,6 +346,13 @@ export const parentContactForFamilyMessage = (message, { sentAtMs, method = 'tex
   const how = confirmedBy === 'teacher'
     ? 'Sent through SchoolStatus (the teacher confirmed it there).'
     : 'Sent through SchoolStatus by the MathMaster extension.';
+  const kind = familyMessageKind(message);
+  const outreach = kind === FAMILY_MESSAGE_KINDS.OUTREACH;
+  const categories = CONTACT_CATEGORIES_BY_KIND[kind];
+  // An outreach message's words are the teacher's own, so the log keeps
+  // them (unless the district's profile says not to: `logBody` false).
+  const said = outreach && message.logBody !== false ? `\n${text(message.body)}` : ` ${text(message.subject)}`;
+  const what = outreach ? 'Family message sent' : 'Discipline message sent';
   return {
     schemaVersion: 1,
     studentId: text(message.studentId),
@@ -337,9 +361,9 @@ export const parentContactForFamilyMessage = (message, { sentAtMs, method = 'tex
     classPeriod: text(message.classPeriod) || null,
     occurredAt: new Date(sentAtMs).toISOString(),
     method: ['text', 'email'].includes(method) ? method : 'text',
-    category: ['cellphone', 'behavior', 'attendance'].includes(message.contactCategory) ? message.contactCategory : 'behavior',
-    notes: `${message.mode === 'test' ? 'TEST MESSAGE. ' : ''}${how} ${text(message.subject)}`.slice(0, 2000),
-    outcome: message.mode === 'test' ? 'Discipline message sent (test mode)' : 'Discipline message sent',
+    category: categories.includes(message.contactCategory) ? message.contactCategory : (outreach ? 'other' : 'behavior'),
+    notes: `${message.mode === 'test' ? 'TEST MESSAGE. ' : ''}${how}${said}`.slice(0, 2000),
+    outcome: message.mode === 'test' ? `${what} (test mode)` : what,
     followUpDate: null,
     recordType: 'contact',
     parentContactId: null,
@@ -358,6 +382,9 @@ export const familyMessageView = (stored, nowMs) => {
   const message = effectiveFamilyMessage(stored, nowMs);
   return {
     id: message.id,
+    kind: familyMessageKind(message),
+    // An outreach message: what it was for (familyOutreach.mjs OUTREACH_PURPOSES).
+    ...(message.purpose ? { purpose: text(message.purpose) } : {}),
     messageKey: message.messageKey,
     sequence: Number(message.sequence) || 1,
     classId: message.classId,

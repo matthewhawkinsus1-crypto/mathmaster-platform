@@ -25,6 +25,8 @@
  *
  * Collections (server-only):
  *   familyMessages/{hash(class|day|student)}_{n}  one message
+ *   familyMessages/{hash(outreach|class|student|draft)}_1  one message framed in
+ *                                                 "Message a family"
  *   disciplineStatus/familyMessaging              the switch: off, test, live
  *   parentContactLogs/familyMessage_{messageId}   the contact a sent message leaves
  */
@@ -167,6 +169,98 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, 
       return { studentId, status: plan.action === "update" && previous.state === "queued" ? "updated" : "queued", messageId, sequence: plan.sequence };
     });
     results.push(result);
+  }
+  return { mode: settings.mode, results };
+}
+
+/**
+ * "Message a family" (lib/familyOutreach.js): queue messages the teacher
+ * framed and pressed Send on, one per student, for one class. The words are
+ * the teacher's (checked by the caller: length, and that no other student is
+ * named); everything after this is the queue's own path, so test mode, the
+ * claim, "never handed out twice" and the Parent Contacts record on `sent`
+ * are the Discipline Tracker's, unchanged.
+ *
+ * `items`: [{ studentId, draftId, purpose, contactCategory, subject, body }].
+ * One compose (`draftId`) is one message however often Send is pressed, and
+ * a student with a message still on its way is not queued a second one.
+ */
+async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classData = {}, items = [], logBody = true, nowMs }) {
+  const { messages, tracker } = await loadShared();
+  const teacher = lower(teacherEmail);
+  const settings = await readMessagingSettings(db);
+  if (settings.mode === "off") throw new messages.FamilyMessageError("Sending to families through SchoolStatus is not turned on yet.");
+  const today = tracker.disciplineDateKey(nowMs);
+  const students = await studentRecords(db, items.map((item) => text(item.studentId)));
+  const classLabel = text(classData.name || classData.period || classId).slice(0, 120);
+  // The teacher's messages still inside the queue's window, to see who has one on its way.
+  const recent = (await db.collection(MESSAGES)
+    .where("teacherOfRecord", "==", teacher)
+    .where("dateKey", ">=", shiftDateKey(today, -(messages.FAMILY_MESSAGE_LIMITS.queueWindowDays + 4)))
+    .where("dateKey", "<=", today)
+    .get()).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+  const onItsWay = (studentId, exceptId) => recent.some((message) => message.id !== exceptId
+    && message.studentId === studentId
+    && messages.familyMessageKind(message) === messages.FAMILY_MESSAGE_KINDS.OUTREACH
+    && ["queued", "claimed", "sending", "unknown"].includes(messages.effectiveFamilyMessage(message, nowMs).state));
+
+  const results = [];
+  for (const item of items) {
+    const studentId = text(item.studentId);
+    const student = students.get(studentId) || null;
+    if (!student || student.classId !== classId) {
+      results.push({ studentId, status: "notOnRoster" });
+      continue;
+    }
+    const sisStudentId = messages.districtIdOf(studentId, student);
+    const gate = messages.messagingGate(settings, sisStudentId);
+    if (!gate.allowed) {
+      results.push({ studentId, status: settings.mode === "test" && sisStudentId ? "testModeSkipped" : "noDistrictId", reason: gate.reason });
+      continue;
+    }
+    const messageKey = `outreach|${classId}|${studentId}|${text(item.draftId)}`;
+    const messageId = messageIdFor(messageKey, 1);
+    if (onItsWay(studentId, messageId)) {
+      results.push({ studentId, status: "inFlight", reason: "A message to this family is still on its way. Let it send, or cancel it first." });
+      continue;
+    }
+    const record = {
+      schemaVersion: 1,
+      kind: messages.FAMILY_MESSAGE_KINDS.OUTREACH,
+      purpose: text(item.purpose).slice(0, 40),
+      messageKey,
+      sequence: 1,
+      teacherOfRecord: teacher,
+      classId,
+      classLabel,
+      classPeriod: text(classData.period).slice(0, 40),
+      studentId,
+      studentName: messages.studentNameForMatch(studentId, student),
+      sisStudentId,
+      dateKey: today,
+      incidentIds: [],
+      subject: text(item.subject).slice(0, 200),
+      body: String(item.body),
+      contactCategory: text(item.contactCategory),
+      logBody: logBody !== false,
+      mode: gate.mode,
+      state: "queued",
+      reason: null,
+      attempt: null,
+      unknownFromLease: false,
+      queuedAtMs: nowMs,
+      queuedByEmail: teacher,
+      history: [{ state: "queued", atMs: nowMs, by: teacher }],
+    };
+    // eslint-disable-next-line no-await-in-loop
+    const created = await db.runTransaction(async (transaction) => {
+      const ref = db.collection(MESSAGES).doc(messageId);
+      if ((await transaction.get(ref)).exists) return false;
+      transaction.create(ref, record);
+      return true;
+    });
+    recent.push({ id: messageId, ...record });
+    results.push({ studentId, status: created ? "queued" : "alreadyQueued", messageId });
   }
   return { mode: settings.mode, results };
 }
@@ -322,8 +416,13 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
   });
 }
 
-/** The teacher's messages for a date range, as the screen shows them. */
-async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, classId = "", nowMs }) {
+/**
+ * The teacher's messages for a date range, as the screen shows them. `kind`:
+ * the Discipline Tracker's own by default, so a message framed in "Message a
+ * family" never shows up there as that day's discipline message; "outreach"
+ * for those; "all" for the extension's counts.
+ */
+async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, classId = "", nowMs, kind = "discipline" }) {
   const { messages } = await loadShared();
   const snapshot = await db.collection(MESSAGES)
     .where("teacherOfRecord", "==", lower(teacherEmail))
@@ -333,7 +432,7 @@ async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, cl
     .get();
   return snapshot.docs
     .map((entry) => messages.familyMessageView({ id: entry.id, ...entry.data() }, nowMs))
-    .filter((message) => !classId || message.classId === classId);
+    .filter((message) => (kind === "all" || message.kind === kind) && (!classId || message.classId === classId));
 }
 
 /*
@@ -379,7 +478,8 @@ async function familyMessageStatus({ db, teacherEmail, nowMs, isRootAdmin = fals
   const { tracker } = await loadShared();
   const settings = await messagingSettingsForCaller({ db, teacherEmail, isRootAdmin });
   const today = tracker.disciplineDateKey(nowMs);
-  const list = await listFamilyMessages({ db, teacherEmail, fromDateKey: shiftDateKey(today, -18), toDateKey: today, nowMs });
+  // Every kind: the extension sends them all.
+  const list = await listFamilyMessages({ db, teacherEmail, fromDateKey: shiftDateKey(today, -18), toDateKey: today, nowMs, kind: "all" });
   const count = (state) => list.filter((message) => message.state === state).length;
   return {
     mode: settings.mode,
@@ -396,6 +496,7 @@ module.exports = {
   listFamilyMessages,
   messagingSettingsForCaller,
   queueFamilyMessages,
+  queueOutreachFamilyMessages,
   readMessagingSettings,
   releaseFamilyMessage,
   reportFamilyMessage,
