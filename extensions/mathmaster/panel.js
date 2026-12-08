@@ -15,7 +15,7 @@ import { createTeamsAdapter } from './lib/teams/teamsAdapter.js';
 import { markReading, storageArea } from './lib/teams/teamsLock.js';
 import { runTeamsSync } from './lib/teams/runner.js';
 import { createSchoolStatusAdapter } from './lib/schoolstatus/schoolStatusAdapter.js';
-import { runFamilyMessages } from './lib/schoolstatus/runner.js';
+import { needsTeacherWords, runFamilyMessages } from './lib/schoolstatus/runner.js';
 
 const $ = (selector) => document.querySelector(selector);
 const el = (tag, props = {}, ...children) => {
@@ -439,7 +439,8 @@ const showStatus = (status) => {
     live: 'LIVE: messages go to families.',
     off: 'Sending to families is turned off in MathMaster (Discipline Tracker → Messages to families).',
   }[mode] || `Unknown mode: ${mode}`;
-  $('#counts').textContent = status ? `${status.queued} queued · ${status.inFlight} sending now · ${status.needsTeacher} need you on the Discipline Tracker` : '—';
+  // Where each kind is settled: a "Message a family" text is listed only in Parent Contact.
+  $('#counts').textContent = status ? `${status.queued} queued · ${status.inFlight} sending now · ${needsTeacherWords(status)}` : '—';
   $('#send').dataset.ready = mode !== 'off' && status?.queued > 0 ? 'yes' : 'no';
   setSsRunning(ssRunning);
 };
@@ -491,7 +492,7 @@ $('#send').onclick = async () => {
     });
     const { sent, failed, unknown, released, notStarted } = result.counts;
     ssLog(`Run ${result.stopped ? `stopped: ${result.reason}` : 'finished'}. Sent ${sent}, not sent ${failed + notStarted}, unknown ${unknown}, given back ${released}.`);
-    if (unknown) ssLog('Unknown messages wait for you on the Discipline Tracker: check SchoolStatus, then choose "It was sent" or "Send again".');
+    if (unknown) ssLog('Unknown messages wait for you where they were written (the Discipline Tracker, or Parent Contact → Message a family): check SchoolStatus, then choose "It was sent" or "Send again".');
   } catch (error) {
     ssLog(`Stopped: ${error.message}`);
   } finally {
