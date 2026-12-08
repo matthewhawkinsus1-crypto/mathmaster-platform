@@ -72,14 +72,7 @@ export const onLeaveNewTeacherView = (run) => {
 };
 export const leaveNewTeacherView = () => { if (leave) leave(); };
 
-export const classicViewRequested = (search) => {
-  try {
-    const value = new URLSearchParams(String(search ?? '').replace(/^\?/, '')).get('classic');
-    return value !== null && !['0', 'false', 'off', 'no'].includes(value.trim().toLowerCase());
-  } catch {
-    return false;
-  }
-};
+export const classicViewRequested = (search) => /(^|[?&])classic(=(?!0|false|off|no)[^&]*)?(&|$)/i.test(String(search ?? ''));
 
 const currentSearch = () => {
   try {

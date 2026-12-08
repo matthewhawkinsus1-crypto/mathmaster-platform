@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { actionQueue, classByStudentId, closeReviewRecord, integrityQueue, markedOn, reviewSource } from '../../src/platform/teacher/nextView/toReviewModel.js';
 import { HAND_OFF_VIEWS, handOffsInto, keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
-import { INTEGRITY_REVIEW_KINDS } from '../../src/platform/teacher/studentSupportStore.js';
+import { INTEGRITY_REVIEW_KINDS } from '../../src/platform/teacher/nextView/integrityReviewRead.js';
 import { INTEGRITY_REVIEW_EVENT_KINDS } from '../../functions/shared/integrityReviewHolds.mjs';
 import { studentsInClass } from '../../functions/shared/classModel.mjs';
 import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
@@ -88,8 +88,8 @@ test('the screen: Open work goes to that student\'s work; Close review is the re
   assert.match(screen, /\{reviews === 'failed' && <p role="alert"/);
   // The workspace: the new view's screen at the Action Center's address, with what Home is given.
   assert.match(workspace, /const toReview = newView\.on && teacherTab === 'actionCenter';/);
-  assert.match(workspace, /\{toReview && \(\s*<ToReview\s+homeProps=\{teacherHomeProps\}/);
-  assert.match(workspace, /const teacherHomeProps = newView\.on && \(teacherTab === 'home' \|\| toReview\) \? \{/);
+  assert.match(workspace, /\{toReview && \(\s*<ToReview\s+homeProps=\{classicHome\.props\}/);
+  assert.match(workspace, /const classicHome = teacherTab === 'home' \|\| toReview \? \(\s*<TeacherHome\b/, 'To review reads the props the classic Home is given');
   assert.match(workspace, /onOpenStudentWork=\{\(classId, assignmentId, studentId\) => handOff\.openGradebookFor\(classId, assignmentId, studentId\)\}/);
   // The classic Action Center is the classic view's, unchanged, and both open a row through one handler.
   assert.match(workspace, /\{teacherTab === 'actionCenter' && !newView\.on && \(\s*<TeacherActionCenter\b/);
@@ -131,7 +131,7 @@ test('a screen can also be a view inside a tab (no address of its own): the fram
   assert.deepEqual([landingTabFor('grading'), landingViewFor('grading')], ['grades', null]);
   const topBar = read('src/components/teacher/next/TeacherTopBar.jsx');
   assert.match(topBar, /aria-current=\{entry\.id === activeTab && entry\.view === activeView \? 'page' : undefined\}/);
-  assert.match(topBar, /onClick=\{\(\) => onSelectTab\(entry\.id, entry\.view\)\}/);
+  assert.match(topBar, /onClick=\{\(\) => openTab\(entry\.id, entry\.view\)\}/);
   assert.match(workspace, /const selectTeacherTab = \(tab, view = null\) => \{\s*const viewOnly = [^\n]*\n\s*setTeacherTab\(tab\);\s*newView\.setView\(tab, view\);/);
 });
 
@@ -253,9 +253,11 @@ test('finding 9: a hand-off to a student\'s work opens the gradebook itself, not
   const handOff = handOffsInto((tab, view) => calls.push(['view', tab, view]), { openGradebookFor: (...args) => { calls.push(['open', ...args]); return 'opened'; } });
   assert.equal(handOff.openGradebookFor('c3', 'a1', 's1'), 'opened');
   assert.deepEqual(calls, [['view', 'grades', null], ['open', 'c3', 'a1', 's1']], 'the view first, then App\'s own hand-off with what it was given');
-  assert.throws(() => handOffsInto(() => {}, { openSomewhereNew: () => {} }), /No view is named/, 'a hand-off added later must say where it lands');
   // The workspace calls App's hand-off only through the wrapper: To review, Home, the drawer, the assignment hub, the grid, the kits.
   assert.match(workspace, /const handOff = handOffsInto\(newView\.setView, \{[^}]*\bopenGradebookFor\b[^}]*\}\);/);
+  // Every hand-off the workspace wraps is named in the table (one that is not would land nowhere).
+  const wrapped = /const handOff = handOffsInto\(newView\.setView, \{([^}]*)\}\);/.exec(workspace)[1].split(',').map((name) => name.trim()).filter(Boolean);
+  for (const name of wrapped) assert.ok(Array.isArray(HAND_OFF_VIEWS[name]) && HAND_OFF_VIEWS[name].length === 2, `${name} is in HAND_OFF_VIEWS`);
   const body = workspace.slice(workspace.indexOf('const handOff = handOffsInto('));
   const bare = [...body.matchAll(/(?<![.\w])openGradebookFor\b(?!:)/g)].filter((match) => !body.slice(Math.max(0, match.index - 40), match.index).includes('handOffsInto(newView.setView, {'));
   assert.deepEqual(bare.map((match) => body.slice(match.index - 30, match.index + 30)), [], 'no bare call or bare pass of App\'s openGradebookFor');

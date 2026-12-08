@@ -30,7 +30,7 @@ import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName 
 import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
 import { actionQueue, closeReviewRecord, integrityQueue, markedOn, reviewSource } from '../../../platform/teacher/nextView/toReviewModel.js';
-import { loadIntegrityReviewEvents } from '../../../platform/teacher/studentSupportStore.js';
+import { loadIntegrityReviewEvents } from '../../../platform/teacher/nextView/integrityReviewRead.js';
 import useSupportEventsStatus, { useSettledQuestions } from './useSupportEventsStatus.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';

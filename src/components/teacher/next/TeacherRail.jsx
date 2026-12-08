@@ -10,18 +10,22 @@
  * (audit: emoji drew as empty boxes on a machine with no emoji font).
  */
 import { useEffect, useRef } from 'react';
-import { PHONE_BAR_PLACES, TEACHER_PLACES, landingTabFor, landingViewFor, placeForTab, rememberTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { PHONE_BAR_PLACES, TEACHER_PLACES, classToOpenOn, landingTabFor, landingViewFor, placeForTab, rememberTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
-export default function TeacherRail({ activeTab, activeView = null, onSelectTab, counts = {} }) {
+export default function TeacherRail({ activeTab, activeView = null, onSelectTab, counts = {}, classes = [], activeClassId = null, onSelectClass = null }) {
   const current = placeForTab(activeTab);
   // Whichever way the screen was reached (a tab, Find, a link), its place opens on it next time.
   rememberTab(activeTab, activeView);
   const moreRef = useRef(null);
   const open = (placeId) => {
     if (moreRef.current) moreRef.current.open = false;
-    onSelectTab(landingTabFor(placeId), landingViewFor(placeId));
+    const tab = landingTabFor(placeId);
+    // A one-class screen opened with no class chosen opens on a real class (teacherPlaces.js classToOpenOn).
+    const scopedClass = classToOpenOn(tab, classes, activeClassId);
+    if (scopedClass && onSelectClass) onSelectClass(scopedClass);
+    onSelectTab(tab, landingViewFor(placeId));
   };
   // Escape, or a press outside, closes More.
   useEffect(() => {

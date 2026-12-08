@@ -55,22 +55,6 @@ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeac
   return { on, setOn, viewOf, setView };
 }
 
-// A class is a test class when its name says so (platform/teacher/nextView/
-// teacherPlaces.js isTestClass holds the same words; that module is the new
-// view's own and is not loaded while the switch is off).
-const TEST_CLASS_NAME = /\b(qa|test|demo|sandbox)\b/i;
-const periodNumber = (entry) => {
-  const match = /(\d+)/.exec(String(entry?.period || ''));
-  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
-};
-/** The class a one-class screen opens on when none is chosen: the first real class by period; a test class only when there is no other. */
-export const firstRealClassContext = (classes = []) => {
-  const active = (Array.isArray(classes) ? classes : []).filter((entry) => entry?.classId && entry.status !== 'archived');
-  const byPeriod = (a, b) => periodNumber(a) - periodNumber(b) || String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true });
-  const first = active.filter((entry) => !TEST_CLASS_NAME.test(String(entry.name || ''))).sort(byPeriod)[0] || active.slice().sort(byPeriod)[0] || null;
-  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
-};
-
 /*
  * HAND-OFFS LAND ON THE VIEW THEIR TARGET LIVES IN (review of the stack,
  * findings 9, 17, 21 and 27: one class of bug, fixed here once).
@@ -84,8 +68,9 @@ export const firstRealClassContext = (classes = []) => {
  *
  * So the workspace calls App's hand-offs only through `handOffsInto`: each
  * first puts the tab on the view named here, then runs. A hand-off added
- * later is added to this table, and the workspace's test fails on a hand-off
- * called bare (tests/platform/newTeacherViewGrading.test.mjs).
+ * later is added to this table: the workspace's test fails on a hand-off
+ * called bare, and on one this table does not name
+ * (tests/platform/newTeacherViewGrading.test.mjs).
  *
  *   name: [tab, view]      view null is the tab's own first screen
  */
@@ -94,11 +79,9 @@ export const HAND_OFF_VIEWS = Object.freeze({
   openGradebookFor: Object.freeze(['grades', null]),
 });
 
-export const handOffsInto = (setView, opens = {}) => Object.fromEntries(Object.entries(opens).map(([name, open]) => {
-  const target = HAND_OFF_VIEWS[name];
-  if (!target) throw new Error(`No view is named for the hand-off ${name} (HAND_OFF_VIEWS).`);
-  return [name, (...args) => { setView(target[0], target[1]); return open(...args); }];
-}));
+export const handOffsInto = (setView, opens = {}) => Object.fromEntries(Object.entries(opens).map(([name, open]) => (
+  [name, (...args) => { setView(...HAND_OFF_VIEWS[name]); return open(...args); }]
+)));
 
 /**
  * A tab chosen in the new view's navigation: a move to another tab starts

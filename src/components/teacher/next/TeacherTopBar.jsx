@@ -13,7 +13,7 @@
  * `allowAllClasses`), as the classic class bar.
  */
 import { useEffect, useRef } from 'react';
-import { orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -33,6 +33,12 @@ export default function TeacherTopBar({
     if (value === ALL) { onSelectClass({ classId: null, classPeriod: null }); return; }
     const chosen = classes.find((entry) => entry.classId === value);
     if (chosen) onSelectClass({ classId: chosen.classId, classPeriod: chosen.period || null });
+  };
+  // A one-class screen opened with no class chosen opens on a real class (teacherPlaces.js classToOpenOn).
+  const openTab = (tabId, view = null) => {
+    const scopedClass = classToOpenOn(tabId, classes, activeClassId);
+    if (scopedClass) onSelectClass(scopedClass);
+    onSelectTab(tabId, view);
   };
   const run = (action) => () => {
     if (menuRef.current) menuRef.current.open = false;
@@ -79,7 +85,7 @@ export default function TeacherTopBar({
               type="button"
               className="tn-tab"
               aria-current={entry.id === activeTab && entry.view === activeView ? 'page' : undefined}
-              onClick={() => onSelectTab(entry.id, entry.view)}
+              onClick={() => openTab(entry.id, entry.view)}
             >
               {entry.label}
             </button>
