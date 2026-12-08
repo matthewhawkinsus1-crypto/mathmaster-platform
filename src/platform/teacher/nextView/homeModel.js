@@ -26,6 +26,7 @@ import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
 import { SUPPORT_EVENT_KIND } from '../supportEventKinds.js';
 import { supportEventIsActive } from '../studentSupportSignals.js';
 import { isTestClass } from './teacherPlaces.js';
+import { WAITING } from '../../supports/waitingQuestions.js';
 
 export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
 
@@ -210,17 +211,48 @@ export const buildNeedsYou = ({ supportEvents = [], needsAttention = [], student
   return rows;
 };
 
+/*
+ * WHAT WAITS IN GRADING, as Home's card and the Grading place both count it:
+ * integrity reviews (from the support events the workspace holds) and the
+ * questions students left ("Ask my teacher", a live list of its own).
+ *
+ * `questions` is the questions panel's report ({ status, count, more }). Until
+ * it has arrived the card says it is checking; if it could not be read the
+ * card says so. "Nothing waiting" is said only when every source was read and
+ * holds nothing (review of #750: the card said it with questions waiting).
+ */
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+export const gradingWaiting = ({ needsYou = [], questions = null } = {}) => {
+  const integrity = list(needsYou).filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length;
+  const status = Object.values(WAITING).includes(questions?.status) ? questions.status : WAITING.LOADING;
+  const questionCount = status === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
+  const parts = [
+    integrity ? plural(integrity, 'integrity review') : '',
+    questionCount ? `${questionCount}${questions.more ? '+' : ''} ${questionCount === 1 ? 'question' : 'questions'} from students` : '',
+    status === WAITING.LOADING ? 'Checking questions…' : '',
+    status === WAITING.FAILED ? 'Questions could not be read' : '',
+  ].filter(Boolean);
+  return {
+    status,
+    integrity,
+    questions: status === WAITING.READY ? questionCount : null,
+    count: integrity + questionCount,
+    line: parts.length ? parts.join(' · ') : 'Nothing waiting',
+    nothingWaiting: status === WAITING.READY && integrity + questionCount === 0,
+  };
+};
+
 /**
  * The four daily jobs, each one click from Home (owner decision 2). A `line`
  * is a fact the teacher can act on; a job with nothing waiting says what it
  * holds instead of a zero.
  */
-export const buildHomeJobs = ({ day, needsYou = [], questionCount = null } = {}) => {
+export const buildHomeJobs = ({ day, needsYou = [], questions = null } = {}) => {
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const integrity = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length;
+  const grading = gradingWaiting({ needsYou, questions });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
-  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
   return [
     {
       id: 'class',
@@ -233,9 +265,10 @@ export const buildHomeJobs = ({ day, needsYou = [], questionCount = null } = {})
     {
       id: 'grading',
       label: 'Grading',
-      line: integrity || questionCount ? [integrity ? plural(integrity, 'integrity review') : '', questionCount ? plural(questionCount, 'question') : ''].filter(Boolean).join(' · ') : 'Nothing waiting',
+      line: grading.line,
+      status: grading.status,
       hint: 'Gradebook, student work, regrades, Recovery',
-      count: integrity + (questionCount || 0),
+      count: grading.count,
       target: { tab: 'grades' },
     },
     {

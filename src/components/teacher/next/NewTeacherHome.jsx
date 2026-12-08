@@ -28,7 +28,7 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
-  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, roomRowsFor,
+  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -74,7 +74,10 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     () => buildNeedsYou({ supportEvents: studentSupportEvents, needsAttention, students: allStudents, classes }),
     [studentSupportEvents, needsAttention, allStudents, classes],
   );
-  const jobs = buildHomeJobs({ day, needsYou });
+  // The questions panel below holds the live list; it tells the Grading card how many wait.
+  const [questions, setQuestions] = useState(null);
+  const jobs = buildHomeJobs({ day, needsYou, questions });
+  const grading = gradingWaiting({ needsYou, questions });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
@@ -246,7 +249,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <h3 id="tn-needs" className="tn-needs__title">
           Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
-        {needsYou.length === 0 && <p className="tn-empty">Nothing is waiting for you.</p>}
+        {/* Said only when the questions below were read and none wait. */}
+        {needsYou.length === 0 && grading.nothingWaiting && <p className="tn-empty">Nothing is waiting for you.</p>}
+        {needsYou.length === 0 && grading.status === 'failed' && <p role="alert" className="tn-empty">Questions from students could not be read. Reload to try again.</p>}
         <ul className="tn-needs__list">
           {shownNeeds.map((row) => (
             <li key={row.key} className="tn-needs__row">
@@ -271,6 +276,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           students={allStudents}
           assignments={assignments}
           onOpenStudent={onOpenStudent}
+          onWaiting={setQuestions}
         />
       </section>
 

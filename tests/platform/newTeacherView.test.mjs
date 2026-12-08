@@ -22,8 +22,9 @@ import {
   NEW_VIEW_TABS, PHONE_BAR_PLACES, TEACHER_PLACES, findScreens, isTestClass, landingTabFor, orderClassesForChooser, placeForTab, rememberTab,
 } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import {
-  NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, roomRowsFor,
+  NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../src/platform/teacher/nextView/homeModel.js';
+import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
 
@@ -206,15 +207,65 @@ test('Needs you lists what a person must act on, each with where one click goes'
   assert.deepEqual(buildNeedsYou(), []);
 
   const day = { inSession: [], next: { classId: 'c5', classPeriod: 'Period 5', name: 'Algebra I — Period 5' } };
-  const jobs = buildHomeJobs({ day, needsYou: rows });
+  const READ_NONE = { status: 'ready', count: 0, more: false };
+  const jobs = buildHomeJobs({ day, needsYou: rows, questions: READ_NONE });
   assert.deepEqual(jobs.map((job) => job.id), ['class', 'grading', 'teams', 'families'], 'the four daily jobs, each one click from Home');
   assert.equal(jobs[0].line, 'Next: Algebra I — Period 5');
   assert.equal(jobs[1].count, 1);
   assert.equal(jobs[3].line, '1 follow-up');
   assert.equal(jobs[2].target.tab, 'gradeTransfer');
-  const teaching = buildHomeJobs({ day: { inSession: [{ classId: 'c3', classPeriod: 'Period 3', name: 'Algebra II — Period 3' }], next: null }, needsYou: [] });
+  const teaching = buildHomeJobs({ day: { inSession: [{ classId: 'c3', classPeriod: 'Period 3', name: 'Algebra II — Period 3' }], next: null }, needsYou: [], questions: READ_NONE });
   assert.equal(teaching[0].target.live, true, 'in class, Run class is the live room');
   assert.equal(teaching[1].line, 'Nothing waiting');
+});
+
+// REVIEW FINDING (#750): the Grading card was built without the questions
+// students left, so it said "Nothing waiting" with questions waiting in the
+// panel below it. It counts them now, and says "Nothing waiting" only when
+// they were read and none wait.
+test('Home\'s Grading card counts the questions students left, and never says "Nothing waiting" before they are read or after a failed read', () => {
+  const day = { inSession: [], next: null };
+  const gradingJob = (input) => buildHomeJobs({ day, ...input }).find((job) => job.id === 'grading');
+  const integrityRow = { kind: NEEDS_YOU_KIND.INTEGRITY };
+
+  // Questions waiting, no integrity review: the case the review found.
+  const three = gradingJob({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, count: 3 }) });
+  assert.equal(three.count, 3);
+  assert.equal(three.line, '3 questions from students');
+  const both = gradingJob({ needsYou: [integrityRow], questions: waitingQuestionsReport({ arrived: true, count: 1 }) });
+  assert.equal(both.count, 2);
+  assert.equal(both.line, '1 integrity review · 1 question from students');
+
+  // Not read yet: loading, with what is already known.
+  for (const questions of [null, undefined, waitingQuestionsReport({ arrived: false })]) {
+    const loading = gradingJob({ needsYou: [], questions });
+    assert.equal(loading.status, WAITING.LOADING);
+    assert.doesNotMatch(loading.line, /Nothing waiting/);
+    assert.match(loading.line, /Checking/);
+  }
+  assert.equal(gradingJob({ needsYou: [integrityRow] }).line, '1 integrity review · Checking questions…');
+
+  // Could not be read: said, not hidden.
+  const failed = gradingJob({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, unavailable: true, count: 0 }) });
+  assert.equal(failed.status, WAITING.FAILED);
+  assert.equal(failed.line, 'Questions could not be read');
+  assert.equal(gradingWaiting({ needsYou: [], questions: { status: WAITING.FAILED } }).nothingWaiting, false);
+
+  // Read, and none: only now.
+  const none = gradingWaiting({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, count: 0 }) });
+  assert.equal(none.line, 'Nothing waiting');
+  assert.equal(none.nothingWaiting, true);
+  assert.equal(waitingQuestionsReport({ arrived: true, count: 100 }).more, true, 'the list is capped: "100+"');
+  assert.equal(gradingJob({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, count: 100 }) }).line, '100+ questions from students');
+
+  // The screen hands the panel's live count to the card, and the panel reports it.
+  const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
+  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions \}\);/);
+  assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
+  assert.match(home, /needsYou\.length === 0 && grading\.nothingWaiting && <p className="tn-empty">Nothing is waiting for you\.<\/p>/);
+  const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));
+  assert.match(panel, /onWaiting\(waitingQuestionsReport\(\{ arrived, unavailable, count: waitingCount \}\)\);/);
+  assert.match(panel, /\(next\) => \{ setQuestions\(next\); setArrived\(true\); \}/, 'arrived only on an answer from the server');
 });
 
 // ---------------------------------------------------------------- the workspace
