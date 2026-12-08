@@ -431,6 +431,23 @@
       ]
     },
     {
+      "collectionGroup": "parentContactLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "authorizedTeacherEmails", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "followUpDate", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "studentSupportEvents",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "authorizedTeacherEmails", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "kind", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "liveChallengeMatchResults",
       "queryScope": "COLLECTION",
       "fields": [
