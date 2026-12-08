@@ -43,7 +43,6 @@ import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
 import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
-import { ConsequenceFoldContext } from '../../components/teacher/consequenceFoldContext.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -1516,8 +1515,6 @@ export default function TeacherWorkspace({
               {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
               {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
 
-              {/* The integrity consequence form is drawn folded in the new view (closed until asked for). */}
-              <ConsequenceFoldContext.Provider value={newView.on}>
               {gradebook.module ? gradebook.module.renderGradebookTab({
                 AssignmentGradeOverrideControls,
                 GradebookAssignmentBar,
@@ -1589,7 +1586,6 @@ export default function TeacherWorkspace({
                   </p>
                 </div>
               )}
-              </ConsequenceFoldContext.Provider>
             </div>
           )}
 

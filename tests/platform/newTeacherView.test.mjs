@@ -517,7 +517,7 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   const uses = [...workspace.matchAll(/newView\.on\b/g)].length;
   // Phase 2 added four: To review at the Action Center's address (the classic Action Center draws there
   // only with the switch off, as before), the gradebook's class grid, and the consequence form's fold. The classic branch of each is unchanged.
-  assert.equal(uses, 12, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Points & passes; To review and the classic Action Center at its address, the grid, the fold');
+  assert.equal(uses, 11, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Points & passes; To review and the classic Action Center at its address, the grid, the fold');
   // The workspace itself carries none of the new view's model: only the switch.
   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });

@@ -227,9 +227,8 @@ test('the grid\'s grade is the platform\'s one presented grade, and the grid cha
 
 test('the consequence form is the same form, folded in the new view only', () => {
   const form = read('src/components/teacher/AssignmentGradeOverrideControls.jsx');
-  // Open unless a screen says otherwise: the classic gradebook provides nothing, and the default is false.
-  assert.match(read('src/components/teacher/consequenceFoldContext.js'), /export const ConsequenceFoldContext = createContext\(false\);/);
-  assert.match(form, /const folded = useContext\(ConsequenceFoldContext\);/);
+  // Open unless the page is marked as the new view's: the classic view never marks it.
+  assert.match(form, /const folded = typeof document !== 'undefined' && document\.documentElement\.dataset\.teacherView === 'new';/);
   assert.match(form, /if \(!folded\) return form;/, 'the classic view returns the form as it was');
   const fold = form.slice(form.indexOf('if (!folded) return form;'));
   assert.match(fold, /<details className="tn-fold tn-fold--inline" data-consequence-fold="">/);
@@ -239,9 +238,10 @@ test('the consequence form is the same form, folded in the new view only', () =>
   assert.match(fold, /\{override && <span className="tw-pill" data-tone="danger">Teacher override · \{override\.score\}%<\/span>\}/);
   // One callable, unchanged in number: folding added no second way to apply a 0.
   assert.equal(form.split('overrideStudentAssignmentGrade(').length, 2);
-  // Only the new view's gradebook asks for the fold.
-  assert.match(workspace, /<ConsequenceFoldContext\.Provider value=\{newView\.on\}>\s*\{gradebook\.module \? gradebook\.module\.renderGradebookTab\(\{/);
-  assert.equal(workspace.split('ConsequenceFoldContext.Provider value=').length, 2);
+  // Only the new view marks the page, and only while it is on.
+  const hook = read('src/app/teacher/useNewTeacherView.js');
+  assert.match(hook, /if \(on\) root\.dataset\.teacherView = 'new';\s*else delete root\.dataset\.teacherView;/);
+  assert.doesNotMatch(workspace, /ConsequenceFold/, 'nothing about the fold is in every teacher\'s first load');
 });
 
 // ---------------------------------------------------------------- the review of the whole stack (2026-12-08)
