@@ -158,7 +158,7 @@ test('the committed report is generated from the live registry and audit, never 
   // Algebra I also teaches (A.12B): BLOCKED in each course. Lesson 1 Day 2's
   // graphed intervals are Algebra II content (A2.7I); its filling tank is a
   // situation's domain and range, which Algebra I also teaches (A.2A): BLOCKED
-  // in each course. Of the ALEKS bridge lesson's four (A2.6C), the absolute
+  // in each course. Of the transformations bridge lesson's four (A2.6C), the absolute
   // value analysis and match are Algebra II content; the class rule's
   // translations and scales describe what Algebra I also teaches (A.3E,
   // A.7C): BLOCKED in each course. Lesson 4's exit-ticket compositions and

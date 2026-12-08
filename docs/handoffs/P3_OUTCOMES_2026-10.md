@@ -523,7 +523,7 @@ Nothing here has been deployed. Order:
 - CT21: the Algebra II Honors DOL #2 review (its eight solving cards now carry their equations); CT18: Rational Exponents Honors (a different SAT item). Classes that already have them re-import.
 - TL39: the Algebra I DOL #3 Review (Regular and Honors) writes question 13's terms as f(n) after a re-import; grading is the same either way.
 - CT15: the linear families' version 3 applies only where a slot opts in with "version": 3.
-- CT02 slice 4: worked steps in Algebra I M2 T2 L2 and L3 (Regular, Honors), the Algebra I District DOL #1 review and DOL #3 (Regular, Honors), and Algebra II Honors M1 (T2_L3 Matrices, the ALEKS bridge, L2_Day2, L1_Day2) and M2 (L1 Operations on Polynomials): classes that already imported them re-import.
+- CT02 slice 4: worked steps in Algebra I M2 T2 L2 and L3 (Regular, Honors), the Algebra I District DOL #1 review and DOL #3 (Regular, Honors), and Algebra II Honors M1 (T2_L3 Matrices, the transformations bridge, L2_Day2, L1_Day2) and M2 (L1 Operations on Polynomials): classes that already imported them re-import.
 - AX32 (48c069d0): two prompts in the Algebra II Honors matrices lesson (l3m-cw-1, l3m-cw-3) name the keyboard route; classes that already imported it re-import to get them.
 - Rational Exponents (Regular and Honors, 29d4e718): the rewritten keys and lines reach classes that import the lessons after the deploy. Classes that already imported them keep their copy's wording; the renderer fixes reach them with Hosting.
 

@@ -81,4 +81,4 @@ The builder rewrites the JSON, asserts every static key, and converts the three 
 
 ## Known follow-ups (not changed here)
 
-- Assignments imported before the import fix keep a set box wherever a generated number key was read as a set. For example, the Digital SAT item in `algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json` keeps one until it is re-imported.
+- Assignments imported before the import fix keep a set box wherever a generated number key was read as a set. For example, the Digital SAT item in `algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json` keeps one until it is re-imported.

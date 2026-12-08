@@ -837,7 +837,7 @@ test('every item is owned by this family, as the right sub-kind, and no earlier 
 });
 
 test('what is not ours, or cannot be explained for sure, is not claimed', () => {
-  const l1 = compileAuthoringIntentV5(readJson('teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json')).package.sections.flatMap((section) => section.questions);
+  const l1 = compileAuthoringIntentV5(readJson('teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json')).package.sections.flatMap((section) => section.questions);
   const l2 = compileAuthoringIntentV5(readJson('teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json')).package.sections.flatMap((section) => section.questions);
   const day2 = compileAuthoringIntentV5(readJson('teacher-import-jsons/algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json')).package.sections.flatMap((section) => section.questions);
   const pathDoc = readJson('seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json').documents.find((document) => document.id === 'mm_A2_6E_v2_two-case-complete');

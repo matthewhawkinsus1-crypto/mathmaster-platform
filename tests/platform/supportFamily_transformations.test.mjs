@@ -11,7 +11,7 @@
  *     item (match, identify, pointMap, plotTransform, describe; describe,
  *     pointMap and plotTransform only where the prompt states the
  *     transformation, since the graph alone does not fix their key) and every
- *     multiAnswer transformation description (L1_Absolute_Value_ALEKS_Bridge,
+ *     multiAnswer transformation description (L1_Absolute_Value_Transformations_Bridge,
  *     L2_Day2_Transformations);
  *   - SAMPLE_BATCH_D_DEEP_DIVE / SAMPLE_MISSING_MATH_TOOLS: the lab's sample
  *     items in every mode (anchor included);

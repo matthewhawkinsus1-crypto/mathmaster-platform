@@ -267,7 +267,7 @@ ready from Q1. Its Warm-Up Q2 and Q3 (the slope of y = x and its role, and the
 domain and range of a line) have the same answers in every fresh version, so
 they need your decision first.
 
-### The ALEKS bridge lesson: absolute value (Algebra II Honors)
+### The transformations bridge lesson: absolute value (Algebra II Honors)
 
 | Question | Recovery versions |
 | --- | --- |

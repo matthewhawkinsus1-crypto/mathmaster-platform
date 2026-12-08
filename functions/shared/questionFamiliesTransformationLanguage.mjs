@@ -1,6 +1,6 @@
 /*
  * DESCRIBING TRANSFORMATIONS, "x's LIE, y's TELL THE TRUTH" (A2.6C) — Recovery
- * for the Algebra II Honors ALEKS bridge lesson, "Absolute Value" (RC01's next
+ * for the Algebra II Honors transformations bridge lesson, "Absolute Value" (RC01's next
  * shapes).
  *
  * Recovery V2 gives a static Warm-Up or DOL question Recovery only when a
