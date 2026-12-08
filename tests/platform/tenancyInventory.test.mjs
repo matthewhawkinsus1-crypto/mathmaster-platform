@@ -1,4 +1,4 @@
-// WHOSE DATA IS IT? (functions/shared/tenancyInventory.mjs)
+// WHOSE DATA IS IT? (tests/platform/tenancy/tenancyInventory.mjs)
 //
 // Step 0 of the tenancy design (docs/plans/2026-12-07-district-tenancy-design.md,
 // sections 6 and 7.3): every collection and every deployed function is
@@ -27,7 +27,7 @@ import {
   isDistrictCollection,
   tenancyFunctionScope,
   tenancyScopeOf,
-} from '../../functions/shared/tenancyInventory.mjs';
+} from './tenancy/tenancyInventory.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { rulesCollections } from './firestoreRulesCollectionCoverage.test.mjs';
 import { withoutComments } from './helpers/districtNameScan.mjs';

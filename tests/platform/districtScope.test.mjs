@@ -22,7 +22,7 @@ import {
   districtMatch,
   districtScope,
 } from '../../functions/shared/districtScope.mjs';
-import { DISTRICT_COLLECTIONS, isDistrictCollection } from '../../functions/shared/tenancyInventory.mjs';
+import { DISTRICT_COLLECTIONS, isDistrictCollection, tenancyScopeOf } from './tenancy/tenancyInventory.mjs';
 import { directDistrictAccess } from './helpers/serverCollections.mjs';
 
 // A database small enough to read: documents by path, equality filters only.
@@ -50,6 +50,7 @@ const createDb = (seed = {}) => {
   };
 };
 
+const scopeOf = tenancyScopeOf;
 const NORTH = 'tx-north';
 const SOUTH = 'tx-south';
 const school = () => createDb({
@@ -75,7 +76,7 @@ test('whose a record is: the district\'s, another\'s, nobody\'s yet, or not ther
 test('report mode is the default and changes nothing: queries are unfiltered, every document is answered, nothing is stamped', async () => {
   const db = school();
   const reports = [];
-  const scope = districtScope(db, NORTH, { report: (detail) => reports.push(detail) });
+  const scope = districtScope(db, NORTH, { scopeOf, report: (detail) => reports.push(detail) });
   assert.equal(scope.mode, DISTRICT_SCOPE_MODES.REPORT);
   assert.equal(scope.districtId, NORTH);
 
@@ -107,8 +108,8 @@ test('report mode is the default and changes nothing: queries are unfiltered, ev
 
 test('enforce mode: two districts cannot read each other\'s documents, by query or by id', async () => {
   const db = school();
-  const north = districtScope(db, NORTH, { mode: DISTRICT_SCOPE_MODES.ENFORCE });
-  const south = districtScope(db, SOUTH, { mode: DISTRICT_SCOPE_MODES.ENFORCE });
+  const north = districtScope(db, NORTH, { scopeOf, mode: DISTRICT_SCOPE_MODES.ENFORCE });
+  const south = districtScope(db, SOUTH, { scopeOf, mode: DISTRICT_SCOPE_MODES.ENFORCE });
 
   assert.deepEqual(ids(await north.query('grades').where('classId', '==', 'c1').get()), ['n1', 'n2']);
   assert.deepEqual(ids(await south.query('grades').get()), ['s1']);
@@ -137,15 +138,15 @@ test('enforce mode: two districts cannot read each other\'s documents, by query 
 
 test('stamping is its own switch, off unless asked for, and never moves a record between districts', () => {
   const db = school();
-  const enforcing = districtScope(db, NORTH, { mode: DISTRICT_SCOPE_MODES.ENFORCE });
+  const enforcing = districtScope(db, NORTH, { scopeOf, mode: DISTRICT_SCOPE_MODES.ENFORCE });
   assert.equal(DISTRICT_FIELD in enforcing.stamp({ name: 'Eve' }), false, 'enforcing reads does not start writing a field');
 
-  const stamping = districtScope(db, NORTH, { stamp: true });
+  const stamping = districtScope(db, NORTH, { scopeOf, stamp: true });
   const record = { name: 'Eve' };
   assert.deepEqual(stamping.stamp(record), { name: 'Eve', [DISTRICT_FIELD]: NORTH });
   assert.deepEqual(record, { name: 'Eve' }, 'the caller\'s record is not changed');
   assert.deepEqual(stamping.stamp({ name: 'Ada', [DISTRICT_FIELD]: NORTH }), { name: 'Ada', [DISTRICT_FIELD]: NORTH });
-  [stamping, enforcing, districtScope(db, NORTH)].forEach((scope) => {
+  [stamping, enforcing, districtScope(db, NORTH, { scopeOf })].forEach((scope) => {
     assert.throws(() => scope.stamp({ name: 'Cy', [DISTRICT_FIELD]: SOUTH }), scopeError('permission-denied', /another district/));
   });
   assert.throws(() => stamping.stamp(null), scopeError('internal'));
@@ -155,7 +156,7 @@ test('stamping is its own switch, off unless asked for, and never moves a record
 test('a platform collection, an unclassified one, a path, or no district is a mistake in the code, in either mode', async () => {
   const db = school();
   for (const mode of Object.values(DISTRICT_SCOPE_MODES)) {
-    const scope = districtScope(db, NORTH, { mode });
+    const scope = districtScope(db, NORTH, { scopeOf, mode });
     assert.throws(() => scope.query('pathQuestionBank'), scopeError('internal', /belongs to the platform/), mode);
     assert.throws(() => scope.doc('pathQuestionBank', 'q1'), scopeError('internal', /belongs to the platform/), mode);
     await assert.rejects(scope.get('platformFlags', 'x'), scopeError('internal'), mode);
@@ -172,15 +173,18 @@ test('a platform collection, an unclassified one, a path, or no district is a mi
   }
   assert.deepEqual(db.log.queries, [], 'nothing was read on the way to refusing');
   ['', '   ', null, undefined, 42].forEach((district) => {
-    assert.throws(() => districtScope(db, district), scopeError('internal', /needs a district/), String(district));
+    assert.throws(() => districtScope(db, district, { scopeOf }), scopeError('internal', /needs a district/), String(district));
   });
-  assert.throws(() => districtScope(null, NORTH), scopeError('internal', /needs the database/));
-  assert.throws(() => districtScope(db, NORTH, { mode: 'strict' }), scopeError('internal', /no mode/));
+  assert.throws(() => districtScope(null, NORTH, { scopeOf }), scopeError('internal', /needs the database/));
+  assert.throws(() => districtScope(db, NORTH, { scopeOf, mode: 'strict' }), scopeError('internal', /no mode/));
+  // Without the classification there is no scope at all.
+  assert.throws(() => districtScope(db, NORTH), scopeError('internal', /needs scopeOf/));
+  assert.throws(() => districtScope(db, NORTH, { scopeOf: 'grades' }), scopeError('internal', /needs scopeOf/));
 });
 
 test('every district collection can be scoped, and its methods work when taken off the object', async () => {
   const db = school();
-  const { query, get, doc } = districtScope(db, NORTH);
+  const { query, get, doc } = districtScope(db, NORTH, { scopeOf });
   DISTRICT_COLLECTIONS.forEach((name) => assert.doesNotThrow(() => query(name), name));
   assert.equal((await get('grades', 'n1')).data().name, 'Ada');
   assert.equal(doc('grades', 'n1').path, 'grades/n1');

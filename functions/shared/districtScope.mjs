@@ -24,9 +24,17 @@
 // in the data: asking for a collection the tenancy inventory does not list, or
 // one that belongs to the platform, throws at once.
 //
-// Pure: `db` is whatever has `collection(name)` (the Admin SDK's Firestore).
+// Pure: `db` is whatever has `collection(name)` (the Admin SDK's Firestore),
+// and `scopeOf(name)` says whose a collection is ('district', 'undecided',
+// 'districtSettings', 'platform', or null for one nobody has classified). The
+// classification is the tenancy inventory (tests/platform/tenancy/
+// tenancyInventory.mjs today); it is passed in, so this module names no
+// collection itself. An undecided collection (tenancy Q3) is handled as a
+// district's: nothing is shared by default.
 
-import { TENANCY_SCOPES, isDistrictCollection, tenancyScopeOf } from './tenancyInventory.mjs';
+/** The scopes a collection can have, as the tenancy inventory names them. */
+const DISTRICT_OWNED = Object.freeze(['district', 'undecided']);
+const PLATFORM_OWNED = 'platform';
 
 export const DISTRICT_FIELD = 'districtId';
 export const DISTRICT_SCOPE_MODES = Object.freeze({ REPORT: 'report', ENFORCE: 'enforce' });
@@ -63,6 +71,8 @@ const dataOf = (snapshot) => {
 /**
  * A district's view of the database.
  *
+ *   options.scopeOf (name) => scope or null. Required: there is no reading a
+ *                   district's data without knowing which collections are one's.
  *   options.mode    'report' (default) or 'enforce'
  *   options.stamp   whether `stamp()` adds the district to a record. Off by
  *                   default in BOTH modes: writing a new field is its own
@@ -70,9 +80,10 @@ const dataOf = (snapshot) => {
  *   options.report  called with { kind, path, expected, found } for every
  *                   document that is another district's or has none
  */
-export const districtScope = (db, districtId, { mode = DISTRICT_SCOPE_MODES.REPORT, stamp = false, report = null } = {}) => {
+export const districtScope = (db, districtId, { scopeOf = null, mode = DISTRICT_SCOPE_MODES.REPORT, stamp = false, report = null } = {}) => {
   const district = cleanId(districtId);
   if (!db || typeof db.collection !== 'function') throw usageError('districtScope needs the database.');
+  if (typeof scopeOf !== 'function') throw usageError('districtScope needs scopeOf: which collections are a district\'s.');
   if (!district) throw usageError('districtScope needs a district: a request that carries none must be refused before any data is reached.');
   if (!Object.values(DISTRICT_SCOPE_MODES).includes(mode)) throw usageError(`districtScope has no mode "${mode}".`);
   const enforcing = mode === DISTRICT_SCOPE_MODES.ENFORCE;
@@ -81,10 +92,10 @@ export const districtScope = (db, districtId, { mode = DISTRICT_SCOPE_MODES.REPO
   const districtCollection = (name) => {
     const collection = cleanId(name);
     if (!collection || collection.includes('/')) throw usageError('districtScope takes a top-level collection name: a subcollection is reached from its checked parent.');
-    const scope = tenancyScopeOf(collection);
-    if (scope === null) throw usageError(`${collection} is not in the tenancy inventory (functions/shared/tenancyInventory.mjs): say whose it is before reading it.`);
-    if (!isDistrictCollection(collection)) {
-      throw usageError(scope === TENANCY_SCOPES.PLATFORM
+    const scope = scopeOf(collection) ?? null;
+    if (scope === null) throw usageError(`${collection} is not in the tenancy inventory: say whose it is before reading it.`);
+    if (!DISTRICT_OWNED.includes(scope)) {
+      throw usageError(scope === PLATFORM_OWNED
         ? `${collection} belongs to the platform, not to a district: read it from the database directly.`
         : `${collection} is not reached by a district field (it is ${scope}).`);
     }

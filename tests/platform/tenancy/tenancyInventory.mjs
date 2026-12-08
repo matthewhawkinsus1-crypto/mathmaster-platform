@@ -3,14 +3,18 @@
 //
 // This is step 0 of docs/plans/2026-12-07-district-tenancy-design.md (section
 // 6: "inventory first"), and the table of its section 2.5 made checkable.
-// NOTHING reads this file at run time yet. It exists so that:
+// NOTHING reads this file at run time yet, which is why it lives beside the
+// tests and not in functions/shared/: it names every collection, and two
+// guards (attemptSignalsNeverGrade, classRewardNoAcademicReach) rightly fail
+// on server code that names theirs. It moves into functions/shared/ the day
+// the server reads it, with a one-line reason in each guard. It exists so that:
 //
 //   - a new collection, rules `match` block or Cloud Function cannot ship
 //     without someone saying whose data it is
 //     (tests/platform/tenancyInventory.test.mjs fails until it is listed);
 //   - the later steps (stamping `districtId`, the rules predicate, the server's
 //     district scope) have one list to work through and one to be tested
-//     against (functions/shared/districtScope.mjs reads it).
+//     against (functions/shared/districtScope.mjs is given it).
 //
 // PROVISIONAL, for the owner to confirm with the tenancy design:
 //   - `undecided` collections wait on tenancy Q3 and are treated as a

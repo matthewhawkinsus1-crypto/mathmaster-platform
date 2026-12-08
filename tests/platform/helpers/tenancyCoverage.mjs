@@ -26,10 +26,10 @@ export const collectionInventoryProblems = ({ collections, scopes, platformReaso
   const server = new Set(serverNames);
 
   rulesPaths.filter((path) => !Object.hasOwn(collections, path)).forEach((path) => {
-    problems.push(`firestore.rules has a match for ${path}, which the tenancy inventory does not list: add it to functions/shared/tenancyInventory.mjs under the scope it belongs to`);
+    problems.push(`firestore.rules has a match for ${path}, which the tenancy inventory does not list: add it to tests/platform/tenancy/tenancyInventory.mjs under the scope it belongs to`);
   });
   serverNames.filter((name) => !listedNames.has(name)).forEach((name) => {
-    problems.push(`the server uses the collection ${name}, which the tenancy inventory does not list: add it (as parent/${name} if it is a subcollection) to functions/shared/tenancyInventory.mjs`);
+    problems.push(`the server uses the collection ${name}, which the tenancy inventory does not list: add it (as parent/${name} if it is a subcollection) to tests/platform/tenancy/tenancyInventory.mjs`);
   });
   paths.forEach((path) => {
     const scope = collections[path];
@@ -76,7 +76,7 @@ export const functionInventoryProblems = ({ functions, deployed = [] }) => {
   }));
   const live = new Set(deployed);
   deployed.filter((name) => !seen.has(name)).forEach((name) => {
-    problems.push(`the Cloud Function ${name} is not in the tenancy inventory: add it to TENANCY_FUNCTIONS in functions/shared/tenancyInventory.mjs (district, unless it touches no district's records)`);
+    problems.push(`the Cloud Function ${name} is not in the tenancy inventory: add it to TENANCY_FUNCTIONS in tests/platform/tenancy/tenancyInventory.mjs (district, unless it touches no district's records)`);
   });
   [...seen.keys()].filter((name) => !live.has(name)).forEach((name) => {
     problems.push(`${name} is in the tenancy inventory but is no longer deployed: remove it`);
