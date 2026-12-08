@@ -3,7 +3,7 @@
 //
 // Who, why, send. The teacher picks one student or several of a class and a
 // purpose; the server drafts one message per student, each with that
-// student's own next steps and the day each closes (the same answer the
+// student's own next steps and their due dates (the same answer the
 // student's "My TEAMS grade" card gets). The teacher edits, then sends:
 //
 //   Text   one confirm for the batch, then the messages join the SchoolStatus
@@ -18,6 +18,15 @@
 // NOTHING LEAVES WITHOUT THE TEACHER'S PRESS, and every send is one Parent
 // Contact, written by the server.
 //
+// A FAMILY READS ONLY ABOUT THEIR OWN CHILD. Before Outlook opens and before
+// a text is queued, each message is checked here for another student's name
+// (`bodyCheck`, with the class roster this screen is given). For an email
+// this is the only place that can stop it: after Outlook opens, the teacher
+// sends from there. A text is checked again on the server.
+//
+// A TEXT IS ONE LINE: a line break typed or pasted into a text becomes a
+// space (`textBodyEdit`), and the server refuses a text with one.
+//
 // SELF-CONTAINED: it needs the teacher's classes and roster, nothing else.
 // It loads its own settings, drafts and message states through one callable
 // (`api`, platform/teacher/familyOutreachStore.js by default), so it mounts
@@ -28,14 +37,14 @@
 // The browser works out no grade and no step.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  OUTREACH_CHANNEL, PURPOSE_HAS_PLAN, PURPOSE_LABELS, TEXT_RESULT_WORDS, bodyCheck, cardsFromDrafts, composeLink, filterRoster, messageStateView,
-  newDraftId, outreachClasses, outreachRoster, planLine, readOutlookAverages, sendConfirm, textModeBanner,
+  OUTREACH_CHANNEL, PURPOSE_HAS_PLAN, PURPOSE_LABELS, TEXT_RESULT_WORDS, bodyCheck, cardsFromDrafts, composeLink, filterRoster, mergeMessages, messageStateView,
+  messagesForList, messagesToWatch, newDraftId, outreachClasses, outreachRoster, planLine, readOutlookAverages, sendConfirm, settleNotice, startOutreachPolling,
+  textBodyEdit, textModeBanner, watchKey,
 } from '../../platform/teacher/familyOutreachModel.js';
 import Dialog from '../../ui/Dialog.jsx';
 import './familyMessageCreator.css';
 
 const loadStore = () => import('../../platform/teacher/familyOutreachStore.js');
-const POLL_MS = 5000;
 const problem = (reason) => String(reason?.message || reason || 'Something went wrong.').replace(/^FirebaseError:\s*/, '');
 const EMPTY_SETTINGS = { signName: '', tutoring: '', emailOpensIn: 'outlookWeb' };
 
@@ -70,6 +79,10 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   const roster = useMemo(() => outreachRoster(students, classId), [students, classId]);
   const shown = useMemo(() => filterRoster(roster, query), [roster, query]);
   const classLabel = myClasses.find((entry) => entry.classId === classId)?.label || '';
+  // The class's student records, for the check that a message names no other
+  // student of the class; and the words every draft carries that are not one.
+  const classStudents = useMemo(() => students.filter((entry) => String(entry?.classId ?? '') === String(classId)), [students, classId]);
+  const classNames = myClasses.find((entry) => entry.classId === classId);
   const district = opened?.district || { channels: [], purposes: [], passing: 70, batchMax: 40 };
   const channelOf = (id) => district.channels.find((entry) => entry.id === id) || null;
   const purposes = district.purposes.length ? district.purposes : Object.keys(PURPOSE_LABELS);
@@ -104,21 +117,49 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   // The SchoolStatus extension works through this screen while it is open.
   const refreshRef = useRef(refreshMessages);
   refreshRef.current = refreshMessages;
+  const listTimeZone = opened?.district?.timeZone || '';
+  const listed = useMemo(() => messagesForList(messages), [messages]);
+  const toSettle = settleNotice(messages);
   useEffect(() => {
     let undo = () => {};
     let closed = false;
     import('../../platform/teacher/familyMessageBridge.js').then(({ createFamilyMessageBridge, installFamilyMessageBridge }) => {
-      if (!closed) undo = installFamilyMessageBridge(createFamilyMessageBridge({ onChange: () => refreshRef.current() }));
+      // After each step the extension takes: the watched texts only, when there are any.
+      if (!closed) undo = installFamilyMessageBridge(createFamilyMessageBridge({ onChange: () => (messagesToWatch(messagesRef.current).length ? lookAgainRef.current().catch(() => {}) : refreshRef.current()) }));
     }).catch(() => {});
     return () => { closed = true; undo(); };
   }, []);
-  // While a text is on its way, look again by itself.
-  const inFlight = messages.some((entry) => messageStateView(entry).inFlight);
+  /*
+   * WHILE A TEXT IS ON ITS WAY, LOOK AGAIN BY ITSELF, cheaply
+   * (familyOutreachModel.js startOutreachPolling): only while this page is
+   * visible, after 5 seconds, then 15, then every 60, and not at all once
+   * nothing is on its way. Each look asks for the watched texts only
+   * (`messageStates`), never the whole list.
+   */
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const lookAgain = useCallback(async () => {
+    const messageIds = messagesToWatch(messagesRef.current);
+    if (!messageIds.length) return;
+    const answer = await (await storeApi()).messageStates({ messageIds });
+    setMessages((current) => mergeMessages(current, answer.messages));
+    if (answer.textMode) setOpened((current) => (current ? { ...current, textMode: answer.textMode } : current));
+  }, [storeApi]);
+  const lookAgainRef = useRef(lookAgain);
+  lookAgainRef.current = lookAgain;
+  const watching = watchKey(messages);
   useEffect(() => {
-    if (!inFlight) return undefined;
-    const timer = setInterval(() => { if (document.visibilityState === 'visible') refreshRef.current(); }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [inFlight]);
+    // Nothing on its way: no timer at all.
+    if (!watching) return undefined;
+    return startOutreachPolling({
+      poll: lookAgain,
+      visible: () => document.visibilityState === 'visible',
+      onVisibility: (listener) => { document.addEventListener('visibilitychange', listener); return () => document.removeEventListener('visibilitychange', listener); },
+      setTimer: (run, ms) => setTimeout(run, ms),
+      clearTimer: (timer) => clearTimeout(timer),
+    });
+    // A watched text changed state: the waits start over at 5 seconds.
+  }, [watching, lookAgain]);
 
   // A draft asked for before the class changed is not shown under the new class.
   const draftRequest = useRef(0);
@@ -151,9 +192,12 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
     try {
       const answer = await (await storeApi()).draft({ classId, studentIds: ids, purpose, includePlan: addPlan });
       if (request !== draftRequest.current) return;
-      const { cards: next, skipped } = cardsFromDrafts(answer, roster);
+      const { cards: next, skipped, failed } = cardsFromDrafts(answer, roster);
       setCards(next);
-      if (skipped) setNotice(`${skipped} ${skipped === 1 ? 'student is' : 'students are'} not in this class and ${skipped === 1 ? 'was' : 'were'} left out.`);
+      setNotice([
+        skipped ? `${skipped} ${skipped === 1 ? 'student is' : 'students are'} not in this class and ${skipped === 1 ? 'was' : 'were'} left out.` : '',
+        failed ? `${failed} ${failed === 1 ? 'message' : 'messages'} could not be drafted just now. Draft ${failed === 1 ? 'that student' : 'those students'} again.` : '',
+      ].filter(Boolean).join(' '));
     } catch (reason) { if (request === draftRequest.current) setError(problem(reason)); } finally { setBusy(''); }
   }, [classId, purpose, addPlan, roster, storeApi]);
 
@@ -166,13 +210,18 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   }, [opened, startStudents, classId, draft]);
 
   const patchCard = (studentId, patch) => setCards((current) => current.map((card) => (card.studentId === studentId ? { ...card, ...(typeof patch === 'function' ? patch(card) : patch) } : card)));
-  const editBody = (studentId, value) => patchCard(studentId, (card) => ({ bodies: { ...card.bodies, [channel]: value } }));
+  // A text is one line: a line break typed or pasted becomes a space.
+  const editBody = (studentId, value) => patchCard(studentId, (card) => ({ bodies: { ...card.bodies, [channel]: channel === OUTREACH_CHANNEL.TEXT ? textBodyEdit(value) : value } }));
   const reset = (studentId) => patchCard(studentId, (card) => ({ bodies: { ...card.bodies, [channel]: String(card.server?.[channel]?.body ?? '') }, subject: card.server?.email?.subject || card.subject }));
   const remove = (studentId) => { setCards((current) => current.filter((card) => card.studentId !== studentId)); setPicked((current) => { const next = new Set(current); next.delete(studentId); return next; }); };
 
   const limit = channelOf(channel)?.maxLength || 480;
   const drafts = cards.filter((card) => card.status === 'draft' || card.status === 'refused');
-  const sendable = drafts.filter((card) => { const check = bodyCheck(card.bodies[channel], limit); return !check.empty && !check.over; });
+  // Empty, too long, a line break in a text, or another student's name: not sent.
+  const checkOf = (card) => bodyCheck(card.bodies[channel], limit, {
+    channel, subject: card.subject, studentId: card.studentId, roster: classStudents, ignore: [settings.signName, classNames?.label, classNames?.name],
+  });
+  const sendable = drafts.filter((card) => !checkOf(card).blocked);
   const blocked = drafts.length - sendable.length;
 
   const sendTexts = async () => {
@@ -188,7 +237,9 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
         const result = byStudent.get(card.studentId);
         if (!result) return card;
         const queued = result.status === 'queued' || result.status === 'alreadyQueued';
-        return { ...card, status: queued ? 'queued' : 'refused', messageId: result.messageId || null, note: result.reason ? `${TEXT_RESULT_WORDS[result.status] || 'Not sent.'} ${result.status === 'refused' ? result.reason : ''}`.trim() : (TEXT_RESULT_WORDS[result.status] || '') };
+        // The server's own reason says what to do (which earlier text to settle, which name to take out).
+        const says = result.status === 'refused' || result.status === 'inFlight' ? result.reason : '';
+        return { ...card, status: queued ? 'queued' : 'refused', messageId: result.messageId || null, note: `${TEXT_RESULT_WORDS[result.status] || 'Not sent.'} ${says || ''}`.trim() };
       }));
       setConfirming(null);
       await refreshMessages();
@@ -196,6 +247,9 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   };
 
   const openEmail = (card) => {
+    // Checked again at the press: nothing that names another student is handed to the teacher's mail.
+    const check = checkOf(card);
+    if (check.blocked) { patchCard(card.studentId, { note: check.block }); return; }
     const link = composeLink({ opensIn: settings.emailOpensIn, composeUrl: channelOf(OUTREACH_CHANNEL.EMAIL)?.composeUrl, subject: card.subject, body: card.bodies.email });
     (openWindow || ((url) => window.open(url, '_blank', 'noopener')))(link);
     patchCard(card.studentId, { status: 'opened', note: 'Choose the recipient in your mail and press Send there. Then say here whether it went.' });
@@ -206,8 +260,9 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   const logEmail = async (card) => {
     setBusy(`log:${card.studentId}`); setError('');
     try {
-      await (await storeApi()).logEmail({ classId, message: { studentId: card.studentId, draftId: card.draftId, purpose: card.purpose, contactCategory: card.contactCategory, subject: card.subject, body: card.bodies.email } });
-      patchCard(card.studentId, { status: 'logged', note: 'Recorded in Parent Contacts as an email.' });
+      const answer = await (await storeApi()).logEmail({ classId, message: { studentId: card.studentId, draftId: card.draftId, purpose: card.purpose, contactCategory: card.contactCategory, subject: card.subject, body: card.bodies.email } });
+      // The email had already gone, so it is recorded either way; a record that seems to name another student is marked.
+      patchCard(card.studentId, { status: 'logged', note: answer?.flagged ? `Recorded in Parent Contacts as an email, marked to check: it may name another student${answer.otherStudentName ? ` (${answer.otherStudentName})` : ''}.` : 'Recorded in Parent Contacts as an email.' });
     } catch (reason) { patchCard(card.studentId, { note: problem(reason) }); } finally { setBusy(''); }
   };
   // Not sent after all: back to a draft, with a new id so a later send is its own message.
@@ -237,7 +292,7 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   return <div className="mm-outreach">
     <div>
       <h3>Message a family</h3>
-      <p className="mm-outreach__lede">A quick text or email about one student, with the plan MathMaster recommends to that student and the day each step closes. Nothing is sent until you press Send.</p>
+      <p className="mm-outreach__lede">A quick text or email about one student, with the plan MathMaster recommends to that student and each step's due date. Nothing is sent until you press Send.</p>
     </div>
     {banner && <p className={`mm-outreach__banner mm-outreach__banner--${banner.tone}`}>{banner.text}</p>}
     {error && <p role="alert" className="mm-outreach__error">{error}</p>}
@@ -275,7 +330,7 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
       <div className="mm-outreach__choices" role="group" aria-label="What the message is for">
         {purposes.map((id) => <button key={id} type="button" aria-pressed={purpose === id} onClick={() => { setPurpose(id); setAddPlan(null); }}>{PURPOSE_LABELS[id] || id}</button>)}
       </div>
-      <label className="mm-outreach__check"><input type="checkbox" checked={includePlan} onChange={(event) => setAddPlan(event.target.checked)} />Add the student's plan: next steps, with the day each closes</label>
+      <label className="mm-outreach__check"><input type="checkbox" checked={includePlan} onChange={(event) => setAddPlan(event.target.checked)} />Add the student's plan: next steps, with their due dates</label>
       <div className="mm-outreach__choices" role="group" aria-label="How it is sent">
         {district.channels.map((entry) => <button key={entry.id} type="button" aria-pressed={channel === entry.id} onClick={() => setChannel(entry.id)}>{entry.label}</button>)}
       </div>
@@ -290,13 +345,14 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
     {cards.length > 0 && <section className="mm-outreach__panel" aria-labelledby="outreach-send">
       <h4 id="outreach-send">3. Read, edit, send</h4>
       {cards.map((card) => {
-        const check = bodyCheck(card.bodies[channel], limit);
+        const check = checkOf(card);
         const queued = stateOf(card);
+        const editable = card.status === 'draft' || card.status === 'refused';
         const view = queued ? messageStateView(queued) : null;
         const locked = card.status === 'queued' || card.status === 'logged';
         return <article key={card.studentId} className="mm-outreach__card" data-status={card.status}>
           <header className="mm-outreach__head"><strong>{card.name}</strong><span className="mm-outreach__meta">{planLine(card.plan)}</span></header>
-          {channel === OUTREACH_CHANNEL.EMAIL && <label>Subject<input value={card.subject} maxLength={channelOf(OUTREACH_CHANNEL.EMAIL)?.subjectMaxLength || 150} disabled={locked} onChange={(event) => patchCard(card.studentId, { subject: event.target.value })} /></label>}
+          {channel === OUTREACH_CHANNEL.EMAIL && <label>Subject<input value={card.subject} maxLength={channelOf(OUTREACH_CHANNEL.EMAIL)?.subjectMaxLength || 150} disabled={!editable} onChange={(event) => patchCard(card.studentId, { subject: event.target.value })} /></label>}
           <label>Message to {card.firstName || card.name}'s family
             <textarea value={card.bodies[channel] ?? ''} disabled={locked || (card.status === 'opened')} onChange={(event) => editBody(card.studentId, event.target.value)} rows={channel === OUTREACH_CHANNEL.EMAIL ? 14 : 8} aria-describedby={`outreach-count-${card.studentId}`} />
           </label>
@@ -304,11 +360,13 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
             <span id={`outreach-count-${card.studentId}`} className={`mm-outreach__count${check.over ? ' mm-outreach__count--over' : ''}`}>{check.count}{check.over ? ' · too long to send' : ''}</span>
             {check.warning && <span className="mm-outreach__warn">{check.warning}</span>}
           </div>
+          {/* What stops this message from going: a line break in a text, or another student's name. */}
+          {editable && (check.lineBreak || check.otherStudent) && <p role="alert" className="mm-outreach__error">{check.block}</p>}
           {card.note && <p className="mm-outreach__meta" role="status">{card.note}</p>}
           {view && <p className="mm-outreach__state" data-tone={view.tone}><strong>{view.words}</strong>{queued.reason ? ` · ${queued.reason}` : ''}{queued.mode === 'test' ? ' · test mode' : ''}</p>}
           <div className="mm-outreach__buttons">
             {/* A text that was refused (no district ID, test mode) can still go by email. */}
-            {channel === OUTREACH_CHANNEL.EMAIL && (card.status === 'draft' || card.status === 'refused') && <button type="button" className="mm-outreach__button mm-outreach__button--primary" onClick={() => openEmail(card)} disabled={check.empty || check.over}>Open in {settings.emailOpensIn === 'mailto' ? 'my mail app' : 'Outlook'}</button>}
+            {channel === OUTREACH_CHANNEL.EMAIL && (card.status === 'draft' || card.status === 'refused') && <button type="button" className="mm-outreach__button mm-outreach__button--primary" onClick={() => openEmail(card)} disabled={check.blocked}>Open in {settings.emailOpensIn === 'mailto' ? 'my mail app' : 'Outlook'}</button>}
             {card.status === 'opened' && <>
               <button type="button" className="mm-outreach__button mm-outreach__button--primary" onClick={() => logEmail(card)} disabled={busy === `log:${card.studentId}`}>I sent it</button>
               <button type="button" className="mm-outreach__button" onClick={() => notSent(card)}>I did not send it</button>
@@ -321,22 +379,24 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
         </article>;
       })}
       {channel === OUTREACH_CHANNEL.TEXT && <div className="mm-outreach__buttons mm-outreach__send">
-        <button type="button" className="mm-outreach__button mm-outreach__button--primary" disabled={!sendable.length || textMode === 'off' || busy === 'send'} onClick={() => setConfirming({ ...sendConfirm({ cards: sendable, textMode, classLabel }), cards: sendable })}>
+        <button type="button" className="mm-outreach__button mm-outreach__button--primary" disabled={!sendable.length || textMode === 'off' || busy === 'send'} onClick={() => setConfirming({ ...sendConfirm({ cards: sendable, textMode, classLabel, messages, timeZone: listTimeZone }), cards: sendable })}>
           Send {sendable.length || ''} {sendable.length === 1 ? 'text' : 'texts'}
         </button>
-        {blocked > 0 && <span className="mm-outreach__meta">{blocked} {blocked === 1 ? 'message is' : 'messages are'} empty or too long and will not be sent.</span>}
+        {blocked > 0 && <span className="mm-outreach__meta">{blocked} {blocked === 1 ? 'message is empty, too long or names another student' : 'messages are empty, too long or name another student'}, and will not be sent.</span>}
         {textMode !== 'off' && <span className="mm-outreach__meta">Keep this screen open while the MathMaster extension sends them.</span>}
       </div>}
     </section>}
 
     {messages.length > 0 && <section className="mm-outreach__panel" aria-labelledby="outreach-recent">
-      <h4 id="outreach-recent">Texts from the last 7 days</h4>
+      <h4 id="outreach-recent">Texts from the last {opened?.messagesDays || 18} days</h4>
+      {/* A text that may have gone holds back any new text to that family until it is settled here. */}
+      {toSettle && <p role="status" className="mm-outreach__banner">{toSettle}</p>}
       <ul className="mm-outreach__recent">
-        {messages.map((message) => {
+        {listed.map((message) => {
           const view = messageStateView(message);
           return <li key={message.id} data-tone={view.tone}>
             <span><strong>{nameOf(message.studentId)}</strong> · {PURPOSE_LABELS[message.purpose] || 'Message'}{message.mode === 'test' ? ' · test mode' : ''}</span>
-            <span className="mm-outreach__state" data-tone={view.tone}><strong>{view.words}</strong>{message.reason ? ` · ${message.reason}` : ''}</span>
+            <span className="mm-outreach__state" data-tone={view.tone}><strong>{view.words}</strong>{message.reason && !view.expired ? ` · ${message.reason}` : ''}</span>
             <span className="mm-outreach__buttons">{view.actions.map((action) => <button key={action.id} type="button" className="mm-outreach__button" disabled={busy === `resolve:${message.id}`} onClick={() => resolve(message, action.id)}>{action.label}</button>)}</span>
           </li>;
         })}

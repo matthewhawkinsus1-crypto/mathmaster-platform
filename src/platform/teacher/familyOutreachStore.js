@@ -11,6 +11,8 @@ const outreach = (action, data = {}) => call('familyOutreach', { action, ...data
 
 /** The teacher's settings, the district's choices, the SchoolStatus switch, the recent texts. */
 export const open = () => outreach('open');
+/** Where the texts the screen is waiting on stand now: those messages only, never the whole list. */
+export const messageStates = ({ messageIds }) => outreach('messages', { messageIds });
 export const saveSettings = (settings) => outreach('saveSettings', { settings });
 /** One draft per student, with that student's own plan. Writes nothing. */
 export const draft = ({ classId, studentIds, purpose, includePlan = null }) => outreach('draft', { classId, studentIds, purpose, ...(typeof includePlan === 'boolean' ? { includePlan } : {}) });
