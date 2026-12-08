@@ -15,6 +15,8 @@ import {
 } from './studentSupportSignals.js';
 import { acceptStudentName } from '../studentName.js';
 
+import { SUPPORT_EVENTS_FAILED, markSupportEventsRead } from './supportEventsStatus.js';
+
 export const STUDENT_SUPPORT_COLLECTION = 'studentSupportEvents';
 export const STUDENT_SESSION_SUMMARY_COLLECTION = 'studentSessionSummaries';
 
@@ -124,6 +126,9 @@ export const subscribeStudentSupportEvents = ({
     limit(750),
   );
 
+  // Whether the list ever arrived: a screen that counts what waits tells "read, and empty"
+  // from "not read" and "could not be read" (./supportEventsStatus.js).
+  let arrived = false;
   return onSnapshot(
     q,
     (snapshot) => {
@@ -133,9 +138,12 @@ export const subscribeStudentSupportEvents = ({
           Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')
           || String(b.id).localeCompare(String(a.id))
         ));
-      onChange(events);
+      arrived = true;
+      onChange(markSupportEventsRead(events));
     },
     (error) => {
+      // A list already shown stays; one that never arrived is delivered as failed, not left looking empty.
+      if (!arrived) onChange(SUPPORT_EVENTS_FAILED);
       if (typeof onError === 'function') onError(error);
     },
   );
