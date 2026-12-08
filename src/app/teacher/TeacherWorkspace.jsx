@@ -1667,6 +1667,9 @@ export default function TeacherWorkspace({
             <GradeTransferCenter
               // The new view's six TEAMS tabs are views of this one screen; the classic view draws it whole.
               view={newView.on ? (newView.viewOf('gradeTransfer') || 'sync') : null}
+              // MOUNT POINT (family message creator, PR #760): a row of the class Outlook messages that family their
+              // plan with setParentContactSourceAction(messageFamilyAction({ studentId, classId, purpose: 'plan' })) and
+              // selectTeacherTab('parentContacts'). The Outlook's rows are TeamsClassOutlook's; it needs a callback first.
               onOpenFailureNotices={() => selectTeacherTab('parentContacts', 'failureNotices')}
               onClassScopeChange={reportExportClasses}
               classes={classes}
