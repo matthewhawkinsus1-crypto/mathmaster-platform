@@ -39,7 +39,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   OUTREACH_CHANNEL, PURPOSE_HAS_PLAN, PURPOSE_LABELS, TEXT_RESULT_WORDS, bodyCheck, cardsFromDrafts, composeLink, filterRoster, mergeMessages, messageStateView,
   messagesForList, messagesToWatch, newDraftId, outreachClasses, outreachRoster, planLine, readOutlookAverages, sendConfirm, settleNotice, startOutreachPolling,
-  textBodyEdit, textModeBanner, watchKey,
+  textBodyEdit, textModeBanner, inFlightKey,
 } from '../../platform/teacher/familyOutreachModel.js';
 import Dialog from '../../ui/Dialog.jsx';
 import './familyMessageCreator.css';
@@ -147,7 +147,7 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
   }, [storeApi]);
   const lookAgainRef = useRef(lookAgain);
   lookAgainRef.current = lookAgain;
-  const watching = watchKey(messages);
+  const watching = inFlightKey(messages);
   useEffect(() => {
     // Nothing on its way: no timer at all.
     if (!watching) return undefined;

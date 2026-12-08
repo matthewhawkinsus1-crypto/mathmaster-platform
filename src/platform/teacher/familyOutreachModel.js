@@ -296,7 +296,7 @@ export const settleNotice = (messages) => {
 export const messagesToWatch = (messages) => list(messages).filter((message) => messageStateView(message).inFlight).map((message) => clean(message.id)).filter(Boolean);
 
 /** Changes only when a watched text changes state: a reason to start the waits over. */
-export const watchKey = (messages) => list(messages).filter((message) => messageStateView(message).inFlight).map((message) => `${clean(message.id)}:${clean(message.state)}`).sort().join(',');
+export const inFlightKey = (messages) => list(messages).filter((message) => messageStateView(message).inFlight).map((message) => `${clean(message.id)}:${clean(message.state)}`).sort().join(',');
 
 /** The list with the newer answer for each text in `updates` (matched by id); the rest untouched. */
 export const mergeMessages = (messages, updates) => {
@@ -314,7 +314,7 @@ export const pollDelay = (looksSoFar, delays = OUTREACH_POLL_DELAYS) => delays[M
  *     once when it is shown again;
  *   - less and less often: 5 s, 15 s, then every 60 s (`pollDelay`);
  *   - not at all once nothing is on its way: the screen starts this only
- *     while `watchKey(messages)` is not empty, and stops it when it is.
+ *     while `inFlightKey(messages)` is not empty, and stops it when it is.
  * `poll()` asks the server (for the watched texts only). The screen hands in
  * the timers, `visible()` and `onVisibility(listener) -> stop listening`.
  * Returns the function that stops it.

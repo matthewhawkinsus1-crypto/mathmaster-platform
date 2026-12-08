@@ -353,16 +353,16 @@ test('F7: while a text is on its way the screen looks again after 5 s, then 15 s
 test('F7: the screen polls only while a text is on its way, and each look asks for those texts only', () => {
   const messages = [{ id: 'a', state: 'sent' }, { id: 'b', state: 'queued' }, { id: 'c', state: 'sending' }, { id: 'd', state: 'unknown' }, { id: 'e', state: 'queued', expired: true }, { id: 'f', state: 'failed' }];
   assert.deepEqual(model.messagesToWatch(messages), ['b', 'c']);
-  assert.equal(model.watchKey(messages), 'b:queued,c:sending');
+  assert.equal(model.inFlightKey(messages), 'b:queued,c:sending');
   // Nothing on its way: nothing to watch, so the screen starts no timer.
-  assert.equal(model.watchKey(messages.filter((message) => !['b', 'c'].includes(message.id))), '');
+  assert.equal(model.inFlightKey(messages.filter((message) => !['b', 'c'].includes(message.id))), '');
   assert.deepEqual(model.messagesToWatch([]), []);
   // An answer replaces only the texts it is about.
   assert.deepEqual(model.mergeMessages(messages, [{ id: 'b', state: 'sent' }, { id: 'zz', state: 'queued' }]).map((message) => `${message.id}:${message.state}`), ['a:sent', 'b:sent', 'c:sending', 'd:unknown', 'e:queued', 'f:failed']);
 
   // Wired. No fixed interval anywhere.
   assert.doesNotMatch(screen, /setInterval/);
-  const effect = region(screen, 'const watching = watchKey(messages);', 'const draftRequest');
+  const effect = region(screen, 'const watching = inFlightKey(messages);', 'const draftRequest');
   assert.match(effect, /if \(!watching\) return undefined;/, 'nothing on its way: no timer');
   assert.ok(effect.indexOf('if (!watching) return undefined;') < effect.indexOf('startOutreachPolling({'));
   assert.match(effect, /return startOutreachPolling\(\{/, 'and it is stopped when the effect is');
