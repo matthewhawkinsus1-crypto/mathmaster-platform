@@ -1480,7 +1480,8 @@ export default function TeacherWorkspace({
           )}
 
 
-          {teacherTab === 'classes' && (
+          {/* (The new view's Class settings list is a view of this tab: ./newViewScreens.jsx.) */}
+          {teacherTab === 'classes' && !(nv && nv.view === 'classSettings') && (
             <div>
               <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
               <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
