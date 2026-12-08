@@ -211,6 +211,8 @@ export default function GradeTransferCenter({
   view = null,
   // The Outlook tab's way on to Families → Failure notices (the new view only).
   onOpenFailureNotices = null,
+  // The new view: (view) => open that TEAMS tab, keeping this screen's class and assignment.
+  onOpenView = null,
   onOpenGrades = null,
   onOpenAssignment = null,
   // (classIds) => void. The classes this screen can export right now (the
@@ -909,7 +911,7 @@ export default function GradeTransferCenter({
     {showsFiles && districtIdList}
 
     {view !== 'files' && syncClasses.length > 0 && (
-      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={teamsFocus} />
+      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={teamsFocus} onOpenFocus={onOpenView} />
     )}
 
     {/* District IDs matter to the sync as well as to the files: on the Sync tab they follow the classes. */}

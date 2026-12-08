@@ -4,7 +4,20 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase.js';
 
-const call = async (name, data) => (await httpsCallable(functions, name)(data)).data || {};
+// Told after any call that may change a class's sync state, with the class:
+// the new teacher view drops the answers it kept for that class
+// (./teamsVisitReads.js). Nobody listens on the classic view.
+let afterWrite = null;
+export const onTeamsSyncWrite = (listener) => { afterWrite = listener; };
+const READ_ONLY_CALLS = ['getTeamsSyncState', 'getTeamsSyncMirror', 'getClassTeamsOutlook', 'getStudentTeamsGrades'];
+
+const call = async (name, data) => {
+  try {
+    return (await httpsCallable(functions, name)(data)).data || {};
+  } finally {
+    if (afterWrite && !READ_ONLY_CALLS.includes(name) && data?.dryRun !== true) afterWrite(data?.classId);
+  }
+};
 
 /** Link a class to its TEAMS section(s): an inclusion class is two, e.g. 15001/05 and 15001/55. */
 export const setTeamsSyncSections = ({ classId, sections, capabilities = null }) => (

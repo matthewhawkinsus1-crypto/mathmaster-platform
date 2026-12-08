@@ -15,9 +15,25 @@
  */
 import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
 import { TEACHER_ACTION_KIND } from '../teacherActionCenter.js';
+import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const text = (value) => String(value ?? '').trim();
+
+/**
+ * The class each student is in, by the roster's own rule (classModel.mjs
+ * studentsInClass): by `classId`, or, for a student placed by period only,
+ * the one active class that meets in that period. Reading `student.classId`
+ * alone lost every student placed by period (finding 12).
+ */
+export const classByStudentId = ({ students = [], classes = [] } = {}) => {
+  const placed = new Map();
+  list(classes).filter((entry) => entry?.classId && entry.status !== 'archived').forEach((entry) => {
+    studentsInClass({ students, classes, classId: entry.classId, classPeriod: entry.period || null })
+      .forEach((student) => { if (student?.id && !placed.has(student.id)) placed.set(student.id, entry); });
+  });
+  return placed;
+};
 
 /**
  * `classId`: only that class's reviews (the top bar's class); null for all.
@@ -26,12 +42,13 @@ const text = (value) => String(value ?? '').trim();
  */
 export const integrityQueue = ({ supportEvents = [], students = [], classes = [], classId = null } = {}) => {
   const studentById = new Map(list(students).filter((student) => student?.id).map((student) => [student.id, student]));
+  const classOf = classByStudentId({ students, classes });
   const classById = new Map(list(classes).filter((entry) => entry?.classId).map((entry) => [entry.classId, entry]));
   return openIntegrityReviewList(supportEvents)
     .map((review) => {
       const student = studentById.get(review.studentId) || null;
-      const reviewClassId = text(student?.classId) || null;
-      const classRecord = reviewClassId ? classById.get(reviewClassId) || null : null;
+      const classRecord = classOf.get(review.studentId) || (text(student?.classId) ? classById.get(text(student.classId)) || null : null);
+      const reviewClassId = classRecord?.classId || text(student?.classId) || null;
       return {
         key: review.key,
         review,
@@ -48,6 +65,36 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
       };
     })
     .filter((row) => !classId || row.classId === classId);
+};
+
+/*
+ * WHERE THE REVIEWS ARE READ FROM, AND WHETHER "NONE" MAY BE SAID.
+ *
+ *   live   the workspace's support events: the newest 750 of every kind
+ *          (`liveStatus`, `liveComplete`: platform/teacher/supportEventsStatus.js)
+ *   all    every review event of any age, read once by To review
+ *          ({ status, events }: studentSupportStore.js loadIntegrityReviewEvents)
+ *
+ * The queue is built from both (an event in both counts once), so a review
+ * closed a moment ago leaves at once and an old one is not lost. `complete`
+ * is true only when every review event was read: the whole-history read
+ * answered, or the live list did not come back full. Without it the screen
+ * lists what it found and does not say "no review is open".
+ */
+export const reviewSource = ({ live = [], liveStatus = 'loading', liveComplete = false, all = null } = {}) => {
+  const allStatus = ['ready', 'failed'].includes(all?.status) ? all.status : 'loading';
+  const byId = new Map();
+  [...(allStatus === 'ready' ? list(all.events) : []), ...(liveStatus === 'ready' ? list(live) : [])]
+    .forEach((event, index) => { if (event) byId.set(event.id || `#${index}`, event); });
+  const status = allStatus === 'ready' || liveStatus === 'ready' ? 'ready'
+    : allStatus === 'failed' && liveStatus === 'failed' ? 'failed' : 'loading';
+  return {
+    events: [...byId.values()],
+    status,
+    complete: allStatus === 'ready' || (liveStatus === 'ready' && liveComplete === true),
+    // Still asking for the older ones: the screen says so beside what it already lists.
+    checkingOlder: status === 'ready' && allStatus === 'loading' && liveComplete !== true,
+  };
 };
 
 /** The event that closes a review with no consequence, as Student Support records it. */

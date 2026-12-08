@@ -45,9 +45,11 @@ export const relativeTime = (iso, now = Date.now()) => {
 
 /**
  * One class's sync status in words: a headline, a tone, and detail lines.
- * `state` is what getTeamsSyncState returned.
+ * `state` is what getTeamsSyncState returned. `matchPlace`: where the
+ * matching tool is, when it is not under the status (the new teacher view's
+ * Sync tab: "on the Routes & make-ups tab").
  */
-export const describeTeamsSyncState = (state = null, { now = Date.now() } = {}) => {
+export const describeTeamsSyncState = (state = null, { now = Date.now(), matchPlace = 'below' } = {}) => {
   if (!state) return { tone: 'neutral', headline: 'Checking…', details: [] };
   const sections = (state.sections || []).map((entry) => entry.sectionRef);
   if (!sections.length) {
@@ -77,7 +79,7 @@ export const describeTeamsSyncState = (state = null, { now = Date.now() } = {}) 
     return { tone: 'warning', headline: `Last sync ${ago}: a section was not read`, details };
   }
   if (step.status === 'needsMatching') {
-    details.push(`TEAMS already has ${step.unknownColumns || 'some'} assignment${step.unknownColumns === 1 ? '' : 's'} the sync did not make. Open "Match lessons to assignments already in TEAMS" below and save it once; until then the sync makes no new TEAMS assignment for this class, so none of your lessons is entered twice.`);
+    details.push(`TEAMS already has ${step.unknownColumns || 'some'} assignment${step.unknownColumns === 1 ? '' : 's'} the sync did not make. Open "Match lessons to assignments already in TEAMS" ${matchPlace} and save it once; until then the sync makes no new TEAMS assignment for this class, so none of your lessons is entered twice.`);
     return { tone: 'warning', headline: 'Match lessons to your TEAMS assignments first', details };
   }
   if (step.status === 'work') {

@@ -49,3 +49,44 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
     return false;
   }
 };
+
+/*
+ * THE WAY BACK WHEN THE NEW VIEW IS BROKEN (review of #750, finding E). The
+ * switch back lived only in the new view's own account menu: a new frame
+ * that crashed took the switch with it, and the saved choice crashed it
+ * again on every reload.
+ *
+ *   ?classic=1   in the address turns the new view off for this teacher on
+ *                this device, before anything of it is drawn;
+ *   the new view's error boundary (app/teacher/NewViewBoundary.js) offers
+ *                "Back to the classic view", which clears the saved choice.
+ *
+ * The boundary is fetched with the new view's screens, so it reaches the
+ * workspace's switch through here: the switch says how to turn itself off
+ * (onLeaveNewTeacherView), and the boundary's button calls leaveNewTeacherView.
+ */
+let leave = null;
+export const onLeaveNewTeacherView = (run) => {
+  leave = typeof run === 'function' ? run : null;
+  return () => { if (leave === run) leave = null; };
+};
+export const leaveNewTeacherView = () => { if (leave) leave(); };
+
+export const classicViewRequested = (search) => /(^|[?&])classic(=(?!0|false|off|no)[^&]*)?(&|$)/i.test(String(search ?? ''));
+
+const currentSearch = () => {
+  try {
+    return typeof window !== 'undefined' ? window.location.search : '';
+  } catch {
+    return '';
+  }
+};
+
+/** What the workspace starts from: the saved choice, unless the address asks for the classic view (which also clears it). */
+export const startingNewTeacherView = (teacherUid, { search = currentSearch(), storage = defaultStorage() } = {}) => {
+  if (classicViewRequested(search)) {
+    saveNewTeacherView(teacherUid, false, storage);
+    return false;
+  }
+  return readNewTeacherView(teacherUid, storage);
+};
