@@ -42,7 +42,7 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
-import useNewTeacherView, { firstRealClassContext } from './useNewTeacherView.js';
+import useNewTeacherView from './useNewTeacherView.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -627,10 +627,6 @@ export default function TeacherWorkspace({
   // does on a click (its onSelectTab below).
   const selectTeacherTab = (tab) => {
     setTeacherTab(tab);
-    // A screen that answers for one class only (Weekly Path, Pacing), opened with
-    // none chosen: the first real class by period, not a test class (finding 4).
-    const scopedClass = !activeClass.classId && CLASS_SCOPED_TABS[tab]?.allowAllClasses === false ? firstRealClassContext(classes) : null;
-    if (scopedClass) setActiveClass(scopedClass);
     setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
     setHomeNavigationPeriod(null);
     setLiveFocus(null);
@@ -639,56 +635,65 @@ export default function TeacherWorkspace({
       setGradeExportScope(activeClass.classId ? { classIds: [activeClass.classId], assignmentId: null, nonce: Date.now() } : null);
     }
   };
-  // What the classic Home is given, by name, for the new Home: it reads the
-  // same data and draws the classic Home whole as its Live room
-  // (tests/platform/newTeacherView.test.mjs holds the two lists equal).
-  const teacherHomeProps = newView.on && teacherTab === 'home' ? {
-    onLiveClassChange: reportLiveClass,
-    allStudents: allStudents,
-    studentIdentityIndex: teacherStudentIdentityIndex,
-    assignments: assignments,
-    classSchedule: classSchedule,
-    nowValue: now,
-    presenceById: presenceById,
-    onSelectPeriod: handleGoToClassFromHome,
-    needsAttention: needsAttentionQueue,
-    needsAttentionCompletionCoverage: Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId,
-    needsAttentionAcademicCoverage: teacherStudentDataMode === 'full',
-    learningProfilesByStudentId: teacherLearningProfiles,
-    activeClassId: activeClass.classId,
-    classes: classes,
-    teacherUid: auth.session?.uid || user.uid || '',
-    teacherEmail: user.email || '',
-    teacherLabel: user.displayName || user.name || user.email || 'Your teacher',
-    isRootAdmin: user.isRootAdmin === true,
-    studentSupportEvents: studentSupportEvents,
-    studentSessionSummaries: studentSessionSummaries,
-    onRecordStudentSupportEvent: handleRecordStudentSupportEvent,
-    onRecommendPersonalPath: handlePersonalPathRecommendation,
-    pathInterventionBusyStudentId: pathInterventionBusyStudentId,
-    onOpenWeeklyPath: () => setTeacherTab('weeklyPath'),
-    onOpenAdministration: () => setTeacherWorkspaceMode('administration'),
-    onUnlockDOL: handleUnlockDOLForClass,
-    dolUnlockBusyKey: dolUnlockBusyKey,
-    onGrantDOLAttempt: handleGrantDOLAttemptForClass,
-    dolAttemptGrantBusyKey: dolAttemptGrantBusyKey,
-    onToggleWarmup: handleToggleWarmupForClass,
-    warmupControlBusyKey: warmupControlBusyKey,
-    onToggleSectionAccess: handleToggleSectionAccessForClass,
-    sectionAccessBusyKey: sectionAccessBusyKey,
-    onOpenStudent: setProfileDrawerStudentId,
-    gradingPeriodSettings: gradingPeriodSettings,
-    liveTeachingSession: liveTeachingSession,
-    onTeachAssignment: teachAssignmentLive,
-    onResumeTeaching: resumeLiveTeaching,
-    onEndLiveTeaching: endLiveTeaching,
-    onDolControl: handleDolControlForClass,
-    dolControlBusyKey: dolControlBusyKey,
-    onOpenAssignment: openAssignmentHub,
-    onSelectClass: (classContext) => { setLiveFocus(null); setActiveClass(classContext); },
-    liveFocus: liveFocus,
-    onInspectResponse: (target) => setResponseInspectorTarget(target),
-  } : null;
+  // THE CLASSIC HOME, AS AN ELEMENT. With the switch off it is drawn where it
+  // always was, as it is. With the switch on, the new Home is given this
+  // element's props: it reads the same data and draws the classic Home whole
+  // as its Live room, so a prop added here reaches the new view too, and the
+  // list is written once (it was written twice, in every teacher's first load).
+  const classicHome = teacherTab === 'home' ? (
+    <TeacherHome
+      onLiveClassChange={reportLiveClass}
+      allStudents={allStudents}
+      studentIdentityIndex={teacherStudentIdentityIndex}
+      assignments={assignments}
+      classSchedule={classSchedule}
+      nowValue={now}
+      presenceById={presenceById}
+      onSelectPeriod={handleGoToClassFromHome}
+      needsAttention={needsAttentionQueue}
+      needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
+      needsAttentionAcademicCoverage={teacherStudentDataMode === 'full'}
+      learningProfilesByStudentId={teacherLearningProfiles}
+      activeClassId={activeClass.classId}
+      classes={classes}
+      teacherUid={auth.session?.uid || user.uid || ''}
+      teacherEmail={user.email || ''}
+      teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
+      isRootAdmin={user.isRootAdmin === true}
+      studentSupportEvents={studentSupportEvents}
+      studentSessionSummaries={studentSessionSummaries}
+      onRecordStudentSupportEvent={handleRecordStudentSupportEvent}
+      onRecommendPersonalPath={handlePersonalPathRecommendation}
+      pathInterventionBusyStudentId={pathInterventionBusyStudentId}
+      onOpenWeeklyPath={() => setTeacherTab('weeklyPath')}
+      onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
+      onUnlockDOL={handleUnlockDOLForClass}
+      dolUnlockBusyKey={dolUnlockBusyKey}
+      onGrantDOLAttempt={handleGrantDOLAttemptForClass}
+      dolAttemptGrantBusyKey={dolAttemptGrantBusyKey}
+      onToggleWarmup={handleToggleWarmupForClass}
+      warmupControlBusyKey={warmupControlBusyKey}
+      onToggleSectionAccess={handleToggleSectionAccessForClass}
+      sectionAccessBusyKey={sectionAccessBusyKey}
+      // Opening a name is a question, not a navigation. It used to
+      // throw the teacher into the Gradebook, losing whatever they
+      // were doing on Home.
+      onOpenStudent={setProfileDrawerStudentId}
+      gradingPeriodSettings={gradingPeriodSettings}
+      liveTeachingSession={liveTeachingSession}
+      onTeachAssignment={teachAssignmentLive}
+      onResumeTeaching={resumeLiveTeaching}
+      onEndLiveTeaching={endLiveTeaching}
+      onDolControl={handleDolControlForClass}
+      dolControlBusyKey={dolControlBusyKey}
+      onOpenAssignment={openAssignmentHub}
+      onSelectClass={(classContext) => { setLiveFocus(null); setActiveClass(classContext); }}
+      liveFocus={liveFocus}
+      // Live View opens the same Response Inspector, through the same
+      // callable and its authorization, as the gradebook below.
+      onInspectResponse={(target) => setResponseInspectorTarget(target)}
+    />
+  ) : null;
 
   return (
     <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-sunken)', minHeight: '100vh', padding: '20px' }}>
@@ -919,7 +924,7 @@ export default function TeacherWorkspace({
 
       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
         {newView.on ? (
-          <TeacherRail activeTab={teacherTab} onSelectTab={selectTeacherTab} />
+          <TeacherRail activeTab={teacherTab} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
         ) : (
         <TeacherSidebar
           activeTab={teacherTab}
@@ -1255,66 +1260,13 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'home' && newView.on && (
               <NewTeacherHome
-                homeProps={teacherHomeProps}
+                homeProps={classicHome.props}
                 onOpenTab={(tab, classContext) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab); }}
                 onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
               />
           )}
 
-          {teacherTab === 'home' && !newView.on && (
-            <TeacherHome
-              onLiveClassChange={reportLiveClass}
-              allStudents={allStudents}
-              studentIdentityIndex={teacherStudentIdentityIndex}
-              assignments={assignments}
-              classSchedule={classSchedule}
-              nowValue={now}
-              presenceById={presenceById}
-              onSelectPeriod={handleGoToClassFromHome}
-              needsAttention={needsAttentionQueue}
-              needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
-              needsAttentionAcademicCoverage={teacherStudentDataMode === 'full'}
-              learningProfilesByStudentId={teacherLearningProfiles}
-              activeClassId={activeClass.classId}
-              classes={classes}
-              teacherUid={auth.session?.uid || user.uid || ''}
-              teacherEmail={user.email || ''}
-              teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
-              isRootAdmin={user.isRootAdmin === true}
-              studentSupportEvents={studentSupportEvents}
-              studentSessionSummaries={studentSessionSummaries}
-              onRecordStudentSupportEvent={handleRecordStudentSupportEvent}
-              onRecommendPersonalPath={handlePersonalPathRecommendation}
-              pathInterventionBusyStudentId={pathInterventionBusyStudentId}
-              onOpenWeeklyPath={() => setTeacherTab('weeklyPath')}
-              onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
-              onUnlockDOL={handleUnlockDOLForClass}
-              dolUnlockBusyKey={dolUnlockBusyKey}
-              onGrantDOLAttempt={handleGrantDOLAttemptForClass}
-              dolAttemptGrantBusyKey={dolAttemptGrantBusyKey}
-              onToggleWarmup={handleToggleWarmupForClass}
-              warmupControlBusyKey={warmupControlBusyKey}
-              onToggleSectionAccess={handleToggleSectionAccessForClass}
-              sectionAccessBusyKey={sectionAccessBusyKey}
-              // Opening a name is a question, not a navigation. It used to
-              // throw the teacher into the Gradebook, losing whatever they
-              // were doing on Home.
-              onOpenStudent={setProfileDrawerStudentId}
-              gradingPeriodSettings={gradingPeriodSettings}
-              liveTeachingSession={liveTeachingSession}
-              onTeachAssignment={teachAssignmentLive}
-              onResumeTeaching={resumeLiveTeaching}
-              onEndLiveTeaching={endLiveTeaching}
-              onDolControl={handleDolControlForClass}
-              dolControlBusyKey={dolControlBusyKey}
-              onOpenAssignment={openAssignmentHub}
-              onSelectClass={(classContext) => { setLiveFocus(null); setActiveClass(classContext); }}
-              liveFocus={liveFocus}
-              // Live View opens the same Response Inspector, through the same
-              // callable and its authorization, as the gradebook below.
-              onInspectResponse={(target) => setResponseInspectorTarget(target)}
-            />
-          )}
+          {!newView.on && classicHome}
 
           {teacherTab === 'attendanceHistory' && (
             <AttendanceHistoryPanel

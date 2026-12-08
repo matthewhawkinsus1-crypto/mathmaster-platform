@@ -105,7 +105,9 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
   }
   // Home and the class bar are drawn on the Home tab in the classic view (the
   // new teacher view, off by default, draws its own: newTeacherView.test.mjs).
-  assert.match(workspace, /\{teacherTab === 'home' && !newView\.on && \(\s*<TeacherHome\b/);
+  // Home is built as an element on the Home tab only (the new view reads its props) and drawn with the switch off.
+  assert.match(workspace, /const classicHome = teacherTab === 'home' \? \(\s*<TeacherHome\b/);
+  assert.match(workspace, /\{!newView\.on && classicHome\}/);
   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
 });
 
