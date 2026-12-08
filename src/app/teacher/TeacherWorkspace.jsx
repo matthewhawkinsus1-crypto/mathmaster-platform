@@ -86,7 +86,7 @@ export default function TeacherWorkspace({
   assignmentPreflightBusy,
   assignmentSearch,
   assignments,
-  assignmentsStatus = 'loading',
+  assignmentsStatus,
   attendanceReviewBusyKey,
   auth,
   autoPublishAssignmentPackageToClassroom,

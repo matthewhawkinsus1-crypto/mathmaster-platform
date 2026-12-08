@@ -1662,7 +1662,7 @@ function App() {
   const teacherSharedAssignmentsRef = useRef([]);
   // Whether the teacher's live list of assignments has arrived ('loading' | 'ready' | 'failed'):
   // a screen that must not take a list not yet read for an empty one asks this.
-  const [teacherAssignmentsStatus, setTeacherAssignmentsStatus] = useState('loading');
+  const [assignmentsStatus, setAssignmentsStatus] = useState('loading');
   const teacherControlsRef = useRef(EMPTY_TEACHER_CONTROLS);
   teacherControlsRef.current = teacherClassControls;
   const publishTeacherAssignments = () => {
@@ -1685,14 +1685,14 @@ function App() {
     studentViewerRef.current = { studentId: null, profile: null, timingProfile: null };
     teacherSharedAssignmentsRef.current = [];
     lastPublishedRef.current = null;
-    setTeacherAssignmentsStatus('loading');
+    setAssignmentsStatus('loading');
     setAssignments([]);
   };
 
   useAssignmentListeners({
     user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
     studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
-    teacherSharedAssignmentsRef, publishTeacherAssignments, onTeacherAssignmentsStatus: setTeacherAssignmentsStatus,
+    teacherSharedAssignmentsRef, publishTeacherAssignments, onTeacherAssignmentsStatus: setAssignmentsStatus,
   });
 
   // Pacing and overrides are advisory: a failure here must not stop a teacher
@@ -3991,7 +3991,6 @@ function App() {
         activeClass={activeClass}
         adminTab={adminTab}
         allStudents={allStudents}
-        assignmentsStatus={teacherAssignmentsStatus}
         assignmentFolderPaths={assignmentFolderPaths}
         assignmentGroupOpen={assignmentGroupOpen}
         assignmentHubTarget={assignmentHubTarget}
@@ -3999,6 +3998,7 @@ function App() {
         assignmentPreflightBusy={assignmentPreflightBusy}
         assignmentSearch={assignmentSearch}
         assignments={assignments}
+        assignmentsStatus={assignmentsStatus}
         attendanceReviewBusyKey={attendanceReviewBusyKey}
         auth={auth}
         autoPublishAssignmentPackageToClassroom={autoPublishAssignmentPackageToClassroom}
