@@ -61,6 +61,10 @@ export const TEACHER_TABS = Object.freeze([
   // The new teacher view's own screens (platform/teacher/nextView/teacherPlaces.js).
   'rewards',
 ]);
+// The tabs only the new teacher view draws. With the switch off the workspace
+// shows Home for one of these (app/teacher/TeacherWorkspace.jsx): the address
+// parses in both views, so the workspace, which holds the switch, decides.
+export const NEW_VIEW_ONLY_TEACHER_TABS = Object.freeze(['rewards']);
 export const TEACHER_ADMIN_TABS = Object.freeze(['classes', 'accounts', 'ai', 'coverage', 'reset']);
 
 // A section of an assignment, as the workspace names it (activityRole).

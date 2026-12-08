@@ -28,9 +28,10 @@ import { projectClassLessons } from '../../../platform/teacher/classLessonContro
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
-  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
+  ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
-import { supportEventsStatus } from '../../../platform/teacher/supportEventsStatus.js';
+import { settledWaitingStatus } from '../../../platform/teacher/supportEventsStatus.js';
+import useSupportEventsStatus, { useWaitedTooLong } from './useSupportEventsStatus.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -44,7 +45,7 @@ const NEEDS_YOU_SHOWN = 5;
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
-    needsAttention = [], studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
     onOpenStudent, onOpenAssignment, onSelectClass,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
@@ -76,10 +77,16 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     [studentSupportEvents, needsAttention, allStudents, classes],
   );
   // The questions panel below holds the live list; it tells the Grading card how many wait.
-  const [questions, setQuestions] = useState(null);
-  const reviews = supportEventsStatus(studentSupportEvents);
-  const jobs = buildHomeJobs({ day, needsYou, questions, reviews });
-  const grading = gradingWaiting({ needsYou, questions, reviews });
+  // Neither source is left "Checking…" for ever: one that never answers (no teacher
+  // e-mail on the account, the teacher preview) is said as unread after a wait.
+  const [reported, setQuestions] = useState(null);
+  const questionsRaw = reported?.status || 'loading';
+  const questionsStatus = settledWaitingStatus(questionsRaw, useWaitedTooLong(questionsRaw));
+  const questions = questionsStatus === questionsRaw ? reported : { status: questionsStatus, count: null, more: false };
+  const { status: reviews, complete: reviewsComplete } = useSupportEventsStatus(studentSupportEvents);
+  const jobs = buildHomeJobs({ day, needsYou, questions, reviews, reviewsComplete });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete });
+  const emptyLine = needsYouEmptyLine({ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
@@ -251,8 +258,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <h3 id="tn-needs" className="tn-needs__title">
           Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
-        {/* Said only when the questions below were read and none wait. */}
-        {needsYou.length === 0 && grading.nothingWaiting && <p className="tn-empty">Nothing is waiting for you.</p>}
+        {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
+        {emptyLine && <p className="tn-empty">{emptyLine}</p>}
         {needsYou.length === 0 && grading.status === 'loading' && <p role="status" className="tn-empty">Checking what is waiting…</p>}
         {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : ''].filter(Boolean).join(' and ')} could not be read. Reload to try again.</p>}
         <ul className="tn-needs__list">
