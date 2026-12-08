@@ -4,11 +4,14 @@ import {
   describeRemovalBatchFailure,
   describeRemovalBatchResult,
   describeTeamsSyncState,
+  teamsSyncStanding,
+  teamsToolsOpen,
   formatTeamsSections,
   groupTeamsExceptions,
   parseTeamsSectionsDraft,
   publishResultMessage,
-} from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+  teamsCardParts,
+ } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import {
   getTeamsSyncState,
   publishTeamsSyncTargets,
@@ -17,6 +20,7 @@ import {
   setTeamsSyncRemovals,
   setTeamsSyncSections,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
 import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import TeamsMatchList from './TeamsMatchList.jsx';
 import TeamsRemovalList from './TeamsRemovalList.jsx';
@@ -75,8 +79,17 @@ function TeamsSyncClassCard({
   studentIdFor,
   makeupOptionsFor,
   ready = false,
+  // The new teacher view's TEAMS tabs (plan 2026-12-07, phase 3): draw one part of the card.
+  // null: the whole card, as Grade Export always has. 'sync': the status, sections and Send now,
+  // with no tools. 'differences' | 'routes' | 'outlook' | 'gradebook': that tool only, under the
+  // class's name and status. `focusOpen`: the tool starts open (one class is shown).
+  focus = null,
+  focusOpen = false,
+  // (focus) => open that TEAMS tab: a message on one tab that points at a tool on another links to it.
+  onOpenFocus = null,
 }) {
   const { classId } = entry;
+  const { showsSetup, compact, showsTool, startsOpen } = teamsCardParts(focus, focusOpen);
   const name = entry.name || entry.period || classId;
   const [server, setServer] = useState(null);
   const [pending, setPending] = useState([]);
@@ -88,11 +101,11 @@ function TeamsSyncClassCard({
   // what the teacher opened, set at the click; the list itself is drawn right
   // after, a little at a time (a transition), so opening 200 dropdowns does
   // not hold the click, and says "Loading…" until it is there.
-  const [asked, setAsked] = useState({ outlook: false, audit: false, routing: false, mirror: false, matches: false, removals: false });
-  const [outlookOpen, setOutlookOpen] = useState(false);
-  const [auditOpen, setAuditOpen] = useState(false);
-  const [routingOpen, setRoutingOpen] = useState(false);
-  const [mirrorOpen, setMirrorOpen] = useState(false);
+  const [asked, setAsked] = useState(() => ({ outlook: startsOpen('outlook'), audit: startsOpen('audit'), routing: startsOpen('routing'), mirror: startsOpen('mirror'), matches: false, removals: false }));
+  const [outlookOpen, setOutlookOpen] = useState(() => startsOpen('outlook'));
+  const [auditOpen, setAuditOpen] = useState(() => startsOpen('audit'));
+  const [routingOpen, setRoutingOpen] = useState(() => startsOpen('routing'));
+  const [mirrorOpen, setMirrorOpen] = useState(() => startsOpen('mirror'));
   const [matchOpen, setMatchOpen] = useState(false);
   const [removalOpen, setRemovalOpen] = useState(false);
   const toggled = (which, setOpen) => (event) => {
@@ -100,6 +113,26 @@ function TeamsSyncClassCard({
     setAsked((current) => (current[which] === open ? current : { ...current, [which]: open }));
     startTransition(() => setOpen(open));
   };
+  // The new view keeps this card across its TEAMS tabs: when the tab changes, the new tab's
+  // tool opens as it would on a first draw (never in Grade Export itself, whose focus is always null).
+  const focusKey = `${focus}:${focusOpen}`;
+  const drawnFocus = useRef(focusKey);
+  useEffect(() => {
+    if (drawnFocus.current === focusKey) return;
+    drawnFocus.current = focusKey;
+    // Each tool is open exactly when its fold starts open on this tab. One opened on another tab is closed:
+    // left open, it was mounted again (and read the server) inside a fold drawn closed (re-review, finding 12).
+    const open = teamsToolsOpen(focus, focusOpen);
+    setAsked(open);
+    setOutlookOpen(open.outlook);
+    setAuditOpen(open.audit);
+    setRoutingOpen(open.routing);
+    setMirrorOpen(open.mirror);
+    setMatchOpen(open.matches);
+    setRemovalOpen(open.removals);
+    // startsOpen is a function of focus and focusOpen, which focusKey holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusKey]);
   const [ticked, setTicked] = useState(NO_TICKS);
   const queue = useRef(Promise.resolve());
   const alive = useRef(true);
@@ -116,14 +149,16 @@ function TeamsSyncClassCard({
 
   const read = useCallback(async () => {
     try {
-      const next = await getTeamsSyncState({ classId });
+      // The new view's TEAMS tabs share the visit's kept answer with Home's card (a minute old at most,
+      // and dropped by any save or send); Grade Export itself asks the server, as always.
+      const next = await (focus ? getTeamsSyncStateForVisit : getTeamsSyncState)({ classId });
       if (!alive.current) return;
       setServer(next);
       setDraft((current) => (current === null ? formatTeamsSections(next.sections) : current));
     } catch (error) {
       if (alive.current) setNotice({ tone: 'danger', text: `The TEAMS sync status could not load: ${error.message}` });
     }
-  }, [classId]);
+  }, [classId, Boolean(focus)]);
   const load = useCallback(() => inTurn(read), [inTurn, read]);
 
   // Read once, when the panel is first open: also for a class that joins the
@@ -248,7 +283,9 @@ function TeamsSyncClassCard({
     }
   }, [classId, inTurn]);
 
-  const status = describeTeamsSyncState(state);
+  // The new view (a `focus`): the standing Home's card counts (teamsSyncStanding), so the two never disagree.
+  // The classic card (no focus): describeTeamsSyncState, as always.
+  const status = focus ? teamsSyncStanding(state, focus === 'sync' ? { matchPlace: 'on the Routes & make-ups tab' } : {}) : describeTeamsSyncState(state);
   const groups = useMemo(() => groupTeamsExceptions(server?.lastStep?.exceptions || [], labelFor), [server, labelFor]);
   const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
   const notes = useMemo(() => groups.filter((group) => group.info), [groups]);
@@ -260,46 +297,75 @@ function TeamsSyncClassCard({
   const removedCount = Object.keys(state?.removals || {}).length;
   const summary = selectionSummary(state?.selection, Number(state?.targetCount || 0));
 
+  // The Sync tab draws the card as one row (name, status, Send now), the rest folded (`compact`).
+  const detailLines = status.details.map((line) => <div key={line} className="tw-small tw-muted">{line}</div>);
+  const sendButton = (
+    <button
+      type="button"
+      className="tw-btn tw-btn--sm tw-btn--primary"
+      disabled={!linked || !ready || isWorking}
+      title={!ready ? 'Waiting for the export history to load' : undefined}
+      onClick={sendGrades}
+    >
+      {working === 'send' ? 'Sending…' : 'Send now'}
+    </button>
+  );
+  const sectionsRow = (
+    <div className="tw-row" style={{ alignItems: 'flex-end' }}>
+      {/* minWidth 0 and a minmax(0, 1fr) column let the field shrink to a phone
+          at 200% text; otherwise the input's own width holds it at 360px. */}
+      <label htmlFor={inputId} className="tw-small tw-strong" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, flex: '1 1 240px', minWidth: 0, maxWidth: 360 }}>
+        TEAMS section(s)
+        <input
+          id={inputId}
+          className="tw-input"
+          style={{ width: '100%', minWidth: 0, boxSizing: 'border-box' }}
+          value={draft ?? ''}
+          placeholder="e.g. 15001/05"
+          disabled={!state || isWorking}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </label>
+      <button type="button" className="tw-btn tw-btn--sm" disabled={!state || isWorking} onClick={saveSections}>
+        {working === 'sections' ? 'Saving…' : 'Save sections'}
+      </button>
+      {!compact && sendButton}
+    </div>
+  );
+
   return (
     <div className="tw-card tw-stack" style={{ gap: 8 }} data-teams-sync-class={classId}>
       <div className="tw-row" style={{ gap: 8 }}>
         <strong>{name}</strong>
         <span className="tw-pill" data-tone={status.tone}>{status.headline}</span>
+        {compact && <span className="tw-spacer" />}
+        {compact && sendButton}
       </div>
-      {status.details.map((line) => <div key={line} className="tw-small tw-muted">{line}</div>)}
-      <div className="tw-row" style={{ alignItems: 'flex-end' }}>
-        {/* minWidth 0 and a minmax(0, 1fr) column let the field shrink to a phone
-            at 200% text; otherwise the input's own width holds it at 360px. */}
-        <label htmlFor={inputId} className="tw-small tw-strong" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, flex: '1 1 240px', minWidth: 0, maxWidth: 360 }}>
-          TEAMS section(s)
-          <input
-            id={inputId}
-            className="tw-input"
-            style={{ width: '100%', minWidth: 0, boxSizing: 'border-box' }}
-            value={draft ?? ''}
-            placeholder="e.g. 15001/05"
-            disabled={!state || isWorking}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-        </label>
-        <button type="button" className="tw-btn tw-btn--sm" disabled={!state || isWorking} onClick={saveSections}>
-          {working === 'sections' ? 'Saving…' : 'Save sections'}
-        </button>
-        <button
-          type="button"
-          className="tw-btn tw-btn--sm tw-btn--primary"
-          disabled={!linked || !ready || isWorking}
-          title={!ready ? 'Waiting for the export history to load' : undefined}
-          onClick={sendGrades}
-        >
-          {working === 'send' ? 'Sending…' : 'Send now'}
-        </button>
-      </div>
+      {/* The Sync tab: one row a class. What the classic card lists under the name is one press away,
+          and is open already for a class that still needs its TEAMS section. */}
+      {compact ? (
+        <details data-teams-sync-setup open={state && !linked ? true : undefined}>
+          <summary className="tw-small tw-link" style={{ display: 'inline' }}>Details and TEAMS sections</summary>
+          <div className="tw-stack" style={{ gap: 8, marginTop: 6 }}>
+            {detailLines}
+            {sectionsRow}
+          </div>
+        </details>
+      ) : (
+        <>
+          {detailLines}
+          {showsSetup && sectionsRow}
+        </>
+      )}
       {/* Always in the card, so a screen reader announces the text put in it: a status mounted with its text
           already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
       <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone} data-teams-sync-notice>{notice?.text}</div>
-      {summary && <div className="tw-small tw-strong">{summary}</div>}
-      {decisions.length > 0 && (
+      {/* On the new view's Sync tab the matching tool is on another tab: one press opens it (finding 18). */}
+      {focus === 'sync' && onOpenFocus && state?.lastStep?.status === 'needsMatching' && (
+        <div><button type="button" className="tw-btn tw-btn--sm" data-teams-open-matching onClick={() => onOpenFocus('routes')}>Open Routes &amp; make-ups to match lessons</button></div>
+      )}
+      {showsSetup && summary && <div className="tw-small tw-strong">{summary}</div>}
+      {showsSetup && decisions.length > 0 && (
         <details data-teams-sync-decisions>
           <summary className="tw-small tw-link" style={{ display: 'inline' }}>
             Needs your decision ({state.lastStep.exceptionCount})
@@ -322,7 +388,7 @@ function TeamsSyncClassCard({
         </details>
       )}
       {/* Notes only: nothing waits on them (TEAMS_INFO_EXCEPTIONS). */}
-      {notes.length > 0 && (
+      {showsSetup && notes.length > 0 && (
         <details data-teams-sync-notes>
           <summary className="tw-small tw-link" style={{ display: 'inline' }}>
             Notes ({notes.reduce((sum, group) => sum + group.items.length, 0)})
@@ -339,8 +405,9 @@ function TeamsSyncClassCard({
           ))}
         </details>
       )}
-      {linked && (
-        <details data-teams-sync-outlook onToggle={toggled('outlook', setOutlookOpen)}>
+      {!linked && focus && focus !== 'sync' && state && <p className="tw-small tw-muted" style={{ margin: 0 }}>This class is not linked to TEAMS yet. Link it on the Sync tab.</p>}
+      {linked && showsTool('outlook') && (
+        <details data-teams-sync-outlook open={startsOpen('outlook') || undefined} onToggle={toggled('outlook', setOutlookOpen)}>
           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
             Outlook: who can still reach 70, and each student’s own TEAMS card
           </summary>
@@ -352,8 +419,8 @@ function TeamsSyncClassCard({
           )}
         </details>
       )}
-      {linked && (
-        <details data-teams-sync-audit onToggle={toggled('audit', setAuditOpen)}>
+      {linked && showsTool('audit') && (
+        <details data-teams-sync-audit open={startsOpen('audit') || undefined} onToggle={toggled('audit', setAuditOpen)}>
           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
             Audit grid: TEAMS beside MathMaster, cell by cell, with the reason for every difference
           </summary>
@@ -365,8 +432,8 @@ function TeamsSyncClassCard({
           )}
         </details>
       )}
-      {linked && (
-        <details data-teams-sync-routing onToggle={toggled('routing', setRoutingOpen)}>
+      {linked && showsTool('routing') && (
+        <details data-teams-sync-routing open={startsOpen('routing') || undefined} onToggle={toggled('routing', setRoutingOpen)}>
           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
             Routing: every lesson and TEAMS assignment, its route, its TEAMS match and its make-up
           </summary>
@@ -378,8 +445,8 @@ function TeamsSyncClassCard({
           )}
         </details>
       )}
-      {linked && (
-        <details data-teams-sync-mirror onToggle={toggled('mirror', setMirrorOpen)}>
+      {linked && showsTool('mirror') && (
+        <details data-teams-sync-mirror open={startsOpen('mirror') || undefined} onToggle={toggled('mirror', setMirrorOpen)}>
           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
             TEAMS gradebook: every TEAMS grade and average, what has synced, and what to sync
           </summary>
@@ -391,8 +458,8 @@ function TeamsSyncClassCard({
           )}
         </details>
       )}
-      {linked && (
-        <details data-teams-sync-matches onToggle={toggled('matches', setMatchOpen)}>
+      {linked && showsTool('matches') && (
+        <details data-teams-sync-matches open={startsOpen('matches') || undefined} onToggle={toggled('matches', setMatchOpen)}>
           <summary className="tw-small tw-link" style={{ display: 'inline' }}>
             Match lessons to assignments already in TEAMS{state?.matchesReviewedAt ? ` (${Object.keys(state.matches || {}).length} matched)` : ''}
           </summary>
@@ -414,8 +481,8 @@ function TeamsSyncClassCard({
           )}
         </details>
       )}
-      {linked && (
-        <details data-teams-sync-removals onToggle={toggled('removals', setRemovalOpen)}>
+      {linked && showsTool('removals') && (
+        <details data-teams-sync-removals open={startsOpen('removals') || undefined} onToggle={toggled('removals', setRemovalOpen)}>
           <summary className="tw-small tw-link" style={{ display: 'inline' }}>
             Remove lessons from TEAMS{removedCount ? ` (${removedCount} removed)` : ''}
           </summary>

@@ -20,11 +20,12 @@ import './rewards.css';
 const OPEN_CHOICES = [1, 2, 3, 4];
 const WEEK_CHOICES = [1, 2, 3, 4, 5, 6, 7];
 
-export default function LatePassClassSettings({ classId, className = '' }) {
-  return <SettingsBody key={classId || 'no-class'} classId={classId} className={className} />;
+// `onSaved(policy)`: told what the server saved, for a list on the same page that depends on it.
+export default function LatePassClassSettings({ classId, className = '', onSaved = null }) {
+  return <SettingsBody key={classId || 'no-class'} classId={classId} className={className} onSaved={onSaved} />;
 }
 
-function SettingsBody({ classId, className }) {
+function SettingsBody({ classId, className, onSaved }) {
   const [status, setStatus] = useState('loading');
   const [saved, setSaved] = useState(() => normalizeLatePassPolicy(null));
   const [draft, setDraft] = useState(() => normalizeLatePassPolicy(null));
@@ -63,6 +64,7 @@ function SettingsBody({ classId, className }) {
       const next = normalizeLatePassPolicy(result?.policy || draft);
       setSaved(next);
       setDraft(next);
+      if (onSaved) onSaved(next);
       setFeedback({ tone: 'ok', text: next.enabled ? 'Saved. It applies to the next Late Pass a student uses.' : 'Saved. Students in this class cannot use a Late Pass now. Windows already open stay open.' });
     } catch (error) {
       setFeedback({ tone: 'bad', text: teacherRewardErrorMessage(error) });

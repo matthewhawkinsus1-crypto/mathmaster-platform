@@ -12,7 +12,8 @@ anything here.
 
 ## Use
 
-1. In MathMaster, open **Teacher → Student Support → Discipline Tracker**,
+1. In MathMaster, open **Teacher → Student Support → Discipline Tracker** (or
+   **Parent Contact → Message a family**),
    and leave it open. The extension talks to it through
    `window.mathmasterFamilyMessages`.
 2. Open SchoolStatus (`https://secure.schoolstatus.com`) in **one** tab, signed
@@ -54,8 +55,12 @@ this folder.
      written, noting "Texted N of M".
    - **failed** when none did.
    - **unknown** when a Send was pressed but its text was not seen. The run
-     stops. On the Discipline Tracker you check SchoolStatus and choose *It
-     was sent* or *Send again*.
+     stops. You check SchoolStatus and choose *It was sent* or *Send again*
+     where the message was written: the Discipline Tracker for a discipline
+     message, Parent Contact → Message a family for one written there (the
+     log says which).
+   - A message with a line break is **failed** before anything is typed: a
+     SchoolStatus text is one line.
 
 Send is pressed in exactly one place, `pressSendOnce`, and only after
 `start` succeeded. It is pressed at most once per guardian per message.

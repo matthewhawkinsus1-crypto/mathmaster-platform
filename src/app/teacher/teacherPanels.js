@@ -74,3 +74,15 @@ export const gradebookView = onDemandCode(() => import('./gradebookTabView.jsx')
 export const administrationView = onDemandCode(() => import('./administrationView.jsx'));
 // The Assignments screen's JSX (app/teacher/TeacherWorkspace.jsx, ./assignmentsTabView.jsx), which the screen waits for with the authoring code.
 export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.jsx'));
+// The new teacher view (docs/plans/2026-12-07-teacher-view-redesign.md): its
+// frame and its screens, asked for only by a teacher who turned the switch on,
+// and named here, not in app/lazyScreens.js, so a student's page carries no
+// line of it. Where each is fetched from is in ./nextViewPanels.js, itself
+// fetched with the first of them (it says why), with the error boundary
+// each is drawn inside.
+const nextScreen = (name, offlineNote = '') => drawnPanel(() => import('./nextViewPanels.js').then((panels) => panels[name]()), offlineNote);
+const NEXT_OFFLINE = 'This device is offline. This screen opens when it is back online.';
+export const TeacherRail = nextScreen('TeacherRail');
+export const TeacherTopBar = nextScreen('TeacherTopBar', NEXT_OFFLINE);
+// Every other screen of the new view, and what each is given (./newViewScreens.jsx): one piece here.
+export const NewViewScreens = nextScreen('NewViewScreens', NEXT_OFFLINE);

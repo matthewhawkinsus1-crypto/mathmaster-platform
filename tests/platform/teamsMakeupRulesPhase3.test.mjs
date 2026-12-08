@@ -33,6 +33,24 @@ const byLesson = (record = {}) => Object.fromEntries(Object.entries(record).map(
   targetKey, [...new Set(Array.isArray(value) ? value : Object.values(value).flat())].sort(),
 ]));
 const withRecordByLesson = (scenario) => ({ ...scenario, result: { ...scenario.result, makeupRaisedBy: byLesson(scenario.result.makeupRaisedBy) } });
+// One field is NEW on a next step, with no answer changed: `due`, the work's
+// own due date beside `closes` (2026-12-08, for the due date in a family
+// message; myTeamsMoves.mjs). The golden file was made before it, so a step
+// is compared without it, after checking it is a date no later than the day
+// the step closes (or absent with it).
+const withoutStepDue = (scenario) => ({
+  ...scenario,
+  answer: {
+    ...scenario.answer,
+    classes: (scenario.answer?.classes || []).map((entry) => ({
+      ...entry,
+      moves: (entry.moves || []).map(({ due, ...move }) => {
+        assert.ok(due === null || (/^\d{4}-\d{2}-\d{2}$/.test(due) && move.closes && due <= move.closes), `card: ${scenario.name}: ${move.key} is due no later than it closes`);
+        return move;
+      }),
+    })),
+  },
+});
 test('every one-option rule gives exactly the answers it gave before phase 3', () => {
   const golden = JSON.parse(readFileSync(new URL('./fixtures/teamsMakeupOneOptionGolden.json', import.meta.url), 'utf8'));
   const now = answerAll({ rules, card });
@@ -46,7 +64,7 @@ test('every one-option rule gives exactly the answers it gave before phase 3', (
     assert.deepEqual(withRecordByLesson(scenario), withRecordByLesson(golden.publish[index]), `publish: ${scenario.name}`);
   });
   assert.equal(now.cards.length, golden.cards.length);
-  now.cards.forEach((scenario, index) => assert.deepEqual(scenario, golden.cards[index], `card: ${scenario.name}`));
+  now.cards.forEach((scenario, index) => assert.deepEqual(withoutStepDue(scenario), golden.cards[index], `card: ${scenario.name}`));
 });
 
 /* ───────────── a synthetic class ───────────── */
