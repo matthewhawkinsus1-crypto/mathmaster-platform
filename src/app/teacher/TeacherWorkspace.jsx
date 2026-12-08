@@ -339,7 +339,7 @@ export default function TeacherWorkspace({
   const newView = useNewTeacherView(auth.session?.uid || user.uid || '', teacherTab, setTeacherTab);
   // App's hand-offs into a tab that holds several views, each landing on the view
   // its target lives in (./useNewTeacherView.js HAND_OFF_VIEWS). Called only through this.
-  const handOff = handOffsInto(newView.setView, { openGradebookFor, openGradeExport });
+  const handOff = handOffsInto(newView.setView, { openGradebookFor, openGradeExport, handleViewClassGradebook });
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {
@@ -628,18 +628,20 @@ export default function TeacherWorkspace({
 
   // A screen chosen in the new view's navigation: what the classic sidebar
   // does on a click (its onSelectTab below).
-  const selectTeacherTab = (tab, view = null) => {
+  // `onClass`: the class the screen opens on. A caller that has just chosen one (a card or a row on Home
+  // that is about a class) hands it in: `activeClass` here is still the class of the last draw.
+  const selectTeacherTab = (tab, view = null, onClass = activeClass) => {
     const viewOnly = keepsScope({ fromTab: teacherTab, fromView: newView.viewOf(teacherTab), toTab: tab, toView: view });
     setTeacherTab(tab);
     newView.setView(tab, view);
     // Another view of the tab already open: the tab's scope (the student, the assignment, the class) stays.
     if (viewOnly) return;
-    setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
+    setGradebookFilter({ classId: onClass.classId || '', classPeriod: onClass.classPeriod || '', assignmentId: null, student: null });
     setHomeNavigationPeriod(null);
     setLiveFocus(null);
     setGradebookProgressFilter('all');
     if (tab === 'gradeTransfer') {
-      setGradeExportScope(activeClass.classId ? { classIds: [activeClass.classId], assignmentId: null, nonce: Date.now() } : null);
+      setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
     }
   };
   // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
@@ -904,7 +906,7 @@ export default function TeacherWorkspace({
         onOpenGradebook={(studentId) => {
           const student = allStudents.find((entry) => entry.id === studentId) || null;
           setProfileDrawerStudentId(null);
-          if (student) handleViewClassGradebook(student.classId || student.classPeriod || '', student);
+          if (student) handOff.handleViewClassGradebook(student.classId || student.classPeriod || '', student);
         }}
         studentRecord={profileDrawerStudent}
         assignments={profileDrawerStudent
@@ -1414,7 +1416,7 @@ export default function TeacherWorkspace({
               classSchedule={classSchedule}
               nowValue={now}
               presenceById={presenceById}
-              onViewGradebook={handleViewClassGradebook}
+              onViewGradebook={handOff.handleViewClassGradebook}
               onUnlockDOL={handleUnlockDOLForClass}
               dolUnlockBusyKey={dolUnlockBusyKey}
               onGrantDOLAttempt={handleGrantDOLAttemptForClass}

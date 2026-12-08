@@ -5,8 +5,12 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase.js';
 
 // Told after any call that may change a class's sync state, with the class:
-// the new teacher view drops the answers it kept for that class
-// (./teamsVisitReads.js). Nobody listens on the classic view.
+// whoever keeps answers drops that class's (./teamsVisitReads.js). That
+// module is loaded with Grade Export's sync card (TeamsSyncClassCard.jsx
+// imports it), so it listens once Grade Export has been opened, in the
+// classic view as in the new one; the classic card never reads a kept answer
+// (it asks getTeamsSyncState itself), so there the listener only empties a
+// store nothing reads. Before Grade Export is opened nobody listens.
 let afterWrite = null;
 export const onTeamsSyncWrite = (listener) => { afterWrite = listener; };
 const READ_ONLY_CALLS = ['getTeamsSyncState', 'getTeamsSyncMirror', 'getClassTeamsOutlook', 'getStudentTeamsGrades'];

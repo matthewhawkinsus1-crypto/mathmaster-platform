@@ -19,6 +19,8 @@ import {
   latePassNotAllowedView, latePassSectionFacts, teamsMakeupAssignmentIds, teamsPeriodStartKey,
 } from '../../src/platform/rewards/latePassNotAllowed.js';
 import { createVisitReads } from '../../src/platform/gradeTransfer/visitReads.js';
+import * as visitReadsModule from '../../src/platform/gradeTransfer/visitReads.js';
+import * as notAllowedModule from '../../src/platform/rewards/latePassNotAllowed.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { NEW_VIEW_ONLY_TEACHER_TABS } from '../../src/app/teacher/useNewTeacherView.js';
 import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
@@ -26,6 +28,13 @@ import { executableSource } from './helpers/sourceContract.mjs';
 
 const { runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = createRequire(import.meta.url)('../../functions/lib/assignmentRuntime.js');
 const NOW = Date.parse('2026-12-09T18:00:00Z');
+// FIXED INPUTS (re-review, finding 15). The marking period these tests are about began on this day, and each
+// test says so itself: handed in as `periodStartKey`, or read from the class's TEAMS marking periods
+// (PERIOD_TEAMS). Left out, the model falls back to LATE_PASS_FALLBACK_PERIOD_START, which moves forward
+// when marking period 4 begins: every lesson here would then be "from an earlier marking period".
+const PERIOD_START = '2026-11-02';
+const PERIOD_TEAMS = { teamsColumns: { '15001/01': { markingPeriods: [{ start: '2026-08-12' }, { start: PERIOD_START }] } } };
+const notAllowed = (input) => latePassNotAllowed({ periodStartKey: PERIOD_START, nowMs: NOW, ...input });
 
 // A lesson as stored: schema 5, due last week (so it is closed), in the current marking period.
 const lesson = (id, extra = {}) => ({
@@ -68,7 +77,7 @@ test('the browser\'s two predicates say what the server\'s say, for every assign
 
 test('each listed assignment is one the server refuses, with that group\'s reason; each unlisted one is not refused for the assignment', () => {
   const makeupIds = teamsMakeupAssignmentIds(SYNC_STATE);
-  const view = latePassNotAllowed({ assignments: ASSIGNMENTS, makeupIds });
+  const view = notAllowed({ assignments: ASSIGNMENTS, makeupIds });
   const listed = new Map(view.groups.flatMap((group) => group.items.map((item) => [item.assignmentId, group.code])));
   const ABOUT_THE_ASSIGNMENT = [LATE_PASS_INELIGIBLE.TEST, LATE_PASS_INELIGIBLE.MAKEUP, LATE_PASS_INELIGIBLE.POLICY_DISABLED];
   for (const assignment of ASSIGNMENTS) {
@@ -85,7 +94,7 @@ test('each listed assignment is one the server refuses, with that group\'s reaso
 });
 
 test('three groups, by rule; an empty group is left out; the count adds up', () => {
-  const view = latePassNotAllowed({ assignments: ASSIGNMENTS, makeupIds: teamsMakeupAssignmentIds(SYNC_STATE), refusedByAssignment: { off: 3 } });
+  const view = notAllowed({ assignments: ASSIGNMENTS, makeupIds: teamsMakeupAssignmentIds(SYNC_STATE), refusedByAssignment: { off: 3 } });
   const ids = (group) => view.groups.find((entry) => entry.id === group)?.items.map((item) => item.assignmentId);
   assert.deepEqual(view.groups.map((group) => group.id), [NOT_ALLOWED_GROUP.TEST, NOT_ALLOWED_GROUP.MAKEUP, NOT_ALLOWED_GROUP.OFF]);
   assert.deepEqual(ids(NOT_ALLOWED_GROUP.TEST), ['corrections-loose', 'cycle', 'quiz-section', 'retest', 'secure', 'test-question']);
@@ -98,19 +107,19 @@ test('three groups, by rule; an empty group is left out; the count adds up', () 
   assert.equal(view.classOff, false);
   assert.equal(view.makeupsKnown, true);
 
-  const none = latePassNotAllowed({ assignments: [lesson('a'), lesson('b')], makeupIds: new Set() });
+  const none = notAllowed({ assignments: [lesson('a'), lesson('b')], makeupIds: new Set() });
   assert.deepEqual(none.groups, []);
   assert.equal(none.total, 0);
 });
 
 test('make-up rules that could not be read are said to be unknown, not "no make-ups"; a class with passes off says so', () => {
-  const unknown = latePassNotAllowed({ assignments: ASSIGNMENTS, makeupIds: null, classPolicy: { enabled: false } });
+  const unknown = notAllowed({ assignments: ASSIGNMENTS, makeupIds: null, classPolicy: { enabled: false } });
   assert.equal(unknown.makeupsKnown, false);
   assert.equal(unknown.groups.some((group) => group.id === NOT_ALLOWED_GROUP.MAKEUP), false);
   assert.equal(unknown.classOff, true);
-  assert.equal(latePassNotAllowed({ classPolicy: null }).classOff, false, 'no saved settings: the default is on');
+  assert.equal(notAllowed({ classPolicy: null }).classOff, false, 'no saved settings: the default is on');
   // A secure assignment the caller knows about is a test.
-  const secure = latePassNotAllowed({ assignments: [lesson('s')], makeupIds: new Set(), secureModeOf: () => true });
+  const secure = notAllowed({ assignments: [lesson('s')], makeupIds: new Set(), secureModeOf: () => true });
   assert.deepEqual(secure.groups.map((group) => group.id), [NOT_ALLOWED_GROUP.TEST]);
 });
 
@@ -134,7 +143,9 @@ test('the page writes nothing: it reads, and "Change" opens the assignment\'s ow
 // The server would still refuse. Missing or failed data never reads as allowed.
 const ready = (value) => ({ status: READ.READY, value });
 const SETTINGS = { currentPeriodId: 'mp3', periods: [{ id: 'mp2', label: 'MP2', order: 2 }, { id: 'mp3', label: 'MP3', order: 3 }] };
-const ALL_READY = { policy: ready(null), makeups: ready(new Set()), periods: ready(SETTINGS), teams: ready(null), assignments: ready() };
+// `fresh`: the make-up rules were read from the server for this look at the list (re-review, finding 5).
+const freshMakeups = (ids = []) => ({ ...ready(new Set(ids)), fresh: true });
+const ALL_READY = { policy: ready(null), makeups: freshMakeups(), periods: ready(SETTINGS), teams: ready(PERIOD_TEAMS), assignments: ready() };
 const PLAIN = [lesson('a'), lesson('b')];
 
 test('nothing is said to be allowed until every read is in, and never after a failed one', () => {
@@ -181,7 +192,7 @@ test('the page draws the list from that view: an error with Try again, and "ever
   assert.equal(page.split('A Late Pass can be used on every assignment').length, 2);
   // A failed read is a failed read: no catch turns it into a value.
   assert.match(page, /loadLatePassClassPolicy\(\{ db, classId \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setPolicyRead\(\{ status: READ\.FAILED \}\); \}\)/);
-  assert.match(page, /getTeamsMakeupRulesForVisit\(\{ classId, fresh \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setMakeupsRead\(\{ status: READ\.FAILED \}\); \}\)/);
+  assert.match(page, /readTeamsMakeupRules\(\{ classId \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setMakeupsRead\(\{ status: READ\.FAILED \}\); \}\)/);
   assert.match(page, /getTeamsSyncStateForVisit\(\{ classId, fresh \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setTeamsRead\(\{ status: READ\.FAILED \}\); \}\)/);
   assert.match(page, /const fresh = attempt > 0;/, 'Try again asks the server, not the visit\'s kept answer');
   assert.match(page, /view\.status === READ\.FAILED && \(\s*<div role="alert"[\s\S]{0,400}?onClick=\{\(\) => setAttempt\(\(value\) => value \+ 1\)\}>Try again<\/button>/);
@@ -268,7 +279,7 @@ test('finding 6: the browser reads each fact as the server does (sections, close
 
 test('finding 6: every assignment-level refusal of the server is on the list under the server\'s own code, and nothing unlisted is refused for what it is', () => {
   const makeupIds = teamsMakeupAssignmentIds(SYNC_STATE);
-  const view = latePassNotAllowed({ assignments: FINDING_6, makeupIds, classId: 'c3', periodSettings: SETTINGS, periodStartKey: '2026-11-02', nowMs: NOW });
+  const view = notAllowed({ assignments: FINDING_6, makeupIds, classId: 'c3', periodSettings: SETTINGS, periodStartKey: '2026-11-02', nowMs: NOW });
   const listed = new Map(view.groups.flatMap((group) => group.items.map((item) => [item.assignmentId, group.code])));
   const ABOUT_THE_ASSIGNMENT = [
     LATE_PASS_INELIGIBLE.TEST, LATE_PASS_INELIGIBLE.MAKEUP, LATE_PASS_INELIGIBLE.POLICY_DISABLED,
@@ -308,7 +319,7 @@ test('finding 6: every assignment-level refusal of the server is on the list und
   const model = executableSource(readFileSync(new URL('../../src/platform/rewards/latePassNotAllowed.js', import.meta.url), 'utf8'));
   assert.match(model, /const decision = evaluateLatePassEligibility\(\{/);
   assert.match(model, /return ABOUT_THE_ASSIGNMENT\.includes\(decision\.code\) \? decision\.code : null;/);
-  assert.equal(latePassAssignmentRefusal({ assignment: lesson('still-open', { dueDate: '2027-01-15' }), classId: 'c3', periodSettings: SETTINGS, nowMs: NOW }), null, '"still open" is about the day, not the assignment');
+  assert.equal(latePassAssignmentRefusal({ assignment: lesson('still-open', { dueDate: '2027-01-15' }), classId: 'c3', periodSettings: SETTINGS, periodStartKey: PERIOD_START, nowMs: NOW }), null, '"still open" is about the day, not the assignment');
 });
 
 // 7. The marking-period settings were the workspace's copy, which falls back
@@ -334,7 +345,7 @@ test('finding 7: the marking-period settings are a read like the others: loading
 });
 
 // 8. Cost: the whole TEAMS mirror on every draw, and two folded forms that read while closed.
-test('finding 8: the make-up rules are asked once per class per visit, a write drops the kept answer, and a folded form mounts when opened', async () => {
+test('finding 8: a kept answer is shared and dropped by a write, the mirror is never kept whole, and a folded form mounts when opened', async () => {
   let clock = 0;
   let asked = 0;
   const reads = createVisitReads({ now: () => clock });
@@ -361,7 +372,7 @@ test('finding 8: the make-up rules are asked once per class per visit, a write d
   assert.doesNotMatch(store, /visitReads/, 'the store every teacher loads keeps nothing itself');
   const kept = executableSource(readFileSync(new URL('../../src/platform/gradeTransfer/teamsVisitReads.js', import.meta.url), 'utf8'));
   assert.match(kept, /onTeamsSyncWrite\(forgetTeamsSyncReads\);/);
-  assert.match(kept, /return \{ makeups: mirror\.makeups \|\| \{\}, makeupRules: mirror\.makeupRules \|\| \{\} \};/, 'the sections\' mirrors and gradebook copies are not kept');
+  assert.deepEqual(await visitReadsModule.makeupRulesFromServer(async () => ({ makeups: { a: 1 }, makeupRules: { b: 2 }, sections: [{ big: true }] }), 'c3'), { makeups: { a: 1 }, makeupRules: { b: 2 }, fresh: true }, 'the sections\' mirrors and gradebook copies are not kept');
   // What is kept is what the make-up reader needs.
   assert.deepEqual([...teamsMakeupAssignmentIds({ makeups: SYNC_STATE.makeups, makeupRules: SYNC_STATE.makeupRules })].sort(), ['makeup-allowed', 'makeup-default', 'makeup-off']);
   const page = executableSource(readFileSync(new URL('../../src/components/teacher/next/PointsAndPasses.jsx', import.meta.url), 'utf8'));
@@ -393,4 +404,58 @@ test('finding B: with the switch off, Points & passes is not drawn and its addre
     assert.doesNotMatch(workspace, new RegExp(`teacherTab === '${tab}'`), `${tab} is not drawn by the workspace itself`);
     assert.match(screens, new RegExp(`if \\(teacherTab === '${tab}'\\) return '`), `${tab} is one of the new view's screens`);
   }
+});
+
+// ---------------------------------------------------------------- the re-review with the switch on (2026-12-08)
+// 5. The make-up rules were kept for ten minutes. A make-up named meanwhile (another tab, another device, the
+// extension) is refused by the server with makeup-assignment, and the list still said a pass could be used.
+test('re-review 5: the make-up rules are asked of the server each time the list is opened or refreshed, and a kept answer never says "every assignment"', async () => {
+  // The server's make-up rules, as another tab changes them between two looks at the list.
+  const server = { asked: 0, makeups: {}, makeupRules: {} };
+  const load = async ({ classId }) => { server.asked += 1; return { classId, makeups: server.makeups, makeupRules: server.makeupRules, sections: [] }; };
+  const openList = async () => {
+    const rules = await visitReadsModule.makeupRulesFromServer(load, 'c3');
+    return latePassNotAllowedView({
+      reads: { ...ALL_READY, makeups: { status: READ.READY, value: teamsMakeupAssignmentIds(rules), fresh: rules.fresh === true } },
+      assignments: [lesson('makeup-default'), lesson('plain')], classId: 'c3', nowMs: NOW,
+    });
+  };
+  const first = await openList();
+  assert.equal(first.allAllowed, true, 'read from the server, and nothing refused');
+  // Meanwhile, elsewhere: the lesson becomes a make-up.
+  server.makeupRules = SYNC_STATE.makeupRules;
+  const second = await openList();
+  assert.equal(server.asked, 2, 'opened again within ten minutes: asked again');
+  assert.equal(second.allAllowed, false);
+  assert.deepEqual(second.groups.map((group) => [group.id, group.items.map((item) => item.assignmentId)]), [[NOT_ALLOWED_GROUP.MAKEUP, ['makeup-default']]]);
+
+  // An answer that is not this look's own (kept from before) lists what it knows and never says "every assignment".
+  const kept = latePassNotAllowedView({ reads: { ...ALL_READY, makeups: ready(new Set()) }, assignments: PLAIN, classId: 'c3', nowMs: NOW });
+  assert.equal(kept.total, 0);
+  assert.equal(kept.allAllowed, false);
+  assert.equal(kept.makeupsFresh, false);
+  assert.equal(latePassNotAllowedView({ reads: ALL_READY, assignments: PLAIN, classId: 'c3', nowMs: NOW }).allAllowed, true);
+});
+
+// 15. "No due date" was said of the whole class when one student has a final date of their own.
+test('re-review 15: work with no class due date is not "no due date" for a student with an individual extension, and the row says so', () => {
+  const noDue = lesson('no-due-extended', { dueDate: null, studentOverrides: { s7: { lateDueAt: '2026-12-05' }, s8: { excused: true } } });
+  const plainNoDue = lesson('no-due-plain', { dueDate: null });
+  const view = notAllowed({ assignments: [noDue, plainNoDue], makeupIds: new Set(), classId: 'c3', periodSettings: SETTINGS });
+  const group = view.groups.find((entry) => entry.id === NOT_ALLOWED_GROUP.NO_DUE_DATE);
+  assert.deepEqual(group.items.map((item) => [item.assignmentId, item.exceptStudents]), [['no-due-extended', 1], ['no-due-plain', 0]]);
+  assert.deepEqual(notAllowedModule.studentsWithOwnFinalDate(noDue), ['s7'], 'an excusal moves no date');
+
+  // The server's own decision for each student: refused for "no due date" only where there is none for THEM.
+  const decide = (studentId) => decideLatePassUse({
+    assignment: noDue, gradeData: {}, studentId, nowMs: NOW,
+    facts: {
+      assignedToClass: true, isAssessment: false, questions: runtimeQuestionsFromAssignment(noDue), manuallyClosedRoles: [],
+      indicesByRole: Object.fromEntries(['warmup', 'classwork', 'practice', 'dol'].map((role) => [role, runtimeIncludedQuestionIndicesForSection(noDue, role)])),
+    },
+    policy: null, syncState: PERIOD_TEAMS, periods: SETTINGS,
+    grants: [{ grantId: 'g1', rewardCode: 'latePass', status: 'available', expiresAt: null }], uses: [],
+  }).decision.code;
+  assert.equal(decide('s9'), 'no-due-date');
+  assert.notEqual(decide('s7'), 'no-due-date', 'the student with the extension is not refused for it');
 });

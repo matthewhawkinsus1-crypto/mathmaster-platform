@@ -34,16 +34,22 @@
  *
  *   the due dates          resolveStudentDeadlines, the server's module
  *   closed by hand         manualSectionCloseAt, the server's module
- *   which sections exist   functions/lib/assignmentRuntime.js
- *                          runtimeIncludedQuestionIndicesForSection
+ *   which sections exist   functions/lib/latePassFacts.js createLatePassAssessor
+ *                          (`indicesByRole`, one list per role from
+ *                          lib/assignmentRuntime.js
+ *                          runtimeIncludedQuestionIndicesForSection), which
+ *                          latePassStore.mjs decideLatePassUse turns into
+ *                          the `sections` it hands the decision
  *   a test, a make-up,     functions/shared/latePassStore.mjs latePassIsAssessment,
  *   the marking period     isTeamsMakeupAssignment, teamsCurrentPeriodStart,
  *                          latePassInCurrentMarkingPeriod
  *
- * The last two lines are restated here: the browser cannot import those
- * modules (one is CommonJS for the Functions runtime, the other reads the
- * database). tests/platform/latePassNotAllowed.test.mjs runs each pair over
- * the same assignments and fails if they part.
+ * The last two lines are restated here, and cannot be imported instead:
+ * latePassFacts.js and assignmentRuntime.js are CommonJS for the Functions
+ * runtime, and latePassStore.mjs (where the role rule latePassIsAssessment
+ * lives) imports node:crypto and firebase-admin, which a browser build cannot
+ * hold. tests/platform/latePassNotAllowed.test.mjs runs each pair over the
+ * same assignments and fails if they part.
  *
  * Pure: no React, no Firebase.
  */
@@ -122,9 +128,10 @@ export const inLatePassMarkingPeriod = (assignment = null, settings = null, {
 
 /**
  * The sections a pass could reopen, as the server lists them
- * (latePassStore.mjs decideLatePassUse `sections`, from
- * functions/lib/assignmentRuntime.js): one entry per role that has a
- * question the teacher did not exclude. `complete` is the student's own
+ * (latePassStore.mjs decideLatePassUse `sections`, built from the
+ * `indicesByRole` that functions/lib/latePassFacts.js createLatePassAssessor
+ * reads with assignmentRuntime.js's runtimeIncludedQuestionIndicesForSection):
+ * one entry per role that has a question the teacher did not exclude. `complete` is the student's own
  * (full marks, a Practice Pass) and is never true here.
  */
 const SECTION_ROLES = Object.freeze(['warmup', 'classwork', 'practice', 'dol']);
@@ -189,6 +196,21 @@ export const latePassAssignmentRefusal = ({
   return ABOUT_THE_ASSIGNMENT.includes(decision.code) ? decision.code : null;
 };
 
+/**
+ * The students who have a final date of their own on this assignment (an
+ * individual extension: the teacher's copy of a lesson carries each
+ * student's, `studentOverrides`). For them an assignment with no class due
+ * date does close, so "no due date" is not the server's answer to them
+ * (re-review, finding 15: the list said it of the whole class).
+ */
+export const studentsWithOwnFinalDate = (assignment = null) => (
+  isObject(assignment?.studentOverrides) ? Object.keys(assignment.studentOverrides) : []
+).filter((studentId) => resolveStudentDeadlines({
+  assignment: { ...assignment, dueAt: null, dueDate: null, lateDueAt: null, lateDueDate: null },
+  override: resolveStudentOverride({ assignment, studentId }),
+  timeZone: LATE_PASS_TIME_ZONE,
+}).finalCloseAtMs !== null);
+
 /*
  * WHAT THE LIST MAY SAY, GIVEN WHAT HAS BEEN READ.
  *
@@ -243,12 +265,16 @@ export const latePassListAssignments = (assignments = [], periodSettings = null)
  * read). Until every read is in: no groups, no count, `allAllowed` false.
  * `allAllowed` ("a Late Pass can be used on every assignment") needs every
  * read in, at least one assignment, passes on for the class and nothing
- * refused.
+ * refused, AND the make-up rules read from the server for this look at the
+ * list (`reads.makeups.fresh`): a make-up named in another tab, on another
+ * device or by the extension since an earlier read is refused by the server
+ * (makeup-assignment), so an answer kept from before never says "every
+ * assignment" (re-review, finding 5). `makeupsFresh` says which it was.
  */
 export const latePassNotAllowedView = ({ reads = {}, assignments = [], classId = null, secureModeOf, refusedByAssignment, nowMs = Date.now() } = {}) => {
   const { status, failed } = latePassListStatus(reads);
   if (status !== READ.READY) {
-    return { status, failed, classOff: false, makeupsKnown: false, total: null, groups: [], assignmentCount: null, allAllowed: false, currentPeriod: null };
+    return { status, failed, classOff: false, makeupsKnown: false, makeupsFresh: false, total: null, groups: [], assignmentCount: null, allAllowed: false, currentPeriod: null };
   }
   const makeupIds = reads.makeups.value instanceof Set ? reads.makeups.value : new Set();
   const periodSettings = reads.periods.value || null;
@@ -262,7 +288,8 @@ export const latePassNotAllowedView = ({ reads = {}, assignments = [], classId =
     ...list, status, failed, assignmentCount,
     // False when no marking period is set up: the list is then every assignment of the class, and says so.
     currentPeriod: Boolean(text(periodSettings?.currentPeriodId)),
-    allAllowed: assignmentCount > 0 && list.total === 0 && list.classOff === false,
+    makeupsFresh: reads.makeups.fresh === true,
+    allAllowed: assignmentCount > 0 && list.total === 0 && list.classOff === false && reads.makeups.fresh === true,
   };
 };
 
@@ -304,8 +331,10 @@ const GROUPS = Object.freeze([
  * tries the server refused, per assignment, when it has counted them.
  *
  * Returns `{ classOff, makeupsKnown, total, groups: [{ id, code, title, rule,
- * change, items: [{ assignmentId, title, refused }] }] }`; a group with
- * nothing in it is left out.
+ * change, items: [{ assignmentId, title, refused, exceptStudents }] }] }`; a
+ * group with nothing in it is left out. `exceptStudents`: how many students
+ * the group's rule does not hold for (an individual extension on work with
+ * no class due date).
  */
 export const latePassNotAllowed = ({
   assignments = [], classPolicy = null, makeupIds = null, secureModeOf = () => false, refusedByAssignment = {},
@@ -320,7 +349,10 @@ export const latePassNotAllowed = ({
       assignment, classId, isMakeup: known && makeupIds.has(assignmentId), secureMode: secureModeOf(assignment) === true,
       periodSettings, periodStartKey, nowMs,
     });
-    if (code) items[code].push({ assignmentId, title: text(assignment.title) || assignmentId, refused: Number(refusedByAssignment?.[assignmentId]) || 0 });
+    if (!code) return;
+    // "No due date" is true of the class; a student with a final date of their own is not refused for it.
+    const exceptStudents = code === LATE_PASS_INELIGIBLE.NO_DUE_DATE ? studentsWithOwnFinalDate(assignment).length : 0;
+    items[code].push({ assignmentId, title: text(assignment.title) || assignmentId, refused: Number(refusedByAssignment?.[assignmentId]) || 0, exceptStudents });
   });
   const byTitle = (a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }) || a.assignmentId.localeCompare(b.assignmentId);
   const groups = GROUPS.map((group) => ({ ...group, items: items[group.code].sort(byTitle) })).filter((group) => group.items.length > 0);

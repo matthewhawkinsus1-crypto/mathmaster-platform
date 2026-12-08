@@ -48,8 +48,23 @@ export const relativeTime = (iso, now = Date.now()) => {
  * `state` is what getTeamsSyncState returned. `matchPlace`: where the
  * matching tool is, when it is not under the status (the new teacher view's
  * Sync tab: "on the Routes & make-ups tab").
+ *
+ * `newerGrades` (the new teacher view passes it; the classic card does not,
+ * and reads exactly as before): a last sync that ended cleanly is said as
+ * "TEAMS matches MathMaster" only when MathMaster has published no grades
+ * since (`targetsPublishedAt` later than the last sync's `lastStep.at` means
+ * those grades are not in TEAMS yet). Home's card and the Sync tab both read
+ * the class through teamsSyncStanding below, so they cannot disagree
+ * (re-review, finding 8: Home said "needs Sync" beside a green "TEAMS
+ * matches MathMaster").
  */
-export const describeTeamsSyncState = (state = null, { now = Date.now(), matchPlace = 'below' } = {}) => {
+const publishedSinceLastSync = (state) => {
+  const published = Date.parse(state?.targetsPublishedAt || '');
+  const synced = Date.parse(state?.lastStep?.at || '');
+  return Number.isFinite(published) && Number.isFinite(synced) && published > synced;
+};
+
+export const describeTeamsSyncState = (state = null, { now = Date.now(), matchPlace = 'below', newerGrades = false } = {}) => {
   if (!state) return { tone: 'neutral', headline: 'Checking…', details: [] };
   const sections = (state.sections || []).map((entry) => entry.sectionRef);
   if (!sections.length) {
@@ -92,12 +107,31 @@ export const describeTeamsSyncState = (state = null, { now = Date.now(), matchPl
   if (step.exceptionCount) {
     return { tone: 'warning', headline: `Last sync ${ago}: ${step.exceptionCount} need${step.exceptionCount === 1 ? 's' : ''} your decision`, details };
   }
+  if (newerGrades && publishedSinceLastSync(state) && !(onlyChosen && Number(step.chosen) === 0)) {
+    details.push('Grades changed in MathMaster after the last sync. They go to TEAMS at the next sync.');
+    return { tone: 'warning', headline: `Last sync ${ago}: newer grades have not reached TEAMS yet`, details, needsSync: true };
+  }
   if (onlyChosen) {
     return Number(step.chosen) === 0
       ? { tone: 'neutral', headline: `Last sync ${ago}: no lessons were chosen, so nothing was sent`, details }
       : { tone: 'success', headline: `Last sync ${ago}: the lessons you chose are in TEAMS`, details };
   }
   return { tone: 'success', headline: `Last sync ${ago}: TEAMS matches MathMaster`, details };
+};
+
+/**
+ * ONE CLASS'S STANDING, FOR THE NEW TEACHER VIEW: the Sync tab's row and
+ * Home's card both say what this returns, so they never disagree.
+ * `{ standing, tone, headline, details }`, with `standing` one of 'notLinked'
+ * | 'inSync' | 'needsSync' | 'needsYou' | 'waiting'.
+ */
+export const teamsSyncStanding = (state = null, options = {}) => {
+  const status = describeTeamsSyncState(state, { ...options, newerGrades: true });
+  const standing = !state || !(state.sections || []).length ? 'notLinked'
+    : status.needsSync ? 'needsSync'
+      : status.tone === 'success' ? 'inSync'
+        : status.tone === 'warning' || status.tone === 'danger' ? 'needsYou' : 'waiting';
+  return { ...status, standing };
 };
 
 // Grouped for a teacher: what happened, in the order to look at them.
@@ -359,4 +393,36 @@ export const teamsCardParts = (focus = null, focusOpen = false) => {
     showsTool: (which) => !known || TOOL_FOCUS[which] === known,
     startsOpen: (which) => Boolean(known) && focusOpen === true && TOOL_FOCUS[which] === known && which !== 'matches' && which !== 'removals',
   };
+};
+
+/*
+ * WHERE THE SYNC CARDS ARE DRAWN, VIEW BY VIEW (re-review, finding 12).
+ *
+ * The new view's Files (CSV) tab drew no sync cards, so pressing Send now and
+ * then opening Files unmounted the card that was sending: its message was
+ * lost, and back on Sync the button was enabled again while the first send
+ * was still on its way. The cards now stay mounted on Files, hidden, on the
+ * tab they were last shown on (`lastFocus`), so nothing in them is asked for
+ * again and a send in flight keeps its button and its message.
+ *
+ *   view null     the classic screen: the panel as always, no wrapper
+ *   a TEAMS tab   the panel on that tab
+ *   'files'       the panel kept, hidden; not drawn at all when no TEAMS tab
+ *                 was opened before it (nothing to keep)
+ */
+export const teamsPanelMount = ({ view = null, lastFocus = null } = {}) => {
+  if (!view) return { mounted: true, wrapped: false, hidden: false, focus: null };
+  if (view !== 'files') return { mounted: true, wrapped: true, hidden: false, focus: view };
+  return lastFocus ? { mounted: true, wrapped: true, hidden: true, focus: lastFocus } : { mounted: false, wrapped: true, hidden: true, focus: null };
+};
+
+/**
+ * Which of a kept card's tools are open after a change of TEAMS tab: exactly
+ * the ones whose fold starts open there. A tool the teacher opened on another
+ * tab is closed again, so coming back to that tab does not mount it, and have
+ * it read the server, inside a fold that is drawn closed.
+ */
+export const teamsToolsOpen = (focus = null, focusOpen = false) => {
+  const { startsOpen } = teamsCardParts(focus, focusOpen);
+  return Object.fromEntries(TEAMS_CARD_TOOLS.map((which) => [which, startsOpen(which)]));
 };

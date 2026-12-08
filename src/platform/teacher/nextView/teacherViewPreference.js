@@ -82,10 +82,26 @@ const currentSearch = () => {
   }
 };
 
-/** What the workspace starts from: the saved choice, unless the address asks for the classic view (which also clears it). */
-export const startingNewTeacherView = (teacherUid, { search = currentSearch(), storage = defaultStorage() } = {}) => {
+/** The address's query without its `classic` parameter: '?a=1&classic=1' is '?a=1', '?classic=1' is ''. */
+export const withoutClassic = (search) => String(search ?? '').replace(/([?&])classic(=[^&]*)?(&|$)/i, (_match, lead, _value, tail) => (tail ? lead : ''));
+
+const replaceSearch = (search) => {
+  try {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
+  } catch { /* no address to tidy (a test, a blocked history): the choice is cleared all the same */ }
+};
+
+/**
+ * What the workspace starts from: the saved choice, unless the address asks
+ * for the classic view (which also clears it). Once it has been applied to
+ * this teacher the parameter is taken out of the address (`replace`): left
+ * there, every reload cleared the choice again, so the new view could not be
+ * turned back on for longer than a visit.
+ */
+export const startingNewTeacherView = (teacherUid, { search = currentSearch(), storage = defaultStorage(), replace = replaceSearch } = {}) => {
   if (classicViewRequested(search)) {
-    saveNewTeacherView(teacherUid, false, storage);
+    // Not applied yet when no teacher is known (no key to clear): the parameter stays until one is.
+    if (saveNewTeacherView(teacherUid, false, storage)) replace(withoutClassic(search));
     return false;
   }
   return readNewTeacherView(teacherUid, storage);

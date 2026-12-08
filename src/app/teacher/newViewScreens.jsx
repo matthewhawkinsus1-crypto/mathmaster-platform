@@ -52,7 +52,9 @@ export default function NewViewScreens({ w }) {
       {screen === 'home' && w.home && (
         <NewTeacherHome
           homeProps={w.home}
-          onOpenTab={(tab, classContext, tabView = null) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab, tabView); }}
+          // On the class the card or row is about: the workspace is handed it, since the class it holds is still the last draw's
+          // (re-review, finding 14). `classId: null` is "All classes".
+          onOpenTab={(tab, classContext, tabView = null) => { if (classContext) setActiveClass(classContext); selectTeacherTab(tab, tabView, classContext || undefined); }}
           onOpenStudentWork={openStudentWork}
         />
       )}
