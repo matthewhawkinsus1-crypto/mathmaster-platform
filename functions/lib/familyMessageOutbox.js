@@ -47,6 +47,10 @@ const loadShared = async () => {
 
 const MESSAGES = "familyMessages";
 const SETTINGS_PATH = ["disciplineStatus", "familyMessaging"];
+// The teacher's own "Message a family" document (lib/familyOutreach.js keeps
+// their settings in it): the one document every outreach queueing transaction
+// of that teacher reads and writes.
+const OUTREACH_GUARDS = "familyOutreachSettings";
 const STUDENT_FIELDS = ["classId", "sisStudentId", "firstName", "lastName", "displayName", "googleName", "name", "profile"];
 const DAY_MS = 86400000;
 
@@ -193,13 +197,20 @@ async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classDat
   const today = tracker.disciplineDateKey(nowMs);
   const students = await studentRecords(db, items.map((item) => text(item.studentId)));
   const classLabel = text(classData.name || classData.period || classId).slice(0, 120);
-  // The teacher's messages still inside the queue's window, to see who has one on its way.
-  const recent = (await db.collection(MESSAGES)
+  /*
+   * ONE AT A TIME PER TEACHER. "Who has a message on its way" is asked inside
+   * the transaction that creates the message, and every such transaction
+   * reads and writes one document of the teacher's (`guard`). Two Sends at
+   * the same moment (two tabs, two drafts) therefore cannot both go through:
+   * Firestore runs the second again, and it then sees the first one's
+   * message. Without this a family could be queued two texts.
+   */
+  const guard = db.collection(OUTREACH_GUARDS).doc(teacher);
+  const window = () => db.collection(MESSAGES)
     .where("teacherOfRecord", "==", teacher)
     .where("dateKey", ">=", shiftDateKey(today, -(messages.FAMILY_MESSAGE_LIMITS.queueWindowDays + 4)))
-    .where("dateKey", "<=", today)
-    .get()).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
-  const onItsWay = (studentId, exceptId) => recent.some((message) => message.id !== exceptId
+    .where("dateKey", "<=", today);
+  const onItsWay = (recent, studentId, exceptId) => recent.some((message) => message.id !== exceptId
     && message.studentId === studentId
     && messages.familyMessageKind(message) === messages.FAMILY_MESSAGE_KINDS.OUTREACH
     && ["queued", "claimed", "sending", "unknown"].includes(messages.effectiveFamilyMessage(message, nowMs).state));
@@ -220,10 +231,6 @@ async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classDat
     }
     const messageKey = `outreach|${classId}|${studentId}|${text(item.draftId)}`;
     const messageId = messageIdFor(messageKey, 1);
-    if (onItsWay(studentId, messageId)) {
-      results.push({ studentId, status: "inFlight", reason: "A message to this family is still on its way. Let it send, or cancel it first." });
-      continue;
-    }
     const record = {
       schemaVersion: 1,
       kind: messages.FAMILY_MESSAGE_KINDS.OUTREACH,
@@ -253,14 +260,19 @@ async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classDat
       history: [{ state: "queued", atMs: nowMs, by: teacher }],
     };
     // eslint-disable-next-line no-await-in-loop
-    const created = await db.runTransaction(async (transaction) => {
+    const status = await db.runTransaction(async (transaction) => {
       const ref = db.collection(MESSAGES).doc(messageId);
-      if ((await transaction.get(ref)).exists) return false;
+      await transaction.get(guard);
+      if ((await transaction.get(ref)).exists) return "alreadyQueued";
+      const recent = (await transaction.get(window())).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+      if (onItsWay(recent, studentId, messageId)) return "inFlight";
       transaction.create(ref, record);
-      return true;
+      transaction.set(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: messageId }, { merge: true });
+      return "queued";
     });
-    recent.push({ id: messageId, ...record });
-    results.push({ studentId, status: created ? "queued" : "alreadyQueued", messageId });
+    results.push(status === "inFlight"
+      ? { studentId, status, reason: "A message to this family is still on its way. Let it send, or cancel it first." }
+      : { studentId, status, messageId });
   }
   return { mode: settings.mode, results };
 }
