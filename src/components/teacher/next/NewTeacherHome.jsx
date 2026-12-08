@@ -30,8 +30,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
 import {
   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
-import { settledWaitingStatus } from '../../../platform/teacher/supportEventsStatus.js';
-import useSupportEventsStatus, { useWaitedTooLong } from './useSupportEventsStatus.js';
+import useSupportEventsStatus, { settledWaitingStatus, useWaitedTooLong } from './useSupportEventsStatus.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 

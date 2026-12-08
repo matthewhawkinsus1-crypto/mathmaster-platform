@@ -38,19 +38,3 @@ export default function useNewTeacherView(teacherUid) {
 
   return { on, setOn };
 }
-
-// A class is a test class when its name says so (platform/teacher/nextView/
-// teacherPlaces.js isTestClass holds the same words; that module is the new
-// view's own and is not loaded while the switch is off).
-const TEST_CLASS_NAME = /\b(qa|test|demo|sandbox)\b/i;
-const periodNumber = (entry) => {
-  const match = /(\d+)/.exec(String(entry?.period || ''));
-  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
-};
-/** The class a one-class screen opens on when none is chosen: the first real class by period; a test class only when there is no other. */
-export const firstRealClassContext = (classes = []) => {
-  const active = (Array.isArray(classes) ? classes : []).filter((entry) => entry?.classId && entry.status !== 'archived');
-  const byPeriod = (a, b) => periodNumber(a) - periodNumber(b) || String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true });
-  const first = active.filter((entry) => !TEST_CLASS_NAME.test(String(entry.name || ''))).sort(byPeriod)[0] || active.slice().sort(byPeriod)[0] || null;
-  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
-};

@@ -64,11 +64,3 @@ export const supportEventsStatus = (events, { readFailed = failed } = {}) => (
 
 /** True only for a list that was read and did not come back full: "none" may be said from it. */
 export const supportEventsComplete = (events) => READ.has(events) && !CUT_OFF.has(events);
-
-/*
- * A source that never answers (no teacher e-mail on the account, the teacher
- * preview, a stream this screen does not open) must not say "Checking…" for
- * ever (finding 5). After `timedOut` a status still 'loading' is 'failed':
- * the screen says it could not be read, which is true.
- */
-export const settledWaitingStatus = (status, timedOut) => (status === 'loading' && timedOut ? 'failed' : status);

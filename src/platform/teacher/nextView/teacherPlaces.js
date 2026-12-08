@@ -12,6 +12,8 @@
  * names, and the features that live on the screen.
  */
 
+import { CLASS_SCOPED_TABS } from '../../../app/screenScopes.js';
+
 const tab = (id, label, keywords = '') => Object.freeze({ id, label, keywords });
 
 export const TEACHER_PLACES = Object.freeze([
@@ -129,4 +131,19 @@ export const orderClassesForChooser = (classes = []) => {
     classes: active.filter((entry) => !isTestClass(entry)).sort(byPeriod),
     testClasses: active.filter(isTestClass).sort(byPeriod),
   };
+};
+
+/**
+ * The class a screen that answers for one class only (Weekly Path, Pacing:
+ * app/screenScopes.js `allowAllClasses: false`) opens on when none is chosen:
+ * the chooser's first real class by period; a test class only when there is
+ * no other. Null when the screen takes "All classes" or a class is chosen.
+ * The navigation chooses it as it opens the screen (finding 4): left to the
+ * workspace's own default, the first class in the list, it could be a test class.
+ */
+export const classToOpenOn = (tabId, classes = [], activeClassId = null) => {
+  if (activeClassId || CLASS_SCOPED_TABS[tabId]?.allowAllClasses !== false) return null;
+  const ordered = orderClassesForChooser(classes);
+  const first = ordered.classes[0] || ordered.testClasses[0] || null;
+  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
 };

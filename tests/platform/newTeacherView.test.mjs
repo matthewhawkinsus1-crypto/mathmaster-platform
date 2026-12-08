@@ -26,11 +26,12 @@ import {
 } from '../../src/platform/teacher/nextView/homeModel.js';
 import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
 import {
-  markSupportEventsRead, noteSupportEventsReadFailed, noteSupportEventsReadStarted, settledWaitingStatus, subscribeSupportEventsFailure, supportEventsComplete, supportEventsReadFailed, supportEventsStatus,
+  markSupportEventsRead, noteSupportEventsReadFailed, noteSupportEventsReadStarted, subscribeSupportEventsFailure, supportEventsComplete, supportEventsReadFailed, supportEventsStatus,
 } from '../../src/platform/teacher/supportEventsStatus.js';
 import { FAMILIES_CARD_HOLDS, needsYouEmptyLine } from '../../src/platform/teacher/nextView/homeModel.js';
 import { classicViewRequested, startingNewTeacherView } from '../../src/platform/teacher/nextView/teacherViewPreference.js';
-import { firstRealClassContext } from '../../src/app/teacher/useNewTeacherView.js';
+import { settledWaitingStatus } from '../../src/components/teacher/next/useSupportEventsStatus.js';
+import { classToOpenOn } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { CLASS_SCOPED_TABS } from '../../src/app/screenScopes.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
@@ -330,7 +331,7 @@ test('finding 1: Home says "Nothing is waiting for you." only when every source 
   assert.equal(needsYouEmptyLine({ needsYou: [], grading: gradingWaiting({ needsYou: [], questions: none, reviews: 'failed' }), academicCoverage: true }), null);
   assert.equal(needsYouEmptyLine({ needsYou: [], grading: gradingWaiting({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, count: 2 }) }), academicCoverage: true }), null);
   // The workspace tells Home what it tells the classic list.
-  assert.match(workspace, /needsAttentionAcademicCoverage: teacherStudentDataMode === 'full',/);
+  assert.match(workspace, /needsAttentionAcademicCoverage=\{teacherStudentDataMode === 'full'\}/);
 });
 
 // 2. The Families & rewards card counted follow-ups only and said "Nothing waiting".
@@ -383,12 +384,18 @@ test('finding 4: the top bar offers "All classes" only where the screen can answ
     { classId: 'c5', name: 'Algebra I', period: 'Period 5' },
     { classId: 'c3', name: 'Algebra II', period: 'Period 3' },
   ];
-  assert.deepEqual(firstRealClassContext(classes), { classId: 'c3', classPeriod: 'Period 3' });
-  assert.equal(firstRealClassContext(classes).classId, orderClassesForChooser(classes).classes[0].classId, 'the chooser\'s own first class');
-  assert.deepEqual(firstRealClassContext([classes[0]]), { classId: 'qa', classPeriod: 'Period 1' }, 'a test class only when there is no other');
-  assert.equal(firstRealClassContext([]), null);
-  const select = region(workspace, 'const selectTeacherTab = (tab) => {', '};', 'selectTeacherTab');
-  assert.match(select, /!activeClass\.classId && CLASS_SCOPED_TABS\[tab\]\?\.allowAllClasses === false \? firstRealClassContext\(classes\) : null;\s*if \(scopedClass\) setActiveClass\(scopedClass\);/);
+  assert.deepEqual(classToOpenOn('weeklyPath', classes, null), { classId: 'c3', classPeriod: 'Period 3' });
+  assert.equal(classToOpenOn('pacing', classes, null).classId, orderClassesForChooser(classes).classes[0].classId, 'the chooser\'s own first class');
+  assert.deepEqual(classToOpenOn('weeklyPath', [classes[0]], null), { classId: 'qa', classPeriod: 'Period 1' }, 'a test class only when there is no other');
+  assert.equal(classToOpenOn('weeklyPath', [], null), null);
+  assert.equal(classToOpenOn('weeklyPath', classes, 'c5'), null, 'a class already chosen stays');
+  assert.equal(classToOpenOn('grades', classes, null), null, 'a screen that takes "All classes" is left on it');
+  // The navigation chooses it as it opens the screen: both the rail and the top bar's tabs.
+  const rail = executableSource(read('src/components/teacher/next/TeacherRail.jsx'));
+  assert.match(rail, /const scopedClass = classToOpenOn\(tab, classes, activeClassId\);\s*if \(scopedClass && onSelectClass\) onSelectClass\(scopedClass\);\s*onSelectTab\(tab/);
+  assert.match(bar, /const scopedClass = classToOpenOn\(tabId, classes, activeClassId\);\s*if \(scopedClass\) onSelectClass\(scopedClass\);\s*onSelectTab\(tabId/);
+  assert.match(bar, /onClick=\{\(\) => openTab\(entry\.id/);
+  assert.match(workspace, /<TeacherRail\b[^>]*classes=\{classes\} activeClassId=\{activeClass\.classId\} onSelectClass=\{/);
 });
 
 // 5. "Checking…" for ever when a source never answers.
@@ -496,25 +503,26 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   assert.match(workspace, /\{newView\.on && \(\s*<TeacherTopBar\b/);
   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \(/);
   // Home: one or the other.
-  assert.match(workspace, /\{teacherTab === 'home' && !newView\.on && \(\s*<TeacherHome\b/);
+  assert.match(workspace, /const classicHome = teacherTab === 'home' \? \(\s*<TeacherHome\b/);
+  assert.match(workspace, /\{!newView\.on && classicHome\}/);
   assert.match(workspace, /\{teacherTab === 'home' && newView\.on && \(\s*<NewTeacherHome\b/);
   // The switch itself, both ways.
   assert.match(workspace, /onClick=\{\(\) => newView\.setOn\(true\)\}[^\n]*>Try the new teacher view<\/button>/);
   assert.match(workspace, /onClassicView=\{\(\) => newView\.setOn\(false\)\}/);
   // Every other screen is untouched by the switch: it is read in no other condition.
   const uses = [...workspace.matchAll(/newView\.on\b/g)].length;
-  assert.equal(uses, 8, 'the navigation, the top bar, the header, the class bar, Find, Home twice and Home\'s props');
+  assert.equal(uses, 7, 'the navigation, the top bar, the header, the class bar, Find, and Home twice');
   // The workspace itself carries none of the new view's model: only the switch.
   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });
 
 test('the new Home is given exactly what the classic Home is given', () => {
-  const classic = region(workspace, "{teacherTab === 'home' && !newView.on && (", '/>', 'the classic Home');
+  // One list, written once: the classic Home's element. The new Home is handed that element's props.
+  const classic = region(workspace, "const classicHome = teacherTab === 'home' ? (", ') : null;', 'the classic Home');
   const classicProps = [...classic.matchAll(/^\s+(\w+)=\{/gm)].map((match) => match[1]);
-  const given = region(workspace, 'const teacherHomeProps = newView.on && teacherTab === \'home\' ? {', '} : null;', 'the new Home\'s props');
-  const givenProps = [...given.matchAll(/^\s{4}(\w+): /gm)].map((match) => match[1]);
   assert.ok(classicProps.length > 30, 'the classic Home\'s props were read');
-  assert.deepEqual(givenProps, classicProps, 'a prop added to the classic Home reaches the Live room in the new view too');
+  assert.match(workspace, /<NewTeacherHome\s+homeProps=\{classicHome\.props\}/, 'a prop added to the classic Home reaches the Live room in the new view too');
+  assert.equal([...workspace.matchAll(/<TeacherHome\b/g)].length, 1, 'the classic Home is written once');
 });
 
 test('the new view\'s code is fetched on demand: not on a student\'s page, not on a teacher\'s first load', () => {
