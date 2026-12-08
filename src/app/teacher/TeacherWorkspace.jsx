@@ -40,6 +40,7 @@ import { AssignmentHub, ClassroomSyncReview, StudentProfileDrawer, SupportEviden
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
+import { teacherTabOn } from '../../platform/district/districtProfile.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
@@ -1262,7 +1263,7 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'discipline' && (
+          {teacherTab === 'discipline' && teacherTabOn('discipline') && (
             <DisciplineTracker
               classes={classes}
               students={allStudents}

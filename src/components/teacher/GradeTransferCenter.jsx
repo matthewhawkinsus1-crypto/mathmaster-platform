@@ -46,6 +46,7 @@ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPe
 import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js';
 import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import TeamsSyncPanel from './TeamsSyncPanel.jsx';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import useGradeTransferUnits from './useGradeTransferUnits.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
@@ -887,7 +888,7 @@ export default function GradeTransferCenter({
 
     {districtIdList}
 
-    {syncClasses.length > 0 && (
+    {syncClasses.length > 0 && districtScreenOn('teacher.gradeTransfer.sync') && (
       <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} />
     )}
 

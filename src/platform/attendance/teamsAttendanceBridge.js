@@ -21,6 +21,10 @@ export const TEAMS_ATTENDANCE_BRIDGE_VERSION = 2;
 const loadMirror = () => import('./teamsAttendanceMirror.js');
 const loadSyncStore = () => import('../gradeTransfer/teamsSyncStore.js');
 const loadDisciplineStore = () => import('../teacher/disciplineStore.js');
+// The district's attendance code table, asked of its gradebook connector (a
+// district with none has an empty table, so every code is left alone).
+const loadDistrictCodes = () => import('../../../functions/shared/districtConnectorCatalog.mjs')
+  .then((catalog) => catalog.districtConnector('gradebook').operations.attendanceCodes());
 
 const text = (value) => String(value ?? '').trim();
 
@@ -32,7 +36,9 @@ const text = (value) => String(value ?? '').trim();
  * recorded by a student's own teacher (firestore.rules), so the root
  * administrator's view of every class is no wider here.
  */
-// `codes`: the TEAMS code table; DeSoto's (functions/shared/teamsAttendance.mjs) unless a test gives one.
+// `codes`: the attendance code table; the district's gradebook connector's
+// (functions/shared/districtConnectorCatalog.mjs) unless a test gives one. A
+// district with no gradebook connector has an empty table: nothing is recorded.
 export const createTeamsAttendanceBridge = ({
   getContext, api = null, mirror = null, discipline = null, now = () => Date.now(), codes = undefined,
 }) => {
@@ -92,7 +98,7 @@ export const createTeamsAttendanceBridge = ({
         teacherEmail: context.teacherEmail,
         nameOf: context.nameOf,
         nowValue: now(),
-        ...(codes ? { codes } : {}),
+        codes: codes || await load('codes', loadDistrictCodes),
         dryRun: report.dryRun === true,
         fetchRecords: context.fetchRecords,
         recordAttendance: context.recordAttendance,

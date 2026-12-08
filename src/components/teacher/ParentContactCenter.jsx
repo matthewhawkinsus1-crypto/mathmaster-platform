@@ -1,3 +1,4 @@
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
 import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
@@ -13,7 +14,8 @@ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 
 // Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
 const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
-const VIEWS = [['contacts', 'Contacts'], ['failureNotices', 'Failure notices']];
+// The Failure notices view exists only for a district that sends them (district profile).
+const VIEWS = [['contacts', 'Contacts'], ...(districtScreenOn('teacher.parentContacts.failureNotices') ? [['failureNotices', 'Failure notices']] : [])];
 
 const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
 const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
@@ -104,7 +106,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
     {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
   </div>;
-  if (view === 'failureNotices') {
+  if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
     return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
       {viewTabs}

@@ -106,7 +106,10 @@ test('it sits with Student Support, has an address, and reads Parent Contacts', 
   assert.match(readFileSync('src/app/routes/appUrl.js', 'utf8'), /'parentContacts', 'discipline',/);
   assert.match(readFileSync('src/app/screenScopes.js', 'utf8'), /TEACHER_PARENT_CONTACT_STREAM_TABS = new Set\(\[[^\]]*'discipline'/);
   const workspace = executableSource(teacherWorkspaceSource());
-  const rendered = region(workspace, "{teacherTab === 'discipline' && (", '/>', 'the tracker element');
+  // On the discipline tab (and, since district profiles, only for a district
+  // that has the tracker: the condition may carry that switch as well).
+  assert.match(workspace, /\{teacherTab === 'discipline' &&[^\n(]*(?:\([^\n()]*\)[^\n(]*)*\(\s*<DisciplineTracker\b/, 'the tracker is drawn on its own tab');
+  const rendered = region(workspace, '<DisciplineTracker', '/>', 'the tracker element');
   assert.match(rendered, /students=\{allStudents\}/);
   assert.match(rendered, /contacts=\{parentContacts\}/);
   // The store comes on demand (the tab's own read already asked for it).

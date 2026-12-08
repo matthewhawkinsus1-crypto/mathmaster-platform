@@ -17,9 +17,12 @@
  * carries none of it.
  */
 import { useEffect } from 'react';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 
 export default function useTeamsNoticeBridge() {
   useEffect(() => {
+    // Only for a district that sends failing-grade notices.
+    if (!districtScreenOn('bridge.failureNotices')) return undefined;
     let undo = () => {};
     let closed = false;
     import('../../platform/teacher/teamsNoticeBridge.js').then(({ createTeamsNoticeBridge, installTeamsNoticeBridge, TEAMS_NOTICE_CHANGED_EVENT }) => {

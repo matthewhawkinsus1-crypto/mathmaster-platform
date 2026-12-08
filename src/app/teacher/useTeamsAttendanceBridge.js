@@ -15,6 +15,7 @@
 import { useEffect, useRef } from 'react';
 import { db } from '../../firebase';
 import { formatStudentName } from '../../platform/studentName';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 
 export default function useTeamsAttendanceBridge({ user, classes, students, recordAttendance }) {
   const context = useRef(null);
@@ -33,6 +34,8 @@ export default function useTeamsAttendanceBridge({ user, classes, students, reco
     };
   });
   useEffect(() => {
+    // Only for a district that mirrors attendance from its gradebook.
+    if (!districtScreenOn('bridge.attendanceMirror')) return undefined;
     let undo = () => {};
     let closed = false;
     import('../../platform/attendance/teamsAttendanceBridge.js').then(({ createTeamsAttendanceBridge, installTeamsAttendanceBridge }) => {
