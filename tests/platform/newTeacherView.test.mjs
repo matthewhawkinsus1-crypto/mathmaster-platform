@@ -30,7 +30,6 @@ import {
 } from '../../src/platform/teacher/supportEventsStatus.js';
 import { FAMILIES_CARD_HOLDS, needsYouEmptyLine } from '../../src/platform/teacher/nextView/homeModel.js';
 import { classicViewRequested, startingNewTeacherView } from '../../src/platform/teacher/nextView/teacherViewPreference.js';
-import { settledWaitingStatus } from '../../src/components/teacher/next/useSupportEventsStatus.js';
 import { ONE_CLASS_TABS, classToOpenOn } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { CLASS_SCOPED_TABS } from '../../src/app/screenScopes.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
@@ -349,7 +348,7 @@ test('finding 2: the Families & rewards card never says "Nothing waiting": rewar
   }
   const family = { kind: NEEDS_YOU_KIND.FAMILY };
   assert.equal(card({ needsYou: [family, family], reviews: 'ready', reviewsComplete: true }).line, '2 follow-ups');
-  assert.equal(card({ needsYou: [family], reviews: 'ready', reviewsComplete: false }).line, '1+ follow-up', 'a full history may hold older ones');
+  assert.equal(card({ needsYou: [family], reviews: 'ready', followUpsComplete: false }).line, '1+ follow-up', 'a read cut at its limit may have left older ones out');
 });
 
 // 3. The integrity count is read from the newest 750 events of every kind.
@@ -362,7 +361,7 @@ test('finding 3: the Grading card does not say "Nothing waiting" from a support 
   const cut = gradingWaiting({ needsYou: [], questions: none, reviews: 'ready', reviewsComplete: false });
   assert.equal(cut.nothingWaiting, false);
   assert.doesNotMatch(cut.line, /Nothing waiting/);
-  assert.match(cut.line, /No recent integrity review/);
+  assert.match(cut.line, /No open integrity review among the newest records/);
   const some = gradingWaiting({ needsYou: [{ kind: NEEDS_YOU_KIND.INTEGRITY }, { kind: NEEDS_YOU_KIND.INTEGRITY }], questions: none, reviews: 'ready', reviewsComplete: false });
   assert.equal(some.line, '2+ integrity reviews');
   assert.equal(gradingWaiting({ needsYou: [], questions: none, reviews: 'ready', reviewsComplete: true }).line, 'Nothing waiting');
@@ -402,22 +401,9 @@ test('finding 4: the top bar offers "All classes" only where the screen can answ
   assert.match(workspace, /<TeacherRail\b[^>]*classes=\{classes\} activeClassId=\{activeClass\.classId\} onSelectClass=\{/);
 });
 
-// 5. "Checking…" for ever when a source never answers.
-test('finding 5: a source that never answers stops saying "Checking…"', () => {
-  assert.equal(settledWaitingStatus('loading', false), 'loading');
-  assert.equal(settledWaitingStatus('loading', true), 'failed');
-  assert.equal(settledWaitingStatus('ready', true), 'ready');
-  assert.equal(settledWaitingStatus('failed', true), 'failed');
-  const day = { inSession: [], next: null };
-  const jobs = buildHomeJobs({ day, needsYou: [], questions: { status: settledWaitingStatus('loading', true), count: null, more: false }, reviews: settledWaitingStatus('loading', true) });
-  assert.equal(jobs.find((job) => job.id === 'grading').line, 'Reviews could not be read · Questions could not be read');
-  assert.equal(jobs.find((job) => job.id === 'families').line, 'Follow-ups could not be read');
-  const hook = executableSource(read('src/components/teacher/next/useSupportEventsStatus.js'));
-  assert.match(hook, /const status = settledWaitingStatus\(raw, useWaitedTooLong\(raw\)\);/);
-  assert.match(hook, /const timer = setTimeout\(\(\) => setTimedOut\(true\), timeoutMs\);/);
-  const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
-  assert.match(home, /const questionsStatus = settledWaitingStatus\(questionsRaw, useWaitedTooLong\(questionsRaw\)\);/, 'the questions too (no teacher e-mail: the panel never subscribes)');
-});
+// 5. "Checking…" for ever when a source never answers. (Re-review, finding 11: the cure, a 12-second
+// timeout that turned 'loading' into 'failed', called a slow read a failed one. See
+// newTeacherViewWaiting.test.mjs: slow is "still loading"; a source that cannot answer fails at once.)
 
 // REVIEW FINDING (#750): the Grading card was built without the questions
 // students left, so it said "Nothing waiting" with questions waiting in the
@@ -482,13 +468,10 @@ test('Home\'s Grading card counts the questions students left, and never says "N
   assert.match(store, /arrived = true;\s*onChange\(markSupportEventsRead\(events, \{ complete: snapshot\.size < SUPPORT_EVENTS_LIMIT \}\)\);/);
   assert.match(store, /if \(!arrived\) noteSupportEventsReadFailed\(\);/, 'a list that never arrived is noted as failed; one already shown stays');
   assert.doesNotMatch(executableSource(read('src/app/teacher/useTeacherActionCenterData.js')), /supportEventsStatus/);
-  assert.match(executableSource(read('src/components/teacher/next/NewTeacherHome.jsx')), /const \{ status: reviews, complete: reviewsComplete \} = useSupportEventsStatus\(studentSupportEvents\);/);
 
   // The screen hands the panel's live count to the card, and the panel reports it.
   const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
-  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions, reviews, reviewsComplete \}\);/);
   assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
-  assert.match(home, /const emptyLine = needsYouEmptyLine\(\{ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage \}\);/);
   assert.match(home, /\{emptyLine && <p className="tn-empty">\{emptyLine\}<\/p>\}/);
   assert.doesNotMatch(home, /Nothing is waiting for you/, 'the sentence is the model\'s to say, and only from complete data');
   const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));

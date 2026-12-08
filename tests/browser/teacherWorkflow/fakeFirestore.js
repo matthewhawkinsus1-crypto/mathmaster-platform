@@ -476,6 +476,9 @@ export const getDocs = async (target) => {
   return result;
 };
 
+// The harness has no cache: every read is the server's (the new teacher view's waiting reads ask for that).
+export const getDocsFromServer = (target) => getDocs(target);
+
 export const onSnapshot = (target, ...rest) => {
   const handlers = rest.filter((entry) => typeof entry === 'function');
   const [onNext, onError] = handlers.length ? handlers : [rest[1]?.next, rest[1]?.error];
