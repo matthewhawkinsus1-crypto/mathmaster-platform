@@ -1,5 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { ConsequenceFoldContext } from './consequenceFoldContext.js';
+import { useEffect, useMemo, useState } from 'react';
 import { assignmentGradeOverrideFor } from '../../platform/grading/canonicalGradeProjection.js';
 import { overrideStudentAssignmentGrade } from '../../services/responseInspectorService.js';
 
@@ -16,7 +15,13 @@ const PARTICIPANT_ROLES = [
 ];
 
 export default function AssignmentGradeOverrideControls({ student, assignment, onChanged }) {
-  const folded = useContext(ConsequenceFoldContext);
+  // Drawn folded (closed until asked for) in the new teacher view only
+  // (docs/plans/2026-12-07-teacher-view-redesign.md, section 3.4). The new view
+  // marks the page while it is on (<html data-teacher-view="new">,
+  // app/teacher/useNewTeacherView.js); the classic view never does, and draws
+  // the form open, as it always has. The form, its checks and its callable are
+  // the same either way.
+  const folded = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [note, setNote] = useState('');

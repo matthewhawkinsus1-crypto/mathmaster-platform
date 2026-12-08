@@ -18,6 +18,7 @@ import {
   setTeamsSyncRemovals,
   setTeamsSyncSections,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
 import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import TeamsMatchList from './TeamsMatchList.jsx';
 import TeamsRemovalList from './TeamsRemovalList.jsx';
@@ -82,6 +83,8 @@ function TeamsSyncClassCard({
   // class's name and status. `focusOpen`: the tool starts open (one class is shown).
   focus = null,
   focusOpen = false,
+  // (focus) => open that TEAMS tab: a message on one tab that points at a tool on another links to it.
+  onOpenFocus = null,
 }) {
   const { classId } = entry;
   const { showsSetup, compact, showsTool, startsOpen } = teamsCardParts(focus, focusOpen);
@@ -108,6 +111,20 @@ function TeamsSyncClassCard({
     setAsked((current) => (current[which] === open ? current : { ...current, [which]: open }));
     startTransition(() => setOpen(open));
   };
+  // The new view keeps this card across its TEAMS tabs: when the tab changes, the new tab's
+  // tool opens as it would on a first draw (never in Grade Export itself, whose focus is always null).
+  const focusKey = `${focus}:${focusOpen}`;
+  const drawnFocus = useRef(focusKey);
+  useEffect(() => {
+    if (drawnFocus.current === focusKey) return;
+    drawnFocus.current = focusKey;
+    const opens = [['outlook', setOutlookOpen], ['audit', setAuditOpen], ['routing', setRoutingOpen], ['mirror', setMirrorOpen]].filter(([which]) => startsOpen(which));
+    if (!opens.length) return;
+    setAsked((current) => ({ ...current, ...Object.fromEntries(opens.map(([which]) => [which, true])) }));
+    opens.forEach(([, setOpen]) => setOpen(true));
+    // startsOpen is a function of focus and focusOpen, which focusKey holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusKey]);
   const [ticked, setTicked] = useState(NO_TICKS);
   const queue = useRef(Promise.resolve());
   const alive = useRef(true);
@@ -124,14 +141,16 @@ function TeamsSyncClassCard({
 
   const read = useCallback(async () => {
     try {
-      const next = await getTeamsSyncState({ classId });
+      // The new view's TEAMS tabs share the visit's kept answer with Home's card (a minute old at most,
+      // and dropped by any save or send); Grade Export itself asks the server, as always.
+      const next = await (focus ? getTeamsSyncStateForVisit : getTeamsSyncState)({ classId });
       if (!alive.current) return;
       setServer(next);
       setDraft((current) => (current === null ? formatTeamsSections(next.sections) : current));
     } catch (error) {
       if (alive.current) setNotice({ tone: 'danger', text: `The TEAMS sync status could not load: ${error.message}` });
     }
-  }, [classId]);
+  }, [classId, Boolean(focus)]);
   const load = useCallback(() => inTurn(read), [inTurn, read]);
 
   // Read once, when the panel is first open: also for a class that joins the
@@ -256,7 +275,7 @@ function TeamsSyncClassCard({
     }
   }, [classId, inTurn]);
 
-  const status = describeTeamsSyncState(state);
+  const status = describeTeamsSyncState(state, focus === 'sync' ? { matchPlace: 'on the Routes & make-ups tab' } : {});
   const groups = useMemo(() => groupTeamsExceptions(server?.lastStep?.exceptions || [], labelFor), [server, labelFor]);
   const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
   const notes = useMemo(() => groups.filter((group) => group.info), [groups]);
@@ -331,6 +350,10 @@ function TeamsSyncClassCard({
       {/* Always in the card, so a screen reader announces the text put in it: a status mounted with its text
           already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
       <div role="status" className={notice ? 'tw-notice' : 'tw-sr-only'} data-tone={notice?.tone} data-teams-sync-notice>{notice?.text}</div>
+      {/* On the new view's Sync tab the matching tool is on another tab: one press opens it (finding 18). */}
+      {focus === 'sync' && onOpenFocus && state?.lastStep?.status === 'needsMatching' && (
+        <div><button type="button" className="tw-btn tw-btn--sm" data-teams-open-matching onClick={() => onOpenFocus('routes')}>Open Routes &amp; make-ups to match lessons</button></div>
+      )}
       {showsSetup && summary && <div className="tw-small tw-strong">{summary}</div>}
       {showsSetup && decisions.length > 0 && (
         <details data-teams-sync-decisions>

@@ -184,7 +184,9 @@ test('recent support/session listeners are bounded and backed by declared Firest
   const app = read('src/App.jsx');
   const firebase = read('firebase.json');
   const indexes = read('firestore.indexes.json');
-  assert.match(store, /limit\(750\)/);
+  // The bound has a name since the new teacher view reads it (a list that came back full is not "all of them").
+  assert.match(store, /export const SUPPORT_EVENTS_LIMIT = 750;/);
+  assert.match(store, /limit\(SUPPORT_EVENTS_LIMIT\)/);
   assert.match(store, /limit\(1000\)/);
   assert.match(store, /orderBy\('createdAt', 'desc'\)/);
   assert.match(store, /orderBy\('endedAt', 'desc'\)/);

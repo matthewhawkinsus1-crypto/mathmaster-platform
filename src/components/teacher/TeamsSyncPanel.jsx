@@ -42,6 +42,8 @@ function TeamsSyncPanel({
   ready = false,
   // The new teacher view's TEAMS tabs: which part of each class's card to draw (TeamsSyncClassCard). null: all, folded, as before.
   focus = null,
+  // The new view: (focus) => open that TEAMS tab, for a message that points at a tool on another tab.
+  onOpenFocus = null,
 }) {
   const [opened, setOpened] = useState(false);
 
@@ -69,8 +71,10 @@ function TeamsSyncPanel({
   );
   const cards = classes.map((entry) => (
       <TeamsSyncClassCard
-        // A tab change draws the card afresh, so the tab's tool starts open.
-        key={focus ? `${entry.classId}:${focus}:${classes.length === 1}` : entry.classId}
+        // One card per class for as long as the class is listed: a change of TEAMS tab (the new view)
+        // keeps it, with the state it read and whatever "Send now" is saying. The card itself opens
+        // the new tab's tool (finding 16: keyed by tab, every card was built and read again on each tab).
+        key={entry.classId}
         entry={entry}
         opened={opened || Boolean(focus)}
         focus={focus}
@@ -81,6 +85,7 @@ function TeamsSyncPanel({
         studentIdFor={studentIdFor}
         makeupOptionsFor={makeupOptionsFor}
         ready={ready}
+        onOpenFocus={onOpenFocus}
       />
   ));
 

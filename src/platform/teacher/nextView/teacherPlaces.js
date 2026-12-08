@@ -157,3 +157,22 @@ export const orderClassesForChooser = (classes = []) => {
     testClasses: active.filter(isTestClass).sort(byPeriod),
   };
 };
+
+/**
+ * The class a screen that answers for one class only (Weekly Path, Pacing:
+ * app/screenScopes.js `allowAllClasses: false`) opens on when none is chosen:
+ * the chooser's first real class by period; a test class only when there is
+ * no other. Null when the screen takes "All classes" or a class is chosen.
+ * The navigation chooses it as it opens the screen (finding 4): left to the
+ * workspace's own default, the first class in the list, it could be a test class.
+ */
+// The one-class screens, named here: importing app/screenScopes.js from this
+// module (fetched with the switch) split it into a file of its own in every
+// first load. tests/platform/newTeacherView.test.mjs holds the two equal.
+export const ONE_CLASS_TABS = Object.freeze(['weeklyPath', 'pacing']);
+export const classToOpenOn = (tabId, classes = [], activeClassId = null) => {
+  if (activeClassId || !ONE_CLASS_TABS.includes(tabId)) return null;
+  const ordered = orderClassesForChooser(classes);
+  const first = ordered.classes[0] || ordered.testClasses[0] || null;
+  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
+};

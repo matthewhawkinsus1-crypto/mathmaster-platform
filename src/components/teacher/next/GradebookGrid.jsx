@@ -23,7 +23,11 @@ export default function GradebookGrid({
   hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null,
 }) {
   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
-  const [periodId, setPeriodId] = useState(gradingPeriodSettings?.currentPeriodId || '');
+  // The marking period shown: the one the teacher chose here, else the current one. Not
+  // copied into state at mount: the settings can arrive after the grid is drawn, and the
+  // grid then stayed on "All marking periods" (finding 13).
+  const [chosenPeriodId, setPeriodId] = useState(null);
+  const periodId = chosenPeriodId ?? (gradingPeriodSettings?.currentPeriodId || '');
   const [focus, setFocus] = useState({ row: 0, col: 0 });
   const tableRef = useRef(null);
 
