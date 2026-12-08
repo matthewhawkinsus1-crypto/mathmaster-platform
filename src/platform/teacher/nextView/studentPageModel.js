@@ -11,7 +11,9 @@
  *
  * Pure: no React, no Firebase.
  */
-import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
+// The server's own rule for which reviews are open (the module openIntegrityReviewList.js reads too; imported
+// from here it stays in the files a teacher already has, where importing that list split it into a new one).
+import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
 import { classIdsForTeacher } from '../../../../functions/shared/classModel.mjs';
 import { contactToDo } from './familiesModel.js';
 import { DISTRICT_WORDS } from './districtWords.js';
@@ -40,7 +42,7 @@ export const studentFlags = ({
   if (status === 'loading') return [{ id: 'checking', label: 'Checking reviews and follow-ups…', tone: 'neutral' }, plan].filter(Boolean);
   if (status === 'failed') return [{ id: 'unread', label: 'Reviews and follow-ups could not be read', tone: 'warning', failed: true }, plan].filter(Boolean);
   const mine = list(supportEvents).filter((event) => event?.studentId === studentId);
-  const reviews = openIntegrityReviewList(mine).length;
+  const reviews = openIntegrityReviews(mine).length;
   const followUps = contactToDo({
     supportEvents: mine,
     parentContacts: list(parentContacts).filter((contact) => contact?.studentId === studentId),

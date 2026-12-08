@@ -160,7 +160,7 @@ test('finding 26: someone who is not the class\'s teacher of record is told why 
   assert.match(parts, /if \(!teacherOfRecord\) \{ setRead\(\{ status: 'notYours', grades: null \}\); return undefined; \}/);
   assert.ok(parts.indexOf("status: 'notYours', grades: null }); return undefined;") < parts.indexOf('getStudentTeamsGrades({ classId: student.classId'), 'before the callable');
   assert.match(parts, /role=\{read\.status === 'failed' \? 'alert' : 'status'\}/, 'an alert only for a real failure');
-  assert.match(parts, /\{read\.status === 'failed' && <button[^>]*>Try again<\/button>\}/);
+  assert.match(parts, /\{read\.status === 'failed' && <button[\s\S]{0,120}?>Try again<\/button>\}/);
 });
 
 // 27. "Outlook for this class" set the tab bare.
