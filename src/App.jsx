@@ -1660,9 +1660,6 @@ function App() {
   }, [user?.role, user?.email, user?.isRootAdmin, activeClass.classId, teacherTab, teacherSurfaceClasses, assignmentHubTarget, caseReviewStudentId, supportReportStudentId, allStudents, classes]);
   const teacherClassControls = useTeacherClassControls({ db, scopeKey: teacherControlsScope });
   const teacherSharedAssignmentsRef = useRef([]);
-  // Whether the teacher's live list of assignments has arrived ('loading' | 'ready' | 'failed'):
-  // a screen that must not take a list not yet read for an empty one asks this.
-  const [assignmentsStatus, setAssignmentsStatus] = useState('loading');
   const teacherControlsRef = useRef(EMPTY_TEACHER_CONTROLS);
   teacherControlsRef.current = teacherClassControls;
   const publishTeacherAssignments = () => {
@@ -1685,14 +1682,13 @@ function App() {
     studentViewerRef.current = { studentId: null, profile: null, timingProfile: null };
     teacherSharedAssignmentsRef.current = [];
     lastPublishedRef.current = null;
-    setAssignmentsStatus('loading');
     setAssignments([]);
   };
 
   useAssignmentListeners({
     user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
     studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
-    teacherSharedAssignmentsRef, publishTeacherAssignments, onTeacherAssignmentsStatus: setAssignmentsStatus,
+    teacherSharedAssignmentsRef, publishTeacherAssignments,
   });
 
   // Pacing and overrides are advisory: a failure here must not stop a teacher
@@ -3998,7 +3994,6 @@ function App() {
         assignmentPreflightBusy={assignmentPreflightBusy}
         assignmentSearch={assignmentSearch}
         assignments={assignments}
-        assignmentsStatus={assignmentsStatus}
         attendanceReviewBusyKey={attendanceReviewBusyKey}
         auth={auth}
         autoPublishAssignmentPackageToClassroom={autoPublishAssignmentPackageToClassroom}
