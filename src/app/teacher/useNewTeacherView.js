@@ -30,5 +30,13 @@ export default function useNewTeacherView(teacherUid) {
     setOnState(value);
   }, [teacherUid]);
 
-  return { on, setOn };
+  // The view open inside each tab (platform/teacher/nextView/teacherPlaces.js: a screen with no address
+  // of its own, such as one of the TEAMS screens inside Grade Export's tab). Kept for the visit.
+  const [views, setViews] = useState({});
+  const setView = useCallback((tab, view = null) => {
+    setViews((current) => ((current[tab] || null) === (view || null) ? current : { ...current, [tab]: view || null }));
+  }, []);
+  const viewOf = useCallback((tab) => views[tab] || null, [views]);
+
+  return { on, setOn, viewOf, setView };
 }

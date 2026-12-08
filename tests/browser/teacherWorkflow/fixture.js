@@ -563,6 +563,22 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // two of them open again in the marking period's reopen window
   // (teamsGradesFixture.js; the grades are fakeMyTeamsGradesService.js's).
   if (params?.get?.('teamsGrades')) addTeamsGradesScenario({ fixture, now, lesson, mode: params.get('teamsGrades') });
+  // Opt-in (`&toReview=1`, teacherViewMeasure.mjs): open integrity reviews in three classes, for the new
+  // teacher view's Grading → To review. Invented students; nothing else in the school changes.
+  if (params?.get?.('toReview') === '1') {
+    const marked = [['c-alg2-p3', 'a-yesterday', 2], ['c-alg1-p1', null, 3], ['c-alg1-p5', null, 5]];
+    marked.forEach(([classId, assignmentId, daysAgo], index) => {
+      const student = students.filter((entry) => entry.classId === classId)[index + 1];
+      const assignment = assignments.find((entry) => (assignmentId ? entry.id === assignmentId : (entry.assignedClassIds || []).includes(classId)));
+      if (!student || !assignment) return;
+      const createdAt = new Date(now - daysAgo * DAY).toISOString();
+      fixture[`studentSupportEvents/to-review-${index}`] = {
+        kind: 'integrityReview', stage: 'observed', studentId: student.id, studentName: null, classId, classPeriod: byId[classId]?.period || null,
+        assignmentId: assignment.id, assignmentTitle: assignment.title, summary: 'Teacher opened an integrity review.', source: 'supportDashboard',
+        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt,
+      };
+    });
+  }
   return fixture;
 };
 

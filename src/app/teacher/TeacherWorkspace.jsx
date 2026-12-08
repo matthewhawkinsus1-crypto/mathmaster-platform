@@ -36,13 +36,14 @@ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
 import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
-import { AssignmentHub, ClassroomSyncReview, NewTeacherHome, PointsAndPasses, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+import { AssignmentHub, ClassroomSyncReview, GradebookGrid, NewTeacherHome, PointsAndPasses, ToReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
 import useNewTeacherView from './useNewTeacherView.js';
+import { ConsequenceFoldContext } from '../../components/teacher/consequenceFoldContext.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -624,8 +625,9 @@ export default function TeacherWorkspace({
 
   // A screen chosen in the new view's navigation: what the classic sidebar
   // does on a click (its onSelectTab below).
-  const selectTeacherTab = (tab) => {
+  const selectTeacherTab = (tab, view = null) => {
     setTeacherTab(tab);
+    newView.setView(tab, view);
     setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
     setHomeNavigationPeriod(null);
     setLiveFocus(null);
@@ -637,7 +639,27 @@ export default function TeacherWorkspace({
   // What the classic Home is given, by name, for the new Home: it reads the
   // same data and draws the classic Home whole as its Live room
   // (tests/platform/newTeacherView.test.mjs holds the two lists equal).
-  const teacherHomeProps = newView.on && teacherTab === 'home' ? {
+  // An Action Center row's own screen: the classic Action Center's handler, and the new view's To review.
+  const openActionWorkflow = (item) => {
+    if (item.sourceType === 'studentSupportEvent') setParentContactSourceAction(item);
+    // A grade-export row opens Grade Export on exactly that class
+    // and assignment rather than the full list of every export.
+    if (item.sourceType === 'gradeTransfer') {
+      openGradeExport({ classIds: item.classId ? [item.classId] : [], assignmentId: item.assignmentId || null });
+      return;
+    }
+    // A Discipline Tracker row opens the tracker on its class.
+    if (item.sourceType === 'discipline') {
+      if (item.classId) setActiveClass({ classId: item.classId, classPeriod: classesById[item.classId]?.period || '' });
+      setTeacherTab('discipline');
+      return;
+    }
+    setTeacherTab(item.sourceType === 'returnCheckIn' ? 'attendanceHistory' : item.sourceType === 'testCycle' ? 'exams' : 'parentContacts');
+  };
+  // Grading → To review: the new view's screen at the Action Center's address (which streams what it reads).
+  const toReview = newView.on && teacherTab === 'actionCenter';
+  const gradebookGrid = newView.on && teacherTab === 'grades' && newView.viewOf('grades') === 'grid';
+  const teacherHomeProps = newView.on && (teacherTab === 'home' || toReview) ? {
     onLiveClassChange: reportLiveClass,
     allStudents: allStudents,
     studentIdentityIndex: teacherStudentIdentityIndex,
@@ -762,7 +784,7 @@ export default function TeacherWorkspace({
         onClose={() => setQuickSearchOpen(false)}
         findScreens={newView.on}
         onSelect={(result) => {
-          if (result.kind === 'screen') { selectTeacherTab(result.payload.tabId); return; }
+          if (result.kind === 'screen') { selectTeacherTab(result.payload.tabId, result.payload.view || null); return; }
           if (result.kind === 'student') { setProfileDrawerStudentId(result.payload.studentId); return; }
           if (result.kind === 'class') {
             setActiveClass({ classId: result.payload.classId, classPeriod: result.payload.classPeriod });
@@ -914,7 +936,7 @@ export default function TeacherWorkspace({
 
       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
         {newView.on ? (
-          <TeacherRail activeTab={teacherTab} onSelectTab={selectTeacherTab} />
+          <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} />
         ) : (
         <TeacherSidebar
           activeTab={teacherTab}
@@ -953,6 +975,7 @@ export default function TeacherWorkspace({
         {newView.on && (
             <TeacherTopBar
               activeTab={teacherTab}
+              activeView={newView.viewOf(teacherTab)}
               onSelectTab={selectTeacherTab}
               classes={classes}
               activeClassId={activeClass.classId}
@@ -1250,8 +1273,20 @@ export default function TeacherWorkspace({
           {teacherTab === 'home' && newView.on && (
               <NewTeacherHome
                 homeProps={teacherHomeProps}
-                onOpenTab={(tab, classContext) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab); }}
+                onOpenTab={(tab, classContext, view = null) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab, view); }}
                 onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+              />
+          )}
+
+          {/* Grading → To review (the new teacher view): what waits on the teacher's judgement, in one queue. */}
+          {toReview && (
+              <ToReview
+                homeProps={teacherHomeProps}
+                onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+                actionItems={teacherActionItems}
+                actionItemsLoading={actionGradeScope.loading === true}
+                onOpenAction={openActionWorkflow}
+                onOpenTab={selectTeacherTab}
               />
           )}
 
@@ -1330,7 +1365,7 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'actionCenter' && (
+          {teacherTab === 'actionCenter' && !newView.on && (
             <TeacherActionCenter
               projectedItems={teacherActionItems}
               students={allStudents}
@@ -1346,22 +1381,7 @@ export default function TeacherWorkspace({
               nonInstructionalKeys={SCHOOL_NON_INSTRUCTIONAL_KEYS}
               nowValue={now}
               onResolveReturnCheckIn={(candidate) => candidate && handleRecordStudentSupportEvent(buildReturnCheckInEvent({ candidate, actorEmail: user.email }))}
-              onOpenWorkflow={(item) => {
-                if (item.sourceType === 'studentSupportEvent') setParentContactSourceAction(item);
-                // A grade-export row opens Grade Export on exactly that class
-                // and assignment rather than the full list of every export.
-                if (item.sourceType === 'gradeTransfer') {
-                  openGradeExport({ classIds: item.classId ? [item.classId] : [], assignmentId: item.assignmentId || null });
-                  return;
-                }
-                // A Discipline Tracker row opens the tracker on its class.
-                if (item.sourceType === 'discipline') {
-                  if (item.classId) setActiveClass({ classId: item.classId, classPeriod: classesById[item.classId]?.period || '' });
-                  setTeacherTab('discipline');
-                  return;
-                }
-                setTeacherTab(item.sourceType === 'returnCheckIn' ? 'attendanceHistory' : item.sourceType === 'testCycle' ? 'exams' : 'parentContacts');
-              }}
+              onOpenWorkflow={openActionWorkflow}
             />
           )}
 
@@ -1511,12 +1531,30 @@ export default function TeacherWorkspace({
             </div>
           )}
 
-          {teacherTab === 'grades' && (
+          {/* Grading → Class grid (the new view): the top bar's class at a glance, read-only. A view of the gradebook's tab. */}
+          {gradebookGrid && (
+              <GradebookGrid
+                classRecord={classesById[activeClass.classId] || null}
+                students={studentsInActiveClass}
+                assignments={assignments}
+                gradingPeriodSettings={gradingPeriodSettings}
+                hasRecords={teacherStudentDataMode === 'full'}
+                hasPracticePass={gradebookHasPracticePass}
+                onOpenWork={(assignmentId, student) => { newView.setView('grades', null); openGradebookFor(activeClass.classId, assignmentId, student.id); }}
+                onOpenAssignment={(assignmentId) => { newView.setView('grades', null); openGradebookFor(activeClass.classId, assignmentId); }}
+                onOpenStudent={setProfileDrawerStudentId}
+                onOpenTeams={() => selectTeacherTab('gradeTransfer')}
+              />
+          )}
+
+          {teacherTab === 'grades' && !gradebookGrid && (
             <div>
               <h2 style={{ marginTop: 0 }}>Gradebook and Evidence</h2>
               {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
               {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
 
+              {/* The integrity consequence form is drawn folded in the new view (closed until asked for). */}
+              <ConsequenceFoldContext.Provider value={newView.on}>
               {gradebook.module ? gradebook.module.renderGradebookTab({
                 AssignmentGradeOverrideControls,
                 GradebookAssignmentBar,
@@ -1588,6 +1626,7 @@ export default function TeacherWorkspace({
                   </p>
                 </div>
               )}
+              </ConsequenceFoldContext.Provider>
             </div>
           )}
 

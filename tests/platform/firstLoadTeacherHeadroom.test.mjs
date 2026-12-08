@@ -104,7 +104,7 @@ test('the Assignments screen waits for its JSX as it waits for the authoring cod
 
 test('the gradebook and Administration: busy and named while their code arrives, and a failure reaches AppErrorBoundary', () => {
   assert.match(workspace, /if \(teacherTab === 'grades' && gradebook\.failure\) throw gradebook\.failure;/);
-  const grades = region(workspace, "{teacherTab === 'grades' && (", "{teacherTab === 'gradeTransfer'", 'the Grades screen');
+  const grades = region(workspace, "{teacherTab === 'grades' && !gradebookGrid && (", "{teacherTab === 'gradeTransfer'", 'the Grades screen');
   assert.ok(grades.indexOf('<h2 style={{ marginTop: 0 }}>Gradebook and Evidence</h2>') < grades.indexOf('gradebook.module ?'), 'the heading stands while the gradebook arrives');
   assert.match(grades, /\) : \(\s*<div aria-busy="true">\s*<p role="status"[^>]*>[\s\S]*?'Opening the gradebook…'/);
   const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {", "\n  }\n", 'the administrator screen');

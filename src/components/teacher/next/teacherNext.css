@@ -230,3 +230,37 @@ html[data-teacher-view='new'] .mm-dashboard-content {
 .tn-fold > summary:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; border-radius: 12px; }
 .tn-fold > :not(summary) { margin: 0 12px 12px; }
 .tn-fold__rule { font-weight: 600; }
+
+/* ------------------------------------------------------------ Grading (phase 2) */
+.tn-help { font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); }
+.tn-help > summary { cursor: pointer; display: inline-block; padding: 4px 0; color: var(--mm-primary-text); font-weight: 700; min-height: 24px; }
+.tn-help > summary:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 4px; }
+.tn-help > p { margin: 4px 0 8px; max-width: 72ch; line-height: 1.5; }
+.tn-fold--inline { margin-top: 10px; }
+.tn-grid { text-align: left; display: grid; gap: 6px; margin-bottom: 16px; }
+.tn-grid__scroll { overflow: auto; max-height: calc(100vh - 190px); border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); }
+.tn-grid__table { border-collapse: separate; border-spacing: 0; font-size: calc(13 * var(--mm-px)); }
+.tn-grid__table th, .tn-grid__table td { border-bottom: 1px solid var(--mm-divider); border-right: 1px solid var(--mm-divider); padding: 0; }
+.tn-grid__corner, .tn-grid__col { position: sticky; top: 0; z-index: 2; background: var(--mm-surface-sunken); vertical-align: bottom; }
+.tn-grid__corner { left: 0; z-index: 3; padding: 8px 10px !important; text-align: left; min-width: 170px; color: var(--mm-text-muted); }
+.tn-grid__name { position: sticky; left: 0; z-index: 1; background: var(--mm-surface); text-align: left; padding: 0 10px !important; min-width: 170px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.tn-grid__head {
+  display: block; width: 76px; height: 64px; padding: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  font: inherit; font-size: calc(11.5 * var(--mm-px)); font-weight: 700; line-height: 1.25; color: var(--mm-text-strong); overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere;
+}
+.tn-grid__head:hover { color: var(--mm-primary-text); text-decoration: underline; }
+.tn-grid__score {
+  display: block; width: 76px; min-height: 36px; border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--mm-text-strong); text-align: center;
+}
+.tn-grid__cell[data-tone='low'] { background: var(--mm-error-bg); }
+.tn-grid__cell[data-tone='low'] .tn-grid__score { color: var(--mm-error-text); }
+.tn-grid__cell[data-tone='missing'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; }
+.tn-grid__score:hover { outline: 2px solid var(--mm-primary-border); outline-offset: -2px; }
+.tn-grid__score:focus-visible, .tn-grid__head:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
+@media (max-width: 760px) {
+  .tn-grid__corner, .tn-grid__name { min-width: 120px; max-width: 140px; }
+  .tn-grid__score { min-height: 44px; }
+  .tn-needs__row { flex-wrap: wrap; }
+}

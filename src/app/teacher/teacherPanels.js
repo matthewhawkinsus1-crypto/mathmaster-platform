@@ -80,6 +80,9 @@ export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.j
 // line of it.
 export const TeacherRail = drawnPanel(() => import('../../components/teacher/next/TeacherRail.jsx'), "");
 export const TeacherTopBar = drawnPanel(() => import('../../components/teacher/next/TeacherTopBar.jsx'), "This device is offline. The new teacher view opens when it is back online.");
+// Grading (phase 2): the To review queue and the gradebook's class grid.
+export const ToReview = drawnPanel(() => import('../../components/teacher/next/ToReview.jsx'), "This device is offline. To review opens when it is back online.");
+export const GradebookGrid = drawnPanel(() => import('../../components/teacher/next/GradebookGrid.jsx'), "");
 export const NewTeacherHome = drawnPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");
 // Families → Points & passes, the new view's page for a class's rewards and
 // passes (and its address in both views).

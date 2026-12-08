@@ -55,7 +55,7 @@ export default function TeacherQuickSearch({
       // Up to three screens first: a teacher who types "late pass" or "audit
       // grid" is naming a place, and a student named Grid is still listed.
       const screens = findScreens(query, { limit: 3 }).map((entry) => ({
-        kind: SCREEN_KIND, id: `screen:${entry.tabId}`, title: entry.label, subtitle: entry.placeLabel, payload: { tabId: entry.tabId },
+        kind: SCREEN_KIND, id: `screen:${entry.key}`, title: entry.label, subtitle: entry.placeLabel, payload: { tabId: entry.tabId, view: entry.view },
       }));
       return [...screens, ...found].slice(0, 8);
     },

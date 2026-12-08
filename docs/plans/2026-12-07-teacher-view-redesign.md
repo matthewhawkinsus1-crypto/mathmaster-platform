@@ -428,3 +428,12 @@ Work proceeds on the recommended answer for each. All are **ASSUMED** until you 
 - Load times and memory on the live site with real data (no production access from here; by design).
 - The TEAMS extension end to end (the harness fakes its messages).
 - How the new view looks on the teacher's actual Chromebook fonts.
+
+## 12. What changed while building (kept current by each phase's PR)
+
+### Phase 2, Grading (2026-12-08)
+
+- **A screen can be a view inside a tab.** The plan said the new view adds no address. Phase 4's Points & passes did add one (`/teacher/rewards`, a word the address list already had). New sub-screens from here on are *views* of an existing tab (`teacherPlaces.js`, `screenKey`): they show as tabs in the top bar, Find reaches them, a place reopens on the one last used, and they have no address of their own. This avoids adding route words, which are mirrored in a server-shared list (`functions/shared/crashReport.mjs`).
+- **To review lives at the Action Center's address.** The queue reads the teacher's support history, which the workspace streams only on some screens; the Action Center's is one of them, and "what waits for the teacher" is what that address has always meant. In the new view the classic Action Center's items are placed, none dropped: retest and Recovery follow-ups are listed in To review; family follow-ups, returns from absence and conduct items show as a count with a link to their place; grade-export bookkeeping is counted, not listed (question 6, ASSUMED). The classic Action Center is unchanged in the classic view.
+- **The class grid is its own tab (Grading → Class grid)**, not a panel above the gradebook: the gradebook always has an assignment selected, so there was no empty state to put it in. It shows no average: an average is a grading decision (categories, weights) the grid must not make; TEAMS has it.
+- **Not built in this phase** (still to do): Tests and Mastery tidied; denser gradebook rows; held-Recovery items in To review; the harness's 8-period, 110-assignment data set (numbers so far are on the existing owner-sized set: 7 classes, 165 students, 36 lessons a class).

@@ -280,7 +280,8 @@ export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = 
       status: grading.status,
       hint: 'Gradebook, student work, regrades, Recovery',
       count: grading.count,
-      target: { tab: 'grades' },
+      // Something waits: the queue. Nothing known to wait: the gradebook.
+      target: { tab: grading.count > 0 ? 'actionCenter' : 'grades' },
     },
     {
       id: 'teams',

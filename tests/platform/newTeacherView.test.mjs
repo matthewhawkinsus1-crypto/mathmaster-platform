@@ -309,7 +309,9 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   assert.match(workspace, /onClassicView=\{\(\) => newView\.setOn\(false\)\}/);
   // Every other screen is untouched by the switch: it is read in no other condition.
   const uses = [...workspace.matchAll(/newView\.on\b/g)].length;
-  assert.equal(uses, 8, 'the navigation, the top bar, the header, the class bar, Find, Home twice and Home\'s props');
+  // Phase 2 added four: To review at the Action Center's address (the classic Action Center draws there
+  // only with the switch off, as before), the gradebook's class grid, and the consequence form's fold. The classic branch of each is unchanged.
+  assert.equal(uses, 12, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Home\'s props; To review and the classic Action Center at its address, the grid, the fold');
   // The workspace itself carries none of the new view's model: only the switch.
   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });
@@ -317,7 +319,7 @@ test('with the switch off the workspace draws the classic frame and Home, and no
 test('the new Home is given exactly what the classic Home is given', () => {
   const classic = region(workspace, "{teacherTab === 'home' && !newView.on && (", '/>', 'the classic Home');
   const classicProps = [...classic.matchAll(/^\s+(\w+)=\{/gm)].map((match) => match[1]);
-  const given = region(workspace, 'const teacherHomeProps = newView.on && teacherTab === \'home\' ? {', '} : null;', 'the new Home\'s props');
+  const given = region(workspace, 'const teacherHomeProps = newView.on && (teacherTab === \'home\' || toReview) ? {', '} : null;', 'the new Home\'s props');
   const givenProps = [...given.matchAll(/^\s{4}(\w+): /gm)].map((match) => match[1]);
   assert.ok(classicProps.length > 30, 'the classic Home\'s props were read');
   assert.deepEqual(givenProps, classicProps, 'a prop added to the classic Home reaches the Live room in the new view too');

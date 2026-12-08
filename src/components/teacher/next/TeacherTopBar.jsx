@@ -18,7 +18,7 @@ import './teacherNext.css';
 const ALL = '__all__';
 
 export default function TeacherTopBar({
-  activeTab, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind,
+  activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind,
   userLabel = '', onClassicView, onAdministration = null, onLogout,
 }) {
   const place = placeForTab(activeTab);
@@ -72,11 +72,11 @@ export default function TeacherTopBar({
         <nav aria-label={`${place.label} screens`} className="tn-tabs">
           {place.tabs.map((entry) => (
             <button
-              key={entry.id}
+              key={entry.key}
               type="button"
               className="tn-tab"
-              aria-current={entry.id === activeTab ? 'page' : undefined}
-              onClick={() => onSelectTab(entry.id)}
+              aria-current={entry.id === activeTab && entry.view === activeView ? 'page' : undefined}
+              onClick={() => onSelectTab(entry.id, entry.view)}
             >
               {entry.label}
             </button>

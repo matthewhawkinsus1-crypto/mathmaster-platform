@@ -65,6 +65,6 @@ test('the Grades tab asks which class when none is chosen, instead of a disabled
   // (G2: a teacher-only panel may come from lazyScreens.js, loaded on demand)
   assert.ok(importsComponent('src/app/teacher/TeacherWorkspace.jsx', 'GradebookAssignmentBar', 'src/components/teacher/GradebookAssignmentBar.jsx'));
   assert.ok(importsComponent('src/app/teacher/TeacherWorkspace.jsx', 'GradebookClassChooser', 'src/components/teacher/GradebookAssignmentBar.jsx'));
-  const grades = executableSource(region(app, "{teacherTab === 'grades' && (", '<GradebookAssignmentBar', 'Grades tab head'));
+  const grades = executableSource(region(app, "{teacherTab === 'grades' && !gradebookGrid && (", '<GradebookAssignmentBar', 'Grades tab head'));
   assert.match(grades, /classes\.length > 0 && !gradebookFilter\.classId && !gradebookFilter\.student && \(\s*<GradebookClassChooser classes=\{classes\} schedule=\{classSchedule\} nowValue=\{now\} onChoose=\{setActiveClass\} \/>/);
 });

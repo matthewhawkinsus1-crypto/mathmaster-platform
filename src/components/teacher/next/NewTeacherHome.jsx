@@ -89,7 +89,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     if (!target) return;
     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
-    if (target.tab) { onOpenTab(target.tab, target.classId ? { classId: target.classId, classPeriod: target.classPeriod || null } : null); return; }
+    if (target.tab) { onOpenTab(target.tab, target.classId ? { classId: target.classId, classPeriod: target.classPeriod || null } : null, target.view || null); return; }
     if (target.studentId && onOpenStudent) onOpenStudent(target.studentId);
   };
 
