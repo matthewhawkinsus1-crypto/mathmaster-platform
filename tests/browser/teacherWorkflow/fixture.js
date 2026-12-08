@@ -578,6 +578,16 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
         teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt,
       };
     });
+    // And family follow-ups owed (Families → Contact): two due soon, one overdue.
+    [['c-alg2-p3', 4, -2], ['c-alg1-p1', 6, 1], ['c-alg1-p5', 7, 3]].forEach(([classId, studentIndex, dueInDays], index) => {
+      const student = students.filter((entry) => entry.classId === classId)[studentIndex];
+      if (!student) return;
+      fixture[`studentSupportEvents/family-follow-up-${index}`] = {
+        kind: 'parentFollowUp', stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId, classPeriod: byId[classId]?.period || null,
+        summary: 'Parent follow-up is due.', source: 'supportDashboard', dueAt: new Date(now + dueInDays * DAY).toISOString(),
+        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(now - (6 - index) * DAY).toISOString(),
+      };
+    });
   }
   return fixture;
 };

@@ -83,6 +83,9 @@ export const TeacherTopBar = drawnPanel(() => import('../../components/teacher/n
 // Grading (phase 2): the To review queue and the gradebook's class grid.
 export const ToReview = drawnPanel(() => import('../../components/teacher/next/ToReview.jsx'), "This device is offline. To review opens when it is back online.");
 export const GradebookGrid = drawnPanel(() => import('../../components/teacher/next/GradebookGrid.jsx'), "");
+// Families (phase 4): the contact to-do above Parent Contact, and Failure notices as its own tab.
+export const FamiliesContact = drawnPanel(() => import('../../components/teacher/next/FamiliesContact.jsx'), "");
+export const FamiliesFailureNotices = drawnPanel(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'), "This device is offline. Failure notices open when it is back online.");
 export const NewTeacherHome = drawnPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");
 // Families → Points & passes, the new view's page for a class's rewards and
 // passes (and its address in both views).

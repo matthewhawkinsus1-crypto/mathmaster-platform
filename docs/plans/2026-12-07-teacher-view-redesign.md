@@ -463,3 +463,11 @@ Still spread through the code, to become per-district settings later (none chang
 | Conduct categories (Tardy, Dress Code, ID Violation, Device Collected) and the form they file | Discipline Tracker |
 | Bell schedule shape and non-instructional days | schedule settings (already data) |
 | Attendance words and codes | attendance mirror |
+
+### Phase 4, the rest of Families (2026-12-08)
+
+- **Contact is a to-do above today's Parent Contact screen, not a rebuilt screen.** The family message creator (plan `2026-12-08-family-message-creator.md`, PRs #758 to #760) adds its "Message a family" view inside Parent Contact, so Families → Contact draws Parent Contact unchanged and the creator appears there when #760 merges. The to-do is the classic Action Center's own open "Parent follow-up" items, built from the two lists the Contact screen already streams: one rule for what is owed.
+- **Failure notices is a view of Parent Contact's tab**, on the top bar's class. With no class chosen it opens on a real class, not a test class.
+- **Mount points for the creator** are in `familiesModel.js`: `FAMILY_MESSAGE_CREATOR_READY` (false until #760 merges) and `messageFamilyAction` (the source action #760's Parent Contact reads). The PR lists what to wire.
+- **Per-district:** the creator keeps its own district settings on the server (`functions/shared/familyOutreachDistrict.mjs`, PR #759). When settings become per-district, that file and `districtWords.js` (section 13) should be one source.
+- **Not built in this phase** (still to do): recording a contact still starts from Parent Contact's student dropdown unless a to-do row or a student page hands it the student; discipline family messages are counted on To review and handled on Conduct, not listed here.

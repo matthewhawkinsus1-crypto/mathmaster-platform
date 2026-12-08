@@ -270,3 +270,8 @@ html[data-teacher-view='new'] .mm-dashboard-content {
 html[data-teacher-view='new'] [data-teams-focus] summary.tw-link { display: inline-block !important; min-height: 24px; line-height: 24px; padding: 2px 0; font-size: calc(13 * var(--mm-px)); font-weight: 600; }
 html[data-teacher-view='new'] [data-teams-focus='sync'] .tw-card > .tw-row > strong { font-size: calc(15 * var(--mm-px)); }
 html[data-teacher-view='new'] [data-teams-focus] .tw-card { gap: 6px; }
+
+/* ------------------------------------------------------------ Families (phase 4) */
+.tn-contact { padding: 0 0 6px; text-align: left; }
+.tn-home__head .tw-link { font-size: calc(13 * var(--mm-px)); font-weight: 600; }
+.tn-overdue { color: var(--mm-error-text); font-weight: 700; }

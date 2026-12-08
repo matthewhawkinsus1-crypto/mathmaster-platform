@@ -51,7 +51,8 @@ export const TEACHER_PLACES = Object.freeze([
     tab('gradeTransfer', 'Files (CSV)', 'csv files grade package export download upload not exported', 'files'),
   ]) }),
   Object.freeze({ id: 'families', label: 'Families', tabs: Object.freeze([
-    tab('parentContacts', 'Contact', 'parent contacts family contact failure notices failing email parents follow-up'),
+    tab('parentContacts', 'Contact', 'parent contacts family contact record contact follow-up owed to-do history progress brief message a family'),
+    tab('parentContacts', 'Failure notices', 'failure notices failing email parents below 70 teams email', 'failureNotices'),
     tab('rewards', 'Points & passes', 'class points rewards reward requests practice pass late pass late passes not allowed refused limit settings'),
   ]) }),
   Object.freeze({ id: 'students', label: 'Students', tabs: Object.freeze([

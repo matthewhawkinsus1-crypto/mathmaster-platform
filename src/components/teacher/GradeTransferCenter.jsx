@@ -209,6 +209,8 @@ export default function GradeTransferCenter({
   // 'files': the CSV export only. 'sync' | 'differences' | 'routes' | 'outlook' | 'gradebook': that part
   // of Automatic TEAMS sync only (TeamsSyncPanel's `focus`), for the classes in scope.
   view = null,
+  // The Outlook tab's way on to Families → Failure notices (the new view only).
+  onOpenFailureNotices = null,
   onOpenGrades = null,
   onOpenAssignment = null,
   // (classIds) => void. The classes this screen can export right now (the
@@ -847,7 +849,10 @@ export default function GradeTransferCenter({
   const showsFiles = !view || view === 'files';
   const teamsFocus = view && view !== 'files' ? view : null;
   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
-    {view && <h2 id="grade-transfer-heading" className="tn-home__title">{TEAMS_VIEW_TITLE[view] || 'TEAMS'}</h2>}
+    {view && <div className="tn-home__head">
+      <h2 id="grade-transfer-heading" className="tn-home__title">{TEAMS_VIEW_TITLE[view] || 'TEAMS'}</h2>
+      {view === 'outlook' && onOpenFailureNotices && <button type="button" className="tw-link tw-small" onClick={onOpenFailureNotices}>Send failure notices for this class</button>}
+    </div>}
     {!view && <div>
       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>

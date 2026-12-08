@@ -36,7 +36,7 @@ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
 import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
-import { AssignmentHub, ClassroomSyncReview, GradebookGrid, NewTeacherHome, PointsAndPasses, ToReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+import { AssignmentHub, ClassroomSyncReview, FamiliesContact, FamiliesFailureNotices, GradebookGrid, NewTeacherHome, PointsAndPasses, ToReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
@@ -665,6 +665,8 @@ export default function TeacherWorkspace({
   // Grading → To review: the new view's screen at the Action Center's address (which streams what it reads).
   const toReview = newView.on && teacherTab === 'actionCenter';
   const gradebookGrid = newView.on && teacherTab === 'grades' && newView.viewOf('grades') === 'grid';
+  // Families → Failure notices: a view of Parent Contact's tab, on the top bar's class.
+  const familiesNotices = newView.on && teacherTab === 'parentContacts' && newView.viewOf('parentContacts') === 'failureNotices';
   const teacherHomeProps = newView.on && (teacherTab === 'home' || toReview) ? {
     onLiveClassChange: reportLiveClass,
     allStudents: allStudents,
@@ -1404,7 +1406,32 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'parentContacts' && (
+          {familiesNotices && (
+              <FamiliesFailureNotices
+                classes={classes}
+                contacts={parentContacts}
+                activeClassId={activeClass.classId}
+                teacherEmail={user.email || ''}
+                isRootAdmin={user.isRootAdmin === true}
+                nowValue={now}
+                onOpenTab={selectTeacherTab}
+              />
+          )}
+          {/* Families → Contact (the new view): what is owed, above today's Parent Contact screen, which follows unchanged. */}
+          {teacherTab === 'parentContacts' && newView.on && !familiesNotices && (
+              <FamiliesContact
+                students={allStudents}
+                classes={classes}
+                supportEvents={studentSupportEvents}
+                parentContacts={parentContacts}
+                activeClassId={activeClass.classId}
+                nowValue={now}
+                onContact={setParentContactSourceAction}
+                onOpenStudent={setProfileDrawerStudentId}
+                onOpenTab={selectTeacherTab}
+              />
+          )}
+          {teacherTab === 'parentContacts' && !familiesNotices && (
             <ParentContactCenter
               students={allStudents}
               classes={classes}
@@ -1640,6 +1667,7 @@ export default function TeacherWorkspace({
             <GradeTransferCenter
               // The new view's six TEAMS tabs are views of this one screen; the classic view draws it whole.
               view={newView.on ? (newView.viewOf('gradeTransfer') || 'sync') : null}
+              onOpenFailureNotices={() => selectTeacherTab('parentContacts', 'failureNotices')}
               onClassScopeChange={reportExportClasses}
               classes={classes}
               assignments={assignments}
