@@ -1,0 +1,140 @@
+# District plug-ins: one platform, customised per district
+
+MathMaster is one program. A district never gets its own copy of the code. It
+gets a **profile**, and the same program reads it.
+
+- What exists today, with file and line: `docs/plans/2026-12-08-district-plugin-inventory.md`
+- Keeping districts' data apart (not built): `docs/plans/2026-12-07-district-tenancy-design.md`
+
+## The three layers
+
+| Layer | What it is | Where it lives |
+| --- | --- | --- |
+| **Core** | Lessons, practice, My Math Path, secure tests, the grader, Live Challenge, teacher tools. The same for every district; an improvement reaches everyone. | Everywhere else in the code. Not in the profile. |
+| **Connectors** | One **slot** per kind of outside system. A district's profile names the implementation that fills each slot. | Slot contracts and the registry: `functions/shared/districtConnectors.mjs`. Implementations: `functions/shared/districtConnectorCatalog.mjs`. |
+| **Settings and feature switches** | Policy values with a platform default, and on/off switches for optional features. A district stores only what it overrides. | `functions/shared/districtProfile.mjs` (schema, defaults, validation, resolver). |
+
+District facts (a name, an address, a code table) live in **one file**:
+`functions/shared/districtProfileData.mjs`. When tenancy is built they move to
+`districts/{districtId}` in Firestore, with the same shape, and only the
+resolver changes.
+
+## The hard rule
+
+**No district name, domain or id in program logic.** Core code asks for "this
+district's gradebook" or "is the discipline tracker on"; it never asks which
+district this is and never names a vendor to decide something.
+
+`tests/platform/districtNameGuard.test.mjs` enforces it. It also fails on a
+comparison against a district id (`districtId === '…'`) and on any program
+file other than the profile module importing the raw data. The places that
+named the district before the rule existed are an allowlist pinned at a count
+that may only go down.
+
+## The slots
+
+| Slot | Profile field | Implementations today |
+| --- | --- | --- |
+| `identity` | `identity.provider` (+ `pinSignInEnabled`) | `google`, `id-pin`, `none` |
+| `rostering` | `rostering.source` | `manual`, `none` |
+| `gradebook` | `gradebook.adapter` | `frontline-teams`, `none` |
+| `messaging` | `messaging.adapter` | `schoolstatus`, `none` |
+| `lms` | `lms.adapter` | `google-classroom`, `none` |
+| `lockdown` | `lockdown.adapter` | `none` (secure tests use MathMaster's own secure session, which is core) |
+
+Every slot accepts `none`: the district has no such system. `none` is a real
+implementation built from the slot's contract. It can do nothing, supports no
+feature, and each of its operations returns an empty answer rather than
+throwing, so a scheduled job that meets a district without the system does
+nothing instead of failing.
+
+Everything else fails closed. An unknown slot, a connector nobody registered,
+a connector that does not meet its slot's contract, a second registration of
+the same id, an unknown setting or switch: each throws. Nothing falls back to
+another vendor or another district.
+
+## Using it in code
+
+```js
+// Shared code (Cloud Functions or browser)
+import { resolveDistrictProfile, districtFeatureOn, districtSetting } from '…/functions/shared/districtProfile.mjs';
+import { districtConnector, districtFeatureAvailable } from '…/functions/shared/districtConnectorCatalog.mjs';
+
+districtConnector('gradebook').operations.attendanceCodes();   // this district's code table; {} with none
+districtConnector('gradebook').capabilities.gradePassback;     // false with none
+districtFeatureAvailable('gradebookSync');                      // switch on AND the connector can carry it
+districtSetting('timeZone');
+
+// A screen (browser): list it in DISTRICT_SCREENS, then ask before drawing
+import { districtScreenOn } from '…/src/platform/district/districtProfile.js';
+{districtScreenOn('teacher.gradeTransfer.sync') && <TeamsSyncPanel … />}
+```
+
+A function that needs a district fact takes it as a **parameter with the
+profile as its default**, so tests can pass another district's:
+
+```js
+export const districtTeamsCapabilities = (gradebook = resolveDistrictProfile().gradebook) => …
+```
+
+Today `resolveDistrictProfile()` with no argument returns the one current
+district. After tenancy, callers pass `{ districtId }` from the signed-in
+user's claim; an id with no profile throws.
+
+## How to add…
+
+### …a district
+
+1. Add an entry to `DISTRICT_PROFILE_DATA` in `functions/shared/districtProfileData.mjs`, keyed by its id (lowercase letters, digits, hyphens; permanent once records carry it). Give **only** what differs from `PLATFORM_DEFAULT_PROFILE`: which connector fills each slot, that connector's facts (address, what it accepts, codes), setting overrides, and the switches that are on.
+2. Run `node --test tests/platform/districtProfile.test.mjs tests/platform/districtConnectors.test.mjs`. They validate every checked-in profile against the schema and the registered connectors, and fail if a value repeats a platform default.
+3. If the district uses a system no connector exists for, that is a new connector (below), not a branch in an existing one.
+4. **Until tenancy is built this does not make a second district usable**: every record still belongs to the current one. It lets you write and validate the profile ahead of time.
+
+No secrets in a profile. An API key or client secret goes in Secret Manager and the profile holds its name.
+
+### …a connector (a new vendor for an existing slot)
+
+1. Write the vendor's code in its own modules (as `teamsSync*.mjs` are for TEAMS). A vendor's name belongs there; a district's never does.
+2. In `districtConnectorCatalog.mjs`, add an object with `slot`, `id`, `label`, every capability the slot's contract lists, every operation it lists, `supports` (the feature switches it can carry), `entryPoints` (the callables, modules and extensions it wraps) and, if its profile section has rules, `sectionProblems(section)`. Add it to `BUILT_IN_CONNECTORS`.
+3. Whatever differs between two districts on the same vendor goes in the district's profile section and reaches the connector as its `section` argument. If you are about to write `if (district …)` inside a connector, that value belongs in the section.
+4. Tests: registration succeeds, `districtProblems` is empty for a profile that uses it, and each operation does what the contract says. `tests/platform/districtConnectors.test.mjs` already checks that every callable and module a connector names exists.
+
+### …a slot (a new kind of outside system)
+
+Rare. Add it to `DISTRICT_SLOTS` and `PLATFORM_DEFAULT_PROFILE` (default `none`) in `districtProfile.mjs`, and its contract to `CONNECTOR_SLOTS` in `districtConnectors.mjs`: the capability flags, and each operation with what `none` answers. Keep the contract to what core code actually calls; it grows when a second implementation shows what is common.
+
+### …a setting
+
+1. Add it to `PLATFORM_DEFAULT_PROFILE.settings` with the value the platform uses **today** as its default, and a check in `districtProfileProblems`.
+2. Add a line to the "each setting default is the value the platform uses today" test, tying the default to the existing constant.
+3. Replace the constant's readers with `districtSetting('name')` (as a parameter default where the function is pure). Because the default equals the old constant, this changes nothing for any district that has not overridden it.
+4. An override goes in that district's `settings` in the data file.
+
+A setting is a value. If districts need different *behaviour*, not a different number, it is a connector or a feature.
+
+### …a feature switch
+
+1. Add it to `DISTRICT_FEATURES` in `districtProfile.mjs` with `requires` (the slot it needs, or `null`) and a label. It is off for every district until one turns it on.
+2. If it needs a slot, add it to `supports` on each connector that can carry it.
+3. For each screen, tab or bridge that exists only with the feature: add an id to `DISTRICT_SCREENS` in `src/platform/district/districtProfile.js` and gate the draw or install on `districtScreenOn('that.id')`. Gate at the single place the screen is mounted.
+4. Gate the server too: a callable for a feature a district does not have should refuse. (Phase 1 gates screens only; see the inventory, section 9.)
+5. Turn it on in the profiles of the districts that have it.
+
+Rollout switches for core (`platformFlags/*`) are a different thing: they are platform-wide and temporary. A district feature switch is per district and permanent.
+
+## Triage: a district asks for something
+
+Ask these in order. The first "yes" decides.
+
+1. **Would other districts benefit?** → **Core.** Build it for everyone. If it needs proving first, put it behind a feature switch, turn it on for the asking district as a pilot, then turn it on for all and delete the switch.
+2. **Is it because they use a different outside system** (another SIS, SSO, messaging tool, LMS)? → **Connector.** A new implementation of an existing slot. Core code does not change.
+3. **Is it a difference in policy** (grading scale, late rule, attendance codes, calendar, wording)? → **Setting.** A new setting with today's behaviour as the platform default; the district overrides it.
+4. **None of the above: it is theirs alone.** → **Paid custom work, still built as a setting or a connector**, never as a branch on the district. If it cannot be expressed as one of the two, it is a feature behind a switch that only they have on. The price covers building it the plug-in way.
+
+What is never the answer: a copy of the platform for one district, a branch named after a district, or `if (district is X)`.
+
+## What phase 1 did and did not do
+
+Done: the profile, the registry with today's six connectors wrapped, TEAMS capabilities and attendance codes read from the profile, six district-only screens and bridges behind switches (all on for the current district), and the guard.
+
+Not done: tenancy; server-side refusal when a feature is off; settings read from the profile; the sign-in, Google Classroom and student gradebook screens; building the browser extensions from the profile. The inventory lists each with what it would take.
