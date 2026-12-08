@@ -37,11 +37,11 @@ export function useTeacherActionCenterData(
       setStudentSupportEvents(SUPPORT_EVENTS_NOT_LOADED);
       return undefined;
     }
-    // The support store loads with the teacher kit; this runs again once it has.
-    if (teacherPreviewRuntimeActive || !teacherKit) return undefined;
     // Empty until the list answers: an empty array that says "not read yet", so a screen
     // counting what waits does not say "nothing" early (platform/teacher/supportEventsStatus.js).
     setStudentSupportEvents((current) => (current.length ? current : SUPPORT_EVENTS_NOT_LOADED));
+    // The support store loads with the teacher kit; this runs again once it has.
+    if (teacherPreviewRuntimeActive || !teacherKit) return undefined;
     return teacherKit.subscribeStudentSupportEvents({
       db,
       teacherEmail: user.email,
