@@ -37,7 +37,7 @@ test('App renders the hub, imported, with the shared audited handlers', () => {
     assert.match(app, new RegExp(`\\n {8}${handler}=\\{${handler}\\}\\n`), `App hands ${handler} over`);
   }
   assert.match(mount, /onOpenExport=\{\(scope\) => openGradeExport\(scope\)\}/);
-  assert.match(mount, /onOpenGrades=\{\(classId, assignmentId\) => openGradebookFor\(classId, assignmentId\)\}/);
+  assert.match(mount, /onOpenGrades=\{\(classId, assignmentId\) => (?:handOff\.)?openGradebookFor\(classId, assignmentId\)\}/);
   assert.match(mount, /onOpenLive=\{\(classContext, assignmentId\) => openLiveFor\(classContext, assignmentId\)\}/);
 });
 
@@ -121,5 +121,5 @@ test('student -> assignment -> work, from the Students page and from the student
   }
   const mount = executableSource(region(teacherWorkspace, '<StudentProfileDrawer', '/>', 'StudentProfileDrawer mount'));
   assert.match(mount, /studentRecord=\{profileDrawerStudent\}/);
-  assert.match(mount, /onOpenStudentWork=\{\(classId, assignmentId, studentId\) => \{ setProfileDrawerStudentId\(null\); openGradebookFor\(classId, assignmentId, studentId\); \}\}/);
+  assert.match(mount, /onOpenStudentWork=\{\(classId, assignmentId, studentId\) => \{ setProfileDrawerStudentId\(null\); (?:handOff\.)?openGradebookFor\(classId, assignmentId, studentId\); \}\}/);
 });
