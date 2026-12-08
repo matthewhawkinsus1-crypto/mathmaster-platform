@@ -12,8 +12,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { NEW_VIEW_ONLY_TEACHER_TABS } from '../routes/appUrl.js';
-import { registerLeaveNewView } from './NewViewBoundary.js';
-import { saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
+import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
 
 export default function useNewTeacherView(teacherUid, teacherTab = null, setTeacherTab = null) {
   const [on, setOnState] = useState(() => startingNewTeacherView(teacherUid));
@@ -43,7 +42,7 @@ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeac
   }, [on, teacherTab, setTeacherTab]);
 
   // The new view's error boundary turns it off through this (./NewViewBoundary.js).
-  useEffect(() => registerLeaveNewView(() => setOn(false)), [setOn]);
+  useEffect(() => onLeaveNewTeacherView(() => setOn(false)), [setOn]);
 
   return { on, setOn };
 }

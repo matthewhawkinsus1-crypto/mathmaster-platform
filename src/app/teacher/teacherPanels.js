@@ -42,7 +42,6 @@
  * page can bring it (./onDemandCode.js).
  */
 import { closedPanel, drawnPanel, onDemandCode } from './onDemandCode.js';
-import { insideNewViewBoundary } from './NewViewBoundary.js';
 
 export const TeacherQuickSearch = closedPanel(() => import('../../components/teacher/TeacherQuickSearch.jsx'), (props) => props.open, "This device is offline. Find opens when it is back online.");
 export const ClassroomSyncReview = closedPanel(() => import('../../components/teacher/ClassroomSyncReview.jsx'), (props) => props.proposal, "This device is offline. The Classroom sync review opens when it is back online.");
@@ -78,12 +77,13 @@ export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.j
 // The new teacher view (docs/plans/2026-12-07-teacher-view-redesign.md): its
 // frame and its Home, asked for only by a teacher who turned the switch on,
 // and named here, not in app/lazyScreens.js, so a student's page carries no
-// line of it. Each is drawn inside the new view's error boundary, which offers
-// "Back to the classic view" when one cannot be drawn (./NewViewBoundary.js).
-const newViewPanel = (load, offlineNote) => insideNewViewBoundary(drawnPanel(load, offlineNote));
-export const TeacherRail = newViewPanel(() => import('../../components/teacher/next/TeacherRail.jsx'), "");
-export const TeacherTopBar = newViewPanel(() => import('../../components/teacher/next/TeacherTopBar.jsx'), "This device is offline. The new teacher view opens when it is back online.");
-export const NewTeacherHome = newViewPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");
-// Families → Points & passes, the new view's page for a class's rewards and
-// passes (and its address in both views).
-export const PointsAndPasses = newViewPanel(() => import('../../components/teacher/next/PointsAndPasses.jsx'), "This device is offline. Points & passes opens when it is back online.");
+// line of it. Where each is fetched from is in ./nextViewPanels.js, itself
+// fetched with the first of them (it says why), with the error boundary
+// each is drawn inside.
+const nextScreen = (name, offlineNote = '') => drawnPanel(() => import('./nextViewPanels.js').then((panels) => panels[name]()), offlineNote);
+const NEXT_OFFLINE = 'This device is offline. This screen opens when it is back online.';
+export const TeacherRail = nextScreen('TeacherRail');
+export const TeacherTopBar = nextScreen('TeacherTopBar', NEXT_OFFLINE);
+export const NewTeacherHome = nextScreen('NewTeacherHome', NEXT_OFFLINE);
+// Families → Points & passes, the new view's page for a class's rewards and passes.
+export const PointsAndPasses = nextScreen('PointsAndPasses', NEXT_OFFLINE);
