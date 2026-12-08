@@ -11,8 +11,13 @@
  * (teacherViewPreference.js: the way back when the new view is broken).
  */
 import { useCallback, useEffect, useState } from 'react';
-import { NEW_VIEW_ONLY_TEACHER_TABS } from '../routes/appUrl.js';
 import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
+
+// The tabs only the new teacher view draws (src/app/routes/appUrl.js TEACHER_TABS lists them with the
+// rest: the address parses in both views, and the workspace, which holds the switch, decides). Named
+// here and not beside the routes: an import of the routes from this module split them into a file of
+// their own in every student's first load.
+export const NEW_VIEW_ONLY_TEACHER_TABS = Object.freeze(['rewards']);
 
 export default function useNewTeacherView(teacherUid, teacherTab = null, setTeacherTab = null) {
   const [on, setOnState] = useState(() => startingNewTeacherView(teacherUid));
