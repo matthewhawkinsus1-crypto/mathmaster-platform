@@ -493,6 +493,29 @@ async function requireTeacher(request) {
   return request.auth.uid;
 }
 
+// A function behind a district's feature switch
+// (functions/shared/districtFeatureGate.mjs lists which). For the current
+// district every switch is on and both of these pass. PROVISIONAL: a callable
+// refuses with failed-precondition, after it has checked who is calling; a
+// scheduled job asks districtFeatureEnabled and does nothing when it is off.
+let districtFeatureGateModule = null;
+async function districtFeatureGate() {
+  if (!districtFeatureGateModule) districtFeatureGateModule = await import("./shared/districtFeatureGate.mjs");
+  return districtFeatureGateModule;
+}
+async function districtFeatureEnabled(feature) {
+  return (await districtFeatureGate()).districtFeatureEnabled(feature);
+}
+async function requireDistrictFeature(feature) {
+  const gate = await districtFeatureGate();
+  try {
+    gate.assertDistrictFeatureOn(feature);
+  } catch (error) {
+    if (error instanceof gate.DistrictFeatureOffError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+}
+
 // The role predicates are pure and shared so the negative cases — a teacher
 // carrying forged admin claims, a student asserting a role — are tested
 // directly rather than inferred. See tests/platform/rolePolicy.test.mjs.
@@ -1394,6 +1417,8 @@ module.exports = {
   DEVICE_REPORT_STALE_MS,
   readPersistencePending,
   requireClassTeacher,
+  districtFeatureEnabled,
+  requireDistrictFeature,
   requireRootAdmin,
   requireStudent,
   requireTeacher,

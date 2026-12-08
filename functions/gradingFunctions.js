@@ -84,6 +84,8 @@ const {
   requireClassTeacher,
   requireStudent,
   requireTeacher,
+  requireDistrictFeature,
+  districtFeatureEnabled,
   resolveCheckpointClassPeriod,
   secureAssignmentMode,
   serverAssignmentTrackerGrade,
@@ -3835,6 +3837,7 @@ exports.confirmGradeTransferUploaded = onCall(async (request) => {
  */
 let teamsSyncServerModule = null;
 const teamsSyncServer = async () => {
+  await requireDistrictFeature("gradebookSync");
   if (!teamsSyncServerModule) teamsSyncServerModule = await import("./shared/teamsSyncServer.mjs");
   return teamsSyncServerModule;
 };
@@ -4070,6 +4073,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
 }, async () => {
+  if (!(await districtFeatureEnabled("gradebookSync"))) return;
   const db = getFirestore();
   const module = await teamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
@@ -4487,6 +4491,7 @@ const myTeamsGradesContext = async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to see your TEAMS grades.");
   const token = request.auth.token || {};
   if (token.role !== "student" || !token.studentId) throw new HttpsError("permission-denied", "TEAMS grades are shown to signed-in students.");
+  await requireDistrictFeature("studentGradebookView");
   const studentId = String(token.studentId);
   return {
     db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
@@ -4568,6 +4573,7 @@ const classTeamsOutlookLib = require("./lib/classTeamsOutlook");
  */
 exports.getClassTeamsOutlook = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("gradebookSync");
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   return classTeamsOutlookLib.getClassTeamsOutlook({
@@ -4585,6 +4591,7 @@ exports.getClassTeamsOutlook = onCall(async (request) => {
  */
 exports.getStudentTeamsGrades = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("gradebookSync");
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const answer = await classTeamsOutlookLib.getStudentTeamsGrades({
@@ -4609,6 +4616,7 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
  */
 exports.postTeamsReportCards = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("gradebookSync");
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const { reportCard } = await myTeamsGradesModulesLoaded();
@@ -4647,6 +4655,7 @@ exports.postTeamsReportCards = onCall(async (request) => {
  */
 exports.setTeamsLongGameNotices = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("studentGradebookView");
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   if (typeof request.data?.on !== "boolean") throw new HttpsError("invalid-argument", "Say on (true) or off (false).");

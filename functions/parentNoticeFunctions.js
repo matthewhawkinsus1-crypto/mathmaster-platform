@@ -31,6 +31,7 @@ const {
   callerEmail,
   requireRootAdmin,
   requireTeacher,
+  requireDistrictFeature,
 } = require("./functionsCommon");
 
 const noticeText = (value, max = 200) => String(value ?? "").trim().slice(0, max);
@@ -74,6 +75,7 @@ const kindOf = (value) => {
 /** The Failure notices screen for one class: the students, the default text, the switch, the class's emails. */
 exports.prepareTeamsNotices = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   const db = getFirestore();
   const authority = await noticeClassAuthority(db, request, request.data?.classId);
   return noticeCall(() => noticeOutbox.prepareTeamsNotices({
@@ -90,6 +92,7 @@ exports.prepareTeamsNotices = onCall(async (request) => {
 /** The teacher's own default subject and message for one kind. */
 exports.saveTeamsNoticeDefault = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
   return noticeCall(() => noticeOutbox.saveTeamsNoticeDefault({
@@ -109,6 +112,7 @@ exports.saveTeamsNoticeDefault = onCall(async (request) => {
  */
 exports.queueTeamsNotices = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   const db = getFirestore();
   const authority = await noticeClassAuthority(db, request, request.data?.classId);
   const kind = kindOf(request.data?.kind);
@@ -136,6 +140,7 @@ exports.queueTeamsNotices = onCall(async (request) => {
 /** The teacher's TEAMS emails of the last two weeks (one class, or all). */
 exports.listTeamsNotices = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
   const jobs = await noticeOutbox.listTeamsNotices({ db: getFirestore(), teacherEmail: email, classId: noticeText(request.data?.classId, 200), nowMs: Date.now() });
@@ -145,6 +150,7 @@ exports.listTeamsNotices = onCall(async (request) => {
 /** The teacher's decision on one email: cancel, send again, or record that it was sent. */
 exports.resolveTeamsNotice = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   const action = noticeText(request.data?.action, 20);
   if (!["cancel", "requeue", "markSent"].includes(action)) throw new HttpsError("invalid-argument", "Choose cancel, requeue or markSent.");
   const email = callerEmail(request);
@@ -175,6 +181,7 @@ const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
  */
 exports.teamsNoticeOutbox = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   const db = getFirestore();
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
@@ -227,6 +234,7 @@ exports.teamsNoticeOutbox = onCall(async (request) => {
  */
 exports.setTeamsNoticeSwitch = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices");
   await requireRootAdmin(request);
   const result = await noticeCall(() => noticeOutbox.setTeamsNoticeSwitch({
     db: getFirestore(),

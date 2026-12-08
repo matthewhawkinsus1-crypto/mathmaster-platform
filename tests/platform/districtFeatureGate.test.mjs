@@ -1,0 +1,200 @@
+// A SWITCHED-OFF FEATURE IS REFUSED BY THE SERVER, NOT ONLY HIDDEN
+// (functions/shared/districtFeatureGate.mjs, requireDistrictFeature in
+// functions/functionsCommon.js).
+//
+// The shipped callables are run here, with the Admin SDK's database replaced
+// by one that counts every touch and refuses it. Nothing else is stubbed.
+// For each function behind a switch:
+//   - the district's own profile (every switch on today): the call gets past
+//     the switch and reaches the database, as it always has;
+//   - a district with the switch off: a signed-in caller is refused with
+//     failed-precondition before the database is touched, a caller who is not
+//     signed in is still told to sign in, and a scheduled job does nothing.
+// And the list cannot fall behind: a deployed function that reads like one of
+// these must be listed or excused.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  DISTRICT_FEATURE_FUNCTIONS,
+  DISTRICT_FEATURE_OFF_MESSAGE,
+  DistrictFeatureOffError,
+  NOT_BEHIND_A_FEATURE_SWITCH,
+  assertDistrictFeatureOn,
+  districtFeatureEnabled,
+  featureFunctionTableProblems,
+  featureOfFunction,
+  useDistrictFeaturesForTest,
+} from '../../functions/shared/districtFeatureGate.mjs';
+import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const require = createRequire(import.meta.url);
+
+// The database every callable below is given: any use is counted and refused.
+const touches = { count: 0 };
+const REACHED = 'the database was reached';
+const reach = () => { touches.count += 1; throw new Error(REACHED); };
+const db = { collection: reach, collectionGroup: reach, doc: reach, getAll: reach, runTransaction: reach, batch: reach, bulkWriter: reach, recursiveDelete: reach };
+
+const Module = require('node:module');
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const adminFirestore = functionsRequire('firebase-admin/firestore');
+const loadModule = Module._load;
+Module._load = function load(request, ...rest) {
+  if (request === 'firebase-admin/firestore') return { ...adminFirestore, getFirestore: () => db };
+  return loadModule.call(this, request, ...rest);
+};
+const backend = {
+  ...functionsRequire('./gradingFunctions.js'),
+  ...functionsRequire('./parentNoticeFunctions.js'),
+  ...functionsRequire('./disciplineFunctions.js'),
+};
+Module._load = loadModule;
+
+const TEACHER = 'teacher@example.org';
+const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
+const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
+const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend']);
+const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
+const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
+
+const deployed = new Map(listDeployableFunctions().functions.map((entry) => [entry.name, entry.trigger]));
+const listed = Object.entries(DISTRICT_FEATURE_FUNCTIONS).flatMap(([feature, names]) => names.map((name) => ({ feature, name })));
+const callables = listed.filter(({ name }) => deployed.get(name) === 'callable');
+const scheduled = listed.filter(({ name }) => deployed.get(name) === 'schedule');
+
+const outcome = async (run) => {
+  touches.count = 0;
+  try {
+    await run();
+    return { error: null, touches: touches.count };
+  } catch (error) {
+    return { error, touches: touches.count };
+  }
+};
+const withSwitches = async (features, run) => {
+  const restore = useDistrictFeaturesForTest(features);
+  try {
+    return await run();
+  } finally {
+    restore();
+  }
+};
+const allOnExcept = (feature) => ({ ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, true])), [feature]: false });
+
+test('the switch: on passes, off refuses with failed-precondition, and an unknown switch is a programming error', async () => {
+  DISTRICT_FEATURE_IDS.forEach((feature) => {
+    assert.equal(districtFeatureEnabled(feature), currentDistrictFeatures()[feature] === true, feature);
+  });
+  await withSwitches({ gradebookSync: true }, () => {
+    assert.equal(districtFeatureEnabled('gradebookSync'), true);
+    assert.doesNotThrow(() => assertDistrictFeatureOn('gradebookSync'));
+    // A switch a district does not mention is off.
+    assert.equal(districtFeatureEnabled('disciplineTracker'), false);
+    assert.throws(() => assertDistrictFeatureOn('disciplineTracker'), (error) => error instanceof DistrictFeatureOffError
+      && error.code === 'failed-precondition' && error.feature === 'disciplineTracker' && error.message === DISTRICT_FEATURE_OFF_MESSAGE);
+    // Only `true` is on.
+  });
+  await withSwitches({ gradebookSync: 'yes' }, () => assert.equal(districtFeatureEnabled('gradebookSync'), false));
+  assert.throws(() => assertDistrictFeatureOn('gradbookSync'), (error) => !(error instanceof DistrictFeatureOffError) && /Unknown feature switch/.test(error.message));
+  // The stand-in ends when its undo is called: the district's own switches answer again.
+  const restore = useDistrictFeaturesForTest({});
+  assert.equal(districtFeatureEnabled('familyMessaging'), false);
+  restore();
+  assert.equal(districtFeatureEnabled('familyMessaging'), currentDistrictFeatures().familyMessaging === true);
+  assert.doesNotMatch(DISTRICT_FEATURE_OFF_MESSAGE, /teams|schoolstatus/i, 'the refusal names no district system');
+});
+
+test('the table is well formed, and a malformed one is reported', () => {
+  assert.deepEqual(featureFunctionTableProblems(), []);
+  const features = { a: {}, b: {} };
+  assert.deepEqual(featureFunctionTableProblems({ a: ['one'], b: [] }, features), []);
+  assert.match(featureFunctionTableProblems({ a: ['one'] }, features).join('\n'), /the feature b has no list of functions/);
+  assert.match(featureFunctionTableProblems({ a: ['one'], b: ['one'] }, features).join('\n'), /one is listed under a and b/);
+  assert.match(featureFunctionTableProblems({ a: [], b: [], c: [] }, features).join('\n'), /c is not a feature switch/);
+  assert.equal(featureOfFunction('teamsSyncStep'), 'gradebookSync');
+  assert.equal(featureOfFunction('queueFamilyMessages'), 'familyMessaging');
+  assert.equal(featureOfFunction('saveClass'), null);
+});
+
+test('every function in the table is deployed, and is a callable or a scheduled job', () => {
+  assert.ok(callables.length >= 35 && scheduled.length === 2, 'the table and the deployed inventory were both read');
+  listed.forEach(({ name }) => {
+    assert.ok(['callable', 'schedule'].includes(deployed.get(name)), `${name} is listed behind a switch but is ${deployed.get(name) || 'not deployed'}`);
+    assert.equal(typeof backend[name]?.run, 'function', `${name} is exported by the modules this test runs`);
+  });
+});
+
+test('a deployed function that reads like a district feature is behind a switch, or says why it is not', () => {
+  const looksLikeOne = /teams|discipline|conduct|famil|notice|principalreport/i;
+  const unlisted = (names, table, excused) => names.filter((name) => looksLikeOne.test(name) && !Object.values(table).some((list) => list.includes(name)) && !String(excused[name] ?? '').trim());
+  assert.deepEqual(unlisted([...deployed.keys()], DISTRICT_FEATURE_FUNCTIONS, NOT_BEHIND_A_FEATURE_SWITCH), [],
+    'add the function to DISTRICT_FEATURE_FUNCTIONS (and requireDistrictFeature to it), or to NOT_BEHIND_A_FEATURE_SWITCH with the reason');
+  // The check reports a new one, and an excuse with no reason does not count.
+  assert.deepEqual(unlisted(['saveClass', 'familyOutreach', 'getTeamsThing'], { x: ['getTeamsThing'] }, {}), ['familyOutreach']);
+  assert.deepEqual(unlisted(['familyOutreach'], {}, { familyOutreach: ' ' }), ['familyOutreach']);
+  assert.deepEqual(unlisted(['familyOutreach'], {}, { familyOutreach: 'Because.' }), []);
+  // Every excuse is for a function that exists and is not also listed.
+  Object.keys(NOT_BEHIND_A_FEATURE_SWITCH).forEach((name) => {
+    assert.ok(deployed.has(name), `${name} is excused but not deployed`);
+    assert.equal(featureOfFunction(name), null, `${name} is both listed and excused`);
+  });
+});
+
+test('with the district\'s own switches, every callable behind one gets past it and reaches the database', async () => {
+  for (const { name } of callables) {
+    const result = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+    assert.ok(result.error, `${name} cannot finish against a database that refuses`);
+    assert.notEqual(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} is not refused for the current district`);
+    // (Two are for the root administrator alone, and say so to this teacher.)
+    assert.ok(result.touches > 0 || ['invalid-argument', 'permission-denied'].includes(result.error.code), `${name} went on to its own work (${result.error.message})`);
+  }
+});
+
+test('with its switch off, every callable refuses a signed-in caller before the database is touched', async () => {
+  for (const { feature, name } of callables) {
+    const result = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+    assert.equal(result.error?.code, 'failed-precondition', `${name} (${feature}): ${result.error?.message}`);
+    assert.equal(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.equal(result.error.constructor.name, 'HttpsError', `${name} answers as a callable does`);
+    assert.equal(result.touches, 0, `${name} read or wrote before it checked its switch`);
+  }
+});
+
+test('only its own switch refuses a callable: with every other switch off it still gets past', async () => {
+  for (const { feature, name } of callables) {
+    const onlyThis = Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, id === feature]));
+    // The gradebook connector's module is behind gradebookSync whoever loads it.
+    if (feature !== 'gradebookSync') onlyThis.gradebookSync = true;
+    const result = await withSwitches(onlyThis, () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+    assert.notEqual(result.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} is behind ${feature} alone`);
+  }
+});
+
+test('with its switch off, a caller who is not signed in is still told to sign in, and the wrong role is still refused as the wrong role', async () => {
+  for (const { feature, name } of callables) {
+    const anonymous = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ data: DATA })));
+    assert.equal(anonymous.error?.code, 'unauthenticated', `${name}: ${anonymous.error?.message}`);
+    assert.equal(anonymous.touches, 0, name);
+    const wrongRole = STUDENT_CALLABLES.has(name) ? teacherAuth : studentAuth;
+    const refused = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ auth: wrongRole, data: DATA })));
+    assert.equal(refused.error?.code, 'permission-denied', `${name}: ${refused.error?.message}`);
+  }
+});
+
+test('a scheduled job behind a switch does nothing when it is off, and its work when it is on', async () => {
+  for (const { feature, name } of scheduled) {
+    const off = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
+    assert.equal(off.error, null, `${name} ends quietly: ${off.error?.message}`);
+    assert.equal(off.touches, 0, `${name} touched the database with its switch off`);
+    const on = await outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() }));
+    assert.ok(on.touches > 0, `${name} does its work for the current district`);
+    assert.equal(on.error?.message, REACHED, name);
+  }
+});

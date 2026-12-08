@@ -38,6 +38,8 @@ const {
   callerEmail,
   requireRootAdmin,
   requireTeacher,
+  requireDistrictFeature,
+  districtFeatureEnabled,
 } = require("./functionsCommon");
 
 let disciplineSharedModule = null;
@@ -108,6 +110,7 @@ function disciplineInput(shared, fn) {
 
 exports.recordDisciplineIncident = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const db = getFirestore();
   const shared = await disciplineShared();
   const authority = await disciplineClassAuthority(db, request, request.data?.classId);
@@ -156,6 +159,7 @@ exports.recordDisciplineIncident = onCall(async (request) => {
 
 exports.voidDisciplineIncident = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const db = getFirestore();
   const { ref, authority } = await disciplineIncidentAuthority(db, request, request.data?.incidentId);
   const reason = disciplineText(request.data?.reason, 200) || "Undone by the teacher";
@@ -188,6 +192,7 @@ exports.voidDisciplineIncident = onCall(async (request) => {
 
 exports.setDisciplineIncidentDetail = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const db = getFirestore();
   const shared = await disciplineShared();
   const { ref, data } = await disciplineIncidentAuthority(db, request, request.data?.incidentId);
@@ -201,6 +206,7 @@ exports.setDisciplineIncidentDetail = onCall(async (request) => {
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 exports.listDisciplineIncidents = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const db = getFirestore();
   const fromDateKey = disciplineText(request.data?.fromDateKey, 10);
   const toDateKey = disciplineText(request.data?.toDateKey, 10);
@@ -309,6 +315,7 @@ const PRINCIPAL_REPORTS_KEPT = 20;
 
 exports.getDisciplineSettings = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const email = callerEmail(request);
   const data = (await getFirestore().collection("disciplineSettings").doc(email).get()).data() || {};
   return {
@@ -330,6 +337,7 @@ exports.getDisciplineSettings = onCall(async (request) => {
  */
 exports.recordPrincipalReportSent = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const email = callerEmail(request);
   const { normalizePrincipalReportStudents } = await disciplineShared();
   const sentAtMs = Date.now();
@@ -348,6 +356,7 @@ exports.recordPrincipalReportSent = onCall(async (request) => {
 
 exports.saveDisciplineSettings = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const email = callerEmail(request);
   const principalEmail = disciplineText(request.data?.principalEmail, 254).toLowerCase();
   if (principalEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(principalEmail)) {
@@ -365,6 +374,7 @@ exports.saveDisciplineSettings = onCall(async (request) => {
 /** Send now: every pending violation in the caller's classes (or one class, one day). */
 exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const db = getFirestore();
   const classId = disciplineText(request.data?.classId, 200);
   const authority = classId ? await disciplineClassAuthority(db, request, classId) : null;
@@ -386,6 +396,7 @@ exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, async (reques
  */
 exports.resolveDisciplineFormState = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("disciplineTracker");
   const db = getFirestore();
   const action = disciplineText(request.data?.action, 20);
   if (!["resubmit", "markSubmitted"].includes(action)) throw new HttpsError("invalid-argument", "Choose resubmit or mark as submitted.");
@@ -420,6 +431,7 @@ exports.submitDisciplineFormsOnSchedule = onSchedule({
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
 }, async () => {
+  if (!(await districtFeatureEnabled("disciplineTracker"))) return;
   const summary = await submitDisciplineForms({ db: getFirestore(), logger });
   logger.info("Discipline forms on schedule", {
     submitted: summary.submitted.length, waiting: summary.waiting.length, blocked: summary.blocked.length,
@@ -452,6 +464,7 @@ async function familyMessageCall(fn) {
  */
 exports.queueFamilyMessages = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("familyMessaging");
   const db = getFirestore();
   const authority = await disciplineClassAuthority(db, request, request.data?.classId);
   if (authority.teacherOfRecord !== authority.email) {
@@ -482,6 +495,7 @@ exports.queueFamilyMessages = onCall(async (request) => {
 /** The teacher's decision on one message: cancel, queue again, or record that it was sent. */
 exports.resolveFamilyMessage = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("familyMessaging");
   const db = getFirestore();
   const action = disciplineText(request.data?.action, 20);
   if (!["cancel", "requeue", "markSent"].includes(action)) throw new HttpsError("invalid-argument", "Choose cancel, requeue or markSent.");
@@ -509,6 +523,7 @@ const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
  */
 exports.familyMessageOutbox = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("familyMessaging");
   const db = getFirestore();
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
@@ -555,6 +570,7 @@ exports.familyMessageOutbox = onCall(async (request) => {
  */
 exports.setFamilyMessagingMode = onCall(async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("familyMessaging");
   await requireRootAdmin(request);
   const db = getFirestore();
   const settings = await familyMessageCall(() => familyOutbox.saveMessagingSettings({
