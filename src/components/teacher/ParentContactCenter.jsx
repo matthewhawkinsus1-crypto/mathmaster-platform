@@ -13,14 +13,17 @@ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 
 // Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
 const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
-const VIEWS = [['contacts', 'Contacts'], ['failureNotices', 'Failure notices']];
+// Message a family: a quick text or email with the student's plan. Its own chunk too.
+// (docs/plans/2026-12-08-family-message-creator.md)
+const FamilyMessageCreator = lazy(() => import('./FamilyMessageCreator.jsx'));
+const VIEWS = [['contacts', 'Contacts'], ['message', 'Message a family'], ['failureNotices', 'Failure notices']];
 
 const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
 const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
 const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
 
-export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
   const [view, setView] = useState('contacts');
   const [studentId, setStudentId] = useState('');
   const [draft, setDraft] = useState({ occurredAt: localNow(), method: 'phone', category: 'academics', notes: '', outcome: '', followUpDate: '' });
@@ -40,6 +43,8 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const student = students.find((entry) => String(entry.id || entry.studentId) === studentId) || null;
   useEffect(() => {
     if (!sourceAction?.studentId) return;
+    // "Message this family" from another screen opens the creator on that student.
+    if (sourceAction.intent === 'message') setView('message');
     setStudentId(String(sourceAction.studentId));
     const integrityFollowUp = sourceAction.context?.includes('Confirmed academic-integrity incident');
     setDraft((current) => ({
@@ -104,6 +109,14 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
     {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
   </div>;
+  if (view === 'message') {
+    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
+      <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
+      {viewTabs}
+      {/* Keyed by the student it was opened for, so a new "Message this family" starts fresh. */}
+      <Suspense fallback={<p>Loading…</p>}><FamilyMessageCreator key={sourceAction?.intent === 'message' ? String(sourceAction.studentId) : 'pick'} classes={classes} students={students} api={familyOutreachApi} initialStudentIds={sourceAction?.intent === 'message' ? [String(sourceAction.studentId)] : null} /></Suspense>
+    </section>;
+  }
   if (view === 'failureNotices') {
     return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
@@ -126,6 +139,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
         <label>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ display: 'block', width: '100%', minHeight: 55 }} /></label>
         <label>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" style={{ ...button, padding: '4px 8px' }} onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
       </form>
       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
     </div>
