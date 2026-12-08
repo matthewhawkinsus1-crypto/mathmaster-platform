@@ -331,3 +331,30 @@ export const filterRemovalChoices = (choices = [], search = '') => {
   if (!words.length) return choices;
   return choices.filter((choice) => { const name = choice.name.toLowerCase(); return words.every((word) => name.includes(word)); });
 };
+
+/*
+ * WHICH PARTS OF A CLASS'S SYNC CARD ARE DRAWN (the new teacher view's TEAMS
+ * tabs, plan 2026-12-07 phase 3).
+ *
+ * `focus` null is Grade Export as it has always been: the whole card, every
+ * tool folded. A focus draws one part: 'sync' the status, sections and Send
+ * now, with no tools; 'differences', 'routes', 'outlook' and 'gradebook' one
+ * tool under the class's name and status. Match and Remove are actions on
+ * the routes, so they sit folded on that tab. `focusOpen`: the tab's tool
+ * starts open (one class is shown; with several, each opens on a press, so
+ * seven audit grids are not built at once).
+ */
+export const TEAMS_CARD_TOOLS = Object.freeze(['outlook', 'audit', 'routing', 'mirror', 'matches', 'removals']);
+const TOOL_FOCUS = Object.freeze({ outlook: 'outlook', audit: 'differences', routing: 'routes', mirror: 'gradebook', matches: 'routes', removals: 'routes' });
+export const TEAMS_FOCUSES = Object.freeze(['sync', 'differences', 'routes', 'outlook', 'gradebook']);
+
+export const teamsCardParts = (focus = null, focusOpen = false) => {
+  const known = TEAMS_FOCUSES.includes(focus) ? focus : null;
+  return {
+    focus: known,
+    showsSetup: !known || known === 'sync',
+    compact: known === 'sync',
+    showsTool: (which) => !known || TOOL_FOCUS[which] === known,
+    startsOpen: (which) => Boolean(known) && focusOpen === true && TOOL_FOCUS[which] === known && which !== 'matches' && which !== 'removals',
+  };
+};

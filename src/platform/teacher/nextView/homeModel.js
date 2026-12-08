@@ -27,6 +27,7 @@ import { SUPPORT_EVENT_KIND } from '../supportEventKinds.js';
 import { supportEventIsActive } from '../studentSupportSignals.js';
 import { isTestClass } from './teacherPlaces.js';
 import { WAITING } from '../../supports/waitingQuestions.js';
+import { DISTRICT_WORDS } from './districtWords.js';
 
 export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
 
@@ -259,7 +260,7 @@ export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAIT
  * is a fact the teacher can act on; a job with nothing waiting says what it
  * holds instead of a zero.
  */
-export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = WAITING.READY } = {}) => {
+export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = WAITING.READY, teams = null } = {}) => {
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
   const grading = gradingWaiting({ needsYou, questions, reviews });
@@ -285,10 +286,12 @@ export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = 
     },
     {
       id: 'teams',
-      label: 'TEAMS',
-      line: 'Sync and Grade Export',
-      hint: 'Routes, make-ups, extra credit, audit grid, Outlook',
-      count: 0,
+      label: DISTRICT_WORDS.gradebookName,
+      // Live once Home has asked each class (teamsHomeModel.js); until a caller gives it, the plain name.
+      line: teams?.line || 'Sync and Grade Export',
+      status: teams?.status || 'ready',
+      hint: 'Sync, differences, routes, make-ups, Outlook, files',
+      count: teams?.count || 0,
       target: { tab: 'gradeTransfer' },
     },
     {

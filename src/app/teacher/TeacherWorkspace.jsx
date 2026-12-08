@@ -639,6 +639,12 @@ export default function TeacherWorkspace({
   // What the classic Home is given, by name, for the new Home: it reads the
   // same data and draws the classic Home whole as its Live room
   // (tests/platform/newTeacherView.test.mjs holds the two lists equal).
+  // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
+  // filter, which a new scope sets (as opening it from the navigation does).
+  const selectClassInTopBar = (classContext) => {
+    setActiveClass(classContext);
+    if (teacherTab === 'gradeTransfer') setGradeExportScope({ classIds: classContext?.classId ? [classContext.classId] : [], assignmentId: null, nonce: Date.now() });
+  };
   // An Action Center row's own screen: the classic Action Center's handler, and the new view's To review.
   const openActionWorkflow = (item) => {
     if (item.sourceType === 'studentSupportEvent') setParentContactSourceAction(item);
@@ -979,7 +985,7 @@ export default function TeacherWorkspace({
               onSelectTab={selectTeacherTab}
               classes={classes}
               activeClassId={activeClass.classId}
-              onSelectClass={setActiveClass}
+              onSelectClass={selectClassInTopBar}
               onFind={() => setQuickSearchOpen(true)}
               userLabel={user.displayName || user.name || user.email || ''}
               onClassicView={() => newView.setOn(false)}
@@ -1632,6 +1638,8 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'gradeTransfer' && (
             <GradeTransferCenter
+              // The new view's six TEAMS tabs are views of this one screen; the classic view draws it whole.
+              view={newView.on ? (newView.viewOf('gradeTransfer') || 'sync') : null}
               onClassScopeChange={reportExportClasses}
               classes={classes}
               assignments={assignments}

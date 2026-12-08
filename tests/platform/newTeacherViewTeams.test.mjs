@@ -1,0 +1,151 @@
+// THE NEW TEACHER VIEW, PHASE 3: TEAMS
+// (docs/plans/2026-12-07-teacher-view-redesign.md, section 2 "TEAMS and Grade
+// Export"; audit findings 2 and 7).
+//
+// Grade Export hid the daily sync under a CSV list, and each class's tools
+// six folds deep in its card. The new view shows the same screen as six tabs:
+// Sync first, one tool a tab, the CSV files apart. They are VIEWS of the one
+// Grade Export screen and its components: nothing about the sync, the files
+// or what any tool does is changed, and the classic view draws it whole.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { executableSource, region } from './helpers/sourceContract.mjs';
+import { TEAMS_CARD_TOOLS, TEAMS_FOCUSES, teamsCardParts } from '../../src/platform/gradeTransfer/teamsSyncPanelModel.js';
+import { TEAMS_STANDING, teamsHomeSummary, teamsStanding } from '../../src/platform/teacher/nextView/teamsHomeModel.js';
+import { buildHomeJobs } from '../../src/platform/teacher/nextView/homeModel.js';
+import { DISTRICT_WORDS } from '../../src/platform/teacher/nextView/districtWords.js';
+import { TEACHER_PLACES, findScreens, placeForTab } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+
+const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
+const center = read('src/components/teacher/GradeTransferCenter.jsx');
+const panel = read('src/components/teacher/TeamsSyncPanel.jsx');
+const card = read('src/components/teacher/TeamsSyncClassCard.jsx');
+
+test('TEAMS is six screens of one address: Sync first, then one tool each, the CSV files last', () => {
+  const teams = TEACHER_PLACES.find((place) => place.id === 'teams');
+  assert.equal(teams.label, DISTRICT_WORDS.gradebookName, 'the district\'s word for its gradebook, from one place');
+  assert.deepEqual(teams.tabs.map((entry) => [entry.id, entry.view, entry.label]), [
+    ['gradeTransfer', null, 'Sync'], ['gradeTransfer', 'differences', 'Differences'], ['gradeTransfer', 'routes', 'Routes & make-ups'],
+    ['gradeTransfer', 'outlook', 'Outlook'], ['gradeTransfer', 'gradebook', 'TEAMS gradebook'], ['gradeTransfer', 'files', 'Files (CSV)'],
+  ]);
+  assert.equal(placeForTab('gradeTransfer').id, 'teams');
+  // Find reaches each by what a teacher calls it, old names included.
+  const first = (query) => findScreens(query)[0]?.key;
+  assert.equal(first('audit grid'), 'gradeTransfer:differences');
+  assert.equal(first('make-up'), 'gradeTransfer:routes');
+  assert.equal(first('extra credit'), 'gradeTransfer:routes');
+  assert.equal(first('outlook'), 'gradeTransfer:outlook');
+  assert.equal(first('csv'), 'gradeTransfer:files');
+  assert.equal(first('grade export'), 'gradeTransfer');
+  assert.equal(first('send now'), 'gradeTransfer');
+});
+
+test('with no focus the class card is the classic card: every part, every tool folded', () => {
+  for (const focus of [null, undefined, 'notAFocus']) {
+    const parts = teamsCardParts(focus, true);
+    assert.equal(parts.focus, null);
+    assert.equal(parts.showsSetup, true);
+    assert.equal(parts.compact, false);
+    for (const tool of TEAMS_CARD_TOOLS) {
+      assert.equal(parts.showsTool(tool), true, `${tool} is drawn`);
+      assert.equal(parts.startsOpen(tool), false, `${tool} starts folded`);
+    }
+  }
+});
+
+test('a focus draws one part of the card: Sync has no tools; a tool tab has its tool and no setup', () => {
+  const sync = teamsCardParts('sync', true);
+  assert.deepEqual([sync.showsSetup, sync.compact], [true, true]);
+  assert.ok(TEAMS_CARD_TOOLS.every((tool) => !sync.showsTool(tool)), 'no tool on the Sync tab');
+  const shown = (focus) => TEAMS_CARD_TOOLS.filter((tool) => teamsCardParts(focus, true).showsTool(tool));
+  assert.deepEqual(shown('differences'), ['audit']);
+  assert.deepEqual(shown('outlook'), ['outlook']);
+  assert.deepEqual(shown('gradebook'), ['mirror']);
+  assert.deepEqual(shown('routes'), ['routing', 'matches', 'removals'], 'Match and Remove are actions on the routes');
+  // Every tool of the classic card is on exactly one tab: none was lost.
+  for (const tool of TEAMS_CARD_TOOLS) {
+    assert.equal(TEAMS_FOCUSES.filter((focus) => teamsCardParts(focus).showsTool(tool)).length, 1, `${tool} has one tab`);
+  }
+  for (const focus of ['differences', 'routes', 'outlook', 'gradebook']) assert.equal(teamsCardParts(focus).showsSetup, false);
+  // The tab's tool starts open when one class is shown; Match and Remove never open by themselves.
+  assert.equal(teamsCardParts('differences', true).startsOpen('audit'), true);
+  assert.equal(teamsCardParts('differences', false).startsOpen('audit'), false, 'several classes: each opens on a press');
+  assert.equal(teamsCardParts('routes', true).startsOpen('routing'), true);
+  assert.equal(teamsCardParts('routes', true).startsOpen('matches'), false);
+  assert.equal(teamsCardParts('routes', true).startsOpen('removals'), false);
+});
+
+test('the card and the panel draw from that: the classic branch is the default, and a tab change draws the card afresh', () => {
+  assert.match(card, /const \{ showsSetup, compact, showsTool, startsOpen \} = teamsCardParts\(focus, focusOpen\);/);
+  assert.match(card, /focus = null,\s*focusOpen = false,\s*\}\) \{/);
+  for (const tool of TEAMS_CARD_TOOLS) {
+    assert.match(card, new RegExp(`\\{linked && showsTool\\('${tool}'\\) && \\(\\s*<details data-teams-sync-${tool} open=\\{startsOpen\\('${tool}'\\) \\|\\| undefined\\}`), `${tool}: drawn by its tab, and still only for a linked class`);
+  }
+  // One Send now, wherever it is drawn: the same button, the same handler.
+  assert.equal(card.split('onClick={sendGrades}').length, 2);
+  assert.match(card, /\{compact && sendButton\}/);
+  assert.match(card, /\{!compact && sendButton\}/);
+  // The panel: no focus is the classic fold; a focus draws the cards at once, read from the server.
+  assert.match(panel, /focus = null,\s*\}\) \{/);
+  assert.match(panel, /opened=\{opened \|\| Boolean\(focus\)\}/);
+  assert.match(panel, /key=\{focus \? `\$\{entry\.classId\}:\$\{focus\}:\$\{classes\.length === 1\}` : entry\.classId\}/);
+  assert.match(panel, /focusOpen=\{Boolean\(focus\) && classes\.length === 1\}/);
+  const classic = panel.slice(panel.lastIndexOf('return ('));
+  assert.match(classic, /<details className="tw-disclosure" data-teams-sync-panel onToggle=\{onToggle\}>/, 'the classic fold, last and unconditional');
+  // The long explanation is the same text in both; the new view puts it behind "How this works".
+  assert.equal(panel.split('The MathMaster extension in your signed-in TEAMS tab').length, 2, 'written once');
+  assert.match(panel, /<summary>How this works<\/summary>\s*<div[^>]*>\{explanation\}<\/div>/);
+});
+
+test('Grade Export draws whole unless given a view; the workspace gives one only in the new view, and the class follows the top bar', () => {
+  assert.match(center, /initialScope = null,\s*view = null,/);
+  assert.match(center, /const showsFiles = !view \|\| view === 'files';/);
+  assert.match(center, /const teamsFocus = view && view !== 'files' \? view : null;/);
+  assert.match(center, /\{view !== 'files' && syncClasses\.length > 0 && \(\s*<TeamsSyncPanel [^>]*focus=\{teamsFocus\} \/>/);
+  assert.match(center, /\{showsFiles && shownGroups\.map\(/, 'the lesson list is the Files tab\'s');
+  assert.match(center, /\{!view && <div>\s*<h2 id="grade-transfer-heading"/, 'the classic heading and its paragraph, in the classic view');
+  const call = region(workspace, '<GradeTransferCenter', '/>', 'Grade Export in the workspace');
+  assert.match(call, /view=\{newView\.on \? \(newView\.viewOf\('gradeTransfer'\) \|\| 'sync'\) : null\}/);
+  assert.match(workspace, /const selectClassInTopBar = \(classContext\) => \{\s*setActiveClass\(classContext\);\s*if \(teacherTab === 'gradeTransfer'\) setGradeExportScope\(\{ classIds: classContext\?\.classId \? \[classContext\.classId\] : \[\], assignmentId: null, nonce: Date\.now\(\) \}\);/);
+  assert.match(workspace, /onSelectClass=\{selectClassInTopBar\}/);
+});
+
+// ---------------------------------------------------------------- Home's card
+const linked = (lastStep, extra = {}) => ({ ok: true, state: { sections: [{ sectionRef: '15001/05' }], targetCount: 12, lastStep, ...extra } });
+const NOW = Date.parse('2026-12-08T16:00:00.000Z');
+const IN_SYNC = linked({ at: '2026-12-08T15:44:00.000Z', status: 'done', exceptionCount: 0 });
+const NEEDS = linked({ at: '2026-12-08T15:44:00.000Z', status: 'done', exceptionCount: 3 });
+const NOT_LINKED = { ok: true, state: { sections: [] } };
+const WAITING = linked(null);
+
+test('Home\'s card counts each class by the sync screen\'s own standing, and an unread class is never "in sync"', () => {
+  assert.equal(teamsStanding(IN_SYNC, { now: NOW }), TEAMS_STANDING.IN_SYNC);
+  assert.equal(teamsStanding(NEEDS, { now: NOW }), TEAMS_STANDING.NEEDS_YOU);
+  assert.equal(teamsStanding(NOT_LINKED, { now: NOW }), TEAMS_STANDING.NOT_LINKED);
+  assert.equal(teamsStanding(WAITING, { now: NOW }), TEAMS_STANDING.WAITING);
+  assert.equal(teamsStanding({ ok: false }, { now: NOW }), TEAMS_STANDING.UNREAD);
+  assert.equal(teamsStanding(null), TEAMS_STANDING.UNREAD);
+
+  const summary = teamsHomeSummary({ status: 'ready', now: NOW, results: [IN_SYNC, IN_SYNC, NEEDS, NOT_LINKED, WAITING, { ok: false }] });
+  assert.equal(summary.line, '1 class needs you · 2 classes in sync · 1 waiting for TEAMS · 1 not linked · 1 could not be read');
+  assert.equal(summary.count, 1, 'the badge is what needs the teacher');
+  assert.equal(summary.status, 'partial');
+  assert.equal(teamsHomeSummary({ status: 'loading' }).line, 'Checking TEAMS…');
+  assert.equal(teamsHomeSummary({ status: 'ready', results: [{ ok: false }, { ok: false }], now: NOW }).line, 'TEAMS status could not be read');
+  assert.equal(teamsHomeSummary({ status: 'ready', results: [{ ok: false }], now: NOW }).status, 'failed');
+  assert.equal(teamsHomeSummary({ status: 'ready', results: [NOT_LINKED], now: NOW }).line, 'No class is linked to TEAMS yet');
+  assert.equal(teamsHomeSummary({ status: 'ready', results: [], now: NOW }).line, 'No classes to sync');
+  assert.equal(teamsHomeSummary({ status: 'ready', results: [IN_SYNC], now: NOW, gradebookName: 'Skyward' }).line, '1 class in sync');
+  assert.equal(teamsHomeSummary({ status: 'loading', gradebookName: 'Skyward' }).line, 'Checking Skyward…', 'the district\'s word');
+
+  const day = { inSession: [], next: null };
+  const job = buildHomeJobs({ day, needsYou: [], questions: { status: 'ready', count: 0 }, teams: summary }).find((entry) => entry.id === 'teams');
+  assert.deepEqual([job.label, job.line, job.count], [DISTRICT_WORDS.gradebookName, summary.line, 1]);
+  // It reads, class by class, after Home has drawn; a failed read is a failed read.
+  const home = read('src/components/teacher/next/NewTeacherHome.jsx');
+  assert.match(home, /getTeamsSyncState\(\{ classId \}\)\.then\(\(state\) => \(\{ ok: true, state \}\), \(\) => \(\{ ok: false \}\)\)/);
+  assert.match(home, /classIdsForTeacher\(classes\.filter\(\(entry\) => entry\?\.status !== 'archived' && !isTestClass\(entry\)\), teacherEmail\)/, 'the teacher\'s own real classes');
+  assert.doesNotMatch(home, /setTeamsSync|publishTeamsSync/, 'Home only reads the sync');
+});

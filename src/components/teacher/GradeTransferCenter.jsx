@@ -192,6 +192,9 @@ const ExportRow = memo(function ExportRow({
   );
 });
 
+// The new teacher view's names for the parts of this screen (plan 2026-12-07, section 3.3).
+const TEAMS_VIEW_TITLE = Object.freeze({ sync: 'Sync', differences: 'Differences', routes: 'Routes & make-ups', outlook: 'Outlook', gradebook: 'TEAMS gradebook', files: 'Files (CSV)' });
+
 export default function GradeTransferCenter({
   classes,
   assignments,
@@ -202,6 +205,10 @@ export default function GradeTransferCenter({
   resolveStudentFinalDeadline = resolveStudentFinalDeadlineFromAssignment,
   gradingPeriodSettings = null,
   initialScope = null,
+  // The new teacher view's TEAMS tabs (plan 2026-12-07, phase 3). null: the whole screen, as always.
+  // 'files': the CSV export only. 'sync' | 'differences' | 'routes' | 'outlook' | 'gradebook': that part
+  // of Automatic TEAMS sync only (TeamsSyncPanel's `focus`), for the classes in scope.
+  view = null,
   onOpenGrades = null,
   onOpenAssignment = null,
   // (classIds) => void. The classes this screen can export right now (the
@@ -837,16 +844,25 @@ export default function GradeTransferCenter({
     </details>
   ), [districtRoster, visibleDistrictRoster, shownDistrictRoster, differingDistrictIds, districtSearch, districtNeedle, districtEditor, busy, saveDistrictId]);
 
+  const showsFiles = !view || view === 'files';
+  const teamsFocus = view && view !== 'files' ? view : null;
   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
-    <div>
+    {view && <h2 id="grade-transfer-heading" className="tn-home__title">{TEAMS_VIEW_TITLE[view] || 'TEAMS'}</h2>}
+    {!view && <div>
       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
         Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
         Exporting never locks anything — the same grades can be exported again at any time.
       </p>
-    </div>
+    </div>}
+    {view === 'files' && (
+      <details className="tn-help">
+        <summary>How this works</summary>
+        <p>Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time. A class that syncs to TEAMS does not need these files.</p>
+      </details>
+    )}
 
-    <div className="tw-card tw-stack" style={{ gap: 10 }} role="group" aria-label="Export scope">
+    {showsFiles && <div className="tw-card tw-stack" style={{ gap: 10 }} role="group" aria-label="Export scope">
       <div className="tw-row" role="group" aria-label="Classes">
         <span className="tw-small tw-strong">Classes</span>
         <button type="button" className="tw-chip" aria-pressed={classFilter.size === 0} onClick={() => { setSelected(new Set()); setClassFilter(new Set()); }}>All classes</button>
@@ -881,28 +897,33 @@ export default function GradeTransferCenter({
           </button>
         ))}
       </div>
-    </div>
+    </div>}
 
-    {sisProblemList}
+    {showsFiles && sisProblemList}
 
-    {districtIdList}
+    {showsFiles && districtIdList}
 
-    {syncClasses.length > 0 && (
-      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} />
+    {view !== 'files' && syncClasses.length > 0 && (
+      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={teamsFocus} />
     )}
+
+    {/* District IDs matter to the sync as well as to the files: on the Sync tab they follow the classes. */}
+    {view === 'sync' && sisProblemList}
+
+    {view === 'sync' && districtIdList}
 
     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
     <div role="status" className={message || !stateLoaded || !listBuilt ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
 
-    {classGroups.length === 0 && stateLoaded && listBuilt && (
+    {showsFiles && classGroups.length === 0 && stateLoaded && listBuilt && (
       <div className="tw-card tw-card--muted">
         <strong>Nothing matches this scope.</strong>
         <div className="tw-small tw-muted">Try “All marking periods”, another class, or clear the search.</div>
       </div>
     )}
 
-    {shownGroups.map((group) => {
+    {showsFiles && shownGroups.map((group) => {
       const exportable = group.units.filter(selectable);
       return (
         <section key={group.classId} className="tw-class-group" aria-label={`${group.label} grade export`}>
@@ -988,7 +1009,7 @@ export default function GradeTransferCenter({
       </Dialog>
     )}
 
-    <p className="tw-small tw-muted" style={{ margin: 0 }}>TEAMS files contain only the verified numeric district student ID and grade. Student names and MathMaster account keys stay on this screen and never appear in a CSV.</p>
+    {showsFiles && <p className="tw-small tw-muted" style={{ margin: 0 }}>TEAMS files contain only the verified numeric district student ID and grade. Student names and MathMaster account keys stay on this screen and never appear in a CSV.</p>}
   </section>;
 }
 

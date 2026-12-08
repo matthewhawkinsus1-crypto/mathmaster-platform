@@ -437,3 +437,29 @@ Work proceeds on the recommended answer for each. All are **ASSUMED** until you 
 - **To review lives at the Action Center's address.** The queue reads the teacher's support history, which the workspace streams only on some screens; the Action Center's is one of them, and "what waits for the teacher" is what that address has always meant. In the new view the classic Action Center's items are placed, none dropped: retest and Recovery follow-ups are listed in To review; family follow-ups, returns from absence and conduct items show as a count with a link to their place; grade-export bookkeeping is counted, not listed (question 6, ASSUMED). The classic Action Center is unchanged in the classic view.
 - **The class grid is its own tab (Grading → Class grid)**, not a panel above the gradebook: the gradebook always has an assignment selected, so there was no empty state to put it in. It shows no average: an average is a grading decision (categories, weights) the grid must not make; TEAMS has it.
 - **Not built in this phase** (still to do): Tests and Mastery tidied; denser gradebook rows; held-Recovery items in To review; the harness's 8-period, 110-assignment data set (numbers so far are on the existing owner-sized set: 7 classes, 165 students, 36 lessons a class).
+
+### Phase 3, TEAMS (2026-12-08)
+
+- **The six tabs are views of the one Grade Export screen**, not six new screens. Grade Export, the sync panel and each class's sync card take an optional "which part" and draw that part; with none (the classic view) they draw exactly as before. Every tool of the classic card is on exactly one tab. No sync code, callable or file format changed.
+- **Sync is one row a class**: name, status, Send now. The sections field and the detail lines are one press away, and open already for a class not linked yet.
+- **A tool tab opens its tool at once when one class is chosen** in the top bar. With "All classes" it lists the classes and each opens on a press, so seven audit grids are not built together.
+- **Home's TEAMS card is live** (question 8, ASSUMED yes): one `getTeamsSyncState` read per real class after Home has drawn. A class whose state could not be read is counted as "could not be read", never as in sync.
+- **Not built in this phase** (still to do): Routes & make-ups is still the classic routing screen (34.6 screens, 9,275 words for one class at scale); one row a lesson with filters is its own piece of work. Outlook's link to failure notices comes with Families. The Files tab still builds its lesson list when TEAMS opens, not only when Files does. A synced class still reads "Not exported" on the Files tab.
+
+## 13. Other districts: what is in one place, and what is not yet
+
+The new view's own labels read the district's words from `src/platform/teacher/nextView/districtWords.js`: the gradebook's name ("TEAMS"), the word for a grading term, the pass mark. Changing them there changes the navigation, Home's card and the tab names.
+
+Still spread through the code, to become per-district settings later (none changed here):
+
+| What | Where it is today |
+|---|---|
+| The gradebook's name inside the classic screens and the sync's own messages | text in `TeamsSync*`, `TeamsAuditGrid`, `TeamsRoutingScreen`, `teamsSyncPanelModel.js` and others |
+| Grading categories (Daily / Test) and their weights | TEAMS sync category code, `functions/shared/teamsSync*` |
+| Marking periods (how many, their names and dates) | `gradingPeriods.js` and the teacher's own settings (already data, per teacher) |
+| The pass mark (70) and make-up caps (70, 85, 90) | constants in Outlook, Recovery and make-up rule code |
+| Contact channels (TEAMS Email Parents, SchoolStatus, Outlook) | failure notices and the family message creator |
+| Section number format ("15001/05") | `normalizeTeamsSections` |
+| Conduct categories (Tardy, Dress Code, ID Violation, Device Collected) and the form they file | Discipline Tracker |
+| Bell schedule shape and non-instructional days | schedule settings (already data) |
+| Attendance words and codes | attendance mirror |

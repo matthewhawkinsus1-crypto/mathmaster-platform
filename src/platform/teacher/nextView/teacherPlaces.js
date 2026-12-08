@@ -12,6 +12,8 @@
  * names, and the features that live on the screen.
  */
 
+import { DISTRICT_WORDS } from './districtWords.js';
+
 /*
  * A SCREEN is a workspace tab, or a VIEW inside one. A view has no address of
  * its own: the gradebook's Class grid is a view of the gradebook's tab, the
@@ -40,8 +42,13 @@ export const TEACHER_PLACES = Object.freeze([
     tab('standards', 'Mastery', 'teks mastery standards item analysis ccmr readiness'),
     tab('analytics', 'Readiness', 'analytics sat act tsia strands groups'),
   ]) }),
-  Object.freeze({ id: 'teams', label: 'TEAMS', tabs: Object.freeze([
-    tab('gradeTransfer', 'TEAMS & Grade Export', 'teams sync grade export grade transfer csv send now sections outlook audit grid differences routing routes make-ups make-up extra credit match lessons remove lessons teams gradebook district id'),
+  Object.freeze({ id: 'teams', label: DISTRICT_WORDS.gradebookName, tabs: Object.freeze([
+    tab('gradeTransfer', 'Sync', 'teams sync automatic send now sections link class status district id grade export grade transfer'),
+    tab('gradeTransfer', 'Differences', 'audit grid differences teams value what mathmaster would send', 'differences'),
+    tab('gradeTransfer', 'Routes & make-ups', 'routing routes make-ups make-up rules extra credit daily test category counted not sent match lessons remove lessons practice pass', 'routes'),
+    tab('gradeTransfer', 'Outlook', 'outlook who can still reach 70 long game view as student teams card', 'outlook'),
+    tab('gradeTransfer', `${DISTRICT_WORDS.gradebookName} gradebook`, 'teams gradebook mirror copy of teams as last read choose lessons', 'gradebook'),
+    tab('gradeTransfer', 'Files (CSV)', 'csv files grade package export download upload not exported', 'files'),
   ]) }),
   Object.freeze({ id: 'families', label: 'Families', tabs: Object.freeze([
     tab('parentContacts', 'Contact', 'parent contacts family contact failure notices failing email parents follow-up'),

@@ -153,12 +153,15 @@ test('the panel loads only when opened, validates sections first, and sends only
   const toggle = region(source, 'const onToggle = (event) => {', '};', 'onToggle');
   assert.match(toggle, /if \(!event\.currentTarget\.open \|\| opened\) return;/);
   assert.match(toggle, /setOpened\(true\)/);
-  assert.match(region(source, '<details', '>', 'the disclosure'), /onToggle=\{onToggle\}/);
+  // The panel's own disclosure (the new teacher view's "How this works" is another, above it in the file).
+  assert.match(region(source, '<details className="tw-disclosure" data-teams-sync-panel', '>', 'the disclosure'), /onToggle=\{onToggle\}/);
   assert.doesNotMatch(source, /getTeamsSyncState|useEffect/, 'the panel itself reads nothing: each class reads its own');
   // Every class is its own card, told whether the panel has been opened.
   const cardElement = region(source, '<TeamsSyncClassCard', '/>', 'a class card');
-  assert.match(cardElement, /key=\{entry\.classId\}/);
-  assert.match(cardElement, /opened=\{opened\}/);
+  // One card a class (in the new teacher view's tabs the key also carries the tab, so a tab change draws it afresh).
+  assert.match(cardElement, /key=\{focus \? `[^`]*` : entry\.classId\}/);
+  // Told whether the panel has been opened; a tab of the new view has no fold to open, so it reads at once.
+  assert.match(cardElement, /opened=\{opened \|\| Boolean\(focus\)\}/);
   assert.match(cardElement, /ready=\{ready\}/);
 
   const card = executableSource(classCard());

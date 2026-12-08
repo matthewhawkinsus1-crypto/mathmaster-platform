@@ -283,7 +283,7 @@ test('Home\'s Grading card counts the questions students left, and never says "N
 
   // The screen hands the panel's live count to the card, and the panel reports it.
   const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
-  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions, reviews \}\);/);
+  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions, reviews, teams \}\);/);
   assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
   assert.match(home, /needsYou\.length === 0 && grading\.nothingWaiting && <p className="tn-empty">Nothing is waiting for you\.<\/p>/);
   const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));
@@ -311,7 +311,8 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   const uses = [...workspace.matchAll(/newView\.on\b/g)].length;
   // Phase 2 added four: To review at the Action Center's address (the classic Action Center draws there
   // only with the switch off, as before), the gradebook's class grid, and the consequence form's fold. The classic branch of each is unchanged.
-  assert.equal(uses, 12, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Home\'s props; To review and the classic Action Center at its address, the grid, the fold');
+  // Phase 3 added one: which part of Grade Export to draw (none in the classic view: the whole screen).
+  assert.equal(uses, 13, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Home\'s props; To review and the classic Action Center at its address, the grid, the fold; Grade Export\'s view');
   // The workspace itself carries none of the new view's model: only the switch.
   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });

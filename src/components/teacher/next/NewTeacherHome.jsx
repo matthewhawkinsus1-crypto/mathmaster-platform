@@ -25,11 +25,15 @@ import TeacherHome, { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import ClassLessonControls from '../ClassLessonControls.jsx';
 import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
 import { projectClassLessons } from '../../../platform/teacher/classLessonControls.js';
-import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/studentName.js';
 import {
   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
+import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
+import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+import { isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { getTeamsSyncState } from '../../../platform/gradeTransfer/teamsSyncStore.js';
 import { supportEventsStatus } from '../../../platform/teacher/supportEventsStatus.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -78,7 +82,24 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // The questions panel below holds the live list; it tells the Grading card how many wait.
   const [questions, setQuestions] = useState(null);
   const reviews = supportEventsStatus(studentSupportEvents);
-  const jobs = buildHomeJobs({ day, needsYou, questions, reviews });
+  // The gradebook sync, class by class: asked once Home has drawn, for the teacher's own real classes.
+  const syncClassIds = useMemo(
+    () => classIdsForTeacher(classes.filter((entry) => entry?.status !== 'archived' && !isTestClass(entry)), teacherEmail),
+    [classes, teacherEmail],
+  );
+  const syncKey = syncClassIds.join('|');
+  const [teamsRead, setTeamsRead] = useState({ status: 'loading', results: [] });
+  useEffect(() => {
+    let live = true;
+    setTeamsRead({ status: 'loading', results: [] });
+    Promise.all(syncClassIds.map((classId) => getTeamsSyncState({ classId }).then((state) => ({ ok: true, state }), () => ({ ok: false }))))
+      .then((results) => { if (live) setTeamsRead({ status: 'ready', results }); });
+    return () => { live = false; };
+    // The classes are the key: the list is rebuilt on every roster change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncKey]);
+  const teams = teamsHomeSummary({ ...teamsRead, now: now.getTime(), gradebookName: DISTRICT_WORDS.gradebookName });
+  const jobs = buildHomeJobs({ day, needsYou, questions, reviews, teams });
   const grading = gradingWaiting({ needsYou, questions, reviews });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
