@@ -1,5 +1,6 @@
-// The extension's send loop: one queued family message at a time, from the
-// Discipline Tracker (window.mathmasterFamilyMessages) out through the
+// The extension's send loop: one queued family message at a time, from
+// MathMaster (window.mathmasterFamilyMessages, offered by the Discipline
+// Tracker and by Parent Contact → Message a family) out through the
 // teacher's own signed-in SchoolStatus tab.
 //
 // EVERY MESSAGE SENT THROUGH SCHOOLSTATUS REACHES A REAL FAMILY'S PHONE.
@@ -45,6 +46,32 @@ export const RUN_LIMITS = Object.freeze({ messages: 40 });
 
 const reasonOf = (error) => String(error?.message || error || 'Unknown error').slice(0, 280);
 const shortId = (id) => String(id || '').slice(0, 8);
+
+/*
+ * WHERE THE TEACHER SETTLES A MESSAGE WHOSE RESULT WAS NOT SEEN. A message
+ * drafted from a day's violations is listed on the Discipline Tracker; one
+ * framed in "Message a family" (`kind: 'outreach'`) is listed only there, in
+ * Parent Contact. Sending the teacher to the wrong screen leaves the message
+ * unsettled, and an unsettled message holds back the next text to that family.
+ */
+export const SETTLE_SCREENS = Object.freeze({
+  discipline: 'the Discipline Tracker',
+  outreach: 'Parent Contact → Message a family',
+});
+export const settleScreen = (message) => SETTLE_SCREENS[message?.kind === 'outreach' ? 'outreach' : 'discipline'];
+
+/** The panel's count of messages waiting for the teacher, by the screen each is settled on. */
+export const needsTeacherWords = (status) => {
+  const all = Math.max(0, Number(status?.needsTeacher) || 0);
+  const outreach = Math.max(0, Math.min(Number(status?.needsTeacherOutreach) || 0, all));
+  return [
+    all - outreach > 0 || !outreach ? `${all - outreach} need you on ${SETTLE_SCREENS.discipline}` : '',
+    outreach ? `${outreach} need you in ${SETTLE_SCREENS.outreach}` : '',
+  ].filter(Boolean).join(' · ');
+};
+
+// Any line break a browser, a paste or a phone can put in a text.
+const LINE_BREAK = /[\n\r\v\f\u0085\u2028\u2029]/;
 
 /** An error that ends the whole run (signed out, an unknown page, …). */
 export const stopRun = (message) => Object.assign(new Error(message), { stopRun: true });
@@ -134,6 +161,14 @@ export const runFamilyMessages = async ({
     const results = [];
 
     try {
+      // ONE LINE ONLY, checked before anything is typed. SchoolStatus has
+      // only been sent one-line texts: typed into its box, a line break could
+      // be counted differently, or act as Enter and send half a message.
+      // MathMaster never queues one; this is the last check before the page.
+      if (LINE_BREAK.test(body)) {
+        await fail('The message has a line break. A SchoolStatus text is one line: write it again on one line.');
+        continue;
+      }
       log(`${label}: finding the student in SchoolStatus…`);
       const found = await schoolstatus.findStudent({ sisStudentId: message.sisStudentId, studentName: message.studentName });
       const guardians = found?.ok ? (found.guardians || []) : [];
@@ -226,7 +261,7 @@ export const runFamilyMessages = async ({
       if (unseen) {
         await mathmaster.report({ ...ids, outcome: 'unknown', reason: `${unseen} ${note}`.slice(0, 280) });
         counts.unknown += 1;
-        log(`${label}: UNKNOWN. ${note} Check SchoolStatus, then choose "It was sent" or "Send again" on the Discipline Tracker.`);
+        log(`${label}: UNKNOWN. ${note} Check SchoolStatus, then choose "It was sent" or "Send again" in ${settleScreen(message)}.`);
         // The page is not where the extension expects it.
         await schoolstatus.home();
         return finish(true, 'A text was not seen in SchoolStatus after Send.');
@@ -248,7 +283,7 @@ export const runFamilyMessages = async ({
           // A Send may have gone out: only the teacher can tell.
           await mathmaster.report({ ...ids, outcome: 'unknown', reason });
           counts.unknown += 1;
-          log(`${label}: UNKNOWN after Send (${reason}). Check SchoolStatus, then choose on the Discipline Tracker.`);
+          log(`${label}: UNKNOWN after Send (${reason}). Check SchoolStatus, then choose "It was sent" or "Send again" in ${settleScreen(message)}.`);
         } else if (state.started) {
           // Started but Send never pressed: certainly not sent.
           await discardQuietly();

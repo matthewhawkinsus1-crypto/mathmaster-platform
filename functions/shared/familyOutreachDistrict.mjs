@@ -3,7 +3,7 @@
 //
 // MathMaster is starting to be offered to other districts. What differs from
 // one district to the next is here, as data: which ways a message can go out,
-// how long a text may be, what families call the gradebook, the purposes a
+// how long a text may be, its time zone, what families call the gradebook, the purposes a
 // teacher picks from, how many steps of the plan a message carries, wording a
 // district requires in every message, and what the contact log keeps.
 //
@@ -18,7 +18,7 @@
 //
 // Pure data and one merge. No Firestore, no clock.
 
-import { FAMILY_TEXT_MAX } from './disciplineTracker.mjs';
+import { DISCIPLINE_TIME_ZONE, FAMILY_TEXT_MAX } from './disciplineTracker.mjs';
 
 export const OUTREACH_CHANNELS = Object.freeze({ TEXT: 'text', EMAIL: 'email' });
 export const OUTREACH_PURPOSE_IDS = Object.freeze(['plan', 'missingWork', 'goodNews', 'note']);
@@ -27,6 +27,10 @@ export const OUTREACH_EMAIL_OPENS = Object.freeze(['outlookWeb', 'mailto']);
 
 export const DEFAULT_DISTRICT_OUTREACH = Object.freeze({
   id: 'default',
+  // The district's wall clock: which day "due Fri, Dec 11" has passed on, and
+  // the day a grade was read. The default is the zone the SchoolStatus queue
+  // these texts ride on already keeps its days in (disciplineTracker.mjs).
+  timeZone: DISCIPLINE_TIME_ZONE,
   gradebook: Object.freeze({
     // What a family calls it. Never an internal name.
     familyName: 'the gradebook',
@@ -70,6 +74,15 @@ const whole = (value, fallback, { min = 1, max = 100000 } = {}) => {
   const number = Math.floor(Number(value));
   return Number.isFinite(number) && number >= min && number <= max ? number : fallback;
 };
+const timeZoneOr = (value, fallback) => {
+  if (typeof value !== 'string' || !value.trim()) return fallback;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value.trim() });
+    return value.trim();
+  } catch {
+    return fallback;
+  }
+};
 const words = (value, fallback, limit = 200) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, limit) : fallback);
 
 /**
@@ -104,6 +117,7 @@ export const districtOutreachProfile = (overrides = {}) => {
   const purposes = Array.isArray(given.purposes) ? OUTREACH_PURPOSE_IDS.filter((id) => given.purposes.includes(id)) : [];
   return Object.freeze({
     id: words(given.id, base.id, 60),
+    timeZone: timeZoneOr(given.timeZone, base.timeZone),
     gradebook: Object.freeze({
       familyName: words(given.gradebook?.familyName, base.gradebook.familyName, 60),
       passing: whole(given.gradebook?.passing, base.gradebook.passing, { min: 1, max: 100 }),
@@ -135,6 +149,8 @@ export const districtOutreachForScreen = (profile = DEFAULT_DISTRICT_OUTREACH) =
     ...(id === OUTREACH_CHANNELS.EMAIL ? { composeUrl: profile.channels[id].composeUrl, subjectMaxLength: profile.channels[id].subjectMaxLength } : {}),
   })),
   purposes: [...profile.purposes],
+  // For the dates the screen itself words ("A text went to this family on …").
+  timeZone: profile.timeZone,
   passing: profile.gradebook.passing,
   batchMax: profile.batchMax,
 });
