@@ -478,15 +478,29 @@ Still spread through the code, to become per-district settings later (none chang
 - **Added on top:** the student's TEAMS average (the read the class Outlook makes for a student's card), what is open about them (integrity reviews, family follow-ups owed), a "Family contacts and conduct" section read when opened (the Case Review's own callable and reading of it), and two buttons: Contact family and + Points.
 - **Not built in this phase** (still to do): the plan's separate Attendance section (attendance marks show in the profile's history, not as their own list); Supports, Path and Account are still on the "full student record" screen, one button away; the page has no address of its own.
 
-### First-load sizes (2026-12-08), and what phase 6 must do first
+### The review of the whole stack (2026-12-08), and first-load sizes after it
 
-Measured on a production build with `node scripts/check-first-load-budget.mjs`:
+An independent review of phases 1 to 5 found 5 things that reached the classic view (A to E) and 27 in the new view. Each is fixed on the branch it belongs to, with a test that fails without the fix; each pull request's description lists its own. What changed in how the new view is built:
 
-| First load | main | top of the stack (phase 5) | the budget test's limit |
-|---|---|---|---|
-| Student | 688.7 KB, 192 files | 688.9 KB, 192 files | 693.0 KB |
-| Teacher | 806.6 KB | 808.9 KB | 809.3 KB |
+- **The way back.** `?classic=1` turns the new view off and clears the saved choice, and every piece of the new view is drawn inside an error boundary that offers "Back to the classic view" (`app/teacher/NewViewBoundary.js`).
+- **Where the new view's wiring lives.** The workspace (`TeacherWorkspace.jsx`, in every teacher's first load) draws three pieces: the navigation, the top bar, and `<NewViewScreens w={nv} />`. `nv` names what the new view's screens read, and is null with the switch off. Which screen is drawn, and what each is given, is `app/teacher/newViewScreens.jsx`, fetched with the switch. The new Home and To review are given the classic Home's own props (`classicHome.props`): the list is written once.
+- **Hand-offs.** App's hand-offs into a tab that holds several views (`openGradebookFor`, `openGradeExport`) are called only through `handOffsInto` (`useNewTeacherView.js` HAND_OFF_VIEWS names the view each lands on). A change of view inside the open tab keeps the tab's scope (`keepsScope`).
+- **"None" is a claim.** The support history and the Parent Contact log each say whether they were read, could not be read, and came back whole (`supportEventsStatus.js`, `parentContactsStatus.js`). A screen says "none" only from lists read whole; To review reads every integrity-review event of any age.
+- **Late Passes.** The not-allowed list is decided by the server's own `evaluateLatePassEligibility`, fed facts read the way the server reads them, so it holds all six assignment-level refusals.
+- **Reads kept for the visit.** A class's TEAMS sync state and make-up rules are asked once and shared (`platform/gradeTransfer/teamsVisitReads.js`); a write drops them.
 
-- **The student's first load holds the same files as on main**, and `App.jsx` and the shell are identical to main across the stack. Two things that had ridden in the shell were taken out again: the support history's "read / failed" marks (now set by the teacher-only store that reads the list) and an "assignments arrived" signal (dropped; Points & passes never reads an empty list as "allowed" instead).
-- **The teacher's first load has 0.4 KB of room left.** The new view's screens are fetched on demand, and since phase 5 so are their import lists (`nextViewPanels.js`). What remains in the first load is the wiring in `TeacherWorkspace.jsx` (+1.2 KB across the phases).
-- **Phase 6 must first move that wiring out of the workspace** into a module fetched with the switch, the way the gradebook's and the Assignments screen's JSX already are (`gradebookTabView.jsx`). Until then another screen wired into the workspace is likely to fail the budget test.
+Measured on a production build of each branch with `node scripts/check-first-load-budget.mjs` (bytes, gzip; the test's limit for a teacher is 828,676):
+
+| Branch | Teacher's first load | Room left |
+|---|---|---|
+| main | 825,930 | 2,746 |
+| #750 frame and Home | 827,563 | 1,113 |
+| #754 Points & passes | 827,808 | 868 |
+| #762 Grading | 828,284 | 392 |
+| #763 TEAMS | 828,371 | 305 |
+| #764 Families | 828,320 | 356 |
+| #765 student page | 828,412 | 264 |
+
+- **Every branch passes on its own**, so the pull requests can merge one at a time. The student's first load holds the same 192 files as on main on every branch.
+- **A trap worth knowing:** a module fetched with the switch that imports a module of the first load (the routes, the screen scopes, the open-review list) can make the build split that module into a file of its own in every first load, students' included. Three such imports were removed; the tests name each.
+- **Main itself is 5,446 bytes over the baseline** (of 8,192 allowed), from other work. The new view adds 2,482 at the top of the stack. Phase 6 has 264 bytes: its screens must be wired in `newViewScreens.jsx`, adding at most a few names to `nv`.
