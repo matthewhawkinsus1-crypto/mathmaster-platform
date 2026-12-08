@@ -4686,14 +4686,14 @@ exports.familyOutreach = onCall(async (request) => {
   });
   if (action === "sendTexts") {
     const result = await familyOutreachCall(() => familyOutreachLib.sendOutreachTexts({
-      db, teacherEmail: email, classId, classData, nowMs,
+      db, teacherEmail: email, classId, classData, fallbackName, nowMs,
       messages: (Array.isArray(data.messages) ? data.messages : []).slice(0, 200).map(messageOf),
     }));
     logger.info("Family outreach texts queued", { by: email, classId, mode: result.mode, queued: result.results.filter((entry) => entry.status === "queued").length });
     return result;
   }
   const result = await familyOutreachCall(() => familyOutreachLib.logOutreachEmail({
-    db, teacherEmail: email, classId, classData, nowMs, ...messageOf(data.message), serverTimestamp: () => FieldValue.serverTimestamp(),
+    db, teacherEmail: email, classId, classData, fallbackName, nowMs, ...messageOf(data.message), serverTimestamp: () => FieldValue.serverTimestamp(),
   }));
   logger.info("Family outreach email logged", { by: email, classId, logged: result.logged });
   return result;

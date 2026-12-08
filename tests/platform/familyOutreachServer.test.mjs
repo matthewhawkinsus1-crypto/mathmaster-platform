@@ -450,6 +450,22 @@ test('logEmail: one Parent Contact with the words that went, written once howeve
   assert.equal(contactsIn(db).length, 2);
 });
 
+test('with no sign-off saved, the teacher\'s account name (what the draft signs with) is not read as a classmate\'s, for a text or an email', async () => {
+  const db = world({ testDistrictIds: ['1500101', '1500102'] });
+  db.store.set('grades/u-sam', { classId: CLASS, firstName: 'Jordan', lastName: 'Smith', sisStudentId: '1500103' });
+  const fallbackName = 'Jordan Hawkins';
+  const { drafts } = await drafted(db, { fallbackName });
+  assert.match(drafts[0].drafts.text.body, /Jordan Hawkins/, 'the draft signs with the account name');
+  const sent = await lib.sendOutreachTexts({ db, teacherEmail: TEACHER, classId: CLASS, classData: CLASS_DATA, fallbackName, nowMs: at('09:00'), messages: [textOf(drafts[0])] });
+  assert.equal(sent.results[0].status, 'queued', sent.results[0].reason);
+  const email = { studentId: 'u-ada', draftId: 'draft-0002', purpose: 'plan', contactCategory: drafts[0].contactCategory, subject: drafts[0].drafts.email.subject, body: drafts[0].drafts.email.body };
+  const logged = await lib.logOutreachEmail({ db, teacherEmail: TEACHER, classId: CLASS, classData: CLASS_DATA, fallbackName, nowMs: at('10:00'), serverTimestamp, ...email });
+  assert.deepEqual([logged.logged, 'flagged' in logged], [true, false]);
+  // The classmate's own first name is still caught when it is not the teacher's.
+  const other = await lib.sendOutreachTexts({ db, teacherEmail: TEACHER, classId: CLASS, classData: CLASS_DATA, fallbackName: 'Ms. Lane', nowMs: at('09:05'), messages: [{ ...textOf(drafts[1], 'draft-0003'), body: 'Hello. Ben sat with Jordan today.' }] });
+  assert.equal(other.results[0].status, 'refused');
+});
+
 /* ───────────────────────── who may ask ───────────────────────── */
 
 const callable = executableSource(functionsDeclaration('familyOutreach'));

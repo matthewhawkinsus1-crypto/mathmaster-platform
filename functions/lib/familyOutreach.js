@@ -238,7 +238,7 @@ async function classRoster(db, classId) {
  * SchoolStatus queue. A message that fails its check is not queued and says
  * why; the others still are.
  */
-async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, messages = [], nowMs }) {
+async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, messages = [], fallbackName = "", nowMs }) {
   const { outreach, district } = await loadShared();
   const profile = await districtProfile();
   const channel = district.OUTREACH_CHANNELS.TEXT;
@@ -246,7 +246,9 @@ async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, me
   const list = (Array.isArray(messages) ? messages : []).filter((entry) => entry && typeof entry === "object");
   if (!list.length) throw new outreach.FamilyOutreachError("There is nothing to send.", "invalid-argument");
   if (list.length > profile.batchMax) throw new outreach.FamilyOutreachError(`Send at most ${profile.batchMax} messages at a time.`, "invalid-argument");
-  const [roster, settings] = await Promise.all([classRoster(db, classId), readSettings(db, teacherEmail)]);
+  // The same sign-off the draft used (the account name when none was saved), so the
+  // teacher's own name is never read as a classmate's.
+  const [roster, settings] = await Promise.all([classRoster(db, classId), readSettings(db, teacherEmail, fallbackName)]);
   // Words every draft carries, which are not a classmate's name.
   const ignore = [settings.signName, text(classData.name), text(classData.period)];
   const refused = [];
@@ -280,7 +282,7 @@ const emailContactId = (key) => `familyEmail_${crypto.createHash("sha256").updat
  * The teacher sent an email from their own mail and pressed "I sent it".
  * One Parent Contacts record; pressing it twice for the same draft writes one.
  */
-async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, studentId, draftId, purpose, contactCategory, subject, body, nowMs, serverTimestamp }) {
+async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, studentId, draftId, purpose, contactCategory, subject, body, fallbackName = "", nowMs, serverTimestamp }) {
   const { outreach, district, identity } = await loadShared();
   const profile = await districtProfile();
   const channel = district.OUTREACH_CHANNELS.EMAIL;
@@ -288,7 +290,9 @@ async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, stu
   if (!validStudentId(id)) throw new outreach.FamilyOutreachError("Choose a student.", "invalid-argument");
   if (!outreach.OUTREACH_DRAFT_ID.test(text(draftId))) throw new outreach.FamilyOutreachError("This draft has no id. Draft it again.", "invalid-argument");
   if (!outreach.outreachPurpose(purpose)) throw new outreach.FamilyOutreachError("Choose what the message is for.", "invalid-argument");
-  const [roster, settings] = await Promise.all([classRoster(db, classId), readSettings(db, teacherEmail)]);
+  // The same sign-off the draft used (the account name when none was saved), so the
+  // teacher's own name is never read as a classmate's.
+  const [roster, settings] = await Promise.all([classRoster(db, classId), readSettings(db, teacherEmail, fallbackName)]);
   const student = roster.find((record) => record.id === id);
   if (!student) throw new outreach.FamilyOutreachError("That student is not in this class.", "permission-denied");
   // THE EMAIL HAS ALREADY GONE. The screen checks for another student's name
