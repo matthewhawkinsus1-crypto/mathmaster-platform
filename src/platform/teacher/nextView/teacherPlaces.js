@@ -26,6 +26,8 @@ export const TEACHER_PLACES = Object.freeze([
   ]) }),
   Object.freeze({ id: 'grading', label: 'Grading', tabs: Object.freeze([
     tab('grades', 'Gradebook', 'grades gradebook evidence regrade integrity consequence recovery dol attempt marking periods weekly path grade feedback'),
+    // One name for the queue of what waits on the teacher: "To review", here and on Home's Grading card.
+    tab('actionCenter', 'To review', 'to review action center to-do integrity review retest recovery follow-ups chores'),
     tab('exams', 'Tests', 'secure exams my course tests test cycle retest corrections sat act tsia simulation'),
     tab('standards', 'Mastery', 'teks mastery standards item analysis ccmr readiness'),
     tab('analytics', 'Readiness', 'analytics sat act tsia strands groups'),
@@ -36,7 +38,6 @@ export const TEACHER_PLACES = Object.freeze([
   Object.freeze({ id: 'families', label: 'Families', tabs: Object.freeze([
     tab('parentContacts', 'Contact', 'parent contacts family contact failure notices failing email parents follow-up'),
     tab('rewards', 'Points & passes', 'class points rewards reward requests practice pass late pass late passes not allowed refused limit settings'),
-    tab('actionCenter', 'To do', 'action center to-do follow-ups chores'),
   ]) }),
   Object.freeze({ id: 'students', label: 'Students', tabs: Object.freeze([
     tab('students', 'Students', 'roster student page supports iep accommodations learning profile my math path account'),
