@@ -76,6 +76,9 @@ const shot = async (page, name) => {
 const add = async (page, what) => {
   await page.locator('[data-graphing-add]').click();
   await page.locator(`[data-graphing-add-${what}]`).click();
+  // The calculator moves the focus into the new row on the next animation frame. Wait for it before
+  // typing: on a slow runner the first keys otherwise land on the closing menu (CI, #748 and main 4f93ea15a).
+  await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-graphing-line]')), null, { timeout: 15000 });
 };
 const cell = (page, n, name) => page.locator(`[data-graphing-line="${n}"] [data-cell="${name}"]`);
 const said = (page, text) => page.waitForFunction((t) => document.querySelector('[data-graphing-announcement]')?.textContent === t, text);
@@ -714,11 +717,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   assert.equal(await status(2), '= 5');
   // With a slider for a, asin(x) is a times sin(x).
   await typeLine(2, 'a=2');
-  await page.locator('[data-graphing-add]').click();
-  await page.locator('[data-graphing-add-line]').click();
-  // Type into the new line itself: a slow runner can still have the focus on the menu when typing starts (CI, #748).
-  await line(page, 3).waitFor({ timeout: 15000 });
-  await line(page, 3).focus();
+  await add(page, 'line');
   await page.keyboard.type('y=asin(x');
   assert.equal(await line(page, 3).inputValue(), 'y=asin(x)', 'typed into the new line');
   // Wait for the line itself before its points: a slow runner graphs it after the 5 s a point used to get (CI, #748).
