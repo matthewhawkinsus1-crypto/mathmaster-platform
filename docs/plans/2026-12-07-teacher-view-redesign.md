@@ -477,3 +477,16 @@ Still spread through the code, to become per-district settings later (none chang
 - **The page is today's student profile drawn wide, not a new screen.** In the new view every student name already opened the profile drawer; it now opens as a page (the same component with `page`), so Work & grades, Points & passes, supports and history are the parts teachers already know, and nothing about them is re-made. Closing it returns to the screen you were on, in place.
 - **Added on top:** the student's TEAMS average (the read the class Outlook makes for a student's card), what is open about them (integrity reviews, family follow-ups owed), a "Family contacts and conduct" section read when opened (the Case Review's own callable and reading of it), and two buttons: Contact family and + Points.
 - **Not built in this phase** (still to do): the plan's separate Attendance section (attendance marks show in the profile's history, not as their own list); Supports, Path and Account are still on the "full student record" screen, one button away; the page has no address of its own.
+
+### First-load sizes (2026-12-08), and what phase 6 must do first
+
+Measured on a production build with `node scripts/check-first-load-budget.mjs`:
+
+| First load | main | top of the stack (phase 5) | the budget test's limit |
+|---|---|---|---|
+| Student | 688.7 KB, 192 files | 688.9 KB, 192 files | 693.0 KB |
+| Teacher | 806.6 KB | 808.9 KB | 809.3 KB |
+
+- **The student's first load holds the same files as on main**, and `App.jsx` and the shell are identical to main across the stack. Two things that had ridden in the shell were taken out again: the support history's "read / failed" marks (now set by the teacher-only store that reads the list) and an "assignments arrived" signal (dropped; Points & passes never reads an empty list as "allowed" instead).
+- **The teacher's first load has 0.4 KB of room left.** The new view's screens are fetched on demand, and since phase 5 so are their import lists (`nextViewPanels.js`). What remains in the first load is the wiring in `TeacherWorkspace.jsx` (+1.2 KB across the phases).
+- **Phase 6 must first move that wiring out of the workspace** into a module fetched with the switch, the way the gradebook's and the Assignments screen's JSX already are (`gradebookTabView.jsx`). Until then another screen wired into the workspace is likely to fail the budget test.
