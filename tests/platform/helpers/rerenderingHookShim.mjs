@@ -23,6 +23,12 @@ const slot = (create) => {
   return instance.slots[index];
 };
 
+// A class component's base (an error boundary is one: app/teacher/NewViewBoundary.js).
+// Enough to declare a class; the shim draws function components only.
+export class Component {
+  constructor(props) { this.props = props; this.state = null; }
+  setState(next) { this.state = { ...this.state, ...(typeof next === 'function' ? next(this.state, this.props) : next) }; }
+}
 export const Fragment = Symbol.for('shim.fragment');
 export const StrictMode = Fragment;
 export const Suspense = Fragment;
@@ -141,7 +147,7 @@ export const mount = (Component, props) => {
 };
 
 const React = {
-  Fragment, StrictMode, Suspense, createElement, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useMemo,
+  Component, Fragment, StrictMode, Suspense, createElement, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useMemo,
   useCallback, useRef, useId, useImperativeHandle, useDebugValue, useTransition, startTransition, useDeferredValue,
   useSyncExternalStore, createContext, useContext, memo, forwardRef, lazy, isValidElement, cloneElement, Children, createPortal, flushSync,
 };

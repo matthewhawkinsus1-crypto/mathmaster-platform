@@ -267,11 +267,14 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // asks (40 for the Warm-Up closed, 5 or 8 for it nearly over).
   const p3StartParam = params?.get?.('p3StartMin');
   const p3StartMin = p3StartParam == null || p3StartParam === '' ? 0 : Number(p3StartParam);
-  const p3StartMs = now - (Number.isFinite(p3StartMin) && p3StartMin >= 0 ? p3StartMin : 0) * 60_000;
+  const p3StartMs = now - (params?.get?.('p3Over') === '1' ? 60 : Number.isFinite(p3StartMin) && p3StartMin >= 0 ? p3StartMin : 0) * 60_000;
   // `?p3EndMin=<n>`: Period 3 ends in n minutes (default 50). With 3, the
   // class's DOL (10 minutes, closing 5 before the bell) closed 2 minutes ago.
   const p3EndMin = Number(params?.get?.('p3EndMin'));
-  const p3EndMs = now + (Number.isFinite(p3EndMin) && p3EndMin > 0 ? p3EndMin : 50) * 60_000;
+  // `?p3Over=1`: Period 3 ended 5 minutes ago, so no class is in session (the
+  // new teacher view's Home outside class, tests/browser/teacherViewMeasure.mjs).
+  const p3Over = params?.get?.('p3Over') === '1';
+  const p3EndMs = p3Over ? now - 5 * 60_000 : now + (Number.isFinite(p3EndMin) && p3EndMin > 0 ? p3EndMin : 50) * 60_000;
   const todayKey = dateKey(now);
   const yesterday = previousSchoolDay(now);
   const fixture = {};
@@ -560,6 +563,32 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // two of them open again in the marking period's reopen window
   // (teamsGradesFixture.js; the grades are fakeMyTeamsGradesService.js's).
   if (params?.get?.('teamsGrades')) addTeamsGradesScenario({ fixture, now, lesson, mode: params.get('teamsGrades') });
+  // Opt-in (`&toReview=1`, teacherViewMeasure.mjs): open integrity reviews in three classes, for the new
+  // teacher view's Grading → To review. Invented students; nothing else in the school changes.
+  if (params?.get?.('toReview') === '1') {
+    const marked = [['c-alg2-p3', 'a-yesterday', 2], ['c-alg1-p1', null, 3], ['c-alg1-p5', null, 5]];
+    marked.forEach(([classId, assignmentId, daysAgo], index) => {
+      const student = students.filter((entry) => entry.classId === classId)[index + 1];
+      const assignment = assignments.find((entry) => (assignmentId ? entry.id === assignmentId : (entry.assignedClassIds || []).includes(classId)));
+      if (!student || !assignment) return;
+      const createdAt = new Date(now - daysAgo * DAY).toISOString();
+      fixture[`studentSupportEvents/to-review-${index}`] = {
+        kind: 'integrityReview', stage: 'observed', studentId: student.id, studentName: null, classId, classPeriod: byId[classId]?.period || null,
+        assignmentId: assignment.id, assignmentTitle: assignment.title, summary: 'Teacher opened an integrity review.', source: 'supportDashboard',
+        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt,
+      };
+    });
+    // And family follow-ups owed (Families → Contact): two due soon, one overdue.
+    [['c-alg2-p3', 4, -2], ['c-alg1-p1', 6, 1], ['c-alg1-p5', 7, 3]].forEach(([classId, studentIndex, dueInDays], index) => {
+      const student = students.filter((entry) => entry.classId === classId)[studentIndex];
+      if (!student) return;
+      fixture[`studentSupportEvents/family-follow-up-${index}`] = {
+        kind: 'parentFollowUp', stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId, classPeriod: byId[classId]?.period || null,
+        summary: 'Parent follow-up is due.', source: 'supportDashboard', dueAt: new Date(now + dueInDays * DAY).toISOString(),
+        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(now - (6 - index) * DAY).toISOString(),
+      };
+    });
+  }
   return fixture;
 };
 

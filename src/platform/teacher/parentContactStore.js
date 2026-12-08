@@ -1,5 +1,6 @@
 import { addDoc, collection, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, where } from 'firebase/firestore';
 import { CONTACT_CATEGORIES, CONTACT_METHODS, validateContactDraft } from './parentContactCenter.js';
+import { PARENT_CONTACTS_LIMIT, markParentContactsRead, noteParentContactsReadFailed, noteParentContactsReadStarted } from './parentContactsStatus.js';
 
 export const PARENT_CONTACT_COLLECTION = 'parentContactLogs';
 const clean = (value) => String(value ?? '').trim();
@@ -50,8 +51,19 @@ export const resolveContactEvents = (rows) => {
 export const subscribeParentContacts = ({ db, teacherEmail, onChange, onError } = {}) => {
   const email = clean(teacherEmail).toLowerCase();
   if (!db || !email || typeof onChange !== 'function') return () => {};
-  return onSnapshot(query(collection(db, PARENT_CONTACT_COLLECTION), where('authorizedTeacherEmails', 'array-contains', email), orderBy('occurredAt', 'desc'), limit(2000)),
-    (snapshot) => onChange(resolveContactEvents(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })))), onError);
+  // Whether the list ever arrived, for a screen that says "none owed" from it (./parentContactsStatus.js).
+  // Nothing is delivered on a failure, as always: the list a screen holds stays.
+  let arrived = false;
+  noteParentContactsReadStarted();
+  return onSnapshot(query(collection(db, PARENT_CONTACT_COLLECTION), where('authorizedTeacherEmails', 'array-contains', email), orderBy('occurredAt', 'desc'), limit(PARENT_CONTACTS_LIMIT)),
+    (snapshot) => {
+      arrived = true;
+      onChange(markParentContactsRead(resolveContactEvents(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), { complete: snapshot.size < PARENT_CONTACTS_LIMIT }));
+    },
+    (error) => {
+      if (!arrived) noteParentContactsReadFailed();
+      if (typeof onError === 'function') onError(error);
+    });
 };
 
 /** Dedicated unbounded read used only by the explicit complete-history export. */

@@ -53,6 +53,10 @@ const PANEL = {
   overflow: 'hidden',
 };
 
+// The student page: the same panel, as wide as the screen allows, centred.
+const PAGE_OVERLAY = { ...OVERLAY, justifyContent: 'center' };
+const PAGE_PANEL = { ...PANEL, width: 'min(1180px, 100%)', boxShadow: '0 0 40px rgba(0,0,0,.18)' };
+
 const fact = (label, value) => (
   <div key={label}>
     <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>{label}</div>
@@ -73,6 +77,9 @@ export default function StudentProfileDrawer({
   onClose = null,
   onOpenFullRecord = null,
   onOpenGradebook = null,
+  // The new teacher view's student page (plan 2026-12-07, section 3.6): the same profile, drawn as a wide page,
+  // with `actions` beside Close and `sections` at the top of the body. null: the drawer, as always.
+  page = null,
   // Student -> Assignment -> Work, from wherever the name was clicked.
   studentRecord = null,
   assignments = [],
@@ -142,11 +149,11 @@ export default function StudentProfileDrawer({
 
   return (
     <div
-      style={OVERLAY}
+      style={page ? PAGE_OVERLAY : OVERLAY}
       role="presentation"
       onClick={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
     >
-      <Dialog as="aside" ref={panelRef} style={PANEL} onClose={closeIfTopLayer} initialFocusRef={closeRef} aria-label={`Learning profile for ${studentName}`} data-student-profile-drawer={studentId || ''}>
+      <Dialog as="aside" ref={panelRef} style={page ? PAGE_PANEL : PANEL} onClose={closeIfTopLayer} initialFocusRef={closeRef} aria-label={page ? `Student page for ${studentName}` : `Learning profile for ${studentName}`} data-student-profile-drawer={studentId || ''} data-student-page={page ? '' : undefined}>
         <header style={{ padding: '18px 22px 14px', borderBottom: '1px solid var(--mm-border-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start' }}>
             <div style={{ minWidth: 0 }}>
@@ -161,6 +168,7 @@ export default function StudentProfileDrawer({
                 <div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{district.note}</div>
               )}
             </div>
+            {page?.actions}
             <button
               type="button"
               ref={closeRef}
@@ -184,6 +192,7 @@ export default function StudentProfileDrawer({
         </header>
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '18px 22px 26px' }}>
+          {page?.sections}
           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 14, marginBottom: 20 }}>
             {fact('Adaptive posture', posture.label)}
             {fact('Skills with evidence', profile?.skillsWithEvidence ?? 0)}

@@ -23,7 +23,7 @@ test('the grid is its own chunk, drawn only once its disclosure is open, in a cl
   const disclosure = region(card, '<details data-teams-sync-audit', '</details>', 'the audit grid\'s disclosure');
   assert.match(disclosure, /\{auditOpen && \(\s*<Suspense/);
   assert.match(disclosure, /<TeamsAuditGrid classId=\{classId\}/);
-  const linkedBlock = region(card, '{linked && (\n        <details data-teams-sync-audit', '</details>', 'linked only');
+  const linkedBlock = region(card, '{linked && showsTool(\'audit\') && (\n        <details data-teams-sync-audit', '</details>', 'linked only');
   assert.ok(linkedBlock.length > 0);
 });
 

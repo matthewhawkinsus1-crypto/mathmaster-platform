@@ -6,6 +6,7 @@ import { promptMath } from '../../app/teacher/teacherPanels.js';
 import { useOnDemandCode } from '../../app/teacher/onDemandCode.js';
 import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
 import { ANSWER_TEXT_MAX, TEACHER_QUESTIONS_SHOWN, cleanQuestionText, hasFollowUp, sortQuestions, teacherQuestionPlace } from '../../platform/supports/askTeacher.js';
+import { waitingQuestionsReport } from '../../platform/supports/waitingQuestions.js';
 import { answerTeacherQuestion, openTeacherQuestionsQuery, watchQuestions } from '../../platform/supports/askTeacherStore.js';
 import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel, studentIdentityIndexFor } from '../../platform/studentName.js';
 
@@ -108,17 +109,29 @@ export function QuestionRow({ question, place, studentName, studentIdText, promp
   );
 }
 
-export default function StudentQuestionsPanel({ teacherEmail = '', students = [], assignments = [], onOpenStudent = null, withheld = false }) {
+// `onWaiting({ status, count, more })`: for a screen that counts these beside
+// its own (the new Home's Grading card): 'loading' until the first answer
+// from the server, 'failed' when they could not be read, else how many wait.
+export default function StudentQuestionsPanel({ teacherEmail = '', students = [], assignments = [], onOpenStudent = null, withheld = false, onWaiting = null }) {
   const [questions, setQuestions] = useState([]);
   const [unavailable, setUnavailable] = useState(false);
   const [sentNotice, setSentNotice] = useState('');
+  const [arrived, setArrived] = useState(false);
 
   useEffect(() => {
     setQuestions([]);
     setUnavailable(false);
+    setArrived(false);
     if (!teacherEmail) return undefined;
-    return watchQuestions(openTeacherQuestionsQuery(db, { teacherEmail }), setQuestions, () => setUnavailable(true));
+    return watchQuestions(openTeacherQuestionsQuery(db, { teacherEmail }), (next) => { setQuestions(next); setArrived(true); }, () => setUnavailable(true));
   }, [teacherEmail]);
+  const waitingCount = questions.length;
+  useEffect(() => {
+    if (!onWaiting) return;
+    onWaiting(waitingQuestionsReport({ arrived, unavailable, count: waitingCount }));
+    // The report is of these three facts; a new callback each render is not news.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrived, unavailable, waitingCount]);
 
   const identityIndex = useMemo(() => studentIdentityIndexFor(students), [students]);
   const assignmentById = useMemo(() => new Map(assignments.map((assignment) => [assignment.id, assignment])), [assignments]);
