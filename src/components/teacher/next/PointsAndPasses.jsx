@@ -15,9 +15,10 @@
  * TEAMS make-up rules (getTeamsSyncMirror, the TEAMS gradebook's read). It
  * writes nothing: "Change" opens the assignment's setup, where the switch is.
  *
- * The list is drawn only when every read is in (latePassNotAllowedView): a
- * read that failed shows an error with Try again, never "allowed". It follows
- * a save: the settings form below hands it what it saved, and the
+ * The list is drawn only when its two reads are in (latePassNotAllowedView):
+ * a read that failed shows an error with Try again, never "allowed", and a
+ * class with no assignments here is never "allowed on every assignment". It
+ * follows a save: the settings form below hands it what it saved, and the
  * assignments are the workspace's live list.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -34,7 +35,7 @@ import { orderClassesForChooser } from '../../../platform/teacher/nextView/teach
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
-function LatePassNotAllowedList({ classId, assignments, assignmentsStatus, savedPolicy, gradingPeriodSettings, onChangeAssignment, onOpenAssignment }) {
+function LatePassNotAllowedList({ classId, assignments, savedPolicy, gradingPeriodSettings, onChangeAssignment, onOpenAssignment }) {
   // The class's saved settings and its make-up rules: each read is loading,
   // ready or failed, and a failed read is never taken for "nothing saved".
   const [policyRead, setPolicyRead] = useState({ status: READ.LOADING });
@@ -64,11 +65,14 @@ function LatePassNotAllowedList({ classId, assignments, assignmentsStatus, saved
       .filter((assignment) => assignmentIsForStudent(assignment, { classId }))
       .filter((assignment) => !currentPeriodId || resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings)?.id === currentPeriodId);
     return latePassNotAllowedView({
-      reads: { policy: policyRead, makeups: makeupsRead, assignments: { status: assignmentsStatus } },
+      // The assignments are the workspace's live list, which has no "arrived" signal a screen can read without
+      // adding to every student's first load. So it is taken as it is, and an empty list is never "allowed":
+      // the view says "No assignments in this class" (latePassNotAllowedView), whether none exist or none came yet.
+      reads: { policy: policyRead, makeups: makeupsRead, assignments: { status: READ.READY } },
       assignments: inClass,
       secureModeOf: (assignment) => isTestCycleAssignment(assignment),
     });
-  }, [assignments, assignmentsStatus, classId, currentPeriodId, gradingPeriodSettings, policyRead, makeupsRead]);
+  }, [assignments, classId, currentPeriodId, gradingPeriodSettings, policyRead, makeupsRead]);
 
   const ready = view.status === READ.READY;
   return (
@@ -118,7 +122,7 @@ function LatePassNotAllowedList({ classId, assignments, assignmentsStatus, saved
 
 export default function PointsAndPasses({
   classes = [], students = [], assignments = [], activeClassId = null, onSelectClass, user, nowMs,
-  gradingPeriodSettings = null, onOpenAssignment, onChangeAssignment, parts, assignmentsStatus = 'loading',
+  gradingPeriodSettings = null, onOpenAssignment, onChangeAssignment, parts,
 }) {
   // The class settings last saved on this page: the list below shows them at once.
   const [savedPolicy, setSavedPolicy] = useState(null);
@@ -159,7 +163,6 @@ export default function PointsAndPasses({
           <LatePassNotAllowedList
             classId={classRecord.classId}
             assignments={assignments}
-            assignmentsStatus={assignmentsStatus}
             savedPolicy={savedPolicy}
             gradingPeriodSettings={gradingPeriodSettings}
             onOpenAssignment={onOpenAssignment}
