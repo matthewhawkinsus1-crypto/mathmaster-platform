@@ -504,3 +504,27 @@ Measured on a production build of each branch with `node scripts/check-first-loa
 - **Every branch passes on its own**, so the pull requests can merge one at a time. The student's first load holds the same 192 files as on main on every branch.
 - **A trap worth knowing:** a module fetched with the switch that imports a module of the first load (the routes, the screen scopes, the open-review list) can make the build split that module into a file of its own in every first load, students' included. Three such imports were removed; the tests name each.
 - **Main itself is 5,446 bytes over the baseline** (of 8,192 allowed), from other work. The new view adds 2,482 at the top of the stack. Phase 6 has 264 bytes: its screens must be wired in `newViewScreens.jsx`, adding at most a few names to `nv`.
+
+### The re-review with the switch on (2026-12-08), and first-load sizes after it
+
+A second review found 16 things in the new view (nothing with the switch off). Each is fixed on the branch it came from, with a behaviour test run against the code before the fix; each pull request lists its own. What changed in how the new view is built, replacing three points of the list above:
+
+- **What waits is read with its own queries** (`platform/teacher/nextView/waitingReads.js`), not counted from the live support history (the newest 750 events of every kind, about a week): the events that open or close an integrity review or a family follow-up, newest first, at most 1,000; the Parent Contact records with a follow-up date, at most 500; the records that complete one, at most 1,000. Home, To review and Families → Contact share it; the student page reads one student the same way. A read cut at its limit says "N+", never "none".
+- **"None" needs the server's answer.** Every one of these reads is `getDocsFromServer`; a first snapshot from the device's cache is not an answer, and the questions panel's count is said only once the server has confirmed it. A read still out after 12 seconds says "Still loading…"; "could not be read" is said only of an error.
+- **One rule per count.** A family follow-up is owed by the Action Center's rule (`waitingModel.js openFollowUps`) on Home, Families and the student page; a Retest or Recovery follow-up by To review's (`toReviewModel.js retestFollowUps`) on Home's card and To review; a class's TEAMS standing by the Sync tab's (`teamsSyncPanelModel.js teamsSyncStanding`) on Home's card and the Sync tab.
+- **Make-up rules are not kept for the visit.** Points & passes asks the server each time its list is opened or refreshed.
+- **New composite indexes** (`firestore.indexes.json`), to deploy (`firestore:indexes`) before the Hosting deploy that carries this code: `studentSupportEvents` (authorizedTeacherEmails, kind, createdAt desc); `parentContactLogs` (authorizedTeacherEmails, followUpDate desc), (authorizedTeacherEmails, recordType) and (authorizedTeacherEmails, studentId).
+
+First loads after the fixes (same measure as above; the limit for a teacher is 828,676):
+
+| Branch | Teacher's first load | Room left |
+|---|---|---|
+| #750 frame and Home | 827,486 | 1,190 |
+| #754 Points & passes | 827,660 | 1,016 |
+| #762 Grading | 828,499 | 177 |
+| #763 TEAMS | 828,587 | 89 |
+| #764 Families | 828,546 | 130 |
+| #765 student page | 828,662 | 14 |
+| #766 Setup (part 1) | 828,633 | 43 |
+
+The student's first load holds the same 192 files as on main on every branch. Phase 6's remaining room is a few dozen bytes: anything more it adds must be fetched with the switch, or the room must be made first (the support store's "was it read" bookkeeping, `supportEventsStatus.js`, is in every teacher's first load and no longer read by any screen of the new view).
