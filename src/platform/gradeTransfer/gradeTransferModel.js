@@ -168,6 +168,11 @@ export const buildTransferUnit = ({
   // of their reduced-item-count accommodation (canonicalGradeProjection.js
   // sectionNotRequiredForStudent). Absent → never.
   isSectionNotRequired = () => false,
+  // ({ student, assignment, classRecord, sectionKey }) => why this student
+  // has no grade here by design (a Unit Test's Review the teacher waived,
+  // canonicalGradeProjection.js testCycleReviewExcusal), or ''. Read only
+  // when there is no grade. Absent → never.
+  excusalFor = () => '',
   // ({ student, assignment, classRecord, sectionKey }) => true while this
   // student's grade for this unit waits on a held Practice-based Recovery
   // (canonicalGradeProjection.js recoveryHoldFor). Absent → never.
@@ -299,6 +304,12 @@ export const buildTransferUnit = ({
         // The zero was confirmed with a pass already in use: the sync takes
         // back a grade it had sent for this Practice (the pass's 100).
         else practicePassVerdictStudentIds.push(text(student.id));
+        continue;
+      }
+      const excusal = excusalFor({ student, assignment, classRecord, sectionKey });
+      if (excusal) {
+        finalizedStudentIds.add(text(student.id));
+        excused.push(transferPerson(student, { reason: String(excusal) }));
         continue;
       }
       // The accommodation can leave a section with nothing required of this

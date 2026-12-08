@@ -25,7 +25,7 @@
  * one line could write and another read.
  *
  * BOUNDED. A line is at most 120 characters and 100 tree nodes, with brackets
- * at most 24 deep; at most six lines; a table at most 25 rows; coordinates and
+ * at most 24 deep; at most twenty lines; a table at most 25 rows; coordinates and
  * zoom stay within fixed limits. Nothing a student types can make the page do
  * unbounded work.
  *
@@ -34,13 +34,17 @@
  */
 import { parse } from '../math/mathjs.js';
 import { bracketProblem, calculatorErrorMessage, firstUnreadable } from '../policies/calculatorErrorReasons.js';
+import { evaluationText, lettersIn } from './graphingMathText.js';
+import { MAX_LETTERS, fitModel } from './graphingCalculatorRegression.js';
 
 export const GRAPHING_LIMITS = Object.freeze({
-  maxEntries: 6,
+  maxEntries: 20,
   maxInputLength: 120,
   maxNodes: 100,
   maxDepth: 24,
   maxTableRows: 25,
+  // A line of points, (1, 2), (3, 4), holds at most this many; so does a table.
+  maxPoints: 20,
   maxCoordinate: 1e6,
   minViewWidth: 1e-3,
   maxViewWidth: 2e6,
@@ -57,6 +61,18 @@ export const ENTRY_KINDS = Object.freeze({
   // An equation in x alone (2(x + 4) = 3(x + 9)): each side is drawn as a
   // graph of its own, and the sides meet at its solutions (`sides`).
   EQUATION: 'equation',
+  // Points to plot: a line typed as (2, 3) or (1, 2), (3, 4), or a table
+  // (`points`: [{ x, y }]).
+  POINTS: 'points',
+  // y < 2x + 1, x ≥ 3: a boundary (a FUNCTION or VERTICAL entry) and the side
+  // of it that is shaded.
+  INEQUALITY: 'inequality',
+  // m = 2: a letter given a number (`name`, `value`). Other lines may use the
+  // letter. `adjustable` is true only when the line is a plain number (m = 2,
+  // m = -0.5): the panel shows a slider for that one. A letter given anything
+  // else (c = 5h + 20, a = 1/2) shows its value instead, so dragging can never
+  // overwrite what the student typed.
+  SLIDER: 'slider',
 });
 
 /** The view a fresh calculator opens on: JSXGraph's [left, top, right, bottom]. */
@@ -103,6 +119,37 @@ const FUNCTIONS = Object.freeze({
 
 const CONSTANTS = Object.freeze({ pi: Math.PI, e: Math.E });
 const VARIABLE = 'x';
+
+/*
+ * WHAT THE OTHER LINES OF THE LIST GIVE A LINE (Desmos-like calculator, phase
+ * 5): the letters that have a number (m = 2, shown with a slider) and the
+ * functions that have a name (f(x) = x^2 − 4, so that f(3) is 5 and
+ * y = f(x) + 2 is a graph). parseCalculatorRows builds it from the list and
+ * holds it here while one line is read; a line read on its own
+ * (parseGraphEntry with no scope) has none, as before. Still no eval and no
+ * scope a line can write: a letter's value is a number the model read from
+ * its own line, and a named function is that line's compiled closure.
+ */
+const NO_SCOPE = Object.freeze({ values: Object.freeze({}), functions: Object.freeze({}) });
+let activeScope = NO_SCOPE;
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+// A plain number, with or without a sign: the only line a slider may rewrite.
+const PLAIN_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+/** The letters a line may give a number or a name to: any but x, y and e. */
+export const isFreeLetter = (name) => /^[a-df-wz]$/.test(String(name));
+// A letter's number while a line is compiled: fixed (a slider's), or looked up each time it is used (a letter a
+// fit is still finding, `live`). null for a letter with neither.
+const letterValue = (name) => {
+  if (activeScope.live && has(activeScope.live, name)) {
+    const { live } = activeScope;
+    return () => live[name];
+  }
+  if (has(activeScope.values, name)) {
+    const value = activeScope.values[name];
+    return () => value;
+  }
+  return null;
+};
 
 /*
  * A POWER, AS A SCHOOL CALCULATOR READS IT. (−8)^(1/3) is −2 on a TI and on
@@ -185,7 +232,9 @@ const absoluteBars = (text) => {
   return out;
 };
 
-export const normalizeEntryText = (raw) => absoluteBars(String(raw ?? '')
+// A fraction typed as (top)/(bottom) is one thing, as it is drawn
+// (graphingMathText.js): (1)/(2)x is half of x, never 1 over 2x.
+export const normalizeEntryText = (raw) => absoluteBars(evaluationText(String(raw ?? ''))
   .replace(/[​-‏‪-‮⁠-⁯﻿]/g, '')
   .replace(/[−–—]/g, '-')
   .replace(/[×·⋅∗]/g, '*')
@@ -235,6 +284,14 @@ const compileNode = (node, context, depth) => {
         return (x, y) => y;
       }
       if (name === 'y') refuse('use-x', 'Write the right-hand side using x, like y = 2x + 1.');
+      // x1 in y1 ~ mx1 + b: the table's x column, which the fitted rule is a function of.
+      if (activeScope.dataVariable && name === activeScope.dataVariable) {
+        context.usesData = true;
+        return (x) => x;
+      }
+      const valued = letterValue(name);
+      if (valued) return valued;
+      if (isFreeLetter(name)) refuse('unknown-symbol', `"${name}" has no value yet. Give it one on its own line, like ${name} = 1.`);
       refuse('unknown-symbol', `"${name}" is not something this calculator knows. Use x for the variable and numbers for everything else.`);
       break;
     }
@@ -249,6 +306,21 @@ const compileNode = (node, context, depth) => {
         return (x, y) => -inner(x, y);
       }
       if (node.fn === 'unaryPlus' && args.length === 1) return compileNode(args[0], context, depth);
+      // x(x + 1)^2 and a(x − h)^2 are a letter TIMES a power on paper. The parser reads "a(…)" as a call and
+      // squares all of it; here the power is taken first, then the letter multiplies it.
+      if (node.fn === 'pow' && args.length === 2 && args[0]?.type === 'FunctionNode' && args[0].fn?.type === 'SymbolNode'
+        && Array.isArray(args[0].args) && args[0].args.length === 1
+        && (args[0].fn.name === VARIABLE || letterValue(args[0].fn.name))) {
+        const name = args[0].fn.name;
+        const inner = compileNode(args[0].args[0], context, depth + 1);
+        const exponent = compileNode(args[1], context, depth);
+        if (name === VARIABLE) {
+          context.usesX = true;
+          return (x, y) => x * power(inner(x, y), exponent(x, y));
+        }
+        const value = letterValue(name);
+        return (x, y) => value() * power(inner(x, y), exponent(x, y));
+      }
       const build = Object.prototype.hasOwnProperty.call(OPERATORS, node.fn) ? OPERATORS[node.fn] : null;
       if (!build || args.length !== 2) {
         refuse('unsupported-operator', `This calculator does not use "${node.op}". Use + − × ÷ and ^.`);
@@ -264,6 +336,27 @@ const compileNode = (node, context, depth) => {
         const inner = compileNode(args[0], context, depth + 1);
         return (x, y) => x * inner(x, y);
       }
+      // y = asin(x) with a slider for a is a times sin(x), as on paper. Only when a has a number: with no
+      // a on the list, asin is still the inverse sine (arcsin always is).
+      if (['asin', 'acos', 'atan'].includes(name) && args.length === 1 && letterValue('a')) {
+        const value = letterValue('a');
+        const trigName = name.slice(1);
+        const { apply } = FUNCTIONS[trigName];
+        const inner = compileNode(args[0], context, depth + 1);
+        return (x, y) => value() * apply(context.degrees ? inner(x, y) * DEG : inner(x, y));
+      }
+      // a(x − h) with a slider for a is a product too; f(3) with a line f(x) = … is that function at 3.
+      if (name && args.length === 1 && letterValue(name)) {
+        const value = letterValue(name);
+        const inner = compileNode(args[0], context, depth + 1);
+        return (x, y) => value() * inner(x, y);
+      }
+      if (name && args.length === 1 && has(activeScope.functions, name)) {
+        const named = activeScope.functions[name];
+        const inner = compileNode(args[0], context, depth + 1);
+        return (x, y) => named(inner(x, y));
+      }
+      if (name && isFreeLetter(name) && args.length === 1) refuse('unknown-symbol', `"${name}" has no value yet. Give it one on its own line, like ${name} = 1.`);
       const spec = name && Object.prototype.hasOwnProperty.call(FUNCTIONS, name) ? FUNCTIONS[name] : null;
       if (!spec) {
         refuse('unknown-function', `"${name || 'that'}" is not a function this calculator has. It has sin, cos, tan, sqrt, abs, log, ln and exp.`);
@@ -345,6 +438,14 @@ const compileSide = (side, context) => {
  * (a = 5) is refused as before: nothing here gives a letter a value.
  */
 const SAMPLE_XS = Object.freeze([-3.7, -1.2, 0.4, 1.9, 5.3]);
+// Where an inequality's y coefficient is checked for one sign: near and far, so (x − 6)y < 1, whose coefficient
+// turns round at 6, is not shaded on one side as if it never did.
+const SIGN_XS = Object.freeze([
+  ...SAMPLE_XS,
+  ...Array.from({ length: 41 }, (unused, index) => index - 20 + 0.37),
+  ...Array.from({ length: 16 }, (unused, index) => 1.37 * 2 ** (index + 4)),
+  ...Array.from({ length: 16 }, (unused, index) => -1.37 * 2 ** (index + 4)),
+]);
 
 /*
  * HOW y ENTERS A SIDE, READ FROM ITS TREE: 0 (not at all), 1 (linearly), or
@@ -446,6 +547,368 @@ const readEquation = (original, left, right, degrees) => {
   return { kind: ENTRY_KINDS.FUNCTION, text: original, label: 'y', evaluate, solvedForY: true };
 };
 
+/*
+ * POINTS, AS A STUDENT TYPES THEM (Desmos-like calculator, phase 3): (2, 3)
+ * is a point, and (1, 2), (3, 4) is two. Each coordinate is a number the way
+ * any line reads one: 1/2, −3, 2pi, sqrt(2). null when the line is not
+ * written as points (so (3 + 4)/2 is still a calculation).
+ */
+const pointGroups = (text) => {
+  const groups = [];
+  let at = 0;
+  while (at < text.length) {
+    if (text[at] !== '(') return null;
+    let depth = 0;
+    let end = -1;
+    const commas = [];
+    for (let i = at; i < text.length; i += 1) {
+      if (text[i] === '(') depth += 1;
+      else if (text[i] === ')') {
+        depth -= 1;
+        if (depth === 0) { end = i; break; }
+      } else if (text[i] === ',' && depth === 1) commas.push(i);
+    }
+    if (end < 0 || commas.length !== 1) return null;
+    groups.push([text.slice(at + 1, commas[0]), text.slice(commas[0] + 1, end)]);
+    at = end + 1;
+    if (at < text.length) {
+      if (text[at] !== ',') return null;
+      at += 1;
+      if (at >= text.length) return null;
+    }
+  }
+  return groups.length ? groups : null;
+};
+
+const readPoints = (original, text, degrees) => {
+  const groups = pointGroups(text.replace(/\s+/g, ''));
+  if (!groups) return null;
+  if (groups.length > GRAPHING_LIMITS.maxPoints) refuse('too-many-points', `A line holds at most ${GRAPHING_LIMITS.maxPoints} points. Put the rest on another line, or use a table.`);
+  const points = groups.map((pair) => {
+    const [x, y] = pair.map((side) => {
+      if (!side.trim()) refuse('point-number', 'A point needs two numbers, like (2, 3).');
+      const context = { nodes: 0, usesX: false, degrees };
+      const compiled = compileSide(side, context);
+      if (context.usesX) refuse('point-number', 'A point needs two numbers, like (2, 3).');
+      const value = finite(compiled(0));
+      if (value === null) refuse('undefined', UNDEFINED_VALUE);
+      if (Math.abs(value) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+      return value + 0;
+    });
+    return { x, y };
+  });
+  return { kind: ENTRY_KINDS.POINTS, text: original, points };
+};
+
+/*
+ * RESTRICTIONS (Desmos-like calculator, phase 4): y = 2x + 1 {0 ≤ x ≤ 16} is
+ * the line only where x is from 0 to 16, which is how a domain is shown
+ * (A.2A) and how a piecewise function is typed, one line for each piece. A
+ * restriction is on x or on y, with numbers for its ends: {x > 2},
+ * {0 ≤ x ≤ 16}, {y < 5}. Several may follow one line.
+ */
+const RELATIONS = Object.freeze({
+  '<': (a, b) => a < b,
+  '≤': (a, b) => a <= b,
+  '>': (a, b) => a > b,
+  '≥': (a, b) => a >= b,
+});
+const FLIPPED = Object.freeze({ '<': '>', '≤': '≥', '>': '<', '≥': '≤' });
+const RESTRICTION_HELP = 'Write a restriction like {0 ≤ x ≤ 16} or {x > 2}.';
+
+const numberOf = (side, degrees, help) => {
+  if (!side.trim()) refuse('restriction', help);
+  const context = { nodes: 0, usesX: false, degrees };
+  const compiled = compileSide(side, context);
+  if (context.usesX) refuse('restriction', help);
+  const value = finite(compiled(0));
+  if (value === null) refuse('undefined', UNDEFINED_VALUE);
+  return value;
+};
+
+const readRestriction = (content, degrees) => {
+  const parts = content.replace(/\s+/g, '').split(/([<>≤≥])/);
+  if (parts.length !== 3 && parts.length !== 5) refuse('restriction', RESTRICTION_HELP);
+  const places = parts.map((part, index) => (index % 2 === 0 && (part === 'x' || part === 'y') ? index : -1)).filter((index) => index >= 0);
+  if (places.length !== 1) refuse('restriction', RESTRICTION_HELP);
+  const at = places[0];
+  if (parts.length === 5 && at !== 2) refuse('restriction', RESTRICTION_HELP);
+  const tests = [];
+  const bounds = [];
+  // number relation variable: the variable is on the right of that relation.
+  if (at >= 2) {
+    const bound = numberOf(parts[at - 2], degrees, RESTRICTION_HELP);
+    const holds = RELATIONS[parts[at - 1]];
+    tests.push((value) => holds(bound, value));
+    bounds.push(bound);
+  }
+  if (at + 2 < parts.length) {
+    const bound = numberOf(parts[at + 2], degrees, RESTRICTION_HELP);
+    const holds = RELATIONS[parts[at + 1]];
+    tests.push((value) => holds(value, bound));
+    bounds.push(bound);
+  }
+  // The numbers the restriction stops at go with it, so a drawing can look exactly there.
+  return { variable: parts[at], test: Object.assign((value) => tests.every((check) => check(value)), { bounds }) };
+};
+
+// The line without its restrictions, and the restrictions: { x: test[], y: test[] }.
+const takeRestrictions = (text, degrees) => {
+  const found = { x: [], y: [] };
+  let body = text.trimEnd();
+  while (body.endsWith('}')) {
+    const open = body.lastIndexOf('{');
+    if (open < 0) refuse('restriction', RESTRICTION_HELP);
+    const { variable, test } = readRestriction(body.slice(open + 1, -1), degrees);
+    found[variable].push(test);
+    body = body.slice(0, open).trimEnd();
+  }
+  if (/[{}]/.test(body)) refuse('restriction', 'Put a restriction at the end of the line, like y = 2x + 1 {x > 0}.');
+  return { body, restrictions: found, restricted: found.x.length + found.y.length > 0 };
+};
+
+const restrictFunction = (entry, { x, y }) => {
+  const base = entry.evaluate;
+  return {
+    ...entry,
+    restricted: true,
+    // Where its x restrictions stop: a piece narrower than the gap between two drawn samples is still found.
+    edges: [...(entry.edges || []), ...x.flatMap((test) => test.bounds || [])],
+    evaluate: (value) => {
+      const at = finite(Number(value));
+      if (at === null || !x.every((test) => test(at))) return null;
+      const result = base(at);
+      return result !== null && y.every((test) => test(result)) ? result : null;
+    },
+  };
+};
+
+const applyRestrictions = (entry, restrictions) => {
+  if (entry.kind === ENTRY_KINDS.FUNCTION) return restrictFunction(entry, restrictions);
+  if (entry.kind === ENTRY_KINDS.EQUATION) return { ...entry, restricted: true, sides: entry.sides.map((side) => restrictFunction(side, restrictions)) };
+  if (entry.kind === ENTRY_KINDS.VERTICAL) {
+    // A vertical line off its own x restriction draws nothing; a y restriction makes it a piece of line.
+    if (!restrictions.x.every((test) => test(entry.x))) return { kind: ENTRY_KINDS.EMPTY, text: entry.text };
+    return { ...entry, restricted: true, includes: (value) => restrictions.y.every((test) => test(value)) };
+  }
+  if (entry.kind === ENTRY_KINDS.INEQUALITY) {
+    if (restrictions.y.length) refuse('restriction', 'With an inequality, use a restriction on x, like {x > 0}.');
+    if (entry.boundary.kind !== ENTRY_KINDS.FUNCTION) refuse('restriction', 'A restriction goes with y < … or y > … .');
+    return { ...entry, restricted: true, boundary: restrictFunction(entry.boundary, restrictions) };
+  }
+  return refuse('restriction', 'A restriction goes after a line, like y = 2x + 1 {x > 0}.');
+};
+
+/*
+ * INEQUALITIES (phase 4): y < 2x + 1 is the region below the line y = 2x + 1,
+ * drawn with a dashed edge because the line itself is not part of it; ≤ and ≥
+ * have a solid edge. x > 3 is the region to the right of a vertical line.
+ * 2x + 3y < 6 is read for y like an equation (and the sign turns round when y
+ * is divided by a negative number). An inequality in x alone, 2x + 3 < 7, is
+ * not shaded: its solution is the answer to a question that asks for it, so
+ * the student solves it and types x < 2.
+ *
+ * @returns {{ kind: 'inequality', relation, strict, side, boundary }}
+ *   side: 'below' | 'above' (of a FUNCTION boundary), 'left' | 'right' (of a VERTICAL one)
+ */
+const readInequality = (original, left, relation, right, degrees) => {
+  const lhs = left.replace(/\s+/g, '');
+  const rhs = right.replace(/\s+/g, '');
+  if (!lhs || !rhs) refuse('empty-side', 'Type something on both sides of the sign.');
+  const made = (boundary, rel) => ({
+    kind: ENTRY_KINDS.INEQUALITY,
+    text: original,
+    relation: rel,
+    strict: rel === '<' || rel === '>',
+    side: boundary.kind === ENTRY_KINDS.VERTICAL ? (rel === '<' || rel === '≤' ? 'left' : 'right') : (rel === '<' || rel === '≤' ? 'below' : 'above'),
+    boundary,
+  });
+  const functionOf = (side) => {
+    const context = { nodes: 0, usesX: false, degrees };
+    const compiled = compileSide(side, context);
+    return {
+      kind: ENTRY_KINDS.FUNCTION,
+      text: side.trim(),
+      label: 'y',
+      evaluate: (x) => {
+        const value = finite(Number(x));
+        return value === null ? null : finite(compiled(value));
+      },
+    };
+  };
+  const verticalAt = (side) => {
+    const x = numberOf(side, degrees, 'For a region left or right of a line, put a number with x, like x > 3.');
+    if (Math.abs(x) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+    return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
+  };
+  const usesY = (side) => /(^|[^a-z])y([^a-z]|$)/.test(side);
+  if (lhs === 'y' && !usesY(rhs)) return made(functionOf(right), relation);
+  if (rhs === 'y' && !usesY(lhs)) return made(functionOf(left), FLIPPED[relation]);
+  if (lhs === 'x' && !usesY(rhs)) return made(verticalAt(right), relation);
+  if (rhs === 'x' && !usesY(lhs)) return made(verticalAt(left), FLIPPED[relation]);
+  // 2x + 3y < 6: read for y. The sign turns round where y's coefficient is negative.
+  const leftContext = { nodes: 0, usesX: false, usesY: false, allowY: true, degrees };
+  const rightContext = { nodes: 0, usesX: false, usesY: false, allowY: true, degrees };
+  const leftSide = compileSide(left, leftContext);
+  const rightSide = compileSide(right, rightContext);
+  if (!leftContext.usesY && !rightContext.usesY) {
+    refuse('inequality-one-variable', 'To shade a region, write it with y, like y < 2x + 1, or with x and a number, like x > 3.');
+  }
+  const cannot = 'This calculator shades inequalities it can solve for y, like 2x + 3y < 6. Try writing it as y < … .';
+  if (Math.max(degreeInY(leftContext.tree), degreeInY(rightContext.tree)) > 1) refuse('not-linear-in-y', cannot);
+  const g = (x, y) => leftSide(x, y) - rightSide(x, y);
+  const signs = new Set();
+  for (const x of SIGN_XS) {
+    const g0 = g(x, 0);
+    const g1 = g(x, 1);
+    if (!Number.isFinite(g0) || !Number.isFinite(g1)) continue;
+    const slope = g1 - g0;
+    if (Math.abs(slope) > 1e-12 * Math.max(1, Math.abs(g0), Math.abs(g1))) signs.add(Math.sign(slope));
+  }
+  // y's coefficient must keep one sign: xy < 1 has no one side to shade.
+  if (signs.size !== 1) refuse('not-linear-in-y', cannot);
+  const boundary = {
+    kind: ENTRY_KINDS.FUNCTION,
+    text: original,
+    label: 'y',
+    solvedForY: true,
+    evaluate: (x) => {
+      const value = finite(Number(x));
+      if (value === null) return null;
+      const g0 = g(value, 0);
+      const g1 = g(value, 1);
+      if (!Number.isFinite(g0) || !Number.isFinite(g1)) return null;
+      const slope = g1 - g0;
+      if (Math.abs(slope) <= 1e-12 * Math.max(1, Math.abs(g0), Math.abs(g1))) return null;
+      return finite(-g0 / slope + 0);
+    },
+  };
+  return made(boundary, signs.has(1) ? relation : FLIPPED[relation]);
+};
+
+/*
+ * A MODEL FITTED TO A TABLE (phase 6): y1 ~ mx1 + b finds the m and b whose
+ * line is closest to table 1's points, and draws it. The left side names a
+ * table's y column; the right side is a rule in that table's x column with
+ * letters to find (letters that already have a number keep it). The
+ * arithmetic is graphingCalculatorRegression.js.
+ *
+ * ONLY WHERE THE HOST ALLOWS IT (`scope.regression`, the calculator policy's
+ * key points): a fitted line is the answer to a question that asks for one,
+ * so on an exit ticket, a quiz or a test it is not worked out at all.
+ *
+ * @returns a FUNCTION entry with `fit`: { names, values, r2, r, table }
+ */
+const FIT_HELP = 'Write it like y1 ~ mx1 + b: a table\'s y, then ~, then a rule in that table\'s x.';
+const readRegression = (original, text, degrees) => {
+  const sides = text.replace(/\s+/g, '').split('~');
+  if (sides.length !== 2) refuse('regression', FIT_HELP);
+  const [left, right] = sides;
+  const named = /^y(\d{1,2})$/.exec(left);
+  if (!named || !right) refuse('regression', FIT_HELP);
+  const number = named[1];
+  const points = activeScope.tables && has(activeScope.tables, number) ? activeScope.tables[number] : null;
+  if (!points) refuse('regression', `There is no table ${number} yet. Add a table and type its points first.`);
+  if (activeScope.regression !== true) refuse('regression-withheld', 'A best-fit line is not shown on this kind of work.');
+  // (A named function on another line, f in y1 ~ a·f(x1) + b, is that function, not a letter to find.)
+  const names = lettersIn(right).filter((name) => isFreeLetter(name) && !has(activeScope.values, name) && !has(activeScope.functions || {}, name));
+  if (!names.length) refuse('regression', 'Use a letter to find, like m and b in y1 ~ mx1 + b.');
+  if (names.length > MAX_LETTERS) refuse('regression', `Use at most ${MAX_LETTERS} letters to find.`);
+  const live = Object.fromEntries(names.map((name) => [name, 1]));
+  const outer = activeScope;
+  activeScope = { ...outer, live, dataVariable: `x${number}` };
+  let compiled;
+  const context = { nodes: 0, usesX: false, usesData: false, degrees };
+  try {
+    compiled = compileSide(right, context);
+  } finally {
+    activeScope = outer;
+  }
+  if (context.usesX || !context.usesData) refuse('regression', `Use x${number}, the table's x column, in the rule: y${number} ~ mx${number} + b.`);
+  const rule = (x, values) => {
+    names.forEach((name, index) => { live[name] = values[index]; });
+    return compiled(x);
+  };
+  const fit = fitModel(rule, names, points);
+  if (fit.error) refuse('regression', fit.error);
+  names.forEach((name, index) => { live[name] = fit.values[index]; });
+  return {
+    kind: ENTRY_KINDS.FUNCTION,
+    text: original,
+    label: 'y',
+    evaluate: (x) => {
+      const value = finite(Number(x));
+      return value === null ? null : finite(compiled(value));
+    },
+    fit: { names, values: fit.values, r2: fit.r2, r: fit.r, table: Number(number) },
+  };
+};
+
+// One line without restrictions: points, a fit, an inequality, an equation, a graph, a vertical line or a value.
+const readLine = (original, text, degrees) => {
+  if (text.includes('~')) return readRegression(original, text, degrees);
+  const plotted = readPoints(original, text, degrees);
+  if (plotted) return plotted;
+  const relations = text.match(/[<>≤≥]/g) || [];
+  if (relations.length > 1) refuse('inequality', 'Use one inequality sign on a line. For 0 ≤ x ≤ 16, add it as a restriction: y = 2x + 1 {0 ≤ x ≤ 16}.');
+  if (relations.length === 1) {
+    if (text.includes('=')) refuse('inequality', 'Use ≤ or ≥ for "or equal to", not = with < or >.');
+    const at = text.search(/[<>≤≥]/);
+    return readInequality(original, text.slice(0, at), text[at], text.slice(at + 1), degrees);
+  }
+  const { left, right } = splitEquation(text);
+  if (!right.trim()) refuse('empty-side', 'Type something after the = sign.');
+  let label = null;
+  let vertical = false;
+  let equation = false;
+  if (left !== null) {
+    if (left === 'y') label = 'y';
+    else if (/^[a-wz]\(x\)$/.test(left)) label = left; // the graph's name; other lines may call it (parseCalculatorRows)
+    else if (left === 'x') vertical = true;
+    else if (isFreeLetter(left)) {
+      // m = 2: a letter given a number. Only a number: a line cannot give a letter a rule in x.
+      // c = 5h + 20 is a number too, once h has one: the panel shows its value, not a slider.
+      if (lettersIn(right).includes(left)) refuse('self', `${left} cannot be used to give ${left} its own value.`);
+      const context = { nodes: 0, usesX: false, degrees };
+      const compiled = compileSide(right, context);
+      if (context.usesX) refuse('left-side', `Give ${left} a number, like ${left} = 2. For a graph, start with y =.`);
+      const value = finite(compiled(0));
+      if (value === null) refuse('undefined', UNDEFINED_VALUE);
+      if (Math.abs(value) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+      return { kind: ENTRY_KINDS.SLIDER, text: original, name: left, value: value + 0, adjustable: PLAIN_NUMBER.test(right.trim()) };
+    } else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
+  }
+  if (equation) return readEquation(original, left, right, degrees);
+  const context = { nodes: 0, usesX: false, degrees };
+  let compiled;
+  try {
+    compiled = compileSide(right, context);
+  } catch (error) {
+    // x = 2y + 1 is an equation in x and y, read for y like any other.
+    if (vertical && error instanceof EntryError && error.code === 'use-x') return readEquation(original, left, right, degrees);
+    throw error;
+  }
+  const evaluate = (x) => {
+    const value = finite(Number(x));
+    return value === null ? null : finite(compiled(value));
+  };
+
+  if (vertical) {
+    if (context.usesX) refuse('vertical-with-x', 'For a vertical line, put a number after x =.');
+    const x = finite(compiled(0));
+    if (x === null) refuse('undefined', UNDEFINED_VALUE);
+    if (Math.abs(x) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
+    return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
+  }
+  if (context.usesX || label) {
+    const named = label && label !== 'y' && isFreeLetter(label[0]) ? { defines: label[0] } : null;
+    return { kind: ENTRY_KINDS.FUNCTION, text: original, label: label || 'y', evaluate, ...named };
+  }
+  const value = finite(compiled(0));
+  if (value === null) refuse('undefined', UNDEFINED_VALUE);
+  return { kind: ENTRY_KINDS.VALUE, text: original, value };
+};
+
 /**
  * Read one line.
  *
@@ -454,65 +917,217 @@ const readEquation = (original, left, right, degrees) => {
  *   kind 'vertical'  x
  *   kind 'value'     value
  *   kind 'equation'  sides: two FUNCTION entries, the left and right sides
+ *   kind 'points'    points: [{ x, y }]
+ *   kind 'inequality' boundary (a function or vertical entry), side, strict
  *   kind 'error'     error (a sentence for the student), code
  *   kind 'empty'
  */
-export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS } = {}) => {
+export const parseGraphEntry = (raw, { angleMode = ANGLE_MODES.RADIANS, scope = null } = {}) => {
   const original = String(raw ?? '');
   if (!original.trim()) return { kind: ENTRY_KINDS.EMPTY, text: '' };
+  const outer = activeScope;
+  activeScope = scope || NO_SCOPE;
   try {
     if (original.length > GRAPHING_LIMITS.maxInputLength) refuse('too-long', 'That line is too long. Split it into shorter lines.');
-    const text = normalizeEntryText(original);
-    const { left, right } = splitEquation(text);
-    if (!right.trim()) refuse('empty-side', 'Type something after the = sign.');
-    let label = null;
-    let vertical = false;
-    let equation = false;
-    if (left !== null) {
-      if (left === 'y') label = 'y';
-      else if (/^[a-wz]\(x\)$/.test(left)) label = left; // a label for the graph, not a definition
-      else if (left === 'x') vertical = true;
-      else equation = true; // 2x + 3 = 7, 2x + 3y = 6: readEquation
-    }
     const degrees = angleMode === ANGLE_MODES.DEGREES;
-    if (equation) return readEquation(original, left, right, degrees);
-    const context = { nodes: 0, usesX: false, degrees };
-    let compiled;
-    try {
-      compiled = compileSide(right, context);
-    } catch (error) {
-      // x = 2y + 1 is an equation in x and y, read for y like any other.
-      if (vertical && error instanceof EntryError && error.code === 'use-x') return readEquation(original, left, right, degrees);
-      throw error;
-    }
-    const evaluate = (x) => {
-      const value = finite(Number(x));
-      return value === null ? null : finite(compiled(value));
-    };
-
-    if (vertical) {
-      if (context.usesX) refuse('vertical-with-x', 'For a vertical line, put a number after x =.');
-      const x = finite(compiled(0));
-      if (x === null) refuse('undefined', UNDEFINED_VALUE);
-      if (Math.abs(x) > GRAPHING_LIMITS.maxCoordinate) refuse('too-large', 'That number is too large for this calculator.');
-      return { kind: ENTRY_KINDS.VERTICAL, text: original, x };
-    }
-    if (context.usesX || label) {
-      return { kind: ENTRY_KINDS.FUNCTION, text: original, label: label || 'y', evaluate };
-    }
-    const value = finite(compiled(0));
-    if (value === null) refuse('undefined', UNDEFINED_VALUE);
-    return { kind: ENTRY_KINDS.VALUE, text: original, value };
+    // <= and >= are ≤ and ≥ (a pasted line; a typed one already holds the sign).
+    const text = normalizeEntryText(original).replace(/<=/g, '≤').replace(/>=/g, '≥');
+    const { body, restrictions, restricted } = takeRestrictions(text, degrees);
+    if (!body.trim()) refuse('restriction', 'A restriction goes after a line, like y = 2x + 1 {x > 0}.');
+    const entry = readLine(original, body, degrees);
+    return restricted ? applyRestrictions(entry, restrictions) : entry;
   } catch (error) {
     if (error instanceof EntryError) return { kind: ENTRY_KINDS.ERROR, text: original, error: error.message, code: error.code };
     return { kind: ENTRY_KINDS.ERROR, text: original, error: 'This line could not be read.', code: 'unreadable' };
+  } finally {
+    activeScope = outer;
   }
+};
+
+/**
+ * The letter a line gives a number to: "c" for C = 5h + 20 or m = 2, null for y = …, f(x) = …, x = 3, an
+ * inequality or a fit. Read from the text alone, so it is known before any line has a value.
+ */
+export const letterDefinedBy = (raw) => {
+  if (raw === null || raw === undefined) return null;
+  let text;
+  try {
+    text = normalizeEntryText(raw).replace(/\s+/g, '');
+  } catch {
+    return null;
+  }
+  const match = /^([a-z])=(?!=)/.exec(text);
+  if (!match || !isFreeLetter(match[1]) || /[~<>≤≥]/.test(text.replace(/\{[^}]*\}/g, ''))) return null;
+  return match[1];
 };
 
 /** Read every line, never more than the panel shows. */
 export const parseGraphEntries = (lines = [], options = {}) => (
   (Array.isArray(lines) ? lines : []).slice(0, GRAPHING_LIMITS.maxEntries).map((line) => parseGraphEntry(line, options))
 );
+
+/*
+ * A TABLE (phase 3): an x column the student types, and a y column that is
+ * either typed too (points to plot) or worked out from a rule in x (`formula`:
+ * the right side of a line, 2x + 3). Each cell is read as a number the way a
+ * line reads one; a row with no number for x, or no y, plots nothing.
+ *
+ * @param table  { x: string[], y: string[], formula?: string }
+ * @returns {{ kind: 'points', points: {x,y}[], rows: {x,y}[], formulaError: string|null, table: true }}
+ *   rows: one per table row, x and y each a number or null
+ */
+export const readTable = (table, options = {}) => {
+  const xs = Array.isArray(table?.x) ? table.x : [];
+  const ys = Array.isArray(table?.y) ? table.y : [];
+  const formula = typeof table?.formula === 'string' && table.formula.trim() ? table.formula : null;
+  const rule = formula ? parseGraphEntry(`y=${formula}`, options) : null;
+  const ruleOk = rule?.kind === ENTRY_KINDS.FUNCTION;
+  const count = Math.min(GRAPHING_LIMITS.maxPoints, Math.max(xs.length, formula ? 0 : ys.length));
+  const rows = Array.from({ length: count }, (unused, index) => {
+    const x = readNumberEntry(xs[index] ?? '', options); // eslint-disable-line no-use-before-define
+    if (formula) return { x, y: x !== null && ruleOk ? rule.evaluate(x) : null };
+    return { x, y: readNumberEntry(ys[index] ?? '', options) }; // eslint-disable-line no-use-before-define
+  });
+  return {
+    kind: ENTRY_KINDS.POINTS,
+    text: '',
+    table: true,
+    rows,
+    points: rows.filter((row) => row.x !== null && row.y !== null).map(({ x, y }) => ({ x, y })),
+    formulaError: formula && !ruleOk ? (rule?.error || 'Use a rule in x, like 2x + 3.') : null,
+  };
+};
+
+/*
+ * Read every row of the list: a line of text, or a table. Lines are read
+ * together (phase 5): a letter given a number on one line (m = 2) is that
+ * number on every other, and a function named on one line (f(x) = …) can be
+ * called on any other, above or below it. A letter set twice keeps its first
+ * value, and the second line says so. A function that calls itself, or two
+ * that call each other, has no value (it is not followed for ever).
+ *
+ * @param options.regression  true where a fitted line may be worked out
+ *   (y1 ~ mx1 + b): the calculator policy's key points. Off by default.
+ */
+const CALL_DEPTH = 12;
+// One value may call named functions this many times in all. A line that calls itself several times
+// (f(x) = f(x) + f(x)) would otherwise double its work at every level and freeze the page.
+const CALL_BUDGET = 200;
+export const parseCalculatorRows = (rows = [], options = {}) => {
+  const list = (Array.isArray(rows) ? rows : []).slice(0, GRAPHING_LIMITS.maxEntries);
+  const lineOf = (row) => (row?.type === 'table' ? null : String(row?.text ?? ''));
+  // First: the letters that have a number, each on its own line. The FIRST line that starts "c =" sets c; a
+  // later one is told so. A letter may be given other letters' numbers (c = 5h + 20 with h = 1 on any line), so
+  // the lines are read again while that gives a letter a number; each letter gets its number once, and a loop
+  // (a = b + 1, b = a + 1) never gets one.
+  const values = {};
+  const setOn = {};
+  list.forEach((row, index) => {
+    const name = letterDefinedBy(lineOf(row)); // eslint-disable-line no-use-before-define
+    if (name && !has(setOn, name)) setOn[name] = index;
+  });
+  for (let pass = 0, found = true; found && pass <= list.length; pass += 1) {
+    found = false;
+    Object.entries(setOn).forEach(([name, index]) => {
+      if (has(values, name)) return;
+      const entry = parseGraphEntry(lineOf(list[index]), { ...options, scope: { values, functions: {} } });
+      if (entry.kind === ENTRY_KINDS.SLIDER && entry.name === name) {
+        values[name] = entry.value;
+        found = true;
+      }
+    });
+  }
+  // Then: the functions that have a name. Each is called through a holder filled once its line is read.
+  const holders = {};
+  const functions = {};
+  let depth = 0;
+  let calls = 0;
+  list.forEach((row) => {
+    const match = /^([a-df-wz])\(x\)=/.exec(normalizeEntryText(lineOf(row) ?? '').replace(/\s+/g, ''));
+    if (!match || has(values, match[1]) || has(functions, match[1])) return;
+    const name = match[1];
+    functions[name] = (value) => {
+      if (depth === 0) calls = 0;
+      calls += 1;
+      if (depth >= CALL_DEPTH || calls > CALL_BUDGET || !holders[name]) return NaN;
+      depth += 1;
+      try {
+        const result = holders[name](value);
+        return result === null ? NaN : result;
+      } finally {
+        depth -= 1;
+      }
+    };
+  });
+  // Each table's points, by its number (table 1 is x1 and y1), for a fit: y1 ~ mx1 + b (phase 6). Whether a fit
+  // is worked out at all is the host's decision (`regression`), off unless it says so.
+  const tables = {};
+  // (A table whose y column is a rule may call a named function: those lines are read before the tables are.)
+  list.forEach((row) => {
+    const text = lineOf(row);
+    const match = text === null ? null : /^([a-df-wz])\(x\)=/.exec(normalizeEntryText(text).replace(/\s+/g, ''));
+    if (!match || !has(functions, match[1]) || holders[match[1]]) return;
+    const entry = parseGraphEntry(text, { ...options, scope: { values, functions } });
+    if (entry.kind === ENTRY_KINDS.FUNCTION && entry.defines === match[1]) holders[match[1]] = entry.evaluate;
+  });
+  list.filter((row) => row?.type === 'table').forEach((row, index) => {
+    tables[String(index + 1)] = readTable(row, { ...options, scope: { values, functions } }).points;
+  });
+  const scope = { values, functions, tables, regression: options.regression === true };
+  // The named functions are read first, so a line above the one that names a function can use it (f(3)).
+  const read = list.map((row) => (row?.type === 'table' ? null : parseGraphEntry(row?.text, { ...options, scope })));
+  const fill = (entries) => entries.reduce((filled, entry) => {
+    if (entry?.kind !== ENTRY_KINDS.FUNCTION || !entry.defines || !has(functions, entry.defines) || holders[entry.defines]) return filled;
+    holders[entry.defines] = entry.evaluate;
+    return true;
+  }, false);
+  fill(read);
+  // A line that needs a named function to be read at all (a limit such as {x < f(2)}, or f(3)) is read again now
+  // that every function is known; one that names a function itself only on this reading is kept as well.
+  const again = () => read.map((entry, index) => (entry === null || entry.kind === ENTRY_KINDS.FUNCTION ? entry : parseGraphEntry(list[index]?.text, { ...options, scope })));
+  let settled = again();
+  if (fill(settled)) settled = again();
+  return list.map((row, index) => {
+    if (row?.type === 'table') return readTable(row, { ...options, scope });
+    const entry = settled[index];
+    const own = letterDefinedBy(lineOf(row)); // eslint-disable-line no-use-before-define
+    if (own && has(setOn, own) && setOn[own] !== index && entry.kind !== ENTRY_KINDS.ERROR) {
+      const where = setOn[own] + 1;
+      return {
+        kind: ENTRY_KINDS.ERROR,
+        text: entry.text,
+        code: 'set-twice',
+        error: has(values, own) ? `${own} already has a value on line ${where}.` : `${own} is already set on line ${where}.`,
+      };
+    }
+    return entry;
+  });
+};
+
+/*
+ * ZOOM TO FIT (phase 3): the view that shows every plotted point, with room
+ * round them. One point, or points in a line across or up, still get a view
+ * with some width and height. null when there is nothing to fit.
+ */
+export const fitViewport = (points = []) => {
+  const list = (Array.isArray(points) ? points : []).filter((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y));
+  if (!list.length) return null;
+  const range = (values) => {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const span = high - low;
+    const pad = span > 0 ? span * 0.15 : Math.max(1, Math.abs(low) * 0.5);
+    // Points very close together still get the smallest view there is, round their middle; points at the edge of
+    // what the graph can show get a view that stops at that edge.
+    const least = GRAPHING_LIMITS.minViewWidth * 1.01;
+    const widen = Math.max(0, (least - (span + 2 * pad)) / 2);
+    const limit = GRAPHING_LIMITS.maxCoordinate;
+    return [Math.max(-limit, low - pad - widen), Math.min(limit, high + pad + widen)];
+  };
+  const [left, right] = range(list.map((point) => point.x));
+  const [bottom, top] = range(list.map((point) => point.y));
+  return clampBox([left, top, right, bottom]); // eslint-disable-line no-use-before-define
+};
 
 /** y at one x for a graphed line, or null where it is undefined. */
 export const evaluateAt = (entry, x) => (entry?.kind === ENTRY_KINDS.FUNCTION ? entry.evaluate(x) : null);
@@ -1023,6 +1638,68 @@ export const viewportFromWindow = ({ xMin, xMax, yMin, yMax } = {}) => {
   const box = clampBox([left, top, right, bottom]);
   if (!box) return { error: 'That window is too large or too small for this calculator.' };
   return { box };
+};
+
+/*
+ * THE VIEW A FRESH CALCULATOR OPENS ON, FOR THE SHAPE OF ITS GRAPH (phase 2).
+ * x runs from −10 to 10 and one unit is as tall as it is wide, as on the
+ * test-day calculator: a graph twice as tall as it is wide shows y from −20
+ * to 20. Without a size (not measured yet) it is the square DEFAULT_VIEWPORT.
+ */
+export const homeViewport = ({ width, height } = {}) => {
+  const w = Number(width);
+  const h = Number(height);
+  if (!(w > 0) || !(h > 0)) return [...DEFAULT_VIEWPORT];
+  const half = Number((10 * (h / w)).toPrecision(6));
+  return [-10, half, 10, -half];
+};
+
+/** Are two views the same, to within a thousandth of their size? */
+export const sameViewport = (a, b) => {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 4 || b.length !== 4) return false;
+  const size = Math.max(Math.abs(a[2] - a[0]), Math.abs(a[1] - a[3]), 1e-9);
+  return a.every((value, index) => Math.abs(value - b[index]) <= size * 1e-3);
+};
+
+/*
+ * The graph changed size (the list was hidden, the panel resized): x keeps
+ * its range, and y keeps its middle and its scale against x, so a circle
+ * stays a circle and a line keeps its steepness on screen.
+ */
+export const resizeViewport = (box, before, after) => {
+  const [left, top, right, bottom] = box;
+  const sizes = [before?.width, before?.height, after?.width, after?.height].map(Number);
+  if (!sizes.every((value) => value > 0)) return [...box];
+  const [w0, h0, w1, h1] = sizes;
+  const perPixelX = (right - left) / w0;
+  const perPixelY = (top - bottom) / h0;
+  const half = ((perPixelY / perPixelX) * ((right - left) / w1) * h1) / 2;
+  const middle = (top + bottom) / 2;
+  return clampBox([left, middle + half, right, middle - half]) || [...box];
+};
+
+/** A round step near `raw`: 1, 2 or 5 times a power of ten. */
+export const niceStep = (raw) => {
+  const value = Math.abs(Number(raw));
+  if (!Number.isFinite(value) || value === 0) return 1;
+  const power = 10 ** Math.floor(Math.log10(value));
+  const scaled = value / power;
+  const round = scaled < 1.5 ? 1 : scaled < 3.5 ? 2 : scaled < 7.5 ? 5 : 10;
+  return Number((round * power).toPrecision(12));
+};
+
+/**
+ * The next x a trace moves to with an arrow key: the next multiple of a round
+ * step (a twentieth of the view; a tenth of that for a fine step), so a
+ * student lands on whole numbers and reads exact values.
+ */
+export const traceStepX = (x, direction, box, { fine = false } = {}) => {
+  const [left, , right] = box;
+  const step = niceStep((right - left) / 20) / (fine ? 10 : 1);
+  const from = Number.isFinite(Number(x)) ? Number(x) : (left + right) / 2;
+  const snapped = direction > 0 ? Math.floor(from / step + 1e-9) * step + step : Math.ceil(from / step - 1e-9) * step - step;
+  const next = Math.min(right, Math.max(left, snapped));
+  return Number(next.toPrecision(12)) + 0;
 };
 
 export default parseGraphEntry;

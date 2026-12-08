@@ -3941,12 +3941,24 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   ]);
   const activeUses = module.teamsPracticePassActiveUses({ classId, redemptions: redemptions.docs.map((entry) => entry.data()) });
   const roster = module.teamsRosterIndex(recordsOf(members), { sharedWith: recordsOf(teacherRoster) });
-  const { targets: normalized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
+  const { targets: categorized, droppedRows } = teamsSyncInput(module, () => module.normalizeTeamsTargets({
     targets: targetsInput,
     classId,
     roster,
     sectionCount: (classState.sections || []).length || 1,
+    // DAILY OR TEST: the teacher's stored choice, never the category a
+    // browser sent (setTeamsSyncCategory). A lesson with none keeps its own.
+    categories: classState.categories || null,
   }));
+
+  // A WAIVED REVIEW (review of #739): read from each student's Test Cycle
+  // record, never only from the grade projection the builder saw, so a waiver
+  // given before the projection carried it is honoured before any Unit Test
+  // Review grade is stored (teamsSyncServer.mjs applyTeamsReviewWaivers).
+  // A failed read stops the publish: the class keeps the targets it had.
+  const { readTeamsReviewWaivers } = require("./lib/teamsSyncReviewWaivers");
+  const waiverRecords = await readTeamsReviewWaivers(db, module.teamsReviewWaiverRecordIds({ classId, targets: categorized }));
+  const normalized = module.applyTeamsReviewWaivers({ classId, targets: categorized, waived: module.teamsReviewWaivedRecordIds(waiverRecords) });
 
   const { readClassIntegrityReviewEvents } = require("./lib/teamsSyncReviewHolds");
   const reviews = module.openIntegrityReviews(await readClassIntegrityReviewEvents(db, classId, module.INTEGRITY_REVIEW_EVENT_KINDS));
@@ -4141,6 +4153,8 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
     makeupRules: module.teamsMakeupRuleState(classState),
     // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
     routes: module.teamsRouteState(module.teamsRoutesInForce(classState)),
+    // Daily or Test for each lesson (setTeamsSyncCategory); none kept means the default.
+    categories: module.teamsCategoryState(classState.categories),
     // What a used Practice Pass gives in TEAMS, and the limit (setTeamsSyncPracticePass).
     practicePass: module.teamsPracticePassState(classState),
     sections: sections.map((entry, index) => {
@@ -4294,6 +4308,35 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
   });
   logger.info("TEAMS sync route", { classId: authority.classId, by: authority.email, post: asked.post || "counted" });
   return { classId: authority.classId, routes: module.teamsRouteState(routes) };
+});
+
+/*
+ * Daily or Test for one lesson section in TEAMS (teamsSyncServer.mjs
+ * normalizeTeamsCategoryRequest): `category: null` goes back to the default
+ * (a Unit Test is Test, everything else Daily). The lesson must be this
+ * class's. Stored beside the routes; the server applies it to every stored
+ * target and every sync step, so a browser cannot send another category.
+ */
+exports.setTeamsSyncCategory = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const module = await teamsSyncServer();
+  const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
+  const asked = teamsSyncInput(module, () => module.normalizeTeamsCategoryRequest(request.data || {}, authority.classId));
+  const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const categories = await db.runTransaction(async (transaction) => {
+    const existing = (await transaction.get(ref)).data() || {};
+    if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
+    const next = teamsSyncInput(module, () => module.applyTeamsCategoryRequest(existing.categories, asked, {
+      by: authority.email, at: new Date().toISOString(),
+    }));
+    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    // The whole map is replaced, so a cleared choice is gone, not merged back.
+    transaction.update(ref, { categories: teamsSyncPlain(next) });
+    return next;
+  });
+  logger.info("TEAMS sync category", { classId: authority.classId, by: authority.email, category: asked.category || "default" });
+  return { classId: authority.classId, categories: module.teamsCategoryState(categories) };
 });
 
 /*
@@ -4722,6 +4765,8 @@ exports.getTeamsSyncState = onCall(async (request) => {
     sendOnce: module.activeTeamsSendOnce(classState.sendOnce, Date.now()),
     // How each lesson goes to TEAMS (setTeamsSyncRoute); none kept means counted.
     routes: module.teamsRouteState(module.teamsRoutesInForce(classState)),
+    // Daily or Test for each lesson (setTeamsSyncCategory); none kept means the default.
+    categories: module.teamsCategoryState(classState.categories),
     // What a used Practice Pass gives in TEAMS, and the limit (setTeamsSyncPracticePass).
     practicePass: module.teamsPracticePassState(classState),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
