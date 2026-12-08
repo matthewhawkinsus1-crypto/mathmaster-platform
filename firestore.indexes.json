@@ -443,11 +443,15 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "authorizedTeacherEmails", "arrayConfig": "CONTAINS" },
-<<<<<<< HEAD
-        { "fieldPath": "studentId", "order": "ASCENDING" }
-=======
         { "fieldPath": "recordType", "order": "ASCENDING" }
->>>>>>> claude/teacher-view-4b-families-20261208
+      ]
+    },
+    {
+      "collectionGroup": "parentContactLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "authorizedTeacherEmails", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "studentId", "order": "ASCENDING" }
       ]
     },
     {
