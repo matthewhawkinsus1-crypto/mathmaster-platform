@@ -73,3 +73,88 @@ export const nudgeCalculatorPosition = (position, { key, shiftKey = false }, dim
   const step = shiftKey ? CALCULATOR_KEY_BIG_STEP : CALCULATOR_KEY_STEP;
   return clampCalculatorPosition({ ...dimensions, x: position.x + delta[0] * step, y: position.y + delta[1] * step });
 };
+
+/*
+ * THE FLOATING GRAPHING CALCULATOR'S SIZE (Desmos-like calculator, phase 7).
+ * On the STAAR test the calculator opens as a 604×604 panel that a student
+ * resizes from its corner. Ours opens the same size, never smaller than it
+ * can be used at, never larger than the window leaves room for.
+ */
+export const GRAPHING_PANEL_SIZE = Object.freeze({ width: 604, height: 604, minWidth: 360, minHeight: 420, margin: 8 });
+
+export const clampCalculatorSize = ({ width, height, viewportWidth, viewportHeight, margin = GRAPHING_PANEL_SIZE.margin } = {}) => {
+  const roomW = Math.max(0, finiteOr(viewportWidth, GRAPHING_PANEL_SIZE.width + margin * 2) - margin * 2);
+  const roomH = Math.max(0, finiteOr(viewportHeight, GRAPHING_PANEL_SIZE.height + margin * 2) - margin * 2);
+  const fit = (value, fallback, least, room) => Math.round(Math.min(room, Math.max(Math.min(least, room), finiteOr(value, fallback))));
+  return {
+    width: fit(width, GRAPHING_PANEL_SIZE.width, GRAPHING_PANEL_SIZE.minWidth, roomW),
+    height: fit(height, GRAPHING_PANEL_SIZE.height, GRAPHING_PANEL_SIZE.minHeight, roomH),
+  };
+};
+
+/** The size after an arrow key on the resize handle (Shift: a bigger step), or null for any other key. */
+export const resizeCalculatorByKey = (size, { key, shiftKey = false }, viewport) => {
+  const delta = ARROW_DELTAS[key];
+  if (!delta || !size) return null;
+  const step = shiftKey ? CALCULATOR_KEY_BIG_STEP : CALCULATOR_KEY_STEP;
+  return clampCalculatorSize({ ...viewport, width: size.width + delta[0] * step, height: size.height + delta[1] * step });
+};
+
+/*
+ * A FOCUSED ANSWER BOX IS NEVER HIDDEN BEHIND THE CALCULATOR (WCAG 2.4.11,
+ * focus not obscured). When focus lands on something outside the floating
+ * panel that the panel covers, the panel moves: to the first corner (the
+ * opposite side first) where it covers none of it, else to a place right
+ * beside the box (left, right, above, below) that covers none of it. Where
+ * nothing is clear (a wide box on a short window), it goes where it covers the
+ * least, with `clear: false`, and the caller scrolls the box into the strip
+ * the panel leaves (calculatorScrollToUncover). null when it covers nothing
+ * now, or no place covers less.
+ *
+ * @param target  the focused element's box: { left, top, right, bottom }
+ * @param placed  the panel's { x, y }; panelWidth/panelHeight/viewport* as elsewhere here
+ * @returns {{ x, y, corner: string|null, clear: boolean } | null}
+ */
+const coveredArea = (target, { x, y }, width, height) => (
+  Math.max(0, Math.min(target.right, x + width) - Math.max(target.left, x))
+  * Math.max(0, Math.min(target.bottom, y + height) - Math.max(target.top, y))
+);
+const overlaps = (target, spot, width, height) => (
+  target.left < spot.x + width && target.right > spot.x && target.top < spot.y + height && target.bottom > spot.y
+);
+export const uncoveringCalculatorPosition = (target, placed, { panelWidth, panelHeight, viewportWidth, viewportHeight, margin = 16 } = {}) => {
+  if (!target || !placed || !overlaps(target, placed, panelWidth, panelHeight)) return null;
+  const dims = { panelWidth, panelHeight, viewportWidth, viewportHeight, margin };
+  const onRight = placed.x + panelWidth / 2 > (Number(viewportWidth) || 0) / 2;
+  const order = onRight
+    ? ['bottom-left', 'top-left', 'bottom-right', 'top-right']
+    : ['bottom-right', 'top-right', 'bottom-left', 'top-left'];
+  const corners = order.map((corner) => ({ ...calculatorCornerPosition(corner, dims), corner }));
+  const beside = [
+    { x: target.left - panelWidth - margin, y: placed.y },
+    { x: target.right + margin, y: placed.y },
+    { x: placed.x, y: target.top - panelHeight - margin },
+    { x: placed.x, y: target.bottom + margin },
+  ].map((spot) => ({ ...clampCalculatorPosition({ ...spot, ...dims }), corner: null }));
+  const spots = [...corners, ...beside];
+  const clear = spots.find((spot) => !overlaps(target, spot, panelWidth, panelHeight));
+  if (clear) return { ...clear, clear: true };
+  const area = (spot) => coveredArea(target, spot, panelWidth, panelHeight);
+  const best = spots.reduce((least, spot) => (area(spot) < area(least) ? spot : least));
+  return area(best) < area(placed) ? { ...best, clear: false } : null;
+};
+
+/**
+ * How far to scroll the page (positive: down) so the box sits in the strip
+ * above or below the panel at `spot`, or 0 when it fits in neither (or is
+ * already clear of the panel).
+ */
+export const calculatorScrollToUncover = (target, spot, { panelWidth, panelHeight, viewportHeight, margin = 16 } = {}) => {
+  if (!target || !spot || !overlaps(target, spot, panelWidth, panelHeight)) return 0;
+  const height = target.bottom - target.top;
+  const above = spot.y - margin;
+  const below = spot.y + panelHeight + margin;
+  if (above - margin >= height) return target.bottom - above;
+  if ((Number(viewportHeight) || 0) - margin - below >= height) return target.top - below;
+  return 0;
+};

@@ -437,6 +437,9 @@ function QuestionEngineBody({
   // STAAR mode: (true | false | null) => void — whether the answer on screen
   // was changed by the student and not checked yet (see the effect below).
   onDraftState = null,
+  // STAAR mode: () => void — the graphing calculator's "Choose a different
+  // calculator": the screen shows its chooser again.
+  onChooseCalculator = null,
   // Supplied by the QuestionEngine wrapper: prepare this question again from
   // scratch (a remount). Offered only for a failure a retry can clear.
   onResolutionRetry = null,
@@ -1347,6 +1350,11 @@ function QuestionEngineBody({
     && calculatorPolicy.mode === CALCULATOR_MODES.GRAPHING
     && !assessmentContext
     && graphingCalculatorAllowed !== false;
+  // STAAR mode's chooser (Desmos-like calculator, phase 7): where the graphing
+  // calculator is offered, the student may pick the keypad calculator instead,
+  // as the test offers two. The policy is unchanged: the keypad is the same
+  // one that stands in when the graphing calculator cannot load.
+  const [keypadChosen, setKeypadChosen] = useState(false);
   const calculatorShowsGraphing = graphingCalculatorOffered && !graphingCalculatorFailed;
   const calculatorName = calculatorShowsGraphing ? 'Graphing calculator' : 'Calculator';
   const calculatorUnavailableReason = calculatorPolicy?.reason || 'No calculator is allowed for this skill.';
@@ -3080,17 +3088,25 @@ function QuestionEngineBody({
   // told to the host whenever it changes (the functions always reach this
   // render's handlers, so a change of handler alone tells nothing).
   const hostToolHandlersRef = useRef(null);
-  hostToolHandlersRef.current = { toggleCalculator: handleCalculatorControl, openScratchpad };
+  const openCalculatorOfKind = (kind) => {
+    if (!calculatorPolicy?.available) return;
+    setKeypadChosen(kind === 'keypad');
+    markCalculatorOpened();
+    setCalculatorOpen(true);
+  };
+  hostToolHandlersRef.current = { toggleCalculator: handleCalculatorControl, openScratchpad, openCalculator: openCalculatorOfKind };
   const hostCalculatorAvailable = Boolean(calculatorPolicy?.available);
   useEffect(() => {
     if (!onHostTools) return;
     onHostTools({
-      calculator: { available: hostCalculatorAvailable, open: calculatorOpen, label: calculatorName, reason: hostCalculatorAvailable ? '' : calculatorUnavailableReason },
+      // `choice`: this question offers the graphing calculator, so the screen's chooser has two to offer.
+      calculator: { available: hostCalculatorAvailable, open: calculatorOpen, label: calculatorName, reason: hostCalculatorAvailable ? '' : calculatorUnavailableReason, choice: calculatorShowsGraphing },
       scratchpad: { available: true, open: scratchpadOpen, loading: scratchpadLoading },
       toggleCalculator: () => hostToolHandlersRef.current?.toggleCalculator(),
+      openCalculator: (kind) => hostToolHandlersRef.current?.openCalculator(kind),
       openScratchpad: () => hostToolHandlersRef.current?.openScratchpad(),
     });
-  }, [onHostTools, hostCalculatorAvailable, calculatorOpen, calculatorName, calculatorUnavailableReason, scratchpadOpen, scratchpadLoading]);
+  }, [onHostTools, hostCalculatorAvailable, calculatorOpen, calculatorName, calculatorUnavailableReason, calculatorShowsGraphing, scratchpadOpen, scratchpadLoading]);
   useEffect(() => () => onHostTools?.(null), [onHostTools]);
 
   // STAAR MODE: IS THERE AN ANSWER HERE THAT DOES NOT COUNT YET? An answer the
@@ -4152,12 +4168,11 @@ function QuestionEngineBody({
             graphingUnavailable={graphingCalculatorFailed}
           />
         );
-        return graphingCalculatorOffered ? (
+        return graphingCalculatorOffered && !(hostToolbar && keypadChosen) ? (
           <Suspense fallback={null}>
             <AssignmentGraphingCalculator
               open={calculatorOpen}
               onOpenChange={setCalculatorOpen}
-              roomRef={questionEngineRef}
               // Zeros, minimum and maximum: not where they would state the
               // answer before the assessment is released (calculatorPolicy.js).
               keyPoints={calculatorKeyPointsShown({ policy: calculatorPolicy, assessmentReviewReleased })}
@@ -4167,6 +4182,10 @@ function QuestionEngineBody({
               solutionHints={calculatorSolutionHintsShown({ policy: calculatorPolicy })}
               // The student's lines stay for the whole assignment (TL18).
               keepLinesKey={graphingLinesKeyFor(draftKey)}
+              // The STAAR screen's chooser: back to "Choose a calculator".
+              onSwitchCalculator={hostToolbar && onChooseCalculator ? () => { setCalculatorOpen(false); onChooseCalculator(); } : null}
+              // Lower-left on the STAAR screen, as the test's; lower-right on an ordinary assignment.
+              staar={hostToolbar}
               fallback={keypadCalculator}
               onUnavailable={markGraphingCalculatorFailed}
             />

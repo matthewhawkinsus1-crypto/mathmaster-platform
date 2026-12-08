@@ -91,7 +91,17 @@ export const TEAMS_EXCEPTION = Object.freeze({
   EXTRA_CREDIT_NOT_READ: 'EXTRA_CREDIT_NOT_READ',
   EXTRA_CREDIT_NOT_PERSISTING: 'EXTRA_CREDIT_NOT_PERSISTING',
   EXTRA_CREDIT_OFF: 'EXTRA_CREDIT_OFF',
+  CATEGORY_CHANGE_BY_HAND: 'CATEGORY_CHANGE_BY_HAND',
+  CATEGORY_NOT_PERSISTING: 'CATEGORY_NOT_PERSISTING',
 });
+
+/*
+ * NOTES, NOT PROBLEMS. An exception listed here only tells the teacher how
+ * things stand; nothing waits on them and nothing is held for it. The
+ * teacher's own TEAMS assignment in another category than MathMaster's
+ * choice is one: MathMaster leaves it there (owner 2026-12-07).
+ */
+export const TEAMS_INFO_EXCEPTIONS = Object.freeze(['CATEGORY_MISMATCH']);
 
 const EXCEPTION_MESSAGES = Object.freeze({
   CLASS_NOT_MAPPED: 'This class is not linked to a TEAMS section yet.',
@@ -100,7 +110,9 @@ const EXCEPTION_MESSAGES = Object.freeze({
   MAPPED_COLUMN_MISSING: 'The TEAMS assignment MathMaster used is gone. It was not recreated. Confirm before a new one is made.',
   CREATED_COLUMN_RENAMED: 'The TEAMS assignment MathMaster made for this lesson now has another name in TEAMS. Nothing was sent to it.',
   AMBIGUOUS_COLUMN: 'More than one TEAMS assignment has this name, so MathMaster cannot tell which to use.',
-  CATEGORY_MISMATCH: 'The matching TEAMS assignment is in a different category. It was left as the teacher set it.',
+  CATEGORY_MISMATCH: 'In TEAMS this is in another category. It is your own TEAMS assignment, so MathMaster leaves it there.',
+  CATEGORY_CHANGE_BY_HAND: 'MathMaster made this TEAMS assignment in another category than the one you chose. Change its Category in TEAMS on the Assignments page, then set its #Count back. Its grades stay.',
+  CATEGORY_NOT_PERSISTING: 'MathMaster changed the Category of this TEAMS assignment several times, but TEAMS still shows the old one or the wrong #Count. Change it in TEAMS on the Assignments page.',
   NOT_ENROLLED: 'The district ID is not on this TEAMS section for the due date.',
   ENROLLED_IN_SEVERAL: 'The district ID is on more than one of this class\'s TEAMS sections for the due date, so MathMaster cannot tell which one holds the grade.',
   MANUAL_GRADE_DIFFERS: 'TEAMS already holds a higher grade that MathMaster did not write. It was kept. To lower a grade, change it in MathMaster.',
@@ -260,6 +272,52 @@ export const DESOTO_TEAMS_CAPABILITIES = Object.freeze({
   // makes, sets and sends nothing for a lesson routed Extra credit
   // (EXTRA_CREDIT_OFF).
   extraCreditWrites: true,
+  // CATEGORY WRITES ARE OFF until someone has watched one on the real TEAMS
+  // (owner 2026-12-07). On, a Sync changes the Category of an assignment it
+  // made itself when the teacher chose another (Daily or Test), then sets
+  // #Count again, because choosing a Category resets it in TEAMS. Off, the
+  // teacher is told to change it in TEAMS (CATEGORY_CHANGE_BY_HAND) and
+  // nothing else changes. A class's stored `capabilities.categoryWrites:
+  // true` (teamsSyncClasses/{classId}) turns it on for that class alone.
+  categoryWrites: false,
+});
+
+/*
+ * DAILY OR TEST (owner 2026-12-07): the teacher's choice per lesson section,
+ * stored on the class (`categories[targetKey] = { category, at, by }`,
+ * teamsSyncServer.mjs). Applied only to targets the builder made in their
+ * default category: by the server where they are stored, on each sync step
+ * and on the student card. The builder itself never applies it, so Send now
+ * and the scheduled publish store the same target (review of #739).
+ */
+export const TEAMS_CATEGORIES = Object.freeze(['Daily', 'Test']);
+
+/** The category the teacher chose for one lesson section, or ''. */
+export const teamsCategoryOf = (categories = null, targetKey = '') => {
+  const category = categories && typeof categories === 'object' ? categories[text(targetKey)]?.category : '';
+  return TEAMS_CATEGORIES.includes(category) ? category : '';
+};
+
+/**
+ * The targets with the teacher's categories applied. A target without a
+ * choice is returned as it is (the same object), so a class with none
+ * stores exactly what it stored before.
+ *
+ * A target moved off its default keeps that default beside it
+ * (`categoryDefault`, the builder's: a Unit Test's Test, anything else's
+ * Daily), so a choice cleared later gives the default back at once, on the
+ * next step, without waiting for a new publish (review of #739). Only the
+ * server's own targets carry it: normalizeTeamsTargets never takes it from a
+ * browser. It also says which lesson is a Unit Test whatever its category
+ * (myTeamsGrades.mjs: the Retest).
+ */
+export const applyTeamsCategories = (targets = [], categories = null) => (targets || []).map((target) => {
+  if (!target || typeof target !== 'object') return target;
+  const chosen = teamsCategoryOf(categories, target.key);
+  const { categoryDefault, ...rest } = target;
+  const base = TEAMS_CATEGORIES.includes(categoryDefault) ? categoryDefault : target.category;
+  if (chosen && chosen !== base) return chosen === target.category && categoryDefault === base ? target : { ...rest, category: chosen, categoryDefault: base };
+  return categoryDefault === undefined ? target : { ...rest, category: base };
 });
 
 // One formatter for each zone asked for (in practice one): making a new one
@@ -578,8 +636,49 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
 
   result.columnId = column.id;
   result.weight = Number(column.weight);
-  if (column.category && target.category && column.category !== target.category) {
-    exception(TEAMS_EXCEPTION.CATEGORY_MISMATCH, { teamsCategory: column.category, intended: target.category });
+  // THE CATEGORY (owner 2026-12-07). The teacher's own TEAMS assignment is
+  // never moved: the note only says where it is (TEAMS_INFO_EXCEPTIONS). One
+  // the sync made itself follows the teacher's choice of Daily or Test, with
+  // the class's categoryWrites on: TEAMS's Category first, then #Count set
+  // again (TEAMS resets it), and nothing else is written to it until a
+  // read-back shows both. Its grades stay. Off: the teacher is told to do it.
+  const pendingCategory = result.columnSource === 'created' ? entry.pendingCategory || null : null;
+  const categoryWrong = Boolean(column.category && target.category && column.category !== target.category);
+  if (categoryWrong && result.columnSource !== 'created') {
+    exception(TEAMS_EXCEPTION.CATEGORY_MISMATCH, {
+      teamsCategory: column.category, intended: target.category, info: true,
+      message: `In TEAMS this is in ${teamsPlainText(column.category)}. It is your own TEAMS assignment, so MathMaster leaves it there.`,
+    });
+  } else if (categoryWrong && capabilities.categoryWrites !== true) {
+    exception(TEAMS_EXCEPTION.CATEGORY_CHANGE_BY_HAND, {
+      columnId: column.id, teamsCategory: column.category, intended: target.category, weight: Number(column.weight),
+      message: `In TEAMS this is in ${teamsPlainText(column.category)}, but you chose ${target.category}. Change its Category to ${target.category} in TEAMS on the Assignments page, then set #Count back to ${Number(column.weight)}. Its grades stay.`,
+    });
+  } else if (categoryWrong || (pendingCategory && capabilities.categoryWrites === true && column.category === pendingCategory.value)) {
+    // The #Count to set again: the one TEAMS showed before the change (a
+    // #Count 0 make-up's is 0), or, once the change has shown, the one
+    // recorded with it.
+    const before = Number(column.weight);
+    const weight = !categoryWrong && pendingCategory
+      ? pendingCategory.weight
+      : zeroRoute ? 0 : (Number.isInteger(before) && before >= 0 ? before : countedWeight);
+    const landed = !categoryWrong;
+    if (!landed || Number(column.weight) !== weight) {
+      if (pendingCategory && pendingCategory.value === target.category && (pendingCategory.attempts || 0) >= maxAttempts) {
+        exception(TEAMS_EXCEPTION.CATEGORY_NOT_PERSISTING, { columnId: column.id, teamsCategory: column.category, intended: target.category, attempts: pendingCategory.attempts });
+        holdAll('Category change not taking in TEAMS');
+        return result;
+      }
+      // The whole change is one operation: Category, then #Count, then a
+      // read of the grid (the extension's setCategory). Sent again whole
+      // while TEAMS does not show both.
+      result.ops.push({
+        type: 'setCategory', key: target.key, sectionRef: target.teamsSectionRef, columnId: column.id,
+        category: landed ? column.category : target.category, weight, from: column.category, name: column.name, dueDate: column.dueDate || '',
+      });
+      holdAll('Waiting for the TEAMS category change');
+      return result;
+    }
   }
 
   // DATES. A column MathMaster created follows the lesson's due date (the
@@ -934,6 +1033,17 @@ const reconcileEntry = ({ entry, plan, gradebook, at, target }) => {
       }
     });
   }
+  // A category change the sync asked for (setCategory): done once TEAMS
+  // shows both the Category and the #Count set after it. Until then the
+  // #Count TEAMS shows may be its reset, not a count: no weight state is
+  // learned from it. One no longer wanted (the teacher chose the category
+  // TEAMS still shows) is dropped.
+  if (column && next.pendingCategory) {
+    const wanted = next.pendingCategory;
+    if (column.category === wanted.value && Number(column.weight) === wanted.weight) delete next.pendingCategory;
+    else if (column.category !== wanted.value && column.category === target?.category) delete next.pendingCategory;
+    else return next;
+  }
   // The name a make-up was made with is kept with it (`columnName`), so its
   // "MU: " name is known as MathMaster's own even when the answer to its
   // creation was lost, and after the lesson is counted again.
@@ -1093,6 +1203,10 @@ export const recordTeamsIntent = (ledger, op, at) => {
   }
   if (op.type === 'clearScores') op.sisStudentIds.forEach((sis) => { entry.cells[sis] = { ...entry.cells[sis], pendingClear: true }; });
   if (op.type === 'setWeight') entry.pendingWeight = op.weight;
+  if (op.type === 'setCategory') {
+    const same = entry.pendingCategory?.value === op.category && entry.pendingCategory?.weight === op.weight;
+    entry.pendingCategory = { value: op.category, weight: op.weight, attempts: same ? (entry.pendingCategory.attempts || 0) + 1 : 1, attemptedAt: at };
+  }
   if (op.type === 'setExtraCredit') {
     const same = entry.pendingExtraCredit?.value === op.extraCredit;
     entry.pendingExtraCredit = { value: op.extraCredit === true, attempts: same ? (entry.pendingExtraCredit.attempts || 0) + 1 : 1, attemptedAt: at };
@@ -1179,6 +1293,9 @@ export const runTeamsSync = async ({
           await adapter.setColumnWeight(op.columnId, op.weight);
         } else if (op.type === 'setExtraCredit') {
           await adapter.setColumnExtraCredit(op.columnId, op.extraCredit);
+        } else if (op.type === 'setCategory') {
+          // Category first, then #Count: TEAMS resets #Count on a new Category.
+          await adapter.setColumnCategory(op.columnId, op.category, op.weight);
         } else if (op.type === 'setColumnDates') {
           await adapter.setColumnDates(op.columnId, { assignedDate: op.assignedDate, dueDate: op.dueDate });
         } else if (op.type === 'deleteColumn') {

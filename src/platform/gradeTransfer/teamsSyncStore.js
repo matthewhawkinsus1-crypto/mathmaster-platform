@@ -74,6 +74,12 @@ export const setTeamsSyncMakeupRule = ({ classId, columns, rule }) => call('setT
 export const setTeamsSyncRoute = ({ classId, targetKey, post }) => call('setTeamsSyncRoute', { classId, targetKey, post: post || null });
 
 /**
+ * Daily or Test for one lesson section in TEAMS: `category` is 'Daily',
+ * 'Test', or null for the default (a Unit Test is Test, everything else Daily).
+ */
+export const setTeamsSyncCategory = ({ classId, targetKey, category }) => call('setTeamsSyncCategory', { classId, targetKey, category: category || null });
+
+/**
  * What a used Practice Pass gives in TEAMS for this class, and how many a
  * student may use in one marking period: `grade` is 'hundred' or 'excused',
  * `limit` a whole number (0: no limit). Either may be left out.

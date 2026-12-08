@@ -328,7 +328,7 @@ test('one retention report feeds the map, the banner and the focus card, and a f
   // A finished check reloads the schedules the report is computed from.
   // (The handler may also capture the finished session for the end screen.)
   assert.match(app, /onSessionComplete=\{\([^)]*\) => \{[^}]*setWeeklyRefreshKey\(\(value\) => value \+ 1\);[^}]*onReload\?\.\(\);[^}]*\}\}/);
-  assert.match(region(app, 'const loadState = useCallback(async () => {', '}, [studentId, assignments]);', 'loadState'), /fetchStudentMasteryState\(studentId, \{ assignments \}\)/);
+  assert.match(region(app, 'const loadState = useCallback(async () => {', '}, [studentId, assignments, readOnly]);', 'loadState'), /fetchStudentMasteryState\(studentId, \{ assignments \}\)/);
 
   const path = executableSource(read('src/components/student/StudentLearningPath.jsx'));
   const mapMemo = region(path, 'const map = useMemo(', '\n  );', 'the map memo');

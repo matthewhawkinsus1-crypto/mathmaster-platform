@@ -28,6 +28,10 @@
  *   classPointRewardRedemptions by class      Practice Passes
  *   settings/gradingPeriods                   the current marking period
  *
+ * The teacher's Daily or Test is not read here: the targets are built in
+ * their default categories, and writeTeamsSyncTargets applies the class's
+ * choice when it stores them, exactly as for Send now.
+ *
  * The builder lives in src/, and Firebase uploads only functions/, so
  * scripts/sync-functions-teams-sync.mjs copies its module closure into
  * functions/vendor/teamsSyncTargets/ at predeploy. As for the weekly planner,
