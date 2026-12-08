@@ -70,6 +70,12 @@ import { districtScreenOn } from '…/src/platform/district/districtProfile.js';
 {districtScreenOn('teacher.gradeTransfer.sync') && <TeamsSyncPanel … />}
 ```
 
+The browser's screen gates read the switches alone
+(`functions/shared/districtFeatures.mjs`), not the full profile: the
+teacher's first load imports them, and the profile's merge and validation
+would add about 2 KB gzip to it (`scripts/check-first-load-budget.mjs`). A
+test holds the two equal.
+
 A function that needs a district fact takes it as a **parameter with the
 profile as its default**, so tests can pass another district's:
 

@@ -103,14 +103,16 @@ test('the allowlist is a ratchet: each listed file names a district exactly as o
   assert.ok(ALLOWED_TOTAL <= 24, 'the total may only go down from where it started (24, 2026-12-08)');
 });
 
-test('the profile data is read only through the profile module, so nothing can branch on the raw records', () => {
+test('the profile data is read only through the profile module (and its light feature-switch reader), so nothing can branch on the raw records', () => {
   const importers = [];
   const importsData = /from\s*['"][^'"]*districtProfileData\.mjs['"]|import\(\s*['"][^'"]*districtProfileData\.mjs['"]\s*\)|require\(\s*['"][^'"]*districtProfileData/;
   for (const path of Object.keys(scanDistrictNames(/districtProfileData/g))) {
     if (path === DATA_FILE) continue;
     if (importsData.test(withoutComments(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')))) importers.push(path);
   }
-  assert.deepEqual(importers, ['functions/shared/districtProfile.mjs']);
+  // districtFeatures.mjs reads the current district's switches alone, for the
+  // teacher's first load; districtProfile.test.mjs holds it equal to the profile.
+  assert.deepEqual(importers.sort(), ['functions/shared/districtFeatures.mjs', 'functions/shared/districtProfile.mjs']);
 });
 
 test('no program file decides anything by comparing a district id: a district is looked up, never tested for', () => {

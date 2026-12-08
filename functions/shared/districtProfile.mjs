@@ -27,6 +27,7 @@
 // No Firestore, no React, no Node built-ins.
 
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from './districtProfileData.mjs';
+import { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS } from './districtFeatures.mjs';
 
 export const DISTRICT_PROFILE_VERSION = 1;
 
@@ -48,20 +49,10 @@ export const DISTRICT_SLOTS = Object.freeze({
 });
 export const DISTRICT_SLOT_IDS = Object.freeze(Object.keys(DISTRICT_SLOTS));
 
-/**
- * The optional features. `requires` is the slot that must be filled (not
- * 'none') for the feature to be on: a district with no gradebook connector
- * cannot have gradebook sync. Every one is OFF unless a district turns it on.
- */
-export const DISTRICT_FEATURES = Object.freeze({
-  gradebookSync: Object.freeze({ requires: 'gradebook', label: 'Send grades to the district gradebook' }),
-  studentGradebookView: Object.freeze({ requires: 'gradebook', label: 'Students see their gradebook average and what would raise it' }),
-  attendanceMirror: Object.freeze({ requires: 'gradebook', label: 'Read posted attendance from the district system' }),
-  failureNotices: Object.freeze({ requires: 'gradebook', label: 'Failing-grade notices to families' }),
-  familyMessaging: Object.freeze({ requires: 'messaging', label: 'Send family messages through the district messaging system' }),
-  disciplineTracker: Object.freeze({ requires: null, label: 'Discipline tracker' }),
-});
-export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
+// The optional features (DISTRICT_FEATURES, DISTRICT_FEATURE_IDS) are defined
+// in districtFeatures.mjs, which the teacher's first load reads without this
+// module's validation; they are re-exported here.
+export { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS };
 
 /**
  * The platform's defaults: what a district with an empty profile gets.

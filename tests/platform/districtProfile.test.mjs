@@ -11,6 +11,7 @@ import {
 } from '../../functions/shared/districtProfile.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
 import { DEFAULT_PERIODS } from '../../functions/shared/classModel.mjs';
@@ -190,6 +191,19 @@ test('the current district has everything it has today: every optional feature o
 });
 
 /* ------------------------------------------------------------------ screens */
+
+test('the light switch reader the teacher\'s first load uses answers exactly as the validated profile does', () => {
+  const profile = resolveDistrictProfile();
+  assert.equal(lightFeatures.DISTRICT_FEATURES, DISTRICT_FEATURES, 'one definition of the switches');
+  for (const feature of Object.keys(DISTRICT_FEATURES)) {
+    assert.equal(lightFeatures.featureOnIn(feature), districtFeatureOn(feature, profile), feature);
+  }
+  for (const [screen, feature] of Object.entries(DISTRICT_SCREENS)) {
+    assert.equal(districtScreenOn(screen), districtFeatureOn(feature, profile), `${screen} with no profile given is the current district's`);
+  }
+  assert.throws(() => lightFeatures.featureOnIn('teamsSync'), /Unknown feature switch/);
+  assert.equal(lightFeatures.featureOnIn('disciplineTracker', {}), false, 'a switch left out is off');
+});
 
 test('a screen for an optional feature follows its switch, and an unknown screen is refused', () => {
   const off = buildDistrictProfile('plain-district', {});
