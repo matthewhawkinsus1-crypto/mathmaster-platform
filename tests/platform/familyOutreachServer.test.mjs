@@ -121,6 +121,16 @@ test('pressing Send twice is one message, and a family with a message on its way
   assert.equal(messagesIn(db).length, 1);
 });
 
+test('two Sends at the same moment, from two composes, queue one text for the family, not two', async () => {
+  const db = school();
+  const { drafts } = await drafted(db);
+  const [left, right] = await Promise.all([send(db, [textOf(drafts[0], 'draft-000A')]), send(db, [textOf(drafts[0], 'draft-000B')])]);
+  assert.deepEqual([left.results[0].status, right.results[0].status].sort(), ['inFlight', 'queued']);
+  assert.equal(messagesIn(db).length, 1);
+  // The teacher's settings share the guard's document and are not lost to it.
+  assert.equal((await lib.openOutreach({ db, teacherEmail: TEACHER, nowMs: at('09:10') })).settings.signName, 'Ms. Lane');
+});
+
 test('claim → start → sent: the queue\'s own path, one Parent Contact with the words that went', async () => {
   const db = school();
   const { drafts } = await drafted(db);

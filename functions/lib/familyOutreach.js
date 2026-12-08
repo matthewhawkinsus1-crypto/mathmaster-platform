@@ -151,7 +151,7 @@ async function draftOutreach({ db, teacherEmail, classId, classData = {}, studen
       if (loaded?.notInClass) return { studentId, status: "notInClass" };
       answer = Array.isArray(loaded?.classes) ? loaded.classes[0] || null : null;
       reason = text(loaded?.reason);
-    } catch (error) {
+    } catch {
       // A message can still be written without the plan; the screen says why.
       reason = "The plan could not be loaded just now. Try again, or write without it.";
     }
