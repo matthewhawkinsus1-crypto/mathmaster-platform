@@ -78,3 +78,18 @@ export const serverCollectionNames = (sources = serverSources()) => {
   });
   return { names, unresolved };
 };
+
+/**
+ * Where the server reaches a district's collection directly, not through
+ * functions/shared/districtScope.mjs: Map(path -> [collection names, one per
+ * call]). `isDistrict(name)` says which collections are a district's.
+ */
+export const directDistrictAccess = (isDistrict, sources = serverSources()) => {
+  const constants = stringConstants(sources);
+  const found = new Map();
+  sources.forEach(({ path, code }) => {
+    const names = collectionCalls(code, constants).map(({ name }) => name).filter((name) => name && isDistrict(name));
+    if (names.length) found.set(path, names);
+  });
+  return found;
+};
