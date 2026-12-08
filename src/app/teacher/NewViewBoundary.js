@@ -1,8 +1,8 @@
 /*
  * THE NEW TEACHER VIEW'S ERROR BOUNDARY (review of #750, finding E).
  *
- * Every piece of the new view is drawn inside one of these (./teacherPanels.js
- * newViewPanel). When a piece throws as it draws, the boundary shows, in its
+ * Every piece of the new view is drawn inside one of these
+ * (./nextViewPanels.js). When a piece throws as it draws, the boundary shows, in its
  * place, what happened and one button: "Back to the classic view", which
  * clears this teacher's saved choice and draws the classic view. Without it a
  * crash in the new frame took the only switch back with it, and the saved
@@ -11,27 +11,21 @@
  * Code that could not be downloaded is not this boundary's: it is handed on
  * to AppErrorBoundary ("MathMaster was just updated"), as for every screen.
  *
- * Plain JS (createElement, no JSX), so a node test can draw it. It is in the
- * workspace's own chunk: a boundary that had to be downloaded could not catch
- * the failure of what was downloaded with it. The classic view draws none.
+ * Plain JS (createElement, no JSX), so a node test can draw it. It is fetched
+ * with the list of the new view's screens (./nextViewPanels.js), before any
+ * of them, so it is there for whichever of them fails, and a teacher on the
+ * classic view downloads none of it. The classic view draws none.
  */
 import { Component, createElement } from 'react';
 import { isChunkLoadError } from '../../platform/runtime/chunkLoadRecovery.js';
-
-let leaveNewView = null;
-/** The workspace's switch (./useNewTeacherView.js) says how to turn the new view off. */
-export const registerLeaveNewView = (leave) => {
-  leaveNewView = typeof leave === 'function' ? leave : null;
-  return () => { if (leaveNewView === leave) leaveNewView = null; };
-};
+import { leaveNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
 
 export default class NewViewBoundary extends Component {
   constructor(props) {
     super(props);
     this.state = { error: null };
     this.backToClassic = () => {
-      const leave = this.props.onClassicView || leaveNewView;
-      if (leave) leave();
+      (this.props.onClassicView || leaveNewTeacherView)();
       this.setState({ error: null });
     };
   }

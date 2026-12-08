@@ -60,7 +60,18 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
  *                this device, before anything of it is drawn;
  *   the new view's error boundary (app/teacher/NewViewBoundary.js) offers
  *                "Back to the classic view", which clears the saved choice.
+ *
+ * The boundary is fetched with the new view's screens, so it reaches the
+ * workspace's switch through here: the switch says how to turn itself off
+ * (onLeaveNewTeacherView), and the boundary's button calls leaveNewTeacherView.
  */
+let leave = null;
+export const onLeaveNewTeacherView = (run) => {
+  leave = typeof run === 'function' ? run : null;
+  return () => { if (leave === run) leave = null; };
+};
+export const leaveNewTeacherView = () => { if (leave) leave(); };
+
 export const classicViewRequested = (search) => {
   try {
     const value = new URLSearchParams(String(search ?? '').replace(/^\?/, '')).get('classic');

@@ -11,8 +11,7 @@
  * (teacherViewPreference.js: the way back when the new view is broken).
  */
 import { useCallback, useEffect, useState } from 'react';
-import { registerLeaveNewView } from './NewViewBoundary.js';
-import { saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
+import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
 
 export default function useNewTeacherView(teacherUid) {
   const [on, setOnState] = useState(() => startingNewTeacherView(teacherUid));
@@ -35,7 +34,7 @@ export default function useNewTeacherView(teacherUid) {
   }, [teacherUid]);
 
   // The new view's error boundary turns it off through this (./NewViewBoundary.js).
-  useEffect(() => registerLeaveNewView(() => setOn(false)), [setOn]);
+  useEffect(() => onLeaveNewTeacherView(() => setOn(false)), [setOn]);
 
   return { on, setOn };
 }
