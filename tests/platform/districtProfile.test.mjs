@@ -1,0 +1,215 @@
+// The district profile: platform defaults, a district's overrides laid over
+// them, validation that fails closed, and the resolver
+// (functions/shared/districtProfile.mjs; docs/architecture/district-plugins.md).
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  DISTRICT_FEATURES, DISTRICT_FEATURE_IDS, DISTRICT_SLOT_IDS, DISTRICT_SLOTS, DistrictProfileError, NO_CONNECTOR, PLATFORM_DEFAULT_PROFILE,
+  buildDistrictProfile, districtConnectorId, districtFeatureOn, districtProfileProblems, districtSetting, mergeDistrictProfile,
+  resolveDistrictProfile, validateDistrictProfile,
+} from '../../functions/shared/districtProfile.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+import { DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
+import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
+import { DEFAULT_PERIODS } from '../../functions/shared/classModel.mjs';
+
+const problemsOf = (overrides) => districtProfileProblems(mergeDistrictProfile(overrides));
+
+/* ---------------------------------------------------------------- defaults */
+
+test('a district with an empty profile is valid and gets the platform defaults: no outside system, every optional feature off', () => {
+  const profile = buildDistrictProfile('empty-district', {});
+  assert.equal(profile.id, 'empty-district');
+  assert.deepEqual(problemsOf({}), []);
+  for (const slot of ['gradebook', 'messaging', 'lms', 'lockdown']) assert.equal(districtConnectorId(slot, profile), NO_CONNECTOR, `${slot} has no connector by default`);
+  assert.equal(districtConnectorId('identity', profile), 'google');
+  assert.equal(profile.identity.pinSignInEnabled, true);
+  assert.equal(districtConnectorId('rostering', profile), 'manual');
+  assert.equal(profile.gradebook.capabilities, null);
+  assert.deepEqual(profile.gradebook.attendanceCodes, {});
+  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureOn(feature, profile), false, `${feature} is off unless a district turns it on`);
+});
+
+test('every slot names its implementation under one known key, and every feature that needs a slot names a real one', () => {
+  assert.deepEqual(DISTRICT_SLOT_IDS, ['identity', 'rostering', 'gradebook', 'messaging', 'lms', 'lockdown']);
+  for (const slot of DISTRICT_SLOT_IDS) assert.equal(typeof PLATFORM_DEFAULT_PROFILE[slot][DISTRICT_SLOTS[slot].key], 'string');
+  for (const [feature, { requires }] of Object.entries(DISTRICT_FEATURES)) {
+    assert.ok(requires === null || DISTRICT_SLOT_IDS.includes(requires), `${feature} requires a known slot or none`);
+    assert.equal(PLATFORM_DEFAULT_PROFILE.features[feature], false);
+  }
+});
+
+test('each setting default is the value the platform uses today, so routing a constant through the profile changes nothing', () => {
+  // Until a constant is read from the profile, this holds the two together.
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.timeZone, SCHOOL_TIME_ZONE);
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.passingScore, DEFAULT_PASSING_SCORE);
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.periodsPerDay, DEFAULT_PERIODS.length);
+  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district overrides no setting');
+  assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
+});
+
+/* ------------------------------------------------------------------- merge */
+
+test('a district stores only what it overrides: a section is merged field by field, the rest stays the default', () => {
+  const merged = mergeDistrictProfile({ identity: { pinSignInEnabled: false }, settings: { passingScore: 60 } });
+  assert.equal(merged.identity.pinSignInEnabled, false);
+  assert.equal(merged.identity.provider, 'google', 'a field the district did not give keeps its default');
+  assert.equal(merged.settings.passingScore, 60);
+  assert.equal(merged.settings.timeZone, PLATFORM_DEFAULT_PROFILE.settings.timeZone);
+  assert.deepEqual(merged.lms, { adapter: NO_CONNECTOR }, 'a section the district did not give is the default');
+});
+
+test('a field with a value of its own (a code table, the capabilities) is taken whole, never mixed with another table', () => {
+  const defaults = { ...PLATFORM_DEFAULT_PROFILE, gradebook: { adapter: 'x', origin: '', capabilities: { a: 1, b: 2 }, attendanceCodes: { OLD: { kind: 'absent', label: 'Old' } } } };
+  const merged = mergeDistrictProfile({ gradebook: { capabilities: { a: 9 }, attendanceCodes: { NEW: { kind: 'tardy', label: 'New' } } } }, defaults);
+  assert.deepEqual(merged.gradebook.capabilities, { a: 9 });
+  assert.deepEqual(Object.keys(merged.gradebook.attendanceCodes), ['NEW']);
+});
+
+test('merging changes neither the defaults nor the overrides, and a built profile cannot be changed', () => {
+  const overrides = { features: { disciplineTracker: true }, identity: { allowedEmailDomains: ['district.example.org'] } };
+  const before = JSON.stringify(PLATFORM_DEFAULT_PROFILE);
+  const merged = mergeDistrictProfile(overrides);
+  merged.identity.allowedEmailDomains.push('changed.example.org');
+  merged.features.disciplineTracker = false;
+  assert.equal(JSON.stringify(PLATFORM_DEFAULT_PROFILE), before);
+  assert.deepEqual(overrides.identity.allowedEmailDomains, ['district.example.org']);
+  assert.equal(overrides.features.disciplineTracker, true);
+
+  const profile = buildDistrictProfile('frozen-district', overrides);
+  assert.throws(() => { profile.features.disciplineTracker = false; }, TypeError);
+  assert.throws(() => { profile.identity.allowedEmailDomains.push('x.example.org'); }, TypeError);
+  assert.throws(() => { profile.settings.passingScore = 1; }, TypeError);
+});
+
+/* -------------------------------------------------------------- validation */
+
+test('validation fails closed on anything it does not know: a misspelt section, setting or switch is a problem, never ignored', () => {
+  assert.match(problemsOf({ gradbook: { adapter: 'x' } }).join(' '), /Unknown profile section "gradbook"/);
+  assert.match(problemsOf({ settings: { timezone: 'America/Chicago' } }).join(' '), /Unknown setting "timezone"/);
+  assert.match(problemsOf({ features: { disiplineTracker: true } }).join(' '), /Unknown feature switch "disiplineTracker"/);
+  assert.match(problemsOf({ gradebook: 'frontline-teams' }).join(' '), /gradebook must be an object/);
+  assert.deepEqual(districtProfileProblems(null), ['A district profile is an object.']);
+});
+
+test('each field is checked for what it is', () => {
+  const cases = [
+    [{ gradebook: { adapter: 'Frontline TEAMS' } }, /gradebook\.adapter must name a connector/],
+    [{ gradebook: { adapter: 'some-sis', origin: 'http://insecure.example.org' } }, /gradebook\.origin must be an https origin/],
+    [{ gradebook: { adapter: 'some-sis', origin: 'https://sis.example.org/path' } }, /gradebook\.origin must be an https origin/],
+    [{ gradebook: { adapter: 'some-sis', attendanceCodes: { ABS: 'absent' } } }, /attendanceCodes\["ABS"\] must be \{ kind, label \}/],
+    [{ gradebook: { adapter: 'some-sis', capabilities: 'all' } }, /gradebook\.capabilities must be an object/],
+    [{ identity: { pinSignInEnabled: 'yes' } }, /pinSignInEnabled must be true or false/],
+    [{ identity: { allowedEmailDomains: ['@district.example.org'] } }, /allowedEmailDomains/],
+    [{ identity: { provider: NO_CONNECTOR, pinSignInEnabled: false } }, /needs a way to sign in/],
+    [{ rostering: { mode: 'overwrite' } }, /rostering\.mode/],
+    [{ settings: { timeZone: 'Central' } }, /timeZone must be an IANA time zone/],
+    [{ settings: { passingScore: 170 } }, /passingScore/],
+    [{ settings: { periodsPerDay: 0 } }, /periodsPerDay/],
+    [{ features: { disciplineTracker: 'on' } }, /features\.disciplineTracker must be true or false/],
+    [{ version: 2 }, /version must be 1/],
+  ];
+  for (const [overrides, expected] of cases) assert.match(problemsOf(overrides).join(' '), expected, JSON.stringify(overrides));
+  // And the same shapes, correct, are accepted.
+  assert.deepEqual(problemsOf({
+    gradebook: { adapter: 'some-sis', origin: 'https://sis.example.org', capabilities: { x: true }, attendanceCodes: { ABS: { kind: 'absent', label: 'Absent' } } },
+    identity: { provider: NO_CONNECTOR, pinSignInEnabled: true, allowedEmailDomains: ['district.example.org'] },
+    rostering: { mode: 'apply' },
+    settings: { timeZone: 'America/New_York', passingScore: 60, periodsPerDay: 7 },
+    features: { disciplineTracker: true },
+  }), []);
+});
+
+test('a feature that needs an outside system cannot be on while that slot is "none"', () => {
+  for (const [feature, { requires }] of Object.entries(DISTRICT_FEATURES)) {
+    const problems = problemsOf({ features: { [feature]: true } }).join(' ');
+    if (requires) assert.match(problems, new RegExp(`features\\.${feature} is on but ${requires}\\.`), `${feature} needs ${requires}`);
+    else assert.equal(problems, '', `${feature} needs no connector`);
+  }
+  assert.deepEqual(problemsOf({ gradebook: { adapter: 'some-sis' }, features: { gradebookSync: true } }), [], 'with the slot filled the switch is accepted');
+});
+
+test('"none" in the gradebook slot carries no capabilities and no codes', () => {
+  assert.match(problemsOf({ gradebook: { capabilities: { extraCreditWrites: true } } }).join(' '), /capabilities must be null while gradebook\.adapter is "none"/);
+  assert.match(problemsOf({ gradebook: { attendanceCodes: { ABS: { kind: 'absent', label: 'Absent' } } } }).join(' '), /attendanceCodes must be empty while gradebook\.adapter is "none"/);
+});
+
+test('an invalid profile is never built: the error lists every problem', () => {
+  assert.throws(
+    () => buildDistrictProfile('bad-district', { settings: { passingScore: -1, periodsPerDay: 99 } }),
+    (error) => error instanceof DistrictProfileError && error.problems.length === 2 && /bad-district/.test(error.message),
+  );
+  assert.throws(() => buildDistrictProfile('Not An Id', {}), DistrictProfileError);
+  assert.throws(() => validateDistrictProfile({}), DistrictProfileError);
+});
+
+/* ---------------------------------------------------------------- resolver */
+
+test('the resolver returns the current district with no id, and fails closed on an id it has no profile for', () => {
+  const current = resolveDistrictProfile();
+  assert.equal(current.id, CURRENT_DISTRICT_ID);
+  assert.equal(resolveDistrictProfile({ districtId: CURRENT_DISTRICT_ID }), current, 'the same frozen object, built once');
+  assert.throws(() => resolveDistrictProfile({ districtId: 'another-district' }), /No district profile for "another-district"/);
+  assert.throws(() => resolveDistrictProfile({ districtId: '' }), DistrictProfileError, 'an empty id is not "the current district"');
+  assert.throws(() => resolveDistrictProfile({ districtId: 'constructor' }), DistrictProfileError, 'an inherited property is not a profile');
+});
+
+test('the resolver never answers one district with another district\'s profile', () => {
+  const data = { 'north-district': { settings: { passingScore: 60 } }, 'south-district': { settings: { passingScore: 75 } } };
+  assert.equal(resolveDistrictProfile({ districtId: 'north-district', data }).settings.passingScore, 60);
+  assert.equal(resolveDistrictProfile({ districtId: 'south-district', data }).settings.passingScore, 75);
+  assert.throws(() => resolveDistrictProfile({ districtId: CURRENT_DISTRICT_ID, data }), /No district profile/);
+});
+
+test('every checked-in district profile is valid, and stores only overrides', () => {
+  assert.ok(Object.keys(DISTRICT_PROFILE_DATA).includes(CURRENT_DISTRICT_ID));
+  for (const [id, overrides] of Object.entries(DISTRICT_PROFILE_DATA)) {
+    assert.doesNotThrow(() => buildDistrictProfile(id, overrides), `${id} is valid`);
+    for (const section of ['identity', 'rostering', 'gradebook', 'messaging', 'lms', 'lockdown', 'settings', 'features']) {
+      for (const [field, value] of Object.entries(overrides[section] || {})) {
+        assert.notDeepEqual(value, PLATFORM_DEFAULT_PROFILE[section][field], `${id}.${section}.${field} repeats the platform default: leave it out`);
+      }
+    }
+  }
+});
+
+/* ----------------------------------------------- the current district today */
+
+test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+  const profile = resolveDistrictProfile();
+  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureOn(feature, profile), true, `${feature} stays on`);
+  assert.equal(districtConnectorId('gradebook', profile), 'frontline-teams');
+  assert.equal(districtConnectorId('messaging', profile), 'schoolstatus');
+  assert.equal(districtConnectorId('lms', profile), 'google-classroom');
+  assert.equal(districtConnectorId('identity', profile), 'google');
+  assert.equal(profile.identity.pinSignInEnabled, true);
+  assert.throws(() => districtFeatureOn('teamsSync', profile), /Unknown feature switch/);
+  assert.throws(() => districtConnectorId('sis', profile), /Unknown connector slot/);
+});
+
+/* ------------------------------------------------------------------ screens */
+
+test('a screen for an optional feature follows its switch, and an unknown screen is refused', () => {
+  const off = buildDistrictProfile('plain-district', {});
+  const on = resolveDistrictProfile();
+  for (const [screen, feature] of Object.entries(DISTRICT_SCREENS)) {
+    assert.ok(DISTRICT_FEATURES[feature], `${screen} names a real switch`);
+    assert.equal(districtScreenOn(screen, on), true, `${screen} exists for the current district`);
+    assert.equal(districtScreenOn(screen, off), false, `${screen} is hidden without the feature`);
+  }
+  assert.throws(() => districtScreenOn('teacher.disipline', on), /Unknown district screen/);
+  // One switch alone: only its screens appear.
+  const trackerOnly = buildDistrictProfile('tracker-district', { features: { disciplineTracker: true } });
+  assert.equal(districtScreenOn('teacher.discipline', trackerOnly), true);
+  assert.equal(districtScreenOn('teacher.gradeTransfer.sync', trackerOnly), false);
+});
+
+test('a teacher tab with no switch is always there; one with a switch follows it', () => {
+  const off = buildDistrictProfile('plain-district', {});
+  assert.deepEqual(Object.keys(TEACHER_TAB_SCREENS), ['discipline']);
+  assert.equal(teacherTabOn('discipline', off), false);
+  assert.equal(teacherTabOn('discipline'), true);
+  for (const tab of ['home', 'assignments', 'grades', 'gradeTransfer', 'parentContacts']) assert.equal(teacherTabOn(tab, off), true, `${tab} is core`);
+});
