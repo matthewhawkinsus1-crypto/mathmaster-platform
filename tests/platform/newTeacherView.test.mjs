@@ -335,9 +335,16 @@ test('the new Home is given exactly what the classic Home is given', () => {
 
 test('the new view\'s code is fetched on demand: not on a student\'s page, not on a teacher\'s first load', () => {
   const panels = read('src/app/teacher/teacherPanels.js');
+  // Each screen is a dynamic import, and so is the module that lists them (./nextViewPanels.js): its lists of
+  // needed files stay out of the teacher's first load too (the budget; scripts/check-first-load-budget.mjs).
+  const lists = read('src/app/teacher/nextViewPanels.js');
+  assert.match(panels, /const nextScreen = \(name, offlineNote = ''\) => drawnPanel\(\(\) => import\('\.\/nextViewPanels\.js'\)\.then\(\(panels\) => panels\[name\]\(\)\), offlineNote\);/);
   for (const name of ['TeacherRail', 'TeacherTopBar', 'NewTeacherHome']) {
-    assert.match(panels, new RegExp(`^export const ${name} = drawnPanel\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\), "`, 'm'));
+    assert.match(panels, new RegExp(`^export const ${name} = nextScreen\\('${name}'`, 'm'));
+    assert.match(lists, new RegExp(`^export const ${name} = \\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\);$`, 'm'));
   }
+  assert.doesNotMatch(lists, /^import /m, 'the list imports nothing at once');
+  for (const graph of [firstLoadGraph(), teacherFirstLoadGraph()]) assert.ok(!graph.has(path.join(repo, 'src/app/teacher/nextViewPanels.js')), 'the list itself is fetched on demand');
   // Named with the teacher's panels, so app/lazyScreens.js (part of a student's page) carries no line of it.
   assert.doesNotMatch(read('src/app/lazyScreens.js'), /teacher\/next\//);
   for (const graph of [firstLoadGraph(), teacherFirstLoadGraph()]) {

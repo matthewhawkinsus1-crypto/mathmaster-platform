@@ -75,22 +75,22 @@ export const administrationView = onDemandCode(() => import('./administrationVie
 // The Assignments screen's JSX (app/teacher/TeacherWorkspace.jsx, ./assignmentsTabView.jsx), which the screen waits for with the authoring code.
 export const assignmentsView = onDemandCode(() => import('./assignmentsTabView.jsx'));
 // The new teacher view (docs/plans/2026-12-07-teacher-view-redesign.md): its
-// frame and its Home, asked for only by a teacher who turned the switch on,
+// frame and its screens, asked for only by a teacher who turned the switch on,
 // and named here, not in app/lazyScreens.js, so a student's page carries no
-// line of it.
-export const TeacherRail = drawnPanel(() => import('../../components/teacher/next/TeacherRail.jsx'), "");
-export const TeacherTopBar = drawnPanel(() => import('../../components/teacher/next/TeacherTopBar.jsx'), "This device is offline. The new teacher view opens when it is back online.");
+// line of it. Where each is fetched from is in ./nextViewPanels.js, itself
+// fetched with the first of them (it says why).
+const nextScreen = (name, offlineNote = '') => drawnPanel(() => import('./nextViewPanels.js').then((panels) => panels[name]()), offlineNote);
+const NEXT_OFFLINE = 'This device is offline. This screen opens when it is back online.';
+export const TeacherRail = nextScreen('TeacherRail');
+export const TeacherTopBar = nextScreen('TeacherTopBar', NEXT_OFFLINE);
+export const NewTeacherHome = nextScreen('NewTeacherHome', NEXT_OFFLINE);
+// Families → Points & passes, and (phase 4) the contact to-do above Parent Contact and Failure notices as its own tab.
+export const PointsAndPasses = nextScreen('PointsAndPasses', NEXT_OFFLINE);
+export const FamiliesContact = nextScreen('FamiliesContact');
+export const FamiliesFailureNotices = nextScreen('FamiliesFailureNotices', NEXT_OFFLINE);
 // Grading (phase 2): the To review queue and the gradebook's class grid.
-export const ToReview = drawnPanel(() => import('../../components/teacher/next/ToReview.jsx'), "This device is offline. To review opens when it is back online.");
-export const GradebookGrid = drawnPanel(() => import('../../components/teacher/next/GradebookGrid.jsx'), "");
-// Families (phase 4): the contact to-do above Parent Contact, and Failure notices as its own tab.
-export const FamiliesContact = drawnPanel(() => import('../../components/teacher/next/FamiliesContact.jsx'), "");
-export const FamiliesFailureNotices = drawnPanel(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'), "This device is offline. Failure notices open when it is back online.");
+export const ToReview = nextScreen('ToReview', NEXT_OFFLINE);
+export const GradebookGrid = nextScreen('GradebookGrid');
 // The student page (phase 5): what the new view adds to the student's profile, drawn with it.
-const studentPageParts = () => import('../../components/teacher/next/StudentPageParts.jsx');
-export const StudentPageActions = drawnPanel(() => studentPageParts().then((module) => ({ default: module.StudentPageActions })), "");
-export const StudentPageSections = drawnPanel(() => studentPageParts().then((module) => ({ default: module.StudentPageSections })), "");
-export const NewTeacherHome = drawnPanel(() => import('../../components/teacher/next/NewTeacherHome.jsx'), "This device is offline. Home opens when it is back online.");
-// Families → Points & passes, the new view's page for a class's rewards and
-// passes (and its address in both views).
-export const PointsAndPasses = drawnPanel(() => import('../../components/teacher/next/PointsAndPasses.jsx'), "This device is offline. Points & passes opens when it is back online.");
+export const StudentPageActions = nextScreen('StudentPageActions');
+export const StudentPageSections = nextScreen('StudentPageSections');
