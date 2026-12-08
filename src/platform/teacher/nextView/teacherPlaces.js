@@ -66,6 +66,8 @@ export const TEACHER_PLACES = Object.freeze([
   ]) }),
   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
     tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
+    // Phase 6: every per-class setting in one list, each one press from the screen that holds it.
+    tab('classes', 'Class settings', 'class settings per class per-class where is the setting late pass settings practice pass limit rewards list teams section weekly goal pacing marking periods class code', 'classSettings'),
     tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
     tab('classroom', 'Google Classroom', 'google classroom publish passback'),
     tab('mathTools', 'Math Tools', 'math tools lab try a tool'),
