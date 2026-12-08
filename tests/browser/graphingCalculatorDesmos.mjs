@@ -716,9 +716,14 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   await typeLine(2, 'a=2');
   await page.locator('[data-graphing-add]').click();
   await page.locator('[data-graphing-add-line]').click();
+  // Type into the new line itself: a slow runner can still have the focus on the menu when typing starts (CI, #748).
+  await line(page, 3).waitFor({ timeout: 15000 });
+  await line(page, 3).focus();
   await page.keyboard.type('y=asin(x');
+  assert.equal(await line(page, 3).inputValue(), 'y=asin(x)', 'typed into the new line');
   // Wait for the line itself before its points: a slow runner graphs it after the 5 s a point used to get (CI, #748).
-  await page.waitForFunction(() => (document.querySelector('[data-graphing-line="3"] [data-graphing-status]')?.textContent || '').startsWith('Graphed in '), null, { timeout: 15000 });
+  await page.waitForFunction(() => (document.querySelector('[data-graphing-line="3"] [data-graphing-status]')?.textContent || '').startsWith('Graphed in '), null, { timeout: 15000 })
+    .catch(async (error) => { throw new Error(`y = a·sin(x) never graphed: line 3 is "${await line(page, 3).inputValue().catch(() => '?')}", its status "${await status(3).catch(() => '?')}" (${error.message})`); });
   await line(page, 3).focus();
   await point(page, 'Maximum: (1.5708, 2)').waitFor({ timeout: 15000 });
   // A slider typed past its range keeps that range while it is dragged back.
