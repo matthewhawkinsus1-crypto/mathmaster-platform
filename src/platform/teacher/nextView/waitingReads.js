@@ -25,7 +25,8 @@
  * EVERY READ IS ANSWERED BY THE SERVER (getDocsFromServer): a cached copy is
  * never an answer here, and with no connection the read fails and the screen
  * says so. Composite indexes: firestore.indexes.json (studentSupportEvents by
- * teacher, kind and createdAt; parentContactLogs by teacher and followUpDate).
+ * teacher, kind and createdAt; parentContactLogs by teacher and followUpDate,
+ * and by teacher and recordType).
  *
  * Fetched with the new view's screens, in no first load.
  */

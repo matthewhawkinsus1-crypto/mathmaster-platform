@@ -85,6 +85,7 @@ test('findings 3 and 10: an open integrity review older than the live list is re
     && JSON.stringify(index.fields.map((field) => [field.fieldPath, field.arrayConfig || field.order])) === JSON.stringify(fields));
   assert.ok(declared('studentSupportEvents', [['authorizedTeacherEmails', 'CONTAINS'], ['kind', 'ASCENDING'], ['createdAt', 'DESCENDING']]));
   assert.ok(declared('parentContactLogs', [['authorizedTeacherEmails', 'CONTAINS'], ['followUpDate', 'DESCENDING']]));
+  assert.ok(declared('parentContactLogs', [['authorizedTeacherEmails', 'CONTAINS'], ['recordType', 'ASCENDING']]), 'the records that complete a follow-up');
 });
 
 test('findings 1 and 7: Home counts the family follow-ups Families → Contact lists, a date on a Parent Contact record and an old one alike', async () => {
