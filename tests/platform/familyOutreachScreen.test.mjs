@@ -129,6 +129,15 @@ test('an email is recorded only by "I sent it"; "I did not send it" records noth
   assert.match(screen, /onClick=\{\(\) => logEmail\(card\)\}[^>]*>I sent it</);
 });
 
+test('a family whose text was refused can still be emailed, and drafts asked for before a class change are dropped', () => {
+  // (Review of #760.) In test mode most texts are refused; those cards keep their words and offer email.
+  assert.match(screen, /channel === OUTREACH_CHANNEL\.EMAIL && \(card\.status === 'draft' \|\| card\.status === 'refused'\) && <button[^>]*onClick=\{\(\) => openEmail\(card\)\}/);
+  assert.match(region(screen, 'const changeClass = (id) =>', 'const toggle'), /draftRequest\.current \+= 1;/);
+  const draft = region(screen, 'const draft = useCallback', 'const autoDrafted');
+  assert.ok(draft.indexOf('if (request !== draftRequest.current) return;') > draft.indexOf('.draft({'));
+  assert.ok(draft.indexOf('if (request !== draftRequest.current) return;') < draft.indexOf('setCards(next)'));
+});
+
 test('the browser works out no grade: the screen imports no grading or TEAMS model, and drafts come from the server', () => {
   const imports = [...read('src/components/teacher/FamilyMessageCreator.jsx').matchAll(/from '([^']+)'/g)].map((match) => match[1]);
   assert.deepEqual(imports, ['react', '../../platform/teacher/familyOutreachModel.js', '../../ui/Dialog.jsx']);

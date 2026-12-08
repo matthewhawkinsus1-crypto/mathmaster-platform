@@ -120,7 +120,9 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
     return () => clearInterval(timer);
   }, [inFlight]);
 
-  const changeClass = (id) => { setClassId(id); setPicked(new Set()); setCards([]); setAverages(null); setQuery(''); setNotice(''); setError(''); };
+  // A draft asked for before the class changed is not shown under the new class.
+  const draftRequest = useRef(0);
+  const changeClass = (id) => { draftRequest.current += 1; setClassId(id); setPicked(new Set()); setCards([]); setAverages(null); setQuery(''); setNotice(''); setError(''); };
   const toggle = (studentId) => setPicked((current) => {
     const next = new Set(current);
     if (next.has(studentId)) next.delete(studentId); else next.add(studentId);
@@ -144,12 +146,15 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
     const ids = [...studentIds];
     if (!classId || !ids.length) return;
     setBusy('draft'); setError(''); setNotice('');
+    draftRequest.current += 1;
+    const request = draftRequest.current;
     try {
       const answer = await (await storeApi()).draft({ classId, studentIds: ids, purpose, includePlan: addPlan });
+      if (request !== draftRequest.current) return;
       const { cards: next, skipped } = cardsFromDrafts(answer, roster);
       setCards(next);
       if (skipped) setNotice(`${skipped} ${skipped === 1 ? 'student is' : 'students are'} not in this class and ${skipped === 1 ? 'was' : 'were'} left out.`);
-    } catch (reason) { setError(problem(reason)); } finally { setBusy(''); }
+    } catch (reason) { if (request === draftRequest.current) setError(problem(reason)); } finally { setBusy(''); }
   }, [classId, purpose, addPlan, roster, storeApi]);
 
   // Opened for one student ("Contact family"): draft at once.
@@ -302,7 +307,8 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
           {card.note && <p className="mm-outreach__meta" role="status">{card.note}</p>}
           {view && <p className="mm-outreach__state" data-tone={view.tone}><strong>{view.words}</strong>{queued.reason ? ` · ${queued.reason}` : ''}{queued.mode === 'test' ? ' · test mode' : ''}</p>}
           <div className="mm-outreach__buttons">
-            {channel === OUTREACH_CHANNEL.EMAIL && card.status === 'draft' && <button type="button" className="mm-outreach__button mm-outreach__button--primary" onClick={() => openEmail(card)} disabled={check.empty || check.over}>Open in {settings.emailOpensIn === 'mailto' ? 'my mail app' : 'Outlook'}</button>}
+            {/* A text that was refused (no district ID, test mode) can still go by email. */}
+            {channel === OUTREACH_CHANNEL.EMAIL && (card.status === 'draft' || card.status === 'refused') && <button type="button" className="mm-outreach__button mm-outreach__button--primary" onClick={() => openEmail(card)} disabled={check.empty || check.over}>Open in {settings.emailOpensIn === 'mailto' ? 'my mail app' : 'Outlook'}</button>}
             {card.status === 'opened' && <>
               <button type="button" className="mm-outreach__button mm-outreach__button--primary" onClick={() => logEmail(card)} disabled={busy === `log:${card.studentId}`}>I sent it</button>
               <button type="button" className="mm-outreach__button" onClick={() => notSent(card)}>I did not send it</button>
