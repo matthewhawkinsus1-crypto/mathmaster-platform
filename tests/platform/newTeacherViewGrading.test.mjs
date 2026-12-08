@@ -32,6 +32,8 @@ import { TEACHER_ACTION_KIND } from '../../src/platform/teacher/teacherActionCen
 
 const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
+// The new view's screens, and what each is given: fetched with the switch (finding C).
+const screens = read('src/app/teacher/newViewScreens.jsx');
 
 const CLASSES = [{ classId: 'c3', name: 'Algebra II — Period 3', period: 'Period 3' }, { classId: 'c8', name: 'Algebra I — Period 8', period: 'Period 8' }];
 const STUDENTS = [{ id: 's1', classId: 'c3' }, { id: 's2', classId: 'c8' }];
@@ -88,12 +90,15 @@ test('the screen: Open work goes to that student\'s work; Close review is the re
   assert.match(screen, /\{reviews === 'failed' && <p role="alert"/);
   // The workspace: the new view's screen at the Action Center's address, with what Home is given.
   assert.match(workspace, /const toReview = newView\.on && teacherTab === 'actionCenter';/);
-  assert.match(workspace, /\{toReview && \(\s*<ToReview\s+homeProps=\{classicHome\.props\}/);
+  assert.match(screens, /\{screen === 'toReview' && w\.home && \(\s*<ToReview\s+homeProps=\{w\.home\}/);
   assert.match(workspace, /const classicHome = teacherTab === 'home' \|\| toReview \? \(\s*<TeacherHome\b/, 'To review reads the props the classic Home is given');
-  assert.match(workspace, /onOpenStudentWork=\{\(classId, assignmentId, studentId\) => handOff\.openGradebookFor\(classId, assignmentId, studentId\)\}/);
+  assert.match(screens, /const openStudentWork = \(classId, assignmentId, studentId\) => handOff\.openGradebookFor\(classId, assignmentId, studentId\);/);
+  assert.match(screens, /<ToReview\b[\s\S]{0,120}?onOpenStudentWork=\{openStudentWork\}/);
   // The classic Action Center is the classic view's, unchanged, and both open a row through one handler.
   assert.match(workspace, /\{teacherTab === 'actionCenter' && !newView\.on && \(\s*<TeacherActionCenter\b/);
-  assert.equal(workspace.split('={openActionWorkflow}').length, 3, 'the classic Action Center and To review');
+  assert.equal(workspace.split('={openActionWorkflow}').length, 2, 'the classic Action Center');
+  assert.match(screens, /<ToReview\b[\s\S]{0,400}?onOpenAction=\{w\.openActionWorkflow\}/, 'and To review, through the same handler');
+  assert.match(workspace, /<NewViewScreens\s+w=\{\{[^}]*\bopenActionWorkflow\b/);
 });
 
 test('To review is a screen of Grading at the Action Center\'s address: no address added, and its data already streams there', () => {
@@ -217,10 +222,10 @@ test('the grid\'s grade is the platform\'s one presented grade, and the grid cha
   // A view of the gradebook's tab, drawn only in the new view, for the top bar's class; a press leaves the
   // grid for the gradebook on that student or assignment.
   assert.match(workspace, /const gradebookGrid = newView\.on && teacherTab === 'grades' && newView\.viewOf\('grades'\) === 'grid';/);
-  assert.match(workspace, /\{gradebookGrid && \(\s*<GradebookGrid\b/);
+  assert.match(screens, /\{screen === 'grid' && \(\s*<GradebookGrid\b/);
   assert.match(workspace, /\{teacherTab === 'grades' && !gradebookGrid && \(/, 'the gradebook itself, whenever the grid is not asked for');
-  const grid = region(workspace, '<GradebookGrid', '/>', 'the grid');
-  assert.match(grid, /hasRecords=\{teacherStudentDataMode === 'full'\}/);
+  const grid = region(screens, '<GradebookGrid', '/>', 'the grid');
+  assert.match(grid, /hasRecords=\{w\.teacherStudentDataMode === 'full'\}/);
   assert.match(grid, /onOpenWork=\{\(assignmentId, student\) => handOff\.openGradebookFor\(activeClass\.classId, assignmentId, student\.id\)\}/);
   assert.match(screen, /assignmentIsForStudent\(assignment, \{ classId \}\)/, 'this class\'s assignments only');
 });
@@ -261,8 +266,11 @@ test('finding 9: a hand-off to a student\'s work opens the gradebook itself, not
   const body = workspace.slice(workspace.indexOf('const handOff = handOffsInto('));
   const bare = [...body.matchAll(/(?<![.\w])openGradebookFor\b(?!:)/g)].filter((match) => !body.slice(Math.max(0, match.index - 40), match.index).includes('handOffsInto(newView.setView, {'));
   assert.deepEqual(bare.map((match) => body.slice(match.index - 30, match.index + 30)), [], 'no bare call or bare pass of App\'s openGradebookFor');
-  assert.ok([...workspace.matchAll(/handOff\.openGradebookFor\b/g)].length >= 8);
-  assert.match(workspace, /<ToReview\b[\s\S]{0,200}?onOpenStudentWork=\{\(classId, assignmentId, studentId\) => handOff\.openGradebookFor\(classId, assignmentId, studentId\)\}/);
+  assert.ok([...workspace.matchAll(/handOff\.openGradebookFor\b/g)].length >= 4);
+  // The new view's screens are handed the wrapper, never App's own function.
+  assert.match(workspace, /<NewViewScreens\s+w=\{\{[^}]*\bhandOff\b/);
+  assert.doesNotMatch(screens, /(?<![.\w])openGradebookFor\b/);
+  assert.ok([...screens.matchAll(/handOff\.openGradebookFor\b/g)].length >= 3, 'Home and To review, and the grid\'s cells and headings');
 });
 
 test('finding 9: choosing another view of the tab already open keeps the student, assignment and class; another tab starts clean', () => {

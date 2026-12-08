@@ -121,8 +121,11 @@ test('the page writes nothing: it reads, and "Change" opens the assignment\'s ow
   // The rewards and pass controls are the class page's own components, handed in.
   assert.match(page, /const \{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine \} = parts;/);
   const workspace = executableSource(readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
-  assert.match(workspace, /\{teacherTab === 'rewards' && newView\.on && \(\s*<PointsAndPasses\b/);
-  assert.match(workspace, /onChangeAssignment=\{beginEditAssignmentSetup\}/);
+  // Drawn by the new view's own module (fetched with the switch), which the workspace draws only with the switch on.
+  const screens = executableSource(readFileSync(new URL('../../src/app/teacher/newViewScreens.jsx', import.meta.url), 'utf8'));
+  assert.match(screens, /\{screen === 'rewards' && \(\s*<PointsAndPasses\b/);
+  assert.match(screens, /onChangeAssignment=\{w\.beginEditAssignmentSetup\}/);
+  assert.match(workspace, /\{newView\.on && \(\s*<NewViewScreens\s+w=\{\{[^}]*\bbeginEditAssignmentSetup\b/);
 });
 
 // REVIEW FINDING (#754, the important one): a read that failed used to end in
@@ -381,9 +384,13 @@ test('finding B: with the switch off, Points & passes is not drawn and its addre
   assert.match(workspace, /const newView = useNewTeacherView\(auth\.session\?\.uid \|\| user\.uid \|\| '', teacherTab, setTeacherTab\);/);
   const hook = executableSource(readFileSync(new URL('../../src/app/teacher/useNewTeacherView.js', import.meta.url), 'utf8'));
   assert.match(hook, /if \(!on && setTeacherTab && NEW_VIEW_ONLY_TEACHER_TABS\.includes\(teacherTab\)\) setTeacherTab\('home'\);\s*\}, \[on, teacherTab, setTeacherTab\]\);/);
+  // A new-view-only tab is drawn by the new view's own module, which the workspace draws only with the switch on;
+  // the workspace itself draws nothing on it.
+  const screens = executableSource(readFileSync(new URL('../../src/app/teacher/newViewScreens.jsx', import.meta.url), 'utf8'));
+  assert.match(workspace, /\{newView\.on && \(\s*<NewViewScreens\b/);
+  assert.equal([...workspace.matchAll(/<NewViewScreens\b/g)].length, 1);
   for (const tab of NEW_VIEW_ONLY_TEACHER_TABS) {
-    const draws = [...workspace.matchAll(new RegExp(`\\{teacherTab === '${tab}' && ([^\\n(]*)\\(`, 'g'))];
-    assert.ok(draws.length >= 1);
-    for (const draw of draws) assert.match(draw[1], /newView\.on &&/, `${tab} is drawn only in the new view`);
+    assert.doesNotMatch(workspace, new RegExp(`teacherTab === '${tab}'`), `${tab} is not drawn by the workspace itself`);
+    assert.match(screens, new RegExp(`if \\(teacherTab === '${tab}'\\) return '`), `${tab} is one of the new view's screens`);
   }
 });

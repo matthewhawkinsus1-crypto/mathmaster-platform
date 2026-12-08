@@ -36,7 +36,7 @@ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
 import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
-import { AssignmentHub, ClassroomSyncReview, FamiliesContact, FamiliesFailureNotices, GradebookGrid, NewTeacherHome, PointsAndPasses, ToReview, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
@@ -663,8 +663,14 @@ export default function TeacherWorkspace({
       setTeacherTab('discipline');
       return;
     }
-    setTeacherTab(item.sourceType === 'returnCheckIn' ? 'attendanceHistory' : item.sourceType === 'testCycle' ? 'exams' : 'parentContacts');
+    const tab = item.sourceType === 'returnCheckIn' ? 'attendanceHistory' : item.sourceType === 'testCycle' ? 'exams' : 'parentContacts';
+    // The tab's own first screen, where the row's form is: not the view last open there (the new
+    // view's Failure notices is a view of Parent Contact's tab; review of the stack, finding 21).
+    newView.setView(tab, null);
+    setTeacherTab(tab);
   };
+  // A follow-up dated on a Parent Contact record, marked complete: an appended resolution (the classic screen's and the new to-do's).
+  const completeParentFollowUp = (contact) => parentContactStore().then((store) => store.recordParentContactResolution({ db, teacherEmail: user.email, contact }));
   // Grading → To review: the new view's screen at the Action Center's address (which streams what it reads).
   const toReview = newView.on && teacherTab === 'actionCenter';
   const gradebookGrid = newView.on && teacherTab === 'grades' && newView.viewOf('grades') === 'grid';
@@ -1295,24 +1301,22 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'home' && newView.on && (
-              <NewTeacherHome
-                homeProps={classicHome.props}
-                onOpenTab={(tab, classContext, view = null) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab, view); }}
-                onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
-              />
-          )}
 
-          {/* Grading → To review (the new teacher view): what waits on the teacher's judgement, in one queue. */}
-          {toReview && (
-              <ToReview
-                homeProps={classicHome.props}
-                onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
-                actionItems={teacherActionItems}
-                actionItemsLoading={actionGradeScope.loading === true}
-                onOpenAction={openActionWorkflow}
-                onOpenTab={selectTeacherTab}
-              />
+
+          {/* THE NEW VIEW'S SCREENS: Home, To review, the class grid, Points & passes, the Families to-do and
+              Failure notices. Which one is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with
+              the switch: here only the names it reads. It stands before the classic screens, so the Families
+              to-do is above Parent Contact, which follows unchanged. */}
+          {newView.on && (
+            <NewViewScreens
+              w={{
+                teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
+                classes, classesById, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+                gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+                actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+                parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine },
+              }}
+            />
           )}
 
           {!newView.on && classicHome}
@@ -1370,31 +1374,6 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {familiesNotices && (
-              <FamiliesFailureNotices
-                classes={classes}
-                contacts={parentContacts}
-                activeClassId={activeClass.classId}
-                teacherEmail={user.email || ''}
-                isRootAdmin={user.isRootAdmin === true}
-                nowValue={now}
-                onOpenTab={selectTeacherTab}
-              />
-          )}
-          {/* Families → Contact (the new view): what is owed, above today's Parent Contact screen, which follows unchanged. */}
-          {teacherTab === 'parentContacts' && newView.on && !familiesNotices && (
-              <FamiliesContact
-                students={allStudents}
-                classes={classes}
-                supportEvents={studentSupportEvents}
-                parentContacts={parentContacts}
-                activeClassId={activeClass.classId}
-                nowValue={now}
-                onContact={setParentContactSourceAction}
-                onOpenStudent={setProfileDrawerStudentId}
-                onOpenTab={selectTeacherTab}
-              />
-          )}
           {teacherTab === 'parentContacts' && !familiesNotices && (
             <ParentContactCenter
               students={allStudents}
@@ -1422,7 +1401,7 @@ export default function TeacherWorkspace({
                 }
                 return recorded;
               }}
-              onCompleteFollowUp={(contact) => parentContactStore().then((store) => store.recordParentContactResolution({ db, teacherEmail: user.email, contact }))}
+              onCompleteFollowUp={completeParentFollowUp}
               onExportContacts={() => parentContactStore().then((store) => store.fetchAllParentContactsForExport({ db, teacherEmail: user.email }))}
             />
           )}
@@ -1496,21 +1475,6 @@ export default function TeacherWorkspace({
             </section>
           )}
 
-          {/* Families → Points & passes (the new teacher view): one class's rewards and passes on one page. */}
-          {teacherTab === 'rewards' && newView.on && (
-            <PointsAndPasses
-              classes={classes}
-              students={allStudents}
-              assignments={assignments}
-              activeClassId={activeClass.classId}
-              onSelectClass={setActiveClass}
-              user={user}
-              nowMs={now}
-              onOpenAssignment={openAssignmentHub}
-              onChangeAssignment={beginEditAssignmentSetup}
-              parts={{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine }}
-            />
-          )}
 
           {teacherTab === 'classes' && (
             <div>
@@ -1526,21 +1490,6 @@ export default function TeacherWorkspace({
             </div>
           )}
 
-          {/* Grading → Class grid (the new view): the top bar's class at a glance, read-only. A view of the gradebook's tab. */}
-          {gradebookGrid && (
-              <GradebookGrid
-                classRecord={classesById[activeClass.classId] || null}
-                students={studentsInActiveClass}
-                assignments={assignments}
-                gradingPeriodSettings={gradingPeriodSettings}
-                hasRecords={teacherStudentDataMode === 'full'}
-                hasPracticePass={gradebookHasPracticePass}
-                onOpenWork={(assignmentId, student) => handOff.openGradebookFor(activeClass.classId, assignmentId, student.id)}
-                onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
-                onOpenStudent={setProfileDrawerStudentId}
-                onOpenTeams={() => selectTeacherTab('gradeTransfer')}
-              />
-          )}
 
           {teacherTab === 'grades' && !gradebookGrid && (
             <div>
@@ -1629,7 +1578,7 @@ export default function TeacherWorkspace({
               // MOUNT POINT (family message creator, PR #760): a row of the class Outlook messages that family their
               // plan with setParentContactSourceAction(messageFamilyAction({ studentId, classId, purpose: 'plan' })) and
               // selectTeacherTab('parentContacts'). The Outlook's rows are TeamsClassOutlook's; it needs a callback first.
-              onOpenFailureNotices={() => selectTeacherTab('parentContacts', 'failureNotices')}
+              onOpenFailureNotices={(classId) => { if (classesById[classId]) setActiveClass({ classId, classPeriod: classesById[classId].period || null }); selectTeacherTab('parentContacts', 'failureNotices'); }}
               onOpenView={(view) => selectTeacherTab('gradeTransfer', view)}
               onClassScopeChange={reportExportClasses}
               classes={classes}

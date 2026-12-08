@@ -84,12 +84,5 @@ const nextScreen = (name, offlineNote = '') => drawnPanel(() => import('./nextVi
 const NEXT_OFFLINE = 'This device is offline. This screen opens when it is back online.';
 export const TeacherRail = nextScreen('TeacherRail');
 export const TeacherTopBar = nextScreen('TeacherTopBar', NEXT_OFFLINE);
-export const NewTeacherHome = nextScreen('NewTeacherHome', NEXT_OFFLINE);
-// Families → Points & passes, the new view's page for a class's rewards and passes.
-export const PointsAndPasses = nextScreen('PointsAndPasses', NEXT_OFFLINE);
-// Grading (phase 2): the To review queue and the gradebook's class grid.
-export const ToReview = nextScreen('ToReview', NEXT_OFFLINE);
-export const GradebookGrid = nextScreen('GradebookGrid');
-// Families (phase 4): the contact to-do above Parent Contact, and Failure notices as its own tab.
-export const FamiliesContact = nextScreen('FamiliesContact');
-export const FamiliesFailureNotices = nextScreen('FamiliesFailureNotices', NEXT_OFFLINE);
+// Every other screen of the new view, and what each is given (./newViewScreens.jsx): one piece here.
+export const NewViewScreens = nextScreen('NewViewScreens', NEXT_OFFLINE);

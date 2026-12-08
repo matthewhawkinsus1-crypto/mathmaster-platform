@@ -10,6 +10,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   subscribeSupportEventsFailure, supportEventsComplete, supportEventsReadFailed, supportEventsStatus,
 } from '../../../platform/teacher/supportEventsStatus.js';
+import {
+  parentContactsComplete, parentContactsReadFailed, parentContactsStatus, subscribeParentContactsFailure,
+} from '../../../platform/teacher/parentContactsStatus.js';
 
 /*
  * A source that never answers (no teacher e-mail on the account, the teacher
@@ -50,4 +53,12 @@ export function useSettledQuestions() {
   const raw = reported?.status || 'loading';
   const status = settledWaitingStatus(raw, useWaitedTooLong(raw));
   return [status === raw ? reported : { status, count: null, more: false }, setReported];
+}
+
+/** The Parent Contact log's status, the same way (platform/teacher/parentContactsStatus.js). */
+export function useParentContactsStatus(rows) {
+  const readFailed = useSyncExternalStore(subscribeParentContactsFailure, parentContactsReadFailed, parentContactsReadFailed);
+  const raw = parentContactsStatus(rows, { readFailed });
+  const status = settledWaitingStatus(raw, useWaitedTooLong(raw));
+  return { status, complete: parentContactsComplete(rows) };
 }

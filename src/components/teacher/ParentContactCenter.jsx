@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
 import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import {
@@ -26,6 +26,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const [draft, setDraft] = useState({ occurredAt: localNow(), method: 'phone', category: 'academics', notes: '', outcome: '', followUpDate: '' });
   const [error, setError] = useState('');
   const [briefText, setBriefText] = useState('');
+  const completedFor = useRef(new Set());
   const groups = useMemo(() => groupContactsByStudent({ contacts, students }), [contacts, students]);
   // Picker: named students by last name, then students with no name on file,
   // each shown as "Name unavailable · ID x" so two of them are told apart.
@@ -40,6 +41,9 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const student = students.find((entry) => String(entry.id || entry.studentId) === studentId) || null;
   useEffect(() => {
     if (!sourceAction?.studentId) return;
+    // The record form is on the contacts view: a hand-off that arrives while "Failure notices" is showing
+    // would otherwise lead to no form (review of the stack, finding 22).
+    setView('contacts');
     setStudentId(String(sourceAction.studentId));
     const integrityFollowUp = sourceAction.context?.includes('Confirmed academic-integrity incident');
     setDraft((current) => ({
@@ -61,7 +65,18 @@ export default function ParentContactCenter({ students = [], classes = [], assig
     const errors = validateContactDraft(payload);
     if (errors.length) return setError(errors.join(' '));
     setError('');
-    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); }
+    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; }
+    // The new teacher view's to-do hands over a follow-up that is a date on an earlier contact
+    // (`completesContactId`): the contact just recorded is that follow-up, so it is marked complete the
+    // way "Mark complete" below does (an appended resolution; finding 20). Once per hand-off.
+    const earlier = sourceAction?.completesContactId && String(sourceAction.studentId) === studentId && !completedFor.current.has(sourceAction.completesContactId)
+      ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) : null;
+    if (!earlier || !onCompleteFollowUp) return;
+    completedFor.current.add(earlier.id);
+    try { await onCompleteFollowUp(earlier); } catch (reason) {
+      completedFor.current.delete(earlier.id);
+      setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
+    }
   };
 
   const buildBrief = async () => {

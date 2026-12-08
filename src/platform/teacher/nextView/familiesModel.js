@@ -59,13 +59,32 @@ export const contactToDo = ({ supportEvents = [], parentContacts = [], students 
         due,
         overdue: Boolean(due && todayKey && due < todayKey),
         // What "Record contact" hands Parent Contact. A follow-up raised by a support event is resolved by
-        // the contact recorded for it (the classic Action Center's own hand-off); one that is a date on an
-        // earlier contact is completed on that contact, so only the student is handed over.
-        recordAction: item.sourceType === 'studentSupportEvent' ? item : { studentId: item.studentId },
+        // the contact recorded for it (the classic Action Center's own hand-off). One that is a date on an
+        // earlier contact names that contact: Parent Contact marks its follow-up complete once the new
+        // contact is recorded (the screen's own "Mark complete": an appended resolution, no rewrite), so
+        // "record the contact and it leaves this list" is true of both (finding 20: it was not).
+        recordAction: item.sourceType === 'studentSupportEvent' ? item
+          : { studentId: item.studentId, classId: item.classId || null, ...(item.sourceType === 'parentContact' && item.sourceId ? { completesContactId: item.sourceId } : {}) },
+        // The earlier contact whose date this is, when it is one: "Mark complete" is offered on the row.
+        contactId: item.sourceType === 'parentContact' ? item.sourceId || null : null,
       };
     })
     .sort((a, b) => Number(b.urgent) - Number(a.urgent) || (a.due || '9999').localeCompare(b.due || '9999') || a.studentName.localeCompare(b.studentName))
 );
+
+/*
+ * WHAT THE TO-DO MAY SAY, GIVEN WHAT HAS BEEN READ (finding 19). It is built
+ * from two lists: the support history and the Parent Contact log, each
+ * 'loading' | 'ready' | 'failed' and each whole or cut off at its limit. The
+ * rows are drawn once both are in; "no follow-up is owed" needs both read
+ * WHOLE; a list that failed is named.
+ */
+export const contactToDoStatus = ({ support = {}, contacts = {} } = {}) => {
+  const statuses = [support.status, contacts.status];
+  const failed = [support.status === 'failed' ? 'the support history' : '', contacts.status === 'failed' ? 'the Parent Contact log' : ''].filter(Boolean);
+  const status = failed.length ? 'failed' : statuses.every((value) => value === 'ready') ? 'ready' : 'loading';
+  return { status, failed, complete: status === 'ready' && support.complete === true && contacts.complete === true };
+};
 
 /**
  * The classes Failure notices offers, the one it opens on first. Only classes

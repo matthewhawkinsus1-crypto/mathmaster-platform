@@ -11,8 +11,10 @@
  * downloads neither this nor any screen, and nothing the classic view draws
  * is fetched through here (review of the stack, findings A and C).
  *
- * Each screen is handed over inside the new view's error boundary
- * (./NewViewBoundary.js, finding E), which arrives with this module.
+ * Each piece is handed over inside the new view's error boundary
+ * (./NewViewBoundary.js, finding E), which arrives with this module. The
+ * navigation and the top bar are drawn by the workspace where the classic
+ * ones stand; every other screen is ./newViewScreens.jsx's.
  */
 import { insideNewViewBoundary } from './NewViewBoundary.js';
 
@@ -20,9 +22,4 @@ const bounded = (load, pick = (module) => module.default) => () => load().then((
 
 export const TeacherRail = bounded(() => import('../../components/teacher/next/TeacherRail.jsx'));
 export const TeacherTopBar = bounded(() => import('../../components/teacher/next/TeacherTopBar.jsx'));
-export const NewTeacherHome = bounded(() => import('../../components/teacher/next/NewTeacherHome.jsx'));
-export const PointsAndPasses = bounded(() => import('../../components/teacher/next/PointsAndPasses.jsx'));
-export const ToReview = bounded(() => import('../../components/teacher/next/ToReview.jsx'));
-export const GradebookGrid = bounded(() => import('../../components/teacher/next/GradebookGrid.jsx'));
-export const FamiliesContact = bounded(() => import('../../components/teacher/next/FamiliesContact.jsx'));
-export const FamiliesFailureNotices = bounded(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
+export const NewViewScreens = bounded(() => import('./newViewScreens.jsx'));

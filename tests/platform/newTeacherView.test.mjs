@@ -38,6 +38,8 @@ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teac
 
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const workspace = executableSource(read('src/app/teacher/TeacherWorkspace.jsx'));
+// The new view's screens, and what each is given: fetched with the switch (finding C).
+const screens = executableSource(read('src/app/teacher/newViewScreens.jsx'));
 
 const memoryStorage = () => {
   const map = new Map();
@@ -509,17 +511,19 @@ test('with the switch off the workspace draws the classic frame and Home, and no
   // Home: one or the other.
   assert.match(workspace, /const classicHome = teacherTab === 'home'(?: \|\| toReview)? \? \(\s*<TeacherHome\b/);
   assert.match(workspace, /\{!newView\.on && classicHome\}/);
-  assert.match(workspace, /\{teacherTab === 'home' && newView\.on && \(\s*<NewTeacherHome\b/);
+  assert.match(workspace, /\{newView\.on && \(\s*<NewViewScreens\s+w=\{\{/, 'the new view\'s screens: one piece, drawn only with the switch on');
+  assert.match(screens, /\{screen === 'home' && w\.home && \(\s*<NewTeacherHome\b/);
+  assert.doesNotMatch(workspace, /<(NewTeacherHome|ToReview|GradebookGrid|PointsAndPasses|FamiliesContact|FamiliesFailureNotices)\b/, 'no screen of the new view is wired in the workspace itself');
   // The switch itself, both ways.
   assert.match(workspace, /onClick=\{\(\) => newView\.setOn\(true\)\}[^\n]*>Try the new teacher view<\/button>/);
   assert.match(workspace, /onClassicView=\{\(\) => newView\.setOn\(false\)\}/);
   // Every other screen is untouched by the switch: it is read in no other condition.
   const uses = [...workspace.matchAll(/newView\.on\b/g)].length;
-  // Phase 2 added four: To review at the Action Center's address (the classic Action Center draws there
-  // only with the switch off, as before), the gradebook's class grid, and the consequence form's fold. The classic branch of each is unchanged.
-  // Phase 3 added one: which part of Grade Export to draw (none in the classic view: the whole screen).
-  // Phase 4 added two: Failure notices as a view of Parent Contact's tab, and the to-do drawn above Parent Contact.
-  assert.equal(uses, 14, 'the navigation, the top bar, the header, the class bar, Find, Home twice, Points & passes; To review and the classic Action Center at its address, the grid, the fold; Grade Export\'s view; Failure notices, and the to-do above Parent Contact');
+  // The new view's own screens are one piece (newViewScreens.jsx decides which). The rest are the classic
+  // screens that stand aside for one of them, each unchanged with the switch off: the classic Home, the
+  // classic Action Center (To review is at its address), the gradebook (the class grid), Parent Contact
+  // (Failure notices), and which part of Grade Export to draw.
+  assert.equal(uses, 12, 'the navigation, the top bar, the header, the class bar, Find, the new view\'s screens, the classic Home; To review and the classic Action Center, the grid, Failure notices, Grade Export\'s view');
   // The workspace itself carries none of the new view's model: only the switch.
   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
 });
@@ -529,20 +533,23 @@ test('the new Home is given exactly what the classic Home is given', () => {
   const classic = region(workspace, "const classicHome = teacherTab === 'home'", ') : null;', 'the classic Home');
   const classicProps = [...classic.matchAll(/^\s+(\w+)=\{/gm)].map((match) => match[1]);
   assert.ok(classicProps.length > 30, 'the classic Home\'s props were read');
-  assert.match(workspace, /<NewTeacherHome\s+homeProps=\{classicHome\.props\}/, 'a prop added to the classic Home reaches the Live room in the new view too');
+  assert.match(workspace, /<NewViewScreens\s+w=\{\{[^}]*\bhome: classicHome\?\.props\b/, 'a prop added to the classic Home reaches the Live room in the new view too');
+  assert.match(screens, /<NewTeacherHome\s+homeProps=\{w\.home\}/);
   assert.equal([...workspace.matchAll(/<TeacherHome\b/g)].length, 1, 'the classic Home is written once');
 });
 
 test('the new view\'s code is fetched on demand: not on a student\'s page, not on a teacher\'s first load', () => {
   const panels = read('src/app/teacher/teacherPanels.js');
-  for (const name of ['TeacherRail', 'TeacherTopBar', 'NewTeacherHome']) {
+  for (const name of ['TeacherRail', 'TeacherTopBar', 'NewViewScreens']) {
     assert.match(panels, new RegExp(`^export const ${name} = nextScreen\\('${name}'`, 'm'));
-    assert.match(read('src/app/teacher/nextViewPanels.js'), new RegExp(`^export const ${name} = bounded\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\)\\);`, 'm'));
+    assert.match(read('src/app/teacher/nextViewPanels.js'), new RegExp(`^export const ${name} = bounded\\(\\(\\) => import\\('[^']+'\\)\\);`, 'm'));
   }
+  // Each screen is fetched when it is first drawn, from the module that wires them.
+  for (const name of ['NewTeacherHome']) assert.match(read('src/app/teacher/newViewScreens.jsx'), new RegExp(`^const ${name} = lazy\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\)\\);`, 'm'));
   // Named with the teacher's panels, so app/lazyScreens.js (part of a student's page) carries no line of it.
   assert.doesNotMatch(read('src/app/lazyScreens.js'), /teacher\/next\//);
   for (const graph of [firstLoadGraph(), teacherFirstLoadGraph()]) {
-    for (const file of ['src/app/teacher/nextViewPanels.js', 'src/app/teacher/NewViewBoundary.js', 'src/components/teacher/next/TeacherRail.jsx', 'src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/next/NewTeacherHome.jsx', 'src/components/teacher/next/teacherNext.css', 'src/platform/teacher/nextView/homeModel.js']) {
+    for (const file of ['src/app/teacher/nextViewPanels.js', 'src/app/teacher/newViewScreens.jsx', 'src/app/teacher/NewViewBoundary.js', 'src/components/teacher/next/TeacherRail.jsx', 'src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/next/NewTeacherHome.jsx', 'src/components/teacher/next/teacherNext.css', 'src/platform/teacher/nextView/homeModel.js']) {
       const target = path.join(repo, file);
       assert.ok(!graph.has(target), `${file} is in a first load: ${graph.has(target) ? chainTo(graph, target) : ''}`);
     }
