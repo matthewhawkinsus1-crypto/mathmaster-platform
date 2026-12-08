@@ -25,6 +25,7 @@ import {
   NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../src/platform/teacher/nextView/homeModel.js';
 import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
+import { SUPPORT_EVENTS_FAILED, SUPPORT_EVENTS_NOT_LOADED, supportEventsStatus } from '../../src/platform/teacher/supportEventsStatus.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
 
@@ -260,9 +261,29 @@ test('Home\'s Grading card counts the questions students left, and never says "N
   assert.equal(waitingQuestionsReport({ arrived: true, count: 100 }).more, true, 'the list is capped: "100+"');
   assert.equal(gradingJob({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, count: 100 }) }).line, '100+ questions from students');
 
+  // The other source: the support history the integrity reviews (and family follow-ups) are read from.
+  const noQuestions = waitingQuestionsReport({ arrived: true, count: 0 });
+  const unread = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(SUPPORT_EVENTS_NOT_LOADED) });
+  assert.equal(unread.status, WAITING.LOADING);
+  assert.equal(unread.line, 'Checking reviews…');
+  const unreadable = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(SUPPORT_EVENTS_FAILED) });
+  assert.equal(unreadable.status, WAITING.FAILED);
+  assert.equal(unreadable.line, 'Reviews could not be read');
+  assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: 'loading' }).nothingWaiting, false);
+  assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus([]) }).nothingWaiting, true, 'read, and empty');
+  assert.equal(supportEventsStatus([{ id: 'e1' }]), 'ready');
+  // The two "not yet" arrays are empty arrays to every other reader.
+  assert.deepEqual([SUPPORT_EVENTS_NOT_LOADED.length, SUPPORT_EVENTS_FAILED.length, Array.isArray(SUPPORT_EVENTS_NOT_LOADED)], [0, 0, true]);
+  const families = (reviews) => buildHomeJobs({ day, needsYou: [], questions: noQuestions, reviews }).find((job) => job.id === 'families').line;
+  assert.deepEqual([families('loading'), families('failed'), families('ready')], ['Checking…', 'Follow-ups could not be read', 'Nothing waiting']);
+  const stream = executableSource(read('src/app/teacher/useTeacherActionCenterData.js'));
+  assert.match(stream, /setStudentSupportEvents\(\(current\) => \(current\.length \? current : SUPPORT_EVENTS_NOT_LOADED\)\);/, 'not read yet, until the list answers');
+  assert.match(stream, /setStudentSupportEvents\(\(current\) => \(current === SUPPORT_EVENTS_NOT_LOADED \? SUPPORT_EVENTS_FAILED : current\)\);/, 'a list that never arrived is failed; one already shown stays');
+  assert.match(executableSource(read('src/components/teacher/next/NewTeacherHome.jsx')), /const reviews = supportEventsStatus\(studentSupportEvents\);/);
+
   // The screen hands the panel's live count to the card, and the panel reports it.
   const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
-  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions \}\);/);
+  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions, reviews \}\);/);
   assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
   assert.match(home, /needsYou\.length === 0 && grading\.nothingWaiting && <p className="tn-empty">Nothing is waiting for you\.<\/p>/);
   const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));

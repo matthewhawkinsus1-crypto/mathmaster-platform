@@ -30,6 +30,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
 import {
   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
+import { supportEventsStatus } from '../../../platform/teacher/supportEventsStatus.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -76,8 +77,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   );
   // The questions panel below holds the live list; it tells the Grading card how many wait.
   const [questions, setQuestions] = useState(null);
-  const jobs = buildHomeJobs({ day, needsYou, questions });
-  const grading = gradingWaiting({ needsYou, questions });
+  const reviews = supportEventsStatus(studentSupportEvents);
+  const jobs = buildHomeJobs({ day, needsYou, questions, reviews });
+  const grading = gradingWaiting({ needsYou, questions, reviews });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
@@ -251,7 +253,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </h3>
         {/* Said only when the questions below were read and none wait. */}
         {needsYou.length === 0 && grading.nothingWaiting && <p className="tn-empty">Nothing is waiting for you.</p>}
-        {needsYou.length === 0 && grading.status === 'failed' && <p role="alert" className="tn-empty">Questions from students could not be read. Reload to try again.</p>}
+        {needsYou.length === 0 && grading.status === 'loading' && <p role="status" className="tn-empty">Checking what is waiting…</p>}
+        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : ''].filter(Boolean).join(' and ')} could not be read. Reload to try again.</p>}
         <ul className="tn-needs__list">
           {shownNeeds.map((row) => (
             <li key={row.key} className="tn-needs__row">
