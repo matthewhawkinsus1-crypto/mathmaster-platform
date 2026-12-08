@@ -35,7 +35,9 @@ test('the tab list is one Tab stop, each tab names its panel, and the keys are t
 
 test('the five sections sit in one tab panel named by the selected tab, inside the main', () => {
   const main = list.slice(list.indexOf('<main id={MAIN_CONTENT_ID}'));
-  assert.match(main, /<div id=\{ADMIN_PANEL_ID\} role="tabpanel" aria-labelledby=\{adminTabId\(adminTab\)\}>/);
+  // Named by the selected tab. (On the live school the reset is not a tab: at its own address the panel
+  // carries the name itself. preproductionResetLiveSchool.test.mjs.)
+  assert.match(main, /<div id=\{ADMIN_PANEL_ID\} role="tabpanel" aria-labelledby=\{ADMIN_TABS\.some\(\(\[id\]\) => id === adminTab\) \? adminTabId\(adminTab\) : undefined\} aria-label=\{ADMIN_TABS\.some\(\(\[id\]\) => id === adminTab\) \? undefined : 'Pre-production reset'\}>/);
   for (const part of ['<ClassesAdmin', '<SignInAccess', '<PathCoverageAudit', '<AssignmentAiHealth', '<PreproductionReset']) {
     assert.ok(main.indexOf(part) > main.indexOf('role="tabpanel"'), `${part} is inside the panel`);
   }

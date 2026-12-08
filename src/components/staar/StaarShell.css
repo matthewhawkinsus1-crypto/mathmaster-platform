@@ -599,21 +599,56 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
 /* Floating, the calculator takes no room from the question: the room it would
    make for a drawer at the edge (useExamToolRoom's padding) is not made here. */
 .staar-question .mathmaster-question-engine { padding-right: 0 !important; padding-left: 0 !important; }
-/* QuestionEngine's graphing calculator is a drawer at the edge everywhere
-   else; on the STAAR screen it floats at the test's 604×604 and moves by its
-   title bar (StaarShell.jsx, useMovableCalculator). */
-@media (min-width: 701px) {
-  body.mm-staar-active [data-graphing-calculator='drawer'] {
-    top: var(--staar-calc-top, 110px) !important;
-    left: var(--staar-calc-left, calc(100vw - 628px)) !important;
-    right: auto !important;
-    bottom: auto !important;
-    width: min(604px, calc(100vw - 16px)) !important;
-    height: min(604px, calc(100dvh - 24px)) !important;
-    border: 1px solid #666 !important;
-    border-radius: 6px;
-  }
-  body.mm-staar-active [data-graphing-calculator='drawer'] > header { cursor: move; touch-action: none; }
+/* CHOOSE A CALCULATOR: a small panel over the lower-left of the question, as
+   on the test, with one large rounded button for each calculator. */
+.staar-chooser {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  width: min(360px, calc(100vw - 32px));
+  box-sizing: border-box;
+  border: 1px solid #666;
+  border-radius: 6px;
+  background: var(--staar-panel);
+  color: var(--staar-fg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.staar-chooser-body { display: grid; gap: 12px; padding: 16px; }
+.staar-chooser-pill {
+  min-height: 52px;
+  padding: 8px 18px;
+  border: 2px solid var(--staar-teal);
+  border-radius: 999px;
+  background: var(--staar-bg);
+  color: var(--staar-fg);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.staar-chooser-pill:hover { background: var(--staar-control); color: var(--staar-ink); }
+.staar-chooser-pill:focus-visible { outline: 3px solid var(--staar-link); outline-offset: 2px; }
+
+/* The question's graphing calculator is drawn at the page's top (a portal), so
+   it is outside this screen's own element. Under one of the test's colour
+   schemes it takes the scheme's two colours from the body, where StaarShell.jsx
+   puts them while such a scheme is on. */
+body[data-staar-scheme]:not([data-staar-scheme='default']) [data-graphing-calculator] {
+  --mm-surface: var(--staar-bg);
+  --mm-surface-raised: var(--staar-bg);
+  --mm-surface-muted: var(--staar-bg);
+  --mm-surface-control: var(--staar-bg);
+  --mm-primary-soft: var(--staar-bg);
+  --mm-text: var(--staar-fg);
+  --mm-text-strong: var(--staar-fg);
+  --mm-text-muted: var(--staar-fg);
+  --mm-primary-text: var(--staar-fg);
+  --mm-border: var(--staar-fg);
+  --mm-border-strong: var(--staar-fg);
+  --mm-tint-border: var(--staar-fg);
+  --mm-control-border: var(--staar-fg);
+  --mm-focus-ring: var(--staar-fg);
 }
 
 /* ------------------------------------------------------------------ phone */

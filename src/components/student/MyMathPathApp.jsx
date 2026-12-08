@@ -369,6 +369,11 @@ export const MyMathPathExperience = ({
         : { ...proposedWeeklyGoal, assignmentState: 'simulation' });
       return undefined;
     }
+    // A teacher looking at a student's Path (Students → My Math Path) freezes
+    // nothing: the callable freezes the CALLER's week and refuses a teacher
+    // (403), so each visit made a refused save. The view shows the week
+    // unfrozen, as it did after that refusal.
+    if (readOnly) { setAssignedWeeklyGoal(null); return undefined; }
     // The server freezes a week exactly once, so its snapshot is reused for
     // the rest of that week. The proposal is rebuilt whenever the live mastery
     // profile moves (after every answer); asking the server again each time
@@ -395,7 +400,7 @@ export const MyMathPathExperience = ({
         if (!cancelled) console.error('Could not freeze Weekly Path goal:', caught);
       });
     return () => { cancelled = true; };
-  }, [proposedWeeklyGoal, sessionProvider, liveWeek]);
+  }, [proposedWeeklyGoal, sessionProvider, liveWeek, readOnly]);
 
   // Until the week is frozen it offers no swaps: the server has agreed to none.
   const unfrozenWeeklyGoal = useMemo(() => mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal }), [proposedWeeklyGoal]);
@@ -922,6 +927,9 @@ export const MyMathPathExperience = ({
 // into a real student's Firestore documents.
 export const MyMathPathApp = (props) => {
   const { studentId, assignments } = props;
+  // A teacher's read-only view of a student's Path (Students → My Math Path).
+  // Known before the load below, which reads it.
+  const readOnly = Boolean(props.readOnly);
   const [masteryData, setMasteryData] = useState({ masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} });
   const [evidenceEvents, setEvidenceEvents] = useState([]);
   const [skillProgressByTEKS, setSkillProgressByTEKS] = useState({});
@@ -938,7 +946,9 @@ export const MyMathPathApp = (props) => {
       fetchStudentMasteryState(studentId, { assignments }),
       // The same limit Practice History states ("your 300 most recent answers").
       fetchStudentEvidenceEvents(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT }),
-      fetchMyMathPathSkillProgress(),
+      // The caller's own pass progress: a teacher's view has none to ask for
+      // (the callable refuses a teacher), and shows no pass badges, as before.
+      readOnly ? null : fetchMyMathPathSkillProgress(),
     ]);
     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
     else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
@@ -953,7 +963,7 @@ export const MyMathPathApp = (props) => {
     }
     setLoading(false);
     setLoadedStudentId(studentId);
-  }, [studentId, assignments]);
+  }, [studentId, assignments, readOnly]);
 
   useEffect(() => { loadState(); }, [loadState]);
 
@@ -979,7 +989,6 @@ export const MyMathPathApp = (props) => {
   // THE CCMR PLAN, from the server. Read live for the student and for a
   // teacher's read-only view alike — the teacher sees the student's plan, not
   // whatever their own browser happens to hold.
-  const readOnly = Boolean(props.readOnly);
   const [ccmrPlanState, setCcmrPlanState] = useState({ studentId: null, plan: null, loaded: false, exists: false, fromCache: true, error: null });
   useEffect(() => {
     setCcmrPlanState({ studentId, plan: null, loaded: false, exists: false, fromCache: true, error: null });

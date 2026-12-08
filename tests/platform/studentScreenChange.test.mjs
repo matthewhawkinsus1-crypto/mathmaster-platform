@@ -292,7 +292,7 @@ test('NAV-3: a reload of My Math Path keeps the screen, and the heading a screen
   // The container records whose Path it loaded; only another student's is a first load.
   const container = region(path, 'export const MyMathPathApp = (props) => {', 'export default MyMathPathApp;', 'the container');
   assert.match(container, /const \[loadedStudentId, setLoadedStudentId\] = useState\(null\);/);
-  assert.match(container, /setLoading\(false\);\s*setLoadedStudentId\(studentId\);\s*\}, \[studentId, assignments\]\);/);
+  assert.match(container, /setLoading\(false\);\s*setLoadedStudentId\(studentId\);\s*\}, \[studentId, assignments, readOnly\]\);/);
   assert.match(container, /\bloading=\{loading\}\s*firstLoad=\{loadedStudentId !== studentId\}/);
 });
 

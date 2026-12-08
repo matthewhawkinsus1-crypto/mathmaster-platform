@@ -89,7 +89,8 @@ test('a route the screen does not know yet (a fourth one) is kept as saved, not 
 test('the screen saves only through the existing setters, and works out no grade', () => {
   const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/TeamsRoutingScreen.jsx'), 'utf8'));
   const called = [...new Set([...screen.matchAll(/api\.(\w+)\(/g)].map((found) => found[1]))].sort();
-  assert.deepEqual(called, ['getTeamsSyncMirror', 'getTeamsSyncState', 'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncRoute']);
+  // setTeamsSyncCategory: Daily or Test (owner 2026-12-07), the same kind of setter as the route.
+  assert.deepEqual(called, ['getTeamsSyncMirror', 'getTeamsSyncState', 'setTeamsSyncCategory', 'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncRoute']);
   assert.doesNotMatch(screen, /teamsMakeupRules\.mjs|applyTeamsMakeup|publishTeamsSyncTargets/, 'no grade logic and no publish');
   const model = executableSource(readFileSync(path.join(repo, 'src/platform/gradeTransfer/teamsRoutingModel.js'), 'utf8'));
   assert.deepEqual([...model.matchAll(/^import .* from '([^']+)';$/gm)].map((found) => found[1]), ['./teamsSyncMatch.js', './teamsGradebookCopyView.js']);

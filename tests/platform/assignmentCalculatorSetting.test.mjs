@@ -236,7 +236,7 @@ test('zeros, minimum and maximum are listed only where they cannot state an unre
   assert.match(engine, /import \{ CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy \} from '\.\/platform\/policies\/calculatorPolicy';/);
   const host = source('src/components/calculator/AssignmentGraphingCalculator.jsx');
   assert.match(region(host, '<GraphingCalculatorPanel', '/>', 'panel element'), /keyPoints=\{keyPoints\}/);
-  assert.match(host, /roomRef = null, keyPoints = false, solutionHints = false, keepLinesKey = null \}\)/, 'off unless the engine says so');
+  assert.match(host, /onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null, staar = false \}\)/, 'off unless the engine says so');
 });
 
 test('the student assignment screen forwards the assignment\'s calculator setting, and QuestionEngine resolves with it', () => {
@@ -268,9 +268,10 @@ test('a graphing policy outside an assessment context opens the graphing calcula
   assert.match(engine, /import \{ CALCULATOR_MODES, [^}]*resolveCalculatorPolicy \} from '\.\/platform\/policies\/calculatorPolicy';/);
 
   const mount = region(engine, 'const keypadCalculator = (', '})()}', 'calculator mount');
-  assert.match(mount, /return graphingCalculatorOffered \? \(/);
+  // (On the STAAR screen a student may choose the keypad instead: phase 7's chooser.)
+  assert.match(mount, /return graphingCalculatorOffered && !\(hostToolbar && keypadChosen\) \? \(/);
   const host = region(mount, '<AssignmentGraphingCalculator\n', '/>', 'host element');
-  for (const prop of ['open={calculatorOpen}', 'onOpenChange={setCalculatorOpen}', 'roomRef={questionEngineRef}', 'fallback={keypadCalculator}', 'onUnavailable={markGraphingCalculatorFailed}']) {
+  for (const prop of ['open={calculatorOpen}', 'onOpenChange={setCalculatorOpen}', 'fallback={keypadCalculator}', 'onUnavailable={markGraphingCalculatorFailed}']) {
     assert.ok(host.includes(prop), prop);
   }
   assert.match(mount, /\) : keypadCalculator;/, 'otherwise the keypad drawer, as before');
@@ -309,20 +310,27 @@ test('the graphing calculator is loaded lazily, and a failed load falls back to 
 test('the graphing calculator is given nothing about the question', () => {
   const host = source('src/components/calculator/AssignmentGraphingCalculator.jsx');
   // solutionHints: PR #705 review (graphingCalculatorSolutionHints.test.mjs).
-  assert.match(host, /export default function AssignmentGraphingCalculator\(\{ open = false, onOpenChange = null, roomRef = null, keyPoints = false, solutionHints = false, keepLinesKey = null \}\)/);
+  // staar: where it opens (review of #742–#747), a flag for the screen, nothing of the question.
+  assert.match(host, /export default function AssignmentGraphingCalculator\(\{ open = false, onOpenChange = null, keyPoints = false, solutionHints = false, keepLinesKey = null, onSwitchCalculator = null, staar = false \}\)/);
   const panelElement = region(host, '<GraphingCalculatorPanel', '/>', 'panel element');
+  // Phase 7: it floats over the question (layout), and on the STAAR screen offers the way back to the chooser.
   assert.deepEqual(
     [...panelElement.matchAll(/^\s+([a-zA-Z]+)(?:=|$)/gm)].map((match) => match[1]).sort(),
-    ['keepLinesKey', 'keyPoints', 'onOpenChange', 'open', 'showLauncher', 'solutionHints'],
+    // openCorner: lower-left on the STAAR screen, lower-right elsewhere (owner's decision; review of #742–#747).
+    ['keepLinesKey', 'keyPoints', 'layout', 'onOpenChange', 'onSwitchCalculator', 'open', 'openCorner', 'showLauncher', 'solutionHints'],
   );
+  assert.match(panelElement, /openCorner=\{staar \? 'bottom-left' : 'bottom-right'\}/);
+  assert.match(panelElement, /layout="floating"/);
   const engine = source('src/QuestionEngine.jsx');
   const mount = region(engine, '<AssignmentGraphingCalculator\n', '/>', 'host element');
-  assert.deepEqual([...mount.matchAll(/\s([a-zA-Z]+)=\{/g)].map((match) => match[1]), ['open', 'onOpenChange', 'roomRef', 'keyPoints', 'solutionHints', 'keepLinesKey', 'fallback', 'onUnavailable']);
+  assert.deepEqual([...mount.matchAll(/\s([a-zA-Z]+)=\{/g)].map((match) => match[1]), ['open', 'onOpenChange', 'keyPoints', 'solutionHints', 'keepLinesKey', 'onSwitchCalculator', 'staar', 'fallback', 'onUnavailable']);
+  assert.match(mount, /staar=\{hostToolbar\}/, 'the STAAR screen is a presentation flag, not question data');
+  // The way back to the chooser closes the calculator and asks the screen; it carries nothing of the question.
+  assert.match(mount, /onSwitchCalculator=\{hostToolbar && onChooseCalculator \? \(\) => \{ setCalculatorOpen\(false\); onChooseCalculator\(\); \} : null\}/);
   // Where the student's own lines are kept: the assignment's identity from the
   // draft key, never the question (TL18, graphingLineMemory.js).
   assert.match(mount, /keepLinesKey=\{graphingLinesKeyFor\(draftKey\)\}/);
   assert.match(mount, /keyPoints=\{calculatorKeyPointsShown\(\{ policy: calculatorPolicy, assessmentReviewReleased \}\)\}/, 'a policy flag and the release, not question data');
-  assert.match(mount, /roomRef=\{questionEngineRef\}/, 'the element to pad, not its content');
 });
 
 test('the secure test\'s graphing calculator keeps its own launcher and state; key points on practice tests only', () => {
@@ -341,8 +349,10 @@ test('the secure test\'s graphing calculator keeps its own launcher and state; k
   assert.match(props, /showLauncher = true,/);
   assert.match(props, /keyPoints = false,/);
   assert.match(panel, /\{showLauncher && <button\n\s+ref=\{launcherRef\}/);
-  assert.match(panel, /const features = keyPoints && featureEntry \? findGraphFeatures\(/);
-  assert.match(panel, /\{keyPoints && \(\n\s+<div data-graphing-key-points="">/);
+  // Zeros, minimum and maximum are the gray points of the selected line: computed only with keyPoints,
+  // and only by the gated function (the panel never reads the features itself).
+  assert.match(panel, /const points = keyPoints && selectedIndex >= 0 \? pointsOfInterest\(shown, selectedIndex, view, \{ solutions \}\) : \[\];/);
+  assert.doesNotMatch(executableSource(panel), /\bfindGraphFeatures\(/);
   // A floating tool over Work View only when a question's control opens it.
   assert.match(panel, /data-work-view-floating-tool=\{showLauncher \? undefined : 'graphing-calculator'\}/);
 });

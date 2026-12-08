@@ -395,7 +395,8 @@ test('the teacher panel shows the times, the Review as a grade, who is assigned,
   assert.match(controls, /row\.retestWithoutOriginal && row\.originalTestGrade === null \? 'Not taken' : percent\(row\.originalTestGrade\)/);
 
   // Who is assigned, and adding to the same Test.
-  assert.match(controls, /Who is assigned · \{listing\?\.audience\?\.studentCount \?\? rows\.length\}/);
+  // The count is the audience's, from a listing that has answered (testCycleAssignedLoading.test.mjs).
+  assert.match(controls, /Who is assigned · \$\{listing\.audience\?\.studentCount \?\? rows\.length\}/);
   assert.match(controls, /await updateTestCycleAudience\(\{ assignmentId, \.\.\.addition \}\)/);
   assert.match(controls, /\(result\) => describeAudienceAddition\(result\.counts, \{ noun \}\)/);
   // Nothing added is reported as a failure, not as "Added 0".
