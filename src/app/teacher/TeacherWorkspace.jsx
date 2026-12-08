@@ -42,7 +42,7 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
-import useNewTeacherView from './useNewTeacherView.js';
+import useNewTeacherView, { firstRealClassContext } from './useNewTeacherView.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -625,6 +625,10 @@ export default function TeacherWorkspace({
   // does on a click (its onSelectTab below).
   const selectTeacherTab = (tab) => {
     setTeacherTab(tab);
+    // A screen that answers for one class only (Weekly Path, Pacing), opened with
+    // none chosen: the first real class by period, not a test class (finding 4).
+    const scopedClass = !activeClass.classId && CLASS_SCOPED_TABS[tab]?.allowAllClasses === false ? firstRealClassContext(classes) : null;
+    if (scopedClass) setActiveClass(scopedClass);
     setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
     setHomeNavigationPeriod(null);
     setLiveFocus(null);
@@ -956,6 +960,7 @@ export default function TeacherWorkspace({
               classes={classes}
               activeClassId={activeClass.classId}
               onSelectClass={setActiveClass}
+              allowAllClasses={CLASS_SCOPED_TABS[teacherTab]?.allowAllClasses !== false}
               onFind={() => setQuickSearchOpen(true)}
               userLabel={user.displayName || user.name || user.email || ''}
               onClassicView={() => newView.setOn(false)}

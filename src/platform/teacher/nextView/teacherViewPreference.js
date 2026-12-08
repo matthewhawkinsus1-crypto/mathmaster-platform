@@ -49,3 +49,40 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
     return false;
   }
 };
+
+/*
+ * THE WAY BACK WHEN THE NEW VIEW IS BROKEN (review of #750, finding E). The
+ * switch back lived only in the new view's own account menu: a new frame
+ * that crashed took the switch with it, and the saved choice crashed it
+ * again on every reload.
+ *
+ *   ?classic=1   in the address turns the new view off for this teacher on
+ *                this device, before anything of it is drawn;
+ *   the new view's error boundary (app/teacher/NewViewBoundary.js) offers
+ *                "Back to the classic view", which clears the saved choice.
+ */
+export const classicViewRequested = (search) => {
+  try {
+    const value = new URLSearchParams(String(search ?? '').replace(/^\?/, '')).get('classic');
+    return value !== null && !['0', 'false', 'off', 'no'].includes(value.trim().toLowerCase());
+  } catch {
+    return false;
+  }
+};
+
+const currentSearch = () => {
+  try {
+    return typeof window !== 'undefined' ? window.location.search : '';
+  } catch {
+    return '';
+  }
+};
+
+/** What the workspace starts from: the saved choice, unless the address asks for the classic view (which also clears it). */
+export const startingNewTeacherView = (teacherUid, { search = currentSearch(), storage = defaultStorage() } = {}) => {
+  if (classicViewRequested(search)) {
+    saveNewTeacherView(teacherUid, false, storage);
+    return false;
+  }
+  return readNewTeacherView(teacherUid, storage);
+};

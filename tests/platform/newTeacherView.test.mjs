@@ -25,7 +25,13 @@ import {
   NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../src/platform/teacher/nextView/homeModel.js';
 import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
-import { SUPPORT_EVENTS_FAILED, markSupportEventsRead, supportEventsStatus } from '../../src/platform/teacher/supportEventsStatus.js';
+import {
+  markSupportEventsRead, noteSupportEventsReadFailed, noteSupportEventsReadStarted, settledWaitingStatus, subscribeSupportEventsFailure, supportEventsComplete, supportEventsReadFailed, supportEventsStatus,
+} from '../../src/platform/teacher/supportEventsStatus.js';
+import { FAMILIES_CARD_HOLDS, needsYouEmptyLine } from '../../src/platform/teacher/nextView/homeModel.js';
+import { classicViewRequested, startingNewTeacherView } from '../../src/platform/teacher/nextView/teacherViewPreference.js';
+import { firstRealClassContext } from '../../src/app/teacher/useNewTeacherView.js';
+import { CLASS_SCOPED_TABS } from '../../src/app/screenScopes.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
 
@@ -220,6 +226,178 @@ test('Needs you lists what a person must act on, each with where one click goes'
   assert.equal(teaching[1].line, 'Nothing waiting');
 });
 
+// ---------------------------------------------------------------- the review of the whole stack (2026-12-08)
+// D. With the switch off the support store must behave as on main: a read
+// that fails delivers nothing, so the list a screen holds stays what it was.
+test('finding D: a failed read of the support history delivers nothing to the workspace; the new view learns of it out of band', () => {
+  const store = executableSource(read('src/platform/teacher/studentSupportStore.js'));
+  const onError = region(store, '(error) => {', '},', 'the store\'s error handler');
+  assert.doesNotMatch(onError, /onChange\(/, 'main delivered nothing on a failure; a frozen [] here replaced the list every screen holds');
+  assert.match(onError, /if \(typeof onError === 'function'\) onError\(error\);/);
+  // The status is a note beside the list, not a special list.
+  noteSupportEventsReadStarted();
+  const workspaceOwn = [];
+  let told = 0;
+  const stop = subscribeSupportEventsFailure(() => { told += 1; });
+  assert.equal(supportEventsStatus(workspaceOwn), 'loading');
+  noteSupportEventsReadFailed();
+  assert.deepEqual([supportEventsReadFailed(), supportEventsStatus(workspaceOwn), told], [true, 'failed', 1]);
+  const answer = markSupportEventsRead([{ id: 'e1' }]);
+  assert.deepEqual([supportEventsStatus(answer), supportEventsReadFailed(), told], ['ready', false, 2], 'an answer ends the failure');
+  noteSupportEventsReadFailed();
+  noteSupportEventsReadStarted();
+  assert.equal(supportEventsStatus(workspaceOwn), 'loading', 'a new read starts clean');
+  stop();
+});
+
+// E. Stuck on: a new frame that crashes took the only switch back with it.
+test('finding E: ?classic=1 turns the new view off and clears the saved choice', () => {
+  const storage = memoryStorage();
+  saveNewTeacherView('teacher-a', true, storage);
+  assert.equal(startingNewTeacherView('teacher-a', { search: '', storage }), true);
+  assert.equal(startingNewTeacherView('teacher-a', { search: '?tab=grades', storage }), true);
+  assert.equal(startingNewTeacherView('teacher-a', { search: '?classic=1', storage }), false);
+  assert.equal(storage.map.size, 0, 'the saved choice is cleared, so the next plain reload is classic too');
+  assert.deepEqual(['?classic', '?classic=1', 'classic=true&x=1', '?classic=0', '?classic=off', '?x=classic', ''].map(classicViewRequested), [true, true, true, false, false, false, false]);
+  const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
+  assert.match(hook, /useState\(\(\) => startingNewTeacherView\(teacherUid\)\)/);
+  assert.doesNotMatch(hook, /readNewTeacherView/, 'every start goes through the address check');
+});
+
+test('finding E: every piece of the new view is drawn inside a boundary that offers "Back to the classic view"', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { default: NewViewBoundary, registerLeaveNewView, insideNewViewBoundary } = await import('../../src/app/teacher/NewViewBoundary.js');
+  // Drawn: its children, untouched.
+  assert.equal(renderToStaticMarkup(createElement(NewViewBoundary, null, createElement('b', null, 'rail'))), '<b>rail</b>');
+  // A piece that threw: the message and the button; the button turns the switch off.
+  let left = 0;
+  const unregister = registerLeaveNewView(() => { left += 1; });
+  const boundary = new NewViewBoundary({ children: null });
+  boundary.setState = (next) => { boundary.state = { ...boundary.state, ...next }; };
+  boundary.state = NewViewBoundary.getDerivedStateFromError(new Error('rail broke'));
+  const shown = boundary.render();
+  const markup = renderToStaticMarkup(shown);
+  assert.match(markup, /role="alert"/);
+  assert.match(markup, /<button[^>]*>Back to the classic view<\/button>/);
+  boundary.backToClassic();
+  assert.equal(left, 1, 'the workspace\'s switch is turned off (which clears the saved choice)');
+  assert.equal(boundary.state.error, null);
+  unregister();
+  // Code that could not be downloaded is AppErrorBoundary's, not this one's.
+  boundary.state = NewViewBoundary.getDerivedStateFromError(new TypeError('Failed to fetch dynamically imported module: /assets/x.js'));
+  assert.throws(() => boundary.render(), /dynamically imported module/);
+  // The hook registers the way out; turning off removes the key.
+  const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
+  assert.match(hook, /useEffect\(\(\) => registerLeaveNewView\(\(\) => setOn\(false\)\), \[setOn\]\);/);
+  // Every new-view panel the workspace names goes through the boundary.
+  const panels = executableSource(read('src/app/teacher/teacherPanels.js'));
+  assert.match(panels, /const newViewPanel = \(load, offlineNote\) => insideNewViewBoundary\(drawnPanel\(load, offlineNote\)\);/);
+  const newViewImports = [...panels.matchAll(/export const (\w+) = (\w+)\(\(\) => import\('[^']*\/next\/[^']*'\)/g)];
+  assert.ok(newViewImports.length >= 3);
+  for (const [, name, maker] of newViewImports) assert.equal(maker, 'newViewPanel', `${name} is drawn inside the boundary`);
+  const Wrapped = insideNewViewBoundary(Object.assign(() => createElement('i', null, 'home'), { prefetch: () => 'p' }));
+  assert.equal(renderToStaticMarkup(createElement(Wrapped)), '<i>home</i>');
+  assert.equal(Wrapped.prefetch(), 'p');
+});
+
+// 1. "Nothing is waiting for you." was said from a list Home cannot complete.
+test('finding 1: Home says "Nothing is waiting for you." only when every source of the list was read whole', () => {
+  const none = waitingQuestionsReport({ arrived: true, count: 0 });
+  const ready = gradingWaiting({ needsYou: [], questions: none, reviews: 'ready', reviewsComplete: true });
+  assert.equal(needsYouEmptyLine({ needsYou: [], grading: ready, academicCoverage: true }), 'Nothing is waiting for you.');
+  // Home's own case: the light roster, so who is falling behind is not known.
+  const onHome = needsYouEmptyLine({ needsYou: [], grading: ready, academicCoverage: false });
+  assert.doesNotMatch(onHome, /Nothing is waiting/);
+  assert.match(onHome, /not checked on Home: open Students/);
+  assert.doesNotMatch(needsYouEmptyLine({ needsYou: [], grading: ready }), /Nothing is waiting/, 'unknown coverage is not coverage');
+  // A history that came back full: older reviews and follow-ups are not in it.
+  const cut = gradingWaiting({ needsYou: [], questions: none, reviews: 'ready', reviewsComplete: false });
+  assert.doesNotMatch(needsYouEmptyLine({ needsYou: [], grading: cut, academicCoverage: true }), /Nothing is waiting/);
+  // Rows, loading and failed are said elsewhere on the screen.
+  assert.equal(needsYouEmptyLine({ needsYou: [{}], grading: ready, academicCoverage: true }), null);
+  assert.equal(needsYouEmptyLine({ needsYou: [], grading: gradingWaiting({ needsYou: [], questions: null }), academicCoverage: true }), null);
+  assert.equal(needsYouEmptyLine({ needsYou: [], grading: gradingWaiting({ needsYou: [], questions: none, reviews: 'failed' }), academicCoverage: true }), null);
+  assert.equal(needsYouEmptyLine({ needsYou: [], grading: gradingWaiting({ needsYou: [], questions: waitingQuestionsReport({ arrived: true, count: 2 }) }), academicCoverage: true }), null);
+  // The workspace tells Home what it tells the classic list.
+  assert.match(workspace, /needsAttentionAcademicCoverage: teacherStudentDataMode === 'full',/);
+});
+
+// 2. The Families & rewards card counted follow-ups only and said "Nothing waiting".
+test('finding 2: the Families & rewards card never says "Nothing waiting": reward requests and failure notices are not read on Home', () => {
+  const day = { inSession: [], next: null };
+  const none = waitingQuestionsReport({ arrived: true, count: 0 });
+  const card = (input) => buildHomeJobs({ day, questions: none, ...input }).find((job) => job.id === 'families');
+  for (const reviewsComplete of [true, false]) {
+    const empty = card({ needsYou: [], reviews: 'ready', reviewsComplete });
+    assert.doesNotMatch(empty.line, /nothing|none|no /i);
+    assert.equal(empty.line, FAMILIES_CARD_HOLDS);
+    assert.equal(empty.count, 0);
+  }
+  const family = { kind: NEEDS_YOU_KIND.FAMILY };
+  assert.equal(card({ needsYou: [family, family], reviews: 'ready', reviewsComplete: true }).line, '2 follow-ups');
+  assert.equal(card({ needsYou: [family], reviews: 'ready', reviewsComplete: false }).line, '1+ follow-up', 'a full history may hold older ones');
+});
+
+// 3. The integrity count is read from the newest 750 events of every kind.
+test('finding 3: the Grading card does not say "Nothing waiting" from a support history that came back full', () => {
+  const none = waitingQuestionsReport({ arrived: true, count: 0 });
+  const whole = markSupportEventsRead([]);
+  const full = markSupportEventsRead([], { complete: false });
+  assert.deepEqual([supportEventsComplete(whole), supportEventsComplete(full), supportEventsComplete([])], [true, false, false]);
+  assert.equal(supportEventsStatus(full), 'ready');
+  const cut = gradingWaiting({ needsYou: [], questions: none, reviews: 'ready', reviewsComplete: false });
+  assert.equal(cut.nothingWaiting, false);
+  assert.doesNotMatch(cut.line, /Nothing waiting/);
+  assert.match(cut.line, /No recent integrity review/);
+  const some = gradingWaiting({ needsYou: [{ kind: NEEDS_YOU_KIND.INTEGRITY }, { kind: NEEDS_YOU_KIND.INTEGRITY }], questions: none, reviews: 'ready', reviewsComplete: false });
+  assert.equal(some.line, '2+ integrity reviews');
+  assert.equal(gradingWaiting({ needsYou: [], questions: none, reviews: 'ready', reviewsComplete: true }).line, 'Nothing waiting');
+  // The store says when the list came back full.
+  const store = executableSource(read('src/platform/teacher/studentSupportStore.js'));
+  assert.match(store, /limit\(SUPPORT_EVENTS_LIMIT\)/);
+  assert.match(store, /markSupportEventsRead\(events, \{ complete: snapshot\.size < SUPPORT_EVENTS_LIMIT \}\)/);
+});
+
+// 4. "All classes" on a screen that answers for one class only.
+test('finding 4: the top bar offers "All classes" only where the screen can answer for all, and a one-class screen opens on a real class', () => {
+  assert.equal(CLASS_SCOPED_TABS.weeklyPath.allowAllClasses, false);
+  assert.match(workspace, /<TeacherTopBar\b[\s\S]{0,400}?allowAllClasses=\{CLASS_SCOPED_TABS\[teacherTab\]\?\.allowAllClasses !== false\}/);
+  const bar = executableSource(read('src/components/teacher/next/TeacherTopBar.jsx'));
+  assert.match(bar, /\{allowAllClasses \? <option value=\{ALL\}>All classes<\/option> : !activeClassId && <option value=\{ALL\} disabled>Choose a class<\/option>\}/);
+  assert.equal([...bar.matchAll(/>All classes</g)].length, 1, 'offered in one place, under the condition');
+  // The class it opens on: real classes by period before any test class.
+  const classes = [
+    { classId: 'qa', name: 'QA Test Class', period: 'Period 1' },
+    { classId: 'old', name: 'Algebra I', period: 'Period 1', status: 'archived' },
+    { classId: 'c5', name: 'Algebra I', period: 'Period 5' },
+    { classId: 'c3', name: 'Algebra II', period: 'Period 3' },
+  ];
+  assert.deepEqual(firstRealClassContext(classes), { classId: 'c3', classPeriod: 'Period 3' });
+  assert.equal(firstRealClassContext(classes).classId, orderClassesForChooser(classes).classes[0].classId, 'the chooser\'s own first class');
+  assert.deepEqual(firstRealClassContext([classes[0]]), { classId: 'qa', classPeriod: 'Period 1' }, 'a test class only when there is no other');
+  assert.equal(firstRealClassContext([]), null);
+  const select = region(workspace, 'const selectTeacherTab = (tab) => {', '};', 'selectTeacherTab');
+  assert.match(select, /!activeClass\.classId && CLASS_SCOPED_TABS\[tab\]\?\.allowAllClasses === false \? firstRealClassContext\(classes\) : null;\s*if \(scopedClass\) setActiveClass\(scopedClass\);/);
+});
+
+// 5. "Checking…" for ever when a source never answers.
+test('finding 5: a source that never answers stops saying "Checking…"', () => {
+  assert.equal(settledWaitingStatus('loading', false), 'loading');
+  assert.equal(settledWaitingStatus('loading', true), 'failed');
+  assert.equal(settledWaitingStatus('ready', true), 'ready');
+  assert.equal(settledWaitingStatus('failed', true), 'failed');
+  const day = { inSession: [], next: null };
+  const jobs = buildHomeJobs({ day, needsYou: [], questions: { status: settledWaitingStatus('loading', true), count: null, more: false }, reviews: settledWaitingStatus('loading', true) });
+  assert.equal(jobs.find((job) => job.id === 'grading').line, 'Reviews could not be read · Questions could not be read');
+  assert.equal(jobs.find((job) => job.id === 'families').line, 'Follow-ups could not be read');
+  const hook = executableSource(read('src/components/teacher/next/useSupportEventsStatus.js'));
+  assert.match(hook, /const status = settledWaitingStatus\(raw, useWaitedTooLong\(raw\)\);/);
+  assert.match(hook, /const timer = setTimeout\(\(\) => setTimedOut\(true\), timeoutMs\);/);
+  const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
+  assert.match(home, /const questionsStatus = settledWaitingStatus\(questionsRaw, useWaitedTooLong\(questionsRaw\)\);/, 'the questions too (no teacher e-mail: the panel never subscribes)');
+});
+
 // REVIEW FINDING (#750): the Grading card was built without the questions
 // students left, so it said "Nothing waiting" with questions waiting in the
 // panel below it. It counts them now, and says "Nothing waiting" only when
@@ -264,7 +442,9 @@ test('Home\'s Grading card counts the questions students left, and never says "N
   const unread = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus([]) });
   assert.equal(unread.status, WAITING.LOADING, 'the workspace\'s own empty array has not been read');
   assert.equal(unread.line, 'Checking reviews…');
-  const unreadable = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(SUPPORT_EVENTS_FAILED) });
+  noteSupportEventsReadFailed();
+  const unreadable = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus([]) });
+  noteSupportEventsReadStarted();
   assert.equal(unreadable.status, WAITING.FAILED);
   assert.equal(unreadable.line, 'Reviews could not be read');
   assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: 'loading' }).nothingWaiting, false);
@@ -272,23 +452,24 @@ test('Home\'s Grading card counts the questions students left, and never says "N
   assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(readEmpty) }).nothingWaiting, true, 'read, and empty');
   assert.equal(supportEventsStatus(markSupportEventsRead([{ id: 'e1' }])), 'ready');
   assert.equal(supportEventsStatus([{ id: 'e1' }]), 'loading', 'only the store\'s own answer counts as read');
-  // Nothing is added to a list, and the failed one is an empty array to every other reader.
-  assert.deepEqual([Object.keys(readEmpty).length, SUPPORT_EVENTS_FAILED.length, Array.isArray(SUPPORT_EVENTS_FAILED)], [0, 0, true]);
-  assert.equal(supportEventsStatus(markSupportEventsRead(SUPPORT_EVENTS_FAILED)), 'failed', 'a failure cannot be marked as read');
+  // Nothing is added to a list.
+  assert.equal(Object.keys(readEmpty).length, 0);
   const families = (reviews) => buildHomeJobs({ day, needsYou: [], questions: noQuestions, reviews }).find((job) => job.id === 'families').line;
-  assert.deepEqual([families('loading'), families('failed'), families('ready')], ['Checking…', 'Follow-ups could not be read', 'Nothing waiting']);
+  assert.deepEqual([families('loading'), families('failed'), families('ready')], ['Checking…', 'Follow-ups could not be read', FAMILIES_CARD_HOLDS]);
   // The store that reads the list says which it is; the shell's hook is not touched (a student's page loads that hook).
   const store = executableSource(read('src/platform/teacher/studentSupportStore.js'));
-  assert.match(store, /arrived = true;\s*onChange\(markSupportEventsRead\(events\)\);/);
-  assert.match(store, /if \(!arrived\) onChange\(SUPPORT_EVENTS_FAILED\);/, 'a list that never arrived is failed; one already shown stays');
+  assert.match(store, /arrived = true;\s*onChange\(markSupportEventsRead\(events, \{ complete: snapshot\.size < SUPPORT_EVENTS_LIMIT \}\)\);/);
+  assert.match(store, /if \(!arrived\) noteSupportEventsReadFailed\(\);/, 'a list that never arrived is noted as failed; one already shown stays');
   assert.doesNotMatch(executableSource(read('src/app/teacher/useTeacherActionCenterData.js')), /supportEventsStatus/);
-  assert.match(executableSource(read('src/components/teacher/next/NewTeacherHome.jsx')), /const reviews = supportEventsStatus\(studentSupportEvents\);/);
+  assert.match(executableSource(read('src/components/teacher/next/NewTeacherHome.jsx')), /const \{ status: reviews, complete: reviewsComplete \} = useSupportEventsStatus\(studentSupportEvents\);/);
 
   // The screen hands the panel's live count to the card, and the panel reports it.
   const home = executableSource(read('src/components/teacher/next/NewTeacherHome.jsx'));
-  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions, reviews \}\);/);
+  assert.match(home, /const jobs = buildHomeJobs\(\{ day, needsYou, questions, reviews, reviewsComplete \}\);/);
   assert.match(home, /<StudentQuestionsPanel\b[\s\S]{0,300}?onWaiting=\{setQuestions\}/);
-  assert.match(home, /needsYou\.length === 0 && grading\.nothingWaiting && <p className="tn-empty">Nothing is waiting for you\.<\/p>/);
+  assert.match(home, /const emptyLine = needsYouEmptyLine\(\{ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage \}\);/);
+  assert.match(home, /\{emptyLine && <p className="tn-empty">\{emptyLine\}<\/p>\}/);
+  assert.doesNotMatch(home, /Nothing is waiting for you/, 'the sentence is the model\'s to say, and only from complete data');
   const panel = executableSource(read('src/components/teacher/StudentQuestionsPanel.jsx'));
   assert.match(panel, /onWaiting\(waitingQuestionsReport\(\{ arrived, unavailable, count: waitingCount \}\)\);/);
   assert.match(panel, /\(next\) => \{ setQuestions\(next\); setArrived\(true\); \}/, 'arrived only on an answer from the server');
@@ -329,7 +510,7 @@ test('the new Home is given exactly what the classic Home is given', () => {
 test('the new view\'s code is fetched on demand: not on a student\'s page, not on a teacher\'s first load', () => {
   const panels = read('src/app/teacher/teacherPanels.js');
   for (const name of ['TeacherRail', 'TeacherTopBar', 'NewTeacherHome']) {
-    assert.match(panels, new RegExp(`^export const ${name} = drawnPanel\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\), "`, 'm'));
+    assert.match(panels, new RegExp(`^export const ${name} = newViewPanel\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\), "`, 'm'));
   }
   // Named with the teacher's panels, so app/lazyScreens.js (part of a student's page) carries no line of it.
   assert.doesNotMatch(read('src/app/lazyScreens.js'), /teacher\/next\//);

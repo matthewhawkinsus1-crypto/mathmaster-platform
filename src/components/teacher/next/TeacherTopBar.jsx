@@ -8,7 +8,9 @@
  * (`activeClass`), the one every class-first screen already reads, and shows
  * on every screen. Real classes come first, by period; test classes last
  * (audit finding 5). A native select: the keyboard, a screen reader and a
- * phone each already know how to use one.
+ * phone each already know how to use one. "All classes" is offered only
+ * where the screen can answer for all of them (app/screenScopes.js
+ * `allowAllClasses`), as the classic class bar.
  */
 import { useEffect, useRef } from 'react';
 import { orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
@@ -18,7 +20,7 @@ import './teacherNext.css';
 const ALL = '__all__';
 
 export default function TeacherTopBar({
-  activeTab, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind,
+  activeTab, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
   userLabel = '', onClassicView, onAdministration = null, onLogout,
 }) {
   const place = placeForTab(activeTab);
@@ -59,7 +61,8 @@ export default function TeacherTopBar({
           value={activeClassId || ALL}
           onChange={(event) => chooseClass(event.target.value)}
         >
-          <option value={ALL}>All classes</option>
+          {/* A screen that answers for one class only (Weekly Path, Pacing) does not offer "All classes" (finding 4). */}
+          {allowAllClasses ? <option value={ALL}>All classes</option> : !activeClassId && <option value={ALL} disabled>Choose a class</option>}
           {ordered.classes.map(option)}
           {ordered.testClasses.length > 0 && (
             <optgroup label="Test classes">{ordered.testClasses.map(option)}</optgroup>
