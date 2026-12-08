@@ -169,13 +169,14 @@ test('the page draws the list from that view: an error with Try again, and "ever
   assert.match(page, /getTeamsSyncMirror\(\{ classId \}\)\s*\.then\([^\n]*\)\s*\.catch\(\(\) => \{ if \(live\) setMakeupsRead\(\{ status: READ\.FAILED \}\); \}\)/);
   assert.match(page, /view\.status === READ\.FAILED && \(\s*<div role="alert"[\s\S]{0,400}?onClick=\{\(\) => setAttempt\(\(value\) => value \+ 1\)\}>Try again<\/button>/);
   assert.match(page, /\}, \[classId, attempt\]\);/, 'Try again reads both again');
-  // The assignments' own state reaches the view: the workspace's live list says when it has arrived.
-  assert.match(page, /assignments: \{ status: assignmentsStatus \}/);
-  const workspace = executableSource(readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
-  assert.match(workspace, /<PointsAndPasses\b[\s\S]{0,300}?assignmentsStatus=\{assignmentsStatus\}/);
-  const listeners = executableSource(readFileSync(new URL('../../src/app/shell/useAssignmentListeners.js', import.meta.url), 'utf8'));
-  assert.match(listeners, /publishTeacherAssignments\(\);\s*onTeacherAssignmentsStatus\?\.\('ready'\)/);
-  assert.match(listeners, /onTeacherAssignmentsStatus\?\.\('failed'\)/);
+  // The assignments are the workspace's live list, taken as it is (a signal for "arrived" would have to ride in
+  // every student's first load). So an empty list must never read as allowed, whether none exist or none came yet.
+  assert.match(page, /assignments: \{ status: READ\.READY \}/);
+  const none = latePassNotAllowedView({ reads: ALL_READY, assignments: [] });
+  assert.deepEqual([none.allAllowed, none.assignmentCount], [false, 0]);
+  assert.match(page, /\{ready && view\.assignmentCount === 0 && <p className="tn-empty">No assignments in this class this marking period\.<\/p>\}/);
+  const shell = executableSource(readFileSync(new URL('../../src/app/shell/useAssignmentListeners.js', import.meta.url), 'utf8'));
+  assert.doesNotMatch(shell, /onTeacherAssignmentsStatus/, 'nothing was added to the shell for this page');
 });
 
 // REVIEW FINDING (#754): the list kept the settings read when the class was
