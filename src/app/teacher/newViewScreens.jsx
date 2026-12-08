@@ -71,6 +71,8 @@ function StudentPagePart({ w, part }) {
       supportEvents={w.profileDrawerSupportEvents}
       classes={classes}
       teacherEmail={user.email || ''}
+      // The server shows a student's TEAMS grades to a root administrator too.
+      isRootAdmin={user.isRootAdmin === true}
       nowValue={now}
       // The class Outlook for this student's class. Through the navigation's own way in, so the gradebook's
       // filter and the live focus are reset as on any change of screen (finding 27: it set the tab bare);

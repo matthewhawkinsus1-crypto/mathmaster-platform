@@ -439,6 +439,14 @@
       ]
     },
     {
+      "collectionGroup": "parentContactLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "authorizedTeacherEmails", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "studentId", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "studentSupportEvents",
       "queryScope": "COLLECTION",
       "fields": [
