@@ -4,21 +4,18 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase.js';
 
-import { createVisitReads } from './visitReads.js';
-
-// Answers the new teacher view keeps for the visit (./visitReads.js). A call
-// that may change a class's sync state drops that class's kept answers, so a
-// screen that asks afterwards asks the server. The calls themselves, and
-// every screen that calls them, are as they were.
-const visitReads = createVisitReads();
-const READ_ONLY_CALLS = new Set(['getTeamsSyncState', 'getTeamsSyncMirror', 'getClassTeamsOutlook', 'getStudentTeamsGrades']);
-export const forgetTeamsSyncReads = (classId) => visitReads.forget((key) => !classId || key.endsWith(`|${classId}`));
+// Told after any call that may change a class's sync state, with the class:
+// the new teacher view drops the answers it kept for that class
+// (./teamsVisitReads.js). Nobody listens on the classic view.
+let afterWrite = null;
+export const onTeamsSyncWrite = (listener) => { afterWrite = listener; };
+const READ_ONLY_CALLS = ['getTeamsSyncState', 'getTeamsSyncMirror', 'getClassTeamsOutlook', 'getStudentTeamsGrades'];
 
 const call = async (name, data) => {
   try {
     return (await httpsCallable(functions, name)(data)).data || {};
   } finally {
-    if (!READ_ONLY_CALLS.has(name) && data?.dryRun !== true) forgetTeamsSyncReads(data?.classId);
+    if (afterWrite && !READ_ONLY_CALLS.includes(name) && data?.dryRun !== true) afterWrite(data?.classId);
   }
 };
 
@@ -31,13 +28,6 @@ export const setTeamsSyncSections = ({ classId, sections, capabilities = null })
 export const publishTeamsSyncTargets = ({ classId, targets }) => call('publishTeamsSyncTargets', { classId, targets });
 
 export const getTeamsSyncState = ({ classId }) => call('getTeamsSyncState', { classId });
-/** The same answer, kept for the visit and shared by every screen that asks (a minute, unless `fresh`). */
-export const TEAMS_SYNC_STATE_KEPT_MS = 60_000;
-export const getTeamsSyncStateForVisit = ({ classId, maxAgeMs = TEAMS_SYNC_STATE_KEPT_MS, fresh = false }) => (
-  visitReads.read(`state|${classId}`, () => getTeamsSyncState({ classId }), { maxAgeMs, fresh })
-);
-/** How old the kept answer is (ms), or null when none is kept. */
-export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classId}`);
 
 /**
  * Remove one lesson section from TEAMS (it stays in MathMaster), confirm how
@@ -61,20 +51,6 @@ export const setTeamsSyncMatches = ({ classId, matches }) => call('setTeamsSyncM
  * chose to sync (teamsGradebookMirror.js reads it).
  */
 export const getTeamsSyncMirror = ({ classId }) => call('getTeamsSyncMirror', { classId });
-/**
- * The class's make-up links and rules only, kept for the visit. They are read
- * from the mirror's answer (the one callable that returns them), which also
- * carries each section's whole TEAMS mirror and gradebook copy: that part is
- * let go at once, and the request is made once per class per visit, not on
- * every draw (finding 8). Saving a make-up drops the kept answer (`call`).
- */
-export const TEAMS_MAKEUPS_KEPT_MS = 10 * 60_000;
-export const getTeamsMakeupRulesForVisit = ({ classId, maxAgeMs = TEAMS_MAKEUPS_KEPT_MS, fresh = false }) => (
-  visitReads.read(`makeups|${classId}`, async () => {
-    const mirror = await getTeamsSyncMirror({ classId });
-    return { makeups: mirror.makeups || {}, makeupRules: mirror.makeupRules || {} };
-  }, { maxAgeMs, fresh })
-);
 
 /**
  * What a sync sends: every lesson ('all'), or only the lessons named

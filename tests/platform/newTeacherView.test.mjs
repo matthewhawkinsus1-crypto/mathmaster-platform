@@ -269,12 +269,13 @@ test('finding E: ?classic=1 turns the new view off and clears the saved choice',
 test('finding E: every piece of the new view is drawn inside a boundary that offers "Back to the classic view"', async () => {
   const { createElement } = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
-  const { default: NewViewBoundary, registerLeaveNewView, insideNewViewBoundary } = await import('../../src/app/teacher/NewViewBoundary.js');
+  const { default: NewViewBoundary, insideNewViewBoundary } = await import('../../src/app/teacher/NewViewBoundary.js');
+  const { onLeaveNewTeacherView } = await import('../../src/platform/teacher/nextView/teacherViewPreference.js');
   // Drawn: its children, untouched.
   assert.equal(renderToStaticMarkup(createElement(NewViewBoundary, null, createElement('b', null, 'rail'))), '<b>rail</b>');
   // A piece that threw: the message and the button; the button turns the switch off.
   let left = 0;
-  const unregister = registerLeaveNewView(() => { left += 1; });
+  const unregister = onLeaveNewTeacherView(() => { left += 1; });
   const boundary = new NewViewBoundary({ children: null });
   boundary.setState = (next) => { boundary.state = { ...boundary.state, ...next }; };
   boundary.state = NewViewBoundary.getDerivedStateFromError(new Error('rail broke'));
@@ -291,13 +292,22 @@ test('finding E: every piece of the new view is drawn inside a boundary that off
   assert.throws(() => boundary.render(), /dynamically imported module/);
   // The hook registers the way out; turning off removes the key.
   const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
-  assert.match(hook, /useEffect\(\(\) => registerLeaveNewView\(\(\) => setOn\(false\)\), \[setOn\]\);/);
-  // Every new-view panel the workspace names goes through the boundary.
+  assert.match(hook, /useEffect\(\(\) => onLeaveNewTeacherView\(\(\) => setOn\(false\)\), \[setOn\]\);/);
+  // Every screen of the new view is handed over inside the boundary, by the one module that names where each is fetched from.
+  const lists = executableSource(read('src/app/teacher/nextViewPanels.js'));
+  const screens = [...lists.matchAll(/^export const (\w+) = (\w+)\(/gm)];
+  assert.ok(screens.length >= 3);
+  for (const [, name, maker] of screens) assert.equal(maker, 'bounded', `${name} is drawn inside the boundary`);
+  assert.match(lists, /const bounded = \(load, pick = \(module\) => module\.default\) => \(\) => load\(\)\.then\(\(module\) => \(\{ default: insideNewViewBoundary\(pick\(module\)\) \}\)\);/);
+  // And the workspace's panels reach a new-view screen only through that module.
   const panels = executableSource(read('src/app/teacher/teacherPanels.js'));
-  assert.match(panels, /const newViewPanel = \(load, offlineNote\) => insideNewViewBoundary\(drawnPanel\(load, offlineNote\)\);/);
-  const newViewImports = [...panels.matchAll(/export const (\w+) = (\w+)\(\(\) => import\('[^']*\/next\/[^']*'\)/g)];
-  assert.ok(newViewImports.length >= 3);
-  for (const [, name, maker] of newViewImports) assert.equal(maker, 'newViewPanel', `${name} is drawn inside the boundary`);
+  assert.doesNotMatch(panels, /import\('[^']*\/next\/[^']*'\)/, 'no new-view screen is fetched from teacherPanels.js itself');
+  const named = [...panels.matchAll(/^export const (\w+) = nextScreen\('(\w+)'/gm)];
+  assert.ok(named.length >= 3);
+  for (const [, exported, name] of named) {
+    assert.equal(exported, name);
+    assert.ok(screens.some(([, screen]) => screen === name), `${name} is in nextViewPanels.js`);
+  }
   const Wrapped = insideNewViewBoundary(Object.assign(() => createElement('i', null, 'home'), { prefetch: () => 'p' }));
   assert.equal(renderToStaticMarkup(createElement(Wrapped)), '<i>home</i>');
   assert.equal(Wrapped.prefetch(), 'p');
@@ -514,12 +524,13 @@ test('the new Home is given exactly what the classic Home is given', () => {
 test('the new view\'s code is fetched on demand: not on a student\'s page, not on a teacher\'s first load', () => {
   const panels = read('src/app/teacher/teacherPanels.js');
   for (const name of ['TeacherRail', 'TeacherTopBar', 'NewTeacherHome']) {
-    assert.match(panels, new RegExp(`^export const ${name} = newViewPanel\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\), "`, 'm'));
+    assert.match(panels, new RegExp(`^export const ${name} = nextScreen\\('${name}'`, 'm'));
+    assert.match(read('src/app/teacher/nextViewPanels.js'), new RegExp(`^export const ${name} = bounded\\(\\(\\) => import\\('\\.\\./\\.\\./components/teacher/next/${name}\\.jsx'\\)\\);`, 'm'));
   }
   // Named with the teacher's panels, so app/lazyScreens.js (part of a student's page) carries no line of it.
   assert.doesNotMatch(read('src/app/lazyScreens.js'), /teacher\/next\//);
   for (const graph of [firstLoadGraph(), teacherFirstLoadGraph()]) {
-    for (const file of ['src/components/teacher/next/TeacherRail.jsx', 'src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/next/NewTeacherHome.jsx', 'src/components/teacher/next/teacherNext.css', 'src/platform/teacher/nextView/homeModel.js']) {
+    for (const file of ['src/app/teacher/nextViewPanels.js', 'src/app/teacher/NewViewBoundary.js', 'src/components/teacher/next/TeacherRail.jsx', 'src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/next/NewTeacherHome.jsx', 'src/components/teacher/next/teacherNext.css', 'src/platform/teacher/nextView/homeModel.js']) {
       const target = path.join(repo, file);
       assert.ok(!graph.has(target), `${file} is in a first load: ${graph.has(target) ? chainTo(graph, target) : ''}`);
     }

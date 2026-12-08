@@ -16,7 +16,7 @@
  * workspace's own copy falls back to "no current period" without a word,
  * finding 7), and the class's TEAMS make-up rules and TEAMS marking-period
  * dates (the TEAMS screens' own callables, each kept for the visit:
- * platform/gradeTransfer/teamsSyncStore.js). It writes nothing: "Change"
+ * platform/gradeTransfer/teamsVisitReads.js). It writes nothing: "Change"
  * opens the assignment's setup, where the switch is.
  *
  * The list is drawn only when every read is in (latePassNotAllowedView): a
@@ -33,7 +33,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../firebase.js';
 import { loadLatePassClassPolicy } from '../../../platform/rewards/rewardsClient.js';
-import { getTeamsMakeupRulesForVisit, getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teamsSyncStore.js';
+import { getTeamsMakeupRulesForVisit, getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teamsVisitReads.js';
 import { READ, latePassNotAllowedView, teamsMakeupAssignmentIds } from '../../../platform/rewards/latePassNotAllowed.js';
 import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
 import { GRADING_PERIOD_SETTINGS_DOC, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';

@@ -353,8 +353,11 @@ test('finding 8: the make-up rules are asked once per class per visit, a write d
   assert.deepEqual(await reads.read('state|c9', async () => 'ok'), 'ok');
 
   const store = executableSource(readFileSync(new URL('../../src/platform/gradeTransfer/teamsSyncStore.js', import.meta.url), 'utf8'));
-  assert.match(store, /if \(!READ_ONLY_CALLS\.has\(name\) && data\?\.dryRun !== true\) forgetTeamsSyncReads\(data\?\.classId\);/);
-  assert.match(store, /return \{ makeups: mirror\.makeups \|\| \{\}, makeupRules: mirror\.makeupRules \|\| \{\} \};/, 'the sections\' mirrors and gradebook copies are not kept');
+  assert.match(store, /if \(afterWrite && !READ_ONLY_CALLS\.includes\(name\) && data\?\.dryRun !== true\) afterWrite\(data\?\.classId\);/, 'a write tells whoever keeps answers');
+  assert.doesNotMatch(store, /visitReads/, 'the store every teacher loads keeps nothing itself');
+  const kept = executableSource(readFileSync(new URL('../../src/platform/gradeTransfer/teamsVisitReads.js', import.meta.url), 'utf8'));
+  assert.match(kept, /onTeamsSyncWrite\(forgetTeamsSyncReads\);/);
+  assert.match(kept, /return \{ makeups: mirror\.makeups \|\| \{\}, makeupRules: mirror\.makeupRules \|\| \{\} \};/, 'the sections\' mirrors and gradebook copies are not kept');
   // What is kept is what the make-up reader needs.
   assert.deepEqual([...teamsMakeupAssignmentIds({ makeups: SYNC_STATE.makeups, makeupRules: SYNC_STATE.makeupRules })].sort(), ['makeup-allowed', 'makeup-default', 'makeup-off']);
   const page = executableSource(readFileSync(new URL('../../src/components/teacher/next/PointsAndPasses.jsx', import.meta.url), 'utf8'));
