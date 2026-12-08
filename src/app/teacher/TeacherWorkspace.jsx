@@ -87,7 +87,6 @@ export default function TeacherWorkspace({
   assignmentPreflightBusy,
   assignmentSearch,
   assignments,
-  assignmentsStatus,
   attendanceReviewBusyKey,
   auth,
   autoPublishAssignmentPackageToClassroom,
@@ -1505,7 +1504,6 @@ export default function TeacherWorkspace({
               classes={classes}
               students={allStudents}
               assignments={assignments}
-              assignmentsStatus={assignmentsStatus}
               activeClassId={activeClass.classId}
               onSelectClass={setActiveClass}
               user={user}
