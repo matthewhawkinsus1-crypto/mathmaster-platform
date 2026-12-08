@@ -1,15 +1,22 @@
 /*
- * THE TEAMS SYNC ANSWERS THE NEW TEACHER VIEW KEEPS FOR THE VISIT
- * (./visitReads.js; review of the stack, findings 8 and 15).
+ * THE TEAMS SYNC ANSWERS KEPT FOR THE VISIT (./visitReads.js; review of the
+ * stack, findings 8 and 15).
  *
- * Fetched with the new view's screens, never in a first load: the callables
- * themselves are ./teamsSyncStore.js's, unchanged, and every classic screen
- * calls them as before. A call there that may change a class's sync state
- * tells this module (onTeamsSyncWrite), which drops that class's kept
- * answers, so a screen that asks afterwards asks the server.
+ * WHO LOADS THIS: the new teacher view's Home card and Points & passes, and
+ * Grade Export's sync card (components/teacher/TeamsSyncClassCard.jsx), which
+ * both views draw. So it is fetched with Grade Export in the classic view
+ * too, never in a first load. WHO READS A KEPT ANSWER: the new view only (the
+ * card asks getTeamsSyncStateForVisit when it is given a `focus`, which the
+ * classic screen never gives; without one it calls ./teamsSyncStore.js's
+ * getTeamsSyncState, as always).
+ *
+ * A call in the store that may change a class's sync state tells this module
+ * (onTeamsSyncWrite), which drops that class's kept answers, so a screen that
+ * asks afterwards asks the server. The make-up rules are not kept at all
+ * (readTeamsMakeupRules below).
  */
 import { getTeamsSyncMirror, getTeamsSyncState, onTeamsSyncWrite } from './teamsSyncStore.js';
-import { createVisitReads } from './visitReads.js';
+import { createVisitReads, makeupRulesFromServer } from './visitReads.js';
 
 const visitReads = createVisitReads();
 export const forgetTeamsSyncReads = (classId) => visitReads.forget((key) => !classId || key.endsWith(`|${classId}`));
@@ -24,16 +31,15 @@ export const getTeamsSyncStateForVisit = ({ classId, maxAgeMs = TEAMS_SYNC_STATE
 export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classId}`);
 
 /**
- * The class's make-up links and rules only, kept for the visit. They are read
- * from the mirror's answer (the one callable that returns them), which also
- * carries each section's whole TEAMS mirror and gradebook copy: that part is
- * let go at once, and the request is made once per class per visit, not on
- * every draw (finding 8). Saving a make-up drops the kept answer.
+ * The class's make-up links and rules only, ASKED OF THE SERVER EVERY TIME
+ * (re-review, finding 5). They were kept for ten minutes: a make-up named in
+ * another tab, on another device or by the extension was not seen, and the
+ * Late Pass list said a pass was allowed where the server refuses
+ * (makeup-assignment). The screen that asks keeps the answer for as long as
+ * it is open and asks again when it is opened or refreshed; nothing is kept
+ * here. They are read from the mirror's answer (the one callable that returns
+ * them), which also carries each section's whole TEAMS mirror and gradebook
+ * copy: that part is let go at once. `fresh: true` on the answer says it is
+ * the server's, for this request.
  */
-export const TEAMS_MAKEUPS_KEPT_MS = 10 * 60_000;
-export const getTeamsMakeupRulesForVisit = ({ classId, maxAgeMs = TEAMS_MAKEUPS_KEPT_MS, fresh = false }) => (
-  visitReads.read(`makeups|${classId}`, async () => {
-    const mirror = await getTeamsSyncMirror({ classId });
-    return { makeups: mirror.makeups || {}, makeupRules: mirror.makeupRules || {} };
-  }, { maxAgeMs, fresh })
-);
+export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(getTeamsSyncMirror, classId);

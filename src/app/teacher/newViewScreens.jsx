@@ -75,6 +75,8 @@ function StudentPagePart({ w, part }) {
       supportEvents={w.profileDrawerSupportEvents}
       classes={classes}
       teacherEmail={user.email || ''}
+      // The server shows a student's TEAMS grades to a root administrator too.
+      isRootAdmin={user.isRootAdmin === true}
       nowValue={now}
       // The class Outlook for this student's class. Through the navigation's own way in, so the gradebook's
       // filter and the live focus are reset as on any change of screen (finding 27: it set the tab bare);
@@ -99,7 +101,9 @@ export default function NewViewScreens({ w, part = null }) {
       {screen === 'home' && w.home && (
         <NewTeacherHome
           homeProps={w.home}
-          onOpenTab={(tab, classContext, tabView = null) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab, tabView); }}
+          // On the class the card or row is about: the workspace is handed it, since the class it holds is still the last draw's
+          // (re-review, finding 14). `classId: null` is "All classes".
+          onOpenTab={(tab, classContext, tabView = null) => { if (classContext) setActiveClass(classContext); selectTeacherTab(tab, tabView, classContext || undefined); }}
           onOpenStudentWork={openStudentWork}
         />
       )}
@@ -157,7 +161,8 @@ export default function NewViewScreens({ w, part = null }) {
           teacherEmail={user.email || ''}
           isRootAdmin={user.isRootAdmin === true}
           nowValue={now}
-          onOpenTab={selectTeacherTab}
+          // The Outlook link names its class: the tab opens on it (the workspace is handed the class).
+          onOpenTab={(tab, tabView = null, classContext = null) => { if (classContext) setActiveClass(classContext); selectTeacherTab(tab, tabView, classContext || undefined); }}
         />
       )}
 
@@ -170,6 +175,7 @@ export default function NewViewScreens({ w, part = null }) {
           parentContacts={w.parentContacts}
           activeClassId={activeClass.classId}
           nowValue={now}
+          teacherEmail={user.email || ''}
           onContact={w.setParentContactSourceAction}
           onCompleteFollowUp={w.completeParentFollowUp}
           onOpenStudent={w.setProfileDrawerStudentId}

@@ -37,9 +37,11 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
  */
 export const studentFlags = ({
   student = null, studentId = student?.id, supportEvents = [], parentContacts = [], classes = [], hasSupportPlan = false, status = 'ready',
+  slow = false, complete = true,
 } = {}) => {
   const plan = hasSupportPlan ? { id: 'plan', label: 'Support plan', tone: 'primary' } : null;
-  if (status === 'loading') return [{ id: 'checking', label: 'Checking reviews and follow-ups…', tone: 'neutral' }, plan].filter(Boolean);
+  // A read that is only slow says so; "could not be read" is said of a failure only (re-review, finding 11).
+  if (status === 'loading') return [{ id: 'checking', label: slow ? 'Reviews and follow-ups: still loading…' : 'Checking reviews and follow-ups…', tone: 'neutral' }, plan].filter(Boolean);
   if (status === 'failed') return [{ id: 'unread', label: 'Reviews and follow-ups could not be read', tone: 'warning', failed: true }, plan].filter(Boolean);
   const mine = list(supportEvents).filter((event) => event?.studentId === studentId);
   const reviews = openIntegrityReviews(mine).length;
@@ -52,12 +54,61 @@ export const studentFlags = ({
   return [
     reviews ? { id: 'integrity', label: plural(reviews, 'integrity review open', 'integrity reviews open'), tone: 'danger' } : null,
     followUps ? { id: 'family', label: plural(followUps, 'family follow-up owed', 'family follow-ups owed'), tone: 'warning' } : null,
+    // A read cut at its limit: what was found is counted, and the rest is said to be unread.
+    complete === true ? null : { id: 'older', label: 'Older records were not read', tone: 'neutral' },
     plan,
   ].filter(Boolean);
 };
 
-/** True when this teacher is the class's teacher of record: the only one the server shows a student's TEAMS grades to. */
-export const seesTeamsGrades = ({ classes = [], classId = null, teacherEmail = '' } = {}) => Boolean(classId) && classIdsForTeacher(list(classes), teacherEmail).includes(classId);
+/**
+ * True when the server shows this person a student's TEAMS grades in this
+ * class: the class's teacher of record, OR A ROOT ADMINISTRATOR
+ * (gradingFunctions.js gradeTransferClassAuthority, which getStudentTeamsGrades
+ * goes through). The page told a root administrator the average was not
+ * theirs to see, and asked nothing (re-review, finding 13).
+ */
+export const seesTeamsGrades = ({ classes = [], classId = null, teacherEmail = '', isRootAdmin = false } = {}) => (
+  Boolean(classId) && (isRootAdmin === true || classIdsForTeacher(list(classes), teacherEmail).includes(classId))
+);
+
+/*
+ * WHICH CLASS THE PAGE ASKS THE SERVER ABOUT, AS THE SERVER PLACES THE
+ * STUDENT (re-review, finding 13). The server's rule is the student's own
+ * record (functions/lib/myTeamsGrades.js loadMyTeamsPlan): the class named by
+ * `classId` on it, and nothing else; a student whose record names no class
+ * (placed by period only) has no TEAMS grades to show, for the teacher and
+ * for the student alike (NOTHING_TO_SHOW.NO_CLASS). The page said "No TEAMS
+ * average yet" of such a student, as if one were on its way. It now says
+ * what the server says. The roster's rule (a period-only student belongs to
+ * the one class meeting in that period) is NOT used here: asked about that
+ * class, the server answers "not in this class".
+ *
+ *   { status: 'noClass' }             the record names no class: nothing is asked
+ *   { status: 'notYours' }            not the teacher of record, nor a root administrator
+ *   { status: 'ask', classId }        ask getStudentTeamsGrades for this class
+ */
+export const teamsGradesPlan = ({ student = null, classes = [], teacherEmail = '', isRootAdmin = false } = {}) => {
+  const classId = String(student?.classId ?? '').trim();
+  if (!classId) return { status: 'noClass' };
+  return seesTeamsGrades({ classes, classId, teacherEmail, isRootAdmin }) ? { status: 'ask', classId } : { status: 'notYours' };
+};
+
+/** What a refused or failed read of the gradebook line is: the server's two refusals are reasons, not errors. */
+export const teamsGradesFailure = (error) => {
+  if (!/permission-denied/.test(String(error?.code || ''))) return 'failed';
+  return /not in this class/i.test(String(error?.message || '')) ? 'notInClass' : 'notYours';
+};
+
+/*
+ * THE AVERAGE, AS IT IS SHOWN (re-review, finding 13). A failing average is
+ * never shown as a number that reads as passing: 69.996 was drawn "70", in
+ * red. Below the pass mark the number has one decimal place, cut and not
+ * rounded (69.996 is "69.9"), so it cannot reach the pass mark; at or above
+ * it, the number as before (two places at most).
+ */
+export const shownAverage = (average, passingGrade = DISTRICT_WORDS.passingGrade) => (
+  average < passingGrade ? (Math.floor(average * 10) / 10).toFixed(1) : String(Number(average.toFixed(2)))
+);
 
 const dayOf = (value) => {
   const at = value instanceof Date ? value : new Date(value);
@@ -68,9 +119,9 @@ const dayOf = (value) => {
  * The gradebook line for the page's head, from the student's own gradebook
  * card (normalizeMyTeamsGrades' first class). `status`: 'loading' | 'ready' |
  * 'none' (not linked, or nothing read yet) | 'failed' | 'notYours' (a
- * co-teacher or an administrator: the server shows a student's TEAMS grades
- * to the class's teacher of record only, which is a reason, not an error;
- * finding 26).
+ * co-teacher: the server shows a student's TEAMS grades to the class's
+ * teacher of record and to a root administrator, which is a reason, not an
+ * error; finding 26) | 'noClass' | 'notInClass' (teamsGradesPlan above).
  *
  * THE NUMBER IS THE SERVER'S, AS IT IS (finding 24). It was rounded here: a
  * 69.5 read as a green "TEAMS 70" while the Outlook, the student's own card
@@ -82,6 +133,8 @@ export const gradebookLine = ({ status = 'loading', grades = null, words = DISTR
   if (status === 'loading') return { text: `Checking ${words.gradebookName}…`, tone: 'neutral' };
   if (status === 'failed') return { text: `${words.gradebookName} average could not be read`, tone: 'warning' };
   if (status === 'notYours') return { text: `${words.gradebookName} average: shown to the class's teacher of record only`, tone: 'neutral' };
+  if (status === 'noClass') return { text: `No ${words.gradebookName} average: this student's record names no class (placed by period only)`, tone: 'neutral' };
+  if (status === 'notInClass') return { text: `No ${words.gradebookName} average: the student's record is not in this class`, tone: 'neutral' };
   // A missing average is missing, never zero (Number(null) is 0).
   const average = grades?.average === null || grades?.average === undefined || grades?.average === '' ? NaN : Number(grades.average);
   if (status !== 'ready' || !Number.isFinite(average)) return { text: `No ${words.gradebookName} average yet`, tone: 'neutral' };
@@ -89,7 +142,7 @@ export const gradebookLine = ({ status = 'loading', grades = null, words = DISTR
   const stale = Boolean(readOn) && readOn !== dayOf(nowValue);
   const asOfText = stale ? new Date(grades.asOf).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
   return {
-    text: `${words.gradebookName} ${Number(average.toFixed(2))}${grades.markingPeriod ? ` · ${grades.markingPeriod}` : ''}${stale ? ` · as of ${asOfText}` : ''}`,
+    text: `${words.gradebookName} ${shownAverage(average, words.passingGrade)}${grades.markingPeriod ? ` · ${grades.markingPeriod}` : ''}${stale ? ` · as of ${asOfText}` : ''}`,
     tone: average < words.passingGrade ? 'danger' : 'success',
     average,
     asOf: grades.asOf || null,

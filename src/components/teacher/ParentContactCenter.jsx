@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
 import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import {
@@ -26,7 +26,8 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const [draft, setDraft] = useState({ occurredAt: localNow(), method: 'phone', category: 'academics', notes: '', outcome: '', followUpDate: '' });
   const [error, setError] = useState('');
   const [briefText, setBriefText] = useState('');
-  const completedFor = useRef(new Set());
+  // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
+  const [asking, setAsking] = useState(null);
   const groups = useMemo(() => groupContactsByStudent({ contacts, students }), [contacts, students]);
   // Picker: named students by last name, then students with no name on file,
   // each shown as "Name unavailable · ID x" so two of them are told apart.
@@ -59,24 +60,32 @@ export default function ParentContactCenter({ students = [], classes = [], assig
     schedule: classSchedule, nonInstructionalKeys, todayDateKey: localDateKeyOf(nowValue),
   })), [classes, students, supportEvents, assignments, classSchedule, nonInstructionalKeys, nowValue]);
 
+  // THE NEW TEACHER VIEW'S DATED HAND-OFF (re-review, finding 6). Its to-do hands over a follow-up that is a
+  // date on an earlier contact (`completesContactId`); `owed` is that contact while its follow-up is still
+  // open, for this student. Saving then ASKS whether the new contact completes it (it was marked complete
+  // without a word), and one save or "Not for this follow-up" ends the hand-off (`sourceAction.done`). The
+  // classic view makes no such hand-off: `owed` is null there and saving is exactly what it was.
+  const owed = sourceAction?.completesContactId && String(sourceAction.studentId) === studentId && onCompleteFollowUp
+    ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) || null : null;
+  const record = async (payload, completes = null) => {
+    setAsking(null);
+    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; }
+    if (completes) {
+      try { await onCompleteFollowUp(completes); } catch (reason) {
+        setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
+      }
+    }
+    // One save, whatever the answer: the hand-off is over.
+    sourceAction?.done?.();
+  };
   const save = async (event) => {
     event.preventDefault();
     const payload = { ...draft, studentId, studentName: student ? studentNameForStorage(student) || '' : '', classId: student?.classId || null, classPeriod: student?.classPeriod || null, sourceEventId: sourceAction?.sourceId || null };
     const errors = validateContactDraft(payload);
     if (errors.length) return setError(errors.join(' '));
     setError('');
-    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; }
-    // The new teacher view's to-do hands over a follow-up that is a date on an earlier contact
-    // (`completesContactId`): the contact just recorded is that follow-up, so it is marked complete the
-    // way "Mark complete" below does (an appended resolution; finding 20). Once per hand-off.
-    const earlier = sourceAction?.completesContactId && String(sourceAction.studentId) === studentId && !completedFor.current.has(sourceAction.completesContactId)
-      ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) : null;
-    if (!earlier || !onCompleteFollowUp) return;
-    completedFor.current.add(earlier.id);
-    try { await onCompleteFollowUp(earlier); } catch (reason) {
-      completedFor.current.delete(earlier.id);
-      setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
-    }
+    if (owed) return setAsking(payload);
+    return record(payload);
   };
 
   const buildBrief = async () => {
@@ -140,7 +149,17 @@ export default function ParentContactCenter({ students = [], classes = [], assig
         <label>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ display: 'block', width: '100%', minHeight: 70 }} /></label>
         <label>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ display: 'block', width: '100%', minHeight: 55 }} /></label>
         <label>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
-        {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+        {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+        {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
+        {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
+          <strong>Does this contact complete the follow-up due {owed?.followUpDate || 'earlier'}?</strong>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+            <button type="button" style={button} onClick={() => record(asking, owed)}>Yes, it is complete</button>
+            <button type="button" style={button} onClick={() => record(asking)}>No, it is still owed</button>
+            <button type="button" style={button} onClick={() => setAsking(null)}>Back</button>
+          </div>
+        </div>}
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
       </form>
       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
     </div>
