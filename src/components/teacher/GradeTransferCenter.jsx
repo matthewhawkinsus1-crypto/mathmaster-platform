@@ -228,8 +228,9 @@ export default function GradeTransferCenter({
   // Tab-focused control it covers is scrolled just clear of it, as the student screens keep theirs clear of the
   // action bar; a control in view, and a click, move nothing.
   const screenRef = useRef(null);
-  const lastTeamsFocus = useRef(null);
   useActionBarFocusReveal(screenRef, { selector: '.tw-selection-bar' });
+  // The TEAMS tab the sync cards were last shown on (the new teacher view; see teamsPanelMount below).
+  const lastTeamsFocus = useRef(null);
   const [snapshots, setSnapshots] = useState([]);
   const [stateLoaded, setStateLoaded] = useState(false);
   // The history could not load: the list is still shown, and nothing exports.
