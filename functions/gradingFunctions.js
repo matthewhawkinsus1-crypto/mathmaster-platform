@@ -4606,7 +4606,7 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
  * administrator for another teacher's class: a text goes out from that
  * teacher's SchoolStatus and an email from their own mail, under their name.
  *
- *   open, saveSettings   need no class
+ *   open, messages, saveSettings   need no class (the caller's own only)
  *   draft                one message per student; writes nothing
  *   sendTexts            the teacher pressed Send: the SchoolStatus queue
  *   logEmail             the teacher sent the email and says so: Parent Contacts
@@ -4635,6 +4635,13 @@ exports.familyOutreach = onCall(async (request) => {
   const nowMs = Date.now();
   const fallbackName = String(request.auth?.token?.name || "").slice(0, 120);
   if (action === "open") return familyOutreachCall(() => familyOutreachLib.openOutreach({ db, teacherEmail: email, fallbackName, nowMs }));
+  // The screen's look at the texts it is waiting on: only the caller's own.
+  if (action === "messages") {
+    return familyOutreachCall(() => familyOutreachLib.outreachMessageStates({
+      db, teacherEmail: email, nowMs,
+      messageIds: (Array.isArray(data.messageIds) ? data.messageIds : []).slice(0, 60).map((id) => String(id ?? "").slice(0, 80)),
+    }));
+  }
   if (action === "saveSettings") {
     const input = data.settings && typeof data.settings === "object" ? data.settings : {};
     return familyOutreachCall(() => familyOutreachLib.saveOutreachSettings({
@@ -4642,7 +4649,7 @@ exports.familyOutreach = onCall(async (request) => {
       input: { signName: String(input.signName ?? "").slice(0, 400), tutoring: String(input.tutoring ?? "").slice(0, 400), ...(input.emailOpensIn !== undefined ? { emailOpensIn: String(input.emailOpensIn).slice(0, 20) } : {}) },
     }));
   }
-  if (!["draft", "sendTexts", "logEmail"].includes(action)) throw new HttpsError("invalid-argument", "Choose open, saveSettings, draft, sendTexts or logEmail.");
+  if (!["draft", "sendTexts", "logEmail"].includes(action)) throw new HttpsError("invalid-argument", "Choose open, messages, saveSettings, draft, sendTexts or logEmail.");
 
   // The class, and that the caller is its teacher of record, before anything
   // about a student is read.

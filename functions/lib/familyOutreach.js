@@ -11,6 +11,7 @@
  *
  *   open          the teacher's settings, the district's choices, the
  *                 SchoolStatus switch, and the teacher's recent messages
+ *   messages      where the texts the screen is waiting on stand now
  *   saveSettings  the name the teacher signs with, tutoring times, where
  *                 email opens
  *   draft         one message per student, for both ways of sending, each
@@ -46,13 +47,15 @@ const familyOutbox = require("./familyMessageOutbox");
 let sharedModules = null;
 const loadShared = async () => {
   if (!sharedModules) {
-    const [outreach, district, identity, tracker] = await Promise.all([
+    const [outreach, district, identity, tracker, messages, card] = await Promise.all([
       import("../shared/familyOutreach.mjs"),
       import("../shared/familyOutreachDistrict.mjs"),
       import("../shared/studentIdentity.mjs"),
       import("../shared/disciplineTracker.mjs"),
+      import("../shared/familyMessages.mjs"),
+      import("../shared/myTeamsGrades.mjs"),
     ]);
-    sharedModules = { outreach, district, identity, tracker };
+    sharedModules = { outreach, district, identity, tracker, messages, card };
   }
   return sharedModules;
 };
@@ -82,17 +85,36 @@ async function saveOutreachSettings({ db, teacherEmail, input, nowMs }) {
   return settings;
 }
 
-/** The teacher's "Message a family" texts of the last days, newest first, as the screen shows them. */
-async function recentOutreachMessages({ db, teacherEmail, nowMs, days = 7 }) {
-  const { tracker } = await loadShared();
+/**
+ * The teacher's "Message a family" texts, newest first, as the screen shows
+ * them. EVERY DAY THE "ON ITS WAY" CHECK COUNTS IS LISTED
+ * (FAMILY_MESSAGE_LOOKBACK_DAYS, the one number both use): a text that holds
+ * back a new one to a family is always on this list, with its buttons.
+ */
+async function recentOutreachMessages({ db, teacherEmail, nowMs, days = null }) {
+  const { tracker, messages } = await loadShared();
+  days = days ?? messages.FAMILY_MESSAGE_LOOKBACK_DAYS;
   const today = tracker.disciplineDateKey(nowMs);
   const from = new Date(Date.parse(`${today}T00:00:00Z`) - days * DAY_MS).toISOString().slice(0, 10);
   const list = await familyOutbox.listFamilyMessages({ db, teacherEmail, fromDateKey: from, toDateKey: today, nowMs, kind: "outreach" });
   return list.sort((left, right) => (right.queuedAtMs || 0) - (left.queuedAtMs || 0)).slice(0, 200);
 }
 
+/**
+ * Where some of the teacher's texts stand now: what the screen asks while a
+ * text is on its way. One read per message asked for and the switch, never
+ * the whole list.
+ */
+async function outreachMessageStates({ db, teacherEmail, messageIds = [], nowMs }) {
+  const [messaging, messages] = await Promise.all([
+    familyOutbox.readMessagingSettings(db),
+    familyOutbox.familyMessagesById({ db, teacherEmail, messageIds, nowMs }),
+  ]);
+  return { textMode: messaging.mode, messages: messages.filter((message) => message.kind === "outreach") };
+}
+
 async function openOutreach({ db, teacherEmail, fallbackName = "", nowMs }) {
-  const { district } = await loadShared();
+  const { district, messages: queueRules } = await loadShared();
   const [settings, profile, messaging, messages] = await Promise.all([
     readSettings(db, teacherEmail, fallbackName),
     districtProfile(),
@@ -105,6 +127,8 @@ async function openOutreach({ db, teacherEmail, fallbackName = "", nowMs }) {
     // The SchoolStatus switch: off, test or live. (Never the test list.)
     textMode: messaging.mode,
     messages,
+    // How many days back `messages` goes.
+    messagesDays: queueRules.FAMILY_MESSAGE_LOOKBACK_DAYS,
   };
 }
 
@@ -125,7 +149,7 @@ async function studentRecords(db, studentIds, fields) {
  * (`{ classes: [one] }`, `{ classes: [], reason }` or `{ notInClass: true }`).
  */
 async function draftOutreach({ db, teacherEmail, classId, classData = {}, studentIds = [], purpose, includePlan = null, fallbackName = "", loadPlan, now = Date.now() }) {
-  const { outreach, district, identity } = await loadShared();
+  const { outreach, district, identity, card } = await loadShared();
   const profile = await districtProfile();
   if (!outreach.outreachPurpose(purpose) || !profile.purposes.includes(text(purpose))) {
     throw new outreach.FamilyOutreachError("Choose what the message is for.", "invalid-argument");
@@ -150,16 +174,36 @@ async function draftOutreach({ db, teacherEmail, classId, classData = {}, studen
       const loaded = await loadPlan(studentId);
       if (loaded?.notInClass) return { studentId, status: "notInClass" };
       answer = Array.isArray(loaded?.classes) ? loaded.classes[0] || null : null;
-      reason = text(loaded?.reason);
+      // The card's own sentence is in the student's voice ("Your class…"):
+      // the teacher is shown theirs for the same fact, never that one.
+      reason = answer ? "" : outreach.teacherPlanReason(loaded?.reason, card.NOTHING_TO_SHOW);
     } catch {
       // A message can still be written without the plan; the screen says why.
       reason = "The plan could not be loaded just now. Try again, or write without it.";
     }
-    const plan = outreach.familyPlanOf(answer, { reason });
-    const drafts = Object.fromEntries(channels.map((channel) => {
+    const write = (plan) => Object.fromEntries(channels.map((channel) => {
       const draft = outreach.draftFamilyMessage({ purpose, channel, student, classLabel, settings, plan, includePlan, profile, now });
       return [channel, { subject: draft.subject, body: draft.body }];
     }));
+    // ONE STUDENT'S TROUBLE IS ONE STUDENT'S: whatever in a card cannot be
+    // worded (a field that is not what it should be) costs that student the
+    // plan, or at worst the draft, never the other students of the batch.
+    let plan;
+    let drafts;
+    try {
+      plan = outreach.familyPlanOf(answer, { reason });
+      drafts = write(plan);
+    } catch (error) {
+      if (error?.name === "FamilyOutreachError") throw error;
+      try {
+        plan = outreach.familyPlanOf(null, { reason: "This student's plan could not be read just now. Try again, or write without it." });
+        drafts = write(plan);
+      } catch (again) {
+        if (again?.name === "FamilyOutreachError") throw again;
+        return { studentId, status: "failed" };
+      }
+    }
+    const today = outreach.outreachDayKey(now, profile);
     return {
       studentId,
       status: "drafted",
@@ -167,7 +211,7 @@ async function draftOutreach({ db, teacherEmail, classId, classData = {}, studen
       firstName: outreach.familyFirstName(student),
       contactCategory: outreach.outreachContactCategory(purpose, plan, profile),
       // For the teacher's screen beside the draft. Read off the student's card.
-      plan: { available: plan.available, reason: plan.reason, average: plan.average, asOf: plan.asOf, missing: plan.missing, steps: plan.steps.map((step) => ({ label: step.label, closes: step.closes })) },
+      plan: { available: plan.available, reason: plan.reason, average: plan.average, asOf: plan.asOf, missing: plan.missing, steps: plan.steps.map((step) => ({ label: step.label, closes: step.closes, due: step.due, when: outreach.stepWhen(step, { today }) })) },
       drafts,
     };
   };
@@ -189,7 +233,8 @@ async function classRoster(db, classId) {
 
 /**
  * The teacher pressed Send on a batch of texts. Each is checked (its length,
- * and that it names no other student of the class), then handed to the
+ * that it is one line, and that it names no other student of the class, by
+ * full name or by first name), then handed to the
  * SchoolStatus queue. A message that fails its check is not queued and says
  * why; the others still are.
  */
@@ -201,7 +246,9 @@ async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, me
   const list = (Array.isArray(messages) ? messages : []).filter((entry) => entry && typeof entry === "object");
   if (!list.length) throw new outreach.FamilyOutreachError("There is nothing to send.", "invalid-argument");
   if (list.length > profile.batchMax) throw new outreach.FamilyOutreachError(`Send at most ${profile.batchMax} messages at a time.`, "invalid-argument");
-  const roster = await classRoster(db, classId);
+  const [roster, settings] = await Promise.all([classRoster(db, classId), readSettings(db, teacherEmail)]);
+  // Words every draft carries, which are not a classmate's name.
+  const ignore = [settings.signName, text(classData.name), text(classData.period)];
   const refused = [];
   const items = [];
   const seen = new Set();
@@ -214,7 +261,7 @@ async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, me
       if (!outreach.OUTREACH_DRAFT_ID.test(draftId)) throw new outreach.FamilyOutreachError("This draft has no id. Draft it again.", "invalid-argument");
       const purpose = outreach.outreachPurpose(entry.purpose);
       if (!purpose) throw new outreach.FamilyOutreachError("Choose what the message is for.", "invalid-argument");
-      const checked = outreach.validateOutreachMessage({ channel, subject: entry.subject, body: entry.body, studentId, roster, profile });
+      const checked = outreach.validateOutreachMessage({ channel, subject: entry.subject, body: entry.body, studentId, roster, ignore, profile });
       items.push({ studentId, draftId, purpose: purpose.id, contactCategory: outreach.allowedContactCategory(purpose.id, entry.contactCategory), subject: checked.subject || purpose.label, body: checked.body });
     } catch (error) {
       if (error?.name !== "FamilyOutreachError") throw error;
@@ -241,14 +288,22 @@ async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, stu
   if (!validStudentId(id)) throw new outreach.FamilyOutreachError("Choose a student.", "invalid-argument");
   if (!outreach.OUTREACH_DRAFT_ID.test(text(draftId))) throw new outreach.FamilyOutreachError("This draft has no id. Draft it again.", "invalid-argument");
   if (!outreach.outreachPurpose(purpose)) throw new outreach.FamilyOutreachError("Choose what the message is for.", "invalid-argument");
-  const roster = await classRoster(db, classId);
+  const [roster, settings] = await Promise.all([classRoster(db, classId), readSettings(db, teacherEmail)]);
   const student = roster.find((record) => record.id === id);
   if (!student) throw new outreach.FamilyOutreachError("That student is not in this class.", "permission-denied");
-  const checked = outreach.validateOutreachMessage({ channel, subject, body, studentId: id, roster, profile });
+  // THE EMAIL HAS ALREADY GONE. The screen checks for another student's name
+  // before it opens the teacher's mail; if one is found here all the same,
+  // the contact is still recorded, marked for a second look. Refusing would
+  // leave a sent email with no record.
+  const checked = outreach.validateOutreachMessage({
+    channel, subject, body, studentId: id, roster, profile, flagOtherStudent: true,
+    ignore: [settings.signName, text(classData.name), text(classData.period)],
+  });
+  const flagged = Boolean(checked.otherStudent);
   const contactId = emailContactId(outreach.outreachMessageKey({ classId, studentId: id, draftId }));
   const contact = outreach.parentContactForOutreachEmail({
     teacherEmail, classId, classPeriod: text(classData.period).slice(0, 40), studentId: id, studentName: identity.studentNameForStorage(student) || "",
-    purpose, category: contactCategory, subject: checked.subject, body: checked.body, sentAtMs: nowMs, profile,
+    purpose, category: contactCategory, subject: checked.subject, body: checked.body, sentAtMs: nowMs, namesOtherStudent: flagged, profile,
   });
   const created = await db.runTransaction(async (transaction) => {
     const ref = db.collection("parentContactLogs").doc(contactId);
@@ -256,7 +311,10 @@ async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, stu
     transaction.create(ref, { ...contact, createdAtServer: serverTimestamp() });
     return true;
   });
-  return { studentId: id, parentContactId: contactId, logged: created, alreadyLogged: !created };
+  return {
+    studentId: id, parentContactId: contactId, logged: created, alreadyLogged: !created,
+    ...(flagged ? { flagged: "namesAnotherStudent", otherStudentName: checked.otherStudent.name } : {}),
+  };
 }
 
-module.exports = { draftOutreach, logOutreachEmail, openOutreach, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts };
+module.exports = { draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts };

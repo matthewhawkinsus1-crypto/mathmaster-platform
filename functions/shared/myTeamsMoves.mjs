@@ -94,7 +94,7 @@ export const TEAMS_MOVE_ORDER = Object.freeze({
 /**
  * `reaches`: one per grade the student can still move:
  *   { itemKey, name, floor, ceiling, max,          in the TEAMS assignment's own points
- *     kind, work: { assignmentId, section }, label, closes, cap, category,
+ *     kind, work: { assignmentId, section }, label, closes, due, cap, category,
  *     askTeacher }                                  kind null: no MathMaster work moves it
  *   and, for a make-up rule with several options (phase 3),
  *     group, needs: { more, of: [labels] }          one step for the set
@@ -130,6 +130,10 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
     // lesson that is also a make-up); else the make-up's own label.
     const own = list.find((reach) => !reach.raisesOther) || list[0];
     const closing = list.map((reach) => text(reach.closes)).filter(Boolean).sort()[0] || null;
+    // The due date of the work that closes first. `closes` is later than it
+    // only when late work is accepted. Read by a family message
+    // (familyOutreach.mjs); the student's card shows `closes`.
+    const due = closing ? text(list.find((reach) => text(reach.closes) === closing)?.due) || null : null;
     const caps = list.map((reach) => reach.cap).filter(isNumber);
     return {
       key,
@@ -141,6 +145,7 @@ export const planTeamsMoves = ({ reaches = [], averageWith = () => null, project
       cap: caps.length ? Math.min(...caps) : null,
       gain,
       closes: closing,
+      due,
       effort: Math.max(...list.map((reach) => teamsMoveEffort(reach))),
       unlocks: [],
       unlockGain: 0,

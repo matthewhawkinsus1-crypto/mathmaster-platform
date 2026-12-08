@@ -104,7 +104,7 @@ export const callAttendanceBridge = bridgeCall('mathmasterTeamsAttendance', 'Ope
   version: 2, other: 'This MathMaster tab is from before attendance preview. Reload MathMaster and try again. Nothing was recorded.',
 });
 /** window.mathmasterFamilyMessages: the Discipline Tracker, while it is open. */
-export const callFamilyBridge = bridgeCall('mathmasterFamilyMessages', 'Open the Discipline Tracker in MathMaster (Teacher → Student Support → Discipline Tracker) and leave it open while messages send.');
+export const callFamilyBridge = bridgeCall('mathmasterFamilyMessages', 'Open the Discipline Tracker in MathMaster (Teacher → Student Support → Discipline Tracker), or Parent Contact → Message a family, and leave it open while messages send.');
 
 /** The Discipline Tracker bridge's five calls, for the SchoolStatus runner. */
 export const familyMessagesAdapter = (call) => ({

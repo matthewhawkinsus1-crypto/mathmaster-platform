@@ -55,7 +55,7 @@ export const callMathMaster = (tabId) => async (method, payload) => {
       return { error: String(error?.message || error) };
     }
   }, [method, payload]);
-  if (result?.missing) throw new Error('Open the Discipline Tracker in MathMaster (Teacher → Student Support → Discipline Tracker) and leave it open while messages send.');
+  if (result?.missing) throw new Error('Open the Discipline Tracker in MathMaster (Teacher → Student Support → Discipline Tracker), or Parent Contact → Message a family, and leave it open while messages send.');
   if (result?.error) throw new Error(result.error);
   return result?.value;
 };
