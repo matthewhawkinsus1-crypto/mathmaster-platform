@@ -23,8 +23,7 @@ import { getPeriodWindow } from '../../../assignmentLifecycle.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
 import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
-import { SUPPORT_EVENT_KIND } from '../supportEventKinds.js';
-import { supportEventIsActive } from '../studentSupportSignals.js';
+import { openFollowUps, waitingWord } from './waitingModel.js';
 import { isTestClass } from './teacherPlaces.js';
 import { WAITING } from '../../supports/waitingQuestions.js';
 import { DISTRICT_WORDS } from './districtWords.js';
@@ -160,7 +159,14 @@ export const NEEDS_YOU_KIND = Object.freeze({
   INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention',
 });
 
-export const buildNeedsYou = ({ supportEvents = [], needsAttention = [], students = [], classes = [] } = {}) => {
+/*
+ * `supportEvents` and `parentContacts` are the waiting reads' (./waitingModel.js
+ * waitingSources): every event that opens or closes a review or a follow-up,
+ * and every dated Parent Contact record, of any age. The live support history
+ * (the newest 750 events of every kind) is not what is counted here: an older
+ * open review or follow-up was in neither the count nor the rows.
+ */
+export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [] } = {}) => {
   const events = list(supportEvents);
   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
@@ -179,21 +185,17 @@ export const buildNeedsYou = ({ supportEvents = [], needsAttention = [], student
     });
   });
 
-  // One row per student with a family follow-up still open, newest first.
-  const resolvedIds = new Set(events.map((event) => event?.resolvesEventId).filter(Boolean));
-  const followUps = new Map();
-  events
-    .filter((event) => event?.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP && supportEventIsActive(event) && !resolvedIds.has(event.id))
-    .forEach((event) => { if (event.studentId && !followUps.has(event.studentId)) followUps.set(event.studentId, event); });
-  followUps.forEach((event, studentId) => {
+  // One row per follow-up still owed, by the one rule Families → Contact lists them with (openFollowUps).
+  openFollowUps({ events, contacts: parentContacts, students, classes }).forEach((item) => {
+    const classId = item.classId || classIdOf(item.studentId);
     rows.push({
-      key: `family:${studentId}`,
+      key: `family:${item.id}`,
       kind: NEEDS_YOU_KIND.FAMILY,
       title: 'Family follow-up',
-      studentId,
-      detail: classNameOf(event.classId || classIdOf(studentId)),
+      studentId: item.studentId,
+      detail: [classNameOf(classId), item.dueAt ? `due ${String(item.dueAt).slice(0, 10)}` : ''].filter(Boolean).join(' · '),
       action: 'Contact',
-      target: { tab: 'parentContacts', classId: event.classId || classIdOf(studentId), studentId },
+      target: { tab: 'parentContacts', classId, studentId: item.studentId },
     });
   });
 
@@ -214,41 +216,54 @@ export const buildNeedsYou = ({ supportEvents = [], needsAttention = [], student
 
 /*
  * WHAT WAITS IN GRADING, as Home's card and the Grading place both count it:
- * integrity reviews (from the support events the workspace holds) and the
- * questions students left ("Ask my teacher", a live list of its own).
+ * integrity reviews (from the waiting reads, ./waitingReads.js) and the
+ * questions students left ("Ask my teacher", a live list of its own, said
+ * only once the server has confirmed it).
  *
  * `questions` is the questions panel's report ({ status, count, more });
- * `reviews` is whether the support history has arrived ('loading' | 'ready' |
- * 'failed', platform/teacher/supportEventsStatus.js). Until a source has
- * arrived the card says it is checking; if one could not be read the card
- * says so. "Nothing waiting" is said only when every source was read and
- * holds nothing (review of #750: the card said it with questions waiting).
+ * `reviews` is the waiting reads' status ('loading' | 'ready' | 'failed').
+ * Until a source has arrived the card says it is checking (after a wait:
+ * still loading, `slow` and `questionsSlow`); "could not be read" is said
+ * only of a read that failed. "Nothing waiting" is said only when every
+ * source was read and holds nothing.
+ *
+ * `reviewsComplete` false: the read was cut at its limit, so the count is
+ * "N or more" and none found is not "none".
+ *
+ * `retests`: the Retest and Recovery follow-ups To review lists ({ status,
+ * count, slow }, counted by toReviewModel.js retestFollowUps from Home's own
+ * read). They are part of the count and of "Nothing waiting": the card said
+ * it while To review listed them (re-review, finding 2).
  */
+const NO_RETESTS = Object.freeze({ status: WAITING.READY, count: 0, slow: false });
 export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
-const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true } = {}) => {
+export const gradingWaiting = ({
+  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
+} = {}) => {
   const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
   const reviewStatus = known(reviews);
   const questionStatus = known(questions?.status);
   const integrity = reviewStatus === WAITING.READY ? list(needsYou).filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length : 0;
   const questionCount = questionStatus === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
-  // The support history is the newest events only (studentSupportStore.js
-  // SUPPORT_EVENTS_LIMIT). When it came back full, an older open review may
-  // not be in it: the count is "N or more", and none found is not "none".
+  const retestStatus = known(retests?.status);
+  const retestCount = retestStatus === WAITING.READY ? Math.max(0, Number(retests.count) || 0) : 0;
   const olderUnread = reviewStatus === WAITING.READY && reviewsComplete !== true;
   const parts = [
     integrity ? `${integrity}${olderUnread ? '+' : ''} integrity review${integrity === 1 ? '' : 's'}` : '',
-    !integrity && olderUnread ? 'No recent integrity review (older ones: open To review)' : '',
+    !integrity && olderUnread ? 'No open integrity review among the newest records (the oldest were not read)' : '',
     questionCount ? `${questionCount}${questions.more ? '+' : ''} ${questionCount === 1 ? 'question' : 'questions'} from students` : '',
-    reviewStatus === WAITING.LOADING ? 'Checking reviews…' : '',
+    reviewStatus === WAITING.LOADING ? (slow ? 'Reviews: still loading…' : 'Checking reviews…') : '',
     reviewStatus === WAITING.FAILED ? 'Reviews could not be read' : '',
-    questionStatus === WAITING.LOADING ? 'Checking questions…' : '',
+    questionStatus === WAITING.LOADING ? (questionsSlow ? 'Questions: still loading…' : 'Checking questions…') : '',
     questionStatus === WAITING.FAILED ? 'Questions could not be read' : '',
+    retestCount ? `${retestCount} retest or Recovery follow-up${retestCount === 1 ? '' : 's'}` : '',
+    retestStatus === WAITING.LOADING ? (retests?.slow ? 'Retests: still loading…' : 'Checking retests…') : '',
+    retestStatus === WAITING.FAILED ? 'Retest follow-ups could not be read' : '',
   ].filter(Boolean);
   // A failure in either source is what the card says first; else loading while either is out.
-  const status = [reviewStatus, questionStatus].includes(WAITING.FAILED) ? WAITING.FAILED
-    : [reviewStatus, questionStatus].includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
+  const statuses = [reviewStatus, questionStatus, retestStatus];
+  const status = statuses.includes(WAITING.FAILED) ? WAITING.FAILED : statuses.includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
   return {
     status,
     reviewStatus,
@@ -256,30 +271,36 @@ export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAIT
     reviewsComplete: reviewStatus === WAITING.READY && !olderUnread,
     integrity: reviewStatus === WAITING.READY ? integrity : null,
     questions: questionStatus === WAITING.READY ? questionCount : null,
-    count: integrity + questionCount,
+    retestStatus,
+    retests: retestStatus === WAITING.READY ? retestCount : null,
+    count: integrity + questionCount + retestCount,
     line: parts.length ? parts.join(' · ') : 'Nothing waiting',
-    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount === 0,
+    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
   };
 };
 
 /*
- * WHAT "NEEDS YOU" SAYS WHEN ITS LIST IS EMPTY (review of #750, finding 1).
+ * WHAT "NEEDS YOU" SAYS WHEN ITS LIST IS EMPTY (review of #750, finding 1;
+ * re-review, finding 1).
  *
  * "Nothing is waiting for you." is a claim about every source of the list.
  * Home reads the light roster, not each student's grades
  * (`academicCoverage` false: 'home' is not one of the full-record screens),
- * so the students who are falling behind are not known here; and the support
- * history may be only its newest part. The sentence is said only when every
- * source was read whole; otherwise what was checked is named, and where the
- * rest is. Null while a source is still loading or failed (the screen says
- * that itself) or when the list has rows.
+ * so the students who are falling behind are not known here. The integrity
+ * reviews and the family follow-ups (a follow-up raised by a support event
+ * and one that is a date on a Parent Contact record alike) are read with
+ * their own queries; `followUpsComplete` false, or the reviews cut at their
+ * limit, means the oldest records were not read, and the sentence says so.
+ * Null while a source is still loading or failed (the screen says that
+ * itself) or when the list has rows.
  */
-export const needsYouEmptyLine = ({ needsYou = [], grading = null, academicCoverage = false } = {}) => {
+export const needsYouEmptyLine = ({ needsYou = [], grading = null, academicCoverage = false, followUpsComplete = true } = {}) => {
   if (list(needsYou).length || !grading || grading.status !== WAITING.READY || grading.count > 0) return null;
-  if (grading.nothingWaiting && academicCoverage === true) return 'Nothing is waiting for you.';
-  const checked = grading.reviewsComplete
+  const whole = grading.reviewsComplete && followUpsComplete === true;
+  if (grading.nothingWaiting && whole && academicCoverage === true) return 'Nothing is waiting for you.';
+  const checked = whole
     ? 'No integrity review, family follow-up or question from a student is waiting.'
-    : 'No question from a student is waiting, and no integrity review or family follow-up in the recent history (older ones are under Grading and Families).';
+    : 'No question from a student is waiting, and no integrity review or family follow-up among the records read (the oldest were not read: see Grading and Families).';
   return academicCoverage === true
     ? checked
     : `${checked} Students who are falling behind are not checked on Home: open Students to see them.`;
@@ -290,10 +311,13 @@ export const needsYouEmptyLine = ({ needsYou = [], grading = null, academicCover
  * is a fact the teacher can act on; a job with nothing waiting says what it
  * holds instead of a zero.
  */
-export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, teams = null } = {}) => {
+export const buildHomeJobs = ({
+  day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
+  retests = NO_RETESTS, teams = null,
+} = {}) => {
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {
@@ -311,8 +335,9 @@ export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = 
       status: grading.status,
       hint: 'Gradebook, student work, regrades, Recovery',
       count: grading.count,
-      // Something waits: the queue. Nothing known to wait: the gradebook.
-      target: { tab: grading.count > 0 ? 'actionCenter' : 'grades' },
+      // Always the queue the line counts (To review), with something waiting or with nothing: a card that
+      // said "open To review" opened the gradebook.
+      target: { tab: 'actionCenter' },
     },
     {
       id: 'teams',
@@ -327,12 +352,11 @@ export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = 
     {
       id: 'families',
       label: 'Families & rewards',
-      // Follow-ups come from the same history as the reviews: unread is not
-      // "nothing". And the card is never "Nothing waiting": reward requests,
-      // failure notices and follow-ups set by a contact's date are not read on
-      // Home (finding 2), so with no follow-up to count it says what it holds.
-      line: family ? `${family}${reviewsComplete === true ? '' : '+'} follow-up${family === 1 ? '' : 's'}`
-        : reviews === WAITING.LOADING ? 'Checking…' : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : FAMILIES_CARD_HOLDS,
+      // The follow-ups owed, by Families → Contact's own rule and from the same reads (./waitingModel.js
+      // openFollowUps). The card is never "Nothing waiting": reward requests and failure notices are not
+      // read on Home, so with no follow-up to count it says what it holds.
+      line: family ? `${family}${followUpsComplete === true ? '' : '+'} follow-up${family === 1 ? '' : 's'}`
+        : reviews === WAITING.LOADING ? waitingWord(reviews, slow) : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : FAMILIES_CARD_HOLDS,
       hint: 'Contact, failure notices, Class Points, passes',
       count: family,
       target: { tab: 'parentContacts' },

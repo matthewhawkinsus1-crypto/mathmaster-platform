@@ -85,6 +85,10 @@ export const HAND_OFF_VIEWS = Object.freeze({
   // Grade Export on a class and an assignment (an Action Center row, the gradebook's export button,
   // an assignment's menu): the file list, which is what the scope filters (finding 17: it landed on Sync).
   openGradeExport: Object.freeze(['gradeTransfer', 'files']),
+  // A class's or a student's gradebook ("Open grades" on a student's page, "View gradebook" on the class
+  // page): the gradebook itself too. Called bare it kept the view last open, so after a visit to the
+  // Class grid the teacher landed on the read-only grid (re-review, finding 4).
+  handleViewClassGradebook: Object.freeze(['grades', null]),
 });
 
 export const handOffsInto = (setView, opens = {}) => Object.fromEntries(Object.entries(opens).map(([name, open]) => (

@@ -14,7 +14,7 @@
  * for exactly these. Pure: reads the support events the workspace holds.
  */
 import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
-import { TEACHER_ACTION_KIND } from '../teacherActionCenter.js';
+import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -68,34 +68,13 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
 };
 
 /*
- * WHERE THE REVIEWS ARE READ FROM, AND WHETHER "NONE" MAY BE SAID.
- *
- *   live   the workspace's support events: the newest 750 of every kind
- *          (`liveStatus`, `liveComplete`: platform/teacher/supportEventsStatus.js)
- *   all    every review event of any age, read once by To review
- *          ({ status, events }: studentSupportStore.js loadIntegrityReviewEvents)
- *
- * The queue is built from both (an event in both counts once), so a review
- * closed a moment ago leaves at once and an old one is not lost. `complete`
- * is true only when every review event was read: the whole-history read
- * answered, or the live list did not come back full. Without it the screen
- * lists what it found and does not say "no review is open".
+ * WHERE THE REVIEWS ARE READ FROM: the waiting reads (./waitingReads.js),
+ * which ask the server for every event that opens or closes a review, of any
+ * age, with a limit, and are shared with Home; the workspace's live list is
+ * laid over the answer (./waitingModel.js waitingSources), so a review closed
+ * a moment ago leaves at once. "No review is open" is said only when the read
+ * answered and was not cut at its limit.
  */
-export const reviewSource = ({ live = [], liveStatus = 'loading', liveComplete = false, all = null } = {}) => {
-  const allStatus = ['ready', 'failed'].includes(all?.status) ? all.status : 'loading';
-  const byId = new Map();
-  [...(allStatus === 'ready' ? list(all.events) : []), ...(liveStatus === 'ready' ? list(live) : [])]
-    .forEach((event, index) => { if (event) byId.set(event.id || `#${index}`, event); });
-  const status = allStatus === 'ready' || liveStatus === 'ready' ? 'ready'
-    : allStatus === 'failed' && liveStatus === 'failed' ? 'failed' : 'loading';
-  return {
-    events: [...byId.values()],
-    status,
-    complete: allStatus === 'ready' || (liveStatus === 'ready' && liveComplete === true),
-    // Still asking for the older ones: the screen says so beside what it already lists.
-    checkingOlder: status === 'ready' && allStatus === 'loading' && liveComplete !== true,
-  };
-};
 
 /** The event that closes a review with no consequence, as Student Support records it. */
 export const closeReviewRecord = (row, { studentName = null } = {}) => ({
@@ -153,3 +132,13 @@ export const actionQueue = ({ items = [], classId = null } = {}) => {
     total: open.length,
   };
 };
+
+/**
+ * The Retest and Recovery follow-ups, by the one rule this screen lists them
+ * with (the Action Center's open rows, actionQueue's `retests`). Home's
+ * Grading card counts these, from its own read of the Test Cycle records
+ * (./retestRead.js), so the card and this screen cannot disagree.
+ */
+export const retestFollowUps = ({ retestRecoveryActions = [], students = [], classes = [], classId = null } = {}) => (
+  actionQueue({ items: buildTeacherActionItems({ students: list(students), classes: list(classes), retestRecoveryActions: list(retestRecoveryActions) }), classId }).retests
+);
