@@ -25,7 +25,7 @@ import {
   NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../src/platform/teacher/nextView/homeModel.js';
 import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
-import { SUPPORT_EVENTS_FAILED, SUPPORT_EVENTS_NOT_LOADED, supportEventsStatus } from '../../src/platform/teacher/supportEventsStatus.js';
+import { SUPPORT_EVENTS_FAILED, markSupportEventsRead, supportEventsStatus } from '../../src/platform/teacher/supportEventsStatus.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
 
@@ -261,22 +261,27 @@ test('Home\'s Grading card counts the questions students left, and never says "N
 
   // The other source: the support history the integrity reviews (and family follow-ups) are read from.
   const noQuestions = waitingQuestionsReport({ arrived: true, count: 0 });
-  const unread = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(SUPPORT_EVENTS_NOT_LOADED) });
-  assert.equal(unread.status, WAITING.LOADING);
+  const unread = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus([]) });
+  assert.equal(unread.status, WAITING.LOADING, 'the workspace\'s own empty array has not been read');
   assert.equal(unread.line, 'Checking reviews…');
   const unreadable = gradingJob({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(SUPPORT_EVENTS_FAILED) });
   assert.equal(unreadable.status, WAITING.FAILED);
   assert.equal(unreadable.line, 'Reviews could not be read');
   assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: 'loading' }).nothingWaiting, false);
-  assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus([]) }).nothingWaiting, true, 'read, and empty');
-  assert.equal(supportEventsStatus([{ id: 'e1' }]), 'ready');
-  // The two "not yet" arrays are empty arrays to every other reader.
-  assert.deepEqual([SUPPORT_EVENTS_NOT_LOADED.length, SUPPORT_EVENTS_FAILED.length, Array.isArray(SUPPORT_EVENTS_NOT_LOADED)], [0, 0, true]);
+  const readEmpty = markSupportEventsRead([]);
+  assert.equal(gradingWaiting({ needsYou: [], questions: noQuestions, reviews: supportEventsStatus(readEmpty) }).nothingWaiting, true, 'read, and empty');
+  assert.equal(supportEventsStatus(markSupportEventsRead([{ id: 'e1' }])), 'ready');
+  assert.equal(supportEventsStatus([{ id: 'e1' }]), 'loading', 'only the store\'s own answer counts as read');
+  // Nothing is added to a list, and the failed one is an empty array to every other reader.
+  assert.deepEqual([Object.keys(readEmpty).length, SUPPORT_EVENTS_FAILED.length, Array.isArray(SUPPORT_EVENTS_FAILED)], [0, 0, true]);
+  assert.equal(supportEventsStatus(markSupportEventsRead(SUPPORT_EVENTS_FAILED)), 'failed', 'a failure cannot be marked as read');
   const families = (reviews) => buildHomeJobs({ day, needsYou: [], questions: noQuestions, reviews }).find((job) => job.id === 'families').line;
   assert.deepEqual([families('loading'), families('failed'), families('ready')], ['Checking…', 'Follow-ups could not be read', 'Nothing waiting']);
-  const stream = executableSource(read('src/app/teacher/useTeacherActionCenterData.js'));
-  assert.match(stream, /setStudentSupportEvents\(\(current\) => \(current\.length \? current : SUPPORT_EVENTS_NOT_LOADED\)\);/, 'not read yet, until the list answers');
-  assert.match(stream, /setStudentSupportEvents\(\(current\) => \(current === SUPPORT_EVENTS_NOT_LOADED \? SUPPORT_EVENTS_FAILED : current\)\);/, 'a list that never arrived is failed; one already shown stays');
+  // The store that reads the list says which it is; the shell's hook is not touched (a student's page loads that hook).
+  const store = executableSource(read('src/platform/teacher/studentSupportStore.js'));
+  assert.match(store, /arrived = true;\s*onChange\(markSupportEventsRead\(events\)\);/);
+  assert.match(store, /if \(!arrived\) onChange\(SUPPORT_EVENTS_FAILED\);/, 'a list that never arrived is failed; one already shown stays');
+  assert.doesNotMatch(executableSource(read('src/app/teacher/useTeacherActionCenterData.js')), /supportEventsStatus/);
   assert.match(executableSource(read('src/components/teacher/next/NewTeacherHome.jsx')), /const reviews = supportEventsStatus\(studentSupportEvents\);/);
 
   // The screen hands the panel's live count to the card, and the panel reports it.
