@@ -28,7 +28,7 @@ import {
   districtFeatureEnabled,
   featureFunctionTableProblems,
   featureOfFunction,
-  useDistrictFeaturesForTest,
+  standInDistrictFeaturesForTest,
 } from '../../functions/shared/districtFeatureGate.mjs';
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
@@ -79,7 +79,7 @@ const outcome = async (run) => {
   }
 };
 const withSwitches = async (features, run) => {
-  const restore = useDistrictFeaturesForTest(features);
+  const restore = standInDistrictFeaturesForTest(features);
   try {
     return await run();
   } finally {
@@ -104,7 +104,7 @@ test('the switch: on passes, off refuses with failed-precondition, and an unknow
   await withSwitches({ gradebookSync: 'yes' }, () => assert.equal(districtFeatureEnabled('gradebookSync'), false));
   assert.throws(() => assertDistrictFeatureOn('gradbookSync'), (error) => !(error instanceof DistrictFeatureOffError) && /Unknown feature switch/.test(error.message));
   // The stand-in ends when its undo is called: the district's own switches answer again.
-  const restore = useDistrictFeaturesForTest({});
+  const restore = standInDistrictFeaturesForTest({});
   assert.equal(districtFeatureEnabled('familyMessaging'), false);
   restore();
   assert.equal(districtFeatureEnabled('familyMessaging'), currentDistrictFeatures().familyMessaging === true);

@@ -83,7 +83,7 @@ let switchesForTest = null;
  * other way to stand in a district whose switch is off; when the district
  * comes from the caller this goes away.
  */
-export const useDistrictFeaturesForTest = (features) => {
+export const standInDistrictFeaturesForTest = (features) => {
   switchesForTest = features && typeof features === 'object' ? { ...features } : null;
   return () => { switchesForTest = null; };
 };
