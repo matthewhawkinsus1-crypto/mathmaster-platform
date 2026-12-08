@@ -6,9 +6,12 @@
  *
  *   the to-do     the family follow-ups still owed, across classes or for the
  *                 top bar's class. They are the classic Action Center's own
- *                 "Parent follow-up" items (buildTeacherActionItems, with its
- *                 de-duplication and its rule for what counts as done), built
- *                 here from the two lists the Contact screen already streams.
+ *                 "Parent follow-up" items (./waitingModel.js openFollowUps:
+ *                 buildTeacherActionItems, with its de-duplication and its
+ *                 rule for what counts as done), built from the waiting
+ *                 reads (./waitingReads.js): every follow-up, of any age,
+ *                 asked of the server by its own query. Home's card and the
+ *                 student page count with the same rule from the same reads.
  *   the notices   which class Failure notices opens on: the top bar's class;
  *                 with none chosen, the teacher's real classes before test
  *                 classes (the classic screen opened on the first class in
@@ -23,7 +26,7 @@
  *
  * Pure: no React, no Firebase.
  */
-import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
+import { openFollowUps } from './waitingModel.js';
 import { classIdsForTeacher } from '../../../../functions/shared/classModel.mjs';
 import { isTestClass, orderClassesForChooser } from './teacherPlaces.js';
 
@@ -43,9 +46,7 @@ const dayOf = (value) => String(value ?? '').slice(0, 10);
  * overdue. Returns rows soonest due first; a row with no date last.
  */
 export const contactToDo = ({ supportEvents = [], parentContacts = [], students = [], classes = [], classId = null, todayKey = '' } = {}) => (
-  buildTeacherActionItems({ students: list(students), classes: list(classes), supportEvents: list(supportEvents), parentContacts: list(parentContacts) })
-    .filter((item) => item.kind === TEACHER_ACTION_KIND.PARENT_FOLLOW_UP && item.status === 'open')
-    .filter((item) => !classId || item.classId === classId)
+  openFollowUps({ events: supportEvents, contacts: parentContacts, students, classes, classId })
     .map((item) => {
       const due = dayOf(item.dueAt);
       return {
@@ -60,9 +61,9 @@ export const contactToDo = ({ supportEvents = [], parentContacts = [], students 
         overdue: Boolean(due && todayKey && due < todayKey),
         // What "Record contact" hands Parent Contact. A follow-up raised by a support event is resolved by
         // the contact recorded for it (the classic Action Center's own hand-off). One that is a date on an
-        // earlier contact names that contact: Parent Contact marks its follow-up complete once the new
-        // contact is recorded (the screen's own "Mark complete": an appended resolution, no rewrite), so
-        // "record the contact and it leaves this list" is true of both (finding 20: it was not).
+        // earlier contact names that contact (`completesContactId`): Parent Contact then ASKS, when the new
+        // contact is saved, whether it completes that follow-up, and marks it complete only on a yes
+        // (re-review, finding 6: it was closed without a word).
         recordAction: item.sourceType === 'studentSupportEvent' ? item
           : { studentId: item.studentId, classId: item.classId || null, ...(item.sourceType === 'parentContact' && item.sourceId ? { completesContactId: item.sourceId } : {}) },
         // The earlier contact whose date this is, when it is one: "Mark complete" is offered on the row.
@@ -73,18 +74,23 @@ export const contactToDo = ({ supportEvents = [], parentContacts = [], students 
 );
 
 /*
- * WHAT THE TO-DO MAY SAY, GIVEN WHAT HAS BEEN READ (finding 19). It is built
- * from two lists: the support history and the Parent Contact log, each
- * 'loading' | 'ready' | 'failed' and each whole or cut off at its limit. The
- * rows are drawn once both are in; "no follow-up is owed" needs both read
- * WHOLE; a list that failed is named.
+ * THE HAND-OFF FOR A DATED FOLLOW-UP ENDS (re-review, finding 6). It stayed
+ * in the workspace after the contact was saved, and after the teacher left,
+ * so an unrelated later contact for that student (even back in the classic
+ * view) closed the follow-up. The action a row hands over carries `done`,
+ * which clears it; Parent Contact calls it after one save and on "Not for
+ * this follow-up", and the to-do clears it when it is left
+ * (clearDatedHandOff, as a state update: only a dated hand-off is cleared,
+ * and only the one named when `contactId` is given).
  */
-export const contactToDoStatus = ({ support = {}, contacts = {} } = {}) => {
-  const statuses = [support.status, contacts.status];
-  const failed = [support.status === 'failed' ? 'the support history' : '', contacts.status === 'failed' ? 'the Parent Contact log' : ''].filter(Boolean);
-  const status = failed.length ? 'failed' : statuses.every((value) => value === 'ready') ? 'ready' : 'loading';
-  return { status, failed, complete: status === 'ready' && support.complete === true && contacts.complete === true };
-};
+export const clearDatedHandOff = (contactId = null) => (current) => (
+  current?.completesContactId && (!contactId || current.completesContactId === contactId) ? null : current
+);
+export const withHandOffEnd = (action, setSourceAction, after = null) => (
+  action?.completesContactId
+    ? { ...action, done: () => { setSourceAction(clearDatedHandOff(action.completesContactId)); if (after) after(); } }
+    : action
+);
 
 /**
  * The classes Failure notices offers, the one it opens on first. Only classes

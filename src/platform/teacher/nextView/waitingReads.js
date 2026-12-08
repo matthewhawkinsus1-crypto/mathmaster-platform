@@ -30,6 +30,7 @@
  * Fetched with the new view's screens, in no first load.
  */
 import { collection, getDocsFromServer, limit, orderBy, query, where } from 'firebase/firestore';
+import { QUESTION_STATUS, TEACHER_QUESTIONS_SHOWN, TEACHER_QUESTION_COLLECTION } from '../../supports/askTeacher.js';
 
 // Named, not the whole module: a namespace import put all of Firestore in every first load.
 const firestore = { collection, getDocsFromServer, limit, orderBy, query, where };
@@ -63,5 +64,22 @@ export const readWaiting = async ({ db, teacherEmail, fs = firestore } = {}) => 
   };
 };
 
-/** How many "Ask my teacher" questions the server holds for this teacher right now: `run(query)` is getDocsFromServer. */
-export const confirmWithServer = async (target, run = getDocsFromServer) => (await run(target)).docs.length;
+/*
+ * How many "Ask my teacher" questions the server holds for this teacher right
+ * now. The query is the questions panel's own (supports/askTeacherStore.js
+ * openTeacherQuestionsQuery), written again here from the same constants:
+ * importing that store from a module fetched with the new view's screens
+ * split it into a file of its own in every student's first load.
+ * tests/platform/newTeacherViewWaiting.test.mjs holds the two to the same
+ * clauses.
+ */
+export const readWaitingQuestionCount = async ({ db, teacherEmail, fs = firestore } = {}) => {
+  if (!db || !teacherEmail) throw new Error('Questions need a signed-in teacher.');
+  const answer = await fs.getDocsFromServer(fs.query(
+    fs.collection(db, TEACHER_QUESTION_COLLECTION),
+    fs.where('teacherEmail', '==', teacherEmail),
+    fs.where('status', '==', QUESTION_STATUS.OPEN),
+    fs.limit(TEACHER_QUESTIONS_SHOWN),
+  ));
+  return answer.docs.length;
+};

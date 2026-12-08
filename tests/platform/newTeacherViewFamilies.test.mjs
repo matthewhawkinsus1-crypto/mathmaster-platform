@@ -11,10 +11,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { contactToDoStatus } from '../../src/platform/teacher/nextView/familiesModel.js';
-import {
-  PARENT_CONTACTS_LIMIT, markParentContactsRead, noteParentContactsReadFailed, noteParentContactsReadStarted, parentContactsComplete, parentContactsStatus,
-} from '../../src/platform/teacher/parentContactsStatus.js';
+import { queryFirestore } from './helpers/queryFirestore.mjs';
+import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
+import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 import { resolveContactEvents } from '../../src/platform/teacher/parentContactStore.js';
 import { FAMILY_MESSAGE_CREATOR_READY, contactToDo, messageFamilyAction, noticeClasses } from '../../src/platform/teacher/nextView/familiesModel.js';
 import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../../src/platform/teacher/teacherActionCenter.js';
@@ -102,7 +101,7 @@ test('Families is Contact, Failure notices and Points & passes; Parent Contact i
   // Outlook → Failure notices, and back.
   assert.match(workspace, /onOpenFailureNotices=\{\(classId\) => \{[^\n]*selectTeacherTab\('parentContacts', 'failureNotices'\); \}\}/);
   assert.match(read('src/components/teacher/GradeTransferCenter.jsx'), /\{view === 'outlook' && onOpenFailureNotices && <button[\s\S]{0,200}?>Send failure notices for this class<\/button>\}/);
-  assert.match(read('src/components/teacher/next/FamiliesFailureNotices.jsx'), /onClick=\{\(\) => onOpenTab\('gradeTransfer', 'outlook'\)\}/);
+  assert.match(read('src/components/teacher/next/FamiliesFailureNotices.jsx'), /onClick=\{\(\) => onOpenTab\('gradeTransfer', 'outlook', outlookClass\(offered\)\)\}/);
 });
 
 test('the family message creator is not imported; its buttons wait behind one flag, and its action is the one PR #760 reads', () => {
@@ -119,42 +118,47 @@ test('the family message creator is not imported; its buttons wait behind one fl
 });
 
 // ---------------------------------------------------------------- the review of the whole stack (2026-12-08)
-// 19. "No family follow-up is owed" was said from the support history alone.
-test('finding 19: the to-do says "none owed" only when the support history and the Parent Contact log were both read whole', () => {
-  const ready = { status: 'ready', complete: true };
-  assert.deepEqual(contactToDoStatus({ support: ready, contacts: ready }), { status: 'ready', failed: [], complete: true });
-  assert.equal(contactToDoStatus({ support: ready, contacts: { status: 'loading', complete: false } }).status, 'loading', 'the contact log not read: no rows, no claim');
-  const failed = contactToDoStatus({ support: ready, contacts: { status: 'failed', complete: false } });
-  assert.deepEqual([failed.status, failed.failed, failed.complete], ['failed', ['the Parent Contact log'], false]);
-  assert.deepEqual(contactToDoStatus({ support: { status: 'failed' }, contacts: { status: 'failed' } }).failed, ['the support history', 'the Parent Contact log']);
-  assert.equal(contactToDoStatus({ support: { status: 'ready', complete: false }, contacts: ready }).complete, false, 'a list that came back full is not whole');
-  assert.equal(contactToDoStatus().status, 'loading');
-  // The store marks what it delivers, and delivers nothing on a failure (the classic screens see what they always saw).
-  noteParentContactsReadStarted();
-  const own = [];
-  assert.equal(parentContactsStatus(own), 'loading', 'the workspace\'s own empty array has not been read');
-  noteParentContactsReadFailed();
-  assert.equal(parentContactsStatus(own), 'failed');
-  const rows = markParentContactsRead(resolveContactEvents([{ id: 'pc1', recordType: 'contact' }]));
-  assert.deepEqual([parentContactsStatus(rows), parentContactsComplete(rows), parentContactsStatus(own)], ['ready', true, 'loading']);
-  assert.equal(parentContactsComplete(markParentContactsRead([], { complete: false })), false);
-  assert.equal(PARENT_CONTACTS_LIMIT, 2000);
-  const store = read('src/platform/teacher/parentContactStore.js');
-  assert.match(store, /onChange\(markParentContactsRead\(resolveContactEvents\([^\n]*\), \{ complete: snapshot\.size < PARENT_CONTACTS_LIMIT \}\)\);/);
-  const onError = region(store, '(error) => {', '});', 'the list\'s error handler');
-  assert.match(onError, /if \(!arrived\) noteParentContactsReadFailed\(\);\s*if \(typeof onError === 'function'\) onError\(error\);/);
-  assert.doesNotMatch(onError, /onChange\(/, 'nothing is delivered on a failure');
-  assert.match(store, /limit\(PARENT_CONTACTS_LIMIT\)/);
+// 19 (and re-review 7 and 9). "No family follow-up is owed" was said from the support history alone, then
+// from the newest 750 support events: an older follow-up was missing, and the to-do could disagree with
+// the student page. The to-do now reads every follow-up with its own queries, answered by the server.
+test('finding 19 and re-review 7: the to-do reads every follow-up owed by its own query, old ones too, and says "none owed" only from a whole answer', async () => {
+  const { readWaiting } = await import('../../src/platform/teacher/nextView/waitingReads.js');
+  const { openFollowUps, waitingSources } = await import('../../src/platform/teacher/nextView/waitingModel.js');
+  const mine = (row) => ({ authorizedTeacherEmails: [TEACHER], ...row });
+  const data = {
+    studentSupportEvents: [
+      mine(followUp('old', 's1', 'c3', '2026-10-01T00:00:00.000Z', { createdAt: '2026-09-28T15:00:00.000Z' })),
+      ...Array.from({ length: 800 }, (_, index) => mine({ id: `att-${index}`, kind: 'liveAttendance', studentId: 's1', classId: 'c3', createdAt: `2026-12-07T10:00:${String(index % 60).padStart(2, '0')}.000Z` })),
+    ],
+    parentContactLogs: [mine({ id: 'pc1', recordType: 'contact', studentId: 's2', classId: 'c5', followUpDate: '2026-12-09', occurredAt: '2026-12-01T15:00:00.000Z' })],
+  };
+  // The workspace's live list: the newest 750 of every kind. The September follow-up is not in it.
+  const live = [...data.studentSupportEvents].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 750);
+  assert.deepEqual(contactToDo({ supportEvents: live, parentContacts: [], students: STUDENTS, classes: CLASSES }), [], 'from the live list, nothing is owed');
+  const answer = await readWaiting({ db: {}, teacherEmail: TEACHER, fs: queryFirestore(data) });
+  const waiting = waitingSources({ read: { status: 'ready', ...answer }, liveEvents: live, liveContacts: [] });
+  const rows = contactToDo({ supportEvents: waiting.events, parentContacts: waiting.contacts, students: STUDENTS, classes: CLASSES, todayKey: '2026-12-08' });
+  assert.deepEqual(rows.map((row) => [row.studentId, row.due, row.overdue]), [['s1', '2026-10-01', true], ['s2', '2026-12-09', false]]);
+  // One rule, three screens: the to-do's rows are openFollowUps', which Home's card and the student page count.
+  assert.deepEqual(rows.map((row) => row.id).sort(), openFollowUps({ events: waiting.events, contacts: waiting.contacts, students: STUDENTS, classes: CLASSES }).map((item) => item.id).sort());
+  // The student page asks for one student by its own query; the to-do, given the same records, says the same.
+  const forS1 = contactToDo({ supportEvents: waiting.events.filter((event) => event.studentId === 's1'), parentContacts: [], students: STUDENTS, classes: CLASSES }).length;
+  assert.equal(forS1, rows.filter((row) => row.studentId === 's1').length);
+  // "None owed" needs the server's answer, whole.
+  assert.equal(waiting.complete, true);
+  assert.equal(waitingSources({ read: { status: 'ready', ...answer, contactsComplete: false } }).complete, false);
+  assert.equal(waitingSources({ read: { status: 'loading' }, liveEvents: live }).status, 'loading', 're-review 9: the live list (it may be the cache\'s) is not an answer');
   const todo = read('src/components/teacher/next/FamiliesContact.jsx');
-  assert.match(todo, /contactToDoStatus\(\{ support: useSupportEventsStatus\(supportEvents\), contacts: useParentContactsStatus\(parentContacts\) \}\)/);
   assert.match(todo, /\{status === 'ready' && read\.complete && rows\.length === 0 && <p className="tn-empty">No family follow-up is owed/);
   assert.equal(todo.split('No family follow-up is owed{').length, 2, 'said in one place, under that condition');
-  assert.match(todo, /\{status === 'failed' && <p role="alert"[^>]*>Follow-ups are not listed: \{read\.failed\.join\(' and '\)\} could not be read/);
+  assert.doesNotMatch(todo, /could not be read\. Reload/, 're-review 11: a failure offers Try again; a slow read says "Still loading…"');
 });
 
-// 20. Recording a contact did not close a follow-up that is a date on an earlier contact.
-test('finding 20: a contact recorded for a dated follow-up marks that follow-up complete, by Parent Contact\'s own "Mark complete"', () => {
-  const contact = { id: 'pc1', studentId: 's2', classId: 'c5', followUpDate: '2026-12-09', authorizedTeacherEmails: [TEACHER], occurredAt: '2026-12-01T15:00:00.000Z' };
+// 20 (and re-review 6). Recording a contact did not close a follow-up that is a date on an earlier contact;
+// then it closed it without a word, and the hand-off outlived the save.
+test('finding 20 and re-review 6: a contact recorded from a dated follow-up asks before completing it, and the hand-off ends after one save, on "Not for this follow-up", and when the to-do is left', async (t) => {
+  const { clearDatedHandOff, withHandOffEnd } = await import('../../src/platform/teacher/nextView/familiesModel.js');
+  const contact = { id: 'pc1', studentId: 's2', classId: 'c5', followUpDate: '2026-12-09', authorizedTeacherEmails: [TEACHER], occurredAt: '2026-12-01T15:00:00.000Z', recordType: 'contact', method: 'phone', category: 'academics', outcome: 'Left a message.' };
   const [row] = contactToDo({ parentContacts: [contact], students: STUDENTS, classes: CLASSES });
   assert.equal(row.recordAction.completesContactId, 'pc1');
   assert.equal(row.recordAction.sourceId, undefined, 'not a support event: the workspace appends no support resolution for it');
@@ -162,20 +166,109 @@ test('finding 20: a contact recorded for a dated follow-up marks that follow-up 
   const resolution = { id: 'pr1', recordType: 'followUpResolution', parentContactId: 'pc1', studentId: 's2', classId: 'c5', authorizedTeacherEmails: [TEACHER] };
   assert.deepEqual(contactToDo({ parentContacts: resolveContactEvents([contact, resolution]), students: STUDENTS, classes: CLASSES }), []);
   assert.deepEqual(buildTeacherActionItems({ students: STUDENTS, classes: CLASSES, parentContacts: [contact, resolution] }).filter((item) => item.status === 'open'), []);
-  const form = read('src/components/teacher/ParentContactCenter.jsx');
-  const save = region(form, 'const save = async (event) => {', '\n  };', 'the record form\'s save');
-  assert.match(save, /try \{ await onRecordContact\(payload\);[^\n]*\} catch \(reason\) \{ setError\(reason\.message\); return; \}/, 'only after the contact was recorded');
-  assert.match(save, /sourceAction\?\.completesContactId && String\(sourceAction\.studentId\) === studentId && !completedFor\.current\.has\(sourceAction\.completesContactId\)/, 'for that student, once per hand-off');
-  assert.match(save, /contacts\.find\(\(entry\) => entry\.id === sourceAction\.completesContactId && !entry\.followUpCompleted\)/);
-  assert.match(save, /await onCompleteFollowUp\(earlier\);/);
-  assert.match(save, /The contact was recorded\. The earlier follow-up could not be marked complete/, 'a failure of the second write is said');
-  // And the row itself offers Mark complete, for a contact already made.
+
+  // THE SCREEN ITSELF, DRAWN: Parent Contact with the hand-off the to-do makes.
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const ParentContactCenter = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  // The workspace's hand-off, as App holds it (a state setter that takes a value or an update).
+  const held = { action: null };
+  const setSourceAction = (next) => { held.action = typeof next === 'function' ? next(held.action) : next; };
+  const drawn = (sourceAction) => {
+    const calls = { recorded: [], completed: [] };
+    const view = mount(ParentContactCenter, {
+      students: STUDENTS, classes: CLASSES, contacts: resolveContactEvents([contact]), sourceAction,
+      onRecordContact: async (payload) => { calls.recorded.push(payload); return { id: 'new' }; },
+      onCompleteFollowUp: async (earlier) => { calls.completed.push(earlier.id); },
+      onExportContacts: async () => [],
+    });
+    const button = (text) => findElement(view.output, (node) => node.type === 'button' && [].concat(node.props.children).join('') === text);
+    const field = (label) => findElement(view.output, (node) => node.type === 'label' && [].concat(node.props.children)[0] === label);
+    const fill = () => findElement(field('Outcome'), (node) => node.type === 'textarea').props.onChange({ target: { value: 'Spoke with a parent.' } });
+    const submit = () => findElement(view.output, (node) => node.type === 'form').props.onSubmit({ preventDefault() {} });
+    const question = () => findElement(view.output, (node) => node.props?.['data-contact-completes'] !== undefined);
+    return { view, calls, button, fill, submit, question };
+  };
+
+  // Yes: the contact is saved, the earlier follow-up is marked complete, and the hand-off is over.
+  setSourceAction(withHandOffEnd(row.recordAction, setSourceAction));
+  let screen = drawn(held.action);
+  screen.fill();
+  await screen.submit();
+  assert.deepEqual([screen.calls.recorded.length, screen.calls.completed.length], [0, 0], 'nothing is written before the teacher answers');
+  assert.match(JSON.stringify(screen.question()), /Does this contact complete the follow-up due /);
+  assert.match(JSON.stringify(screen.question()), /2026-12-09/);
+  await screen.button('Yes, it is complete').props.onClick();
+  assert.deepEqual([screen.calls.recorded.length, screen.calls.completed], [1, ['pc1']]);
+  assert.equal(held.action, null, 'cleared after one save');
+
+  // No: the contact is saved, the follow-up stays owed, and the hand-off is over all the same.
+  setSourceAction(withHandOffEnd(row.recordAction, setSourceAction));
+  screen = drawn(held.action);
+  screen.fill();
+  await screen.submit();
+  await screen.button('No, it is still owed').props.onClick();
+  assert.deepEqual([screen.calls.recorded.length, screen.calls.completed], [1, []]);
+  assert.equal(held.action, null);
+
+  // "Not for this follow-up": the hand-off ends, and the next save asks nothing and completes nothing.
+  setSourceAction(withHandOffEnd(row.recordAction, setSourceAction));
+  screen = drawn(held.action);
+  screen.button('Not for this follow-up').props.onClick();
+  assert.equal(held.action, null);
+  // Leaving the to-do (another tab, the classic view) ends a dated hand-off too; any other hand-off is left alone.
+  held.action = { studentId: 's2', completesContactId: 'pc1' };
+  setSourceAction(clearDatedHandOff());
+  assert.equal(held.action, null);
+  const fromSupportEvent = { sourceType: 'studentSupportEvent', sourceId: 'e1', studentId: 's1' };
+  held.action = fromSupportEvent;
+  setSourceAction(clearDatedHandOff());
+  assert.equal(held.action, fromSupportEvent);
   const todo = read('src/components/teacher/next/FamiliesContact.jsx');
+  assert.match(todo, /useEffect\(\(\) => \(\) => onContact\(clearDatedHandOff\(\)\), \[onContact\]\);/, 'the to-do clears it when it is left');
+  assert.match(todo, /onContact\(withHandOffEnd\(action, onContact, read\.reload\)\);/);
+
+  // THE CLASSIC VIEW (no dated hand-off exists there): saving is one write and no question, as on main,
+  // with no hand-off and with the classic Action Center's own (a support-event follow-up).
+  for (const classicAction of [null, { ...fromSupportEvent, studentId: 's2' }]) {
+    screen = drawn(classicAction);
+    if (!classicAction) findElement(screen.view.output, (node) => node.type === 'select' && node.props.required).props.onChange({ target: { value: 's2' } });
+    screen.fill();
+    await screen.submit();
+    assert.equal(screen.question(), null);
+    assert.equal(screen.button('Not for this follow-up'), null);
+    assert.deepEqual([screen.calls.recorded.length, screen.calls.completed], [1, []]);
+    assert.equal(screen.calls.recorded[0].sourceEventId, classicAction?.sourceId || null, 'the classic resolution of a support-event follow-up is the workspace\'s, unchanged');
+  }
+
+  // And the row itself offers Mark complete, for a contact already made.
   assert.match(todo, /\{row\.contactId && onCompleteFollowUp && \(\s*<button[^>]*onClick=\{\(\) => markComplete\(row\)\}>/);
-  assert.match(todo, /const contact = parentContacts\.find\(\(entry\) => entry\.id === row\.contactId\);[\s\S]{0,200}?await onCompleteFollowUp\(contact\);/);
-  assert.match(read('src/app/teacher/newViewScreens.jsx'), /<FamiliesContact\b[\s\S]{0,500}?onCompleteFollowUp=\{w\.completeParentFollowUp\}/);
+  assert.match(read('src/app/teacher/newViewScreens.jsx'), /<FamiliesContact\b[\s\S]{0,700}?onCompleteFollowUp=\{w\.completeParentFollowUp\}/);
   assert.match(workspace, /const completeParentFollowUp = \(contact\) => parentContactStore\(\)\.then\(\(store\) => store\.recordParentContactResolution\(\{ db, teacherEmail: user\.email, contact \}\)\);/);
   assert.match(workspace, /onCompleteFollowUp=\{completeParentFollowUp\}/, 'the classic screen\'s own Mark complete is the same function');
+});
+
+// Re-review 14: the Outlook link on Failure notices opened on the top bar's class.
+test('re-review 14: the Outlook link on Failure notices opens the Outlook of the class the notices are on', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const { outlookClass } = await loader.ssrLoadModule('/src/components/teacher/next/FamiliesFailureNotices.jsx');
+  // The top bar holds a class that is not this teacher's: the notices open on one that is, and so does the link.
+  const offered = noticeClasses({ classes: CLASSES, teacherEmail: TEACHER, activeClassId: 'other' });
+  assert.equal(offered.notYours, true);
+  assert.deepEqual(outlookClass(offered), { classId: offered.opensOn.classId, classPeriod: offered.opensOn.period });
+  assert.notEqual(outlookClass(offered).classId, 'other');
+  assert.deepEqual(outlookClass(noticeClasses({ classes: CLASSES, teacherEmail: TEACHER, activeClassId: 'c5' })), { classId: 'c5', classPeriod: 'Period 5' });
+  assert.equal(outlookClass(noticeClasses({ classes: [], teacherEmail: TEACHER })), null);
+  const FamiliesFailureNotices = (await loader.ssrLoadModule('/src/components/teacher/next/FamiliesFailureNotices.jsx')).default;
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const opened = [];
+  const view = mount(FamiliesFailureNotices, { classes: CLASSES, activeClassId: 'other', teacherEmail: TEACHER, onOpenTab: (...args) => opened.push(args) });
+  findElement(view.output, (node) => node.type === 'button' && [].concat(node.props.children).join('') === 'Outlook: who can still pass').props.onClick();
+  assert.deepEqual(opened, [['gradeTransfer', 'outlook', { classId: offered.opensOn.classId, classPeriod: offered.opensOn.period }]]);
+  // The screens hand the class on to the workspace, which opens the tab on it.
+  assert.match(screens, /onOpenTab=\{\(tab, tabView = null, classContext = null\) => \{ if \(classContext\) setActiveClass\(classContext\); selectTeacherTab\(tab, tabView, classContext \|\| undefined\); \}\}/);
 });
 
 // 21. A "Parent follow-up" row opened Parent Contact's tab on whichever view was last open there.

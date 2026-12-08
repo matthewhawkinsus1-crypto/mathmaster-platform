@@ -15,6 +15,9 @@ import './teacherNext.css';
 
 const TeamsFailureNotices = lazy(() => import('../TeamsFailureNotices.jsx'));
 
+/** The class the Outlook link opens on: the one the notices opened on (null: none offered, the tab as it is). */
+export const outlookClass = (offered) => (offered?.opensOn ? { classId: offered.opensOn.classId, classPeriod: offered.opensOn.period || null } : null);
+
 export default function FamiliesFailureNotices({ classes = [], contacts = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, nowValue = Date.now(), onOpenTab }) {
   const offered = useMemo(() => noticeClasses({ classes, activeClassId, teacherEmail, isRootAdmin }), [classes, activeClassId, teacherEmail, isRootAdmin]);
   return (
@@ -23,7 +26,8 @@ export default function FamiliesFailureNotices({ classes = [], contacts = [], ac
         <h2 className="tn-home__title">Failure notices</h2>
         <span className="tw-row">
           <span className="tw-muted tw-small">{offered.opensOn ? offered.opensOn.name || offered.opensOn.period : ''}</span>
-          <button type="button" className="tw-link tw-small" onClick={() => onOpenTab('gradeTransfer', 'outlook')}>Outlook: who can still pass</button>
+          {/* The Outlook of the class this screen is on, which is not always the top bar's (re-review, finding 14). */}
+          <button type="button" className="tw-link tw-small" onClick={() => onOpenTab('gradeTransfer', 'outlook', outlookClass(offered))}>Outlook: who can still pass</button>
         </span>
       </div>
       <details className="tn-help">

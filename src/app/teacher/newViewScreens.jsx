@@ -112,7 +112,8 @@ export default function NewViewScreens({ w }) {
           teacherEmail={user.email || ''}
           isRootAdmin={user.isRootAdmin === true}
           nowValue={now}
-          onOpenTab={selectTeacherTab}
+          // The Outlook link names its class: the tab opens on it (the workspace is handed the class).
+          onOpenTab={(tab, tabView = null, classContext = null) => { if (classContext) setActiveClass(classContext); selectTeacherTab(tab, tabView, classContext || undefined); }}
         />
       )}
 
@@ -125,6 +126,7 @@ export default function NewViewScreens({ w }) {
           parentContacts={w.parentContacts}
           activeClassId={activeClass.classId}
           nowValue={now}
+          teacherEmail={user.email || ''}
           onContact={w.setParentContactSourceAction}
           onCompleteFollowUp={w.completeParentFollowUp}
           onOpenStudent={w.setProfileDrawerStudentId}

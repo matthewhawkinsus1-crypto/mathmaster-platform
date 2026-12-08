@@ -15,8 +15,11 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const empty = path.join(here, 'emptyModule.mjs');
+const firebase = path.join(here, 'inertFirebase.mjs');
 
-export const startAppModuleLoader = async () => {
+// `components: true`: also load .jsx, with React resolved to the hook shim that keeps one component's state
+// from render to render (rerenderingHookShim.mjs; `mount` from RERENDERING_SHIM, loaded through this loader).
+export const startAppModuleLoader = async ({ components = false } = {}) => {
   const { createServer } = await import('vite');
   return createServer({
     configFile: false,
@@ -25,10 +28,16 @@ export const startAppModuleLoader = async () => {
     appType: 'custom',
     logLevel: 'silent',
     optimizeDeps: { noDiscovery: true, include: [] },
+    ...(components ? { esbuild: { jsx: 'automatic' } } : {}),
     resolve: {
       alias: [
-        { find: /^firebase\/.*$/, replacement: empty },
-        { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: empty },
+        ...(components ? [
+          { find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: path.join(here, 'rerenderingHookShim.mjs') },
+          { find: /^react-dom(?:\/client)?$/, replacement: path.join(here, 'rerenderingHookShim.mjs') },
+          { find: /^.*\.css$/, replacement: empty },
+        ] : []),
+        { find: /^firebase\/.*$/, replacement: firebase },
+        { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: firebase },
       ],
     },
   });

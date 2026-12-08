@@ -11,16 +11,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import useWaitedTooLong from './useWaitedTooLong.js';
 import { db } from '../../../firebase.js';
-import { openTeacherQuestionsQuery } from '../../../platform/supports/askTeacherStore.js';
-import { confirmWithServer, readWaiting } from '../../../platform/teacher/nextView/waitingReads.js';
+import { readWaiting, readWaitingQuestionCount } from '../../../platform/teacher/nextView/waitingReads.js';
 import { confirmedQuestions, waitingSources } from '../../../platform/teacher/nextView/waitingModel.js';
 
-/** One promise, held as { status: 'loading' | 'ready' | 'failed', ...answer }; asked again when `deps` change. */
-export function useServerRead(ask, deps) {
+/**
+ * One promise, held as { status: 'loading' | 'ready' | 'failed', ...answer }; asked again when `deps` change.
+ * `keep`: while it is asked again, an answer already shown stays (a reload after the teacher's own save
+ * must not blank the list); a new answer or a failure replaces it.
+ */
+export function useServerRead(ask, deps, keep = false) {
   const [state, setState] = useState({ status: 'loading' });
   useEffect(() => {
     let current = true;
-    setState({ status: 'loading' });
+    setState((held) => (keep && held.status === 'ready' ? held : { status: 'loading' }));
     Promise.resolve().then(ask).then(
       (answer) => { if (current) setState({ status: 'ready', ...answer }); },
       (error) => { if (current) setState({ status: 'failed', error }); },
@@ -33,14 +36,13 @@ export function useServerRead(ask, deps) {
 
 export default function useWaitingRead({ teacherEmail = '', liveEvents = [], liveContacts = [], withQuestions = false } = {}) {
   const [asked, setAsked] = useState(0);
-  const read = useServerRead(() => readWaiting({ db, teacherEmail }), [teacherEmail, asked]);
+  const read = useServerRead(() => readWaiting({ db, teacherEmail }), [teacherEmail, asked], asked > 0);
   // The server's own count of the questions students left, asked once: the panel's live list may answer from the cache first.
   const confirmed = useServerRead(
     async () => {
       if (!withQuestions) return {};
-      // No teacher e-mail: the panel never asks, so there is nothing to wait for. Said as unread, at once.
-      if (!teacherEmail) throw new Error('Questions need a signed-in teacher.');
-      return { count: await confirmWithServer(openTeacherQuestionsQuery(db, { teacherEmail })) };
+      // No teacher e-mail: the panel never asks, so there is nothing to wait for. The read refuses, at once.
+      return { count: await readWaitingQuestionCount({ db, teacherEmail }) };
     },
     [teacherEmail, asked, withQuestions],
   );

@@ -123,7 +123,7 @@ test('findings 2 and 3: the Grading card opens To review, with something waiting
 
 test('finding 9: an answer from the device\'s cache is not an answer: nothing is said to be clear before the server has confirmed it', async () => {
   const { confirmedQuestions, waitingSources } = await import('../../src/platform/teacher/nextView/waitingModel.js');
-  const { readWaiting, confirmWithServer } = await import('../../src/platform/teacher/nextView/waitingReads.js');
+  const { readWaiting, readWaitingQuestionCount } = await import('../../src/platform/teacher/nextView/waitingReads.js');
   // The questions panel's first list (it may be the cache's) says none wait.
   const cached = waitingQuestionsReport({ arrived: true, count: 0 });
   const unconfirmed = gradingWaiting({ needsYou: [], questions: confirmedQuestions(cached, { status: 'loading' }) });
@@ -136,7 +136,19 @@ test('finding 9: an answer from the device\'s cache is not an answer: nothing is
   assert.equal(confirmedQuestions(waitingQuestionsReport({ arrived: true, count: 2 }), { status: 'ready', count: 0 }).count, 2);
   assert.equal(confirmedQuestions(cached, { status: 'failed' }).status, 'failed');
   assert.equal(confirmedQuestions(null, { status: 'ready', count: 0 }).status, 'loading');
-  assert.equal(await confirmWithServer({}, async () => ({ docs: [{}, {}] })), 2);
+  // The server's own count: this teacher's open questions, capped as the panel's list is.
+  const asked = queryFirestore({ askTeacherQuestions: [
+    { id: 'q1', teacherEmail: TEACHER, status: 'open' }, { id: 'q2', teacherEmail: TEACHER, status: 'open' },
+    { id: 'q3', teacherEmail: TEACHER, status: 'answered' }, { id: 'q4', teacherEmail: 'other@school.test', status: 'open' },
+  ] });
+  assert.equal(await readWaitingQuestionCount({ db: {}, teacherEmail: TEACHER, fs: asked }), 2);
+  await assert.rejects(() => readWaitingQuestionCount({ db: {}, teacherEmail: '', fs: asked }), /signed-in teacher/, 'no teacher: a failure at once, not a wait');
+  await assert.rejects(() => readWaitingQuestionCount({ db: {}, teacherEmail: TEACHER, fs: queryFirestore({}, { offline: true }) }), /from server/);
+  // It is the panel's own query (written again so the panel's store stays out of a file of its own on a student's page).
+  const { readFileSync } = await import('node:fs');
+  const store = readFileSync(new URL('../../src/platform/supports/askTeacherStore.js', import.meta.url), 'utf8');
+  assert.match(store, /collection\(db, TEACHER_QUESTION_COLLECTION\),\s*where\('teacherEmail', '==', teacherEmail\),\s*where\('status', '==', QUESTION_STATUS\.OPEN\),\s*limit\(TEACHER_QUESTIONS_SHOWN\),/);
+  assert.deepEqual(asked.queries[0].constraints.map((entry) => [entry.kind, entry.field || entry.count, entry.op || '']), [['where', 'teacherEmail', '=='], ['where', 'status', '=='], ['limit', 100, '']]);
 
   // The reviews and follow-ups: while the server has not answered, the live list (perhaps the cache's) counts for nothing.
   const waiting = waitingSources({ read: { status: 'loading' }, liveEvents: [], liveContacts: [] });
