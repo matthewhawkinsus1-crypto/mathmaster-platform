@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { loadClassPracticePassKeys, practicePassKey } from './rewardsClient.js';
 
 /*
@@ -22,5 +22,10 @@ export function useClassPracticePasses(classId, enabled = true) {
       .catch((error) => console.warn('Practice Pass waivers are unavailable for the gradebook:', error));
     return () => { cancelled = true; };
   }, [classId, enabled]);
-  return (student, assignment) => Boolean(student?.id && assignment?.id && keys.has(practicePassKey(student.id, classId, assignment.id)));
+  // The same function until the class or its waivers change: a screen that memoizes on it
+  // (the new view's class grid, about 30 x 40 grades) does not work them all out again on every draw.
+  return useMemo(
+    () => (student, assignment) => Boolean(student?.id && assignment?.id && keys.has(practicePassKey(student.id, classId, assignment.id))),
+    [keys, classId],
+  );
 }

@@ -71,3 +71,42 @@ export const firstRealClassContext = (classes = []) => {
   const first = active.filter((entry) => !TEST_CLASS_NAME.test(String(entry.name || ''))).sort(byPeriod)[0] || active.slice().sort(byPeriod)[0] || null;
   return first ? { classId: first.classId, classPeriod: first.period || null } : null;
 };
+
+/*
+ * HAND-OFFS LAND ON THE VIEW THEIR TARGET LIVES IN (review of the stack,
+ * findings 9, 17, 21 and 27: one class of bug, fixed here once).
+ *
+ * A tab of the new view can hold several views (the gradebook's tab holds
+ * the Class grid; `views` above remembers the one last chosen). A hand-off
+ * into a tab ("Open work" from To review, Home, a student's drawer, an
+ * assignment's details) is one of App's functions, which sets the tab and
+ * its scope and knows nothing of views: after a visit to the Class grid, a
+ * student's work opened on the grid.
+ *
+ * So the workspace calls App's hand-offs only through `handOffsInto`: each
+ * first puts the tab on the view named here, then runs. A hand-off added
+ * later is added to this table, and the workspace's test fails on a hand-off
+ * called bare (tests/platform/newTeacherViewGrading.test.mjs).
+ *
+ *   name: [tab, view]      view null is the tab's own first screen
+ */
+export const HAND_OFF_VIEWS = Object.freeze({
+  // A student's work, or an assignment's results: the gradebook itself, not the Class grid.
+  openGradebookFor: Object.freeze(['grades', null]),
+});
+
+export const handOffsInto = (setView, opens = {}) => Object.fromEntries(Object.entries(opens).map(([name, open]) => {
+  const target = HAND_OFF_VIEWS[name];
+  if (!target) throw new Error(`No view is named for the hand-off ${name} (HAND_OFF_VIEWS).`);
+  return [name, (...args) => { setView(target[0], target[1]); return open(...args); }];
+}));
+
+/**
+ * A tab chosen in the new view's navigation: a move to another tab starts
+ * that tab clean (what the classic sidebar does on a click), and so does
+ * choosing the screen already shown. A change of VIEW inside the tab already
+ * open keeps the tab's scope: "Gradebook" from the Class grid, or "Files
+ * (CSV)" from Sync, must not drop the student, assignment or class the
+ * teacher was handed (findings 9 and 17).
+ */
+export const keepsScope = ({ fromTab, fromView = null, toTab, toView = null } = {}) => fromTab === toTab && (fromView || null) !== (toView || null);

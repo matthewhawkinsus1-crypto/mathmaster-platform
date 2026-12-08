@@ -42,7 +42,7 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
-import useNewTeacherView, { firstRealClassContext } from './useNewTeacherView.js';
+import useNewTeacherView, { firstRealClassContext, handOffsInto, keepsScope } from './useNewTeacherView.js';
 import { ConsequenceFoldContext } from '../../components/teacher/consequenceFoldContext.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
@@ -338,6 +338,9 @@ export default function TeacherWorkspace({
   // A screen only the new view has (Points & passes), reached with the switch
   // off, shows Home: the hook is told the tab and how to change it.
   const newView = useNewTeacherView(auth.session?.uid || user.uid || '', teacherTab, setTeacherTab);
+  // App's hand-offs into a tab that holds several views, each landing on the view
+  // its target lives in (./useNewTeacherView.js HAND_OFF_VIEWS). Called only through this.
+  const handOff = handOffsInto(newView.setView, { openGradebookFor });
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {
@@ -627,8 +630,11 @@ export default function TeacherWorkspace({
   // A screen chosen in the new view's navigation: what the classic sidebar
   // does on a click (its onSelectTab below).
   const selectTeacherTab = (tab, view = null) => {
+    const viewOnly = keepsScope({ fromTab: teacherTab, fromView: newView.viewOf(teacherTab), toTab: tab, toView: view });
     setTeacherTab(tab);
     newView.setView(tab, view);
+    // Another view of the tab already open: the tab's scope (the student, the assignment, the class) stays.
+    if (viewOnly) return;
     // A screen that answers for one class only (Weekly Path, Pacing), opened with
     // none chosen: the first real class by period, not a test class (finding 4).
     const scopedClass = !activeClass.classId && CLASS_SCOPED_TABS[tab]?.allowAllClasses === false ? firstRealClassContext(classes) : null;
@@ -836,8 +842,8 @@ export default function TeacherWorkspace({
         }}
         busy={{ warmup: warmupControlBusyKey, section: sectionAccessBusyKey, dolUnlock: dolUnlockBusyKey, dolGrant: dolAttemptGrantBusyKey, dolControl: dolControlBusyKey }}
         onClose={() => setAssignmentHubTarget(null)}
-        onOpenGrades={(classId, assignmentId) => openGradebookFor(classId, assignmentId)}
-        onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+        onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
+        onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
         onOpenLive={(classContext, assignmentId) => openLiveFor(classContext, assignmentId)}
         onOpenExport={(scope) => openGradeExport(scope)}
         onOpenStudent={(studentId) => { setProfileDrawerStudentId(studentId); }}
@@ -887,7 +893,7 @@ export default function TeacherWorkspace({
           : []}
         gradingPeriodSettings={gradingPeriodSettings}
         onOpenAssignment={(assignmentId, classId) => { setProfileDrawerStudentId(null); openAssignmentHub(assignmentId, classId); }}
-        onOpenStudentWork={(classId, assignmentId, studentId) => { setProfileDrawerStudentId(null); openGradebookFor(classId, assignmentId, studentId); }}
+        onOpenStudentWork={(classId, assignmentId, studentId) => { setProfileDrawerStudentId(null); handOff.openGradebookFor(classId, assignmentId, studentId); }}
         teacherEmail={user?.role === 'teacher' ? user.email || '' : ''}
         studentSupportProfile={profileDrawerStudent?.profile || null}
         onSupportProfileSaved={handleSupportProfileSaved}
@@ -1222,7 +1228,7 @@ export default function TeacherWorkspace({
             now,
             openAssignmentHub,
             openDeleteDialog,
-            openGradebookFor,
+            openGradebookFor: handOff.openGradebookFor,
             openGradeExport,
             openQuestionEditor,
             selectedAssignmentIds,
@@ -1271,7 +1277,7 @@ export default function TeacherWorkspace({
               onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
               onOpenProfileDrawer={setProfileDrawerStudentId}
               onOpenAssignment={openAssignmentHub}
-              onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+              onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
               gradingPeriodSettings={gradingPeriodSettings}
             />
           )}
@@ -1280,7 +1286,7 @@ export default function TeacherWorkspace({
               <NewTeacherHome
                 homeProps={teacherHomeProps}
                 onOpenTab={(tab, classContext, view = null) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab, view); }}
-                onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+                onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
               />
           )}
 
@@ -1288,7 +1294,7 @@ export default function TeacherWorkspace({
           {toReview && (
               <ToReview
                 homeProps={teacherHomeProps}
-                onOpenStudentWork={(classId, assignmentId, studentId) => openGradebookFor(classId, assignmentId, studentId)}
+                onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
                 actionItems={teacherActionItems}
                 actionItemsLoading={actionGradeScope.loading === true}
                 onOpenAction={openActionWorkflow}
@@ -1544,8 +1550,8 @@ export default function TeacherWorkspace({
                 gradingPeriodSettings={gradingPeriodSettings}
                 hasRecords={teacherStudentDataMode === 'full'}
                 hasPracticePass={gradebookHasPracticePass}
-                onOpenWork={(assignmentId, student) => { newView.setView('grades', null); openGradebookFor(activeClass.classId, assignmentId, student.id); }}
-                onOpenAssignment={(assignmentId) => { newView.setView('grades', null); openGradebookFor(activeClass.classId, assignmentId); }}
+                onOpenWork={(assignmentId, student) => handOff.openGradebookFor(activeClass.classId, assignmentId, student.id)}
+                onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
                 onOpenStudent={setProfileDrawerStudentId}
                 onOpenTeams={() => selectTeacherTab('gradeTransfer')}
               />
@@ -1645,7 +1651,7 @@ export default function TeacherWorkspace({
               isRootAdmin={user.isRootAdmin === true}
               gradingPeriodSettings={gradingPeriodSettings}
               initialScope={gradeExportScope}
-              onOpenGrades={(classId, assignmentId) => openGradebookFor(classId, assignmentId)}
+              onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
               onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
             />
           )}
