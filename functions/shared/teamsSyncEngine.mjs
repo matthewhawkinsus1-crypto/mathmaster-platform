@@ -236,31 +236,14 @@ export const teamsClearCsv = (sisStudentIds = []) => {
   return ids.map((id) => `${id},`).join('\r\n') + (ids.length ? '\r\n' : '');
 };
 
-/**
- * What DeSoto ISD's TEAMS supports, as observed on one live test assignment
- * (2026-11-26) and confirmed by the teacher (2026-11-27):
- * - #Count 0 is accepted at creation; the score shows to students and
- *   parents but is not factored into the average.
- * - No clear through the Import. The teacher expected a blank grade with
- *   Overwrite Yes to clear a cell, but on a live test assignment (2026-11-27,
- *   an empty cell) TEAMS refused the line: "Error finding student Id/Grade in
- *   the File for line number: 1", "Total number of grades added: 0". So a
- *   provisional score with no final grade cannot be cleared: the #Count
- *   switch waits for it (COUNT_HELD_FOR_FINAL_GRADE, the owner's decision of
- *   2026-11-27), so a provisional score never counts.
+/*
+ * What a district's TEAMS supports (whether a cell can be cleared, how a
+ * provisional score is held, whether extra credit can be written) is that
+ * district's own fact, not this engine's: it is `capabilities` on the
+ * gradebook section of its district profile (districtProfile.mjs; the values
+ * and how each was observed are in districtProfileData.mjs), and it reaches
+ * planTeamsSync as the `capabilities` argument.
  */
-export const DESOTO_TEAMS_CAPABILITIES = Object.freeze({
-  provisional: 'assignment-weight-zero',
-  canClearCells: false,
-  // EXTRA CREDIT WRITES ARE ON (live check of 2026-12-06: the column is
-  // lcstgbcaAssgnExtraCredFlg, "Assignment for Extra Credit Only? *", and
-  // TEAMS takes Y on an assignment with grades, keeping them and #Count).
-  // A class's stored `capabilities.extraCreditWrites: false`
-  // (teamsSyncClasses/{classId}) keeps that one class off: the sync then
-  // makes, sets and sends nothing for a lesson routed Extra credit
-  // (EXTRA_CREDIT_OFF).
-  extraCreditWrites: true,
-});
 
 // One formatter for each zone asked for (in practice one): making a new one
 // for every date was a tenth of a second for a class's lessons on a Chromebook.
@@ -506,8 +489,8 @@ export const planTeamsTarget = ({ target, ledgerEntry = {}, gradebook, capabilit
   if (period.locked) { exception(TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, { markingPeriod: period.id }); holdAll('Marking period closed'); return result; }
   // An extension that cannot read Extra Credit Only cannot set it either, and
   // cannot show it took: nothing is made or sent for extra credit through it.
-  // Extra credit writes turned off for this class (see
-  // DESOTO_TEAMS_CAPABILITIES): nothing is made, set or sent for it.
+  // Extra credit writes turned off for this class (see the district
+  // profile's gradebook capabilities): nothing is made, set or sent for it.
   if (extraRoute && capabilities.extraCreditWrites !== true) {
     exception(TEAMS_EXCEPTION.EXTRA_CREDIT_OFF);
     holdAll('Extra credit is turned off for this class');

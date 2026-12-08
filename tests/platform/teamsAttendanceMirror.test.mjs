@@ -12,9 +12,13 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import {
-  DESOTO_TEAMS_ATTENDANCE_CODES, TEAMS_ATTENDANCE_LIMITS, TeamsAttendanceInputError, districtIdRosterIndex, normalizeTeamsAttendanceCodes,
+  TEAMS_ATTENDANCE_LIMITS, TeamsAttendanceInputError, districtIdRosterIndex, normalizeTeamsAttendanceCodes,
   normalizeTeamsAttendanceReport, planTeamsAttendanceMirror, teamsTardyTapId,
 } from '../../functions/shared/teamsAttendance.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
+// The district's own table now lives in its profile (districtProfileData.mjs), not in the TEAMS module.
+const DESOTO_TEAMS_ATTENDANCE_CODES = resolveDistrictProfile({ districtId: 'tx-desoto' }).gradebook.attendanceCodes;
 import { effectiveAttendanceForStudentDay } from '../../functions/shared/attendanceDay.mjs';
 import { canonicalDistrictStudentId } from '../../functions/shared/studentDistrictId.mjs';
 import { teamsRosterIndex } from '../../functions/shared/teamsSyncServer.mjs';

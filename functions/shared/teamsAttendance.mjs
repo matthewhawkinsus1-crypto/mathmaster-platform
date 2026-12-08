@@ -38,6 +38,7 @@
 import {
   canonicalDistrictStudentId, districtIdHoldingRecords, effectiveDistrictStudentId, isValidDistrictStudentId,
 } from './studentDistrictId.mjs';
+import { resolveDistrictProfile } from './districtProfile.mjs';
 import { LIVE_ATTENDANCE_EVENT_KIND, effectiveAttendanceForStudentDay, eventMatchesClass } from './attendanceDay.mjs';
 
 /** What a TEAMS code means, in MathMaster's terms. */
@@ -63,27 +64,15 @@ export const TEAMS_KIND_MARK = Object.freeze({
 });
 
 /**
- * DeSoto's TEAMS attendance codes, code -> { kind, label }, as the extension
- * reads them: the mark and its reason together (attendanceReader.js
- * attendanceCodeOf). Read from the live TEAMS attendance screens on 2026-11-30
- * and confirmed by the teacher that day: UN is TEAMS's own "Unexcused
- * Absence"; "EXC UIL means the student was absent and gets an extension";
- * "Tardy means the student was in class", and TA is unexcused. SU was seen on
- * 2026-12-01: "SU is suspended so they get an extension". It is recorded as EXC
- * and UIL are, so the extension never waits on the unexcused setting, and its
- * label is the code alone: why a student was out is not MathMaster's to say.
+ * The district's TEAMS attendance codes, code -> { kind, label }:
+ * `attendanceCodes` on the gradebook section of its district profile
+ * (districtProfile.mjs; the table and how it was read are in
+ * districtProfileData.mjs). A district with no gradebook connector has an
+ * empty table, so every code is unknown: reported, never recorded.
  *
- * A code not here (an absence or a tardy with no reason among them) leaves the
- * student as MathMaster has them and is reported; it is never guessed at. A
- * student with no code is present and needs no entry.
+ * `gradebook` is the profile's section; a test gives one.
  */
-export const DESOTO_TEAMS_ATTENDANCE_CODES = Object.freeze({
-  'ABS-UN': Object.freeze({ kind: 'absentUnexcused', label: 'Unexcused absence' }),
-  'ABS-EXC': Object.freeze({ kind: 'absentExcused', label: 'Excused absence' }),
-  'ABS-UIL': Object.freeze({ kind: 'absentExcused', label: 'Absent for UIL' }),
-  'ABS-SU': Object.freeze({ kind: 'absentExcused', label: 'Absent, code SU' }),
-  'TDY-TA': Object.freeze({ kind: 'tardy', label: 'Tardy' }),
-});
+export const districtTeamsAttendanceCodes = (gradebook = resolveDistrictProfile().gradebook) => gradebook?.attendanceCodes || {};
 
 export const TEAMS_ATTENDANCE_LIMITS = Object.freeze({
   maxMarks: 250,
@@ -283,7 +272,7 @@ const returnsFromAbsence = (records, { studentId, classId, classPeriod, dateKey 
  * read. Also what was left alone and why.
  */
 export const planTeamsAttendanceMirror = ({
-  report, classId, classPeriod = null, roster = [], sharedWith = [], records = [], codes = DESOTO_TEAMS_ATTENDANCE_CODES, todayKey,
+  report, classId, classPeriod = null, roster = [], sharedWith = [], records = [], codes = districtTeamsAttendanceCodes(), todayKey,
 } = {}) => {
   const table = normalizeTeamsAttendanceCodes(codes);
   const plan = {

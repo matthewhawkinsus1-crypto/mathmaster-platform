@@ -10,7 +10,10 @@ import { readFileSync } from 'node:fs';
 import { attendanceCodeOf, createAttendanceAdapter, readAttendance } from '../../extensions/teams-sync/lib/attendanceReader.js';
 import { callMathMasterAttendance } from '../../extensions/teams-sync/lib/chromeTabs.js';
 import { teamsAttendancePage } from '../../extensions/teams-sync/lib/teamsAttendancePage.js';
-import { DESOTO_TEAMS_ATTENDANCE_CODES } from '../../functions/shared/teamsAttendance.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
+// The district's own table now lives in its profile (districtProfileData.mjs), not in the TEAMS module.
+const DESOTO_TEAMS_ATTENDANCE_CODES = resolveDistrictProfile({ districtId: 'tx-desoto' }).gradebook.attendanceCodes;
 import { mirrorTeamsAttendance } from '../../src/platform/attendance/teamsAttendanceMirror.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
