@@ -24,7 +24,8 @@ import { getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teams
 export const TEAMS_HOME_REFRESH_MS = 5 * 60_000;
 
 export const readTeamsSyncStates = (classIds, read = getTeamsSyncStateForVisit) => Promise.all(
-  classIds.map((classId) => read({ classId }).then((state) => ({ ok: true, state }), () => ({ ok: false }))),
+  // Each answer names its class: Home's card opens TEAMS on the class that needs the teacher (re-review, finding 14).
+  classIds.map((classId) => read({ classId }).then((state) => ({ ok: true, state, classId }), () => ({ ok: false, classId }))),
 );
 
 export default function useTeamsSyncStates(classIds = []) {

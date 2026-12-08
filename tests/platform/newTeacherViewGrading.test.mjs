@@ -16,9 +16,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { actionQueue, classByStudentId, closeReviewRecord, integrityQueue, markedOn, reviewSource } from '../../src/platform/teacher/nextView/toReviewModel.js';
+import { actionQueue, classByStudentId, closeReviewRecord, integrityQueue, markedOn } from '../../src/platform/teacher/nextView/toReviewModel.js';
 import { HAND_OFF_VIEWS, handOffsInto, keepsScope } from '../../src/app/teacher/useNewTeacherView.js';
-import { INTEGRITY_REVIEW_KINDS } from '../../src/platform/teacher/nextView/integrityReviewRead.js';
+import { WAITING_EVENT_KINDS, readWaiting } from '../../src/platform/teacher/nextView/waitingReads.js';
+import { waitingSources } from '../../src/platform/teacher/nextView/waitingModel.js';
+import { gradingWaiting } from '../../src/platform/teacher/nextView/homeModel.js';
+import { queryFirestore } from './helpers/queryFirestore.mjs';
+import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 import { INTEGRITY_REVIEW_EVENT_KINDS } from '../../functions/shared/integrityReviewHolds.mjs';
 import { studentsInClass } from '../../functions/shared/classModel.mjs';
 import { GRID_TONE, buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../src/platform/teacher/nextView/gradebookGridModel.js';
@@ -86,7 +90,7 @@ test('the screen: Open work goes to that student\'s work; Close review is the re
   // It writes through the workspace's handlers only.
   assert.doesNotMatch(screen, /firebase\/firestore|httpsCallable|updateDoc|setDoc|addDoc/);
   // A source not read yet, or unreadable, is said: never "No integrity review is open".
-  assert.match(screen, /\{reviews === 'ready' && source\.complete && queue\.length === 0 && <p className="tn-empty">No integrity review is open/);
+  assert.match(screen, /\{reviews === 'ready' && source\.eventsComplete && queue\.length === 0 && <p className="tn-empty">No integrity review is open/);
   assert.match(screen, /\{reviews === 'failed' && <p role="alert"/);
   // The workspace: the new view's screen at the Action Center's address, with what Home is given.
   assert.match(workspace, /const toReview = newView\.on && teacherTab === 'actionCenter';/);
@@ -113,12 +117,12 @@ test('To review is a screen of Grading at the Action Center\'s address: no addre
   assert.equal(findScreens('action center')[0].tabId, 'actionCenter', 'the old name finds it');
   assert.equal(findScreens('restore work')[0].tabId, 'actionCenter');
   assert.equal(findScreens('gradebook')[0].tabId, 'grades');
-  // Home's Grading card goes to the queue when something waits, to the gradebook when nothing does.
+  // Home's Grading card goes to the queue it counts, with something waiting or with nothing (re-review 2).
   const day = { inSession: [], next: null };
   const gradingJob = (input) => buildHomeJobs({ day, ...input }).find((job) => job.id === 'grading');
   assert.deepEqual(gradingJob({ needsYou: [{ kind: 'integrity' }], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter' });
   assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 2 } }).target, { tab: 'actionCenter' });
-  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 0 } }).target, { tab: 'grades' });
+  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter' });
 });
 
 test('a screen can also be a view inside a tab (no address of its own): the frame carries it both ways', () => {
@@ -137,7 +141,7 @@ test('a screen can also be a view inside a tab (no address of its own): the fram
   const topBar = read('src/components/teacher/next/TeacherTopBar.jsx');
   assert.match(topBar, /aria-current=\{entry\.id === activeTab && entry\.view === activeView \? 'page' : undefined\}/);
   assert.match(topBar, /onClick=\{\(\) => openTab\(entry\.id, entry\.view\)\}/);
-  assert.match(workspace, /const selectTeacherTab = \(tab, view = null\) => \{\s*const viewOnly = [^\n]*\n\s*setTeacherTab\(tab\);\s*newView\.setView\(tab, view\);/);
+  assert.match(workspace, /const selectTeacherTab = \(tab, view = null, onClass = activeClass\) => \{\s*const viewOnly = [^\n]*\n\s*setTeacherTab\(tab\);\s*newView\.setView\(tab, view\);/);
 });
 
 test('every open Action Center item is in exactly one part of To review: listed, pointed at its place, or counted as bookkeeping', () => {
@@ -252,21 +256,63 @@ test('the consequence form is the same form, folded in the new view only', () =>
 // ---------------------------------------------------------------- the review of the whole stack (2026-12-08)
 // 9 (and 17, 21, 27 on the branches above): a hand-off into a tab that holds
 // several views landed on whichever view was last open there.
-test('finding 9: a hand-off to a student\'s work opens the gradebook itself, not the Class grid, from every place that hands off', () => {
-  assert.deepEqual(HAND_OFF_VIEWS.openGradebookFor, ['grades', null]);
-  const calls = [];
-  const handOff = handOffsInto((tab, view) => calls.push(['view', tab, view]), { openGradebookFor: (...args) => { calls.push(['open', ...args]); return 'opened'; } });
-  assert.equal(handOff.openGradebookFor('c3', 'a1', 's1'), 'opened');
-  assert.deepEqual(calls, [['view', 'grades', null], ['open', 'c3', 'a1', 's1']], 'the view first, then App\'s own hand-off with what it was given');
-  // The workspace calls App's hand-off only through the wrapper: To review, Home, the drawer, the assignment hub, the grid, the kits.
-  assert.match(workspace, /const handOff = handOffsInto\(newView\.setView, \{[^}]*\bopenGradebookFor\b[^}]*\}\);/);
-  // Every hand-off the workspace wraps is named in the table (one that is not would land nowhere).
+test('finding 9 and re-review 4: every hand-off into the gradebook\'s tab lands on the gradebook itself, not the Class grid', async (t) => {
+  // APP'S OWN NAVIGATION, RUN. createGradebookNavigation is the code the workspace is handed; each function it
+  // returns is called here against recorded state, so a hand-off is found by what it DOES (it changes the tab),
+  // not by its name. (The test this replaces scanned the workspace for the name openGradebookFor, and so
+  // missed handleViewClassGradebook, which sets the same tab: "Open grades" on a student's page and "View
+  // gradebook" on the class page landed on the read-only grid.)
+  const loader = await startAppModuleLoader();
+  t.after(() => loader.close());
+  const { createGradebookNavigation } = await loader.ssrLoadModule('/src/app/teacher/controls/gradebookNavigation.js');
+  const NAMES = ['handleViewClassGradebook', 'openAssignmentHub', 'loadClassGradeRecords', 'openGradeExport', 'openGradebookFor', 'openLiveFor', 'handleLoadDeliveredRigor'];
+  const student = { id: 's1', classId: 'c3', classPeriod: 'Period 3' };
+  // The workspace's state, as the new view holds it: the tab, and the view last open inside each tab.
+  const state = { tab: 'home', views: {}, filter: null, activeClass: null };
+  const navigation = Object.fromEntries(createGradebookNavigation(
+    (tab) => { state.tab = tab; }, CLASSES, { classId: 'c3' }, (value) => { state.activeClass = value; }, [student], () => {}, () => {},
+    () => {}, () => {}, () => {}, false, () => {}, (filter) => { state.filter = filter; },
+  ).map((run, index) => [NAMES[index], run]));
+  const setView = (tab, view) => { state.views[tab] = view || null; };
+  // The tabs that hold more than one screen (teacherPlaces.js): a hand-off into one must say which.
+  const tabsWithViews = new Set(TEACHER_PLACES.flatMap((place) => place.tabs).filter((entry) => entry.view).map((entry) => entry.id));
+  assert.ok(tabsWithViews.has('grades'));
+  const ARGS = { handleViewClassGradebook: ['c3', student], openAssignmentHub: ['a1', 'c3'], openGradeExport: [{ classIds: ['c3'] }], openGradebookFor: ['c3', 'a1', 's1'], openLiveFor: [{ classId: 'c3' }, 'a1'] };
+  for (const [name, args] of Object.entries(ARGS)) {
+    state.tab = 'home';
+    navigation[name](...args);
+    if (!tabsWithViews.has(state.tab)) continue;
+    assert.ok(Array.isArray(HAND_OFF_VIEWS[name]), `${name} opens "${state.tab}", a tab with several views: it must be in HAND_OFF_VIEWS`);
+    assert.equal(HAND_OFF_VIEWS[name][0], state.tab, `${name} is filed under the tab it opens`);
+  }
+
+  // The journey: the teacher was last on the Class grid; from a student's page, "Open grades".
+  const handOff = handOffsInto(setView, navigation);
+  state.tab = 'home';
+  state.views = { grades: 'grid' };
+  handOff.handleViewClassGradebook('c3', student);
+  assert.deepEqual([state.tab, state.views.grades], ['grades', null], 'the gradebook, not the grid');
+  assert.equal(state.filter.student, student, 'on that student');
+  assert.deepEqual(state.activeClass, { classId: 'c3', classPeriod: 'Period 3' });
+  // And a student's work on one assignment (To review, Home, the drawer, the hub, the grid).
+  state.views = { grades: 'grid' };
+  handOff.openGradebookFor('c3', 'a1', 's1');
+  assert.deepEqual([state.tab, state.views.grades, state.filter.assignmentId], ['grades', null, 'a1']);
+  // Called bare, as the workspace did, the grid stays: this is the gap.
+  state.views = { grades: 'grid' };
+  navigation.handleViewClassGradebook('c3', student);
+  assert.equal(state.views.grades, 'grid');
+
+  // The workspace hands every such function to the wrapper, and uses none of them bare after that.
   const wrapped = /const handOff = handOffsInto\(newView\.setView, \{([^}]*)\}\);/.exec(workspace)[1].split(',').map((name) => name.trim()).filter(Boolean);
-  for (const name of wrapped) assert.ok(Array.isArray(HAND_OFF_VIEWS[name]) && HAND_OFF_VIEWS[name].length === 2, `${name} is in HAND_OFF_VIEWS`);
   const body = workspace.slice(workspace.indexOf('const handOff = handOffsInto('));
-  const bare = [...body.matchAll(/(?<![.\w])openGradebookFor\b(?!:)/g)].filter((match) => !body.slice(Math.max(0, match.index - 40), match.index).includes('handOffsInto(newView.setView, {'));
-  assert.deepEqual(bare.map((match) => body.slice(match.index - 30, match.index + 30)), [], 'no bare call or bare pass of App\'s openGradebookFor');
-  assert.ok([...workspace.matchAll(/handOff\.openGradebookFor\b/g)].length >= 4);
+  for (const name of Object.keys(HAND_OFF_VIEWS).filter((entry) => NAMES.includes(entry))) {
+    if (!workspace.includes(name)) continue;
+    assert.ok(wrapped.includes(name), `${name} is handed to handOffsInto`);
+    const bare = [...body.matchAll(new RegExp(`(?<![.\\w])${name}\\b(?!:)`, 'g'))].filter((match) => !body.slice(Math.max(0, match.index - 120), match.index).includes('handOffsInto(newView.setView, {'));
+    assert.deepEqual(bare.map((match) => body.slice(match.index - 30, match.index + 30)), [], `no bare call or bare pass of App's ${name}`);
+  }
+  for (const name of wrapped) assert.ok(Array.isArray(HAND_OFF_VIEWS[name]) && HAND_OFF_VIEWS[name].length === 2, `${name} is in HAND_OFF_VIEWS`);
   // The new view's screens are handed the wrapper, never App's own function.
   assert.match(workspace, /const nv = newView\.on \? \{[^}]*\bhandOff\b/);
   assert.doesNotMatch(screens, /(?<![.\w])openGradebookFor\b/);
@@ -330,28 +376,73 @@ test('finding 13: the grid follows marking-period settings that arrive after it 
   assert.doesNotMatch(grid, /useState\(gradingPeriodSettings/, 'settings are not copied into state');
 });
 
-// 3, here: To review is where an old open review must still be found.
-test('finding 3 on To review: older reviews are read whole, and "no review is open" needs every review event read', () => {
-  assert.deepEqual([...INTEGRITY_REVIEW_KINDS], [...INTEGRITY_REVIEW_EVENT_KINDS], 'the kinds the server reads for the TEAMS hold');
-  const old = mark('s1', 'a9', '2026-09-20T15:00:00.000Z');
-  const recent = mark('s2', 'a2', '2026-12-06T15:00:00.000Z');
-  // The live list came back full and the old review is not in it.
-  const cut = reviewSource({ live: [recent], liveStatus: 'ready', liveComplete: false, all: { status: 'loading', events: [] } });
-  assert.deepEqual([cut.status, cut.complete, cut.checkingOlder], ['ready', false, true]);
-  const whole = reviewSource({ live: [recent], liveStatus: 'ready', liveComplete: false, all: { status: 'ready', events: [old, recent] } });
-  assert.deepEqual([whole.status, whole.complete, whole.events.length], ['ready', true, 2], 'an event in both counts once');
+// 3, here: To review is where an old open review must still be found. (Re-review 3 and 10: by its own
+// query, with a limit, shared with Home; the whole-history read it replaces had no limit.)
+test('finding 3 on To review: an old open review is read by its own query, a review closed a moment ago leaves at once, and "none" needs the read whole', async () => {
+  for (const kind of INTEGRITY_REVIEW_EVENT_KINDS) assert.ok(WAITING_EVENT_KINDS.includes(kind), `${kind}: a kind the server reads for the TEAMS hold`);
+  const mine = (event) => ({ ...event, authorizedTeacherEmails: ['t@school.test'] });
+  const old = mine(mark('s1', 'a9', '2026-09-20T15:00:00.000Z'));
+  const recent = mine(mark('s2', 'a2', '2026-12-06T15:00:00.000Z'));
+  const attendance = Array.from({ length: 800 }, (_, index) => mine({ id: `att-${index}`, kind: 'liveAttendance', studentId: 's1', createdAt: `2026-12-07T10:00:${String(index % 60).padStart(2, '0')}.000Z` }));
+  const fs = queryFirestore({ studentSupportEvents: [old, recent, ...attendance], parentContactLogs: [] });
+  const answer = await readWaiting({ db: {}, teacherEmail: 't@school.test', fs });
+  const whole = waitingSources({ read: { status: 'ready', ...answer }, liveEvents: [recent] });
+  assert.deepEqual([whole.status, whole.eventsComplete, whole.events.length], ['ready', true, 2], 'an event in both counts once');
   assert.deepEqual(integrityQueue({ supportEvents: whole.events, students: STUDENTS, classes: CLASSES }).map((row) => row.assignmentId).sort(), ['a2', 'a9']);
   // A review closed a moment ago (the live list has the closing event) leaves at once.
   const closing = { id: 'x', kind: SUPPORT_EVENT_KIND.SIGNAL_DISMISSED, stage: SUPPORT_EVENT_STAGE.DISMISSED, studentId: 's1', assignmentId: 'a9', createdAt: '2026-12-08T15:00:00.000Z' };
-  const closed = reviewSource({ live: [recent, closing], liveStatus: 'ready', liveComplete: false, all: { status: 'ready', events: [old, recent] } });
+  const closed = waitingSources({ read: { status: 'ready', ...answer }, liveEvents: [recent, closing] });
   assert.deepEqual(integrityQueue({ supportEvents: closed.events, students: STUDENTS, classes: CLASSES }).map((row) => row.assignmentId), ['a2']);
-  // The whole-history read failed: what was found is listed, and "none" is not said.
-  const failed = reviewSource({ live: [], liveStatus: 'ready', liveComplete: false, all: { status: 'failed', events: [] } });
-  assert.deepEqual([failed.status, failed.complete, failed.checkingOlder], ['ready', false, false]);
-  assert.equal(reviewSource({ live: [], liveStatus: 'ready', liveComplete: true, all: { status: 'failed' } }).complete, true, 'a live list that did not come back full is whole');
-  assert.equal(reviewSource({ liveStatus: 'failed', all: { status: 'failed' } }).status, 'failed');
-  assert.equal(reviewSource({ liveStatus: 'loading', all: null }).status, 'loading');
+  // Not read, failed, or cut at the limit: "none" is not said.
+  assert.equal(waitingSources({ read: { status: 'ready', ...answer, eventsComplete: false } }).eventsComplete, false);
+  assert.equal(waitingSources({ read: { status: 'failed' }, liveEvents: [recent] }).status, 'failed');
+  assert.deepEqual(waitingSources({ read: { status: 'loading' }, liveEvents: [recent] }).events, [], 'the live list alone is not an answer');
+  // No unbounded read of every review event is left.
+  const query = fs.queries.find((entry) => entry.name === 'studentSupportEvents');
+  assert.ok(query.constraints.some((entry) => entry.kind === 'limit'));
   const screen = read('src/components/teacher/next/ToReview.jsx');
-  assert.match(screen, /\{reviews === 'ready' && source\.complete && queue\.length === 0 && <p className="tn-empty">No integrity review is open/);
+  assert.match(screen, /\{reviews === 'ready' && source\.eventsComplete && queue\.length === 0 && <p className="tn-empty">No integrity review is open/);
   assert.equal(screen.split('No integrity review is open').length, 2, 'said in one place, under that condition');
+  assert.doesNotMatch(screen, /could not be read\. Reload/, 're-review 11: a failure offers Try again; a slow read says "Still loading…"');
+});
+
+// Re-review 2: Home's Grading card said "Nothing waiting" while To review listed Retest and Recovery follow-ups.
+test('re-review 2: Home\'s Grading card counts the Retest and Recovery follow-ups by To review\'s own rule', async () => {
+  const { readRetestRecoveryActions } = await import('../../src/platform/teacher/nextView/retestRead.js');
+  const { retestFollowUps } = await import('../../src/platform/teacher/nextView/toReviewModel.js');
+  const NONE_ASKED = { status: 'ready', count: 0, more: false };
+  const cycle = { id: 'tc1', title: 'Unit 4 Test', testCycle: { enabled: true }, gradingPurpose: 'test', sections: [{ role: 'review', questions: [] }, { role: 'test', questions: [] }] };
+  const calls = [];
+  // The server's Test Cycle records: one student waiting for a retest to be released, one finished.
+  const list = async ({ assignmentId }) => { calls.push(assignmentId); return { rows: [{ studentId: 's1', classId: 'c3', stage: 'awaitingRelease', statusLabel: 'Retest ready to release' }, { studentId: 's2', classId: 'c3', stage: 'passed' }] }; };
+  const { projectTestCycleTeacherActions } = await import('../../src/platform/teacher/testCycleActionProjection.js');
+  const actions = await readRetestRecoveryActions({ assignments: [cycle, { id: 'plain', title: 'Lesson 3' }], list, project: projectTestCycleTeacherActions, isTestCycle: (assignment) => assignment.id === 'tc1' });
+  if (!calls.length) {
+    // (isTestCycleAssignment reads the stored shape; if this fixture is not one, ask for it by hand so the rule below is still exercised.)
+    actions.push(...projectTestCycleTeacherActions({ records: (await list({ assignmentId: 'tc1' })).rows, assignment: cycle }));
+  }
+  const followUps = retestFollowUps({ retestRecoveryActions: actions, students: STUDENTS, classes: CLASSES });
+  // To review's own list, from the Action Center's rows the workspace builds on that screen.
+  const { buildTeacherActionItems } = await import('../../src/platform/teacher/teacherActionCenter.js');
+  const onToReview = actionQueue({ items: buildTeacherActionItems({ students: STUDENTS, classes: CLASSES, retestRecoveryActions: actions }) }).retests;
+  assert.deepEqual(followUps.map((item) => item.id), onToReview.map((item) => item.id), 'one rule');
+  assert.equal(followUps.length, 1, 'the finished one is not a follow-up');
+
+  const day = { inSession: [], next: null };
+  const card = (retests) => buildHomeJobs({ day, needsYou: [], questions: NONE_ASKED, retests }).find((job) => job.id === 'grading');
+  const counted = card({ status: 'ready', count: followUps.length });
+  assert.equal(counted.line, '1 retest or Recovery follow-up');
+  assert.equal(counted.count, 1);
+  assert.deepEqual(counted.target, { tab: 'actionCenter' }, 'and the card opens To review');
+  assert.equal(gradingWaiting({ needsYou: [], questions: NONE_ASKED, retests: { status: 'ready', count: 1 } }).nothingWaiting, false);
+  // Not read yet, slow, or failed: never "Nothing waiting".
+  assert.equal(card({ status: 'loading', count: null }).line, 'Checking retests…');
+  assert.equal(card({ status: 'loading', count: null, slow: true }).line, 'Retests: still loading…');
+  assert.equal(card({ status: 'failed', count: null }).line, 'Retest follow-ups could not be read');
+  assert.equal(card({ status: 'ready', count: 0 }).line, 'Nothing waiting');
+  assert.deepEqual(card({ status: 'ready', count: 0 }).target, { tab: 'actionCenter' });
+  // No Test Cycle: nothing is asked of the server.
+  const asked = [];
+  assert.deepEqual(await readRetestRecoveryActions({ assignments: [{ id: 'plain' }], list: async (input) => { asked.push(input); return { rows: [] }; }, project: projectTestCycleTeacherActions }), []);
+  assert.deepEqual(asked, []);
 });

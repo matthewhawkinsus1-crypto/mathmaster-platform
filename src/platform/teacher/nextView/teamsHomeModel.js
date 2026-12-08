@@ -5,45 +5,36 @@
  * After Home has drawn, it asks each of the teacher's real classes for its
  * sync state (getTeamsSyncState, the read the sync screen makes) and says, in
  * one line, how many are in sync and how many need the teacher. Each class's
- * standing is the sync screen's own (describeTeamsSyncState): this module
- * only counts them.
+ * standing is the Sync tab's own (teamsSyncStanding): this module only counts
+ * them.
  *
  * `results`: one per class, `{ ok: true, state }` or `{ ok: false }`. A class
  * whose state could not be read is counted as unread, never as in sync.
  */
-import { describeTeamsSyncState, relativeTime } from '../../gradeTransfer/teamsSyncPanelModel.js';
+import { relativeTime, teamsSyncStanding } from '../../gradeTransfer/teamsSyncPanelModel.js';
 
 export const TEAMS_STANDING = Object.freeze({ IN_SYNC: 'inSync', NEEDS_SYNC: 'needsSync', NEEDS_YOU: 'needsYou', WAITING: 'waiting', NOT_LINKED: 'notLinked', UNREAD: 'unread' });
 
 const timeOf = (iso) => { const at = Date.parse(iso || ''); return Number.isFinite(at) ? at : null; };
 
 /*
- * "In sync" is a claim about now (review of the stack, finding 14). The sync
- * screen's own words for a class whose last sync ended cleanly are "TEAMS
- * matches MathMaster", whatever its age, and they were counted as in sync
- * even when MathMaster had published new grades since
- * (`targetsPublishedAt` later than the last sync's `lastStep.at`): those
- * grades are not in TEAMS yet. Such a class NEEDS A SYNC, as Grade Export
- * says of a file made before the grades changed.
+ * "In sync" is a claim about now (review of the stack, finding 14), and it
+ * is THE SYNC TAB'S OWN (re-review, finding 8). Home worked the standing out
+ * itself: a class whose last sync ended cleanly but with grades published
+ * since was "needs Sync" here and a green "TEAMS matches MathMaster" on the
+ * Sync tab. Both now read teamsSyncPanelModel.js teamsSyncStanding: one
+ * answer, said in two places.
  */
 export const teamsStanding = (result, { now = Date.now() } = {}) => {
   if (!result?.ok || !result.state) return TEAMS_STANDING.UNREAD;
-  if (!(result.state.sections || []).length) return TEAMS_STANDING.NOT_LINKED;
-  const { tone } = describeTeamsSyncState(result.state, { now });
-  if (tone === 'success') {
-    const published = timeOf(result.state.targetsPublishedAt);
-    const synced = timeOf(result.state.lastStep?.at);
-    return published !== null && synced !== null && published > synced ? TEAMS_STANDING.NEEDS_SYNC : TEAMS_STANDING.IN_SYNC;
-  }
-  if (tone === 'warning' || tone === 'danger') return TEAMS_STANDING.NEEDS_YOU;
-  return TEAMS_STANDING.WAITING;
+  return teamsSyncStanding(result.state, { now }).standing;
 };
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * `status`: 'loading' until every class has answered. Returns `{ status,
- * line, count }`; `count` (the badge) is the classes that need the teacher
+ * line, count, attention }` (`attention`: the ids of the classes counted); `count` (the badge) is the classes that need the teacher
  * or a sync. With no class to ask about (the classes have not arrived, or
  * the teacher has none) it returns null: the card keeps its plain line and
  * claims nothing (it said "No classes to sync" while they were loading).
@@ -55,9 +46,12 @@ export const teamsHomeSummary = ({ status = 'loading', results = [], now = Date.
   if (status === 'loading') return { status: 'loading', line: `Checking ${gradebookName}…`, count: 0, counts: null };
   const counts = { inSync: 0, needsSync: 0, needsYou: 0, waiting: 0, notLinked: 0, unread: 0 };
   let oldestSync = null;
+  // The classes the badge counts (they need the teacher, or a sync): the card opens TEAMS on them.
+  const attention = [];
   results.forEach((result) => {
     const standing = teamsStanding(result, { now });
     counts[standing] += 1;
+    if ([TEAMS_STANDING.NEEDS_YOU, TEAMS_STANDING.NEEDS_SYNC].includes(standing) && result.classId) attention.push(result.classId);
     if (standing === TEAMS_STANDING.IN_SYNC) {
       const at = timeOf(result.state.lastStep?.at);
       if (at !== null && (oldestSync === null || at < oldestSync)) oldestSync = at;
@@ -76,5 +70,5 @@ export const teamsHomeSummary = ({ status = 'loading', results = [], now = Date.
     counts.notLinked ? `${counts.notLinked} not linked` : '',
     counts.unread ? `${counts.unread} could not be read` : '',
   ].filter(Boolean);
-  return { status: counts.unread ? 'partial' : 'ready', line: parts.join(' · '), count: counts.needsYou + counts.needsSync, counts };
+  return { status: counts.unread ? 'partial' : 'ready', line: parts.join(' · '), count: counts.needsYou + counts.needsSync, counts, attention };
 };

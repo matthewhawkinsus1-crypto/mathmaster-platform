@@ -46,6 +46,7 @@ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPe
 import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js';
 import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import TeamsSyncPanel from './TeamsSyncPanel.jsx';
+import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import useGradeTransferUnits from './useGradeTransferUnits.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
@@ -227,6 +228,7 @@ export default function GradeTransferCenter({
   // Tab-focused control it covers is scrolled just clear of it, as the student screens keep theirs clear of the
   // action bar; a control in view, and a click, move nothing.
   const screenRef = useRef(null);
+  const lastTeamsFocus = useRef(null);
   useActionBarFocusReveal(screenRef, { selector: '.tw-selection-bar' });
   const [snapshots, setSnapshots] = useState([]);
   const [stateLoaded, setStateLoaded] = useState(false);
@@ -850,7 +852,12 @@ export default function GradeTransferCenter({
   ), [districtRoster, visibleDistrictRoster, shownDistrictRoster, differingDistrictIds, districtSearch, districtNeedle, districtEditor, busy, saveDistrictId]);
 
   const showsFiles = !view || view === 'files';
-  const teamsFocus = view && view !== 'files' ? view : null;
+  // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
+  if (view && view !== 'files') lastTeamsFocus.current = view;
+  const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
+  const syncPanelElement = (
+    <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
+  );
   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
     {view && <div className="tn-home__head">
       <h2 id="grade-transfer-heading" className="tn-home__title">{TEAMS_VIEW_TITLE[view] || 'TEAMS'}</h2>
@@ -911,9 +918,11 @@ export default function GradeTransferCenter({
 
     {showsFiles && districtIdList}
 
-    {view !== 'files' && syncClasses.length > 0 && (
-      <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={teamsFocus} onOpenFocus={onOpenView} />
-    )}
+    {/* The classic screen (no view): the panel, as always. The new view: the cards stay mounted on Files (CSV)
+        too, hidden, so a Send now in flight keeps its button and its message (teamsPanelMount). */}
+    {syncClasses.length > 0 && syncPanel.mounted && (syncPanel.wrapped
+      ? <div hidden={syncPanel.hidden} data-teams-sync-kept>{syncPanelElement}</div>
+      : syncPanelElement)}
 
     {/* District IDs matter to the sync as well as to the files: on the Sync tab they follow the classes. */}
     {view === 'sync' && sisProblemList}

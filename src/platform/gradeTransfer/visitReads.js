@@ -44,3 +44,14 @@ export const createVisitReads = ({ now = () => Date.now() } = {}) => {
     size: () => kept.size,
   };
 };
+
+/**
+ * A class's make-up links and rules, from `load({ classId })` (the mirror's
+ * callable): asked every time, never kept here (./teamsVisitReads.js
+ * readTeamsMakeupRules says why). `fresh: true` marks the answer as the
+ * server's, for this request.
+ */
+export const makeupRulesFromServer = async (load, classId) => {
+  const mirror = await load({ classId });
+  return { makeups: mirror?.makeups || {}, makeupRules: mirror?.makeupRules || {}, fresh: true };
+};

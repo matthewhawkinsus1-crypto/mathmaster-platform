@@ -34,7 +34,8 @@ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeMo
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useTeamsSyncStates from './useTeamsSyncStates.js';
-import useSupportEventsStatus, { settledWaitingStatus, useWaitedTooLong } from './useSupportEventsStatus.js';
+import useWaitingRead from './useWaitingRead.js';
+import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -75,18 +76,23 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),
     [monitored, classes, current, studentSupportEvents, nowValue],
   );
+  // What waits is read with its own queries, answered by the server (useWaitingRead.js): every open
+  // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
+  const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
   const needsYou = useMemo(
-    () => buildNeedsYou({ supportEvents: studentSupportEvents, needsAttention, students: allStudents, classes }),
-    [studentSupportEvents, needsAttention, allStudents, classes],
+    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes }),
+    [waiting.events, waiting.contacts, needsAttention, allStudents, classes],
   );
-  // The questions panel below holds the live list; it tells the Grading card how many wait.
-  // Neither source is left "Checking…" for ever: one that never answers (no teacher
-  // e-mail on the account, the teacher preview) is said as unread after a wait.
+  // The questions panel below holds the live list; it tells the Grading card how many wait, once the
+  // server has confirmed the count (a first answer from the device's cache is not one).
   const [reported, setQuestions] = useState(null);
-  const questionsRaw = reported?.status || 'loading';
-  const questionsStatus = settledWaitingStatus(questionsRaw, useWaitedTooLong(questionsRaw));
-  const questions = questionsStatus === questionsRaw ? reported : { status: questionsStatus, count: null, more: false };
-  const { status: reviews, complete: reviewsComplete } = useSupportEventsStatus(studentSupportEvents);
+  const questions = waiting.questions(reported);
+  // The Retest and Recovery follow-ups To review lists: read here too, so the card counts what that screen shows.
+  const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
+  const said = {
+    needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
+    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
+  };
   // The gradebook sync, class by class, for the teacher's own real classes: asked once Home has
   // drawn, kept for the visit and shared with the TEAMS place, and asked again when the teacher
   // comes back to the page (./useTeamsSyncStates.js).
@@ -96,9 +102,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   );
   const teamsRead = useTeamsSyncStates(syncClassIds);
   const teams = teamsHomeSummary({ ...teamsRead, now: now.getTime(), gradebookName: DISTRICT_WORDS.gradebookName });
-  const jobs = buildHomeJobs({ day, needsYou, questions, reviews, reviewsComplete, teams });
-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete });
-  const emptyLine = needsYouEmptyLine({ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage });
+  const jobs = buildHomeJobs({ day, ...said, teams });
+  const grading = gradingWaiting(said);
+  const emptyLine = needsYouEmptyLine({ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage, followUpsComplete: waiting.complete });
   const nameOf = (studentId) => {
     const student = allStudents.find((entry) => entry.id === studentId);
     return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
@@ -108,7 +114,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     if (!target) return;
     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
-    if (target.tab) { onOpenTab(target.tab, target.classId ? { classId: target.classId, classPeriod: target.classPeriod || null } : null, target.view || null); return; }
+    if (target.tab) {
+      // On the item's own class (its period from the class list when the item does not carry it); `allClasses`: on none.
+      const onClass = target.classId
+        ? { classId: target.classId, classPeriod: target.classPeriod || classes.find((entry) => entry.classId === target.classId)?.period || null }
+        : target.allClasses ? { classId: null, classPeriod: null } : null;
+      onOpenTab(target.tab, onClass, target.view || null);
+      return;
+    }
     if (target.studentId && onOpenStudent) onOpenStudent(target.studentId);
   };
 
@@ -272,8 +285,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </h3>
         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
         {emptyLine && <p className="tn-empty">{emptyLine}</p>}
-        {needsYou.length === 0 && grading.status === 'loading' && <p role="status" className="tn-empty">Checking what is waiting…</p>}
-        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : ''].filter(Boolean).join(' and ')} could not be read. Reload to try again.</p>}
+        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
+        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={waiting.reload}>Try again</button></p>}
         <ul className="tn-needs__list">
           {shownNeeds.map((row) => (
             <li key={row.key} className="tn-needs__row">
