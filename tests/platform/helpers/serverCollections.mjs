@@ -35,22 +35,32 @@ const COLLECTION_CALL = /\.collection(?:Group)?\(\s*(?:(['"`])([A-Za-z_]\w*)\1|(
 
 const OBJECT_KEY = /\b([A-Z][A-Z0-9_]*)\s*:\s*(?:(['"`])([A-Za-z_]\w*)\2|([A-Z][A-Z0-9_]*))\s*,/g;
 
+const declaredIn = (code, known = new Map()) => {
+  const constants = new Map();
+  for (const [, name, , value] of code.matchAll(STRING_CONSTANT)) if (!constants.has(name)) constants.set(name, value);
+  for (const [, name, , value, alias] of code.matchAll(OBJECT_KEY)) {
+    const resolved = value || constants.get(alias) || known.get(alias);
+    if (resolved && !constants.has(name)) constants.set(name, resolved);
+  }
+  return constants;
+};
+
 /**
  * NAME -> value for every upper-case string constant in the given sources:
  * `const NAME = 'value'`, and a key of an object of them (`NAME: 'value',` or
- * `NAME: OTHER_CONSTANT,`).
+ * `NAME: OTHER_CONSTANT,`). Where two files declare one name, the first
+ * read wins here; a file's own declaration always wins inside that file
+ * (constantsFor).
  */
 export const stringConstants = (sources = serverSources()) => {
   const constants = new Map();
-  sources.forEach(({ code }) => { for (const [, name, , value] of code.matchAll(STRING_CONSTANT)) if (!constants.has(name)) constants.set(name, value); });
-  sources.forEach(({ code }) => {
-    for (const [, name, , value, alias] of code.matchAll(OBJECT_KEY)) {
-      const resolved = value || constants.get(alias);
-      if (resolved && !constants.has(name)) constants.set(name, resolved);
-    }
-  });
+  sources.forEach(({ code }) => declaredIn(code).forEach((value, name) => { if (!constants.has(name)) constants.set(name, value); }));
+  sources.forEach(({ code }) => declaredIn(code, constants).forEach((value, name) => { if (!constants.has(name)) constants.set(name, value); }));
   return constants;
 };
+
+/** The constants as one file sees them: its own declarations over every other file's. */
+export const constantsFor = (code, constants) => new Map([...constants, ...declaredIn(code, constants)]);
 
 /**
  * Every collection call in one piece of code: [{ name, literal }]. `name` is
@@ -69,7 +79,7 @@ export const serverCollectionNames = (sources = serverSources()) => {
   const names = new Map();
   const unresolved = new Map();
   sources.forEach(({ path, code }) => {
-    collectionCalls(code, constants).forEach(({ name, spelling }) => {
+    collectionCalls(code, constantsFor(code, constants)).forEach(({ name, spelling }) => {
       const target = name ? names : unresolved;
       const key = name || spelling;
       if (!target.has(key)) target.set(key, []);
@@ -88,7 +98,7 @@ export const directDistrictAccess = (isDistrict, sources = serverSources()) => {
   const constants = stringConstants(sources);
   const found = new Map();
   sources.forEach(({ path, code }) => {
-    const names = collectionCalls(code, constants).map(({ name }) => name).filter((name) => name && isDistrict(name));
+    const names = collectionCalls(code, constantsFor(code, constants)).map(({ name }) => name).filter((name) => name && isDistrict(name));
     if (names.length) found.set(path, names);
   });
   return found;

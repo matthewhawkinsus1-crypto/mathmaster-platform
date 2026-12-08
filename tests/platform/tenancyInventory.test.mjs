@@ -110,6 +110,14 @@ test('the server scan reads literals, constants, constants of another module and
   assert.deepEqual([...names.keys()].sort(), ['grades', 'items', 'ledger', 'notes', 'things']);
   assert.deepEqual([...unresolved.keys()], ['UNKNOWN_ONE']);
   assert.deepEqual(collectionCalls('x.collection("grades")', stringConstants(sources)), [{ name: 'grades', literal: true, spelling: 'grades' }]);
+  // Two files may use one constant name for different collections: each file's own wins inside it.
+  const clash = serverCollectionNames([
+    { path: 'one.js', code: 'const SETTINGS = "firstSettings"; db.collection(SETTINGS);' },
+    { path: 'two.js', code: 'const SETTINGS = "secondSettings"; db.collection(SETTINGS); db.collection(other.SETTINGS);' },
+    { path: 'three.js', code: 'db.collection(lib.SETTINGS);' },
+  ]);
+  assert.deepEqual(clash.names.get('firstSettings'), ['one.js', 'three.js']);
+  assert.deepEqual(clash.names.get('secondSettings'), ['two.js']);
 });
 
 test('every collection in firestore.rules and every collection the server names is classified, and nothing listed is stale', () => {
