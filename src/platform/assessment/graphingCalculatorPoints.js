@@ -56,9 +56,13 @@ export const MAX_POINTS = 24;
 
 const LINE_KINDS = new Set([ENTRY_KINDS.FUNCTION, ENTRY_KINDS.VERTICAL]);
 
-/** The graphs a line draws: one, or an equation's two sides. */
+// An inequality's line is its boundary: its intercepts, its turns and where it meets other lines are a line's.
+const asLine = (entry) => (entry?.kind === ENTRY_KINDS.INEQUALITY ? entry.boundary : entry);
+
+/** The graphs a line draws: one, an equation's two sides, or an inequality's boundary. */
 export const graphsOf = (entry) => {
   if (!entry) return [];
+  if (entry.kind === ENTRY_KINDS.INEQUALITY) return [entry.boundary];
   if (LINE_KINDS.has(entry.kind)) return [entry];
   if (entry.kind === ENTRY_KINDS.EQUATION && Array.isArray(entry.sides)) return entry.sides;
   return [];
@@ -79,7 +83,7 @@ const tidy = (value) => {
  *   the selected line draws nothing
  */
 export const pointsOfInterest = (entries, selected, view, { solutions = false } = {}) => {
-  const list = Array.isArray(entries) ? entries : [];
+  const list = (Array.isArray(entries) ? entries : []).map(asLine);
   const entry = list[selected];
   if (!entry || !Array.isArray(view) || view.length !== 4) return [];
   const [left, top, right, bottom] = view.map(Number);
@@ -101,7 +105,7 @@ export const pointsOfInterest = (entries, selected, view, { solutions = false } 
     features?.minima.forEach(({ x, y }) => add(x, y, POINT_KINDS.MINIMUM));
     features?.maxima.forEach(({ x, y }) => add(x, y, POINT_KINDS.MAXIMUM));
   } else if (entry.kind === ENTRY_KINDS.VERTICAL) {
-    if (entry.x >= left && entry.x <= right) add(entry.x, 0, POINT_KINDS.X_INTERCEPT);
+    if (entry.x >= left && entry.x <= right && (!entry.includes || entry.includes(0))) add(entry.x, 0, POINT_KINDS.X_INTERCEPT);
   } else if (entry.kind === ENTRY_KINDS.EQUATION) {
     // An equation's only point is its solution.
     if (solutions !== true) return [];
@@ -117,7 +121,10 @@ export const pointsOfInterest = (entries, selected, view, { solutions = false } 
     list.slice(0, GRAPHING_LIMITS.maxEntries).forEach((other, index) => {
       if (index === selected || !LINE_KINDS.has(other?.kind)) return;
       const meeting = findIntersections(entry, other, range);
-      meeting?.points.forEach(({ x, y }) => add(x, y, POINT_KINDS.INTERSECTION, [selected, index].sort((a, b) => a - b)));
+      meeting?.points
+        // A piece of a vertical line (x = 3 {0 ≤ y ≤ 5}) meets a line only where the piece is.
+        .filter(({ y }) => [entry, other].every((line) => !line.includes || line.includes(y)))
+        .forEach(({ x, y }) => add(x, y, POINT_KINDS.INTERSECTION, [selected, index].sort((a, b) => a - b)));
     });
   }
 
@@ -293,4 +300,66 @@ export const nearestLine = (entries, tap, { unitsPerPixelX, unitsPerPixelY, radi
     });
   });
   return best ? best.index : null;
+};
+
+/*
+ * WHERE A LINE'S NUMBER SITS ON THE GRAPH (phase 2). Colour is never the only
+ * cue: each line carries the number of its row. The tag sits on the line, on
+ * screen, at a place of its own (rows take turns along the width) so two tags
+ * rarely land together. null when none of the line is on screen.
+ *
+ * @param entry  a parsed line
+ * @param view   [left, top, right, bottom]
+ * @param index  the row's place in the list
+ * @returns {{ x, y } | null}
+ */
+const TAG_PLACES = Object.freeze([0.82, 0.62, 0.42, 0.22, 0.72, 0.52, 0.32, 0.12, 0.92]);
+export const lineTagPosition = (entry, view, index = 0) => {
+  if (!Array.isArray(view) || view.length !== 4) return null;
+  const [left, top, right, bottom] = view.map(Number);
+  if (![left, top, right, bottom].every(Number.isFinite) || right <= left || top <= bottom) return null;
+  // Plotted points: the tag sits beside the first one on screen.
+  if (entry?.kind === ENTRY_KINDS.POINTS) {
+    const first = entry.points.find(({ x, y }) => x >= left && x <= right && y >= bottom && y <= top);
+    return first ? { x: first.x + (right - left) * 0.035, y: first.y + (top - bottom) * 0.035 } : null;
+  }
+  const graph = graphsOf(entry)[0];
+  if (!graph) return null;
+  const place = TAG_PLACES[Math.abs(index) % TAG_PLACES.length];
+  if (graph.kind === ENTRY_KINDS.VERTICAL) {
+    return graph.x >= left && graph.x <= right ? { x: graph.x, y: top - (top - bottom) * (0.12 + 0.76 * (1 - place)) } : null;
+  }
+  const inset = (top - bottom) * 0.04;
+  // The place of its own first, then outwards from it across the screen.
+  for (let step = 0; step <= 48; step += 1) {
+    for (const side of step === 0 ? [0] : [1, -1]) {
+      const fraction = place + (side * step) / 50;
+      if (fraction < 0.03 || fraction > 0.97) continue;
+      const x = left + (right - left) * fraction;
+      const y = graph.evaluate(x);
+      if (y !== null && y <= top - inset && y >= bottom + inset) return { x, y };
+    }
+  }
+  return null;
+};
+
+/**
+ * THE PLOTTED POINT A TAP LANDED ON (phase 3), within `radius` pixels, or
+ * null: { index, point }. A point a student plotted shows its coordinates
+ * when tapped, wherever the calculator is: they are the numbers the student
+ * typed.
+ */
+export const nearestPlottedPoint = (entries, tap, { unitsPerPixelX, unitsPerPixelY, radius = 16 } = {}) => {
+  const ux = Number(unitsPerPixelX);
+  const uy = Number(unitsPerPixelY);
+  if (!(ux > 0) || !(uy > 0) || !Number.isFinite(tap?.x) || !Number.isFinite(tap?.y)) return null;
+  let best = null;
+  (Array.isArray(entries) ? entries : []).slice(0, GRAPHING_LIMITS.maxEntries).forEach((entry, index) => {
+    if (entry?.kind !== ENTRY_KINDS.POINTS) return;
+    entry.points.forEach((point) => {
+      const distance = Math.hypot((point.x - tap.x) / ux, (point.y - tap.y) / uy);
+      if (distance <= radius && (!best || distance < best.distance)) best = { index, point, distance };
+    });
+  });
+  return best ? { index: best.index, point: best.point } : null;
 };

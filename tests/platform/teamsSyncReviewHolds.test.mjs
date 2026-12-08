@@ -243,7 +243,11 @@ test('the server reads only the class\'s review events, and only the fields the 
 
 test('both ways of publishing set the hold on the server, after the roster check, from the log alone', () => {
   const write = executableSource(functionsDeclaration('writeTeamsSyncTargets'));
-  assert.match(write, /const \{ targets: normalized, droppedRows \} = teamsSyncInput\(module, \(\) => module\.normalizeTeamsTargets\(/);
+  // The roster check, then a waived Unit Test Review excused from its Test
+  // Cycle record (review of #739, teamsTestCycleReview.test.mjs): that
+  // checked set is `normalized`, what the passes and holds below read.
+  assert.match(write, /const \{ targets: categorized, droppedRows \} = teamsSyncInput\(module, \(\) => module\.normalizeTeamsTargets\(/);
+  assert.match(write, /const normalized = module\.applyTeamsReviewWaivers\(\{ classId, targets: categorized, /);
   // Between the roster check and the holds, the class's Practice Passes are
   // applied to the checked set with the same reviews (teamsPracticePass.mjs,
   // tests/platform/teamsPracticePass.test.mjs), and the holds go on its result.

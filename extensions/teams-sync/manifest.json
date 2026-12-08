@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MathMaster TEAMS Sync",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Sends MathMaster grades, and the family emails you queue, through your own signed-in DeSoto TEAMS tab.",
   "permissions": ["scripting", "storage"],
   "host_permissions": [

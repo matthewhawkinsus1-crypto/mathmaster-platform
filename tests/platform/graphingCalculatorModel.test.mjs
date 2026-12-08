@@ -78,7 +78,8 @@ test('undefined points are gaps, never Infinity or a complex number', () => {
 test('anything that is not plain mathematics is refused, with a sentence to act on', () => {
   const refused = [
     // assignment and definitions
-    'a = 5', 'y = mx + b', 'g = 2', 'x == 1',
+    // (a = 5 gives a letter a number since phase 5; a rule in x for a letter, and a letter with no number, are refused.)
+    'a = 2x', 'y = mx + b', 'g = x', 'x == 1',
     // mathjs's own functions and objects
     'import(1)', 'evaluate("1")', 'createUnit("foo")', 'parse("x")', 'simplify(x)', 'derivative(x^2, x)', 'compile("x")',
     'config({})', 'typed(1)', 'help(sin)',
@@ -86,8 +87,9 @@ test('anything that is not plain mathematics is refused, with a sentence to act 
     '[1, 2]', '{a: 1}', 'x.y', 'x[1]', '1:3', 'x ? 1 : 2', 'x; y', '"abc"', 'true', 'null', 'x\'',
     // operators outside + − × ÷ ^
     '3!', 'x % 2', '2 mod 3', 'x & 1', 'x or 1', 'not x', 'x xor 1', '5 to cm', 'x .* 2',
-    // units, unknown names, inequalities, broken lines
-    '2 cm', 'sin x', 'f(2)', 'x < 3', 'y >= 2x', 'x != 1', '|x', 'y =', '= 5', '3.5.2', '1e400',
+    // units, unknown names, broken lines, and inequalities that are not a region to shade
+    // (y < 2x + 1 and x > 3 are read since phase 4: graphingCalculatorRegions.test.mjs)
+    '2 cm', 'sin x', 'f(2)', '2x + 3 < 7', '-2 < x < 3', 'y =< 3', 'x != 1', '|x', 'y =', '= 5', '3.5.2', '1e400',
   ];
   for (const text of refused) {
     const entry = parseGraphEntry(text);
@@ -97,12 +99,21 @@ test('anything that is not plain mathematics is refused, with a sentence to act 
   }
   // Refused by the allowlist itself, not by an accident further down: a
   // mathjs function is named as not one of this calculator's.
+  // Since phase 5 letters side by side are a product (mx is m times x), so a mathjs function's name never reaches
+  // the parser as a name at all: import(1) is i·m·p·o·r·t(1), refused at its first letter with no value.
   for (const text of ['import(1)', 'evaluate("1")', 'createUnit("foo")', 'simplify(x)']) {
+    const entry = parseGraphEntry(text);
+    assert.equal(entry.kind, ENTRY_KINDS.ERROR, text);
+    assert.match(entry.code, /^(unknown-symbol|symbol)$/, text);
+  }
+  // A name that does reach the parser (a letter with digits) is still refused by the allowlist itself.
+  for (const text of ['e2(1)', 'x1(2)', 'q7(x)']) {
     const entry = parseGraphEntry(text);
     assert.equal(entry.code, 'unknown-function', text);
     assert.match(entry.error, /sin, cos, tan, sqrt/);
   }
-  assert.equal(parseGraphEntry('a = 5').code, 'left-side');
+  assert.equal(parseGraphEntry('a = 2x').code, 'left-side');
+  assert.deepEqual([parseGraphEntry('a = 5').kind, parseGraphEntry('a = 5').value], [ENTRY_KINDS.SLIDER, 5]);
   assert.equal(parseGraphEntry('x % 2').code, 'unsupported-operator');
   // A character no key makes is named, in the keypad's words (TOOL-8, W6-4).
   assert.equal(parseGraphEntry('[1, 2]').code, 'symbol');
@@ -180,7 +191,16 @@ test('it never runs what was typed as code, and uses mathjs only to parse', () =
   assert.deepEqual(imports, [
     "import { parse } from '../math/mathjs.js';",
     "import { bracketProblem, calculatorErrorMessage, firstUnreadable } from '../policies/calculatorErrorReasons.js';",
+    // Phase 2: how a typed fraction is bracketed before it is parsed. Pure text, no imports of its own.
+    "import { evaluationText, lettersIn } from './graphingMathText.js';",
+    // Phase 6: the arithmetic of a fit to a table. Numbers in, numbers out, no imports of its own.
+    "import { MAX_LETTERS, fitModel } from './graphingCalculatorRegression.js';",
   ], 'the only thing taken from mathjs is its parser');
+  const fitting = executableSource(readFileSync(new URL('../../src/platform/assessment/graphingCalculatorRegression.js', import.meta.url), 'utf8'));
+  assert.doesNotMatch(fitting, /^\s*import\b/m, 'the fitting module imports nothing');
+  const mathText = executableSource(readFileSync(new URL('../../src/platform/assessment/graphingMathText.js', import.meta.url), 'utf8'));
+  assert.doesNotMatch(mathText, /^\s*import\b/m, 'the typed-math module imports nothing');
+  assert.doesNotMatch(mathText, /\beval\s*\(|new\s+Function\b|\bFunction\s*\(/);
   const reasons = executableSource(readFileSync(new URL('../../src/platform/policies/calculatorErrorReasons.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(reasons, /^\s*import\b/m, 'the shared reasons import nothing');
   assert.doesNotMatch(code, /\bmath\.(evaluate|compile)|\.compile\(\)|\.evaluate\(\s*\{/, 'mathjs\'s evaluator is never called');
@@ -247,14 +267,18 @@ test('a refused line says what to change, in the keypad calculator\'s words', as
   assert.deepEqual([said('y = (x + 2').code, said('y = (x + 2').error], ['bracket-open', 'A bracket is not closed. Add the missing “)”.']);
   assert.deepEqual([said('y = 2x)').code, said('y = 2x)').error], ['bracket-close', 'A “)” has no “(” to match it.']);
   assert.equal(said('y = 2x +').error, 'It could not read that. Check for a missing number, or two signs side by side.');
-  for (const [text, symbol] of [['y = 2x;', ';'], ['y = [x]', '['], ['y = x {2}', '{'], ['y = 2x # 3', '#'], ['# 3', '#']]) {
+  // (Braces are a restriction since phase 4; one that is not a restriction says how to write one.)
+  assert.deepEqual([said('y = x {2}').code, said('y = x {2}').error], ['restriction', 'Write a restriction like {0 ≤ x ≤ 16} or {x > 2}.']);
+  for (const [text, symbol] of [['y = 2x;', ';'], ['y = [x]', '['], ['y = 2x # 3', '#'], ['# 3', '#']]) {
     const entry = said(text);
     assert.equal(entry.kind, ENTRY_KINDS.ERROR, `${text} is refused, never graphed`);
     assert.equal(entry.code, 'symbol', text);
     assert.equal(entry.error, `It could not read “${symbol}”. Use x, numbers, + − × ÷, brackets and the function keys.`, text);
   }
   // A sentence that already names the problem stands.
-  assert.equal(said('evaluate(1)').code, 'unknown-function');
+  // (Letters side by side are a product since phase 5: evaluate(1) is e·v·a·l…, refused at its first letter with no value.)
+  assert.equal(said('evaluate(1)').code, 'unknown-symbol');
+  assert.equal(said('nope2(1)').kind, ENTRY_KINDS.ERROR);
   assert.equal(said('x % 2').code, 'unsupported-operator');
   assert.equal(said('sin').code, 'needs-brackets');
   assert.match(said('1/0').error, /^That has no number answer\. Check for dividing by 0/);

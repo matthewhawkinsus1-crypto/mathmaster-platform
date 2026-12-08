@@ -102,7 +102,7 @@ test('the question says whether its answer is checked, and never submits it', ()
 test('the screen shows the state, and "Check it" goes to the question\'s Submit without pressing it', () => {
   const shell = executableSource(read('src/components/staar/StaarShell.jsx'));
   // Told by the question on screen, for that question's index.
-  assert.match(shell, /const hostContext = useMemo\(\(\) => \(\{ onHostTools: setHostTools, onNext: onNextFromQuestion, onDraftState \}\)/);
+  assert.match(shell, /const hostContext = useMemo\(\(\) => \(\{ onHostTools: setHostTools, onNext: onNextFromQuestion, onDraftState, onChooseCalculator \}\)/);
   assert.match(shell, /setUncheckedSet\(\(set\) => setUnchecked\(set, currentIndexRef\.current, value\)\);/);
   assert.match(shell, /buildStaarItems\(\{ entries, marked: marks, current: currentIndex, unchecked \}\)/);
   // The pill and the legend.

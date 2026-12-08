@@ -61,7 +61,9 @@ const preservedLabel = (name) => ({
   modelingLabDefinitions: 'Modeling-lab definitions',
 }[name] || name);
 
-export default function PreproductionReset({ onResetComplete }) {
+// `lockOnly`: the live school (platform/runtime/liveProject.js). Nothing that
+// deletes is drawn or can run from here: only the production lock.
+export default function PreproductionReset({ onResetComplete, lockOnly = false }) {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState(false);
@@ -111,7 +113,7 @@ export default function PreproductionReset({ onResetComplete }) {
   );
 
   const executeReset = async () => {
-    if (!canReset) return;
+    if (lockOnly || !canReset) return;
     setResetting(true);
     setError('');
     setResult(null);
@@ -148,11 +150,19 @@ export default function PreproductionReset({ onResetComplete }) {
   return (
     <div>
       <h2 style={{ marginTop: 0 }}>Pre-production Reset</h2>
+      {lockOnly && (
+        <p role="note" style={{ maxWidth: 850, color: 'var(--mm-text)', lineHeight: 1.6, fontWeight: 700 }}>
+          This school is live. The reset is not offered here: nothing on this screen deletes anything. You can set the
+          production lock below, which makes the server refuse a bulk reset for good.
+        </p>
+      )}
+      {!lockOnly && (
       <p style={{ maxWidth: 850, color: 'var(--mm-text-muted)', lineHeight: 1.6 }}>
         Use this only while MathMaster is still running test data. It returns the school to a clean launch state by
         removing test students, assignments, responses, evidence, Path/exam sessions, live-game state, and MathMaster
         publication links. It deliberately keeps the platform configuration and instructional content listed below.
       </p>
+      )}
 
       {preview?.resetLocked === true && (
         <section role="status" style={{ ...panel, borderColor: '#137333', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>
@@ -164,6 +174,8 @@ export default function PreproductionReset({ onResetComplete }) {
         </section>
       )}
 
+      {!lockOnly && (
+      <>
       <section style={{ ...panel, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
         <h3 style={{ margin: '0 0 8px', color: 'var(--mm-primary-text)' }}>What stays</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 250px),1fr))', gap: 7 }}>
@@ -215,6 +227,8 @@ export default function PreproductionReset({ onResetComplete }) {
           </>
         )}
       </section>
+      </>
+      )}
 
       {error && (
         <div role="alert" style={{ ...panel, borderColor: '#d93025', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>
@@ -230,6 +244,7 @@ export default function PreproductionReset({ onResetComplete }) {
         </div>
       )}
 
+      {!lockOnly && (
       <section style={{ ...panel, borderColor: preview?.resetLocked ? 'var(--mm-border)' : '#d93025', opacity: preview?.resetLocked ? 0.72 : 1 }}>
         <h3 style={{ margin: '0 0 8px', color: preview?.resetLocked ? 'var(--mm-text-muted)' : 'var(--mm-error-text)' }}>
           {preview?.resetLocked ? 'Bulk reset is locked' : 'Confirm permanent reset'}
@@ -302,6 +317,7 @@ export default function PreproductionReset({ onResetComplete }) {
           </button>
         </div>
       </section>
+      )}
 
       <section style={{ ...panel, borderColor: preview?.resetLocked ? '#137333' : '#7b45a6', background: preview?.resetLocked ? 'var(--mm-success-subtle)' : 'var(--mm-accent-subtle)' }}>
         <h3 style={{ margin: '0 0 8px', color: preview?.resetLocked ? 'var(--mm-success-text)' : 'var(--mm-accent-text)' }}>

@@ -117,12 +117,21 @@ const GROUPS = [
   // Extra credit (owner 2026-12-03, decisions 14-16): TEAMS's Extra Credit Only.
   { title: 'Extra credit not set in TEAMS', codes: [TEAMS_EXCEPTION.EXTRA_CREDIT_OFF, TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_READ, TEAMS_EXCEPTION.EXTRA_CREDIT_NOT_PERSISTING] },
   // Remove from TEAMS (the owner, 2026-11-27): confirmed below, under "Removed from TEAMS".
+  // Daily or Test (owner 2026-12-07): an assignment MathMaster made, in the
+  // other category than the one chosen, while category writes are off.
+  { title: 'Categories to change in TEAMS', codes: [TEAMS_EXCEPTION.CATEGORY_CHANGE_BY_HAND, TEAMS_EXCEPTION.CATEGORY_NOT_PERSISTING] },
   { title: 'Removals from TEAMS', codes: [TEAMS_EXCEPTION.REMOVAL_NEEDS_CONFIRMATION, TEAMS_EXCEPTION.REMOVAL_NOT_PERSISTING, TEAMS_EXCEPTION.REMOVAL_LEFT_TEACHER_COLUMN] },
   {
     title: 'TEAMS assignments to check',
-    codes: [TEAMS_EXCEPTION.CREATED_COLUMN_RENAMED, TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, TEAMS_EXCEPTION.MATCHED_COLUMN_MISSING, TEAMS_EXCEPTION.CATEGORY_MISMATCH, TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, TEAMS_EXCEPTION.NO_MARKING_PERIOD, TEAMS_EXCEPTION.CLASS_NOT_MAPPED],
+    codes: [TEAMS_EXCEPTION.CREATED_COLUMN_RENAMED, TEAMS_EXCEPTION.AMBIGUOUS_COLUMN, TEAMS_EXCEPTION.MAPPED_COLUMN_MISSING, TEAMS_EXCEPTION.MATCHED_COLUMN_MISSING, TEAMS_EXCEPTION.MARKING_PERIOD_LOCKED, TEAMS_EXCEPTION.NO_MARKING_PERIOD, TEAMS_EXCEPTION.CLASS_NOT_MAPPED],
   },
+  // A NOTE, NOT A DECISION (TEAMS_INFO_EXCEPTIONS): your own TEAMS assignment
+  // in another category than MathMaster's choice stays where you put it.
+  { title: 'For your information (nothing to do)', codes: [TEAMS_EXCEPTION.CATEGORY_MISMATCH], info: true },
 ];
+
+// Said in words, not as TEAMS/MathMaster values.
+const CATEGORY_CODES = new Set([TEAMS_EXCEPTION.CATEGORY_MISMATCH, TEAMS_EXCEPTION.CATEGORY_CHANGE_BY_HAND, TEAMS_EXCEPTION.CATEGORY_NOT_PERSISTING]);
 
 /**
  * The last sync's exceptions, grouped. `labelFor({ studentId, sisStudentId })`
@@ -132,11 +141,13 @@ export const groupTeamsExceptions = (exceptions = [], labelFor = (row) => row.si
   const known = new Set(GROUPS.flatMap((group) => group.codes));
   const groups = [...GROUPS, { title: 'Other', codes: null }].map((group) => ({
     title: group.title,
+    ...(group.info ? { info: true } : {}),
     items: (exceptions || [])
       .filter((item) => (group.codes ? group.codes.includes(item.code) : !known.has(item.code)))
       .map((item) => {
         const who = item.studentId || item.sisStudentId ? labelFor(item) : '';
-        const values = item.teams !== undefined && item.mathmaster !== undefined ? `TEAMS ${item.teams} · MathMaster ${item.mathmaster}`
+        const values = CATEGORY_CODES.has(item.code) ? item.message || ''
+          : item.teams !== undefined && item.mathmaster !== undefined ? `TEAMS ${item.teams} · MathMaster ${item.mathmaster}`
           : item.teamsDueDate && item.dueDate ? `TEAMS due ${item.teamsDueDate} · MathMaster due ${item.dueDate}`
             : item.gradeCount !== undefined ? `${item.gradeCount} grade${item.gradeCount === 1 ? '' : 's'} in TEAMS`
               : '';

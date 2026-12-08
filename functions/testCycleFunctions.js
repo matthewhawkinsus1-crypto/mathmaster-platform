@@ -1633,6 +1633,10 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
     // callable: whether Review has been passed, and how many corrections are
     // done. Neither is a score, and neither exists before release reveals it.
     reviewComplete: record.review?.complete === true,
+    // The teacher waived this student's Review: their TEAMS Review assignment
+    // is excused (src/platform/grading/testCycleReviewGrade.js testCycleReviewWaivedFor).
+    // Present only when true. A choice, not a score.
+    ...(record.teacherControls?.reviewWaived === true ? { reviewWaived: true } : {}),
     // Session states, not scores: "has my Test been opened / am I mid-Test /
     // is it submitted" is what lets a list say "Test ready" or "Resume Test".
     testState: record.test?.state || "none",

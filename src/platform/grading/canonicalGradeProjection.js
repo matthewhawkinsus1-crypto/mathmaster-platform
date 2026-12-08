@@ -218,3 +218,4 @@ export const sectionNotRequiredForStudent = ({ student, assignment, sectionKey, 
   const section = sectionSplitFor({ student, assignment, practicePassRedeemed, memo }).sections?.[sectionKey];
   return Boolean(section && section.excused !== true && section.total === 0 && Number(section.reducedFrom) > 0);
 };
+

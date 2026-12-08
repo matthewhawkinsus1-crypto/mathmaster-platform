@@ -6,6 +6,9 @@
  *
  *   onHostTools(tools | null)  the question tells the toolbar what its
  *                              calculator and scratchpad can do now
+ *   onChooseCalculator()       the graphing calculator's "Choose a different
+ *                              calculator" button: the screen shows its
+ *                              chooser again, as the test's does
  *   onNext()                   the question's own "Next" after an answer goes
  *                              the way the toolbar's Next does
  *   onDraftState(true | false | null)
@@ -26,4 +29,5 @@ export const staarPresentationProps = (host, props = {}) => (host ? {
   onHostTools: props.onHostTools ?? host.onHostTools,
   onNextQuestion: host.onNext || props.onNextQuestion,
   onDraftState: host.onDraftState || null,
+  onChooseCalculator: host.onChooseCalculator || null,
 } : null);
