@@ -33,7 +33,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../firebase.js';
 import { loadLatePassClassPolicy } from '../../../platform/rewards/rewardsClient.js';
-import { getTeamsMakeupRulesForVisit, getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teamsVisitReads.js';
+import { readTeamsMakeupRules, getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teamsVisitReads.js';
 import { READ, latePassNotAllowedView, teamsMakeupAssignmentIds } from '../../../platform/rewards/latePassNotAllowed.js';
 import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
 import { GRADING_PERIOD_SETTINGS_DOC, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
@@ -80,8 +80,10 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, nowMs, onCh
       .then((stored) => { if (live) setPolicyRead({ status: READ.READY, value: stored || null }); })
       .catch(() => { if (live) setPolicyRead({ status: READ.FAILED }); });
     // A class not linked to TEAMS answers with no make-up rules and no dates; a read that fails is a failure.
-    getTeamsMakeupRulesForVisit({ classId, fresh })
-      .then((rules) => { if (live) setMakeupsRead({ status: READ.READY, value: teamsMakeupAssignmentIds(rules) }); })
+    // The make-up rules are asked of the server each time this list is opened or refreshed, and kept only
+    // while it stays open: an answer from an earlier look could miss a make-up named since.
+    readTeamsMakeupRules({ classId })
+      .then((rules) => { if (live) setMakeupsRead({ status: READ.READY, value: teamsMakeupAssignmentIds(rules), fresh: rules.fresh === true }); })
       .catch(() => { if (live) setMakeupsRead({ status: READ.FAILED }); });
     getTeamsSyncStateForVisit({ classId, fresh })
       .then((state) => { if (live) setTeamsRead({ status: READ.READY, value: state || null }); })
@@ -120,6 +122,7 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, nowMs, onCh
     <section aria-labelledby="tn-lp-not-allowed" className="tw-card">
       <h3 id="tn-lp-not-allowed" className="tw-card__title">
         Where a Late Pass is not allowed {ready && <span className="tw-muted">({view.total})</span>}
+        {ready && <button type="button" className="tw-link tw-small" style={{ marginLeft: 8 }} onClick={() => setAttempt((value) => value + 1)}>Refresh</button>}
       </h3>
       <p className="tw-small tw-muted" style={{ margin: '2px 0 10px' }}>
         {ready && !view.currentPeriod ? 'Every assignment in this class (no marking period is set as current).' : 'This marking period\'s assignments in this class.'}
@@ -136,6 +139,7 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, nowMs, onCh
       )}
       {ready && view.assignmentCount === 0 && <p className="tn-empty">{view.currentPeriod ? 'No assignments in this class this marking period.' : 'No assignments in this class.'}</p>}
       {view.allAllowed && <p className="tn-empty">A Late Pass can be used on every assignment.</p>}
+      {ready && !view.makeupsFresh && view.total === 0 && view.assignmentCount > 0 && !view.classOff && <p className="tn-empty">Nothing is listed from the make-up rules read earlier. Refresh to check them again.</p>}
       {view.groups.map((group) => (
         <details key={group.id} className="tn-fold" open={group.id !== 'test'}>
           <summary>
@@ -147,7 +151,10 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, nowMs, onCh
               const assignment = assignments.find((entry) => entry.id === item.assignmentId) || null;
               return (
                 <li key={item.assignmentId} className="tn-needs__row">
-                  <button type="button" className="tw-link" onClick={() => onOpenAssignment(item.assignmentId, classId)}>{item.title}</button>
+                  <span>
+                    <button type="button" className="tw-link" onClick={() => onOpenAssignment(item.assignmentId, classId)}>{item.title}</button>
+                    {item.exceptStudents > 0 && <span className="tw-small tw-muted"> · except {item.exceptStudents} student{item.exceptStudents === 1 ? '' : 's'} with an individual extension</span>}
+                  </span>
                   {group.change && assignment && (
                     <button type="button" className="tw-btn tw-btn--sm" onClick={() => onChangeAssignment(assignment)}>
                       {group.change === 'allow' ? 'Allow in setup' : 'Change in setup'}

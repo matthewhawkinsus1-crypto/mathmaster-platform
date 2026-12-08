@@ -9,7 +9,7 @@
  * answers, so a screen that asks afterwards asks the server.
  */
 import { getTeamsSyncMirror, getTeamsSyncState, onTeamsSyncWrite } from './teamsSyncStore.js';
-import { createVisitReads } from './visitReads.js';
+import { createVisitReads, makeupRulesFromServer } from './visitReads.js';
 
 const visitReads = createVisitReads();
 export const forgetTeamsSyncReads = (classId) => visitReads.forget((key) => !classId || key.endsWith(`|${classId}`));
@@ -24,16 +24,15 @@ export const getTeamsSyncStateForVisit = ({ classId, maxAgeMs = TEAMS_SYNC_STATE
 export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classId}`);
 
 /**
- * The class's make-up links and rules only, kept for the visit. They are read
- * from the mirror's answer (the one callable that returns them), which also
- * carries each section's whole TEAMS mirror and gradebook copy: that part is
- * let go at once, and the request is made once per class per visit, not on
- * every draw (finding 8). Saving a make-up drops the kept answer.
+ * The class's make-up links and rules only, ASKED OF THE SERVER EVERY TIME
+ * (re-review, finding 5). They were kept for ten minutes: a make-up named in
+ * another tab, on another device or by the extension was not seen, and the
+ * Late Pass list said a pass was allowed where the server refuses
+ * (makeup-assignment). The screen that asks keeps the answer for as long as
+ * it is open and asks again when it is opened or refreshed; nothing is kept
+ * here. They are read from the mirror's answer (the one callable that returns
+ * them), which also carries each section's whole TEAMS mirror and gradebook
+ * copy: that part is let go at once. `fresh: true` on the answer says it is
+ * the server's, for this request.
  */
-export const TEAMS_MAKEUPS_KEPT_MS = 10 * 60_000;
-export const getTeamsMakeupRulesForVisit = ({ classId, maxAgeMs = TEAMS_MAKEUPS_KEPT_MS, fresh = false }) => (
-  visitReads.read(`makeups|${classId}`, async () => {
-    const mirror = await getTeamsSyncMirror({ classId });
-    return { makeups: mirror.makeups || {}, makeupRules: mirror.makeupRules || {} };
-  }, { maxAgeMs, fresh })
-);
+export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(getTeamsSyncMirror, classId);
