@@ -12,8 +12,6 @@
  * names, and the features that live on the screen.
  */
 
-import { CLASS_SCOPED_TABS } from '../../../app/screenScopes.js';
-
 const tab = (id, label, keywords = '') => Object.freeze({ id, label, keywords });
 
 export const TEACHER_PLACES = Object.freeze([
@@ -141,8 +139,12 @@ export const orderClassesForChooser = (classes = []) => {
  * The navigation chooses it as it opens the screen (finding 4): left to the
  * workspace's own default, the first class in the list, it could be a test class.
  */
+// The one-class screens, named here: importing app/screenScopes.js from this
+// module (fetched with the switch) split it into a file of its own in every
+// first load. tests/platform/newTeacherView.test.mjs holds the two equal.
+export const ONE_CLASS_TABS = Object.freeze(['weeklyPath', 'pacing']);
 export const classToOpenOn = (tabId, classes = [], activeClassId = null) => {
-  if (activeClassId || CLASS_SCOPED_TABS[tabId]?.allowAllClasses !== false) return null;
+  if (activeClassId || !ONE_CLASS_TABS.includes(tabId)) return null;
   const ordered = orderClassesForChooser(classes);
   const first = ordered.classes[0] || ordered.testClasses[0] || null;
   return first ? { classId: first.classId, classPeriod: first.period || null } : null;

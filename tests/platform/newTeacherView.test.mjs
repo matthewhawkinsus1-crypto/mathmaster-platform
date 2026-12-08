@@ -31,7 +31,7 @@ import {
 import { FAMILIES_CARD_HOLDS, needsYouEmptyLine } from '../../src/platform/teacher/nextView/homeModel.js';
 import { classicViewRequested, startingNewTeacherView } from '../../src/platform/teacher/nextView/teacherViewPreference.js';
 import { settledWaitingStatus } from '../../src/components/teacher/next/useSupportEventsStatus.js';
-import { classToOpenOn } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+import { ONE_CLASS_TABS, classToOpenOn } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { CLASS_SCOPED_TABS } from '../../src/app/screenScopes.js';
 import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../src/platform/teacher/supportEventKinds.js';
@@ -390,6 +390,8 @@ test('finding 4: the top bar offers "All classes" only where the screen can answ
   assert.equal(classToOpenOn('weeklyPath', [], null), null);
   assert.equal(classToOpenOn('weeklyPath', classes, 'c5'), null, 'a class already chosen stays');
   assert.equal(classToOpenOn('grades', classes, null), null, 'a screen that takes "All classes" is left on it');
+  assert.deepEqual([...ONE_CLASS_TABS].sort(), Object.keys(CLASS_SCOPED_TABS).filter((tab) => CLASS_SCOPED_TABS[tab].allowAllClasses === false).sort(), 'the one-class screens are the workspace\'s own');
+  assert.doesNotMatch(executableSource(read('src/platform/teacher/nextView/teacherPlaces.js')), /screenScopes/);
   // The navigation chooses it as it opens the screen: both the rail and the top bar's tabs.
   const rail = executableSource(read('src/components/teacher/next/TeacherRail.jsx'));
   assert.match(rail, /const scopedClass = classToOpenOn\(tab, classes, activeClassId\);\s*if \(scopedClass && onSelectClass\) onSelectClass\(scopedClass\);\s*onSelectTab\(tab/);
