@@ -122,6 +122,10 @@ test('each spelling the editor writes now reads as the typed key, and the wrong 
     ['\\log_{_{}2}\\left(16\\right)=4', 'log_2(16)=4', ['\\log_{_{}2}\\left(16\\right)=5', '\\log_{_{}4}\\left(16\\right)=4'], { profile: 'equation' }],
     ['L=10\\log_{_{}10}\\left(\\frac{I}{3}\\right)', 'L=10log_10(I/3)', ['L=10\\log_{_{}10}\\left(\\frac{I}{4}\\right)', 'L=\\log_{_{}10}\\left(\\frac{I}{3}\\right)'], { profile: 'equation' }],
     ['L=10\\log_{10}\\left(\\frac{I}{3}\\right)', 'L=10log_10(I/3)', ['L=10\\log_{100}\\left(\\frac{I}{3}\\right)'], { profile: 'equation' }],
+    // The same base left with the arrow key and typed on from there: a
+    // subscript holding only a baseless subscript (secureAccessParity.mjs).
+    ['\\log_{_2}\\left(32\\right)=5', 'log_2(32)=5', ['\\log_{_2}\\left(32\\right)=6', '\\log_{_3}\\left(32\\right)=5', '\\log_{_{2}}\\left(8\\right)=5'], { profile: 'equation' }],
+    ['\\log_{_{10}}\\left(1000\\right)=3', 'log_10(1000)=3', ['\\log_{_{100}}\\left(1000\\right)=3'], { profile: 'equation' }],
     // Brackets kept inside a root or a numerator.
     ['\\sqrt[3]{\\left(3x+2\\right)}=2', 'cbrt(3x+ 2)=2', ['\\sqrt{\\left(3x+2\\right)}=2', '\\sqrt[3]{\\left(3x+3\\right)}=2'], { profile: 'equation' }],
     ['\\sqrt{\\left(t-\\left(18\\right)\\right)}=2', 'sqrt(t-(18))=2', ['\\sqrt{\\left(t-\\left(19\\right)\\right)}=2', '\\sqrt{\\left(t\\right)}-\\left(18\\right)=2'], { profile: 'equation' }],

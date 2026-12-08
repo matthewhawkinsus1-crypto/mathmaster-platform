@@ -4,6 +4,7 @@ import { createFieldEchoGuard } from './platform/interaction/fieldEchoGuard.js';
 import './platform/math/mathliveRuntime.js';
 import { requiredAnswerToolForSymbol, resolveRequiredAnswerSymbols } from './platform/interaction/answerEntryTools.js';
 import { buildMobileMathTools, nthRootOnlyWhereNeeded } from './platform/interaction/mobileKeypadPolicy.js';
+import { isLetterLayerAction, letterLayerKeys, nextLetterLayer, withShowLettersKey } from './platform/interaction/letterKeypad.js';
 import { keysForConstants, useKeypadConstants } from './platform/interaction/keypadConstants.js';
 import { scheduleHorizontalViewportStabilization } from './platform/mobile/mobileFocusViewport.js';
 import { readViewportInnerSize } from './platform/mobile/mobileInteractionFoundation.js';
@@ -290,6 +291,10 @@ export default function MathInput({
   // types still keeps the phone's own keyboard, but "Additional symbol
   // needed: …" would tell a student about the answer.
   hideNeededSymbols = false,
+  // An "abc" key that swaps the keypad for the whole alphabet (letterKeypad.js):
+  // for a field whose answer may use any letter, where a phone opens no
+  // keyboard of its own (a secure expression or equation item).
+  letterLayer = false,
 }) {
   const mfRef = useRef(null);
   const onChangeRef = useRef(onChange);
@@ -318,6 +323,8 @@ export default function MathInput({
   }, []);
   const [showTools, setShowTools] = useState(showToolsInitially || requiredSymbols.length > 0);
   const [isMobile, setIsMobile] = useState(detectMobileInput);
+  // null: the math keys; 'lower' / 'upper': the letter layer in that case.
+  const [letterLayerCase, setLetterLayerCase] = useState(null);
   // Is the student working in THIS field right now? On a touch device the
   // math keypad is the keyboard, so it belongs to the active field only: a
   // board of seven fields used to leave every visited field's keypad (and its
@@ -416,7 +423,7 @@ export default function MathInput({
       // has (F-KEYPAD-GENERIC). An assessment, or a host with no item, keeps it.
       const profileKeys = keysForConstants(getToolKeys(toolProfile, { contextSymbols, functionNotationKeys }), keypadConstants);
       return mergeToolKeys(
-        withExtraKeys(keypadConstants ? nthRootOnlyWhereNeeded(profileKeys, { toolProfile, requiredTools }) : profileKeys, extraKeys),
+        withExtraKeys(keypadConstants ? nthRootOnlyWhereNeeded(profileKeys, { toolProfile, requiredTools, keepKeys: extraKeys }) : profileKeys, extraKeys),
         requiredTools,
       );
     }
@@ -432,9 +439,17 @@ export default function MathInput({
       entryKeys: MOBILE_ENTRY_KEYS,
       profileKeys: withExtraKeys(keysForConstants(getToolKeys(toolProfile, { isMobile: true, contextSymbols, functionNotationKeys }), keypadConstants), extraKeys),
       requiredTools,
+      keepKeys: extraKeys,
       backspaceKey: MOBILE_BACKSPACE_KEY,
     });
   }, [toolProfile, isMobile, contextSymbols, functionNotationKeys, requiredTools, extraKeys, keypadConstants]);
+  // The keypad on screen: the math keys (with "abc" where the field has the
+  // letter layer), or the letters, with backspace still last on a phone.
+  const shownTools = useMemo(() => {
+    if (!letterLayer) return tools;
+    if (!letterLayerCase) return withShowLettersKey(tools);
+    return [...letterLayerKeys(letterLayerCase), ...(isMobile ? [MOBILE_BACKSPACE_KEY] : [])];
+  }, [tools, letterLayer, letterLayerCase, isMobile]);
 
   useEffect(() => {
     const update = () => setIsMobile(detectMobileInput());
@@ -804,10 +819,19 @@ export default function MathInput({
     stabilizeMobileViewport();
   }, [stabilizeMobileViewport, emit]);
 
+  // A layer key swaps the keys on screen; every other key types (letterKeypad.js).
+  const pressTool = (tool) => {
+    if (isLetterLayerAction(tool.action)) {
+      setLetterLayerCase((current) => nextLetterLayer(current, tool.action));
+      return;
+    }
+    insert(tool.command, tool.action);
+  };
+
   // Each keypad is one Tab stop: arrows, Home and End move between its keys
   // (rovingToolbar.js, student pass 3 PR-27).
   const requiredKeysToolbar = useRovingToolbar(requiredTools.length);
-  const toolsToolbar = useRovingToolbar(tools.length);
+  const toolsToolbar = useRovingToolbar(shownTools.length);
 
   const borderColor = inputStatus === 'incorrect'
     ? '#d93025'
@@ -1002,7 +1026,7 @@ export default function MathInput({
             background: 'var(--mm-surface-tint)',
           }}
         >
-          {tools.map((tool, index) => (
+          {shownTools.map((tool, index) => (
             <button
               type="button"
               key={`${toolProfile}-${tool.ariaLabel}`}
@@ -1010,7 +1034,7 @@ export default function MathInput({
               aria-label={tool.ariaLabel}
               title={tool.ariaLabel}
               onPointerDown={(event) => event.preventDefault()}
-              onClick={() => insert(tool.command, tool.action)}
+              onClick={() => pressTool(tool)}
               className={tool.action === 'deleteBackward' ? 'mathmaster-fixed-backspace' : undefined}
               style={{
                 minHeight: '44px',

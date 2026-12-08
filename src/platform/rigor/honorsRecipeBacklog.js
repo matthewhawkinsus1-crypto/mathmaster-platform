@@ -568,7 +568,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
       teacherReason: 'MathMaster\'s point-mapping generator only maps the point (0, 1) of 2^x, so it cannot yet build a built-in Honors extension.',
     }),
   }),
-  // The Recovery V2 families for the Algebra II Honors ALEKS bridge lesson
+  // The Recovery V2 families for the Algebra II Honors transformations bridge lesson
   // (questionFamiliesTransformationLanguage.mjs, RC01's next shapes), A2.6C.
   'transformations.describeTranslations': Object.freeze({
     algebra1: Object.freeze(ALIGNED_TO_ALGEBRA_II('Describing the translations of a function', 'A.3E, A.7C', 'translations', 'A2.6C')),

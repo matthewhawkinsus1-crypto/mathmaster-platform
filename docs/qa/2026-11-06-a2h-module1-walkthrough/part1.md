@@ -4,7 +4,7 @@ Environment: branch head `0e38234b`. The 2026-10-22 lesson harness (docs/qa/2026
 
 | Lesson file | Questions |
 |---|---|
-| `algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json` (the ALEKS bridge) | 20: WU 3, CW 7, PR 8, DOL 2 |
+| `algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json` (the transformations bridge) | 20: WU 3, CW 7, PR 8, DOL 2 |
 | `algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json` (Day 1) | 17: WU 3, CW 6, PR 5, DOL 3 |
 | `algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json` (Day 2) | 18: WU 3, CW 7, PR 5, DOL 3 |
 | `algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json` (the District review) | 35: WU 4, CW 13, PR 10, DOL 8 |
@@ -14,7 +14,7 @@ Priorities, as in the 2026-11-03 walkthrough: **P1** blocks or misleads a studen
 ## What was done
 
 - **Keys, checked by hand, every item.** Each key was worked out from the item's own numbers (the interval, the function, the pairs, the scenario) and compared with what the device grades against after import. That covers the intervals the number line builds, the domain, range and behaviour intervals of every graph, the mapping sets and function verdicts, the transformed points and parameters, the models' rules, tables and sets, the intercepts, extremes, axes and asymptotes, and the sequence terms.
-  - **All keys are right.** The only templated item is the ALEKS bridge's SAT item (PR 8, `max(a, b)` on [−a, b]). Through the family engine with a real seat context, 400 students were dealt 16 distinct versions, each keyed `max(a, b)` with `a ≠ b`; the grader accepts that answer and refuses `min(a, b)`.
+  - **All keys are right.** The only templated item is the transformations bridge's SAT item (PR 8, `max(a, b)` on [−a, b]). Through the family engine with a real seat context, 400 students were dealt 16 distinct versions, each keyed `max(a, b)` with `a ≠ b`; the grader accepts that answer and refuses `min(a, b)`.
 - **Worked steps and hints, checked the same way.** Every review, worked step, hint and back-up step a student can open was checked against the item: each number, each "=", each named point. None states a wrong value. Findings on fit and wording are below.
 - **Screen pass, 180 views** (every question at both sizes). There were no page errors, unfilled templates, raw LaTeX, `undefined` or `NaN`, no sideways scroll, and no unnamed inputs. Every question has its final action. The only flag was a false positive: step buttons in the steppers' own horizontally scrolling strip.
 - **Read-aloud sweep.** 2,076 texts (prompts, labels, options, stage prompts, hints, back-up steps, reviews) went through `speechTextFor`. 168 distinct spoken texts still carry raw symbols (F-READ-INTERVALS).
@@ -113,18 +113,18 @@ This is for the grader-spellings batch to judge.
 - **Day 2 CW 5 (the graph step):**
   - The point cards read "P1: x = -2", "P2: x = 2", "Center / Key Point", "P4: x = 4".
   - The x = 0 row is named "Center / Key Point", without its x, and comes third; there is no P3.
-- **ALEKS bridge:**
+- **transformations bridge:**
   - **CW 2 and CW 4:** hint 3 reads "Its new y is a times 5, plus k" (CW 4: "a times 4"). It names the first point's y-value where the other items say "its y-coordinate".
   - **CW 7:** the back-up step opens "One step back." where every other item says "Let's back up."
-- **ALEKS bridge PR 8 (the SAT item):**
+- **transformations bridge PR 8 (the SAT item):**
   - The lesson's copy has a one-line worked solution ("Analyze the nonlinear function." / "compare the absolute values of the two endpoints"). It is right, but the same for every version.
   - The bank's copy of the family (`mm_sat_A2_2A_absolute-value-interval-maximum_v21`) works each version ("|−a| = a and |b| = b, so the maximum value is …") and names the common error.
 - **Day 1 PR 2:** asks to "write the interval" for a union. CW 2 and WU 3 say "the compound interval".
-- **Generic hints:** the District sorts (WU 2, WU 4, PR 7), the vertex choice (WU 3) and the sequences (CW 12, PR 8), and the ALEKS bridge's |x| item (PR 3), show the generic hints ("Look at one card at a time…", "Read each choice all the way through…"). They are not wrong, only not about the item.
+- **Generic hints:** the District sorts (WU 2, WU 4, PR 7), the vertex choice (WU 3) and the sequences (CW 12, PR 8), and the transformations bridge's |x| item (PR 3), show the generic hints ("Look at one card at a time…", "Read each choice all the way through…"). They are not wrong, only not about the item.
 
 ### Exit tickets and Warm-Ups (log only: another batch is building Recovery for them)
 - **Day 1 exit ticket 3:** "For the relation {…}, state the domain and range and decide whether it is a function". The tool also asks for the mapping, which the prompt never mentions. Fix I would make: "Build the mapping for the relation {…}, then state…", as CW 6 says.
-- **ALEKS bridge exit ticket 1:** the rationale for "compression by 1/2" on the vertical scale reads "This treats a factor outside f like one inside", on an item with absolute value bars and no f. Fix I would make: "outside the bars".
+- **transformations bridge exit ticket 1:** the rationale for "compression by 1/2" on the vertical scale reads "This treats a factor outside f like one inside", on an item with absolute value bars and no f. Fix I would make: "outside the bars".
 - **Day 1 exit ticket 1** (x < −1 or 2 ≤ x ≤ 5) is the first union with a bounded piece. Classwork and practice only join two unbounded pieces (CW 2, PR 2), so the one-try ticket asks for something not practised. Fix I would make: let PR 2 have one bounded piece.
 - **The District review's exit ticket 7 against its Warm-Up 1** (same task, different rigour) is already in handoff section 5.
 - **F-READ-INTERVALS, F-MAP-BRACES and F-SET-NOTATION-UNSAID** reach these sections too. All three are platform behaviour, not item wording. F-MAP-BRACES's fix grades the two exit tickets' Mapping Diagrams with the same rule, and only moves right answers to right; no item changed.
@@ -138,14 +138,14 @@ This is for the grader-spellings batch to judge.
 | Day 2 CW 4 | Mapping Diagram, 390 px, touch | braces | after the fix: domain and range right | as designed |
 | Day 1 PR 4 | graph analysis, interval boxes typed | domain (−∞, ∞) for 1/(x + 1) | "Focus on: Domain in interval notation" | `(-inf,-1)U(-1,inf)` right on try 2 |
 | District PR 7 | sort, function or not | figures 1 and 2 swapped | "Figures 1 and 2 are not in the right category yet." (50%) | right on try 2 |
-| ALEKS PR 8 | SAT item, typed number (version −8 ≤ x ≤ 5) | 0 | "Focus on: Answer" | 8 right on try 2 |
+| Bridge PR 8 | SAT item, typed number (version −8 ≤ x ≤ 5) | 0 | "Focus on: Answer" | 8 right on try 2 |
 | Day 2 CW 5 | table, discrete or continuous, plot points, sets | `-2, 0, 2, 4` | "2 steps need attention… Step 4, Step 5" | right with braces; F-SET-NOTATION-UNSAID |
 | District CW 7 | 12-step stepper; intercepts and minimum marked on the graph by keyboard | zeros `-1, 5` | "1 step needs attention… Step 4: Write the values" | right with braces; every other step right first time |
 | District CW 12 | typed terms | a(5) = 19 (the fourth term) | "Focus on: a(5)" | right on try 2 |
 | Day 2 PR 5 | three choices, one try ("This has one try — a hint is available.") | range [0, 60] | "That was your only try. The worked solution is below."; the card says "67% partial credit… still to fix: Reasonable range" | as designed |
-| ALEKS CW 7 | Transformations Lab, describe | "left 2" | "…Focus on: Horizontal translation" | right on try 2 |
-| ALEKS PR 7 | match with a b box | a = 1, b = 1, k = −4 | "Compare one parameter at a time…" | a = 2, b = 1 (the same graph as \|2x\| − 4) accepted, as the prompt promises |
-| ALEKS CW 2 | plot transformed points, keyboard | y = g(x) reflected across the y-axis | "0 of 3 defining points are in the right place. Find each image from its own original point…" | right on try 2 |
+| Bridge CW 7 | Transformations Lab, describe | "left 2" | "…Focus on: Horizontal translation" | right on try 2 |
+| Bridge PR 7 | match with a b box | a = 1, b = 1, k = −4 | "Compare one parameter at a time…" | a = 2, b = 1 (the same graph as \|2x\| − 4) accepted, as the prompt promises |
+| Bridge CW 2 | plot transformed points, keyboard | y = g(x) reflected across the y-axis | "0 of 3 defining points are in the right place. Find each image from its own original point…" | right on try 2 |
 
 Not driven in the browser: Day 2 CW 6 and CW 7, the seven-step models.
 - **How they were checked:** through the composed grader that marks them, with ten spellings of each model's equation (F-Y-WITH-T is the one refusal).
@@ -153,7 +153,7 @@ Not driven in the browser: Day 2 CW 6 and CW 7, the seven-step models.
 
 ## Pacing and difficulty (log only)
 
-- **The ALEKS bridge** climbs well: transformation language (WU), general graphs point by point (CW 1–5), all six moves in one function (CW 6), then |x| (CW 7). Practice repeats each mode once and ends with the SAT item. The exit ticket (a six-part analysis and a match) mirrors CW 6, CW 7 and PR 4.
+- **The transformations bridge** climbs well: transformation language (WU), general graphs point by point (CW 1–5), all six moves in one function (CW 6), then |x| (CW 7). Practice repeats each mode once and ends with the SAT item. The exit ticket (a six-part analysis and a match) mirrors CW 6, CW 7 and PR 4.
 - **Day 1 and Day 2** are short (6 and 7 classwork items). Day 2's two seven-step models (CW 6, CW 7) are the longest items; the chocolate bars' domain and range are choices, the shower's are typed.
 - **The District review** is 35 questions (13 classwork, 10 practice, 8 exit ticket). For one review period that is long; the 12-step quadratic items (CW 7, CW 8, PR 4) take the most time.
 - **The Mapping Diagram lists the domain and range values as its two columns,** so "state the domain and range" there is copying the columns (every relation item in Day 1, Day 2 and the District review).

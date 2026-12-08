@@ -15,8 +15,8 @@ import { speechTextFor } from '../../platform/language/speechText.js';
  * Test collected the same answers in a bare text box. This field gives the
  * secure item the same editor — for the input profiles where the server's
  * grader is shown to read what the editor sends (secureAnswerEntry.js says
- * which: number, set, interval, ordered pair and inequality; and why an
- * expression and an equation stay typed text).
+ * which: number, set, interval, ordered pair, inequality, expression and
+ * equation; an expression's and an equation's keypad also opens every letter).
  *
  * THE VALUE IS WHAT THE SERVER GRADES. `onChange` receives exactly what the
  * editor holds — LaTeX from the math editor, the typed characters from a text
@@ -132,6 +132,7 @@ function MathEditor({ entry, value, emit, readOnly, readOnlyRef, autoFocus, labe
         requiredSymbols={entry.unservedSymbols}
         hideNeededSymbols
         extraKeys={entry.keys}
+        letterLayer={Boolean(entry.letterLayer)}
         ariaLabel={label}
         focusSignal={autoFocus ? 1 : 0}
         onSubmit={readOnly || !onEnter ? null : enter}

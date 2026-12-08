@@ -9,7 +9,7 @@
  *     growth or decay. Its question is authored (`behaviorPrompt`), which the
  *     import used to drop.
  *   - The District sorts (WU 2, WU 4, PR 7), its vertex choice (WU 3), its
- *     sequences (CW 12, PR 8) and the ALEKS bridge's |x| item (PR 3) showed the
+ *     sequences (CW 12, PR 8) and the transformations bridge's |x| item (PR 3) showed the
  *     generic hints ("Look at one card at a time…"). Each has its own now, and
  *     each asks before it tells: hint 1 is a question.
  *   - Algebra II Honors L1 Day 1 PR 2 asked to "write the interval" for a
@@ -27,7 +27,7 @@ import { readComposedQuestion } from '../../src/platform/workflow/questionWorkfl
 const read = (path) => readFileSync(new URL(`../../teacher-import-jsons/${path}`, import.meta.url), 'utf8');
 const DISTRICT_PATH = 'algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json';
 const DISTRICT = parseAssignmentBlueprintText(read(DISTRICT_PATH)).questions;
-const ALEKS = parseAssignmentBlueprintText(read('algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json')).questions;
+const ABS_BRIDGE = parseAssignmentBlueprintText(read('algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json')).questions;
 const DAY1 = JSON.parse(read('algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json'));
 const GROWTH = ['Exponential growth', 'Exponential decay'];
 
@@ -65,7 +65,7 @@ const NAMED = [
   [DISTRICT, 'q_section-3_3_7', 'District PR 7, the function sort'],
   [DISTRICT, 'q_section-2_2_12', 'District CW 12, the arithmetic sequence'],
   [DISTRICT, 'q_section-3_3_8', 'District PR 8, the geometric sequence'],
-  [ALEKS, 'q_practice-absolute-value-focus_3_3', 'ALEKS bridge PR 3, |x|'],
+  [ABS_BRIDGE, 'q_practice-absolute-value-focus_3_3', 'transformations bridge PR 3, |x|'],
 ];
 
 test('the walkthrough\'s generic-hint items have their own hints, each ladder opening with a question', () => {

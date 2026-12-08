@@ -67,7 +67,7 @@ test('parameter grading includes b so an x-scale error cannot pass', () => {
   assert.equal(transformationParameterScore({ a: 1, b: 2, h: 0, k: -4 }, target).isCorrect, true);
 });
 
-test('V5 compiler preserves b and ALEKS-style source points for transformation plotting', () => {
+test('V5 compiler preserves b and general source points for transformation plotting', () => {
   const source = {
     schemaVersion: 5,
     assignment: {
@@ -156,9 +156,9 @@ test('CoordinatePlane exposes reusable polyline rendering for source and student
 });
 
 
-test('the complete Lesson 1 ALEKS bridge compiles and its transformation visuals satisfy Preflight', () => {
+test('the complete Lesson 1 transformations bridge compiles and its transformation visuals satisfy Preflight', () => {
   const source = JSON.parse(fs.readFileSync(
-    'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json',
+    'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json',
     'utf8',
   ));
   const compiled = compileAuthoringIntentV5(source).package;
@@ -168,7 +168,7 @@ test('the complete Lesson 1 ALEKS bridge compiles and its transformation visuals
   assert.deepEqual(
     semantic.errors,
     [],
-    `Lesson 1 ALEKS bridge must be fully renderable in Preflight:\n${semantic.errors.join('\n')}`,
+    `Lesson 1 transformations bridge must be fully renderable in Preflight:\n${semantic.errors.join('\n')}`,
   );
 
   const transformationItems = questions.filter((question) => question.type === 'transformationsLab');
@@ -182,7 +182,7 @@ test('the complete Lesson 1 ALEKS bridge compiles and its transformation visuals
   });
 
   const plotItems = transformationItems.filter((question) => question.mode === 'plotTransform');
-  assert.ok(plotItems.length >= 6, 'bridge should exercise several ALEKS-style source-graph transformations');
+  assert.ok(plotItems.length >= 6, 'bridge should exercise several general source-graph transformations');
   plotItems.forEach((question) => {
     assert.ok(Array.isArray(question.sourcePoints) && question.sourcePoints.length >= 2);
     assert.ok(question.sourcePoints.every((point) => (
@@ -223,7 +223,7 @@ test('absolute-value match grading uses the displayed family instead of silently
 
 test('the audited Lesson 1 SAT template is instantiated before student delivery', () => {
   const source = JSON.parse(fs.readFileSync(
-    'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json',
+    'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json',
     'utf8',
   ));
   const compiled = compileAuthoringIntentV5(source).package;

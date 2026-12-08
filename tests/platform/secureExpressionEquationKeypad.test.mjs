@@ -19,8 +19,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { buildMobileMathTools } from '../../src/platform/interaction/mobileKeypadPolicy.js';
 import { normalizeInteractionInputProfile } from '../../src/platform/interaction/interactionContract.js';
+import { LETTER_LAYER_LETTERS } from '../../src/platform/interaction/letterKeypad.js';
 import {
-  EVERY_INEQUALITY_LETTER, SECURE_ANSWER_EDITORS, SECURE_LETTER_PROFILES, SECURE_PROFILE_KEYS,
+  EVERY_INEQUALITY_LETTER, SECURE_ANSWER_EDITORS, SECURE_LETTER_LAYER_PROFILES, SECURE_LETTER_PROFILES, SECURE_PROFILE_KEYS,
   secureAnswerEntryFor, secureFieldLetters, secureKeypadKeys,
 } from '../../src/platform/assessment/secureAnswerEntry.js';
 
@@ -36,7 +37,8 @@ const grades = async (response, expected, { profile = 'expression', equivalence 
 };
 
 const labels = (keys) => keys.map((key) => key.label);
-const SET_NOTATION_AND_LN = ['{', '}', '|', '≠', '<', '>', '≤', '≥', '∅', 'ln'];
+// Set notation and ln (TS05), then a subscript and ⁿ√ (the letter-layer change).
+const SET_NOTATION_AND_LN = ['{', '}', '|', '≠', '<', '>', '≤', '≥', '∅', 'ln', 'xₙ', 'ⁿ√'];
 
 test('an expression\'s and an equation\'s keypad: set notation and ln, then the letters the student reads, beside x and y', () => {
   for (const profile of ['expression', 'equation']) {
@@ -109,11 +111,33 @@ test('what the new keys build in the real editor is what the grader reads', asyn
   assert.equal(await grades('\\lbrace x\\mid x\\ne2\\rbrace', '{x|x!=2}'), false);
 });
 
-test('an expression and an equation are still typed text: the keypad is ready for the editor, which they do not have yet', () => {
+test('an expression and an equation get the math editor, its keypad and the letter layer', () => {
   for (const profile of ['expression', 'equation']) {
     const entry = secureAnswerEntryFor({ inputProfile: profile }, { prompt: 'Let $h$ be the height.' });
-    assert.equal(entry.editor, SECURE_ANSWER_EDITORS.TEXT, profile);
-    assert.equal(entry.keys, undefined, `${profile}: a text box has no keypad`);
+    assert.equal(entry.editor, SECURE_ANSWER_EDITORS.MATH, profile);
+    assert.equal(entry.letterLayer, true, `${profile}: the abc key opens every letter`);
+    assert.deepEqual(labels(entry.keys), [...SET_NOTATION_AND_LN, 'h', 'x', 'y'], profile);
+  }
+  assert.deepEqual([...SECURE_LETTER_LAYER_PROFILES].sort(), ['equation', 'expression']);
+  // The other math profiles keep the keypad they had.
+  for (const profile of ['number', 'set', 'interval', 'orderedPair', 'inequality']) {
+    assert.equal(secureAnswerEntryFor({ inputProfile: profile }).letterLayer, false, profile);
+  }
+  // The letter layer types every letter, in either case.
+  assert.equal(new Set(LETTER_LAYER_LETTERS).size, 52);
+});
+
+test('the subscript key builds what the grader reads as the typed subscript', async () => {
+  const key = (label) => SECURE_PROFILE_KEYS.equation.find((entry) => entry.label === label).command;
+  assert.equal(key('xₙ'), '#@_{#?}');
+  assert.equal(key('ⁿ√'), '\\sqrt[#?]{#0}');
+  for (const [built, expected] of [
+    ['P=P_{0}\\left(1.05\\right)^{t}', 'P=P_0(1.05)^t'],
+    ['a_{n}=3\\cdot2^{n-1}', 'a_n=3*2^(n-1)'],
+    ['y=\\sqrt[3]{x-2}', 'y=cbrt(x-2)'],
+  ]) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await grades(built, expected, { profile: 'equation' }), true, `${built} for ${expected}`);
   }
 });
 
@@ -132,41 +156,20 @@ test('an expression and an equation are still typed text: the keypad is ready fo
  * f⁻¹(x), and drops ⁿ√ (mobileKeypadPolicy, read below). No pad has a
  * subscript or a multiplication key, and these have no "and" or "or".
  *
- * The decided keys (TS05) close the set-notation and ln gaps and most
- * letters; what is left is pinned below, family by family, so the test fails
- * and says what changed when a key is added or a bank changes. Until it is
- * empty for a profile, that profile stays typed text
- * (SECURE_TEXT_PROFILE_REASONS).
+ * The decided keys (TS05) closed the set-notation and ln gaps and most
+ * letters; the letter layer, the subscript key and a kept ⁿ√ closed the rest.
+ * What is left is pinned below, family by family (nothing, today), so the
+ * test fails and says what changed when a key is removed or a bank changes.
  */
+// Empty since the letter layer (every letter, letterKeypad.js), the subscript
+// key and ⁿ√ on every secure equation pad. Before them: letters named only in
+// the prompt's words or nowhere the field shows (2 expression and 14 equation
+// families), subscripts (P₀, aₙ) and the cube roots of 6B. A family that
+// shows up here again names what a phone cannot type, and the profile goes
+// back to typed text with its reason (SECURE_TEXT_PROFILE_REASONS).
 const STILL_UNTYPEABLE = Object.freeze({
-  // Letters the item names only in the prompt's words ("Let v be…",
-  // "intensity I"), which the keypad does not read. (The two 7G families
-  // whose keys the grader read only with their multiplication sign,
-  // `x^1*\sqrt[3]{x^1}` and `3*|x|*y^2`, are read without it since the
-  // grader spellings batch, 2026-11: a power of one is no power.)
-  expression: {
-    'mm_A2_5B_v2_logarithmic-ratio-scale-model': ['letter I'],
-    'mm_A2_6H_v2_round-trip-current-equation': ['letter v'],
-  },
-  // …and letters the field's prompt and label never name (a, b, c of
-  // y = ax² + bx + c; P₀ beside "Explicit model P(t)"), a subscript, and a
-  // cube root, whose ⁿ√ key the phone equation pad drops.
-  equation: {
-    'mm_A2_4A_v2_error-repair-coefficient-system': ['letter a', 'letter b', 'letter c'],
-    'mm_A2_5B_v2_decay-explicit-and-recursive': ['letter V', 'letter n', 'subscript'],
-    'mm_A2_5B_v2_growth-explicit-and-recursive': ['letter P', 'letter n', 'subscript'],
-    'mm_A2_5B_v2_growth-factor-error-repair': ['subscript'],
-    'mm_A2_5B_v2_logarithmic-ratio-scale-model': ['letter I', 'letter L'],
-    'mm_A2_5B_v2_table-infer-ratio-models': ['letter a', 'letter n', 'subscript'],
-    'mm_A2_6B_v2_context-modeled-cube-root': ['nth root'],
-    'mm_A2_6B_v2_noninteger-real-cube-root': ['nth root'],
-    'mm_A2_6B_v2_scaled-linear-radicand': ['nth root'],
-    'mm_A2_6H_v2_average-speed-equation': ['letter v'],
-    'mm_A2_6H_v2_combined-work-equation': ['letter t'],
-    'mm_A2_6H_v2_round-trip-current-equation': ['letter v'],
-    'mm_A2_6L_v2_fixed-area-rectangle-context': ['letter l', 'letter w'],
-    'mm_A2_6L_v2_fixed-distance-time-context': ['letter t', 'letter v'],
-  },
+  expression: {},
+  equation: {},
 });
 
 const NTH_ROOT_KEY = Object.freeze({ label: 'ⁿ√', command: '\\sqrt[#?]{#0}', ariaLabel: 'Insert nth root' });
@@ -200,9 +203,14 @@ const seedFiles = () => {
 
 test('every typed expression and equation key a secure Test can issue, against the keypad a phone has: what is left untypeable', async () => {
   // MathInput's phone layout keeps ⁿ√ on the expression pad and drops it from the equation pad.
-  const padHasNthRoot = (profile) => buildMobileMathTools({ toolProfile: profile, profileKeys: [NTH_ROOT_KEY] }).some((key) => key.command === NTH_ROOT_KEY.command);
+  // A generic phone equation pad drops it; a secure field puts it on the
+  // keypad itself (its extraKeys), which the pad keeps (keepKeys).
+  const padHasNthRoot = (profile) => buildMobileMathTools({
+    toolProfile: profile, profileKeys: [NTH_ROOT_KEY, ...SECURE_PROFILE_KEYS[profile]], keepKeys: SECURE_PROFILE_KEYS[profile],
+  }).some((key) => key.command === NTH_ROOT_KEY.command);
   const nthRoot = { expression: padHasNthRoot('expression'), equation: padHasNthRoot('equation') };
-  assert.deepEqual(nthRoot, { expression: true, equation: false });
+  assert.deepEqual(nthRoot, { expression: true, equation: true });
+  assert.equal(buildMobileMathTools({ toolProfile: 'equation', profileKeys: [NTH_ROOT_KEY] }).some((key) => key.command === NTH_ROOT_KEY.command), false, 'a generic equation pad still leaves ⁿ√ off');
   let fields = 0;
   const untypeable = { expression: {}, equation: {} };
   const note = (profile, family, reason) => {
@@ -229,12 +237,14 @@ test('every typed expression and equation key a secure Test can issue, against t
           const key = String(graded?.expected ?? '');
           if (!key) continue;
           fields += 1;
+          const entry = secureAnswerEntryFor(field, { prompt: issued.prompt });
           const keys = secureKeypadKeys(field, { prompt: issued.prompt });
-          const has = (label) => keys.some((entry) => entry.label === label);
+          const has = (label) => keys.some((key) => key.label === label);
           // The field's own grading decides whether another spelling is the key.
           const right = async (response) => (await secureItems.gradeItem({ fields: [{ ...graded, id: 'answer' }] }, { responses: { answer: response } })).isCorrect === true;
           for (const letter of keyLetters(key)) {
-            if (!has(letter) && !PAD_LETTERS[profile].includes(letter)) note(profile, item.id, `letter ${letter}`);
+            const onLayer = entry.letterLayer === true && LETTER_LAYER_LETTERS.includes(letter);
+            if (!has(letter) && !PAD_LETTERS[profile].includes(letter) && !onLayer) note(profile, item.id, `letter ${letter}`);
           }
           // A set's braces are the ones no command, power or subscript opens.
           const setBraces = /(?:^|[^\\A-Za-z\]}^_])\{/.test(key);
@@ -244,7 +254,7 @@ test('every typed expression and equation key a secure Test can issue, against t
             ['∅', /∅/.test(key)], ['ln', /(?<![A-Za-z])ln/.test(key)],
           ]) if (used && !has(symbol)) note(profile, item.id, `${symbol} key`);
           // A log's base has the logₐ key; any other subscript has none.
-          if (/(?<!log)_/.test(key)) note(profile, item.id, 'subscript');
+          if (/(?<!log)_/.test(key) && !has('xₙ')) note(profile, item.id, 'subscript');
           if (/cbrt\(|\\sqrt\[|root\(/.test(key) && !nthRoot[profile]) note(profile, item.id, 'nth root');
           if (/\*/.test(key)) {
             // eslint-disable-next-line no-await-in-loop

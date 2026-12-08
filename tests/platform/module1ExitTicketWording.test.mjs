@@ -6,7 +6,7 @@
  *   - L1 Day 1 exit ticket 3 asked to "state the domain and range and decide
  *     whether it is a function"; its tool also asks for the mapping. It now
  *     says "Build the mapping for the relation …", as CW 6 does.
- *   - The ALEKS bridge's exit ticket 1 (y = −2|x + 3| + 1) gave the reason
+ *   - The transformations bridge's exit ticket 1 (y = −2|x + 3| + 1) gave the reason
  *     "This treats a factor outside f like one inside" on an item with bars and
  *     no f. It says "outside the bars".
  *   - L1 Day 1 exit ticket 1 (x < −1 or 2 ≤ x ≤ 5) was the first union with a
@@ -31,7 +31,7 @@ import { buildToolResponse } from '../../functions/shared/serverGrading/toolResp
 
 const lesson = (path) => parseAssignmentBlueprintText(readFileSync(new URL(`../../teacher-import-jsons/algebra2-honors-module1/${path}`, import.meta.url), 'utf8')).questions;
 const DAY1 = lesson('L1_Day1_Interval_Domain_Range.json');
-const ALEKS = lesson('L1_Absolute_Value_ALEKS_Bridge_20260828.json');
+const ABS_BRIDGE = lesson('L1_Absolute_Value_Transformations_Bridge_20260828.json');
 const questionIn = (questions, id) => {
   const found = questions.find((question) => question.questionId === id);
   assert.ok(found, id);
@@ -49,8 +49,8 @@ test('L1 Day 1 exit ticket 3 names the mapping its tool asks for; its relation, 
   assert.deepEqual(recognized?.constraints, { ask: 'mappingDomainRangeFunction', relation: 'sharedOutput', pairCount: 4 });
 });
 
-test('the ALEKS bridge exit ticket 1 gives its scale reason in terms of the bars; options, key and Recovery unchanged', () => {
-  const ticket = questionIn(ALEKS, 'q_dol-absolute-value_4_1');
+test('the transformations bridge exit ticket 1 gives its scale reason in terms of the bars; options, key and Recovery unchanged', () => {
+  const ticket = questionIn(ABS_BRIDGE, 'q_dol-absolute-value_4_1');
   const scale = ticket.answerFields.find((field) => field.id === 'scale');
   assert.deepEqual([scale.options, scale.answer], [['stretch by 2', 'compression by 1/2', 'unchanged'], 'stretch by 2']);
   assert.match(scale.optionRationales['compression by 1/2'], /outside the bars like one inside/);
