@@ -176,6 +176,10 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
   const [evidence, setEvidence] = useState(null);
   const [rows, setRows] = useState([]);
   const [listing, setListing] = useState(null);
+  // The first load did not answer. Until it answers (`listing`) or fails, who
+  // is assigned is not known: the screen says "loading", never "0" or "no
+  // students are assigned" (it said both for a cycle with 37 students).
+  const [loadFailed, setLoadFailed] = useState(false);
   const [preflight, setPreflight] = useState(null);
   const [plans, setPlans] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -236,8 +240,10 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
       ]);
       setRows(records.rows || []);
       setListing(records);
+      setLoadFailed(false);
       setPreflight(checks.preflight || null);
     } catch (error) {
+      setLoadFailed(true);
       setMessage({
         tone: 'error',
         text: describeTestCycleCallError(error, {
@@ -702,12 +708,17 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
             <button type="button" aria-expanded={managing === 'audience'} onClick={() => setManaging((current) => (current === 'audience' ? null : 'audience'))} style={button(managing === 'audience' ? 'primary' : null)}>
-              Who is assigned · {listing?.audience?.studentCount ?? rows.length}
+              {listing ? `Who is assigned · ${listing.audience?.studentCount ?? rows.length}` : loadFailed ? 'Who is assigned' : 'Who is assigned · loading…'}
             </button>
             <button type="button" aria-expanded={managing === 'lifecycle'} onClick={() => setManaging((current) => (current === 'lifecycle' ? null : 'lifecycle'))} style={button(managing === 'lifecycle' ? 'primary' : null)}>
               Archive or delete
             </button>
           </div>
+          {managing === 'audience' && !listing && (
+            <p role="status" style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)' }}>
+              {loadFailed ? 'Who is assigned did not load. Reload the page to try again.' : 'Loading who is assigned…'}
+            </p>
+          )}
           {managing === 'audience' && (
             <TestCycleAudiencePanel
               listing={listing}
@@ -1059,7 +1070,9 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                   );
                 })}
                 {!rows.length && (
-                  <tr><td style={cell} colSpan={columns.length}>No students are assigned this Test Cycle yet. Assign it to a class, then open secure Test sessions.</td></tr>
+                  <tr><td style={cell} colSpan={columns.length}>{listing
+                    ? 'No students are assigned this Test Cycle yet. Assign it to a class, then open secure Test sessions.'
+                    : loadFailed ? 'Who is assigned did not load. Reload the page to try again.' : 'Loading who is assigned…'}</td></tr>
                 )}
               </tbody>
             </table>

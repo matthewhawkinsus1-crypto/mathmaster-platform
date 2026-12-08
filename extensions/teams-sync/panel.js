@@ -83,7 +83,7 @@ const showResult = (card, result, dryRun) => {
   if (!dryRun) box.append(el('p', {}, `${result.applied} change(s) applied in TEAMS${result.failed ? `, ${result.failed} failed` : ''}.`));
   if (dryRun && response.ops?.length) {
     const counts = response.ops.reduce((acc, op) => ({ ...acc, [op.type]: (acc[op.type] || 0) + 1 }), {});
-    const words = { createColumn: 'new TEAMS assignment(s)', setWeight: '#Count change(s)', importScores: 'grade import(s)', clearScores: 'clear(s)' };
+    const words = { createColumn: 'new TEAMS assignment(s)', setWeight: '#Count change(s)', setCategory: 'category change(s)', importScores: 'grade import(s)', clearScores: 'clear(s)' };
     box.append(el('p', {}, `A sync would make: ${Object.entries(counts).map(([type, n]) => `${n} ${words[type] || type}`).join(', ')}${response.remainingOps ? `, then ${response.remainingOps} more` : ''}.`));
   }
   const summary = Object.entries(response.summary || {}).filter(([, n]) => n > 0);

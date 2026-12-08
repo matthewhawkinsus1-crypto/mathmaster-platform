@@ -15,6 +15,8 @@
  * leave App's chunk for a chunk of its own on every student's first load.
  */
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
+import { app } from '../../firebaseApp.js';
+import { adminSectionsFor, isLiveProject } from '../../platform/runtime/liveProject.js';
 import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
 
 // The administrator's five sections, as a tab list (TT27): the selected tab is
@@ -23,6 +25,10 @@ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
 // them is a tab panel named by the selected tab. Same keys as Live Class. On a
 // phone they are one row that scrolls sideways (App.css, .mm-admin-tabs).
 const ADMIN_SECTIONS =[['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
+// On the live school the reset is not a tab, and at its own address it offers
+// only the production lock (platform/runtime/liveProject.js).
+const LIVE_SCHOOL = isLiveProject(app?.options?.projectId);
+const ADMIN_TABS = adminSectionsFor(ADMIN_SECTIONS, { live: LIVE_SCHOOL });
 const ADMIN_PANEL_ID = 'admin-section-panel';
 const adminTabId = (id) => `admin-tab-${id}`;
 const moveBetweenAdminTabs = (event) => {
@@ -75,7 +81,7 @@ export function renderAdministration(scope) {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', flexWrap: 'wrap', padding: 3, borderRadius: 9, background: '#3c4043', border: '1px solid #5f6368' }}><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('teacher')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: '#e8eaed', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontWeight: 900 }}>Administration</button></div><button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }} style={{ padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Open Demo Experience</button><button onClick={handleLogout} style={{ padding: '9px 13px', background: 'transparent', color: '#f28b82', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8, fontWeight: 900 }}>Log Out</button></div>
           </header>
           <div role="tablist" aria-label="Administration sections" className="mm-admin-tabs" onKeyDown={moveBetweenAdminTabs} style={{ display: 'flex', gap: 8, padding: '14px clamp(14px, 4vw, 28px) 0', flexWrap: 'wrap' }}>
-            {ADMIN_SECTIONS.map(([id, label]) => (
+            {ADMIN_TABS.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -92,7 +98,7 @@ export function renderAdministration(scope) {
             ))}
           </div>
           <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
-            <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={adminTabId(adminTab)}>
+            <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={ADMIN_TABS.some(([id]) => id === adminTab) ? adminTabId(adminTab) : undefined} aria-label={ADMIN_TABS.some(([id]) => id === adminTab) ? undefined : 'Pre-production reset'}>
             {/* Platform health is on the landing section, not a sixth tab: the
                 owner sees a crash alert on opening Administration, and the
                 tab row keeps its certified one-row layout. */}
@@ -102,6 +108,7 @@ export function renderAdministration(scope) {
             {adminTab === 'ai' && <AssignmentAiHealth />}
             {adminTab === 'reset' && (
               <PreproductionReset
+                lockOnly={LIVE_SCHOOL}
                 onResetComplete={async () => {
                   setAssignments([]);
                   setAllStudents([]);

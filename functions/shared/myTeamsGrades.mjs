@@ -34,7 +34,7 @@
 // signed-in student's id and district ID; nothing here reads another row.
 
 import { teamsDay } from './teamsSyncEngine.mjs';
-import { chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
+import { applyTeamsCategories, chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
   TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
@@ -106,7 +106,9 @@ export const SEND_REASONS = Object.freeze({
 /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
 export const NO_GRADE_REASON = TEAMS_NO_GRADE_REASON;
 
-const SECTION_KEYS = ['warmup', 'classwork', 'practice', 'dol'];
+// 'review': a Unit Test's Review, its own Daily TEAMS assignment beside the
+// Test (owner 2026-12-07; teamsSync.js buildTeamsSyncTargets).
+const SECTION_KEYS = ['warmup', 'classwork', 'practice', 'dol', 'review'];
 const RECOVERY_LABELS = Object.freeze({ warmup: 'Warm-Up Recovery', dol: 'DOL Recovery' });
 
 /** The MathMaster work a lesson key names: `${classId}__${assignmentId}[__${sectionKey}]`. */
@@ -253,7 +255,10 @@ export const planMyTeamsGrades = ({
   // target too, teamsMakeupRules.mjs: that is no lesson either.)
   // An extra credit route counts only while the class's extra credit writes are on (teamsRoutesInForce).
   const routesInForce = teamsRoutesInForce(classState);
-  const published = (targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`) && !isTeamsMakeupRaiseKey(classId, target.key));
+  // DAILY OR TEST: each lesson's category as the teacher chose it now (the
+  // stored targets carry the choice from their last publish). A TEAMS
+  // assignment already in TEAMS keeps TEAMS's own category below.
+  const published = applyTeamsCategories((targets || []).filter((target) => text(target?.key).startsWith(`${classId}__`) && !isTeamsMakeupRaiseKey(classId, target.key)), classState?.categories);
   const targetOf = new Map(published
     .filter((target) => teamsRouteOf(routesInForce, target.key) !== TEAMS_ROUTE_POSTS.NONE)
     .map((target) => [text(target.key), target]));
@@ -288,6 +293,10 @@ export const planMyTeamsGrades = ({
   const reviewed = Boolean(classState?.matchesReviewedAt);
   const capAssignmentIds = new Set();
 
+  // A Unit Test (it has a Retest): its category by default is Test, whatever
+  // the teacher chose (applyTeamsCategories keeps that default beside a
+  // choice). A quiz the teacher put in Test has no Retest to offer.
+  const isUnitTest = (target) => text(target?.categoryDefault || target?.category) === 'Test';
   const draft = ({ key, column = null, targetKey = '' }) => {
     const target = targetKey ? targetOf.get(targetKey) || null : null;
     const lesson = targetKey ? lessonOfTargetKey(classId, targetKey) : null;
@@ -517,7 +526,7 @@ export const planMyTeamsGrades = ({
       } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
         makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
         capAssignmentIds.add(lesson.assignmentId);
-      } else if (lesson && target && !lesson.section && text(target.category) === 'Test') {
+      } else if (lesson && target && !lesson.section && isUnitTest(target)) {
         makeup = { assignmentId: lesson.assignmentId, section: null, kind: 'retest', label: 'Retest' };
         capAssignmentIds.add(lesson.assignmentId);
       }
@@ -664,7 +673,8 @@ export const planMyTeamsGrades = ({
         status: item.status,
         counts: item.counts,
         source: item.source,
-        open: item.lesson ? { assignmentId: item.lesson.assignmentId, section: item.lesson.section } : null,
+        // A Unit Test's Review opens the Unit Test: its card starts at the Review.
+        open: item.lesson ? { assignmentId: item.lesson.assignmentId, section: item.lesson.section === 'review' ? null : item.lesson.section } : null,
         makeup,
         // Reopening the marking period (plan step 6) is not built.
         reopened: null,

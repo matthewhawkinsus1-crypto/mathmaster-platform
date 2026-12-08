@@ -64,6 +64,15 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
         // then makes, sets and sends nothing for a lesson routed Extra credit
         // (EXTRA_CREDIT_OFF).
         extraCreditWrites: true,
+        // CATEGORY WRITES ARE OFF until someone has watched one on the real
+        // TEAMS (owner 2026-12-07). On, a Sync changes the Category of an
+        // assignment it made itself when the teacher chose another (Daily or
+        // Test), then sets #Count again, because choosing a Category resets
+        // it in TEAMS. Off, the teacher is told to change it in TEAMS
+        // (CATEGORY_CHANGE_BY_HAND) and nothing else changes. A class's
+        // stored `capabilities.categoryWrites: true`
+        // (teamsSyncClasses/{classId}) turns it on for that class alone.
+        categoryWrites: false,
       },
       /*
        * DeSoto's TEAMS attendance codes, code -> { kind, label }, as the

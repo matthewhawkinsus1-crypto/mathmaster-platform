@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   TEAMS_GRADEBOOK_ADAPTER, TEAMS_ROUTE_POSTS, TeamsSyncInputError, applyTeamsRouteRequest, districtTeamsCapabilities,
-  normalizeTeamsCapabilities, teamsExtraCreditWritesOn, teamsRoutesInForce,
+  normalizeTeamsCapabilities, teamsCategoryWritesOn, teamsExtraCreditWritesOn, teamsRoutesInForce,
 } from '../../functions/shared/teamsSyncServer.mjs';
 import { districtTeamsAttendanceCodes, planTeamsAttendanceMirror, normalizeTeamsAttendanceReport } from '../../functions/shared/teamsAttendance.mjs';
 import { PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
@@ -31,7 +31,7 @@ const OTHER = buildDistrictProfile('other-district', {
   gradebook: {
     adapter: TEAMS_GRADEBOOK_ADAPTER,
     origin: 'https://teams.example.org',
-    capabilities: { provisional: 'none', canClearCells: true, extraCreditWrites: false },
+    capabilities: { provisional: 'none', canClearCells: true, extraCreditWrites: false, categoryWrites: true },
     attendanceCodes: { 'ABS-X': { kind: 'absentUnexcused', label: 'Absent' } },
   },
 }).gradebook;
@@ -58,6 +58,12 @@ test('a field a class did not store falls back to ITS district\'s value', () => 
   assert.equal(teamsExtraCreditWritesOn({}, { gradebook: OTHER }), false);
   assert.equal(teamsExtraCreditWritesOn({ extraCreditWrites: true }, { gradebook: OTHER }), true, 'a class\'s stored switch still wins');
   assert.equal(normalizeTeamsCapabilities({ provisional: 'none' }, { gradebook: OTHER }).extraCreditWrites, false);
+  // Category: off unless stored true, where the district has it off; on where the district has it on.
+  assert.equal(teamsCategoryWritesOn(null), false);
+  assert.equal(teamsCategoryWritesOn({ categoryWrites: true }), true);
+  assert.equal(teamsCategoryWritesOn(null, { gradebook: OTHER }), true);
+  assert.equal(teamsCategoryWritesOn({ categoryWrites: false }, { gradebook: OTHER }), false, 'a class\'s stored switch still wins');
+  assert.equal(normalizeTeamsCapabilities({ provisional: 'none' }, { gradebook: OTHER }).categoryWrites, true);
 });
 
 test('"none" is a valid gradebook: nothing is defaulted, nothing can be linked, and extra credit is off whatever a class stored', () => {
@@ -66,6 +72,7 @@ test('"none" is a valid gradebook: nothing is defaulted, nothing can be linked, 
   assert.throws(() => normalizeTeamsCapabilities({ provisional: 'none', extraCreditWrites: true }, { gradebook: NONE }), TeamsSyncInputError, 'a stored document does not bring TEAMS back');
   assert.equal(teamsExtraCreditWritesOn(null, { gradebook: NONE }), false);
   assert.equal(teamsExtraCreditWritesOn({ extraCreditWrites: true }, { gradebook: NONE }), false);
+  assert.equal(teamsCategoryWritesOn({ categoryWrites: true }, { gradebook: NONE }), false, 'nor category writes');
   // Another vendor's capabilities are not TEAMS's.
   assert.equal(districtTeamsCapabilities({ adapter: 'another-sis', capabilities: { extraCreditWrites: true } }), null);
 });

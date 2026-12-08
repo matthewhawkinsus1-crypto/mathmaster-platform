@@ -130,7 +130,7 @@ test('equations it cannot graph say what to write instead', () => {
     assert.equal(entry.code, 'not-linear-in-y', text);
     assert.match(entry.error, /solve for y, like 2x \+ 3y = 6/);
   }
-  assert.equal(parseGraphEntry('a = 5').code, 'left-side', 'a letter is still never given a value');
+  assert.equal(parseGraphEntry('a = 2x').code, 'left-side', 'a letter is never given a rule in x (a number, since phase 5: a slider)');
   assert.equal(parseGraphEntry('5 = 5').code, 'left-side', 'nothing to graph');
   assert.equal(parseGraphEntry('2x + q = 5').code, 'unknown-symbol');
   assert.equal(parseGraphEntry('x = 3x').kind, ENTRY_KINDS.ERROR, 'x = … with x on the right is still refused');
@@ -195,7 +195,9 @@ test('gray points appear only where the key-points policy allows, for the select
   // The same policy that lists zeros, minimum and maximum: off on an exit
   // ticket, quiz or teacher test before release (calculatorPolicy keyPointsAllowed).
   // Crossings and an equation's solution only with `solutions` (never on assessment work).
-  assert.match(executableSource(PANEL), /const points = keyPoints && selectedIndex >= 0 \? pointsOfInterest\(parsed, selectedIndex, view, \{ solutions \}\) : \[\];/);
+  assert.match(executableSource(PANEL), /const points = keyPoints && selectedIndex >= 0 \? pointsOfInterest\(shown, selectedIndex, view, \{ solutions \}\) : \[\];/);
+  // A hidden row is an empty row to the graph: it has no points and no line meets it.
+  assert.match(PANEL, /const shown = useMemo\(\s*\(\) => parsed\.map\(\(entry, index\) => \(lines\[index\]\?\.hidden \? HIDDEN_ENTRY : entry\)\),/);
   const overlay = region(PANEL, '<div role="group" aria-label={`Points on line', '</div>\n                )}', 'the points overlay');
   // Each point is a real button, named in words with its coordinates.
   assert.match(overlay, /\{points\.map\(\(point\) => \{/);
@@ -204,7 +206,7 @@ test('gray points appear only where the key-points policy allows, for the select
 });
 
 test('an equation draws both of its sides from compiled functions, never the typed text', () => {
-  const draw = region(PANEL, '// Draw every graphable line.', '}, [parsed, graphState, dark]);', 'the draw effect');
+  const draw = region(PANEL, '// Draw every graphable line.', '}, [shown, lines, graphState, tone]);', 'the draw effect');
   const equation = region(draw, '} else if (entry.kind === ENTRY_KINDS.EQUATION) {', '} else if (entry.kind === ENTRY_KINDS.VERTICAL) {', 'the equation branch');
   assert.match(equation, /entry\.sides\.forEach\(\(side\) => \{/);
   assert.match(equation, /const value = side\.evaluate\(x\);/);
@@ -214,15 +216,32 @@ test('an equation draws both of its sides from compiled functions, never the typ
 
 test('a tap on the board selects the line it landed on', () => {
   const tap = region(PANEL, "board.on('up', (event) => {", '\n      });', 'the tap handler');
-  assert.match(tap, /const hit = nearestLine\(parsedRef\.current, \{ x: start\.x, y: start\.y \}/);
+  assert.match(tap, /const hit = nearestLine\(shownRef\.current, \{ x: start\.x, y: start\.y \}/);
   assert.match(tap, /setSelectedLine\(hit === null \? null : linesRef\.current\[hit\]\?\.id \?\? null\);/);
 });
 
-test('the floating panel is 604×604 at most, kept on screen by the shared geometry', () => {
-  assert.match(PANEL, /const panelWidth = Math\.min\(604, viewportSize\.width - 16\);/);
-  assert.match(PANEL, /const panelHeight = Math\.min\(604, viewportSize\.height - 16\);/);
-  assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)/);
-  assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0,/, 'full screen on a phone');
+test('the floating panel opens 604×604 at its host\'s corner (lower-left on the STAAR screen), and is kept on screen by the shared geometry', () => {
+  // Phase 7. The size comes from the shared geometry (never larger than the window leaves room for)...
+  assert.match(PANEL, /: clampCalculatorSize\(\{ \.\.\.\(panelSize \|\| GRAPHING_PANEL_SIZE\), \.\.\.window_ \}\);/);
+  // ...it opens at its host's corner (lower-left unless told otherwise: the STAAR screen's; an ordinary assignment
+  // asks for lower-right, graphingCalculatorReviewFixes.test.mjs), and a place the student chose is clamped...
+  assert.match(PANEL, /openCorner = 'bottom-left',/);
+  assert.match(PANEL, /\? clampCalculatorPosition\(\{ \.\.\.position, \.\.\.panelDimensions\(\) \}\)\s*: calculatorCornerPosition\(expanded \? 'bottom-left' : firstCorner,/);
+  assert.match(PANEL, /const floatingPlacement = narrow\s*\? \{ inset: 0 \}/, 'full screen on a phone');
+  // ...where it was put and how big it was made are kept for the next question's panel, in this tab only.
+  assert.match(PANEL, /const setPosition = \(next\) => \{ floatingMemory\.position = next; setPositionState\(next\); \};/);
+  assert.match(PANEL, /const setPanelSize = \(next\) => \{ floatingMemory\.size = next; setPanelSizeState\(next\); \};/);
+  assert.match(PANEL, /useState\(\(\) => floatingMemory\.position\);/);
+  assert.doesNotMatch(executableSource(PANEL), /localStorage|sessionStorage/, 'the panel stores nothing itself');
+  // The resize handle is a real button: dragged, or moved with its arrow keys.
+  const handle = region(PANEL, 'data-graphing-resize=""', '</button>', 'the resize handle');
+  assert.match(handle, /aria-label="Resize calculator"/);
+  assert.match(handle, /onPointerDown=\{startResize\}/);
+  assert.match(handle, /onKeyDown=\{resizeByKey\}/);
+  assert.match(PANEL, /const next = resizeCalculatorByKey\(\{ width: panelWidth, height: panelHeight \}, event, window_\);/);
+  // Full size is a toggle that says its state; the way back to a chooser only where a host has one.
+  assert.match(PANEL, /data-graphing-expand="" aria-label="Full size" aria-pressed=\{expanded\}/);
+  assert.match(PANEL, /\{onSwitchCalculator && \(\s*<button type="button" data-graphing-switch="" aria-label="Choose a different calculator"/);
 });
 
 /*
@@ -243,8 +262,8 @@ test('an equation with no solution, or every x a solution, says so instead of "m
   assert.equal(equationSidesRelation(parseGraphEntry('y = 2x')), null, 'not an equation in x');
   assert.equal(equationSidesRelation(null), null);
   // The hint in the panel reads it (pointHint), where solution hints are on.
-  const hint = region(PANEL, '<p data-graphing-point-hint=""', '</p>', 'the point hint');
-  assert.match(hint, /pointHint\(parsed, selectedDraws \? selectedIndex : -1, points, \{ solutions \}\)/);
+  const hint = region(PANEL, '<p className="gc-hint" data-graphing-point-hint=""', '</p>', 'the point hint');
+  assert.match(hint, /pointHint\(shown, selectedDraws \? selectedIndex : -1, points, \{ solutions \}\)/);
   const hintFor = (text) => pointHint(parseGraphEntries([text]), 0, pointsFor([text]), PRACTICE);
   assert.equal(hintFor('2x + 1 = 2x + 3'), 'The two sides of line 1 never meet, wherever you look: the equation has no solution.');
   assert.equal(hintFor('2(x + 1) = 2x + 2'), 'The two sides of line 1 are the same line: every x is a solution (infinitely many solutions).');
@@ -273,11 +292,11 @@ test('with keyPoints off, every equation gets the same caption and announcement:
   // keyPoints off wins even where solutions would be on.
   assert.equal(equationCaption(parseGraphEntry('2x + 1 = 2x + 3'), 'red dashed line', { keyPoints: false, solutions: true }), 'Both sides graphed as the red dashed line.');
   // The panel's caption (shown under the box, and announced for the line being typed) passes its keyPoints and solutions.
-  const describe = region(PANEL, 'const describeEntry = (entry, style, keyPoints, solutions) => {', '\n};', 'the line caption');
-  assert.match(describe, /if \(entry\.kind === ENTRY_KINDS\.EQUATION\) return equationCaption\(entry, style\.name, \{ keyPoints, solutions \}\);/);
-  assert.match(PANEL, /const activeStatus = activeIndex >= 0 \? describeEntry\(parsed\[activeIndex\], LINE_STYLES\[activeIndex % LINE_STYLES\.length\], keyPoints, solutions\) : '';/, 'the aria-live announcement');
+  const describe = region(PANEL, 'const describeEntry = (entry, row, number, keyPoints, solutions) => {', '\n};', 'the line caption');
+  assert.match(describe, /if \(entry\.kind === ENTRY_KINDS\.EQUATION\) return equationCaption\(entry, `\$\{color\} line`, \{ keyPoints, solutions \}\);/);
+  assert.match(PANEL, /const activeStatus = activeIndex >= 0 \? describeEntry\(parsed\[activeIndex\], lines\[activeIndex\], activeIndex \+ 1, keyPoints, solutions\) : '';/, 'the aria-live announcement');
   assert.match(PANEL, /setAnnouncement\(activeStatus \? `Line \$\{activeIndex \+ 1\}: \$\{activeStatus\}` : ''\)/);
-  assert.match(PANEL, /const status = describeEntry\(entry, style, keyPoints, solutions\);/, 'the caption under the box');
+  assert.match(PANEL, /const status = describeEntry\(entry, line, index \+ 1, keyPoints, solutions\);/, 'the caption under the box');
 });
 
 /*

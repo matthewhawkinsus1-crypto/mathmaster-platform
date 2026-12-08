@@ -136,6 +136,21 @@ export const createTeamsAdapter = ({ run, wait = (ms) => new Promise((resolve) =
       await until('returnToGradebook');
     },
 
+    /**
+     * Category ('Daily' or 'Test') on the Assignments grid, then #Count:
+     * choosing a Category resets #Count in TEAMS, so the page step sets the
+     * count after it and reads both back.
+     */
+    async setCategory(sectionRef, columnId, category, count) {
+      const row = rowOf(sectionRef, columnId);
+      await goToGradebook(sectionRef);
+      await until('openAssignments');
+      await until('setCategory', { ...row, category, count });
+      await until('returnToGradebook');
+      const column = lastRead.get(sectionRef)?.columns.find((entry) => entry.id === columnId);
+      if (column) { column.category = category; column.weight = Number(count); }
+    },
+
     /** Assign Date and Due Date on the Assignments grid, in TEAMS's own fields. */
     async setDates(sectionRef, columnId, fields) {
       const row = rowOf(sectionRef, columnId);

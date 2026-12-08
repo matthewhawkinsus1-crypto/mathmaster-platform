@@ -54,6 +54,7 @@ test('the assignment calculator keeps its lines under that key', () => {
   assert.match(engine, /keepLinesKey=\{graphingLinesKeyFor\(draftKey\)\}/);
   assert.match(componentSource('src/components/calculator/AssignmentGraphingCalculator.jsx'), /keepLinesKey=\{keepLinesKey\}/);
   const panel = componentSource('src/components/assessment/GraphingCalculatorPanel.jsx');
-  assert.match(panel, /const kept = readGraphingLines\(keepLinesKey\);/);
-  assert.match(panel, /writeGraphingLines\(keepLinesKey, lines\.map\(\(line\) => line\.text\)\);/);
+  // Phase 2: the rows are kept with their colour and whether they are hidden.
+  assert.match(panel, /useReducer\(calculatorReducer, keepLinesKey, \(key\) => createCalculatorState\(readGraphingRows\(key\)\)\);/);
+  assert.match(panel, /writeGraphingRows\(keepLinesKey, rowsToKeep\(calculator\)\);/);
 });

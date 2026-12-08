@@ -88,10 +88,10 @@ const teamsSectionProblems = (section) => {
   const capabilities = districtTeamsCapabilities(section);
   if (!capabilities) return ['gradebook.capabilities is required for the frontline-teams connector.'];
   if (!Object.values(PROVISIONAL_MODE).includes(capabilities.provisional)) problems.push(`gradebook.capabilities.provisional must be one of: ${Object.values(PROVISIONAL_MODE).join(', ')}.`);
-  ['canClearCells', 'extraCreditWrites'].forEach((name) => {
+  ['canClearCells', 'extraCreditWrites', 'categoryWrites'].forEach((name) => {
     if (typeof capabilities[name] !== 'boolean') problems.push(`gradebook.capabilities.${name} must be true or false.`);
   });
-  Object.keys(capabilities).filter((name) => !['provisional', 'canClearCells', 'extraCreditWrites'].includes(name))
+  Object.keys(capabilities).filter((name) => !['provisional', 'canClearCells', 'extraCreditWrites', 'categoryWrites'].includes(name))
     .forEach((name) => problems.push(`gradebook.capabilities.${name} is not a TEAMS capability.`));
   if (!section.origin) problems.push('gradebook.origin (the district\'s TEAMS address) is required for the frontline-teams connector.');
   try {

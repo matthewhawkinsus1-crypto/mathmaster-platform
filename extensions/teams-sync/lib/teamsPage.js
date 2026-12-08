@@ -565,6 +565,48 @@ export async function teamsPage(action, args = {}) {
         return { done: true };
       }
 
+      if (action === 'setCategory') {
+        // A category changed in MathMaster (the server's setCategory). Choosing
+        // a Category resets #Count in TEAMS, so the category is chosen from
+        // TEAMS's own list and saved first, THEN #Count is typed and saved,
+        // and both are read back from the grid.
+        if (!onAssignments || !(await gridLoaded())) return { waiting: true };
+        const g = grid();
+        const wanted = norm(args.category);
+        const count = norm(args.count);
+        if (!wanted) throw new Error('The category change has no category.');
+        if (!/^\d+$/.test(count)) throw new Error('The #Count to set after the category is not a whole number.');
+        const row = rowFor(args);
+        const categoryAt = columnIndex(g, 'rfdDistGbacNm');
+        const countAt = columnIndex(g, 'lcstgbcaNumCatCount');
+        if (cellText(row.rowId, categoryAt) !== wanted) {
+          await openEditor(row.rowId, categoryAt);
+          const list = [...document.querySelectorAll('div.combo-list')].find(visible);
+          const item = list && [...list.querySelectorAll('*')].find((el) => visible(el) && !el.children.length && norm(el.textContent) === wanted);
+          if (!item) {
+            // Close the list unchanged: nothing is chosen.
+            liveGrid().editStop();
+            await settle();
+            throw new Error(`TEAMS has no "${wanted.slice(0, 40)}" category to choose. Nothing was changed.`);
+          }
+          click(item);
+          await settle();
+          if (!(await shows(row.rowId, categoryAt, wanted))) throw new Error(`TEAMS did not take the category ${wanted}.`);
+          await leaveRow(row.rowId);
+        }
+        // #Count last: the category just chosen may have reset it.
+        await typeCell(row.rowId, countAt, count);
+        await leaveRow(row.rowId);
+        // Read back: both must show what was asked for.
+        const after = rowFor(args);
+        const categoryOk = await shows(after.rowId, categoryAt, wanted);
+        const countOk = await shows(after.rowId, countAt, count);
+        if (!categoryOk || !countOk) {
+          throw new Error(`TEAMS shows category ${cellText(after.rowId, categoryAt) || '(blank)'} and #Count ${cellText(after.rowId, countAt) || '(blank)'}, not ${wanted} and ${count}. Check this assignment in TEAMS.`);
+        }
+        return { done: true };
+      }
+
       if (action === 'setDates') {
         // A due date changed in MathMaster (the server's setColumnDates).
         // TEAMS checks Assign Date <= Due Date on every edit and reverts one

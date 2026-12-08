@@ -36,6 +36,14 @@
 // id or header; `secondExtraCreditId` adds a second column that also looks
 // like it (an id naming extra credit, the same header), so the extension
 // finds two candidates.
+//
+// CATEGORY RESETS #COUNT (extension 0.8.3). In TEAMS, choosing a Category on
+// a row resets that row's #Count (write test, 2026-11-27); the fake models it
+// by putting #Count back to TEAMS's default, 1, whenever a Category is chosen
+// (shown when the choice shows, so with `editReplyMs` after the reply), so a
+// test proves #Count is set AFTER the category. `categories` is TEAMS's own
+// Category list (Daily and Test unless given); `world.categoryResets` counts
+// the resets.
 
 const BASE_COLUMNS = ['lcstgbcaImportBtn', 'rfdDistGbacNm', 'lcstgbcaName', 'lcstgbcaAssignedDt', 'lcstgbcaDueDt', 'lcstgbcaScaleValue', 'lcstgbcaMaxValue', 'lcstgbcaNumCatCount', 'lcstgbcaCnsdrHghLowDrpFlg', 'gradeTypeGbCycle'];
 const LABELS = {
@@ -51,13 +59,13 @@ const shown = { getClientRects: () => [1], getBoundingClientRect: () => ({ left:
 
 export const installTeamsAssignmentsFake = ({
   assignments = [], rowsArriveAfterMs = 0, firstRows = 0, restAfterMs = 0, editReplyMs = 0,
-  extraCreditColumn = true, extraCreditId = TEAMS_FAKE_EXTRA_CREDIT_ID, extraCreditHeader = TEAMS_FAKE_EXTRA_CREDIT_HEADER, labels = true, secondExtraCreditId = '', ecHeader = true,
+  categories = ['Daily', 'Test'], extraCreditColumn = true, extraCreditId = TEAMS_FAKE_EXTRA_CREDIT_ID, extraCreditHeader = TEAMS_FAKE_EXTRA_CREDIT_HEADER, labels = true, secondExtraCreditId = '', ecHeader = true,
 } = {}) => {
   const extraIds = [extraCreditId, ...(secondExtraCreditId ? [secondExtraCreditId] : [])];
   const GRID_COLUMNS = extraCreditColumn
     ? [...BASE_COLUMNS.slice(0, BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1), ...extraIds, ...BASE_COLUMNS.slice(BASE_COLUMNS.indexOf('lcstgbcaCnsdrHghLowDrpFlg') + 1)]
     : BASE_COLUMNS;
-  const COMBOS = { rfdDistGbacNm: ['Daily', 'Test'], lcstgbcaCnsdrHghLowDrpFlg: ['Y', 'N'], ...(extraCreditColumn ? Object.fromEntries(extraIds.map((id) => [id, ['Y', 'N']])) : {}) };
+  const COMBOS = { rfdDistGbacNm: categories, lcstgbcaCnsdrHghLowDrpFlg: ['Y', 'N'], ...(extraCreditColumn ? Object.fromEntries(extraIds.map((id) => [id, ['Y', 'N']])) : {}) };
   const labelOf = (id) => (extraIds.includes(id) ? extraCreditHeader : LABELS[id] || '');
   const real = { setTimeout: globalThis.setTimeout, now: Date.now, document: globalThis.document, location: globalThis.location, window: globalThis.window, MouseEvent: globalThis.MouseEvent, KeyboardEvent: globalThis.KeyboardEvent };
   let clock = 1_800_000_000_000;
@@ -97,12 +105,18 @@ export const installTeamsAssignmentsFake = ({
     put(row, columnId, value) {
       world.typed.push([row.values.lcstgbcaName, columnId, String(value)]);
       if (editReplyMs > 0) world.pending.push({ row, columnId, value: String(value), at: clock + editReplyMs });
-      else row.values[columnId] = String(value);
+      else world.apply(row, columnId, String(value));
+    },
+    categoryResets: 0,
+    // A value as TEAMS keeps it. A chosen Category resets the row's #Count to 1.
+    apply(row, columnId, value) {
+      row.values[columnId] = value;
+      if (columnId === 'rfdDistGbacNm') { row.values.lcstgbcaNumCatCount = '1'; world.categoryResets += 1; }
     },
     answer() {
       world.pending = world.pending.filter((edit) => {
         if (clock < edit.at) return true;
-        edit.row.values[edit.columnId] = edit.value;
+        world.apply(edit.row, edit.columnId, edit.value);
         return false;
       });
     },

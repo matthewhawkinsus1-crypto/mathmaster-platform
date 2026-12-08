@@ -344,6 +344,7 @@ export const MirrorLesson = memo(function MirrorLesson({ lesson, route, choosing
       )}
       <span className="tw-strong" style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>{lesson.name}</span>
       <span className="tw-pill" data-tone={lesson.tone}>{lesson.text}</span>
+      {lesson.category && <span className="tw-pill" data-tone="neutral" data-teams-category={lesson.category} title="Daily or Test in TEAMS. Change it in the routing screen.">{lesson.category}</span>}
       {lesson.changedSince > 0 && <span className="tw-pill" data-tone="warning">{lesson.changedSince} changed since</span>}
       {route === 'zero' && lesson.own && <span className="tw-pill" data-tone="neutral">Your own TEAMS assignment: its #Count and name stay as you set them</span>}
       {route === 'extra' && lesson.own && <span className="tw-pill" data-tone="neutral" data-teams-extra-own>Your own TEAMS assignment: its Extra Credit Only stays as you set it{lesson.extraCreditInTeams ? ` (${lesson.extraCreditInTeams})` : ''}</span>}
@@ -502,8 +503,8 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
   const shownChecked = useDeferredValue(checked);
   const routes = loaded?.routes;
   const view = useMemo(
-    () => (sections ? buildTeamsMirrorView({ sections, selection: selectionToSave({ mode: shownMode, checked: shownChecked }), routes, targets, labelFor }) : null),
-    [sections, shownMode, shownChecked, routes, targets], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (sections ? buildTeamsMirrorView({ sections, selection: selectionToSave({ mode: shownMode, checked: shownChecked }), routes, targets, labelFor, categories: loaded?.categories }) : null),
+    [sections, shownMode, shownChecked, routes, targets, loaded?.categories], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const shownGrid = useDeferredValue(grid);
 
