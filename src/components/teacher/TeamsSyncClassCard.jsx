@@ -4,6 +4,8 @@ import {
   describeRemovalBatchFailure,
   describeRemovalBatchResult,
   describeTeamsSyncState,
+  teamsSyncStanding,
+  teamsToolsOpen,
   formatTeamsSections,
   groupTeamsExceptions,
   parseTeamsSectionsDraft,
@@ -118,10 +120,16 @@ function TeamsSyncClassCard({
   useEffect(() => {
     if (drawnFocus.current === focusKey) return;
     drawnFocus.current = focusKey;
-    const opens = [['outlook', setOutlookOpen], ['audit', setAuditOpen], ['routing', setRoutingOpen], ['mirror', setMirrorOpen]].filter(([which]) => startsOpen(which));
-    if (!opens.length) return;
-    setAsked((current) => ({ ...current, ...Object.fromEntries(opens.map(([which]) => [which, true])) }));
-    opens.forEach(([, setOpen]) => setOpen(true));
+    // Each tool is open exactly when its fold starts open on this tab. One opened on another tab is closed:
+    // left open, it was mounted again (and read the server) inside a fold drawn closed (re-review, finding 12).
+    const open = teamsToolsOpen(focus, focusOpen);
+    setAsked(open);
+    setOutlookOpen(open.outlook);
+    setAuditOpen(open.audit);
+    setRoutingOpen(open.routing);
+    setMirrorOpen(open.mirror);
+    setMatchOpen(open.matches);
+    setRemovalOpen(open.removals);
     // startsOpen is a function of focus and focusOpen, which focusKey holds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusKey]);
@@ -275,7 +283,9 @@ function TeamsSyncClassCard({
     }
   }, [classId, inTurn]);
 
-  const status = describeTeamsSyncState(state, focus === 'sync' ? { matchPlace: 'on the Routes & make-ups tab' } : {});
+  // The new view (a `focus`): the standing Home's card counts (teamsSyncStanding), so the two never disagree.
+  // The classic card (no focus): describeTeamsSyncState, as always.
+  const status = focus ? teamsSyncStanding(state, focus === 'sync' ? { matchPlace: 'on the Routes & make-ups tab' } : {}) : describeTeamsSyncState(state);
   const groups = useMemo(() => groupTeamsExceptions(server?.lastStep?.exceptions || [], labelFor), [server, labelFor]);
   const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
   const notes = useMemo(() => groups.filter((group) => group.info), [groups]);

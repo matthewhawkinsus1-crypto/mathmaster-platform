@@ -306,6 +306,13 @@ export const needsYouEmptyLine = ({ needsYou = [], grading = null, academicCover
     : `${checked} Students who are falling behind are not checked on Home: open Students to see them.`;
 };
 
+/** Where Home's gradebook card goes: the one class it counts, all classes when it counts several, else the tab as it is. */
+export const teamsCardTarget = (attention = []) => {
+  const ids = [...new Set(list(attention))];
+  if (ids.length === 1) return { tab: 'gradeTransfer', classId: ids[0] };
+  return ids.length > 1 ? { tab: 'gradeTransfer', allClasses: true } : { tab: 'gradeTransfer' };
+};
+
 /**
  * The four daily jobs, each one click from Home (owner decision 2). A `line`
  * is a fact the teacher can act on; a job with nothing waiting says what it
@@ -347,7 +354,9 @@ export const buildHomeJobs = ({
       status: teams?.status || 'ready',
       hint: 'Sync, differences, routes, make-ups, Outlook, files',
       count: teams?.count || 0,
-      target: { tab: 'gradeTransfer' },
+      // The card opens on what it counts (re-review, finding 14: it opened on the top bar's class, which
+      // need not be one of them): the one class that needs the teacher, or all classes when several do.
+      target: teamsCardTarget(teams?.attention),
     },
     {
       id: 'families',

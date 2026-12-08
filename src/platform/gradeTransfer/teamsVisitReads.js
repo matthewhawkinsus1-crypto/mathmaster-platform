@@ -1,12 +1,19 @@
 /*
- * THE TEAMS SYNC ANSWERS THE NEW TEACHER VIEW KEEPS FOR THE VISIT
- * (./visitReads.js; review of the stack, findings 8 and 15).
+ * THE TEAMS SYNC ANSWERS KEPT FOR THE VISIT (./visitReads.js; review of the
+ * stack, findings 8 and 15).
  *
- * Fetched with the new view's screens, never in a first load: the callables
- * themselves are ./teamsSyncStore.js's, unchanged, and every classic screen
- * calls them as before. A call there that may change a class's sync state
- * tells this module (onTeamsSyncWrite), which drops that class's kept
- * answers, so a screen that asks afterwards asks the server.
+ * WHO LOADS THIS: the new teacher view's Home card and Points & passes, and
+ * Grade Export's sync card (components/teacher/TeamsSyncClassCard.jsx), which
+ * both views draw. So it is fetched with Grade Export in the classic view
+ * too, never in a first load. WHO READS A KEPT ANSWER: the new view only (the
+ * card asks getTeamsSyncStateForVisit when it is given a `focus`, which the
+ * classic screen never gives; without one it calls ./teamsSyncStore.js's
+ * getTeamsSyncState, as always).
+ *
+ * A call in the store that may change a class's sync state tells this module
+ * (onTeamsSyncWrite), which drops that class's kept answers, so a screen that
+ * asks afterwards asks the server. The make-up rules are not kept at all
+ * (readTeamsMakeupRules below).
  */
 import { getTeamsSyncMirror, getTeamsSyncState, onTeamsSyncWrite } from './teamsSyncStore.js';
 import { createVisitReads, makeupRulesFromServer } from './visitReads.js';

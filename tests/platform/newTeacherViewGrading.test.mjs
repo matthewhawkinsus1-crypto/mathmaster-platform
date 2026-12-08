@@ -136,7 +136,7 @@ test('a screen can also be a view inside a tab (no address of its own): the fram
   const topBar = read('src/components/teacher/next/TeacherTopBar.jsx');
   assert.match(topBar, /aria-current=\{entry\.id === activeTab && entry\.view === activeView \? 'page' : undefined\}/);
   assert.match(topBar, /onClick=\{\(\) => openTab\(entry\.id, entry\.view\)\}/);
-  assert.match(workspace, /const selectTeacherTab = \(tab, view = null\) => \{\s*const viewOnly = [^\n]*\n\s*setTeacherTab\(tab\);\s*newView\.setView\(tab, view\);/);
+  assert.match(workspace, /const selectTeacherTab = \(tab, view = null, onClass = activeClass\) => \{\s*const viewOnly = [^\n]*\n\s*setTeacherTab\(tab\);\s*newView\.setView\(tab, view\);/);
 });
 
 test('every open Action Center item is in exactly one part of To review: listed, pointed at its place, or counted as bookkeeping', () => {
@@ -304,7 +304,7 @@ test('finding 9 and re-review 4: every hand-off into the gradebook\'s tab lands 
   for (const name of Object.keys(HAND_OFF_VIEWS).filter((entry) => NAMES.includes(entry))) {
     if (!workspace.includes(name)) continue;
     assert.ok(wrapped.includes(name), `${name} is handed to handOffsInto`);
-    const bare = [...body.matchAll(new RegExp(`(?<![.\\w])${name}\\b(?!:)`, 'g'))].filter((match) => !body.slice(Math.max(0, match.index - 60), match.index).includes('handOffsInto(newView.setView, {'));
+    const bare = [...body.matchAll(new RegExp(`(?<![.\\w])${name}\\b(?!:)`, 'g'))].filter((match) => !body.slice(Math.max(0, match.index - 120), match.index).includes('handOffsInto(newView.setView, {'));
     assert.deepEqual(bare.map((match) => body.slice(match.index - 30, match.index + 30)), [], `no bare call or bare pass of App's ${name}`);
   }
   for (const name of wrapped) assert.ok(Array.isArray(HAND_OFF_VIEWS[name]) && HAND_OFF_VIEWS[name].length === 2, `${name} is in HAND_OFF_VIEWS`);

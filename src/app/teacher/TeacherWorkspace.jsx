@@ -628,18 +628,20 @@ export default function TeacherWorkspace({
 
   // A screen chosen in the new view's navigation: what the classic sidebar
   // does on a click (its onSelectTab below).
-  const selectTeacherTab = (tab, view = null) => {
+  // `onClass`: the class the screen opens on. A caller that has just chosen one (a card or a row on Home
+  // that is about a class) hands it in: `activeClass` here is still the class of the last draw.
+  const selectTeacherTab = (tab, view = null, onClass = activeClass) => {
     const viewOnly = keepsScope({ fromTab: teacherTab, fromView: newView.viewOf(teacherTab), toTab: tab, toView: view });
     setTeacherTab(tab);
     newView.setView(tab, view);
     // Another view of the tab already open: the tab's scope (the student, the assignment, the class) stays.
     if (viewOnly) return;
-    setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
+    setGradebookFilter({ classId: onClass.classId || '', classPeriod: onClass.classPeriod || '', assignmentId: null, student: null });
     setHomeNavigationPeriod(null);
     setLiveFocus(null);
     setGradebookProgressFilter('all');
     if (tab === 'gradeTransfer') {
-      setGradeExportScope(activeClass.classId ? { classIds: [activeClass.classId], assignmentId: null, nonce: Date.now() } : null);
+      setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
     }
   };
   // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
@@ -1296,7 +1298,7 @@ export default function TeacherWorkspace({
           {teacherTab === 'home' && newView.on && (
               <NewTeacherHome
                 homeProps={classicHome.props}
-                onOpenTab={(tab, classContext, view = null) => { if (classContext?.classId) setActiveClass(classContext); selectTeacherTab(tab, view); }}
+                onOpenTab={(tab, classContext, view = null) => { if (classContext) setActiveClass(classContext); selectTeacherTab(tab, view, classContext || activeClass); }}
                 onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
               />
           )}

@@ -114,7 +114,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     if (!target) return;
     if (target.live) { if (target.classId && onSelectClass) onSelectClass({ classId: target.classId, classPeriod: target.classPeriod || null }); setRoom(true); return; }
     if (target.assignmentId && target.studentId && onOpenStudentWork) { onOpenStudentWork(target.classId, target.assignmentId, target.studentId); return; }
-    if (target.tab) { onOpenTab(target.tab, target.classId ? { classId: target.classId, classPeriod: target.classPeriod || null } : null, target.view || null); return; }
+    if (target.tab) {
+      // On the item's own class (its period from the class list when the item does not carry it); `allClasses`: on none.
+      const onClass = target.classId
+        ? { classId: target.classId, classPeriod: target.classPeriod || classes.find((entry) => entry.classId === target.classId)?.period || null }
+        : target.allClasses ? { classId: null, classPeriod: null } : null;
+      onOpenTab(target.tab, onClass, target.view || null);
+      return;
+    }
     if (target.studentId && onOpenStudent) onOpenStudent(target.studentId);
   };
 

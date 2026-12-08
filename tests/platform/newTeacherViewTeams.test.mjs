@@ -105,8 +105,9 @@ test('the card and the panel draw from that: the classic branch is the default, 
 test('Grade Export draws whole unless given a view; the workspace gives one only in the new view, and the class follows the top bar', () => {
   assert.match(center, /initialScope = null,\s*view = null,/);
   assert.match(center, /const showsFiles = !view \|\| view === 'files';/);
-  assert.match(center, /const teamsFocus = view && view !== 'files' \? view : null;/);
-  assert.match(center, /\{view !== 'files' && syncClasses\.length > 0 && \(\s*<TeamsSyncPanel [^>]*focus=\{teamsFocus\} onOpenFocus=\{onOpenView\} \/>/);
+  // Which part the sync cards draw, and where they are kept, is teamsPanelMount's (re-review 12, below).
+  assert.match(center, /const syncPanel = teamsPanelMount\(\{ view, lastFocus: lastTeamsFocus\.current \}\);/);
+  assert.match(center, /<TeamsSyncPanel [^>]*focus=\{syncPanel\.focus\} onOpenFocus=\{onOpenView\} \/>/);
   assert.match(center, /\{showsFiles && shownGroups\.map\(/, 'the lesson list is the Files tab\'s');
   assert.match(center, /\{!view && <div>\s*<h2 id="grade-transfer-heading"/, 'the classic heading and its paragraph, in the classic view');
   const call = region(workspace, '<GradeTransferCenter', '/>', 'Grade Export in the workspace');
@@ -148,7 +149,7 @@ test('Home\'s card counts each class by the sync screen\'s own standing, and an 
   assert.deepEqual([job.label, job.line, job.count], [DISTRICT_WORDS.gradebookName, summary.line, 1]);
   // It reads, class by class, after Home has drawn; a failed read is a failed read.
   const home = read('src/components/teacher/next/NewTeacherHome.jsx');
-  assert.match(read('src/components/teacher/next/useTeamsSyncStates.js'), /read\(\{ classId \}\)\.then\(\(state\) => \(\{ ok: true, state \}\), \(\) => \(\{ ok: false \}\)\)/);
+  assert.match(read('src/components/teacher/next/useTeamsSyncStates.js'), /read\(\{ classId \}\)\.then\(\(state\) => \(\{ ok: true, state, classId \}\), \(\) => \(\{ ok: false, classId \}\)\)/);
   assert.match(home, /classIdsForTeacher\(classes\.filter\(\(entry\) => entry\?\.status !== 'archived' && !isTestClass\(entry\)\), teacherEmail\)/, 'the teacher\'s own real classes');
   assert.doesNotMatch(home, /setTeamsSync|publishTeamsSync/, 'Home only reads the sync');
 });
@@ -160,8 +161,7 @@ test('finding 14: a class with grades published after its last sync needs Sync, 
   const stale = linked({ at: synced, status: 'done', exceptionCount: 0 }, { targetsPublishedAt: '2026-12-08T13:30:00.000Z' });
   const fresh = linked({ at: synced, status: 'done', exceptionCount: 0 }, { targetsPublishedAt: '2026-12-08T08:30:00.000Z' });
   const old = linked({ at: '2026-12-05T15:00:00.000Z', status: 'done', exceptionCount: 0 }, { targetsPublishedAt: '2026-12-05T14:00:00.000Z' });
-  assert.equal(describeTeamsSyncState(stale.state, { now: NOW }).tone, 'success', 'the sync screen\'s own words are "TEAMS matches MathMaster"');
-  assert.equal(teamsStanding(stale, { now: NOW }), TEAMS_STANDING.NEEDS_SYNC, 'but MathMaster published grades after that sync');
+  assert.equal(teamsStanding(stale, { now: NOW }), TEAMS_STANDING.NEEDS_SYNC, 'MathMaster published grades after that sync');
   assert.equal(teamsStanding(fresh, { now: NOW }), TEAMS_STANDING.IN_SYNC);
   assert.equal(teamsStanding(linked({ at: synced, status: 'done', exceptionCount: 0 }), { now: NOW }), TEAMS_STANDING.IN_SYNC, 'no publish time: as before');
   assert.equal(teamsStanding(linked({ at: synced, status: 'done', exceptionCount: 2 }, { targetsPublishedAt: '2026-12-08T13:30:00.000Z' }), { now: NOW }), TEAMS_STANDING.NEEDS_YOU, 'a decision comes first');
@@ -186,7 +186,7 @@ test('findings 14 and 15: Home\'s TEAMS status is the visit\'s kept answer, shar
   const reads = createVisitReads({ now: () => clock });
   const readState = ({ classId }) => reads.read(`state|${classId}`, async () => { asked.push(classId); if (classId === 'bad') throw new Error('denied'); return { classId }; }, { maxAgeMs: 60_000 });
   const first = await readTeamsSyncStates(['c3', 'c5', 'bad'], readState);
-  assert.deepEqual(first, [{ ok: true, state: { classId: 'c3' } }, { ok: true, state: { classId: 'c5' } }, { ok: false }], 'a class that could not be read is unread, not in sync');
+  assert.deepEqual(first, [{ ok: true, state: { classId: 'c3' }, classId: 'c3' }, { ok: true, state: { classId: 'c5' }, classId: 'c5' }, { ok: false, classId: 'bad' }], 'a class that could not be read is unread, not in sync');
   await readTeamsSyncStates(['c3', 'c5'], readState);
   assert.deepEqual(asked, ['c3', 'c5', 'bad'], 'a second mount of Home inside the minute asks nothing');
   clock = 61_000;
@@ -213,8 +213,7 @@ test('finding 16: a class\'s card is kept across the TEAMS tabs, and opens the n
   assert.doesNotMatch(panel, /key=\{focus \?/);
   const effect = region(card, 'const drawnFocus = useRef(focusKey);', '}, [focusKey]);', 'the card\'s tab change');
   assert.match(effect, /if \(drawnFocus\.current === focusKey\) return;/, 'nothing on a draw with the same tab (Grade Export itself: always)');
-  assert.match(effect, /\.filter\(\(\[which\]\) => startsOpen\(which\)\)/);
-  assert.match(effect, /opens\.forEach\(\(\[, setOpen\]\) => setOpen\(true\)\);/);
+  assert.match(effect, /const open = teamsToolsOpen\(focus, focusOpen\);/, 'what is open on the new tab is the model\'s (re-review 12, below)');
   // What starts open on each tab is the model's, as on a first draw.
   assert.equal(teamsCardParts('differences', true).startsOpen('audit'), true);
   assert.equal(teamsCardParts('differences', false).startsOpen('audit'), false, 'several classes: each opens on a press');
@@ -247,10 +246,118 @@ test('finding 18: on the Sync tab the matching message names the Routes & make-u
   const onSync = describeTeamsSyncState(state, { now: NOW, matchPlace: 'on the Routes & make-ups tab' }).details.join(' ');
   assert.match(onSync, /Open "Match lessons to assignments already in TEAMS" on the Routes & make-ups tab and save it once/);
   assert.doesNotMatch(onSync, /below/);
-  assert.match(card, /describeTeamsSyncState\(state, focus === 'sync' \? \{ matchPlace: 'on the Routes & make-ups tab' \} : \{\}\)/);
+  assert.match(card, /focus \? teamsSyncStanding\(state, focus === 'sync' \? \{ matchPlace: 'on the Routes & make-ups tab' \} : \{\}\) : describeTeamsSyncState\(state\)/);
   assert.match(card, /\{focus === 'sync' && onOpenFocus && state\?\.lastStep\?\.status === 'needsMatching' && \(\s*<div><button type="button"[^>]*onClick=\{\(\) => onOpenFocus\('routes'\)\}>/);
   assert.equal(TEACHER_PLACES.find((place) => place.id === 'teams').tabs.find((entry) => entry.view === 'routes').label, 'Routes & make-ups');
   assert.match(panel, /onOpenFocus=\{onOpenFocus\}/);
-  assert.match(center, /focus=\{teamsFocus\} onOpenFocus=\{onOpenView\} \/>/);
+  assert.match(center, /focus=\{syncPanel\.focus\} onOpenFocus=\{onOpenView\} \/>/);
   assert.match(region(workspace, '<GradeTransferCenter', '/>', 'Grade Export in the workspace'), /onOpenView=\{\(view\) => selectTeacherTab\('gradeTransfer', view\)\}/);
+});
+
+// ---------------------------------------------------------------- the re-review with the switch on (2026-12-08)
+// 8. Home said "1 class needs Sync" beside the Sync tab's green "TEAMS matches MathMaster" for the same class
+// (and a test here asserted both). One status model: whatever the state, the two say the same thing.
+test('re-review 8: Home\'s card and the Sync tab read one status model, so they never disagree about a class', async () => {
+  const { teamsSyncStanding } = await import('../../src/platform/gradeTransfer/teamsSyncPanelModel.js');
+  const synced = '2026-12-08T09:00:00.000Z';
+  const later = { targetsPublishedAt: '2026-12-08T13:30:00.000Z' };
+  const earlier = { targetsPublishedAt: '2026-12-08T08:30:00.000Z' };
+  const STATES = {
+    stale: linked({ at: synced, status: 'done', exceptionCount: 0 }, later),
+    fresh: linked({ at: synced, status: 'done', exceptionCount: 0 }, earlier),
+    noPublishTime: linked({ at: synced, status: 'done', exceptionCount: 0 }),
+    decisions: linked({ at: synced, status: 'done', exceptionCount: 2 }, later),
+    unfinished: linked({ at: synced, status: 'work' }, later),
+    needsMatching: linked({ at: synced, status: 'needsMatching', unknownColumns: 3 }, earlier),
+    chosenSent: linked({ at: synced, status: 'done', exceptionCount: 0, chosen: 2, notChosen: 1 }, earlier),
+    chosenStale: linked({ at: synced, status: 'done', exceptionCount: 0, chosen: 2, notChosen: 0 }, later),
+    noneChosen: linked({ at: synced, status: 'done', exceptionCount: 0, chosen: 0, notChosen: 4 }, later),
+    unread: linked({ at: synced, status: 'done', unreadSections: ['15001/05'] }, earlier),
+    neverSynced: WAITING,
+    notLinked: NOT_LINKED,
+  };
+  // What the Sync tab's row draws for a class is this (TeamsSyncClassCard: `focus ? teamsSyncStanding(...)`).
+  const onSyncTab = (result) => teamsSyncStanding(result.state, { now: NOW, matchPlace: 'on the Routes & make-ups tab' });
+  const green = (row) => row.tone === 'success';
+  for (const [name, result] of Object.entries(STATES)) {
+    const home = teamsStanding(result, { now: NOW });
+    const row = onSyncTab(result);
+    assert.equal(home, row.standing, `${name}: Home counts the class as the Sync tab shows it`);
+    assert.equal(home === TEAMS_STANDING.IN_SYNC, green(row), `${name}: "in sync" on Home exactly when the row is green`);
+    if (/TEAMS matches MathMaster/.test(row.headline)) assert.equal(home, TEAMS_STANDING.IN_SYNC, `${name}: never "matches" beside "needs Sync"`);
+  }
+  // The case the re-review found: grades published after the last clean sync.
+  const stale = onSyncTab(STATES.stale);
+  assert.deepEqual([stale.standing, stale.tone], ['needsSync', 'warning']);
+  assert.doesNotMatch(stale.headline, /TEAMS matches MathMaster/);
+  assert.match(stale.headline, /newer grades have not reached TEAMS yet/);
+  assert.equal(onSyncTab(STATES.chosenStale).standing, 'needsSync');
+  assert.equal(onSyncTab(STATES.decisions).standing, 'needsYou', 'a decision comes first');
+  assert.equal(teamsHomeSummary({ status: 'ready', now: NOW, results: [STATES.stale, STATES.fresh] }).line, '1 class needs Sync · 1 class in sync (last sync 7 hours ago)');
+  // The classic card is not given the option and reads exactly as on main.
+  assert.deepEqual(
+    [describeTeamsSyncState(STATES.stale.state, { now: NOW }).tone, describeTeamsSyncState(STATES.stale.state, { now: NOW }).headline],
+    ['success', 'Last sync 7 hours ago: TEAMS matches MathMaster'],
+  );
+  assert.equal('needsSync' in describeTeamsSyncState(STATES.stale.state, { now: NOW }), false);
+});
+
+// 12. Send now, then Files (CSV): the card that was sending was unmounted.
+test('re-review 12: the sync cards stay mounted on Files (CSV), hidden, and a kept card opens only the tools its tab starts open', async () => {
+  const { teamsPanelMount, teamsToolsOpen } = await import('../../src/platform/gradeTransfer/teamsSyncPanelModel.js');
+  // The journey: Sync (Send now pressed) → Files (CSV) → Sync. One mounted panel throughout, on one focus.
+  let lastFocus = null;
+  const at = (view) => { if (view && view !== 'files') lastFocus = view; return teamsPanelMount({ view, lastFocus }); };
+  const journey = ['sync', 'files', 'sync'].map(at);
+  assert.deepEqual(journey.map((mount) => [mount.mounted, mount.wrapped, mount.hidden, mount.focus]), [[true, true, false, 'sync'], [true, true, true, 'sync'], [true, true, false, 'sync']]);
+  assert.deepEqual(new Set(journey.map((mount) => `${mount.mounted}:${mount.wrapped}`)).size, 1, 'the same element in the same place: React keeps the cards and what they hold');
+  // Opened straight on Files: nothing to keep, nothing drawn, nothing read.
+  assert.equal(teamsPanelMount({ view: 'files', lastFocus: null }).mounted, false);
+  // The classic screen: the panel itself, with no wrapper and no focus, as on main.
+  assert.deepEqual(teamsPanelMount({ view: null }), { mounted: true, wrapped: false, hidden: false, focus: null });
+  const screen = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
+  assert.match(screen, /\{syncClasses\.length > 0 && syncPanel\.mounted && \(syncPanel\.wrapped\s*\? <div hidden=\{syncPanel\.hidden\} data-teams-sync-kept>\{syncPanelElement\}<\/div>\s*: syncPanelElement\)\}/);
+  assert.doesNotMatch(screen, /view !== 'files' && syncClasses\.length > 0/, 'the cards are no longer dropped on Files');
+
+  // A kept card, tab by tab. One class chosen: the tab's own tool starts open, and no other.
+  assert.deepEqual(teamsToolsOpen('differences', true), { outlook: false, audit: true, routing: false, mirror: false, matches: false, removals: false });
+  assert.deepEqual(teamsToolsOpen('outlook', true), { outlook: true, audit: false, routing: false, mirror: false, matches: false, removals: false });
+  // All classes: every fold is drawn closed, so nothing is open, whatever the teacher opened on another tab.
+  for (const focus of ['sync', 'differences', 'routes', 'outlook', 'gradebook']) {
+    assert.deepEqual(Object.values(teamsToolsOpen(focus, false)), [false, false, false, false, false, false], `${focus}, all classes: no tool is mounted inside a closed fold`);
+  }
+  const card = executableSource(readFileSync(new URL('../../src/components/teacher/TeamsSyncClassCard.jsx', import.meta.url), 'utf8'));
+  assert.match(card, /const open = teamsToolsOpen\(focus, focusOpen\);\s*setAsked\(open\);\s*setOutlookOpen\(open\.outlook\);\s*setAuditOpen\(open\.audit\);\s*setRoutingOpen\(open\.routing\);\s*setMirrorOpen\(open\.mirror\);/);
+});
+
+// 14. Home's TEAMS card opened on the top bar's class, not on the class it counted.
+test('re-review 14: Home\'s TEAMS card opens on the class it counts, or on all classes when it counts several', async () => {
+  const { buildHomeJobs, teamsCardTarget } = await import('../../src/platform/teacher/nextView/homeModel.js');
+  const { readTeamsSyncStates } = await import('../../src/components/teacher/next/useTeamsSyncStates.js');
+  const synced = '2026-12-08T09:00:00.000Z';
+  const states = {
+    c3: linked({ at: synced, status: 'done', exceptionCount: 0 }).state,
+    c5: linked({ at: synced, status: 'done', exceptionCount: 2 }).state,
+    c8: linked({ at: synced, status: 'done', exceptionCount: 0 }, { targetsPublishedAt: '2026-12-08T13:30:00.000Z' }).state,
+  };
+  const read = async ({ classId }) => { if (!states[classId]) throw new Error('unreadable'); return states[classId]; };
+  const cardFor = async (classIds) => {
+    const results = await readTeamsSyncStates(classIds, read);
+    const teams = teamsHomeSummary({ status: 'ready', results, now: NOW });
+    return buildHomeJobs({ day: { inSession: [], next: null }, needsYou: [], questions: { status: 'ready', count: 0 }, teams }).find((job) => job.id === 'teams');
+  };
+  // One class needs the teacher: TEAMS opens on that class, whatever the top bar holds.
+  const one = await cardFor(['c3', 'c5']);
+  assert.equal(one.count, 1);
+  assert.deepEqual(one.target, { tab: 'gradeTransfer', classId: 'c5' });
+  // Several: all classes, so every one of them is on the screen.
+  const several = await cardFor(['c3', 'c5', 'c8', 'c9']);
+  assert.equal(several.count, 2);
+  assert.deepEqual(several.target, { tab: 'gradeTransfer', allClasses: true });
+  // None: the tab, as before.
+  assert.deepEqual((await cardFor(['c3'])).target, { tab: 'gradeTransfer' });
+  assert.deepEqual(teamsCardTarget(undefined), { tab: 'gradeTransfer' });
+  // The screen opens the tab ON that class: the workspace is told the class, not left to read the one of its last draw.
+  const home = executableSource(readFileSync(new URL('../../src/components/teacher/next/NewTeacherHome.jsx', import.meta.url), 'utf8'));
+  assert.match(home, /target\.allClasses \? \{ classId: null, classPeriod: null \} : null;\s*onOpenTab\(target\.tab, onClass, target\.view \|\| null\);/);
 });
