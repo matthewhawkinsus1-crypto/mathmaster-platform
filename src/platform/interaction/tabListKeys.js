@@ -31,3 +31,15 @@ export const tabKeyTarget = (key, index, count, { vertical = false } = {}) => {
   if (key === back) return (current - 1 + total) % total;
   return null;
 };
+
+/**
+ * The one tab in the Tab order (the pattern's roving tabindex): the selected
+ * tab, or the first tab when the open section is not in the list. Without that
+ * fallback no tab has tabindex 0, and the keyboard cannot reach the list at
+ * all (Administration at /teacher/admin/reset on the live school, where the
+ * reset is open but is not a tab).
+ */
+export const tabStopId = (ids = [], selectedId = null) => {
+  const all = Array.isArray(ids) ? ids : [];
+  return all.includes(selectedId) ? selectedId : (all.length ? all[0] : null);
+};
