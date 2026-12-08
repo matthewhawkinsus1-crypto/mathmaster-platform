@@ -223,16 +223,22 @@ export const buildNeedsYou = ({ supportEvents = [], needsAttention = [], student
  * says so. "Nothing waiting" is said only when every source was read and
  * holds nothing (review of #750: the card said it with questions waiting).
  */
+export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAITING.READY } = {}) => {
+export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true } = {}) => {
   const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
   const reviewStatus = known(reviews);
   const questionStatus = known(questions?.status);
   const integrity = reviewStatus === WAITING.READY ? list(needsYou).filter((row) => row.kind === NEEDS_YOU_KIND.INTEGRITY).length : 0;
   const questionCount = questionStatus === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
+  // The support history is the newest events only (studentSupportStore.js
+  // SUPPORT_EVENTS_LIMIT). When it came back full, an older open review may
+  // not be in it: the count is "N or more", and none found is not "none".
+  const olderUnread = reviewStatus === WAITING.READY && reviewsComplete !== true;
   const parts = [
-    integrity ? plural(integrity, 'integrity review') : '',
+    integrity ? `${integrity}${olderUnread ? '+' : ''} integrity review${integrity === 1 ? '' : 's'}` : '',
+    !integrity && olderUnread ? 'No recent integrity review (older ones: open To review)' : '',
     questionCount ? `${questionCount}${questions.more ? '+' : ''} ${questionCount === 1 ? 'question' : 'questions'} from students` : '',
     reviewStatus === WAITING.LOADING ? 'Checking reviews…' : '',
     reviewStatus === WAITING.FAILED ? 'Reviews could not be read' : '',
@@ -246,12 +252,36 @@ export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAIT
     status,
     reviewStatus,
     questionStatus,
+    reviewsComplete: reviewStatus === WAITING.READY && !olderUnread,
     integrity: reviewStatus === WAITING.READY ? integrity : null,
     questions: questionStatus === WAITING.READY ? questionCount : null,
     count: integrity + questionCount,
     line: parts.length ? parts.join(' · ') : 'Nothing waiting',
-    nothingWaiting: status === WAITING.READY && integrity + questionCount === 0,
+    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount === 0,
   };
+};
+
+/*
+ * WHAT "NEEDS YOU" SAYS WHEN ITS LIST IS EMPTY (review of #750, finding 1).
+ *
+ * "Nothing is waiting for you." is a claim about every source of the list.
+ * Home reads the light roster, not each student's grades
+ * (`academicCoverage` false: 'home' is not one of the full-record screens),
+ * so the students who are falling behind are not known here; and the support
+ * history may be only its newest part. The sentence is said only when every
+ * source was read whole; otherwise what was checked is named, and where the
+ * rest is. Null while a source is still loading or failed (the screen says
+ * that itself) or when the list has rows.
+ */
+export const needsYouEmptyLine = ({ needsYou = [], grading = null, academicCoverage = false } = {}) => {
+  if (list(needsYou).length || !grading || grading.status !== WAITING.READY || grading.count > 0) return null;
+  if (grading.nothingWaiting && academicCoverage === true) return 'Nothing is waiting for you.';
+  const checked = grading.reviewsComplete
+    ? 'No integrity review, family follow-up or question from a student is waiting.'
+    : 'No question from a student is waiting, and no integrity review or family follow-up in the recent history (older ones are under Grading and Families).';
+  return academicCoverage === true
+    ? checked
+    : `${checked} Students who are falling behind are not checked on Home: open Students to see them.`;
 };
 
 /**
@@ -259,10 +289,10 @@ export const gradingWaiting = ({ needsYou = [], questions = null, reviews = WAIT
  * is a fact the teacher can act on; a job with nothing waiting says what it
  * holds instead of a zero.
  */
-export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = WAITING.READY } = {}) => {
+export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true } = {}) => {
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions, reviews });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {
@@ -293,8 +323,12 @@ export const buildHomeJobs = ({ day, needsYou = [], questions = null, reviews = 
     {
       id: 'families',
       label: 'Families & rewards',
-      // Follow-ups come from the same history as the reviews: unread is not "nothing".
-      line: family ? plural(family, 'follow-up') : reviews === WAITING.LOADING ? 'Checking…' : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : 'Nothing waiting',
+      // Follow-ups come from the same history as the reviews: unread is not
+      // "nothing". And the card is never "Nothing waiting": reward requests,
+      // failure notices and follow-ups set by a contact's date are not read on
+      // Home (finding 2), so with no follow-up to count it says what it holds.
+      line: family ? `${family}${reviewsComplete === true ? '' : '+'} follow-up${family === 1 ? '' : 's'}`
+        : reviews === WAITING.LOADING ? 'Checking…' : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : FAMILIES_CARD_HOLDS,
       hint: 'Contact, failure notices, Class Points, passes',
       count: family,
       target: { tab: 'parentContacts' },

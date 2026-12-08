@@ -10,24 +10,33 @@
  *
  * Every part but that list is the existing component, given what the class
  * page gives it, so nothing about rewards or passes behaves differently.
- * The list reads what is already loaded, plus two reads the classic screens
- * already make for the class: its Late Pass settings (one document) and its
- * TEAMS make-up rules (getTeamsSyncMirror, the TEAMS gradebook's read). It
- * writes nothing: "Change" opens the assignment's setup, where the switch is.
+ * The list reads the workspace's assignments, plus four reads: the class's
+ * Late Pass settings (one document), the marking-period settings (one
+ * document, read here so that a failed read is a failed read: the
+ * workspace's own copy falls back to "no current period" without a word,
+ * finding 7), and the class's TEAMS make-up rules and TEAMS marking-period
+ * dates (the TEAMS screens' own callables, each kept for the visit:
+ * platform/gradeTransfer/teamsSyncStore.js). It writes nothing: "Change"
+ * opens the assignment's setup, where the switch is.
  *
- * The list is drawn only when its two reads are in (latePassNotAllowedView):
- * a read that failed shows an error with Try again, never "allowed", and a
+ * The list is drawn only when every read is in (latePassNotAllowedView): a
+ * read that failed shows an error with Try again, never "allowed", and a
  * class with no assignments here is never "allowed on every assignment". It
  * follows a save: the settings form below hands it what it saved, and the
  * assignments are the workspace's live list.
+ *
+ * The two settings forms are folded. A fold's form is mounted when it is
+ * first opened, not before: closed, it read its documents on every visit
+ * (finding 8).
  */
 import { useEffect, useMemo, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../firebase.js';
 import { loadLatePassClassPolicy } from '../../../platform/rewards/rewardsClient.js';
-import { getTeamsSyncMirror } from '../../../platform/gradeTransfer/teamsSyncStore.js';
+import { getTeamsMakeupRulesForVisit, getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teamsSyncStore.js';
 import { READ, latePassNotAllowedView, teamsMakeupAssignmentIds } from '../../../platform/rewards/latePassNotAllowed.js';
 import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
-import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradingPeriods.js';
+import { GRADING_PERIOD_SETTINGS_DOC, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
 import { isTestCycleAssignment } from '../../../platform/assessment/testCycle.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { formatStudentName } from '../../../platform/studentName.js';
@@ -35,44 +44,76 @@ import { orderClassesForChooser } from '../../../platform/teacher/nextView/teach
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
-function LatePassNotAllowedList({ classId, assignments, savedPolicy, gradingPeriodSettings, onChangeAssignment, onOpenAssignment }) {
-  // The class's saved settings and its make-up rules: each read is loading,
-  // ready or failed, and a failed read is never taken for "nothing saved".
+// The marking-period settings, as saved: read here, so the list can tell "not read" and
+// "could not be read" from "no marking periods set up". One document.
+const loadMarkingPeriodSettings = async () => {
+  const snapshot = await getDoc(doc(db, 'settings', GRADING_PERIOD_SETTINGS_DOC));
+  return normalizeGradingPeriodSettings(snapshot.exists() ? snapshot.data() : {});
+};
+
+// A folded form, mounted when the fold is first opened and kept from then on.
+function Fold({ title, children }) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details className="tn-fold" onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
+      <summary>{title}</summary>
+      {opened && children}
+    </details>
+  );
+}
+
+function LatePassNotAllowedList({ classId, assignments, savedPolicy, nowMs, onChangeAssignment, onOpenAssignment }) {
+  // Each read is loading, ready or failed, and a failed read is never taken for "nothing saved".
   const [policyRead, setPolicyRead] = useState({ status: READ.LOADING });
   const [makeupsRead, setMakeupsRead] = useState({ status: READ.LOADING });
+  const [teamsRead, setTeamsRead] = useState({ status: READ.LOADING });
+  const [periodsRead, setPeriodsRead] = useState({ status: READ.LOADING });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
+    // Try again asks the server; a first look may use what this visit already read.
+    const fresh = attempt > 0;
     setPolicyRead({ status: READ.LOADING });
     setMakeupsRead({ status: READ.LOADING });
+    setTeamsRead({ status: READ.LOADING });
     loadLatePassClassPolicy({ db, classId })
       .then((stored) => { if (live) setPolicyRead({ status: READ.READY, value: stored || null }); })
       .catch(() => { if (live) setPolicyRead({ status: READ.FAILED }); });
-    // A class not linked to TEAMS answers with no make-up rules; a read that fails is a failure.
-    getTeamsSyncMirror({ classId })
-      .then((mirror) => { if (live) setMakeupsRead({ status: READ.READY, value: teamsMakeupAssignmentIds(mirror) }); })
+    // A class not linked to TEAMS answers with no make-up rules and no dates; a read that fails is a failure.
+    getTeamsMakeupRulesForVisit({ classId, fresh })
+      .then((rules) => { if (live) setMakeupsRead({ status: READ.READY, value: teamsMakeupAssignmentIds(rules) }); })
       .catch(() => { if (live) setMakeupsRead({ status: READ.FAILED }); });
+    getTeamsSyncStateForVisit({ classId, fresh })
+      .then((state) => { if (live) setTeamsRead({ status: READ.READY, value: state || null }); })
+      .catch(() => { if (live) setTeamsRead({ status: READ.FAILED }); });
     return () => { live = false; };
   }, [classId, attempt]);
+  // The marking periods are the school's, not the class's: read once, and again on Try again.
+  useEffect(() => {
+    let live = true;
+    setPeriodsRead({ status: READ.LOADING });
+    loadMarkingPeriodSettings()
+      .then((settings) => { if (live) setPeriodsRead({ status: READ.READY, value: settings }); })
+      .catch(() => { if (live) setPeriodsRead({ status: READ.FAILED }); });
+    return () => { live = false; };
+  }, [attempt]);
   // Settings saved on this page (the form below) are what the list shows next, with no second read.
   useEffect(() => {
     if (savedPolicy?.classId === classId) setPolicyRead({ status: READ.READY, value: savedPolicy.policy });
   }, [savedPolicy, classId]);
 
-  const currentPeriodId = gradingPeriodSettings?.currentPeriodId || null;
-  const view = useMemo(() => {
-    const inClass = assignments
-      .filter((assignment) => assignmentIsForStudent(assignment, { classId }))
-      .filter((assignment) => !currentPeriodId || resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings)?.id === currentPeriodId);
-    return latePassNotAllowedView({
-      // The assignments are the workspace's live list, which has no "arrived" signal a screen can read without
-      // adding to every student's first load. So it is taken as it is, and an empty list is never "allowed":
-      // the view says "No assignments in this class" (latePassNotAllowedView), whether none exist or none came yet.
-      reads: { policy: policyRead, makeups: makeupsRead, assignments: { status: READ.READY } },
-      assignments: inClass,
-      secureModeOf: (assignment) => isTestCycleAssignment(assignment),
-    });
-  }, [assignments, classId, currentPeriodId, gradingPeriodSettings, policyRead, makeupsRead]);
+  // The clock to the minute is enough for "is it closed": the list is not rebuilt on every tick.
+  const nowMinute = Math.floor((Number(nowMs) || Date.now()) / 60_000) * 60_000;
+  const view = useMemo(() => latePassNotAllowedView({
+    // The assignments are the workspace's live list, which has no "arrived" signal a screen can read without
+    // adding to every student's first load. So it is taken as it is, and an empty list is never "allowed":
+    // the view says "No assignments in this class" (latePassNotAllowedView), whether none exist or none came yet.
+    reads: { policy: policyRead, makeups: makeupsRead, periods: periodsRead, teams: teamsRead, assignments: { status: READ.READY } },
+    assignments: assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId })),
+    classId,
+    secureModeOf: (assignment) => isTestCycleAssignment(assignment),
+    nowMs: nowMinute,
+  }), [assignments, classId, policyRead, makeupsRead, periodsRead, teamsRead, nowMinute]);
 
   const ready = view.status === READ.READY;
   return (
@@ -80,7 +121,9 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, gradingPeri
       <h3 id="tn-lp-not-allowed" className="tw-card__title">
         Where a Late Pass is not allowed {ready && <span className="tw-muted">({view.total})</span>}
       </h3>
-      <p className="tw-small tw-muted" style={{ margin: '2px 0 10px' }}>This marking period&apos;s assignments in this class.</p>
+      <p className="tw-small tw-muted" style={{ margin: '2px 0 10px' }}>
+        {ready && !view.currentPeriod ? 'Every assignment in this class (no marking period is set as current).' : 'This marking period\'s assignments in this class.'}
+      </p>
       {view.status === READ.LOADING && <p role="status" className="tn-empty">Checking this class…</p>}
       {view.status === READ.FAILED && (
         <div role="alert" className="tw-notice" data-tone="danger">
@@ -91,7 +134,7 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, gradingPeri
       {ready && view.classOff && (
         <p className="tw-notice" data-tone="warning">Late Passes are off for this whole class. Turn them on in Late Pass settings.</p>
       )}
-      {ready && view.assignmentCount === 0 && <p className="tn-empty">No assignments in this class this marking period.</p>}
+      {ready && view.assignmentCount === 0 && <p className="tn-empty">{view.currentPeriod ? 'No assignments in this class this marking period.' : 'No assignments in this class.'}</p>}
       {view.allAllowed && <p className="tn-empty">A Late Pass can be used on every assignment.</p>}
       {view.groups.map((group) => (
         <details key={group.id} className="tn-fold" open={group.id !== 'test'}>
@@ -122,7 +165,7 @@ function LatePassNotAllowedList({ classId, assignments, savedPolicy, gradingPeri
 
 export default function PointsAndPasses({
   classes = [], students = [], assignments = [], activeClassId = null, onSelectClass, user, nowMs,
-  gradingPeriodSettings = null, onOpenAssignment, onChangeAssignment, parts,
+  onOpenAssignment, onChangeAssignment, parts,
 }) {
   // The class settings last saved on this page: the list below shows them at once.
   const [savedPolicy, setSavedPolicy] = useState(null);
@@ -164,18 +207,16 @@ export default function PointsAndPasses({
             classId={classRecord.classId}
             assignments={assignments}
             savedPolicy={savedPolicy}
-            gradingPeriodSettings={gradingPeriodSettings}
+            nowMs={nowMs}
             onOpenAssignment={onOpenAssignment}
             onChangeAssignment={onChangeAssignment}
           />
-          <details className="tn-fold">
-            <summary>Late Pass settings</summary>
+          <Fold key={`late:${classRecord.classId}`} title="Late Pass settings">
             <LatePassClassSettings classId={classRecord.classId} className={className} onSaved={(policy) => setSavedPolicy({ classId: classRecord.classId, policy })} />
-          </details>
-          <details className="tn-fold">
-            <summary>Practice Pass limit</summary>
+          </Fold>
+          <Fold key={`practice:${classRecord.classId}`} title="Practice Pass limit">
             <PracticePassLimitSetting classId={classRecord.classId} className={className} />
-          </details>
+          </Fold>
         </div>
         <div className="tn-two__col">
           <ClassRewardCatalogEditor classId={classRecord.classId} ownerUid={user.uid} className={className} />

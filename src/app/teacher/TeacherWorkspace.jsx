@@ -42,7 +42,7 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
 import useTeamsSyncBridge from './useTeamsSyncBridge.js';
-import useNewTeacherView from './useNewTeacherView.js';
+import useNewTeacherView, { firstRealClassContext } from './useNewTeacherView.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -334,7 +334,9 @@ export default function TeacherWorkspace({
   // this teacher's own switch, off until they turn it on. While it is on the
   // frame below (navigation, header, class chooser) is the new one and Home is
   // the new Home; every other screen is the classic screen, unchanged.
-  const newView = useNewTeacherView(auth.session?.uid || user.uid || '');
+  // A screen only the new view has (Points & passes), reached with the switch
+  // off, shows Home: the hook is told the tab and how to change it.
+  const newView = useNewTeacherView(auth.session?.uid || user.uid || '', teacherTab, setTeacherTab);
   if (authoringKitError) throw authoringKitError;
   if (teacherTab === 'grades' && gradebook.failure) throw gradebook.failure;
   const authoringKit = () => loadAuthoringKit().catch((error) => {
@@ -625,6 +627,10 @@ export default function TeacherWorkspace({
   // does on a click (its onSelectTab below).
   const selectTeacherTab = (tab) => {
     setTeacherTab(tab);
+    // A screen that answers for one class only (Weekly Path, Pacing), opened with
+    // none chosen: the first real class by period, not a test class (finding 4).
+    const scopedClass = !activeClass.classId && CLASS_SCOPED_TABS[tab]?.allowAllClasses === false ? firstRealClassContext(classes) : null;
+    if (scopedClass) setActiveClass(scopedClass);
     setGradebookFilter({ classId: activeClass.classId || '', classPeriod: activeClass.classPeriod || '', assignmentId: null, student: null });
     setHomeNavigationPeriod(null);
     setLiveFocus(null);
@@ -956,6 +962,7 @@ export default function TeacherWorkspace({
               classes={classes}
               activeClassId={activeClass.classId}
               onSelectClass={setActiveClass}
+              allowAllClasses={CLASS_SCOPED_TABS[teacherTab]?.allowAllClasses !== false}
               onFind={() => setQuickSearchOpen(true)}
               userLabel={user.displayName || user.name || user.email || ''}
               onClassicView={() => newView.setOn(false)}
@@ -1479,7 +1486,7 @@ export default function TeacherWorkspace({
           )}
 
           {/* Families → Points & passes (the new teacher view): one class's rewards and passes on one page. */}
-          {teacherTab === 'rewards' && (
+          {teacherTab === 'rewards' && newView.on && (
             <PointsAndPasses
               classes={classes}
               students={allStudents}
@@ -1488,7 +1495,6 @@ export default function TeacherWorkspace({
               onSelectClass={setActiveClass}
               user={user}
               nowMs={now}
-              gradingPeriodSettings={gradingPeriodSettings}
               onOpenAssignment={openAssignmentHub}
               onChangeAssignment={beginEditAssignmentSetup}
               parts={{ ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine }}
