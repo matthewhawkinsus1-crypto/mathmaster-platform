@@ -36,6 +36,23 @@ import { effectiveDistrictStudentId, isValidDistrictStudentId } from './studentD
 
 const text = (value) => String(value ?? '').trim();
 
+/*
+ * TWO KINDS OF MESSAGE SHARE THE QUEUE (2026-12-08,
+ * docs/plans/2026-12-08-family-message-creator.md):
+ *   discipline  drafted from a day's violations (every record before that
+ *               date, which carries no `kind`)
+ *   outreach    a message the teacher framed in "Message a family", often
+ *               with the student's plan. It covers no violation, so nothing
+ *               can be undone under it; every other rule here is the same.
+ */
+export const FAMILY_MESSAGE_KINDS = Object.freeze({ DISCIPLINE: 'discipline', OUTREACH: 'outreach' });
+export const familyMessageKind = (message) => (message?.kind === FAMILY_MESSAGE_KINDS.OUTREACH ? FAMILY_MESSAGE_KINDS.OUTREACH : FAMILY_MESSAGE_KINDS.DISCIPLINE);
+/** The Parent Contact reasons a queued message may be logged under, by kind. */
+const CONTACT_CATEGORIES_BY_KIND = Object.freeze({
+  [FAMILY_MESSAGE_KINDS.DISCIPLINE]: ['cellphone', 'behavior', 'attendance'],
+  [FAMILY_MESSAGE_KINDS.OUTREACH]: ['academics', 'failingGrade', 'missingWork', 'positiveContact', 'attendance', 'behavior', 'other'],
+});
+
 export const FAMILY_MESSAGE_STATES = Object.freeze(['queued', 'claimed', 'sending', 'sent', 'failed', 'unknown', 'cancelled']);
 export const FAMILY_MESSAGING_MODES = Object.freeze(['off', 'test', 'live']);
 
@@ -52,6 +69,14 @@ export const FAMILY_MESSAGE_LIMITS = Object.freeze({
   maxTestDistrictIds: 5,
   historyMax: 20,
 });
+
+/**
+ * How many days back the queue is read: for the next message to hand out, for
+ * "is a text to this family still on its way", for the extension's counts and
+ * for the list in "Message a family". ONE number, so a message that blocks a
+ * new text is always one the teacher is shown and can settle.
+ */
+export const FAMILY_MESSAGE_LOOKBACK_DAYS = FAMILY_MESSAGE_LIMITS.queueWindowDays + 4;
 
 export class FamilyMessageError extends Error {
   constructor(message, code = 'failed-precondition') {
@@ -137,6 +162,42 @@ export const effectiveFamilyMessage = (message = {}, nowMs) => {
   return message;
 };
 
+/** A queued message nobody sent in time: the next claim cancels it, and nothing sends it. */
+export const queuedFamilyMessageExpired = (message = {}, nowMs) => {
+  const current = effectiveFamilyMessage(message, nowMs);
+  return current.state === 'queued' && nowMs - Number(current.queuedAtMs || 0) > FAMILY_MESSAGE_LIMITS.queuedExpiryMs;
+};
+
+/*
+ * IS A "MESSAGE A FAMILY" TEXT TO THIS FAMILY STILL ON ITS WAY?
+ * Asked before a new one is queued and before one is queued again, so a
+ * family is not sent two.
+ *   queued, claimed, sending   yes: it has not gone yet, or is going now.
+ *                              A queued one past its 3 days is NOT counted:
+ *                              nothing will send it (the next claim cancels
+ *                              it), so it must not block the family.
+ *   unknown                    yes: it may have gone. The teacher settles it
+ *                              ("It was sent" or "Send again") in Parent
+ *                              Contact → Message a family.
+ * Returns the message in the way (as it stands at `nowMs`), or null.
+ */
+export const outreachOnItsWay = (messages = [], { studentId, exceptId = '', nowMs } = {}) => {
+  for (const stored of messages || []) {
+    if (!stored || stored.id === exceptId || text(stored.studentId) !== text(studentId)) continue;
+    if (familyMessageKind(stored) !== FAMILY_MESSAGE_KINDS.OUTREACH) continue;
+    const current = effectiveFamilyMessage(stored, nowMs);
+    if (!['queued', 'claimed', 'sending', 'unknown'].includes(current.state)) continue;
+    if (queuedFamilyMessageExpired(stored, nowMs)) continue;
+    return current;
+  }
+  return null;
+};
+
+/** Why a new text is not queued, in the teacher's words, and where to settle it. */
+export const outreachOnItsWayReason = (blocking) => (blocking?.state === 'unknown'
+  ? 'An earlier text to this family may or may not have been sent. Check SchoolStatus, then choose "It was sent" or "Send again" for it under Texts, on this screen.'
+  : 'A text to this family is still on its way. Let it send, or cancel it first (under Texts, on this screen).');
+
 /** The incidents that messages already in flight or sent account for. */
 const IN_FLIGHT_OR_SENT = new Set(['claimed', 'sending', 'sent', 'unknown']);
 const REUSABLE = new Set(['queued', 'failed', 'cancelled']);
@@ -212,6 +273,9 @@ export const claimFamilyMessage = (stored, { runnerId, attemptId, nowMs, current
       messageId: message.id,
       attemptId: attempt.attemptId,
       mode: gate.mode,
+      // Which screen the teacher settles it on if its result is not seen
+      // (the extension says so): Discipline Tracker or Parent Contact.
+      kind: familyMessageKind(message),
       sisStudentId: current.sisStudentId,
       studentName: current.studentName,
       dateKey: message.dateKey,
@@ -293,9 +357,10 @@ export const reportFamilyMessage = (stored, { attemptId, outcome, reason = '', c
 /**
  * The teacher decides: cancel a message not yet sending, queue a failed,
  * cancelled or unknown one again, or record that an unknown one did go out
- * (which writes Parent Contacts, as a sent one does).
+ * (which writes Parent Contacts, as a sent one does). A "Message a family"
+ * text is not queued again while another to that family is on its way.
  */
-export const teacherFamilyMessageAction = (stored, { action, nowMs, by }) => {
+export const teacherFamilyMessageAction = (stored, { action, nowMs, by, others = [] }) => {
   const message = effectiveFamilyMessage(stored, nowMs);
   const entry = (state, reason) => withHistory(message, { state, atMs: nowMs, by, ...(reason ? { reason } : {}) });
   if (action === 'cancel') {
@@ -304,6 +369,13 @@ export const teacherFamilyMessageAction = (stored, { action, nowMs, by }) => {
   }
   if (action === 'requeue') {
     if (!['failed', 'cancelled', 'unknown'].includes(message.state)) refuse(`A message that is ${message.state} cannot be queued again.`);
+    // "Send again" is a new text to the family: the same check as a new
+    // one. `others`: the teacher's messages of the look-back window, read in
+    // this transaction (familyMessageOutbox.js resolveFamilyMessage).
+    if (familyMessageKind(message) === FAMILY_MESSAGE_KINDS.OUTREACH) {
+      const blocking = outreachOnItsWay(others, { studentId: message.studentId, exceptId: message.id, nowMs });
+      if (blocking) refuse(outreachOnItsWayReason(blocking));
+    }
     return { update: { state: 'queued', attempt: null, reason: null, unknownFromLease: false, queuedAtMs: nowMs, queuedByEmail: by, history: entry('queued', 'teacher') }, logContact: null };
   }
   if (action === 'markSent') {
@@ -329,6 +401,13 @@ export const parentContactForFamilyMessage = (message, { sentAtMs, method = 'tex
   const how = confirmedBy === 'teacher'
     ? 'Sent through SchoolStatus (the teacher confirmed it there).'
     : 'Sent through SchoolStatus by the MathMaster extension.';
+  const kind = familyMessageKind(message);
+  const outreach = kind === FAMILY_MESSAGE_KINDS.OUTREACH;
+  const categories = CONTACT_CATEGORIES_BY_KIND[kind];
+  // An outreach message's words are the teacher's own, so the log keeps
+  // them (unless the district's profile says not to: `logBody` false).
+  const said = outreach && message.logBody !== false ? `\n${text(message.body)}` : ` ${text(message.subject)}`;
+  const what = outreach ? 'Family message sent' : 'Discipline message sent';
   return {
     schemaVersion: 1,
     studentId: text(message.studentId),
@@ -337,9 +416,9 @@ export const parentContactForFamilyMessage = (message, { sentAtMs, method = 'tex
     classPeriod: text(message.classPeriod) || null,
     occurredAt: new Date(sentAtMs).toISOString(),
     method: ['text', 'email'].includes(method) ? method : 'text',
-    category: ['cellphone', 'behavior', 'attendance'].includes(message.contactCategory) ? message.contactCategory : 'behavior',
-    notes: `${message.mode === 'test' ? 'TEST MESSAGE. ' : ''}${how} ${text(message.subject)}`.slice(0, 2000),
-    outcome: message.mode === 'test' ? 'Discipline message sent (test mode)' : 'Discipline message sent',
+    category: categories.includes(message.contactCategory) ? message.contactCategory : (outreach ? 'other' : 'behavior'),
+    notes: `${message.mode === 'test' ? 'TEST MESSAGE. ' : ''}${how}${said}`.slice(0, 2000),
+    outcome: message.mode === 'test' ? `${what} (test mode)` : what,
     followUpDate: null,
     recordType: 'contact',
     parentContactId: null,
@@ -358,6 +437,9 @@ export const familyMessageView = (stored, nowMs) => {
   const message = effectiveFamilyMessage(stored, nowMs);
   return {
     id: message.id,
+    kind: familyMessageKind(message),
+    // An outreach message: what it was for (familyOutreach.mjs OUTREACH_PURPOSES).
+    ...(message.purpose ? { purpose: text(message.purpose) } : {}),
     messageKey: message.messageKey,
     sequence: Number(message.sequence) || 1,
     classId: message.classId,
@@ -368,6 +450,9 @@ export const familyMessageView = (stored, nowMs) => {
     body: message.body || '',
     mode: message.mode || 'live',
     state: message.state,
+    // Queued for more than 3 days: nothing will send it (the next claim
+    // cancels it) and it no longer holds back a new text to the family.
+    ...(queuedFamilyMessageExpired(message, nowMs) ? { expired: true } : {}),
     reason: message.reason || null,
     queuedAtMs: message.queuedAtMs || null,
     sentAtMs: message.sentAtMs || null,

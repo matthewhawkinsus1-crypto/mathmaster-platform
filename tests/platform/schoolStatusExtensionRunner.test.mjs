@@ -14,6 +14,9 @@ import { readFileSync } from 'node:fs';
 import { at, contactsIn, messagesIn, outbox, queue, serverTimestamp, TEACHER, world } from './helpers/familyMessageWorld.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { runFamilyMessages, sameStudentName, stopRun } from '../../extensions/schoolstatus-messages/lib/runner.js';
+import { createRequire } from 'node:module';
+
+const outreachLib = createRequire(import.meta.url)('../../functions/lib/familyOutreach.js');
 
 const RUNNER = 'ext-0123456789abcdef01234567';
 
@@ -298,4 +301,72 @@ test('the extension presses Send in exactly one place, right after a successful 
   // A refused start continues past the press (no fallthrough into Send).
   const refused = loop.slice(start, started);
   assert.match(refused, /catch \(error\) \{[\s\S]*continue;\s*\}/);
+});
+
+/* ───────────────────────── "Message a family" texts in the same loop (review of #759) ───────────────────────── */
+
+// One "Message a family" text for the test student, queued the way the screen queues it.
+const setUpOutreach = async (body = 'Hello from Ms. Lane. Ada did well this week. Please reply with any questions.') => {
+  const db = world();
+  const clock = { now: at('09:05') };
+  const queued = await outreachLib.sendOutreachTexts({
+    db, teacherEmail: TEACHER, classId: 'alg1-p1', classData: { name: 'Algebra I', period: 'Period 1' }, nowMs: at('09:00'),
+    messages: [{ studentId: 'u-ada', draftId: 'draft-0001', purpose: 'note', contactCategory: 'other', subject: 'A note', body }],
+  });
+  return { db, clock, mathmaster: mathmasterFor(db, clock), queued };
+};
+
+test('F3: an unknown text says where the teacher settles it: Parent Contact for a "Message a family" text, the Discipline Tracker for a discipline one', async () => {
+  const unseen = () => fakeSchoolStatus({ confirmSent: async () => ({ seen: false }) });
+  const broken = () => fakeSchoolStatus({ pressSend: async () => { throw new Error('The SchoolStatus tab reloaded.'); } });
+  for (const page of [unseen, broken]) {
+    const outreach = await setUpOutreach();
+    const outreachLog = [];
+    // eslint-disable-next-line no-await-in-loop
+    await run(outreach.mathmaster, page(), { log: (line) => outreachLog.push(line) });
+    const said = outreachLog.find((line) => /UNKNOWN/.test(line));
+    assert.match(said, /choose "It was sent" or "Send again" in Parent Contact → Message a family\.$/);
+    assert.doesNotMatch(said, /Discipline Tracker/);
+    assert.equal(messagesIn(outreach.db)[0].state, 'unknown');
+
+    // eslint-disable-next-line no-await-in-loop
+    const discipline = await setUp();
+    const disciplineLog = [];
+    // eslint-disable-next-line no-await-in-loop
+    await run(discipline.mathmaster, page(), { log: (line) => disciplineLog.push(line) });
+    assert.match(disciplineLog.find((line) => /UNKNOWN/.test(line)), /choose "It was sent" or "Send again" in the Discipline Tracker\.$/);
+  }
+});
+
+test('F1: a "Message a family" text goes out as the one line it was queued as, and is typed exactly', async () => {
+  const body = 'Hello from Ms. Lane. Ada can still raise it. Next steps: 1. Practice (due Fri, Dec 4); Unit 3 make-up (due Wed, Dec 9). Please reply with any questions.';
+  const { db, mathmaster, queued } = await setUpOutreach(body);
+  assert.equal(queued.results[0].status, 'queued');
+  const page = fakeSchoolStatus();
+  const result = await run(mathmaster, page);
+  assert.equal(result.counts.sent, 1);
+  assert.deepEqual(page.typed.map((entry) => entry.body), [body, body]);
+  assert.ok(page.typed.every((entry) => !/[\n\r]/.test(entry.body)));
+  assert.equal(messagesIn(db)[0].state, 'sent');
+});
+
+test('F1: a message with a line break is never typed into SchoolStatus: failed before the student is even looked up', async () => {
+  // MathMaster never queues one. This is a stored message from before that rule, or a changed server.
+  for (const lineBreak of ['\n', '\r\n', ' ']) {
+    // eslint-disable-next-line no-await-in-loop
+    const { db, mathmaster } = await setUpOutreach();
+    const [stored] = messagesIn(db);
+    db.store.set(`familyMessages/${stored.id}`, { ...db.store.get(`familyMessages/${stored.id}`), body: `Line one.${lineBreak}Line two.` });
+    let looked = 0;
+    const page = fakeSchoolStatus({ findStudent: async () => { looked += 1; return { ok: true, guardians: [{ index: 0, relationship: 'Mother' }], skipped: 0 }; } });
+    const lines = [];
+    // eslint-disable-next-line no-await-in-loop
+    const result = await run(mathmaster, page, { log: (line) => lines.push(line) });
+    assert.deepEqual([page.typed.length, page.presses.length, looked], [0, 0, 0], JSON.stringify(lineBreak));
+    assert.deepEqual(result.counts, { sent: 0, failed: 1, unknown: 0, released: 0, notStarted: 0 });
+    const [after] = messagesIn(db);
+    assert.equal(after.state, 'failed', 'certainly not sent: the teacher can write it again');
+    assert.match(after.reason, /line break/);
+    assert.equal(contactsIn(db).length, 0);
+  }
 });

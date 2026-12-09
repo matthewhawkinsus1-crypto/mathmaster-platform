@@ -9,8 +9,8 @@ tabs:
   **automatically every 30 minutes from 6 am to 10 pm Central**.
 - **TEAMS attendance**: the attendance the teacher posted, read into MathMaster
   by hand (Preview, then Record) or **by itself after they post it**.
-- **SchoolStatus family messages**: the Discipline Tracker's messages, sent
-  one at a time through the teacher's SchoolStatus tab while the teacher
+- **SchoolStatus family messages**: the Discipline Tracker's messages and the
+  texts of Parent Contact → Message a family, sent one at a time through the teacher's SchoolStatus tab while the teacher
   watches.
 
 No password leaves the teacher's tabs, and the extension holds no sign-in of
@@ -115,8 +115,9 @@ has worked in this extension.
 
 ## SchoolStatus: use
 
-1. In MathMaster, open **Teacher → Student Support → Discipline Tracker**,
-   and leave it open (`window.mathmasterFamilyMessages`).
+1. In MathMaster, open **Teacher → Student Support → Discipline Tracker** (or
+   **Parent Contact → Message a family**), and leave it open
+   (`window.mathmasterFamilyMessages`).
 2. Open SchoolStatus (`https://secure.schoolstatus.com`) in **one** tab, signed
    in.
 3. On the extension's page: the switch (off / **TEST** / **LIVE**) and the
@@ -156,8 +157,12 @@ anything there.
      written, noting "Texted N of M".
    - **failed** when none did.
    - **unknown** when a Send was pressed but its text was not seen. The run
-     stops. On the Discipline Tracker you check SchoolStatus and choose *It
-     was sent* or *Send again*.
+     stops. You check SchoolStatus and choose *It was sent* or *Send again*
+     where the message was written: the Discipline Tracker for a discipline
+     message, Parent Contact → Message a family for one written there (the
+     log says which).
+   - A message with a line break is **failed** before anything is typed: a
+     SchoolStatus text is one line.
 
 Send is pressed in exactly one place, `pressSendOnce`, and only after
 `start` succeeded. It is pressed at most once per guardian per message.

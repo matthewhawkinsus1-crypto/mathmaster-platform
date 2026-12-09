@@ -428,7 +428,7 @@ test('the teacher reads and answers questions on Teacher Home, folded until open
   // (TT26, tests/platform/askTeacherLifecycle.test.mjs).
   assert.match(home, /<StudentQuestionsPanel\s+(?:withheld=\{[^}]+\}\s+)?teacherEmail=\{teacherEmail\}\s+students=\{allStudents\}\s+assignments=\{assignments\}\s+onOpenStudent=\{onOpenStudent\}\s+\/>/);
   const panel = code('src/components/teacher/StudentQuestionsPanel.jsx');
-  assert.match(panel, /watchQuestions\(openTeacherQuestionsQuery\(db, \{ teacherEmail \}\), setQuestions, \(\) => setUnavailable\(true\)\)/);
+  assert.match(panel, /watchQuestions\(openTeacherQuestionsQuery\(db, \{ teacherEmail \}\), \(next\) => \{ setQuestions\(next\);[^}]*\}, \(\) => setUnavailable\(true\)\)/);
   assert.match(panel, /await answerTeacherQuestion\(db, \{ questionId: question\.id, answer: words, teacherEmail \}\);/);
   assert.match(panel, /maxLength=\{ANSWER_TEXT_MAX\}/);
   const folded = region(panel, '<details className="tw-disclosure" data-student-questions=""', '>', 'the panel');

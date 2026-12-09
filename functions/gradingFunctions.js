@@ -4607,6 +4607,106 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
 });
 
 /*
+ * "MESSAGE A FAMILY" (docs/plans/2026-12-08-family-message-creator.md): a
+ * quick message to a student's family that carries the student's own plan.
+ * One door, for the class's teacher of record only, and not even the root
+ * administrator for another teacher's class: a text goes out from that
+ * teacher's SchoolStatus and an email from their own mail, under their name.
+ *
+ *   open, messages, saveSettings   need no class (the caller's own only)
+ *   draft                one message per student; writes nothing
+ *   sendTexts            the teacher pressed Send: the SchoolStatus queue
+ *   logEmail             the teacher sent the email and says so: Parent Contacts
+ *
+ * The plan in a draft is getStudentTeamsGrades' own answer ("View as
+ * student"), so the family, the student and the teacher read one plan.
+ * What is read and written: functions/lib/familyOutreach.js.
+ */
+const familyOutreachLib = require("./lib/familyOutreach");
+const familyOutreachCall = async (fn) => {
+  try {
+    return await fn();
+  } catch (error) {
+    if (error?.name === "FamilyOutreachError" || error?.name === "FamilyMessageError") throw new HttpsError(error.code || "failed-precondition", error.message);
+    throw error;
+  }
+};
+
+exports.familyOutreach = onCall(async (request) => {
+  await requireTeacher(request);
+  const db = getFirestore();
+  const email = callerEmail(request);
+  if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
+  const data = request.data && typeof request.data === "object" ? request.data : {};
+  const action = String(data.action || "").slice(0, 20);
+  const nowMs = Date.now();
+  const fallbackName = String(request.auth?.token?.name || "").slice(0, 120);
+  if (action === "open") return familyOutreachCall(() => familyOutreachLib.openOutreach({ db, teacherEmail: email, fallbackName, nowMs }));
+  // The screen's look at the texts it is waiting on: only the caller's own.
+  if (action === "messages") {
+    return familyOutreachCall(() => familyOutreachLib.outreachMessageStates({
+      db, teacherEmail: email, nowMs,
+      messageIds: (Array.isArray(data.messageIds) ? data.messageIds : []).slice(0, 60).map((id) => String(id ?? "").slice(0, 80)),
+    }));
+  }
+  if (action === "saveSettings") {
+    const input = data.settings && typeof data.settings === "object" ? data.settings : {};
+    return familyOutreachCall(() => familyOutreachLib.saveOutreachSettings({
+      db, teacherEmail: email, nowMs,
+      input: { signName: String(input.signName ?? "").slice(0, 400), tutoring: String(input.tutoring ?? "").slice(0, 400), ...(input.emailOpensIn !== undefined ? { emailOpensIn: String(input.emailOpensIn).slice(0, 20) } : {}) },
+    }));
+  }
+  if (!["draft", "sendTexts", "logEmail"].includes(action)) throw new HttpsError("invalid-argument", "Choose open, messages, saveSettings, draft, sendTexts or logEmail.");
+
+  // The class, and that the caller is its teacher of record, before anything
+  // about a student is read.
+  const classId = String(data.classId || "").trim();
+  if (!classId || classId.length > 180 || classId.includes("/")) throw new HttpsError("invalid-argument", "Choose a class.");
+  const classSnapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
+  const classData = classSnapshot.exists ? classSnapshot.data() || {} : {};
+  if (!classSnapshot.exists || String(classData.teacherOfRecord || "").trim().toLowerCase() !== email) {
+    // The same answer for a class that is not there and a class that is not theirs.
+    throw new HttpsError("permission-denied", "Only the class's teacher of record can message its families.");
+  }
+
+  if (action === "draft") {
+    const modules = await myTeamsGradesModulesLoaded();
+    const latePassSteps = await myTeamsLatePassSteps(db);
+    // Exactly what the student's own card is answered ("View as student").
+    const loadPlan = (studentId) => classTeamsOutlookLib.getStudentTeamsGrades({
+      db, classId, studentId, data: {}, now: nowMs, cache: myTeamsGradesCache, modules, copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc, latePassSteps,
+    });
+    return familyOutreachCall(() => familyOutreachLib.draftOutreach({
+      db, teacherEmail: email, classId, classData, fallbackName, loadPlan, now: nowMs,
+      studentIds: Array.isArray(data.studentIds) ? data.studentIds.slice(0, 200).map((id) => String(id ?? "").slice(0, 320)) : [],
+      purpose: String(data.purpose || "").slice(0, 40),
+      includePlan: typeof data.includePlan === "boolean" ? data.includePlan : null,
+    }));
+  }
+  const messageOf = (entry) => ({
+    studentId: String(entry?.studentId ?? "").slice(0, 320),
+    draftId: String(entry?.draftId ?? "").slice(0, 80),
+    purpose: String(entry?.purpose ?? "").slice(0, 40),
+    contactCategory: String(entry?.contactCategory ?? "").slice(0, 40),
+    subject: String(entry?.subject ?? "").slice(0, 400),
+    body: String(entry?.body ?? "").slice(0, 8000),
+  });
+  if (action === "sendTexts") {
+    const result = await familyOutreachCall(() => familyOutreachLib.sendOutreachTexts({
+      db, teacherEmail: email, classId, classData, fallbackName, nowMs,
+      messages: (Array.isArray(data.messages) ? data.messages : []).slice(0, 200).map(messageOf),
+    }));
+    logger.info("Family outreach texts queued", { by: email, classId, mode: result.mode, queued: result.results.filter((entry) => entry.status === "queued").length });
+    return result;
+  }
+  const result = await familyOutreachCall(() => familyOutreachLib.logOutreachEmail({
+    db, teacherEmail: email, classId, classData, fallbackName, nowMs, ...messageOf(data.message), serverTimestamp: () => FieldValue.serverTimestamp(),
+  }));
+  logger.info("Family outreach email logged", { by: email, classId, logged: result.logged });
+  return result;
+});
+
+/*
  * THE LONG GAME (plan 2026-12-05): the TEAMS report card, read by the
  * extension (read only in TEAMS) and posted here by the teacher of record.
  * `reportCards`: { [sectionRef]: { headers, rows } } for the class's linked

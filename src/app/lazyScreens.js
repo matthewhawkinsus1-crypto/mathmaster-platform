@@ -12,6 +12,8 @@ import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
+// The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
+export const DistrictConnectorBridges = lazy(() => import('../app/teacher/DistrictConnectorBridges.jsx'));
 export const AssignmentQuestionEditor = lazy(() => import('../AssignmentQuestionEditor.jsx'));
 // App's question, drawn again only when one of its props changes: App renders
 // seven to thirteen times on a Submit or Next and every 30 seconds for its

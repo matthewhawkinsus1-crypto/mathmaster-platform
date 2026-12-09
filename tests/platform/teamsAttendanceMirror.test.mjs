@@ -493,8 +493,13 @@ test('the mirror records through App\'s one attendance handler, quietly, from ev
   assert.match(hook, /recordAttendance: \(event, options\) => recordAttendance\(event, \{ \.\.\.options, quiet: true \}\),/);
   assert.match(hook, /import\('\.\.\/\.\.\/platform\/attendance\/teamsAttendanceBridge\.js'\)/, 'loaded after the workspace draws');
   assert.match(hook, /fetchAttendanceForClassDateRange\(\{ db, teacherEmail, classId, fromDateKey, toDateKey \}\)/);
-  const workspace = executableSource(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'));
-  assert.match(workspace, /useTeamsAttendanceBridge\(\{ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent \}\);/);
+  // On every teacher screen: the workspace draws the bridges' holder in both of its returns (Administration's
+  // loading screen and the workspace), and the holder calls the hook.
+  const workspaceSource = readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8');
+  assert.equal(workspaceSource.split('{connectorBridges}').length - 1, 2, 'drawn in both returns');
+  assert.match(workspaceSource, /const connectorBridges = \(\s*<Suspense fallback=\{null\}>\s*<DistrictConnectorBridges /);
+  assert.match(workspaceSource, /<DistrictConnectorBridges user=\{user\} classes=\{classes\} students=\{allStudents\} recordAttendance=\{handleRecordStudentSupportEvent\} \/>/, 'through App\'s one attendance handler');
+  assert.match(executableSource(readFileSync('src/app/teacher/DistrictConnectorBridges.jsx', 'utf8')), /useTeamsAttendanceBridge\(\{ user, classes, students, recordAttendance \}\);/);
   // The mirror writes no attendance of its own.
   const mirror = executableSource(readFileSync('src/platform/attendance/teamsAttendanceMirror.js', 'utf8'));
   assert.doesNotMatch(mirror, /addDoc|setDoc|firebase\/firestore|studentSupportEvents/);

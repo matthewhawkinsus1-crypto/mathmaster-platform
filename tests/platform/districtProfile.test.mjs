@@ -10,7 +10,7 @@ import {
   resolveDistrictProfile, validateDistrictProfile,
 } from '../../functions/shared/districtProfile.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
-import { DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
 import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
@@ -202,6 +202,8 @@ test('the light switch reader the teacher\'s first load uses answers exactly as 
     assert.equal(districtScreenOn(screen), districtFeatureOn(feature, profile), `${screen} with no profile given is the current district's`);
   }
   assert.throws(() => lightFeatures.featureOnIn('teamsSync'), /Unknown feature switch/);
+  // The browser's copy of the switches (its first load cannot import the profile) is the profile's, every switch.
+  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(Object.keys(DISTRICT_FEATURES).map((feature) => [feature, districtFeatureOn(feature, profile)])));
   assert.equal(lightFeatures.featureOnIn('disciplineTracker', {}), false, 'a switch left out is off');
 });
 

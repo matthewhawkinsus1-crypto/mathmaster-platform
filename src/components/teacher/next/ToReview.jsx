@@ -1,0 +1,236 @@
+/*
+ * GRADING → TO REVIEW (docs/plans/2026-12-07-teacher-view-redesign.md,
+ * section 2; audit finding 9).
+ *
+ * One queue for what waits on the teacher's judgement about student work:
+ *
+ *   Integrity reviews   every open one, all classes or the top bar's class.
+ *                       "Open work" lands on that student's work on that
+ *                       assignment, where the consequence form is (closed
+ *                       until asked for). "Close review" is the classic
+ *                       button: the same event Student Support records.
+ *   Questions           what students left outside class ("Ask my teacher"):
+ *                       the same panel as Home, with the same rule (a count
+ *                       only while a class is in session).
+ *   Productivity, notes the classic Student Support panel for one class,
+ *                       folded: its own review and note tools, unchanged.
+ *   Restore work        the classic Submission recovery tool, folded.
+ *
+ * It reads what Home reads (the same props) and asks for nothing new.
+ */
+import { useMemo, useState } from 'react';
+// Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
+import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
+import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
+import { StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
+import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
+import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
+import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
+import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
+import { actionQueue, closeReviewRecord, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+import useWaitingRead from './useWaitingRead.js';
+import '../teacherWorkspace.css';
+import './teacherNext.css';
+
+export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
+  const {
+    allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
+    studentSupportEvents = [], studentSessionSummaries = [], needsAttention = [], learningProfilesByStudentId = {},
+    teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
+  } = homeProps;
+  const [reported, setQuestions] = useState(null);
+  const [closing, setClosing] = useState('');
+  const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
+  const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
+
+  const classRecord = classes.find((entry) => entry.classId === activeClassId) || null;
+  // Every event that opens or closes a review, of any age, asked of the server with its own query and a limit
+  // (the read Home's count is made from: useWaitingRead.js); the live list is laid over it.
+  const source = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+  const questions = source.questions(reported);
+  const queue = useMemo(
+    () => integrityQueue({ supportEvents: source.events, students: allStudents, classes, classId: activeClassId }),
+    [source.events, allStudents, classes, activeClassId],
+  );
+  const day = useMemo(() => buildHomeDay({ classes, students: allStudents, classSchedule, nowValue }), [classes, allStudents, classSchedule, nowValue]);
+  const inSession = Boolean(classInSession(day, activeClassId));
+  const reviews = source.status;
+  const waiting = gradingWaiting({ needsYou: queue.map(() => ({ kind: 'integrity' })), questions, reviews, reviewsComplete: source.eventsComplete });
+  const actions = useMemo(() => actionQueue({ items: actionItems, classId: activeClassId }), [actionItems, activeClassId]);
+  const nameOf = (studentId) => {
+    const student = allStudents.find((entry) => entry.id === studentId);
+    return (student && formatStudentName(student)) || STUDENT_NAME_UNAVAILABLE;
+  };
+  const classRoster = useMemo(
+    () => (classRecord ? studentsInClass({ students: allStudents, classes, classId: classRecord.classId, classPeriod: classRecord.period || null }) : []),
+    [classRecord, allStudents, classes],
+  );
+  const identityIndex = useMemo(() => buildStudentIdentityIndex(allStudents), [allStudents]);
+
+  const closeReview = async (row) => {
+    if (!onRecordStudentSupportEvent || closing) return;
+    setClosing(row.key);
+    try {
+      await onRecordStudentSupportEvent(closeReviewRecord(row, {
+        studentName: rosterStudentNameForStorage({ studentId: row.studentId, students: allStudents, historicalName: row.review.studentName }),
+      }));
+    } finally {
+      setClosing('');
+    }
+  };
+
+  // Restore work: the classes this teacher may recover for, as the classic Home lists them.
+  const ownClassIds = new Set(classIdsForTeacher(classes, teacherEmail));
+  const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
+  const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
+  const recoveryAssignments = recoveryClass
+    ? assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId: recoveryClass.classId }))
+    : [];
+
+  return (
+    <div className="tn-home">
+      <div className="tn-home__head">
+        <h2 className="tn-home__title">To review</h2>
+        <span className="tw-muted tw-small">{classRecord ? classRecord.name : 'All classes'}</span>
+      </div>
+
+      <section aria-labelledby="tn-review-integrity" className="tn-needs">
+        <h3 id="tn-review-integrity" className="tn-needs__title">
+          Integrity reviews {reviews === 'ready' && <span className="tw-muted">({queue.length}{source.eventsComplete ? '' : '+'})</span>}
+        </h3>
+        <details className="tn-help">
+          <summary>How this works</summary>
+          <p>A review you opened and have not closed. While it is open, TEAMS does not raise that student&apos;s grade for that assignment. Open the work to decide; apply a 0 there, or close the review here with no consequence.</p>
+        </details>
+        {reviews === 'loading' && <p role="status" className="tn-empty">{source.slow ? 'Still loading…' : 'Checking reviews…'}</p>}
+        {reviews === 'failed' && <p role="alert" className="tn-empty">Reviews could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
+        {/* "None" only when the server answered and the read was not cut at its limit. */}
+        {reviews === 'ready' && source.eventsComplete && queue.length === 0 && <p className="tn-empty">No integrity review is open{classRecord ? ' in this class' : ''}.</p>}
+        {reviews === 'ready' && !source.eventsComplete && (
+          <p role="status" className="tn-empty">{queue.length === 0 ? 'None is open among the newest records. ' : ''}The oldest review records were not read, so an older review may be missing.</p>
+        )}
+        <ul className="tn-needs__list">
+          {queue.map((row) => (
+            <li key={row.key} className="tn-needs__row">
+              <span className="tn-needs__what">
+                <button type="button" className="tw-link" onClick={() => onOpenStudent && onOpenStudent(row.studentId)}><strong>{nameOf(row.studentId)}</strong></button>
+                <span> · {row.assignmentTitle}</span>
+                <span className="tw-muted">{row.className ? ` · ${row.className}` : ''}{markedOn(row.markedAt) ? ` · marked ${markedOn(row.markedAt)}` : ''}</span>
+              </span>
+              <span className="tw-row">
+                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={() => onOpenStudentWork(row.target.classId, row.target.assignmentId, row.target.studentId)}>Open work</button>
+                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(closing) || !onRecordStudentSupportEvent} onClick={() => closeReview(row)}>
+                  {closing === row.key ? 'Closing…' : 'Close review'}
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="tn-review-questions" className="tn-needs">
+        <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
+        {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
+        {waiting.questionStatus === 'loading' && <p role="status" className="tn-empty">{source.questionsSlow ? 'Still loading…' : 'Checking questions…'}</p>}
+        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
+        {waiting.questionStatus === 'ready' && waiting.questions === 0 && <p className="tn-empty">No question is waiting.</p>}
+        <StudentQuestionsPanel
+          withheld={inSession}
+          teacherEmail={teacherEmail}
+          students={allStudents}
+          assignments={assignments}
+          onOpenStudent={onOpenStudent}
+          onWaiting={setQuestions}
+        />
+      </section>
+
+      {(actions.retests.length > 0 || actionItemsLoading) && (
+        <section aria-labelledby="tn-review-retests" className="tn-needs">
+          <h3 id="tn-review-retests" className="tn-needs__title">Retest and Recovery follow-ups <span className="tw-muted">({actions.retests.length})</span></h3>
+          {actionItemsLoading && actions.retests.length === 0 && <p role="status" className="tn-empty">Checking follow-ups…</p>}
+          <ul className="tn-needs__list">
+            {actions.retests.map((item) => (
+              <li key={item.id} className="tn-needs__row">
+                <span className="tn-needs__what">
+                  <strong>{item.studentName || item.title}</strong>
+                  <span>{item.studentName ? ` · ${item.title}` : ''}</span>
+                  <span className="tw-muted">{item.classLabel ? ` · ${item.classLabel}` : ''}{item.summary ? ` · ${item.summary}` : ''}</span>
+                </span>
+                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenAction(item)}>Open</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(actions.elsewhere.length > 0 || actions.bookkeeping > 0) && (
+        <section aria-labelledby="tn-review-elsewhere" className="tn-needs">
+          <h3 id="tn-review-elsewhere" className="tn-needs__title">Waiting in other places</h3>
+          <ul className="tn-needs__list">
+            {actions.elsewhere.map((group) => (
+              <li key={group.id} className="tn-needs__row">
+                <span className="tn-needs__what"><strong>{group.count}</strong> {group.label}</span>
+                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab(group.tab)}>{group.action}</button>
+              </li>
+            ))}
+            {actions.bookkeeping > 0 && (
+              <li className="tn-needs__row">
+                <span className="tn-needs__what tw-muted">{actions.bookkeeping} grade-export record{actions.bookkeeping === 1 ? '' : 's'} not marked uploaded (bookkeeping for the CSV files)</span>
+                <button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenTab('gradeTransfer')}>Open TEAMS</button>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+
+      <details className="tn-fold">
+        <summary>Productivity review and notes <span className="tw-small tw-muted tn-fold__rule">{classRecord ? classRecord.name : 'choose a class in the top bar'}</span></summary>
+        {classRecord ? (
+          <StudentSupportDashboard
+            students={classRoster}
+            profilesByStudentId={learningProfilesByStudentId}
+            needsAttention={needsAttention}
+            supportEvents={studentSupportEvents}
+            sessionSummaries={studentSessionSummaries}
+            classId={classRecord.classId}
+            classPeriod={classRecord.period || null}
+            nowValue={nowValue}
+            onOpenStudent={onOpenStudent}
+            onRecordEvent={onRecordStudentSupportEvent}
+          />
+        ) : <p className="tn-empty">These tools work on one class. Choose a class in the top bar.</p>}
+      </details>
+
+      <details className="tn-fold">
+        <summary>Restore a student&apos;s saved work <span className="tw-small tw-muted tn-fold__rule">a tool, for when work went missing</span></summary>
+        <div className="tw-row" style={{ alignItems: 'end' }}>
+          <label className="tw-small" style={{ display: 'grid', gap: 4, fontWeight: 800 }}>
+            Class
+            <select className="tw-select" value={recoveryClassId} onChange={(event) => { setRecoveryClassId(event.target.value); setRecoveryAssignmentId(''); }}>
+              <option value="">Select a class…</option>
+              {recoveryClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}</option>)}
+            </select>
+          </label>
+          <label className="tw-small" style={{ display: 'grid', gap: 4, fontWeight: 800 }}>
+            Assignment
+            <select className="tw-select" value={recoveryAssignmentId} disabled={!recoveryClass} onChange={(event) => setRecoveryAssignmentId(event.target.value)}>
+              <option value="">Select an assignment…</option>
+              {recoveryAssignments.map((assignment) => <option key={assignment.id} value={assignment.id}>{assignment.title || assignment.id}</option>)}
+            </select>
+          </label>
+        </div>
+        {recoveryClass && recoveryAssignmentId && (
+          <StudentPersistenceRecoveryPanel
+            key={`${recoveryClass.classId}::${recoveryAssignmentId}`}
+            assignmentId={recoveryAssignmentId}
+            classId={recoveryClass.classId}
+            assignmentTitle={recoveryAssignments.find((assignment) => assignment.id === recoveryAssignmentId)?.title || ''}
+            className={recoveryClass.name || recoveryClass.period || ''}
+            studentIdentityIndex={identityIndex}
+          />
+        )}
+      </details>
+    </div>
+  );
+}

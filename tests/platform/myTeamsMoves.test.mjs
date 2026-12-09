@@ -108,8 +108,14 @@ test('every step: what it opens, what it raises, how long it takes and when it c
   const answer = card();
   assert.deepEqual(answer.moves.map((move) => move.key).sort(), [DOL_MOVE, MU_MOVE, PRACTICE_MOVE, RECOVERY_MOVE].sort());
   for (const move of answer.moves) {
-    assert.deepEqual(Object.keys(move), ['key', 'kind', 'label', 'open', 'raises', 'cap', 'gain', 'closes', 'effort', 'unlocks', 'unlockGain']);
+    // `due` (2026-12-08): the work's own due date, beside `closes` (the last
+    // day it counts, later than `due` only when late work is accepted). A
+    // family message says the due date (familyOutreach.mjs stepWhen); the
+    // student's card still shows `closes`.
+    assert.deepEqual(Object.keys(move), ['key', 'kind', 'label', 'open', 'raises', 'cap', 'gain', 'closes', 'due', 'effort', 'unlocks', 'unlockGain']);
   }
+  // With no late window, the due date is the day it closes; a second try has neither.
+  assert.deepEqual(answer.moves.map((move) => move.due), answer.moves.map((move) => move.closes));
   const practice = moveOf(answer, PRACTICE_MOVE);
   assert.deepEqual([practice.kind, practice.label, practice.closes, practice.effort, practice.cap], [WORK, 'Lesson 1 - Practice', '2026-12-05', TEAMS_MOVE_EFFORT.MEDIUM, null]);
   near(practice.gain, 15, 'Daily 230/400 → 34.5 + 18 = 52.5, from 37.5');
