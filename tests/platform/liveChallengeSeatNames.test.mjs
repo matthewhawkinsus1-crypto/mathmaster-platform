@@ -138,13 +138,13 @@ test('a join puts the name the room\'s setting gives on the board, the seat and 
   assert.match(region(transaction, 'const joinedPlayer = {', '};', 'the seat'), /alias: seat\.alias,\s*codeAlias: seat\.codeAlias,/);
   assert.match(region(transaction, 'transaction.set(publicPlayerRef, {', '}, { merge: true });', 'the public row'), /alias: seat\.alias,/);
   assert.doesNotMatch(region(transaction, 'transaction.set(publicPlayerRef, {', '}, { merge: true });', 'the public row'), /alias: player\.alias/);
-  assert.match(region(transaction, 'transaction.set(inviteRef, {', '}, { merge: true });', 'the invite'), /alias: seat\.alias,/);
+  assert.match(region(transaction, 'transaction.set(inviteRef,', '}, { merge: true });', 'the invite'), /alias: seat\.alias,/);
 });
 
 test('a student added mid-game is seated under the room\'s setting', () => {
   const invite = region(server, 'async function inviteStudentToClassLiveChallenge(db, studentId) {', 'async function inviteStudentToClassLiveChallengeSafely', 'late invite');
   assert.match(invite, /\.\.\.experience\.seatAliasUnder\(\{ room, student, studentId: id, player: \{ codeAlias: challenge\.challengeAlias\(slot, aliasSeed\) \} \}\)/);
-  assert.match(region(invite, 'transaction.set(inviteRef, {', '});', 'the late invite'), /alias: player\.alias,/);
+  assert.match(region(invite, 'transaction.set(inviteRef,', '});', 'the late invite'), /alias: player\.alias,/);
 });
 
 test('the teacher\'s create and Play Again both send the name setting with the create request', () => {

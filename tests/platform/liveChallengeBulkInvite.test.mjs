@@ -228,6 +228,7 @@ test('a student moved between two classes with live games stays in the first: th
   // …and nothing in it deletes or moves an invite, a roster row or a player.
   const code = single.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(code, /transaction\.delete\(|\.delete\(\)/, 'it removes nothing');
-  assert.equal((code.match(/transaction\.set\(inviteRef, \{/g) || []).length, 1);
-  assert.ok(code.indexOf('in_another_game') < code.indexOf('transaction.set(inviteRef, {'), 'refused before anything is written');
+  // The invite is written in one place.
+  assert.equal((code.match(/transaction\.set\(inviteRef,/g) || []).length, 1);
+  assert.ok(code.indexOf('in_another_game') > 0 && code.indexOf('in_another_game') < code.indexOf('transaction.set(inviteRef,'), 'refused before anything is written');
 });

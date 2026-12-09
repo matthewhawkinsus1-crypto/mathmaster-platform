@@ -34,7 +34,7 @@ test('the handover runs wherever a student\'s teacher of record changes', () => 
   assert.match(handover, /\.where\("studentId", "==", studentId\)\s*\.where\("status", "==", "open"\)/);
   assert.match(handover, /lifecycle\.openQuestionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
   // The older one-student path that sets a teacher without a class.
-  const legacy = region(index, 'await studentRef.set({ assignedTeacherEmail, classPeriod', 'student_teacher_assignment_changed', 'the legacy assignment');
+  const legacy = region(index, '{ assignedTeacherEmail, classPeriod, updatedAt', 'student_teacher_assignment_changed', 'the legacy assignment');
   assert.match(legacy, /await handOverOpenTeacherQuestions\(db, studentId, \{\s*teacherOfRecord: assignedTeacherEmail,/);
 });
 

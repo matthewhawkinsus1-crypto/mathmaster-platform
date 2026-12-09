@@ -187,7 +187,7 @@ test('setStudentName is authorized like setStudentSisId and writes only the name
   for (const field of HISTORY_FIELDS) assert.doesNotMatch(setName, new RegExp(`\\b${field}\\b`));
 
   // Audited in the same transaction.
-  assert.match(setName, /transaction\.set\(auditRef, \{[\s\S]*action: "student_name_set",[\s\S]*target: studentId,[\s\S]*details: \{ previous, next \}/);
+  assert.match(setName, /transaction\.set\(auditRef, (?:stamp\(auditRef, )?\{[\s\S]*action: "student_name_set",[\s\S]*target: studentId,[\s\S]*details: \{ previous, next \}/);
 });
 
 test('Classroom link callables never write — or erase — a name from an unvalidated value', () => {

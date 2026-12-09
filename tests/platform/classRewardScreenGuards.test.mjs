@@ -92,7 +92,7 @@ test('extended time never reaches the public player row, however the row is buil
   // …nor Graph the Line's slope helper from the plan, which goes to the
   // private record only (and not even to the student's own invite).
   assert.doesNotMatch(row, /SlopeHelper/);
-  assert.doesNotMatch(region(join, 'transaction.set(inviteRef, {', '}, { merge: true });', 'the invite'), /SlopeHelper/);
+  assert.doesNotMatch(region(join, 'transaction.set(inviteRef,', '}, { merge: true });', 'the invite'), /SlopeHelper/);
   assert.match(region(join, 'const joinedPlayer = {', '};', 'the private record'), /lineSlopeHelper: accommodations\.planTurnsOnSlopeHelper\(supportProfile\)/);
   // Its only spread is the seat; no other object can be spread into it.
   assert.equal((row.match(/\.\.\./g) || []).length, (row.match(/\.\.\.\(Number\.isInteger\(player\.slot\) \? \{ slot: player\.slot \} : \{\}\)/g) || []).length);
