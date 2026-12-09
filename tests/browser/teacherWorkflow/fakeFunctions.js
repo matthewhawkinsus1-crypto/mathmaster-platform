@@ -86,6 +86,7 @@ import {
   OVERRIDE_STORAGE_FLAG,
   PLATFORM_MIGRATIONS_COLLECTION,
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+  TEACHER_EXTENSION_CHANGE,
   buildAssignmentOverrideArchive,
   legacyStudentIds,
   overrideAuthorizationContext,
@@ -433,11 +434,11 @@ const handlers = {
     const ids = [...new Set((studentIds || []).map((id) => String(id).trim()).filter(Boolean))];
     if (!ids.length) throw rejection('invalid-argument', 'Choose at least one student.');
     if (ids.length > 60) throw rejection('invalid-argument', 'At most 60 students can be changed at once.');
-    if (![OVERRIDE_CHANGE.DOL_ATTEMPTS, OVERRIDE_CHANGE.EXCUSED, OVERRIDE_CHANGE.REOPENED, OVERRIDE_CHANGE.TEACHER_EXTENSION].includes(change.kind)) {
+    if (![OVERRIDE_CHANGE.DOL_ATTEMPTS, OVERRIDE_CHANGE.EXCUSED, OVERRIDE_CHANGE.REOPENED, TEACHER_EXTENSION_CHANGE].includes(change.kind)) {
       throw rejection('invalid-argument', 'Unknown change. Attendance extensions use applyStudentAttendanceExtension.');
     }
     // Extra time: the server's own date rule (studentAssignmentOverrideStore.mjs).
-    const extensionMs = change.kind === OVERRIDE_CHANGE.TEACHER_EXTENSION ? Number(change.lateDueAtMs) : null;
+    const extensionMs = change.kind === TEACHER_EXTENSION_CHANGE ? Number(change.lateDueAtMs) : null;
     if (extensionMs !== null) {
       const problem = teacherExtensionProblem({ proposedMs: extensionMs, nowMs: Date.now() });
       if (problem) throw rejection('invalid-argument', problem.message);

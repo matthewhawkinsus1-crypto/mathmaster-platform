@@ -1,5 +1,5 @@
 import { collection, getDocs, query, where } from 'firebase/firestore';
-import { ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION, OVERRIDE_EVENT_KIND } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+import { ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION, OVERRIDE_EVENT_KIND, TEACHER_EXTENSION_CHANGE } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 
 /*
  * WHO CHANGED ONE STUDENT'S CONTROLS ON ONE ASSIGNMENT — FOR STAFF ONLY.
@@ -50,7 +50,7 @@ const KIND_LABELS = Object.freeze({
   [OVERRIDE_EVENT_KIND.EXCUSED]: 'Excused',
   [OVERRIDE_EVENT_KIND.REOPENED]: 'Reopened',
   [OVERRIDE_EVENT_KIND.LATE_PASS]: 'Late Pass',
-  [OVERRIDE_EVENT_KIND.TEACHER_EXTENSION]: 'Extra time from the teacher',
+  [TEACHER_EXTENSION_CHANGE]: 'Extra time from the teacher',
   [OVERRIDE_EVENT_KIND.MIGRATED]: 'Copied from the shared assignment',
   [OVERRIDE_EVENT_KIND.LEGACY_ABSORBED]: 'Older grant absorbed',
   [OVERRIDE_EVENT_KIND.LEGACY_AUDIT]: 'DOL recovery log (before private records)',

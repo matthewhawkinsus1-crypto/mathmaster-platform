@@ -30,6 +30,7 @@ import {
   OVERRIDE_STORAGE_FLAG,
   PLATFORM_MIGRATIONS_COLLECTION,
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+  TEACHER_EXTENSION_CHANGE,
   buildAssignmentOverrideArchive,
   legacyStudentIds,
   legacyStudentOverride,
@@ -116,7 +117,7 @@ const ACTION_LABELS = Object.freeze({
   [OVERRIDE_CHANGE.DOL_ATTEMPTS]: 'an extra DOL attempt',
   [OVERRIDE_CHANGE.EXCUSED]: 'an excusal',
   [OVERRIDE_CHANGE.REOPENED]: 'a reopen',
-  [OVERRIDE_CHANGE.TEACHER_EXTENSION]: 'extra time',
+  [TEACHER_EXTENSION_CHANGE]: 'extra time',
 });
 
 /*
@@ -158,7 +159,7 @@ export const applyStudentControlsChange = async ({
   if ((kind === OVERRIDE_CHANGE.EXCUSED || kind === OVERRIDE_CHANGE.REOPENED) && typeof change.value !== 'boolean') {
     fail('invalid-argument', 'Say whether the students should be excused/reopened (true) or not (false).');
   }
-  const extensionMs = kind === OVERRIDE_CHANGE.TEACHER_EXTENSION ? teacherExtensionMs(change, nowMs) : null;
+  const extensionMs = kind === TEACHER_EXTENSION_CHANGE ? teacherExtensionMs(change, nowMs) : null;
   const lateDueAt = extensionMs === null ? null : new Date(extensionMs).toISOString();
   const teacherEmail = clean(actor.email).toLowerCase();
   if (!teacherEmail && !isRootAdmin) fail('permission-denied', 'A verified teacher email is required.');
@@ -219,7 +220,7 @@ export const applyStudentControlsChange = async ({
           kind,
           value: change.value,
           increment: change.increment,
-          reason: kind === OVERRIDE_CHANGE.TEACHER_EXTENSION ? 'teacher-extension' : change.reason,
+          reason: kind === TEACHER_EXTENSION_CHANGE ? 'teacher-extension' : change.reason,
           lateDueAt,
         },
         authorization: overrideAuthorizationContext({

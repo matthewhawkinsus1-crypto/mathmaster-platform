@@ -111,15 +111,22 @@ export const OVERRIDE_CHANGE = Object.freeze({
   // and the attendance extension stub is left as it is: the teacher's return
   // check-in reads that stub as an absence extension, which this is not.
   LATE_PASS: 'latePass',
-  // The teacher gave this student more time on this assignment, for any reason
-  // of theirs (a make-up that closed, a Late Pass the rules refuse, a family
-  // matter): the final cutoff moves to the date the teacher chose. Never
-  // earlier than it was. Like a Late Pass it leaves the attendance stub alone,
-  // so attendance never reads it as an absence extension or offers to shorten
-  // it; unlike a Late Pass it spends nothing and is not limited to 24 hours,
-  // and it reopens every section the way an attendance extension does.
-  TEACHER_EXTENSION: 'teacherExtension',
 });
+
+/*
+ * The teacher gave this student more time on this assignment, for any reason
+ * of theirs (a make-up that closed, a Late Pass the rules refuse, a family
+ * matter): the final cutoff moves to the date the teacher chose. Never earlier
+ * than it was. Like a Late Pass it leaves the attendance stub alone, so
+ * attendance never reads it as an absence extension or offers to shorten it;
+ * unlike a Late Pass it spends nothing and is not limited to 24 hours, and it
+ * reopens every section the way an attendance extension does.
+ *
+ * A change kind like those above, kept out of OVERRIDE_CHANGE on purpose: the
+ * teacher's first load carries that object, and only the server and the
+ * gradebook (loaded on demand) need this one.
+ */
+export const TEACHER_EXTENSION_CHANGE = 'teacherExtension';
 
 export const OVERRIDE_EVENT_KIND = Object.freeze({
   ...OVERRIDE_CHANGE,
@@ -851,7 +858,7 @@ const applyChange = ({ base, change, actorRole, nowMs }) => {
     }
     // A Late Pass and a teacher's extra time move the cutoff the same way.
     case OVERRIDE_CHANGE.LATE_PASS:
-    case OVERRIDE_CHANGE.TEACHER_EXTENSION: {
+    case TEACHER_EXTENSION_CHANGE: {
       const proposed = deadlineValue(change.lateDueAt);
       const current = deadlineMs(next.lateDueAt);
       const proposedMs = deadlineMs(proposed);

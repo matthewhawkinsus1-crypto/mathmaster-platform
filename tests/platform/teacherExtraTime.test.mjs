@@ -13,6 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import {
   OVERRIDE_CHANGE,
+  TEACHER_EXTENSION_CHANGE,
   planStudentOverrideChange,
   resolveOverrideStorageMode,
   resolveStudentDeadlines,
@@ -49,7 +50,7 @@ const plan = ({ existingPrivate = null, lateDueAt, onShared = {} }) => planStude
   assignment: assignment({ studentOverrides: onShared }),
   studentId: 's1',
   existingPrivate,
-  change: { kind: OVERRIDE_CHANGE.TEACHER_EXTENSION, lateDueAt, reason: 'teacher-extension' },
+  change: { kind: TEACHER_EXTENSION_CHANGE, lateDueAt, reason: 'teacher-extension' },
   authorization: { classId: 'c1', authorizedTeacherEmails: ['t@example.org'] },
   actor: { email: 't@example.org', uid: 'u1', role: 'teacher' },
   nowMs: NOW,
@@ -122,6 +123,11 @@ test('the screen refuses what the server refuses, before asking it', () => {
   });
   const store = readFileSync(new URL('../../functions/shared/studentAssignmentOverrideStore.mjs', import.meta.url), 'utf8');
   assert.equal((executableSource(store).match(/teacherExtensionProblem\(\{/g) || []).length, 2, 'the store checks the date, then each student\'s cutoff');
+});
+
+test('the kind is its own export, not in OVERRIDE_CHANGE, which the teacher\'s first load carries', () => {
+  assert.equal(TEACHER_EXTENSION_CHANGE, 'teacherExtension');
+  assert.equal(Object.values(OVERRIDE_CHANGE).includes(TEACHER_EXTENSION_CHANGE), false);
 });
 
 test('the date rules stay out of the teacher\'s first load: the shared overrides module does not carry them', () => {
