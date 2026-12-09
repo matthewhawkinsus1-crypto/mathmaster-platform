@@ -140,7 +140,10 @@ test('in a wired file every create and set goes through the stamp, and an update
     const bare = writes.filter((write) => !write.data.startsWith('stamp(') && !unstamped.some(([pattern]) => pattern.test(write.call)));
     assert.deepEqual(bare.map((write) => write.call), [], `${file}: a create or set that does not go through stamp(...)`);
     unstamped.forEach(([pattern, why]) => {
-      assert.ok(why && writes.some((write) => pattern.test(write.call)), `${file}: the exception "${why}" no longer matches a write: remove it`);
+      const excepted = writes.filter((write) => pattern.test(write.call));
+      assert.ok(why && excepted.length, `${file}: the exception "${why}" no longer matches a write: remove it`);
+      // An exception is a decision not to stamp: a stamped one is no longer an exception.
+      excepted.forEach((write) => assert.ok(!write.data.startsWith('stamp('), `${file}: "${why}" is listed as not stamped, and is`));
     });
     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*stamp\(|\)\.update\(\s*stamp\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
