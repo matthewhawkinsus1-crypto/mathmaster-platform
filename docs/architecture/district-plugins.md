@@ -144,3 +144,12 @@ What is never the answer: a copy of the platform for one district, a branch name
 Done: the profile, the registry with today's six connectors wrapped, TEAMS capabilities and attendance codes read from the profile, six district-only screens and bridges behind switches (all on for the current district), and the guard.
 
 Not done: tenancy; server-side refusal when a feature is off; settings read from the profile; the sign-in, Google Classroom and student gradebook screens; building the browser extensions from the profile. The inventory lists each with what it would take.
+
+## Since phase 1
+
+- **The server refuses a switched-off feature** (`functions/shared/districtFeatureGate.mjs`, `requireDistrictFeature`). A feature that is core with one district-bound part gates that part: "Message a family" is for every district, and only its text channel is behind `familyMessaging`.
+- **The new teacher view is built from the switches** (`src/platform/teacher/nextView/teacherPlaces.js`): a tab or place names the feature it needs, and a district without it has no tab, no Find result and no card. Ask `hasScreen(tab, view)` for a link to such a screen, `districtSwitchOn(feature)` for anything that is not a place.
+- **A district's words** (`shortName`, `gradebook.name`, `settings.termName`, `settings.passingScore`) are in its profile; the new view reads them through `districtWords.js`, which is fetched with the new view and never in a first load.
+- **A district id is a label.** Nothing reads meaning out of one; the name guard fails on code that takes one apart.
+- **A district's record** (`functions/shared/districtRecord.mjs`) is the shape a profile takes in the database: the platform's part and the district's settings, two documents. Nothing reads or writes one yet.
+- Every open question and its answer: `docs/plans/2026-12-09-district-platform-decisions.md`. Where this is going: `docs/plans/2026-12-09-district-platform-strategy.md`.

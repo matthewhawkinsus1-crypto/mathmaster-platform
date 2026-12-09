@@ -16,15 +16,19 @@
 // name, referenced by id.
 
 /**
- * The district every record belongs to until tenancy exists. PROVISIONAL: the
- * permanent id is the owner's decision (tenancy design, Q12). Nothing stores
- * this value yet, so it can still change freely.
+ * The district every record belongs to until tenancy exists. Its id is
+ * PERMANENT (decided 2026-12-09, docs/plans/2026-12-09-district-platform-decisions.md,
+ * Q12): it will be stamped on every record. An id is a label. Nothing may
+ * read meaning out of one (its state, its name): those are fields of the
+ * profile, and tests/platform/districtNameGuard.test.mjs fails on code that
+ * takes an id apart.
  */
 export const CURRENT_DISTRICT_ID = 'tx-desoto';
 
 export const DISTRICT_PROFILE_DATA = Object.freeze({
   'tx-desoto': {
     name: 'DeSoto ISD',
+    shortName: 'DeSoto',
     state: 'TX',
 
     // Sign-in is Google or student ID + PIN: the platform defaults.
@@ -39,6 +43,8 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
       // address in their manifests (Chrome needs it there); a test keeps the
       // two in step.
       origin: 'https://desoto.teams.hosting',
+      // What teachers here call it.
+      name: 'TEAMS',
       /*
        * What DeSoto ISD's TEAMS supports, as observed on one live test
        * assignment (2026-11-26) and confirmed by the teacher (2026-11-27):

@@ -16,11 +16,16 @@
 //     district scope) have one list to work through and one to be tested
 //     against (functions/shared/districtScope.mjs is given it).
 //
-// PROVISIONAL, for the owner to confirm with the tenancy design:
-//   - `undecided` collections wait on tenancy Q3 and are treated as a
-//     district's until then (the safer reading: nothing is shared by default).
-//   - Collections the design's table does not name were classified here by
-//     what their documents are keyed by; they are marked "not in 2.5" below.
+// DECIDED 2026-12-09 (docs/plans/2026-12-09-district-platform-decisions.md, Q3 and R4):
+//   - The classification below is confirmed. The rule for a new collection:
+//     documents about a person, a class, a student or a teacher's own
+//     settings are a district's; what describes the shared question bank or
+//     the platform's own health is the platform's; in doubt, a district's,
+//     because a district collection is filtered and a platform one is not.
+//   - Nothing is `undecided` today. The scope stays for the next collection
+//     whose owner is an open question; it must name the question, and it is
+//     handled as a district's until answered.
+//   - Collections the design's table does not name are marked "not in 2.5".
 //
 // Adding a collection: put its path here under the scope it belongs to. A
 // subcollection is `parent/name` and always has its parent's scope. A platform
@@ -35,13 +40,13 @@ export const TENANCY_SCOPES = Object.freeze({
   DISTRICT_SETTINGS: 'districtSettings',
   /** The same for every district; only the platform's own administrators write it. */
   PLATFORM: 'platform',
-  /** The owner has not decided (tenancy Q3). Handled as a district's until then. */
+  /** Whose it is is an open question, named in UNDECIDED_COLLECTION_QUESTIONS. Handled as a district's until answered. */
   UNDECIDED: 'undecided',
 });
 
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
-  // district (136)
+  // district (138)
   activePathLocks: 'district',
   adminAuditLog: 'district',
   askTeacherQuestions: 'district',
@@ -85,6 +90,9 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   examSessions: 'district',
   'examSessions/items': 'district',
   examSubmissions: 'district',
+  // Teacher-written, with answer keys: a district's own (decided 2026-12-09, Q3). A shared library
+  // would be a separate collection a district copies from.
+  examQuestionBank: 'district',
   familyMessages: 'district',
   // Not in 2.5 (added by "Message a family"): one teacher's signature and tutoring times, keyed by their email.
   familyOutreachSettings: 'district',
@@ -129,6 +137,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   liveSpotlightFrames: 'district',
   liveSpotlightRequests: 'district',
   masteryEvidenceApplications: 'district',
+  modelingLabDefinitions: 'district', // Q3, as examQuestionBank
   modelingLabSubmissions: 'district',
   oauthStates: 'district',
   parentContactLogs: 'district',
@@ -194,9 +203,6 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
   platformMigrations: 'platform',
-  // undecided (2)
-  examQuestionBank: 'undecided',
-  modelingLabDefinitions: 'undecided',
 });
 
 /** Why no district owns each platform collection (top-level names). */
@@ -215,8 +221,7 @@ export const PLATFORM_COLLECTION_REASONS = Object.freeze({
 
 /** Which open question each undecided collection waits on. */
 export const UNDECIDED_COLLECTION_QUESTIONS = Object.freeze({
-  examQuestionBank: 'Q3',
-  modelingLabDefinitions: 'Q3',
+  // None today. Q3 (the question banks) was decided on 2026-12-09: a district's.
 });
 
 /**

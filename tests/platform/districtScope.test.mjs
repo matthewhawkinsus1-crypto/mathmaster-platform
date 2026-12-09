@@ -168,7 +168,7 @@ test('a platform collection, an unclassified one, a path, or no district is a mi
     assert.throws(() => scope.doc('grades', 'a/b'), scopeError('internal'), mode);
     assert.throws(() => scope.check({}), scopeError('internal'), mode);
     assert.throws(() => scope.checkAll('nope'), scopeError('internal'), mode);
-    // The undecided collections (tenancy Q3) are a district's until the owner says otherwise.
+    // The teacher-written question bank is a district's (decided 2026-12-09, Q3).
     assert.doesNotThrow(() => scope.query('examQuestionBank'), mode);
   }
   assert.deepEqual(db.log.queries, [], 'nothing was read on the way to refusing');

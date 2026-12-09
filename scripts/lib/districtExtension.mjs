@@ -52,8 +52,13 @@ export class DistrictExtensionError extends Error {
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The word a district goes by in wording: its name without the words every district name shares. */
-export const districtWord = (profile) => String(profile?.name ?? '').split(/\s+/).filter((word) => word && !SHARED_NAME_WORDS.test(word)).join(' ');
+/**
+ * The word a district goes by in wording: its profile's `shortName`. A
+ * profile without one falls back to its name without the words every
+ * district name shares.
+ */
+export const districtWord = (profile) => String(profile?.shortName ?? '').trim()
+  || String(profile?.name ?? '').split(/\s+/).filter((word) => word && !SHARED_NAME_WORDS.test(word)).join(' ');
 
 const hostOf = (origin) => String(origin ?? '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 

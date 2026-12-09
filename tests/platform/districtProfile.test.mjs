@@ -47,6 +47,10 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.timeZone, SCHOOL_TIME_ZONE);
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.passingScore, DEFAULT_PASSING_SCORE);
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.periodsPerDay, DEFAULT_PERIODS.length);
+  // The district's words default to none, and a term to what the platform's own screens call one.
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.termName, 'marking period');
+  assert.deepEqual([PLATFORM_DEFAULT_PROFILE.shortName, PLATFORM_DEFAULT_PROFILE.gradebook.name], ['', '']);
+  assert.deepEqual(problemsOf({ shortName: 'North', gradebook: { adapter: 'some-sis', name: 'Gradebook Plus' }, settings: { termName: 'six weeks' } }), []);
   assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district overrides no setting');
   assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
 });
@@ -109,6 +113,15 @@ test('each field is checked for what it is', () => {
     [{ settings: { timeZone: 'Central' } }, /timeZone must be an IANA time zone/],
     [{ settings: { passingScore: 170 } }, /passingScore/],
     [{ settings: { periodsPerDay: 0 } }, /periodsPerDay/],
+    [{ settings: { termName: '' } }, /termName must be text of 1 to 40 characters/],
+    [{ settings: { termName: 6 } }, /termName must be text/],
+    [{ settings: { termName: 'x'.repeat(41) } }, /termName must be text/],
+    [{ shortName: 7 }, /shortName must be text/],
+    [{ shortName: 'x'.repeat(41) }, /shortName must be text of at most 40/],
+    [{ gradebook: { adapter: 'some-sis', name: 9 } }, /gradebook\.name must be text/],
+    [{ gradebook: { adapter: 'some-sis', name: 'x'.repeat(41) } }, /gradebook\.name must be text of at most 40/],
+    // A district with no gradebook system has no name for one.
+    [{ gradebook: { name: 'Gradebook Plus' } }, /gradebook\.name must be empty while gradebook\.adapter is "none"/],
     [{ features: { disciplineTracker: 'on' } }, /features\.disciplineTracker must be true or false/],
     [{ version: 2 }, /version must be 1/],
   ];

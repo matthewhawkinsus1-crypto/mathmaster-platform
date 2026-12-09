@@ -65,6 +65,8 @@ export { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS };
 export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
   version: DISTRICT_PROFILE_VERSION,
   name: '',
+  // The word the district goes by in wording ("North" for "North ISD"). Given, never worked out from the name.
+  shortName: '',
   state: '',
   identity: Object.freeze({
     provider: 'google',
@@ -77,6 +79,8 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
   gradebook: Object.freeze({
     adapter: NO_CONNECTOR,
     origin: '',
+    // What the district's teachers call their gradebook, on the screens that name it.
+    name: '',
     capabilities: null,
     attendanceCodes: Object.freeze({}),
   }),
@@ -90,6 +94,8 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     standardsSet: 'tx-teks',
     passingScore: 70,
     periodsPerDay: 8,
+    // What the district calls a grading term.
+    termName: 'marking period',
   }),
   features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
 });
@@ -104,7 +110,7 @@ export class DistrictProfileError extends Error {
 
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const SECTION_IDS = Object.freeze([...DISTRICT_SLOT_IDS, 'settings', 'features']);
-const TOP_LEVEL_KEYS = new Set(['version', 'name', 'state', ...SECTION_IDS]);
+const TOP_LEVEL_KEYS = new Set(['version', 'name', 'shortName', 'state', ...SECTION_IDS]);
 const DISTRICT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ORIGIN = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/;
 const EMAIL_DOMAIN = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
@@ -162,6 +168,7 @@ export const districtProfileProblems = (profile) => {
   Object.keys(profile).filter((key) => !TOP_LEVEL_KEYS.has(key)).forEach((key) => say(`Unknown profile section "${key}".`));
   if (profile.version !== DISTRICT_PROFILE_VERSION) say(`Profile version must be ${DISTRICT_PROFILE_VERSION}.`);
   if (typeof profile.name !== 'string') say('name must be text.');
+  if (typeof profile.shortName !== 'string' || profile.shortName.length > 40) say('shortName must be text of at most 40 characters.');
   if (typeof profile.state !== 'string') say('state must be text.');
 
   SECTION_IDS.forEach((id) => { if (!isRecord(profile[id])) say(`${id} must be an object.`); });
@@ -191,7 +198,9 @@ export const districtProfileProblems = (profile) => {
       if (!isRecord(entry) || typeof entry.kind !== 'string' || !entry.kind || typeof entry.label !== 'string') say(`gradebook.attendanceCodes["${code}"] must be { kind, label }.`);
     });
   }
+  if (typeof gradebook.name !== 'string' || gradebook.name.length > 40) say('gradebook.name must be text of at most 40 characters.');
   if (gradebook.adapter === NO_CONNECTOR) {
+    if (gradebook.name) say('gradebook.name must be empty while gradebook.adapter is "none".');
     if (gradebook.capabilities !== null) say('gradebook.capabilities must be null while gradebook.adapter is "none".');
     if (isRecord(gradebook.attendanceCodes) && Object.keys(gradebook.attendanceCodes).length) say('gradebook.attendanceCodes must be empty while gradebook.adapter is "none".');
   }
@@ -206,6 +215,8 @@ export const districtProfileProblems = (profile) => {
   if (typeof settings.standardsSet !== 'string' || !settings.standardsSet) say('settings.standardsSet must name a standards set.');
   if (!Number.isFinite(settings.passingScore) || settings.passingScore < 0 || settings.passingScore > 100) say('settings.passingScore must be a number from 0 to 100.');
   if (!Number.isInteger(settings.periodsPerDay) || settings.periodsPerDay < 1 || settings.periodsPerDay > 20) say('settings.periodsPerDay must be a whole number from 1 to 20.');
+
+  if (typeof settings.termName !== 'string' || !settings.termName.trim() || settings.termName.length > 40) say('settings.termName must be text of 1 to 40 characters.');
 
   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
   DISTRICT_FEATURE_IDS.forEach((id) => {

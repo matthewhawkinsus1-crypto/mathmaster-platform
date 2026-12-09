@@ -39,7 +39,7 @@ const current = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID];
 const OTHER_ID = 'zz-example';
 const OTHER_ORIGIN = 'https://examplevalley.gradebook.example';
 const otherData = (overrides = {}) => ({
-  [OTHER_ID]: { ...current, name: 'Example Valley ISD', state: 'ZZ', gradebook: { ...current.gradebook, origin: OTHER_ORIGIN }, ...overrides },
+  [OTHER_ID]: { ...current, name: 'Example Valley ISD', shortName: 'Example Valley', state: 'ZZ', gradebook: { ...current.gradebook, origin: OTHER_ORIGIN }, ...overrides },
 });
 const other = (overrides) => resolveDistrictProfile({ districtId: OTHER_ID, data: otherData(overrides) });
 const refused = (pattern) => (error) => error instanceof DistrictExtensionError && pattern.test(error.message);
@@ -50,6 +50,9 @@ test('the word a district goes by, and what marks text as written for it', () =>
   assert.equal(districtWord({ name: 'Example Valley ISD' }), 'Example Valley');
   assert.equal(districtWord({ name: 'School District of Riverton' }), 'Riverton');
   assert.equal(districtWord({ name: '' }), '');
+  // A profile's own short name is the word (decision log, R7); the name is only the fallback.
+  assert.equal(districtWord({ name: 'Riverton County Office of Education', shortName: 'Riverton' }), 'Riverton');
+  assert.equal(districtWord({ name: 'Example Valley ISD', shortName: '  ' }), 'Example Valley');
   assert.deepEqual(districtMarks({ id: 'zz-example', name: 'Example Valley ISD', gradebook: { origin: OTHER_ORIGIN }, messaging: { origin: 'https://messages.vendor.example' } }),
     ['examplevalley.gradebook.example', 'Example Valley', 'zz-example'], 'a vendor\'s one address for every customer marks no district');
   // The current district is marked by its gradebook address, its word and its id, read from its profile.

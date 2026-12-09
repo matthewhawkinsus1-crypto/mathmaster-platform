@@ -91,7 +91,9 @@ test('Families is Contact, Failure notices and Points & passes; Parent Contact i
   // The lists the to-do reads are streamed on this tab.
   assert.ok(TEACHER_SUPPORT_STREAM_TABS.has('parentContacts') && TEACHER_PARENT_CONTACT_STREAM_TABS.has('parentContacts'));
   assert.match(workspace, /const familiesNotices = newView\.on && teacherTab === 'parentContacts' && newView\.viewOf\('parentContacts'\) === 'failureNotices';/);
-  assert.match(screens, /if \(teacherTab === 'parentContacts'\) return view === 'failureNotices' \? 'failureNotices' : 'contact';/);
+  // The Failure notices view opens Failure notices and any other opens Contact. (That the district
+  // must have failure notices for it: newTeacherViewDistrict.test.mjs.)
+  assert.match(screens, /if \(teacherTab === 'parentContacts'\) return view === 'failureNotices'[^?;\n]* \? 'failureNotices' : 'contact';/);
   assert.match(screens, /\{screen === 'contact' && \(\s*<FamiliesContact\b/);
   assert.ok(workspace.indexOf('<NewViewScreens') < workspace.indexOf('<ParentContactCenter'), 'the to-do stands above Parent Contact');
   assert.match(workspace, /\{teacherTab === 'parentContacts' && !familiesNotices && \(\s*<ParentContactCenter\b/, 'today\'s screen, whichever view is on');

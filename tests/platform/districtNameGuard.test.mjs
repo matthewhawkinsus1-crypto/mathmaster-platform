@@ -121,3 +121,15 @@ test('no program file decides anything by comparing a district id: a district is
   assert.deepEqual(Object.keys(scanDistrictNames(branch)), []);
   assert.equal(countDistrictNames("if (profile.districtId === 'north-district') x();", branch), 1, 'and the pattern does catch one');
 });
+
+test('a district id is a label: no program file takes one apart to read meaning from it (decision log 2026-12-09, Q12)', () => {
+  // `tx-…` does not mean Texas to the program. A district's state, name and
+  // sign-in address are fields of its profile; they can change and the id cannot.
+  const takenApart = /\b(?:\w*[dD]istrictId|\w*DISTRICT_ID|district\.id|profile\.id)\s*(?:\?\.|\.)\s*(?:split|slice|substring|substr|startsWith|endsWith|indexOf|lastIndexOf|match|matchAll|search|replace|replaceAll|charAt|at)\s*\(|\b(?:\w*[dD]istrictId|\w*DISTRICT_ID)\s*\[\s*\d/g;
+  assert.deepEqual(Object.keys(scanDistrictNames(takenApart)), []);
+  // The pattern catches the ways an id is read for meaning, and leaves alone the ways it is used whole.
+  ["const state = districtId.split('-')[0];", "if (profile.id.startsWith('tx-')) texas();", 'const st = CURRENT_DISTRICT_ID.slice(0, 2);', 'districtId?.match(/^([a-z]{2})-/)', 'const first = districtId[0];']
+    .forEach((code) => assert.equal(countDistrictNames(code, takenApart), 1, code));
+  ['const key = `${districtId}__${studentKey}`;', "query.where('districtId', '==', districtId)", 'if (!DISTRICT_ID.test(id)) refuse();', 'String(districtId).trim()', 'profiles[districtId]']
+    .forEach((code) => assert.equal(countDistrictNames(code, takenApart), 0, code));
+});

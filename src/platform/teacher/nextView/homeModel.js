@@ -24,7 +24,7 @@ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
 import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
 import { openFollowUps, waitingWord } from './waitingModel.js';
-import { isTestClass } from './teacherPlaces.js';
+import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
 import { WAITING } from '../../supports/waitingQuestions.js';
 import { DISTRICT_WORDS } from './districtWords.js';
 
@@ -237,6 +237,8 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
  */
 const NO_RETESTS = Object.freeze({ status: WAITING.READY, count: 0, slow: false });
 export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
+// For a district without failure notices (the failureNotices switch).
+const FAMILIES_CARD_HOLDS_PLAIN = 'Follow-ups, reward requests';
 
 export const gradingWaiting = ({
   needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
@@ -321,7 +323,11 @@ export const teamsCardTarget = (attention = []) => {
 export const buildHomeJobs = ({
   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
   retests = NO_RETESTS, teams = null,
+  // The district's feature switches; left out, the current district's. Tests pass another district's.
+  switches = undefined,
 } = {}) => {
+  const gradebookSync = districtSwitchOn('gradebookSync', switches);
+  const failureNotices = districtSwitchOn('failureNotices', switches);
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
   const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests });
@@ -346,7 +352,10 @@ export const buildHomeJobs = ({
       // said "open To review" opened the gradebook.
       target: { tab: 'actionCenter' },
     },
-    {
+    // A district with no gradebook sync keeps the card for MathMaster's own grade files, and nothing of a sync.
+    !gradebookSync ? {
+      id: 'teams', label: 'Grade export', line: 'Grade files (CSV)', status: 'ready', hint: 'Download the grade files', count: 0, target: { tab: 'gradeTransfer' },
+    } : {
       id: 'teams',
       label: DISTRICT_WORDS.gradebookName,
       // Live once Home has asked each class (teamsHomeModel.js); until a caller gives it, the plain name.
@@ -365,8 +374,8 @@ export const buildHomeJobs = ({
       // openFollowUps). The card is never "Nothing waiting": reward requests and failure notices are not
       // read on Home, so with no follow-up to count it says what it holds.
       line: family ? `${family}${followUpsComplete === true ? '' : '+'} follow-up${family === 1 ? '' : 's'}`
-        : reviews === WAITING.LOADING ? waitingWord(reviews, slow) : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : FAMILIES_CARD_HOLDS,
-      hint: 'Contact, failure notices, Class Points, passes',
+        : reviews === WAITING.LOADING ? waitingWord(reviews, slow) : reviews === WAITING.FAILED ? 'Follow-ups could not be read' : failureNotices ? FAMILIES_CARD_HOLDS : FAMILIES_CARD_HOLDS_PLAIN,
+      hint: failureNotices ? 'Contact, failure notices, Class Points, passes' : 'Contact, Class Points, passes',
       count: family,
       target: { tab: 'parentContacts' },
     },

@@ -143,11 +143,14 @@ test('the classification says what the tenancy design says', () => {
     assert.equal(tenancyScopeOf(name), SCOPES.PLATFORM, name);
     assert.equal(isDistrictCollection(name), false, name);
   });
-  // Q3 is open: until the owner decides, nothing is shared between districts.
+  // Q3, decided 2026-12-09: the teacher-written banks (they hold answer keys) are a district's own.
   ['examQuestionBank', 'modelingLabDefinitions'].forEach((name) => {
-    assert.equal(tenancyScopeOf(name), SCOPES.UNDECIDED, name);
+    assert.equal(tenancyScopeOf(name), SCOPES.DISTRICT, name);
     assert.equal(isDistrictCollection(name), true, name);
   });
+  // Nothing is undecided today; a collection that is must still name its question (the test above).
+  assert.deepEqual(Object.values(TENANCY_COLLECTIONS).filter((scope) => scope === SCOPES.UNDECIDED), []);
+  assert.deepEqual(UNDECIDED_COLLECTION_QUESTIONS, {});
   assert.equal(tenancyScopeOf('settings'), SCOPES.DISTRICT_SETTINGS);
   assert.equal(isDistrictCollection('settings'), false, 'settings move by path, not by a field');
   assert.equal(tenancyScopeOf('grades/responseDetail'), SCOPES.DISTRICT);

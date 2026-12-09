@@ -11,15 +11,15 @@
 // HttpsError a callable throws (requireDistrictFeature), and lets a scheduled
 // job ask quietly (districtFeatureEnabled).
 //
-// PROVISIONAL (docs/plans/2026-12-08-district-platform-priorities.md, section
-// 3), for the owner to confirm:
+// DECIDED 2026-12-09 (docs/plans/2026-12-09-district-platform-decisions.md, D6 and R5):
 //   - a callable behind a switched-off feature refuses with
 //     `failed-precondition` and the sentence below, after it has checked who
 //     is calling (an outsider learns nothing about a district's switches);
 //   - a scheduled job behind one does nothing and says nothing;
-//   - the switch is the checked-in profile of the one current district. When
-//     a caller carries a district (tenancy design, section 5.1), the district
-//     comes from the caller and this is the one place that changes.
+//   - which function is behind which switch is the table below.
+// Still to come: the switch is the checked-in profile of the one current
+// district. When a caller carries a district (tenancy design, section 5.1),
+// the district comes from the caller and this is the one place that changes.
 //
 // Pure and shared, like districtFeatures.mjs.
 
