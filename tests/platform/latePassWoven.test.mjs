@@ -29,10 +29,8 @@ import { TEAMS_LATE_PASS_KIND } from '../../src/platform/student/teamsNextStepsM
 import {
   LATE_PASS_LOCK_NOTE,
   LATE_PASS_OFFER,
-  closedPracticeAcknowledged,
   gradeRowOffersLatePass,
   latePassOfferFrom,
-  rememberClosedPractice,
 } from '../../src/platform/rewards/latePassCandidates.js';
 import { describeLatePassSolutionLocks } from '../../src/platform/rewards/teacherRewardsModel.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
@@ -357,26 +355,13 @@ test('the warnings say the consequence before the action, and nothing promises C
 });
 
 test('a closed row in Grades offers the confirm step only to a student who holds a pass, on work that might take one', () => {
-  const entry = { assignmentId: 'a1', frozen: true, dueAt: '2026-12-07T23:59:00-06:00', isTestCycle: false, closedByTeacher: false, excused: false, latePassOff: false };
+  const entry = { assignmentId: 'a1', frozen: true, dueAt: '2026-12-07T23:59:00-06:00', isTestCycle: false, closedByTeacher: false, excused: false };
   assert.equal(gradeRowOffersLatePass({ entry, passesHeld: 1 }), true);
   assert.equal(gradeRowOffersLatePass({ entry, passesHeld: 0 }), false);
   assert.equal(gradeRowOffersLatePass({ entry, passesHeld: 1, inCurrentPeriod: false }), false);
-  for (const change of [{ frozen: false }, { isTestCycle: true }, { closedByTeacher: true }, { excused: true }, { latePassOff: true }, { dueAt: null }]) {
+  for (const change of [{ frozen: false }, { isTestCycle: true }, { closedByTeacher: true }, { excused: true }, { dueAt: null }]) {
     assert.equal(gradeRowOffersLatePass({ entry: { ...entry, ...change }, passesHeld: 3 }), false, JSON.stringify(change));
   }
-  // The row says when the teacher turned Late Passes off for the assignment.
-  const model = executableSource(read('src/platform/student/studentGradeCenterModel.js'));
-  assert.match(model, /latePassOff: assignment\?\.rewardPolicy\?\.latePassEligible === false,/);
-});
-
-test('"Practice anyway" is remembered for the tab only, per assignment', () => {
-  const held = new Map();
-  const storage = { getItem: (key) => held.get(key) ?? null, setItem: (key, value) => held.set(key, value) };
-  assert.equal(closedPracticeAcknowledged('a1', storage), false);
-  rememberClosedPractice('a1', storage);
-  assert.equal(closedPracticeAcknowledged('a1', storage), true);
-  assert.equal(closedPracticeAcknowledged('a2', storage), false);
-  assert.equal(closedPracticeAcknowledged('a1', { getItem: () => { throw new Error('blocked'); } }), false);
 });
 
 /* ------------------------------------------------- C. a closed make-up's words */
@@ -484,7 +469,12 @@ test('the closed workspace: the questions wait behind the Late Pass choice, and 
   const choice = region(component, "if (offer?.kind === 'offer' && !acknowledged) {", '\n  return (\n    <>', 'the choice');
   assert.doesNotMatch(choice, /\{children\}/);
   // The record is awaited before the acknowledgement that draws the questions.
-  assert.match(choice, /await onRecordPractice\(\{ assignmentId \}\);\s*practiced\.add\(assignmentId\);\s*rememberClosedPractice\(assignmentId\);\s*setAcknowledged\(true\);/);
+  assert.match(choice, /await onRecordPractice\(\{ assignmentId \}\);\s*practiced\.add\(assignmentId\);\s*answers\.delete\(assignmentId\);\s*setAcknowledged\(true\);/);
+  // Nothing remembered from an earlier visit lets the questions through: after
+  // a teacher allows the pass again, a fresh "yes" from the server gates again
+  // and practising again is recorded again (review of #771).
+  assert.match(component, /const \[acknowledged, setAcknowledged\] = useState\(false\);/);
+  assert.doesNotMatch(component, /sessionStorage|closedPracticeAcknowledged/);
   assert.match(choice, /LATE_PASS_OFFER\.practiceWarning/);
   // "Use a Late Pass" only opens the confirm step.
   assert.match(choice, /data-late-pass-use="" [^>]*onClick=\{\(\) => setDialogOpen\(true\)\}/);

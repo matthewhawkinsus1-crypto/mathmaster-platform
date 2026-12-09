@@ -181,8 +181,9 @@ export const latePassHeldWords = (passesHeld) => {
 /**
  * Whether a closed row in Grades shows "Use a Late Pass": the student holds a
  * pass, and nothing the row already knows rules the work out (still open, a
- * test, excused, closed by the teacher's grade, the teacher's switch off, no
- * due date, an earlier marking period). A guess that is wrong costs nothing:
+ * test, excused, closed by the teacher's grade, no due date, an earlier
+ * marking period). The teacher's switch is not known to the row (adding it
+ * would grow the first load, which is at its limit): the confirm step says so. A guess that is wrong costs nothing:
  * the button opens the confirm step, which asks the server and shows its
  * sentence. `entry`: a Grade Center row (studentGradeCenterModel.js).
  */
@@ -193,14 +194,4 @@ export const gradeRowOffersLatePass = ({ entry, passesHeld = 0, inCurrentPeriod 
   && entry.isTestCycle !== true
   && entry.closedByTeacher !== true
   && entry.excused !== true
-  && entry.latePassOff !== true
   && Boolean(entry.dueAt);
-
-/** The gate is remembered for this tab only, so "Practice anyway" is asked once per assignment. */
-const gateKey = (assignmentId) => `mm:closed-practice-ack:${assignmentId}`;
-export const closedPracticeAcknowledged = (assignmentId, storage = globalThis?.sessionStorage) => {
-  try { return storage?.getItem(gateKey(assignmentId)) === '1'; } catch { return false; }
-};
-export const rememberClosedPractice = (assignmentId, storage = globalThis?.sessionStorage) => {
-  try { storage?.setItem(gateKey(assignmentId), '1'); } catch { /* asked again next time */ }
-};

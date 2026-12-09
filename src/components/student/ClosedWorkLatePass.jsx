@@ -4,10 +4,8 @@ import { functions } from '../../firebase.js';
 import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
 import {
   LATE_PASS_OFFER,
-  closedPracticeAcknowledged,
   latePassHeldWords,
   latePassOfferFrom,
-  rememberClosedPractice,
 } from '../../platform/rewards/latePassCandidates.js';
 
 // "Practice anyway": the server records it, as it does when Review My Work
@@ -53,8 +51,11 @@ const answers = new Map();
 // An answer is good for a minute: a pass earned, or a lock a teacher lifted,
 // shows on the next question after that.
 const ANSWER_KEPT_MS = 60_000;
-// "Practice anyway" was pressed and recorded, in this tab (kept here as well
-// as in sessionStorage, which a browser may refuse).
+// "Practice anyway" was pressed and recorded, in this tab. It only keeps the
+// "you opened the solutions" line from repeating above every question: it
+// never lets the questions through. Whether they wait is the server's answer
+// alone, so after a teacher allows the pass again the choice comes back, and
+// practising again is recorded again (review of #771).
 const practiced = new Set();
 const askOnce = (assignmentId, onCheck) => {
   const kept = answers.get(assignmentId);
@@ -95,7 +96,8 @@ export default function ClosedWorkLatePass({
 }) {
   const held = answers.get(assignmentId);
   const [state, setState] = useState(() => (held?.settled ? { id: assignmentId, status: 'ready', answer: held.answer } : { id: assignmentId, status: 'checking', answer: null }));
-  const [acknowledged, setAcknowledged] = useState(() => practiced.has(assignmentId) || closedPracticeAcknowledged(assignmentId));
+  // Recorded by the server in THIS mount: the questions may be drawn.
+  const [acknowledged, setAcknowledged] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [reopened, setReopened] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,7 +139,9 @@ export default function ClosedWorkLatePass({
         // The server records it BEFORE any answer is shown here.
         await onRecordPractice({ assignmentId });
         practiced.add(assignmentId);
-        rememberClosedPractice(assignmentId);
+        // The answer held said "a pass can reopen it": no longer true. The
+        // next question asks the server again.
+        answers.delete(assignmentId);
         setAcknowledged(true);
       } catch {
         setError(LATE_PASS_OFFER.lockFailed);
@@ -182,7 +186,7 @@ export default function ClosedWorkLatePass({
 
   return (
     <>
-      {offer?.kind === 'reason' && (
+      {offer?.kind === 'reason' && !practiced.has(assignmentId) && (
         <p data-late-pass-reason="" role="note" style={{ margin: '6px 8px', padding: '8px 12px', borderRadius: 10, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border-soft)', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', textAlign: 'left' }}>
           <strong>Late Pass:</strong> {offer.text}
         </p>
