@@ -4657,6 +4657,10 @@ exports.familyOutreach = onCall(async (request) => {
     }));
   }
   if (!["draft", "sendTexts", "logEmail"].includes(action)) throw new HttpsError("invalid-argument", "Choose open, messages, saveSettings, draft, sendTexts or logEmail.");
+  // A text rides the district's family messaging system. A district without
+  // it is refused here, before anything is read; an email needs no district
+  // system, so the rest of this door is for every district.
+  if (action === "sendTexts") await requireDistrictFeature("familyMessaging");
 
   // The class, and that the caller is its teacher of record, before anything
   // about a student is read.

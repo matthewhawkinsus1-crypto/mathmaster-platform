@@ -47,15 +47,16 @@ const familyOutbox = require("./familyMessageOutbox");
 let sharedModules = null;
 const loadShared = async () => {
   if (!sharedModules) {
-    const [outreach, district, identity, tracker, messages, card] = await Promise.all([
+    const [outreach, district, identity, tracker, messages, card, gate] = await Promise.all([
       import("../shared/familyOutreach.mjs"),
       import("../shared/familyOutreachDistrict.mjs"),
       import("../shared/studentIdentity.mjs"),
       import("../shared/disciplineTracker.mjs"),
       import("../shared/familyMessages.mjs"),
       import("../shared/myTeamsGrades.mjs"),
+      import("../shared/districtFeatureGate.mjs"),
     ]);
-    sharedModules = { outreach, district, identity, tracker, messages, card };
+    sharedModules = { outreach, district, identity, tracker, messages, card, gate };
   }
   return sharedModules;
 };
@@ -66,10 +67,16 @@ const text = (value) => String(value ?? "").trim();
 const lower = (value) => text(value).toLowerCase();
 const validStudentId = (id) => Boolean(id) && id.length <= 180 && !id.includes("/") && id !== "." && id !== ".." && !/^__.*__$/.test(id);
 
-/** The district's profile. One today; a district's own choices would be read here. */
+/**
+ * The district's profile. One today; a district's own choices would be read
+ * here. A text rides the district's family messaging system, so a district
+ * without it (the familyMessaging switch off) has no text channel: the screen
+ * is not offered it, a draft has no text, and a send is refused. Email, which
+ * leaves from the teacher's own mail, needs no district system and stays.
+ */
 async function districtProfile() {
-  const { district } = await loadShared();
-  return district.districtOutreachProfile({});
+  const { district, gate } = await loadShared();
+  return district.districtOutreachProfile(gate.districtFeatureEnabled("familyMessaging") ? {} : { channels: { text: { enabled: false } } });
 }
 
 async function readSettings(db, teacherEmail, fallbackName = "") {

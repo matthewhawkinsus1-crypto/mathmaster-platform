@@ -198,3 +198,43 @@ test('a scheduled job behind a switch does nothing when it is off, and its work 
     assert.equal(on.error?.message, REACHED, name);
   }
 });
+
+// "MESSAGE A FAMILY" IS CORE; ITS TEXT CHANNEL IS THE DISTRICT'S.
+// familyOutreach is excused from the table (NOT_BEHIND_A_FEATURE_SWITCH): an
+// email leaves from the teacher's own mail. A text rides the district's
+// messaging system, so that one part is behind familyMessaging.
+const outreach = (action, extra = {}) => backend.familyOutreach.run({ auth: teacherAuth, data: { ...DATA, action, messages: [{ studentId: 'u-ada', body: 'Hello.' }], ...extra } });
+
+test('Message a family: with family messaging off a text is refused before the database is touched; every other action goes on as before', async () => {
+  const off = await withSwitches(allOnExcept('familyMessaging'), () => outcome(() => outreach('sendTexts')));
+  assert.equal(off.error?.code, 'failed-precondition', off.error?.message);
+  assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE);
+  assert.equal(off.touches, 0, 'a text was refused only after a read');
+  // Signed out, the caller is told to sign in, not about a district's switches.
+  const anonymous = await withSwitches(allOnExcept('familyMessaging'), () => outcome(() => backend.familyOutreach.run({ data: { ...DATA, action: 'sendTexts' } })));
+  assert.equal(anonymous.error?.code, 'unauthenticated');
+  for (const action of ['open', 'messages', 'saveSettings', 'draft', 'logEmail']) {
+    const result = await withSwitches(allOnExcept('familyMessaging'), () => outcome(() => outreach(action, { settings: { signName: 'Ms. A' } })));
+    assert.notEqual(result.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${action} needs no district messaging system`);
+    assert.ok(result.touches > 0, `${action} went on to its own work`);
+  }
+  // The current district has it on: a text reaches its own work.
+  const on = await outcome(() => outreach('sendTexts'));
+  assert.notEqual(on.error?.message, DISTRICT_FEATURE_OFF_MESSAGE);
+  assert.ok(on.touches > 0);
+  // Only its own switch: every other one off changes nothing for a text.
+  const others = await withSwitches({ familyMessaging: true }, () => outcome(() => outreach('sendTexts')));
+  assert.notEqual(others.error?.message, DISTRICT_FEATURE_OFF_MESSAGE);
+});
+
+test('Message a family: a district without family messaging is offered email and no text channel; the current district is offered both', async () => {
+  const outreachLib = functionsRequire('./lib/familyOutreach.js');
+  // An empty database: every document is missing and every query is empty.
+  const empty = { exists: false, data: () => undefined, docs: [], empty: true, size: 0, forEach: () => {} };
+  const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty }) };
+  const emptyDb = { collection: () => query, getAll: async () => [] };
+  const channelsOf = async () => (await outreachLib.openOutreach({ db: emptyDb, teacherEmail: TEACHER, nowMs: Date.UTC(2026, 11, 9, 18) })).district.channels.map((channel) => channel.id);
+  assert.deepEqual(await channelsOf(), ['text', 'email']);
+  assert.deepEqual(await withSwitches(allOnExcept('familyMessaging'), channelsOf), ['email']);
+  assert.deepEqual(await withSwitches({ familyMessaging: true }, channelsOf), ['text', 'email']);
+});

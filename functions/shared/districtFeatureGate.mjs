@@ -61,6 +61,7 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
  */
 export const NOT_BEHIND_A_FEATURE_SWITCH = Object.freeze({
   loadStudentConductEvidence: 'The case review\'s read of a student\'s conduct record. With the tracker off there is nothing recorded and it answers empty; the case review itself is core.',
+  familyOutreach: '"Message a family" is core: an email leaves from the teacher\'s own mail and needs no district system. Only its text channel rides the district\'s messaging system, and that part is behind familyMessaging inside it (the sendTexts action refuses, and the district\'s channels leave texts out: functions/lib/familyOutreach.js).',
 });
 
 /** What a person is told when the feature is off for their district. */

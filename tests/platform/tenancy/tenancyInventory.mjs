@@ -41,7 +41,7 @@ export const TENANCY_SCOPES = Object.freeze({
 
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
-  // district (135)
+  // district (136)
   activePathLocks: 'district',
   adminAuditLog: 'district',
   askTeacherQuestions: 'district',
@@ -86,6 +86,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'examSessions/items': 'district',
   examSubmissions: 'district',
   familyMessages: 'district',
+  // Not in 2.5 (added by "Message a family"): one teacher's signature and tutoring times, keyed by their email.
+  familyOutreachSettings: 'district',
   gradeTransferSnapshots: 'district',
   grades: 'district',
   'grades/accommodationAdjustments': 'district',
@@ -270,7 +272,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
-    familyMessageOutbox finalizeAbandonedSecureExams finalizeSecureExam
+    familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
     finalizeStudentResponseCheckpoints finishLiveChallenge forceRepublishAssignmentToClassrooms
     getAssignmentByLaunchId getAssignmentEvidenceSummary getClassTeamsOutlook
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
