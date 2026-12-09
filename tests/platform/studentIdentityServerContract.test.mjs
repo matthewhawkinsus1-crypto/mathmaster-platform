@@ -196,7 +196,7 @@ test('Classroom link callables never write — or erase — a name from an unval
   for (const [label, body] of [['linkStudentToClassroom', single], ['linkClassroomRosterBatch', batch]]) {
     // In every write, the only literal googleName/googleEmail/name/email left
     // is the replaced-link cleanup; every other one is the validated helper.
-    const writes = [...body.matchAll(/\.set\(\s*(?:[^,]*?,\s*)?\{[\s\S]*?\{ merge: true \}/g)].map(([text]) => text);
+    const writes = [...body.matchAll(/\.set\(\s*(?:[^,]*?,\s*)?(?:stamp\([^,]*,\s*)?\{[\s\S]*?\{ merge: true \}/g)].map(([text]) => text);
     assert.ok(writes.length >= 2, `${label}: expected its roster-link and grades writes`);
     const literal = writes.flatMap((write) => [...write.matchAll(/\b(googleName|googleEmail|name|email):\s*([^,\n]+)/g)])
       .filter(([, , value]) => !value.startsWith('FieldValue.delete()'));

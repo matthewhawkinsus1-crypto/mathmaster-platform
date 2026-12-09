@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
@@ -334,8 +335,9 @@ exports.linkGoogleAccount = onCall(async (request) => {
     );
   }
   const studentId = rosterMatch.id;
+  const stamp = await districtStampFor(request.auth);
   await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
-    { key, studentId, createdAt: FieldValue.serverTimestamp() },
+    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
     { merge: true },
   );
   const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
@@ -379,10 +381,10 @@ exports.linkGoogleAccount = onCall(async (request) => {
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
   await directoryRef.set(
-    { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid },
+    stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }),
     { merge: true },
   );
-  await db.collection("grades").doc(studentId).set({ linkedEmail: email }, { merge: true });
+  await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }), { merge: true });
   await assignClaims(request.auth.uid, { role: "student", studentId });
   await authLib.clearThrottle(db, throttleKey);
 
@@ -395,11 +397,12 @@ exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, async (reques
   const teacherUid = await requireTeacher(request);
   const db = getFirestore();
   const state = crypto.randomBytes(16).toString("hex");
-  await db.doc(`oauthStates/${state}`).set({
+  const stamp = await districtStampFor(request.auth);
+  await db.doc(`oauthStates/${state}`).set(stamp("oauthStates", {
     createdAt: FieldValue.serverTimestamp(),
     expiresAt: Date.now() + 10 * 60 * 1000,
     createdBy: teacherUid,
-  });
+  }));
   return { url: classroomLib().buildAuthUrl(state) };
 });
 
@@ -697,8 +700,9 @@ exports.saveClassroomCourseMapping = onCall(async (request) => {
   }
 
   const id = classroomMappingDocumentId(teacherUid, String(courseId));
+  const stamp = await districtStampFor(request.auth);
   await db.doc(`classroomCourseMappings/${id}`).set(
-    {
+    stamp("classroomCourseMappings", {
       mappingId: id,
       teacherUid,
       teacherEmail: teacherEmail || null,
@@ -709,7 +713,7 @@ exports.saveClassroomCourseMapping = onCall(async (request) => {
       className: classRecord.name || null,
       classPeriod: classRecord.period || null,
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true }
   );
   return { saved: true, mappingId: id };
@@ -805,8 +809,9 @@ exports.linkStudentToClassroom = onCall(async (request) => {
   const existingLink = await rosterLinkRef.get();
   // Only a real name/email is copied; a blank one never erases what is on file.
   const linkInput = { studentId: cleanStudentId, googleUserId: cleanGoogleUserId, name, email };
+  const stamp = await districtStampFor(request.auth);
   await rosterLinkRef.set(
-    {
+    stamp(rosterLinkRef, {
       rosterLinkId,
       teacherUid,
       classId: effectiveClassId,
@@ -819,11 +824,11 @@ exports.linkStudentToClassroom = onCall(async (request) => {
         { nameField: "name", emailField: "email" },
       ),
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true }
   );
   await db.doc(`grades/${cleanStudentId}`).set(
-    {
+    stamp("grades", {
       googleUserId: cleanGoogleUserId,
       ...classroomGoogleIdentityFields(
         identity,
@@ -831,7 +836,7 @@ exports.linkStudentToClassroom = onCall(async (request) => {
         { nameField: "googleName", emailField: "googleEmail" },
       ),
       classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
-    },
+    }),
     { merge: true }
   );
   return {
@@ -942,6 +947,7 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
     [...linksBeingReplaced.values()].map((entry) => String(entry.studentId || "")).filter(Boolean)
   )];
   const targetStudentIds = new Set(prepared.map((item) => item.studentId));
+  const stamp = await districtStampFor(request.auth);
   for (const oldStudentId of oldStudentIds) {
     // A student who is also a target in this same batch remains linked to the
     // course; the target write below will replace the copied Google identity.
@@ -952,14 +958,14 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
     ));
     batch.set(
       db.doc(`grades/${oldStudentId}`),
-      {
+      stamp("grades", {
         classroomCourseIds: FieldValue.arrayRemove(cleanCourseId),
         ...(hasRemainingLink ? {} : {
           googleUserId: FieldValue.delete(),
           googleEmail: FieldValue.delete(),
           googleName: FieldValue.delete(),
         }),
-      },
+      }),
       { merge: true }
     );
   }
@@ -972,7 +978,7 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
     // file (googleName is the only name some legacy students have).
     batch.set(
       db.doc(`classroomRosterLinks/${rosterLinkId}`),
-      {
+      stamp("classroomRosterLinks", {
         rosterLinkId,
         teacherUid,
         classId: cleanClassId,
@@ -985,16 +991,16 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
           { nameField: "name", emailField: "email" },
         ),
         updatedAt: FieldValue.serverTimestamp(),
-      },
+      }),
       { merge: true }
     );
     batch.set(
       db.doc(`grades/${item.studentId}`),
-      {
+      stamp("grades", {
         googleUserId: item.googleUserId,
         ...classroomGoogleIdentityFields(identity, item, { nameField: "googleName", emailField: "googleEmail" }),
         classroomCourseIds: FieldValue.arrayUnion(cleanCourseId),
-      },
+      }),
       { merge: true }
     );
   }
@@ -1309,6 +1315,7 @@ async function resolvePublicationRef(db, assignmentId, courseId) {
 
 async function claimPublication(ref, baseRecord) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
     const current = snap.exists ? snap.data() : {};
@@ -1334,23 +1341,24 @@ async function claimPublication(ref, baseRecord) {
       error: FieldValue.delete(),
     };
     if (!snap.exists) patch.createdAt = FieldValue.serverTimestamp();
-    transaction.set(ref, patch, { merge: true });
+    transaction.set(ref, stamp(ref, patch), { merge: true });
     return { action: "publish", attemptId, current };
   });
 }
 
 async function finishPublication(ref, attemptId, patch) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
     if (!snap.exists || snap.data().attemptId !== attemptId) return false;
     transaction.set(
       ref,
-      {
+      stamp(ref, {
         ...patch,
         updatedAt: FieldValue.serverTimestamp(),
         publishLeaseExpiresAt: FieldValue.delete(),
-      },
+      }),
       { merge: true }
     );
     return true;
@@ -2034,6 +2042,7 @@ exports.repairClassroomAssignmentPublications = onCall(
     ).data || {};
     const classroomPackage = assignment.classroomPackage || {};
     const assignmentPost = classroomPackage.assignmentPost || {};
+    const stamp = await districtStampFor(request.auth);
 
     for (const mapping of targetMappings) {
       const courseId = String(mapping.courseId || "");
@@ -2109,7 +2118,7 @@ exports.repairClassroomAssignmentPublications = onCall(
           if (String(current.courseworkId || "") !== priorCourseworkId) return false;
           transaction.set(
             publication.ref,
-            {
+            stamp(publication.ref, {
               status: "missing",
               missingCourseworkId: priorCourseworkId,
               missingReason: existingCourseWork
@@ -2118,7 +2127,7 @@ exports.repairClassroomAssignmentPublications = onCall(
               missingDetectedAt: FieldValue.serverTimestamp(),
               error: FieldValue.delete(),
               updatedAt: FieldValue.serverTimestamp(),
-            },
+            }),
             { merge: true }
           );
           return true;
@@ -2328,6 +2337,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
     const dueAtValue = assignment.dueAt || assignment.dueDate || null;
     const functionsBaseUrl = requirePublicEnv("FUNCTIONS_BASE_URL").replace(/\/$/, "");
     const results = [];
+    const stamp = await districtStampFor(request.auth);
 
     for (const courseId of courseIds) {
       const course = courseMap.get(courseId);
@@ -2472,7 +2482,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
         }
 
         // eslint-disable-next-line no-await-in-loop
-        await publicationRef.set(update, { merge: true });
+        await publicationRef.set(stamp(publicationRef, update), { merge: true });
 
         let gradeQueue = { linkedStudents: 0, queuedStudents: 0 };
         try {
@@ -2670,6 +2680,7 @@ exports.removeAssignmentClassroomPackage = onCall(
     const classroom = publications.length ? await classroomLib().getClassroomClient(teacherUid) : null;
 
     const results = [];
+    const stamp = await districtStampFor(request.auth);
 
     for (const { ref, data } of publications) {
       const courseId = String(data.courseId);
@@ -2725,7 +2736,7 @@ exports.removeAssignmentClassroomPackage = onCall(
         }
 
         await materialRef.set(
-          {
+          stamp(materialRef, {
             status: result.material === "failed" ? "remove-failed" : "removed",
             googleMaterialId: result.material === "failed"
               ? materialSnap.data().googleMaterialId
@@ -2735,7 +2746,7 @@ exports.removeAssignmentClassroomPackage = onCall(
               : FieldValue.delete(),
             removedAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp(),
-          },
+          }),
           { merge: true }
         );
       }
@@ -2848,14 +2859,15 @@ exports.getAssignmentByLaunchId = onCall(async (request) => {
 
 async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   const syncId = gradeSyncDocumentId(publicationId, studentId);
+  const stamp = await districtStampFor();
   await db.doc(`classroomGradeSyncs/${syncId}`).set(
-    {
+    stamp("classroomGradeSyncs", {
       syncId,
       publicationId,
       studentId,
       ...patch,
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true }
   );
 }
@@ -4066,6 +4078,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   let reconcileAssignments = 0;
   let queuedStudents = 0;
   let studentCheckpointStudents = 0;
+  const stamp = await districtStampFor();
 
   for (const { assignmentId, assignment, dueAt, lateDueAt } of scheduled) {
     const stateRef = db.collection(CLASSROOM_GRADE_CHECKPOINT_COLLECTION).doc(assignmentId);
@@ -4106,14 +4119,14 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         requestedAt,
       });
       // eslint-disable-next-line no-await-in-loop
-      await stateRef.set({
+      await stateRef.set(stamp(stateRef, {
         assignmentId,
         reconcileVersion: RECONCILE_VERSION,
         finalQueuedAt: requestedAt,
         finalDueAt: lateDueAt.toISOString(),
         finalQueuedStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       finalAssignments += 1;
       queuedStudents += count;
       continue;
@@ -4134,14 +4147,14 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         requestedAt,
       });
       // eslint-disable-next-line no-await-in-loop
-      await stateRef.set({
+      await stateRef.set(stamp(stateRef, {
         assignmentId,
         reconcileVersion: RECONCILE_VERSION,
         dueQueuedAt: requestedAt,
         dueAt: dueAt.toISOString(),
         dueQueuedStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       dueAssignments += 1;
       queuedStudents += count;
       continue;
@@ -4163,13 +4176,13 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         requestedAt,
       });
       // eslint-disable-next-line no-await-in-loop
-      await stateRef.set({
+      await stateRef.set(stamp(stateRef, {
         assignmentId,
         reconcileVersion: RECONCILE_VERSION,
         reconciledAt: requestedAt,
         reconciledStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       reconcileAssignments += 1;
       queuedStudents += count;
     }

@@ -44,7 +44,7 @@ test('the write happens in a transaction, carries the roster authorization, and 
   assert.match(transaction, /transaction\.get\(ref\)/);
   assert.match(transaction, /buildCcmrPlanRecord\(\{[\s\S]*student, classRecord/);
   const skipAt = transaction.indexOf('if (unchanged) return');
-  const setAt = transaction.indexOf('transaction.set(ref, record)');
+  const setAt = transaction.search(/transaction\.set\(ref, [^\n]*\brecord\b/);
   assert.ok(skipAt > -1 && setAt > skipAt, 'an unchanged plan returns before the write');
   assert.match(callable, /loadStudentClass\(db, student\)/);
   assert.match(callable, /return \{ success: true, plan: ccmrPlan\.publicCcmrPlan\(saved\) \}/,

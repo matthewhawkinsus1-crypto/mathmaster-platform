@@ -358,7 +358,7 @@ test('submitPathResponse records the entry on the finalizing submission, from ru
   assert.match(recorded, /currentQuestion,/);
   assert.match(recorded, /grading: result\.grading,/);
   assert.match(recorded, /solutionReview: attemptSupport\.solutionReview,/);
-  assert.match(recorded, /transaction\.set\(submissionRef, \{ studentId, sessionId, submissionId, createdAt: now, result, \.\.\.\(recapJson \? \{ recapJson \} : \{\}\) \}\);/);
+  assert.match(recorded, /transaction\.set\(submissionRef, (?:stamp\(submissionRef, )?\{ studentId, sessionId, submissionId, createdAt: now, result, \.\.\.\(recapJson \? \{ recapJson \} : \{\}\) \}\)?\);/);
 });
 
 test('the recap re-sends the stored item the way issueNextQuestion does, keeping its issued choice ids', () => {

@@ -196,9 +196,9 @@ test('the trigger scores through the shared scorer and writes the whole document
   assert.match(trigger, /const facts = masteryScoring\.masteryEventFacts\(evidence, mathPath, \{ eventId: event\.params\.eventId \}\);/);
   assert.match(trigger, /profiles\[code\] = masteryScoring\.applyMasteryEvent\(profiles\[code\], facts, code, \{ now: Date\.now\(\) \}\)\.entry;/);
   // A merge would keep a floor the student reached and dropped question rows.
-  const write = region(trigger, 'transaction.set(profileRef, {', '\n      });', 'profile write');
+  const write = region(trigger, 'transaction.set(profileRef,', '\n      })', 'profile write');
   assert.match(write, /\.\.\.stored,/);
-  assert.doesNotMatch(region(trigger, 'transaction.set(profileRef, {', 'let historyDocument', 'profile write tail'), /merge: true/);
+  assert.doesNotMatch(region(trigger, 'transaction.set(profileRef,', 'let historyDocument', 'profile write tail'), /merge: true/);
   // The per-attempt sums the old trigger kept are gone from it.
   assert.doesNotMatch(trigger, /Number\(accumulator\.eligibleEvents \|\| 0\) \+/);
 });

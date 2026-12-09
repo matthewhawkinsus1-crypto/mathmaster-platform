@@ -147,8 +147,15 @@ One commit per component, each with tests that were checked to fail when the beh
 | `functions/lib/familyMessageOutbox.js` | `familyMessages`, `familyOutreachSettings`, `parentContactLogs` |
 | `functions/lib/teamsNoticeOutbox.js` | `teamsNoticeJobs`, `teamsNoticeSettings`, `parentContactLogs` |
 | `functions/accountsFunctions.js` (36 writes) | student records, classes, join codes, credentials, aliases, the teacher directory, the admin audit log, account-merge records, Live Challenge invitations |
+| `functions/classroomFunctions.js` (19), `functions/classroomSectionEntry.js` (4) | Google sign-in states, course mappings, roster links, grade-sync records, the Classroom fields on student records |
+| `functions/mathPathFunctions.js` (32) | My Math Path sessions, submissions, mastery and retention records |
+| `functions/platformFunctions.js` (1) | a student's session summary |
 
-**Still to wire**, largest first: Live Challenge, test cycles, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes (after open PR #755). Each is one run of the same mechanical change (every create and set in the file wrapped, the stamp fetched once per function after its sign-in check) and one line in the test's table.
+**Still to wire:** test cycles and grading (a few of their writes are inside helpers that are not asynchronous, so the stamp is handed in), authoring, rewards and Late Passes (after open PR #755), and Live Challenge.
+
+**Live Challenge is different.** Most of its writes are in about twenty synchronous helpers and are to documents under a room, which are never stamped. It is wired by hand where a top-level record (a room, an invitation, a match result) is created, not by wrapping every write.
+
+**What each module costs.** Wrapping a write moves its text, and many tests here locate a write by its text. Accounts needed 8 test changes; Classroom and My Math Path together 17. Each was re-anchored to the write itself and mutation-checked. A module lands on its own, after the full suite has passed on it.
 
 **Found on the way.** `disciplineStatus/form` and `disciplineStatus/familyMessaging` are single documents for the whole deployment, like the `settings/*` documents. They are a district's in the inventory, but a field cannot make one document mean two districts: they belong in item 21.
 

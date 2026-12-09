@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
@@ -164,6 +165,7 @@ async function loadTeacherMappings(db, teacherUid) {
 
 async function claimSectionPublication(ref, baseRecord) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const current = snapshot.exists ? snapshot.data() || {} : {};
@@ -175,7 +177,7 @@ async function claimSectionPublication(ref, baseRecord) {
     }
 
     const attemptId = crypto.randomUUID();
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       ...baseRecord,
       status: "publishing",
       attemptId,
@@ -183,21 +185,22 @@ async function claimSectionPublication(ref, baseRecord) {
       error: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
       ...(snapshot.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }, { merge: true });
+    }), { merge: true });
     return { action: "publish", attemptId, current };
   });
 }
 
 async function finishSectionPublication(ref, attemptId, patch) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists || snapshot.data()?.attemptId !== attemptId) return false;
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       ...patch,
       publishLeaseExpiresAt: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
     return true;
   });
 }
@@ -642,13 +645,14 @@ const resolveClassroomSectionLaunchToken = onRequest(
 
 async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   const syncId = gradeSyncDocumentId(publicationId, studentId);
-  await db.doc(`classroomGradeSyncs/${syncId}`).set({
+  const stamp = await districtStampFor();
+  await db.doc(`classroomGradeSyncs/${syncId}`).set(stamp("classroomGradeSyncs", {
     syncId,
     publicationId,
     studentId,
     ...patch,
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
 }
 
 function sectionPublicationReleased(publication, now = Date.now()) {
@@ -1443,6 +1447,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
     existingAssignments.map((snapshot) => db.collection(SECTION_CHECKPOINT_COLLECTION).doc(snapshot.id))
   );
   const stateById = new Map(stateSnapshots.map((snapshot) => [snapshot.id, snapshot]));
+  const stamp = await districtStampFor();
 
   for (const assignmentSnapshot of existingAssignments) {
     const assignmentId = assignmentSnapshot.id;
@@ -1506,12 +1511,12 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       reason,
     });
     // eslint-disable-next-line no-await-in-loop
-    await stateRef.set({
+    await stateRef.set(stamp(stateRef, {
       assignmentId,
       ...statePatch,
       queuedStudents,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
   }
 
   // The run may last 300 s; one that takes this long says so while it still fits.

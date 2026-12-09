@@ -58,7 +58,7 @@ test('a weekly launch is authorized by the shared rule and records the swap', ()
   // The old exact-standard comparison is gone; it is what refused every swap.
   assert.doesNotMatch(start, /assignedTarget !== targetAlignmentKey/);
 
-  const record = region(start, 'const next = {', 'transaction.set(proposedSessionRef, next);', 'new session document');
+  const record = region(start, 'const next = {', 'transaction.set(proposedSessionRef,', 'new session document');
   assert.match(record, /weeklySlotKey: requestedWeeklySlotKey,/, 'a swap keeps the slot key, so completion fills the same slot');
   assert.match(record, /intendedDok: weeklySlot\?\.dok \|\| null/, 'rigor comes from the frozen slot');
   assert.match(record, /swappedFromTeks: weeklySwap\?\.swappedFromTeks \|\| null/);

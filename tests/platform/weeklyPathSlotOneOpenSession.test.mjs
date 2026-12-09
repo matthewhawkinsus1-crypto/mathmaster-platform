@@ -95,6 +95,8 @@ const startCallable = (db, overrides = {}) => {
     .replaceAll('import("./shared/', 'sharedImport("./shared/');
   const tools = `${region(SERVER, 'const WEEKLY_SLOT_TEKS_TOOLS = ', '\n});\n', 'weekly slot TEKS tools')}\n});`;
   const collaborators = {
+    // The real district stamp: off as shipped, so what the callable writes is unchanged.
+    districtStampFor: require('../../functions/lib/districtStamp.js').districtStampFor,
     onCall: (handler) => handler,
     withPathCallableDiagnostics: async (operation, handler) => handler(),
     HttpsError,

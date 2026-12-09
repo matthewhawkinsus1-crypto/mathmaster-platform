@@ -84,7 +84,7 @@ test('server roster linking stores Google identity and removes an obsolete passb
   );
   assert.match(
     batch,
-    /db\.doc\(`grades\/\$\{item\.studentId\}`\),\s*\{\s*googleUserId: item\.googleUserId,\s*\.\.\.classroomGoogleIdentityFields\(identity, item, \{ nameField: "googleName", emailField: "googleEmail" \}\)/,
+    /db\.doc\(`grades\/\$\{item\.studentId\}`\),\s*(?:stamp\("grades", )?\{\s*googleUserId: item\.googleUserId,\s*\.\.\.classroomGoogleIdentityFields\(identity, item, \{ nameField: "googleName", emailField: "googleEmail" \}\)/,
   );
 });
 

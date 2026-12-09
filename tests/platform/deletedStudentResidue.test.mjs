@@ -31,7 +31,7 @@ const SERVER = functionsBackendSource();
 const SUMMARIES = SERVER.match(/^const STUDENT_SESSION_SUMMARY_COLLECTION = "([^"]+)";/m)[1];
 
 const archiveWith = (db) => new Function(
-  'getFirestore', 'studentSessionSummary', 'studentIdentity', 'FieldValue', 'STUDENT_SESSION_SUMMARY_COLLECTION',
+  'getFirestore', 'studentSessionSummary', 'studentIdentity', 'FieldValue', 'STUDENT_SESSION_SUMMARY_COLLECTION', 'districtStampFor',
   `"use strict";\n${topLevelFunction('archiveStudentPresenceSnapshot')}\nreturn archiveStudentPresenceSnapshot;`,
 )(
   () => db,
@@ -39,6 +39,8 @@ const archiveWith = (db) => new Function(
   async () => import('../../functions/shared/studentIdentity.mjs'),
   FAKE_FIELD_VALUE,
   SUMMARIES,
+  // The real district stamp: off as shipped, so the summary is written as it always was.
+  require('../../functions/lib/districtStamp.js').districtStampFor,
 );
 
 const live = {
