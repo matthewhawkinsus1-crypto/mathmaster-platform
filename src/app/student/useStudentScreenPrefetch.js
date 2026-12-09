@@ -20,7 +20,7 @@ export function useStudentScreenPrefetch({ user, activeView, studentDashboardMod
     if (user?.role !== 'student' || activeView !== 'dashboard' || questionEnginePrefetchedRef.current) return undefined;
     const prefetch = () => {
       questionEnginePrefetchedRef.current = true;
-      import('../../QuestionEngine.jsx').catch(() => { /* the real open retries */ });
+      import('../../QuestionEngineGate.jsx').catch(() => { /* the real open retries */ });
       loadFamilyDelivery().catch(() => { /* the question open retries */ });
     };
     if (typeof window.requestIdleCallback === 'function') {

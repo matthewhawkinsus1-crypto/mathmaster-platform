@@ -392,7 +392,12 @@ test('Review My Work records the first open, and re-checks the cutoff in the sam
   // The transaction: it reads the student's override (what spendLatePass writes) and the open record
   // (what spendLatePass reads), works the cutoff out again from that read, and creates the record only
   // while the work is still closed. A Late Pass and an open therefore cannot both commit.
-  const transaction = /stillClosed = await db\.runTransaction\(async \(transaction\) => \{([\s\S]*?)\n {4}\}\);/.exec(source)?.[1] || '';
+  // (Since 2026-12-09 the transaction is recordSolutionsOpened: Review My
+  // Work and "Practice anyway" on the closed copy both write through it, so
+  // the same reads guard both.)
+  const transaction = /async function recordSolutionsOpened\([\s\S]*?return db\.runTransaction\(async \(transaction\) => \{([\s\S]*?)\n {2}\}\);/.exec(source)?.[1] || '';
+  assert.match(source, /const stillClosed = await recordSolutionsOpened\(\{ db, deps, gradeRef, overrideId, assignment, assignmentId, studentId, profile: gradeData\.profile \|\| null, now \}\);/);
+  assert.match(source, /const recorded = await recordSolutionsOpened\(\{/);
   assert.match(transaction, /transaction\.get\(overrideRef\)/);
   assert.match(transaction, /transaction\.get\(openRef\)/);
   assert.match(transaction, /const closeNow = deps\.deadlines\.assignmentFinalCloseAt\([\s\S]*privateOverride: overrideNow\?\.exists/);

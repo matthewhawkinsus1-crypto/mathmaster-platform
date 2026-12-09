@@ -577,6 +577,29 @@ exports.undoLatePassUse = onCall(async (request) => {
 });
 
 /**
+ * A teacher allows a Late Pass on one assignment for one student although the
+ * student opened its solutions (owner, 2026-12-09). The class's teacher of
+ * record or the root administrator, checked in the store's transaction; it
+ * lifts only that lock and is recorded (who, when). The student still spends
+ * their own pass: nothing is reopened here.
+ */
+exports.allowLatePassAfterSolutions = onCall(async (request) => {
+  const teacher = await rewardTeacher(request);
+  const data = request.data || {};
+  const store = await latePassStore();
+  try {
+    return await store.allowLatePassAfterSolutions(getFirestore(), {
+      studentId: data.studentId,
+      classId: data.classId,
+      assignmentId: data.assignmentId,
+      teacher,
+    });
+  } catch (error) {
+    throw translateLatePassError(error);
+  }
+});
+
+/**
  * A teacher saves the class's Late Pass settings (plan phase 4, Q8): on or
  * off, how many open at once, how many a week. The class's teacher of record
  * only, checked in the store. Not sold for Class Points (owner, 2026-12-04).

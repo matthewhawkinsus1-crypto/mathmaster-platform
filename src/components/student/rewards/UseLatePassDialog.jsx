@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import RewardDialog from '../../rewards/RewardDialog.jsx';
 import { LATE_PASS, formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
-import { latePassErrorMessage, latePassFinishByWords } from '../../../platform/rewards/latePassCandidates.js';
+import { LATE_PASS_LOCK_NOTE, LATE_PASS_OFFER, latePassErrorMessage, latePassFinishByWords } from '../../../platform/rewards/latePassCandidates.js';
 
 /*
  * USING A LATE PASS: PICK → CHECK → CONFIRM → DONE.
@@ -98,6 +98,7 @@ export default function UseLatePassDialog({
         <>
           <h2 id="use-late-pass-title" ref={headingRef} tabIndex={-1}>{LATE_PASS.icon} Use a Late Pass</h2>
           <p id="use-late-pass-description" className="rw-text">{LATE_PASS.studentDescription}</p>
+          <p className="rw-muted" data-late-pass-lock-note="">{LATE_PASS_LOCK_NOTE}</p>
           {candidates.length === 0 ? (
             <p className="rw-feedback rw-feedback--info" role="status">You have no closed work a Late Pass can reopen right now.</p>
           ) : (
@@ -125,6 +126,7 @@ export default function UseLatePassDialog({
               <li>It is still open. Finish it by its due date.</li>
               <li>It is a quiz or a test. Use the retest instead.</li>
               <li>You already used a Late Pass on it, or your teacher turned Late Passes off for it.</li>
+              <li>You saw its solutions, or practiced on it after it closed. {LATE_PASS_OFFER.askTeacher}</li>
             </ul>
           </details>
           {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}
@@ -165,9 +167,13 @@ export default function UseLatePassDialog({
                   </li>
                   <li>What you already did is kept. Your grade can only go up.</li>
                 </ul>
+                {/* Said before the pass is spent too (owner, 2026-12-09): what ends a Late Pass on other work. */}
+                <p className="rw-muted" data-late-pass-lock-note="">{LATE_PASS_LOCK_NOTE}</p>
               </>
             ) : (
-              <p className="rw-feedback rw-feedback--info" role="alert">{answer.message} Nothing was used.</p>
+              <p className="rw-feedback rw-feedback--info" role="alert">
+                {answer.message} Nothing was used.{answer.reason === 'solutions-viewed' ? ` ${LATE_PASS_OFFER.askTeacher}` : ''}
+              </p>
             )}
           </div>
           {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}

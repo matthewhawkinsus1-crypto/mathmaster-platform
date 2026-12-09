@@ -766,6 +766,9 @@ export const buildStudentGradeCenter = ({
       // just a fact about the deadline.
       frozen: lifecycle.isPracticeOnly,
       practiceOnly: lifecycle.isPracticeOnly,
+      // The teacher turned Late Passes off for this assignment: its closed
+      // row never offers one (latePassCandidates.js gradeRowOffersLatePass).
+      latePassOff: assignment?.rewardPolicy?.latePassEligible === false,
       // A number only when there is a released grade to show. Anything else is
       // a status word, never a percentage.
       displayGrade: counts || (lifecycle.isPracticeOnly && Number(effectiveOverall.attempted) > 0)

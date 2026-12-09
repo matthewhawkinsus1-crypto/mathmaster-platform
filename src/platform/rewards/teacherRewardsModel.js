@@ -108,8 +108,37 @@ export const buildTeacherRewardsView = (data = {}, nowMs = Date.now()) => {
     uses,
     excusedAssignmentIds: new Set(uses.filter((use) => use.active).map((use) => use.assignmentId)),
     latePassUses,
+    latePassLocks: describeLatePassSolutionLocks(data.latePassSolutionLocks, nowMs),
     challenges,
     transactions: Array.isArray(data.transactions) ? data.transactions : [],
+  };
+};
+
+/*
+ * WHERE A LATE PASS IS REFUSED BECAUSE THE STUDENT SAW THE SOLUTIONS, and
+ * where a teacher allowed it again (owner, 2026-12-09; latePassStore.mjs
+ * loadLatePassSolutionLocks, allowLatePassAfterSolutions). The server lists
+ * them; this only puts them in words. `null` from a server before the field:
+ * nothing is drawn.
+ */
+export const LATE_PASS_ALLOW_EXPLANATION = 'This lets the student use a Late Pass on this assignment although they saw its solutions or practiced on it after it closed. It changes nothing else: the student still spends their own pass, and tests, integrity decisions, grades you set and the weekly limit stay as they are. If they open the solutions again, it locks again. Your name and the time are recorded.';
+export const describeLatePassSolutionLocks = (found, nowMs = Date.now()) => {
+  if (!found || typeof found !== 'object') return null;
+  const list = (value) => (Array.isArray(value) ? value : []);
+  return {
+    locks: list(found.locks).filter((entry) => entry?.assignmentId).map((entry) => ({
+      assignmentId: String(entry.assignmentId),
+      title: entry.title || 'Assignment',
+      openedLabel: entry.openedAtMs ? formatRewardDate(entry.openedAtMs, nowMs) : null,
+      unlockedBefore: entry.unlockedBefore === true,
+    })),
+    unlocks: list(found.unlocks).filter((entry) => entry?.assignmentId).map((entry) => ({
+      assignmentId: String(entry.assignmentId),
+      title: entry.title || 'Assignment',
+      atLabel: entry.at ? formatRewardDate(entry.at, nowMs) : null,
+      byEmail: entry.byEmail || null,
+      count: Number(entry.count) || 1,
+    })),
   };
 };
 

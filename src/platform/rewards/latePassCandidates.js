@@ -89,3 +89,118 @@ export const latePassFinishByWords = (result, checkAnswer) => {
   if (Number.isFinite(stored)) return latePassTimeWords(stored);
   return checkAnswer?.windowEndsWords || '';
 };
+
+/* =========================================================================
+ * THE LATE PASS, WHERE A STUDENT MEETS CLOSED WORK (owner, 2026-12-09).
+ *
+ * The Late Pass was only in My Rewards and on a TEAMS step. A student who
+ * opened a closed assignment was told "practice here earns no credit", and one
+ * who opened its results was shown the solutions, which ends the pass on that
+ * work, with no warning. These are the words and the small decisions the
+ * closed-work screens share:
+ *
+ *   - the closed assignment's workspace (ClosedWorkLatePass.jsx);
+ *   - Review My Work, before the solutions (ReviewMyWork.jsx);
+ *   - a closed row in Grades (StudentGradeCenter.jsx);
+ *   - the confirm step itself (UseLatePassDialog.jsx).
+ *
+ * THE SERVER DECIDES. Every offer here follows checkLatePassUse's answer (or
+ * opens the confirm step, which asks it): nothing below works out whether a
+ * pass can be used. A pass is spent only by "Use my Late Pass" in the confirm
+ * step.
+ *
+ * Words: short and plain (studentWords.js). Nothing here says what happens to
+ * an unused pass.
+ *
+ * In this file, not one of its own, so that no new chunk joins a first load:
+ * every screen above loads on demand, and this module already loads with
+ * them (scripts/check-first-load-budget.mjs).
+ * ========================================================================= */
+
+export const LATE_PASS_OFFER = Object.freeze({
+  // The button that opens the confirm step. It spends nothing.
+  useLabel: 'Use a Late Pass',
+  useInsteadLabel: 'Use a Late Pass instead',
+  // The closed workspace, before the no-credit copy shows any answer.
+  practiceTitle: 'A Late Pass can reopen this assignment',
+  practiceWarning: 'If you practice here now, you will see answers. Then you cannot use a Late Pass to reopen this assignment.',
+  practiceAnywayLabel: 'Practice anyway (no credit)',
+  // Review My Work, before the solutions.
+  solutionsTitle: 'A Late Pass can reopen this assignment',
+  solutionsWarning: 'If you see the solutions now, you cannot use a Late Pass to reopen this assignment.',
+  solutionsAnywayLabel: 'See the solutions anyway',
+  // After a pass was used from one of these screens.
+  reopened: 'This assignment is open again. Go back to it and finish your work.',
+  // Beside the refusal when the solutions were already seen.
+  askTeacher: 'Your teacher can allow it. Ask them.',
+  checking: 'Checking your Late Passes…',
+  lockFailed: 'That did not work. Check your connection and try again.',
+});
+
+/** In the confirm step: what ends a Late Pass on closed work, said before the student does it. */
+export const LATE_PASS_LOCK_NOTE = 'Use your Late Pass first. If you see the solutions for a closed assignment, or practice on it, you cannot use a Late Pass on it.';
+
+/*
+ * The refusals worth one line on a closed assignment's own screen: the ones a
+ * student can act on or would otherwise wonder about. Every other reason (no
+ * pass, a test, a make-up, an earlier marking period, nothing left to
+ * reopen...) says nothing here: the screen already says "Closed", and the
+ * confirm step in My Rewards gives the reason to a student who asks.
+ */
+const REASONS_SHOWN = new Set(['solutions-viewed', 'window-open', 'week-limit']);
+
+/**
+ * What a closed assignment's screen does with the server's check.
+ *   { kind: 'offer', sentence, windowEndsWords, passesHeld }  a pass can reopen it now
+ *   { kind: 'reason', text }                                  one sentence why not (a pass holder only)
+ *   null                                                      nothing to add
+ */
+export const latePassOfferFrom = (answer) => {
+  if (!answer || typeof answer !== 'object') return null;
+  if (answer.allowed === true) {
+    return {
+      kind: 'offer',
+      sentence: typeof answer.sentence === 'string' ? answer.sentence : '',
+      windowEndsWords: typeof answer.windowEndsWords === 'string' ? answer.windowEndsWords : '',
+      passesHeld: Number.isInteger(answer.passesHeld) ? answer.passesHeld : null,
+    };
+  }
+  const reason = String(answer.reason || '');
+  const message = String(answer.message || '').trim();
+  // Only for a student who holds a pass: nobody else is wondering.
+  if (!REASONS_SHOWN.has(reason) || !message || !(Number(answer.passesHeld) > 0)) return null;
+  return { kind: 'reason', text: reason === 'solutions-viewed' ? `${message} ${LATE_PASS_OFFER.askTeacher}` : message };
+};
+
+/** "You have 2 Late Passes." / "You have 1 Late Pass." / '' when the server did not say. */
+export const latePassHeldWords = (passesHeld) => {
+  if (!Number.isInteger(passesHeld) || passesHeld < 1) return '';
+  return `You have ${passesHeld} Late ${passesHeld === 1 ? 'Pass' : 'Passes'}.`;
+};
+
+/**
+ * Whether a closed row in Grades shows "Use a Late Pass": the student holds a
+ * pass, and nothing the row already knows rules the work out (still open, a
+ * test, excused, closed by the teacher's grade, the teacher's switch off, no
+ * due date, an earlier marking period). A guess that is wrong costs nothing:
+ * the button opens the confirm step, which asks the server and shows its
+ * sentence. `entry`: a Grade Center row (studentGradeCenterModel.js).
+ */
+export const gradeRowOffersLatePass = ({ entry, passesHeld = 0, inCurrentPeriod = true } = {}) => Boolean(entry)
+  && Number(passesHeld) > 0
+  && inCurrentPeriod === true
+  && entry.frozen === true
+  && entry.isTestCycle !== true
+  && entry.closedByTeacher !== true
+  && entry.excused !== true
+  && entry.latePassOff !== true
+  && Boolean(entry.dueAt);
+
+/** The gate is remembered for this tab only, so "Practice anyway" is asked once per assignment. */
+const gateKey = (assignmentId) => `mm:closed-practice-ack:${assignmentId}`;
+export const closedPracticeAcknowledged = (assignmentId, storage = globalThis?.sessionStorage) => {
+  try { return storage?.getItem(gateKey(assignmentId)) === '1'; } catch { return false; }
+};
+export const rememberClosedPractice = (assignmentId, storage = globalThis?.sessionStorage) => {
+  try { storage?.setItem(gateKey(assignmentId), '1'); } catch { /* asked again next time */ }
+};

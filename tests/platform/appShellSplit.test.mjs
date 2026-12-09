@@ -311,10 +311,17 @@ test('student Home prefetches the question runtime at idle, the chunk an assignm
   const effect = hook.slice(hook.indexOf('const questionEnginePrefetchedRef = useRef(false);'), hook.indexOf('}, [user?.role, activeView]);'));
   assert.ok(effect.length > 0, 'the prefetch effect');
   assert.match(effect, /user\?\.role !== 'student' \|\| activeView !== 'dashboard'/);
-  assert.match(effect, /import\('\.\.\/\.\.\/QuestionEngine\.jsx'\)/, 'the same module app/lazyScreens.js loads lazily');
+  // The module the workspace opens a question with. Since 2026-12-09 that is
+  // QuestionEngineGate.jsx: QuestionEngine itself (imported statically there,
+  // so prefetching the gate fetches the engine), behind the Late Pass choice
+  // on a closed assignment's no-credit copy. Prefetch and lazyScreens must
+  // name the SAME module, or Home would warm a chunk the assignment does not
+  // open with.
+  assert.match(effect, /import\('\.\.\/\.\.\/QuestionEngineGate\.jsx'\)/, 'the same module app/lazyScreens.js loads lazily');
+  assert.match(executableSource(read('src/QuestionEngineGate.jsx')), /^import QuestionEngine from '\.\/QuestionEngine\.jsx';$/m, 'the gate is the engine, loaded with it');
   assert.match(effect, /requestIdleCallback\(prefetch/);
   // The module App's QuestionEngine loads on demand (memoised there).
-  assert.match(read('src/app/lazyScreens.js'), /export const QuestionEngine = (?:memo\()?lazy\(\(\) => import\('\.\.\/QuestionEngine\.jsx'\)\)\)?;/);
+  assert.match(read('src/app/lazyScreens.js'), /export const QuestionEngine = (?:memo\()?lazy\(\(\) => import\('\.\.\/QuestionEngineGate\.jsx'\)\)\)?;/);
 });
 
 // G2 review: stylesheets App used to get through modules that moved with the

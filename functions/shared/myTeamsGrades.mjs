@@ -513,7 +513,11 @@ export const planMyTeamsGrades = ({
         const choices = picked.options.map((entry, index) => ({
           assignmentId: entry.assignmentId, section: entry.section || null, label: entry.title || 'Make-up assignment',
           done: stateAt(index)?.done === true, open: stateAt(index) ? stateAt(index).open : null,
+          // Closed for this student with nothing final on it: said as closed,
+          // never as something still to do (owner, 2026-12-09).
+          ...(stateAt(index)?.shut && !stateAt(index).done ? { closed: true } : {}),
         }));
+        choices.filter((choice) => choice.closed).forEach((choice) => capAssignmentIds.add(choice.assignmentId));
         const first = firstOpen?.option || linkStates.find((entry) => entry.open)?.option || option;
         makeup = {
           assignmentId: first.assignmentId, section: first.section || null, kind: 'assignment', label: first.title || 'Make-up assignment',
@@ -524,7 +528,20 @@ export const planMyTeamsGrades = ({
           cap: makeupCap,
         };
       } else if (option) {
-        makeup = { assignmentId: option.assignmentId, section: option.section || null, kind: 'assignment', label: option.title || 'Make-up assignment' };
+        // A MAKE-UP THAT HAS CLOSED FOR THIS STUDENT IS SAID AS CLOSED (owner,
+        // 2026-12-09: students were told "You can raise this grade" about a
+        // make-up they could no longer do). `closed` is the same `shut` the
+        // what-if and the next steps already go by. Whether a Late Pass may
+        // reopen it is the teacher's switch on the make-up itself, read with
+        // the caps (functions/lib/myTeamsGrades.js capsOfAssignment) and
+        // added in finish() as `latePass`.
+        const optionState = (optionStates.length === 1 ? optionStates : statesOf(picked))[0] || null;
+        const closed = optionState?.shut === true;
+        makeup = {
+          assignmentId: option.assignmentId, section: option.section || null, kind: 'assignment', label: option.title || 'Make-up assignment',
+          ...(closed ? { closed: true } : {}),
+        };
+        if (closed) capAssignmentIds.add(option.assignmentId);
       } else if (lesson && target && RECOVERY_LABELS[lesson.section]) {
         makeup = { assignmentId: lesson.assignmentId, section: lesson.section, kind: 'recovery', label: RECOVERY_LABELS[lesson.section] };
         capAssignmentIds.add(lesson.assignmentId);
@@ -606,7 +623,15 @@ export const planMyTeamsGrades = ({
       // A Recovery or retest the assignment's own rules do not offer is not named.
       const cap = capOf(item);
       // (The teacher's chosen make-up is always named: it is at least a link.)
-      const makeup = item.makeup && (cap !== null || item.makeup.kind === 'assignment') ? item.makeup : null;
+      const named = item.makeup && (cap !== null || item.makeup.kind === 'assignment') ? item.makeup : null;
+      // A closed make-up says whether the teacher allows a Late Pass on it
+      // (`rewardPolicy.latePassEligible: true`: a make-up takes none by default).
+      const latePassOn = (assignmentId) => caps?.[assignmentId]?.latePassOnMakeup === true;
+      const makeup = !named ? null : {
+        ...named,
+        ...(named.closed ? { latePass: latePassOn(named.assignmentId) } : {}),
+        ...(named.choices ? { choices: named.choices.map((choice) => (choice.closed ? { ...choice, latePass: latePassOn(choice.assignmentId) } : choice)) } : {}),
+      };
 
       // WHAT-IF: what can still be earned, by MathMaster's own rules.
       let whatIf = null;

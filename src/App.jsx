@@ -4437,6 +4437,8 @@ function App() {
             onLogout={handleLogout}
             onOpenResult={(assignmentId) => openStudentAssignmentResult(assignmentId, { origin: 'grades' })}
             onPractice={(assignmentId) => startAssignment(assignmentId, 0, { origin: NAV_LEVEL.GRADES })}
+            // A closed row offers "Use a Late Pass" only to a student who holds one.
+            latePassesHeld={studentRewardWallet.latePasses?.count || 0}
             // (A TEAMS grade names the section its work is in: opened where
             // the student can work now, with why if that section is not open.)
             onStart={(assignmentId, questionIndex, work) => startAssignment(assignmentId, questionIndex ?? 0, { origin: NAV_LEVEL.GRADES, ...(work?.section ? { launchedSectionKey: work.section } : {}) })}

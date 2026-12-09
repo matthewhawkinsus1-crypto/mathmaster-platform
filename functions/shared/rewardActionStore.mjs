@@ -43,7 +43,7 @@ import { explainStudentChallengeRewards } from './rewardDiagnostics.mjs';
 import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './currentMarkingPeriod.mjs';
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
-import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen } from './latePassStore.mjs';
+import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -835,5 +835,9 @@ export async function loadStudentRewardsForTeacher(db, {
     // worked out from the grade record this read already holds.
     latePassUses: latePassSnap.docs
       .map((entry) => describeLatePassUseForTeacher({ useId: entry.id, ...entry.data() }, gradeSnap.exists ? gradeSnap.data() : null, nowMs)),
+    // Where a Late Pass is refused because the student opened the solutions,
+    // and where a teacher allowed it again (latePassStore.mjs). Left out,
+    // never a reason for the whole read to fail.
+    latePassSolutionLocks: await loadLatePassSolutionLocks(db, { studentId: student, classId: cls }).catch(() => null),
   };
 }
