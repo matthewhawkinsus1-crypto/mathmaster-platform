@@ -329,7 +329,7 @@ test('permanent deletion and the content release apply the rule', () => {
   const index = functionsBackendSource();
   const deletion = executableSource(topLevelDeclaration(index, 'exports.permanentlyDeleteStudent'));
   assert.match(deletion, /await removeStudentFromAssignmentDocuments\(db, studentId, receipt, deleted\)/);
-  const release = executableSource(region(index, 'exports.createAssignmentContentVersion', 'transaction.set(releaseRef, release)', 'createAssignmentContentVersion'));
+  const release = executableSource(region(index, 'exports.createAssignmentContentVersion', 'transaction.set(releaseRef,', 'createAssignmentContentVersion'));
   assert.match(release, /stripInstanceState: stripAssignmentInstanceState/);
 });
 

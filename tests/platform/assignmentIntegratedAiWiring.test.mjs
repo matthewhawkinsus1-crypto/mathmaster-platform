@@ -124,7 +124,8 @@ test('server records provider usage without storing the authored prompt or API k
   // provider call, whose apiKey argument is correct and must not fail the test.
   const success = functionsIndex.indexOf('outcome: "success"');
   assert.ok(success >= 0, 'a success audit record must exist');
-  const start = functionsIndex.lastIndexOf('.add({', success);
+  // The record's own `.add(`: the nearest one before it (its record goes through the district stamp).
+  const start = functionsIndex.lastIndexOf('.add(', success);
   const block = functionsIndex.slice(start, functionsIndex.indexOf('});', success));
   assert.match(block, /teacherUid/);
   assert.match(block, /model:/);

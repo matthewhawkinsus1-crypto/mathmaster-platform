@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
@@ -102,6 +103,7 @@ async function reserveAssignmentAiUsage(db, teacherUid) {
   const ref = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(String(teacherUid));
   const now = Date.now();
   const dayKey = new Date(now).toISOString().slice(0, 10);
+  const districtStamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
@@ -122,12 +124,12 @@ async function reserveAssignmentAiUsage(db, teacherUid) {
       );
     }
 
-    transaction.set(ref, {
+    transaction.set(ref, districtStamp(ref, {
       dayKey,
       dayCount: dayCount + 1,
       lastStartedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
 
     return { dayKey, dayCount: dayCount + 1 };
   });
@@ -146,6 +148,7 @@ const ASSIGNMENT_AI_REFUNDABLE_CODES = new Set([
 
 async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
   const ref = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(String(teacherUid));
+  const districtStamp = await districtStampFor();
   try {
     await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
@@ -154,10 +157,10 @@ async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
       if (data.dayKey !== dayKey) return;
       const dayCount = Math.max(0, Number(data.dayCount) || 0);
       if (!dayCount) return;
-      transaction.set(ref, {
+      transaction.set(ref, districtStamp(ref, {
         dayCount: dayCount - 1,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
     });
   } catch (error) {
     // A failed refund must never replace the real provider error the teacher
@@ -172,12 +175,13 @@ async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
 // Diagnostics only: provider status, codes and token counts. Never the prompt,
 // never assignment content, never anything student-identifying.
 async function recordAssignmentAiFailure(db, entry) {
+  const districtStamp = await districtStampFor();
   try {
-    await db.collection("assignmentAiAudit").add({
+    await db.collection("assignmentAiAudit").add(districtStamp("assignmentAiAudit", {
       ...entry,
       outcome: "failure",
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
   } catch (error) {
     logger.warn("Could not write an Assignment AI failure audit record", {
       message: error?.message || String(error),
@@ -257,6 +261,7 @@ async function runAssignmentAiRequest(request, {
   };
 
   let reservation = null;
+  const districtStamp = await districtStampFor(request.auth);
   try {
     reservation = await reserveAssignmentAiUsage(db, teacherUid);
     const result = await assignmentAi.callOpenAiAssignmentAuthor({
@@ -269,7 +274,7 @@ async function runAssignmentAiRequest(request, {
       ccmrEnrichment,
     });
 
-    await db.collection("assignmentAiAudit").add({
+    await db.collection("assignmentAiAudit").add(districtStamp("assignmentAiAudit", {
       teacherUid,
       teacherEmail: callerEmail(request),
       provider: "openai",
@@ -283,7 +288,7 @@ async function runAssignmentAiRequest(request, {
       ccmrBank: result.ccmrBank || null,
       promptCharacters: prompt.length,
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
 
     return result;
   } catch (error) {
@@ -352,6 +357,7 @@ exports.commitFullAssignmentRepair = onCall(async (request) => {
   const assignmentRef = db.collection("assignments").doc(assignmentId);
   const auditRef = db.collection("assignmentRepairAudits").doc();
   const historyRef = db.collection("assignmentRepairHistory").doc();
+  const districtStamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -368,13 +374,13 @@ exports.commitFullAssignmentRepair = onCall(async (request) => {
 
       const auditResults = Array.isArray(request.data?.auditResults) ? request.data.auditResults : [];
       const count = (classification) => auditResults.filter((item) => item?.classification === classification).length;
-      transaction.set(historyRef, {
+      transaction.set(historyRef, districtStamp(historyRef, {
         assignmentId, fromRevision: prepared.fromRevision, toRevision: prepared.toRevision,
         scope: fullAssignmentRepair.SCOPE, questionIds: prepared.changedQuestionIds,
         questions: prepared.changedQuestions,
         createdAt: FieldValue.serverTimestamp(),
-      });
-      transaction.set(auditRef, {
+      }));
+      transaction.set(auditRef, districtStamp(auditRef, {
         assignmentId, startingRevision: prepared.fromRevision, resultingRevision: prepared.toRevision,
         auditScope: fullAssignmentRepair.SCOPE, actorUid: request.auth.uid,
         actorEmail: callerEmail(request) || null, actorAuthorizationType: authorizationType,
@@ -384,7 +390,7 @@ exports.commitFullAssignmentRepair = onCall(async (request) => {
         proposedRepairsAccepted: prepared.changedQuestionIds.length,
         proposedRepairsRejected: Math.max(0, (request.data?.replacements?.length || 0) - prepared.changedQuestionIds.length),
         commitOutcome: "committed", createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
       const classifiedPlatformIssues = auditResults
         .filter((item) => item?.classification === "platformIssue")
         .map((item) => ({ ...item }));
@@ -398,13 +404,13 @@ exports.commitFullAssignmentRepair = onCall(async (request) => {
       ];
       for (const issue of platformIssues) {
         const issueRef = db.collection("assignmentPlatformIssues").doc();
-        transaction.set(issueRef, {
+        transaction.set(issueRef, districtStamp(issueRef, {
           assignmentId, auditId: auditRef.id, classification: "platformIssue",
           questionId: String(issue?.questionId || "").trim() || null,
           reason: String(issue?.reason || "").trim().slice(0, 2000),
           suspectedComponent: String(issue?.suspectedComponent || "MathMaster platform").trim().slice(0, 500),
           status: "open", reportedAt: FieldValue.serverTimestamp(),
-        });
+        }));
       }
       return { assignmentId, revision: prepared.toRevision, changedQuestionIds: prepared.changedQuestionIds, auditId: auditRef.id };
     });
@@ -683,6 +689,7 @@ exports.commitAssignmentContentUpgrade = onCall(async (request) => {
   const actorEmail = callerEmail(request);
   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
   const eventRef = db.collection("assignmentVersionEvents").doc();
+  const districtStamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -886,7 +893,7 @@ exports.commitAssignmentContentUpgrade = onCall(async (request) => {
         }
       });
 
-      transaction.set(eventRef, {
+      transaction.set(eventRef, districtStamp(eventRef, {
         eventType: "liveUpgrade",
         familyId: upgraded.assignment.contentLineage.familyId,
         sourceAssignmentId: assignmentId,
@@ -912,7 +919,7 @@ exports.commitAssignmentContentUpgrade = onCall(async (request) => {
           recoveryBindingsReplaced: recoveryUpdate.replaced,
         } : {}),
         createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
 
       return {
         assignmentId,
@@ -1063,6 +1070,7 @@ exports.commitRecoveryContentUpgrade = onCall(async (request) => {
   // the plan, and no student document is written.
   const trackers = await recoveryUpgradeStudentRows(db, assignmentId, initial);
   const eventRef = db.collection("assignmentVersionEvents").doc();
+  const districtStamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1123,7 +1131,7 @@ exports.commitRecoveryContentUpgrade = onCall(async (request) => {
       // ONE field. Not updatedAt, not assignmentRevision: no question moved,
       // so no open editor or Content V2 preview is invalidated by it.
       transaction.update(ref, { [library.RECOVERY_CONTENT_FIELD]: applied.recoveryContent });
-      transaction.set(eventRef, { ...applied.auditEvent, createdAt: FieldValue.serverTimestamp() });
+      transaction.set(eventRef, districtStamp(eventRef, { ...applied.auditEvent, createdAt: FieldValue.serverTimestamp() }));
       return {
         assignmentId,
         alreadyCurrent: false,
@@ -1301,6 +1309,7 @@ exports.commitTeacherQuestionRepair = onCall(async (request) => {
   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
   const isElevatedRepairer = fullAssignmentRepair.repairAuthority(request.auth) === "designatedRepairer";
   const eventRef = db.collection("assignmentVersionEvents").doc();
+  const districtStamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1460,7 +1469,7 @@ exports.commitTeacherQuestionRepair = onCall(async (request) => {
         }
       });
 
-      transaction.set(eventRef, {
+      transaction.set(eventRef, districtStamp(eventRef, {
         eventType: "teacherQuestionRepair",
         assignmentId,
         actorUid: request.auth.uid,
@@ -1491,7 +1500,7 @@ exports.commitTeacherQuestionRepair = onCall(async (request) => {
         gradeReconciliationRequested,
         planHash: plan.planHash,
         createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
 
       return {
         applied: true,
@@ -1536,6 +1545,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
   const releaseRef = db.collection("assignments").doc();
   const auditRef = db.collection("assignmentRepairAudits").doc();
   const eventRef = db.collection("assignmentVersionEvents").doc();
+  const districtStamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1604,7 +1614,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
         updatedAt: FieldValue.serverTimestamp(),
       };
 
-      transaction.set(releaseRef, release);
+      transaction.set(releaseRef, districtStamp(releaseRef, release));
 
       const sourceLineage = {
         ...rawLineage,
@@ -1631,7 +1641,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
 
       const auditResults = Array.isArray(request.data?.auditResults) ? request.data.auditResults : [];
       const count = (classification) => auditResults.filter((item) => item?.classification === classification).length;
-      transaction.set(auditRef, {
+      transaction.set(auditRef, districtStamp(auditRef, {
         assignmentId,
         startingRevision: reviewed.fromRevision,
         resultingRevision: reviewed.fromRevision,
@@ -1654,7 +1664,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
         createdContentAssignmentId: releaseRef.id,
         createdContentVersion: nextVersion,
         createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
 
       const classifiedPlatformIssues = auditResults
         .filter((item) => item?.classification === "platformIssue")
@@ -1669,7 +1679,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
       ];
       for (const issue of platformIssues) {
         const issueRef = db.collection("assignmentPlatformIssues").doc();
-        transaction.set(issueRef, {
+        transaction.set(issueRef, districtStamp(issueRef, {
           assignmentId,
           auditId: auditRef.id,
           classification: "platformIssue",
@@ -1678,10 +1688,10 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
           suspectedComponent: String(issue?.suspectedComponent || "MathMaster platform").trim().slice(0, 500),
           status: "open",
           reportedAt: FieldValue.serverTimestamp(),
-        });
+        }));
       }
 
-      transaction.set(eventRef, {
+      transaction.set(eventRef, districtStamp(eventRef, {
         eventType: "releaseCreated",
         familyId,
         sourceAssignmentId: assignmentId,
@@ -1698,7 +1708,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
         affectedStudentCount: 0,
         gradeReconciliationRequested: false,
         createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
 
       return {
         assignmentId: releaseRef.id,
@@ -1915,6 +1925,7 @@ async function holdCourseTestClocks(db, assignmentId) {
   const assignmentRef = db.collection("assignments").doc(String(assignmentId));
   const snapshot = await db.collection("examSessions").where("courseTest.assignmentId", "==", String(assignmentId)).get();
   const live = (session) => session.status === "in_progress" || secureExam.LOCKED_STATES.has(session.status);
+  const districtStamp = await districtStampFor();
   await Promise.all(snapshot.docs
     .filter((doc) => live(doc.data() || {}))
     .map((doc) => db.runTransaction(async (transaction) => {
@@ -1927,9 +1938,9 @@ async function holdCourseTestClocks(db, assignmentId) {
       const change = closed ? secureExam.withPauseHold(session, "assignment", now) : secureExam.withoutPauseHold(session, "assignment", now);
       // The hold stops or restarts the clock, so the finalizer's deadline moves with it.
       if (Object.keys(change).length) {
-        transaction.set(doc.ref, {
+        transaction.set(doc.ref, districtStamp(doc.ref, {
           ...change, autoFinalizeAt: secureExam.autoFinalizeAtFor({ ...session, ...change }, now), updatedAt: now,
-        }, { merge: true });
+        }), { merge: true });
       }
     })));
 }
@@ -2045,8 +2056,10 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, async (requ
     // eslint-disable-next-line no-await-in-loop
     await batch.commit();
   }
+  // Before the delete: nothing may come between deleting the assignment and logging that it was deleted.
+  const districtStamp = await districtStampFor(request.auth);
   await ref.delete();
-  await db.collection("assignmentDeletionLog").doc(ref.id).set({
+  await db.collection("assignmentDeletionLog").doc(ref.id).set(districtStamp("assignmentDeletionLog", {
     assignmentId: ref.id,
     title: String(assignment.title || "").slice(0, 200),
     deletedAt: now,
@@ -2054,6 +2067,6 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, async (requ
     removedSecureSessions: summary.unstartedSessionIds.length,
     removedTestCycleRecords: summary.recordIds.length,
     removedClassSittings: sittingRefs.length,
-  });
+  }));
   return { success: true, assignmentId: ref.id, action, deleted: true };
 });

@@ -174,6 +174,8 @@ const WIRED = Object.freeze({
   'functions/platformFunctions.js': [],
   // This file already had a `stamp` of its own (a draft's), so the district stamp is `districtStamp` here.
   'functions/testCycleFunctions.js': ['examSessions', 'testCycleRecords'],
+  // As test cycles: this file has a `stamp` of its own (a time), so the district stamp is `districtStamp`.
+  'functions/authoringFunctions.js': ['assignments', 'assignmentAiAudit', 'assignmentDeletionLog', 'assignmentVersionEvents'],
 });
 // Every call that creates or sets a document: through a transaction or batch, or on a reference.
 const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
