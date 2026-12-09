@@ -238,14 +238,19 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   const hooks = [...teacherWorkspaceCode.matchAll(/\b(use(?:[A-Z]\w*)?)\(/g)].map((match) => match[1]);
   // And the new teacher view's switch (app/teacher/useNewTeacherView.js: this
   // teacher's own choice, read from the device, no state of App's).
-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useState', 'useTeamsAttendanceBridge', 'useTeamsNoticeBridge', 'useTeamsSyncBridge'], 'no other hook in the workspace');
+  // The three TEAMS bridges moved into their own chunk (app/teacher/DistrictConnectorBridges.jsx, district
+  // connector code, off the first load), which the workspace draws on every screen.
+  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useState'], 'no other hook in the workspace');
   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
-  assert.match(teacherWorkspaceCode, /useTeamsAttendanceBridge\(\{ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent \}\);/);
+  assert.match(teacherWorkspaceCode, /<DistrictConnectorBridges user=\{user\} classes=\{classes\} students=\{allStudents\} recordAttendance=\{handleRecordStudentSupportEvent\} \/>/);
+  const bridges = read('src/app/teacher/DistrictConnectorBridges.jsx');
+  assert.match(bridges, /useTeamsAttendanceBridge\(\{ user, classes, students, recordAttendance \}\);/);
   assert.doesNotMatch(read('src/app/teacher/useTeamsAttendanceBridge.js'), /useState|useReducer|useContext/, 'the bridge keeps no state of App\'s');
-  assert.match(teacherWorkspaceCode, /useTeamsSyncBridge\(\{ user, classes \}\);/);
-  assert.match(teacherWorkspaceCode, /\n {2}useTeamsNoticeBridge\(\);\n/);
+  assert.match(bridges, /useTeamsSyncBridge\(\{ user, classes \}\);/);
+  assert.match(bridges, /\n {2}useTeamsNoticeBridge\(\);\n/);
+  assert.doesNotMatch(bridges, /useState|useReducer|useContext/, 'the bridges\' holder keeps no state of App\'s');
   assert.doesNotMatch(read('src/app/teacher/useTeamsNoticeBridge.js'), /useState|useReducer|useContext/, 'the email bridge keeps no state of App\'s');
   assert.match(teacherWorkspaceCode, /const \[authoringKitError, setAuthoringKitError\] = useState\(null\);/);
   assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);/);

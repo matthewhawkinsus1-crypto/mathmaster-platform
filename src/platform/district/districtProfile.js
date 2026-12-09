@@ -9,16 +9,25 @@
 // districtScreenOn('its.id') before it draws or installs anything. It never
 // asks which district this is, and never names a vendor to decide.
 //
-// This file is deliberately light, because the teacher's first load imports
-// it (scripts/check-first-load-budget.mjs): it reads the feature switches
-// alone (functions/shared/districtFeatures.mjs), not the full profile with
-// its validation, and no connector code. The full profile is
-// functions/shared/districtProfile.mjs; connector lookups are in
-// functions/shared/districtConnectorCatalog.mjs, for code that loads later.
+// This file is deliberately tiny, because the teacher's first load imports
+// it and that load has no room left (scripts/check-first-load-budget.mjs). It
+// imports nothing: not the profile, not its data, no connector code. The
+// current district's switches are copied into CURRENT_DISTRICT_SWITCHES
+// below, and tests/platform/districtProfile.test.mjs fails the moment the
+// copy and the district profile (functions/shared/districtProfileData.mjs)
+// differ. Change a switch there, then here. When a caller carries its
+// district (tenancy design, section 5.1), the switches come with it and this
+// copy goes.
 
-import { featureOnIn } from '../../../functions/shared/districtFeatures.mjs';
-
-export { DISTRICT_FEATURES } from '../../../functions/shared/districtFeatures.mjs';
+/** The current district's feature switches: a copy the tests hold equal to its profile. */
+export const CURRENT_DISTRICT_SWITCHES = Object.freeze({
+  gradebookSync: true,
+  studentGradebookView: true,
+  attendanceMirror: true,
+  failureNotices: true,
+  familyMessaging: true,
+  disciplineTracker: true,
+});
 
 /**
  * Every screen, tab or browser bridge that exists only while a feature
@@ -46,7 +55,7 @@ export const DISTRICT_SCREENS = Object.freeze({
 export const districtScreenOn = (screen, profile = null) => {
   const feature = DISTRICT_SCREENS[screen];
   if (!feature) throw new Error(`Unknown district screen "${screen}". Add it to DISTRICT_SCREENS first.`);
-  return profile ? featureOnIn(feature, profile.features) : featureOnIn(feature);
+  return (profile ? profile.features : CURRENT_DISTRICT_SWITCHES)[feature] === true;
 };
 
 /** The teacher sidebar's tab ids that depend on a feature switch: tab -> screen id. */

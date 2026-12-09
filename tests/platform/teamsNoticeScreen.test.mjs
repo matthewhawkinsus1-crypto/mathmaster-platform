@@ -85,7 +85,12 @@ test('the bridge is the workspace\'s, not this screen\'s: leaving Failure notice
   assert.match(source, /window\.addEventListener\(TEAMS_NOTICE_CHANGED_EVENT, changed\)/);
   const hook = readFileSync('src/app/teacher/useTeamsNoticeBridge.js', 'utf8');
   assert.match(hook, /undo = installTeamsNoticeBridge\(createTeamsNoticeBridge\(\{\s*onChange: \(\) => window\.dispatchEvent\(new Event\(TEAMS_NOTICE_CHANGED_EVENT\)\),/);
-  assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /\n {2}useTeamsNoticeBridge\(\);\n/, 'on every teacher screen');
+  // On every teacher screen: the workspace draws the bridges' holder in both of its returns (Administration's
+  // loading screen and the workspace), and the holder calls the hook.
+  const workspaceSource = readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8');
+  assert.equal(workspaceSource.split('{connectorBridges}').length - 1, 2, 'drawn in both returns');
+  assert.match(workspaceSource, /const connectorBridges = \(\s*<Suspense fallback=\{null\}>\s*<DistrictConnectorBridges /);
+  assert.match(readFileSync('src/app/teacher/DistrictConnectorBridges.jsx', 'utf8'), /\n {2}useTeamsNoticeBridge\(\);\n/, 'on every teacher screen');
 });
 
 test('the confirm names the class and families, sends only ticked sendable students, and says what to expect', () => {

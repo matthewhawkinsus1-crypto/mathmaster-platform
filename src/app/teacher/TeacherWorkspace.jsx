@@ -33,16 +33,13 @@ import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platfo
 import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
 import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
 import { CLASS_SCOPED_TABS } from '../screenScopes.js';
-import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
+import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverrideControls, AssignmentIntake, AssignmentLibrary, AssignmentQuestionEditor, AttendanceHistoryPanel, ClassContextBar, ClassCourseSettings, ClassesAdmin, ClassesWorkspace, ClassRewardCatalogEditor, ClassRewardRequestsPanel, ClassroomManagerV2, ClassScheduleSettings, DemoExperience, DisciplineTracker, DistrictConnectorBridges, GradebookAssignmentBar, GradebookClassChooser, GradeTransferCenter, LatePassClassLine, LatePassClassSettings, LessonPreflightModal, LiveChallengeTeacher, MarkingPeriodSettings, MathToolsLab, PacingControls, ParentContactCenter, PathCoverageAudit, PathSimulator, PlatformHealth, PracticePassLimitSetting, PreproductionReset, SectionRecoveryAuditTrail, SignInAccess, StudentCaseReviewView, StudentDolRecoveryRow, StudentResponseInspector, StudentsRoster, TeacherActionCenter, TeacherAnalyticsDashboard, TeacherAssignmentPdfDialog, TeacherHome, TeacherSecureExamDashboard, TeacherSidebar, TestCyclePreview, TexasStandardsDashboard, WeeklyPathControls, WeeklyPathGradePanel } from '../lazyScreens.js';
 // The five panels drawn closed on every screen, each mounted when it first
 // opens (./teacherPanels.js), and their code fetched while the browser is idle.
 import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import { useOnDemandCode } from './onDemandCode.js';
 import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
-import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
 import { teacherTabOn } from '../../platform/district/districtProfile.js';
-import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
-import useTeamsSyncBridge from './useTeamsSyncBridge.js';
 import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
@@ -322,15 +319,13 @@ export default function TeacherWorkspace({
   // The administrator's screen (./administrationView.jsx), asked for as soon
   // as the workspace draws for the one account that can open it.
   const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
-  // TEAMS attendance, mirrored by the MathMaster extension on any screen,
-  // through the one attendance handler.
-  useTeamsAttendanceBridge({ user, classes, students: allStudents, recordAttendance: handleRecordStudentSupportEvent });
-  // The MathMaster extension's TEAMS sync, through this tab on any screen.
-  useTeamsSyncBridge({ user, classes });
-  // Emails to families through TEAMS (Parent Contact → Failure notices): the
-  // extension reports through this tab on any screen, so a send TEAMS
-  // confirmed is recorded even after the teacher leaves Parent Contact.
-  useTeamsNoticeBridge();
+  // The district gradebook connector's bridges to the MathMaster extension (TEAMS attendance, sync and
+  // emails), on every screen: its own chunk (./DistrictConnectorBridges.jsx), drawn in both returns below.
+  const connectorBridges = (
+    <Suspense fallback={null}>
+      <DistrictConnectorBridges user={user} classes={classes} students={allStudents} recordAttendance={handleRecordStudentSupportEvent} />
+    </Suspense>
+  );
   // "Try the new teacher view" (docs/plans/2026-12-07-teacher-view-redesign.md):
   // this teacher's own switch, off until they turn it on. While it is on the
   // frame below (navigation, header, class chooser) is the new one and Home is
@@ -605,6 +600,7 @@ export default function TeacherWorkspace({
     }
     return (
       <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: '20px' }}>
+        {connectorBridges}
         <main id={MAIN_CONTENT_ID} tabIndex={-1} aria-busy="true" style={{ maxWidth: 1260, margin: '0 auto', padding: 'clamp(14px, 4vw, 28px)' }}>
           <p role="status" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>
             {typeof window !== 'undefined' && window.navigator?.onLine === false
@@ -759,6 +755,7 @@ export default function TeacherWorkspace({
       {/* The first Tab stop: past the navigation (the collapse button and 22 destinations) and the
           header's Find and Log Out, to the screen. The dialogs below are siblings of the shell. */}
       <SkipToContent />
+      {connectorBridges}
       {renderDeleteAssignmentDialog()}
       {renderExportJsonDialog()}
       {renderTeacherScratchpadDialog()}
