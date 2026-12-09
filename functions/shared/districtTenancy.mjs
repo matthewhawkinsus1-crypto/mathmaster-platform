@@ -88,6 +88,7 @@ export const callerDistrictId = (auth = null) => {
   }
 };
 
+const isText = (value) => typeof value === 'string' && value !== '';
 const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**
@@ -99,7 +100,7 @@ const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && 
  */
 export const stampDistrict = (record, districtId) => {
   if (!districtTenancy().stampNewWrites) return record;
-  if (typeof districtId !== 'string' || !districtId) throw new DistrictTenancyError('internal', 'A stamp needs the district it is for.');
+  if (!isText(districtId)) throw new DistrictTenancyError('internal', 'A stamp needs the district it is for.');
   if (!isPlainRecord(record)) throw new DistrictTenancyError('internal', 'Only a record (an object) can be stamped with a district.');
   const already = record[DISTRICT_FIELD];
   if (already !== undefined && already !== districtId) {
