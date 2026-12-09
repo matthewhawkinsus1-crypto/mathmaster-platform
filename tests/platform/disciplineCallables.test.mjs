@@ -50,7 +50,9 @@ test('a class\'s violations are recorded, changed and read only by its teacher o
 test('a tap is recorded once, for a student on that class\'s roster, at the server\'s time', () => {
   const source = body('recordDisciplineIncident');
   const roster = source.indexOf('if (!student.exists || student.data()?.classId !== authority.classId) {');
-  const write = source.indexOf('transaction.create(ref, record)');
+  // The one write of the tap: the record, created (through the district stamp, districtStamping.test.mjs).
+  const write = source.search(/transaction\.create\(ref, [^\n]*\brecord\b/);
+  assert.equal((source.match(/transaction\.(?:create|set)\(/g) || []).length, 1, 'the tap is written in one place');
   assert.ok(roster > 0 && write > roster, 'the roster is checked before the write');
   assert.match(source, /const nowMs = Date\.now\(\);/);
   assert.match(source, /occurredAtMs: nowMs,/);

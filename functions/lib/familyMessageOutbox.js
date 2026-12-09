@@ -32,6 +32,7 @@
  */
 
 const crypto = require("node:crypto");
+const { districtStampFor } = require("./districtStamp");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -103,6 +104,7 @@ async function studentRecords(db, studentIds) {
  * from their SchoolStatus, signed with their name.
  */
 async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, dateKey, studentIds = null, fallbackTeacherName = "", nowMs }) {
+  const stamp = await districtStampFor();
   const { messages, tracker } = await loadShared();
   const teacher = lower(teacherEmail);
   const today = tracker.disciplineDateKey(nowMs);
@@ -180,8 +182,8 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, 
         history: [...(previous.history || []), { state: "queued", atMs: nowMs, by: teacher }].slice(-messages.FAMILY_MESSAGE_LIMITS.historyMax),
       };
       const ref = db.collection(MESSAGES).doc(messageId);
-      if (plan.action === "update") transaction.set(ref, record, { merge: true });
-      else transaction.create(ref, record);
+      if (plan.action === "update") transaction.set(ref, stamp(record), { merge: true });
+      else transaction.create(ref, stamp(record));
       return { studentId, status: plan.action === "update" && previous.state === "queued" ? "updated" : "queued", messageId, sequence: plan.sequence };
     });
     results.push(result);
@@ -202,6 +204,7 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, 
  * a student with a message still on its way is not queued a second one.
  */
 async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classData = {}, items = [], logBody = true, nowMs }) {
+  const stamp = await districtStampFor();
   const { messages, tracker } = await loadShared();
   const teacher = lower(teacherEmail);
   const settings = await readMessagingSettings(db);
@@ -281,8 +284,8 @@ async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classDat
       const recent = (await transaction.get(window())).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
       const blocking = messages.outreachOnItsWay(recent, { studentId, exceptId: messageId, nowMs });
       if (blocking) return { status: "inFlight", reason: messages.outreachOnItsWayReason(blocking), blockedBy: blocking.id };
-      transaction.create(ref, record);
-      transaction.set(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: messageId }, { merge: true });
+      transaction.create(ref, stamp(record));
+      transaction.set(guard, stamp({ queueGuardAtMs: nowMs, queueGuardMessageId: messageId }), { merge: true });
       return { status: "queued" };
     });
     results.push(outcome.status === "inFlight"
@@ -379,22 +382,23 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
 }
 
 /** Write the Parent Contacts record and the message's state together. */
-function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages }) {
+function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
   const contactId = contactIdFor(stored.id);
   const contact = messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs });
-  transaction.set(db.collection("parentContactLogs").doc(contactId), { ...contact, createdAtServer: serverTimestamp() });
+  transaction.set(db.collection("parentContactLogs").doc(contactId), stamp({ ...contact, createdAtServer: serverTimestamp() }));
   transaction.update(ref, { ...update, parentContactId: contactId });
   return contactId;
 }
 
 async function reportFamilyMessage({ db, teacherEmail, messageId, attemptId, outcome, reason = "", confirmation = {}, nowMs, serverTimestamp }) {
+  const stamp = await districtStampFor();
   const { messages } = await loadShared();
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
     const { update, logContact } = messages.reportFamilyMessage(stored, { attemptId, outcome, reason, confirmation, nowMs });
     if (logContact) {
-      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages });
+      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { messageId: stored.id, state: update.state, parentContactId };
     }
     transaction.update(ref, update);
@@ -415,6 +419,7 @@ async function releaseFamilyMessage({ db, teacherEmail, messageId, attemptId, re
 
 /** The teacher's own decisions, on the Discipline Tracker or in "Message a family": cancel, requeue, markSent. */
 async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs, serverTimestamp }) {
+  const stamp = await districtStampFor();
   const { messages, tracker } = await loadShared();
   const teacher = lower(teacherEmail);
   const settings = action === "requeue" ? await readMessagingSettings(db) : null;
@@ -442,9 +447,9 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
       }
     }
     const { update, logContact } = messages.teacherFamilyMessageAction(stored, { action, nowMs, by: teacher, others });
-    if (outreachRequeue) transaction.set(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }, { merge: true });
+    if (outreachRequeue) transaction.set(guard, stamp({ queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }), { merge: true });
     if (logContact) {
-      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages });
+      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { ...messages.familyMessageView({ ...stored, ...update }, nowMs), parentContactId };
     }
     transaction.update(ref, update);

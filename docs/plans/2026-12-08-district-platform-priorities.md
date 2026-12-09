@@ -24,7 +24,7 @@ Columns:
 | 4 | **Per-district extension build** | A script that writes an extension for a district from its profile (hosts, name, wording) without changing the checked-in extension sources. Built for the current district it reproduces the checked-in files byte for byte; built for another it names that district only. | #767 | M | No / no | — (D4 decided: `extensions/mathmaster` continues) | **Yes** (phase 2) |
 | 5 | **Follow-ups waiting on PR #768** | (a) Fold `src/platform/teacher/nextView/districtWords.js` (`DISTRICT_WORDS`: gradebook name, "marking period", passing grade 70) into the profile: the gradebook name is the connector's label, the passing grade is `settings.passingScore`, the period word is a new setting. (b) Gate the new teacher view's TEAMS tabs and Failure notices place (`teacherPlaces.js`, `src/components/teacher/next/*`) on the feature switches. (c) Resolve the two small conflicts in `GradeTransferCenter.jsx` and `ParentContactCenter.jsx`. | #768 merged, then #767 adapted to it | S | No / no | — | **Yes** (phase 3): (a) and (b) built, and "Message a family" texting put behind `familyMessaging`; (c) needed nothing, the merge was clean. Left: 5d below |
 | 6 | **`districts/{L}` record and schools** (step 0) | The collection, `if false` rules with cases, a script that writes the record from the profile. | 1 | S | No / writes one document | — (Q12 decided: `tx-desoto`) | **Part** (phase 3): the record's shape, its checks and a dry-run script. Not written to the database; the rules block comes with the first reader |
-| 7 | **Stamp `districtId` on every new server write** (step 1) | One resolver; every server writer of a district collection adds the field; schema allow-lists widened to permit it. Behind a switch that is off. | 1, 3, 6 | L | No / **writes a new field on live records** | — (Q12, Q3 decided) | No. **Next in the queue.** It touches about 60 writers, and the inventory has to move into server code first |
+| 7 | **Stamp `districtId` on every new server write** (step 1) | One resolver; every server writer of a district collection adds the field; schema allow-lists widened to permit it. Behind a switch that is off. | 1, 3, 6 | L | No / **writes a new field on live records** | — (Q12, Q3 decided) | **Started** (phase 3): the switch (off), the stamp and the first family of writers. See section 7 |
 | 8 | **Trigger-inertness tests** (step 2a) | Emulator tests that a write changing only `districtId` wakes none of the six `grades`/`assignments` triggers into doing anything. A hard gate before any backfill of those two collections. | 7 | M | No / no | — | No: it tests the stamp of #7 |
 | 9 | **Backfill of records, then of claims** (steps 2, 3) | Dry-run-by-default scripts per collection, smallest first; counters; the claim on every Auth user and from every sign-in path. | 7, 8 | L + soak | No / **writes every district record and every user's claims** | The owner's go-ahead at each step (it writes live data); unverified point 1 (how claims merge into a PIN session) | No |
 | 10 | **Client carries the district** (steps 4, 5) | District in the session; every list query filtered; every client create stamped; settings through one accessor; composite indexes. | 9 | L + soak | No / writes on client creates | — | No. Also the first-load limit: `teacherHome` has about 1 KB left, so this needs the budget raised or code moved out first |
@@ -115,7 +115,7 @@ One commit per component, each with tests that were checked to fail when the beh
 
 ### The queue, in order
 
-1. **Item 7, stamping, behind a switch that is off.** First the inventory moves into server code (with a one-line reason in the two guards that forbid server code naming their collections), then the resolver for the caller's district (29), then the writers, a domain module at a time.
+1. **Item 7, stamping, behind a switch that is off.** Started (section 7): the rest of the writers, a domain module at a time.
 2. **Item 6, the rest:** the rules block for `districts`, its emulator cases, and writing the current district's record (one document pair; the owner's go-ahead).
 3. **Item 8,** proof that a stamp wakes no trigger. Then **item 9** with the owner's go-ahead at each step.
 4. **Item 13,** a light settings module and room in the first load; then **10, 11, 12.**
@@ -125,3 +125,21 @@ One commit per component, each with tests that were checked to fail when the beh
 8. **Item 20** (a file-export gradebook connector) and the rostering contract.
 9. **Item 17,** roles and the district admin's screens.
 10. Small and independent, at any time: **14, 18, 19, 5d, 27, 28.**
+
+## 7. Stamping (item 7): how it works and how far it has got
+
+**How.** `functions/shared/districtTenancy.mjs` holds the switch (`stampNewWrites`, **off**), the district of a caller (their `districtId` claim; the current district while no account carries one) and the stamp. A writer asks once, `const stamp = await districtStampFor(request.auth)` (`functions/lib/districtStamp.js`), and wraps what it creates: `transaction.create(ref, stamp(record))`. With the switch off the stamp returns the very object it was given, so a wired writer writes exactly what it did before. The inventory did not have to move into server code: a writer is wired where it writes, and the test checks each wired file against the inventory.
+
+**What is stamped.** A create, and a set (merged or not), of a document in a top-level collection that is a district's. Not an update (the backfill stamps what exists), not a subcollection document (it sits under a stamped parent), not a platform collection.
+
+**Before the switch is turned on** (the test that holds it off names these): the rules' `hasOnly` lists allow `districtId` on every document the browser may update; item 8's proof that a stamp wakes no trigger; the owner's go-ahead.
+
+| Wired | Collections | Not stamped there, and why |
+| --- | --- | --- |
+| `functions/disciplineFunctions.js` | `disciplineIncidents`, `disciplineSettings` | — |
+| `functions/lib/familyOutreach.js` | `familyOutreachSettings`, `parentContactLogs` | — |
+| `functions/lib/familyMessageOutbox.js` | `familyMessages`, `familyOutreachSettings`, `parentContactLogs` | The messaging switch (`disciplineStatus/familyMessaging`): one document for the whole deployment, which moves to a per-district path with the other settings singletons (item 21) |
+
+**Still to wire**, largest first: Live Challenge, test cycles, accounts, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes, failure notices, the discipline form batch (its status document is another singleton). Each is the same three-line change per writer and one line in the test's table; each lands on its own so a reviewer reads one domain at a time.
+
+**Found on the way.** `disciplineStatus/form` and `disciplineStatus/familyMessaging` are single documents for the whole deployment, like the `settings/*` documents. They are a district's in the inventory, but a field cannot make one document mean two districts: they belong in item 21.

@@ -43,6 +43,7 @@
 
 const crypto = require("node:crypto");
 const familyOutbox = require("./familyMessageOutbox");
+const { districtStampFor } = require("./districtStamp");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -88,7 +89,8 @@ async function readSettings(db, teacherEmail, fallbackName = "") {
 async function saveOutreachSettings({ db, teacherEmail, input, nowMs }) {
   const { outreach } = await loadShared();
   const settings = outreach.validateOutreachSettingsInput(input);
-  await db.collection(SETTINGS).doc(lower(teacherEmail)).set({ ...settings, updatedAtMs: nowMs }, { merge: true });
+  const stamp = await districtStampFor();
+  await db.collection(SETTINGS).doc(lower(teacherEmail)).set(stamp({ ...settings, updatedAtMs: nowMs }), { merge: true });
   return settings;
 }
 
@@ -316,10 +318,11 @@ async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, stu
     teacherEmail, classId, classPeriod: text(classData.period).slice(0, 40), studentId: id, studentName: identity.studentNameForStorage(student) || "",
     purpose, category: contactCategory, subject: checked.subject, body: checked.body, sentAtMs: nowMs, namesOtherStudent: flagged, profile,
   });
+  const stamp = await districtStampFor();
   const created = await db.runTransaction(async (transaction) => {
     const ref = db.collection("parentContactLogs").doc(contactId);
     if ((await transaction.get(ref)).exists) return false;
-    transaction.create(ref, { ...contact, createdAtServer: serverTimestamp() });
+    transaction.create(ref, stamp({ ...contact, createdAtServer: serverTimestamp() }));
     return true;
   });
   return {

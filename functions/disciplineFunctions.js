@@ -32,6 +32,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
 const { submitDisciplineForms } = require("./lib/disciplineFormBatch");
+const { districtStampFor } = require("./lib/districtStamp");
 const familyOutbox = require("./lib/familyMessageOutbox");
 const {
   CLASS_COLLECTION,
@@ -148,10 +149,11 @@ exports.recordDisciplineIncident = onCall(async (request) => {
     source,
     form: { state: "pending", attempts: 0 },
   };
+  const stamp = await districtStampFor(request.auth);
   const saved = await db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (existing.exists) return existing.data();
-    transaction.create(ref, record);
+    transaction.create(ref, stamp(record));
     return record;
   });
   return disciplineIncidentView(ref.id, saved);
@@ -346,10 +348,11 @@ exports.recordPrincipalReportSent = onCall(async (request) => {
   const db = getFirestore();
   const ref = db.collection("disciplineSettings").doc(email);
   const report = { sentAtMs, studentIds: students.map((entry) => entry.studentId), students };
+  const stamp = await districtStampFor(request.auth);
   await db.runTransaction(async (transaction) => {
     const stored = (await transaction.get(ref)).data()?.principalReports;
     const reports = [...(Array.isArray(stored) ? stored : []), report].slice(-PRINCIPAL_REPORTS_KEPT);
-    transaction.set(ref, { principalReports: reports, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    transaction.set(ref, stamp({ principalReports: reports, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   });
   return report;
 });
@@ -367,7 +370,8 @@ exports.saveDisciplineSettings = onCall(async (request) => {
     principalName: disciplineText(request.data?.principalName, 120),
     teacherName: disciplineText(request.data?.teacherName, 120),
   };
-  await getFirestore().collection("disciplineSettings").doc(email).set({ ...settings, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await getFirestore().collection("disciplineSettings").doc(email).set(stamp({ ...settings, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   return settings;
 });
 
