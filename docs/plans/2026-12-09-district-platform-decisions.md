@@ -45,6 +45,7 @@
 | R6 | The count of direct database calls stays a measurement until server enforcement starts, then becomes "may only go down". | Free. |
 | R7 | A district's short name is a field of its profile, not worked out from its full name. The combined extension is composed per connector when a second messaging vendor exists. | Cheap. |
 | R8 | Yes: from merge on, a change that adds a collection or a function must say whose it is. | One test. |
+| R9 | The field on a record that says whose it is, and the claim, is `district`, not `districtId` (which already means a student's district-issued number). | Free until the first stamp. |
 
 (R1, R2 and R3 of the phase-2 report are D6, Q12 and Q3.)
 
@@ -319,6 +320,20 @@ See Q3.
 **Why.** This is the only protection that does not depend on someone remembering. The cost is one line per new collection or function, and the failing test names the file and the line to add. It caught "Message a family" the day it merged, as intended.
 
 **Reversible?** Delete one test. Not recommended.
+
+### R9. The name of the field that says whose a record is (added 2026-12-09, found while building)
+
+**Decision.** The field on each record, and the claim on each sign-in, is `district` (for example `district: "tx-desoto"`). It is not `districtId`. Status: **decided (delegated by the owner, 2026-12-09)**.
+
+**What was found.** The tenancy design calls the field `districtId`. But on this platform "district ID" already means something else: the number a district gives a student. Teachers see it under that name, the code passes it around under that name, and the records kept when two student accounts are combined (`studentAccountMerges`) store that number in a field called `districtId`.
+
+**Options weighed.** (1) Keep `districtId` and deal with the clash: rewrite the old merge records before they can be stamped, and live with one name meaning two things in the accounts code. (2) Give the new field a name of its own.
+
+**Why.** With one name for two things, a backfill would overwrite a student's number in an audit record with the district's id, a query by district would skip those records, and every reader of the accounts code would have to work out which meaning a line has. A different name costs one constant today, because nothing has been stamped and no sign-in carries the claim. `tenantId` was rejected: it is the sign-in system's own word for separate user pools, which this design deliberately does not use.
+
+**Reversible?** Free today. Permanent from the first stamped record, like the id itself (Q12).
+
+**Changed to match.** `DISTRICT_FIELD` in `functions/shared/districtScope.mjs`; a test holds that it is not the name already taken. Where the tenancy design and earlier documents say `districtId`, read `district`.
 
 ---
 

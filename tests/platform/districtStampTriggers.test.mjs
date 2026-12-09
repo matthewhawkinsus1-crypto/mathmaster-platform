@@ -2,7 +2,7 @@
 // priorities item 8). A hard gate before any backfill of `grades` or
 // `assignments`.
 //
-// The backfill adds one field, `districtId`, to every existing record. Six
+// The backfill adds one field, `district`, to every existing record. Six
 // Cloud Functions run whenever a `grades` or an `assignments` document is
 // written. If one of them took that write for a change to a grade, a backfill
 // of a whole district would re-send every grade to Google Classroom, or queue
@@ -14,7 +14,7 @@
 //
 //   - a CONTROL: a change the trigger exists for. It reaches the database.
 //     Without this, "nothing happened" could mean the fixture never woke it.
-//   - THE STAMP: the same documents, changed only by `districtId` (added, as
+//   - THE STAMP: the same documents, changed only by `district` (added, as
 //     the backfill adds it, and changed, which never happens but must be as
 //     safe). Nothing is touched: no read, no write, no outside call.
 //

@@ -2,7 +2,7 @@
 // docs/plans/2026-12-07-district-tenancy-design.md, step 1; priorities item 7).
 //
 // Keeping districts' data apart starts with every record saying whose it is:
-// a `districtId` field on each document of a district's collections. This
+// a `district` field on each document of a district's collections. This
 // module is the switch for that, the district a write belongs to, and the
 // stamp itself.
 //
@@ -12,10 +12,12 @@
 // reviewed change of its own with these done first
 // (tests/platform/districtStamping.test.mjs holds the switch off and names
 // them):
-//   1. firestore.rules: every `hasOnly([...])` list of a document the browser
-//      may update allows `districtId`, or a teacher's next save of a stamped
-//      document is refused;
-//   2. proof that a write changing only `districtId` wakes none of the
+//   1. no rule refuses the browser's next save of a stamped document. DONE for
+//      the rules as they stand, and it needed no rules change: the four rules
+//      that list a document's keys are for documents the browser writes whole
+//      (tests/rules/districtStampRules.test.mjs in the emulator; the list of
+//      such rules is held by tests/platform/districtStamping.test.mjs);
+//   2. proof that a write changing only `district` wakes none of the
 //      grades/assignments triggers into doing anything (priorities item 8).
 //      DONE for the code as it stands: tests/platform/districtStampTriggers.test.mjs
 //      runs every shipped trigger on a stamp-only write. A new trigger must
@@ -29,7 +31,7 @@
 // subcollection document (it sits under a stamped parent), and not a
 // platform collection.
 //
-// WHOSE DISTRICT: the caller's `districtId` claim. No account carries one
+// WHOSE DISTRICT: the caller's `district` claim. No account carries one
 // yet, so until the claims are backfilled (priorities item 9) a caller with
 // none belongs to the one current district. `claimRequired` ends that.
 //
@@ -42,7 +44,7 @@ export { DISTRICT_FIELD };
 
 /** The tenancy switches as shipped. Both off: nothing is stamped, and a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
-  /** Add `districtId` to the records the wired writers create. */
+  /** Add `district` to the records the wired writers create. */
   stampNewWrites: false,
   /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
   claimRequired: false,
@@ -98,7 +100,7 @@ const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && 
  * A record about to be created, with its district on it.
  *
  * Switch off: the record itself, untouched (the same object), whatever it is.
- * Switch on: a copy with `districtId`. A record that already says another
+ * Switch on: a copy with `district`. A record that already says another
  * district is refused: a write never moves a record between districts.
  */
 export const stampDistrict = (record, districtId) => {

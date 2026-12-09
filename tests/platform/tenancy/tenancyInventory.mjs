@@ -12,7 +12,7 @@
 //   - a new collection, rules `match` block or Cloud Function cannot ship
 //     without someone saying whose data it is
 //     (tests/platform/tenancyInventory.test.mjs fails until it is listed);
-//   - the later steps (stamping `districtId`, the rules predicate, the server's
+//   - the later steps (stamping `district`, the rules predicate, the server's
 //     district scope) have one list to work through and one to be tested
 //     against (functions/shared/districtScope.mjs is given it).
 //
@@ -34,7 +34,7 @@
 
 /** The scopes, in the words of the tenancy design, section 2.5. */
 export const TENANCY_SCOPES = Object.freeze({
-  /** One district's records: each document gets a `districtId` (or sits under one that has it). */
+  /** One district's records: each document gets a `district` (or sits under one that has it). */
   DISTRICT: 'district',
   /** Singleton settings documents that become one per district (a new path, not a new field). */
   DISTRICT_SETTINGS: 'districtSettings',

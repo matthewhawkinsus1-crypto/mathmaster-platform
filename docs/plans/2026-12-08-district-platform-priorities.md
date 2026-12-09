@@ -128,11 +128,17 @@ One commit per component, each with tests that were checked to fail when the beh
 
 ## 7. Stamping (item 7): how it works and how far it has got
 
-**How.** `functions/shared/districtTenancy.mjs` holds the switch (`stampNewWrites`, **off**), the district of a caller (their `districtId` claim; the current district while no account carries one) and the stamp. A writer asks once, `const stamp = await districtStampFor(request.auth)` (`functions/lib/districtStamp.js`), and wraps what it creates: `transaction.create(ref, stamp(record))`. With the switch off the stamp returns the very object it was given, so a wired writer writes exactly what it did before. The inventory did not have to move into server code: a writer is wired where it writes, and the test checks each wired file against the inventory.
+**The field is `district`, not `districtId`** (decision log, R9): "district ID" already means a student's district-issued number here, and account-merge records store that number under `districtId`. The tenancy design's text says `districtId` throughout; read it as this field.
+
+**How.** `functions/shared/districtTenancy.mjs` holds the switch (`stampNewWrites`, **off**), the district of a caller (their `district` claim; the current district while no account carries one) and the stamp. A writer asks once, `const stamp = await districtStampFor(request.auth)` (`functions/lib/districtStamp.js`), and wraps what it creates: `transaction.create(ref, stamp(record))`. With the switch off the stamp returns the very object it was given, so a wired writer writes exactly what it did before. The inventory did not have to move into server code: a writer is wired where it writes, and the test checks each wired file against the inventory.
 
 **What is stamped.** A create, and a set (merged or not), of a document in a top-level collection that is a district's. Not an update (the backfill stamps what exists), not a subcollection document (it sits under a stamped parent), not a platform collection.
 
-**Before the switch is turned on** (the test that holds it off names these): the rules' `hasOnly` lists allow `districtId` on every document the browser may update; item 8's proof that a stamp wakes no trigger; the owner's go-ahead.
+**Before the switch is turned on** (the test that holds it off names these):
+
+1. *No rule refuses the browser's next save of a stamped record.* **Done, and it needed no rules change** (section 9).
+2. *A stamp wakes no trigger.* **Done** (section 8).
+3. *The owner's go-ahead.* Open: it writes to production data.
 
 | Wired | Collections | Not stamped there, and why |
 | --- | --- | --- |
@@ -165,3 +171,14 @@ Each of the first five is also shown reacting to the change it exists for (a con
 **What this means for the backfill (item 9).** Stamping every `grades` and `assignments` record will not send a grade to Google Classroom, queue a released test, or move a checkpoint. It costs one extra read per assignment (the answer-key copy) and one invocation per record of each trigger, which start and return. That invocation count is the cost to plan for: a backfill of N student records wakes two functions N times each, so it runs in small batches outside class hours.
 
 **What this does not prove.** It is the shipped code with a stand-in database, not the emulator: it shows what each trigger decides, not how the real service batches or retries. One emulator run of a ten-record backfill is still the last check before the real one.
+
+## 9. The rules and a stamped record
+
+The worry was that a rule which lists exactly the keys a document may have would refuse a teacher's or a student's next save of a record the server had stamped. Checked against the real rules in the emulator (`tests/rules/districtStampRules.test.mjs`):
+
+- **Four top-level collections have such a rule on update:** `presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`. The browser writes each of them whole, so the save passes. It does not carry the district, so these records lose a backfilled stamp at their next save; they get it for good when the browser carries its district (item 10). All four are short-lived or one-per-teacher.
+- **Every other save changes part of a record** and is checked only on what changed: it passes and leaves the district alone.
+- **Through those four rules no browser can write a district of its own.**
+- So **`firestore.rules` was not changed.** A test holds the list of four: a new rule of that kind fails it until its save is proven.
+
+**One gap, recorded by a test that fails the day it is closed.** On a record whose rules do not list its keys (a student's record, for example) a teacher's browser can write the `district` field today. Nothing reads the field, so it harms nothing now. It must be refused before anything trusts the field: that is rules enforcement (item 12), which rewrites every rule with the district check and is where it belongs. The emulator's `liveSpotlightFrames` save is not exercised (its fixture is large); the static test covers that it is written whole.

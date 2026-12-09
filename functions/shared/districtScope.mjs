@@ -10,11 +10,11 @@
 // wiring a module to it changes nothing a district sees and writes nothing
 // new:
 //
-//   report   queries are NOT filtered (no document carries `districtId` yet;
+//   report   queries are NOT filtered (no document carries `district` yet;
 //            filtering would answer nothing), a document of another district
 //            or with no district is counted and reported, never refused, and
 //            `stamp` returns the record as it was given.
-//   enforce  queries are filtered by `districtId`, a document of another
+//   enforce  queries are filtered by `district`, a document of another
 //            district or with none is refused (DistrictScopeError,
 //            permission-denied), and `stamp` adds the district. For after the
 //            backfill (tenancy step 6): turning it on is a decision, not a
@@ -36,7 +36,14 @@
 const DISTRICT_OWNED = Object.freeze(['district', 'undecided']);
 const PLATFORM_OWNED = 'platform';
 
-export const DISTRICT_FIELD = 'districtId';
+/**
+ * The field on a record, and the claim on a sign-in, that says whose it is.
+ * It is `district`, NOT `districtId`: on this platform "district ID" already
+ * means the number a district gives a student, and account-merge records
+ * store that number under `districtId` (studentAccountMerge.mjs). Decided
+ * 2026-12-09 (decision log, R9), while nothing had been stamped.
+ */
+export const DISTRICT_FIELD = 'district';
 export const DISTRICT_SCOPE_MODES = Object.freeze({ REPORT: 'report', ENFORCE: 'enforce' });
 
 /** What a checked document turned out to be. */

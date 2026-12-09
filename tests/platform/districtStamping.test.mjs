@@ -3,7 +3,7 @@
 // tenancy design step 1, priorities item 7).
 //
 //   - THE SWITCH IS OFF as shipped, and off means off: a wired writer writes
-//     exactly what it wrote before, byte for byte, with no `districtId`;
+//     exactly what it wrote before, byte for byte, with no `district`;
 //   - on (a stand-in, tests only), every record a wired writer creates or sets
 //     carries the caller's district, an update never does, and a record is
 //     never moved between districts;
@@ -36,8 +36,9 @@ const STAMPING = { stampNewWrites: true };
 
 test('as shipped the switch is off, and nothing in the program can turn it on at run time', () => {
   // Turning this on writes a new field on live records. Before it does:
-  //   1. firestore.rules allows `districtId` in every hasOnly list of a document the browser may update;
-  //   2. a write that changes only `districtId` is proven to wake no grades/assignments trigger
+  //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
+  //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
+  //   2. a write that changes only `district` is proven to wake no grades/assignments trigger
   //      (districtStampTriggers.test.mjs holds it for the shipped triggers);
   //   3. the owner has said go.
   // If you are changing the line below, those three are done and this test changes with it.
@@ -49,7 +50,13 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   assert.deepEqual(DISTRICT_TENANCY, { stampNewWrites: false, claimRequired: false }, 'the stand-in never changes the shipped switches');
   restore();
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
-  assert.equal(DISTRICT_FIELD, 'districtId');
+  // The field (and the claim) is `district`, NOT `districtId`: in this platform "district ID" already
+  // means the number a district gives a student, and account-merge records store that number under
+  // `districtId` (functions/shared/studentAccountMerge.mjs). A stamp must never be mistaken for it.
+  assert.equal(DISTRICT_FIELD, 'district');
+  const merge = executableSource(readFileSync(path.join(repoRoot, 'functions/shared/studentAccountMerge.mjs'), 'utf8'));
+  assert.match(merge, /districtId: plan\?\.districtId \|\| null/, 'the name that is already taken, where it is stored');
+  assert.doesNotMatch(merge, new RegExp(`\\b${DISTRICT_FIELD}:`), 'and the stamp\'s own name is not used there');
   // Only the tests' stand-in can change the switches in force.
   const source = executableSource(readFileSync(path.join(repoRoot, 'functions/shared/districtTenancy.mjs'), 'utf8'));
   assert.equal((source.match(/switchesForTest\s*=[^=]/g) || []).length, 3, 'declared, set by the stand-in, cleared by its undo: nowhere else');
@@ -65,14 +72,14 @@ test('off, the stamp hands back the very record it was given; on, a copy that sa
 
   await withTenancy(STAMPING, () => {
     const stamped = stampDistrict(record, 'north-district');
-    assert.deepEqual(stamped, { studentId: 'u-ada', note: 'x', nested: { a: 1 }, districtId: 'north-district' });
+    assert.deepEqual(stamped, { studentId: 'u-ada', note: 'x', nested: { a: 1 }, district: 'north-district' });
     assert.notEqual(stamped, record);
-    assert.equal('districtId' in record, false, 'the record given is not changed');
+    assert.equal('district' in record, false, 'the record given is not changed');
     // Stamping what is already this district's is the same record again.
     assert.deepEqual(stampDistrict(stamped, 'north-district'), stamped);
     // A write never moves a record between districts.
     assert.throws(() => stampDistrict(stamped, 'south-district'), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied');
-    assert.throws(() => stampDistrict({ districtId: '' }, 'south-district'), DistrictTenancyError, 'an empty district on a record is not "none"');
+    assert.throws(() => stampDistrict({ district: '' }, 'south-district'), DistrictTenancyError, 'an empty district on a record is not "none"');
     // On, a stamp with no district, or of something that is not a record, is a mistake in the code.
     ['', null, undefined, 7].forEach((district) => assert.throws(() => stampDistrict({ a: 1 }, district), (error) => error.code === 'internal', String(district)));
     [null, undefined, 'text', 7, ['a']].forEach((value) => assert.throws(() => stampDistrict(value, 'north-district'), (error) => error.code === 'internal'));
@@ -83,22 +90,22 @@ test('the district of a caller: their claim; with none, the current district unt
   assert.equal(callerDistrictId(), CURRENT);
   assert.equal(callerDistrictId(null), CURRENT);
   assert.equal(callerDistrictId({ uid: 'u', token: { role: 'teacher' } }), CURRENT);
-  assert.equal(callerDistrictId({ token: { districtId: CURRENT } }), CURRENT);
+  assert.equal(callerDistrictId({ token: { district: CURRENT } }), CURRENT);
   const refused = (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && !/north|south|unknown/i.test(error.message);
   // A claim for a district the platform does not have is never read as the current one.
-  ['north-district', '', 42, {}, ['x'], true].forEach((claim) => assert.throws(() => callerDistrictId({ token: { districtId: claim } }), refused, JSON.stringify(claim)));
+  ['north-district', '', 42, {}, ['x'], true].forEach((claim) => assert.throws(() => callerDistrictId({ token: { district: claim } }), refused, JSON.stringify(claim)));
   // A claim must be the id itself, as text: nothing that merely reads as it.
-  [[CURRENT], { toString: () => CURRENT }].forEach((claim) => assert.throws(() => callerDistrictId({ token: { districtId: claim } }), refused));
-  ['__proto__', 'constructor', 'toString'].forEach((claim) => assert.throws(() => callerDistrictId({ token: { districtId: claim } }), refused, claim));
+  [[CURRENT], { toString: () => CURRENT }].forEach((claim) => assert.throws(() => callerDistrictId({ token: { district: claim } }), refused));
+  ['__proto__', 'constructor', 'toString'].forEach((claim) => assert.throws(() => callerDistrictId({ token: { district: claim } }), refused, claim));
   await withTenancy({ claimRequired: true }, () => {
     assert.throws(() => callerDistrictId(), refused);
     assert.throws(() => callerDistrictId({ token: { role: 'teacher' } }), refused);
-    assert.equal(callerDistrictId({ token: { districtId: CURRENT } }), CURRENT);
+    assert.equal(callerDistrictId({ token: { district: CURRENT } }), CURRENT);
   });
   await withTenancy(STAMPING, () => {
-    assert.deepEqual(districtStamper({ token: { districtId: CURRENT } })({ a: 1 }), { a: 1, districtId: CURRENT });
-    assert.deepEqual(districtStamper()({ a: 1 }), { a: 1, districtId: CURRENT });
-    assert.throws(() => districtStamper({ token: { districtId: 'north-district' } }), refused, 'refused before anything is stamped');
+    assert.deepEqual(districtStamper({ token: { district: CURRENT } })({ a: 1 }), { a: 1, district: CURRENT });
+    assert.deepEqual(districtStamper()({ a: 1 }), { a: 1, district: CURRENT });
+    assert.throws(() => districtStamper({ token: { district: 'north-district' } }), refused, 'refused before anything is stamped');
   });
   const untouched = { a: 1 };
   assert.equal(districtStamper()(untouched), untouched);
@@ -218,41 +225,41 @@ const saveDiscipline = async (auth) => {
   await discipline.saveDisciplineSettings.run({ auth, data: { principalEmail: 'principal@example.org', principalName: 'Dr. P', teacherName: 'Ms. A' } });
   return recording.written;
 };
-const withoutDistrict = ({ districtId, ...rest }) => rest;
+const withoutDistrict = ({ district, ...rest }) => rest;
 
 test('with the switch off (as shipped) a wired writer writes what it always wrote: no district on anything', async () => {
   const outreach = await saveOutreach();
   assert.deepEqual(outreach.map((write) => [write.op, write.path, write.options]), [['set', 'familyOutreachSettings/teacher@example.org', { merge: true }]]);
-  assert.equal('districtId' in outreach[0].data, false);
+  assert.equal('district' in outreach[0].data, false);
   assert.equal(outreach[0].data.updatedAtMs, 1000);
   const settings = await saveDiscipline(teacher());
   assert.deepEqual(settings.map((write) => [write.op, write.path, write.options]), [['set', 'disciplineSettings/teacher@example.org', { merge: true }]]);
   assert.deepEqual(Object.keys(settings[0].data).sort(), ['principalEmail', 'principalName', 'teacherName', 'updatedAt']);
   // Even a caller who carries a district writes none while the switch is off.
-  assert.equal('districtId' in (await saveDiscipline(teacher({ districtId: CURRENT })))[0].data, false);
+  assert.equal('district' in (await saveDiscipline(teacher({ district: CURRENT })))[0].data, false);
 });
 
 test('with the switch on, the same writers write the same record plus its district, to the same place', async () => {
   const [offOutreach] = await saveOutreach();
   const [onOutreach] = await withTenancy(STAMPING, saveOutreach);
-  assert.equal(onOutreach.data.districtId, CURRENT);
+  assert.equal(onOutreach.data.district, CURRENT);
   assert.deepEqual(withoutDistrict(onOutreach.data), offOutreach.data, 'nothing else about the record changes');
   assert.deepEqual([onOutreach.op, onOutreach.path, onOutreach.options], [offOutreach.op, offOutreach.path, offOutreach.options]);
 
   const [offSettings] = await saveDiscipline(teacher());
-  const [onSettings] = await withTenancy(STAMPING, () => saveDiscipline(teacher({ districtId: CURRENT })));
-  assert.equal(onSettings.data.districtId, CURRENT);
+  const [onSettings] = await withTenancy(STAMPING, () => saveDiscipline(teacher({ district: CURRENT })));
+  assert.equal(onSettings.data.district, CURRENT);
   assert.deepEqual(Object.keys(withoutDistrict(onSettings.data)).sort(), Object.keys(offSettings.data).sort());
   assert.equal(onSettings.path, offSettings.path);
   // A caller with no claim is the current district's, until claims are required.
-  assert.equal((await withTenancy(STAMPING, () => saveDiscipline(teacher())))[0].data.districtId, CURRENT);
+  assert.equal((await withTenancy(STAMPING, () => saveDiscipline(teacher())))[0].data.district, CURRENT);
 });
 
 test('a sign-in that names a district the platform does not have writes nothing and is refused as a callable refuses', async () => {
   for (const switches of [STAMPING, {}]) {
     const recording = recordingDb();
     live.db = recording.db;
-    const error = await withTenancy(switches, () => discipline.saveDisciplineSettings.run({ auth: teacher({ districtId: 'north-district' }), data: { teacherName: 'Ms. A' } }).then(() => null, (thrown) => thrown));
+    const error = await withTenancy(switches, () => discipline.saveDisciplineSettings.run({ auth: teacher({ district: 'north-district' }), data: { teacherName: 'Ms. A' } }).then(() => null, (thrown) => thrown));
     assert.equal(error?.code, 'permission-denied', JSON.stringify(switches));
     assert.equal(error.constructor.name, 'HttpsError');
     assert.deepEqual(recording.written, []);
@@ -263,4 +270,57 @@ test('a sign-in that names a district the platform does not have writes nothing 
   const error = await withTenancy({ ...STAMPING, claimRequired: true }, () => discipline.saveDisciplineSettings.run({ auth: teacher(), data: { teacherName: 'Ms. A' } }).then(() => null, (thrown) => thrown));
   assert.equal(error?.code, 'permission-denied');
   assert.deepEqual(recording.written, []);
+});
+
+// THE RULES AND A STAMPED RECORD. A rule that lists exactly the keys a
+// document may have would refuse the browser's next save of a record the
+// server has stamped, unless the browser writes that document whole (then its
+// save simply does not carry the stamp). tests/rules/districtStampRules.test.mjs
+// proves the saves in the emulator; this holds the list of such rules, so a
+// new one cannot arrive unnoticed.
+const rulesText = readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8').split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
+// Rule functions that check a whole document's keys.
+const keyListFunctions = [...rulesText.matchAll(/\n {4}function (\w+)\(([^)]*)\) \{([\s\S]*?)\n {4}\}/g)]
+  .filter(([, , , body]) => /\b(?:d|data|request\.resource\.data)\.keys\(\)\.hasOnly\(/.test(body)).map(([, name]) => name);
+/** Top-level collections whose update rule lists the document's keys. */
+const keyListedOnUpdate = (text) => [...text.matchAll(/\n {4}match \/(\w+)\/\{\w+\} \{([\s\S]*?)\n {4}\}/g)].filter(([, , block]) => {
+  // Its own rules only: a subcollection's document is never stamped.
+  const own = block.replace(/\n {6}match \/[\s\S]*?\n {6}\}/g, '');
+  return [...own.matchAll(/allow ([a-z, ]+):([\s\S]*?);/g)].some(([, operations, condition]) => /\b(?:update|write)\b/.test(operations)
+    && (/request\.resource\.data\.keys\(\)\.hasOnly\(/.test(condition) || keyListFunctions.some((name) => new RegExp(`\\b${name}\\(`).test(condition))));
+}).map(([, name]) => name).sort();
+
+test('the rules that list a document\'s keys on update are these four, and the browser writes each of them whole', () => {
+  assert.ok(keyListFunctions.includes('presenceKeysKnown'), 'the rule functions were read');
+  const listed = keyListedOnUpdate(rulesText);
+  // A NEW ENTRY HERE: a stamped (or backfilled) record of that collection would be refused on the browser's
+  // next save unless the browser writes it whole. Either write it whole, or allow `district` in its list
+  // (unchanged from the stored value), and add its save to tests/rules/districtStampRules.test.mjs.
+  assert.deepEqual(listed, ['helpAcknowledgements', 'liveSpotlightFrames', 'presence', 'teacherPreferences']);
+  listed.forEach((name) => assert.equal(tenancyScopeOf(name), 'district', name));
+  // The detector sees such a rule, and passes one that checks only what changed.
+  assert.deepEqual(keyListedOnUpdate('\n    match /things/{id} {\n      allow update: if request.resource.data.keys().hasOnly([\'a\']);\n    }'), ['things']);
+  assert.deepEqual(keyListedOnUpdate('\n    match /things/{id} {\n      allow create, update: if presenceKeysKnown(request.resource.data);\n    }'), ['things']);
+  assert.deepEqual(keyListedOnUpdate('\n    match /things/{id} {\n      allow create: if request.resource.data.keys().hasOnly([\'a\']);\n      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly([\'a\']);\n    }'), []);
+  assert.deepEqual(keyListedOnUpdate('\n    match /things/{id} {\n      allow update: if false;\n      match /parts/{part} {\n        allow update: if request.resource.data.keys().hasOnly([\'a\']);\n      }\n    }'), []);
+
+  // Each is saved by one setDoc of the whole document: no merge, and no updateDoc of it anywhere.
+  const browser = (file) => executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
+  const WHOLE = [
+    ['presence', 'src/App.jsx', /setDoc\(presenceRef, \{[\s\S]{0,900}?\}\)\.catch\(/, /updateDoc\(presenceRef\b/],
+    ['helpAcknowledgements', 'src/platform/supports/askTeacherStore.js', /await setDoc\(helpAcknowledgementRef\(db, studentId\), data\);/, /updateDoc\(helpAcknowledgementRef\b/],
+    ['liveSpotlightFrames', 'src/app/student/useStudentSpotlight.js', /publish: \(frame\) => setDoc\(frameRef, \{[\s\S]{0,400}?\}\)\.catch\(/, /updateDoc\(frameRef\b/],
+    ['teacherPreferences', 'src/platform/classroom/teacherTopicStyle.js', /setDoc\(teacherPreferencesRef\(db, uid\), \{ classroomTopicStyle: style, updatedAt: serverTimestamp\(\) \}\);/, /updateDoc\(teacherPreferencesRef\b/],
+  ];
+  assert.deepEqual(WHOLE.map(([name]) => name).sort(), listed);
+  WHOLE.forEach(([name, file, save, partial]) => {
+    const source = browser(file);
+    const found = save.exec(source);
+    assert.ok(found, `${name}: its save in ${file}`);
+    assert.doesNotMatch(found[0], /merge/, `${name} is written whole`);
+    assert.doesNotMatch(source, partial, `${name} is never updated in part`);
+  });
+  // And the browser never writes the stamp itself.
+  ['src/App.jsx', 'src/platform/supports/askTeacherStore.js', 'src/app/student/useStudentSpotlight.js', 'src/platform/classroom/teacherTopicStyle.js']
+    .forEach((file) => assert.doesNotMatch(browser(file), new RegExp(`\\b${DISTRICT_FIELD}:`), file));
 });
