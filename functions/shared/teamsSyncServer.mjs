@@ -21,8 +21,8 @@
 // loads and stores what it reads and returns. Every input from a browser is
 // validated and bounded here, because a read-back is whatever the page said.
 
+import { resolveDistrictProfile } from './districtProfile.mjs';
 import {
-  DESOTO_TEAMS_CAPABILITIES,
   TEAMS_CATEGORIES,
   applyTeamsCategories,
   PROVISIONAL_MODE,
@@ -120,27 +120,52 @@ export const normalizeTeamsSections = (input) => {
   });
 };
 
-export const normalizeTeamsCapabilities = (input = null) => {
-  if (!input) return { ...DESOTO_TEAMS_CAPABILITIES };
-  const provisional = text(input.provisional) || DESOTO_TEAMS_CAPABILITIES.provisional;
+/** The gradebook connector this module is: Frontline TEAMS. */
+export const TEAMS_GRADEBOOK_ADAPTER = 'frontline-teams';
+
+/**
+ * What the district's TEAMS accepts when a class has stored nothing of its
+ * own: `capabilities` on the gradebook section of the district profile
+ * (districtProfile.mjs). Null when the district's gradebook is not TEAMS
+ * (adapter 'none', or another connector): there is then nothing to default to.
+ *
+ * `gradebook` is the profile's section; a test gives one.
+ */
+export const districtTeamsCapabilities = (gradebook = resolveDistrictProfile().gradebook) => (
+  gradebook?.adapter === TEAMS_GRADEBOOK_ADAPTER && gradebook.capabilities && typeof gradebook.capabilities === 'object'
+    ? gradebook.capabilities
+    : null
+);
+
+export const normalizeTeamsCapabilities = (input = null, { gradebook = undefined } = {}) => {
+  const defaults = districtTeamsCapabilities(gradebook);
+  // A district whose gradebook is not TEAMS has no TEAMS capabilities, stored
+  // or defaulted: nothing is linked or sent for it.
+  if (!defaults) fail("TEAMS sync is not part of this district's setup.");
+  if (!input) return { ...defaults };
+  const provisional = text(input.provisional) || defaults.provisional;
   if (!Object.values(PROVISIONAL_MODE).includes(provisional)) fail('Unknown provisional mode.');
   // Extra credit writes are on unless the class's stored capabilities say false (live check of 2026-12-06).
   // Category writes are off unless they say true (not yet seen on the real TEAMS, 2026-12-07).
   return {
-    provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: teamsExtraCreditWritesOn(input),
-    categoryWrites: teamsCategoryWritesOn(input),
+    provisional, canClearCells: input.canClearCells !== false, extraCreditWrites: teamsExtraCreditWritesOn(input, { gradebook }),
+    categoryWrites: teamsCategoryWritesOn(input, { gradebook }),
   };
 };
 
 /**
  * Whether a class's category writes are on, from its STORED capabilities
  * (teamsSyncClasses/{classId}.capabilities, never a request's). Off unless
- * they say `categoryWrites: true` (DESOTO_TEAMS_CAPABILITIES): nobody has
- * watched a Sync change a Category on the real TEAMS yet, so it is turned on
- * for one class at a time after a live check.
+ * they say `categoryWrites: true`; an absent document, field or capabilities
+ * object takes the district's (districtTeamsCapabilities: off for the current
+ * district). Nobody has watched a Sync change a Category on the real TEAMS
+ * yet, so it is turned on for one class at a time after a live check. Off for
+ * a district whose gradebook is not TEAMS, whatever is stored.
  */
-export const teamsCategoryWritesOn = (capabilities = null) => {
-  if (!capabilities || typeof capabilities !== 'object' || !('categoryWrites' in capabilities)) return DESOTO_TEAMS_CAPABILITIES.categoryWrites === true;
+export const teamsCategoryWritesOn = (capabilities = null, { gradebook = undefined } = {}) => {
+  const defaults = districtTeamsCapabilities(gradebook);
+  if (!defaults) return false;
+  if (!capabilities || typeof capabilities !== 'object' || !('categoryWrites' in capabilities)) return defaults.categoryWrites === true;
   return capabilities.categoryWrites === true;
 };
 
@@ -148,10 +173,13 @@ export const teamsCategoryWritesOn = (capabilities = null) => {
  * Whether a class's extra credit writes are on, from its STORED capabilities
  * (teamsSyncClasses/{classId}.capabilities, never a request's). On unless
  * they say `extraCreditWrites: false`; an absent document, field or
- * capabilities object is on (DESOTO_TEAMS_CAPABILITIES).
+ * capabilities object takes the district's (districtTeamsCapabilities). Off
+ * for a district whose gradebook is not TEAMS, whatever is stored.
  */
-export const teamsExtraCreditWritesOn = (capabilities = null) => {
-  if (!capabilities || typeof capabilities !== 'object' || !('extraCreditWrites' in capabilities)) return DESOTO_TEAMS_CAPABILITIES.extraCreditWrites === true;
+export const teamsExtraCreditWritesOn = (capabilities = null, { gradebook = undefined } = {}) => {
+  const defaults = districtTeamsCapabilities(gradebook);
+  if (!defaults) return false;
+  if (!capabilities || typeof capabilities !== 'object' || !('extraCreditWrites' in capabilities)) return defaults.extraCreditWrites === true;
   return capabilities.extraCreditWrites !== false;
 };
 
@@ -489,7 +517,7 @@ export const TEAMS_EXTRA_CREDIT_OFF_REFUSAL = 'Extra credit is turned off for th
  * the lesson would be held whole while the teacher and the student were told
  * it was extra credit in TEAMS.
  */
-export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '', extraCreditWrites = DESOTO_TEAMS_CAPABILITIES.extraCreditWrites } = {}) => {
+export const applyTeamsRouteRequest = (routes = {}, request, { by = '', at = '', extraCreditWrites = teamsExtraCreditWritesOn(null) } = {}) => {
   const next = { ...(routes && typeof routes === 'object' ? routes : {}) };
   if (!request.post) { delete next[request.targetKey]; return next; }
   if (request.post === TEAMS_ROUTE_POSTS.EXTRA && extraCreditWrites !== true) fail(TEAMS_EXTRA_CREDIT_OFF_REFUSAL);

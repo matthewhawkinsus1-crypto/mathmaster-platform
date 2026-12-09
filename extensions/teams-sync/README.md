@@ -314,7 +314,7 @@ posted in TEAMS into MathMaster, for every class linked to a TEAMS section.
 - The class TEAMS opened is checked by its section (the 6th part of
   `#selectedSection`, not the 8th, which is the period).
 - A mark is its type and reason together (`ABS-EXC`, `TDY-TA`). What each means
-  is `DESOTO_TEAMS_ATTENDANCE_CODES` (`functions/shared/teamsAttendance.mjs`),
+  is `gradebook.attendanceCodes` in the district profile (`functions/shared/districtProfileData.mjs`),
   confirmed by the teacher. Any other, an absence or tardy with no reason among
   them, leaves the student alone and is named.
 - A tardy read for **today** goes to the Discipline Tracker, and to the

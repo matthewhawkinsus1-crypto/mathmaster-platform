@@ -316,7 +316,8 @@ test('re-review 12: the sync cards stay mounted on Files (CSV), hidden, and a ke
   // The classic screen: the panel itself, with no wrapper and no focus, as on main.
   assert.deepEqual(teamsPanelMount({ view: null }), { mounted: true, wrapped: false, hidden: false, focus: null });
   const screen = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
-  assert.match(screen, /\{syncClasses\.length > 0 && syncPanel\.mounted && \(syncPanel\.wrapped\s*\? <div hidden=\{syncPanel\.hidden\} data-teams-sync-kept>\{syncPanelElement\}<\/div>\s*: syncPanelElement\)\}/);
+  // The mount also asks the district's gradebook-sync switch (district plug-ins).
+  assert.match(screen, /\{syncClasses\.length > 0 && districtScreenOn\('teacher\.gradeTransfer\.sync'\) && syncPanel\.mounted && \(syncPanel\.wrapped\s*\? <div hidden=\{syncPanel\.hidden\} data-teams-sync-kept>\{syncPanelElement\}<\/div>\s*: syncPanelElement\)\}/);
   assert.doesNotMatch(screen, /view !== 'files' && syncClasses\.length > 0/, 'the cards are no longer dropped on Files');
 
   // A kept card, tab by tab. One class chosen: the tab's own tool starts open, and no other.

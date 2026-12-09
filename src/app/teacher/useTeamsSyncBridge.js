@@ -12,6 +12,7 @@
  * carries none of it.
  */
 import { useEffect, useRef } from 'react';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 
 export default function useTeamsSyncBridge({ user, classes }) {
   const workspace = useRef(null);
@@ -19,6 +20,8 @@ export default function useTeamsSyncBridge({ user, classes }) {
     workspace.current = { classes, teacherEmail: user?.email || '', isRootAdmin: user?.isRootAdmin === true };
   });
   useEffect(() => {
+    // Only for a district that sends grades to its gradebook.
+    if (!districtScreenOn('bridge.gradebookSync')) return undefined;
     let undo = () => {};
     let closed = false;
     import('../../platform/gradeTransfer/teamsSyncBridge.js').then(({ createTeamsSyncBridge, installTeamsSyncBridge, layeredTeamsSyncContext, workspaceTeamsSyncContext }) => {

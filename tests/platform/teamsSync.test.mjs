@@ -8,7 +8,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  DESOTO_TEAMS_CAPABILITIES,
   PROVISIONAL_MODE,
   TEAMS_CELL_STATUS,
   TEAMS_EXCEPTION,
@@ -26,6 +25,10 @@ import {
 import { buildTransferUnit, teamsCsv } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
 import * as server from '../../functions/shared/teamsSyncServer.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
+// The district's own capabilities now live in its profile (districtProfileData.mjs), not in the engine.
+const DESOTO_TEAMS_CAPABILITIES = resolveDistrictProfile({ districtId: 'tx-desoto' }).gradebook.capabilities;
 
 const REF = 'DESOTO-HS-ALG2-P2';
 const MP2 = 'MP2';

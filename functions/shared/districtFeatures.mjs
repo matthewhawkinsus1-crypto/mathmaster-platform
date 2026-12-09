@@ -1,0 +1,45 @@
+// THE FEATURE SWITCHES, light enough for a teacher's first load.
+//
+// Which optional features exist (DISTRICT_FEATURES) and whether one is on for
+// the current district. The full profile (districtProfile.mjs: merge, the
+// validation of every section, connectors, settings) is about three times
+// this size, and a teacher's Home only asks "is this screen's switch on", so
+// the browser's screen gates (src/platform/district/districtProfile.js) read
+// here instead (scripts/check-first-load-budget.mjs).
+//
+// Not a second source of truth: districtProfile.mjs imports DISTRICT_FEATURES
+// from here, and tests/platform/districtProfile.test.mjs holds every switch
+// read here equal to resolveDistrictProfile()'s, which also validates the
+// checked-in data (a switch on with no connector for it is refused there).
+//
+// Pure and shared, like districtProfile.mjs.
+
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from './districtProfileData.mjs';
+
+/**
+ * The optional features. `requires` is the slot that must be filled (not
+ * 'none') for the feature to be on: a district with no gradebook connector
+ * cannot have gradebook sync. Every one is OFF unless a district turns it on.
+ */
+export const DISTRICT_FEATURES = Object.freeze({
+  gradebookSync: Object.freeze({ requires: 'gradebook', label: 'Send grades to the district gradebook' }),
+  studentGradebookView: Object.freeze({ requires: 'gradebook', label: 'Students see their gradebook average and what would raise it' }),
+  attendanceMirror: Object.freeze({ requires: 'gradebook', label: 'Read posted attendance from the district system' }),
+  failureNotices: Object.freeze({ requires: 'gradebook', label: 'Failing-grade notices to families' }),
+  familyMessaging: Object.freeze({ requires: 'messaging', label: 'Send family messages through the district messaging system' }),
+  disciplineTracker: Object.freeze({ requires: null, label: 'Discipline tracker' }),
+});
+export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
+
+/** The current district's switches as checked in (a switch left out is off). */
+export const currentDistrictFeatures = () => DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID]?.features || {};
+
+/**
+ * Whether a feature is on in a set of switches: a profile's `features`, or
+ * the current district's. An unknown feature throws: a screen gated on a
+ * misspelt switch must not quietly disappear, or quietly stay.
+ */
+export const featureOnIn = (feature, features = currentDistrictFeatures()) => {
+  if (!DISTRICT_FEATURES[feature]) throw new Error(`Unknown feature switch "${feature}".`);
+  return features?.[feature] === true;
+};

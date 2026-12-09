@@ -46,6 +46,7 @@ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPe
 import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js';
 import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import TeamsSyncPanel from './TeamsSyncPanel.jsx';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import useGradeTransferUnits from './useGradeTransferUnits.js';
@@ -921,7 +922,7 @@ export default function GradeTransferCenter({
 
     {/* The classic screen (no view): the panel, as always. The new view: the cards stay mounted on Files (CSV)
         too, hidden, so a Send now in flight keeps its button and its message (teamsPanelMount). */}
-    {syncClasses.length > 0 && syncPanel.mounted && (syncPanel.wrapped
+    {syncClasses.length > 0 && districtScreenOn('teacher.gradeTransfer.sync') && syncPanel.mounted && (syncPanel.wrapped
       ? <div hidden={syncPanel.hidden} data-teams-sync-kept>{syncPanelElement}</div>
       : syncPanelElement)}
 

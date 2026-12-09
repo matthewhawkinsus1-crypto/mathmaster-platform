@@ -1,3 +1,4 @@
+import { teacherTabOn } from './platform/district/districtProfile.js';
 import { formatBuildStamp } from './platform/runtime/buildInfo.js';
 
 /*
@@ -102,6 +103,13 @@ const TAB_GROUPS = [
   { id: 'admin', label: 'Setup', tabs: ['classes', 'classroom', 'access'] },
 ];
 
+// The rail as this district sees it. A tab for an optional feature exists only
+// for a district that has the feature (platform/district/districtProfile.js
+// TEACHER_TAB_SCREENS); a group left with no tab is not drawn.
+const DISTRICT_TAB_GROUPS = TAB_GROUPS
+  .map((group) => ({ ...group, tabs: group.tabs.filter((tab) => teacherTabOn(tab)) }))
+  .filter((group) => group.tabs.length > 0);
+
 // Purely presentational, controlled navigation rail. Owns no data of its
 // own — `App.jsx` still owns `teacherTab`/`sidebarCollapsed` state and is
 // responsible for any side effects (like resetting the gradebook filter)
@@ -150,7 +158,7 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
         {collapsed ? '»' : '«'}
       </button>
 
-      {TAB_GROUPS.map((group, groupIndex) => (
+      {DISTRICT_TAB_GROUPS.map((group, groupIndex) => (
         <div key={group.id} className="mm-nav-group" style={{ marginBottom: '10px' }}>
           {collapsed ? (
             // A hairline keeps the grouping legible once labels are hidden.

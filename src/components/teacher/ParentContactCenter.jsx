@@ -1,3 +1,4 @@
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
 import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
@@ -16,7 +17,8 @@ const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
 // Message a family: a quick text or email with the student's plan. Its own chunk too.
 // (docs/plans/2026-12-08-family-message-creator.md)
 const FamilyMessageCreator = lazy(() => import('./FamilyMessageCreator.jsx'));
-const VIEWS = [['contacts', 'Contacts'], ['message', 'Message a family'], ['failureNotices', 'Failure notices']];
+// The Failure notices view exists only for a district that sends them (district profile).
+const VIEWS = [['contacts', 'Contacts'], ['message', 'Message a family'], ...(districtScreenOn('teacher.parentContacts.failureNotices') ? [['failureNotices', 'Failure notices']] : [])];
 
 const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
 const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
@@ -141,7 +143,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
       <Suspense fallback={<p>Loading…</p>}><FamilyMessageCreator key={sourceAction?.intent === 'message' ? String(sourceAction.studentId) : 'pick'} classes={classes} students={students} api={familyOutreachApi} initialStudentIds={sourceAction?.intent === 'message' ? [String(sourceAction.studentId)] : null} /></Suspense>
     </section>;
   }
-  if (view === 'failureNotices') {
+  if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
     return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
       {viewTabs}

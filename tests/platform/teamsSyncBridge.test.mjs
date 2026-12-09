@@ -150,8 +150,11 @@ test('from any teacher screen the bridge lists the classes and runs steps; publi
 
 test('every teacher screen installs the bridge; Grade Transfer adds its context while it is open', () => {
   const workspace = executableSourceOf(fs.readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
-  assert.match(workspace, /^import useTeamsSyncBridge from '\.\/useTeamsSyncBridge\.js';$/m);
-  assert.match(workspace, /\n {2}useTeamsSyncBridge\(\{ user, classes \}\);\n/, 'on every teacher screen');
+  const holder = executableSourceOf(fs.readFileSync(new URL('../../src/app/teacher/DistrictConnectorBridges.jsx', import.meta.url), 'utf8'));
+  assert.match(holder, /^import useTeamsSyncBridge from '\.\/useTeamsSyncBridge\.js';$/m);
+  assert.match(holder, /\n {2}useTeamsSyncBridge\(\{ user, classes \}\);\n/, 'on every teacher screen');
+  assert.equal(workspace.split('{connectorBridges}').length - 1, 2, 'the holder is drawn in both of the workspace\'s returns');
+  assert.match(fs.readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /^export const DistrictConnectorBridges = lazy\(\(\) => import\('\.\.\/app\/teacher\/DistrictConnectorBridges\.jsx'\)\);$/m, 'its own chunk');
   assert.doesNotMatch(workspace, /teamsSyncBridge\.js/, 'the workspace itself loads none of it');
   const hook = executableSourceOf(fs.readFileSync(new URL('../../src/app/teacher/useTeamsSyncBridge.js', import.meta.url), 'utf8'));
   assert.match(hook, /import\('\.\.\/\.\.\/platform\/gradeTransfer\/teamsSyncBridge\.js'\)/, 'loaded lazily, off the first load');

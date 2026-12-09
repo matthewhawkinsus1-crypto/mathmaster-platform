@@ -14,7 +14,6 @@ import test from 'node:test';
 import fs from 'node:fs';
 
 import {
-  DESOTO_TEAMS_CAPABILITIES,
   PROVISIONAL_MODE,
   TEAMS_EXCEPTION,
   TEAMS_INFO_EXCEPTIONS,
@@ -38,6 +37,10 @@ import {
   teamsSyncStep,
   TeamsSyncInputError,
 } from '../../functions/shared/teamsSyncServer.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
+// The district's own capabilities live in its profile (districtProfileData.mjs), not in the engine.
+const DESOTO_TEAMS_CAPABILITIES = resolveDistrictProfile({ districtId: 'tx-desoto' }).gradebook.capabilities;
 import { buildTeamsSyncTargets, buildTeamsSyncTargetsFromRecords, teamsDefaultCategory } from '../../src/platform/gradeTransfer/teamsSync.js';
 import { groupTeamsExceptions, describeTeamsSyncState } from '../../src/platform/gradeTransfer/teamsSyncPanelModel.js';
 import { buildTeamsRouting, routingCategoryToSave, TEAMS_CATEGORY_CHOICES } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
