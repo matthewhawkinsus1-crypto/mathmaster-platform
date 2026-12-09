@@ -84,7 +84,8 @@ async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
   const { notices } = await loadShared();
   const clean = notices.validateTeamsNoticeSwitch({ mode });
   const record = { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) };
-  await switchRef(db).set(record);
+  const stamp = await districtStampFor();
+  await switchRef(db).set(stamp(SWITCH_PATH[0], record));
   return { mode: clean.mode, updatedAtMs: nowMs };
 }
 
@@ -200,7 +201,7 @@ async function saveTeamsNoticeDefault({ db, teacherEmail, kind, subject, body, n
   const { notices } = await loadShared();
   if (!notices.TEAMS_NOTICE_KINDS.includes(kind)) throw new notices.TeamsNoticeError("Choose a failure notice or a class-wide message.", "invalid-argument");
   const clean = notices.normalizeTeamsNoticeText({ subject, body });
-  await db.collection(NOTICE_SETTINGS).doc(lower(teacherEmail)).set(stamp({ [kind]: clean, updatedAtMs: nowMs }), { merge: true });
+  await db.collection(NOTICE_SETTINGS).doc(lower(teacherEmail)).set(stamp(NOTICE_SETTINGS, { [kind]: clean, updatedAtMs: nowMs }), { merge: true });
   return { kind, ...clean, saved: true };
 }
 
@@ -253,7 +254,7 @@ async function queueTeamsNotices({ db, teacherEmail, classId, classData = {}, ki
         queuedByEmail: teacher,
         history: [{ state: "queued", atMs: nowMs, by: teacher }],
       };
-      transaction.create(db.collection(JOBS).doc(id), stamp(record));
+      transaction.create(db.collection(JOBS).doc(id), stamp(JOBS, record));
       return { id, ...record };
     });
     return {
@@ -351,7 +352,7 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
 function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
   const contacts = notices.parentContactsForTeamsNotice({ ...stored, ...update }, { ...logContacts, nowMs });
   contacts.forEach(({ id, record }) => {
-    transaction.set(db.collection("parentContactLogs").doc(id), stamp({ ...record, createdAtServer: serverTimestamp() }));
+    transaction.set(db.collection("parentContactLogs").doc(id), stamp("parentContactLogs", { ...record, createdAtServer: serverTimestamp() }));
   });
   const parentContactIds = contacts.map(({ id }) => id);
   transaction.update(ref, { ...update, parentContactIds });

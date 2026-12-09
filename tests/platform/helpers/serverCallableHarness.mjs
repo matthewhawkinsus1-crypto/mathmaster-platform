@@ -25,6 +25,8 @@ import { functionsBackendSource } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
+// The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -351,6 +353,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     onCall: (handler) => handler,
     HttpsError,
     authLib,
+    districtStampFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,
     getAuth: () => auth,

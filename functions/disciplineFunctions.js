@@ -153,7 +153,7 @@ exports.recordDisciplineIncident = onCall(async (request) => {
   const saved = await db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (existing.exists) return existing.data();
-    transaction.create(ref, stamp(record));
+    transaction.create(ref, stamp(ref, record));
     return record;
   });
   return disciplineIncidentView(ref.id, saved);
@@ -352,7 +352,7 @@ exports.recordPrincipalReportSent = onCall(async (request) => {
   await db.runTransaction(async (transaction) => {
     const stored = (await transaction.get(ref)).data()?.principalReports;
     const reports = [...(Array.isArray(stored) ? stored : []), report].slice(-PRINCIPAL_REPORTS_KEPT);
-    transaction.set(ref, stamp({ principalReports: reports, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+    transaction.set(ref, stamp(ref, { principalReports: reports, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   });
   return report;
 });
@@ -371,7 +371,7 @@ exports.saveDisciplineSettings = onCall(async (request) => {
     teacherName: disciplineText(request.data?.teacherName, 120),
   };
   const stamp = await districtStampFor(request.auth);
-  await getFirestore().collection("disciplineSettings").doc(email).set(stamp({ ...settings, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+  await getFirestore().collection("disciplineSettings").doc(email).set(stamp("disciplineSettings", { ...settings, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   return settings;
 });
 

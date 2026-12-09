@@ -24,12 +24,17 @@
 //      join it;
 //   3. the owner's go-ahead: it writes to production data.
 //
-// WHICH WRITES ARE STAMPED: a create, and a set (merged or not), of a
-// document in a TOP-LEVEL collection that is a district's
-// (tests/platform/tenancy/tenancyInventory.mjs). Not an `update` (the
-// document exists; the backfill stamps what is already there), not a
-// subcollection document (it sits under a stamped parent), and not a
-// platform collection.
+// WHICH WRITES ARE STAMPED. A writer does not decide: it hands the stamp the
+// place it is writing to, `stamp(ref, record)` (a document or collection
+// reference, or the collection's name), for EVERY create and set, and the
+// stamp decides from the path:
+//   - a document of a top-level collection that is a district's: stamped;
+//   - a subcollection document: not stamped (it sits under a stamped parent);
+//   - a platform collection, or one of the documents that is still one for
+//     the whole deployment (COLLECTIONS_NOT_STAMPED): not stamped.
+// An `update` is not stamped (the document exists; the backfill stamps what
+// is already there). tests/platform/districtStamping.test.mjs holds the list
+// below equal to the tenancy inventory.
 //
 // WHOSE DISTRICT: the caller's `district` claim. No account carries one
 // yet, so until the claims are backfilled (priorities item 9) a caller with
@@ -93,19 +98,65 @@ export const callerDistrictId = (auth = null) => {
   }
 };
 
+/**
+ * Top-level collections whose documents are NOT a district's records to
+ * stamp. Every other top-level collection is a district's (the tenancy
+ * inventory, tests/platform/tenancy/tenancyInventory.mjs: the test holds the
+ * two equal, so a new platform collection cannot be left off this list).
+ */
+export const COLLECTIONS_NOT_STAMPED = Object.freeze({
+  // The platform's own: the same for every district.
+  pathBankReleases: 'platform',
+  pathContentReleases: 'platform',
+  pathCoverage: 'platform',
+  pathQuestionBank: 'platform',
+  pathReleaseJobs: 'platform',
+  pathReleaseState: 'platform',
+  platformFlags: 'platform',
+  platformHealthDaily: 'platform',
+  platformHealthReporters: 'platform',
+  platformMigrations: 'platform',
+  // Documents with a fixed name, one for the whole deployment today. A field
+  // cannot make one document mean two districts: each moves to a path of the
+  // district's own (priorities item 21), and is not stamped where it is.
+  settings: 'singleton',
+  disciplineStatus: 'singleton',
+});
+
 const isText = (value) => typeof value === 'string' && value !== '';
 const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
+/** The path a write is going to: a reference's `path`, or a collection's name. */
+const pathOf = (place) => {
+  const path = isText(place) ? place : place?.path;
+  if (!isText(path)) throw new DistrictTenancyError('internal', 'A stamp needs the place being written to: a reference, or a collection\'s name.');
+  return path.split('/').filter(Boolean);
+};
+
 /**
- * A record about to be created, with its district on it.
- *
- * Switch off: the record itself, untouched (the same object), whatever it is.
- * Switch on: a copy with `district`. A record that already says another
- * district is refused: a write never moves a record between districts.
+ * Whether a write to this place is stamped: a top-level collection's document
+ * (`collection`, or `collection/id`) that is a district's. A subcollection
+ * document is not, whatever its parent.
  */
-export const stampDistrict = (record, districtId) => {
+export const placeIsStamped = (place) => {
+  const segments = pathOf(place);
+  if (segments.length > 2) return false;
+  return !Object.hasOwn(COLLECTIONS_NOT_STAMPED, segments[0]);
+};
+
+/**
+ * A record about to be created or set at `place`, with its district on it.
+ *
+ * Switch off: the record itself, untouched (the same object), whatever it is
+ * and wherever it goes. Switch on: for a place that is stamped, a copy with
+ * `district`; for one that is not, the record itself. A record that already
+ * says another district is refused: a write never moves a record between
+ * districts.
+ */
+export const stampDistrict = (place, record, districtId) => {
   if (!districtTenancy().stampNewWrites) return record;
   if (!isText(districtId)) throw new DistrictTenancyError('internal', 'A stamp needs the district it is for.');
+  if (!placeIsStamped(place)) return record;
   if (!isPlainRecord(record)) throw new DistrictTenancyError('internal', 'Only a record (an object) can be stamped with a district.');
   const already = record[DISTRICT_FIELD];
   if (already !== undefined && already !== districtId) {
@@ -114,8 +165,8 @@ export const stampDistrict = (record, districtId) => {
   return { ...record, [DISTRICT_FIELD]: districtId };
 };
 
-/** The stamp for one caller's writes: `const stamp = districtStamper(request.auth); transaction.create(ref, stamp(record))`. */
+/** The stamp for one caller's writes: `const stamp = districtStamper(request.auth); transaction.create(ref, stamp(ref, record))`. */
 export const districtStamper = (auth = null) => {
   const districtId = callerDistrictId(auth);
-  return (record) => stampDistrict(record, districtId);
+  return (place, record) => stampDistrict(place, record, districtId);
 };

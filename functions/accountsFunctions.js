@@ -11,6 +11,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
+const { districtStampFor } = require("./lib/districtStamp");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -107,6 +108,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
 
   const apply = async (docs, computeChange) => {
     let updated = 0;
+    const stamp = await districtStampFor();
     for (let index = 0; index < docs.length; index += 400) {
       const chunk = docs.slice(index, index + 400);
       const batch = db.batch();
@@ -114,7 +116,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
       chunk.forEach((entry) => {
         const change = computeChange(entry);
         if (!change) return;
-        batch.set(entry.ref, change, { merge: true });
+        batch.set(entry.ref, stamp(entry.ref, change), { merge: true });
         queued += 1;
       });
       if (queued) {
@@ -164,6 +166,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
   // "Ask my teacher": a question still waiting goes to the new teacher of
   // record, so it reaches a list someone reads (TT26).
   counts.askTeacherQuestions = await handOverOpenTeacherQuestions(db, studentId, classRecord, apply);
+  const stamp = await districtStampFor();
 
   // Class Points accounts and transactions are scoped to studentId + classId
   // and must never migrate between classes -- a wallet the student earned in
@@ -180,7 +183,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const accountSnapshot = await accountRef.get();
     if (accountSnapshot.exists) {
       const change = classPointsChange(accountSnapshot);
-      if (change) await accountRef.set(change, { merge: true });
+      if (change) await accountRef.set(stamp(accountRef, change), { merge: true });
       counts.classPointAccounts = change ? 1 : 0;
     } else {
       counts.classPointAccounts = 0;
@@ -280,8 +283,9 @@ async function resolveCanonicalStudentId(db, key, typedId) {
   const roster = await db.collection("grades").select().get();
   const match = roster.docs.find((rosterDoc) => rosterDoc.id.trim().toUpperCase() === key);
   const studentId = match ? match.id : typedId;
+  const stamp = await districtStampFor();
 
-  await aliasRef.set({ key, studentId, createdAt: FieldValue.serverTimestamp() }, { merge: true });
+  await aliasRef.set(stamp(aliasRef, { key, studentId, createdAt: FieldValue.serverTimestamp() }), { merge: true });
   return studentId;
 }
 
@@ -308,6 +312,7 @@ exports.resolveSignedInRole = onCall(async (request) => {
   }
 
   const email = callerEmail(request);
+  const stamp = await districtStampFor(request.auth);
 
   if (await isAuthorizedTeacher(db, email)) {
     const isRootAdmin = authLib.isRootAdminEmail(email);
@@ -327,13 +332,13 @@ exports.resolveSignedInRole = onCall(async (request) => {
       await assignClaims(uid, nextClaims);
     }
     await db.collection(authLib.TEACHER_COLLECTION).doc(email).set(
-      {
+      stamp(authLib.TEACHER_COLLECTION, {
         email,
         active: true,
         accessLevel: isRootAdmin ? "rootAdmin" : "teacher",
         lastSignInAt: FieldValue.serverTimestamp(),
         uid,
-      },
+      }),
       { merge: true },
     );
     return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
@@ -392,6 +397,7 @@ exports.studentSignIn = onCall(async (request) => {
 
   let classPeriod = null;
   let joinMembership = null;
+  const stamp = await districtStampFor(request.auth);
 
   if (needsSetup) {
     const rawCode = request.data?.classCode;
@@ -438,13 +444,13 @@ exports.studentSignIn = onCall(async (request) => {
       await authLib.recordFailedAttempt(db, throttleKey);
       throw new HttpsError("permission-denied", "That class code does not match the class assigned to this student ID.");
     }
-    await credentialRef.set({
+    await credentialRef.set(stamp(credentialRef, {
       studentIdKey: key,
       ...authLib.hashPasscode(chosenPasscode),
       resetRequired: false,
       updatedAt: FieldValue.serverTimestamp(),
       createdAt: credential?.createdAt || FieldValue.serverTimestamp(),
-    });
+    }));
   } else if (!authLib.verifyPasscode(passcode, credential)) {
     const result = await authLib.recordFailedAttempt(db, throttleKey);
     if (result.locked) {
@@ -543,15 +549,16 @@ exports.resetStudentPasscode = onCall(async (request) => {
     throw translateAuthError(error);
   }
   await requireStudentsTeacherForAccount(db, request, authLib.normalizeStudentId(request.data?.studentId));
+  const stamp = await districtStampFor(request.auth);
 
   await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).set(
-    {
+    stamp(authLib.CREDENTIALS_COLLECTION, {
       studentIdKey: key,
       resetRequired: true,
       hash: FieldValue.delete(),
       salt: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true },
   );
   // Clearing the lockout matters: a reset is usually the fix for a student who
@@ -648,8 +655,9 @@ exports.issueClassJoinCode = onCall(async (request) => {
   }
 
   const batch = db.batch();
-  existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, { active: false }, { merge: true }));
-  batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), {
+  const stamp = await districtStampFor(request.auth);
+  existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, stamp(codeDoc.ref, { active: false }), { merge: true }));
+  batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), stamp(authLib.JOIN_CODE_COLLECTION, {
     code,
     classId,
     className: classRecord.name || null,
@@ -657,7 +665,7 @@ exports.issueClassJoinCode = onCall(async (request) => {
     active: true,
     createdAt: FieldValue.serverTimestamp(),
     createdBy: uid,
-  });
+  }));
   await batch.commit();
 
   return { code, classId, className: classRecord.name || null, classPeriod };
@@ -894,7 +902,8 @@ exports.createStudentAccount = onCall(async (request) => {
   const aliasRef = db.collection(authLib.ALIAS_COLLECTION).doc(studentKey);
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   const batch = db.batch();
-  batch.set(rosterRef, {
+  const stamp = await districtStampFor(request.auth);
+  batch.set(rosterRef, stamp(rosterRef, {
     firstName: firstName || null,
     lastName: lastName || null,
     displayName: displayName || null,
@@ -913,13 +922,13 @@ exports.createStudentAccount = onCall(async (request) => {
     supportUsageByAssignment: {},
     createdAt: FieldValue.serverTimestamp(),
     createdBy: actor.uid,
-  });
-  batch.set(aliasRef, {
+  }));
+  batch.set(aliasRef, stamp(aliasRef, {
     key: studentKey,
     studentId,
     createdAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
-  batch.set(auditRef, {
+  }), { merge: true });
+  batch.set(auditRef, stamp(auditRef, {
     actorUid: actor.uid,
     actorEmail: actor.email,
     action: "student_account_created",
@@ -933,7 +942,7 @@ exports.createStudentAccount = onCall(async (request) => {
       displayName: displayName || null,
     },
     createdAt: FieldValue.serverTimestamp(),
-  });
+  }));
 
   try {
     await batch.commit();
@@ -991,7 +1000,8 @@ exports.assignStudentToTeacher = onCall(async (request) => {
     }
   }
   const classPeriod = String(request.data?.classPeriod || studentSnapshot.data()?.classPeriod || "Unassigned").trim().slice(0, 80) || "Unassigned";
-  await studentRef.set({ assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await studentRef.set(stamp(studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   // A question still waiting follows the student to this teacher (TT26).
   if (assignedTeacherEmail) {
     await handOverOpenTeacherQuestions(db, studentId, {
@@ -1000,9 +1010,10 @@ exports.assignStudentToTeacher = onCall(async (request) => {
     }, async (docs, change) => {
       const batch = db.batch();
       let queued = 0;
+      const stamp = await districtStampFor();
       docs.forEach((entry) => {
         const patch = change(entry);
-        if (patch) { batch.set(entry.ref, patch, { merge: true }); queued += 1; }
+        if (patch) { batch.set(entry.ref, stamp(entry.ref, patch), { merge: true }); queued += 1; }
       });
       if (queued) await batch.commit();
       return queued;
@@ -1074,16 +1085,17 @@ exports.saveClass = onCall(async (request) => {
   let storedTeachers = [];
   const periodChanged = !isNew && existing?.period !== record.period;
   const teacherChanged = !isNew && (existing?.teacherOfRecord || null) !== record.teacherOfRecord;
+  const stamp = await districtStampFor(request.auth);
   if (periodChanged || teacherChanged) {
     const members = await db.collection("grades").where("classId", "==", ref.id).get();
     storedTeachers = members.docs.map((member) => ({ studentId: member.id, assignedTeacherEmail: member.data()?.assignedTeacherEmail ?? null }));
     const batch = db.batch();
     members.docs.forEach((member) => {
-      batch.set(member.ref, {
+      batch.set(member.ref, stamp(member.ref, {
         classPeriod: record.period,
         assignedTeacherEmail: record.teacherOfRecord,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
     });
     if (members.size) await batch.commit();
     rostersUpdated = members.size;
@@ -1176,17 +1188,18 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
     classes: existingClasses,
     courseProfiles: profileSnapshot.data()?.profiles || {},
   });
+  const stamp = await districtStampFor(request.auth);
 
   if (!dryRun) {
     if (plan.classesToCreate.length) {
       const batch = db.batch();
       plan.classesToCreate.forEach((record) => {
-        batch.set(db.collection(CLASS_COLLECTION).doc(record.classId), {
+        batch.set(db.collection(CLASS_COLLECTION).doc(record.classId), stamp(CLASS_COLLECTION, {
           ...record,
           createdAt: FieldValue.serverTimestamp(),
           createdBy: actor.uid,
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }), { merge: true });
       });
       await batch.commit();
     }
@@ -1197,10 +1210,10 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
       const chunk = plan.studentUpdates.slice(index, index + 400);
       const batch = db.batch();
       chunk.forEach((update) => {
-        batch.set(db.collection("grades").doc(update.studentId), {
+        batch.set(db.collection("grades").doc(update.studentId), stamp("grades", {
           ...update.fields,
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }), { merge: true });
       });
       // eslint-disable-next-line no-await-in-loop
       await batch.commit();
@@ -1238,6 +1251,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
   const classes = new Map((await loadClasses(db)).map((entry) => [entry.classId, entry]));
 
   const totals = { studentsScanned: 0, recordsScanned: 0, recordsUpdated: 0, studentsWithNoTeacher: [] };
+  const stamp = await districtStampFor(request.auth);
 
   for (const studentDoc of roster.docs) {
     if (studentDoc.id === "test_connection") continue;
@@ -1265,10 +1279,10 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
           const batch = db.batch();
           chunk.forEach((update) => {
             const { authorizationBackfilledAt, ...fields } = update.fields;
-            batch.set(db.collection(spec.path(studentDoc.id)).doc(update.id), {
+            batch.set(db.collection(spec.path(studentDoc.id)).doc(update.id), stamp(db.collection(spec.path(studentDoc.id)).doc(update.id), {
               ...fields,
               authorizationBackfilledAt: FieldValue.serverTimestamp(),
-            }, { merge: true });
+            }), { merge: true });
           });
           // eslint-disable-next-line no-await-in-loop
           await batch.commit();
@@ -1346,6 +1360,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
 
   const PAGE = 200;
   let cursor = null;
+  const stamp = await districtStampFor(request.auth);
   for (;;) {
     let query = db.collection("assignments").orderBy(FieldPath.documentId()).select("studentOverrides").limit(PAGE);
     if (cursor) query = query.startAfter(cursor);
@@ -1387,10 +1402,10 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
             const fieldsAndValues = [];
             chunk.forEach((entry) => {
               if (entry.createGrant) {
-                transaction.create(grantsFor(entry.studentId).doc(entry.grantId), {
+                transaction.create(grantsFor(entry.studentId).doc(entry.grantId), stamp(grantsFor(entry.studentId).doc(entry.grantId), {
                   ...entry.grantRecord,
                   migratedAt: FieldValue.serverTimestamp(),
-                });
+                }));
               }
               fieldsAndValues.push(new FieldPath("studentOverrides", entry.studentId, "extension"), entry.stub);
             });
@@ -1444,6 +1459,7 @@ exports.setAssignmentReadScope = onCall(async (request) => {
   const ref = db.collection(privacy.PLATFORM_FLAGS_COLLECTION).doc(privacy.ASSIGNMENT_READ_SCOPE_FLAG);
   const wantsList = typeof request.data?.studentListScoped === "boolean";
   const wantsGet = typeof request.data?.studentGetScoped === "boolean";
+  const stamp = await districtStampFor(request.auth);
   // Read and write in one transaction: two racing calls (one turning lists
   // off, one turning the by-id switch on) cannot end in "by-id on, lists off",
   // because each re-checks the state it is about to leave behind.
@@ -1466,12 +1482,12 @@ exports.setAssignmentReadScope = onCall(async (request) => {
           : "Turn off class-scoped opening of an assignment first: it protects nothing once every assignment can be listed again.",
       );
     }
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       ...(wantsList ? { [privacy.STUDENT_LIST_SCOPED_FIELD]: next.studentListScoped } : {}),
       ...(wantsGet ? { [privacy.STUDENT_GET_SCOPED_FIELD]: next.studentGetScoped } : {}),
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: actor.uid,
-    }, { merge: true });
+    }), { merge: true });
     return { ...next, changed: true };
   });
   if (!outcome.changed) return outcome;
@@ -1710,6 +1726,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
   if (action === "status") {
     return report(await readState(), await liveHostingBuild(), false);
   }
+  const stamp = await districtStampFor(request.auth);
 
   if (action === "confirmClientCutover") {
     const hosting = await liveHostingBuild();
@@ -1728,7 +1745,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
         throw new HttpsError("failed-precondition", "The shared copy is already retired.");
       }
       const current = progressSnap.exists ? progressSnap.data() || {} : {};
-      transaction.set(progressRef, {
+      transaction.set(progressRef, stamp(progressRef, {
         ...current,
         cutover: {
           confirmedAtMs: nowMs,
@@ -1743,7 +1760,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
           functionsBuild: { gitSha: deployProvenance.gitSha || null, treeClean: deployProvenance.treeClean ?? null },
           previousConfirmedAtMs: Number(current.cutover?.confirmedAtMs) || null,
         },
-      });
+      }));
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_client_cutover_confirmed", overrides.OVERRIDE_STORAGE_FLAG, {
       hosting: evidence,
@@ -1781,11 +1798,11 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
       if (!fresh.canRetire) {
         throw new HttpsError("failed-precondition", "The retirement gate changed while retiring. Check the status and try again.", { gates: gateSummary(fresh) });
       }
-      transaction.set(flagRef, {
+      transaction.set(flagRef, stamp(flagRef, {
         [overrides.SHARED_RETIRED_FIELD]: true,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-      transaction.set(progressRef, {
+      }), { merge: true });
+      transaction.set(progressRef, stamp(progressRef, {
         ...current,
         retirement: {
           retiredAtMs: nowMs,
@@ -1798,7 +1815,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
           cutoverConfirmedAtMs: fresh.confirmedAtMs,
           mirroredAgainAtMs: null,
         },
-      });
+      }));
       return fresh;
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_shared_retired", overrides.OVERRIDE_STORAGE_FLAG, {
@@ -1820,7 +1837,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
       const [flagSnap, progressSnap] = await Promise.all([transaction.get(flagRef), transaction.get(progressRef)]);
       const wasRetired = flagSnap.exists && flagSnap.data()?.[overrides.SHARED_RETIRED_FIELD] === true;
       const current = progressSnap.exists ? progressSnap.data() || {} : {};
-      transaction.set(flagRef, { [overrides.SHARED_RETIRED_FIELD]: false, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      transaction.set(flagRef, stamp(flagRef, { [overrides.SHARED_RETIRED_FIELD]: false, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
       if (wasRetired) {
         const next = { ...current };
         if (current.retirement && typeof current.retirement === "object") next.retirement = { ...current.retirement, mirroredAgainAtMs: nowMs };
@@ -1828,7 +1845,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
           next.previousCutover = { ...current.cutover, supersededAtMs: nowMs };
           next.cutover = null;
         }
-        transaction.set(progressRef, next);
+        transaction.set(progressRef, stamp(progressRef, next));
       }
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_shared_mirrored", overrides.OVERRIDE_STORAGE_FLAG, { sharedRetired: false });
@@ -1901,12 +1918,13 @@ exports.setStudentClass = onCall(async (request) => {
   }
 
   const previous = studentSnapshot.data() || {};
-  await studentRef.set({
+  const stamp = await districtStampFor(request.auth);
+  await studentRef.set(stamp(studentRef, {
     // membershipFieldsFor carries assignedTeacherEmail, so the roster record
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
 
   // The student's existing evidence, mastery and scratchpads move with them.
   // Without this the new teacher would hold a roster row for a child whose
@@ -1969,12 +1987,13 @@ exports.setStudentAccountStatus = onCall(async (request) => {
       await getAuth().revokeRefreshTokens(uid).catch(() => {});
     }
   }
+  const stamp = await districtStampFor(request.auth);
 
-  await studentRef.set({
+  await studentRef.set(stamp(studentRef, {
     status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
     deactivatedAt: active ? null : FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
     sessionsRevoked: active ? 0 : uids.length,
@@ -2812,6 +2831,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
   const playerRef = privateRef.collection("players").doc(id);
   const inviteRef = db.collection(LIVE_CHALLENGE_INVITES).doc(id);
   const live = (status) => [challenge.LIVE_CHALLENGE_STATUS.LOBBY, challenge.LIVE_CHALLENGE_STATUS.RUNNING].includes(status);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const [roomSnapshot, privateSnapshot, playerSnapshot, inviteSnapshot, latestGrade] = await Promise.all([
       transaction.get(roomRef), transaction.get(privateRef), transaction.get(playerRef), transaction.get(inviteRef), transaction.get(gradeRef),
@@ -2851,7 +2871,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       slot,
       ...experience.seatAliasUnder({ room, student, studentId: id, player: { codeAlias: challenge.challengeAlias(slot, aliasSeed) } }),
     };
-    transaction.set(playerRef, {
+    transaction.set(playerRef, stamp(playerRef, {
       ...player,
       joined: false,
       score: 0,
@@ -2860,8 +2880,8 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       streak: 0,
       answeredRound: -1,
       updatedAt: FieldValue.serverTimestamp(),
-    });
-    transaction.set(inviteRef, {
+    }));
+    transaction.set(inviteRef, stamp(inviteRef, {
       roomId,
       title: room.title || null,
       teacherEmail,
@@ -2876,9 +2896,9 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       // A running game's invites say so (startLiveChallenge set the rest).
       status: room.status === challenge.LIVE_CHALLENGE_STATUS.RUNNING ? "running" : "invited",
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     // The console's "Joined X of N" and its roster read follow the class.
-    transaction.set(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    transaction.set(roomRef, stamp(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
     return { invited: true, roomId, status: room.status };
   });
 }
@@ -2970,6 +2990,7 @@ exports.setStudentSisId = onCall(async (request) => {
   // Every way this number can be stored (leading zeros do not make a
   // different district number): at most 20, so one `in` query and one getAll.
   const variants = districtIds.districtStudentIdVariants(sisStudentId);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [snapshot] = await transaction.getAll(studentRef, { fieldMask: ["assignedTeacherEmail", "classId", "sisStudentId"] });
@@ -3011,14 +3032,14 @@ exports.setStudentSisId = onCall(async (request) => {
       sisStudentIdVerifiedBy: email,
       updatedAt: FieldValue.serverTimestamp(),
     });
-    transaction.set(auditRef, {
+    transaction.set(auditRef, stamp(auditRef, {
       actorUid: request.auth?.uid || null,
       actorEmail: email,
       action: "sis_student_id_set",
       target: studentId,
       details: change.details,
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return change.response;
   });
 });
@@ -3052,6 +3073,7 @@ exports.setStudentName = onCall(async (request) => {
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   const readMask = [...identity.STUDENT_IDENTITY_FIELDS, "assignedTeacherEmail", "classId", "sisStudentId", "status"];
   const storedText = (value) => (typeof value === "string" ? value : null);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [snapshot] = await transaction.getAll(studentRef, { fieldMask: readMask });
@@ -3090,14 +3112,14 @@ exports.setStudentName = onCall(async (request) => {
       nameUpdatedBy: email,
       identityBackfill: FieldValue.delete(),
     });
-    transaction.set(auditRef, {
+    transaction.set(auditRef, stamp(auditRef, {
       actorUid: request.auth?.uid || null,
       actorEmail: email,
       action: "student_name_set",
       target: studentId,
       details: { previous, next },
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { studentId, ...next };
   });
 });
@@ -3376,7 +3398,8 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
     failures,
     finishedAt: FieldValue.serverTimestamp(),
   };
-  await mergeRef.set({ afterCommit }, { merge: true });
+  const stamp = await districtStampFor();
+  await mergeRef.set(stamp(mergeRef, { afterCommit }), { merge: true });
   return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, failures };
 }
 
@@ -3446,6 +3469,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
   const mergeRef = db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc();
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   let committed;
+  const stamp = await districtStampFor(request.auth);
   try {
     committed = await db.runTransaction(async (transaction) => {
       const { plan, keepRef, retireRef, keepData, retireData } = await buildAccountMergePlan({ db, transaction, keepId, retireId, districtId });
@@ -3478,7 +3502,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
       }
 
       const copied = plan.assignments.filter((row) => row.copied);
-      transaction.set(mergeRef, {
+      transaction.set(mergeRef, stamp(mergeRef, {
         format: merge.ACCOUNT_MERGE_SNAPSHOT_FORMAT,
         status: "combined",
         keepStudentId: keepId,
@@ -3507,9 +3531,9 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         createdBy: actor.email,
         createdByUid: actor.uid,
         afterCommit: null,
-      });
+      }));
       parts.forEach((text, index) => {
-        transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text });
+        transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), stamp(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text }));
       });
 
       // KEEP: each copied assignment's work, as one unit, and the district ID.
@@ -3536,7 +3560,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
       plan.writes.keepDocs.forEach((write) => {
         const ref = keepRef.collection(write.collection).doc(write.id);
         if (write.delete) transaction.delete(ref);
-        else transaction.set(ref, write.data);
+        else transaction.set(ref, stamp(ref, write.data));
       });
 
       // RETIRE: deactivated, out of its class, and no longer holding a number.
@@ -3551,7 +3575,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         updatedAt: FieldValue.serverTimestamp(),
       });
 
-      transaction.set(auditRef, {
+      transaction.set(auditRef, stamp(auditRef, {
         actorUid: actor.uid,
         actorEmail: actor.email,
         action: "student_accounts_combined",
@@ -3568,7 +3592,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
           keptAssignments: plan.assignments.filter((row) => !row.copied).map((row) => row.assignmentId),
         },
         createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
       return { planDigest, previousSisStudentId, nameCarried, assignments: plan.assignments, copiedAssignmentCount: copied.length };
     });
   } catch (error) {

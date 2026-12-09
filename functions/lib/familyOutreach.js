@@ -90,7 +90,7 @@ async function saveOutreachSettings({ db, teacherEmail, input, nowMs }) {
   const { outreach } = await loadShared();
   const settings = outreach.validateOutreachSettingsInput(input);
   const stamp = await districtStampFor();
-  await db.collection(SETTINGS).doc(lower(teacherEmail)).set(stamp({ ...settings, updatedAtMs: nowMs }), { merge: true });
+  await db.collection(SETTINGS).doc(lower(teacherEmail)).set(stamp(SETTINGS, { ...settings, updatedAtMs: nowMs }), { merge: true });
   return settings;
 }
 
@@ -322,7 +322,7 @@ async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, stu
   const created = await db.runTransaction(async (transaction) => {
     const ref = db.collection("parentContactLogs").doc(contactId);
     if ((await transaction.get(ref)).exists) return false;
-    transaction.create(ref, stamp({ ...contact, createdAtServer: serverTimestamp() }));
+    transaction.create(ref, stamp(ref, { ...contact, createdAtServer: serverTimestamp() }));
     return true;
   });
   return {

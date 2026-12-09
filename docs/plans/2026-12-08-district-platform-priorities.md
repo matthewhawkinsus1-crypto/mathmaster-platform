@@ -132,7 +132,7 @@ One commit per component, each with tests that were checked to fail when the beh
 
 **How.** `functions/shared/districtTenancy.mjs` holds the switch (`stampNewWrites`, **off**), the district of a caller (their `district` claim; the current district while no account carries one) and the stamp. A writer asks once, `const stamp = await districtStampFor(request.auth)` (`functions/lib/districtStamp.js`), and wraps what it creates: `transaction.create(ref, stamp(record))`. With the switch off the stamp returns the very object it was given, so a wired writer writes exactly what it did before. The inventory did not have to move into server code: a writer is wired where it writes, and the test checks each wired file against the inventory.
 
-**What is stamped.** A create, and a set (merged or not), of a document in a top-level collection that is a district's. Not an update (the backfill stamps what exists), not a subcollection document (it sits under a stamped parent), not a platform collection.
+**What is stamped.** The writer does not choose. In a wired file every create and set hands the stamp the place it writes to, `stamp(ref, record)`, and the stamp decides from the path: a document of a top-level collection that is a district's is stamped; a subcollection document is not (it sits under a stamped parent); a platform collection is not; and the fixed-name documents that are still one for the whole deployment (`settings/*`, `disciplineStatus/*`) are not. The server's list of what is not stamped is held equal to the tenancy inventory by a test. An update is never stamped (the backfill stamps what exists).
 
 **Before the switch is turned on** (the test that holds it off names these):
 
@@ -140,14 +140,15 @@ One commit per component, each with tests that were checked to fail when the beh
 2. *A stamp wakes no trigger.* **Done** (section 8).
 3. *The owner's go-ahead.* Open: it writes to production data.
 
-| Wired | Collections | Not stamped there, and why |
-| --- | --- | --- |
-| `functions/disciplineFunctions.js` | `disciplineIncidents`, `disciplineSettings` | — |
-| `functions/lib/familyOutreach.js` | `familyOutreachSettings`, `parentContactLogs` | — |
-| `functions/lib/familyMessageOutbox.js` | `familyMessages`, `familyOutreachSettings`, `parentContactLogs` | The messaging switch (`disciplineStatus/familyMessaging`): one document for the whole deployment, which moves to a per-district path with the other settings singletons (item 21) |
-| `functions/lib/teamsNoticeOutbox.js` | `teamsNoticeJobs`, `teamsNoticeSettings`, `parentContactLogs` | The failure-notice switch: a deployment-wide singleton, as above |
+| Wired | What it writes that is stamped |
+| --- | --- |
+| `functions/disciplineFunctions.js` | `disciplineIncidents`, `disciplineSettings` |
+| `functions/lib/familyOutreach.js` | `familyOutreachSettings`, `parentContactLogs` |
+| `functions/lib/familyMessageOutbox.js` | `familyMessages`, `familyOutreachSettings`, `parentContactLogs` |
+| `functions/lib/teamsNoticeOutbox.js` | `teamsNoticeJobs`, `teamsNoticeSettings`, `parentContactLogs` |
+| `functions/accountsFunctions.js` (36 writes) | student records, classes, join codes, credentials, aliases, the teacher directory, the admin audit log, account-merge records, Live Challenge invitations |
 
-**Still to wire**, largest first: Live Challenge, test cycles, accounts, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes. The discipline form batch writes only a status singleton, so it has nothing to stamp. Each is the same three-line change per writer and one line in the test's table; each lands on its own so a reviewer reads one domain at a time.
+**Still to wire**, largest first: Live Challenge, test cycles, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes (after open PR #755). Each is one run of the same mechanical change (every create and set in the file wrapped, the stamp fetched once per function after its sign-in check) and one line in the test's table.
 
 **Found on the way.** `disciplineStatus/form` and `disciplineStatus/familyMessaging` are single documents for the whole deployment, like the `settings/*` documents. They are a district's in the inventory, but a field cannot make one document mean two districts: they belong in item 21.
 

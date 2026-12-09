@@ -85,7 +85,8 @@ async function readMessagingSettings(db) {
 async function saveMessagingSettings({ db, input, byEmail, nowMs }) {
   const { messages } = await loadShared();
   const settings = messages.validateMessagingSettingsInput(input);
-  await settingsRef(db).set({ ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs }, { merge: true });
+  const stamp = await districtStampFor();
+  await settingsRef(db).set(stamp(SETTINGS_PATH[0], { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs }), { merge: true });
   return settings;
 }
 
@@ -182,8 +183,8 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, 
         history: [...(previous.history || []), { state: "queued", atMs: nowMs, by: teacher }].slice(-messages.FAMILY_MESSAGE_LIMITS.historyMax),
       };
       const ref = db.collection(MESSAGES).doc(messageId);
-      if (plan.action === "update") transaction.set(ref, stamp(record), { merge: true });
-      else transaction.create(ref, stamp(record));
+      if (plan.action === "update") transaction.set(ref, stamp(ref, record), { merge: true });
+      else transaction.create(ref, stamp(ref, record));
       return { studentId, status: plan.action === "update" && previous.state === "queued" ? "updated" : "queued", messageId, sequence: plan.sequence };
     });
     results.push(result);
@@ -284,8 +285,8 @@ async function queueOutreachFamilyMessages({ db, teacherEmail, classId, classDat
       const recent = (await transaction.get(window())).docs.map((entry) => ({ id: entry.id, ...entry.data() }));
       const blocking = messages.outreachOnItsWay(recent, { studentId, exceptId: messageId, nowMs });
       if (blocking) return { status: "inFlight", reason: messages.outreachOnItsWayReason(blocking), blockedBy: blocking.id };
-      transaction.create(ref, stamp(record));
-      transaction.set(guard, stamp({ queueGuardAtMs: nowMs, queueGuardMessageId: messageId }), { merge: true });
+      transaction.create(ref, stamp(ref, record));
+      transaction.set(guard, stamp(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: messageId }), { merge: true });
       return { status: "queued" };
     });
     results.push(outcome.status === "inFlight"
@@ -385,7 +386,7 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
 function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
   const contactId = contactIdFor(stored.id);
   const contact = messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs });
-  transaction.set(db.collection("parentContactLogs").doc(contactId), stamp({ ...contact, createdAtServer: serverTimestamp() }));
+  transaction.set(db.collection("parentContactLogs").doc(contactId), stamp("parentContactLogs", { ...contact, createdAtServer: serverTimestamp() }));
   transaction.update(ref, { ...update, parentContactId: contactId });
   return contactId;
 }
@@ -447,7 +448,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
       }
     }
     const { update, logContact } = messages.teacherFamilyMessageAction(stored, { action, nowMs, by: teacher, others });
-    if (outreachRequeue) transaction.set(guard, stamp({ queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }), { merge: true });
+    if (outreachRequeue) transaction.set(guard, stamp(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }), { merge: true });
     if (logContact) {
       const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { ...messages.familyMessageView({ ...stored, ...update }, nowMs), parentContactId };

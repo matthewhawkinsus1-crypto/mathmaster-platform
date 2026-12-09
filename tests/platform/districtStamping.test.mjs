@@ -22,9 +22,10 @@ import { fileURLToPath } from 'node:url';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import {
-  DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, callerDistrictId, districtStamper, districtTenancy, stampDistrict, standInDistrictTenancyForTest,
+  COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, callerDistrictId, districtStamper, districtTenancy, placeIsStamped, stampDistrict,
+  standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';
-import { isDistrictCollection, tenancyScopeOf } from './tenancy/tenancyInventory.mjs';
+import { TENANCY_COLLECTIONS, isDistrictCollection, tenancyScopeOf } from './tenancy/tenancyInventory.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CURRENT = resolveDistrictProfile().id;
@@ -60,29 +61,74 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   // Only the tests' stand-in can change the switches in force.
   const source = executableSource(readFileSync(path.join(repoRoot, 'functions/shared/districtTenancy.mjs'), 'utf8'));
   assert.equal((source.match(/switchesForTest\s*=[^=]/g) || []).length, 3, 'declared, set by the stand-in, cleared by its undo: nowhere else');
-  assert.doesNotMatch(source, /process\.env|platformFlags|getFirestore/, 'no environment variable or database flag turns stamping on');
+  assert.doesNotMatch(source, /process\.env|getFirestore|\.collection\(|\bimport\(/, 'no environment variable or database flag turns stamping on: the module reads neither');
+  assert.equal((source.match(/platformFlags/g) || []).length, 1, 'platformFlags is named once, as a collection that is not stamped');
 });
 
 test('off, the stamp hands back the very record it was given; on, a copy that says its district', async () => {
   const record = Object.freeze({ studentId: 'u-ada', note: 'x', nested: Object.freeze({ a: 1 }) });
-  assert.equal(stampDistrict(record, CURRENT), record, 'the same object: nothing a writer writes can differ');
-  // Off, it does not even look at what it is given.
-  [null, undefined, 'text', 7, ['a']].forEach((value) => assert.equal(stampDistrict(value, CURRENT), value));
-  assert.equal(stampDistrict(record, ''), record);
+  const ref = { path: 'disciplineIncidents/alg1-p3_tap1' };
+  assert.equal(stampDistrict(ref, record, CURRENT), record, 'the same object: nothing a writer writes can differ');
+  // Off, it looks at nothing it is given: not the record, not the place, not the district.
+  [null, undefined, 'text', 7, ['a']].forEach((value) => assert.equal(stampDistrict(ref, value, CURRENT), value));
+  assert.equal(stampDistrict(null, record, ''), record);
 
   await withTenancy(STAMPING, () => {
-    const stamped = stampDistrict(record, 'north-district');
+    const stamped = stampDistrict(ref, record, 'north-district');
     assert.deepEqual(stamped, { studentId: 'u-ada', note: 'x', nested: { a: 1 }, district: 'north-district' });
     assert.notEqual(stamped, record);
     assert.equal('district' in record, false, 'the record given is not changed');
+    // A collection's name is a place too.
+    assert.deepEqual(stampDistrict('disciplineIncidents', { a: 1 }, 'north-district'), { a: 1, district: 'north-district' });
     // Stamping what is already this district's is the same record again.
-    assert.deepEqual(stampDistrict(stamped, 'north-district'), stamped);
+    assert.deepEqual(stampDistrict(ref, stamped, 'north-district'), stamped);
     // A write never moves a record between districts.
-    assert.throws(() => stampDistrict(stamped, 'south-district'), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied');
-    assert.throws(() => stampDistrict({ district: '' }, 'south-district'), DistrictTenancyError, 'an empty district on a record is not "none"');
-    // On, a stamp with no district, or of something that is not a record, is a mistake in the code.
-    ['', null, undefined, 7].forEach((district) => assert.throws(() => stampDistrict({ a: 1 }, district), (error) => error.code === 'internal', String(district)));
-    [null, undefined, 'text', 7, ['a']].forEach((value) => assert.throws(() => stampDistrict(value, 'north-district'), (error) => error.code === 'internal'));
+    assert.throws(() => stampDistrict(ref, stamped, 'south-district'), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied');
+    assert.throws(() => stampDistrict(ref, { district: '' }, 'south-district'), DistrictTenancyError, 'an empty district on a record is not "none"');
+    // On, a stamp with no district, no place, or of something that is not a record, is a mistake in the code.
+    ['', null, undefined, 7].forEach((district) => assert.throws(() => stampDistrict(ref, { a: 1 }, district), (error) => error.code === 'internal', String(district)));
+    [null, undefined, '', 7, {}, { path: '' }].forEach((place) => assert.throws(() => stampDistrict(place, { a: 1 }, 'north-district'), (error) => error.code === 'internal'));
+    [null, undefined, 'text', 7, ['a']].forEach((value) => assert.throws(() => stampDistrict(ref, value, 'north-district'), (error) => error.code === 'internal'));
+  });
+});
+
+test('the stamp decides from where a record is written: a district\'s top-level document, and nothing else', async () => {
+  // The server's list of what is not stamped is the tenancy inventory's, so a new platform collection cannot be left off it.
+  const topLevel = Object.keys(TENANCY_COLLECTIONS).filter((name) => !name.includes('/'));
+  const notADistricts = topLevel.filter((name) => !isDistrictCollection(name)).sort();
+  const listed = Object.keys(COLLECTIONS_NOT_STAMPED).sort();
+  const singletons = listed.filter((name) => COLLECTIONS_NOT_STAMPED[name] === 'singleton');
+  assert.deepEqual(listed.filter((name) => COLLECTIONS_NOT_STAMPED[name] === 'platform'), topLevel.filter((name) => tenancyScopeOf(name) === 'platform').sort());
+  // The singletons: the settings documents (their own scope in the inventory) and one collection of
+  // fixed-name status documents that is a district's but cannot be told apart by a field.
+  assert.deepEqual(singletons, ['disciplineStatus', 'settings']);
+  assert.equal(tenancyScopeOf('settings'), 'districtSettings');
+  assert.equal(tenancyScopeOf('disciplineStatus'), 'district');
+  notADistricts.forEach((name) => assert.ok(listed.includes(name), `${name} is not a district's and is not on the server's list`));
+  listed.forEach((name) => assert.ok(topLevel.includes(name), `${name} is on the server's list and not in the inventory`));
+
+  // Every top-level collection: stamped exactly when it is a district's and not a singleton.
+  topLevel.forEach((name) => {
+    const expected = isDistrictCollection(name) && !singletons.includes(name);
+    assert.equal(placeIsStamped(name), expected, name);
+    assert.equal(placeIsStamped({ path: `${name}/some-id` }), expected, name);
+    // A subcollection document sits under its parent: never stamped.
+    assert.equal(placeIsStamped({ path: `${name}/some-id/parts/0` }), false, name);
+    assert.equal(placeIsStamped(`${name}/some-id/parts`), false, name);
+  });
+  assert.ok(topLevel.filter(placeIsStamped).length > 100 && placeIsStamped('grades') && placeIsStamped('assignments'));
+
+  await withTenancy(STAMPING, () => {
+    const record = { a: 1 };
+    // Not stamped: the very record back, even one that is not an object.
+    ['platformMigrations/overrides', 'pathQuestionBank/q1', 'settings/classSchedule', 'disciplineStatus/form', 'grades/u-ada/responseDetail/a1', 'studentAccountMerges/m1/parts/0']
+      .forEach((path) => assert.equal(stampDistrict({ path }, record, CURRENT), record, path));
+    assert.equal(stampDistrict({ path: 'grades/u-ada/notes/n1' }, 'text', CURRENT), 'text');
+    // Stamped.
+    ['grades/u-ada', 'assignments/a1', 'studentAccountMerges/m1', 'classes/alg1-p3']
+      .forEach((path) => assert.deepEqual(stampDistrict({ path }, record, CURRENT), { a: 1, district: CURRENT }, path));
+    // A record that already uses the OLD name for something else keeps it: the stamp is its own field.
+    assert.deepEqual(stampDistrict({ path: 'studentAccountMerges/m1' }, { districtId: '104512' }, CURRENT), { districtId: '104512', district: CURRENT });
   });
 });
 
@@ -103,71 +149,57 @@ test('the district of a caller: their claim; with none, the current district unt
     assert.equal(callerDistrictId({ token: { district: CURRENT } }), CURRENT);
   });
   await withTenancy(STAMPING, () => {
-    assert.deepEqual(districtStamper({ token: { district: CURRENT } })({ a: 1 }), { a: 1, district: CURRENT });
-    assert.deepEqual(districtStamper()({ a: 1 }), { a: 1, district: CURRENT });
+    assert.deepEqual(districtStamper({ token: { district: CURRENT } })('classes', { a: 1 }), { a: 1, district: CURRENT });
+    assert.deepEqual(districtStamper()('classes', { a: 1 }), { a: 1, district: CURRENT });
+    assert.deepEqual(districtStamper()('platformFlags', { a: 1 }), { a: 1 });
     assert.throws(() => districtStamper({ token: { district: 'north-district' } }), refused, 'refused before anything is stamped');
   });
   const untouched = { a: 1 };
-  assert.equal(districtStamper()(untouched), untouched);
+  assert.equal(districtStamper()('classes', untouched), untouched);
 });
 
-// THE WIRED WRITERS. A file listed here has every create and set of a
-// district's top-level document going through the stamp. `collections` is
-// what it writes; `unstamped` are its writes that are deliberately not, each
-// with why.
+// THE WIRED WRITERS. In a file listed here EVERY create and set goes through
+// the stamp, with the place it writes to. The writer does not choose: the
+// stamp decides from the place (the test above). `collections` is what the
+// file writes that is stamped.
 const WIRED = Object.freeze({
-  'functions/disciplineFunctions.js': { collections: ['disciplineIncidents', 'disciplineSettings'], unstamped: [] },
-  'functions/lib/familyOutreach.js': { collections: ['familyOutreachSettings', 'parentContactLogs'], unstamped: [] },
-  'functions/lib/familyMessageOutbox.js': {
-    collections: ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
-    unstamped: [
-      // One document for the whole deployment today. A field cannot make it one per district: it moves to a
-      // per-district path with the other settings singletons (priorities item 21).
-      [/settingsRef\(db\)\.set\(/, 'the messaging switch, a singleton'],
-    ],
-  },
-  'functions/lib/teamsNoticeOutbox.js': {
-    collections: ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
-    // As the messaging switch above: one document for the whole deployment (priorities item 21).
-    unstamped: [[/switchRef\(db\)\.set\(/, 'the failure-notice switch, a singleton']],
-  },
+  'functions/disciplineFunctions.js': ['disciplineIncidents', 'disciplineSettings'],
+  'functions/lib/familyOutreach.js': ['familyOutreachSettings', 'parentContactLogs'],
+  'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
+  'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
+  'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
 });
 // Every call that creates or sets a document: through a transaction or batch, or on a reference.
 const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
 // One per line that writes: `call` is the whole line (an exception names its reference), `data` is what is written.
-const writesOf = (source) => String(source).split('\n').flatMap((line) => {
-  const match = WRITE.exec(line);
-  return match ? [{ call: line.trim(), data: (match[1] ?? match[2]).trim() }] : [];
-});
+const writesOf = (source) => {
+  const lines = String(source).split('\n');
+  return lines.flatMap((line, index) => {
+    const match = WRITE.exec(line);
+    if (!match) return [];
+    // What is written may start on the next line: `.set(` and then the record.
+    const data = (match[1] ?? match[2]).trim() || (lines.slice(index + 1).find((next) => next.trim()) || '').trim();
+    return [{ call: line.trim(), data }];
+  });
+};
 
 test('in a wired file every create and set goes through the stamp, and an update never does', () => {
-  for (const [file, { collections, unstamped }] of Object.entries(WIRED)) {
+  for (const [file, collections] of Object.entries(WIRED)) {
     const source = executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
     const writes = writesOf(source);
     assert.ok(writes.length >= 2, `${file}: its writes were found (${writes.length})`);
-    const bare = writes.filter((write) => !write.data.startsWith('stamp(') && !unstamped.some(([pattern]) => pattern.test(write.call)));
-    assert.deepEqual(bare.map((write) => write.call), [], `${file}: a create or set that does not go through stamp(...)`);
-    unstamped.forEach(([pattern, why]) => {
-      const excepted = writes.filter((write) => pattern.test(write.call));
-      assert.ok(why && excepted.length, `${file}: the exception "${why}" no longer matches a write: remove it`);
-      // An exception is a decision not to stamp: a stamped one is no longer an exception.
-      excepted.forEach((write) => assert.ok(!write.data.startsWith('stamp('), `${file}: "${why}" is listed as not stamped, and is`));
-    });
+    // No exceptions: a write to a place that is not stamped goes through it too, and comes back as it was.
+    assert.deepEqual(writes.filter((write) => !/^stamp\(\s*[\w."'[\]()]+,\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*stamp\(|\)\.update\(\s*stamp\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
     assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);/, file);
     assert.doesNotMatch(source, /runTransaction\(async \(transaction\) => \{[^}]*await districtStampFor/, `${file}: the stamp is not fetched inside a transaction`);
-    // What it writes is a district's, by the inventory.
-    collections.forEach((name) => {
-      assert.equal(tenancyScopeOf(name), 'district', `${file}: ${name}`);
-      assert.ok(isDistrictCollection(name));
-      assert.ok(source.includes(name) || /MESSAGES|SETTINGS|OUTREACH_GUARDS|JOBS/.test(source), `${file} names ${name}`);
-    });
+    collections.forEach((name) => assert.ok(placeIsStamped(name), `${file}: ${name}`));
   }
   // The detector sees a bare write, in each shape, and passes a stamped one.
   assert.deepEqual(writesOf('transaction.create(ref, record);').map((write) => write.data.startsWith('stamp(')), [false]);
   assert.deepEqual(writesOf('transaction.set(ref, { a: 1 }, { merge: true });\nawait db.collection("x").doc(id).set({ ...settings });\nawait db.collection("x").add(record);').length, 3);
-  assert.deepEqual(writesOf('transaction.create(ref, stamp(record));\nawait ref(db).set(stamp({ a: 1 }), { merge: true });').map((write) => write.data.startsWith('stamp(')), [true, true]);
+  assert.deepEqual(writesOf('transaction.create(ref, stamp(ref, record));\nawait ref(db).set(stamp("things", { a: 1 }), { merge: true });').map((write) => write.data.startsWith('stamp(')), [true, true]);
   assert.deepEqual(writesOf('byStudent.set(id, []);\nseen.add(id);\ntransaction.update(ref, { a: 1 });'), [], 'a Map, a Set and an update are not creates');
 });
 
@@ -323,4 +355,42 @@ test('the rules that list a document\'s keys on update are these four, and the b
   // And the browser never writes the stamp itself.
   ['src/App.jsx', 'src/platform/supports/askTeacherStore.js', 'src/app/student/useStudentSpotlight.js', 'src/platform/classroom/teacherTopicStyle.js']
     .forEach((file) => assert.doesNotMatch(browser(file), new RegExp(`\\b${DISTRICT_FIELD}:`), file));
+});
+
+// THE ACCOUNTS MODULE, through the harness that runs a callable as written against a stand-in database.
+const { FakeFirestore, runServerCallable, teacherRequest } = await import('./helpers/serverCallableHarness.mjs');
+const { ROOT_ADMIN_EMAIL } = await import('../../functions/shared/rolePolicy.mjs');
+const accountsDb = () => new FakeFirestore({
+  classes: { 'class-alg1': { name: 'Algebra 1', period: 'Period 3', teacherOfRecord: 'teacher@example.org', status: 'active' } },
+  teacherDirectory: { 'teacher@example.org': { email: 'teacher@example.org', active: true } },
+  grades: {},
+});
+const createAccount = async () => {
+  const database = accountsDb();
+  await runServerCallable('createStudentAccount', {
+    db: database,
+    request: teacherRequest(ROOT_ADMIN_EMAIL, { studentId: '104512', firstName: 'Ada', lastName: 'Student', classId: 'class-alg1' }, { rootAdmin: true }),
+  });
+  return database;
+};
+
+test('creating a student account: off, no record says a district; on, every top-level record it creates does, and nothing else differs', async () => {
+  const off = await createAccount();
+  const on = await withTenancy(STAMPING, createAccount);
+  const created = (database) => database.writes.filter((write) => write.op !== 'update').map((write) => `${write.collection}/${write.id}`).sort();
+  assert.ok(created(off).length >= 2 && created(off).some((docPath) => docPath.startsWith('grades/')), `the account's records were written: ${created(off)}`);
+  // The same documents are written either way. (An audit record has a new id each time.)
+  const withoutIds = (paths) => paths.map((docPath) => (docPath.startsWith('adminAuditLog/') ? 'adminAuditLog/*' : docPath));
+  assert.deepEqual(withoutIds(created(on)), withoutIds(created(off)));
+  for (const write of off.writes) assert.equal(write.keys.includes(DISTRICT_FIELD), false, `${write.collection}/${write.id} carries a district with the switch off`);
+  for (const write of on.writes.filter((entry) => entry.op !== 'update')) {
+    assert.equal(write.keys.includes(DISTRICT_FIELD), placeIsStamped(write.collection), `${write.collection}/${write.id}`);
+    assert.equal(on.data(write.collection, write.id)[DISTRICT_FIELD], placeIsStamped(write.collection) ? CURRENT : undefined);
+  }
+  // Apart from the district, the student's record is the same record.
+  const record = (database) => {
+    const { [DISTRICT_FIELD]: _district, ...rest } = database.data('grades', '104512');
+    return rest;
+  };
+  assert.deepEqual(record(on), record(off));
 });

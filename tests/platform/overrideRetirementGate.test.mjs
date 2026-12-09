@@ -266,7 +266,9 @@ test('the switch: retiring is gated and re-checked in its transaction; rolling b
   assert.match(retire, /const refusal = gate\.retirementRefusal\(\{[\s\S]*confirmation: data\.confirmation,[\s\S]*attestFullSchoolDay: data\.attestFullSchoolDay === true/);
   assert.match(retire, /if \(refusal\) \{[\s\S]*student_assignment_overrides_retire_refused[\s\S]*throw new HttpsError\(refusal\.code/);
   assert.match(retire, /const fresh = gate\.evaluateRetirementReadiness\([\s\S]*if \(!fresh\.canRetire\) \{\s*throw new HttpsError\("failed-precondition"/);
-  assert.match(retire, /transaction\.set\(flagRef, \{\s*\[overrides\.SHARED_RETIRED_FIELD\]: true,\s*updatedAt: FieldValue\.serverTimestamp\(\),\s*\}, \{ merge: true \}\)/);
+  // The flag is given exactly these two fields: nothing about who acted. (It goes through the district
+  // stamp like every write here; the flag is the platform's, which the stamp leaves as it is.)
+  assert.match(retire, /transaction\.set\(flagRef, (?:stamp\(flagRef, )?\{\s*\[overrides\.SHARED_RETIRED_FIELD\]: true,\s*updatedAt: FieldValue\.serverTimestamp\(\),\s*\}\)?, \{ merge: true \}\)/);
   const mirror = region(callable, 'if (action === "mirror") {', 'throw new HttpsError("invalid-argument", "Unknown action', 'mirror');
   assert.doesNotMatch(mirror, /retirementRefusal|evaluateRetirementReadiness|canRetire/, 'the rollback is never gated');
   // Rolling a retirement back sets its cutover aside: retiring again starts over.
