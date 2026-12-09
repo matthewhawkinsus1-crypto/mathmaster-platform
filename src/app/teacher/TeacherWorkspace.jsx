@@ -755,10 +755,10 @@ export default function TeacherWorkspace({
       {/* The first Tab stop: past the navigation (the collapse button and 22 destinations) and the
           header's Find and Log Out, to the screen. The dialogs below are siblings of the shell. */}
       <SkipToContent />
-      {connectorBridges}
       {renderDeleteAssignmentDialog()}
       {renderExportJsonDialog()}
       {renderTeacherScratchpadDialog()}
+      {connectorBridges}
       {teacherWorksheetDialog && (() => {
         const assignment = assignments.find((item) => item.id === teacherWorksheetDialog.assignmentId) || null;
         if (!assignment) return null;
