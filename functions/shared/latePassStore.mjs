@@ -90,6 +90,12 @@ import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption, practicePass
 
 export const LATE_PASS_USES_COLLECTION = 'latePassUses';
 export const LATE_PASS_POLICIES_COLLECTION = 'latePassClassPolicies';
+/**
+ * latePassRefusals/{lpr_<hash>}: a student pressed "Use a Late Pass" and the
+ * server refused, counted for the class's teacher (recordLatePassRefusal).
+ * No client reads or writes it: firestore.rules denies what it does not name.
+ */
+export const LATE_PASS_REFUSALS_COLLECTION = 'latePassRefusals';
 /** grades/{sid}/reviewMyWorkOpens/{assignmentId}: the student opened the worked solutions (plan Q6). */
 export const REVIEW_MY_WORK_OPENS_COLLECTION = 'reviewMyWorkOpens';
 export const LATE_PASS_USE_SCHEMA_VERSION = 1;
@@ -814,6 +820,67 @@ export const describeLatePassUseForTeacher = (use = {}, gradeData = null, nowMs 
 };
 
 /**
+ * A REFUSED TRY, COUNTED FOR THE TEACHER (owner, 2026-12-07: "a count of
+ * students' refused Late Pass tries with the reason").
+ *
+ * useLatePass refuses before it writes anything, so a teacher could not see
+ * that six students tried a pass on a test. One small document per student,
+ * assignment and reason keeps the count: a student who presses the button
+ * twenty times adds no documents, only `tries`. It holds no work and no
+ * grade, and changes nothing about the refusal: the caller records it after
+ * the refusal is decided and tells the student exactly what it told them
+ * before, whether or not this write succeeds.
+ *
+ * `code` is the refusal's reason (latePass.mjs LATE_PASS_INELIGIBLE, or the
+ * pass ledger's own). A student with no class is not recorded: there is no
+ * teacher to show it to.
+ */
+export async function recordLatePassRefusal(db, { studentId, assignmentId, code, nowMs = Date.now() } = {}) {
+  const student = text(studentId, 64);
+  const assignmentKey = text(assignmentId);
+  const reason = text(code, 60);
+  if (!student || !assignmentKey || !reason) return null;
+  const [gradeSnap, periodsSnap] = await Promise.all([
+    db.collection('grades').doc(student).get(),
+    db.collection('settings').doc('gradingPeriods').get(),
+  ]);
+  const classId = gradeSnap.exists ? text(gradeSnap.data()?.classId, 120) : '';
+  if (!classId) return null;
+  const markingPeriodId = periodsSnap.exists ? text(periodsSnap.data()?.currentPeriodId, 120) || null : null;
+  const at = new Date(nowMs).toISOString();
+  const ref = db.collection(LATE_PASS_REFUSALS_COLLECTION).doc(`lpr_${sha(`${student}\n${classId}\n${assignmentKey}\n${reason}\n${markingPeriodId || ''}`).slice(0, 40)}`);
+  return db.runTransaction(async (transaction) => {
+    const existing = await transaction.get(ref);
+    const tries = (existing.exists ? Number(existing.data()?.tries) || 0 : 0) + 1;
+    const record = {
+      studentId: student, classId, assignmentId: assignmentKey, code: reason, markingPeriodId,
+      tries, firstAt: existing.exists ? existing.data()?.firstAt || at : at, lastAt: at,
+    };
+    transaction.set(ref, record);
+    return record;
+  });
+}
+
+/** The refused tries of a class in the current marking period, counted: all of them, by reason, by assignment. */
+const summarizeLatePassRefusals = (refusals = [], settings = null) => {
+  const current = text(settings?.currentPeriodId, 120) || null;
+  const counted = refusals.filter((entry) => (text(entry.markingPeriodId, 120) || null) === current && Number(entry.tries) > 0);
+  const add = (map, key, tries) => { if (key) map[key] = (map[key] || 0) + tries; };
+  const byCode = {};
+  const byAssignment = {};
+  counted.forEach((entry) => {
+    add(byCode, text(entry.code, 60), Number(entry.tries));
+    add(byAssignment, text(entry.assignmentId), Number(entry.tries));
+  });
+  return {
+    tries: counted.reduce((sum, entry) => sum + Number(entry.tries), 0),
+    students: new Set(counted.map((entry) => text(entry.studentId)).filter(Boolean)).size,
+    byCode,
+    byAssignment,
+  };
+};
+
+/**
  * The class line in the gradebook: Late Passes used this marking period, and
  * how many were finished in time. A use counts in the current marking period
  * when its assignment was stamped with it, or not stamped at all (the rule
@@ -834,7 +901,10 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
   ]);
   authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail }, allowArchived: true });
   const settings = periodsSnap.exists ? periodsSnap.data() : null;
-  const usesSnap = await db.collection(LATE_PASS_USES_COLLECTION).where('classId', '==', cls).get();
+  const [usesSnap, refusalsSnap] = await Promise.all([
+    db.collection(LATE_PASS_USES_COLLECTION).where('classId', '==', cls).get(),
+    db.collection(LATE_PASS_REFUSALS_COLLECTION).where('classId', '==', cls).get(),
+  ]);
   const uses = usesSnap.docs.map((entry) => ({ useId: entry.id, ...entry.data() }))
     .filter((use) => isActiveLatePassUse(use))
     .filter((use) => latePassInCurrentMarkingPeriod(use.markingPeriodId ? { gradingPeriod: { id: use.markingPeriodId } } : null, settings));
@@ -849,6 +919,8 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
     finishedInTime: count(LATE_PASS_USE_STATE.FINISHED),
     open: count(LATE_PASS_USE_STATE.OPEN),
     students: studentIds.length,
+    // Tries the server refused this marking period (recordLatePassRefusal).
+    refused: summarizeLatePassRefusals(refusalsSnap.docs.map((entry) => entry.data()), settings),
   };
 }
 
