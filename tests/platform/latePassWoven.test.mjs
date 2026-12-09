@@ -457,6 +457,12 @@ test('the closed workspace: the questions wait behind the Late Pass choice, and 
   const wrapper = executableSource(read('src/QuestionEngineGate.jsx'));
   assert.match(wrapper, /if \(props\.executionScope !== 'postDuePractice' \|\| !props\.assignmentId\) return <QuestionEngine \{\.\.\.props\} \/>;/);
   assert.match(wrapper, /<ClosedWorkLatePass assignmentId=\{props\.assignmentId\}>\s*<QuestionEngine \{\.\.\.props\} \/>\s*<\/ClosedWorkLatePass>/);
+  // The gate's component is loaded only for a closed copy (its imports would
+  // otherwise be named in the teacher's first load), and while it loads the
+  // fallback is nothing: no question is drawn before the server's check.
+  assert.match(wrapper, /^const ClosedWorkLatePass = lazy\(\(\) => import\('\.\/components\/student\/ClosedWorkLatePass\.jsx'\)\);$/m);
+  assert.doesNotMatch(wrapper, /^import ClosedWorkLatePass\b/m);
+  assert.match(wrapper, /<Suspense fallback=\{null\}>\s*<ClosedWorkLatePass assignmentId=\{props\.assignmentId\}>\s*<QuestionEngine \{\.\.\.props\} \/>\s*<\/ClosedWorkLatePass>\s*<\/Suspense>/);
 
   const component = executableSource(read('src/components/student/ClosedWorkLatePass.jsx'));
   // Its check is the confirm step's (it writes nothing); its record is the server's.

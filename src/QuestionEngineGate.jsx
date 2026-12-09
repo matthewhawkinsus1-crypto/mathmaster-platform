@@ -1,5 +1,14 @@
+import { Suspense, lazy } from 'react';
 import QuestionEngine from './QuestionEngine.jsx';
-import ClosedWorkLatePass from './components/student/ClosedWorkLatePass.jsx';
+
+// Loaded only when a closed assignment's no-credit copy opens (2026-12-09).
+// Imported statically, its own imports (the rewards client, the Late Pass
+// words) were named in the preload lists of App and Home's idle prefetch,
+// which the teacher's first load carries; with #769 and #770 that was over
+// its limit (scripts/check-first-load-budget.mjs). Until it has loaded,
+// nothing below it is drawn (fallback: nothing), so no question shows before
+// the server's check.
+const ClosedWorkLatePass = lazy(() => import('./components/student/ClosedWorkLatePass.jsx'));
 
 /*
  * THE WORKSPACE'S QUESTION ENGINE (app/lazyScreens.js loads this, on demand,
@@ -20,8 +29,10 @@ import ClosedWorkLatePass from './components/student/ClosedWorkLatePass.jsx';
 export default function QuestionEngineGate(props) {
   if (props.executionScope !== 'postDuePractice' || !props.assignmentId) return <QuestionEngine {...props} />;
   return (
-    <ClosedWorkLatePass assignmentId={props.assignmentId}>
-      <QuestionEngine {...props} />
-    </ClosedWorkLatePass>
+    <Suspense fallback={null}>
+      <ClosedWorkLatePass assignmentId={props.assignmentId}>
+        <QuestionEngine {...props} />
+      </ClosedWorkLatePass>
+    </Suspense>
   );
 }
