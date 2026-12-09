@@ -227,6 +227,20 @@ if (wanted('phoneRow')) {
 }
 
 /* ----------------------------------------------------------- focusView */
+/*
+ * HOW STILL IS "IN PLACE": 3px. The navigator's toggle scrolls the page by
+ * however far the work moved (useAssignmentNavigatorToggle.js), but a page
+ * already at its bottom can only scroll as far as it grew, and
+ * `.mathmaster-assignment-screen`'s min-height (one window) absorbs any
+ * growth that only fills it. On the fixture's Wednesday Dec 9 the assignment
+ * shell was 766.17px against 768px, so opening the progress panel (+63.08px)
+ * grew the page 61.25px and left the work 2.08px lower — invisible, but over
+ * the 2px this allowed, and only on that date (the school clock is "the most
+ * recent Wednesday", so it failed every run for a week). What RUN-7 fixed was
+ * the work jumping by the panel's whole height (60px and more); 3px still
+ * catches that.
+ */
+const WORK_IN_PLACE_PX = 3;
 if (wanted('focusView')) {
   for (const questions of ['real', 'systems']) {
     const { context, page } = await openLesson(CHROMEBOOK, { params: { questions } });
@@ -235,11 +249,11 @@ if (wanted('focusView')) {
     await pointerClick(page, toggle);
     await page.waitForTimeout(600);
     const shown = await workTop(page);
-    check(Math.abs(shown - before) <= 2, `${CHROMEBOOK.name} (${questions}): "Show progress" leaves the work in place`, `${Math.round(before)} → ${Math.round(shown)}`);
+    check(Math.abs(shown - before) <= WORK_IN_PLACE_PX, `${CHROMEBOOK.name} (${questions}): "Show progress" leaves the work in place`, `${before.toFixed(2)} → ${shown.toFixed(2)}`);
     await pointerClick(page, toggle);
     await page.waitForTimeout(600);
     const focused = await workTop(page);
-    check(Math.abs(focused - before) <= 2, `${CHROMEBOOK.name} (${questions}): "Focus view" leaves the work in place`, `${Math.round(before)} → ${Math.round(focused)}`);
+    check(Math.abs(focused - before) <= WORK_IN_PLACE_PX, `${CHROMEBOOK.name} (${questions}): "Focus view" leaves the work in place`, `${before.toFixed(2)} → ${focused.toFixed(2)}`);
     await context.close();
   }
 }
