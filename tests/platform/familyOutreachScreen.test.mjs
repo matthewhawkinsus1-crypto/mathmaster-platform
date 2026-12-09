@@ -161,7 +161,8 @@ test('Parent Contact offers it as its own lazy view, and another screen can open
   assert.match(center, /const FamilyMessageCreator = lazy\(\(\) => import\('\.\/FamilyMessageCreator\.jsx'\)\)/);
   assert.match(center, /\['message', 'Message a family'\]/);
   assert.match(center, /if \(sourceAction\.intent === 'message'\) setView\('message'\)/);
-  const view = region(center, "if (view === 'message')", "if (view === 'failureNotices')");
+  // Ends where the Failure notices view starts (which also asks its district switch).
+  const view = region(center, "if (view === 'message')", "if (view === 'failureNotices'");
   assert.match(view, /<FamilyMessageCreator [^>]*classes=\{classes\} students=\{students\}/);
   assert.match(view, /initialStudentIds=\{sourceAction\?\.intent === 'message' \? \[String\(sourceAction\.studentId\)\] : null\}/);
 });
