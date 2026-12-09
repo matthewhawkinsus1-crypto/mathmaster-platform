@@ -15,6 +15,13 @@ const PARTICIPANT_ROLES = [
 ];
 
 export default function AssignmentGradeOverrideControls({ student, assignment, onChanged }) {
+  // Drawn folded (closed until asked for) in the new teacher view only
+  // (docs/plans/2026-12-07-teacher-view-redesign.md, section 3.4). The new view
+  // marks the page while it is on (<html data-teacher-view="new">,
+  // app/teacher/useNewTeacherView.js); the classic view never does, and draws
+  // the form open, as it always has. The form, its checks and its callable are
+  // the same either way.
+  const folded = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [note, setNote] = useState('');
@@ -66,7 +73,7 @@ export default function AssignmentGradeOverrideControls({ student, assignment, o
     }
   };
 
-  return <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}>
+  const form = <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}>
     <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>Academic integrity consequence</div>
     {override && <div style={{ marginTop: 6, color: 'var(--mm-error-text)', fontWeight: 800 }}>Teacher assignment override · {override.score}%</div>}
     <label>Scope <select className="tw-select" value={scope} onChange={(event) => setScope(event.target.value)}><option value="assignment">Whole assignment</option><option value="section">This section</option></select></label>
@@ -81,4 +88,11 @@ export default function AssignmentGradeOverrideControls({ student, assignment, o
     </div>
     {message && <div role="status" style={{ marginTop: 6, fontSize: 'calc(12 * var(--mm-px))' }}>{message}</div>}
   </div>;
+  // The new teacher view: the same form, closed until asked for. A consequence
+  // already applied is said on the closed fold, so folding hides nothing.
+  if (!folded) return form;
+  return <details className="tn-fold tn-fold--inline" data-consequence-fold="">
+    <summary>Apply or restore a 0{override && <span className="tw-pill" data-tone="danger">Teacher override · {override.score}%</span>}</summary>
+    {form}
+  </details>;
 }

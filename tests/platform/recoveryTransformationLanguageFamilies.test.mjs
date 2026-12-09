@@ -1,8 +1,8 @@
 /*
- * RECOVERY V2 — THE ALEKS BRIDGE LESSON: "x's LIE, y's TELL THE TRUTH"
+ * RECOVERY V2 — THE TRANSFORMATIONS BRIDGE LESSON: "x's LIE, y's TELL THE TRUTH"
  * (RC01's next shapes).
  *
- * Algebra II Honors Module 1's ALEKS bridge lesson ("Absolute Value") had no
+ * Algebra II Honors Module 1's transformations bridge lesson ("Absolute Value") had no
  * Recovery. Its five Warm-Up and DOL questions, four families
  * (functions/shared/questionFamiliesTransformationLanguage.mjs):
  *
@@ -36,7 +36,7 @@ import { gradeServerResponse, gradeToolWork } from '../../functions/shared/serve
 import { gradeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
 import { validateQuestionSemantics } from '../../src/platform/contract/semanticValidation.js';
 
-const LESSON = compileTeacherImport(readFileSync(new URL('../../teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json', import.meta.url), 'utf8'));
+const LESSON = compileTeacherImport(readFileSync(new URL('../../teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json', import.meta.url), 'utf8'));
 const questionIn = (questionId) => LESSON.questions.find((question) => question.questionId === questionId);
 
 const TRANSLATIONS = getPlatformQuestionFamily('transformations.describeTranslations');
@@ -261,10 +261,10 @@ test('recognize refuses a question that is not exactly one of these, and every o
  * What the teacher sees.
  * ------------------------------------------------------------------------- */
 
-test('Prepare Recovery on the ALEKS bridge lesson: all five questions are added, both sections become ready, and no question changes', () => {
+test('Prepare Recovery on the transformations bridge lesson: all five questions are added, both sections become ready, and no question changes', () => {
   const assignment = {
     ...structuredClone(LESSON.model.assignmentV5),
-    id: 'live-aleks-bridge',
+    id: 'live-transformations-bridge',
     title: LESSON.model.assignmentV5.assignment.title,
     courseId: 'algebra2',
     assignedClassIds: ['class-a2h'],

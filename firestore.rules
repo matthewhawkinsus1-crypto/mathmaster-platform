@@ -2521,6 +2521,9 @@ service cloud.firestore {
     // Messages to families, queued for the MathMaster extension to send
     // through the teacher's SchoolStatus (lib/familyMessageOutbox.js).
     match /familyMessages/{messageId} { allow read, write: if false; }
+    // "Message a family": the name a teacher signs with and their tutoring
+    // times (lib/familyOutreach.js). Only the backend reads or writes them.
+    match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }
     // Emails to families through the teacher's TEAMS (Parent Contact →
     // Failure notices), queued for the MathMaster TEAMS Sync extension, and
     // the teacher's saved default text (lib/teamsNoticeOutbox.js).

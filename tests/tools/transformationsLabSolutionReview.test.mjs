@@ -177,13 +177,13 @@ test('null, {} and malformed input give null without throwing', () => {
 /* match                                                               */
 /* ------------------------------------------------------------------ */
 
-const ALEKS_BOUNDS = { xMin: -8, xMax: 8, yMin: -8, yMax: 8 };
+const STANDARD_BOUNDS = { xMin: -8, xMax: 8, yMin: -8, yMax: 8 };
 
 test('match: the target\'s own parameters, for every family and with a b box', () => {
   const questions = {
-    cubic: q({ mode: 'match', family: 'cubic', target: { a: -1, h: -3, k: 2 }, graphBounds: { ...ALEKS_BOUNDS, yMax: 10 }, initial: { a: -1, h: 0, k: 0 } }),
-    absoluteWithB: q({ mode: 'match', family: 'absolute', target: { a: 1, b: 2, h: 0, k: -4 }, graphBounds: ALEKS_BOUNDS, initial: { a: 1, b: 1, h: 0, k: 0 } }),
-    absoluteHalf: q({ mode: 'match', family: 'absolute', target: { a: 0.5, h: 4, k: -2 }, graphBounds: ALEKS_BOUNDS, initial: { a: 1, h: 0, k: 0 } }),
+    cubic: q({ mode: 'match', family: 'cubic', target: { a: -1, h: -3, k: 2 }, graphBounds: { ...STANDARD_BOUNDS, yMax: 10 }, initial: { a: -1, h: 0, k: 0 } }),
+    absoluteWithB: q({ mode: 'match', family: 'absolute', target: { a: 1, b: 2, h: 0, k: -4 }, graphBounds: STANDARD_BOUNDS, initial: { a: 1, b: 1, h: 0, k: 0 } }),
+    absoluteHalf: q({ mode: 'match', family: 'absolute', target: { a: 0.5, h: 4, k: -2 }, graphBounds: STANDARD_BOUNDS, initial: { a: 1, h: 0, k: 0 } }),
     exponential: q({ mode: 'match', family: 'exponential', target: { a: 0.5, h: -1, k: 2, base: 2 } }),
     quadratic: q({ mode: 'match', family: 'quadratic', target: { a: -2, h: 1, k: 3 } }),
     legacyTypeOnly: { toolId: TOOL_ID, type: 'quadratic', target: { a: -2, h: 1, k: 3 } },
@@ -340,7 +340,7 @@ test('pointMap: a parent point the lab cannot print has no review', () => {
 /* ------------------------------------------------------------------ */
 
 test('plotTransform: every source point\'s image, in plotting order', () => {
-  const general = (fn, sourcePoints) => q({ mode: 'plotTransform', family: 'linear', function: { family: 'linear', type: 'linear', ...fn }, sourcePoints, sourceLabel: 'General graph', graphBounds: ALEKS_BOUNDS, snapStep: 1 });
+  const general = (fn, sourcePoints) => q({ mode: 'plotTransform', family: 'linear', function: { family: 'linear', type: 'linear', ...fn }, sourcePoints, sourceLabel: 'General graph', graphBounds: STANDARD_BOUNDS, snapStep: 1 });
   const cases = [
     [general({ a: 1, b: -1, h: 0, k: 0 }, [{ x: -4, y: -5 }, { x: 4, y: -3 }]), ['(4, -5)', '(-4, -3)']],
     [general({ a: -1, b: 1, h: 0, k: 0 }, [{ x: -7, y: 5 }, { x: -4, y: 2 }, { x: 4, y: 6 }]), ['(-7, -5)', '(-4, -2)', '(4, -6)']],
@@ -390,7 +390,7 @@ test('plotTransform: an unplottable or missing source point has no review', () =
 
 test('describe: the ten descriptions, for every family whose graph fixes them', () => {
   const questions = [
-    q({ mode: 'describe', family: 'absolute', function: { family: 'absolute', type: 'absolute', a: -1, h: 2, k: 3 }, graphBounds: ALEKS_BOUNDS }),
+    q({ mode: 'describe', family: 'absolute', function: { family: 'absolute', type: 'absolute', a: -1, h: 2, k: 3 }, graphBounds: STANDARD_BOUNDS }),
     q({ mode: 'describe', family: 'squareRoot', function: { type: 'squareRoot', a: -0.5, h: -2, k: 3 } }),
     q({ mode: 'describe', family: 'squareRoot', function: { type: 'squareRoot', a: -0.5, h: 3, k: 2 } }),
     q({ mode: 'describe', family: 'cubic', function: { a: 3, h: 0, k: -4 } }),

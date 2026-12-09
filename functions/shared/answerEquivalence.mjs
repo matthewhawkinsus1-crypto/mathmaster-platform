@@ -94,13 +94,19 @@ export const typedAsEditorSpelling = (value) => (typeof value === 'string' && TY
  *                   sized to its braces, as \left and \right size theirs;
  *   _{}             the empty subscript the editor leaves inside a typed
  *                   log_2 (\log_{_{}2}, shown as log₂): no mathematics.
+ *   _{_2}           the same typed log base when the student leaves it with
+ *                   the arrow key and goes on typing (\log_{_2}\left(32\right),
+ *                   tests/browser/secureAccessParity.mjs): a subscript whose
+ *                   only content is a subscript with no base is that
+ *                   subscript, shown as log₂ all the same.
  *
- * Both go before the shorthand is expanded, so `\log_{2}` is unbraced like
+ * All go before the shorthand is expanded, so `\log_{2}` is unbraced like
  * every one-character subscript.
  */
 const withoutEditorBookkeeping = (value) => value
   .replace(/\\middle\s*(?:\{([^{}]*)\}|(?=\S))/g, (match, delimiter = '') => delimiter)
-  .replace(/_\{\s*\}/g, '');
+  .replace(/_\{\s*\}/g, '')
+  .replace(/_\{\s*_(?:\{([^{}]*)\}|([^{}\s\\]))\s*\}/g, (match, braced = '', single = '') => `_{${braced || single}}`);
 
 /** The index of the `}` that closes the brace group opening at `open`, or -1. */
 const braceGroupEnd = (text, open) => {

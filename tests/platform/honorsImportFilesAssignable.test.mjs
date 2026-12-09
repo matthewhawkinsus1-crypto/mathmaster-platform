@@ -36,7 +36,7 @@ const IMPORTS = path.resolve(here, '../../teacher-import-jsons');
 // short of the Honors depth rule: 3 of the 4 depth areas, one of them
 // higher-order reasoning.
 const KNOWN_BLOCKED = Object.freeze({
-  'algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json': 'depth 1 of 4: add two of multiple representations, justification, modeling / application',
+  'algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json': 'depth 1 of 4: add two of multiple representations, justification, modeling / application',
   'algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json': 'depth 1 of 4: add two of multiple representations, justification, modeling / application',
   'algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes.json': 'depth 1 of 4: add two of multiple representations, justification, modeling / application',
   'algebra2-honors-module1/L2_Day2_Transformations.json': 'depth 2 of 4: add multiple representations or justification',

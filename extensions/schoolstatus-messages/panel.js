@@ -9,7 +9,7 @@
 import { MATHMASTER_URLS, SCHOOLSTATUS_URLS, callMathMaster, findTab, mathmasterAdapter, runInSchoolStatus } from './lib/chromeTabs.js';
 import { createSchoolStatusAdapter } from './lib/schoolStatusAdapter.js';
 import { schoolStatusPage } from './lib/schoolStatusPage.js';
-import { runFamilyMessages } from './lib/runner.js';
+import { needsTeacherWords, runFamilyMessages } from './lib/runner.js';
 
 const $ = (selector) => document.querySelector(selector);
 const logBox = $('#log');
@@ -51,7 +51,7 @@ const showStatus = (status) => {
     off: 'Sending to families is turned off in MathMaster (Discipline Tracker → Messages to families).',
   }[mode] || `Unknown mode: ${mode}`;
   $('#counts').textContent = status
-    ? `${status.queued} queued · ${status.inFlight} sending now · ${status.needsTeacher} need you on the Discipline Tracker`
+    ? `${status.queued} queued · ${status.inFlight} sending now · ${needsTeacherWords(status)}`
     : '—';
   $('#send').dataset.ready = mode !== 'off' && status?.queued > 0 ? 'yes' : 'no';
   setRunning(running);
@@ -105,7 +105,7 @@ $('#send').onclick = async () => {
     });
     const { sent, failed, unknown, released, notStarted } = result.counts;
     log(`Run ${result.stopped ? `stopped: ${result.reason}` : 'finished'}. Sent ${sent}, not sent ${failed + notStarted}, unknown ${unknown}, given back ${released}.`);
-    if (unknown) log('Unknown messages wait for you on the Discipline Tracker: check SchoolStatus, then choose "It was sent" or "Send again".');
+    if (unknown) log('Unknown messages wait for you where they were written (the Discipline Tracker, or Parent Contact → Message a family): check SchoolStatus, then choose "It was sent" or "Send again".');
   } catch (error) {
     log(`Stopped: ${error.message}`);
   } finally {

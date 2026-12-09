@@ -130,9 +130,11 @@ const TRIALS = [
   typed('inequality', 'x^2 + 1 > 5', ['x^2+1>5']),
   typed('inequality', 'y <= -2x + 3', ['y<=-2x+3']),
   typed('inequality', 'x >= 3/4', ['x>=3/4', 'x>=0.75']),
-  // Typed text: what the student types is what is graded.
-  typed('equation', 'log_2(32)=5', ['log_2(32)=5']),
-  typed('expression', '2A/h-b_2', ['2A/h-b_2']),
+  // An expression and an equation, in the editor since the letter layer:
+  // a Chromebook types them as it would anywhere else on the platform.
+  typed('expression', 'x^2+3x-4', ['x^2+3x-4']),
+  typed('expression', 'sqrt(x)+1', ['sqrt(x)+1']),
+  typed('equation', 'y=2x^2-3', ['y=2x^2-3']),
   // A phone: the keypad and nothing else.
   keypad('number', ['a⁄b', '3', 'denominator', '4'], ['3/4', '0.75']),
   keypad('number', ['−', '2', '.', '5'], ['-2.5', '-5/2']),
@@ -165,6 +167,14 @@ const TRIALS = [
   keypad('inequality', ['x', 'xⁿ', '2', OUT, '+', '1', '>', '5'], ['x^2+1>5']),
   keypad('inequality', ['x', '≥', 'a⁄b', '3', 'denominator', '4'], ['x>=3/4']),
   keypad('inequality', ['x', '>', '√', '2'], ['x>sqrt(2)']),
+  // An expression and an equation on a phone: the pad's own letters, and any
+  // other letter through the abc layer (letterKeypad.js), a capital through ⇧.
+  keypad('expression', ['x', 'xⁿ', '2', OUT, '+', '3', 'x'], ['x^2+3x']),
+  keypad('expression', ['√', 'x', OUT, '+', '1'], ['sqrt(x)+1']),
+  keypad('equation', ['y', '=', '2', 'x', '+', '3'], ['y=2x+3']),
+  keypad('equation', ['abc', 'v', '123', '=', 'a⁄b', 'abc', 'd', '123', 'denominator', 'abc', 't'], ['v=d/t']),
+  keypad('equation', ['abc', '⇧ ABC', 'P', '123', '=', 'abc', '⇧ ABC', 'P', '123', 'xₙ', '0', OUT, '(', '1', '.', '0', '5', ')', 'xⁿ', 'abc', 't'], ['P=P_0(1.05)^t']),
+  keypad('equation', ['y', '=', 'a', 'x', 'x²', '+', 'b', 'x', '+', 'c'].flatMap((step) => (['a', 'b', 'c'].includes(step) ? ['abc', step, '123'] : [step])), ['y=ax^2+bx+c']),
   // A Chromebook: the keypad's own symbols between typed digits.
   mixed('interval', ['(', '−∞', { type: ',3]' }, '∪', { type: '[5,' }, '∞', { type: ')' }], ['(-inf,3]U[5,inf)'], 'interval'),
   mixed('set', ['{', { type: '-4,-3' }, '}'], ['{-4,-3}']),
@@ -177,6 +187,13 @@ const TRIALS = [
   // so the root is left with the arrow, as a student sees they must.
   mixed('orderedPair', [{ type: '(1-' }, '√', { type: '2' }, OUT, { type: ',5-2' }, '√', { type: '2' }, OUT, { type: ')' }], [QUADRATIC_FORMULA_PAIR]),
   mixed('inequality', [{ type: '0' }, '≤', { type: 'h' }, 'and', { type: 'h' }, '≤', { type: '12' }], ['0<=h and h<=12'], null, H_PROMPT),
+  // A typed subscript or denominator keeps what follows until the caret is
+  // moved out, as on practice: the student sees the caret there and presses →.
+  // A typed log base sits in a subscript inside a subscript (\\log_{_{}2}):
+  // the caret leaves it in two presses.
+  mixed('equation', [{ type: 'log_2' }, { press: 'ArrowRight' }, { press: 'ArrowRight' }, { type: '(32)=5' }], ['log_2(32)=5']),
+  mixed('expression', [{ type: '2A/h' }, { press: 'ArrowRight' }, { type: '-b_2' }], ['2A/h-b_2']),
+  mixed('equation', [{ type: 'P=P_0' }, { press: 'ArrowRight' }, { type: '(1.05)^t' }], ['P=P_0(1.05)^t'], null, { prompt: 'Write the explicit model $P(t)$.' }),
 ];
 
 // Answers whose value, if anything on the page showed it, would be an
@@ -199,9 +216,17 @@ const KEY_NAMES = {
   '<': 'Insert less than', '≤': 'Insert less than or equal to', '>': 'Insert greater than', '≥': 'Insert greater than or equal to',
   '+': 'Insert plus sign', 'π': 'Insert pi', '√': 'Insert square root', '|x|': 'Insert absolute value', 'xⁿ': 'Insert exponent',
   and: 'Insert and', or: 'Insert or', '↷ out': 'Move the cursor out of the fraction, exponent or bracket',
+  '=': 'Insert equals sign', 'x²': 'Insert square exponent', 'xₙ': 'Insert subscript', 'ⁿ√': 'Insert nth root',
+  abc: 'Show letter keys', 123: 'Back to math keys', '⇧ ABC': 'Show capital letters', '⇧ abc': 'Show lowercase letters',
 };
-const keyName = (label) => KEY_NAMES[label] || (/^\d$/.test(label) || /^[a-z]$/.test(label) ? `Insert ${label}` : null);
-const describeSteps = (trial) => `${trial.entry === 'keypad' ? 'keypad' : 'keys'}: ${trial.steps.map((step) => (typeof step === 'string' ? (step === 'denominator' ? '▾' : step) : `"${step.type}"`)).join(' ')}`;
+const keyName = (label) => KEY_NAMES[label]
+  || (/^\d$/.test(label) || /^[a-z]$/.test(label) ? `Insert ${label}` : null)
+  || (/^[A-Z]$/.test(label) ? `Insert capital ${label}` : null);
+const describeStep = (step) => {
+  if (typeof step === 'string') return step === 'denominator' ? '▾' : step;
+  return step.press ? `[${step.press === 'ArrowRight' ? '→' : step.press}]` : `"${step.type}"`;
+};
+const describeSteps = (trial) => `${trial.entry === 'keypad' ? 'keypad' : 'keys'}: ${trial.steps.map(describeStep).join(' ')}`;
 
 /** Does this trial run on this device, given the box the field gets there? */
 const runsOn = (trial, device, editor) => {
@@ -370,6 +395,7 @@ for (const device of DEVICES) {
       for (const step of trial.steps) {
         if (step === 'denominator') await tapDenominator();
         else if (typeof step === 'string') await pressKey(step);
+        else if (step.press) await page.keyboard.press(step.press);
         else await typeLikeAStudent(page, step.type);
       }
       if (editor !== 'math') throw new Error('keys need the math field');

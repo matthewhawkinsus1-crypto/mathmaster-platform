@@ -80,3 +80,13 @@ test('live: says so in so many words; with nothing queued Send is off', async ()
   assert.equal(nodes['#banner'].textContent, 'LIVE: messages go to families.');
   assert.equal(nodes['#send'].disabled, true);
 });
+
+// Review of #759 (F3): a "Message a family" text is settled in Parent Contact;
+// the Discipline Tracker no longer lists it.
+test('the count of messages that need the teacher says where each kind is settled', async () => {
+  const says = async (status) => (await openPanel({ answer: { value: { mode: 'live', queued: 0, inFlight: 0, ...status } } })).nodes['#counts'].textContent;
+  assert.equal(await says({ needsTeacher: 0 }), '0 queued · 0 sending now · 0 need you on the Discipline Tracker');
+  assert.equal(await says({ needsTeacher: 2 }), '0 queued · 0 sending now · 2 need you on the Discipline Tracker', 'a server from before the count by kind');
+  assert.equal(await says({ needsTeacher: 3, needsTeacherOutreach: 1 }), '0 queued · 0 sending now · 2 need you on the Discipline Tracker · 1 need you in Parent Contact → Message a family');
+  assert.equal(await says({ needsTeacher: 1, needsTeacherOutreach: 1 }), '0 queued · 0 sending now · 1 need you in Parent Contact → Message a family');
+});

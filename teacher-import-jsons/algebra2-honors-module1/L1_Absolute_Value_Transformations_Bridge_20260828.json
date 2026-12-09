@@ -7,7 +7,7 @@
     "instructionalPurpose": "lesson",
     "gradingPurpose": "classwork",
     "essentialQuestion": "How can transformations and key attributes be used to graph, analyze, and describe absolute value functions?",
-    "teacherNotes": "Instructional sequence intentionally begins with general transformation language in an ALEKS-like graph-mapping progression, then narrows to absolute value. Reinforce the class rule “x’s lie; y’s tell the truth”: inside/x changes use opposite signs and reciprocal scale factors; outside/y changes act exactly as written. Require students to move defining points before connecting the transformed graph."
+    "teacherNotes": "Instructional sequence intentionally begins with general transformation language in a graph-mapping progression, then narrows to absolute value. Reinforce the class rule “x’s lie; y’s tell the truth”: inside/x changes use opposite signs and reciprocal scale factors; outside/y changes act exactly as written. Require students to move defining points before connecting the transformed graph."
   },
   "lessonMetadata": {
     "provider": "DeSoto ISD source lesson",
@@ -1229,7 +1229,7 @@
   },
   "classroomIntegration": {},
   "provenance": {
-    "contentRelease": "lesson-1-absolute-value-aleks-bridge-2026-08-28",
+    "contentRelease": "lesson-1-absolute-value-transformations-bridge-2026-08-28",
     "templateVersion": "assignment-v5",
     "generatorVersion": "manual-source-grounded",
     "graderVersion": "platform",
@@ -1241,27 +1241,27 @@
       },
       {
         "name": "Screenshot 2026-08-28 4.52.57 PM.png",
-        "role": "ALEKS progression reference",
+        "role": "progression reference (screenshot)",
         "notes": "Translation of the cubic parent from y=−x^3 to y=−(x+3)^3+2."
       },
       {
         "name": "Screenshot 2026-08-28 4.54.56 PM.png",
-        "role": "ALEKS progression reference",
+        "role": "progression reference (screenshot)",
         "notes": "General graph reflections y=f(−x) and y=−g(x)."
       },
       {
         "name": "Screenshot 2026-08-28 4.55.21 PM.png",
-        "role": "ALEKS progression reference",
+        "role": "progression reference (screenshot)",
         "notes": "General vertical compression y=(1/2)f(x) and horizontal stretch y=g((1/2)x)."
       },
       {
         "name": "Screenshot 2026-08-28 4.55.45 PM.png",
-        "role": "ALEKS progression reference",
+        "role": "progression reference (screenshot)",
         "notes": "Mixed transformations y=−g(x)+3 and y=2h(x+1)."
       },
       {
         "name": "Screenshot 2026-08-28 4.55.55 PM.png",
-        "role": "ALEKS progression reference",
+        "role": "progression reference (screenshot)",
         "notes": "Absolute value translation from y=|x| to y=|x+2|−4."
       }
     ]

@@ -17,7 +17,7 @@
  * strings tests/browser/secureAccessParity.mjs captured from the real editor,
  * on a phone entered only through the keypad a phone student actually has.
  *
- *   number, set, interval, orderedPair, inequality
+ *   number, set, interval, orderedPair, inequality, expression, equation
  *       the math editor. Fractions, negatives, decimals, set braces, ∅, ∞ and
  *       ∪, a pair's coordinates, ≤ ≥ and a compound "and"/"or", π, roots, %
  *       and $ in the editor's LaTeX all grade as the typed text does (student
@@ -25,11 +25,13 @@
  *       \$; a stacked fraction around π or a root is read since H-13 too).
  *
  *   expression, equation
- *       PLAIN TEXT, deliberately, for the reason that is left
- *       (SECURE_TEXT_PROFILE_REASONS): a phone's keypad for these profiles
- *       cannot type every key (secureExpressionEquationKeypad.test.mjs lists
- *       them, family by family). The grader reads what the editor writes for
- *       every expression and equation key a secure Test can issue (TS05:
+ *       the math editor too, since its keypad can type every key a secure
+ *       Test issues (secureExpressionEquationKeypad.test.mjs, family by
+ *       family): the "abc" key opens every letter (letterKeypad.js), and the
+ *       pad has a subscript and ⁿ√ on every item. They were plain text until
+ *       then, so a student who practises with real exponents and radicals met
+ *       `^` and `sqrt()` on the test. The grader reads what the editor writes
+ *       for every expression and equation key a secure Test can issue (TS05:
  *       tests/browser/editorKeyRoundTrip.mjs typed each into the real editor,
  *       editorKeySpellings.test.mjs grades them all), and reads the editor's
  *       stacked product inside a sum or as an equation's side as the same
@@ -60,26 +62,20 @@ export const SECURE_ANSWER_EDITORS = Object.freeze({
 });
 
 /** Profiles whose math-editor output the server field grader accepts. */
-export const SECURE_MATH_EDITOR_PROFILES = Object.freeze(['number', 'set', 'interval', 'orderedPair', 'inequality']);
+export const SECURE_MATH_EDITOR_PROFILES = Object.freeze(['number', 'set', 'interval', 'orderedPair', 'inequality', 'expression', 'equation']);
 
-/** Profiles kept on typed text, with the reasons that are left (the round-trip test pins the grader's half: none). */
-export const SECURE_TEXT_PROFILE_REASONS = Object.freeze({
-  // TS05: the editor's set-builder bar, typed log base, cube root and the
-  // brackets it keeps inside a root or a numerator are read, and so is its
-  // stacked product inside a sum (\frac{2A}{h}-b_2 as 2A/h-b_2), the owner's
-  // decision; a lone \frac{3b^2}{a^3} still keeps GR35a's reading.
-  // The keypad has the letters the student reads, set notation and ln since
-  // TS05 (secureKeypadKeys). What a phone still cannot type, over every
-  // family a secure Test can issue, is pinned family by family in
-  // secureExpressionEquationKeypad.test.mjs (STILL_UNTYPEABLE): 4 expression
-  // families and 14 equation families.
-  expression: 'a phone\'s keypad cannot type every expression key a secure Test can issue: no key types a multiplication sign the grader needs (3·|x|·y², x·ⁿ√x), or a letter the item names only in the prompt\'s words (v, I)',
-  // The named-function backslash (\log_2\left(32\right)=5) is read since
-  // GR34, the editor's typed log base (\log_{_{}2}) since TS05, and its
-  // stacked product as an equation's side (h=\frac{2A}{b} as h=2A/b) since
-  // the owner's TS05 decision.
-  equation: 'a phone\'s keypad cannot type every equation key a secure Test can issue: no key types a subscript (P₀, aₙ), the phone equation pad drops ⁿ√ (∛), and some letters are named only in the prompt\'s words (t, v, w, l, L, I) or nowhere the field shows them (a, b, c, n, P, V)',
-});
+/** Profiles whose keypad has the "abc" letter layer: an answer may use any letter. */
+export const SECURE_LETTER_LAYER_PROFILES = Object.freeze(['expression', 'equation']);
+
+/*
+ * Profiles kept on typed text, with the reason each is: none is left. An
+ * expression and an equation were the last (TS05): a phone could not type
+ * every key a secure Test issues — letters the field never names, a
+ * subscript, ⁿ√ on the equation pad — until the letter layer and the
+ * subscript and ⁿ√ keys (secureExpressionEquationKeypad.test.mjs). A profile
+ * moved back to text needs its reason written here.
+ */
+export const SECURE_TEXT_PROFILE_REASONS = Object.freeze({});
 
 /*
  * The symbols a field's public metadata may name, each spelled once (`pi`,
@@ -117,6 +113,8 @@ const formatWords = (format) => clean(format).replace(/([a-z])([A-Z])/g, '$1 $2'
  *                stays in math (a \text{} key left it typing text), and the
  *                grader reads them as it reads typed and / or.
  *   expression, equation
+ *                a subscript and ⁿ√ (with the "abc" letter layer, what made
+ *                every key a secure Test issues typeable on a phone), and
  *                set notation, { } | ≠ < > ≤ ≥ ∅, and ln (TS05; the owner's
  *                decision): a set-builder or roster answer, an inequality an
  *                equation field asks for, and ln, which these pads lacked
@@ -139,6 +137,8 @@ export const SECURE_INLINE_SHORTCUTS = Object.freeze({ and: SECURE_AND, or: SECU
 const tool = (label, command, ariaLabel) => Object.freeze({ label, command, ariaLabel });
 const ROOT_KEY = tool('√', '\\sqrt{#0}', 'Insert square root');
 const PI_KEY = tool('π', '\\pi', 'Insert pi');
+const SUBSCRIPT_KEY = tool('xₙ', '#@_{#?}', 'Insert subscript');
+const NTH_ROOT_KEY = tool('ⁿ√', '\\sqrt[#?]{#0}', 'Insert nth root');
 const SET_NOTATION_AND_LN_KEYS = Object.freeze([
   tool('{', '\\lbrace', 'Insert opening set brace'),
   tool('}', '\\rbrace', 'Insert closing set brace'),
@@ -163,8 +163,10 @@ export const SECURE_PROFILE_KEYS = Object.freeze({
     tool('and', SECURE_AND, 'Insert and'),
     tool('or', SECURE_OR, 'Insert or'),
   ]),
-  expression: SET_NOTATION_AND_LN_KEYS,
-  equation: SET_NOTATION_AND_LN_KEYS,
+  // A subscript (P₀, aₙ) and ⁿ√, on every item: the phone's equation pad
+  // leaves ⁿ√ off unless the caller puts it on (mobileKeypadPolicy.js keepKeys).
+  expression: Object.freeze([...SET_NOTATION_AND_LN_KEYS, SUBSCRIPT_KEY, NTH_ROOT_KEY]),
+  equation: Object.freeze([...SET_NOTATION_AND_LN_KEYS, SUBSCRIPT_KEY, NTH_ROOT_KEY]),
 });
 
 /*
@@ -252,8 +254,8 @@ export const SECURE_ENTRY_HINTS = Object.freeze({
   interval: 'Write your answer in interval notation.',
   orderedPair: 'Write your answer as an ordered pair: (x, y). Make a fraction with / or the a/b key.',
   inequality: 'Write your answer as an inequality. Use the ≤ and ≥ keys, or type <= and >=.',
-  expression: 'Use ^ for a power, / for a fraction and parentheses to group.',
-  equation: 'Write a full equation. Use ^ for a power, / for a fraction and parentheses to group.',
+  expression: 'Type ^ or use the xⁿ key for a power, and / or the a⁄b key for a fraction. The abc key has every letter.',
+  equation: 'Write a full equation. Type ^ or use the xⁿ key for a power, and / or the a⁄b key for a fraction. The abc key has every letter.',
 });
 
 /*
@@ -341,6 +343,7 @@ export const secureAnswerEntryFor = (field = {}, { prompt = '', examType = null 
       toolProfile: toolProfileForInputProfile(profile),
       answerFormat: clean(safe.answerFormat || safe.inputContract?.format) || profile,
       keys: secureKeypadKeys(safe, { prompt }),
+      letterLayer: SECURE_LETTER_LAYER_PROFILES.includes(profile),
       // A named symbol no key can type keeps the phone's own keyboard open
       // (MathInput leaves it for an unserved symbol); it shows no key, so
       // nothing is captioned "Needed for this answer".

@@ -6,7 +6,7 @@
  * "Analyze y=−2|x+3|+1.") has no authored solution steps
  * (closedQuestionReview.js). Before it, the family had none, and fourteen
  * Algebra II Honors Module 1 items (eight in L2_Day2_Transformations, six in
- * L1_Absolute_Value_ALEKS_Bridge) showed only the answer
+ * L1_Absolute_Value_Transformations_Bridge) showed only the answer
  * (kSteps_answerOnlyInventory.test.mjs).
  *
  * This file takes those fourteen as a student's device receives them, and
@@ -63,7 +63,7 @@ const isPos = (value) => math.larger(exact(value), 0);
 // The fourteen, as seat 0 of an assignment receives them (as the inventory resolves them).
 const REAL_FILES = Object.freeze({
   'teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json': 8,
-  'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json': 6,
+  'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json': 6,
 });
 const REAL = Object.keys(REAL_FILES).flatMap((path) => parseAssignmentBlueprintText(read(path)).questions.map((template, index) => {
   let question = template;

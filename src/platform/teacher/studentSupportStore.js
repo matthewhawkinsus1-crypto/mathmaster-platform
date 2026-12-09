@@ -15,8 +15,12 @@ import {
 } from './studentSupportSignals.js';
 import { acceptStudentName } from '../studentName.js';
 
+import { markSupportEventsRead, noteSupportEventsReadFailed, noteSupportEventsReadStarted } from './supportEventsStatus.js';
+
 export const STUDENT_SUPPORT_COLLECTION = 'studentSupportEvents';
 export const STUDENT_SESSION_SUMMARY_COLLECTION = 'studentSessionSummaries';
+// The live list is the newest this many events of every kind.
+export const SUPPORT_EVENTS_LIMIT = 750;
 
 const clean = (value) => String(value ?? '').trim();
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -121,9 +125,14 @@ export const subscribeStudentSupportEvents = ({
     collection(db, STUDENT_SUPPORT_COLLECTION),
     where('authorizedTeacherEmails', 'array-contains', email),
     orderBy('createdAt', 'desc'),
-    limit(750),
+    limit(SUPPORT_EVENTS_LIMIT),
   );
 
+  // Whether the list ever arrived: a screen that counts what waits tells "read, and empty"
+  // from "not read" and "could not be read" (./supportEventsStatus.js).
+  // Nothing is delivered on a failure, as always: the list a screen holds stays.
+  let arrived = false;
+  noteSupportEventsReadStarted();
   return onSnapshot(
     q,
     (snapshot) => {
@@ -133,9 +142,13 @@ export const subscribeStudentSupportEvents = ({
           Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')
           || String(b.id).localeCompare(String(a.id))
         ));
-      onChange(events);
+      arrived = true;
+      onChange(markSupportEventsRead(events, { complete: snapshot.size < SUPPORT_EVENTS_LIMIT }));
     },
     (error) => {
+      // A list already shown stays. One that never arrived is noted as failed for the
+      // screens that ask; the list itself is left alone.
+      if (!arrived) noteSupportEventsReadFailed();
       if (typeof onError === 'function') onError(error);
     },
   );

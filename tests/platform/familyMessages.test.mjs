@@ -28,6 +28,9 @@ import {
   teacherFamilyMessageAction,
   validateMessagingSettingsInput,
 } from '../../functions/shared/familyMessages.mjs';
+// Added by the review of #759: read off the module, so that on code without
+// them a test fails by itself.
+import * as rules from '../../functions/shared/familyMessages.mjs';
 import { parentMessage } from '../../functions/shared/disciplineTracker.mjs';
 
 const at = (hhmm, day = '2026-11-30') => Date.parse(`${day}T${hhmm}:00-06:00`);
@@ -115,7 +118,11 @@ test('a claim checks everything again, and hands out what the extension needs to
   const { update, handout } = claimFamilyMessage(message(), { runnerId: 'ext-a', attemptId: 'attempt-1', nowMs, current: current() });
   assert.equal(update.state, 'claimed');
   assert.equal(update.attempt.leaseUntilMs, nowMs + FAMILY_MESSAGE_LIMITS.claimLeaseMs);
-  assert.deepEqual(Object.keys(handout).sort(), ['attemptId', 'body', 'classLabel', 'dateKey', 'leaseUntilMs', 'messageId', 'mode', 'sisStudentId', 'studentName', 'subject']);
+  // `kind` (2026-12-08): which screen the teacher settles it on if its result
+  // is not seen; the extension says so (runner.js settleScreen).
+  assert.deepEqual(Object.keys(handout).sort(), ['attemptId', 'body', 'classLabel', 'dateKey', 'kind', 'leaseUntilMs', 'messageId', 'mode', 'sisStudentId', 'studentName', 'subject']);
+  assert.equal(handout.kind, 'discipline');
+  assert.equal(claimFamilyMessage(message({ kind: 'outreach', incidentIds: [] }), { runnerId: 'ext-a', attemptId: 'attempt-1', nowMs, current: current() }).handout.kind, 'outreach');
   assert.equal(handout.mode, 'test');
   assert.equal(handout.sisStudentId, '1500101');
 
@@ -213,4 +220,69 @@ test('a sent message leaves a Parent Contacts record with exactly the fields a t
   const testContact = parentContactForFamilyMessage(message({ mode: 'test' }), { sentAtMs: at('09:12'), confirmedBy: 'teacher', nowMs: at('09:12') });
   assert.match(testContact.notes, /^TEST MESSAGE\. Sent through SchoolStatus \(the teacher confirmed it there\)\./);
   assert.equal(testContact.outcome, 'Discipline message sent (test mode)');
+});
+
+/* ───────────────────────── "a text to this family is on its way" (review of #759, F3 and F5) ───────────────────────── */
+
+const DAY = 24 * 60 * MIN;
+const outreachMessage = (overrides = {}) => message({ kind: 'outreach', incidentIds: [], messageKey: 'outreach|c1|u-ada|d1', ...overrides });
+
+test('F3: one look-back for the claim, the check, the counts and the list, and it reaches past everything the check counts', () => {
+  assert.equal(rules.FAMILY_MESSAGE_LOOKBACK_DAYS, FAMILY_MESSAGE_LIMITS.queueWindowDays + 4);
+  // A message can be queued again for `queueWindowDays`, then wait 3 days, then be `unknown`.
+  assert.ok(rules.FAMILY_MESSAGE_LOOKBACK_DAYS * DAY > FAMILY_MESSAGE_LIMITS.queueWindowDays * DAY + FAMILY_MESSAGE_LIMITS.queuedExpiryMs);
+});
+
+test('F3: a queued text blocks a new one to the family for 3 days and no longer; one that may have gone blocks until the teacher settles it', () => {
+  const nowMs = at('09:00');
+  const blocks = (stored, options = {}) => rules.outreachOnItsWay([stored], { studentId: 'u-ada', nowMs, ...options });
+  const queuedAgo = (ms) => outreachMessage({ queuedAtMs: nowMs - ms });
+  assert.equal(blocks(queuedAgo(5 * MIN)).state, 'queued');
+  assert.equal(blocks(queuedAgo(FAMILY_MESSAGE_LIMITS.queuedExpiryMs)).state, 'queued', 'at exactly 3 days it is still the claim\'s to send');
+  // Past 3 days nothing will send it (the next claim cancels it): it must not hold the family.
+  assert.equal(blocks(queuedAgo(FAMILY_MESSAGE_LIMITS.queuedExpiryMs + 1)), null);
+  assert.equal(blocks(queuedAgo(10 * DAY)), null);
+  // A claim that lapsed is queued again, and expires like any queued message.
+  const lapsed = (ms) => outreachMessage({ state: 'claimed', queuedAtMs: nowMs - ms, attempt: { attemptId: 'a', leaseUntilMs: nowMs - MIN } });
+  assert.equal(blocks(lapsed(DAY)).state, 'queued');
+  assert.equal(blocks(lapsed(4 * DAY)), null);
+  // In flight now, or sent with the result unseen: these block at any age.
+  assert.equal(blocks(outreachMessage({ state: 'claimed', queuedAtMs: nowMs - 4 * DAY, attempt: { attemptId: 'a', leaseUntilMs: nowMs + MIN } })).state, 'claimed');
+  assert.equal(blocks(outreachMessage({ state: 'sending', queuedAtMs: nowMs - 4 * DAY, attempt: { attemptId: 'a', leaseUntilMs: nowMs + MIN } })).state, 'sending');
+  assert.equal(blocks(outreachMessage({ state: 'sending', queuedAtMs: nowMs - 4 * DAY, attempt: { attemptId: 'a', leaseUntilMs: nowMs - MIN } })).state, 'unknown', 'a send whose lease lapsed may have gone');
+  assert.equal(blocks(outreachMessage({ state: 'unknown', queuedAtMs: nowMs - 12 * DAY })).state, 'unknown');
+  // Settled or never sent: no.
+  ['sent', 'failed', 'cancelled'].forEach((state) => assert.equal(blocks(outreachMessage({ state })), null, state));
+  // Only this family's, only "Message a family" texts, never the message asking.
+  assert.equal(blocks(outreachMessage(), { studentId: 'u-ben' }), null);
+  assert.equal(blocks(message()), null, 'a discipline message for the day is another thing');
+  assert.equal(blocks(outreachMessage({ id: 'self' }), { exceptId: 'self' }), null);
+  // The teacher is told where to settle each.
+  assert.match(rules.outreachOnItsWayReason({ state: 'unknown' }), /may or may not have been sent.*"It was sent" or "Send again".*on this screen/);
+  assert.match(rules.outreachOnItsWayReason({ state: 'queued' }), /still on its way.*cancel it first/);
+});
+
+test('F3: the screen is told a queued text has waited too long, and the extension\'s count leaves it out', () => {
+  const nowMs = at('09:00');
+  assert.equal(familyMessageView(outreachMessage({ queuedAtMs: nowMs - 4 * DAY }), nowMs).expired, true);
+  assert.equal('expired' in familyMessageView(outreachMessage({ queuedAtMs: nowMs - DAY }), nowMs), false);
+  assert.equal('expired' in familyMessageView(outreachMessage({ state: 'unknown', queuedAtMs: nowMs - 4 * DAY }), nowMs), false);
+});
+
+test('F5: "Send again" for a "Message a family" text is refused while another text to that family is on its way', () => {
+  const nowMs = at('09:00');
+  const again = (stored, others) => teacherFamilyMessageAction(stored, { action: 'requeue', nowMs, by: 't', others });
+  const failed = outreachMessage({ id: 'old', state: 'failed' });
+  const newer = (state, overrides = {}) => outreachMessage({ id: 'new', state, queuedAtMs: nowMs - 5 * MIN, messageKey: 'outreach|c1|u-ada|d2', ...overrides });
+  ['queued', 'unknown'].forEach((state) => refusesWith(() => again(failed, [failed, newer(state)]), state === 'unknown' ? /may or may not have been sent/ : /still on its way/));
+  refusesWith(() => again(failed, [failed, newer('sending', { attempt: { attemptId: 'a', leaseUntilMs: nowMs + MIN } })]), /still on its way/);
+  // Nothing in the way: it is queued again, itself never counted.
+  for (const state of ['failed', 'cancelled', 'unknown']) {
+    const stored = outreachMessage({ id: 'old', state });
+    assert.equal(again(stored, [stored, newer('sent'), newer('queued', { studentId: 'u-ben' }), newer('queued', { queuedAtMs: nowMs - 4 * DAY })]).update.state, 'queued', state);
+  }
+  // A discipline message keeps its own rule (what its day's violations cover).
+  assert.equal(again(message({ id: 'old', state: 'failed' }), [newer('queued')]).update.state, 'queued');
+  // Cancel and "It was sent" settle a message; they are never held back.
+  assert.equal(teacherFamilyMessageAction(outreachMessage({ id: 'old', state: 'unknown' }), { action: 'markSent', nowMs, by: 't', others: [newer('queued')] }).update.state, 'sent');
 });

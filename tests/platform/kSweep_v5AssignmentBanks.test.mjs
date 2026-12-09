@@ -68,11 +68,11 @@ const readJson = (path) => JSON.parse(read(path));
 
 const V5_FILES = [
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
-  ...['L1_Absolute_Value_ALEKS_Bridge_20260828', 'L1_Day1_Interval_Domain_Range', 'L1_Day2_Function_Attributes_Relations',
+  ...['L1_Absolute_Value_Transformations_Bridge_20260828', 'L1_Day1_Interval_Domain_Range', 'L1_Day2_Function_Attributes_Relations',
     'L2_Day1_Parent_Functions_Key_Attributes', 'L2_Day2_Transformations', 'L3_Inverse_Linear_Functions',
     'L4_Operations_on_Functions_Composition'].map((name) => `teacher-import-jsons/algebra2-honors-module1/${name}.json`),
 ];
-const SHORT = { District_DOL1_Technology_Graph_Analysis_Review: 'DOL1', L1_Absolute_Value_ALEKS_Bridge_20260828: 'ABS',
+const SHORT = { District_DOL1_Technology_Graph_Analysis_Review: 'DOL1', L1_Absolute_Value_Transformations_Bridge_20260828: 'ABS',
   L1_Day1_Interval_Domain_Range: 'L1D1', L1_Day2_Function_Attributes_Relations: 'L1D2', L2_Day1_Parent_Functions_Key_Attributes: 'L2D1',
   L2_Day2_Transformations: 'L2D2', L3_Inverse_Linear_Functions: 'L3', L4_Operations_on_Functions_Composition: 'L4' };
 

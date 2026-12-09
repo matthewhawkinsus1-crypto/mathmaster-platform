@@ -69,7 +69,7 @@ Per file, as (questions / with typed or choice answers / with hints):
 | `algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json` | 35 | 3 | 0 |
 | `algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json` | 29 | 12 | 25 |
 | `algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json` | 29 | 21 | 21 |
-| `algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json` | 20 | 8 | 0 |
+| `algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json` | 20 | 8 | 0 |
 | `algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json` | 17 | 0 | 0 |
 | `algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json` | 18 | 2 | 0 |
 | `algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes.json` | 19 | 6 | 0 |

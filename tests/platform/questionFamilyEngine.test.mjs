@@ -387,7 +387,7 @@ test('the index permutation is a true bijection, seeded and deterministic', () =
 });
 
 test('an assignment-local template becomes a family with the same contract', () => {
-  // The real generator from L1_Absolute_Value_ALEKS_Bridge (sections[2].questions[7]).
+  // The real generator from L1_Absolute_Value_Transformations_Bridge (sections[2].questions[7]).
   const template = {
     questionId: 'abs-interval-max',
     type: 'multiAnswer',

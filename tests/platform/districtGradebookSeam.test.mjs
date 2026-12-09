@@ -164,11 +164,16 @@ test('the Discipline Tracker tab and screen, the sync panel and the Failure noti
   assert.match(workspace, /teacherTab === 'discipline' && teacherTabOn\('discipline'\) && \(\s*<DisciplineTracker/);
 
   const transfer = code('src/components/teacher/GradeTransferCenter.jsx');
-  assert.match(transfer, /districtScreenOn\('teacher\.gradeTransfer\.sync'\) && \(\s*<TeamsSyncPanel/);
-  assert.equal(transfer.split('<TeamsSyncPanel').length, 2, 'the panel is drawn in one place');
+  // The panel is built once (syncPanelElement) and mounted in one place, behind the switch (the new view keeps
+  // it mounted but hidden on Files; that mount is the same one).
+  assert.equal(transfer.split('<TeamsSyncPanel').length, 2, 'the panel is built in one place');
+  assert.match(transfer, /const syncPanelElement = \(\s*<TeamsSyncPanel/);
+  const mounts = transfer.split(/\{syncPanelElement\}|: syncPanelElement\)/).length - 1;
+  assert.equal(mounts, 2, 'the element is placed once, wrapped or bare');
+  assert.match(transfer, /\{syncClasses\.length > 0 && districtScreenOn\('teacher\.gradeTransfer\.sync'\) && syncPanel\.mounted && \(syncPanel\.wrapped\s*\? <div hidden=\{syncPanel\.hidden\} data-teams-sync-kept>\{syncPanelElement\}<\/div>\s*: syncPanelElement\)\}/);
 
   const contacts = code('src/components/teacher/ParentContactCenter.jsx');
-  assert.match(contacts, /const VIEWS = \[\['contacts', 'Contacts'\], \.\.\.\(districtScreenOn\('teacher\.parentContacts\.failureNotices'\) \? \[\['failureNotices', 'Failure notices'\]\] : \[\]\)\];/);
+  assert.match(contacts, /const VIEWS = \[\['contacts', 'Contacts'\], \['message', 'Message a family'\], \.\.\.\(districtScreenOn\('teacher\.parentContacts\.failureNotices'\) \? \[\['failureNotices', 'Failure notices'\]\] : \[\]\)\];/);
   assert.match(contacts, /if \(view === 'failureNotices' && districtScreenOn\('teacher\.parentContacts\.failureNotices'\)\) \{/);
   assert.equal(contacts.split('<TeamsFailureNotices').length, 2, 'the view is drawn in one place');
 });

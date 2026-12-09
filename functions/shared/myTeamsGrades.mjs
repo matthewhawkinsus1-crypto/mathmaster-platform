@@ -435,7 +435,7 @@ export const planMyTeamsGrades = ({
       const shut = Boolean(optionState) && optionState.kind !== LESSON.OPEN && optionState.kind !== LESSON.EXTENDED;
       const own = rule === raiseRule && makeupScore ? makeupScore.options?.[index] : teamsMakeupOptionScore({ classId, rule: { ...rule, options: [option], need: 1 }, targetOf: everyTarget, studentId });
       const done = own?.final === true;
-      return { option, target, shut, done, score: done ? own.score : null, open: !shut && !done, closes: text(target?.closesOn) || text(target?.dueDate) || null };
+      return { option, target, shut, done, score: done ? own.score : null, open: !shut && !done, closes: text(target?.closesOn) || text(target?.dueDate) || null, due: text(target?.dueDate) || null };
     }) : []);
     const optionStates = raisable ? statesOf(raiseRule) : [];
     const several = raisable && raiseRule.options.length > 1;
@@ -489,6 +489,8 @@ export const planMyTeamsGrades = ({
     const makeupCap = several ? reachable : (raisable && !makeupScore.final && !makeupShut && beatsNow(raiseRule.cap) ? raiseRule.cap : null);
     const firstOpen = several ? [...stillOpen].sort((left, right) => text(left.closes || '9999').localeCompare(text(right.closes || '9999')))[0] || null : null;
     const makeupCloses = makeupCap !== null ? (several ? firstOpen?.closes : optionStates[0]?.closes) || null : null;
+    // The make-up's own due date (`makeupCloses` is its late window's end when it has one).
+    const makeupDue = makeupCap !== null ? (several ? firstOpen?.due : optionStates[0]?.due) || null : null;
 
     const percent = isNumber(score) && isNumber(max) && max > 0 ? (score / max) * 100 : null;
     // Extra credit is never low: it never lowers a grade, so it never offers a make-up.
@@ -533,7 +535,7 @@ export const planMyTeamsGrades = ({
     }
 
     return {
-      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, decided, extraCredit,
+      key, column, targetKey: target ? targetKey : '', lesson: target ? lesson : null, state, status, score, counts, max, category, dueDate, count, weighable, inBasis, finalGrade, low, makeup, makeupCap, makeupCloses, makeupDue, decided, extraCredit,
       makeupSet: makeupCap !== null ? makeupSet : null,
       // The grade so far on a lesson that is still open (0 with nothing done).
       soFar: state?.kind === LESSON.OPEN && isNumber(state.grade) && isNumber(max) ? (state.grade / 100) * max : 0, holdRaise: state?.kind === LESSON.FINAL && state.holdRaise === true,
@@ -541,6 +543,9 @@ export const planMyTeamsGrades = ({
       // When MathMaster's own lesson closes: its due date, not a matched TEAMS
       // assignment's, which may be another day.
       workCloses: text(target?.closesOn) || text(target?.dueDate) || dueDate,
+      // The lesson's own due date. `workCloses` is later than it only when
+      // late work is accepted (the target's `closesOn`).
+      workDue: text(target?.dueDate) || dueDate,
       // MathMaster's when a lesson stands behind it; else the teacher's own.
       source: target ? 'mathmaster' : 'teams',
     };
@@ -702,7 +707,7 @@ export const planMyTeamsGrades = ({
       if (item.status === MY_TEAMS_STATUS.NOT_DUE_YET) {
         // Work that is still open. A teacher's own coming assignment is not
         // MathMaster work: it can still be earned, and is no step here.
-        return [{ ...common, kind: from.lesson ? TEAMS_MOVE_KINDS.WORK : null, work: from.lesson, label: item.name, closes: from.workCloses, cap: null, category: item.category }];
+        return [{ ...common, kind: from.lesson ? TEAMS_MOVE_KINDS.WORK : null, work: from.lesson, label: item.name, closes: from.workCloses, due: from.workDue || null, cap: null, category: item.category }];
       }
       // NO STEP WHERE THE MAKE-UP CANNOT RAISE THE GRADE (review of #686,
       // 2026-12-04). The teacher's make-up is a step only while its rule, by
@@ -724,7 +729,7 @@ export const planMyTeamsGrades = ({
       } : null;
       return [{
         ...common, kind, work: { assignmentId: item.makeup.assignmentId, section: item.makeup.section }, label: item.makeup.label,
-        closes: item.makeup.kind === 'assignment' ? from.makeupCloses : null, cap: capOf(from), category: item.category, raisesOther: true,
+        closes: item.makeup.kind === 'assignment' ? from.makeupCloses : null, due: item.makeup.kind === 'assignment' ? from.makeupDue : null, cap: capOf(from), category: item.category, raisesOther: true,
         ...set,
       }];
     });

@@ -164,8 +164,8 @@ test('the representative sample assignment is family-backed end to end and passe
   assert.ok(model.questionGeneration.slots.every((slot) => slot.familyBacked && !slot.error));
 });
 
-test('the ALEKS bridge template keeps its Question Family opt-in through the authoring compiler', () => {
-  const source = JSON.parse(readFileSync(new URL('../../teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json', import.meta.url), 'utf8'));
+test('the transformations bridge template keeps its Question Family opt-in through the authoring compiler', () => {
+  const source = JSON.parse(readFileSync(new URL('../../teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json', import.meta.url), 'utf8'));
   const compiled = compileAuthoringIntentV5(source).package;
   const template = compiled.sections.flatMap((section) => section.questions).find((question) => question.generator?.parameters);
   assert.deepEqual(template.questionFamily, { scope: 'assignment' });
