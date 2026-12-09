@@ -141,7 +141,8 @@ test('a proctor pause and an assessment pause both hold the clock on the server;
   const startTransaction = region(start, 'const session = await db.runTransaction(async (transaction) => {', '  });', 'start transaction');
   const gateAt = startTransaction.indexOf('await assertCourseTestEntryAllowed(db, current, studentId, { transaction });');
   assert.ok(gateAt > 0, 'the course gate runs inside the start transaction');
-  assert.ok(gateAt < startTransaction.indexOf('transaction.set(ref, next);'), 'before the start is written');
+  const startWrittenAt = startTransaction.search(/transaction\.set\(ref, [^\n]*\bnext\b/);
+  assert.ok(startWrittenAt > 0 && gateAt < startWrittenAt, 'before the start is written');
 });
 
 test('a test finished while held is not reported as paused', () => {

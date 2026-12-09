@@ -138,7 +138,7 @@ test('the correction response carries it to the server, which keeps it beside th
   assert.ok(submit.indexOf('await import("./shared/testCycleReflection.mjs")') < submit.indexOf('db.runTransaction('));
   // Normalized by the shared function, on the same write as the plan's progress.
   assert.match(submit, /const reflections = withCorrectionReflection\(stored\.reflections, correctionId, request\.data\?\.reflection, now\);/);
-  assert.match(submit, /transaction\.set\(planRef, \{\s*\.\.\.stored, plan: nextPlan, activeQuestions, \.\.\.\(Object\.keys\(reflections\)\.length \? \{ reflections \} : \{\}\), updatedAt: now,\s*\}\);/);
+  assert.match(submit, /transaction\.set\(planRef, (?:districtStamp\(planRef, )?\{\s*\.\.\.stored, plan: nextPlan, activeQuestions, \.\.\.\(Object\.keys\(reflections\)\.length \? \{ reflections \} : \{\}\), updatedAt: now,\s*\}\)?\);/);
   // It is stored OUTSIDE `plan`: the algorithm's targets and a student's card never see it.
   assert.doesNotMatch(submit, /plan:[^,]*reflection|nextPlan\.[a-z]*[Rr]eflection/);
 });

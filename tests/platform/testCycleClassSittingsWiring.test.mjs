@@ -34,7 +34,8 @@ test('a fresh Test start records the class sitting after it is committed, and ne
 
 test('the write is create-if-absent and a failure is logged, never thrown', () => {
   const write = region(server, 'async function recordClassTestSitting(', '\n}\n', 'recordClassTestSitting');
-  assert.match(write, /\.doc\(sitting\.id\)\.create\(sitting\.data\)/);
+  // The sitting's own document, created (through the district stamp) from the sitting's data.
+  assert.match(write, /const sittingRef = db\.collection\(shared\.schedule\.TEST_CYCLE_CLASS_SITTINGS\)\.doc\(sitting\.id\);\s*await sittingRef\.create\((?:districtStamp\(sittingRef, )?sitting\.data\)?\);/);
   assert.doesNotMatch(write, /\.set\(/, 'never overwrites the first sitting');
   assert.match(write, /\} catch \(error\) \{[\s\S]*return null;\n\s*\}/);
   assert.doesNotMatch(write, /throw /);

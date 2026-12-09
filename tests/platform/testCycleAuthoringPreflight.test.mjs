@@ -332,7 +332,7 @@ test('a teacher assigns a whole class in one action, not one session at a time',
   assert.match(opener, /mutateTestCycleRecord\(db, \{/);
   assert.match(opener, /if \(record\.test\.examSessionId\) return \{ value: \{ reused: true \} \};/);
   assert.match(opener, /buildCourseTestSession\(db, \{/);
-  assert.match(opener, /transaction\.set\(ref, session\)/);
+  assert.match(opener, /transaction\.set\(ref, (?:districtStamp\(ref, )?session\)/);
   // And the whole batch is refused if preflight is blocked.
   assert.match(assign, /if \(preflight\.blocked\)/);
 });

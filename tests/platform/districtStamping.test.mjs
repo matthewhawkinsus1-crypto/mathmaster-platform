@@ -172,6 +172,8 @@ const WIRED = Object.freeze({
   'functions/classroomSectionEntry.js': ['classroomGradeSyncs'],
   'functions/mathPathFunctions.js': ['pathSessions', 'grades'],
   'functions/platformFunctions.js': [],
+  // This file already had a `stamp` of its own (a draft's), so the district stamp is `districtStamp` here.
+  'functions/testCycleFunctions.js': ['examSessions', 'testCycleRecords'],
 });
 // Every call that creates or sets a document: through a transaction or batch, or on a reference.
 const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
@@ -193,8 +195,8 @@ test('in a wired file every create and set goes through the stamp, and an update
     const writes = writesOf(source);
     assert.ok(writes.length >= 1, `${file}: its writes were found (${writes.length})`);
     // No exceptions: a write to a place that is not stamped goes through it too, and comes back as it was.
-    assert.deepEqual(writes.filter((write) => !/^stamp\(\s*[\w."'[\]()]+,\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
-    assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*stamp\(|\)\.update\(\s*stamp\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
+    assert.deepEqual(writes.filter((write) => !/(?:^|[\s,(])(?:stamp|districtStamp)\(\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
+    assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*(?:stamp|districtStamp)\(|\)\.update\(\s*(?:stamp|districtStamp)\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
     assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);/, file);
     assert.doesNotMatch(source, /runTransaction\(async \(transaction\) => \{[^}]*await districtStampFor/, `${file}: the stamp is not fetched inside a transaction`);
@@ -397,4 +399,42 @@ test('creating a student account: off, no record says a district; on, every top-
     return rest;
   };
   assert.deepEqual(record(on), record(off));
+});
+
+// A HELPER THAT IS HANDED THE STAMP IS HANDED IT BY EVERY CALLER. A writer that
+// is not asynchronous cannot fetch the stamp, so it takes it as a parameter.
+// A caller that forgot would crash that write with the switch OFF as much as
+// on ("districtStamp is not a function"), so this is held for every such helper.
+const callsOf = (source, name) => {
+  const calls = [];
+  const pattern = new RegExp(`(?<!function )\\b${name}\\(`, 'g');
+  for (let match = pattern.exec(source); match; match = pattern.exec(source)) {
+    let depth = 0;
+    let end = match.index + match[0].length - 1;
+    for (; end < source.length; end += 1) {
+      if (source[end] === '(') depth += 1;
+      else if (source[end] === ')') { depth -= 1; if (depth === 0) break; }
+    }
+    calls.push(source.slice(match.index, end + 1));
+  }
+  return calls;
+};
+
+test('a helper that takes the stamp as a parameter is given it by every one of its callers', () => {
+  let helpers = 0;
+  for (const file of Object.keys(WIRED)) {
+    const source = executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
+    for (const [, name, parameters] of source.matchAll(/^(?:async )?function (\w+)\(([^\n]*)\) \{$/gm)) {
+      const taken = /\b(districtStamp|stamp)\b/.exec(parameters)?.[1];
+      if (!taken) continue;
+      helpers += 1;
+      const calls = callsOf(source, name);
+      assert.ok(calls.length > 0, `${file}: ${name} takes the stamp and is called`);
+      calls.forEach((call) => assert.match(call, new RegExp(`\\b${taken}\\b`), `${file}: a call of ${name} does not hand it the stamp: ${call.slice(0, 80)}`));
+    }
+  }
+  assert.ok(helpers >= 4, `the helpers were found (${helpers})`);
+  // The detector sees a call that forgot, across lines, and is not fooled by the definition.
+  const sample = 'function save(transaction, { record, stamp }) {\n}\nsave(transaction, {\n  record,\n});\nsave(transaction, { record, stamp });';
+  assert.deepEqual(callsOf(sample, 'save').map((call) => /\bstamp\b/.test(call)), [false, true]);
 });
