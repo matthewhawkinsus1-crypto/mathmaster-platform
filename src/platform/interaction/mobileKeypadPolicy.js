@@ -5,7 +5,8 @@
 //   - ( and ) are always directly available;
 //   - duplicate semantic keys (especially '=') are removed;
 //   - nth-root is omitted from the crowded generic equation pad unless the
-//     question explicitly marks it as required;
+//     question explicitly marks it as required, or the caller put it on the
+//     keypad itself (`keepKeys`: a secure item's keys, the same on every item);
 //   - Backspace stays last.
 //
 // Keeping the rules pure makes them testable without loading MathLive/React.
@@ -57,9 +58,15 @@ const isRequiredTool = (tool, requiredTools = []) => {
  * always done this; a laptop's does it on practice (MathInput). A required key
  * is still served: the phone's "Needed for this answer" row, the laptop's pad.
  */
-export const nthRootOnlyWhereNeeded = (keys = [], { toolProfile = '', requiredTools = [] } = {}) => (
+/*
+ * A key the caller put on the keypad itself (`keepKeys`, MathInput's
+ * `extraKeys`) is kept as well: a secure Test's equation pad carries ⁿ√ on
+ * every item, because a key there only where the answer needs it would say
+ * the answer has one (secureAnswerEntry.js).
+ */
+export const nthRootOnlyWhereNeeded = (keys = [], { toolProfile = '', requiredTools = [], keepKeys = [] } = {}) => (
   String(toolProfile) === 'equation'
-    ? (keys || []).filter((tool) => !isNthRoot(tool) || isRequiredTool(tool, requiredTools))
+    ? (keys || []).filter((tool) => !isNthRoot(tool) || isRequiredTool(tool, requiredTools) || isRequiredTool(tool, keepKeys))
     : (keys || [])
 );
 
@@ -68,6 +75,7 @@ export const buildMobileMathTools = ({
   entryKeys = [],
   profileKeys = [],
   requiredTools = [],
+  keepKeys = [],
   backspaceKey = null,
 } = {}) => {
   let profile = [...(profileKeys || [])];
@@ -90,7 +98,7 @@ export const buildMobileMathTools = ({
     profile = [OPEN_PAREN, CLOSE_PAREN, ...profile];
   }
 
-  profile = nthRootOnlyWhereNeeded(profile, { toolProfile, requiredTools });
+  profile = nthRootOnlyWhereNeeded(profile, { toolProfile, requiredTools, keepKeys });
 
   // The shared entry row carries `=`, `+` and `,` for algebra. None of them can
   // appear in a bare number, so a numeric pad drops them and keeps the digits,

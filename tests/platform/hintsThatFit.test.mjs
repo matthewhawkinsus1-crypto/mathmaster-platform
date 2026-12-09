@@ -230,7 +230,7 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
   // Honors files 370 (87, 95, 88 and 100, with three on Lesson 5's plain first
   // system, CW 17), and the 2026-11-06 walkthrough's 21 (three each on the
   // District DOL 1 review's WU 2, WU 3, WU 4, CW 12, PR 7 and PR 8, and the
-  // ALEKS bridge's PR 3, which showed only fallbacks), and the Step Algebra
+  // transformations bridge's PR 3, which showed only fallbacks), and the Step Algebra
   // version of Solving Radical Equations — Honors 51 (the same hints as the
   // analyzer version's, which is among the 272), and the Algebra II Honors
   // Thanksgiving Break Packet 222 (three on each of its 72 unit questions, and
@@ -343,7 +343,7 @@ test('the fallback fits the kind of question, and names no method step the item 
   // the Regular lesson's three graph-choice items with no hint of their own.
   // Seven have their own hints since the 2026-11-06 walkthrough: the District
   // DOL 1 review's three sorts, its vertex choice and its two sequences, and the
-  // ALEKS bridge's |x| item.
+  // transformations bridge's |x| item.
   assert.equal(genericOnly.length, 50 + 3 - 7, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 7 have their own hints now');
   const kinds = {};
   genericOnly.forEach((question) => {

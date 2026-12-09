@@ -41,7 +41,10 @@ test('both keypads are toolbars whose keys take the roving tabindex', () => {
   const source = executableSource(read('src/MathInput.jsx'));
   assert.match(source, /^import \{ useRovingToolbar \} from '\.\/platform\/interaction\/rovingToolbar\.js';$/m);
   assert.match(source, /const requiredKeysToolbar = useRovingToolbar\(requiredTools\.length\);/);
-  assert.match(source, /const toolsToolbar = useRovingToolbar\(tools\.length\);/);
+  // The math keypad's roving tabindex counts the keys it draws: the layer on
+  // screen (letterKeypad.js), the same list the toolbar maps below.
+  const toolsCount = source.match(/const toolsToolbar = useRovingToolbar\((\w+)\.length\);/);
+  assert.ok(toolsCount, 'the math keypad is a roving toolbar');
   const required = region(source, 'className="mathmaster-required-answer-keys"', '</div>\n      )}', 'the needed keys');
   // The arrows reach the roving handler: directly, or after Escape has had its
   // turn (TL15: Escape on a key closes the keypad; accessibleDialog.test.mjs).
@@ -52,9 +55,14 @@ test('both keypads are toolbars whose keys take the roving tabindex', () => {
   const tools = region(source, 'id={toolsId}', '</div>\n      )}', 'the math tools');
   assert.match(tools, /role="toolbar"\s*aria-label="Math tools"\s*onKeyDown=/);
   assert.match(tools, reachesRoving('toolsToolbar'));
-  assert.match(tools, /\{tools\.map\(\(tool, index\) => \(\s*<button[\s\S]*?\{\.\.\.toolsToolbar\.itemProps\(index\)\}\s*aria-label=\{tool\.ariaLabel\}/);
-  // A key still types through insert(), which gives the field its focus back.
-  assert.match(tools, /onClick=\{\(\) => insert\(tool\.command, tool\.action\)\}/);
+  assert.match(tools, new RegExp(`\\{${toolsCount[1]}\\.map\\(\\(tool, index\\) => \\(\\s*<button[\\s\\S]*?\\{\\.\\.\\.toolsToolbar\\.itemProps\\(index\\)\\}\\s*aria-label=\\{tool\\.ariaLabel\\}`), 'it draws the keys it counts');
+  // A key still types through insert(), which gives the field its focus back:
+  // directly, or through pressTool, where only a letter-layer switch key
+  // (which types nothing) stops short of it.
+  const typesThroughInsert = /onClick=\{\(\) => insert\(tool\.command, tool\.action\)\}/.test(tools)
+    || (/onClick=\{\(\) => pressTool\(tool\)\}/.test(tools)
+      && /if \(isLetterLayerAction\(tool\.action\)\) \{[^}]*return;\s*\}\s*insert\(tool\.command, tool\.action\);/.test(region(source, 'const pressTool = (tool) => {', '\n  };', 'pressTool')));
+  assert.ok(typesThroughInsert, 'a keypad key types through insert()');
   assert.match(region(source, 'const insert = useCallback(', '}, [', 'insert'), /mathField\.focus\(\{ preventScroll: true \}\);/);
 });
 

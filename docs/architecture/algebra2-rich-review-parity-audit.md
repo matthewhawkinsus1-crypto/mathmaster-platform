@@ -1,4 +1,4 @@
-# ALEKS / MathMaster Algebra II parity audit
+# Algebra II rich-review parity audit
 
 ## Verified rich-review capabilities
 

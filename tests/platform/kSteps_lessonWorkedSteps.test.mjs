@@ -48,7 +48,7 @@
  *             included, is marked by the composed grader as the server marks a
  *             student's work: the table as its rows, the graph as its points
  *             placed and, where continuous, one line drawn along the function.
- *   |x|       Algebra II Honors Module 1: the parent function |x| in the ALEKS
+ *   |x|       Algebra II Honors Module 1: the parent function |x| in the transformations
  *             bridge (vertex, domain, range) and in the Lesson 2 Day 2 warm-up
  *             (family, vertex), which the functionFeatures family leaves (it
  *             claims no vertex item), written in that family's voice: each
@@ -233,7 +233,7 @@ const checkModel = (rate) => ({ item, question }) => {
   assert.deepEqual(item.parts.table[1].map(Number), tableStage.xValues.map((x) => Number(numeric.format(rule(x), { precision: 12 }))), 'each row is the function at its input');
   assert.deepEqual(item.parts.graph[1], tableStage.xValues.map((x, row) => [x, Number(item.parts.table[1][row])]), 'the graph plots the table');
 };
-const ALEKS = 'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json';
+const ABS_BRIDGE = 'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json';
 const L2_DAY2 = 'teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json';
 // As the functionFeatures family writes an attribute review: each part's step
 // led by its label, then "So:" and every answer. The function is the parent
@@ -937,7 +937,7 @@ const ITEMS = Object.freeze([
     },
   },
   {
-    files: [ALEKS],
+    files: [ABS_BRIDGE],
     questionId: 'q_practice-absolute-value-focus_3_3',
     raw: { sectionId: 'practice-absolute-value-focus', prompt: 'For the absolute value parent function f(x)=|x|, identify its vertex, domain, and range.' },
     parts: { vertex: [0, '(0, 0)'], domain: [1, '(−∞, ∞)'], range: [2, '[0, ∞)'] },
@@ -1032,7 +1032,7 @@ test('the closed review shows each item\'s own worked steps, in every copy, whol
   assert.equal(ITEMS.filter((item) => item.files.includes(MATRICES)).length, 4, 'four of the matrices lesson');
   assert.equal(ITEMS.filter((item) => item.files.includes(POLY_OPS)).length, 3, 'the two sorts of Operations on Polynomials and its exit ticket\'s profit');
   assert.equal(ITEMS.filter((item) => item.files.includes(POLY_DIV)).length, 1, 'the term-by-term division of Dividing Polynomials\' exit ticket');
-  assert.equal(ITEMS.filter((item) => item.files.includes(ALEKS) || item.files.includes(L2_DAY2)).length, 2, 'the two |x| items');
+  assert.equal(ITEMS.filter((item) => item.files.includes(ABS_BRIDGE) || item.files.includes(L2_DAY2)).length, 2, 'the two |x| items');
   assert.equal(ITEMS.filter((item) => item.kind === 'model').length, 6, 'six relationship models: three of DOL #1, two of L1 Day 2, DOL #3\'s in both files');
   for (const { item, path, source, question } of everyCopy) {
     assert.ok(question, `${source}: found`);

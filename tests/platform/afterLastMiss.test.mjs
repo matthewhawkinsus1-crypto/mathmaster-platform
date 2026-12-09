@@ -409,7 +409,7 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
   // slice 4; the other items given steps there were already counted); and the
   // Algebra II Honors matrices lesson's two warm-ups and its CCMR practice item
   // (CT02 slice 4; its sort of products was already counted); and the parent
-  // function |x| in the ALEKS bridge's practice and the Lesson 2 Day 2 warm-up
+  // function |x| in the transformations bridge's practice and the Lesson 2 Day 2 warm-up
   // (CT02 slice 4); and, every one with steps, the Algebra II Honors Radicals
   // and Rational Exponents Lessons 1–3 (90: 32, 30 and 28; Lesson 2's Check
   // Your Progress after Examples A and B, CW 3, is new) and the Algebra I

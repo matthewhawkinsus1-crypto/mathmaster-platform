@@ -71,7 +71,7 @@ test('braces the author wrote around placeholders, and literal rosters, are stil
 
 test('the Algebra II Honors Lesson 1 Digital SAT item imports its "{{ans}}" key as a number box', () => {
   const parsed = parseAssignmentBlueprintText(readFileSync(
-    new URL('../../teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json', import.meta.url),
+    new URL('../../teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json', import.meta.url),
     'utf8',
   ));
   const fields = parsed.assignmentV5.sections.flatMap((section) => section.questions)

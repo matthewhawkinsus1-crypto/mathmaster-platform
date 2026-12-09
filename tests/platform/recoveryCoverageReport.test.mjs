@@ -40,7 +40,7 @@ import { recoveryCandidateFamilies } from '../../functions/shared/recoveryConten
 // and the function-values families (RC01: Lesson 4's numeric Warm-Up), and on
 // 2026-11-06 with the inverse families (RC01's next shapes: Lessons 3 and 4's
 // inverse boards), Lesson 1 Day 2's graphed intervals and filling tank, the
-// ALEKS bridge lesson's transformation families, the function-operation
+// transformations bridge lesson's transformation families, the function-operation
 // families (Lesson 4's exit ticket Q1 and Q2), and the graph-recognition
 // families (the District DOL 1 review's Warm-Up Q2–Q4). The Algebra I
 // Module 3 Topic 2 Lesson 4 and 5 files and the Algebra II Honors radicals
@@ -89,7 +89,7 @@ const PINNED = Object.freeze({
   'teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json': ['3/3/3 ready', '3/3/3 ready'],
-  'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json': ['0/3/3 ready', '0/2/2 ready'],
+  'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json': ['0/3/3 ready', '0/2/2 ready'],
   'teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes.json': ['0/0/3 unavailable', '0/0/3 unavailable'],
@@ -203,7 +203,7 @@ test('the interval family is what changed: without it the five number-line quest
   // typed-and-chosen boards: the reason it was built first. (31 such boards
   // then; eight are now the transformation description board, Lesson 4's
   // two numeric Warm-Up questions, the five inverse boards, Day 2's filling
-  // tank, the ALEKS bridge lesson's four boards and Lesson 4's two exit-ticket
+  // tank, the transformations bridge lesson's four boards and Lesson 4's two exit-ticket
   // boards, below.)
   assert.deepEqual(before.withoutRecoveryByShape.slice(0, 2).map((entry) => [entry.shape, entry.questions, entry.lessons]), [['multiAnswer', 16, 7], [intervalShape, 5, 2]]);
   assert.ok(!REPORT.withoutRecoveryByShape.some((entry) => entry.shape === intervalShape), 'none is left');
@@ -215,7 +215,7 @@ test('the interval family is what changed: without it the five number-line quest
   // domain and range's 1 + 1, Lesson 4's 2 Warm-Up questions and Warm-Up, and
   // the inverse boards' 2 + 3 questions and Lesson 3's Warm-Up and exit ticket,
   // Day 2's graphed intervals and filling tank, 2 exit-ticket questions, the
-  // ALEKS bridge lesson's 3 + 2 questions and Warm-Up, and Lesson 4's 2
+  // transformations bridge lesson's 3 + 2 questions and Warm-Up, and Lesson 4's 2
   // exit-ticket questions, and the District review's Warm-Up Q2–Q4. The last
   // term of each sum is the Step Algebra radical lesson (2026-11-12): 3 + 3
   // family-slot questions and one lesson, which never needed the interval family.
@@ -398,9 +398,9 @@ test('the graphed-intervals and filling-tank families are what changed next: wit
   assert.deepEqual(before.totals.warmup, TOTALS.warmup, 'the Warm-Ups did not move');
 });
 
-const ALEKS_BRIDGE = 'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json';
+const TRANSFORMATIONS_BRIDGE = 'teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json';
 
-test('the ALEKS bridge lesson\'s transformation families are what changed next: without them the lesson has no Recovery, and nothing else moves', () => {
+test('the transformations bridge lesson\'s transformation families are what changed next: without them the lesson has no Recovery, and nothing else moves', () => {
   const ids = new Set(['transformations.describeTranslations', 'transformations.describeScaleChange', 'absoluteValue.analyzeTransformed', 'transformations.matchAbsoluteValue']);
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
@@ -408,9 +408,9 @@ test('the ALEKS bridge lesson\'s transformation families are what changed next: 
   const before = measureRecoveryCoverage({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
-  assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [ALEKS_BRIDGE]);
-  assert.deepEqual([beforeRows[ALEKS_BRIDGE], afterRows[ALEKS_BRIDGE]], [['0/0/3 unavailable', '0/0/2 unavailable'], ['0/3/3 ready', '0/2/2 ready']]);
-  assert.deepEqual(REPORT.lessons.find((lesson) => lesson.file === ALEKS_BRIDGE).withoutRecovery, [], 'every Warm-Up and exit-ticket question has Recovery');
+  assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [TRANSFORMATIONS_BRIDGE]);
+  assert.deepEqual([beforeRows[TRANSFORMATIONS_BRIDGE], afterRows[TRANSFORMATIONS_BRIDGE]], [['0/0/3 unavailable', '0/0/2 unavailable'], ['0/3/3 ready', '0/2/2 ready']]);
+  assert.deepEqual(REPORT.lessons.find((lesson) => lesson.file === TRANSFORMATIONS_BRIDGE).withoutRecovery, [], 'every Warm-Up and exit-ticket question has Recovery');
   assert.deepEqual(
     [before.totals.warmup.prepared, before.totals.warmup.lessonsReady, before.totals.dol.prepared, before.totals.dol.lessonsReady],
     [TOTALS.warmup.prepared - 3, TOTALS.warmup.lessonsReady - 1, TOTALS.dol.prepared - 2, TOTALS.dol.lessonsReady - 1],
@@ -454,7 +454,7 @@ test('the graph-recognition families are what changed next: without them the rev
 });
 
 test('the import\'s parse, which the report reads, plans exactly as Pre-Flight\'s model does for the lessons this changed', () => {
-  [DAY_ONE, DAY_TWO, BASELINE_LMR, TRANSFORMATIONS_DAY_TWO, DOL_ONE_REVIEW, COMPOSITION_LESSON, INVERSE_LESSON, ALEKS_BRIDGE].forEach((file) => {
+  [DAY_ONE, DAY_TWO, BASELINE_LMR, TRANSFORMATIONS_DAY_TWO, DOL_ONE_REVIEW, COMPOSITION_LESSON, INVERSE_LESSON, TRANSFORMATIONS_BRIDGE].forEach((file) => {
     const text = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
     const parsed = measureLessonRecovery({ file, assignment: lessonAssignmentForCoverage(text) });
     const preflight = measureLessonRecovery({ file, assignment: lessonAssignmentForCoverage(text, { preflight: true }) });

@@ -319,7 +319,7 @@ const STEPS_FLOOR = Object.freeze({
   // CT02: the transformations family's worked solution of a description (6 here, 8 in L2_Day2).
   // Slice 4: one more here and one in L2_Day2, the parent function |x|'s own
   // review (vertex, domain, range; family, vertex) (kSteps_lessonWorkedSteps).
-  'v5:algebra2-honors-module1/L1_Absolute_Value_ALEKS_Bridge_20260828.json': 20,
+  'v5:algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json': 20,
   'v5:algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json': 17,
   // CT02 slice 4: its two relationship models (chocolate bars, a shower head)
   // carry their own worked solutions, every step marked (kSteps_lessonWorkedSteps).
