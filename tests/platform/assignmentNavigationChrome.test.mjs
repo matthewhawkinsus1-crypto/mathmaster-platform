@@ -42,8 +42,17 @@ test('Show progress and Focus view keep the work where it was', async () => {
   const toggle = region(hook, 'const toggleAssignmentNavigation = () => {', '};', 'the navigator toggle');
   assert.match(toggle, /navigationToggleAnchorRef\.current = work \? \{ element: work, top: work\.getBoundingClientRect\(\)\.top \} : null;/);
   const keep = region(hook, 'useLayoutEffect(() => {\n    const anchor = navigationToggleAnchorRef.current;', '}, [assignmentNavigationCollapsed]);', 'the work anchor');
-  assert.match(keep, /const moved = anchor\.element\.getBoundingClientRect\(\)\.top - anchor\.top;/);
+  assert.match(keep, /const offBy = \(\) => anchor\.element\.getBoundingClientRect\(\)\.top - anchor\.top;\s*const moved = offBy\(\);/);
   assert.match(keep, /window\.scrollBy\(\{ top: moved/);
+  // A page already at its end cannot scroll that far (2026-12-09: the screen's
+  // spare height soaks up part of the navigator's growth, and the work moved
+  // by the rest; tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+  // "focusView" measures it). What is still missing after the scroll is given
+  // to the page as room under the question stage, then scrolled; folding takes
+  // the room back before anything is measured.
+  assert.match(keep, /const short = offBy\(\);\s*if \(stage && !assignmentNavigationCollapsed && short >= 1\) \{\s*stage\.style\.marginBottom = `\$\{Math\.ceil\(short\)\}px`;\s*window\.scrollBy\(0, short\);/);
+  assert.ok(keep.indexOf("if (stage && assignmentNavigationCollapsed) stage.style.marginBottom = '';") >= 0
+    && keep.indexOf("stage.style.marginBottom = '';") < keep.indexOf('const moved = offBy();'), 'the room is taken back before the work is measured');
   assert.match(hook, /^import \{[^}]*\buseLayoutEffect\b[^}]*\} from 'react';$/m);
   // Since the App split (slice 7) createAssignmentWorkspaceView draws the
   // navigator; App hands it the toggle the hook returned.
