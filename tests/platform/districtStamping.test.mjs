@@ -37,7 +37,8 @@ const STAMPING = { stampNewWrites: true };
 test('as shipped the switch is off, and nothing in the program can turn it on at run time', () => {
   // Turning this on writes a new field on live records. Before it does:
   //   1. firestore.rules allows `districtId` in every hasOnly list of a document the browser may update;
-  //   2. a write that changes only `districtId` is proven to wake no grades/assignments trigger (priorities item 8);
+  //   2. a write that changes only `districtId` is proven to wake no grades/assignments trigger
+  //      (districtStampTriggers.test.mjs holds it for the shipped triggers);
   //   3. the owner has said go.
   // If you are changing the line below, those three are done and this test changes with it.
   assert.deepEqual(DISTRICT_TENANCY, { stampNewWrites: false, claimRequired: false });

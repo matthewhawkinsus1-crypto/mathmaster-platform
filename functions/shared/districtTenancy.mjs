@@ -16,7 +16,10 @@
 //      may update allows `districtId`, or a teacher's next save of a stamped
 //      document is refused;
 //   2. proof that a write changing only `districtId` wakes none of the
-//      grades/assignments triggers into doing anything (priorities item 8);
+//      grades/assignments triggers into doing anything (priorities item 8).
+//      DONE for the code as it stands: tests/platform/districtStampTriggers.test.mjs
+//      runs every shipped trigger on a stamp-only write. A new trigger must
+//      join it;
 //   3. the owner's go-ahead: it writes to production data.
 //
 // WHICH WRITES ARE STAMPED: a create, and a set (merged or not), of a

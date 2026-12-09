@@ -25,7 +25,7 @@ Columns:
 | 5 | **Follow-ups waiting on PR #768** | (a) Fold `src/platform/teacher/nextView/districtWords.js` (`DISTRICT_WORDS`: gradebook name, "marking period", passing grade 70) into the profile: the gradebook name is the connector's label, the passing grade is `settings.passingScore`, the period word is a new setting. (b) Gate the new teacher view's TEAMS tabs and Failure notices place (`teacherPlaces.js`, `src/components/teacher/next/*`) on the feature switches. (c) Resolve the two small conflicts in `GradeTransferCenter.jsx` and `ParentContactCenter.jsx`. | #768 merged, then #767 adapted to it | S | No / no | — | **Yes** (phase 3): (a) and (b) built, and "Message a family" texting put behind `familyMessaging`; (c) needed nothing, the merge was clean. Left: 5d below |
 | 6 | **`districts/{L}` record and schools** (step 0) | The collection, `if false` rules with cases, a script that writes the record from the profile. | 1 | S | No / writes one document | — (Q12 decided: `tx-desoto`) | **Part** (phase 3): the record's shape, its checks and a dry-run script. Not written to the database; the rules block comes with the first reader |
 | 7 | **Stamp `districtId` on every new server write** (step 1) | One resolver; every server writer of a district collection adds the field; schema allow-lists widened to permit it. Behind a switch that is off. | 1, 3, 6 | L | No / **writes a new field on live records** | — (Q12, Q3 decided) | **Started** (phase 3): the switch (off), the stamp and the first family of writers. See section 7 |
-| 8 | **Trigger-inertness tests** (step 2a) | Emulator tests that a write changing only `districtId` wakes none of the six `grades`/`assignments` triggers into doing anything. A hard gate before any backfill of those two collections. | 7 | M | No / no | — | No: it tests the stamp of #7 |
+| 8 | **Trigger-inertness tests** (step 2a) | Emulator tests that a write changing only `districtId` wakes none of the six `grades`/`assignments` triggers into doing anything. A hard gate before any backfill of those two collections. | 7 | M | No / no | — | **Yes** (phase 3), on the shipped code with the database replaced; see section 8. An emulator run against real indexes is still worth doing once before the first backfill |
 | 9 | **Backfill of records, then of claims** (steps 2, 3) | Dry-run-by-default scripts per collection, smallest first; counters; the claim on every Auth user and from every sign-in path. | 7, 8 | L + soak | No / **writes every district record and every user's claims** | The owner's go-ahead at each step (it writes live data); unverified point 1 (how claims merge into a PIN session) | No |
 | 10 | **Client carries the district** (steps 4, 5) | District in the session; every list query filtered; every client create stamped; settings through one accessor; composite indexes. | 9 | L + soak | No / writes on client creates | — | No. Also the first-load limit: `teacherHome` has about 1 KB left, so this needs the budget raised or code moved out first |
 | 11 | **Server enforcement** (steps 6, 7) | `requireDistrictMember`, `assertSameDistrict`; every Admin query through #3; report-only for a school day, then on. About 240 callables. | 3, 9 | XL | No / no | — | No (its foundation is #3) |
@@ -144,3 +144,24 @@ One commit per component, each with tests that were checked to fail when the beh
 **Still to wire**, largest first: Live Challenge, test cycles, accounts, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes. The discipline form batch writes only a status singleton, so it has nothing to stamp. Each is the same three-line change per writer and one line in the test's table; each lands on its own so a reviewer reads one domain at a time.
 
 **Found on the way.** `disciplineStatus/form` and `disciplineStatus/familyMessaging` are single documents for the whole deployment, like the `settings/*` documents. They are a district's in the inventory, but a field cannot make one document mean two districts: they belong in item 21.
+
+## 8. A stamp wakes no trigger (item 8)
+
+`tests/platform/districtStampTriggers.test.mjs` runs each shipped trigger on the real code, with the database and every outside call replaced by ones that count each touch and refuse it.
+
+| Trigger | Watches | A stamp-only write |
+| --- | --- | --- |
+| `syncGradeToClassroom` | `grades` | Nothing: no read, no write, no call to Google |
+| `syncSectionGradeToClassroom` | `grades` | Nothing |
+| `absorbSharedStudentControls` | `assignments` | Nothing |
+| `queueReleasedAssessmentGrades` | `assignments` | Nothing |
+| `expediteCheckpointsOnSectionClose` | `assignments` | Nothing |
+| `shadowAssignmentKeys` | `assignments` | **One read** of its own answer-key copy; no write when the copy is current. It checks its copy on every write by design. A copy that is out of date is rewritten, as any other write of that assignment would have done |
+| `updateMyMathPathMasteryFromEvidence` | a create | Cannot be woken: a backfill only updates |
+| `archiveStudentPresenceSession` | a delete | Cannot be woken |
+
+Each of the first five is also shown reacting to the change it exists for (a control), so "nothing happened" cannot mean the test never woke it, and a stamp written together with a real change still does the real change's work. The test lists every document trigger that is deployed: a new one fails it until it is run here.
+
+**What this means for the backfill (item 9).** Stamping every `grades` and `assignments` record will not send a grade to Google Classroom, queue a released test, or move a checkpoint. It costs one extra read per assignment (the answer-key copy) and one invocation per record of each trigger, which start and return. That invocation count is the cost to plan for: a backfill of N student records wakes two functions N times each, so it runs in small batches outside class hours.
+
+**What this does not prove.** It is the shipped code with a stand-in database, not the emulator: it shows what each trigger decides, not how the real service batches or retries. One emulator run of a ten-record backfill is still the last check before the real one.
