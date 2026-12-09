@@ -29,8 +29,9 @@
  *              alike (_0, _{n})
  *   roots      sqrt( and cbrt( become \sqrt{…} and \sqrt[3]{…} and keep the
  *              brackets typed inside them; \sqrt5 for one digit
- *   words      * is \cdot, pi \pi, ln \ln, log_b \log_{_{}b} (the empty
- *              subscript is the editor's), and \land, or \lor, != \ne, ∅
+ *   words      * is \cdot, pi \pi, ln \ln, log_b \log_b (a `_` typed in the
+ *              base `log` opens is not drawn, src/platform/math/typedSubscriptEntry.js),
+ *              and \land, or \lor, != \ne, ∅
  *              \varnothing; a command before a letter is followed by a space
  *
  * `variant: 'natural'` leaves out the brackets round a whole power, root,
@@ -127,7 +128,6 @@ const parse = (input, variant) => {
       i += 1;
       // eslint-disable-next-line no-use-before-define
       node.base = operand({ dropOwnBrackets: true });
-      node.typedBase = !natural;
     }
     return node;
   };
@@ -284,7 +284,7 @@ const serialize = (nodes) => {
       append(!node.index && isOneDigit(node.body) ? `${head}${serialize(node.body)}` : `${head}{${serialize(node.body)}}`);
     } else if (node.t === 'fn') {
       let piece = `\\${node.name}`;
-      if (node.base) piece += node.typedBase ? `_{_{}${serialize(node.base)}}` : script('_', node.base);
+      if (node.base) piece += script('_', node.base);
       append(piece);
     }
   }
