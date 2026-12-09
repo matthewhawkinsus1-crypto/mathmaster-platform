@@ -58,7 +58,11 @@ test('student performance architecture keeps tools lazy, secure prefetch guarded
   assert.match(firebase, /persistentLocalCache\(\{ tabManager: persistentMultipleTabManager\(\) \}\)/);
   // Declared lazily in app/lazyScreens.js since the App split, and memoised
   // there: App keeps its props the same until what they mean changes.
-  assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const QuestionEngine = memo\(lazy\(\(\) => import\('\.\.\/QuestionEngine\.jsx'\)\)\)/);
+  // (Through QuestionEngineGate.jsx since 2026-12-09: the engine itself,
+  // imported statically there, so it is still one lazy load, behind the Late
+  // Pass choice on a closed assignment's no-credit copy.)
+  assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const QuestionEngine = memo\(lazy\(\(\) => import\('\.\.\/QuestionEngineGate\.jsx'\)\)\)/);
+  assert.match(readFileSync(new URL('../../src/QuestionEngineGate.jsx', import.meta.url), 'utf8'), /^import QuestionEngine from '\.\/QuestionEngine\.jsx';$/m);
   // Mounted by createAssignmentWorkspaceView (src/app/student/assignmentWorkspaceView.jsx)
   // since the App split (slice 7): it imports the lazy one, and App calls it.
   const workspace = appFactorySource('createAssignmentWorkspaceView');
