@@ -5,7 +5,6 @@
 // also uses are in functionsCommon.js.
 
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -97,7 +96,6 @@ async function archiveStudentPresenceSnapshot({
   const endedAt = Number(observedAt) || Number(live.updatedAt) || Date.now();
   // The shared name resolver: the summary keeps a real name or null, never the id.
   const names = await studentIdentity();
-  const stamp = await districtStampFor();
 
   await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
@@ -112,11 +110,11 @@ async function archiveStudentPresenceSnapshot({
     });
     if (!summary) return;
 
-    transaction.set(ref, stamp(ref, {
+    transaction.set(ref, {
       ...summary,
       updatedAt: FieldValue.serverTimestamp(),
       createdAt: previous.createdAt || FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { merge: true });
   });
   return true;
 }

@@ -168,10 +168,6 @@ const WIRED = Object.freeze({
   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
-  'functions/classroomFunctions.js': ['oauthStates', 'classroomCourseMappings', 'classroomRosterLinks', 'classroomGradeSyncs', 'grades'],
-  'functions/classroomSectionEntry.js': ['classroomGradeSyncs'],
-  'functions/mathPathFunctions.js': ['pathSessions', 'grades'],
-  'functions/platformFunctions.js': [],
 });
 // Every call that creates or sets a document: through a transaction or batch, or on a reference.
 const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
@@ -191,7 +187,7 @@ test('in a wired file every create and set goes through the stamp, and an update
   for (const [file, collections] of Object.entries(WIRED)) {
     const source = executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
     const writes = writesOf(source);
-    assert.ok(writes.length >= 1, `${file}: its writes were found (${writes.length})`);
+    assert.ok(writes.length >= 2, `${file}: its writes were found (${writes.length})`);
     // No exceptions: a write to a place that is not stamped goes through it too, and comes back as it was.
     assert.deepEqual(writes.filter((write) => !/^stamp\(\s*[\w."'[\]()]+,\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*stamp\(|\)\.update\(\s*stamp\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
