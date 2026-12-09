@@ -34,6 +34,7 @@
  */
 
 const crypto = require("node:crypto");
+const { districtStampFor } = require("./districtStamp");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -195,10 +196,11 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
 }
 
 async function saveTeamsNoticeDefault({ db, teacherEmail, kind, subject, body, nowMs }) {
+  const stamp = await districtStampFor();
   const { notices } = await loadShared();
   if (!notices.TEAMS_NOTICE_KINDS.includes(kind)) throw new notices.TeamsNoticeError("Choose a failure notice or a class-wide message.", "invalid-argument");
   const clean = notices.normalizeTeamsNoticeText({ subject, body });
-  await db.collection(NOTICE_SETTINGS).doc(lower(teacherEmail)).set({ [kind]: clean, updatedAtMs: nowMs }, { merge: true });
+  await db.collection(NOTICE_SETTINGS).doc(lower(teacherEmail)).set(stamp({ [kind]: clean, updatedAtMs: nowMs }), { merge: true });
   return { kind, ...clean, saved: true };
 }
 
@@ -210,6 +212,7 @@ async function saveTeamsNoticeDefault({ db, teacherEmail, kind, subject, body, n
  * their TEAMS, under their name.
  */
 async function queueTeamsNotices({ db, teacherEmail, classId, classData = {}, kind, studentIds = [], subject, body, familyCount, nowMs, newBatchId = () => crypto.randomUUID() }) {
+  const stamp = await districtStampFor();
   const { notices } = await loadShared();
   const teacher = lower(teacherEmail);
   const [roster, teams, switchData] = await Promise.all([classRoster(db, classId), classCopies(db, classId), readSwitch(db)]);
@@ -250,7 +253,7 @@ async function queueTeamsNotices({ db, teacherEmail, classId, classData = {}, ki
         queuedByEmail: teacher,
         history: [{ state: "queued", atMs: nowMs, by: teacher }],
       };
-      transaction.create(db.collection(JOBS).doc(id), record);
+      transaction.create(db.collection(JOBS).doc(id), stamp(record));
       return { id, ...record };
     });
     return {
@@ -345,10 +348,10 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
 }
 
 /** Write the Parent Contacts records and the job's state together. */
-function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices }) {
+function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
   const contacts = notices.parentContactsForTeamsNotice({ ...stored, ...update }, { ...logContacts, nowMs });
   contacts.forEach(({ id, record }) => {
-    transaction.set(db.collection("parentContactLogs").doc(id), { ...record, createdAtServer: serverTimestamp() });
+    transaction.set(db.collection("parentContactLogs").doc(id), stamp({ ...record, createdAtServer: serverTimestamp() }));
   });
   const parentContactIds = contacts.map(({ id }) => id);
   transaction.update(ref, { ...update, parentContactIds });
@@ -356,13 +359,14 @@ function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, s
 }
 
 async function reportTeamsNotice({ db, teacherEmail, jobId, attemptId, outcome, reason = "", confirmation = {}, nowMs, serverTimestamp }) {
+  const stamp = await districtStampFor();
   const { notices } = await loadShared();
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
     const { update, logContacts } = notices.reportTeamsNotice(stored, { attemptId, outcome, reason, confirmation, nowMs });
     if (logContacts) {
-      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices });
+      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
       return { jobId: stored.id, state: update.state, recipients: update.recipients.length, parentContactIds, reason: update.reason };
     }
     transaction.update(ref, update);
@@ -388,6 +392,7 @@ async function releaseTeamsNotice({ db, teacherEmail, jobId, attemptId, reason =
  * `acknowledged`: the screen's confirm said so first.
  */
 async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledged = false, nowMs, serverTimestamp }) {
+  const stamp = await districtStampFor();
   const { notices } = await loadShared();
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
@@ -408,7 +413,7 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
     }
     const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher, acknowledged: acknowledged === true, classJobs });
     if (logContacts) {
-      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices });
+      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
       return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
     }
     transaction.update(ref, update);

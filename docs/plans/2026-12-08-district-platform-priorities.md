@@ -139,7 +139,8 @@ One commit per component, each with tests that were checked to fail when the beh
 | `functions/disciplineFunctions.js` | `disciplineIncidents`, `disciplineSettings` | — |
 | `functions/lib/familyOutreach.js` | `familyOutreachSettings`, `parentContactLogs` | — |
 | `functions/lib/familyMessageOutbox.js` | `familyMessages`, `familyOutreachSettings`, `parentContactLogs` | The messaging switch (`disciplineStatus/familyMessaging`): one document for the whole deployment, which moves to a per-district path with the other settings singletons (item 21) |
+| `functions/lib/teamsNoticeOutbox.js` | `teamsNoticeJobs`, `teamsNoticeSettings`, `parentContactLogs` | The failure-notice switch: a deployment-wide singleton, as above |
 
-**Still to wire**, largest first: Live Challenge, test cycles, accounts, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes, failure notices, the discipline form batch (its status document is another singleton). Each is the same three-line change per writer and one line in the test's table; each lands on its own so a reviewer reads one domain at a time.
+**Still to wire**, largest first: Live Challenge, test cycles, accounts, grading (TEAMS sync and the gradebook), Google Classroom, My Math Path, authoring, rewards and Late Passes. The discipline form batch writes only a status singleton, so it has nothing to stamp. Each is the same three-line change per writer and one line in the test's table; each lands on its own so a reviewer reads one domain at a time.
 
 **Found on the way.** `disciplineStatus/form` and `disciplineStatus/familyMessaging` are single documents for the whole deployment, like the `settings/*` documents. They are a district's in the inventory, but a field cannot make one document mean two districts: they belong in item 21.

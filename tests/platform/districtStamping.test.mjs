@@ -118,6 +118,11 @@ const WIRED = Object.freeze({
       [/settingsRef\(db\)\.set\(/, 'the messaging switch, a singleton'],
     ],
   },
+  'functions/lib/teamsNoticeOutbox.js': {
+    collections: ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
+    // As the messaging switch above: one document for the whole deployment (priorities item 21).
+    unstamped: [[/switchRef\(db\)\.set\(/, 'the failure-notice switch, a singleton']],
+  },
 });
 // Every call that creates or sets a document: through a transaction or batch, or on a reference.
 const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
@@ -145,7 +150,7 @@ test('in a wired file every create and set goes through the stamp, and an update
     collections.forEach((name) => {
       assert.equal(tenancyScopeOf(name), 'district', `${file}: ${name}`);
       assert.ok(isDistrictCollection(name));
-      assert.ok(source.includes(name) || /MESSAGES|SETTINGS|OUTREACH_GUARDS/.test(source), `${file} names ${name}`);
+      assert.ok(source.includes(name) || /MESSAGES|SETTINGS|OUTREACH_GUARDS|JOBS/.test(source), `${file} names ${name}`);
     });
   }
   // The detector sees a bare write, in each shape, and passes a stamped one.
