@@ -30,6 +30,12 @@
 //   P4  DOL: "Grant +1 DOL attempt", double-clicked — one confirmation, one
 //       request; the browser writes nothing itself; the count updates from the
 //       private record; the grant history (staff-only) shows the grant.
+//   P6  "Give extra time": on last week's lesson (closed for the class) a
+//       student with no controls is shown as closed; a past date is refused
+//       before anything is sent; the suggested date (24 hours from now) is
+//       saved in one request, the browser writes nothing itself, the private
+//       record holds exactly that cutoff and no attendance stub, and the
+//       line under the student now says the lesson is open for them.
 //   P5  the administrator's staged workflow: the stages, the backfill, the
 //       cutover (attested), retirement refused until the gates pass and then
 //       only typed and attested, the strip's dry run and — separately — the
@@ -455,6 +461,66 @@ const dolJourney = async (mode, viewport) => {
   await context.close();
 };
 
+/* --------------------------------------------------------------- P6 */
+
+const extraTimeJourney = async (mode, viewport) => {
+  const label = `P6 ${mode} ${viewport.width}`;
+  const context = await deviceContext(viewport);
+  const { page, errors, unimplemented } = await openTeacher(context, mode, '&controlsCallMs=800');
+  await sidebar(page, /Classes$/);
+  await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click();
+  // Last week's lesson is under "Earlier lessons", folded away.
+  await page.locator('summary').filter({ hasText: /^Earlier lessons/ }).first().click();
+  await page.locator('[data-lesson-group="earlier"]').getByRole('button', { name: LAST_WEEK }).first().click();
+  const hub = page.locator('[data-assignment-hub]');
+  await hub.waitFor();
+  await hub.getByRole('button', { name: /^Grades/ }).click();
+  await settle(page, 1500);
+  await page.locator('table tbody tr').filter({ hasText: `ID ${B}` }).first().getByRole('button', { name: 'Details' }).click();
+  const control = page.locator(`[data-extra-time="${B}"]`);
+  await control.waitFor({ timeout: 15_000 });
+  const deadline = control.locator('[data-extra-time-deadline]');
+  expect(label, /^Closed for this student since /.test(await text(deadline)), `closed for the class, so closed for them (${await text(deadline)})`);
+  await page.evaluate(() => window.__mmHarnessStore.resetStats());
+
+  await control.getByRole('button', { name: 'Give extra time' }).click();
+  const form = control.locator('[data-extra-time-form]');
+  const input = form.getByLabel(/may work on it until/);
+  await input.waitFor({ timeout: 5000 });
+  const suggested = await input.inputValue();
+  const hoursAhead = await page.evaluate((value) => (new Date(value).getTime() - Date.now()) / 3_600_000, suggested);
+  expect(label, hoursAhead > 23.9 && hoursAhead <= 24.02, `it suggests 24 hours from now (${suggested}: ${hoursAhead.toFixed(2)} h)`);
+  const yesterday = await page.evaluate(() => {
+    const date = new Date(Date.now() - 86_400_000);
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  });
+  await input.fill(yesterday);
+  const save = form.getByRole('button', { name: 'Give extra time' });
+  expect(label, /already passed/.test(await text(form)) && await save.isDisabled(), `a past date is refused on screen (${await text(form)})`);
+  await form.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(ARTIFACTS, `p6-refused-${mode}-${viewport.width}.png`) });
+  await input.fill(suggested);
+  expect(label, !(await save.isDisabled()), 'the suggested date may be saved');
+  await save.click();
+  await control.getByRole('status').waitFor({ timeout: 10_000 });
+  const done = await text(control.getByRole('status'));
+  expect(label, /^Done\. .+ can work on this assignment for full credit until .+\.$/.test(done), `the teacher is told (${done})`);
+  await page.waitForFunction((id) => /^Open for this student until /.test(document.querySelector(`[data-extra-time="${id}"] [data-extra-time-deadline]`)?.innerText || ''), B, { timeout: 10_000 }).catch(() => {});
+  expect(label, /^Open for this student until /.test(await text(deadline)), `the line follows the private record (${await text(deadline)})`);
+  const after = await stats(page);
+  expect(label, after.callables.setStudentAssignmentControls === 1, `one request (${after.callables.setStudentAssignmentControls})`);
+  expect(label, after.clientWrites.length === 0, `the browser wrote nothing itself (${after.clientWrites.map((write) => `${write.op} ${write.path}`).join(', ')})`);
+  const record = await page.evaluate((id) => window.__mmHarnessStore.get(`studentAssignmentOverrides/6:${id}:a-lastweek`), B);
+  const wanted = await page.evaluate((value) => new Date(value).toISOString(), suggested);
+  expect(label, record?.lateDueAt === wanted && !record?.extension, `the private record holds the chosen cutoff and no attendance stub (${record?.lateDueAt} vs ${wanted}; ${JSON.stringify(record?.extension ?? null)})`);
+  expect(label, errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ')})`);
+  expect(label, unimplemented().length === 0, `no unimplemented callable (${unimplemented().join(', ')})`);
+  await control.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(ARTIFACTS, `p6-${mode}-${viewport.width}.png`) });
+  await context.close();
+};
+
 /* --------------------------------------------------------------- P5 */
 
 const adminJourney = async (viewport) => {
@@ -554,6 +620,7 @@ for (const viewport of VIEWPORTS) {
     runs.push([`P2 ${mode} ${viewport.width}`, () => sharedChromebookJourney(mode, viewport)]);
     runs.push([`P3 ${mode} ${viewport.width}`, () => teacherJourney(mode, viewport)]);
     runs.push([`P4 ${mode} ${viewport.width}`, () => dolJourney(mode, viewport)]);
+    runs.push([`P6 ${mode} ${viewport.width}`, () => extraTimeJourney(mode, viewport)]);
   }
   runs.push([`P5 ${viewport.width}`, () => adminJourney(viewport)]);
 }

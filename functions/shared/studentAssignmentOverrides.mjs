@@ -111,6 +111,14 @@ export const OVERRIDE_CHANGE = Object.freeze({
   // and the attendance extension stub is left as it is: the teacher's return
   // check-in reads that stub as an absence extension, which this is not.
   LATE_PASS: 'latePass',
+  // The teacher gave this student more time on this assignment, for any reason
+  // of theirs (a make-up that closed, a Late Pass the rules refuse, a family
+  // matter): the final cutoff moves to the date the teacher chose. Never
+  // earlier than it was. Like a Late Pass it leaves the attendance stub alone,
+  // so attendance never reads it as an absence extension or offers to shorten
+  // it; unlike a Late Pass it spends nothing and is not limited to 24 hours,
+  // and it reopens every section the way an attendance extension does.
+  TEACHER_EXTENSION: 'teacherExtension',
 });
 
 export const OVERRIDE_EVENT_KIND = Object.freeze({
@@ -841,11 +849,15 @@ const applyChange = ({ base, change, actorRole, nowMs }) => {
       next.extension = extensionStub({ dateKey: change.dateKey, grantedAt: change.grantedAtMs ?? nowMs });
       return next;
     }
-    case OVERRIDE_CHANGE.LATE_PASS: {
+    // A Late Pass and a teacher's extra time move the cutoff the same way.
+    case OVERRIDE_CHANGE.LATE_PASS:
+    case OVERRIDE_CHANGE.TEACHER_EXTENSION: {
       const proposed = deadlineValue(change.lateDueAt);
       const current = deadlineMs(next.lateDueAt);
       const proposedMs = deadlineMs(proposed);
-      if (proposedMs === null) throw new Error('A Late Pass needs the end of its window.');
+      if (proposedMs === null) {
+        throw new Error(change.kind === OVERRIDE_CHANGE.LATE_PASS ? 'A Late Pass needs the end of its window.' : 'Extra time needs the new deadline.');
+      }
       // Never shortens a cutoff the student already has.
       if (current === null || proposedMs > current) next.lateDueAt = proposed;
       return next;
