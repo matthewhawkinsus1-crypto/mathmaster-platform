@@ -12,6 +12,9 @@
  *                                          Import Roster reads (listClassroomStudents, listClassroomRosterLinks),
  *                                          the links its buttons make (linkClassroomRosterBatch), and the course
  *                                          mappings fakeFunctions.js's listClassroomCourseMappings reads
+ *   Families > Failure notices (the new    prepareTeamsNotices (a class linked to TEAMS, read this morning,
+ *   teacher view)                          three invented students below 70, the switch off as a school
+ *                                          starts, nothing sent; FAILURE NOTICES, below)
  *
  * Each returns the shape the deployed callable returns (functions/index.js), over invented data: a few
  * audit entries, the counts of what the harness holds, the release this browser bundle was built from,
@@ -26,6 +29,7 @@ import { PATH_WEB_RELEASE } from '../../../src/platform/path/pathRelease.js';
 import { DEPLOYED_COURSE_PATH_RELEASE } from '../../../src/platform/path/pathReleaseManifest.generated.js';
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
+import { FAILING_BELOW, teamsNoticeDefaultText } from '../../../functions/shared/teamsNotices.mjs';
 
 const refusal = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code: `functions/${code}` });
 const documentCount = (collection) => harnessStore.paths(`${collection}/`).filter((path) => path.split('/').length === 2).length;
@@ -143,7 +147,31 @@ const PRESERVED_COLLECTIONS = [
   'adminAuditLog', 'pathQuestionBank', 'pathCoverage', 'examQuestionBank', 'modelingLabDefinitions',
 ];
 
+// FAILURE NOTICES (the new teacher view's Families > Failure notices; TeamsFailureNotices.jsx). The shape
+// functions/lib/teamsNoticeOutbox.js prepareTeamsNotices answers, over invented students: the class is linked to TEAMS
+// and was read two hours ago; the switch is off, as every school's is until the root administrator turns it on, so the
+// screen shows its "turned off" notice and nothing can be sent from here; no notice has been sent.
+const NOTICE_STUDENTS = [
+  { studentId: '910031', name: 'Example, Avery', average: 64 },
+  { studentId: '910032', name: 'Sample, Jordan', average: 58 },
+  { studentId: '910033', name: 'Placeholder, Kai', average: 69 },
+];
+const prepareTeamsNotices = ({ classId, kind = 'failure' } = {}) => {
+  if (!['failure', 'classWide'].includes(kind)) throw refusal('invalid-argument', 'Choose a failure notice or a class-wide message.');
+  const readAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+  return {
+    classId, kind, linked: true, readAt, averagesRead: true, stale: false, failingBelow: FAILING_BELOW,
+    students: NOTICE_STUDENTS.map((student) => ({ ...student, readAt, sectionRef: '0101', recentNoticeAtMs: null })),
+    skipped: [],
+    text: teamsNoticeDefaultText(kind, null, 'Harness Teacher'),
+    mode: 'off',
+    canSetSwitch: false,
+    jobs: [],
+  };
+};
+
 export const adminScreenHandlers = {
+  prepareTeamsNotices,
   // functions/lib/platformHealth.js `manage`: status answers the mode; this school never turned reporting on.
   managePlatformHealthReporting: ({ action = 'status' } = {}) => {
     if (action !== 'status') throw refusal('failed-precondition', 'The harness does not change crash reporting.');

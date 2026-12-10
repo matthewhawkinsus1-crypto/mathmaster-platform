@@ -60,6 +60,10 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 .tn-rail__item:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
 .tn-rail__item--last { margin-top: auto; }
 .tn-rail__more { display: none; }
+/* Under a contrast theme every other rail item keeps the edge the system gives a button (src/theme/forcedColors.css);
+ * "More" is a <summary>, which that rule does not reach, so it lost its edge. The same line, under a contrast theme only
+ * (the owner's yes, 2026-12-10): nothing changes in any other theme. */
+@media (forced-colors: active) { .tn-rail__more > summary { outline: 1px solid ButtonText; outline-offset: -1px; } }
 .tn-badge {
   position: absolute; top: 4px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
   border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
