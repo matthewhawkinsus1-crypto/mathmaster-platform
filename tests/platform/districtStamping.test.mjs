@@ -392,8 +392,10 @@ test('the rules that list a document\'s keys on update are these four, and the b
   // A NEW ENTRY HERE: a stamped (or backfilled) record of that collection would be refused on the browser's
   // next save unless the browser writes it whole. Either write it whole, or allow `district` in its list
   // (unchanged from the stored value), and add its save to tests/rules/districtStampRules.test.mjs.
-  // The same list the backfill refuses without --browser-carries-district (scripts/lib/districtBackfill.mjs, decision B8).
-  assert.deepEqual(listed, [...BROWSER_WRITES_WHOLE]);
+  // Each is one the backfill refuses without --browser-carries-district (scripts/lib/districtBackfill.mjs, decision B8).
+  // The list is longer: the browser also rewrites records whole where no rule lists their keys
+  // (tests/platform/districtBrowserWholeWrites.test.mjs holds the whole list).
+  listed.forEach((name) => assert.ok(BROWSER_WRITES_WHOLE.includes(name), `${name}: a rule lists its keys, so it must be in BROWSER_WRITES_WHOLE`));
   listed.forEach((name) => assert.equal(tenancyScopeOf(name), 'district', name));
   // The detector sees such a rule, and passes one that checks only what changed.
   assert.deepEqual(keyListedOnUpdate('\n    match /things/{id} {\n      allow update: if request.resource.data.keys().hasOnly([\'a\']);\n    }'), ['things']);

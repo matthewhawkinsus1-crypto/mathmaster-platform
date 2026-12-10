@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 and 33 and the go-aheads G3 to G8 were added afterwards and are **still open**. DRAFT: the legal points still go to counsel.
+**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards and are **still open**. DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -18,15 +18,17 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 7 | Start the conversations with ClassLink, Clever and Edlink. | 26 |
 | 8 | Book the screen-reader reviewer and the person who signs the accessibility report. | 27 |
 | 9 | A lawyer, for the documents, the agreement, the AI wording, Google's terms, insurance and staff checks, and the class-game names. | 20 to 24, 31 |
-| 10 | Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
+| 10 | (Also the browser design's question 6.) Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
 
 **What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1471`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
-Still to answer: questions 32 and 33 below.
+**Also answered by the owner on 2026-12-10** (typed in the lead's session, checked in its record): "yes to both switches lane items" (16:42 UTC); "yes start both extra sessions", the two more work lanes (16:45 UTC); "yes add the high-contrast outline" on the new teacher view's "More" control (17:38 UTC).
+
+Still to answer: questions 32 to 36 below.
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). Questions 32 and 33 are still open, and six go-aheads (G3 to G8) will come later.
+- **Questions 1 to 31 are answered** (2026-12-10). Questions 32 to 36 are still open, and six go-aheads (G3 to G8) will come later.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
@@ -213,6 +215,24 @@ Still to answer: questions 32 and 33 below.
 - Why: it warns when a password or key is written into the code, and blocks the push. A security questionnaire asks. It is a repository setting, not a program change.
 - The lead recommends: yes.
 - Blocks: one questionnaire answer. Needs: yes or no, and a few minutes in the repository's settings.
+
+**34. May the server's dependency patches be prepared as a tested change?**
+- Why: a nightly check of the program's outside software packages found published security advisories. Every fix for the server code is a small patch within the version range already allowed, a change to the lock file only. The fix for the web app would need a major upgrade of its Firebase library.
+- The lead recommends: yes for the server patches, in this order: the gRPC library first, then the web-request libraries (body-parser, proxy-addr), then the rest. Not the web app's major upgrade for now.
+- If yes: a tested change is prepared; it reaches the live system only through an ordinary release. If no: the advisories stay open, and the security questionnaire says so.
+- Needs: yes or no. Source: the district switches lane's advisories list (`docs/security/dependency-advisories-2026-12-10.md`, on that lane's branch, reaching the lead branch with its next merge).
+
+**35. On a phone, may the "Student mastery" table move to its own row?**
+- Why: on a phone the table is squeezed to nothing (2 pixels wide), so a teacher sees only one student's card, and a keyboard user's focus goes off the screen. It is not fixed yet because the fix changes what teachers see. Laptops are not affected.
+- The lead recommends: decide when the accessibility lane has shown a before and after picture.
+- If yes: the accessibility report can say this is supported. If no: the report keeps it as "partially supported".
+- Needs: a look at two pictures, then yes or no. Source: accessibility lane status, item 3 (`src/TexasStandardsDashboard.jsx`).
+
+**36. When one student is in two math sections, which section gets the grade?**
+- Decided provisionally by the lead: the student's main class's section, unless the assignment was given only to the other class. No such student exists today.
+- Why it matters: a grade is kept once per student and assignment, so today the same grade would go to both sections in the gradebook.
+- If you confirm: nothing changes today; it applies from the first district where it can happen. If not: say which section should get it, before that district starts.
+- Needs: yes or no, before the first district with such a student. Source: `docs/plans/2026-12-10-memberships-as-records-design.md`, M2.
 
 ---
 
