@@ -11,6 +11,9 @@
 //   rostering  manual            the admin screens (no outside system)
 //   gradebook  frontline-teams   Frontline TEAMS, through the teacher's
 //                                browser extension
+//              csv-export        grade files a person carries, for a district
+//                                with no gradebook system (or one with no
+//                                connector yet)
 //   messaging  schoolstatus      SchoolStatus, through the browser extension
 //   lms        google-classroom  Google Classroom, per-teacher OAuth
 //   lockdown   (none yet)        secure tests use MathMaster's own secure
@@ -29,6 +32,7 @@ import { resolveDistrictProfile } from './districtProfile.mjs';
 import * as teamsEngine from './teamsSyncEngine.mjs';
 import * as teamsServer from './teamsSyncServer.mjs';
 import * as teamsAttendance from './teamsAttendance.mjs';
+import * as gradeExportFile from './gradeExportFile.mjs';
 
 const { PROVISIONAL_MODE } = teamsEngine;
 const { TEAMS_GRADEBOOK_ADAPTER, districtTeamsCapabilities } = teamsServer;
@@ -130,6 +134,51 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
   sectionProblems: teamsSectionProblems,
 };
 
+/*
+ * GRADE FILES (CSV): the gradebook of a district that has no gradebook
+ * system, or has one MathMaster has no connector for yet. It makes files and
+ * a person carries them. It writes into nothing, reads nothing back, reads no
+ * attendance and emails nobody, so it carries none of the features that need
+ * one of those.
+ *
+ * The district's layout (header row, column order, delimiter, the header's
+ * words) is its `gradebook.capabilities`; null is the default layout
+ * (gradeExportFile.mjs).
+ */
+export const CSV_EXPORT_GRADEBOOK_ADAPTER = 'csv-export';
+
+/** The district's file layout, defaults filled in. Refused for a section that is not this connector's. */
+const csvExportLayout = (section) => {
+  if (section?.adapter !== CSV_EXPORT_GRADEBOOK_ADAPTER) throw new gradeExportFile.GradeFileError('This district\'s gradebook is not the file export.');
+  return gradeExportFile.gradeFileLayout(section.capabilities);
+};
+
+/** What is wrong with a district's gradebook section for the file export, as sentences. */
+const csvExportSectionProblems = (section) => {
+  const problems = gradeExportFile.gradeFileLayoutProblems(section.capabilities).map((problem) => `gradebook.capabilities: ${problem}`);
+  if (section.origin) problems.push('gradebook.origin must be empty for the csv-export connector: a file export has no address.');
+  if (Object.keys(section.attendanceCodes || {}).length) problems.push('gradebook.attendanceCodes must be empty for the csv-export connector: a file export reads no attendance.');
+  return problems;
+};
+
+const CSV_EXPORT_GRADEBOOK = {
+  slot: 'gradebook',
+  id: CSV_EXPORT_GRADEBOOK_ADAPTER,
+  label: 'Grade files (CSV)',
+  capabilities: { gradePassback: false, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'file' },
+  // Every gradebook feature today needs a write, a read-back, attendance or an email: none is carried.
+  supports: frozenList(),
+  entryPoints: {
+    modules: frozenList('functions/shared/gradeExportFile.mjs', 'functions/shared/csvText.mjs'),
+  },
+  operations: {
+    defaultCapabilities: (section = resolveDistrictProfile().gradebook) => csvExportLayout(section),
+    attendanceCodes: () => Object.freeze({}),
+    load: async () => ({ file: gradeExportFile }),
+  },
+  sectionProblems: csvExportSectionProblems,
+};
+
 /* --------------------------------------------------------------- messaging */
 
 const SCHOOLSTATUS_MESSAGING = {
@@ -172,7 +221,7 @@ const GOOGLE_CLASSROOM_LMS = {
 /* ----------------------------------------------------------- the registry */
 
 export const BUILT_IN_CONNECTORS = Object.freeze([
-  GOOGLE_IDENTITY, ID_PIN_IDENTITY, MANUAL_ROSTERING, FRONTLINE_TEAMS_GRADEBOOK, SCHOOLSTATUS_MESSAGING, GOOGLE_CLASSROOM_LMS,
+  GOOGLE_IDENTITY, ID_PIN_IDENTITY, MANUAL_ROSTERING, FRONTLINE_TEAMS_GRADEBOOK, CSV_EXPORT_GRADEBOOK, SCHOOLSTATUS_MESSAGING, GOOGLE_CLASSROOM_LMS,
 ]);
 
 /** A registry holding every connector that exists today. */

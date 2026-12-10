@@ -17,11 +17,15 @@ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 
-/** A gradebook connector that meets the slot's contract, for a registry of its own. */
-const csvGradebook = (overrides = {}) => ({
+/**
+ * A made-up gradebook connector that meets the slot's contract, for a registry
+ * of its own. (It was called `csv-export` until a real connector took that id:
+ * tests/platform/gradebookCsvExport.test.mjs.)
+ */
+const madeUpGradebook = (overrides = {}) => ({
   slot: 'gradebook',
-  id: 'csv-export',
-  label: 'CSV export',
+  id: 'made-up-sis',
+  label: 'Made-up SIS',
   capabilities: { gradePassback: true, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'file' },
   supports: ['gradebookSync'],
   operations: { defaultCapabilities: () => ({ delimiter: ',' }), attendanceCodes: () => ({}), load: async () => ({}) },
@@ -66,7 +70,7 @@ test('"none" is registered for every slot, can do nothing, supports no feature, 
 
 test('"none" cannot be replaced by a registration', () => {
   const registry = createConnectorRegistry();
-  assert.throws(() => registry.register(csvGradebook({ id: NO_CONNECTOR })), /registered by the registry itself/);
+  assert.throws(() => registry.register(madeUpGradebook({ id: NO_CONNECTOR })), /registered by the registry itself/);
   assert.equal(registry.get('gradebook', NO_CONNECTOR).capabilities.gradePassback, false);
 });
 
@@ -74,9 +78,9 @@ test('"none" cannot be replaced by a registration', () => {
 
 test('a connector that meets its slot\'s contract is registered and found again, frozen', () => {
   const registry = createConnectorRegistry();
-  const registered = registry.register(csvGradebook());
-  assert.equal(registry.get('gradebook', 'csv-export'), registered);
-  assert.deepEqual(registry.ids('gradebook'), [NO_CONNECTOR, 'csv-export']);
+  const registered = registry.register(madeUpGradebook());
+  assert.equal(registry.get('gradebook', 'made-up-sis'), registered);
+  assert.deepEqual(registry.ids('gradebook'), [NO_CONNECTOR, 'made-up-sis']);
   assert.deepEqual(registry.ids('messaging'), [NO_CONNECTOR], 'a registration is in its own slot only');
   assert.throws(() => { registered.capabilities.gradePassback = false; }, TypeError);
   assert.throws(() => { registered.supports.push('attendanceMirror'); }, TypeError);
@@ -84,23 +88,23 @@ test('a connector that meets its slot\'s contract is registered and found again,
 
 test('registration fails closed on anything outside the contract', () => {
   const refused = (connector, expected) => assert.throws(() => createConnectorRegistry().register(connector), (error) => error instanceof ConnectorError && expected.test(error.message), String(expected));
-  refused(csvGradebook({ slot: 'sis' }), /Unknown connector slot "sis"/);
-  refused(csvGradebook({ id: 'CSV Export' }), /needs an id/);
-  refused(csvGradebook({ capabilities: { gradePassback: true } }), /must declare capability "gradeReadback"/);
-  refused(csvGradebook({ capabilities: { ...csvGradebook().capabilities, transport: true } }), /must declare capability "transport" \(string\)/);
-  refused(csvGradebook({ capabilities: { ...csvGradebook().capabilities, magic: true } }), /declares capability "magic", which the gradebook slot does not define/);
-  refused(csvGradebook({ operations: { defaultCapabilities: () => null, attendanceCodes: () => ({}) } }), /must provide operation "load"/);
-  refused(csvGradebook({ operations: { ...csvGradebook().operations, sendEverything: () => {} } }), /provides operation "sendEverything", which the gradebook slot does not define/);
-  refused(csvGradebook({ supports: ['gradebookSink'] }), /is not a feature switch/);
-  refused(csvGradebook({ supports: ['familyMessaging'] }), /does not depend on the gradebook slot/);
+  refused(madeUpGradebook({ slot: 'sis' }), /Unknown connector slot "sis"/);
+  refused(madeUpGradebook({ id: 'CSV Export' }), /needs an id/);
+  refused(madeUpGradebook({ capabilities: { gradePassback: true } }), /must declare capability "gradeReadback"/);
+  refused(madeUpGradebook({ capabilities: { ...madeUpGradebook().capabilities, transport: true } }), /must declare capability "transport" \(string\)/);
+  refused(madeUpGradebook({ capabilities: { ...madeUpGradebook().capabilities, magic: true } }), /declares capability "magic", which the gradebook slot does not define/);
+  refused(madeUpGradebook({ operations: { defaultCapabilities: () => null, attendanceCodes: () => ({}) } }), /must provide operation "load"/);
+  refused(madeUpGradebook({ operations: { ...madeUpGradebook().operations, sendEverything: () => {} } }), /provides operation "sendEverything", which the gradebook slot does not define/);
+  refused(madeUpGradebook({ supports: ['gradebookSink'] }), /is not a feature switch/);
+  refused(madeUpGradebook({ supports: ['familyMessaging'] }), /does not depend on the gradebook slot/);
   refused(null, /Unknown connector slot/);
 });
 
 test('the same id cannot be registered twice in a slot (the second would silently replace the first)', () => {
   const registry = createConnectorRegistry();
-  registry.register(csvGradebook());
-  assert.throws(() => registry.register(csvGradebook({ label: 'Another CSV export' })), /already registered/);
-  assert.equal(registry.get('gradebook', 'csv-export').label, 'CSV export');
+  registry.register(madeUpGradebook());
+  assert.throws(() => registry.register(madeUpGradebook({ label: 'Another made-up SIS' })), /already registered/);
+  assert.equal(registry.get('gradebook', 'made-up-sis').label, 'Made-up SIS');
 });
 
 /* ---------------------------------------------------------------- lookups */
@@ -122,11 +126,11 @@ test('a lookup fails closed: an unknown slot or an unregistered implementation t
 
 test('the lookup goes through the district\'s profile: the same call answers each district with its own connector', () => {
   const registry = createBuiltInConnectorRegistry();
-  registry.register(csvGradebook());
+  registry.register(madeUpGradebook());
   const none = districtWith({});
-  const csv = districtWith({ gradebook: { adapter: 'csv-export' } });
+  const madeUp = districtWith({ gradebook: { adapter: 'made-up-sis' } });
   assert.equal(registry.forDistrict('gradebook', none).id, NO_CONNECTOR);
-  assert.equal(registry.forDistrict('gradebook', csv).id, 'csv-export');
+  assert.equal(registry.forDistrict('gradebook', madeUp).id, 'made-up-sis');
   assert.equal(registry.forDistrict('gradebook', resolveDistrictProfile()).id, 'frontline-teams');
   assert.deepEqual(registry.allForDistrict('gradebook', none), [], 'a district with no system has no implementations to run');
 });
@@ -144,14 +148,14 @@ test('sign-in: the district\'s provider, and student ID + PIN beside it while it
 
 test('a feature\'s screens exist only when its switch is on AND the district\'s connector can carry it', () => {
   const registry = createBuiltInConnectorRegistry();
-  registry.register(csvGradebook());
+  registry.register(madeUpGradebook());
   const teams = resolveDistrictProfile();
-  const csv = districtWith({ gradebook: { adapter: 'csv-export' }, features: { gradebookSync: true, attendanceMirror: true, disciplineTracker: true } });
-  assert.equal(registry.featureAvailable('gradebookSync', csv), true);
-  assert.equal(registry.featureAvailable('attendanceMirror', csv), false, 'switched on, but a CSV export reads no attendance');
-  assert.equal(registry.featureAvailable('studentGradebookView', csv), false, 'not switched on');
-  assert.equal(registry.featureAvailable('disciplineTracker', csv), true, 'needs no connector');
-  assert.match(registry.districtProblems(csv).join(' '), /features\.attendanceMirror is on, but the gradebook connector "csv-export" does not support it/);
+  const madeUp = districtWith({ gradebook: { adapter: 'made-up-sis' }, features: { gradebookSync: true, attendanceMirror: true, disciplineTracker: true } });
+  assert.equal(registry.featureAvailable('gradebookSync', madeUp), true);
+  assert.equal(registry.featureAvailable('attendanceMirror', madeUp), false, 'switched on, but this gradebook reads no attendance');
+  assert.equal(registry.featureAvailable('studentGradebookView', madeUp), false, 'not switched on');
+  assert.equal(registry.featureAvailable('disciplineTracker', madeUp), true, 'needs no connector');
+  assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
   for (const feature of DISTRICT_FEATURE_IDS) {
     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
     assert.equal(registry.featureAvailable(feature, teams), true, `${feature} stays for the current district`);
@@ -171,9 +175,9 @@ test('with "none" in a slot, every feature that needs the slot is hidden', () =>
 
 /* ------------------------------------------------- the built-in connectors */
 
-test('the implementations that exist today are registered: TEAMS, SchoolStatus, Google Classroom, Google and ID + PIN sign-in, manual rosters', () => {
+test('the implementations that exist today are registered: TEAMS, grade files, SchoolStatus, Google Classroom, Google and ID + PIN sign-in, manual rosters', () => {
   assert.deepEqual(BUILT_IN_CONNECTORS.map((connector) => `${connector.slot}:${connector.id}`), [
-    'identity:google', 'identity:id-pin', 'rostering:manual', 'gradebook:frontline-teams', 'messaging:schoolstatus', 'lms:google-classroom',
+    'identity:google', 'identity:id-pin', 'rostering:manual', 'gradebook:frontline-teams', 'gradebook:csv-export', 'messaging:schoolstatus', 'lms:google-classroom',
   ]);
   assert.deepEqual(districtConnectors.ids('lockdown'), [NO_CONNECTOR], 'no outside lockdown tool exists yet');
   assert.equal(districtConnector('gradebook').label, 'Frontline TEAMS');
