@@ -298,6 +298,35 @@ test('the Math Tools Lab leaves the page one level-1 heading', () => {
   headingLevels(bench).forEach((entry) => assert.notEqual(entry.level, 1, `src/dev/MathToolsLab.jsx:${entry.line} is a second level-1 heading`));
 });
 
+// Landmarks (axe's advice, not WCAG failures, all fixed with attributes only): a dialog's own header is not a second
+// banner; two landmarks in the Response Inspector had one name; the question's reference card was a complementary
+// landmark inside the main content on a phone.
+test('a drawer\'s header is not read as a second banner of the page', () => {
+  for (const [file, marker] of [['src/components/teacher/AssignmentHub.jsx', 'tw-drawer__header'], ['src/components/teacher/StudentProfileDrawer.jsx', "padding: '18px 22px 14px'"]]) {
+    const source = read(file);
+    const header = openingTags(source, 'header').find(({ attributes }) => attributes.includes(marker));
+    assert.ok(header, `${file} draws the dialog's header`);
+    assert.match(header.attributes, /\brole="(none|presentation)"/, `${file}:${header.line}: a <header> inside a dialog is announced as the page's banner unless it is given no role`);
+  }
+});
+
+test('the Response Inspector\'s table region is named apart from the section around it', () => {
+  const section = /<section aria-labelledby="inspector-fields"><h3 id="inspector-fields">([^<]+)<\/h3>/.exec(read('src/components/teacher/StudentResponseInspector.jsx'));
+  assert.ok(section, 'the Field Comparison section is named by its heading');
+  const region = openingTags(read('src/components/teacher/ResponseInspectorFieldView.jsx'), 'div').find(({ attributes }) => /role="region"/.test(attributes));
+  assert.ok(region, 'the table scrolls in a region of its own');
+  const name = /aria-label="([^"]+)"/.exec(region.attributes)?.[1] || '';
+  assert.ok(name, 'and the region is named');
+  assert.notEqual(name.trim().toLowerCase(), section[1].trim().toLowerCase(), 'two landmarks with one name cannot be told apart in a screen reader\'s list');
+});
+
+test('the reference card is a named region, which may sit inside the main content', () => {
+  const card = openingTags(read('src/ReferenceInfoCard.jsx'), 'aside|section|div').find(({ attributes }) => attributes.includes('mathmaster-reference-info-card'));
+  assert.ok(card, 'the card is drawn');
+  if (card.tag === 'aside') assert.match(card.attributes, /\brole="region"/, 'an <aside> inside <main> cannot be a complementary landmark of its own');
+  assert.match(card.attributes, /aria-label="Information you need for this question"/, 'a region is a landmark only with a name');
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';

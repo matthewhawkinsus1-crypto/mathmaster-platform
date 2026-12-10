@@ -436,7 +436,8 @@ export default function AssignmentHub({
   return (
     <div className="tw-drawer-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}>
       <Dialog as="aside" ref={panelRef} className="tw-drawer" onClose={closeIfTopLayer} initialFocusRef={closeRef} aria-labelledby="assignment-hub-title" data-assignment-hub={assignment.id}>
-        <header className="tw-drawer__header">
+        {/* role="none": the top of a dialog, not the page's banner (a page has one; the app's own header is it). */}
+        <header className="tw-drawer__header" role="none">
           <div className="tw-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div style={{ minWidth: 0, flex: '1 1 auto' }}>
               <div className="tw-small tw-muted" style={{ fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Assignment</div>

@@ -85,7 +85,7 @@ const layoutFindings = async (page) => page.evaluate(() => {
   if (!panel) return ['no inspector panel'];
   const box = panel.getBoundingClientRect();
   if (box.right > window.innerWidth + 1 || box.left < -1) problems.push(`the dialog is wider than the screen (${Math.round(box.left)}–${Math.round(box.right)})`);
-  const region = panel.querySelector('[role="region"][aria-label="Field comparison"]');
+  const region = panel.querySelector('[role="region"][aria-label="Field comparison table"]');
   for (const element of panel.querySelectorAll('*')) {
     if (region && (element === region || region.contains(element))) continue;
     const rect = element.getBoundingClientRect();
@@ -100,7 +100,7 @@ const layoutFindings = async (page) => page.evaluate(() => {
 
 // Headed by column and by row: the table a screen reader can read.
 const tableFindings = async (dialog) => {
-  const table = dialog.locator('[role="region"][aria-label="Field comparison"] table');
+  const table = dialog.locator('[role="region"][aria-label="Field comparison table"] table');
   if (!await table.count()) return ['no field comparison table'];
   const columns = await table.locator('thead th[scope="col"]').count();
   const rows = await table.locator('tbody tr').count();
