@@ -53,7 +53,7 @@ Still to answer: questions 32 and 33 below.
 - If no: the server and the database rules cannot check a person's district.
 
 **G5. Run the one-time pass that labels existing accounts.**
-- What it does: gives every existing account its district label once, a few accounts a second. Nothing visible changes.
+- What it does: gives every existing account its district label once, a few accounts a second. Nothing visible changes. The tool is built (`scripts/backfill-district-claims.mjs`, a dry run unless told otherwise) and never run.
 - The lead recommends: yes, after G4.
 - If no: existing accounts get the label only at their next sign-in, and the later steps wait longer.
 
@@ -68,7 +68,7 @@ Still to answer: questions 32 and 33 below.
 - If no: districts are kept apart by the server alone, not also by the database.
 
 **G8. Create the key that seals teachers' Google Classroom permissions, and say go.**
-- What it does: teachers' Classroom permissions would be stored sealed with a key kept in the secret store, instead of as plain fields. **The sealing is planned and not yet built** (the connectors lane is building it, switched off).
+- What it does: teachers' Classroom permissions would be stored sealed with a key kept in the secret store, instead of as plain fields. **The sealing is built and switched off (`SEAL_TEACHER_TOKENS = false`, `functions/lib/classroom.js:73`; AES-256-GCM with a key from the secret store, `functions/shared/tokenSealing.mjs`); the key does not exist yet; records already stored are re-sealed by `scripts/seal-teacher-tokens.mjs` (a dry run unless told otherwise), never run.**
 - The lead recommends: yes, before the first security questionnaire is answered.
 - If no: the permissions stay protected by Google's own encryption only, and the questionnaire says so.
 
@@ -296,7 +296,7 @@ None of these should be signed or sent to a district before a lawyer has read it
 - Why: every purchasing office asks. A price needs to know what a district costs to run (not yet measured per district) and which features are paid (question 19).
 - Recommended: no document recommends a price.
 - Blocks: the first sales conversation. Needs: question 19, then your decision.
-- **Answer (accepted by the owner, 2026-12-10):** no price yet; the cost of running a district is measured first.
+- **Answer (accepted by the owner, 2026-12-10):** no price yet; the cost of running a district is measured first. How to measure it, in one sitting with the consoles: `cost-per-district-measurement.md`.
 
 **30. Go-ahead, later: may the class-list link turn a report of differences into real changes, or read real student records to make that report?**
 - Why: the first writes student and class records; the second reads them.
