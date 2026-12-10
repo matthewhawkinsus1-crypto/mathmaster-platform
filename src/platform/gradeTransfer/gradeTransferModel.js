@@ -459,24 +459,26 @@ export const transferPackagePath = (unit) => (
     : transferFileName(unit)
 );
 
-export const packageManifest = (units) => ['MathMaster Gradebook Package', '', ...(units || []).flatMap((unit) => [
+// `gradebook` is the district's word for its gradebook (gradeExportDistrict.js);
+// left out, the word the manifest has always used.
+export const packageManifest = (units, { gradebook = 'TEAMS' } = {}) => ['MathMaster Gradebook Package', '', ...(units || []).flatMap((unit) => [
   `Class/period: ${unit.classLabel}`,
   `Assignment: ${unit.assignmentTitle}`,
   ...(unit.sectionKey ? [`Section: ${unit.sectionLabel || unit.sectionKey}`, `Folder: ${transferAssignmentFolderName(unit)}`] : []),
   `File: ${transferPackagePath(unit)}`,
   `Student grades: ${unit.rows.length}`,
-  `Excused/no numeric TEAMS row: ${unit.excused?.length || 0}${unit.excused?.length ? ` (${unit.excused.map((row) => transferStudentLabel(row)).join(', ')})` : ''}`,
+  `Excused/no numeric ${gradebook} row: ${unit.excused?.length || 0}${unit.excused?.length ? ` (${unit.excused.map((row) => transferStudentLabel(row)).join(', ')})` : ''}`,
   `Withheld for active extensions: ${unit.withheld.length}${unit.withheld.length ? ` (${unit.withheld.map((row) => transferStudentLabel(row)).join(', ')})` : ''}`,
   `Export: ${unit.reexport ? 'full re-export of current grades' : unit.exportKind === 'delta' ? 'update' : 'initial'}`,
   // A re-export may land on top of grades the SIS already holds, so it must
   // overwrite exactly like an update does.
-  `TEAMS “Overwrite existing grades?”: ${unit.exportKind === 'delta' || unit.reexport ? 'YES' : 'NO'}`,
+  `${gradebook} “Overwrite existing grades?”: ${unit.exportKind === 'delta' || unit.reexport ? 'YES' : 'NO'}`,
   // A teacher corrected a district ID after this file was last exported
   // (gradeTransferHistory.js buildExportPlan). This file sends the grade
   // under the corrected number; nothing MathMaster sends can remove what an
   // earlier file put under the old one.
   ...(unit.reidentified?.length ? [
-    `District ID corrected since the last export: ${unit.reidentified.map((entry) => `${entry.previousSisStudentId} → ${entry.sisStudentId}`).join(', ')}. This file uses the corrected ID. A grade uploaded earlier under the old ID stays in TEAMS until it is removed there.`,
+    `District ID corrected since the last export: ${unit.reidentified.map((entry) => `${entry.previousSisStudentId} → ${entry.sisStudentId}`).join(', ')}. This file uses the corrected ID. A grade uploaded earlier under the old ID stays in ${gradebook} until it is removed there.`,
   ] : []),
   '',
 ])].join('\n');
