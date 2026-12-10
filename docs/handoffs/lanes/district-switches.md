@@ -19,11 +19,11 @@ Nothing here is deployed, nothing writes to production data, and nothing the cur
 
 ## In progress
 
-Item 16: what it would take (see below).
+Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-Nothing further in this lane's list (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
+Item 16, when someone decides to spend first-load bytes on the sign-in screen (see below). (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
 
 ## How to verify
 
@@ -59,6 +59,16 @@ How the lane stays out of the first load:
 - **AI assistance** (item 27): the switch is not in `src/platform/district/districtProfile.js`. It is in `districtLaterScreens.js`, which imports nothing and is imported only by the AI service module, a file that is already fetched later. Imported by the three screens directly it became a file of its own and a first load grew by about 15 bytes (the list of later files it carries); that version was not kept.
 - **The student's Grades screen** (item 19) asks nothing of the browser's copy of the switches: the server's refusal says it is the district's switch.
 - **Google Classroom** (item 18): the three later screens that `src/app/lazyScreens.js` names (a file in every student's first load) are told by the teacher's workspace; importing the gate from them changed that file by 2 to 6 bytes each.
+
+## Item 16 (sign-in from the identity connectors): not built, and what it would take
+
+The lane's instruction was to build it only if it fits the first-load budget. It does not: the sign-in screen is the sign-in first load itself, so any change to what it offers adds bytes to it, and this lane adds none. It is also the path every student signs in through, and the claims it mints are the lead's.
+
+What it would take, in two parts that should ship together (a screen that offers what the server refuses is worse than either alone):
+
+1. **The server refuses a PIN sign-in where it is off.** One check at the top of `studentSignIn` (`functions/accountsFunctions.js`), before the throttle is read: `identity.pinSignInEnabled` of the district being signed in to. Today that is the current district (`resolveDistrictProfile()`); after identity keys (item 15) it is the district of the sign-in address (`/d/{name}`, decision Q8). Refuse with `failed-precondition` and a sentence a student can act on. A test in the style of `districtFeatureGate.test.mjs`: a stand-in district with PIN off is refused before the database is touched; the current district (PIN on) goes on. No first-load cost. Size: half a day, tests included.
+2. **The screen offers what the district has.** `src/LoginScreen.jsx` is in the `signIn` path (136.8 KB against a ceiling of 143.0 KB, so there is room, but it is the first thing a student downloads). It needs a copy of two facts, held equal to the profile by a test as `CURRENT_DISTRICT_SWITCHES` is: whether the district signs in with Google, and whether student ID and PIN is offered (`districtConnectors.allForDistrict('identity')` on the server side). An import-free module of about 150 bytes and two conditions in the screen: about 0.2 KB gzip on the sign-in path. Someone has to decide to spend that, or cut as much elsewhere on that path.
+3. **The wording a student reads when PIN is off** ("Sign in with your school Google account") is the owner's.
 
 ## Left as it is, on purpose
 
