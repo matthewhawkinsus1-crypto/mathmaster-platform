@@ -72,7 +72,7 @@ export default function AdaptivePreview({
               {preview.students.map((student) => (
                 <th key={student.id} style={{ padding: '9px 11px' }}>{student.label}</th>
               ))}
-              <th style={{ padding: '9px 11px' }} />
+              <th style={{ padding: '9px 11px' }}><span className="mm-visually-hidden">Details</span></th>
             </tr>
           </thead>
           <tbody>

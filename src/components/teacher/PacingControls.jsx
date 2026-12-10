@@ -192,7 +192,7 @@ export default function PacingControls({
   return (
     <div style={{ textAlign: 'left' }}>
       <div style={{ ...panel, borderLeft: '5px solid #f9ab00' }}>
-        <h3 style={heading}>Curriculum pacing</h3>
+        <h3 aria-level={2} style={heading}>Curriculum pacing</h3>
         <p style={note}>
           MathMaster runs this class autonomously by default. Use these controls only when you want to override
           where the class sits in the course. Pacing affects timing; prerequisites and mastery still decide readiness.
@@ -297,7 +297,7 @@ export default function PacingControls({
       </div>
 
       <div style={panel}>
-        <h3 style={heading}>Skill overrides for {selectedClass?.name || classId}</h3>
+        <h3 aria-level={2} style={heading}>Skill overrides for {selectedClass?.name || classId}</h3>
         <p style={note}>
           Overrides are stored per class, so opening a skill early for one period does not open it
           for the others, and they never modify the shared curriculum. Tap the same action again to
@@ -307,6 +307,7 @@ export default function PacingControls({
           value={skillFilter}
           onChange={(event) => setSkillFilter(event.target.value)}
           placeholder="Filter skills…"
+          aria-label="Filter skills"
           style={{ ...control, width: '100%', marginBottom: 12 }}
         />
         <div style={{ maxHeight: 420, overflowY: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: 8 }}>
@@ -348,7 +349,7 @@ export default function PacingControls({
       </div>
 
       <div style={panel}>
-        <h3 style={heading}>What a student in {selectedClass?.name || classId} would be offered</h3>
+        <h3 aria-level={2} style={heading}>What a student in {selectedClass?.name || classId} would be offered</h3>
         <p style={note}>
           The real recommendation engine, run against this pacing and these overrides for a student
           with no history yet. This is the same answer a student in {selectedClass?.name || classId} gets on their own

@@ -438,6 +438,7 @@ export default function AssignmentQuestionEditor(props) {
               value={pastedRepair}
               onChange={(event) => setPastedRepair(event.target.value)}
               placeholder="Paste one repaired question JSON or the batch repair response here."
+              aria-label="Repaired question JSON"
               style={{ width: '100%', minHeight: 120, boxSizing: 'border-box', marginTop: 8, padding: 9, border: '1px solid var(--mm-border)', borderRadius: 8, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 'calc(12 * var(--mm-px))' }}
             />
             <button

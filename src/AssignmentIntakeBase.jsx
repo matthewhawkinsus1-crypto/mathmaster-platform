@@ -331,7 +331,7 @@ export default function AssignmentIntake({
           {stepBadge(1)}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
-              <h3 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>1. Lesson and purpose</h3>
+              <h3 aria-level={2} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>1. Lesson and purpose</h3>
               <span style={{
                 border: '1px solid var(--mm-primary-border)', borderRadius: 999, padding: '4px 9px',
                 color: 'var(--mm-primary-text)', background: 'var(--mm-surface)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900,
@@ -611,7 +611,7 @@ export default function AssignmentIntake({
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           {stepBadge(4)}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h3 style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>4. Review the AI result in MathMaster</h3>
+            <h3 aria-level={2} style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>4. Review the AI result in MathMaster</h3>
             <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>
               “Build Assignment in MathMaster” sends your plan through the protected server AI when it is configured.
               You can also paste or upload a finished assignment from ChatGPT, Claude, or Gemini.
@@ -659,7 +659,7 @@ export default function AssignmentIntake({
             : { ...card, borderColor: 'var(--mm-error-border-soft)', background: 'var(--mm-error-subtle)' }}
           role="alert"
         >
-          <h3 style={{ margin: '0 0 6px', fontSize: 'calc(16 * var(--mm-px))', color: failure.salvaged ? 'var(--mm-warning-text)' : 'var(--mm-error-text)' }}>
+          <h3 aria-level={2} style={{ margin: '0 0 6px', fontSize: 'calc(16 * var(--mm-px))', color: failure.salvaged ? 'var(--mm-warning-text)' : 'var(--mm-error-text)' }}>
             {failure.salvaged
               ? `Saved for repair${failure.sourceName ? ` — ${failure.sourceName}` : ''}`
               : `This assignment needs attention${failure.sourceName ? ` — ${failure.sourceName}` : ''}`}

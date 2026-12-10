@@ -1,0 +1,311 @@
+/*
+ * WHAT THE DECEMBER 2026 ACCESSIBILITY SWEEP FIXED STAYS FIXED
+ * (docs/accessibility/2026-12-accessibility-audit.md; WCAG 1.3.1, 2.4.6, 2.4.11, 3.3.2, 4.1.2).
+ *
+ * The sweep (tests/browser/accessibility/sweep.mjs) read 172 scenes in a
+ * browser and found, beside what axe-core's rules count: text fields a screen
+ * reader could name only by a placeholder that goes when the teacher types;
+ * table columns of buttons with an empty header; the sign-in PIN box named
+ * "PIN Show"; screens whose headings went from level 1 to level 3; and, in
+ * the new teacher view, no level-1 heading on a phone, controls that Tab left
+ * under the bars that stay on screen, and an account menu that stayed open
+ * over the page after Tab had left it.
+ *
+ * The sweep is run by hand, so nothing in CI would notice one coming back.
+ * This file is that notice. Three of its checks are scans of the screens'
+ * source (nothing here runs a browser), each with cases of its own to prove
+ * it can fail; the rest read one rule or one handler where it does its work.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { declared, parseCss } from './helpers/cssRules.mjs';
+import { executableSource, region } from './helpers/sourceContract.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (relative) => readFileSync(path.join(repo, relative), 'utf8');
+const sourceFiles = (dir) => readdirSync(dir).flatMap((name) => {
+  const file = path.join(dir, name);
+  if (statSync(file).isDirectory()) return sourceFiles(file);
+  return name.endsWith('.jsx') ? [file] : [];
+});
+const ALL_SCREENS = sourceFiles(path.join(repo, 'src')).filter((file) => !file.includes(`${path.sep}dev${path.sep}`));
+const relative = (file) => path.relative(repo, file).split(path.sep).join('/');
+
+/**
+ * The opening tags named `names` in JSX source: { tag, attributes, line, start, end, selfClosing }.
+ * A tag runs to the first `>` outside braces and quotes, so an arrow function
+ * or a template literal in an attribute does not end it early.
+ */
+const openingTags = (source, names) => {
+  const found = [];
+  for (const match of source.matchAll(new RegExp(`<(${names})(?=[\\s>/])`, 'g'))) {
+    let depth = 0;
+    let quote = '';
+    let index = match.index + match[0].length;
+    for (; index < source.length; index += 1) {
+      const char = source[index];
+      if (quote) {
+        if (char === '\\') index += 1;
+        else if (char === quote) quote = '';
+        continue;
+      }
+      if (char === '"' || char === "'" || char === '`') { quote = char; continue; }
+      if (char === '{') { depth += 1; continue; }
+      if (char === '}') { depth -= 1; continue; }
+      if (depth === 0 && char === '>') break;
+    }
+    const attributes = source.slice(match.index + match[0].length, index);
+    found.push({
+      tag: match[1], attributes, start: match.index, end: index + 1,
+      selfClosing: attributes.trimEnd().endsWith('/'),
+      line: source.slice(0, match.index).split('\n').length,
+    });
+  }
+  return found;
+};
+/**
+ * A tag's own attributes: the names written at the top level of the tag, and whether it spreads an object in
+ * (`{...props}`). What sits inside an attribute's value (`onChange={(event) => set({ ...state, id: 1 })}`) is the
+ * value's, and names nothing on the tag.
+ */
+const ownAttributes = (attributes) => {
+  let top = '';
+  let depth = 0;
+  let quote = '';
+  let spread = false;
+  for (let index = 0; index < attributes.length; index += 1) {
+    const char = attributes[index];
+    if (quote) {
+      if (char === '\\') index += 1;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') { quote = char; continue; }
+    if (char === '{') {
+      if (depth === 0 && /^\s*\.\.\./.test(attributes.slice(index + 1))) spread = true;
+      depth += 1;
+      continue;
+    }
+    if (char === '}') { depth -= 1; continue; }
+    if (depth === 0) top += char;
+  }
+  return { names: new Set([...top.matchAll(/([A-Za-z][\w-]*)\s*=/g)].map((match) => match[1])), spread };
+};
+const has = (attributes, name) => ownAttributes(attributes).names.has(name);
+const spreads = (attributes) => ownAttributes(attributes).spread;
+
+// ------------------------------------------------- 1. a placeholder is not a name
+/**
+ * Text fields whose only words for a screen reader are a placeholder: no
+ * aria-label, no aria-labelledby, no id a <label htmlFor> could point at, not
+ * inside a <label>, and no spread that could carry any of those.
+ */
+const placeholderOnlyFields = (source) => {
+  const labels = [...source.matchAll(/<label(?=[\s>])|<\/label>/g)].map((match) => ({ at: match.index, open: match[0] !== '</label>' }));
+  const insideLabel = (at) => labels.filter((label) => label.at < at).reduce((depth, label) => Math.max(0, depth + (label.open ? 1 : -1)), 0) > 0;
+  return openingTags(source, 'input|textarea').filter(({ attributes, start }) => {
+    if (!has(attributes, 'placeholder')) return false;
+    if (/type\s*=\s*["'](hidden|checkbox|radio|file|range|color|submit|button)["']/.test(attributes)) return false;
+    if (has(attributes, 'aria-label') || has(attributes, 'aria-labelledby') || has(attributes, 'id') || has(attributes, 'title')) return false;
+    if (spreads(attributes)) return false;
+    return !insideLabel(start);
+  }).map(({ tag, line }) => ({ tag, line }));
+};
+
+test('the placeholder scan finds a field named only by its placeholder, and only that', () => {
+  assert.deepEqual(placeholderOnlyFields('<input placeholder="Search" value={a} />'), [{ tag: 'input', line: 1 }]);
+  assert.equal(placeholderOnlyFields('<textarea\n  placeholder={`Note for ${name}`}\n  onChange={(event) => set(event.target.value > 1)}\n/>').length, 1, 'a > inside braces does not end the tag');
+  assert.equal(placeholderOnlyFields('<input placeholder="Search" aria-label="Search students" />').length, 0);
+  assert.equal(placeholderOnlyFields('<input aria-labelledby="heading" placeholder="Search" />').length, 0);
+  assert.equal(placeholderOnlyFields('<input id="search" placeholder="Search" />').length, 0, 'an id may be a label\'s target: not judged');
+  assert.equal(placeholderOnlyFields('<label>Search <input placeholder="e.g. Adler" /></label>').length, 0, 'a field inside its label is named by it');
+  assert.equal(placeholderOnlyFields('<label>A <input /></label><input placeholder="Search" />').length, 1, 'a label that has closed names nothing after it');
+  assert.equal(placeholderOnlyFields('<input {...field} placeholder="Search" />').length, 0, 'a spread may carry the name: not judged');
+  assert.equal(placeholderOnlyFields('<input placeholder="Reason" onChange={(event) => set((state) => ({ ...state, [id]: event.target.value }))} />').length, 1, 'a spread inside a handler is not a spread on the tag');
+  assert.equal(placeholderOnlyFields('<input placeholder="Reason" style={{ id: 1, title: 2 }} data-x={`aria-label="no"`} />').length, 1, 'a name inside a value names nothing');
+  assert.equal(placeholderOnlyFields('<input type="checkbox" placeholder="x" />').length, 0);
+  assert.equal(placeholderOnlyFields('<input value={a} />').length, 0, 'a field with no placeholder is another rule\'s (axe: label)');
+});
+
+// The screens where the sweep found such fields in a browser (24 of them, 8 on Attendance History alone).
+const FIXED_FIELD_SCREENS = [
+  'src/components/teacher/StudentsRoster.jsx',
+  'src/AssignmentLibraryBase.jsx',
+  'src/components/teacher/PacingControls.jsx',
+  'src/components/teacher/AttendanceHistoryPanel.jsx',
+  'src/TexasStandardsDashboard.jsx',
+  'src/LoginScreen.jsx',
+];
+
+test('the teacher screens the sweep fixed name every text field with more than a placeholder', () => {
+  for (const file of FIXED_FIELD_SCREENS) {
+    assert.deepEqual(placeholderOnlyFields(read(file)), [], `${file}: a text field is named only by its placeholder, which goes as soon as the teacher types. Give it an aria-label (or a <label>).`);
+  }
+});
+
+// What the scan cannot judge, by file: a field whose <label> is drawn by a component around it (the Data Modeling
+// Lab's `Field`), which the source of the field's own file does not show. A file not listed may have none; a listed
+// file may have no more than its number, and one that drops below it must be lowered here so it cannot come back.
+const UNSWEPT_PLACEHOLDER_ONLY = JSON.parse(read('tests/platform/fixtures/placeholderOnlyFields.json'));
+
+test('no screen gains a text field named only by its placeholder', () => {
+  const now = Object.fromEntries(ALL_SCREENS.map((file) => [relative(file), placeholderOnlyFields(readFileSync(file, 'utf8'))]).filter(([, found]) => found.length));
+  for (const [file, found] of Object.entries(now)) {
+    const allowed = UNSWEPT_PLACEHOLDER_ONLY[file] || 0;
+    assert.ok(found.length <= allowed, `${file} has ${found.length} text field(s) named only by a placeholder (line ${found.map((entry) => entry.line).join(', ')}); ${allowed} allowed (tests/platform/fixtures/placeholderOnlyFields.json). Name the new one with an aria-label or a <label>.`);
+  }
+  for (const [file, allowed] of Object.entries(UNSWEPT_PLACEHOLDER_ONLY)) {
+    assert.equal((now[file] || []).length, allowed, `${file} now has ${(now[file] || []).length} such field(s), fewer than the ${allowed} listed: lower its number in tests/platform/fixtures/placeholderOnlyFields.json so it cannot come back.`);
+  }
+});
+
+// ---------------------------------------------------- 2. a column header says something
+/** Header cells with nothing in them: `<th />`, `<th></th>`, `<th style={...}></th>`. */
+const emptyHeaderCells = (source) => openingTags(source, 'th').filter(({ attributes, selfClosing, end }) => {
+  if (has(attributes, 'aria-label') || has(attributes, 'aria-labelledby') || spreads(attributes)) return false;
+  if (selfClosing) return true;
+  return /^\s*<\/th>/.test(source.slice(end));
+}).map(({ line }) => line);
+
+test('the header scan finds an empty header cell, and only that', () => {
+  assert.deepEqual(emptyHeaderCells('<tr><th>Student</th><th></th></tr>'), [1]);
+  assert.deepEqual(emptyHeaderCells('<th style={{ padding: 8 }} />'), [1]);
+  assert.deepEqual(emptyHeaderCells('<th\n  style={{ padding: 8 }}\n>\n  </th>'), [1]);
+  assert.deepEqual(emptyHeaderCells('<th><span className="mm-visually-hidden">Actions</span></th>'), []);
+  assert.deepEqual(emptyHeaderCells('<th aria-label="Actions" />'), []);
+  assert.deepEqual(emptyHeaderCells('<th>{label}</th>'), []);
+  assert.deepEqual(emptyHeaderCells('<thead></thead>'), [], 'a tag that merely starts like one');
+});
+
+test('no table in a screen has a header cell with nothing in it', () => {
+  // A column of buttons (Open, Details, Confirm link) still needs a header: a screen reader reads the header with
+  // every cell, and an empty one reads as "column 6". Words nobody sees go in a span.mm-visually-hidden.
+  const found = ALL_SCREENS.flatMap((file) => emptyHeaderCells(readFileSync(file, 'utf8')).map((line) => `${relative(file)}:${line}`));
+  assert.deepEqual(found, [], 'an empty <th>: give it words, visually hidden if the column needs none on screen (<span className="mm-visually-hidden">Actions</span>)');
+});
+
+test('the visually hidden class those headers use is read and not drawn', () => {
+  const rules = parseCss(read('src/index.css'));
+  assert.equal(declared(rules, '.mm-visually-hidden', 'position')?.value, 'absolute');
+  assert.equal(declared(rules, '.mm-visually-hidden', 'width')?.value, '1px');
+  // display: none or visibility: hidden would take the words from a screen reader too.
+  assert.equal(declared(rules, '.mm-visually-hidden', 'display'), null);
+  assert.equal(declared(rules, '.mm-visually-hidden', 'visibility'), null);
+});
+
+// ------------------------------------------------------------- 3. the sign-in PIN box
+test('the sign-in PIN box is named by its own label, not by its label and the Show button', () => {
+  // The <label> around the PIN box also holds the Show / Hide button, so the name a screen reader computed for the
+  // box was "PIN Show". The box carries the label's own words, in both of the screen's modes.
+  const source = executableSource(read('src/LoginScreen.jsx'));
+  const pin = openingTags(source, 'input').find(({ attributes }) => /name\s*=\s*"passcode"/.test(attributes));
+  assert.ok(pin, 'the PIN box (name="passcode") is drawn');
+  const label = /aria-label=\{([^}]+)\}/.exec(pin.attributes)?.[1].replace(/\s+/g, ' ').trim();
+  assert.ok(label, 'the PIN box has an aria-label');
+  const field = region(source, '<label className="mm-login__field">\n          <span className="mm-login__label">{setupMode', 'name="passcode"', 'the PIN field');
+  const visible = /<span className="mm-login__label">\{([^}]+)\}<\/span>/.exec(field)?.[1].replace(/\s+/g, ' ').trim();
+  assert.equal(label, visible, 'the name a screen reader gets is the label a student sees (WCAG 2.5.3)');
+});
+
+// ------------------------------------------------------------------ 4. heading levels
+/**
+ * The level a screen reader is given for each heading in a file: the tag's
+ * own, or its aria-level.
+ */
+const headingLevels = (source) => openingTags(source, 'h[1-6]').map(({ tag, attributes, line }) => {
+  const stated = /aria-level=\{(\d)\}|aria-level="(\d)"/.exec(attributes);
+  return { level: Number(stated ? (stated[1] || stated[2]) : tag.slice(1)), line };
+});
+
+test('the heading reader gives a tag\'s level, or its aria-level', () => {
+  assert.deepEqual(headingLevels('<h3 style={heading}>A</h3><h3 aria-level={2} style={heading}>B</h3><h2 aria-level="4">C</h2>').map((entry) => entry.level), [3, 2, 4]);
+});
+
+// Screens whose own title is the page's level-1 heading (drawn by the workspace), and whose sections were level 3:
+// a screen reader's heading list went 1, 3, 3, 3. Their section headings are level 2.
+const SCREENS_UNDER_A_LEVEL_ONE = [
+  'src/AssignmentIntakeBase.jsx',
+  'src/components/teacher/PathSimulator.jsx',
+  'src/components/teacher/WeeklyPathControls.jsx',
+  'src/components/teacher/WeeklyPathExplainer.jsx',
+  'src/components/teacher/PacingControls.jsx',
+  'src/components/teacher/PathCoverageAudit.jsx',
+];
+
+test('the sections of a screen that sits under the page title are level 2, not level 3', () => {
+  for (const file of SCREENS_UNDER_A_LEVEL_ONE) {
+    const levels = headingLevels(read(file));
+    assert.ok(levels.length > 0, `${file} draws headings`);
+    assert.equal(levels[0].level, 2, `${file}:${levels[0].line}: its first heading must be level 2 (the page title above it is level 1), not ${levels[0].level}`);
+    levels.forEach((entry, index) => {
+      if (index) assert.ok(entry.level - levels[index - 1].level <= 1, `${file}:${entry.line} skips a heading level (${levels[index - 1].level} then ${entry.level})`);
+    });
+  }
+});
+
+// ------------------------------------------------------------- 5. the new teacher view
+const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
+const PHONE = '(max-width: 760px)';
+const px = (value) => Number(/(-?\d+(?:\.\d+)?)px/.exec(String(value ?? ''))?.[1] ?? NaN);
+
+test('on a phone the new teacher view keeps its level-1 heading for a screen reader', () => {
+  // The place's name ("Grading") is the page's only level-1 heading. On a phone it is not drawn; display: none took
+  // it from screen readers as well, and every screen of the view had no level-1 heading there.
+  const rules = parseCss(read(NEW_VIEW_SHEET));
+  assert.equal(declared(rules, '.tn-top__place', 'display', { media: PHONE }), null, 'display: none hides the heading from a screen reader too');
+  assert.equal(declared(rules, '.tn-top__place', 'visibility', { media: PHONE }), null);
+  assert.equal(declared(rules, '.tn-top__place', 'position', { media: PHONE })?.value, 'absolute', 'taken out of the bar\'s row, as before');
+  assert.equal(declared(rules, '.tn-top__place', 'width', { media: PHONE })?.value, '1px');
+  assert.match(declared(rules, '.tn-top__place', 'clip', { media: PHONE })?.value || '', /^rect\(0/);
+  assert.match(read('src/components/teacher/next/TeacherTopBar.jsx'), /<h1 className="tn-top__place">\{place\.label\}<\/h1>/, 'and it is a level-1 heading');
+});
+
+test('the new teacher view scrolls a focused control clear of its top bar, and on a phone of its rail', () => {
+  // Tab scrolls a control just into view, which on a phone is under the rail fixed to the foot of the screen (72 of
+  // the sweep's 74 covered controls) and, scrolling up, under the sticky top bar. scroll-padding is where the
+  // browser stops; it must be at least as tall as what it clears.
+  const rules = parseCss(read(NEW_VIEW_SHEET));
+  const view = "html[data-teacher-view='new']";
+  // `media: null`: the rule that sits in no media query, which is the laptop's.
+  const top = px(declared(rules, view, 'scroll-padding-top', { media: null })?.value);
+  const barMinHeight = px(declared(rules, '.tn-top', 'min-height')?.value);
+  assert.ok(top >= barMinHeight, `scroll-padding-top (${top}px) clears the top bar (at least ${barMinHeight}px tall)`);
+  const bottom = declared(rules, view, 'scroll-padding-bottom', { media: PHONE })?.value || '';
+  const railItem = px(declared(rules, '.tn-rail__item', 'min-height', { media: PHONE })?.value);
+  assert.equal(declared(rules, '.tn-rail', 'position', { media: PHONE })?.value, 'fixed', 'the rail is fixed to the foot of a phone\'s screen');
+  assert.ok(px(bottom) >= railItem + 8, `scroll-padding-bottom (${bottom}) clears the rail (its items are ${railItem}px, with its padding)`);
+  assert.match(bottom, /env\(safe-area-inset-bottom\)/, 'and the phone\'s own inset, which the rail adds to its height');
+  assert.ok(px(declared(rules, view, 'scroll-padding-top', { media: PHONE })?.value) >= top, 'the phone\'s top bar wraps to two rows: at least the laptop\'s room');
+});
+
+test('the new teacher view\'s account menu closes when focus leaves it', () => {
+  // Escape and a press outside closed it; Tab did not, and the open menu lay over the controls focus moved on to.
+  const source = executableSource(read('src/components/teacher/next/TeacherTopBar.jsx'));
+  const effect = region(source, 'const close = (event) => {', '}, []);', 'the menu\'s closing effect');
+  const listened = /const events = \[([^\]]+)\]/.exec(effect)?.[1].replace(/['"\s]/g, '').split(',') || [];
+  assert.ok(listened.includes('focusin'), 'the menu listens for focus moving');
+  assert.ok(listened.includes('keydown') && listened.includes('pointerdown'), 'as well as Escape and a press outside');
+  assert.match(effect, /events\.forEach\(\(name\) => window\.addEventListener\(name, close\)\)/);
+  assert.match(effect, /events\.forEach\(\(name\) => window\.removeEventListener\(name, close\)\)/, 'and stops listening when the bar is gone');
+  // Focus (or a press) inside the menu keeps it open; only a key press inside is judged further (Escape).
+  assert.match(effect, /if \(event\.type !== 'keydown' && menu\.contains\(event\.target\)\) return;\s*menu\.open = false;/);
+  // Focus is sent back to the menu's button only for Escape: on Tab it must stay where Tab put it.
+  assert.match(effect, /if \(event\.type === 'keydown'\) menu\.querySelector\('summary'\)\?\.focus\(\);/);
+});
+
+// ------------------------------------------------------------- 6. the assignment hub
+test('the assignment hub keeps focus when "Show progress" is replaced by the grades it asked for', () => {
+  // The button takes itself away once the grades show. Focus fell to the page behind the hub (a modal), and a
+  // screen-reader user was left nowhere. It lands on the section's heading, and only if focus was in fact dropped.
+  const source = executableSource(read('src/components/teacher/AssignmentHub.jsx'));
+  const load = region(source, 'const loadGrades = async () => {', '} catch (error) {', 'loadGrades, to its catch');
+  const afterLoaded = load.slice(load.indexOf('await onLoadClassGrades(key)'));
+  assert.match(afterLoaded, /if \(document\.activeElement === document\.body\) document\.getElementById\('assignment-hub-progress'\)\?\.focus\(\);/, 'after the grades arrive, focus that fell to the page goes to the progress heading');
+  const heading = openingTags(source, 'h3').find(({ attributes }) => /id="assignment-hub-progress"/.test(attributes));
+  assert.ok(heading, 'the progress section has its heading');
+  assert.ok(/tabIndex=\{-1\}/.test(heading.attributes), 'a heading takes focus only with tabindex="-1" (it does not join the Tab order)');
+});
+
