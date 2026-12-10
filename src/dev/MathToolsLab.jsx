@@ -119,7 +119,8 @@ export default function MathToolsLab() {
         and the pill is darkened, not lightened, for the same reason (TT27). */}
     <header style={{ background:'linear-gradient(135deg,#174ea6,#2468e5)', color:'#fff', padding:'24px 28px' }}>
       <div style={{ maxWidth:1180, margin:'0 auto', display:'flex', justifyContent:'space-between', gap:18, alignItems:'center', flexWrap:'wrap' }}>
-        <div><div style={{fontWeight:900,fontSize:'calc(13 * var(--mm-px))',letterSpacing:1.1}}>MATHMASTER · TOOL PREVIEW</div><h1 style={{margin:'5px 0 0',fontSize:'calc(30 * var(--mm-px))',color:'inherit'}}>Math Tools Preview Bench</h1><p style={{margin:'6px 0 0'}}>Try any interactive tool the way a student sees it. Nothing here is graded or saved. Worked answers are shown on this page only — students never see them.</p></div>
+        {/* The bench opens inside the teacher's workspace, under its level-2 "Math Tools Lab": for a screen reader its title is level 3, so the page keeps one level-1 heading. The tag, and so the look, stay. */}
+        <div><div style={{fontWeight:900,fontSize:'calc(13 * var(--mm-px))',letterSpacing:1.1}}>MATHMASTER · TOOL PREVIEW</div><h1 aria-level={3} style={{margin:'5px 0 0',fontSize:'calc(30 * var(--mm-px))',color:'inherit'}}>Math Tools Preview Bench</h1><p style={{margin:'6px 0 0'}}>Try any interactive tool the way a student sees it. Nothing here is graded or saved. Worked answers are shown on this page only — students never see them.</p></div>
         <div style={{background:'rgba(0,0,0,.2)',border:'1px solid rgba(255,255,255,.28)',padding:'10px 14px',borderRadius:12,fontWeight:800}}>Teacher preview</div>
       </div>
     </header>

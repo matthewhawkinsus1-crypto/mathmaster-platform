@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards and are **still open**. DRAFT: the legal points still go to counsel.
+**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32, 33 and 35 stay open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -24,18 +24,20 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 
 **Also answered by the owner on 2026-12-10** (typed in the lead's session, checked in its record): "yes to both switches lane items" (16:42 UTC); "yes start both extra sessions", the two more work lanes (16:45 UTC); "yes add the high-contrast outline" on the new teacher view's "More" control (17:38 UTC).
 
-Still to answer: questions 32 to 36 below.
+**Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (The settings design is not yet in the repository; the copy and clean-up steps of the move are not approved by this and will be asked on their own.)
+
+Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on), 33 (one message to the person coordinating changes) and 35 below.
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). Questions 32 to 36 are still open, and six go-aheads (G3 to G8) will come later.
+- **Questions 1 to 31 are answered** (2026-12-10). Questions 32, 33 and 35 are still open; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
 
 ## Go-aheads the engineering work will ask you for, in order
 
-**G1 and G2 were accepted on 2026-12-10 (questions 11 and 12) and have not been run. G3 to G8 are not being asked for today.** Nothing has been written to the live system. Each later one will come to you on its own, when the step before it has been done and checked. Each is a yes or no. "The lead recommends" is the engineering lead's view in the design documents.
+**Accepting the recommendations on the open questions did not approve any write to the live system: each go-ahead below, and each copy or clean-up step of the settings move, will be asked on its own when its step is ready.** G1 and G2 were accepted on 2026-12-10 (questions 11 and 12) and have not been run. G3 to G8 are not being asked for today. Nothing has been written to the live system. Each later one will come to you on its own, when the step before it has been done and checked. Each is a yes or no. "The lead recommends" is the engineering lead's view in the design documents.
 
 **G1. Switch on the district label for new records.** (Also question 11.) **Accepted 2026-12-10, not yet run; after G2.** How it will be done: `docs/plans/2026-12-10-district-go-ahead-runbooks.md`.
 - What it does: every new record gets a label saying which district it belongs to. Nobody sees a difference, and nothing reads the label yet.
@@ -220,19 +222,22 @@ Still to answer: questions 32 to 36 below.
 - Why: a nightly check of the program's outside software packages found published security advisories. Every fix for the server code is a small patch within the version range already allowed, a change to the lock file only. The fix for the web app would need a major upgrade of its Firebase library.
 - The lead recommends: yes for the server patches, in this order: the gRPC library first, then the web-request libraries (body-parser, proxy-addr), then the rest. Not the web app's major upgrade for now.
 - If yes: a tested change is prepared; it reaches the live system only through an ordinary release. If no: the advisories stay open, and the security questionnaire says so.
-- Needs: yes or no. Source: the district switches lane's advisories list (`docs/security/dependency-advisories-2026-12-10.md`, on that lane's branch, reaching the lead branch with its next merge).
+- Needs: yes or no. Source: `docs/security/dependency-advisories-2026-12-10.md`.
+- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** yes, the server patches, in that order, as a tested change. Being prepared by the switches lane; nothing deployed.
 
 **35. On a phone, may the "Student mastery" table move to its own row?**
 - Why: on a phone the table is squeezed to nothing (2 pixels wide), so a teacher sees only one student's card, and a keyboard user's focus goes off the screen. It is not fixed yet because the fix changes what teachers see. Laptops are not affected.
 - The lead recommends: decide when the accessibility lane has shown a before and after picture.
 - If yes: the accessibility report can say this is supported. If no: the report keeps it as "partially supported".
 - Needs: a look at two pictures, then yes or no. Source: accessibility lane status, item 3 (`src/TexasStandardsDashboard.jsx`).
+- **Still open.** The recommendation was to decide after a before and after, which does not exist yet, so "take your recommendation" does not answer it.
 
 **36. When one student is in two math sections, which section gets the grade?**
 - Decided provisionally by the lead: the student's main class's section, unless the assignment was given only to the other class. No such student exists today.
 - Why it matters: a grade is kept once per student and assignment, so today the same grade would go to both sections in the gradebook.
 - If you confirm: nothing changes today; it applies from the first district where it can happen. If not: say which section should get it, before that district starts.
 - Needs: yes or no, before the first district with such a student. Source: `docs/plans/2026-12-10-memberships-as-records-design.md`, M2.
+- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** the main class's section, unless the assignment was given only to the other class.
 
 ---
 

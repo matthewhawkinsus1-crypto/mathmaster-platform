@@ -1,8 +1,20 @@
 # A district's settings documents, one set per district (priorities item 21)
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built. **Nothing in it changes what the current district sees** at any step until the last, which only stops writing a copy nobody reads.
+**Status:** design, **decided by the lead, 2026-12-10** (below). The ratchet of the smallest first step is built as tests only (`tests/platform/settingsReachGuard.test.mjs`); nothing else is built. **Nothing in it changes what the current district sees** at any step until the last, which only stops writing a copy nobody reads.
 **Reads with:** priorities item 21 and its note on `disciplineStatus`; the decision log D7 (two tiers: the platform's settings, the district admin's policy); the tenancy inventory (`DISTRICT_SETTINGS_DOCS`, `PLATFORM_SETTINGS_DOCS`, scope `districtSettings`); `scripts/lib/districtRecordWriter.mjs` (the district's record and `districts/{id}/settings/policy`); `scripts/lib/districtExport.mjs` and `districtPurge.mjs`; the scheduled-jobs design (`2026-12-10-scheduled-jobs-per-district-design.md`, decision 4: this item is its precondition); the rules-isolation measurement (`2026-12-10-rules-isolation-today.md`); the server-enforcement design (the request context, `functions/lib/districtGuard.js`).
+
+## Decided by the lead, 2026-12-10
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| P1 | **Option A: `districts/{id}/settings/{name}`. Migration steps 1 to 7 in that order** | The district is the path; export and purge need no change; D7's tiers are separate documents | B, a top-level collection: rules reading the district out of a document id, and a district's settings in two places |
+| P2 | **The three status documents go in a separate subcollection, `districts/{id}/status/{name}`** (`disciplineForm`, `familyMessaging`, `teamsNotices`) | Settings are what the district's people may come to read and edit; status is written by the server alone. Apart, the rule for each is one line | Together under `settings`: one place, but a rule that has to name which documents are server-only |
+| P3 | **`serverGrading` stays a platform document where it is** | The same switches for every district, root only | |
+| P4 | **The browser writes both paths in one batch** (step 4) | No window in which a teacher's save is lost; no new callables | Seven write callables: a round trip on every save |
+| P5 | **The fallback count is a log line now**: one line per request that fell back, naming the document and never a person. It moves into the server guard's summary when the guard is attached | Needed from step 2; the guard is not attached yet | Waiting for the guard: no count at step 2 |
+| P6 | **The accessor is built with item 13's light settings module, as one module, not first** | The first load pays once | The accessor first: two changes to first-load code instead of one |
+| P7 | **The step-1 ratchet is built now, as tests only; the lanes are told before it merges** (by the lead, through the watchdog) | It fails closed for every lane and open pull request | |
 
 ## The question
 
@@ -75,7 +87,7 @@ So 5 of the 6 browser files, and 15 of the 16 browser references to district set
 | A | **`districts/{id}/settings/{name}`, beside `policy`** (recommended) | Already assumed by D7 and the record writer (`policy` lives there). The district is the path, so a rule compares it with the sign-in's district without reading a field, and works for a document that does not exist yet. The export takes it and the purge deletes it with no change (above). Not stamped, as nothing under `districts` is: no field can disagree with the path. One place for every per-district settings document, each tier its own document, as D7 asks ("two separate records so the database rules can enforce the line"). | The server guard treats the `districts` subtree as reached by its path, not by a field, so the accessor must be the only way in (below). The browser must know its district to build the path (item 10). |
 | B | A top-level collection keyed by district and name (`districtSettings/{district}__{name}`, with a `district` field) | An ordinary district collection: stamped, field-filtered by the guard like any other. | The rule for a document that does not exist yet has no field to read, so it must take the district out of the document's id: program logic reading meaning out of an id, which the platform has ruled out for district ids (Q12). Two places for a district's settings (this and `policy`). The export and purge need a new inventory entry; the backfill tool's stamp list grows. |
 
-**Recommendation: A.** Names stay as they are (`classSchedule`, `gradingPeriods`, …), so a document's name means the same thing on both paths. The three `disciplineStatus` documents move to the same place under clearer names, because `form` alone is ambiguous beside eight others: `disciplineForm`, `familyMessaging`, `teamsNotices`.
+**Recommendation: A.** Names stay as they are (`classSchedule`, `gradingPeriods`, …), so a document's name means the same thing on both paths. The three `disciplineStatus` documents move under clearer names, because `form` alone is ambiguous: `disciplineForm`, `familyMessaging`, `teamsNotices`. **Decided by the lead (P2): they go in their own subcollection, `districts/{id}/status/{name}`, not beside the settings.** The rules block for `status` is `if false` (server only); the export reads it and the purge deletes it like any other document under the district's record once the export's walk lists the subcollection (one entry beside `districts/settings`).
 
 **`serverGrading` does not move.** It is the platform's (inventory `PLATFORM_SETTINGS_DOCS`): the same switches for every district, root-only.
 
@@ -88,8 +100,9 @@ match /districts/{districtId}/settings/{name} {
   allow get:    if signedIn() && callerDistrict() == districtId && name in districtSettingsDocs();
   allow write:  if callerDistrict() == districtId
                 && (rootAdmin() || (teacher() && teacherManagedSettingsDoc(name)));
-  // policy, disciplineForm, familyMessaging, teamsNotices: no browser rule (server only), as today.
+  // policy: no browser rule (server only), as today.
 }
+match /districts/{districtId}/status/{name} { allow read, write: if false; }   // P2: the server's alone
 ```
 
 - Every grant needs the sign-in to carry its district (`callerDistrict()` reads the claim). **Until the claims are given (priorities item 9, second half), no browser can use the new path,** which is what makes the early steps below server-only.
@@ -128,6 +141,8 @@ The server half (steps 1 and 2) needs neither item 9 nor item 10, and is what th
 
 ## The smallest first step
 
+**Built (2026-12-10, decided by the lead, P7), as tests only:** `tests/platform/settingsReachGuard.test.mjs`, with its scan in `tests/platform/helpers/settingsReachScan.mjs`. 48 references in 22 files, per file, may only go down; comments are not code; the scan resolves a collection named by a constant or by the first element of a constant array in the same file, and finds `teamsNotices` that way. It agrees file for file with the syntax-tree count above. Mutation-checked: 17 breaks, each red (two needed a test sample added after the first run: a function whose name only ends in `doc`, and a constant whose name only starts like one that names the collection). On `origin/main` (`f1d410d1`) the table is identical. **Open pull request #755** adds one reference (`functions/shared/latePassStore.mjs`, 2 to 3: a new read of `gradingPeriods` for its refusal summary), so whichever of the two merges second must reconcile: the read goes through the file's existing loader, or the lead raises that one line deliberately. No other open pull request changes the count. **The accessor itself is not built here** (P6: with item 13).
+
 **Step 1, and a ratchet test that holds it.** One accessor on each side, every one of the 48 references moved onto it, reading and writing exactly what they read and write today, and a test in the style of the single-class guard: **the code under `functions/` and `src/` that reaches `settings` or `disciplineStatus` directly, outside the two accessor modules, may only go down from 48 references in 22 files**, and a new file doing it fails with a message naming the accessor. No behaviour changes; the browser costs about half a kilobyte (above). It is what every later step, and the scheduled jobs' per-district passes, stand on.
 
 ## Costs
@@ -146,6 +161,8 @@ The server half (steps 1 and 2) needs neither item 9 nor item 10, and is what th
 
 ## Questions for the lead
 
+**Answered by the lead on 2026-12-10** (see "Decided by the lead" at the top): 1 a separate `status` subcollection; 2 yes; 3 the batch; 4 a log line now, the guard's summary later; 5 with item 13, as one module; 6 yes, through the watchdog.
+
 1. **A, `districts/{id}/settings/{name}`**, with the three `disciplineStatus` documents under the same place as `disciplineForm`, `familyMessaging`, `teamsNotices`. Agree, or should the status documents (one written by the server, two switches) live apart from settings (`districts/{id}/status/{name}`)? I recommend together: the rules separate them by name either way, and one place is easier to export, purge and explain.
 2. **`serverGrading` stays a single platform document.** Agree?
 3. **Dual writes from the browser in step 4** (a batch to both paths), rather than moving the seven writes to a server callable. A callable would free the browser from knowing its district for writes, at the cost of seven new callables and a round trip on each save. I recommend the batch.
@@ -156,4 +173,4 @@ The server half (steps 1 and 2) needs neither item 9 nor item 10, and is what th
 ## What stays the owner's
 
 - **The copy in step 5 and the deletion in step 8**, each a write to production. Recommendation: yes to both, the copy after the browser writes both paths, the deletion a release cycle after step 7.
-- **Whether a teacher should go on editing the bell schedule and the grading periods**, which D7 counts as the district admin's policy. Recommendation: keep it as today for the move (nothing visible changes); ask the current district whether only its admins should change them, as a separate small change afterwards.
+- **Whether a teacher should go on editing the bell schedule and the grading periods**, which D7 counts as the district admin's policy. Recommendation (the lead's too): teachers keep editing them through the move, so nothing visible changes; ask the current district whether only its admins should change them, as a separate small change afterwards.
