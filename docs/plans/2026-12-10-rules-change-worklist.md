@@ -1,7 +1,7 @@
 # The rules change, as a work list: what opens each district B cell, and the smallest change that closes it
 
 **Date:** 2026-12-10. **Status:** a plan. Nothing here changes `firestore.rules`; it is what the rules change (priorities item 12, `docs/plans/2026-12-10-district-rules-enforcement-design.md`) will follow.
-**Made by:** `scripts/rules-change-worklist.mjs`, in the Firestore emulator, from the isolation matrix's table (`tests/rules/districtIsolationMatrix.expected.json`; `docs/plans/2026-12-10-rules-isolation-today.md`) and the privacy lane's sort of every permission (docs/plans/2026-12-10-rules-permissions-sorted.md, generated at commit f4893f1d, 252 statements). Generated; regenerate, do not edit.
+**Made by:** `scripts/rules-change-worklist.mjs`, in the Firestore emulator, from the isolation matrix's table (`tests/rules/districtIsolationMatrix.expected.json`; `docs/plans/2026-12-10-rules-isolation-today.md`) and the privacy lane's sort of every permission (docs/plans/2026-12-10-rules-permissions-sorted.md, generated at commit 5411ea36, 252 statements). Generated; regenerate, do not edit.
 
 ## How it was made
 
@@ -53,7 +53,7 @@ Each helper was first measured alone (the cells it closes by itself), then the h
 
 Measured and left out (they close nothing the steps before them do not): `studentListsOwnClassAssignments` (alone 0), `studentMayOpenAssignment` (alone 0), `missingClassPointAccountIsOwn` (alone 0).
 
-Step 9, the allow statements that need the check on the rule itself: 856, 857, 871, 891, 892, 905, 920, 921, 930, 939, 952, 962, 969, 970, 971, 988, 989, 990, 1011, 1012, 1013, 1026, 1052, 1053, 1084, 1085, 1114, 1127, 1135, 1164, 1172, 1193, 1207, 1237, 1238, 1250, 1258, 1259, 1268, 1281, 1290, 1302, 1420, 1424, 1469, 1473, 1474, 1482, 1492, 1525, 1538, 1543, 1569, 1599, 1612, 1617, 1639, 1652, 1665, 1677, 1687, 1690, 1700, 1711, 1720, 1733, 1745, 1783, 1784, 1785, 1968, 1974, 1977, 1980, 1981, 2007, 2015, 2043, 2083, 2084, 2102, 2155, 2159, 2169, 2198, 2216, 2241, 2250, 2254, 2258, 2271, 2276, 2280, 2286, 2298, 2303, 2307, 2342, 2384, 2397, 2458, 2465, 2481, 2489, 2498, 2539, 2542, 2550 (`firestore.rules` line numbers at this commit). On 25 of them (892, 905, 920, 930, 939, 952, 962, 969, 988, 990, 1013, 1052, 1084, 1085, 1135, 1237, 1238, 1258, 1259, 1281, 1525, 1569, 1785, 1980, 2015) it is needed only because the root administrator's branch (`rootAdmin()`, which sees no record) lets district B's administrator in: how the administrator enters a district (decision Q4, the privacy lane's point 1) decides whether those carry the check on the rule or the administrator's entry carries it.
+Step 9, the allow statements that need the check on the rule itself: 878, 879, 893, 913, 914, 927, 942, 943, 952, 961, 974, 984, 991, 992, 993, 1010, 1011, 1012, 1033, 1034, 1035, 1048, 1074, 1075, 1106, 1107, 1137, 1150, 1158, 1187, 1195, 1216, 1230, 1260, 1261, 1273, 1281, 1282, 1291, 1304, 1313, 1325, 1445, 1449, 1494, 1498, 1499, 1507, 1517, 1550, 1563, 1568, 1594, 1625, 1638, 1643, 1665, 1678, 1691, 1703, 1713, 1716, 1726, 1737, 1746, 1759, 1771, 1809, 1810, 1811, 1994, 2000, 2003, 2006, 2007, 2033, 2041, 2069, 2109, 2110, 2128, 2181, 2185, 2195, 2224, 2242, 2267, 2276, 2280, 2284, 2297, 2302, 2306, 2312, 2324, 2329, 2333, 2368, 2411, 2424, 2485, 2492, 2508, 2516, 2525, 2566, 2569, 2577 (`firestore.rules` line numbers at this commit). On 25 of them (914, 927, 942, 952, 961, 974, 984, 991, 1010, 1012, 1035, 1074, 1106, 1107, 1158, 1260, 1261, 1281, 1282, 1304, 1550, 1594, 1811, 2006, 2041) it is needed only because the root administrator's branch (`rootAdmin()`, which sees no record) lets district B's administrator in: how the administrator enters a district (decision Q4, the privacy lane's point 1) decides whether those carry the check on the rule or the administrator's entry carries it.
 
 ## Every path, worst first
 
@@ -63,512 +63,512 @@ For each operation with a district B cell open: who ("(other)" is a different pe
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1968: MIXED (absent-record, admin, owner, role) | rule, line 1968 |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1974: MIXED (owner, role) | rule, line 1974 |
-| create | teacher, teacher (other), admin, admin (other), root admin | 1977: ROLE-WIDE (role) | rule, line 1977 |
-| update | teacher, teacher (other), admin, admin (other), root admin | 1981: ROLE-WIDE (admin, role) | rule, line 1981 |
-| delete | root admin | 1980: ROLE-WIDE (admin) | rule, line 1980 |
+| get | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1994: MIXED (absent-record, admin, owner, role) | rule, line 1994 |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2000: MIXED (owner, role) | rule, line 2000 |
+| create | teacher, teacher (other), admin, admin (other), root admin | 2003: ROLE-WIDE (role) | rule, line 2003 |
+| update | teacher, teacher (other), admin, admin (other), root admin | 2007: ROLE-WIDE (admin, role) | rule, line 2007 |
+| delete | root admin | 2006: ROLE-WIDE (admin) | rule, line 2006 |
 
 ### `examQuestionBank` (25)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, teacher (other), admin, admin (other), root admin | 2465: ROLE-WIDE (role) | rule, line 2465 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2465: ROLE-WIDE (role) | rule, line 2465 |
-| create | teacher, teacher (other), admin, admin (other), root admin | 2465: ROLE-WIDE (role) | rule, line 2465 |
-| update | teacher, teacher (other), admin, admin (other), root admin | 2465: ROLE-WIDE (role) | rule, line 2465 |
-| delete | teacher, teacher (other), admin, admin (other), root admin | 2465: ROLE-WIDE (role) | rule, line 2465 |
+| get | teacher, teacher (other), admin, admin (other), root admin | 2492: ROLE-WIDE (role) | rule, line 2492 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2492: ROLE-WIDE (role) | rule, line 2492 |
+| create | teacher, teacher (other), admin, admin (other), root admin | 2492: ROLE-WIDE (role) | rule, line 2492 |
+| update | teacher, teacher (other), admin, admin (other), root admin | 2492: ROLE-WIDE (role) | rule, line 2492 |
+| delete | teacher, teacher (other), admin, admin (other), root admin | 2492: ROLE-WIDE (role) | rule, line 2492 |
 
 ### `modelingLabDefinitions` (25)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, teacher (other), admin, admin (other), root admin | 2458: ROLE-WIDE (role) | rule, line 2458 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2458: ROLE-WIDE (role) | rule, line 2458 |
-| create | teacher, teacher (other), admin, admin (other), root admin | 2458: ROLE-WIDE (role) | rule, line 2458 |
-| update | teacher, teacher (other), admin, admin (other), root admin | 2458: ROLE-WIDE (role) | rule, line 2458 |
-| delete | teacher, teacher (other), admin, admin (other), root admin | 2458: ROLE-WIDE (role) | rule, line 2458 |
+| get | teacher, teacher (other), admin, admin (other), root admin | 2485: ROLE-WIDE (role) | rule, line 2485 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2485: ROLE-WIDE (role) | rule, line 2485 |
+| create | teacher, teacher (other), admin, admin (other), root admin | 2485: ROLE-WIDE (role) | rule, line 2485 |
+| update | teacher, teacher (other), admin, admin (other), root admin | 2485: ROLE-WIDE (role) | rule, line 2485 |
+| delete | teacher, teacher (other), admin, admin (other), root admin | 2485: ROLE-WIDE (role) | rule, line 2485 |
 
 ### `grades` (16)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 856: MIXED (admin, owner) | rule, line 856; 6. `teachesStudent` |
-| list | teacher, teacher (other), admin, admin (other), root admin | 856: MIXED (admin, owner) | 6. `teachesStudent`; rule, line 856 |
-| create | teacher, teacher (other), admin, admin (other), root admin | 871: MIXED (owner, role) | rule, line 871 |
-| update | student, teacher, root admin | 857: MIXED (admin, owner) | rule, line 857; 6. `teachesStudent` |
+| get | student, teacher, root admin | 878: MIXED (admin, owner) | rule, line 878; 6. `teachesStudent` |
+| list | teacher, teacher (other), admin, admin (other), root admin | 878: MIXED (admin, owner) | 6. `teachesStudent`; rule, line 878 |
+| create | teacher, teacher (other), admin, admin (other), root admin | 893: MIXED (owner, role) | rule, line 893 |
+| update | student, teacher, root admin | 879: MIXED (admin, owner) | rule, line 879; 6. `teachesStudent` |
 
 ### `grades/scratchpads` (16)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1011: MIXED (admin, owner) | rule, line 1011; 1. `authorizedTeacher` |
-| list | student, teacher, teacher (other), admin, admin (other), root admin | 1011: MIXED (admin, owner) | rule, line 1011; 1. `authorizedTeacher` |
-| create | student, root admin | 1012: MIXED (admin, owner) | rule, line 1012 |
-| update | student, teacher, root admin | 1012: MIXED (admin, owner) | rule, line 1012; 1. `authorizedTeacher` |
-| delete | teacher, root admin | 1013: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1013 |
+| get | student, teacher, root admin | 1033: MIXED (admin, owner) | rule, line 1033; 1. `authorizedTeacher` |
+| list | student, teacher, teacher (other), admin, admin (other), root admin | 1033: MIXED (admin, owner) | rule, line 1033; 1. `authorizedTeacher` |
+| create | student, root admin | 1034: MIXED (admin, owner) | rule, line 1034 |
+| update | student, teacher, root admin | 1034: MIXED (admin, owner) | rule, line 1034; 1. `authorizedTeacher` |
+| delete | teacher, root admin | 1035: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1035 |
 
 ### `classes` (14)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2384: ROLE-WIDE (role) | rule, line 2384 |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2384: ROLE-WIDE (role) | rule, line 2384 |
+| get | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2411: ROLE-WIDE (role) | rule, line 2411 |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2411: ROLE-WIDE (role) | rule, line 2411 |
 
 ### `assignmentAuthoringDrafts` (13)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 2254: MIXED (admin, owner) | rule, line 2254 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2254: MIXED (admin, owner) | rule, line 2254 |
-| create | teacher, root admin | 2250: MIXED (admin, owner) | rule, line 2250 |
-| update | teacher, root admin | 2258: MIXED (admin, owner) | rule, line 2258 |
-| delete | teacher, root admin | 2254: MIXED (admin, owner) | rule, line 2254 |
+| get | teacher, root admin | 2280: MIXED (admin, owner) | rule, line 2280 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2280: MIXED (admin, owner) | rule, line 2280 |
+| create | teacher, root admin | 2276: MIXED (admin, owner) | rule, line 2276 |
+| update | teacher, root admin | 2284: MIXED (admin, owner) | rule, line 2284 |
+| delete | teacher, root admin | 2280: MIXED (admin, owner) | rule, line 2280 |
 
 ### `assignmentQuestionReviews` (13)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 2276: MIXED (admin, owner) | rule, line 2276 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2276: MIXED (admin, owner) | rule, line 2276 |
-| create | teacher, root admin | 2271: MIXED (admin, owner) | rule, line 2271 |
-| update | teacher, root admin | 2280: MIXED (admin, owner) | rule, line 2280 |
-| delete | teacher, root admin | 2286: MIXED (admin, owner) | rule, line 2286 |
+| get | teacher, root admin | 2302: MIXED (admin, owner) | rule, line 2302 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2302: MIXED (admin, owner) | rule, line 2302 |
+| create | teacher, root admin | 2297: MIXED (admin, owner) | rule, line 2297 |
+| update | teacher, root admin | 2306: MIXED (admin, owner) | rule, line 2306 |
+| delete | teacher, root admin | 2312: MIXED (admin, owner) | rule, line 2312 |
 
 ### `assignmentReviewScreenshots` (13)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 2303: MIXED (admin, owner) | rule, line 2303 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2303: MIXED (admin, owner) | rule, line 2303 |
-| create | teacher, root admin | 2298: MIXED (admin, owner) | rule, line 2298 |
-| update | teacher, root admin | 2307: MIXED (admin, owner) | rule, line 2307 |
-| delete | teacher, root admin | 2303: MIXED (admin, owner) | rule, line 2303 |
+| get | teacher, root admin | 2329: MIXED (admin, owner) | rule, line 2329 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2329: MIXED (admin, owner) | rule, line 2329 |
+| create | teacher, root admin | 2324: MIXED (admin, owner) | rule, line 2324 |
+| update | teacher, root admin | 2333: MIXED (admin, owner) | rule, line 2333 |
+| delete | teacher, root admin | 2329: MIXED (admin, owner) | rule, line 2329 |
 
 ### `walkthroughSessions` (13)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1469: MIXED (absent-record, admin, owner) | rule, line 1469 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1473: MIXED (admin, owner) | rule, line 1473 |
-| create | teacher, root admin | 1474: MIXED (admin, owner) | rule, line 1474 |
-| update | teacher, root admin | 1482: MIXED (admin, owner) | rule, line 1482 |
-| delete | teacher, root admin | 1492: MIXED (admin, owner) | rule, line 1492 |
+| get | teacher, root admin | 1494: MIXED (absent-record, admin, owner) | rule, line 1494 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1498: MIXED (admin, owner) | rule, line 1498 |
+| create | teacher, root admin | 1499: MIXED (admin, owner) | rule, line 1499 |
+| update | teacher, root admin | 1507: MIXED (admin, owner) | rule, line 1507 |
+| delete | teacher, root admin | 1517: MIXED (admin, owner) | rule, line 1517 |
 
 ### `askTeacherQuestions` (12)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1420: MIXED (admin, owner) | rule, line 1420; 5. `teacherQuestionTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1420: MIXED (admin, owner) | rule, line 1420; 5. `teacherQuestionTeacher` |
-| update | student, teacher | 1424: OWNER-TIED (owner) | rule, line 1424; 5. `teacherQuestionTeacher` |
+| get | student, teacher, root admin | 1445: MIXED (admin, owner) | rule, line 1445; 5. `teacherQuestionTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1445: MIXED (admin, owner) | rule, line 1445; 5. `teacherQuestionTeacher` |
+| update | student, teacher | 1449: OWNER-TIED (owner) | rule, line 1449; 5. `teacherQuestionTeacher` |
 
 ### `liveSpotlightRequests` (12)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1538: MIXED (admin, owner) | rule, line 1538; 4. `spotlightClassTeacher` |
-| list | student, student (other), teacher, root admin | 1538: MIXED (admin, owner) | rule, line 1538; 4. `spotlightClassTeacher` |
-| create | teacher, root admin | 1525: MIXED (admin, owner) | 4. `spotlightClassTeacher`; rule, line 1525 |
-| update | student, teacher, root admin | 1543: MIXED (admin, owner) | rule, line 1543; 4. `spotlightClassTeacher` |
+| get | student, teacher, root admin | 1563: MIXED (admin, owner) | rule, line 1563; 4. `spotlightClassTeacher` |
+| list | student, student (other), teacher, root admin | 1563: MIXED (admin, owner) | rule, line 1563; 4. `spotlightClassTeacher` |
+| create | teacher, root admin | 1550: MIXED (admin, owner) | 4. `spotlightClassTeacher`; rule, line 1550 |
+| update | student, teacher, root admin | 1568: MIXED (admin, owner) | rule, line 1568; 4. `spotlightClassTeacher` |
 
 ### `pathHistory` (12)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1783: MIXED (admin, owner) | rule, line 1783; 2. `teachesPresenceStudent` |
-| list | root admin | 1783: MIXED (admin, owner) | rule, line 1783 |
-| create | student, teacher, root admin | 1784: MIXED (admin, owner) | rule, line 1784; 2. `teachesPresenceStudent` |
-| update | student, teacher, root admin | 1784: MIXED (admin, owner) | rule, line 1784; 2. `teachesPresenceStudent` |
-| delete | teacher, root admin | 1785: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 1785 |
+| get | student, teacher, root admin | 1809: MIXED (admin, owner) | rule, line 1809; 2. `teachesPresenceStudent` |
+| list | root admin | 1809: MIXED (admin, owner) | rule, line 1809 |
+| create | student, teacher, root admin | 1810: MIXED (admin, owner) | rule, line 1810; 2. `teachesPresenceStudent` |
+| update | student, teacher, root admin | 1810: MIXED (admin, owner) | rule, line 1810; 2. `teachesPresenceStudent` |
+| delete | teacher, root admin | 1811: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 1811 |
 
 ### `grades/supportEvidence` (11)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 920: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 920 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 920: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 920 |
-| create | student, teacher, root admin | 921: OWNER-TIED (owner) | rule, line 921; 2. `teachesPresenceStudent`; 3. `staffForStudent` |
-| update | teacher | 923: OWNER-TIED (owner) | 2. `teachesPresenceStudent` |
+| get | teacher, root admin | 942: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 942 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 942: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 942 |
+| create | student, teacher, root admin | 943: OWNER-TIED (owner) | rule, line 943; 2. `teachesPresenceStudent`; 3. `staffForStudent` |
+| update | teacher | 945: OWNER-TIED (owner) | 2. `teachesPresenceStudent` |
 
 ### `assignmentKeys` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, teacher (other), admin, admin (other), root admin | 2043: ROLE-WIDE (admin, role) | rule, line 2043 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2043: ROLE-WIDE (admin, role) | rule, line 2043 |
+| get | teacher, teacher (other), admin, admin (other), root admin | 2069: ROLE-WIDE (admin, role) | rule, line 2069 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2069: ROLE-WIDE (admin, role) | rule, line 2069 |
 
 ### `classPointAccounts` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1164: MIXED (admin, owner) | rule, line 1164; 1. `authorizedTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1164: MIXED (admin, owner) | rule, line 1164; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 1187: MIXED (admin, owner) | rule, line 1187; 1. `authorizedTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1187: MIXED (admin, owner) | rule, line 1187; 1. `authorizedTeacher` |
 
 ### `classPointTransactions` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1172: MIXED (admin, owner) | rule, line 1172; 1. `authorizedTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1172: MIXED (admin, owner) | rule, line 1172; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 1195: MIXED (admin, owner) | rule, line 1195; 1. `authorizedTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1195: MIXED (admin, owner) | rule, line 1195; 1. `authorizedTeacher` |
 
 ### `classRewardRequests` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1268: MIXED (admin, owner) | rule, line 1268; 8. `classRewardClassTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1268: MIXED (admin, owner) | rule, line 1268; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 1291: MIXED (admin, owner) | rule, line 1291; 8. `classRewardClassTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1291: MIXED (admin, owner) | rule, line 1291; 1. `authorizedTeacher` |
 
 ### `grades/responseDetail` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 891: MIXED (admin, owner) | rule, line 891; 2. `teachesPresenceStudent` |
-| list | student, teacher, root admin | 891: MIXED (admin, owner) | rule, line 891; 2. `teachesPresenceStudent` |
-| create | teacher, root admin | 892: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 892 |
-| update | teacher, root admin | 892: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 892 |
+| get | student, teacher, root admin | 913: MIXED (admin, owner) | rule, line 913; 2. `teachesPresenceStudent` |
+| list | student, teacher, root admin | 913: MIXED (admin, owner) | rule, line 913; 2. `teachesPresenceStudent` |
+| create | teacher, root admin | 914: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 914 |
+| update | teacher, root admin | 914: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 914 |
 
 ### `latePassUses` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1250: MIXED (admin, owner) | rule, line 1250; 1. `authorizedTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1250: MIXED (admin, owner) | rule, line 1250; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 1273: MIXED (admin, owner) | rule, line 1273; 1. `authorizedTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1273: MIXED (admin, owner) | rule, line 1273; 1. `authorizedTeacher` |
 
 ### `rewardGrants` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1207: MIXED (admin, owner) | rule, line 1207; 1. `authorizedTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1207: MIXED (admin, owner) | rule, line 1207; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 1230: MIXED (admin, owner) | rule, line 1230; 1. `authorizedTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 1230: MIXED (admin, owner) | rule, line 1230; 1. `authorizedTeacher` |
 
 ### `studentAssignmentOverrides` (10)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 2007: MIXED (admin, owner) | rule, line 2007; 1. `authorizedTeacher` |
-| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2007: MIXED (admin, owner) | rule, line 2007; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 2033: MIXED (admin, owner) | rule, line 2033; 1. `authorizedTeacher` |
+| list | student, student (other), teacher, teacher (other), admin, admin (other), root admin | 2033: MIXED (admin, owner) | rule, line 2033; 1. `authorizedTeacher` |
 
 ### `grades/evidenceEvents` (9)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1026: MIXED (admin, owner) | rule, line 1026; 1. `authorizedTeacher` |
-| list | student, teacher, teacher (other), admin, admin (other), root admin | 1026: MIXED (admin, owner) | rule, line 1026; 1. `authorizedTeacher` |
+| get | student, teacher, root admin | 1048: MIXED (admin, owner) | rule, line 1048; 1. `authorizedTeacher` |
+| list | student, teacher, teacher (other), admin, admin (other), root admin | 1048: MIXED (admin, owner) | rule, line 1048; 1. `authorizedTeacher` |
 
 ### `grades/sisGradebookSnapshots` (9)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 939: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 939 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 939: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 939 |
-| create | teacher, root admin | 940: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
+| get | teacher, root admin | 961: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 961 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 961: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 961 |
+| create | teacher, root admin | 962: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
 
 ### `grades/supportProfileRevisions` (9)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 905: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 905 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 905: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 905 |
-| create | teacher, root admin | 906: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
+| get | teacher, root admin | 927: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 927 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 927: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 927 |
+| create | teacher, root admin | 928: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
 
 ### `grades/supportServiceLog` (9)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 930: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 930 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 930: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 930 |
-| create | teacher, root admin | 931: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
+| get | teacher, root admin | 952: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 952 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 952: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 952 |
+| create | teacher, root admin | 953: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
 
 ### `studentSupportEvents` (9)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1052: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1052 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1052: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1052 |
-| create | teacher, root admin | 1053: MIXED (admin, owner) | rule, line 1053 |
+| get | teacher, root admin | 1074: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1074 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1074: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1074 |
+| create | teacher, root admin | 1075: MIXED (admin, owner) | rule, line 1075 |
 
 ### `liveChallengeRooms` (8)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1617: MIXED (admin, owner) | rule, line 1617 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1617: MIXED (admin, owner) | rule, line 1617 |
+| get | student, teacher, root admin | 1643: MIXED (admin, owner) | rule, line 1643 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1643: MIXED (admin, owner) | rule, line 1643 |
 
 ### `parentContactLogs` (8)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1084: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1084 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1084: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1084 |
-| create | root admin | 1085: MIXED (admin, owner) | rule, line 1085 |
+| get | teacher, root admin | 1106: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1106 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1106: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1106 |
+| create | root admin | 1107: MIXED (admin, owner) | rule, line 1107 |
 
 ### `studentCcmrPlans` (8)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1127: MIXED (admin, owner) | rule, line 1127; 2. `teachesPresenceStudent` |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1127: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1127 |
+| get | student, teacher, root admin | 1150: MIXED (admin, owner) | rule, line 1150; 2. `teachesPresenceStudent` |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1150: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1150 |
 
 ### `studentMasteryHistory` (8)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 2489: MIXED (admin, owner) | rule, line 2489; 1. `authorizedTeacher` |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2489: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 2489 |
+| get | student, teacher, root admin | 2516: MIXED (admin, owner) | rule, line 2516; 1. `authorizedTeacher` |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2516: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 2516 |
 
 ### `studentMasteryProfiles` (8)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 2481: MIXED (admin, owner) | rule, line 2481; 1. `authorizedTeacher` |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2481: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 2481 |
+| get | student, teacher, root admin | 2508: MIXED (admin, owner) | rule, line 2508; 1. `authorizedTeacher` |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2508: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 2508 |
 
 ### `studentRetentionSchedules` (8)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 2498: MIXED (admin, owner) | rule, line 2498; 1. `authorizedTeacher` |
-| list | teacher, teacher (other), admin, admin (other), root admin | 2498: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 2498 |
+| get | student, teacher, root admin | 2525: MIXED (admin, owner) | rule, line 2525; 1. `authorizedTeacher` |
+| list | teacher, teacher (other), admin, admin (other), root admin | 2525: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 2525 |
 
 ### `classPointRewardRedemptions` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1193: MIXED (admin, owner) | rule, line 1193 |
-| list | student, student (other), teacher, root admin | 1193: MIXED (admin, owner) | rule, line 1193 |
+| get | student, teacher, root admin | 1216: MIXED (admin, owner) | rule, line 1216 |
+| list | student, student (other), teacher, root admin | 1216: MIXED (admin, owner) | rule, line 1216 |
 
 ### `grades/assignmentOverrideEvents` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 962: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 962 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 962: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 962 |
+| get | teacher, root admin | 984: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 984 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 984: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 984 |
 
 ### `grades/attemptSignals` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 988: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 988 |
-| list | teacher, root admin | 988: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 988 |
-| create | student | 989: OWNER-TIED (owner) | rule, line 989 |
-| update | teacher, root admin | 990: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; rule, line 990 |
+| get | teacher, root admin | 1010: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 1010 |
+| list | teacher, root admin | 1010: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 1010 |
+| create | student | 1011: OWNER-TIED (owner) | rule, line 1011 |
+| update | teacher, root admin | 1012: OWNER-TIED (owner) | 2. `teachesPresenceStudent`; rule, line 1012 |
 
 ### `grades/attendanceExtensionGrants` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 952: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 952 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 952: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 952 |
+| get | teacher, root admin | 974: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 974 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 974: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 1. `authorizedTeacher`; rule, line 974 |
 
 ### `liveChallengeClassMemory` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1745: MIXED (absent-record, admin, owner) | rule, line 1745 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1745: MIXED (absent-record, admin, owner) | rule, line 1745 |
+| get | teacher, root admin | 1771: MIXED (absent-record, admin, owner) | rule, line 1771 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1771: MIXED (absent-record, admin, owner) | rule, line 1771 |
 
 ### `liveChallengeReports` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1733: MIXED (absent-record, admin, owner) | rule, line 1733 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1733: MIXED (absent-record, admin, owner) | rule, line 1733 |
+| get | teacher, root admin | 1759: MIXED (absent-record, admin, owner) | rule, line 1759 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1759: MIXED (absent-record, admin, owner) | rule, line 1759 |
 
 ### `studentResponseCheckpoints` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, root admin | 2083: MIXED (admin, owner) | rule, line 2083 |
-| list | student, student (other), root admin | 2083: MIXED (admin, owner) | rule, line 2083 |
-| create | student | 2084: OWNER-TIED (owner) | rule, line 2084 |
-| update | student | 2102: OWNER-TIED (owner) | rule, line 2102 |
+| get | student, root admin | 2109: MIXED (admin, owner) | rule, line 2109 |
+| list | student, student (other), root admin | 2109: MIXED (admin, owner) | rule, line 2109 |
+| create | student | 2110: OWNER-TIED (owner) | rule, line 2110 |
+| update | student | 2128: OWNER-TIED (owner) | rule, line 2128 |
 
 ### `studentSessionSummaries` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1135: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1135 |
-| list | teacher, teacher (other), admin, admin (other), root admin | 1135: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1135 |
+| get | teacher, root admin | 1158: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1158 |
+| list | teacher, teacher (other), admin, admin (other), root admin | 1158: MIXED (admin, owner) | 1. `authorizedTeacher`; rule, line 1158 |
 
 ### `studentWorkspaceDrafts` (7)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, root admin | 2155: MIXED (admin, owner) | rule, line 2155 |
-| list | student, student (other), root admin | 2155: MIXED (admin, owner) | rule, line 2155 |
-| create | student | 2159: OWNER-TIED (owner) | rule, line 2159 |
-| update | student | 2169: OWNER-TIED (owner) | rule, line 2169 |
+| get | student, root admin | 2181: MIXED (admin, owner) | rule, line 2181 |
+| list | student, student (other), root admin | 2181: MIXED (admin, owner) | rule, line 2181 |
+| create | student | 2185: OWNER-TIED (owner) | rule, line 2185 |
+| update | student | 2195: OWNER-TIED (owner) | rule, line 2195 |
 
 ### `classes/classPointAnnouncements` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 2397: MIXED (admin, owner) | rule, line 2397 |
-| list | student, teacher, root admin | 2397: MIXED (admin, owner) | rule, line 2397 |
+| get | student, teacher, root admin | 2424: MIXED (admin, owner) | rule, line 2424 |
+| list | student, teacher, root admin | 2424: MIXED (admin, owner) | rule, line 2424 |
 
 ### `grades/engagementMinutes` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 969: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 969 |
-| list | teacher, root admin | 969: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 969 |
-| create | student | 970: OWNER-TIED (owner) | rule, line 970 |
-| update | student | 971: OWNER-TIED (owner) | rule, line 971 |
+| get | teacher, root admin | 991: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 991 |
+| list | teacher, root admin | 991: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 991 |
+| create | student | 992: OWNER-TIED (owner) | rule, line 992 |
+| update | student | 993: OWNER-TIED (owner) | rule, line 993 |
 
 ### `gradeTransferSnapshots` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 2539: MIXED (admin, owner) | rule, line 2539 |
-| list | teacher, root admin | 2539: MIXED (admin, owner) | rule, line 2539 |
-| create | teacher | 2542: OWNER-TIED (owner) | rule, line 2542 |
-| update | teacher | 2550: OWNER-TIED (owner) | rule, line 2550 |
+| get | teacher, root admin | 2566: MIXED (admin, owner) | rule, line 2566 |
+| list | teacher, root admin | 2566: MIXED (admin, owner) | rule, line 2566 |
+| create | teacher | 2569: OWNER-TIED (owner) | rule, line 2569 |
+| update | teacher | 2577: OWNER-TIED (owner) | rule, line 2577 |
 
 ### `liveChallengeRooms/rounds` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1665: MIXED (admin, owner) | rule, line 1665 |
-| list | student, teacher, root admin | 1665: MIXED (admin, owner) | rule, line 1665 |
+| get | student, teacher, root admin | 1691: MIXED (admin, owner) | rule, line 1691 |
+| list | student, teacher, root admin | 1691: MIXED (admin, owner) | rule, line 1691 |
 
 ### `liveChallengeRooms/solutions` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1700: MIXED (admin, owner) | rule, line 1700 |
-| list | student, teacher, root admin | 1700: MIXED (admin, owner) | rule, line 1700 |
+| get | student, teacher, root admin | 1726: MIXED (admin, owner) | rule, line 1726 |
+| list | student, teacher, root admin | 1726: MIXED (admin, owner) | rule, line 1726 |
 
 ### `liveChallengeRooms/standings` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1652: MIXED (admin, owner) | rule, line 1652 |
-| list | student, teacher, root admin | 1652: MIXED (admin, owner) | rule, line 1652 |
+| get | student, teacher, root admin | 1678: MIXED (admin, owner) | rule, line 1678 |
+| list | student, teacher, root admin | 1678: MIXED (admin, owner) | rule, line 1678 |
 
 ### `liveSpotlightFrames` (6)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1569: MIXED (admin, owner) | 4. `spotlightClassTeacher`; rule, line 1569 |
-| list | root admin | 1569: MIXED (admin, owner) | rule, line 1569 |
-| delete | student, teacher, root admin | 1599: MIXED (admin, owner) | rule, line 1599; 4. `spotlightClassTeacher` |
+| get | teacher, root admin | 1594: MIXED (admin, owner) | 4. `spotlightClassTeacher`; rule, line 1594 |
+| list | root admin | 1594: MIXED (admin, owner) | rule, line 1594 |
+| delete | student, teacher, root admin | 1625: MIXED (admin, owner) | rule, line 1625; 4. `spotlightClassTeacher` |
 
 ### `liveChallengeRooms/players` (5)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1639: MIXED (admin, owner) | rule, line 1639 |
-| list | teacher, root admin | 1639: MIXED (admin, owner) | rule, line 1639 |
+| get | student, teacher, root admin | 1665: MIXED (admin, owner) | rule, line 1665 |
+| list | teacher, root admin | 1665: MIXED (admin, owner) | rule, line 1665 |
 
 ### `liveChallengeRooms/playerSummaries` (5)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1687: MIXED (admin, owner) | rule, line 1687 |
-| list | teacher, root admin | 1690: MIXED (admin, owner) | rule, line 1690 |
+| get | student, teacher, root admin | 1713: MIXED (admin, owner) | rule, line 1713 |
+| list | teacher, root admin | 1716: MIXED (admin, owner) | rule, line 1716 |
 
 ### `studentDevicePersistenceReports` (5)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, root admin | 2216: MIXED (admin, owner) | rule, line 2216 |
-| list | student, student (other), root admin | 2216: MIXED (admin, owner) | rule, line 2216 |
+| get | student, root admin | 2242: MIXED (admin, owner) | rule, line 2242 |
+| list | student, student (other), root admin | 2242: MIXED (admin, owner) | rule, line 2242 |
 
 ### `studentPersistenceResolutions` (5)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, root admin | 2241: MIXED (admin, owner) | rule, line 2241 |
-| list | student, student (other), root admin | 2241: MIXED (admin, owner) | rule, line 2241 |
+| get | student, root admin | 2267: MIXED (admin, owner) | rule, line 2267 |
+| list | student, student (other), root admin | 2267: MIXED (admin, owner) | rule, line 2267 |
 
 ### `studentSubmissionReceipts` (5)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, root admin | 2198: MIXED (admin, owner) | rule, line 2198 |
-| list | student, student (other), root admin | 2198: MIXED (admin, owner) | rule, line 2198 |
+| get | student, root admin | 2224: MIXED (admin, owner) | rule, line 2224 |
+| list | student, student (other), root admin | 2224: MIXED (admin, owner) | rule, line 2224 |
 
 ### `classRewardCatalogs` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1237: MIXED (admin, owner) | 7. `classRewardClassStudent`; 8. `classRewardClassTeacher`; rule, line 1237 |
-| list | root admin | 1238: ROLE-WIDE (admin) | rule, line 1238 |
+| get | student, teacher, root admin | 1260: MIXED (admin, owner) | 7. `classRewardClassStudent`; 8. `classRewardClassTeacher`; rule, line 1260 |
+| list | root admin | 1261: ROLE-WIDE (admin) | rule, line 1261 |
 
 ### `grades/accommodationAdjustments` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 912: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
-| list | teacher, root admin | 912: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
+| get | teacher, root admin | 934: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
+| list | teacher, root admin | 934: MIXED (admin, owner) | 2. `teachesPresenceStudent`; 3. `staffForStudent` |
 
 ### `helpAcknowledgements` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1302: MIXED (admin, owner) | rule, line 1302; 2. `teachesPresenceStudent` |
-| list | root admin | 1302: MIXED (admin, owner) | rule, line 1302 |
+| get | student, teacher, root admin | 1325: MIXED (admin, owner) | rule, line 1325; 2. `teachesPresenceStudent` |
+| list | root admin | 1325: MIXED (admin, owner) | rule, line 1325 |
 
 ### `latePassClassPolicies` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1258: MIXED (admin, owner) | 7. `classRewardClassStudent`; 8. `classRewardClassTeacher`; rule, line 1258 |
-| list | root admin | 1259: ROLE-WIDE (admin) | rule, line 1259 |
+| get | student, teacher, root admin | 1281: MIXED (admin, owner) | 7. `classRewardClassStudent`; 8. `classRewardClassTeacher`; rule, line 1281 |
+| list | root admin | 1282: ROLE-WIDE (admin) | rule, line 1282 |
 
 ### `liveChallengeRooms/diagnostics` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1711: MIXED (admin, owner) | rule, line 1711 |
-| list | teacher, root admin | 1711: MIXED (admin, owner) | rule, line 1711 |
+| get | teacher, root admin | 1737: MIXED (admin, owner) | rule, line 1737 |
+| list | teacher, root admin | 1737: MIXED (admin, owner) | rule, line 1737 |
 
 ### `liveChallengeRooms/hostRounds` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1677: MIXED (admin, owner) | rule, line 1677 |
-| list | teacher, root admin | 1677: MIXED (admin, owner) | rule, line 1677 |
+| get | teacher, root admin | 1703: MIXED (admin, owner) | rule, line 1703 |
+| list | teacher, root admin | 1703: MIXED (admin, owner) | rule, line 1703 |
 
 ### `presence` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1281: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 1281 |
-| list | root admin | 1281: MIXED (admin, owner) | rule, line 1281 |
-| delete | student | 1290: OWNER-TIED (owner) | rule, line 1290 |
+| get | teacher, root admin | 1304: MIXED (admin, owner) | 2. `teachesPresenceStudent`; rule, line 1304 |
+| list | root admin | 1304: MIXED (admin, owner) | rule, line 1304 |
+| delete | student | 1313: OWNER-TIED (owner) | rule, line 1313 |
 
 ### `studentPathInterventions` (4)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student, teacher, root admin | 1114: MIXED (admin, owner) | rule, line 1114; 2. `teachesPresenceStudent` |
-| list | root admin | 1114: MIXED (admin, owner) | rule, line 1114 |
+| get | student, teacher, root admin | 1137: MIXED (admin, owner) | rule, line 1137; 2. `teachesPresenceStudent` |
+| list | root admin | 1137: MIXED (admin, owner) | rule, line 1137 |
 
 ### `liveChallengeTeacherActive` (3)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher, root admin | 1720: MIXED (admin, owner) | rule, line 1720 |
-| list | root admin | 1720: MIXED (admin, owner) | rule, line 1720 |
+| get | teacher, root admin | 1746: MIXED (admin, owner) | rule, line 1746 |
+| list | root admin | 1746: MIXED (admin, owner) | rule, line 1746 |
 
 ### `assignmentOverrideArchives` (2)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | root admin | 2015: ROLE-WIDE (admin) | rule, line 2015 |
-| list | root admin | 2015: ROLE-WIDE (admin) | rule, line 2015 |
+| get | root admin | 2041: ROLE-WIDE (admin) | rule, line 2041 |
+| list | root admin | 2041: ROLE-WIDE (admin) | rule, line 2041 |
 
 ### `liveChallengeInvites` (1)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | student | 1612: OWNER-TIED (owner) | rule, line 1612 |
+| get | student | 1638: OWNER-TIED (owner) | rule, line 1638 |
 
 ### `teacherPreferences` (1)
 
 | Operation | Open to, from district B | Allow statements | Closed by |
 | --- | --- | --- | --- |
-| get | teacher | 2342: OWNER-TIED (owner) | rule, line 2342 |
+| get | teacher | 2368: OWNER-TIED (owner) | rule, line 2368 |
 

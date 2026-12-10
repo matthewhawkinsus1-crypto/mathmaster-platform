@@ -3,7 +3,9 @@
 Branch `claude/lane-rules-matrix`, cut from `claude/district-platform-phase2` (the spine). Approved by the owner 2026-12-10; lead: the district-platform lead session ("the spine").
 Enforcement design `docs/plans/2026-12-10-district-rules-enforcement-design.md` ("the matrix"); priorities item 12. Findings: **`docs/plans/2026-12-10-rules-isolation-today.md`**.
 
-Tests and test helpers only. `firestore.rules`, `functions/` and `src/` are unchanged; no existing test changed.
+> **THE RULES CHANGE ON THIS BRANCH IS A DRAFT FOR REVIEW.** It is NOT to be merged or deployed until the lead has read it and its prerequisites are met (`docs/plans/2026-12-10-district-rules-enforcement-design.md`, "Order", step 1: the backfill complete, every sign-in carrying its district, the browser creating and asking with it). The lead widened this lane's scope to drafting it on 2026-12-10. The key-list commit (`district` accepted only as the caller's own) is separable and is meant to be released on its own first.
+
+Until 2026-12-10 evening this lane was tests and test helpers only. From the lead's widening on: `firestore.rules` changes, on this branch, as a draft; `functions/` and `src/` stay unchanged.
 
 ## Done
 
