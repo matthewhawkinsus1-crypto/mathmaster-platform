@@ -122,7 +122,7 @@ A setting is a value. If districts need different *behaviour*, not a different n
 
 1. Add it to `DISTRICT_FEATURES` in `districtProfile.mjs` with `requires` (the slot it needs, or `null`) and a label. It is off for every district until one turns it on.
 2. If it needs a slot, add it to `supports` on each connector that can carry it.
-3. For each screen, tab or bridge that exists only with the feature: add an id to `DISTRICT_SCREENS` in `src/platform/district/districtProfile.js` and gate the draw or install on `districtScreenOn('that.id')`. Gate at the single place the screen is mounted.
+3. For each screen, tab or bridge that exists only with the feature: add an id to `DISTRICT_SCREENS` in `src/platform/district/districtProfile.js` and gate the draw or install on `districtScreenOn('that.id')`. Gate at the single place the screen is mounted. **If only screens that are fetched later ask about the switch** (the lesson builder, Preflight, an editor), do not add it there: that file is in a teacher's first load, which has no room. Add the switch and the screen to `src/platform/district/districtLaterScreens.js` and ask `laterScreenOn('that.id')` (its header says how it stays out of the first load; `aiAssist` is the example).
 4. Gate the server too: a callable for a feature a district does not have should refuse. (Phase 1 gates screens only; see the inventory, section 9.)
 5. Turn it on in the profiles of the districts that have it.
 
@@ -152,4 +152,6 @@ Not done: tenancy; server-side refusal when a feature is off; settings read from
 - **A district's words** (`shortName`, `gradebook.name`, `settings.termName`, `settings.passingScore`) are in its profile; the new view reads them through `districtWords.js`, which is fetched with the new view and never in a first load.
 - **A district id is a label.** Nothing reads meaning out of one; the name guard fails on code that takes one apart.
 - **A district's record** (`functions/shared/districtRecord.mjs`) is the shape a profile takes in the database: the platform's part and the district's settings, two documents. Nothing reads or writes one yet.
+- **AI assistance is a switch** (`aiAssist`, needs no slot). Off, the three callables that send a teacher's request to an outside AI service refuse, and the lesson builder, Preflight and the question editor do not offer MathMaster's own build or repair; copying a request for a tool of the teacher's own stays.
+- **Texas in logic is counted** (`tests/platform/texasLogicGuard.test.mjs`, decision Q10): the places the program decides something by TEKS, STAAR, CCMR or TSIA are pinned per file and may only go down. The test's header says how to move one out.
 - Every open question and its answer: `docs/plans/2026-12-09-district-platform-decisions.md`. Where this is going: `docs/plans/2026-12-09-district-platform-strategy.md`.

@@ -11,6 +11,8 @@ import {
 } from '../../functions/shared/districtProfile.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { ALL_TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
@@ -215,8 +217,27 @@ test('the light switch reader the teacher\'s first load uses answers exactly as 
     assert.equal(districtScreenOn(screen), districtFeatureOn(feature, profile), `${screen} with no profile given is the current district's`);
   }
   assert.throws(() => lightFeatures.featureOnIn('teamsSync'), /Unknown feature switch/);
-  // The browser's copy of the switches (its first load cannot import the profile) is the profile's, every switch.
-  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(Object.keys(DISTRICT_FEATURES).map((feature) => [feature, districtFeatureOn(feature, profile)])));
+  // The browser's copy of the switches (its first load cannot import the
+  // profile) is the profile's, for every switch it holds. A switch it leaves
+  // out is one that only a later-loaded screen asks about: it is in that
+  // screen's own copy (districtLaterScreens.js, held equal to the profile by
+  // districtLaterScreens.test.mjs), so the copy that is in a first load with
+  // no room left does not grow. Nothing that reads the
+  // copy may name a switch it does not hold.
+  const copied = Object.keys(CURRENT_DISTRICT_SWITCHES);
+  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(copied.map((feature) => [feature, districtFeatureOn(feature, profile)])));
+  const leftOut = Object.keys(DISTRICT_FEATURES).filter((feature) => !copied.includes(feature));
+  assert.deepEqual(leftOut, Object.keys(LATER_DISTRICT_SWITCHES), 'a switch the first-load copy leaves out is in the later screens\' copy');
+  const askedLater = new Set(Object.values(LATER_DISTRICT_SCREENS));
+  const askedOfTheCopy = new Set([
+    ...Object.values(DISTRICT_SCREENS),
+    ...ALL_TEACHER_PLACES.flatMap((place) => [place.feature, ...place.tabs.map((entry) => entry.feature)]).filter(Boolean),
+  ]);
+  leftOut.forEach((feature) => {
+    assert.ok(askedLater.has(feature), `${feature} is not in the first-load copy, so a later-loaded screen must be what asks about it`);
+    assert.ok(!askedOfTheCopy.has(feature), `${feature} is asked of the first-load copy, which does not hold it: it would read as off`);
+  });
+  askedOfTheCopy.forEach((feature) => assert.ok(copied.includes(feature), `${feature} is asked of the first-load copy`));
   assert.equal(lightFeatures.featureOnIn('disciplineTracker', {}), false, 'a switch left out is off');
 });
 

@@ -54,6 +54,9 @@ const backend = {
   ...functionsRequire('./gradingFunctions.js'),
   ...functionsRequire('./parentNoticeFunctions.js'),
   ...functionsRequire('./disciplineFunctions.js'),
+  ...functionsRequire('./authoringFunctions.js'),
+  // The Honors-depth AI callable lives in the entry file, which loads the whole backend.
+  authorHonorsAssignmentWithGemini: functionsRequire('./entry.js').authorHonorsAssignmentWithGemini,
 };
 Module._load = loadModule;
 
@@ -132,7 +135,7 @@ test('every function in the table is deployed, and is a callable or a scheduled 
 });
 
 test('a deployed function that reads like a district feature is behind a switch, or says why it is not', () => {
-  const looksLikeOne = /teams|discipline|conduct|famil|notice|principalreport/i;
+  const looksLikeOne = /teams|discipline|conduct|famil|notice|principalreport|withai|withgemini|assignmentai/i;
   const unlisted = (names, table, excused) => names.filter((name) => looksLikeOne.test(name) && !Object.values(table).some((list) => list.includes(name)) && !String(excused[name] ?? '').trim());
   assert.deepEqual(unlisted([...deployed.keys()], DISTRICT_FEATURE_FUNCTIONS, NOT_BEHIND_A_FEATURE_SWITCH), [],
     'add the function to DISTRICT_FEATURE_FUNCTIONS (and requireDistrictFeature to it), or to NOT_BEHIND_A_FEATURE_SWITCH with the reason');
@@ -140,6 +143,8 @@ test('a deployed function that reads like a district feature is behind a switch,
   assert.deepEqual(unlisted(['saveClass', 'familyOutreach', 'getTeamsThing'], { x: ['getTeamsThing'] }, {}), ['familyOutreach']);
   assert.deepEqual(unlisted(['familyOutreach'], {}, { familyOutreach: ' ' }), ['familyOutreach']);
   assert.deepEqual(unlisted(['familyOutreach'], {}, { familyOutreach: 'Because.' }), []);
+  // A function that calls an outside AI service reads like one too.
+  assert.deepEqual(unlisted(['draftFeedbackWithAI', 'assignmentAiSelfTest', 'saveClass'], {}, {}), ['draftFeedbackWithAI', 'assignmentAiSelfTest']);
   // Every excuse is for a function that exists and is not also listed.
   Object.keys(NOT_BEHIND_A_FEATURE_SWITCH).forEach((name) => {
     assert.ok(deployed.has(name), `${name} is excused but not deployed`);

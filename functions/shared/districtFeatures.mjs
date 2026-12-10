@@ -28,6 +28,11 @@ export const DISTRICT_FEATURES = Object.freeze({
   failureNotices: Object.freeze({ requires: 'gradebook', label: 'Failing-grade notices to families' }),
   familyMessaging: Object.freeze({ requires: 'messaging', label: 'Send family messages through the district messaging system' }),
   disciplineTracker: Object.freeze({ requires: null, label: 'Discipline tracker' }),
+  // MathMaster sends a teacher's lesson request to an outside AI service and
+  // checks what comes back. A district may decline it: its privacy agreement
+  // lists every outside service. Pasting in a lesson a teacher wrote with a
+  // tool of their own is not this; that is the ordinary import, and core.
+  aiAssist: Object.freeze({ requires: null, label: 'AI-assisted lesson authoring and repair' }),
 });
 export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
 
