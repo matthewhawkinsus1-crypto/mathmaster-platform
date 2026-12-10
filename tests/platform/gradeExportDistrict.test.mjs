@@ -40,7 +40,7 @@ const screen = () => executableSource(readFileSync(path.join(repo, SCREEN), 'utf
 const exportOptions = async (profile) => ({ fileText: await gradeExportWriter(profile), words: gradeExportWords(profile) });
 
 const FILE_DISTRICT = buildDistrictProfile('made-up-district', { name: 'Made-up District', shortName: 'Made-up', state: 'TX', gradebook: { adapter: 'csv-export', name: 'Skylight' } });
-const NO_GRADEBOOK = buildDistrictProfile('made-up-none', { name: 'Made-up None', shortName: 'None', state: 'TX' });
+const NO_GRADEBOOK = buildDistrictProfile('made-up-none', { name: 'Made-up None', shortName: 'None', state: 'TX', gradebook: { adapter: 'none' } });
 
 test('the current district downloads byte for byte what it downloaded before: the TEAMS import file, the same manifest, the word TEAMS', async () => {
   const units = packageUnits();

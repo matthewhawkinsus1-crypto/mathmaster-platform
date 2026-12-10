@@ -78,9 +78,9 @@ const bump = (table, key, field) => {
 };
 
 /** Run `fn` as one request of `district`. A call inside a request keeps the outer request. */
-function runWithDistrictRequest({ district = null, name = "" } = {}, fn) {
+function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false } = {}, fn) {
   if (storage.getStore()) return fn();
-  return storage.run({ summary: emptySummary(name, district), readTops: new Set(), inRecursiveDelete: false }, fn);
+  return storage.run({ summary: emptySummary(name, district), unknownDistrict: unknownDistrict === true, readTops: new Set(), inRecursiveDelete: false }, fn);
 }
 
 /** The counts of the request now running (a copy), or null outside one. */
@@ -89,10 +89,15 @@ function currentRequestSummary() {
   return context ? JSON.parse(JSON.stringify(context.summary)) : null;
 }
 
-/** The request now running, as { district, name }, or null outside one (functions/lib/districtRequest.js reads it). */
+/**
+ * The request now running, as { district, name, unknownDistrict }, or null
+ * outside one (functions/lib/districtRequest.js reads it). unknownDistrict is
+ * true when the caller's sign-in named a district the platform does not have
+ * (the district is then null).
+ */
 function currentRequestIdentity() {
   const context = storage.getStore();
-  return context ? { district: context.summary.district, name: context.summary.name } : null;
+  return context ? { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true } : null;
 }
 
 /** What was read or written outside any request, process-wide (a copy). */

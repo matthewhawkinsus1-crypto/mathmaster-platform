@@ -10,7 +10,7 @@ accessibility statement.** Both halves of that sentence matter.
 1. **What a machine can check, MathMaster mostly passes.** Across 172 screen states (every main screen a student or a
    teacher sees, each at a laptop's size and a phone's, each in the light and dark theme: 688 readings), the standard
    automated rule set for WCAG 2.1 A and AA found **one failing item**: two coloured readouts in one math tool, in the
-   dark theme only. No button without a name, no picture without a description, no form field without a label, no
+   dark theme only. The owner approved the fix and it is made: the rule set now finds **none**. No button without a name, no picture without a description, no form field without a label, no
    keyboard trap, on any screen.
 2. **It was already being measured.** The brief for this work said nothing was written and nothing was measured. That
    was out of date. The repository already had an accessibility check that runs on every change and holds about 85
@@ -44,16 +44,16 @@ is WCAG 2.1 AA compliant." Nothing measured contradicts it, and nothing yet prov
 ## The numbers
 
 Measured on 2026-12-10 on the district-platform branch, with synthetic students and teachers only. "After" is a fresh
-full run at `7366e4c7`, with every fix committed and the lead branch merged in.
+full run at `188ca25f`, with every fix committed (the owner-approved ones included) and the lead branch merged in.
 
 | | Before this audit's fixes | After |
 | --- | --- | --- |
 | Screen states opened | 172 of 172 | 172 of 172 |
 | Readings (state × size × theme) | 688 | 688 |
-| WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 1 / 2 (the dark-theme colour item, for the owner) |
-| Keyboard problems found by the Tab walk (places / sightings) | 74 / 174 | 1 / 1 |
+| WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 0 / 0 (the dark-theme colour item fixed with the owner's yes) |
+| Keyboard problems found by the Tab walk (places / sightings) | 74 / 174 | 1 / 1 (the mastery table on a phone, for the owner) |
 | Text fields with only a placeholder for a name (on the screens read) | 24 | 0 |
-| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 22 / 78 |
+| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 9 / 34 |
 | Keyboard and screen-reader task checks passing | 25 of 27 | 27 of 28 (one check was added; the 28th is a note, not a failure) |
 
 "Places" counts a broken thing once per screen. "Sightings" counts it every time a reading saw it (up to four times:

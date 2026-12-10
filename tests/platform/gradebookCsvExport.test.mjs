@@ -21,10 +21,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CONNECTOR_SLOTS } from '../../functions/shared/districtConnectors.mjs';
 import {
-  BUILT_IN_CONNECTORS, CSV_EXPORT_GRADEBOOK_ADAPTER, createBuiltInConnectorRegistry, districtConnector, districtConnectors,
+  BUILT_IN_CONNECTORS, CSV_EXPORT_GRADEBOOK_ADAPTER, createBuiltInConnectorRegistry, districtConnector, districtConnectors, districtFeatureAvailable,
 } from '../../functions/shared/districtConnectorCatalog.mjs';
 import {
-  DISTRICT_FEATURES, DISTRICT_SLOT_IDS, NO_CONNECTOR, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, resolveDistrictProfile,
+  DISTRICT_FEATURES, DISTRICT_SLOT_IDS, NO_CONNECTOR, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, mergeDistrictProfile, resolveDistrictProfile,
 } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import * as gradeExportFile from '../../functions/shared/gradeExportFile.mjs';
@@ -63,11 +63,30 @@ test('it says honestly what it is: files a person carries, with no write, no rea
   assert.doesNotMatch(label, /TEAMS|Frontline/i, 'it is not one vendor\'s');
 });
 
-test('it is off for the current district, and a new district still has no gradebook until its profile names one', () => {
+test('it is off for the current district, and a new district gets it until its profile names another gradebook', () => {
   assert.equal(districtConnector('gradebook').id, 'frontline-teams');
-  assert.equal(PLATFORM_DEFAULT_PROFILE.gradebook.adapter, NO_CONNECTOR);
-  for (const [id, overrides] of Object.entries(DISTRICT_PROFILE_DATA)) assert.notEqual(overrides.gradebook?.adapter, 'csv-export', `${id} is not on the file export`);
-  assert.equal(districtConnectors.forDistrict('gradebook', districtWith({})).id, NO_CONNECTOR);
+  // The owner's decision 8 (decision log, section 7; accepted 2026-12-10).
+  assert.equal(PLATFORM_DEFAULT_PROFILE.gradebook.adapter, 'csv-export');
+  for (const [id, overrides] of Object.entries(DISTRICT_PROFILE_DATA)) assert.notEqual(overrides.gradebook?.adapter, 'csv-export', `${id} names its own gradebook`);
+  assert.equal(districtConnectors.forDistrict('gradebook', districtWith({})).id, 'csv-export');
+  assert.equal(districtConnectors.forDistrict('gradebook', districtWith({ gradebook: { adapter: NO_CONNECTOR } })).id, NO_CONNECTOR, 'a district may still say it has none');
+});
+
+test('the current district\'s resolved profile is exactly what it was under the old default, field for field', () => {
+  // The platform default as it was before the owner's decision 8: no gradebook.
+  const oldDefault = { ...PLATFORM_DEFAULT_PROFILE, gradebook: { ...PLATFORM_DEFAULT_PROFILE.gradebook, adapter: NO_CONNECTOR } };
+  const { id, ...now } = resolveDistrictProfile();
+  assert.deepEqual(now, mergeDistrictProfile(DISTRICT_PROFILE_DATA[id], oldDefault));
+  assert.deepEqual(now, mergeDistrictProfile(DISTRICT_PROFILE_DATA[id]));
+});
+
+test('a new district on the default gradebook has every gradebook feature off, and is refused each one it switches on', () => {
+  const fresh = districtWith({});
+  ['gradebookSync', 'studentGradebookView', 'attendanceMirror', 'failureNotices'].forEach((feature) => {
+    assert.equal(fresh.features[feature], false, `${feature} is off`);
+    assert.equal(districtFeatureAvailable(feature, fresh), false, `${feature} is not available`);
+    assert.throws(() => districtConnectors.validateDistrict(districtWith({ features: { [feature]: true } })), /does not fit the registered connectors/, `${feature} switched on is refused`);
+  });
 });
 
 /* ------------------------------------------------------- a district's profile */
@@ -144,7 +163,9 @@ test('its grade file is written in the layout of the district it is asked about,
   // The current district's gradebook is another connector: its facts are never read as a file layout.
   assert.throws(() => operations.gradeFile(ROWS), (error) => error instanceof GradeFileError && /not the file export/.test(error.message));
   assert.throws(() => operations.gradeFile(ROWS, resolveDistrictProfile().gradebook), GradeFileError);
-  assert.throws(() => operations.gradeFile(ROWS, PLATFORM_DEFAULT_PROFILE.gradebook), GradeFileError, 'nor "none"');
+  assert.throws(() => operations.gradeFile(ROWS, { ...PLATFORM_DEFAULT_PROFILE.gradebook, adapter: NO_CONNECTOR }), GradeFileError, 'nor "none"');
+  // The platform's default gradebook is this connector: a new district's files are in the default layout.
+  assert.equal(operations.gradeFile(ROWS, PLATFORM_DEFAULT_PROFILE.gradebook).text, 'Student ID,Grade\r\n1500123,92\r\n0042,0\r\n7,100\r\n');
 });
 
 /* ---------------------------------------------------------------- the file */

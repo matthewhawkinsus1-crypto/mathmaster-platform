@@ -5,16 +5,27 @@
  * second half; docs/plans/2026-12-10-district-server-enforcement-design.md;
  * the scheduled jobs design depends on it).
  *
- * APPLIED TO NOTHING. No function is wrapped and nothing under functions/
- * requires this file (tests/platform/districtRequest.test.mjs holds that).
- * It does not install the guard (functions/lib/districtGuard.js): it only
- * runs a handler inside the guard's request context, so that whatever runs
- * under it can ask whose request it is.
+ * Which functions are wrapped is listed, by name, in
+ * tests/platform/districtRequestCoverage.test.mjs. It does not install the
+ * guard (functions/lib/districtGuard.js; nothing under functions/ calls
+ * installDistrictGuard, a test holds that): requiring this file loads the
+ * guard module and its AsyncLocalStorage, and patches nothing. It only runs a
+ * handler inside the guard's request context, so that whatever runs under it
+ * can ask whose request it is.
+ *
+ * IT NEVER REFUSES ANYONE (the lead, 2026-12-10). A sign-in naming a district
+ * the platform does not have runs the handler with district null and
+ * unknownDistrict true; each function's own checks then decide exactly as
+ * they did before it was wrapped, in the same order, with the same messages.
+ * Refusing here is a later step of its own, a named behaviour change released
+ * alone: today a function that never reads the district (platformBuildInfo,
+ * reportClientCrashes, managePlatformHealthReporting) accepts such a sign-in,
+ * and one that does refuses it after its own role check.
  *
  *   withCallerDistrict(name, handler)                  a callable (onCall): the caller's district
  *   withRecordDistrict(name, handler)                  a document trigger: the record's district
  *   withEachDistrict(name, listDistricts, handler)     a scheduled job: once per district, in turn
- *   currentDistrictRequest()                           { district, name } of the request now running, or null
+ *   currentDistrictRequest()                           { district, name, unknownDistrict } of the request now running, or null
  *
  * Each wrapper returns a handler of the same signature that settles with the
  * handler's own result, or rejects with the handler's own error object. A
@@ -23,7 +34,6 @@
  * handler returns, so that changes nothing they do.
  */
 
-const { HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { runWithDistrictRequest, currentRequestIdentity } = require("./districtGuard");
 
@@ -39,7 +49,7 @@ const loadProfiles = async () => {
   return profiles;
 };
 
-/** The request now running, as { district, name }, or null outside one. */
+/** The request now running, as { district, name, unknownDistrict }, or null outside one. */
 function currentDistrictRequest() {
   return currentRequestIdentity();
 }
@@ -47,23 +57,25 @@ function currentDistrictRequest() {
 /**
  * A callable's handler, run as a request of its caller's district. No
  * sign-in: the district is null (several callables run before sign-in; the
- * handler's own checks still decide). A sign-in naming a district the
- * platform does not have is refused exactly as the district stamp refuses it.
+ * handler's own checks still decide). A sign-in whose district cannot be
+ * worked out (it names a district the platform does not have) is NOT refused
+ * here: the handler runs with district null and unknownDistrict true, and its
+ * own checks decide, as before it was wrapped.
  */
 function withCallerDistrict(name, handler) {
   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
   return async function callerDistrictHandler(request, ...rest) {
     let district = null;
+    let unknownDistrict = false;
     if (request?.auth) {
-      const loaded = await loadTenancy();
       try {
-        district = loaded.callerDistrictId(request.auth);
-      } catch (error) {
-        if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
-        throw error;
+        district = (await loadTenancy()).callerDistrictId(request.auth);
+      } catch {
+        district = null;
+        unknownDistrict = true;
       }
     }
-    return runWithDistrictRequest({ district, name }, () => handler.call(this, request, ...rest));
+    return runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
   };
 }
 
@@ -102,11 +114,15 @@ async function currentDistrictOnly() {
 
 /**
  * A scheduled job's handler, run once per district, one after another, each
- * as its own request. A failure in one district is logged with that district
- * and does not stop the others; the job then fails at the end, so the
- * platform's alerting still sees it. `listDistricts` (async allowed) gives
- * the district ids; left out, the one current district. Reading the
- * `districts` collection is a later step, not built here.
+ * as its own request. `listDistricts` (async allowed) gives the district ids;
+ * left out, the one current district. Reading the `districts` collection is a
+ * later step, not built here.
+ *
+ * With one district (today's only case) nothing is caught or logged: the
+ * handler's own result and its own error object pass through unchanged. From
+ * two districts up, a failure in one is logged with that district and does
+ * not stop the others; the job then fails at the end, so the platform's
+ * alerting still sees it.
  */
 function withEachDistrict(name, listDistricts, handler) {
   if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
@@ -115,6 +131,9 @@ function withEachDistrict(name, listDistricts, handler) {
     const districts = await list();
     if (!Array.isArray(districts) || districts.some((id) => typeof id !== "string" || id === "")) {
       throw new Error(`${name}: the list of districts is not a list of district ids.`);
+    }
+    if (districts.length === 1) {
+      return runWithDistrictRequest({ district: districts[0], name }, () => handler.call(this, event, ...rest));
     }
     const failures = [];
     for (const district of districts) {

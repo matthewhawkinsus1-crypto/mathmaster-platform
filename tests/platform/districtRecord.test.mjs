@@ -105,7 +105,10 @@ test('a malformed record is refused, with every problem named', () => {
   assert.match(problemsWith((docs) => { docs.record.name = 7; }), /name must be text/);
   assert.match(problemsWith((docs) => { docs.settings.values = null; }), /settings\.values must be an object/);
   // Whatever the profile itself refuses, the record refuses: a switch with no connector for it, an unknown setting.
-  assert.match(problemsWith((docs) => { docs.record.features.gradebookSync = true; }), /gradebookSync is on but gradebook\.adapter is "none"/);
+  // A district on the default gradebook (the file export, owner decision 8): the connector refuses the switch.
+  assert.match(problemsWith((docs) => { docs.record.features.gradebookSync = true; }), /features\.gradebookSync is on, but the gradebook connector "csv-export" does not support it/);
+  // A district with no gradebook at all: the profile refuses it.
+  assert.match(problemsWith((docs) => { docs.record.connectors.gradebook = { adapter: 'none' }; docs.record.features.gradebookSync = true; }), /gradebookSync is on but gradebook\.adapter is "none"/);
   assert.match(problemsWith((docs) => { docs.settings.values.timezone = 'America/Chicago'; }), /Unknown setting "timezone"/);
   assert.deepEqual(districtRecordProblems({ record: null, settings: {} }), ['A district record is an object.']);
   assert.deepEqual(districtRecordProblems({ record: {}, settings: null }), ['A district\'s settings document is an object.']);
