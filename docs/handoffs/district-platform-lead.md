@@ -38,8 +38,19 @@
 
 Items 4, 7 and 8 were the design decisions that are expensive to get wrong; the options are written down in the four designs. The lead's recommendation in each stands unless the owner or a later lead overturns it; each says what the other choice would cost.
 
-## State on 2026-12-10 (head `3c78deac9` and after)
-All five lanes are merged into this branch as of that head, with the first-load room, the caller's district on the switch check, and the inventory fixes. Gates on that tree: lint, both builds, first-load budget (teacherHome 801.3 KB, at its baseline), functions manifest identical to main, four shards 20,326 tests, 0 failed, 2 skipped. No rules file changed.
+## State on 2026-12-10, end of the second lead session
+All five lanes are merged into this branch up to their heads of 13:00 UTC that day. On top of that: the `districts` rules block and inventory scope, the four designs, and sign-in claims through one function (switch off). Gates on that tree: lint, both builds, first-load budget (teacherHome 801.3 KB, at its baseline), functions manifest identical to main, four shards 20,358 tests, 0 failed, 2 skipped; the rules suite (300 tests) on the commit that changed `firestore.rules`. One rules file changed: the `districts` block.
+
+What each lane is doing now (sent to each on 2026-12-10; the watchdog relays "merge the spine"):
+- **Export and purge:** the backfill tool and the ten-record emulator run, to `2026-12-10-district-backfill-design.md`; then the account-list script of the claims design; then deleting a district's sign-in accounts and files, dry-run. **Review its backfill tool before merging it: it is the one tool that will write to every record.**
+- **Connectors:** sealing Google refresh tokens (switch off, key not bound); then an exact first-load measure.
+- **Switches:** the wording left under item 18; then a measure of dependency advisories and, if it fits without touching the required gate, a nightly check.
+- **Accessibility:** the new teacher view into the ratchet; the sign-in screen's heading on a phone.
+- **Privacy:** a "go-aheads, in order" section on the owner's page; questionnaire answers for the decisions below.
+
+Next for the lead, in order: (1) merge the lanes as they report, the backfill tool first, each with every gate; (2) the server guard in counting mode, built and tested against the real library in the emulator but not yet attached to any function (the server-enforcement design, step 1); (3) sort the rules' granting permissions into owner-tied and role-wide (the rules design, "to settle first"), which decides how big item 10 is; (4) the designs the connectors lane is waiting for (the outside-ids collection, schools, memberships).
+
+**Learned this session:** do not run two full gate runs at once on this machine (four cores): the shards of both slowed to a third of their speed. One run takes about 20 minutes alone. Build the next step while a run is going, in a different worktree, and start its run when the first ends.
 
 What the lanes raised for the lead, and what was decided (2026-12-10, second lead session):
 - **Sign-in from the identity connectors (item 16).** Decided: the lane's option (c). Both parts are built together, later, with the browser carrying its district (item 10) and the identity keys (item 15). Nothing is spent on the sign-in path now.
