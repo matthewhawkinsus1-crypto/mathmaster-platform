@@ -23,12 +23,12 @@
 3. Every backfill step.
 
 ## Next, in order (the spine: one owner, one step at a time)
-1. **The caller's district on the switch check** (item 29): `requireDistrictFeature` and `districtFeatureEnabled` read the caller's district through `callerDistrictId`, not the one checked-in profile. Small. No visible change.
+1. ~~The caller's district on the switch check (item 29).~~ **Done 2026-12-10.** `requireDistrictFeature(feature, request.auth)` and `districtFeatureEnabled(feature, auth)` read the caller's district as the stamp does. Owed to the synthetic second district (step 9): a test that a second district is answered with its own switches; with one profile there is nothing to tell apart.
 2. **The rules block for `districts`** with emulator cases, and the inventory entry (item 6, the rest).
 3. **An emulator run of a ten-record backfill**: the last check the trigger proof asks for (priorities section 8).
 4. **The backfill scripts** (item 9), dry-run by default, smallest collection first, with counters. Design decision to make first: the four collections the browser writes whole (`presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`) lose a stamp at their next save, so they are stamped by the browser (item 10), not by the backfill.
 5. **Sign-in claims**: `district` on every token from every sign-in path. Unverified point 1 of the tenancy design (how claims merge into a PIN session) must be checked in the emulator first.
-6. **Room in the first load** (item 13), then the browser carries the district (item 10).
+6. **Room in the first load**: made 2026-12-10 (the grade-export projection now loads with the Action Center; a teacher's first load is at its baseline, 8 KB under the ceiling). Spend it deliberately: item 13's light settings module, then the browser carries the district (item 10).
 7. **Server enforcement** (item 11): `districtScope` in report mode for a school day, then on. The direct-access count becomes "may only go down" in the change that starts this (decision R6).
 8. **Rules enforcement** (item 12): the district check on every rule, behind a flag. It also closes the known gap that a teacher's browser can write `district` on a record whose rules do not list its keys (the last test in `tests/rules/districtStampRules.test.mjs` fails the day it is closed and is then turned round).
 9. A made-up second district in production (item 22).
@@ -41,6 +41,7 @@ Items 5, 7 and 8 are design decisions that are expensive to get wrong: think the
 ## How to work here (learned the hard way)
 - **Run the four shards BEFORE pushing a change to backend code,** in a second git worktree so nothing is edited underneath a run. A targeted test run is not enough: tests in unrelated files locate backend writes by their text.
 - **A wiring script's "done" is not proof.** The first passes missed 26 writes because the script and the test's detector shared a blind spot. Check a mechanical change with a second, independent method.
+- **The lead merges the lanes** into this branch (a trial merge in a worktree, every gate, then push). Two files have conflicted so far, each a place a lane and the spine edited the same lines: `functions/lib/disciplineFormBatch.js` and `docs/architecture/district-plugins.md`.
 - **Measure the first-load budget after `npm run build`,** not after `build:firebase` (that build reads 23 bytes over on the same tree).
 - **Never amend a pushed commit.** A red commit is reverted with a new commit.
 - Commits carry no model name. Two early commits on this branch do (`dcd20b4` and the one before it); a squash at merge time removes them.

@@ -9,7 +9,10 @@
 //     the switch and reaches the database, as it always has;
 //   - a district with the switch off: a signed-in caller is refused with
 //     failed-precondition before the database is touched, a caller who is not
-//     signed in is still told to sign in, and a scheduled job does nothing.
+//     signed in is still told to sign in, and a scheduled job does nothing;
+//   - the switches asked are the caller's district's: a sign-in that names a
+//     district the platform does not have is refused before the database is
+//     touched, and a callable that leaves its caller out fails loudly.
 // And the list cannot fall behind: a deployed function that reads like one of
 // these must be listed or excused.
 
@@ -31,7 +34,10 @@ import {
   standInDistrictFeaturesForTest,
 } from '../../functions/shared/districtFeatureGate.mjs';
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+import { serverSources } from './helpers/serverCollections.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -39,8 +45,16 @@ const require = createRequire(import.meta.url);
 // The database every callable below is given: any use is counted and refused.
 const touches = { count: 0 };
 const REACHED = 'the database was reached';
-const reach = () => { touches.count += 1; throw new Error(REACHED); };
-const db = { collection: reach, collectionGroup: reach, doc: reach, getAll: reach, runTransaction: reach, batch: reach, bulkWriter: reach, recursiveDelete: reach };
+// One test (Message a family, a stranger's sign-in) needs a database that
+// answers, to get as far as the district's channels: `standIn` is that
+// database while it is set, and null everywhere else.
+let standIn = null;
+const reach = (method) => (...args) => {
+  if (standIn) return standIn[method](...args);
+  touches.count += 1;
+  throw new Error(REACHED);
+};
+const db = Object.fromEntries(['collection', 'collectionGroup', 'doc', 'getAll', 'runTransaction', 'batch', 'bulkWriter', 'recursiveDelete'].map((method) => [method, reach(method)]));
 
 const Module = require('node:module');
 const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
@@ -206,6 +220,98 @@ test('a scheduled job behind a switch does nothing when it is off, and its work 
   }
 });
 
+// WHOSE SWITCHES: THE CALLER'S DISTRICT'S (priorities item 29).
+// The check reads the district from the sign-in, as the stamp does
+// (districtTenancy.mjs callerDistrictId). One district has a profile today,
+// so what can be shown is: a caller of that district is answered with its
+// switches, with or without the claim; a sign-in that names any other
+// district is refused, never answered with the current district's switches;
+// and no callable can leave its caller out. That a second district is
+// answered with ITS switches is owed to the synthetic second district
+// (priorities), which is the first time there are two profiles to tell apart.
+const CURRENT = resolveDistrictProfile().id;
+const withClaim = (auth, district) => ({ ...auth, token: { ...auth.token, [DISTRICT_FIELD]: district } });
+const NOT_ASSIGNED = 'This account is not assigned to a district.';
+
+test('the check answers a caller of the current district the same with the claim as without it', () => {
+  for (const feature of DISTRICT_FEATURE_IDS) {
+    const expected = currentDistrictFeatures()[feature] === true;
+    assert.equal(districtFeatureEnabled(feature, teacherAuth), expected, `${feature}, no claim`);
+    assert.equal(districtFeatureEnabled(feature, withClaim(teacherAuth, CURRENT)), expected, `${feature}, claimed`);
+    assert.equal(districtFeatureEnabled(feature, null), expected, `${feature}, no caller (a scheduled job)`);
+  }
+});
+
+test('a sign-in that names a district the platform does not have is refused, and never read as the current district', async () => {
+  for (const claim of ['tx-nowhere', '', 7, {}, ['x'], `${CURRENT} `, CURRENT.toUpperCase()]) {
+    const refusedAs = (run) => assert.throws(run, (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && error.message === NOT_ASSIGNED, `claim ${JSON.stringify(claim)}`);
+    refusedAs(() => districtFeatureEnabled('gradebookSync', withClaim(teacherAuth, claim)));
+    refusedAs(() => assertDistrictFeatureOn('gradebookSync', withClaim(teacherAuth, claim)));
+    // A test's stand-in switches do not get a stranger past either.
+    await withSwitches(allOnExcept('disciplineTracker'), () => refusedAs(() => districtFeatureEnabled('gradebookSync', withClaim(teacherAuth, claim))));
+  }
+  // An unknown feature is still a programming error, whoever asks.
+  assert.throws(() => districtFeatureEnabled('gradbookSync', withClaim(teacherAuth, CURRENT)), /Unknown feature switch/);
+});
+
+test('every callable behind a switch asks for its caller\'s district: a stranger\'s sign-in is refused before the database is touched, a claimed one goes on', async () => {
+  for (const { name } of callables) {
+    const stranger = await outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA }));
+    assert.equal(stranger.error?.code, 'permission-denied', `${name}: ${stranger.error?.message}`);
+    assert.equal(stranger.error.message, NOT_ASSIGNED, name);
+    assert.equal(stranger.error.constructor.name, 'HttpsError', `${name} answers as a callable does`);
+    assert.equal(stranger.touches, 0, `${name} read or wrote before it asked whose district`);
+    // The same with the switch off: who you are comes before what your district has.
+    const strangerOff = await withSwitches(allOnExcept(featureOfFunction(name)), () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
+    assert.equal(strangerOff.error?.message, NOT_ASSIGNED, name);
+    const claimed = await outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA }));
+    assert.notEqual(claimed.error?.message, NOT_ASSIGNED, name);
+    assert.notEqual(claimed.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.ok(claimed.touches > 0 || ['invalid-argument', 'permission-denied'].includes(claimed.error?.code), `${name} went on to its own work (${claimed.error?.message})`);
+  }
+});
+
+test('a callable cannot leave its caller out of the check: without one it fails loudly, switch on or off', async () => {
+  const common = functionsRequire('./functionsCommon.js');
+  await assert.rejects(() => common.requireDistrictFeature('gradebookSync'), /needs the caller: pass request\.auth/);
+  await assert.rejects(() => common.requireDistrictFeature('gradebookSync', null), /needs the caller/);
+  await withSwitches(allOnExcept('gradebookSync'), () => assert.rejects(() => common.requireDistrictFeature('gradebookSync'), /needs the caller/));
+  await assert.doesNotReject(() => common.requireDistrictFeature('gradebookSync', teacherAuth));
+  // The quiet question a scheduled job asks needs none, and a stranger's sign-in is refused there as a callable refuses.
+  assert.equal(await common.districtFeatureEnabled('gradebookSync'), true);
+  await assert.rejects(() => common.districtFeatureEnabled('gradebookSync', withClaim(teacherAuth, 'tx-nowhere')), (error) => error.constructor.name === 'HttpsError' && error.code === 'permission-denied');
+});
+
+// Some callables cannot be run past their first read here (the database
+// refuses), so a caller left out further down would only fail in production.
+// This reads the code instead: every call of the check, and of the two
+// loaders that make it, is handed the caller.
+test('no call of the switch check, or of a loader that makes it, leaves the caller out (read from the code)', () => {
+  const sources = serverSources().filter(({ path: file }) => file.startsWith('functions/') && !file.startsWith('functions/shared/districtFeatureGate'));
+  const callsOf = (code, name) => [...code.matchAll(new RegExp(`(?<![\\w.])${name}\\(([^()]*(?:\\([^()]*\\))?[^()]*)\\)`, 'g'))].map((match) => match[1].trim());
+  const wrong = [];
+  let checks = 0;
+  for (const { path: file, code } of sources) {
+    for (const args of callsOf(code, 'requireDistrictFeature')) {
+      if (/^feature, auth$/.test(args) || args.includes('${')) continue; // its own declaration, and the sentence it fails with
+      checks += 1;
+      if (!/^(["'])\w+\1, (?:request\.)?auth$/.test(args)) wrong.push(`${file}: requireDistrictFeature(${args})`);
+    }
+    for (const loader of ['teamsSyncServer', 'myTeamsGradesModulesLoaded']) {
+      for (const args of callsOf(code, loader)) {
+        checks += 1;
+        if (args !== 'request.auth') wrong.push(`${file}: ${loader}(${args})`);
+      }
+    }
+  }
+  assert.ok(checks >= 45, `the scan found the calls (${checks})`);
+  assert.deepEqual(wrong, [], 'hand the check its caller: request.auth');
+  // The scan sees a caller left out, a made-up one, and a loader called bare.
+  const made = 'await requireDistrictFeature("gradebookSync");\nawait requireDistrictFeature("gradebookSync", { uid });\nawait requireDistrictFeature("gradebookSync", request.auth);\nconst m = await teamsSyncServer();';
+  assert.deepEqual(callsOf(made, 'requireDistrictFeature'), ['"gradebookSync"', '"gradebookSync", { uid }', '"gradebookSync", request.auth']);
+  assert.deepEqual(callsOf(made, 'teamsSyncServer'), ['']);
+});
+
 // "MESSAGE A FAMILY" IS CORE; ITS TEXT CHANNEL IS THE DISTRICT'S.
 // familyOutreach is excused from the table (NOT_BEHIND_A_FEATURE_SWITCH): an
 // email leaves from the teacher's own mail. A text rides the district's
@@ -232,6 +338,43 @@ test('Message a family: with family messaging off a text is refused before the d
   // Only its own switch: every other one off changes nothing for a text.
   const others = await withSwitches({ familyMessaging: true }, () => outcome(() => outreach('sendTexts')));
   assert.notEqual(others.error?.message, DISTRICT_FEATURE_OFF_MESSAGE);
+});
+
+test('Message a family: the text channel asks whose district it is, so a stranger\'s sign-in is refused wherever the channels are read', async () => {
+  const stranger = { ...teacherAuth, token: { ...teacherAuth.token, [DISTRICT_FIELD]: 'tx-nowhere' } };
+  const texts = await outcome(() => backend.familyOutreach.run({ auth: stranger, data: { ...DATA, action: 'sendTexts', messages: [{ studentId: 'u-ada', body: 'Hello.' }] } }));
+  assert.equal(texts.error?.code, 'permission-denied', texts.error?.message);
+  assert.equal(texts.error.message, NOT_ASSIGNED);
+  assert.equal(texts.touches, 0);
+  const outreachLib = functionsRequire('./lib/familyOutreach.js');
+  const empty = { exists: false, data: () => undefined, docs: [], empty: true, size: 0, forEach: () => {} };
+  const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty }) };
+  const emptyDb = { collection: () => query, getAll: async () => [] };
+  await assert.rejects(() => outreachLib.openOutreach({ auth: stranger, db: emptyDb, teacherEmail: TEACHER, nowMs: Date.UTC(2026, 11, 9, 18) }), (error) => error.name === 'DistrictTenancyError');
+  const claimed = await outreachLib.openOutreach({ auth: withClaim(teacherAuth, CURRENT), db: emptyDb, teacherEmail: TEACHER, nowMs: Date.UTC(2026, 11, 9, 18) });
+  assert.deepEqual(claimed.district.channels.map((channel) => channel.id), ['text', 'email']);
+  // Every part of the library that reads the channels asks with the caller it was handed.
+  const isTenancyRefusal = (error) => error.name === 'DistrictTenancyError' && error.message === NOT_ASSIGNED;
+  const common = { auth: stranger, db: emptyDb, teacherEmail: TEACHER, classId: 'alg1-p3', classData: { teacherOfRecord: TEACHER }, nowMs: Date.UTC(2026, 11, 9, 18), now: Date.UTC(2026, 11, 9, 18) };
+  await assert.rejects(() => outreachLib.draftOutreach({ ...common, studentIds: ['u-ada'], purpose: 'checkIn', loadPlan: async () => null }), isTenancyRefusal, 'draft');
+  await assert.rejects(() => outreachLib.sendOutreachTexts({ ...common, messages: [{ studentId: 'u-ada', body: 'Hello.' }] }), isTenancyRefusal, 'texts');
+  await assert.rejects(() => outreachLib.logOutreachEmail({ ...common, studentId: 'u-ada', subject: 'Hello', body: 'Hello.', serverTimestamp: () => 0 }), isTenancyRefusal, 'an email logged');
+  // And the callable hands the library its caller, and answers as a callable does:
+  // against a database that answers (the class is the caller's), a stranger's
+  // sign-in is refused at the channels for opening, drafting and logging an email.
+  const classDoc = { exists: true, id: 'alg1-p3', data: () => ({ teacherOfRecord: TEACHER, classId: 'alg1-p3' }) };
+  const answering = { ...emptyDb, collection: (name) => ({ ...query, doc: () => ({ get: async () => (name === 'classes' ? classDoc : empty) }) }), doc: () => ({ get: async () => empty }) };
+  standIn = answering;
+  try {
+    for (const [action, extra] of [['open', {}], ['draft', { studentIds: ['u-ada'], purpose: 'checkIn' }], ['logEmail', { message: { studentId: 'u-ada', subject: 'Hello', body: 'Hello.' } }]]) {
+      const refused = await outcome(() => backend.familyOutreach.run({ auth: stranger, data: { ...DATA, action, ...extra } }));
+      assert.equal(refused.error?.constructor.name, 'HttpsError', `${action}: ${refused.error?.message}`);
+      assert.equal(refused.error.code, 'permission-denied', action);
+      assert.equal(refused.error.message, NOT_ASSIGNED, action);
+    }
+  } finally {
+    standIn = null;
+  }
 });
 
 test('Message a family: a district without family messaging is offered email and no text channel; the current district is offered both', async () => {

@@ -496,25 +496,40 @@ async function requireTeacher(request) {
 
 // A function behind a district's feature switch
 // (functions/shared/districtFeatureGate.mjs lists which). For the current
-// district every switch is on and both of these pass. PROVISIONAL: a callable
-// refuses with failed-precondition, after it has checked who is calling; a
-// scheduled job asks districtFeatureEnabled and does nothing when it is off.
+// district every switch is on and both of these pass. A callable refuses with
+// failed-precondition, after it has checked who is calling; a scheduled job
+// asks districtFeatureEnabled and does nothing when it is off.
 let districtFeatureGateModule = null;
 async function districtFeatureGate() {
   if (!districtFeatureGateModule) districtFeatureGateModule = await import("./shared/districtFeatureGate.mjs");
   return districtFeatureGateModule;
 }
-async function districtFeatureEnabled(feature) {
-  return (await districtFeatureGate()).districtFeatureEnabled(feature);
+// Whose switches: the caller's district's. A callable passes its request.auth
+// (after it has checked who is calling); a scheduled job has no caller and
+// asks with none. A callable that forgets is refused here, loudly, so the
+// mistake cannot ship as "every caller is the current district".
+async function districtFeatureEnabled(feature, auth = null) {
+  const gate = await districtFeatureGate();
+  return withDistrictRefusals(() => gate.districtFeatureEnabled(feature, auth));
 }
-async function requireDistrictFeature(feature) {
+async function requireDistrictFeature(feature, auth) {
+  if (!auth) throw new Error(`requireDistrictFeature("${feature}") needs the caller: pass request.auth, after the sign-in check.`);
   const gate = await districtFeatureGate();
   try {
-    gate.assertDistrictFeatureOn(feature);
+    await withDistrictRefusals(() => gate.assertDistrictFeatureOn(feature, auth));
   } catch (error) {
     // The details say it is the district's switch (and which), so a screen can
     // tell "your district does not have this" from a failure and draw nothing.
     if (error instanceof gate.DistrictFeatureOffError) throw new HttpsError(error.code, error.message, { districtFeatureOff: error.feature });
+    throw error;
+  }
+}
+// A sign-in that names no district the platform has: refused as a callable refuses.
+async function withDistrictRefusals(run) {
+  try {
+    return run();
+  } catch (error) {
+    if (error?.name === "DistrictTenancyError") throw new HttpsError(error.code, error.message);
     throw error;
   }
 }

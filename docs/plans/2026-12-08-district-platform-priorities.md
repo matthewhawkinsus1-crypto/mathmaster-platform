@@ -47,7 +47,7 @@ Columns:
 | 26 | **Purge a district's data** | The same walk, deleting; refuses unless the district's status is `ended` and its retention period has passed. | 9, 25 | M | No / **deletes** | The period is Q11 (a field of the record, default 60 days) | No |
 | 27 | **AI assistance as a district switch** | A district can decline AI-assisted authoring; its privacy agreement lists every outside service. | #767 | S | No (on for the current district) / no | — | **Yes** (2026-12-10, lane `district-switches`): `aiAssist`; three callables refuse, five controls gated |
 | 28 | **A count of Texas-specific words in program logic that may only go down** | The same kind of guard as the district-name guard, for Q10. | — | S | No / no | — | **Yes** (2026-12-10, lane `district-switches`): `tests/platform/texasLogicGuard.test.mjs`, 169 places in 66 files |
-| 29 | **The caller's district** | One function from a sign-in to its district (its claim; the current district while no account carries one), used by the switch check and the district scope. | 6 | S | No / no | — | No |
+| 29 | **The caller's district** | One function from a sign-in to its district (its claim; the current district while no account carries one), used by the switch check and the district scope. | 6 | S | No / no | —  | **Built for the stamp and the switch check** (2026-12-10): `callerDistrictId` in `districtTenancy.mjs`. Every callable behind a switch hands the check its caller; a sign-in naming a district the platform does not have is refused before the database is touched; a callable that leaves its caller out fails loudly. The district scope (item 11) is the remaining user. |
 
 ## 2. Why this order
 
@@ -97,7 +97,7 @@ One commit per component, each with tests that were checked to fail when the beh
 **Not built from the candidate list, and why.**
 
 - *District rules predicate with an isolation matrix* (item 12): no document carries `districtId`, so the predicate could only be written as dead text in `firestore.rules`, a file two open changes edit; the matrix is written with it once stamping exists.
-- *Settings read through the profile* (item 13): the browser's readers of the time zone and passing score are in the first load, which has about 1 KB of room; the server's 43 time-zone constants sit in files other open changes edit. Neither is cheap today.
+- *Settings read through the profile* (item 13): the browser's readers of the time zone and passing score are in the first load. (It had no room at all by 2026-12-10: a teacher's first load sat exactly at its ceiling and the check failed by noise. The grade-export projection, 7 KB used only inside the Action Center, was moved out of it that day; a teacher's first load is back at its baseline with the whole 8 KB allowance free.) Still true: the server's 43 time-zone constants sit in files other open changes edit. Neither is cheap today.
 - *Stamping, claims, backfills* (items 7 to 9): each writes to live data and waits on the district id (Q12).
 
 

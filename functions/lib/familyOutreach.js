@@ -74,10 +74,11 @@ const validStudentId = (id) => Boolean(id) && id.length <= 180 && !id.includes("
  * without it (the familyMessaging switch off) has no text channel: the screen
  * is not offered it, a draft has no text, and a send is refused. Email, which
  * leaves from the teacher's own mail, needs no district system and stays.
+ * `auth` is the caller's sign-in: the switch asked is their district's.
  */
-async function districtProfile() {
+async function districtProfile(auth = null) {
   const { district, gate } = await loadShared();
-  return district.districtOutreachProfile(gate.districtFeatureEnabled("familyMessaging") ? {} : { channels: { text: { enabled: false } } });
+  return district.districtOutreachProfile(gate.districtFeatureEnabled("familyMessaging", auth) ? {} : { channels: { text: { enabled: false } } });
 }
 
 async function readSettings(db, teacherEmail, fallbackName = "") {
@@ -122,11 +123,11 @@ async function outreachMessageStates({ db, teacherEmail, messageIds = [], nowMs 
   return { textMode: messaging.mode, messages: messages.filter((message) => message.kind === "outreach") };
 }
 
-async function openOutreach({ db, teacherEmail, fallbackName = "", nowMs }) {
+async function openOutreach({ auth = null, db, teacherEmail, fallbackName = "", nowMs }) {
   const { district, messages: queueRules } = await loadShared();
   const [settings, profile, messaging, messages] = await Promise.all([
     readSettings(db, teacherEmail, fallbackName),
-    districtProfile(),
+    districtProfile(auth),
     familyOutbox.readMessagingSettings(db),
     recentOutreachMessages({ db, teacherEmail, nowMs }),
   ]);
@@ -157,9 +158,9 @@ async function studentRecords(db, studentIds, fields) {
  * `loadPlan(studentId)` answers what the student's own card is answered
  * (`{ classes: [one] }`, `{ classes: [], reason }` or `{ notInClass: true }`).
  */
-async function draftOutreach({ db, teacherEmail, classId, classData = {}, studentIds = [], purpose, includePlan = null, fallbackName = "", loadPlan, now = Date.now() }) {
+async function draftOutreach({ auth = null, db, teacherEmail, classId, classData = {}, studentIds = [], purpose, includePlan = null, fallbackName = "", loadPlan, now = Date.now() }) {
   const { outreach, district, identity, card } = await loadShared();
-  const profile = await districtProfile();
+  const profile = await districtProfile(auth);
   if (!outreach.outreachPurpose(purpose) || !profile.purposes.includes(text(purpose))) {
     throw new outreach.FamilyOutreachError("Choose what the message is for.", "invalid-argument");
   }
@@ -247,9 +248,9 @@ async function classRoster(db, classId) {
  * SchoolStatus queue. A message that fails its check is not queued and says
  * why; the others still are.
  */
-async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, messages = [], fallbackName = "", nowMs }) {
+async function sendOutreachTexts({ auth = null, db, teacherEmail, classId, classData = {}, messages = [], fallbackName = "", nowMs }) {
   const { outreach, district } = await loadShared();
-  const profile = await districtProfile();
+  const profile = await districtProfile(auth);
   const channel = district.OUTREACH_CHANNELS.TEXT;
   if (!profile.channels[channel].enabled) throw new outreach.FamilyOutreachError("Texts are not available.", "failed-precondition");
   const list = (Array.isArray(messages) ? messages : []).filter((entry) => entry && typeof entry === "object");
@@ -291,9 +292,9 @@ const emailContactId = (key) => `familyEmail_${crypto.createHash("sha256").updat
  * The teacher sent an email from their own mail and pressed "I sent it".
  * One Parent Contacts record; pressing it twice for the same draft writes one.
  */
-async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, studentId, draftId, purpose, contactCategory, subject, body, fallbackName = "", nowMs, serverTimestamp }) {
+async function logOutreachEmail({ auth = null, db, teacherEmail, classId, classData = {}, studentId, draftId, purpose, contactCategory, subject, body, fallbackName = "", nowMs, serverTimestamp }) {
   const { outreach, district, identity } = await loadShared();
-  const profile = await districtProfile();
+  const profile = await districtProfile(auth);
   const channel = district.OUTREACH_CHANNELS.EMAIL;
   const id = text(studentId);
   if (!validStudentId(id)) throw new outreach.FamilyOutreachError("Choose a student.", "invalid-argument");

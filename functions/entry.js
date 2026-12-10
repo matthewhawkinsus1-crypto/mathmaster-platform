@@ -204,7 +204,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
     throw new HttpsError('permission-denied', 'Teacher access is required to build Honors depth.');
   }
   // A district that has declined AI assistance: nothing is read, reserved or sent.
-  await requireDistrictFeature('aiAssist');
+  await requireDistrictFeature('aiAssist', request.auth);
   const teacherEmail = String(request.auth?.token?.email || '').trim().toLowerCase() || null;
   const prompt = String(request.data?.prompt || '').trim();
   if (!prompt) throw new HttpsError('invalid-argument', 'Finish the Honors-depth repair request before building with AI.');

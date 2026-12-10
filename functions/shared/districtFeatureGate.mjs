@@ -17,13 +17,20 @@
 //     is calling (an outsider learns nothing about a district's switches);
 //   - a scheduled job behind one does nothing and says nothing;
 //   - which function is behind which switch is the table below.
-// Still to come: the switch is the checked-in profile of the one current
-// district. When a caller carries a district (tenancy design, section 5.1),
-// the district comes from the caller and this is the one place that changes.
+// WHOSE SWITCHES: the caller's district's (priorities item 29). A callable
+// hands the check its `request.auth`, and the district is read from the
+// sign-in exactly as the stamp reads it (districtTenancy.mjs callerDistrictId):
+// the caller's `district` claim, or the one current district while no account
+// carries one. A sign-in that names a district the platform does not have is
+// refused; it is never answered with another district's switches. A scheduled
+// job has no caller and asks with none: it is the current district's job
+// until there is a second district, when it runs once per district.
 //
 // Pure and shared, like districtFeatures.mjs.
 
-import { DISTRICT_FEATURES, currentDistrictFeatures, featureOnIn } from './districtFeatures.mjs';
+import { DISTRICT_FEATURES, featureOnIn } from './districtFeatures.mjs';
+import { resolveDistrictProfile } from './districtProfile.mjs';
+import { callerDistrictId } from './districtTenancy.mjs';
 
 /**
  * Feature -> the deployed functions that exist only for it. A function listed
@@ -83,21 +90,29 @@ let switchesForTest = null;
 
 /**
  * TESTS ONLY: answer as a district with these switches would, until the
- * returned function is called. There is one district today, so a test has no
- * other way to stand in a district whose switch is off; when the district
- * comes from the caller this goes away.
+ * returned function is called. There is one district's profile today, so a
+ * test has no other way to stand in a district whose switch is off; with a
+ * second profile a test signs in as that district instead.
  */
 export const standInDistrictFeaturesForTest = (features) => {
   switchesForTest = features && typeof features === 'object' ? { ...features } : null;
   return () => { switchesForTest = null; };
 };
 
-/** Whether a feature is on for the district being served. An unknown feature throws. */
-export const districtFeatureEnabled = (feature) => featureOnIn(feature, switchesForTest || currentDistrictFeatures());
+/**
+ * Whether a feature is on for the caller's district. `auth` is a callable's
+ * `request.auth`; left out (a scheduled job), the current district. An
+ * unknown feature throws; a sign-in that names no district the platform has
+ * throws DistrictTenancyError (permission-denied), stand-in or not.
+ */
+export const districtFeatureEnabled = (feature, auth = null) => {
+  const districtId = callerDistrictId(auth);
+  return featureOnIn(feature, switchesForTest || resolveDistrictProfile({ districtId }).features);
+};
 
-/** Passes when the feature is on; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
-export const assertDistrictFeatureOn = (feature) => {
-  if (!districtFeatureEnabled(feature)) throw new DistrictFeatureOffError(feature);
+/** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
+export const assertDistrictFeatureOn = (feature, auth = null) => {
+  if (!districtFeatureEnabled(feature, auth)) throw new DistrictFeatureOffError(feature);
 };
 
 /** The switch a deployed function is behind, or null. */

@@ -252,7 +252,7 @@ async function runAssignmentAiRequest(request, {
 }) {
   const teacherUid = await requireTeacher(request);
   // A district that has declined AI assistance: nothing is read, reserved or sent.
-  await requireDistrictFeature("aiAssist");
+  await requireDistrictFeature("aiAssist", request.auth);
   const db = getFirestore();
   const requestedModel = assignmentAiModel();
   const context = {
