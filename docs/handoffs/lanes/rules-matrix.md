@@ -24,17 +24,17 @@ Side by side, for a student, a teacher and an administrator, on a district's rec
 
 ## Gate results
 
-Run in a separate worktree at `edfb52ed` (the lane merged with the spine at `b3a0b1ce`); the commit after it changes only this file.
+Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column and the work list, merged with the spine at `c3d53962`); the commit after it changes only this file. The first push (`4cd221df`, spine `b3a0b1ce`) passed the same gates.
 
 | Gate | Result |
 | --- | --- |
 | `npm ci` (root and `functions/`) | passes |
 | `npm run lint` | no errors (warnings only, none in this lane's files) |
 | `npm run build`, `npm run build:firebase` | pass |
-| First-load budget (after `npm run build`) | within baseline: signIn 133.6 KB, studentHome 689.2 KB, teacherHome 801.3 KB; baseline not touched |
-| `npm run test:platform`, shards 1-4 (two at a time) | 5,153 / 5,150 / 5,238 / 4,938 passed, 0 failed (3 skipped, all existing, none this lane's) |
-| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions, every definition identical |
-| `npm run test:rules` | 309 tests, 0 failed. **Run time 59 s before this lane (300 tests), 74 s after** (wall clock, emulator start included). The matrix adds about 30 s to one file; rules files run in parallel, so the suite grows by about 15 s. No split needed. |
+| First-load budget (after `npm run build`) | within baseline (teacherHome 801.3 KB); baseline not touched |
+| `npm run test:platform`, shards 1-4 (two at a time) | 5,110 / 5,272 / 5,024 / 5,094 passed, 0 failed (3 skipped, all existing, none this lane's) |
+| `node scripts/functions-manifest.mjs --compare origin/main` | every function's definition identical |
+| `npm run test:rules` | 310 tests, 0 failed. **Run time 59 s before this lane (300 tests), 84 s now** (wall clock, emulator start included; the matrix with its third column is about 35 s of one file, run in parallel with the others). No split needed. |
 
 ## Next
 
