@@ -332,3 +332,22 @@ test('B12: every run that writes ends with a report: who, what, when, the tool, 
   COUNTERS.forEach((name) => assert.match(text, new RegExp(`\\| ${name} \\| ${report.counters[name]} \\|`)));
   assert.match(text, /Carried out by: Pat Operator[\s\S]*Tool: scripts\/backfill-district\.mjs abc123/);
 });
+
+test('--count on assignments tallies the legacy ones the answer-key shadow\'s short cut does not cover, by the shadow\'s own test', async () => {
+  const db = school({ classes: 2 });
+  db.put('assignments/a-03', { title: 'Legacy, no version' });
+  db.put('assignments/a-04', { schemaVersion: 5, title: 'Version 5 without sections' });
+  db.put('assignments/a-05', { schemaVersion: 5, sections: [{ id: 'practice', role: 'practice', questions: [{ questionId: 'q1', type: 'literal', prompt: 'x + 1 = 3', acceptedAnswers: ['2'] }] }] });
+  db.calls = [];
+  const counts = await countCollection({ db, collection: 'assignments', district: CURRENT });
+  // a-01 and a-02 (title only), a-03 and a-04 are legacy; a-05 is a version-5 assignment with sections.
+  assert.deepEqual(counts, { collection: 'assignments', records: 5, alreadyThisDistrict: 0, anotherDistrict: 0, none: 5, legacyAssignments: 4 });
+  assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['query'], 'still reads only');
+  assert.equal(Object.hasOwn(await countCollection({ db, collection: 'classes', district: CURRENT }), 'legacyAssignments'), false, 'only for assignments');
+  assert.match(backfillPlan().find((entry) => entry.collection === 'assignments').note, /legacy \(not version-5\) assignment[\s\S]*--count tallies them/);
+  assert.doesNotMatch(backfillPlan().find((entry) => entry.collection === 'grades').note, /legacy/);
+  // The test is imported from the shadow's module, not copied.
+  const source = fs.readFileSync(path.join(repoRoot, 'scripts/lib/districtBackfill.mjs'), 'utf8');
+  assert.match(source, /assignmentKeyShadow\.planAssignmentKeys\(\{ assignment, existing: null \}\)\)\.outcome === assignmentKeyShadow\.SHADOW_OUTCOME\.NOT_V5/);
+  assert.doesNotMatch(source, /schemaVersion\) === 5/);
+});
