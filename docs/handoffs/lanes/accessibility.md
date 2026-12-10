@@ -47,12 +47,14 @@ type under axe) and wrote the two documents a buyer can read.
 
 ## The numbers
 
+Final full run at `188ca25f` (172 of 172 scenes, 688 readings; keyboard checks 27 of 28 pass, 1 note).
+
 | | Before | After |
 | --- | --- | --- |
-| WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 1 / 2 (dark-theme colour, needs the owner) |
-| Keyboard problems, Tab walk (places / sightings) | 74 / 174 | 1 / 1 |
+| WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 0 / 0 |
+| Keyboard problems, Tab walk (places / sightings) | 74 / 174 | 1 / 1 (mastery table on a phone; owner item 6) |
 | Placeholder-only fields on the screens read | 24 | 0 |
-| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 22 / 78 |
+| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 9 / 34 |
 | Keyboard task checks | 25 of 27 pass, 1 fail, 1 note | 27 of 28 pass, 0 fail, 1 note |
 
 ## Gate results for the `src/` change
