@@ -32,6 +32,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 export const WRAPPED = Object.freeze([
   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
+  // functions/platformFunctions.js: three callables, the presence trigger, three scheduled jobs.
+  'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes',
+  'archiveStudentPresenceSession',
+  'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth',
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
@@ -82,9 +86,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 7 },
-    event: { functions: 8, wrapped: 0 },
-    schedule: { functions: 14, wrapped: 0 },
+    callable: { functions: 242, wrapped: 10 },
+    event: { functions: 8, wrapped: 1 },
+    schedule: { functions: 14, wrapped: 3 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
