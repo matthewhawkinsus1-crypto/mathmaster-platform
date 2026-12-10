@@ -38,12 +38,13 @@ is WCAG 2.1 AA compliant." Nothing measured contradicts it, and nothing yet prov
 1. Commission a screen-reader review (about two to four days of a specialist's time for a first pass on the student
    side). It is the one item that turns the draft into a report.
 2. Decide the four items under [Needs the owner](#needs-the-owner).
-3. Have the lead engineer make room in the teacher's first load, which currently blocks even one-line fixes there
-   (see [A blocker that is not about accessibility](#a-blocker-that-is-not-about-accessibility)).
+3. ~~Have the lead engineer make room in the teacher's first load.~~ Done on 2026-12-10: the check passes again
+   (see [A blocker that is not about accessibility](#a-blocker-that-is-not-about-accessibility), now resolved).
 
 ## The numbers
 
-Measured on 2026-12-10 on the district-platform branch, with synthetic students and teachers only.
+Measured on 2026-12-10 on the district-platform branch, with synthetic students and teachers only. "After" is a fresh
+full run at `7366e4c7`, with every fix committed and the lead branch merged in.
 
 | | Before this audit's fixes | After |
 | --- | --- | --- |
@@ -52,7 +53,7 @@ Measured on 2026-12-10 on the district-platform branch, with synthetic students 
 | WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 1 / 2 (the dark-theme colour item, for the owner) |
 | Keyboard problems found by the Tab walk (places / sightings) | 74 / 174 | 1 / 1 |
 | Text fields with only a placeholder for a name (on the screens read) | 24 | 0 |
-| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 25 / 90 |
+| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 22 / 78 |
 | Keyboard and screen-reader task checks passing | 25 of 27 | 27 of 28 (one check was added; the 28th is a note, not a failure) |
 
 "Places" counts a broken thing once per screen. "Sightings" counts it every time a reading saw it (up to four times:
@@ -84,7 +85,7 @@ Each line is something that was measured and found sound, with the WCAG criterio
 | No keyboard trap | 2.1.2 | Tab walk | None. (A secure test holds focus inside itself on purpose, as a dialog does.) |
 | A way to skip the navigation | 2.4.1 | Key presses, student and both teacher views | "Skip to main content" is the first stop and works: 3 of 3. Present on all 99 signed-in pages. |
 | Pages are titled | 2.4.2 | Read on every whole page | 101 of 101 name their screen ("Grades – MathMaster"). |
-| Focus goes where it should in dialogs | 2.4.3 | Key presses on 6 dialogs | All 6: focus moves in, stays in, Escape closes, focus returns. |
+| Focus goes where it should in dialogs | 2.4.3 | Key presses on 6 dialogs; the teacher sweep on 3 more | All 6: focus moves in, stays in, Escape closes, focus returns. Since 2026-12-10 also the Response Inspector, the Library's folder dialog and the lesson review (Escape asks first when something has been typed). |
 | Focus can be seen | 2.4.7 | Tab walk | Every stop changes visibly on focus. |
 | The page states its language | 3.1.1 | Read on every whole page | 101 of 101. |
 | Sign-in works by keyboard and announces a failure | 2.1.1, 3.3.1 | Key presses | Tab reaches all nine controls in order; Enter submits; the error is announced. |
@@ -102,20 +103,20 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 
 | WCAG | What was wrong | Severity | Count | One example | Fix | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.4.3 Contrast | Coloured text too faint in the dark theme | Hinders | 1 place (2 readouts) | Complex Plane Lab: "z = 3 + 1i" in fixed blue is 3.7:1 on the dark background; 4.5:1 is required | Use a lighter blue and purple in the dark theme | **Not fixed: changes a colour.** Needs the owner (item 1). |
+| 1.4.3 Contrast | Coloured text too faint in the dark theme | Hinders | 1 place (2 readouts) | Complex Plane Lab: "z = 3 + 1i" in fixed blue is 3.7:1 on the dark background; 4.5:1 is required | Use a lighter blue and purple in the dark theme | **Fixed with the owner's yes** (7.9:1 and 6.7:1; the light theme unchanged). The same lab's red and green, in two modes not swept, compute to 3.5:1 and 2.8:1: Needs the owner (item 9). |
 | 1.3.1, 3.3.2 Labels | A text field's only name is its grey hint text, which disappears when you type | Hinders | 24 on the screens read; 15 in the code | Students screen: the search box is announced by its hint "Search student or class" only until a letter is typed. Attendance History: eight "Reason (optional)" boxes with nothing saying which student each is for | Give each field a name a screen reader always has | **Fixed.** Each attendance box is now "Reason for [student] (optional)". |
 | 1.3.1, 2.5.3 Labels | The sign-in PIN box is announced as "PIN Show" | Hinders | 1 | The label around the box also wraps the Show button, so its word joined the name | Name the box "PIN" | **Fixed.** |
 | 1.3.1 Tables | A column of buttons has an empty header | Cosmetic | 8 tables | Gradebook: the "Details" column is announced as a blank column | Give the header hidden words ("Actions") | **Fixed.** |
 | 1.3.1, 2.4.6 Headings | Headings skip from level 1 to level 3 | Cosmetic | 6 teacher screens (31 headings) | Curriculum Pacing: the page title, then "Curriculum pacing" two levels down | Tell screen readers the sections are level 2 | **Fixed** (the headings look the same). |
 | 2.4.6 Headings | No main heading on a phone | Cosmetic | Every screen of the new teacher view (32 states) | "Grading" is the page's main heading and was removed entirely on a phone | Keep it for screen readers while not drawing it | **Fixed.** |
-| 2.4.6 Headings | A dialog's first heading is level 3 | Cosmetic | 1 dialog | The lesson review's "Review assignment" | Start at level 2 | Not fixed: low value; listed. |
-| 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Make the tool's own heading level 2 | Not fixed: the heading is the student tool's own; listed. |
-| 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Make "Welcome back" the main heading on a phone | Not fixed: it would add to the first load (see the blocker below). |
+| 2.4.6 Headings | A dialog's first heading is level 3 | Cosmetic | 1 dialog | The lesson review's "Review assignment" | Start at level 2 | **Fixed** (the headings look the same). |
+| 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Tell screen readers the bench's title is level 3, under the workspace's "Math Tools Lab" | **Fixed** (it looks the same). |
+| 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Keep the side panel's heading for screen readers on a phone, not drawn | **Fixed** (it looks the same; 30 bytes in the first load, within its budget). |
 | 2.4.11 Focus not hidden (WCAG 2.2) | A control the keyboard reaches is hidden under a bar | Hinders | 74 places, 72 on a phone | New teacher view, Home on a phone: Tab moves to "Close in 5 min" and it is under the navigation rail at the foot of the screen | Make the page scroll a focused control clear of the bars | **Fixed: 73 of 74.** |
-| 2.4.11 (WCAG 2.2) | The same, inside a table that scrolls by itself | Hinders | 1 | New view, Mastery on a phone: a student's name in the table | The table needs its own allowance for the rail | Not fixed: listed. |
+| 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Not fixed: changes the layout.** Needs the owner (item 6). The first count ("1 control under the rail") understated it; see below. |
 | 2.4.3 Focus order | The account menu stays open after Tab leaves it, covering what focus moved to | Hinders | 1 | New teacher view's account menu | Close it when focus leaves | **Fixed.** |
 | 2.4.3 Focus order | Focus is dropped when a pressed button is replaced | Hinders | 1 | Assignment hub: press "Show progress" and focus falls to the page behind the hub | Move focus to the progress section's heading | **Fixed.** |
-| 1.3.1 Landmarks (advice) | Small landmark details | Cosmetic | 15 places | A drawer is an `aside` with a dialog role; a tab strip sits outside the main region | See the sweep report | Not fixed: no effect a user would notice; listed. |
+| 1.3.1 Landmarks (advice) | Small landmark details | Cosmetic | 15 places | A drawer's own header read as a second page banner; two regions in the Response Inspector with one name; a question's reference card as a landmark inside the main content; a drawer is an `aside` with a dialog role; the Administration tab strip sits outside every landmark | Attributes only | **7 fixed** (the headers, the name, the card). 8 not fixed: the 3 drawers would have to change tag, which a check that runs on every change finds them by; the tab strip (5 screens) would need a new wrapper element. Listed. |
 
 2.4.11 is a WCAG 2.2 criterion. A district held to WCAG 2.1 AA is not held to it, but a keyboard user on a phone is
 affected all the same, so it was fixed.
@@ -124,9 +125,9 @@ affected all the same, so it was fixed.
 
 | Screen | Before | After |
 | --- | --- | --- |
-| Sign-in | PIN box named "PIN Show"; no main heading on a phone | PIN fixed. Heading not fixed. |
+| Sign-in | PIN box named "PIN Show"; no main heading on a phone | Both fixed. |
 | Student Home, Assignments, Grades, Rewards, Tests, My Math Path | Nothing found | Nothing found |
-| A lesson: all 47 question types | 1 contrast item (Complex Plane Lab, dark theme) | The same 1 item (needs the owner) |
+| A lesson: all 47 question types | 1 contrast item (Complex Plane Lab, dark theme) | Fixed (the owner's yes); nothing found in either theme |
 | Math keypad | Nothing found | Nothing found |
 | Secure test | Nothing found (it holds focus inside itself by design) | Nothing found |
 | Live Challenge (student) | Nothing found | Nothing found |
@@ -138,10 +139,10 @@ affected all the same, so it was fixed.
 | Library, Curriculum Pacing, TEKS & Mastery | Search or filter box named only by hint; Pacing's headings skip | Fixed |
 | Weekly Path, Path Simulator, Administration (coverage) | Headings skip a level | Fixed |
 | Google Classroom (roster) | Empty column header | Fixed |
-| Lesson review dialog | Empty column header; first heading is level 3 | Header fixed. Heading not fixed. |
+| Lesson review dialog | Empty column header; first heading is level 3 | Both fixed. |
 | Assignment hub | Focus dropped after "Show progress" | Fixed |
 | Settings (Class & Bell Schedule, Student Access) | Nothing found | Nothing found |
-| New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. 1 remains (Mastery table on a phone). |
+| New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. Mastery on a phone: the whole table is squeezed out of sight (needs the owner, item 6). |
 
 The full list, with every element, is the sweep's own report (see [How to run it again](#how-to-run-it-again)).
 
@@ -155,33 +156,33 @@ The full list, with every element, is the sweep's own report (see [How to run it
 4. In the new teacher view: scroll focused controls clear of the bars; keep the main heading on a phone; close the
    account menu when focus leaves it. In the assignment hub: keep focus when "Show progress" is replaced by the grades.
 5. Correct the heading level on six teacher screens.
+6. Start the lesson review dialog's headings at level 2, and leave the Math Tools Lab one level-1 heading.
+7. Landmark details: a drawer's header is not a second banner; two regions named apart; the reference card a named region.
 
 **Next, in order of who is helped most:**
 
 | # | What | Who it helps | Size | Why it is not done |
 | --- | --- | --- | --- | --- |
 | 1 | A screen-reader review by a person, then fix what it finds | Blind and low-vision students and teachers | Days, plus fixes | Cannot be scripted. |
-| 2 | Dark-theme colours in the Complex Plane Lab | Low-vision students using dark mode | An hour | Changes a colour: the owner's decision. |
+| 2 | ~~Dark-theme colours in the Complex Plane Lab~~ (blue and purple) | Low-vision students using dark mode | Done | Fixed with the owner's yes on 2026-12-10. Its red and green: item 9 under Needs the owner. |
 | 3 | Mathematics that a screen reader can move around in (MathML) | Blind students doing algebra | Weeks | A design decision; today a formula is read once as a sentence. |
 | 4 | A check that an imported lesson's graph-reading questions have descriptions, enforced and not just warned | Blind students on tests | Days | Belongs with the authoring work. |
-| 5 | The new teacher view at 200% text, at 320 pixels and for target size, as the classic view already is | Low-vision teachers | A day | The measuring scripts exist; the new view is not yet in their list. |
+| 5 | The new teacher view at 200% text and for target size (measured 2026-12-10: see Needs the owner, item 8) | Low-vision teachers; anyone on a phone | A day | Each fix changes the layout: the owner's decision. At 320 pixels it already passes. Not yet in their list. |
 | 6 | Put the new teacher view into the check that runs on every change | Everyone | Half a day | It changes the CI's required checks, which this lane was told not to do. |
-| 7 | The mastery table on a phone (the 1 remaining hidden control) | Keyboard users on a phone | An hour | Needs a layout allowance inside the table. |
-| 8 | A main heading on the sign-in screen on a phone | Screen-reader users | An hour | It is in the first load, which has no room (see below). |
-| 9 | Dialog heading levels; landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
+| 7 | The mastery table on a phone: it is squeezed to 2 pixels wide, and the keyboard visits its ~28 hidden names | Every teacher on a phone; keyboard users most | An hour | Changes the layout: the owner's decision (item 6). |
+| 8 | ~~A main heading on the sign-in screen on a phone~~ | Screen-reader users | Done | Fixed on 2026-12-10, once the first load had room. |
+| 9 | Landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
 
 ## Needs the owner
 
 Each is a decision an engineer should not make alone. A recommendation is given for each.
 
-1. **Dark-theme colours in the Complex Plane Lab.** *Before:* the readouts "z = 3 + 1i" and its rotation are written
-   in the same blue (#1a73e8) and purple (#8a3ffc) as their arrows, in both themes; on the dark background they are
-   3.7:1 and 3.3:1. *After:* in the dark theme only, a lighter blue and purple that reach 4.5:1; the arrows would
-   change to match, so the pairing by colour is kept. The light theme would not change.
-   **Recommendation: approve.** It is the only automated WCAG failure left in the product.
-2. **Three teacher dialogs do not close on Escape** (the Response Inspector, the Library's folder dialog, the lesson
-   review). This was deliberate, so a typed note is not lost. *After, if approved:* Escape closes them when nothing
-   has been typed, and asks first when something has. **Recommendation: approve.** Keyboard users expect Escape.
+1. ~~**Dark-theme colours in the Complex Plane Lab.**~~ **Decided yes and done (2026-12-10):** in the dark theme the
+   blue and purple readouts, with their arrows and points, are the theme's own lighter blue and purple (7.9:1 and
+   6.7:1); the light theme is unchanged. The sweep now finds no WCAG failure on any question type in either theme.
+2. ~~**Three teacher dialogs do not close on Escape.**~~ **Decided yes and done (2026-12-10):** the Response Inspector,
+   the Library's folder dialog and the lesson review close on Escape when nothing has been typed, and ask first ("Close
+   without keeping what you typed?", Close or Keep editing) when something has.
 3. **The mastery wheel on a student's My Math Path** has segments smaller than 24 pixels with no room around them.
    The skills are also listed beside the wheel. **Recommendation:** accept the list as the equivalent (WCAG allows
    this) and say so in the report; no change on screen.
@@ -190,8 +191,33 @@ Each is a decision an engineer should not make alone. A recommendation is given 
    teachers, written for a buyer). **Recommendation:** the new one becomes the document a district sees, after the
    screen-reader review; the old one is kept as its evidence file.
 5. **Who signs, and the contact address.** Both documents leave these blank.
+6. **The mastery table on a phone** (new teacher view, Grading → Mastery; the same component draws the classic view's
+   TEKS & Mastery screen, which was not measured on a phone). *Before:* at a phone's width the table and the selected
+   student's card share one row; the card keeps its 280 pixels and the table is left 2 pixels wide, so a teacher sees
+   only the card and a thin line, and Tab walks through about 28 student names nobody can see. *After:* on a narrow
+   screen the table takes a full row of its own (above the card), scrolling sideways inside its box as it does on a
+   laptop; on a laptop nothing changes. **Recommendation: approve.** It is a layout change, so it is yours.
+7. ~~**A contrast-theme edge on the new view's "More"**~~ (the phone rail). **Decided yes on 2026-12-10, and done:** under a
+   Windows contrast theme it now has the same edge as every other rail item; nothing changes in any other theme. The
+   new view is now checked under contrast themes on every change.
+8. **The new teacher view at 200% text and for target size** (measured 2026-12-10, 33 screens). On a laptop at 200%
+   text the side rail is 76 pixels wide and four of its labels are cut off on every screen; on a phone, Families →
+   Failure notices runs past the right edge at 200%. Five screens have a control under 24 pixels with no room around
+   it (Live Challenge's two boxes on a laptop; Attendance's "Show history", Mastery's two buttons and class selector,
+   Failure notices' two boxes and a Library course button on a phone). *After:* a rail that grows with the text, and
+   those controls at least 24 pixels tall. **Recommendation: approve,** as one small layout change each, after the
+   mastery table (item 6), which overlaps.
+9. **The Complex Plane Lab's red and green in the dark theme.** Two of its modes draw a third and fourth value in red
+   (#d93025) and green (#137333): on the dark background 3.5:1 and 2.8:1, under the 4.5:1 text needs. They were not
+   part of question 1 (blue and purple), and the sweep does not stage those modes; found by calculation. *After:* the
+   dark theme's own lighter red and green, as for the blue and purple; the light theme unchanged. **Recommendation:
+   approve,** the same small change.
 
 ## A blocker that is not about accessibility
+
+**Resolved on 2026-12-10.** After the lead branch was merged in (`f6ae2342`), the check passes: measured after
+`npm run build`, sign-in 136,824 of 142,995 bytes, student Home 705,710 of 709,627, teacher Home 820,536 of 828,676
+(8,140 bytes of room). The ceiling was not raised; the lead made the room. What follows is the state this audit found.
 
 The project has a rule that a fix must not add to what the browser downloads first, and a check that enforces it
 (`scripts/check-first-load-budget.mjs`). **That check already fails on the district-platform branch before any change
@@ -224,6 +250,10 @@ would have added bytes to the first load was not made (fix list, item 8), and th
 - **One browser.** Chromium only. Most students use Chromebooks, so it is the right first browser, but iPads (Safari)
   were not measured.
 - **Synthetic data.** A made-up school. Real lessons imported by teachers may contain things the made-up ones do not.
+- **A blind spot in the Tab walk, found while checking the mastery table.** It reports a control that is covered by
+  something else, but not one that has no visible area at all (squeezed to nothing, or clipped by its box). The
+  mastery table on a phone was counted as "1 control under the rail" for that reason; looked at by hand, it is the
+  whole table. The walk is shared with the check that runs on every change, so changing it is the lead engineer's call.
 
 ### Not covered
 
@@ -236,7 +266,6 @@ would have added bytes to the first load was not made (fix list, item 8), and th
 - In the new teacher view, what each screen opens next (a student's page, a lesson's detail).
 - Emails and downloaded files.
 - Any browser but Chromium, and any screen reader.
-- The new teacher view at 200% text, at 320 pixels wide, and for target size.
 
 ## How to run it again
 
@@ -253,10 +282,3 @@ run by hand and are not one of the checks a change must pass. `tests/browser/acc
 options. The summary of this audit's two runs is kept beside this file: `2026-12-sweep-before-and-after.md`.
 
 What keeps the fixes fixed on every change: `tests/platform/accessibilityNamedControls.test.mjs`.
-
-## A note on the "After" column
-
-The "After" sweep was run before the last fix (the assignment hub's focus) and before three advice items that
-belonged to the test page, not the product, were excluded. The hub's fix was checked on its own afterwards (4 of 4
-readings hold focus). A fresh full run should read: keyboard 1 place, advice 22 places. The platform's full test
-suite result for these fixes is recorded in `docs/handoffs/lanes/accessibility.md`.

@@ -127,6 +127,13 @@ export const teamsMakeupParts = (targets = [], classId = '', assignmentId = '') 
   });
 };
 
+/**
+ * The part an option's grades come from, as the sync reads them: the whole
+ * assignment ('') of work sent in one part is that part
+ * (teamsMakeupOptionKeyIn, 2026-12-10).
+ */
+export const makeupPartOf = (parts = [], section = '') => (!text(section) && parts.length === 1 ? parts[0].section : text(section));
+
 /** The part a newly chosen make-up starts with: the only one, else the whole assignment, else the first. */
 export const defaultMakeupPart = (parts = []) => (parts.find((part) => part.section === '') || parts[0] || { section: '' }).section;
 

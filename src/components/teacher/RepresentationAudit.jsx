@@ -58,7 +58,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
 
   return (
     <section style={{ padding: '13px 15px', marginBottom: 16, borderRadius: 9, background: palette.bg, border: `1px solid ${palette.border}`, textAlign: 'left' }}>
-      <h4 style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
+      {/* Level 3 for a screen reader: a part of the lesson review's Details step (LessonPreflightModal.jsx). */}
+      <h4 aria-level={3} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
         What students will actually do
       </h4>
 

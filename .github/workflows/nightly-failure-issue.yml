@@ -24,6 +24,7 @@ on:
       - "Student Pass 3 Emulator Journeys"
       - "Interactive Capability Certification"
       - "Grader Fuzz Nightly"
+      - "Dependency Advisories Nightly"
     types: [completed]
 
 permissions:

@@ -17,11 +17,15 @@
 | 4 | **The lead's decisions of 2026-12-10**, recorded in each design under "Decided by the lead" with the reason and the option not taken | the three designs |
 | 5 | **The step-0 guard, tests only** (memberships design M3): two ratchets, (a) 171 files naming `assignedTeacherEmail` or `classPeriod`, (b) 30 grades queries by the three fields in 16 files. 19 mutations, each red. Against `origin/main`: queries identical; files 169 (the spine moved the discipline form's field list into the profile). No open pull request changes either count; #766 edits three listed files | `tests/platform/singleClassGuard.test.mjs`, `tests/platform/helpers/singleClassScan.mjs` |
 
+| 6 | **A fourth design, asked by the lead on 2026-12-10: a district's settings documents per district** (priorities item 21). Every reader and writer of the eight `settings` and three `disciplineStatus` documents, counted two ways (48 references in 22 files, the same lines by both); the three scheduled jobs that read them; which browser files are in a first load (5 of 6) and what an accessor costs (321 bytes gzip, measured on a minimal one); A (`districts/{id}/settings/{name}`) against a top-level collection; rules, export and purge, D7's tiers; a migration with dual writes and a dry-run copy; the smallest first step | `docs/plans/2026-12-10-district-settings-per-district-design.md` |
+
+| 7 | **The lead's decisions on the settings design** (P1 to P7, recorded in it), and **its step-1 ratchet, tests only**: 48 references in 22 files, per file, may only go down; finds `teamsNotices` through its constant path array; 17 mutations, each red. Identical on `origin/main` (`f1d410d1`); open pull request #755 adds one reference (`latePassStore.mjs`, 2 to 3) | `tests/platform/settingsReachGuard.test.mjs`, `tests/platform/helpers/settingsReachScan.mjs` |
+
 **Gates before each push:** `npm ci`, `npm run lint`, `node --test tests/platform/ciPlan.test.mjs tests/platform/outboundServices.test.mjs tests/platform/districtDataMap.test.mjs`. Results are in the commit's push report to the lead.
 
 ## Next
 
-Nothing. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
+Nothing. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
 
 ## Needs the lead
 

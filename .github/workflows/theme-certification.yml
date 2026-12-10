@@ -77,15 +77,16 @@ jobs:
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
         run: node tests/browser/forcedColorsCertification.mjs
       # The Math Tools Lab's other 24 tools and the 24 Work Views they open (accessibilityTeacherScreens.mjs
-      # MATH_TOOLS_LAB_SCREEN and MATH_TOOLS_LAB_WORK_VIEW_SCREEN), read the same way. The step above leaves them out, as
-      # every run that names no screen does (they are certified in a job of their own); named here, they need only the
-      # in-memory app. Their report is kept beside the one above.
-      - name: Certify the Math Tools Lab's tools and their Work Views under forced colours, dark and light
+      # MATH_TOOLS_LAB_SCREEN and MATH_TOOLS_LAB_WORK_VIEW_SCREEN), and the new teacher view's 33 scenes
+      # (NEW_TEACHER_VIEW_SCREENS, 2026-12-10), read the same way. The step above leaves them out, as every run that names
+      # no screen does (they are certified in jobs of their own); named here, they need only the in-memory app. Their
+      # report is kept beside the one above.
+      - name: Certify the Math Tools Lab's tools and their Work Views, and the new teacher view, under forced colours, dark and light
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
-          ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view
+          ONLY: teacher-math-tools-lab,teacher-math-tools-lab-work-view,teacher-new-home,teacher-new-class,teacher-new-grading,teacher-new-teams,teacher-new-families,teacher-new-students,teacher-new-plan,teacher-new-setup,teacher-new-chrome
           FORCED_COLORS_ARTIFACTS: tests/browser/artifacts/forcedColors/math-tools-lab
         run: node tests/browser/forcedColorsCertification.mjs
       - name: Keep the certification screenshots and report

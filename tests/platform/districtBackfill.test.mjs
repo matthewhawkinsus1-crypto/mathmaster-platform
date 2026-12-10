@@ -250,7 +250,9 @@ test('B8: the four the browser writes whole only with --browser-carries-district
   const report = await run(db, { collection: 'presence', browserCarriesDistrict: true });
   assert.equal(report.counters.stamped, 1);
   const stampingTest = fs.readFileSync(path.join(repoRoot, 'tests/platform/districtStamping.test.mjs'), 'utf8');
-  assert.match(stampingTest, /assert\.deepEqual\(listed, \[\.\.\.BROWSER_WRITES_WHOLE\]\);/);
+  assert.match(stampingTest, /listed\.forEach\(\(name\) => assert\.ok\(BROWSER_WRITES_WHOLE\.includes\(name\)/);
+  const detector = fs.readFileSync(path.join(repoRoot, 'tests/platform/districtBrowserWholeWrites.test.mjs'), 'utf8');
+  assert.match(detector, /assert\.deepEqual\(\[\.\.\.BROWSER_WRITES_WHOLE\], expected\);/, 'the detector holds the whole list');
 });
 
 test('B9: grades and assignments come last in the plan, before the four of B8, slower, outside class hours', () => {
@@ -261,7 +263,7 @@ test('B9: grades and assignments come last in the plan, before the four of B8, s
   const rest = names.filter((name) => !TRIGGERED_COLLECTIONS.includes(name) && !BROWSER_WRITES_WHOLE.includes(name)).map((name) => names.indexOf(name));
   assert.ok(Math.max(...rest) < Math.min(...triggered), 'after every other collection');
   assert.ok(Math.max(...triggered) < Math.min(...whole), 'before the four the browser writes whole');
-  assert.deepEqual(names.slice(-6), [...TRIGGERED_COLLECTIONS, ...BROWSER_WRITES_WHOLE]);
+  assert.deepEqual(names.slice(-(TRIGGERED_COLLECTIONS.length + BROWSER_WRITES_WHOLE.length)), [...TRIGGERED_COLLECTIONS, ...BROWSER_WRITES_WHOLE]);
   TRIGGERED_COLLECTIONS.forEach((name) => {
     const entry = plan.find((item) => item.collection === name);
     assert.deepEqual([entry.batchSize, entry.pauseMs], [TRIGGERED_PACING.batchSize, TRIGGERED_PACING.pauseMs]);

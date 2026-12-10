@@ -141,7 +141,7 @@ test('every kind of question is drawn field by field, as a headed table and fact
   for (const [name, model] of CASES()) {
     const html = drawn(React.createElement(ResponseInspectorFieldView, { model }));
     const shown = outsideRaw(html);
-    assert.match(shown, /<div role="region" aria-label="Field comparison" tabindex="0"/, `${name}: the table scrolls in its own named region`);
+    assert.match(shown, /<div role="region" aria-label="Field comparison table" tabindex="0"/, `${name}: the table scrolls in its own named region`);
     assert.match(shown, /<caption style="[^"]*position:absolute[^"]*">Each part: what was saved, what was graded, how the grader read it, the expected answer and the result\.<\/caption>/, `${name}: the table is named for a screen reader`);
     // Part, what was graded and the result always; saved, read and expected when any row has one.
     const optional = ['saved', 'read', 'expected'].filter((column) => model.view.rows.some((entry) => entry[column])).length;

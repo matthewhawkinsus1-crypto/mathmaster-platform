@@ -57,13 +57,20 @@ export const BACKFILL_REPORT_TEXT_FILE = 'backfill-report.md';
 export const BACKFILL_REPORT_KIND = 'mathmaster-district-backfill-report';
 
 /**
- * The four collections the browser writes whole (B8): a rule lists the keys
- * such a document may have, so a stamped one would be refused on the
- * browser's next save unless the browser writes it whole.
- * tests/platform/districtStamping.test.mjs holds that this is exactly the
- * list of such rules.
+ * The district collections the browser rewrites whole at a fixed id (B8): a
+ * merge-less set replaces the record with exactly the fields the browser
+ * sends, so a `district` the backfill put there is gone at the next save.
+ * tests/platform/districtBrowserWholeWrites.test.mjs finds every such write in
+ * src/ by reading the code and holds this list equal to what it finds (less
+ * the create-only writes of a new id); tests/platform/districtStamping.test.mjs
+ * holds that every rule that lists a document's keys is one of these.
+ * askTeacherQuestions is a create in normal use, but its id is fixed: on the
+ * list, fail safe (the lead, 2026-12-10).
  */
-export const BROWSER_WRITES_WHOLE = Object.freeze(['helpAcknowledgements', 'liveSpotlightFrames', 'presence', 'teacherPreferences']);
+export const BROWSER_WRITES_WHOLE = Object.freeze([
+  'askTeacherQuestions', 'assignmentQuestionReviews', 'helpAcknowledgements', 'liveSpotlightFrames', 'presence',
+  'studentResponseCheckpoints', 'studentWorkspaceDrafts', 'teacherPreferences', 'walkthroughSessions',
+]);
 
 /** The two collections with triggers that run on every write (B9). Planned last, run slower, outside class hours. */
 export const TRIGGERED_COLLECTIONS = Object.freeze(['assignments', 'grades']);
@@ -107,7 +114,7 @@ export const collectionProblem = (collection, { browserCarriesDistrict = false, 
       : `"${collection}" is not in the tenancy inventory. Nobody has said whose it is, so it is not stamped.`;
   }
   if (BROWSER_WRITES_WHOLE.includes(collection) && !browserCarriesDistrict) {
-    return `"${collection}" is written whole by the browser, and its rule lists the keys a document may have. Backfill it only once the browser carries the district on its saves, with --browser-carries-district typed out.`;
+    return `"${collection}" is rewritten whole by the browser at a fixed id: a district put on its records now would be gone at the browser's next save. Backfill it only once the browser carries the district on its saves, with --browser-carries-district typed out.`;
   }
   return null;
 };
@@ -124,7 +131,7 @@ export const backfillPlan = ({ inventory = TENANCY_COLLECTIONS } = {}) => {
     0: '',
     1: 'Has triggers that run on every write: run it outside class hours, after every other collection.',
     3: 'Has triggers that run on every write: run it outside class hours, after every other collection. A legacy (not version-5) assignment costs the answer-key shadow a transaction, and a stale copy is rewritten: --count tallies them first.',
-    2: 'Written whole by the browser: only with --browser-carries-district, once the browser carries the district on its saves.',
+    2: 'Rewritten whole by the browser at a fixed id: a stamp now would be lost at the next save. Only with --browser-carries-district, once the browser carries the district on its saves.',
   };
   return ordered.map((collection) => ({ collection, ...pacingFor(collection), note: notes[collection === 'assignments' ? 3 : rank(collection)] }));
 };
