@@ -154,14 +154,14 @@ const dialogTags = (code) => {
   return tags;
 };
 
+// Three of the dialogs that held a typed draft now close on Escape, and ask first when something has been typed (the
+// owner's decision, 2026-12-10): the Library's folder dialog, the lesson review and the Response Inspector. Their own
+// test is below; the rest still do not close on Escape at all.
 test('a dialog holding a typed draft does not close on Escape', () => {
   const DRAFTS = [
     ['src/AssignmentQuestionEditorBase.jsx', 'aria-label="Edit assignment questions"'],
-    ['src/AssignmentLibraryBase.jsx', 'aria-labelledby={folderDialogTitleId}'],
     ['src/components/teacher/ClassPointsAwardDialog.jsx', 'aria-labelledby="class-points-award-title"'],
-    ['src/components/teacher/LessonPreflightModal.jsx', null],
     ['src/components/teacher/StudentPersistenceRecoveryPanel.jsx', 'aria-labelledby="resolve-hold-title"'],
-    ['src/components/teacher/StudentResponseInspector.jsx', 'aria-label="Student Response Inspector"'],
   ];
   for (const [file, marker] of DRAFTS) {
     const code = executableSource(read(file));
@@ -169,6 +169,43 @@ test('a dialog holding a typed draft does not close on Escape', () => {
     assert.ok(tags.length, `${file}: the draft dialog is a Dialog`);
     for (const tag of tags) assert.match(tag, /closeOnEscape=\{false\}/, `${file}: Escape must not discard the draft`);
   }
+});
+
+// The owner's decision (2026-12-10): Escape closes these three, at once when nothing has been typed, and after the app's
+// own confirm when something has, so a typed draft is still never lost to one key. Escape stays off while a request is
+// in flight. ui/escapeAsksFirst.js does the asking; each dialog says what "typed" is for it.
+test('three teacher dialogs close on Escape, and ask first when something has been typed', () => {
+  const hook = executableSource(read('src/ui/escapeAsksFirst.js'));
+  const ask = region(hook, 'export function useEscapeThatAsks(', '\n}\n', 'the hook');
+  assert.match(ask, /if \(typed && !\(await confirm\(ESCAPE_ASK\)\)\) return;\s*close\?\.\(\);/, 'typed: ask, and close only on yes; nothing typed: close');
+  assert.match(hook, /import \{ useToast \} from '\.\/Toast\.jsx';/, 'the app\'s own confirm');
+  assert.match(hook, /cancelLabel: 'Keep editing'/, 'and "Keep editing" leaves the dialog as it was');
+  const DIALOGS = [
+    ['src/components/teacher/StudentResponseInspector.jsx', 'aria-label="Student Response Inspector"', 'onEscape',
+      /const onEscape = useEscapeThatAsks\(note\.trim\(\) !== '' \|\| manualScore !== '', onClose\);/, /closeOnEscape=\{!busy\}/],
+    ['src/AssignmentLibraryBase.jsx', 'aria-labelledby={folderDialogTitleId}', 'onFolderEscape',
+      /const onFolderEscape = useEscapeThatAsks\(folderTyped, closeDialog\);/, null],
+    ['src/components/teacher/LessonPreflightModal.jsx', 'aria-label="Lesson pre-flight review"', 'onReviewEscape',
+      /const onReviewEscape = useEscapeThatAsks\(reviewTyped, onClose\);/, /closeOnEscape=\{!busy\}/],
+  ];
+  for (const [file, marker, handler, wiring, whileBusy] of DIALOGS) {
+    const code = executableSource(read(file));
+    const tags = dialogTags(code).filter((tag) => tag.includes(marker));
+    assert.equal(tags.length, 1, `${file}: the dialog`);
+    assert.match(tags[0], new RegExp(`onClose=\\{${handler}\\}`), `${file}: Escape goes through the asking path`);
+    assert.doesNotMatch(tags[0], /closeOnEscape=\{false\}/, `${file}: Escape is no longer switched off`);
+    if (whileBusy) assert.match(tags[0], whileBusy, `${file}: but held while a request is in flight`);
+    else assert.doesNotMatch(tags[0], /closeOnEscape/, `${file}: and nothing holds it`);
+    assert.match(code, wiring, `${file}: says what "typed" is`);
+  }
+  // What "typed" is, where it is more than one field.
+  const library = executableSource(read('src/AssignmentLibraryBase.jsx'));
+  assert.match(library, /const folderTyped = Boolean\(folderDialog\) && folderDialog\.mode !== 'delete'\s*&& String\(folderDialog\.input \|\| ''\)\.trim\(\) !== \(folderDialog\.mode === 'rename' \? String\(folderDialog\.path \|\| ''\)\.trim\(\) : ''\);/,
+    'a new folder\'s name, or a rename that differs; a delete holds nothing typed');
+  const review = executableSource(read('src/components/teacher/LessonPreflightModal.jsx'));
+  assert.match(review, /const reviewTyped = JSON\.stringify\(draft\) !== openedDraftRef\.current \|\| workingAssignmentV5 !== assignmentV5 \|\| repairInstruction\.trim\(\) !== '';/,
+    'a field of the draft, a repair applied, or a repair instruction');
+  assert.match(review, /if \(openedDraftRef\.current === null\) openedDraftRef\.current = JSON\.stringify\(draft\);/, 'the draft as it opened, kept once');
 });
 
 // TL15 (owner decision; reverses PR #454 review S1 for math fields only):
