@@ -126,8 +126,10 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
     ...snapshot.users.filter((user) => user.roles.some((entry) => entry.role === 'student')).map((user) => user.sourcedId),
   ]);
   const studentUsers = snapshot.users.filter((user) => studentUserIds.has(user.sourcedId));
+  // A person the roster marks for deletion is not a second claimant: a district that re-issues its ids sends
+  // the old person marked for deletion beside the new one, with the same number.
   const usersByNumber = new Map();
-  studentUsers.forEach((user) => { const number = canonicalDistrictStudentId(user.identifier); if (number) pushTo(usersByNumber, number, user); });
+  studentUsers.filter((user) => user.status === 'active').forEach((user) => { const number = canonicalDistrictStudentId(user.identifier); if (number) pushTo(usersByNumber, number, user); });
 
   /** Our student for one of the roster's students: { how, student }. */
   const studentMatches = new Map();
@@ -140,7 +142,7 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
     else if (linked?.kind === 'student') match = { how: 'stale-link', student: null, linkedId: linked.id };
     else if (!user.identifier) match = { how: 'no-identifier', student: null };
     else if (!number) match = { how: 'identifier-not-a-number', student: null };
-    else if (usersByNumber.get(number).length > 1) match = { how: 'identifier-twice-in-roster', student: null };
+    else if ((usersByNumber.get(number) || []).length > 1 && user.status === 'active') match = { how: 'identifier-twice-in-roster', student: null };
     else if (!studentsByNumber.has(number)) match = { how: 'none', student: null };
     else if (studentsByNumber.get(number).length > 1) match = { how: 'number-twice-in-mathmaster', student: null };
     else match = { how: 'identifier', student: studentsByNumber.get(number)[0] };
@@ -294,11 +296,12 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
   for (const rosterClass of inScope) {
     for (const user of studentsOfClass.get(rosterClass.sourcedId) || []) pushTo(targetsOf, user.sourcedId, rosterClass);
   }
-  // Two roster people who match one student of ours: neither is decided.
+  // Two live roster people who match one student of ours: neither is decided.
   const rosterPeopleOf = new Map();
   for (const user of studentUsers) { const { student } = studentOf(user); if (student) pushTo(rosterPeopleOf, student.id, user); }
   const contested = new Set();
-  for (const [studentId, people] of rosterPeopleOf) {
+  for (const [studentId, everyone] of rosterPeopleOf) {
+    const people = everyone.filter((user) => user.status === 'active');
     if (people.length < 2) continue;
     contested.add(studentId);
     find('several-roster-people-match-one-student', `${people.length} people in the roster match one MathMaster student. Nothing is reported for them until a person says which is right.`, { studentId, userSourcedIds: people.map((user) => user.sourcedId).sort() });
@@ -352,19 +355,24 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
   const enrollmentsAreFull = modes.enrollments === 'bulk';
   const missingStudents = [];
   const cannotBeMatched = [];
-  for (const rosterClass of inScope) {
-    const match = matchOf.get(rosterClass.sourcedId);
-    if (!match) continue;
-    const enrolled = new Set((studentsOfClass.get(rosterClass.sourcedId) || []).map((user) => studentOf(user).student?.id).filter(Boolean));
+  // One class of ours may be several roster classes (two sections a person linked to it): a student in any of
+  // them is still in ours.
+  const rosterClassesOf = new Map();
+  for (const rosterClass of inScope) { const match = matchOf.get(rosterClass.sourcedId); if (match) pushTo(rosterClassesOf, match.classId, rosterClass); }
+  for (const [classId, rosterClasses] of rosterClassesOf) {
+    const classSourcedIds = rosterClasses.map((rosterClass) => rosterClass.sourcedId).sort();
+    const enrolled = new Set(rosterClasses.flatMap((rosterClass) => studentsOfClass.get(rosterClass.sourcedId) || []).map((user) => studentOf(user).student?.id).filter(Boolean));
     for (const student of students) {
-      if (student.disabled || !student.classIds.includes(match.classId) || enrolled.has(student.id) || movedIds.has(student.id) || contested.has(student.id)) continue;
+      if (student.disabled || !student.classIds.includes(classId) || enrolled.has(student.id) || movedIds.has(student.id) || contested.has(student.id)) continue;
       const people = rosterPeopleOf.get(student.id) || [];
-      const marked = people.some((user) => markedForDeletion.has(`${rosterClass.sourcedId}\n${user.sourcedId}`));
-      const line = { studentId: student.id, classId: match.classId, classSourcedId: rosterClass.sourcedId };
+      const marked = people.some((user) => classSourcedIds.some((classSourcedId) => markedForDeletion.has(`${classSourcedId}\n${user.sourcedId}`)));
+      const line = { studentId: student.id, classId, classSourcedIds };
       if (marked) missingStudents.push({ ...line, reason: 'marked-for-deletion' });
       // From a file of changes only, a student who is not mentioned is unchanged, not missing.
       else if (!enrollmentsAreFull) continue;
-      else if (people.length) missingStudents.push({ ...line, reason: 'not-enrolled-in-this-class' });
+      else if (people.some((user) => user.status === 'active')) missingStudents.push({ ...line, reason: 'not-enrolled-in-this-class' });
+      // Every roster person who was this student is marked for deletion: the roster is saying they are gone.
+      else if (people.length) missingStudents.push({ ...line, reason: 'marked-for-deletion' });
       else if (!student.number && !lookup.idsOf('student', student.id).length) cannotBeMatched.push(line);
       else if (modes.users === 'bulk') missingStudents.push({ ...line, reason: 'not-in-the-roster' });
     }

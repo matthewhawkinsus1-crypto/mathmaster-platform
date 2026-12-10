@@ -256,6 +256,11 @@ Matching a class by its students is evidence, and the report shows it as evidenc
 
 A teacher's staff number is never read as a student's number, though the two may be the same digits: only a person the roster enrols or lists as a student is matched to a student.
 
+Two more rules, each found by reading the comparison against a case it had got wrong:
+
+- **A person the roster marks for deletion is not a second claimant.** A district that re-issues its ids sends the old person marked for deletion beside the new one, with the same number. That is one student, not two people sharing a number.
+- **One class of ours may be several roster classes.** A person may link two sections to the one class MathMaster teaches them as. A student in either section is still in our class; "missing" is judged across all of them, and told once.
+
 The report can also be read as sentences (counts only, with no student's name in them), and every report begins with its cautions: if rows of the source could not be read, or a list was sent as changes only, it says so before anything else, because a "missing" student may be one of the unread rows.
 
 **Full files and change files.** The standard has two kinds of file. A full ("bulk") file lists everything, and a record that is absent is gone. A change ("delta") file lists only what changed, and a record that is absent is unchanged; removal is said with `status: tobedeleted`. The comparison respects the difference: from a change file, "missing" is reported only for what the file marks.

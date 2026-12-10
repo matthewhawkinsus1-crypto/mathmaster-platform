@@ -83,6 +83,14 @@ test('version 1.2 is read into the same snapshot: a person\'s roles come from ro
   assert.deepEqual(byId(snapshot.users, 't-rivera').roles, [
     { role: 'teacher', roleType: 'primary', orgSourcedId: 'school-north' }, { role: 'districtAdministrator', roleType: 'secondary', orgSourcedId: 'district-1' },
   ]);
+  // A role the file marks for deletion (or by the older word, inactive) is not one of the person's roles.
+  const lines = files['roles.csv'].split('\r\n');
+  const second = lines.findIndex((line) => line.includes('districtAdministrator'));
+  for (const status of ['tobedeleted', 'inactive']) {
+    const marked = [...lines];
+    marked[second] = marked[second].replace('t-rivera-role-2,,', `t-rivera-role-2,${status},`);
+    assert.deepEqual(byId(read({ ...files, 'roles.csv': marked.join('\r\n') }).snapshot.users, 't-rivera').roles.map((entry) => entry.role), ['teacher'], status);
+  }
   // Everything else is what the 1.1 bundle of the same school gives.
   const from11 = read(oneRosterBundle(northMiddleSchool())).snapshot;
   for (const name of ROSTER_LISTS.filter((list) => list !== 'users')) assert.deepEqual(snapshot[name], from11[name], name);
@@ -196,6 +204,9 @@ test('a row it cannot read is left out and reported with its file and line, and 
   const told = messages({ problems }).join('\n');
   assert.match(told, /users\.csv:5 Left out: the row has 17 cells where the header has 18/);
   assert.match(told, /users\.csv:6 Left out: a quotation mark is inside a cell that is not quoted/);
+  // A column of the file that happens to be called "row" does not stand in for the line a problem is on.
+  const withRowColumn = read({ ...files, 'orgs.csv': 'sourcedId,status,dateLastModified,name,type,identifier,parentSourcedId,row\r\ndistrict-1,,,Made-up District,district,D-001,,999\r\n,,,No Id,school,S-0,,998\r\n' });
+  assert.match(messages(withRowColumn).join('\n'), /orgs\.csv:3 Left out: its sourcedId is empty/);
   // And what pointed at them is told too, since users.csv is a full list.
   assert.match(told, /enrollments\.csv:\d+ userSourcedId "u-1001" is not in the roster's users/);
   assert.ok(problems.filter((problem) => problem.dropped).length >= 2);

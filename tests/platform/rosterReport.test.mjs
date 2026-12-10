@@ -137,8 +137,8 @@ test('missing students: one of ours in a matched class whom the roster no longer
     made.users = without(made.users, 'u-1005');
   }));
   assert.deepEqual(report.missingStudents, [
-    { studentId: '1002', classId: 'mm-alg1-p3', classSourcedId: 'class-alg1-3', reason: 'not-enrolled-in-this-class' },
-    { studentId: '1005', classId: 'mm-alg1-p5', classSourcedId: 'class-alg1-5', reason: 'not-in-the-roster' },
+    { studentId: '1002', classId: 'mm-alg1-p3', classSourcedIds: ['class-alg1-3'], reason: 'not-enrolled-in-this-class' },
+    { studentId: '1005', classId: 'mm-alg1-p5', classSourcedIds: ['class-alg1-5'], reason: 'not-in-the-roster' },
   ]);
   assert.deepEqual({ ...changesOf(report), missingStudents: [] }, NOTHING_CHANGES);
   assert.equal(report.counts.studentsUnchanged, 4);
@@ -185,7 +185,7 @@ test('from a file of changes, "missing" is only what the file marks for deletion
     enrollments: [enrolled('u-1002', 'class-alg1-3', { status: 'tobedeleted' }), enrolled('u-1007', 'class-alg1-5')],
   };
   const report = reportOf(changes, { links: classLinks, bundle: { mode: 'delta' } });
-  assert.deepEqual(report.missingStudents, [{ studentId: '1002', classId: 'mm-alg1-p3', classSourcedId: 'class-alg1-3', reason: 'marked-for-deletion' }]);
+  assert.deepEqual(report.missingStudents, [{ studentId: '1002', classId: 'mm-alg1-p3', classSourcedIds: ['class-alg1-3'], reason: 'marked-for-deletion' }]);
   assert.deepEqual(report.newStudents.map((entry) => [entry.userSourcedId, entry.classes[0].classId]), [['u-1007', 'mm-alg1-p5']]);
   assert.deepEqual(report.classesNotInRoster, [], 'a class the changes do not mention is not "gone"');
   assert.equal(report.cautions.length, 2);
@@ -193,6 +193,33 @@ test('from a file of changes, "missing" is only what the file marks for deletion
   // The same rows as a FULL file say something else entirely: everyone not listed is gone.
   const full = reportOf(changes, { links: classLinks });
   assert.deepEqual(full.missingStudents.map((entry) => entry.studentId), ['1001', '1002', '1003', '1004', '1005', '1006']);
+});
+
+test('a district that re-issues its ids sends the old person marked for deletion beside the new one: one student, not two claimants', () => {
+  const classLinks = [link('class', 'class-alg1-3', { kind: 'class', id: 'mm-alg1-p3' }), link('class', 'class-alg1-5', { kind: 'class', id: 'mm-alg1-p5' })];
+  const reissued = {
+    classes: [rosterClass('class-alg1-3', 'Algebra I - 3', '3')],
+    users: [student('u-1001', '1001', 'Ada', 'Lovelace', { status: 'tobedeleted' }), student('u-1001-v2', '1001', 'Ada', 'Lovelace')],
+    enrollments: [enrolled('u-1001', 'class-alg1-3', { status: 'tobedeleted' }), enrolled('u-1001-v2', 'class-alg1-3')],
+  };
+  const report = reportOf(reissued, { links: classLinks, bundle: { mode: 'delta' } });
+  assert.deepEqual(report.findings, [], 'not two people with one identifier, and not two people who match one student');
+  assert.deepEqual([report.newStudents, report.movedStudents, report.missingStudents, report.counts.studentsUnchanged], [[], [], [], 1]);
+  // Only the old person, marked for deletion and with nobody in their place: the roster is saying the student is gone.
+  const gone = reportOf({ ...reissued, users: reissued.users.slice(0, 1), enrollments: reissued.enrollments.slice(0, 1) }, { links: classLinks, bundle: { mode: 'delta' } });
+  assert.deepEqual(gone.missingStudents, [{ studentId: '1001', classId: 'mm-alg1-p3', classSourcedIds: ['class-alg1-3'], reason: 'marked-for-deletion' }]);
+  // The person marked for deletion, their enrollment not mentioned, in a full list of enrollments: still marked, not "not enrolled".
+  const full = reportOf(school((made) => { made.users = [...without(made.users, 'u-1002'), student('u-1002', '1002', 'Grace', 'Hopper', { status: 'tobedeleted' })]; }), {
+    links: classLinks, bundle: { modes: { users: 'delta' } },
+  });
+  assert.deepEqual(full.missingStudents.map((entry) => [entry.studentId, entry.reason]), [['1002', 'marked-for-deletion']]);
+  // The same, with her enrollment row left out of the full list altogether: she is marked, so she is "marked for
+  // deletion", not merely "not enrolled in this class".
+  const rowGone = reportOf(school((made) => {
+    made.users = [...without(made.users, 'u-1002'), student('u-1002', '1002', 'Grace', 'Hopper', { status: 'tobedeleted' })];
+    made.enrollments = without(made.enrollments, 'e-class-alg1-3-u-1002', 'e-class-eng8-2-u-1002');
+  }), { links: classLinks, bundle: { modes: { users: 'delta' } } });
+  assert.deepEqual(rowGone.missingStudents.map((entry) => [entry.studentId, entry.reason]), [['1002', 'marked-for-deletion']]);
 });
 
 test('each list is judged by how IT was sent: enrollments as changes, people as changes, classes as changes', () => {
@@ -482,6 +509,22 @@ test('a district with nothing in MathMaster yet: its teachers bring their classe
   assert.deepEqual(withTeacher.findings, []);
 });
 
+test('one class of ours that a person linked to two roster classes: a student in either is still in ours', () => {
+  // Period 3 is split into two sections in the district's system; MathMaster teaches them as one class.
+  const split = school((made) => {
+    made.classes.push(rosterClass('class-alg1-3b', 'Algebra I - 3 (B)', '3'));
+    made.enrollments = [...without(made.enrollments, 'e-class-alg1-3-u-1002', 'e-class-alg1-3-u-1003'), teaches('t-rivera', 'class-alg1-3b'), enrolled('u-1002', 'class-alg1-3b')];
+  });
+  const links = [link('class', 'class-alg1-3', { kind: 'class', id: 'mm-alg1-p3' }), link('class', 'class-alg1-3b', { kind: 'class', id: 'mm-alg1-p3' })];
+  const report = reportOf(split, { links });
+  assert.deepEqual(report.classes.map((line) => [line.classSourcedId, line.match.how, line.match.classId]), [
+    ['class-alg1-3', 'link', 'mm-alg1-p3'], ['class-alg1-3b', 'link', 'mm-alg1-p3'], ['class-alg1-5', 'students', 'mm-alg1-p5'],
+  ]);
+  // Ada is in the first section and Grace in the second: neither is missing. Mae is in neither, and is told once, with both.
+  assert.deepEqual(report.missingStudents, [{ studentId: '1003', classId: 'mm-alg1-p3', classSourcedIds: ['class-alg1-3', 'class-alg1-3b'], reason: 'not-enrolled-in-this-class' }]);
+  assert.deepEqual([report.movedStudents, report.newStudents, report.counts.studentsUnchanged], [[], [], 5]);
+});
+
 test('a class of ours the full roster does not have is listed, with no claim about its students', () => {
   const records = northMiddleSchoolRecords();
   records.classes.push({ classId: 'mm-alg2-p7', name: 'Algebra II — 7th Period', period: 'Period 7', teacherOfRecord: 'pat.rivera@example.test', status: 'active' }, { classId: 'mm-old', name: 'Old class', period: 'Period 1', status: 'archived' });
@@ -592,7 +635,7 @@ test('end to end through the connector: a made-up district on `roster-file` hand
   assert.deepEqual(report.classes.map((line) => line.match), [{ how: 'students', classId: 'mm-alg1-p3', matched: 2, of: 3 }]);
   assert.deepEqual(report.newStudents.map((entry) => entry.identifier), ['1007']);
   assert.deepEqual(report.movedStudents.map((entry) => [entry.studentId, entry.from, entry.to[0].classId]), [['1004', ['mm-alg1-p5'], 'mm-alg1-p3']]);
-  assert.deepEqual(report.missingStudents.map((entry) => [entry.studentId, entry.reason]), [['1003', 'not-in-the-roster']]);
+  assert.deepEqual(report.missingStudents, [{ studentId: '1003', classId: 'mm-alg1-p3', classSourcedIds: ['class:pat.rivera@example.test|algebra i|3'], reason: 'not-in-the-roster' }]);
   assert.deepEqual(report.classesNotInRoster.map((entry) => entry.classId), ['mm-alg1-p5']);
   assert.deepEqual([report.mode, report.writes], ['report', 0]);
 });

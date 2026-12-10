@@ -82,7 +82,8 @@ const readTable = (name, source, needs) => {
       problems.push({ file: name, row: line, message: `Left out: the row has ${cells.length} cell${cells.length === 1 ? '' : 's'} where the header has ${header.length}.`, dropped: true });
       return;
     }
-    records.push({ row: line, ...Object.fromEntries(header.map((column, index) => [column, cells[index]]).filter(([column]) => column)) });
+    // The line last, so a column that happens to be called "row" cannot stand in for it.
+    records.push({ ...Object.fromEntries(header.map((column, index) => [column, cells[index]]).filter(([column]) => column)), row: line });
   });
   return { records, problems };
 };
@@ -140,7 +141,7 @@ const readOneRosterBundle = (files, system) => {
   } else if (lists.users) {
     const roles = said.has('file.roles') ? tableOf('file.roles', ROLES_FILE).records : null;
     const byUser = new Map();
-    (roles || []).filter((role) => role.status?.trim() !== 'tobedeleted').forEach((role) => {
+    (roles || []).filter((role) => !['tobedeleted', 'inactive'].includes(String(role.status ?? '').trim())).forEach((role) => {
       byUser.set(role.userSourcedId, [...(byUser.get(role.userSourcedId) || []), { role: role.role, roleType: role.roleType, orgSourcedId: role.orgSourcedId }]);
     });
     lists.users = lists.users.map((user) => ({ ...user, roles: byUser.get(user.sourcedId) || [] }));
