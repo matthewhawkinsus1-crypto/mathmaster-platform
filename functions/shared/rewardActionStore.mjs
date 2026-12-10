@@ -45,6 +45,7 @@ import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAss
 import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
 import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
 import { districtStamper } from './districtTenancy.mjs';
+import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -213,7 +214,7 @@ export async function redeemPracticePass(db, {
     if (!outsideReads.has(classId)) {
       outsideReads.set(classId, Promise.all([
         db.collection('teamsSyncClasses').doc(classId).get(),
-        db.collection('settings').doc('gradingPeriods').get(),
+        sharedSettingsDocs(db).get('gradingPeriods'),
       ]));
     }
     return outsideReads.get(classId);

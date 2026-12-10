@@ -399,7 +399,8 @@ test('with settings/serverGrading.requireStepWork on, leaving the work out earns
 test('the ingestion callable reads the switch once per call and keeps a wall-clock budget', () => {
   const functionsSource = functionsBackendSource();
   const callable = functionsSource.slice(functionsSource.indexOf('exports.ingestStudentSubmissions = onCall'), functionsSource.indexOf('PRACTICE-BASED RECOVERY'));
-  assert.match(callable, /db\.collection\("settings"\)\.doc\("serverGrading"\)\.get\(\)/);
+  // The switch, read through the shared settings accessor (settings design, step 1).
+  assert.match(callable, /getSharedSetting\(db, "serverGrading"\)/);
   assert.match(callable, /if \(Date\.now\(\) - now > INGESTION_CALL_BUDGET_MS\) \{[\s\S]*?SUBMISSION_DISPOSITION\.RETRYABLE,[\s\S]*?continue;/);
   assert.match(functionsSource, /requireStepWork: serverGradingSettings\.requireStepWork === true,/);
   assert.match(functionsSource, /const INGESTION_CALL_BUDGET_MS = 40_000;/);

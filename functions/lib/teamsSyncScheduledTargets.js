@@ -41,6 +41,7 @@
  */
 
 const fs = require("fs");
+const { getSharedSetting } = require("./sharedSettings");
 const path = require("path");
 const { pathToFileURL } = require("url");
 
@@ -104,7 +105,7 @@ async function readTeamsSyncRecords(db, classId, { rosterFor = (email) => readTe
     db.collection("grades").where("classId", "==", classId).get(),
     db.collection("gradeTransferSnapshots").where("classId", "==", classId).get(),
     db.collection("classPointRewardRedemptions").where("classId", "==", classId).get(),
-    db.collection("settings").doc("gradingPeriods").get(),
+    getSharedSetting(db, "gradingPeriods"),
   ]);
   const assignments = new Map();
   [...docsOf(byClass), ...docsOf(individually)].forEach((entry) => assignments.set(entry.id, entry));

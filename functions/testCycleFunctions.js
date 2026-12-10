@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
@@ -1471,7 +1472,7 @@ function testCycleRecordKey(assignmentId, studentId) {
 
 /** The bell schedule the platform already stores. Read, never re-entered. */
 async function readBellSchedule(db) {
-  const snapshot = await db.collection("settings").doc("classSchedule").get();
+  const snapshot = await getSharedSetting(db, "classSchedule");
   return snapshot.exists ? snapshot.data() || null : null;
 }
 

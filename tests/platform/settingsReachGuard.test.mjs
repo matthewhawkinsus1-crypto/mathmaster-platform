@@ -40,22 +40,6 @@ const MOVE_INSTEAD = 'Read and write the settings through the accessor of docs/p
 
 /** path -> references to a document of `settings` or `disciplineStatus`. May only shrink. */
 const PINNED = Object.freeze({
-  'functions/accountsFunctions.js': 1,
-  'functions/authoringFunctions.js': 2,
-  'functions/disciplineFunctions.js': 1,
-  'functions/functionsCommon.js': 1,
-  'functions/gradingFunctions.js': 10,
-  'functions/lib/disciplineFormBatch.js': 3,
-  'functions/lib/familyMessageOutbox.js': 1,
-  'functions/lib/latePassSteps.js': 1,
-  'functions/lib/teamsNoticeOutbox.js': 1,
-  'functions/lib/teamsSyncScheduledTargets.js': 1,
-  'functions/lib/weeklyPathFreezeInputs.js': 1,
-  'functions/lib/weeklyPathServerPlan.js': 2,
-  'functions/mathPathFunctions.js': 2,
-  'functions/shared/latePassStore.mjs': 2,
-  'functions/shared/rewardActionStore.mjs': 1,
-  'functions/testCycleFunctions.js': 1,
   'src/App.jsx': 5,
   'src/app/teacher/controls/assignmentLibraryControls.js': 2,
   'src/app/teacher/controls/classSettingsControls.js': 2,
@@ -64,11 +48,11 @@ const PINNED = Object.freeze({
   'src/platform/path/pathStore.js': 6,
 });
 
-/** The accessor's module(s), once built: they are where the references are meant to be. None yet. */
-const EXEMPT = Object.freeze([]);
+/** The accessor's module: where the references are meant to be (the design's step 1). */
+const EXEMPT = Object.freeze(['functions/shared/sharedSettingsDocs.mjs']);
 
 /** The sum of the counts above. May only go down. Was 48 in 22 files on 2026-12-10 (31 in 16 server files, 17 in 6 browser files). */
-const PINNED_TOTAL = 48;
+const PINNED_TOTAL = 17;
 const STARTED_AT = 48;
 
 const found = Object.fromEntries(Object.entries(sharedSettingsReach()).filter(([path]) => !EXEMPT.includes(path)));
@@ -94,7 +78,8 @@ test('the scan counts every shape the code uses to reach a shared settings docum
 test('the scan reads the program under src/ and functions/, and finds the shared documents reached there today', () => {
   assert.deepEqual(SETTINGS_REACH_SCANNED_ROOTS, ['src', 'functions']);
   assert.ok((found['src/App.jsx'] || 0) > 0, "the browser's app is read and found (otherwise an empty table would pass)");
-  assert.equal(found['functions/lib/teamsNoticeOutbox.js'], 1, 'the reference through a constant path array is found');
+  // The reference through a constant path array is found (the sample above); in the program it was
+  // functions/lib/teamsNoticeOutbox.js, which since step 1 reaches its document through the accessor.
 });
 
 test('no file outside the table reaches settings or disciplineStatus directly', () => {

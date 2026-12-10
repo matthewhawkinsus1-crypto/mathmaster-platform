@@ -1,5 +1,6 @@
 "use strict";
 const { districtStampFor } = require("./districtStamp");
+const { getSharedSetting, setSharedSetting } = require("./sharedSettings");
 
 /**
  * THE DISTRICT FORM, FILLED IN BY THE BACKEND.
@@ -71,7 +72,7 @@ const loadFamilyMessages = async () => {
 /** Test students' violations while SchoolStatus test mode is on: never for the district form. */
 async function testStudentIds(db) {
   const { normalizeMessagingSettings } = await loadFamilyMessages();
-  const snapshot = await db.collection("disciplineStatus").doc("familyMessaging").get();
+  const snapshot = await getSharedSetting(db, "familyMessaging");
   const settings = normalizeMessagingSettings(snapshot.exists ? snapshot.data() : {});
   return new Set(settings.mode === "test" ? settings.testDistrictIds : []);
 }
@@ -149,7 +150,7 @@ async function submitDisciplineForms({
   const [studentsById, classesById, scheduleSnapshot] = await Promise.all([
     studentsFor(db, pending.map((incident) => incident.studentId)),
     classesFor(db, pending.map((incident) => incident.classId)),
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
   ]);
   const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
   const { submissions: allSubmissions, blocked } = shared.pendingFormSubmissions({ incidents: pending, studentsById, form: theForm });
@@ -181,7 +182,7 @@ async function submitDisciplineForms({
 
   const form = await readLiveForm({ fetchImpl, shared, districtForm: theForm });
   const stamp = await districtStampFor();
-  await db.collection("disciplineStatus").doc("form").set(stamp("disciplineStatus", {
+  await setSharedSetting(db, "disciplineForm", stamp("disciplineStatus", {
     ok: form.ok, problems: form.ok ? [] : form.problems, checkedAtMs: now,
   }), { merge: true });
   if (!form.ok) {
