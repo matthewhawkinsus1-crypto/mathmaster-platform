@@ -55,7 +55,7 @@ An export also states whether it is **complete**. It says "not complete" if it m
 The deletion tool removes, from the live database, **exactly the records listed in the district's export**. Before it deletes anything it checks all of the following and refuses, listing every reason, if any is false:
 
 1. The district's account record says its status is **ended**, and says the date its contract ended.
-2. The district's **waiting period has passed**. The period is a number of days in the district's own account record (default 60), counted from the end date. One district's agreement can set a different number without any change to the software.
+2. The district's **waiting period has passed**. The period is a number of days in the district's own account record (default **30**, decided 2026-12-10), counted from the end date. One district's agreement can set a different number without any change to the software.
 3. A **complete export** of that same district, from that same database, is supplied, and reads back clean.
 4. **The database still holds exactly what the export holds**: the same records, each unchanged. If anything was written after the export, the tool stops and asks for a fresh export.
 5. The operator typed the database's name, typed an explicit "I understand this deletes" confirmation, and gave their name.
@@ -146,7 +146,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
    node scripts/purge-district-data.mjs --district DISTRICT --assume-single-district \
      --export /secure/exports/DISTRICT-2027-06-30 \
      --execute --project PROJECT --i-understand-this-deletes \
-     --operator "Your Full Name" --out /secure/certificates/DISTRICT-2027-08-30
+     --operator "Your Full Name" --out /secure/certificates/DISTRICT-2027-07-30
    ```
    - If it says **REFUSED**, nothing was deleted. It lists every reason. The usual one is that something changed since the export: export again (step 2) and use the new export.
    - If it stops part-way (a dropped connection), run the same command again with `--resume` added. It will only continue with the same export.
@@ -180,7 +180,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 | # | Decision | Why it matters | Recommendation |
 | --- | --- | --- | --- |
 | 1 | **How long do database backups live?** First find out what is on today: in the Google Cloud console, Firestore, "Disaster recovery" shows whether scheduled backups and point-in-time recovery are enabled and for how long. | A backup still holds a deleted district's data. With no stated lifetime, a deletion promise is quietly broken (strategy document, section 10). | Daily backups kept **14 days**, point-in-time recovery on (it keeps 7 days). State "backups expire within 30 days" in agreements. Also confirm server log retention is 30 days. |
-| 2 | **The waiting period, and what "within 60 days" means.** The decision log proposes "deleted within 60 days of contract end". The district record's default waiting period is also 60 days, and the tool will not delete before the waiting period has passed. Those two cannot both hold: a deletion that may not start before day 60 cannot finish by day 60, and backups add to it. | The promise must be one the tool allows us to keep. | Set the waiting period to **30 days** (time for the district to ask for anything back), delete on day 30, backups gone by day 60. The agreement then says: deleted from live systems within 30 days, from backups within 60. It is one number in the district's record; no rebuild either way. |
+| 2 | **The waiting period.** **Decided 2026-12-10: 30 days.** Deleted from live systems on day 30 after the contract ends; backups expire by day 60. It is the default in every district's record (`retention.purgeAfterEndDays`), and the purge refuses before it has passed. | The promise must be one the tool allows us to keep: a deletion that may not start before day 60 could not finish by day 60. | As decided. An agreement says: deleted from live systems within 30 days, from backups within 60. |
 | 3 | **How an export is delivered to a district.** **Decided 2026-12-10:** an encrypted archive to a place the district controls, password by phone, never email (section 6, part A, step 4). | It is every student's records in one folder. | As decided. |
 | 4 | **Use the sign-in account and stored-file deletion step?** Built dry-run and unexecuted, so that yes costs nothing more and no costs nothing. | Without it, section 6 step B8 is done by hand in the Google console, and the certificate cannot vouch for it. Today it can only match an account or a file to a district through the district's export: an account whose record is not in the export is left, and listed. | Yes, before the first contract can end, run by the same person as the record purge. |
 | 5 | **Who may run a deletion.** **Decided 2026-12-10:** you or one named person, with a second person reading the dry run (section 6, part B, steps 5 and 6). | It is irreversible. | As decided. The tool records the name. |
