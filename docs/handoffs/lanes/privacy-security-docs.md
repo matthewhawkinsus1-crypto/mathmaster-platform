@@ -29,20 +29,27 @@ Nothing here was fixed; this lane does not change program code. Most serious fir
 
 ## Done
 
-- `docs/commercial/subprocessors-and-data-flows.md` (item 1), with `scripts/list-outbound-services.mjs`, `scripts/lib/outboundServices.mjs`, `tests/platform/outboundServices.test.mjs` and the script's output `docs/commercial/generated/outbound-services.md`.
+All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner and counsel.
+
+1. `subprocessors-and-data-flows.md`: every outside service and what it receives, with file and line. Its list of services comes from `scripts/list-outbound-services.mjs` (read-only; logic in `scripts/lib/outboundServices.mjs`; test `tests/platform/outboundServices.test.mjs`; output of the day in `generated/outbound-services.md`).
+2. `docs/security/security-overview.md`
+3. `security-questionnaire-answers-draft.md` (K-12CVAT Lite 4.1, plus HECVAT 4 accessibility, AI and privacy questions)
+4. `docs/security/soc2-readiness.md`
+5. `docs/security/policies/`: incident response, retention and deletion, staff access, acceptable use (each one page, DRAFT)
+6. `privacy-at-a-glance-draft.md` (families and teachers)
+7. `sales-readiness-checklist.md`
+8. `teks-staar-alignment-summary.md` (counted from the repository's data)
+9. `texas-privacy-agreement-checklist.md`
 
 ## In progress
 
-- `docs/security/security-overview.md` (item 2).
+Nothing. The backlog is finished.
 
-## Next
+## Next (if this lane is picked up again)
 
-3. `docs/commercial/security-questionnaire-answers-draft.md`
-4. `docs/security/soc2-readiness.md`
-5. Draft policies: incident response, retention and deletion, staff access, acceptable use
-6. Privacy at a glance (parents and teachers)
-7. `docs/commercial/sales-readiness-checklist.md`
-8. If time: TEKS/STAAR alignment one-pager; checklist for signing the Texas agreement
+- Re-run `node scripts/list-outbound-services.mjs --check > docs/commercial/generated/outbound-services.md` after the lanes merge, and re-read section 3 of the data-flows document if any AI code changed.
+- When the AI switch, export, purge or staff-access entry is built, change "planned" to what is true in each document (search the two folders for "planned").
+- Exhibits A and B of the privacy agreement, once the owner names the version the district will send.
 
 ## Research used (collected 2026-12-10)
 
