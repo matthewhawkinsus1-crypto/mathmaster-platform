@@ -49,8 +49,18 @@ const makeLibrary = (documents) => {
       return batch;
     }
   }
-  return { Firestore, Query, Transaction, WriteBatch };
+  // The library does not export this class; the installer passes it.
+  class AggregateQuery {
+    constructor(parentSegments, collectionId, allDescendants = false) {
+      this._query = { _queryOptions: { parentPath: { segments: parentSegments }, collectionId, allDescendants } };
+    }
+    async _getResponse() { return { result: { count: 3 } }; }
+    async get() { return this._getResponse(); }
+  }
+  return { Firestore, Query, Transaction, WriteBatch, AggregateQuery };
 };
+/** Install on a fake library, passing its AggregateQuery as the real installer will. */
+const install = (lib, classifyWith = classify) => installDistrictGuard({ firestore: lib, classify: classifyWith, aggregateQuery: lib.AggregateQuery });
 const ref = (documentPath) => ({ path: documentPath });
 
 const DISTRICT = 'tx-desoto';
@@ -71,8 +81,8 @@ const classify = (collection) => placeIsStamped(collection);
 const fresh = () => {
   uninstallDistrictGuardForTest();
   library = makeLibrary(DOCUMENTS);
-  assert.equal(installDistrictGuard({ firestore: library, classify }), true);
-  return { db: new library.Firestore(), WriteBatch: library.WriteBatch, Query: library.Query, Transaction: library.Transaction };
+  assert.equal(install(library), true);
+  return { db: new library.Firestore(), WriteBatch: library.WriteBatch, Query: library.Query, Transaction: library.Transaction, AggregateQuery: library.AggregateQuery };
 };
 test.after(() => uninstallDistrictGuardForTest());
 
@@ -88,7 +98,7 @@ test('it counts each kind of read: this district, another, none, missing; under 
   assert.deepEqual(summary, {
     name: 'loadThing', district: DISTRICT,
     reads: { byCollection: { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1, missing: 1 }, classes: { sameDistrict: 1 } }, parentChecked: 1, parentUnchecked: 1 },
-    writes: { byCollection: {} }, notADistricts: 3, noDistrict: 0, recursiveDeletes: {}, guardErrors: 0,
+    writes: { byCollection: {} }, notADistricts: 3, noDistrict: 0, recursiveDeletes: {}, aggregateQueries: {}, guardErrors: 0,
   });
 });
 
@@ -142,7 +152,8 @@ test('a request with no district is counted under noDistrict; work outside any r
   assert.equal(currentRequestSummary(), null, 'outside a request there is no summary');
   await db.getAll(ref(`grades/${IDS[0]}`), ref(`grades/${IDS[1]}`));
   new WriteBatch().delete(ref(`grades/${IDS[2]}`));
-  assert.deepEqual(outsideAnyRequest(), { reads: 2, writes: 1, guardErrors: 0 });
+  await new library.AggregateQuery([], 'grades').get();
+  assert.deepEqual(outsideAnyRequest(), { reads: 2, writes: 1, aggregateQueries: 1, guardErrors: 0 });
 });
 
 test('a call inside a request keeps the outer request; two requests at once do not mix', async () => {
@@ -182,7 +193,7 @@ test('IT NEVER THROWS AND NEVER CHANGES A RESULT: the same objects come back; a 
   const madeQueryResult = { docs: [made], size: 1 };
   own.Firestore.prototype.getAll = async () => madeList;
   own.Query.prototype.get = async () => madeQueryResult;
-  installDistrictGuard({ firestore: own, classify });
+  install(own);
   const back = await runWithDistrictRequest({ district: DISTRICT }, () => new own.Firestore().getAll(ref('grades/x')));
   assert.equal(back, madeList, 'the very array the library returned');
   assert.equal(back[0], made, 'holding the very snapshot');
@@ -193,12 +204,12 @@ test('IT NEVER THROWS AND NEVER CHANGES A RESULT: the same objects come back; a 
   const failing = makeLibrary(DOCUMENTS);
   const failure = new Error('deadline exceeded');
   failing.Query.prototype.get = async () => { throw failure; };
-  installDistrictGuard({ firestore: failing, classify });
+  install(failing);
   await assert.rejects(runWithDistrictRequest({ district: DISTRICT }, () => new failing.Query([]).get()), (error) => error === failure);
   // A classify that throws: every call still works; the failures are counted, never thrown.
   uninstallDistrictGuardForTest();
   const broken = makeLibrary(DOCUMENTS);
-  installDistrictGuard({ firestore: broken, classify: () => { throw new Error('classify broke'); } });
+  install(broken, () => { throw new Error('classify broke'); });
   const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'broken' }, async () => {
     const read = await new broken.Firestore().getAll(ref(`grades/${IDS[0]}`), ref(`grades/${IDS[1]}`));
     assert.equal(read.length, 2);
@@ -213,7 +224,7 @@ test('IT NEVER THROWS AND NEVER CHANGES A RESULT: the same objects come back; a 
   const odd = makeLibrary(DOCUMENTS);
   const strange = { ref: { path: `grades/${IDS[0]}` }, exists: true, get: () => { throw new Error('cannot read'); } };
   odd.Firestore.prototype.getAll = async () => [strange];
-  installDistrictGuard({ firestore: odd, classify });
+  install(odd);
   const [same] = await runWithDistrictRequest({ district: DISTRICT }, async () => {
     const value = await new odd.Firestore().getAll(ref('x/y'));
     assert.equal(currentRequestSummary().guardErrors, 1);
@@ -229,22 +240,31 @@ test('it attaches once, to exactly these methods, and comes off cleanly', () => 
     getAll: own.Firestore.prototype.getAll, recursiveDelete: own.Firestore.prototype.recursiveDelete, query: own.Query.prototype.get,
     txGet: own.Transaction.prototype.get, txGetAll: own.Transaction.prototype.getAll,
     set: own.WriteBatch.prototype.set, update: own.WriteBatch.prototype.update, create: own.WriteBatch.prototype.create, delete: own.WriteBatch.prototype.delete,
+    aggregate: own.AggregateQuery.prototype._getResponse,
   };
-  assert.equal(installDistrictGuard({ firestore: own, classify }), true);
+  assert.equal(install(own), true);
   const wrapped = own.Firestore.prototype.getAll;
   assert.notEqual(wrapped, before.getAll);
-  assert.equal(installDistrictGuard({ firestore: own, classify }), false, 'a second call is a no-op');
+  assert.notEqual(own.AggregateQuery.prototype._getResponse, before.aggregate);
+  assert.equal(install(own), false, 'a second call is a no-op');
   assert.equal(own.Firestore.prototype.getAll, wrapped, 'not wrapped twice');
   uninstallDistrictGuardForTest();
   assert.deepEqual({
     getAll: own.Firestore.prototype.getAll, recursiveDelete: own.Firestore.prototype.recursiveDelete, query: own.Query.prototype.get,
     txGet: own.Transaction.prototype.get, txGetAll: own.Transaction.prototype.getAll,
     set: own.WriteBatch.prototype.set, update: own.WriteBatch.prototype.update, create: own.WriteBatch.prototype.create, delete: own.WriteBatch.prototype.delete,
+    aggregate: own.AggregateQuery.prototype._getResponse,
   }, before);
   // A library without one of the methods: it refuses to attach rather than attach in part.
   const missing = makeLibrary(DOCUMENTS);
   delete missing.Transaction.prototype.getAll;
-  assert.throws(() => installDistrictGuard({ firestore: missing, classify }), /no Transaction\.prototype\.getAll/);
+  const untouched = missing.Firestore.prototype.getAll;
+  assert.throws(() => install(missing), /no Transaction\.prototype\.getAll/);
+  assert.equal(missing.Firestore.prototype.getAll, untouched, 'what it had attached before the failure is put back');
+  assert.equal(install(makeLibrary(DOCUMENTS)), true, 'and it is not left half-installed');
+  uninstallDistrictGuardForTest();
+  // Without the AggregateQuery class (the library does not export it), it refuses to attach at all.
+  assert.throws(() => installDistrictGuard({ firestore: makeLibrary(DOCUMENTS), classify }), /AggregateQuery class/);
 });
 
 test('its classify is the writers\' own rule, and its field is the district field', async () => {
@@ -269,4 +289,30 @@ test('NOTHING LOADS IT YET: no file under functions/ requires the guard', () => 
   };
   walk(path.join(repoRoot, 'functions'));
   assert.deepEqual(found, [], 'the guard is attached by a later step, the lead\'s decision');
+});
+
+test('an aggregate query is counted once per run, by collection, its result never looked at', async () => {
+  const { AggregateQuery, Transaction } = fresh();
+  const counted = new AggregateQuery([], 'grades');
+  const before = await counted._getResponse.call(counted);
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'counts' }, async () => {
+    const result = await counted.get();
+    assert.deepEqual(result, before, 'the result is what the library gave');
+    await new AggregateQuery(['grades', IDS[0]], 'responseDetail').get();
+    await new AggregateQuery([], 'players', true).get();
+    await new AggregateQuery([], 'pathQuestionBank').get();
+    await new Transaction().get.call({}, { path: 'x/y' }).catch(() => {});
+    return currentRequestSummary();
+  });
+  assert.deepEqual(summary.aggregateQueries, { grades: 1, 'grades/{id}/responseDetail': 1, '*/players': 1 });
+  assert.equal(summary.notADistricts, 1);
+  assert.equal(JSON.stringify(summary).includes(IDS[0]), false, 'no id in an aggregate\'s collection');
+  // An aggregate the guard cannot read the collection of is a guard error, and still runs.
+  const odd = new AggregateQuery([], '');
+  const result = await runWithDistrictRequest({ district: DISTRICT, name: 'odd' }, async () => {
+    const value = await odd.get();
+    assert.equal(currentRequestSummary().guardErrors, 1);
+    return value;
+  });
+  assert.deepEqual(result, { result: { count: 3 } });
 });

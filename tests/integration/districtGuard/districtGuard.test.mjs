@@ -9,6 +9,23 @@
 // two requests at the same moment are kept apart, and work done outside a
 // request is never counted inside one.
 //
+// WHAT READING THE LIBRARY FOUND (2026-12-10, held by the tests below):
+//   - A document get goes through Firestore.getAll. A transaction reads
+//     documents through its own reader (not getAll) and a query through
+//     query._get (not Query.get): so getAll, Query.get and Transaction.get /
+//     getAll each see a read exactly once.
+//   - A reference's own writes, a transaction's and the bulk writer's all go
+//     through WriteBatch. recursiveDelete deletes through the bulk writer, whose
+//     batch EXTENDS WriteBatch: its deletes are seen, and counted apart as
+//     recursiveDeleted (the lead's choice (b)); the call itself is noted by its
+//     path with every id replaced ('grades/{id}').
+//   - Every aggregate (count(), aggregate(), in a transaction or not)
+//     runs through AggregateQuery._getResponse once per call; it is counted
+//     there as aggregateQueries by collection, and its RESULT IS NEVER
+//     INSPECTED. The library does not export AggregateQuery: the installer
+//     passes db.collection(name).count().constructor. The collection is read
+//     from the query's own options (parentPath, collectionId, allDescendants).
+//
 // PROVEN ON firebase-admin 12.7.0 and @google-cloud/firestore 7.11.6. The
 // suite fails on any other version on purpose: re-run it on the new one, read
 // what it says, and only then change the versions below. (The design: "held
@@ -41,6 +58,8 @@ const { getFirestore, FieldValue } = functionsRequire('firebase-admin/firestore'
 const library = functionsRequire('@google-cloud/firestore');
 const guard = functionsRequire('./lib/districtGuard.js');
 const db = getFirestore(initializeApp({ projectId: PROJECT }, 'district-guard-test'));
+// Not exported by the library: taken from an aggregate it makes, as the real installer will.
+const AGGREGATE_QUERY = db.collection('grades').count().constructor;
 
 const D = 'tx-desoto';
 const OTHER = 'north-district';
@@ -72,7 +91,7 @@ const seed = async () => {
 test.before(async () => {
   // Seeded before the guard is attached: nothing here is counted anywhere.
   await seed();
-  assert.equal(guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify() }), true);
+  assert.equal(guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify(), aggregateQuery: AGGREGATE_QUERY }), true);
 });
 test.after(() => guard.uninstallDistrictGuardForTest());
 
@@ -111,6 +130,13 @@ test('every kind of read and write in one request is counted, each exactly once'
     await db.recursiveDelete(db.doc('grades/s7'));
     // The platform's own: not a district's.
     await db.doc('platformFlags/flags').get();
+    // Aggregates: a count, an aggregate under a parent, a count across a collection group, one in a
+    // transaction, and the platform's own.
+    assert.equal((await db.collection('grades').where('classId', '==', 'c3').count().get()).data().count, 2);
+    await db.collection('grades/s1/responseDetail').aggregate({ answers: library.AggregateField.count() }).get();
+    await db.collectionGroup('responseDetail').count().get();
+    await db.runTransaction(async (transaction) => { await transaction.get(db.collection('classes').count()); });
+    await db.collection('platformFlags').count().get();
     return guard.currentRequestSummary();
   });
   assert.deepEqual(summary, {
@@ -132,9 +158,10 @@ test('every kind of read and write in one request is counted, each exactly once'
         'grades/{id}/responseDetail': { recursiveDeleted: 1 },
       },
     },
-    notADistricts: 1,
+    notADistricts: 2,
     noDistrict: 0,
     recursiveDeletes: { 'grades/{id}': 1 },
+    aggregateQueries: { grades: 1, 'grades/{id}/responseDetail': 1, '*/responseDetail': 1, classes: 1 },
     guardErrors: 0,
   });
   // And the writes happened: the guard changed nothing.
@@ -152,7 +179,7 @@ test('a result through the guard is exactly the result without it', async () => 
   const inside = await guard.runWithDistrictRequest({ district: D, name: 'same' }, read);
   guard.uninstallDistrictGuardForTest();
   const without = await read();
-  guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify() });
+  guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify(), aggregateQuery: AGGREGATE_QUERY });
   assert.deepEqual(inside, without);
 });
 
@@ -191,18 +218,20 @@ test('work done outside a request is never counted inside one', async () => {
   await db.getAll(db.doc('grades/s2'), db.doc('grades/s3'));
   await db.collection('classes').limit(1).get();
   await db.doc('grades/s4').update({ outside: true });
+  await db.collection('grades').count().get();
   release();
   const summary = await inside;
   assert.deepEqual([summary.reads.byCollection, summary.writes.byCollection], [{ grades: { sameDistrict: 1 } }, {}]);
   const after = guard.outsideAnyRequest();
-  assert.deepEqual([after.reads - before.reads, after.writes - before.writes], [3, 1]);
+  assert.deepEqual([after.reads - before.reads, after.writes - before.writes, after.aggregateQueries - before.aggregateQueries], [3, 1, 1]);
+  assert.deepEqual(summary.aggregateQueries, {});
   assert.equal(guard.currentRequestSummary(), null);
 });
 
 test('a guard that fails inside breaks nothing: every read and write still works and returns what it would have', async () => {
   await seed();
   guard.uninstallDistrictGuardForTest();
-  guard.installDistrictGuard({ firestore: library, classify: () => { throw new Error('the guard broke'); } });
+  guard.installDistrictGuard({ firestore: library, classify: () => { throw new Error('the guard broke'); }, aggregateQuery: AGGREGATE_QUERY });
   try {
     const summary = await guard.runWithDistrictRequest({ district: D, name: 'broken' }, async () => {
       const one = await db.doc('grades/s1').get();
@@ -225,6 +254,6 @@ test('a guard that fails inside breaks nothing: every read and write still works
     assert.deepEqual([s1.get('broken'), c1.get('room'), a1.get('title'), s7.exists], [true, 'D', 'Still written', false]);
   } finally {
     guard.uninstallDistrictGuardForTest();
-    guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify() });
+    guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify(), aggregateQuery: AGGREGATE_QUERY });
   }
 });

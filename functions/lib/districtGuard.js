@@ -25,6 +25,12 @@
  *   noted    Firestore.prototype.recursiveDelete: its deletes reach
  *            WriteBatch.delete through the bulk writer and are counted as
  *            `recursiveDeleted`, apart from the blind writes
+ *   counted  AggregateQuery.prototype._getResponse: every aggregate (count(),
+ *            aggregate(), in a transaction or not, explain()) runs through it
+ *            once per call. Counted as `aggregateQueries` by collection; its
+ *            result is NEVER inspected (it holds no documents). The library
+ *            does not export AggregateQuery: the installer passes the class
+ *            (`db.collection(name).count().constructor`).
  *
  * WHAT IT COUNTS, per request (see `emptySummary`). A record of a district's
  * collection (classify says so) read at the top level: sameDistrict,
@@ -46,7 +52,7 @@ const { AsyncLocalStorage } = require("node:async_hooks");
 const DISTRICT_FIELD = "district";
 const storage = new AsyncLocalStorage();
 let installed = null;
-let outside = { reads: 0, writes: 0, guardErrors: 0 };
+let outside = { reads: 0, writes: 0, aggregateQueries: 0, guardErrors: 0 };
 
 const emptySummary = (name, district) => ({
   name: String(name ?? ""),
@@ -56,6 +62,7 @@ const emptySummary = (name, district) => ({
   notADistricts: 0,
   noDistrict: 0,
   recursiveDeletes: {},
+  aggregateQueries: {},
   guardErrors: 0,
 });
 
@@ -166,6 +173,32 @@ const observeWrite = (kind, ref) => {
   else bump(summary.writes.byCollection, collection, context.readTops.has(`${segments[0]}/${segments[1]}`) ? "writeAfterRead" : "blindWrite");
 };
 
+/**
+ * One aggregate query run. Its collection is read from the query it was made
+ * from (the library's own query options: parentPath, collectionId,
+ * allDescendants, held by the emulator suite); a collection group is
+ * `*\/name`. The result is never looked at.
+ */
+const observeAggregate = (aggregateQuery) => {
+  const context = storage.getStore();
+  if (!context) {
+    outside.aggregateQueries += 1;
+    return;
+  }
+  const options = aggregateQuery?._query?._queryOptions;
+  const parent = Array.isArray(options?.parentPath?.segments) ? options.parentPath.segments : [];
+  const collectionId = String(options?.collectionId ?? "");
+  if (!collectionId) throw new Error("An aggregate query whose collection cannot be told.");
+  const { summary } = context;
+  const top = options.allDescendants ? collectionId : (parent[0] ?? collectionId);
+  if (!installed.classify(top)) {
+    summary.notADistricts += 1;
+    return;
+  }
+  const key = options.allDescendants ? `*/${collectionId}` : collectionPattern([...parent, collectionId, "-"]);
+  summary.aggregateQueries[key] = (summary.aggregateQueries[key] || 0) + 1;
+};
+
 const READS = [["Firestore", "getAll"], ["Query", "get"], ["Transaction", "get"], ["Transaction", "getAll"]];
 const WRITES = [["WriteBatch", "set"], ["WriteBatch", "update"], ["WriteBatch", "create"], ["WriteBatch", "delete"]];
 
@@ -175,18 +208,33 @@ const WRITES = [["WriteBatch", "set"], ["WriteBatch", "update"], ["WriteBatch", 
  * a second call changes nothing and answers false. `classify(collection)` is
  * true for a top-level collection whose records are a district's.
  */
-function installDistrictGuard({ firestore, classify } = {}) {
+function installDistrictGuard({ firestore, classify, aggregateQuery } = {}) {
   if (installed) return false;
   if (!firestore || typeof classify !== "function") throw new Error("installDistrictGuard needs the database library's classes and a classify function.");
+  if (typeof aggregateQuery !== "function") throw new Error("installDistrictGuard needs the library's AggregateQuery class (it is not exported: db.collection(name).count().constructor).");
   const originals = [];
+  const classes = { ...firestore, AggregateQuery: aggregateQuery };
   const replace = (className, method, wrapper) => {
-    const proto = firestore[className]?.prototype;
+    const proto = classes[className]?.prototype;
     if (!proto || typeof proto[method] !== "function") throw new Error(`The database library has no ${className}.prototype.${method}: the guard cannot attach.`);
     const original = proto[method];
     originals.push([proto, method, original]);
     proto[method] = wrapper(original);
   };
   installed = { classify: (collection) => classify(collection) === true, originals };
+  try {
+    attachAll(replace);
+  } catch (error) {
+    // Never attached in part: put back everything this call changed.
+    originals.reverse().forEach(([proto, method, original]) => { proto[method] = original; });
+    installed = null;
+    throw error;
+  }
+  return true;
+}
+
+/** Every method the guard attaches to, through `replace`. */
+function attachAll(replace) {
   READS.forEach(([className, method]) => replace(className, method, (original) => function guardedRead(...args) {
     const result = original.apply(this, args);
     if (!result || typeof result.then !== "function") return result;
@@ -199,6 +247,10 @@ function installDistrictGuard({ firestore, classify } = {}) {
     safely(() => observeWrite(method, args[0]));
     return original.apply(this, args);
   }));
+  replace("AggregateQuery", "_getResponse", (original) => function guardedAggregate(...args) {
+    safely(() => observeAggregate(this));
+    return original.apply(this, args);
+  });
   replace("Firestore", "recursiveDelete", (original) => function guardedRecursiveDelete(...args) {
     const context = storage.getStore();
     if (!context) return original.apply(this, args);
@@ -209,14 +261,13 @@ function installDistrictGuard({ firestore, classify } = {}) {
     // Its deletes run inside a context that says so, sharing this request's counts.
     return storage.run({ ...context, inRecursiveDelete: true }, () => original.apply(this, args));
   });
-  return true;
 }
 
 /** TESTS ONLY: take the guard off and forget every count. */
 function uninstallDistrictGuardForTest() {
   if (installed) installed.originals.reverse().forEach(([proto, method, original]) => { proto[method] = original; });
   installed = null;
-  outside = { reads: 0, writes: 0, guardErrors: 0 };
+  outside = { reads: 0, writes: 0, aggregateQueries: 0, guardErrors: 0 };
 }
 
 /** The classify the guard is meant to run with: placeIsStamped, the writers' own rule (functions/shared/districtTenancy.mjs). */
