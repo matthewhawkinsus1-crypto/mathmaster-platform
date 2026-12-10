@@ -111,6 +111,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "advanceSectionRecovery": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "allowLatePassAfterSolutions": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -150,6 +202,113 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "applyStudentAttendanceExtension": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "studentId",
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "applyWorkspaceDraftRecovery": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -952,6 +1111,58 @@
       },
       "class": "refusedToAll"
     },
+    "confirmGradeTransferUploaded": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "transferId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "createLiveChallenge": {
       "module": "liveChallengeFunctions.js",
       "takes": [
@@ -1318,6 +1529,59 @@
       },
       "class": "refusedToAll"
     },
+    "familyOutreach": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "studentIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "finalizeSecureExam": {
       "module": "testCycleFunctions.js",
       "takes": [
@@ -1562,6 +1826,58 @@
       "ownerTeacher": {
         "outcome": "accepted",
         "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getClassTeamsOutlook": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
         "dependsOnA": true,
         "wroteA": false,
         "namedA": false,
@@ -1943,6 +2259,59 @@
       },
       "class": "refusedToAll"
     },
+    "getStudentPersistenceRecoveryReport": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "getStudentRewards": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -2047,6 +2416,59 @@
         "outside": 0
       },
       "class": "refusedToAll"
+    },
+    "getStudentTeamsGrades": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "studentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
     },
     "getStudentTestCycle": {
       "module": "testCycleFunctions.js",
@@ -2155,6 +2577,110 @@
     },
     "getTeacherWeeklyPathCompletions": {
       "module": "mathPathFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getTeamsSyncMirror": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getTeamsSyncState": {
+      "module": "gradingFunctions.js",
       "takes": [
         "classId"
       ],
@@ -2362,6 +2888,58 @@
       },
       "class": "refusedToAll"
     },
+    "ingestStudentSubmissions": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "submissions[].assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "nonAdminAnswerDependsOnA"
+    },
     "inspectClassroomPublication": {
       "module": "classroomFunctions.js",
       "takes": [
@@ -2402,6 +2980,59 @@
         "namedA": false,
         "wroteOther": false,
         "outside": 4
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "inspectStudentResponse": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
       },
       "ownerStudent": {
         "outcome": "refused: permission-denied",
@@ -2933,6 +3564,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "listGradeTransferState": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "listSignInAccess": {
       "module": "accountsFunctions.js",
       "takes": [],
@@ -3087,6 +3770,111 @@
       },
       "class": "acceptedNothingOfA"
     },
+    "loadMyReviewWork": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "loadStudentCaseEvidence": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "loadStudentConductEvidence": {
       "module": "disciplineFunctions.js",
       "takes": [
@@ -3191,6 +3979,112 @@
       },
       "class": "onlyAdministrator"
     },
+    "overrideStudentAssignmentGrade": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "overrideStudentResponseGrade": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "permanentlyDeleteStudent": {
       "module": "accountsFunctions.js",
       "takes": [
@@ -3229,6 +4123,111 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "persistGradeTransferSnapshot": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "snapshot.classId",
+        "snapshot.assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "postTeamsReportCards": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -3819,6 +4818,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "publishTeamsSyncTargets": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "queueFamilyMessages": {
       "module": "disciplineFunctions.js",
       "takes": [
@@ -3925,6 +4976,58 @@
       },
       "class": "refusedToAll"
     },
+    "reconcileAssignmentActivityProjection": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "nonAdminAnswerDependsOnA"
+    },
     "reconcileClassroomSectionGrades": {
       "module": "classroomSectionEntry.js",
       "takes": [
@@ -3971,6 +5074,58 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "recordClosedPractice": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -4654,6 +5809,113 @@
       },
       "class": "refusedToAll"
     },
+    "resolveHeldSectionRecovery": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "resolveStudentPersistenceHold": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "resolveTeamsNotice": {
       "module": "parentNoticeFunctions.js",
       "takes": [
@@ -4797,6 +6059,59 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "reviewRetroactiveAccommodation": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "studentId",
+        "assignmentIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -5759,6 +7074,531 @@
       },
       "class": "onlyAdministrator"
     },
+    "setTeamsLongGameNotices": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncCategory": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "targetKey"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncMakeup": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncMakeupRule": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "rule.options[].assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncMatches": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncPracticePass": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncRemoval": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "targetKey"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncRoute": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId",
+        "targetKey"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncSections": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setTeamsSyncSelection": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "setTestCycleReducedItems": {
       "module": "testCycleFunctions.js",
       "takes": [
@@ -6442,6 +8282,59 @@
       },
       "class": "onlyAdministrator"
     },
+    "sweepStudentResponseCheckpoints": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "teacherTestCycleAction": {
       "module": "testCycleFunctions.js",
       "takes": [
@@ -6546,6 +8439,58 @@
         "outside": 0
       },
       "class": "refusedToAll"
+    },
+    "teamsSyncStep": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
     },
     "undoLatePassUse": {
       "module": "rewardsFunctions.js",
@@ -7082,6 +9027,7 @@
     "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
     "getGoogleClassroomDiagnostics": "The caller's own Google connection and the platform's configuration; takes nothing.",
     "getMyMathPathSkillProgress": "The caller's own sessions; takes nothing.",
+    "getMyTeamsGrades": "The caller's own TEAMS grades (the student is the caller; another class named in a what-if is ignored).",
     "getMyWeeklyPathCompletions": "The caller's own sessions of a week they name; takes no record id.",
     "getMyWeeklyPathHistory": "The caller's own weekly goals and sessions; takes nothing.",
     "getPathRuntimeStatus": "The platform's Math Path release and bank counts (the root administrator); takes nothing.",
@@ -7097,6 +9043,7 @@
     "listProctorExamSessions": "The sessions of the caller's own classes, or that the caller set; takes an exam type only.",
     "listPublishedAssignments": "The caller's own publications (by the caller's uid); takes nothing.",
     "listStudentSecureExamSessions": "The caller's own secure exam sessions; takes nothing.",
+    "loadMyExtensionReasons": "The caller's own attendance extensions; takes nothing.",
     "lockPreproductionResetForProduction": "Locks that reset for good (the root administrator); takes no record id.",
     "managePlatformHealthReporting": "The platform's crash-reporting switch (status, set, purge); takes no record id.",
     "migrateAssignmentPrivacy": "A platform migration over every assignment (the root administrator); takes no record id.",
@@ -7116,6 +9063,7 @@
     "refreshReleasedCcmrPathBanks": "Refreshes the platform's SAT, ACT and TSIA2 banks (the root administrator); takes nothing.",
     "repairAssignmentQuestionWithAI": "Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.",
     "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id.",
+    "reportStudentDeviceQueue": "The caller's own device's queue of unsent work; takes a device id the caller names.",
     "resetPreproductionTestData": "Resets the whole pre-production project (the root administrator); takes no record id.",
     "resolveSignedInRole": "Resolves the caller's own role from their own records; takes nothing.",
     "resolveWeeklyPathGoalSnapshot": "Freezes the caller's own weekly goal; takes no record id.",
@@ -7137,6 +9085,7 @@
     "createAssignmentContentVersion": "As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B's teacher and student are refused (permission-denied).",
     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+    "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
     "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control.",
     "submitLiveChallengeResponse": "Takes roomId and the round's token (an open Solver Race round of the caller's own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse)."
   }

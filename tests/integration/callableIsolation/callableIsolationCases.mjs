@@ -127,6 +127,22 @@ const courseTest = (stage) => async ({ call, callAsStudent, A }) => {
   return c;
 };
 
+// A's student's answer to Warm-Up question w1 of A's assignment, as the browser sends it.
+const warmUpAnswer = (A, actionId) => ({
+  kind: 'ordinarySubmission', actionId, assignmentId: A.assignment, questionIndex: 0, questionId: 'w1', activityRole: 'warmup',
+  variantIndex: 0, previousTotalAttempts: 0, capturedAt: Date.now(), response: { kind: 'scalar', type: 'literal', value: '3/4' },
+});
+const answerWarmUp = ({ callAsStudent, A }) => callAsStudent('ingestStudentSubmissions', { submissions: [warmUpAnswer(A, 'iso-act-prepare')] });
+// A Grade Transfer of A's assignment for A's class, and a TEAMS target of it.
+const transferSnapshot = (A, transferId) => ({
+  transferId, classId: A.class, assignmentId: A.assignment, sectionKey: 'classwork', rows: [{ studentId: A.student, sisStudentId: '1234567', grade: 80 }],
+});
+const teamsTarget = (A) => ({
+  key: `${A.class}__${A.assignment}__classwork`, name: 'District A Fractions', category: 'Daily', dueDate: '2026-12-08', closed: true,
+  rows: [{ studentId: A.student, sisStudentId: '1234567', grade: 80 }],
+});
+const publishTarget = ({ call, A }) => call('publishTeamsSyncTargets', { classId: A.class, targets: [teamsTarget(A)] });
+
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
   // ---- platformFunctions.js: the platform's own health reporting ----
@@ -486,21 +502,60 @@ export const CALLABLES = Object.freeze({
   listStudentSecureExamSessions: { module: 'testCycleFunctions.js', ...noRecordId('The caller\'s own secure exam sessions; takes nothing.') },
   listProctorExamSessions: { module: 'testCycleFunctions.js', ...noRecordId('The sessions of the caller\'s own classes, or that the caller set; takes an exam type only.') },
   preflightTestCycleCandidate: { module: 'testCycleFunctions.js', ...noRecordId('Checks an assignment OBJECT the caller is editing, not an id (one that names a secure test reference is owner-checked).') },
+
+  // ---- gradingFunctions.js: submissions, grades, Recovery, persistence, Grade Transfer and TEAMS ----
+  ingestStudentSubmissions: { module: 'gradingFunctions.js', ...drive({ takes: ['submissions[].assignmentId'], data: (A) => ({ submissions: [warmUpAnswer(A, 'iso-act-0001')] }) }) },
+  recordClosedPractice: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.lateAssignment }) }) },
+  loadMyReviewWork: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.lateAssignment, latePass: 'seeSolutions' }) }) },
+  reconcileAssignmentActivityProjection: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment }) }) },
+  advanceSectionRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment, section: 'warmup', action: 'status' }) }) },
+  resolveHeldSectionRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId'], data: (A) => ({ studentId: A.student, assignmentId: A.assignment, section: 'warmup', action: 'keepOriginal', note: 'Keeping the original score.' }) }) },
+  inspectStudentResponse: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId'], prepare: answerWarmUp, data: (A) => ({ studentId: A.student, assignmentId: A.assignment, questionIndex: 0 }) }) },
+  overrideStudentResponseGrade: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId'], prepare: answerWarmUp, data: (A) => ({ studentId: A.student, assignmentId: A.assignment, questionIndex: 0, action: 'grantFullCredit', reason: 'Equivalent answer accepted by teacher' }) }) },
+  overrideStudentAssignmentGrade: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId'],
+    data: (A) => ({
+      studentId: A.student, assignmentId: A.assignment, action: 'issueZero', reasonCode: 'cellPhoneUse', note: 'Phone out during the lesson.',
+      academicIntegrityConsequence: { scope: 'assignment', teacherConfirmed: true, incidentReason: 'cellPhoneUse', participantRole: 'individual' },
+    }), }) },
+  applyStudentAttendanceExtension: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'studentId', 'assignmentId'], data: (A) => ({ classId: A.class, studentId: A.student, assignmentId: A.assignment, proposedLateDueAtMs: Date.now() + 7 * 86400000 }) }) },
+  loadStudentCaseEvidence: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentIds'], data: (A) => ({ studentId: A.student, assignmentIds: [A.assignment], fromMs: Date.now() - 30 * 86400000, toMs: Date.now() }) }) },
+  resolveStudentPersistenceHold: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId', 'classId'], data: (A) => ({ studentId: A.student, assignmentId: A.assignment, classId: A.class, reason: 'Lost device', acknowledgedWorked: 2, acknowledgedCanonicalAttempted: 0 }) }) },
+  sweepStudentResponseCheckpoints: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
+  getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
+  applyWorkspaceDraftRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'A dry run (the default): it reports what it would recover and writes nothing.' }) },
+  listGradeTransferState: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds'], data: (A) => ({ classIds: [A.class] }) }) },
+  persistGradeTransferSnapshot: { module: 'gradingFunctions.js', ...drive({ takes: ['snapshot.classId', 'snapshot.assignmentId'], data: (A) => ({ snapshot: transferSnapshot(A, 'transfer_isoA0001') }) }) },
+  confirmGradeTransferUploaded: { module: 'gradingFunctions.js', ...drive({ takes: ['transferId'], prepare: ({ call, A }) => call('persistGradeTransferSnapshot', { snapshot: transferSnapshot(A, 'transfer_isoA0002') }), data: () => ({ transferId: 'transfer_isoA0002' }) }) },
+  setTeamsSyncSections: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, sections: [{ sectionRef: 'iso-a-section' }] }) }) },
+  publishTeamsSyncTargets: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, targets: [teamsTarget(A)] }) }) },
+  getTeamsSyncMirror: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+  getTeamsSyncState: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+  teamsSyncStep: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, dryRun: true, readbacks: {} }) }) },
+  setTeamsSyncSelection: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, mode: 'all' }) }) },
+  setTeamsSyncRoute: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'targetKey'], prepare: publishTarget, data: (A) => ({ classId: A.class, targetKey: teamsTarget(A).key, post: 'zero' }) }) },
+  setTeamsSyncCategory: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'targetKey'], prepare: publishTarget, data: (A) => ({ classId: A.class, targetKey: teamsTarget(A).key, category: 'Test' }) }) },
+  setTeamsSyncRemoval: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'targetKey'], prepare: publishTarget, data: (A) => ({ classId: A.class, action: 'remove', targetKey: teamsTarget(A).key }) }) },
+  setTeamsSyncMatches: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, matches: [] }) }) },
+  setTeamsSyncMakeupRule: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'rule.options[].assignmentId'], data: (A) => ({ classId: A.class, columns: [{ sectionRef: 'iso-a-section', columnId: 'C1' }], rule: { options: [{ assignmentId: A.assignment, section: 'classwork' }], effect: 'link' } }) }) },
+  setTeamsSyncMakeup: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'assignmentId'], data: (A) => ({ classId: A.class, columns: [{ sectionRef: 'iso-a-section', columnId: 'C1' }], assignmentId: A.assignment }) }) },
+  setTeamsSyncPracticePass: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, limit: 2 }) }) },
+  setTeamsLongGameNotices: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, on: false }) }) },
+  postTeamsReportCards: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, reportCards: { 'iso-a-section': { headers: ['MP1'], rows: [{ id: '1234567', group: 'Scheduled Students', cells: ['85'] }] } } }) }) },
+  getClassTeamsOutlook: { module: 'gradingFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+  getStudentTeamsGrades: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'studentId'], data: (A) => ({ classId: A.class, studentId: A.student }) }) },
+  familyOutreach: { module: 'gradingFunctions.js', ...drive({ takes: ['classId', 'studentIds'], data: (A) => ({ action: 'draft', classId: A.class, studentIds: [A.student], purpose: 'plan' }), note: 'Drafts only: the draft action writes no message; sending queues for the teacher\'s own browser extension.' }) },
+  reviewRetroactiveAccommodation: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentIds'],
+    data: (A) => ({
+      studentId: A.student, action: 'preview', assignmentIds: [A.lateAssignment],
+      input: { percent: 20, effectiveDate: '2026-01-01', fromDate: '2026-01-01', toDate: '2026-12-31', sourceDescriptor: '504 plan', appliesTo: ['classwork'] },
+    }),
+    note: 'A preview (writes nothing); approving takes the preview\'s token.', }) },
+  requestMyTeamsSend: { module: 'gradingFunctions.js', ...notYetDriven('Takes classId and an item key (the student\'s own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy\'s columns, read through a per-instance cache of the class\'s TEAMS copy (60 s) that would serve the previous call\'s world; the harness does not build that yet.') },
+  getMyTeamsGrades: { module: 'gradingFunctions.js', ...noRecordId('The caller\'s own TEAMS grades (the student is the caller; another class named in a what-if is ignored).') },
+  loadMyExtensionReasons: { module: 'gradingFunctions.js', ...noRecordId('The caller\'s own attendance extensions; takes nothing.') },
+  reportStudentDeviceQueue: { module: 'gradingFunctions.js', ...noRecordId('The caller\'s own device\'s queue of unsent work; takes a device id the caller names.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'gradingFunctions.js': [
-    'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery',
-    'confirmGradeTransferUploaded', 'familyOutreach', 'getClassTeamsOutlook', 'getMyTeamsGrades',
-    'getStudentPersistenceRecoveryReport', 'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState',
-    'ingestStudentSubmissions', 'inspectStudentResponse', 'listGradeTransferState', 'loadMyExtensionReasons',
-    'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade', 'overrideStudentResponseGrade',
-    'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets',
-    'reconcileAssignmentActivityProjection', 'recordClosedPractice', 'reportStudentDeviceQueue', 'requestMyTeamsSend',
-    'resolveHeldSectionRecovery', 'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation',
-    'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup', 'setTeamsSyncMakeupRule',
-    'setTeamsSyncMatches', 'setTeamsSyncPracticePass', 'setTeamsSyncRemoval', 'setTeamsSyncRoute',
-    'setTeamsSyncSections', 'setTeamsSyncSelection', 'sweepStudentResponseCheckpoints', 'teamsSyncStep',
-  ],
 });

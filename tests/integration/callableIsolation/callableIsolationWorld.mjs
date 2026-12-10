@@ -65,6 +65,8 @@ export const A = Object.freeze({
   joinCode: 'ISOA23',
   // A Test Cycle of A's class: the lesson, with an assessment policy and a blueprint on the platform's A.2A bank.
   testCycle: 'iso-a-test-cycle',
+  // A's student worked on A's assignment on a device that was lost (a session summary, no saved attempt).
+  sessionSummary: 'iso-a-session-summary',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
   // TEAMS notice jobs (functions/lib/teamsNoticeOutbox.js): one queued, one claimed by the extension,
@@ -134,6 +136,8 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
     firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active', sisStudentId: '1234567',
     classId: A.class, classPeriod: '1', assignedTeacherEmail: A.teacherEmail, assignmentActivity: {}, profile: {},
     gradesByAssignment: { [A.classroomAssignment]: { percent: 80 } },
+    // A Warm-Up Recovery on A's assignment, held for the teacher (an item could not be graded).
+    sectionRecoveryByAssignment: { [A.assignment]: { warmup: { section: 'warmup', status: 'held', hold: { reason: 'ungradable', itemIds: [] }, plan: { opportunity: 1, items: [] }, results: {}, history: [] } } },
   })],
   // A version-5 lesson, as the platform stores one (the shape of tests/integration/districtBackfill).
   [`assignments/${A.assignment}`, stampA({
@@ -262,6 +266,7 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
     ...TEST_CYCLE_CONTRACT,
     createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
   })],
+  [`studentSessionSummaries/${A.sessionSummary}`, stampA({ studentId: A.student, assignmentId: A.assignment, classId: A.class, answered: 2, updatedAt: at(nowMs - 3600000) })],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
   ...PATH_SKILL_BANK,
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
