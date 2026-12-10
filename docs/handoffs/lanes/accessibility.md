@@ -55,7 +55,19 @@ type under axe) and wrote the two documents a buyer can read.
 
 ## Gate results for the `src/` change
 
-GATE_RESULTS_PLACEHOLDER
+Run on 2026-12-10 on the tree that is committed (`functions/` and `functions-path-admin/` installed):
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| `npm run build:firebase` | exit 0 |
+| `npm run test:platform -- --test-shard=1/4` | 5,138 tests: 5,137 pass, 0 fail, 1 skipped (not this lane's) |
+| `--test-shard=2/4` | 4,963 tests: 4,961 pass, 0 fail, 2 skipped (not this lane's) |
+| `--test-shard=3/4` | 5,102 tests: 5,102 pass, 0 fail |
+| `--test-shard=4/4` | 4,952 tests: 4,952 pass, 0 fail |
+| New tests | `tests/platform/accessibilityNamedControls.test.mjs`: 13 pass; 20 deliberate breaks of the code, each turned its test red |
+| First-load budget | **exit 1, as on the base branch before any change** (see "For the lead" below). With the commit id pinned, the fixes change signIn by -3, studentHome by -44 and teacherHome by -33 bytes: nothing added. |
 
 ## Half done, or not done, and exactly where
 
@@ -165,3 +177,5 @@ staged); what each new-view screen opens next; emails and downloads; any browser
   page-level rules are not asked of a standalone test page.
 - **Two columns in the ACR** (Student, Teacher), and "Not Evaluated" used at A and AA wherever nobody tested.
 - **First load:** measured with the commit id pinned; a fix that grows any path is not made.
+
+HANDOVER READY

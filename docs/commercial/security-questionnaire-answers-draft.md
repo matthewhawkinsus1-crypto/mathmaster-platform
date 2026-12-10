@@ -51,9 +51,9 @@
 | ID | Question | Answer | Evidence / note |
 | --- | --- | --- | --- |
 | HLAP-01 | Supports permission levels (role-based access) for end users? | **Yes.** Student, teacher, administrator, set only by the server. | `docs/authentication.md`; `firestore.rules:9-27` |
-| HLAP-02 | Additional controls for privileged users? | **Partially.** The administrator is checked by claim and by a server-side identity pin, and its actions are audited. There is no enforced multi-factor or hardware key yet. | `functions/functionsCommon.js:528-540`; decision Q1 |
+| HLAP-02 | Additional controls for privileged users? | **Partially.** The administrator is checked by claim and by a server-side identity pin, and its actions are audited. There is no enforced multi-factor or hardware key yet. | `functions/functionsCommon.js:529-541`; decision Q1 |
 | HLAP-03 | Can employees access protected data remotely? | **Yes.** The administrator account can reach all data from any signed-in browser; there is no office network. | Q4 plans time-limited, logged access. |
-| HLAP-04 | Is an audit log of access maintained? | **Partially.** Administrator actions and several kinds of change are logged. Ordinary reads (a teacher opening a student's record) are not logged by the application. | `writeAdminAudit`, `functions/functionsCommon.js:615` |
+| HLAP-04 | Is an audit log of access maintained? | **Partially.** Administrator actions and several kinds of change are logged. Ordinary reads (a teacher opening a student's record) are not logged by the application. | `writeAdminAudit`, `functions/functionsCommon.js:616` |
 | HLAP-05 | Willing to share system and data-flow diagrams? | **Yes.** | `docs/commercial/subprocessors-and-data-flows.md`; a drawn diagram is not made yet. |
 | HLAP-06 | Tested for input validation, with appropriate error messages? | **Yes.** Rules validate the shape of what a browser may write; server functions validate their inputs; errors shown to users carry no internal detail. | `firestore.rules`; `tests/rules/` |
 | HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed and partly built; it is not enforced. | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
@@ -63,7 +63,7 @@
 
 | ID | Question | Answer | Evidence / note |
 | --- | --- | --- | --- |
-| HLAA-01 | Strong authentication including MFA, with more for privileged accounts? | **Partially.** Google sign-in carries the district's own Google Workspace protections, including its multi-factor policy. The platform does not require or verify MFA. Students without Google use an ID and PIN, with lockout after 8 wrong attempts. | `functions/lib/auth.js:33-34`, `:134-148` |
+| HLAA-01 | Strong authentication including MFA, with more for privileged accounts? | **Partially.** Google sign-in carries the district's own Google Workspace protections, including its multi-factor policy. The platform does not require or verify MFA. Students without Google use an ID and PIN, with lockout after 8 wrong attempts. | `functions/lib/auth.js:34-35`, `:135-149` |
 | HLAA-02 | Standards-based single sign-on (SAML, OAuth, ClassLink)? | **Partially.** Google sign-in (OAuth / OpenID Connect) today. ClassLink, Clever and SAML are planned. | strategy, area 4 |
 | HLAA-03 | External authentication for servers and infrastructure? | **Yes.** There are no servers to log in to; infrastructure is administered through Google accounts in the Google Cloud console. **OWNER:** confirm who has console access and that 2-step verification is on for each. | |
 | HLAA-04 | Can district staff see audit logs of their users' actions? | **No.** The log exists; a district-facing view is planned with district administration. | decision Q6 |
@@ -91,7 +91,7 @@
 | --- | --- | --- | --- |
 | HLDA-01 | Is our data logically separated from other customers'? | **Not yet applicable; planned.** One customer today. | see HLAP-07 |
 | HLDA-02 | Encrypted in transport? | **Yes.** HTTPS everywhere, provided by Firebase Hosting and Google APIs. | |
-| HLDA-03 | Encrypted in storage? | **Yes**, by Google's default encryption at rest. PINs are stored only as salted hashes. The platform does not add field-level encryption of its own. | `functions/lib/auth.js:134-148` |
+| HLDA-03 | Encrypted in storage? | **Yes**, by Google's default encryption at rest. PINs are stored only as salted hashes. The platform does not add field-level encryption of its own. | `functions/lib/auth.js:135-149` |
 | HLDA-04 | Do backups ever leave the United States? | **OWNER.** Whether backups exist, and where, is not recorded. | |
 | HLDA-05 | A media handling process (end of life, sanitisation)? | **Not applicable to company hardware:** no data is kept on company media; Google handles disks. No written policy on staff laptops. | |
 | HLDA-06 | Is institution data visible in system administration tools? | **Yes.** The administrator's screens and the Google Cloud console show student data. | Q4 |
@@ -194,7 +194,7 @@
 | Do you sell or rent student data, or use it for advertising? | **No.** There is no advertising or tracking code in the product. | script output `docs/commercial/generated/outbound-services.md` |
 | Is data shared with third parties? | Stored only with Google (Firebase). Passed, at a teacher's request, to systems the district already uses (Google Classroom, the district gradebook, the district messaging system, the district's own form). | data-flows document |
 | A published privacy policy? | **No.** | |
-| A data retention and deletion policy? | **Draft.** One student can be permanently deleted today. Whole-district export and deletion are planned. | `functions/accountsFunctions.js:2612`; decision Q11 |
+| A data retention and deletion policy? | **Draft.** One student can be permanently deleted today. Whole-district export and deletion are planned. | `functions/accountsFunctions.js:2619`; decision Q11 |
 | Can parents see or correct their child's data? | Through the district, which can see and change it. No parent accounts exist. | |
 | A named privacy officer? | **No. OWNER.** | |
 | A breach notification process? | **Draft** (72 hours to the district). | incident response draft |

@@ -30,4 +30,5 @@ Collected 2026-12-10 by web research. **Notes of what sources say, not legal or 
 - §35.200(a) covers content provided "directly or through contractual, licensing, or other arrangements": a vendor's product is in scope through the district.
 - Exceptions §35.201: archived content; pre-existing documents; third-party content not posted under an arrangement with the entity; individualised password-protected documents; pre-existing social media.
 - Open: NFB v. DOJ (D. Md. 1:26-cv-02007, filed 2026-05-21) challenges the extension; no ruling found. No DOJ action after June 2026 found; **re-check before relying on the dates.**
+- Re-checked 2026-12-10 (successor session): still nothing found after the interim final rule. A third-party status page (https://www.wcag21aa.org/rule-overview/current-status/, "Last reviewed: 2026-09-08") reports no further DOJ action; the Federal Register page could not be loaded by the fetcher this time. The dates above stand as the latest found; still **re-check before relying on them.**
 - VPAT: the ITI template (2.5Rev); a completed one is an Accessibility Conformance Report. HECVAT ITAC-06 asks for one updated within 12 months.
