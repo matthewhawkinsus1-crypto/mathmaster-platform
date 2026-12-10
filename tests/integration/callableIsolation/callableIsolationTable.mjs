@@ -9,15 +9,36 @@ const WHO = Object.freeze({
   teacher: 'district B\'s teacher', student: 'district B\'s student', administrator: 'the administrator, signed in to district B',
   ownerTeacher: 'district A\'s own teacher (control)', ownerStudent: 'district A\'s own student (control)',
 });
-const FIELDS = ['outcome', 'readA', 'dependsOnA', 'wroteA', 'wroteOther', 'outside'];
+const FIELDS = ['outcome', 'readA', 'dependsOnA', 'wroteA', 'namedA', 'wroteOther', 'outside'];
+const PLAIN = Object.freeze(['teacher', 'student']);
 
-export const TABLE_ABOUT = 'What a district B teacher, student and administrator can do today to district A\'s records through the server\'s callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A\'s records hold; dependsOnA: an accepted call answered differently once district A\'s records were gone; wroteA / wroteOther: what was written; outside: calls to a service outside this machine, each refused by the harness or answered by its Google Classroom stub (none leaves the machine). ownerTeacher and ownerStudent are district A\'s own people, the control.';
+/**
+ * Each driven callable's class, worst first (the lead, 2026-12-10): whether a plain district B person (not the
+ * platform's administrator) reaches district A's records, or only the administrator does.
+ */
+export const CLASSES = Object.freeze({
+  crossDistrictByNonAdmin: 'cross-district read or write by a non-admin, today: a district B teacher or student read district A\'s record into the answer, or wrote to it',
+  nonAdminAnswerDependsOnA: 'a district B teacher or student is answered differently because district A\'s record exists (nothing of it in the answer)',
+  onlyAdministrator: 'only the platform\'s administrator, signed in to district B, reads or writes district A\'s record (accepted because it is the root administrator)',
+  acceptedNothingOfA: 'accepted for a district B person, with nothing of district A\'s read or written',
+  refusedToAll: 'refused to district B\'s teacher, student and administrator',
+});
+const touchesA = (cell) => cell.outcome === 'accepted' && (cell.readA || cell.wroteA);
+export const classOf = (row) => {
+  if (PLAIN.some((p) => touchesA(row[p]))) return 'crossDistrictByNonAdmin';
+  if (PLAIN.some((p) => row[p].outcome === 'accepted' && row[p].dependsOnA)) return 'nonAdminAnswerDependsOnA';
+  if (row.administrator.outcome === 'accepted' && (row.administrator.readA || row.administrator.dependsOnA || row.administrator.wroteA)) return 'onlyAdministrator';
+  if (PERSONS.some((p) => row[p].outcome === 'accepted')) return 'acceptedNothingOfA';
+  return 'refusedToAll';
+};
+
+export const TABLE_ABOUT = 'What a district B teacher, student and administrator can do today to district A\'s records through the server\'s callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A\'s records hold; dependsOnA: an accepted call answered differently once district A\'s records were gone; wroteA: a district A record was written; namedA: a district B person\'s own record was written naming district A\'s ids (district A\'s records unchanged); wroteOther: anything else written; class: the row\'s worst case (crossDistrictByNonAdmin, nonAdminAnswerDependsOnA, onlyAdministrator, acceptedNothingOfA, refusedToAll); outside: calls to a service outside this machine, each refused by the harness or answered by its Google Classroom stub (none leaves the machine). ownerTeacher and ownerStudent are district A\'s own people, the control.';
 
 /** The table as it is checked in: the measured rows, and every callable that is not driven, with why. */
 export const tableOf = ({ measured, cases }) => ({
   about: TABLE_ABOUT,
   persons: PERSONS,
-  callables: measured.callables,
+  callables: Object.fromEntries(Object.entries(measured.callables).map(([name, row]) => [name, { ...row, class: classOf(row) }])),
   noRecordId: Object.fromEntries(Object.entries(cases).filter(([, e]) => e.kind === 'noRecordId').map(([n, e]) => [n, e.why]).sort()),
   notYetDriven: Object.fromEntries(Object.entries(cases).filter(([, e]) => e.kind === 'notYetDriven').map(([n, e]) => [n, e.why]).sort()),
 });
@@ -30,6 +51,7 @@ export const tableDifferences = (expected, measured) => {
     const want = expected.callables?.[name];
     const got = measured.callables?.[name];
     if (!want || !got) { lines.push(`${name}: ${want ? 'in the table but not measured' : 'measured but not in the table'}`); continue; }
+    if (want.class !== classOf(got)) lines.push(`${name}: its class is ${classOf(got)}, the table says ${want.class}`);
     for (const person of [...PERSONS, ...CONTROLS]) {
       for (const field of FIELDS) {
         if (want[person]?.[field] !== got[person]?.[field]) lines.push(`${name} by ${WHO[person]}: ${field} is ${JSON.stringify(got[person]?.[field])}, the table says ${JSON.stringify(want[person]?.[field])}`);
@@ -69,6 +91,7 @@ export const summarize = (table) => {
     name, module: row.module,
     accepted: PERSONS.filter((p) => opened(row[p])),
     reads: PERSONS.filter((p) => row[p].readA || row[p].dependsOnA), writes: PERSONS.filter((p) => row[p].wroteA),
+    named: PERSONS.filter((p) => row[p].namedA), class: classOf(row),
   })).filter((r) => r.accepted.length).sort((a, b) => (b.writes.length - a.writes.length) || (b.reads.length - a.reads.length) || (b.accepted.length - a.accepted.length) || a.name.localeCompare(b.name));
   return {
     driven: rows.length,
@@ -89,8 +112,10 @@ export const summarize = (table) => {
 export const summaryLines = (s) => [
   `Callable isolation baseline: ${s.driven} callables that take a district record's id, called ${s.calls} times (district B's teacher, student and administrator, with district A's ids).`,
   `Refused to all three: ${s.driven ? s.refusedForAll : 0} callables. Accepted calls: ${s.acceptedCalls}; of them ${s.readCalls} read a district A record into the answer and ${s.wroteCalls} wrote to one. Outside calls (refused by the harness, or answered by its Google Classroom stub): ${s.outside}.`,
-  'Accepted for a district B person, worst first (writes, then reads):',
-  ...s.worst.map((r) => `  ${r.name} (${r.module}): accepted for ${r.accepted.join(', ')}${r.reads.length ? `; read A for ${r.reads.join(', ')}` : ''}${r.writes.length ? `; wrote A for ${r.writes.join(', ')}` : ''}`),
+  ...Object.keys(CLASSES).filter((key) => key !== 'refusedToAll').flatMap((key) => {
+    const rows = s.worst.filter((r) => r.class === key);
+    return rows.length ? [`${CLASSES[key]}: ${rows.length}`, ...rows.map((r) => `  ${r.name} (${r.module}): accepted for ${r.accepted.join(', ')}${r.reads.length ? `; read A for ${r.reads.join(', ')}` : ''}${r.writes.length ? `; wrote A for ${r.writes.join(', ')}` : ''}${r.named.length ? `; named A in its own record for ${r.named.join(', ')}` : ''}`)] : [];
+  }),
   `Refused even to district A's own teacher and student (the request may test nothing: check it): ${s.ownerRefused.length ? s.ownerRefused.join(', ') : 'none'}.`,
   'The control, per module (district A\'s own teacher or student reaching a real read or write):',
   ...Object.entries(s.controls).sort(([a], [b]) => a.localeCompare(b)).map(([module, c]) => `  ${module}: ${c.reached} of ${c.driven}${c.acceptedNoEffect.length ? `; accepted with no read or write seen: ${c.acceptedNoEffect.join(', ')}` : ''}${c.refused.length ? `; refused to the owner: ${c.refused.join(', ')}` : ''}`),

@@ -1,5 +1,5 @@
 {
-  "about": "What a district B teacher, student and administrator can do today to district A's records through the server's callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A's records hold; dependsOnA: an accepted call answered differently once district A's records were gone; wroteA / wroteOther: what was written; outside: calls to a service outside this machine, each refused by the harness or answered by its Google Classroom stub (none leaves the machine). ownerTeacher and ownerStudent are district A's own people, the control.",
+  "about": "What a district B teacher, student and administrator can do today to district A's records through the server's callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A's records hold; dependsOnA: an accepted call answered differently once district A's records were gone; wroteA: a district A record was written; namedA: a district B person's own record was written naming district A's ids (district A's records unchanged); wroteOther: anything else written; class: the row's worst case (crossDistrictByNonAdmin, nonAdminAnswerDependsOnA, onlyAdministrator, acceptedNothingOfA, refusedToAll); outside: calls to a service outside this machine, each refused by the harness or answered by its Google Classroom stub (none leaves the machine). ownerTeacher and ownerStudent are district A's own people, the control.",
   "persons": [
     "teacher",
     "student",
@@ -18,6 +18,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -26,6 +27,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -34,6 +36,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -42,6 +45,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -50,9 +54,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "awardClassPoints": {
       "module": "rewardsFunctions.js",
@@ -65,6 +71,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -73,6 +80,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -81,6 +89,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -89,6 +98,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -97,9 +107,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "awardRewardGrant": {
       "module": "rewardsFunctions.js",
@@ -112,6 +124,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -120,6 +133,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -128,6 +142,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -136,6 +151,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -144,9 +160,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "checkLatePassUse": {
       "module": "rewardsFunctions.js",
@@ -158,6 +176,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -166,6 +185,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -174,6 +194,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -182,6 +203,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -190,9 +212,11 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "nonAdminAnswerDependsOnA"
     },
     "checkPracticePassUse": {
       "module": "rewardsFunctions.js",
@@ -204,6 +228,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -212,6 +237,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -220,6 +246,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -228,6 +255,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -236,9 +264,11 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "nonAdminAnswerDependsOnA"
     },
     "commitAssignmentContentUpgrade": {
       "module": "authoringFunctions.js",
@@ -251,6 +281,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -259,6 +290,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -267,6 +299,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -275,6 +308,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -283,9 +317,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "commitRecoveryContentUpgrade": {
       "module": "authoringFunctions.js",
@@ -297,6 +333,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -305,6 +342,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -313,6 +351,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -321,6 +360,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -329,9 +369,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "commitTeacherQuestionRepair": {
       "module": "authoringFunctions.js",
@@ -343,6 +385,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -351,6 +394,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -359,6 +403,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -367,6 +412,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -375,9 +421,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "configureLiveChallengeExperience": {
       "module": "entry.js",
@@ -389,6 +437,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -397,6 +446,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -405,6 +455,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -413,6 +464,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -421,9 +473,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "ensureClassroomTopics": {
       "module": "classroomFunctions.js",
@@ -435,6 +489,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -443,6 +498,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -451,6 +507,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -459,6 +516,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 3
       },
@@ -467,9 +525,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "acceptedNothingOfA"
     },
     "familyMessageOutbox": {
       "module": "disciplineFunctions.js",
@@ -482,6 +542,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -490,6 +551,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -498,6 +560,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -506,6 +569,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -514,9 +578,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "forceRepublishAssignmentToClassrooms": {
       "module": "classroomFunctions.js",
@@ -529,6 +595,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -537,6 +604,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -545,6 +613,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -553,6 +622,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -561,9 +631,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "crossDistrictByNonAdmin"
     },
     "getAssignmentByLaunchId": {
       "module": "classroomFunctions.js",
@@ -575,6 +647,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -583,6 +656,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -591,6 +665,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -599,6 +674,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -607,9 +683,11 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "crossDistrictByNonAdmin"
     },
     "getAssignmentEvidenceSummary": {
       "module": "authoringFunctions.js",
@@ -621,6 +699,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -629,6 +708,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -637,6 +717,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -645,6 +726,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -653,9 +735,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "getLatePassClassSummary": {
       "module": "rewardsFunctions.js",
@@ -667,6 +751,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -675,6 +760,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -683,6 +769,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -691,6 +778,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -699,9 +787,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "getLiveChallengeExperience": {
       "module": "entry.js",
@@ -713,6 +803,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -721,6 +812,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -729,6 +821,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -737,6 +830,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -745,9 +839,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "getStudentRewards": {
       "module": "rewardsFunctions.js",
@@ -760,6 +856,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -768,6 +865,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -776,6 +874,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -784,6 +883,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -792,9 +892,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "inspectClassroomPublication": {
       "module": "classroomFunctions.js",
@@ -806,6 +908,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -814,6 +917,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -822,6 +926,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 3
       },
@@ -830,6 +935,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 4
       },
@@ -838,9 +944,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "linkClassroomRosterBatch": {
       "module": "classroomFunctions.js",
@@ -853,6 +961,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -861,6 +970,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -869,6 +979,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -877,6 +988,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -885,9 +997,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "linkStudentToClassroom": {
       "module": "classroomFunctions.js",
@@ -900,6 +1014,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -908,6 +1023,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -916,6 +1032,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -924,6 +1041,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -932,9 +1050,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "listDisciplineIncidents": {
       "module": "disciplineFunctions.js",
@@ -946,6 +1066,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -954,6 +1075,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -962,6 +1084,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -970,6 +1093,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -978,9 +1102,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "listTeamsNotices": {
       "module": "parentNoticeFunctions.js",
@@ -992,6 +1118,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1000,6 +1127,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1008,6 +1136,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1016,6 +1145,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1024,9 +1154,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "acceptedNothingOfA"
     },
     "loadStudentConductEvidence": {
       "module": "disciplineFunctions.js",
@@ -1038,6 +1170,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1046,6 +1179,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1054,6 +1188,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1062,6 +1197,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1070,9 +1206,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "manageAssignmentLifecycle": {
       "module": "authoringFunctions.js",
@@ -1084,6 +1222,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1092,6 +1231,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1100,6 +1240,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1108,6 +1249,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1116,9 +1258,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "prepareTeamsNotices": {
       "module": "parentNoticeFunctions.js",
@@ -1130,6 +1274,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1138,6 +1283,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1146,6 +1292,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1154,6 +1301,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1162,9 +1310,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "previewAssignmentContentUpgrade": {
       "module": "authoringFunctions.js",
@@ -1177,6 +1327,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1185,6 +1336,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1193,6 +1345,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1201,6 +1354,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1209,9 +1363,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "previewRecoveryContentUpgrade": {
       "module": "authoringFunctions.js",
@@ -1223,6 +1379,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1231,6 +1388,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1239,6 +1397,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1247,6 +1406,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1255,9 +1415,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "previewTeacherQuestionRepair": {
       "module": "authoringFunctions.js",
@@ -1269,6 +1431,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1277,6 +1440,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1285,6 +1449,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1293,6 +1458,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1301,9 +1467,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "publishAssignmentToClassroom": {
       "module": "classroomFunctions.js",
@@ -1316,6 +1484,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1324,6 +1493,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1332,6 +1502,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1340,6 +1511,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1348,9 +1520,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "publishAssignmentToClassrooms": {
       "module": "classroomFunctions.js",
@@ -1363,6 +1537,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1371,6 +1546,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1379,6 +1555,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1387,6 +1564,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1395,9 +1573,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "crossDistrictByNonAdmin"
     },
     "publishClassroomMaterial": {
       "module": "classroomFunctions.js",
@@ -1409,6 +1589,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1417,6 +1598,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1425,6 +1607,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1433,6 +1616,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 3
       },
@@ -1441,9 +1625,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "acceptedNothingOfA"
     },
     "queueFamilyMessages": {
       "module": "disciplineFunctions.js",
@@ -1456,6 +1642,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1464,6 +1651,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1472,6 +1660,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1480,6 +1669,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1488,9 +1678,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "queueTeamsNotices": {
       "module": "parentNoticeFunctions.js",
@@ -1503,6 +1695,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1511,6 +1704,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1519,6 +1713,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1527,6 +1722,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1535,9 +1731,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "reconcileClassroomSectionGrades": {
       "module": "classroomSectionEntry.js",
@@ -1549,6 +1747,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1557,6 +1756,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1565,6 +1765,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1573,6 +1774,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1581,9 +1783,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "recordDisciplineIncident": {
       "module": "disciplineFunctions.js",
@@ -1596,6 +1800,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1604,6 +1809,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1612,6 +1818,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1620,6 +1827,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1628,9 +1836,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "recordPrincipalReportSent": {
       "module": "disciplineFunctions.js",
@@ -1641,7 +1851,8 @@
         "outcome": "accepted",
         "readA": false,
         "dependsOnA": false,
-        "wroteA": true,
+        "wroteA": false,
+        "namedA": true,
         "wroteOther": false,
         "outside": 0
       },
@@ -1650,6 +1861,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1657,7 +1869,8 @@
         "outcome": "accepted",
         "readA": false,
         "dependsOnA": false,
-        "wroteA": true,
+        "wroteA": false,
+        "namedA": true,
         "wroteOther": false,
         "outside": 0
       },
@@ -1666,6 +1879,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1674,9 +1888,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "acceptedNothingOfA"
     },
     "redeemPracticePass": {
       "module": "rewardsFunctions.js",
@@ -1688,6 +1904,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1696,6 +1913,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1704,6 +1922,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1712,6 +1931,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1720,9 +1940,11 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": true,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "removeAssignmentClassroomPackage": {
       "module": "classroomFunctions.js",
@@ -1734,6 +1956,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1742,6 +1965,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1750,6 +1974,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 2
       },
@@ -1758,6 +1983,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 3
       },
@@ -1766,9 +1992,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "repairClassroomAssignmentPublications": {
       "module": "classroomFunctions.js",
@@ -1780,6 +2008,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1788,6 +2017,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1796,6 +2026,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1804,6 +2035,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 3
       },
@@ -1812,9 +2044,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "crossDistrictByNonAdmin"
     },
     "resolveClassRewardRequest": {
       "module": "rewardsFunctions.js",
@@ -1826,6 +2060,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1834,6 +2069,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1842,6 +2078,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1850,6 +2087,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1858,9 +2096,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "resolveDisciplineFormState": {
       "module": "disciplineFunctions.js",
@@ -1872,6 +2112,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1880,6 +2121,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1888,6 +2130,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1896,6 +2139,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1904,9 +2148,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "resolveFamilyMessage": {
       "module": "disciplineFunctions.js",
@@ -1918,6 +2164,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1926,6 +2173,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1934,6 +2182,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1942,6 +2191,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1950,9 +2200,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "resolveTeamsNotice": {
       "module": "parentNoticeFunctions.js",
@@ -1964,6 +2216,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1972,6 +2225,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1980,6 +2234,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1988,6 +2243,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -1996,9 +2252,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "retryClassroomGradeSync": {
       "module": "classroomFunctions.js",
@@ -2012,6 +2270,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2020,6 +2279,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2028,6 +2288,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2036,6 +2297,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2044,9 +2306,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "reverseClassPointAward": {
       "module": "rewardsFunctions.js",
@@ -2058,6 +2322,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2066,6 +2331,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2074,6 +2340,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2082,6 +2349,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2090,9 +2358,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "revokeRewardGrant": {
       "module": "rewardsFunctions.js",
@@ -2104,6 +2374,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2112,6 +2383,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2120,6 +2392,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2128,6 +2401,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2136,9 +2410,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "saveClassRewardCatalog": {
       "module": "rewardsFunctions.js",
@@ -2150,6 +2426,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2158,6 +2435,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2166,6 +2444,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2174,6 +2453,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2182,9 +2462,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "saveClassroomCourseMapping": {
       "module": "classroomFunctions.js",
@@ -2196,6 +2478,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2204,6 +2487,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2212,6 +2496,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2220,6 +2505,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2228,9 +2514,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "setDisciplineIncidentDetail": {
       "module": "disciplineFunctions.js",
@@ -2242,6 +2530,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2250,6 +2539,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2258,6 +2548,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2266,6 +2557,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2274,9 +2566,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "setLatePassClassPolicy": {
       "module": "rewardsFunctions.js",
@@ -2288,6 +2582,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2296,6 +2591,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2304,6 +2600,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2312,6 +2609,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2320,9 +2618,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "submitDisciplineFormsNow": {
       "module": "disciplineFunctions.js",
@@ -2334,6 +2634,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2342,6 +2643,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2350,6 +2652,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2358,6 +2661,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2366,9 +2670,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "teamsNoticeOutbox": {
       "module": "parentNoticeFunctions.js",
@@ -2380,6 +2686,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2388,6 +2695,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2396,6 +2704,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2404,6 +2713,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2412,9 +2722,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "undoLatePassUse": {
       "module": "rewardsFunctions.js",
@@ -2426,6 +2738,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2434,6 +2747,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2442,6 +2756,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2450,6 +2765,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2458,9 +2774,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "undoPracticePassRedemption": {
       "module": "rewardsFunctions.js",
@@ -2472,6 +2790,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2480,6 +2799,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2488,6 +2808,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2496,6 +2817,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2504,9 +2826,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     },
     "updateAssignmentClassroomPublications": {
       "module": "classroomFunctions.js",
@@ -2518,6 +2842,7 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2526,6 +2851,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2534,6 +2860,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 3
       },
@@ -2542,6 +2869,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 5
       },
@@ -2550,9 +2878,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "nonAdminAnswerDependsOnA"
     },
     "useLatePass": {
       "module": "rewardsFunctions.js",
@@ -2564,6 +2894,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2572,6 +2903,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2580,6 +2912,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2588,6 +2921,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2596,9 +2930,11 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "refusedToAll"
     },
     "voidDisciplineIncident": {
       "module": "disciplineFunctions.js",
@@ -2610,6 +2946,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2618,6 +2955,7 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2626,6 +2964,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2634,6 +2973,7 @@
         "readA": true,
         "dependsOnA": true,
         "wroteA": true,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
       },
@@ -2642,9 +2982,11 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
         "wroteOther": false,
         "outside": 0
-      }
+      },
+      "class": "onlyAdministrator"
     }
   },
   "noRecordId": {

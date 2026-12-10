@@ -3,6 +3,25 @@
 **Date:** 2026-12-10. **Status:** being measured, a domain module at a time, smallest first. **Done so far: `platformFunctions.js`, `entry.js`, `parentNoticeFunctions.js`, `authoringFunctions.js`, `disciplineFunctions.js`, `rewardsFunctions.js`, `classroomFunctions.js` with `classroomSectionEntry.js`** (85 of 242 callables); 157 are in modules not reached yet, listed by name in `tests/integration/callableIsolation/callableIsolationCases.mjs`. Tests and measurement only: nothing under `functions/`, `src/` or `firestore.rules` changes.
 **Reads with:** `docs/plans/2026-12-10-district-server-enforcement-design.md` (the guard this is the "before" for); `docs/plans/2026-12-10-rules-isolation-today.md` (the browser's side, measured the same way).
 
+## Cross-district read or write by a non-admin, today (the highest class)
+
+A district B teacher or student (not the platform's administrator) reads district A's record into the answer, or writes to it. Kept here as modules come in, so it reads in one screen; in the table, `"class": "crossDistrictByNonAdmin"`.
+
+| Callable | Module | Who | What |
+| --- | --- | --- | --- |
+| `publishAssignmentToClassrooms` | `classroomFunctions.js` (platformEntry.js) | district B's teacher | reads district A's assignment (its title) by `assignmentId`; nothing of A's written |
+| `forceRepublishAssignmentToClassrooms` | `classroomFunctions.js` (platformEntry.js) | district B's teacher | the same |
+| `repairClassroomAssignmentPublications` | `classroomFunctions.js` | district B's teacher | the same |
+| `getAssignmentByLaunchId` | `classroomFunctions.js` | anyone, signed in or not | an assignment's title and due date: a Classroom launch link, **open by design** |
+
+The table also tells "accepted only because root" from "accepted for a plain district B person": each row's `class` is `crossDistrictByNonAdmin`, `nonAdminAnswerDependsOnA`, `onlyAdministrator`, `acceptedNothingOfA` or `refusedToAll`, and the test fails when a row's class changes.
+
+## Smaller items (recorded, not to be fixed now)
+
+- **The wrong code:** `publishAssignmentToClassroom` refuses district B's teacher and administrator with `internal` (its own "Map this Google Classroom course to a MathMaster class first" rethrown).
+- **An id's existence told, nothing more** (`nonAdminAnswerDependsOnA`): `checkPracticePassUse`, `checkLatePassUse` (district B's student, with district A's assignment id); `updateAssignmentClassroomPublications` (district B's teacher).
+- **Given ids kept in the caller's own record:** `recordPrincipalReportSent` keeps the student ids it is sent in the caller's own settings; district A's records are unchanged (`namedA`).
+
 ## Why
 
 The database rules do not apply to the server. A callable reaches the database with full rights, so the only thing between a person of one district and another district's record is the callable's own check (the teacher of record, the student's own id). This measures, for every callable that takes the id of a district's record, what a person of district B can do today with district A's id. It is the list server enforcement must close, and the number the guard's counting mode will be compared with.

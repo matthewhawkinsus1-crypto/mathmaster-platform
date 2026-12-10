@@ -123,6 +123,10 @@ const callAs = async (person, name, entry, owners) => {
   const { added, removed, changed } = host.changesBetween(before, after);
   const touched = [...added, ...changed, ...removed];
   const isA = (path) => touchesDistrictA(path, (after.get(path) ?? before.get(path))?.data, worldPaths);
+  // A district B person's own record (its path names the caller or district B) that only names district A's ids
+  // is `namedA`, not a write to district A's record (recordPrincipalReportSent keeps the ids it is given).
+  const ownIds = owners.ownerTeacher === person || owners.ownerStudent === person ? [] : [person.uid, person.email, ...Object.values(B)];
+  const callersOwn = (path) => path.split('/').some((segment) => ownIds.includes(segment));
   // Did the answer depend on district A's records? The same call, with them gone.
   let dependsOnA = false;
   if (outcome === 'accepted') {
@@ -135,7 +139,8 @@ const callAs = async (person, name, entry, owners) => {
     outcome,
     readA: answerReadsDistrictA(answer),
     dependsOnA,
-    wroteA: touched.some(isA),
+    wroteA: touched.some((path) => isA(path) && !callersOwn(path)),
+    namedA: touched.some((path) => isA(path) && callersOwn(path)),
     wroteOther: touched.some((path) => !isA(path)),
     outside: outsideSince(outside).length + host.googleCallsSince(google).length,
   };
