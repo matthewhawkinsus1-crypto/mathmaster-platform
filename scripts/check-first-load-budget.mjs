@@ -6,6 +6,10 @@
  *   npm run build && node scripts/check-first-load-budget.mjs
  *   node scripts/check-first-load-budget.mjs --report          # every file on each path
  *   node scripts/check-first-load-budget.mjs --write-baseline  # only after a deliberate reduction
+ *   node scripts/check-first-load-budget.mjs --dist <dir>       # a build made elsewhere (npm run budget:exact)
+ *
+ * --dist measures a build that is not in dist/. It never writes the baseline:
+ * the baseline is set from the build CI checks, not from another one.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,7 +17,17 @@ import { gzipSync } from 'node:zlib';
 import { baselineFrom, compareToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
 
 const root = process.cwd();
-const dist = path.join(root, 'dist');
+const distIndex = process.argv.indexOf('--dist');
+const distArgument = distIndex >= 0 ? process.argv[distIndex + 1] : null;
+if (distIndex >= 0 && (!distArgument || distArgument.startsWith('--'))) {
+  console.error('--dist needs the directory of a build.');
+  process.exit(2);
+}
+if (distArgument && process.argv.includes('--write-baseline')) {
+  console.error('--write-baseline is refused with --dist: the baseline is set from dist/, the build CI checks.');
+  process.exit(2);
+}
+const dist = distArgument ? path.resolve(distArgument) : path.join(root, 'dist');
 const manifestPath = path.join(dist, '.vite/manifest.json');
 const baselinePath = path.join(root, 'scripts/first-load-baseline.json');
 
