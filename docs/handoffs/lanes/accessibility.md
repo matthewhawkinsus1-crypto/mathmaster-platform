@@ -132,33 +132,36 @@ Nothing half done at the moment.
    (`page-has-heading-one` 2 places → 0), keyboard 0. **First load**, commit id pinned: signIn +30, studentHome +11,
    teacherHome +17 bytes (the rule is in the shared stylesheet); the budget passes (signIn 136,848 of 142,995). The
    lead allowed this one fix to add bytes if it fits. Test: 1 new, 4 breaks red.
-8. ~~(Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.~~ **Done**, the
-   lead's option B (`200d54cb`, over `15f8a360` and `3e6b3589`). `NEW_TEACHER_VIEW_SCREENS` in
-   `tests/browser/accessibilityTeacherScreens.mjs` (Home, every screen of the 8 places, the chrome: 33 scenes) is a
-   screen set of its own: the new CI job `browser-accessibility-new-teacher-view` runs `certify:accessibility` with
-   `ACCESSIBILITY_SCREEN_SET=new-teacher-view` (`screenPool` in `accessibilityCertification.mjs`), against the same
-   baseline; a set run judges and writes only its own keys. It is not in `CERTIFIED_SCREENS`: the contrast review and
-   the forced-colours walk read that list, and the forced-colours walk (no baseline) fails on one control, the phone
-   rail's "More" (a `<summary>`, which `forcedColors.css` gives no edge): **Needs the owner, item 7**; the lead puts it
-   to the owner. Not in `TEACHER_SCREENS` (the large-text CI jobs read it; item 6). The hand-run sweep imports the same
-   scenes. Baseline: one key added, `teacher-new-grading/mastery|phone|mm-focus-obscured: 1` (owner item 6); nothing
-   else changed (it listed nothing before). Set-mode run at `7dc3a7cd`: passes. Found on the way: Families → Failure
-   notices showed the harness's "no fake for the callable" banner (`prepareTeamsNotices`), so the sweep had audited the
-   banner; a stand-in over invented students answers it now (`tests/browser/teacherWorkflow/fakeAdminScreens.js`).
-   Tests: the two contract tests that pin the certified lists are as they were; two that read the run's screen choice
-   as text, and the CI test's step identity (`accessibilityCiShards.test.mjs` `stepRun`), read the set as well; a new
-   test holds the set and its job. 6 deliberate breaks, all red. No test loosened.
-   **Prepared, not pushed** (the lead's instruction): option A, the forced-colours-only edge on "More", its test, and
-   the new view in the forced-colours step, as one commit to push on the owner's yes. See "Waiting" below.
+8. ~~(Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.~~ **Done.**
+   `NEW_TEACHER_VIEW_SCREENS` in `tests/browser/accessibilityTeacherScreens.mjs` (Home, every screen of the 8 places,
+   the chrome: 33 scenes) is in `CERTIFIED_SCREENS` with `ownJob`; the new CI job `browser-accessibility-new-teacher-view`
+   (`accessibility-certification.yml`) names its 9 screens, so the ratchet's 25-minute job keeps its time, and the
+   forced-colours step of `theme-certification.yml` names them beside the Math Tools Lab's. Not in `TEACHER_SCREENS`
+   (the large-text CI jobs read it; see item 6). The hand-run sweep imports the same scenes. Baseline: one key added,
+   `teacher-new-grading/mastery|phone|mm-focus-obscured: 1` (owner item 6, open), so it can only go down; nothing else
+   changed (it listed nothing before). History, so a successor is not surprised: the first form (`15f8a360`) failed
+   `forcedColors.test.mjs`, because the forced-colours walk (no baseline) failed the phone rail's "More" (a
+   `<summary>`, which `src/theme/forcedColors.css` gives no edge). The lead had option B pushed (`200d54cb`: a screen
+   set of its own, outside the forced-colours walk) while the owner was asked; the owner said yes to the edge at 17:38
+   UTC ("yes add the high-contrast outline", in the lead's session, read there by this session), so `4e17a2e4` adds the
+   forced-colours-only rule in `teacherNext.css` and restores the first form. Forced-colours walk of the new view after:
+   132 of 132 readings pass. Normal display: screenshots of Home, Grading and the account menu, laptop and phone, light
+   and dark, and the More sheet open, identical but for a countdown's minutes. First load: content identical with
+   build hashes masked (`teacherNext.css` is not in it). Found on the way: Families → Failure notices showed the
+   harness's "no fake for the callable" banner (`prepareTeamsNotices`), so the sweep had audited the banner; a stand-in
+   over invented students answers it now (`tests/browser/teacherWorkflow/fakeAdminScreens.js`). Tests: the contract
+   tests that pin the certified lists, `accessibilityCiShards.test.mjs` and `forcedColors.test.mjs` list the new view
+   with a comment each; new tests hold its job and the edge (12 deliberate breaks across both forms, all red). No test
+   loosened.
 9. Merge the lead branch whenever the watchdog says it moved; re-run the gates.
 10. (Owner's decision 1) The Complex Plane Lab's dark-theme readouts, its own commit.
 11. (Owner's decision 6) Escape on the three teacher dialogs, its own commit.
 
 ### For the lead: ready to merge
 
-(Updated for option B.) The branch merges the spine at `b3a0b1ce` (`7dc3a7cd`). One CI job is added
-(`browser-accessibility-new-teacher-view`, about 6 minutes here for 66 readings) and one baseline key; no threshold
-or test is loosened.
+The branch merges the spine at `b3a0b1ce` (`7dc3a7cd`). One CI job is added (`browser-accessibility-new-teacher-view`,
+about 6 minutes here for 66 readings), the forced-colours step names 9 more screens (about 6 minutes here for 132
+readings), and one baseline key is added; no threshold or test is loosened.
 
 ### Earlier note
 
@@ -219,10 +222,8 @@ The lead asked for 1 and 6 after the ratchet work (item 8).
    classic TEKS & Mastery screen, not measured there on a phone). Before: a 2 px table beside the student's card, ~28
    invisible keyboard stops. After: on a narrow screen the table gets its own full row above the card; laptops
    unchanged. Recommendation: approve.
-7. **A contrast-theme edge on the new view's "More"** (phone rail). Under forced colours every other rail item gets
-   the system button edge (`src/theme/forcedColors.css`); "More" is a `<summary>` and gets none, so the forced-colours
-   walk fails it (28 readings, one control). After: `outline: 1px solid ButtonText; outline-offset: -1px` on it under
-   forced colours only. Recommendation: approve (the lead agrees and is asking the owner).
+7. ~~A contrast-theme edge on the new view's "More".~~ **Decided: yes** (the owner, 2026-12-10, 17:38 UTC). Built in
+   `4e17a2e4` (item 8).
 8. **The new teacher view at 200% text and for target size** (item 6 above): a rail that grows with the text, and the
    five small controls at least 24 px. Recommendation: approve, one small change each, after item 6.
 

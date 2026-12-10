@@ -199,10 +199,9 @@ Each is a decision an engineer should not make alone. A recommendation is given 
    only the card and a thin line, and Tab walks through about 28 student names nobody can see. *After:* on a narrow
    screen the table takes a full row of its own (above the card), scrolling sideways inside its box as it does on a
    laptop; on a laptop nothing changes. **Recommendation: approve.** It is a layout change, so it is yours.
-7. **A contrast-theme edge on the new view's "More"** (the phone rail). Under a Windows contrast theme every other rail
-   item keeps an edge (the system's rule for buttons); "More" is drawn differently and loses it. *After:* the same
-   one-pixel edge as its neighbours, only under a contrast theme; nothing changes otherwise. **Recommendation:
-   approve** (the lead recommends it too). Until then the new view is not walked under forced colours in CI.
+7. ~~**A contrast-theme edge on the new view's "More"**~~ (the phone rail). **Decided yes on 2026-12-10, and done:** under a
+   Windows contrast theme it now has the same edge as every other rail item; nothing changes in any other theme. The
+   new view is now checked under contrast themes on every change.
 8. **The new teacher view at 200% text and for target size** (measured 2026-12-10, 33 screens). On a laptop at 200%
    text the side rail is 76 pixels wide and four of its labels are cut off on every screen; on a phone, Families →
    Failure notices runs past the right edge at 200%. Five screens have a control under 24 pixels with no room around
