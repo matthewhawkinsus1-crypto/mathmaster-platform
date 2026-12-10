@@ -6,7 +6,7 @@
 
 1. A district's data belongs to the district. The platform keeps it only to provide the service to that district.
 2. A district can have all of its data **exported on request**, at any time during the contract.
-3. When a contract ends, the district's data is **deleted from live systems 30 days after the contract ends and from backups within 60**, and the deletion is **confirmed in writing**. (the owner's answer of 2026-12-10, `owner-decisions.md` question 9; the tool's default is 30 days, `functions/shared/districtRecord.mjs:60`; decision log section 7; *the wording is for counsel*)
+3. When a contract ends, the district's data is **deleted from live systems 30 days after the contract ends and from backups within 60**, and the deletion is **confirmed in writing**. (the owner's answer of 2026-12-10, `owner-decisions.md` question 9; the tool's default is 30 days, `functions/shared/districtRecord.mjs:64`; decision log section 7; *the wording is for counsel*)
 4. A district can ask for one student's records to be deleted at any time; that is done within 60 days.
 5. Nothing is kept "just in case". No data is sold, and none is used for advertising.
 
@@ -32,7 +32,7 @@ Lines 2 and 3 are decision Q11 (the owner's, with counsel to review).
 | Audit logs | **OWNER and counsel to set** (suggested: three years, or the contract's life plus one year) | Evidence of who did what |
 | Sign-in lockout records | Short-lived by design | |
 | Crash-report counts | 30 days; who reported, 2 days (`functions/shared/crashReport.mjs:50-58`) | No identities in them |
-| Live-class screen frames | Deleted on a schedule (`deleteExpiredStudentSpotlightFrames`, `functions/platformFunctions.js:182`) | |
+| Live-class screen frames | Deleted on a schedule (`deleteExpiredStudentSpotlightFrames`, `functions/platformFunctions.js:183`) | |
 | Server logs in Google Cloud | Google's default unless changed (**OWNER:** read and record the setting) | Some lines carry a student id |
 | AI authoring records | Counts and status only; the text sent is not stored by the platform | |
 
