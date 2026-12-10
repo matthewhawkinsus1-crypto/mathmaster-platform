@@ -166,6 +166,110 @@
       },
       "class": "onlyAdministrator"
     },
+    "calibrateLiveChallengeClock": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "acceptedNothingOfA"
+    },
+    "cancelLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "checkLatePassUse": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -479,6 +583,110 @@
       },
       "class": "refusedToAll"
     },
+    "createLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: failed-precondition",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: internal",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "discardChallengeDryRun": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "dryRunId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "ensureClassroomTopics": {
       "module": "classroomFunctions.js",
       "takes": [
@@ -530,6 +738,58 @@
         "outside": 0
       },
       "class": "acceptedNothingOfA"
+    },
+    "ensureLiveChallengeFinalStandings": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
     },
     "familyMessageOutbox": {
       "module": "disciplineFunctions.js",
@@ -845,6 +1105,110 @@
       },
       "class": "refusedToAll"
     },
+    "getLiveChallengeHostRoster": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getLiveChallengeMatchRecap": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "getStudentRewards": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -949,6 +1313,58 @@
         "outside": 0
       },
       "class": "onlyAdministrator"
+    },
+    "joinLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
     },
     "linkClassroomRosterBatch": {
       "module": "classroomFunctions.js",
@@ -1630,6 +2046,58 @@
         "outside": 0
       },
       "class": "acceptedNothingOfA"
+    },
+    "publishLiveChallengeStandings": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
     },
     "queueFamilyMessages": {
       "module": "disciplineFunctions.js",
@@ -2676,6 +3144,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "swapChallengeDryRunRound": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "dryRunId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "teamsNoticeOutbox": {
       "module": "parentNoticeFunctions.js",
       "takes": [
@@ -2884,6 +3404,58 @@
       },
       "class": "nonAdminAnswerDependsOnA"
     },
+    "updateLiveChallengePacing": {
+      "module": "liveChallengeFunctions.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "useLatePass": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -2993,6 +3565,7 @@
     "assignmentAiSelfTest": "The platform administrator's check that the AI service answers; takes no record id.",
     "authorAssignmentWithAI": "Takes a prompt (and an optional enrichment request); writes a new draft of the caller's own. Its AI call is refused by the harness.",
     "authorHonorsAssignmentWithGemini": "Takes a repair prompt only (and the caller's own build counter); names no district record. Its AI call is refused by the harness.",
+    "createChallengeDryRun": "A teacher's own rehearsal from a course and standard; takes no record id (the dry run is the caller's own).",
     "getClassroomConnectionStatus": "The caller's own Google connection; takes nothing.",
     "getDisciplineSettings": "Reads the caller's own settings (disciplineSettings/{the caller's email}); takes no record id.",
     "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
@@ -3005,6 +3578,10 @@
     "listPublishedAssignments": "The caller's own publications (by the caller's uid); takes nothing.",
     "managePlatformHealthReporting": "The platform's crash-reporting switch (status, set, purge); takes no record id.",
     "platformBuildInfo": "Says which build is deployed; reads and names no district record.",
+    "previewGraphFeatureRush": "Generates sample rounds from a preset; reads and writes no record.",
+    "previewInequalityRush": "Generates sample rounds from a preset; reads and writes no record.",
+    "previewLineGraph": "Generates sample rounds from a preset; reads and writes no record.",
+    "previewSystemsRush": "Generates sample rounds from a preset; reads and writes no record.",
     "redeemClassReward": "Names only an item of the caller's own class's catalog (the class comes from the caller's own record); takes no other record's id.",
     "repairAssignmentQuestionWithAI": "Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.",
     "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id.",
@@ -3016,9 +3593,20 @@
     "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read."
   },
   "notYetDriven": {
+    "advanceLiveChallenge": "Takes roomId. Needs a running game of district A's class (a closed round). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "closeLiveChallengeRound": "Takes roomId. Needs a running game of district A's class (a started round). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",
     "createAssignmentContentVersion": "As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B's teacher and student are refused (permission-denied).",
+    "finishLiveChallenge": "Takes roomId. Needs a running game of district A's class (a started game with its private state). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "getGraphFeatureRushRound": "Takes roomId and the round's token. Needs a running game of district A's class (an open Graph Feature Rush round). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "getLineGraphRound": "Takes roomId and the round's token. Needs a running game of district A's class (an open line-graph round). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
-    "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control."
+    "reportLiveChallengeProgress": "Takes roomId and the round's token. Needs a running game of district A's class (an open Solver Race round, after its countdown). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "startLiveChallenge": "Takes roomId. Needs a running game of district A's class (a created room with a joined player). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control.",
+    "submitGraphFeatureRushAttempts": "Takes roomId and the round's token. Needs a running game of district A's class (an open Graph Feature Rush round, after its countdown). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "submitLineGraphAttempts": "Takes roomId and the round's token. Needs a running game of district A's class (an open line-graph round, after its countdown). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.",
+    "submitLiveChallengeResponse": "Takes roomId and the round's token. Needs a running game of district A's class (an open Solver Race round, and a response in the drawn question's tool format). createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here."
   }
 }

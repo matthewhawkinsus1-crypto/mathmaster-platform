@@ -53,6 +53,8 @@ export const A = Object.freeze({
   courseWork: 'iso-a-coursework',
   sectionLink: 'iso-a-section-link',
   room: 'iso-a-room',
+  // A finished match of A's class, and its result (what finishLiveChallenge writes).
+  finishedRoom: 'iso-a-room-finished',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
   // TEAMS notice jobs (functions/lib/teamsNoticeOutbox.js): one queued, one claimed by the extension,
@@ -94,7 +96,7 @@ export const A_PUBLICATION = publicationDocumentId(A.classroomAssignment, A.cour
 export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), teacherUid = A.teacherUid } = {}) => [
   // ---- district A ----
   [`teacherDirectory/${A.teacherEmail}`, stampA({ email: A.teacherEmail, uid: A.teacherUid, displayName: 'Ms Alphaworth', status: 'active', accessLevel: 'teacher' })],
-  [`classes/${A.class}`, stampA({ name: 'District A Algebra', period: '1', teacherOfRecord: A.teacherEmail, status: 'active' })],
+  [`classes/${A.class}`, stampA({ name: 'District A Algebra', period: '1', course: 'algebra1', teacherOfRecord: A.teacherEmail, status: 'active' })],
   [`classes/${A.noticeClass}`, stampA({ name: 'District A Algebra, period 2', period: '2', teacherOfRecord: A.teacherEmail, status: 'active' })],
   [`grades/${A.student}`, stampA({
     firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active', sisStudentId: '1234567',
@@ -137,6 +139,13 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
   })],
   [`liveChallengeRooms/${A.room}`, stampA({ title: 'Alpha Room', teacherEmail: A.teacherEmail, classId: A.class, status: 'lobby', createdAt: at(nowMs - 60000) })],
   [`liveChallengeExperience/${A.room}`, stampA({ roomId: A.room, teacherEmail: A.teacherEmail, speedInfluencePercent: 20, playerDisplayMode: 'codeName' })],
+  // The seeded room's seat for A's student, not joined yet (what createLiveChallenge writes for each student on the roster).
+  [`liveChallengePrivate/${A.room}/players/${A.student}`, { playerKey: 'alpha-player', slot: 0, alias: 'Code 1', joined: false, score: 0 }],
+  [`liveChallengeRooms/${A.finishedRoom}`, stampA({ title: 'Alpha Room, finished', teacherEmail: A.teacherEmail, classId: A.class, status: 'finished', challengeMode: 'graphFeatureRush', createdAt: at(nowMs - 3600000) })],
+  [`liveChallengeMatchResults/${A.finishedRoom}`, stampA({
+    roomId: A.finishedRoom, teacherEmail: A.teacherEmail, classId: A.class, status: 'finished', challengeMode: 'graphFeatureRush', title: 'Alpha Room, finished',
+    standings: [{ studentId: A.student, playerKey: 'alpha-finished', alias: 'Code 1', rank: 1, score: 1200, joined: true }], finishedAt: at(nowMs - 1800000),
+  })],
   [`liveChallengeInvites/${A.student}`, stampA({ studentId: A.student, roomId: A.room, playerKey: 'alpha-player' })],
   [`teamsNoticeJobs/${A.queuedNoticeJob}`, stampA(noticeJob({ state: 'queued', attempt: null, batchId: 'iso-a-batch-1', nowMs }))],
   [`teamsNoticeJobs/${A.claimedNoticeJob}`, stampA(noticeJob({

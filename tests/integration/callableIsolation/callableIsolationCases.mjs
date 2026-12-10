@@ -42,6 +42,16 @@ const REWARD_ITEM = Object.freeze({ itemId: 'seat-day', label: 'Choose your seat
 // District A's teacher maps A's class to its Google Classroom course first: a mapping is the caller's own (by uid).
 const mapCourse = ({ call, A }) => call('saveClassroomCourseMapping', { courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class });
 
+// A Graph Feature Rush of A's class: a Live Challenge that needs no question bank.
+const RUSH = Object.freeze({ challengeMode: 'graphFeatureRush', graphFeatureRush: { presetId: 'algebra1Quick' }, roundCount: 2 });
+
+// A teacher's own rehearsal of a Solver Race, made first by district A's teacher.
+const dryRun = ({ call }) => call('createChallengeDryRun', { challengeMode: 'solverRace', courseId: 'algebra1' });
+
+// Why the steps of a running game are not driven yet (sent to the lead, 2026-12-10).
+const NO_ROOM_CAN_BE_MADE = 'createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.';
+const needsRunningGame = (takes, steps) => `Takes ${takes}. Needs a running game of district A's class (${steps}). ${NO_ROOM_CAN_BE_MADE}`;
+
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
   // ---- platformFunctions.js: the platform's own health reporting ----
@@ -212,19 +222,43 @@ export const CALLABLES = Object.freeze({
   retryAllClassroomGradeSyncs: { module: 'classroomFunctions.js', ...noRecordId('Queues the failed grade syncs of the caller\'s own publications; takes nothing.') },
   listClassroomRosterLinks: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own roster links (by the caller\'s uid); the Google course id only filters them.') },
   listClassroomStudents: { module: 'classroomFunctions.js', ...noRecordId('Takes a Google course id, not a MathMaster record\'s: it asks Google, through the caller\'s own Google token, for that course\'s students. No MathMaster record is checked; Google\'s own access is the only check.') },
+
+  // ---- liveChallengeFunctions.js: Live Challenge ----
+  // A real game is made first by district A's own teacher and student (a prepare chain): create, join, start, ...
+  createLiveChallenge: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, ...RUSH }) }) },
+  joinLiveChallenge: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
+  getLiveChallengeHostRoster: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
+  updateLiveChallengePacing: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room, roundClosingThreshold: 80 }) }) },
+  publishLiveChallengeStandings: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
+  cancelLiveChallenge: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
+  calibrateLiveChallengeClock: { module: 'liveChallengeFunctions.js', ...drive({
+    takes: ['roomId'], data: (A) => ({ roomId: A.room, quality: 'synchronized', sessionId: 'iso-session-1' }),
+    note: 'A student\'s heartbeat is written only into a room where the student has a seat.',
+  }) },
+  ensureLiveChallengeFinalStandings: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.finishedRoom }) }) },
+  getLiveChallengeMatchRecap: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.finishedRoom }) }) },
+  startLiveChallenge: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a created room with a joined player')) },
+  closeLiveChallengeRound: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a started round')) },
+  advanceLiveChallenge: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a closed round')) },
+  finishLiveChallenge: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a started game with its private state')) },
+  getGraphFeatureRushRound: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Graph Feature Rush round')) },
+  submitGraphFeatureRushAttempts: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Graph Feature Rush round, after its countdown')) },
+  getLineGraphRound: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open line-graph round')) },
+  submitLineGraphAttempts: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open line-graph round, after its countdown')) },
+  reportLiveChallengeProgress: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Solver Race round, after its countdown')) },
+  submitLiveChallengeResponse: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Solver Race round, and a response in the drawn question\'s tool format')) },
+  swapChallengeDryRunRound: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['dryRunId'], prepare: dryRun, data: (A, d) => ({ dryRunId: d?.dryRunId, roundIndex: 0 }) }) },
+  gradeChallengeDryRunResponse: { module: 'liveChallengeFunctions.js', ...notYetDriven('Takes dryRunId (the caller\'s own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B\'s teacher and administrator\'s requests reach the ownership check (teacher refused permission-denied; the administrator, and district A\'s own teacher, get failed-precondition malformed_response for a placeholder response), district B\'s student is refused permission-denied.') },
+  discardChallengeDryRun: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['dryRunId'], prepare: dryRun, data: (A, d) => ({ dryRunId: d?.dryRunId }) }) },
+  createChallengeDryRun: { module: 'liveChallengeFunctions.js', ...noRecordId('A teacher\'s own rehearsal from a course and standard; takes no record id (the dry run is the caller\'s own).') },
+  previewGraphFeatureRush: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
+  previewInequalityRush: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
+  previewSystemsRush: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
+  previewLineGraph: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'liveChallengeFunctions.js': [
-    'advanceLiveChallenge', 'calibrateLiveChallengeClock', 'cancelLiveChallenge', 'closeLiveChallengeRound',
-    'createChallengeDryRun', 'createLiveChallenge', 'discardChallengeDryRun', 'ensureLiveChallengeFinalStandings',
-    'finishLiveChallenge', 'getGraphFeatureRushRound', 'getLineGraphRound', 'getLiveChallengeHostRoster',
-    'getLiveChallengeMatchRecap', 'gradeChallengeDryRunResponse', 'joinLiveChallenge', 'previewGraphFeatureRush',
-    'previewInequalityRush', 'previewLineGraph', 'previewSystemsRush', 'publishLiveChallengeStandings',
-    'reportLiveChallengeProgress', 'startLiveChallenge', 'submitGraphFeatureRushAttempts', 'submitLineGraphAttempts',
-    'submitLiveChallengeResponse', 'swapChallengeDryRunRound', 'updateLiveChallengePacing',
-  ],
   'mathPathFunctions.js': [
     'diagnosePathSkill', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
     'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot',
