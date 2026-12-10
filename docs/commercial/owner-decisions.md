@@ -24,7 +24,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 
 **Also answered by the owner on 2026-12-10** (typed in the lead's session, checked in its record): "yes to both switches lane items" (16:42 UTC); "yes start both extra sessions", the two more work lanes (16:45 UTC); "yes add the high-contrast outline" on the new teacher view's "More" control (17:38 UTC).
 
-**Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (The settings design is not yet in the repository; the copy and clean-up steps of the move are not approved by this and will be asked on their own.)
+**Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
 
 Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on), 33 (one message to the person coordinating changes) and 35 below.
 
