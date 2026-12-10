@@ -154,8 +154,12 @@ Changes go only through callables, which check in a transaction that the
 caller teaches this class and that every named student belongs to it:
 
 * `applyStudentAttendanceExtension` — never shortens a cutoff;
-* `setStudentAssignmentControls` — DOL attempts, excuse, reopen. At most 60
-  students per call, all-or-nothing;
+* `setStudentAssignmentControls` — DOL attempts, excuse, reopen, and a
+  teacher's extra time (`{ kind: 'teacherExtension', lateDueAtMs }`: the
+  gradebook's "Give extra time"; in the future, at most 60 days out, later
+  than the student's current cutoff — `functions/shared/teacherExtension.mjs`
+  — and it leaves the attendance stub alone). At most 60 students per call,
+  all-or-nothing;
 * root admin: `migrateStudentAssignmentOverrides`, `setAssignmentOverrideStorage`.
 
 **The lock.** Once `platformFlags/assignmentOverrideStorage.sharedRetired` is
