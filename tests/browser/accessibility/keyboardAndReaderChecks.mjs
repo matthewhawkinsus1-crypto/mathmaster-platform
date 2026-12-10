@@ -289,6 +289,18 @@ const main = async () => {
       const focusBack = await summary.evaluate((el) => el === document.activeElement);
       record('K5', '2.1.1 / 2.4.3', 'teacher, new view: the account menu opens with Enter, Tab enters it, Escape closes it and returns focus to its button',
         opened && !stillOpen && focusBack ? 'pass' : 'fail', `opened ${opened}; first item "${firstItem.name}"; after Escape open=${stillOpen}, focus back on the button=${focusBack}`);
+      // And Tab out of it: an open menu left behind lies over the controls focus moves on to.
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+      let tabs = 0;
+      let inMenu = true;
+      for (; tabs < 8 && inMenu; tabs += 1) {
+        await page.keyboard.press('Tab');
+        inMenu = await summary.evaluate((el) => el.parentElement.contains(document.activeElement));
+      }
+      await page.waitForTimeout(300);
+      const leftOpen = await summary.evaluate((el) => el.parentElement.open);
+      record('K5', '2.4.3 / 2.4.11', 'teacher, new view: the account menu closes when Tab leaves it', !inMenu && !leftOpen ? 'pass' : 'fail', `${tabs} Tab(s) to leave the menu; menu still open=${leftOpen}; focus now on "${(await activeElement(page)).name}"`);
       await context.close();
     }
     {
