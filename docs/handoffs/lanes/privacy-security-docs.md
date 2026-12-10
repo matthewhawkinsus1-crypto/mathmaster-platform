@@ -41,15 +41,45 @@ All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner an
 8. `teks-staar-alignment-summary.md` (counted from the repository's data)
 9. `texas-privacy-agreement-checklist.md`
 
-## In progress
+## House style settled in this lane
 
-Nothing. The backlog is finished.
+- **Conclusions first.** Every document opens with "The conclusions first" in a few lines the owner can read alone.
+- **"Exists" and "planned" are never mixed.** A thing is described in the present tense only if the code does it today. Anything decided and not built says **Planned**. A thing the repository cannot show (a console setting, an account's terms) says **OWNER** or "not recorded in the repository".
+- **Questionnaire answers are one of Yes / Partially / No / Planned**, and a No is written as No.
+- **Evidence is a file and line**, with the function's name beside it because line numbers drift.
+- **Legal statements** sit in a "for counsel" note or a "Legal notes" section, each with its source and "read 2026-12-10". They report what the source says; they never say the platform complies.
+- **Every document is marked DRAFT** in its first lines, with who must review it.
+- Plain words, short sentences, no dashes used as punctuation, British spellings as the surrounding plans use. The current district is named only where needed; say "the current district" or "the district gradebook (TEAMS)".
+- Policies are one page each and separate "what is true today" from "what is planned".
 
-## Next (if this lane is picked up again)
+## Facts already established (do not re-derive)
 
-- Re-run `node scripts/list-outbound-services.mjs --check > docs/commercial/generated/outbound-services.md` after the lanes merge, and re-read section 3 of the data-flows document if any AI code changed.
-- When the AI switch, export, purge or staff-access entry is built, change "planned" to what is true in each document (search the two folders for "planned").
-- Exhibits A and B of the privacy agreement, once the owner names the version the district will send.
+- Student records are stored only in Google Firebase / Google Cloud. Server code runs in `us-central1` by default. The database's region is not in the repository.
+- No analytics, advertising, tracking or error-reporting service is used. Analytics is configured but never initialised.
+- Two AI providers: OpenAI (`functions/lib/assignmentAi.js`, three callables in `functions/authoringFunctions.js`) and Google Gemini (`functions/lib/geminiAssignmentAi.js`, one callable in `functions/entry.js`). The text sent is built in the browser by five builders that read lesson content only; the server passes it on unchanged and unscreened; `store: false` is set for OpenAI; no per-district AI switch exists.
+- Student data leaves, at a teacher's request, to: Google Classroom and Drive (grades out, rosters in), the district gradebook and messaging system (through the browser extension in the teacher's own tab), the district's Google Form (conduct reports, posted by the server), and an Outlook draft in the teacher's own mailbox.
+- Five secrets, all in Secret Manager (names in `functions/lib/config.js`).
+- A draft VPAT exists: `docs/accessibility/VPAT_2.5_WCAG_MathMaster.md`.
+- Standards counts and practice-bank coverage are in `docs/commercial/teks-staar-alignment-summary.md`, with how they were counted.
+- Research with links and dates: `docs/commercial/sources/`.
+
+## What is left
+
+### Mechanical: any model can do this
+
+1. After other lanes merge: `node scripts/list-outbound-services.mjs --check > docs/commercial/generated/outbound-services.md`, and fix any line reference in `subprocessors-and-data-flows.md` that has drifted (search it for "functions/" and compare with the code).
+2. When a planned item is built (AI switch, per-district export, purge, staff-access entry, district separation), change "Planned" to what is true in every document: search `docs/commercial/` and `docs/security/` for "planned".
+3. Fill Exhibit B of the privacy agreement as a table, field by field, from `tests/platform/tenancy/tenancyInventory.mjs` and the data-flows document, once the district's version of the agreement is known.
+4. A drawn data-flow diagram to go with `subprocessors-and-data-flows.md`.
+5. A one-page published privacy notice from `privacy-at-a-glance-draft.md`, once the owner supplies the contact and the facts marked OWNER.
+6. Re-check the two unconfirmed research points (Texas version-2 agreement; the accessibility rule's status after June 2026) and update `docs/commercial/sources/`.
+
+### Needs the lead
+
+1. Everything under "Found: needs the lead's attention" above, items 1 to 4 in particular.
+2. Whether the new fail-closed test for outside addresses (item 7 above) stays as a failing test or becomes a report.
+3. Correcting the strategy document's "accessibility statement: not written" (a draft exists).
+4. Passing the "Needs the owner" table to the owner.
 
 ## Research used (collected 2026-12-10)
 
