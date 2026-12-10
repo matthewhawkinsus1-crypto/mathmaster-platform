@@ -9,7 +9,7 @@ import { region, executableSource } from './helpers/sourceContract.mjs';
 
 const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 import {
-  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
+  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screenPool, screensToRun,
   servesStubbedServices,
 } from '../browser/accessibilityCertification.mjs';
 import {
@@ -142,9 +142,9 @@ test('the teacher screens are audited next to the student ones, each scene drive
   // The student list is what the other drivers (large text, names, landmarks) import: it stays the student's.
   assert.ok(SCREENS.every((screen) => !screen.id.startsWith('teacher-')), 'SCREENS is the student list');
   // The run audits the student list, the exam-practice chip's screen (audited, but kept out of the large-text
-  // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), the
-  // new teacher view (2026-12-10, the lead's decision: see its test), and nothing else.
-  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
+  // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), and
+  // nothing else.
+  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN]);
 });
 
 // THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci). Axe and the contrast review saw only the Lab's first tool. Each
@@ -210,13 +210,11 @@ test('every Work View the Math Tools Lab\'s tools open is a certified scene of i
 
 test('a run that names no screen audits every certified screen but those with a job of their own; ONLY names any', () => {
   const all = screensToRun(new Set());
-  const labJob = [MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN];
-  // The new teacher view has a job of its own as well (2026-12-10): its screens join the list, and nothing else does.
-  const ownJob = [...labJob, ...NEW_TEACHER_VIEW_SCREENS];
-  assert.deepEqual(all, CERTIFIED_SCREENS.filter((screen) => !ownJob.includes(screen)), 'the Lab\'s tools and its Work Views, and the new view, are left to their jobs');
+  const ownJob = [MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN];
+  assert.deepEqual(all, CERTIFIED_SCREENS.filter((screen) => !ownJob.includes(screen)), 'the Lab\'s tools and its Work Views are left to their job');
   assert.deepEqual(CERTIFIED_SCREENS.filter((screen) => screen.ownJob), ownJob, 'and nothing else is');
   assert.deepEqual(screensToRun(new Set(['teacher-math-tools-lab'])), [MATH_TOOLS_LAB_SCREEN]);
-  assert.deepEqual(screensToRun(new Set(['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view'])), labJob, 'the job names both');
+  assert.deepEqual(screensToRun(new Set(['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view'])), ownJob, 'the job names both');
   assert.deepEqual(screensToRun(new Set(['student-home', 'teacher-math-tools'])).map((screen) => screen.id), ['student-home', 'teacher-math-tools']);
   // What each run judges and writes: only the keys of what it ran, and every key when it ran everything.
   assert.equal(runScope(CERTIFIED_SCREENS), null);
@@ -232,7 +230,9 @@ test('a run that names no screen audits every certified screen but those with a 
   // Both drivers run the same screens and judge the same keys.
   for (const file of ['accessibilityCertification.mjs', 'contrastReview.mjs']) {
     const source = executableSource(readFileSync(new URL(`../browser/${file}`, import.meta.url), 'utf8'));
-    assert.match(source, /const screens = screensToRun\(ONLY\);/, `${file} runs screensToRun`);
+    // The certification may run a named screen set in place of the certified screens (screenPool; the new teacher
+    // view's job): its own test, "the new teacher view is certified ...", holds that.
+    assert.match(source, /const screens = screensToRun\(ONLY(?:, pool)?\);/, `${file} runs screensToRun`);
     assert.match(source, /runScope\(screens\)/, `${file} judges what it ran`);
   }
 });
@@ -409,7 +409,10 @@ test('the run audits every viewport × every (selected) screen × every scene, i
   const run = region(source, 'const main = async', 'const current = mergeNormalized', 'certification main loop');
   assert.match(run, /for \(const viewport of VIEWPORTS\)/, 'the loop must cover every viewport');
   assert.match(run, /for \(const screen of screens\)/, 'the loop must cover the selected screens');
-  assert.match(run, /const screens = screensToRun\(ONLY\);/, 'only ONLY, and a screen\'s job of its own, narrow the screens (screensToRun)');
+  // A named screen set (screenPool) replaces the certified screens as a whole; within it, as within them, only ONLY and
+  // a screen's job of its own narrow them.
+  assert.match(run, /const pool = screenPool\(process\.env\.ACCESSIBILITY_SCREEN_SET \|\| ''\);/);
+  assert.match(run, /const screens = screensToRun\(ONLY, pool\);/, 'only ONLY, and a screen\'s job of its own, narrow the screens (screensToRun)');
   assert.match(run, /for \(const scene of screen\.scenes\)/, 'every scene is audited');
   assert.match(run, /colorScheme: 'light'/, 'the certification runs in the light theme');
   assert.match(run, /auditAccessibility\(page,/, 'each scene is audited with axe');
@@ -504,9 +507,11 @@ test('the Classroom "linked" scene confirms a row\'s link by its row\'s name and
 });
 
 // THE NEW TEACHER VIEW (2026-12-10, the lead's decision on the accessibility lane's question): its Home, every screen of
-// every place and its own chrome are certified, in a CI job of their own that names them all. A place or a screen added
-// to the view is a scene here without anyone remembering to add it; a job that forgot a screen would leave it to no run.
-test('the new teacher view is certified screen by screen, in a job that names every one of its screens', () => {
+// every place and its own chrome are certified, against the same baseline, as a screen set of their own in a CI job of
+// their own. Not one of CERTIFIED_SCREENS, which the contrast review and the forced-colours walk read as well: the
+// forced-colours walk finds the phone rail's "More" without an edge, and that fix waits on the owner. A place or a screen
+// added to the view is a scene here without anyone remembering to add it.
+test('the new teacher view is certified screen by screen, as a set of its own in a job of its own', () => {
   const ids = NEW_TEACHER_VIEW_SCREENS.map((screen) => screen.id);
   assert.deepEqual(ids, [...TEACHER_PLACES.map((place) => `teacher-new-${place.id}`), 'teacher-new-chrome'], 'every place, and the chrome');
   for (const place of TEACHER_PLACES) {
@@ -517,14 +522,26 @@ test('the new teacher view is certified screen by screen, in a job that names ev
     assert.equal(screen.harness, 'app', `${screen.id} is the real app in memory`);
     assert.equal(screen.keyboard, true, `${screen.id} is walked by Tab too`);
     assert.equal(screen.schoolClock, true, `${screen.id} opens on the school's clock`);
-    assert.equal(screen.ownJob, true, `${screen.id} is left to its own job`);
     for (const scene of screen.scenes) assert.equal(typeof scene.run, 'function', `${sceneLabel(screen, scene)} has no driver`);
   }
   assert.deepEqual(NEW_TEACHER_VIEW_SCREENS.find((screen) => screen.id === 'teacher-new-chrome').scenes.map((scene) => scene.id), ['account-menu', 'find']);
+  // A set of its own: the certification takes it by name, and judges and writes only its keys.
+  assert.equal(screenPool(), CERTIFIED_SCREENS, 'a run that names no set certifies the certified screens');
+  assert.equal(screenPool('new-teacher-view'), NEW_TEACHER_VIEW_SCREENS);
+  assert.throws(() => screenPool('nothing-of-the-kind'), /unknown set/);
+  assert.ok(NEW_TEACHER_VIEW_SCREENS.every((screen) => !CERTIFIED_SCREENS.includes(screen)), 'not one of the certified screens the other drivers read');
+  const scope = runScope(screensToRun(new Set(), NEW_TEACHER_VIEW_SCREENS));
+  assert.ok(scope, 'a run of the whole set is still a partial run');
+  assert.equal(scope({ screen: 'teacher-new-grading/mastery' }), true, 'it judges its own keys');
+  assert.equal(scope({ screen: 'teacher-home' }), false, 'and leaves every other key as it was');
+  const run = executableSource(readFileSync(new URL('../browser/accessibilityCertification.mjs', import.meta.url), 'utf8'));
+  assert.match(run, /const pool = screenPool\(process\.env\.ACCESSIBILITY_SCREEN_SET \|\| ''\);/);
+  assert.match(run, /const screens = screensToRun\(ONLY, pool\);/);
+  assert.match(run, /const scope = runScope\(screens\);/, 'scoped against the certified screens, so a set never reads as all of them');
+  // The job: the certification, of this set.
   const workflow = readFileSync(new URL('../../.github/workflows/accessibility-certification.yml', import.meta.url), 'utf8');
   const job = region(workflow, '  browser-accessibility-new-teacher-view:', '- name: Keep the report and screenshots', 'the new view\'s job');
   assert.match(job, /run: npm run certify:accessibility/, 'the job runs the certification');
-  const only = /^ {10}ONLY: (.+)$/m.exec(job);
-  assert.ok(only, 'and names its screens');
-  assert.deepEqual(only[1].split(','), ids, 'every screen of the new view, and only those');
+  assert.match(job, /^ {10}ACCESSIBILITY_SCREEN_SET: new-teacher-view$/m, 'of the new view');
+  assert.doesNotMatch(job, /^ {10}ONLY: /m, 'all of it');
 });

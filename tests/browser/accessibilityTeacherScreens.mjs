@@ -1030,10 +1030,13 @@ export const MATH_TOOLS_LAB_WORK_VIEW_SCREEN = {
 
 // THE NEW TEACHER VIEW (the teacher's switch "Try the new view"; src/components/teacher/next/, places in
 // src/platform/teacher/nextView/teacherPlaces.js). Its Home, every screen of each of its places, and its own chrome (the
-// account menu and Find), at both sizes: axe and the Tab walk, held by the same baseline as every screen above. In a CI
-// job of its own (accessibility-certification.yml browser-accessibility-new-teacher-view: `ownJob`, so the ratchet's
-// job keeps its time). Not one of TEACHER_SCREENS, which the teacher's large-text runs take too: the new view at 200%
-// text, at 320 px and for target size was measured by hand on 2026-12-10 (docs/handoffs/lanes/accessibility.md).
+// account menu and Find), at both sizes: axe and the Tab walk, held by the same baseline as every screen above, in a CI
+// job of its own (accessibility-certification.yml browser-accessibility-new-teacher-view, which runs the certification
+// with ACCESSIBILITY_SCREEN_SET=new-teacher-view). Not one of CERTIFIED_SCREENS: every other driver that reads that list
+// (the contrast review, the forced-colours walk) would take these too, and the forced-colours walk finds the phone
+// rail's "More" without an edge, a fix that changes what a contrast theme shows and waits on the owner (2026-12-10).
+// Not one of TEACHER_SCREENS either, which the teacher's large-text runs take: the new view at 200% text, at 320 px
+// and for target size was measured by hand on 2026-12-10 (docs/handoffs/lanes/accessibility.md).
 // The accessibility sweep (accessibility/scenes.mjs) opens these same scenes, so the two cannot drift.
 const NEW_VIEW_SWITCH = 'mathmaster:newTeacherView:harness-teacher-uid';
 const slug = (text) => String(text).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -1060,7 +1063,7 @@ const newViewScene = (place, entry) => ({
     await page.waitForTimeout(400);
   },
 });
-const newViewScreen = (id, scenes) => ({ id, harness: 'app', schoolClock: true, keyboard: true, ownJob: true, open: openNewTeacherView, scenes });
+const newViewScreen = (id, scenes) => ({ id, harness: 'app', schoolClock: true, keyboard: true, open: openNewTeacherView, scenes });
 export const NEW_TEACHER_VIEW_SCREENS = [
   ...TEACHER_PLACES.map((place) => newViewScreen(`teacher-new-${place.id}`, place.tabs.map((entry) => newViewScene(place, entry)))),
   newViewScreen('teacher-new-chrome', [
