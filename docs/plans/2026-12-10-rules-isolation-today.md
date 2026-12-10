@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-10
 **Status:** measured. Nothing in `firestore.rules` changed. This is the "before" picture the rules change (priorities item 12; `docs/plans/2026-12-10-district-rules-enforcement-design.md`) will be judged against.
-**Reads with:** the enforcement design, section "Options for writing the 81 permissions" (the matrix); `tests/platform/tenancy/tenancyInventory.mjs`.
+**Reads with:** the enforcement design, section "Options for writing the 81 permissions" (the matrix); `tests/platform/tenancy/tenancyInventory.mjs`; **the work list built from it, `docs/plans/2026-12-10-rules-change-worklist.md`**.
 
 ## What was built
 
@@ -10,9 +10,12 @@ A test that tries everything, generated from the tenancy inventory, and run in t
 
 - **For every collection path** the inventory lists or the rules have a match for (159 paths: 144 a district's, its own record included; 14 the platform's own; and the shared `settings` documents), a record is seeded as **district A's**, stamped with `district: district-a` where the server would stamp it (a district's top-level collections; not subcollections, `settings`, the platform's own or a district's own record). Each record is shaped so that today's rules let district A's own people reach it where they can: a small table says what a valid record is and who owns it (`tests/rules/helpers/districtIsolationSeeds.mjs`).
 - **Five kinds of person** try **get, list, create, update and delete** on it: a student, a teacher, an administrator (`admin` without `rootAdmin`), the root administrator, and someone signed out.
-- **Each person twice**: once signed in to district A, once to district B. The district B person is **the same sign-in** with `district: district-b` on the token instead. So the only difference between the two is the district, and the matrix measures exactly whether a rule looks at it.
+- **Each person in up to three columns**:
+  - **district A**: district A's own person;
+  - **district B, the same sign-in**: the same person with `district: district-b` on the token instead. The only difference is the district, so this column measures exactly whether a rule looks at it (design point 4);
+  - **district B, a different person** (a student, a teacher and an administrator only; added at the lead's request): another sign-in id, email and student id, with `district: district-b`, and a roster row and a class of their own in district B. This column shows what the owner-tie already refuses today, apart from what only a district check will. The root administrator is one account and a signed-out visitor no account, so they have no third column.
 
-That is 159 × 5 × 5 = **3,975 cases**, each run twice: **7,950 requests**. They take about 30 seconds.
+That is 159 × 5 × 5 = **3,975 cases**, run as **10,335 requests**. They take about 35 seconds.
 
 What it found is written down, cell by cell, in `tests/rules/districtIsolationMatrix.expected.json`, and `tests/rules/districtIsolationMatrix.test.mjs` fails when the rules decide any cell differently, in either direction.
 
@@ -29,6 +32,14 @@ What it found is written down, cell by cell, in `tests/rules/districtIsolationMa
 | ... on the shared `settings` documents | 17 |
 | ... on the platform's own collections (open to every district by design) | 49 |
 | Collections NOT YET SEEDED | none |
+
+**The three columns side by side**, for a student, a teacher and an administrator, on a district's records (requests the rules accept / of them that reach district A's record):
+
+| District A's own people | The same sign-in carrying district B | A different person of district B |
+| ---: | ---: | ---: |
+| 277 / 243 | 277 / 243 | **116 / 34** |
+
+So the owner-tie already keeps a different person of district B away from almost everything: of the 116 requests the rules accept from such a person, 82 are lists that name the person asking and return nothing of district A's. **The 34 that do reach a district A record are all role-wide rules**: `assignments` 8 (read, the student's class query, create, update), `examQuestionBank` 8 and `modelingLabDefinitions` 8 (any teacher, everything), `assignmentKeys` 4 (any teacher reads every answer key), `classes` 4 (every signed-in person reads), and `grades` 2 (any teacher may create a roster row for a student id that has none, `firestore.rules:871`). These are the privacy lane's "role-wide pile" (`2026-12-10-rules-permissions-sorted.md`), confirmed in the database. The other 243 - 34 = 209 that the same sign-in reaches are what only a district check can close, because an owner's own sign-in passes the owner-tie.
 
 **Today the district on a sign-in changes nothing.** Every one of the 512 things district A's people can do, the same person signed in to district B can do to district A's record. That is the known state, not a defect: today's rules have no district check. It is exactly what the rules change has to close.
 
@@ -157,7 +168,7 @@ None. Every collection path has a record a district A person can reach where the
 
 ## How to read a cell, and what the matrix does not say
 
-- **"list: allowed"** means the rules accept the query that person would make (their own owner fields, as the app asks; the root administrator and a signed-out visitor ask for everything). For the same sign-in in district B that query returns district A's record. For a role-wide rule (any teacher may list) it would return every district's.
+- **A list cell** says `allowed` when the rules accept the query that person would make (their own owner fields, as the app asks; the root administrator and a signed-out visitor ask for everything) **and** district A's record comes back; `allowedWithoutTheRecord` when the query is accepted but returns none of it (150 cells, mostly the administrator's and the different person's queries, which name themselves). Both are open requests; the totals above count both, and "reach" counts only the first.
 - **The administrator** is `role: teacher, admin: true` with a different email from the record's teacher. To today's rules that is an ordinary teacher who owns nothing here: they appear where a rule opens a collection to every teacher, and nowhere else. No rule gives `admin` without `rootAdmin` anything.
 - **Signed out** has no token and so no district: its two columns are the same request, and every one is refused.
 - **Who writes a field.** Fields that say whose record it is (the student, the teacher of record, the owner's sign-in id) name the owner whoever asks. Fields that say who is writing (the author of a note, the reviewer of a fact, the person confirming an upload) name the person asking, as their browser would. So "the root administrator creates a Grade Transfer snapshot: refused" is the rule's own (a snapshot must be in the asker's own name), not the seed's.
@@ -172,7 +183,7 @@ None. Every collection path has a record a district A person can reach where the
 | `tests/rules/helpers/districtIsolationRunner.mjs` | Runs every case in the emulator. Refuses to run without `FIRESTORE_EMULATOR_HOST`. |
 | `tests/rules/districtIsolationMatrix.expected.json` | The table: every cell, allowed or refused, for district A and district B. |
 | `tests/rules/districtIsolationMatrix.test.mjs` | Part of `npm run test:rules`. Fails when the rules and the table differ, in either direction; prints the summary above. |
-| `tests/rules/districtIsolationHandChecks.test.mjs` | The second, independent check: 54 hand-written cases (each run for district A and district B) on five collections of five kinds (`walkthroughSessions`, `presence`, `grades/scratchpads`, `assignments`, `teamsSyncLedger`), not using the generator, each also compared with the table. |
+| `tests/rules/districtIsolationHandChecks.test.mjs` | The second, independent check: 64 hand-written cases (54 each run for district A and the same sign-in in district B, 10 for a different person of district B) on five collections of five kinds (`walkthroughSessions`, `presence`, `grades/scratchpads`, `assignments`, `teamsSyncLedger`), not using the generator, each also compared with the table. |
 | `tests/platform/districtIsolationMatrixCoverage.test.mjs` | No emulator. Fails when the inventory or the rules gain a collection path the table does not hold, when a seed would prove nothing, or when the table has gone stale. |
 | `scripts/generate-district-isolation-matrix.mjs` | Regenerates the table, in the emulator. Dry by default (prints the differences, exit 1 if any); `--write` updates the file. |
 
@@ -190,4 +201,6 @@ npx firebase emulators:exec --only firestore --project demo-isolation-matrix \
 1. A server-only rule loosened (`teamsSyncLedger`: read for any signed-in person). Red, in the expected direction only: exactly 16 cells went from refused to allowed (get and list, by each of the four signed-in kinds, in both districts); the seed check reported that a generic record no longer proves anything there; the hand-written case went red.
 2. A district check added to one rule (`walkthroughSessions` get must match the record's district). Red, in the expected direction only: exactly 2 cells went from allowed to refused, both district B (the teacher's and the root administrator's get); no district A cell moved; the "district changes nothing today" test and the hand-written case went red.
 
-Cost in CI: the matrix adds about 30 seconds to `npm run test:rules`, which runs its files in parallel (measured below, in the lane's status file).
+3. Added with the third column: a rule loosened so any teacher reads any walkthrough session. Red, in the expected direction only: exactly 4 cells went from refused to allowed (the administrator in all three columns, the different teacher of district B), and the hand-written case for a different person went red.
+
+Cost in CI: the matrix adds about 35 seconds to `npm run test:rules`, which runs its files in parallel (measured below, in the lane's status file).

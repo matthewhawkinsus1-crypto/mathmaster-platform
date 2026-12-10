@@ -89,6 +89,6 @@ test('the summary: what a district B person could do to a district A record toda
   console.log(summaryLines(summary).join('\n'));
   assert.equal(summary.districtBAllowed, Object.values(measured.collections)
     .flatMap((ops) => OPERATIONS.flatMap((op) => PERSON_KINDS.map((kind) => ops[op][kind].districtB)))
-    .filter((outcome) => outcome === OUTCOMES.ALLOWED).length);
+    .filter((outcome) => outcome !== OUTCOMES.REFUSED).length);
   assert.ok(summary.refusedForEveryone > 0 && summary.districtBAllowed > 0);
 });
