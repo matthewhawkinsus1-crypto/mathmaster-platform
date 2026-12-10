@@ -253,7 +253,13 @@ export const SWEEP_SCREENS = [
     { ...reused('teacher-response-inspector', ['live'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator(`[data-live-inspect="${RESULTS_STUDENT}"]`).first() } },
   ] },
   { id: 'preflight', scenes: [
-    ...reused('teacher-preflight', ['details', 'classes', 'delivery', 'check']).map((scene, index) => (index ? scene : { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]' } })),
+    // The dialog is checked on the review's last step, after its other checks (`atEnd`): Escape closes it now (the
+    // owner's decision, 2026-12-10), and closing the review discards the import, which nothing but a new import reopens.
+    // Its focus and Tab are checked as it opens, on the first step, as before.
+    ...reused('teacher-preflight', ['details', 'classes', 'delivery', 'check']).map((scene, index, all) => {
+      if (index === 0) return { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]', part: 'trap' } };
+      return index < all.length - 1 ? scene : { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]', part: 'escape', atEnd: true } };
+    }),
   ] },
   { id: 'grade-export', scenes: [
     ...reused('teacher-grade-export', [null, 'review', 'selection', 'district-ids']).map((scene) => (scene.id === 'district-ids' ? { ...scene, live: gradeExportSaveDistrictId } : scene.id === 'review' ? { ...scene, dialog: { selector: '[aria-labelledby="grade-export-review-title"]', opener: (page) => main(page).locator('.tw-export-row__actions').getByRole('button', { name: 'Export', exact: true }).first() } } : scene)),
@@ -278,12 +284,10 @@ export const SWEEP_SCREENS = [
 // --------------------------------------------------------------------------------- owner decisions (not failures)
 // A finding whose fix is a design decision for the screen's owner: listed in the audit, kept out of the exit code.
 // Each entry: the screen, the check, a pattern over the finding's element, and why.
-const KEEPS_DRAFT = 'Escape is off on purpose so a typed draft is not thrown away (accessibleDialog.test.mjs, PR #454 review S2/B2); its Close / Cancel button closes it and focus comes back. Whether Escape should close it while nothing is typed is the owner\'s call.';
-export const OWNER_DECISIONS = [
-  { screen: 'response-inspector', check: 'dialog', rule: 'escape-closes', element: /Student Response Inspector/, reason: KEEPS_DRAFT },
-  { screen: 'library', check: 'dialog', rule: 'escape-closes', element: /\[role="dialog"\]:has\(input\)/, reason: KEEPS_DRAFT },
-  { screen: 'preflight', check: 'dialog', rule: 'escape-closes', element: /Lesson pre-flight review/, reason: `${KEEPS_DRAFT} Closing the review discards the import, so the sweep leaves it open for its later steps.` },
-];
+// The three draft dialogs that kept Escape off (the Response Inspector, the Library's folder dialog, the lesson review)
+// were listed here until the owner decided (2026-12-10) that Escape closes them, asking first when something has been
+// typed (ui/escapeAsksFirst.js); the sweep types nothing in them, so Escape closes them and the check holds them.
+export const OWNER_DECISIONS = [];
 const decisionFor = (finding) => OWNER_DECISIONS.find((entry) => entry.screen === finding.screen
   && entry.check === finding.check && (!entry.rule || entry.rule === finding.rule) && entry.element.test(finding.element));
 
@@ -426,15 +430,21 @@ const setTextScale = async (cdp, scale) => {
 // opens it (`opener`), pressed from the keyboard, opens it with focus inside, and Escape gives focus back to that
 // control. Left open again, as the scene had it. (A scene opens its dialog with a programmatic click, which a teacher
 // cannot do, so focus coming back is judged only on the keyboard's opening.)
-// A dialog that keeps a typed draft does not close on Escape (accessibleDialog.test.mjs, PR #454 review): its `close`
-// is the button a keyboard teacher presses instead, from which focus must come back all the same.
-const checkDialog = async (page, { selector, opener = null, close = null }, record) => {
+// A dialog that keeps a typed draft may not close on Escape (accessibleDialog.test.mjs, PR #454 review), or may ask
+// first (ui/escapeAsksFirst.js): its `close` is the button a keyboard teacher presses instead, from which focus must
+// come back all the same.
+// `part`: 'all', or for a dialog checked across two scenes, 'trap' (focus on opening, Tab and Shift+Tab) on the first
+// and 'escape' (Escape closes it) on the last.
+const checkDialog = async (page, { selector, opener = null, close = null, part = 'all' }, record) => {
   const dialog = page.locator(selector);
-  record('dialog', 'focus-on-open', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'focus is not inside the dialog once it has opened');
-  for (let index = 0; index < 25; index += 1) await page.keyboard.press('Tab');
-  record('dialog', 'tab-stays-inside', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'Tab took focus out of the dialog');
-  for (let index = 0; index < 25; index += 1) await page.keyboard.press('Shift+Tab');
-  record('dialog', 'shift-tab-stays-inside', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'Shift+Tab took focus out of the dialog');
+  if (part !== 'escape') {
+    record('dialog', 'focus-on-open', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'focus is not inside the dialog once it has opened');
+    for (let index = 0; index < 25; index += 1) await page.keyboard.press('Tab');
+    record('dialog', 'tab-stays-inside', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'Tab took focus out of the dialog');
+    for (let index = 0; index < 25; index += 1) await page.keyboard.press('Shift+Tab');
+    record('dialog', 'shift-tab-stays-inside', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'Shift+Tab took focus out of the dialog');
+  }
+  if (part === 'trap') return;
   const shut = async () => {
     await page.keyboard.press('Escape');
     let gone = await dialog.waitFor({ state: 'detached', timeout: close ? 1_500 : 5_000 }).then(() => true).catch(() => false);
@@ -559,8 +569,9 @@ const runSweep = async () => {
           break;
         }
         await settleForAudit(page);
-        // First, before any other check moves focus: where the dialog put it when it opened.
-        if (checks.has('dialog') && scene.dialog) await checkDialog(page, scene.dialog, record);
+        // First, before any other check moves focus: where the dialog put it when it opened. A dialog that Escape closes
+        // for good (no `opener` brings it back, `atEnd`) is checked after the scene's other checks instead.
+        if (checks.has('dialog') && scene.dialog && !scene.dialog.atEnd) await checkDialog(page, scene.dialog, record);
         // The scene's own assertions (a fix's), on the scene as it opened; each leaves the scene as it found it.
         if (scene.assert) await scene.assert(page, record);
         const include = scene.include || null;
@@ -610,6 +621,7 @@ const runSweep = async () => {
           await page.waitForTimeout(300);
         }
         if (checks.has('live') && scene.live) await checkLive(page, scene.live, record);
+        if (checks.has('dialog') && scene.dialog?.atEnd) await checkDialog(page, scene.dialog, record);
       }
       for (const message of pageErrors) errors.push(`${screen.id} ${viewport.id} ${mode}: page error: ${message}`);
     } catch (error) {

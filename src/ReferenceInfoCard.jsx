@@ -41,7 +41,9 @@ const renderStatement = (statement, index) => {
 export default function ReferenceInfoCard({ referenceInfo }) {
   if (!referenceInfo?.statements?.length) return null;
   return (
-    <aside className="mathmaster-reference-info-card" aria-label="Information you need for this question">
+    // A named region, not a complementary landmark: on a phone the card sits inside the question's main content, where
+    // an aside cannot be a landmark of its own. A screen reader still lists it by this name.
+    <aside className="mathmaster-reference-info-card" role="region" aria-label="Information you need for this question">
       <div className="mathmaster-reference-info-kicker">Information you need</div>
       {referenceInfo.title && referenceInfo.title.toLowerCase() !== 'information you need' && (
         <div className="mathmaster-reference-info-title">{referenceInfo.title}</div>

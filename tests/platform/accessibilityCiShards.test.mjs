@@ -194,8 +194,11 @@ test("the Math Tools Lab's other tools and its Work Views are certified and revi
   // The two reviews write the same file: each into a folder of its own, under the one the job keeps.
   const folders = steps.slice(1).map((step) => step.match(/^ {10}ACCESSIBILITY_ARTIFACTS: (.+)$/m)?.[1]);
   assert.deepEqual(folders, ['tests/browser/artifacts/accessibility/math-tools-lab-light', 'tests/browser/artifacts/accessibility/math-tools-lab-dark']);
-  // Only this job names the Lab's screen; every other step that runs the certification or the review names none.
-  const elsewhere = Object.entries(jobs).filter(([job]) => job !== 'browser-accessibility-math-tools-lab')
+  // Only this job names the Lab's screen; every other step that runs the certification or the review names none, but
+  // the new teacher view's job, which names the view's own screens and no other (accessibilityCertificationContract
+  // .test.mjs, "the new teacher view is certified screen by screen").
+  const OWN_JOBS = new Set(['browser-accessibility-math-tools-lab', 'browser-accessibility-new-teacher-view']);
+  const elsewhere = Object.entries(jobs).filter(([job]) => !OWN_JOBS.has(job))
     .flatMap(([, text]) => stepsOf(text).filter((step) => /^ {8}run: npm run (certify:accessibility|review:contrast)$/m.test(step)));
   assert.ok(elsewhere.length >= 3);
   for (const step of elsewhere) assert.equal(onlyOf(step), null, 'every screen but the Lab\'s other tools');

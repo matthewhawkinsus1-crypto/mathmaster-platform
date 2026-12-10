@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { inspectStudentResponse, overrideStudentResponseGrade } from '../../services/responseInspectorService.js';
 import Dialog from '../../ui/Dialog.jsx';
+import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
 import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
 import ResponseInspectorReasons from './ResponseInspectorReasons.jsx';
 import ResponseInspectorFieldView from './ResponseInspectorFieldView.jsx';
@@ -27,6 +28,8 @@ export default function StudentResponseInspector({ studentId, assignmentId, ques
   useEffect(() => { load(); }, [studentId, assignmentId, questionIndex]);
   const act = async (action, extra = {}) => { setBusy(true); setError(''); try { await overrideStudentResponseGrade({ studentId, assignmentId, questionIndex, action, reason, note, ...extra }); await load(); onChanged?.(); } catch (cause) { setError(cause?.message || 'The grade could not be changed.'); setBusy(false); } };
   const parts = model?.automaticResult?.parts || [];
+  // Escape closes; with a note or a score typed it asks first, and not while a request is in flight (ui/escapeAsksFirst.js).
+  const onEscape = useEscapeThatAsks(note.trim() !== '' || manualScore !== '', onClose);
   // The roster name by id first, then the report's copy if it is really a
   // name; with neither, "Name unavailable" and the id labelled as an id.
   const inspectedStudentId = String(model?.student?.id || studentId || '');
@@ -34,7 +37,7 @@ export default function StudentResponseInspector({ studentId, assignmentId, ques
     studentId: inspectedStudentId, index: studentIdentityIndex instanceof Map ? studentIdentityIndex : null,
     historicalName: model?.student?.name, lastFirst: false,
   });
-  return <Dialog closeOnEscape={false} onClose={onClose} aria-label="Student Response Inspector" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(32,33,36,.62)', overflowY: 'auto', padding: 'clamp(8px, 3vw, 24px)' }}>
+  return <Dialog closeOnEscape={!busy} onClose={onEscape} aria-label="Student Response Inspector" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(32,33,36,.62)', overflowY: 'auto', padding: 'clamp(8px, 3vw, 24px)' }}>
     <div data-response-inspector="" style={{ maxWidth: 1180, margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 14, padding: 'clamp(12px, 3vw, 24px)', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere', textAlign: 'left' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}><h2 style={{ margin: 0, minWidth: 0 }}>Student Response Inspector &amp; Grade Override</h2><button type="button" className="tw-btn tw-btn--sm" onClick={onClose}>Close</button></div>
       {error && <p role="alert" style={{ color: 'var(--mm-error-text)', fontWeight: 700 }}>{error}</p>}
