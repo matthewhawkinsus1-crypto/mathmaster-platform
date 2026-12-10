@@ -35,7 +35,20 @@ npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
 ```
 
-## Gate results at `f6ae2342` (the spine with all five lanes merged; this lane fast-forwarded to it), 2026-12-10
+## Gate results at `d9a77783` (this lane merged with the spine at `f3585185`), 2026-12-10
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | passes |
+| `npm run build`, `npm run build:firebase` | pass |
+| `node scripts/check-first-load-budget.mjs` | **passes.** signIn 136,824 bytes (ceiling 142,995), studentHome 705,726 (709,627), teacherHome 820,550 (828,676) |
+| `npm run test:platform`, four shards | 5,147 + 5,042 + 5,141 + 5,028 = **20,358 tests, 20,355 pass, 0 fail, 3 skipped** |
+| `node --test tests/tools/*.test.mjs` | 2,001 tests, 2,000 pass, 0 fail, 1 skipped |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+
+This lane adds no code after `55cc9f70`; everything since is merges of the spine and this status file.
+
+## Earlier: gate results at `f6ae2342` (the spine with all five lanes merged; this lane fast-forwarded to it), 2026-12-10
 
 | Gate | Result |
 | --- | --- |
