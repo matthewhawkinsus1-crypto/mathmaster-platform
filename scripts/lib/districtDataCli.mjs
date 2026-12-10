@@ -46,6 +46,21 @@ export const openDatabase = (project) => {
   return { db: getFirestore(app), emulator };
 };
 
+/**
+ * The database, the sign-in accounts and one storage bucket of a project that
+ * was typed out, from one Admin app (scripts/purge-district-accounts.mjs).
+ * Called only for an execution; a dry run opens nothing.
+ */
+export const openAdminServices = (project, bucketName) => {
+  const functionsRequire = createRequire(path.resolve('functions/index.js'));
+  const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
+  const { getFirestore } = functionsRequire('firebase-admin/firestore');
+  const { getAuth } = functionsRequire('firebase-admin/auth');
+  const { getStorage } = functionsRequire('firebase-admin/storage');
+  const app = initializeApp({ credential: applicationDefault(), projectId: project });
+  return { db: getFirestore(app), auth: getAuth(app), bucket: getStorage(app).bucket(bucketName) };
+};
+
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {
   let gitSha = '';

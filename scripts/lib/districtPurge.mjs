@@ -133,8 +133,8 @@ export const purgeAllowedByRecord = (record, district, now) => {
   return { reasons, endedAt: endedAt?.toISOString() ?? null, purgeAfterEndDays: daysValid ? days : null, purgeAllowedFrom: purgeAllowedFrom?.toISOString() ?? null };
 };
 
-/** What can be said from the export alone, without the database. */
-const exportReasons = ({ verified, district, project, assumeSingleDistrict, currentDistrictId }) => {
+/** What can be said from the export alone, without the database. (The account and file step refuses on the same.) */
+export const exportReasons = ({ verified, district, project, assumeSingleDistrict, currentDistrictId }) => {
   if (!verified.ok) return verified.problems.map((problem) => `The export does not read back clean: ${problem}`);
   const { manifest } = verified;
   const reasons = [];
