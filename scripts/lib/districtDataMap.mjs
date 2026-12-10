@@ -19,6 +19,7 @@ const OWNER_WORDS = Object.freeze({
   [TENANCY_SCOPES.DISTRICT]: 'District',
   [TENANCY_SCOPES.UNDECIDED]: 'District (owner undecided: handled as a district\'s)',
   [TENANCY_SCOPES.DISTRICT_SETTINGS]: 'District, except the platform\'s own documents',
+  [TENANCY_SCOPES.DISTRICT_RECORD]: 'District (its own record; the platform writes it)',
   [TENANCY_SCOPES.PLATFORM]: 'Platform',
 });
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
