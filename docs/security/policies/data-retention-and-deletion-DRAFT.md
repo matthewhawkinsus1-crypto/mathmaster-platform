@@ -16,7 +16,7 @@ Lines 2 and 3 are decision Q11 (the owner's, with counsel to review).
 
 | Promise | Today | Planned |
 | --- | --- | --- |
-| Delete one student | **Works.** The administrator can permanently delete a student: records across collections are removed, the sign-in is revoked, and the action is written to the audit log (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2612`). | A district's own admin doing this for its district. |
+| Delete one student | **Works.** The administrator can permanently delete a student: records across collections are removed, the sign-in is revoked, and the action is written to the audit log (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2619`). | A district's own admin doing this for its district. |
 | Export a whole district | **Does not exist.** A teacher can export grades; there is no complete export. | A per-district export driven by the list of collections that belong to a district (priorities, item 25). |
 | Delete a whole district | **Does not exist.** | A per-district purge, dry-run by default, driven by the same list (item 26). It depends on every record carrying its district, which is in the build queue. |
 | Written confirmation | No template. | A one-page certificate: district, date, what was deleted, who ran it. |
