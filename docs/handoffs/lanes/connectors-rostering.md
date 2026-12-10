@@ -8,7 +8,7 @@
 
 ## Where it stands, in one paragraph
 
-**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough). Everything is pure code in `functions/shared` with tests. No screen, Cloud Function, collection, rule or browser file was added or changed, nothing is written to production, and nothing new is switched on for the current district. **Nothing is half done and nothing is uncommitted.** What remains is the list under "Next": each item says how to do it and whether any model can or the lead must decide first.
+**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed at `119d1575`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
 
 ## Done
 
@@ -140,23 +140,26 @@ cmp /tmp/branch.sha /tmp/base.sha
 
 ## Gate results
 
-On `71159138` (the last commit that changes code; the commits after it change documents only), 2026-12-10:
+On `119d1575` (the successor's last push: the lane's work merged with `claude/district-platform-phase2` at `0bb8e2cf`), 2026-12-10:
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run build` | exit 0 |
+| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,819, `studentHome` 705,711, `teacherHome` 820,554 bytes (limit 828,676) |
 | `npm run build:firebase` | exit 0 |
-| `npm run test:platform -- --test-shard=1/4` | 4,958 tests, 4,958 pass, 0 fail |
-| shard 2/4 | 5,348 tests, 5,346 pass, 0 fail, 2 skipped |
-| shard 3/4 | 4,866 tests, 4,866 pass, 0 fail |
-| shard 4/4 | 5,081 tests, 5,080 pass, 0 fail, 1 skipped |
+| `npm run test:platform -- --test-shard=1/4` | 5,232 tests, 5,230 pass, 0 fail, 2 skipped |
+| shard 2/4 | 5,037 tests, 5,036 pass, 0 fail, 1 skipped |
+| shard 3/4 | 5,171 tests, 5,171 pass, 0 fail |
+| shard 4/4 | 5,022 tests, 5,022 pass, 0 fail |
 | `node scripts/functions-manifest.mjs --compare origin/main` | exit 0: 267 functions, every definition identical |
 | The tree after the builds and tests | clean |
-| `node scripts/check-first-load-budget.mjs` after `npm run build` | **exit 1**: `teacherHome` 828,683 bytes against a limit of 828,676 (7 over); `signIn` 136,816 and `studentHome` 705,710, both within. **Not this lane's bytes**: see below. |
-| The same build with the stamp held fixed, against the base built the same way | `signIn` 136,780, `studentHome` 705,634, `teacherHome` 828,586 on both; all 775 built files byte for byte the same |
+| Grade Export (row 10) with the stamp held fixed, against the commit before it | `teacherHome` 820,476 against 820,497: no growth (the catalog version measured 820,743 and was taken out: "Needs the lead", item 12) |
+| `npm run budget:exact`, twice on one commit | identical output, file names included |
 
 The three skipped tests are skipped on the base too (one needs a commit that is not in a shallow clone; two need the emulator). This lane skipped, disabled or loosened none.
+
+The first session's gate results, on `71159138`, are in this file's history.
 
 ## Item A: sealing teachers' Google tokens (assigned by the lead, 2026-12-10)
 
@@ -214,9 +217,22 @@ Each has a recommendation; none blocks the work. The design document, section 7,
 
 ## Every existing file this lane edited
 
+By the first session:
+
 - `functions/shared/districtConnectors.mjs`
 - `functions/shared/districtConnectorCatalog.mjs`
 - `docs/architecture/district-plugins.md`
 - `tests/platform/districtConnectors.test.mjs`
 
-Everything else is a new file. The merge of `claude/district-platform-phase2` brought the base's own changes and needed no fix.
+By the successor:
+
+- `src/platform/gradeTransfer/gradeTransferPackage.js` (the package takes a file writer and the district's words)
+- `src/platform/gradeTransfer/gradeTransferModel.js` (`packageManifest` takes the district's word)
+- `src/components/teacher/GradeTransferCenter.jsx` (the Files view's sentences take the district's word)
+- `functions/lib/classroom.js` (token sealing, switch off)
+- `scripts/check-first-load-budget.mjs` (an optional `--dist`)
+- `package.json` (`budget:exact`)
+- `docs/ci.md` (two lines)
+- `docs/handoffs/lanes/connectors-rostering.md` (this file)
+
+Everything else is a new file. Every merge of `claude/district-platform-phase2` brought the base's own changes and needed no fix.
