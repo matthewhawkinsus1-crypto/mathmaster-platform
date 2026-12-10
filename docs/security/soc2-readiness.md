@@ -115,7 +115,7 @@ Source: AICPA, *2017 Trust Services Criteria (with Revised Points of Focus, 2022
 1. Name the security lead and the privacy contact; create the contact address.
 2. Write the access list: who can reach the Google Cloud and Firebase consoles, GitHub, and the administrator account. Confirm 2-step verification for each.
 3. Switch on database backups; record region, schedule and lifetime.
-4. Turn on GitHub dependency alerts and secret scanning (secret scanning is `owner-decisions.md` question 32; a nightly dependency check is planned).
+4. Turn on GitHub dependency alerts and secret scanning (secret scanning and push protection: approved by the owner on 2026-12-10 (`owner-decisions.md` question 32) and not yet switched on: planned; the nightly dependency check is built).
 5. Adopt the four draft policies after counsel's review.
 6. Start an evidence folder (outside the repository): dated screenshots of settings, the access list, each quarterly review.
 
