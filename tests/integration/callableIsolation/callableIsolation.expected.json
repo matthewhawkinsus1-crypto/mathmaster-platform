@@ -1469,6 +1469,58 @@
       },
       "class": "refusedToAll"
     },
+    "getMyPathSessionRecap": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "sessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "getStudentRewards": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -1505,6 +1557,110 @@
       "ownerTeacher": {
         "outcome": "accepted",
         "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getTeacherWeeklyPathCompletions": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getWeeklyPathClassroomSync": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
         "dependsOnA": true,
         "wroteA": false,
         "namedA": false,
@@ -1573,6 +1729,58 @@
         "outside": 0
       },
       "class": "onlyAdministrator"
+    },
+    "issueNextQuestion": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "sessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
     },
     "joinLiveChallenge": {
       "module": "liveChallengeFunctions.js",
@@ -3196,6 +3404,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "runWeeklyPathClassroomSyncNow": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "saveClassRewardCatalog": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -3354,6 +3614,110 @@
     },
     "setLatePassClassPolicy": {
       "module": "rewardsFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setStudentPathIntervention": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "studentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "setWeeklyPathClassroomSync": {
+      "module": "mathPathFunctions.js",
       "takes": [
         "classId"
       ],
@@ -3608,6 +3972,112 @@
         "wroteA": true,
         "namedA": false,
         "wroteOther": true,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "submitModelingLab": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "assignmentId",
+        "labId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "submitPathResponse": {
+      "module": "mathPathFunctions.js",
+      "takes": [
+        "sessionId",
+        "questionInstanceId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
         "outside": 0
       },
       "class": "refusedToAll"
@@ -4034,10 +4504,18 @@
     "authorAssignmentWithAI": "Takes a prompt (and an optional enrichment request); writes a new draft of the caller's own. Its AI call is refused by the harness.",
     "authorHonorsAssignmentWithGemini": "Takes a repair prompt only (and the caller's own build counter); names no district record. Its AI call is refused by the harness.",
     "createChallengeDryRun": "A teacher's own rehearsal from a course and standard; takes no record id (the dry run is the caller's own).",
+    "diagnosePathSkill": "Reports the platform bank's coverage of a skill (the root administrator); takes a skill key.",
     "getClassroomConnectionStatus": "The caller's own Google connection; takes nothing.",
     "getDisciplineSettings": "Reads the caller's own settings (disciplineSettings/{the caller's email}); takes no record id.",
     "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
     "getGoogleClassroomDiagnostics": "The caller's own Google connection and the platform's configuration; takes nothing.",
+    "getMyMathPathSkillProgress": "The caller's own sessions; takes nothing.",
+    "getMyWeeklyPathCompletions": "The caller's own sessions of a week they name; takes no record id.",
+    "getMyWeeklyPathHistory": "The caller's own weekly goals and sessions; takes nothing.",
+    "getPathRuntimeStatus": "The platform's Math Path release and bank counts (the root administrator); takes nothing.",
+    "getStudentWeeklyPathGoalSnapshot": "The caller's own weekly goal for a week they name; takes no record id.",
+    "hydrateAssignmentCcmr": "Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.",
+    "initializeStarterPathQuestionBank": "Fills the platform's empty question bank (the root administrator); takes nothing.",
     "listClassroomCourseMappings": "The caller's own course mappings (by the caller's uid); takes nothing.",
     "listClassroomGradeSyncs": "The grade syncs of the caller's own publications; takes nothing.",
     "listClassroomRosterLinks": "The caller's own roster links (by the caller's uid); the Google course id only filters them.",
@@ -4050,15 +4528,25 @@
     "previewInequalityRush": "Generates sample rounds from a preset; reads and writes no record.",
     "previewLineGraph": "Generates sample rounds from a preset; reads and writes no record.",
     "previewSystemsRush": "Generates sample rounds from a preset; reads and writes no record.",
+    "promoteQuestionToPathBank": "Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).",
+    "rebuildPathCoverage": "Rebuilds the platform's bank coverage (the root administrator); takes course names only.",
     "redeemClassReward": "Names only an item of the caller's own class's catalog (the class comes from the caller's own record); takes no other record's id.",
+    "refreshBuiltInCoursePathBank": "Refreshes the platform's course banks (the root administrator); takes nothing.",
+    "refreshReleasedAsvabPathBank": "Refreshes the platform's ASVAB bank (the root administrator); takes nothing.",
+    "refreshReleasedCcmrPathBanks": "Refreshes the platform's SAT, ACT and TSIA2 banks (the root administrator); takes nothing.",
     "repairAssignmentQuestionWithAI": "Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.",
     "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id.",
+    "resolveWeeklyPathGoalSnapshot": "Freezes the caller's own weekly goal; takes no record id.",
     "retryAllClassroomGradeSyncs": "Queues the failed grade syncs of the caller's own publications; takes nothing.",
     "saveDisciplineSettings": "Saves the caller's own settings (the principal's address and names); takes no record id.",
     "saveTeamsNoticeDefault": "Saves the caller's own default text (teamsNoticeSettings/{the caller's email}); takes no other record's id.",
+    "seedPathQuestionBank": "Writes the platform's question bank (the root administrator); takes no district record.",
     "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
+    "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
-    "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read."
+    "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
+    "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.",
+    "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; any teacher may call it (no ownership check)."
   },
   "notYetDriven": {
     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",

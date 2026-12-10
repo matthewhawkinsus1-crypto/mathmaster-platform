@@ -55,6 +55,9 @@ export const A = Object.freeze({
   room: 'iso-a-room',
   // A finished match of A's class, and its result (what finishLiveChallenge writes).
   finishedRoom: 'iso-a-room-finished',
+  // A's student's finished Math Path session, and a modeling lab of A's assignment.
+  pathSession: 'iso-a-path-session',
+  lab: 'iso-a-lab',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
   // TEAMS notice jobs (functions/lib/teamsNoticeOutbox.js): one queued, one claimed by the extension,
@@ -78,7 +81,20 @@ export const A_MARKERS = Object.freeze([
   'Aurelia', 'Alphaworth', 'District A Fractions', 'District A Algebra', A.teacherEmail, 'Alpha Room', 'District A notice',
 ]);
 
-const { publicationDocumentId } = createRequire(import.meta.url)('../../../functions/lib/publication.js');
+const requireFunctions = createRequire(import.meta.url);
+const { publicationDocumentId } = requireFunctions('../../../functions/lib/publication.js');
+const { compilePathRecordForStorage } = requireFunctions('../../../functions/lib/pathFirestoreShape.js');
+
+// The platform's Math Path bank for one Algebra I skill (A.2A, five families: the launch minimum), stored exactly
+// as seedPathQuestionBank stores it. Platform content: one bank for every district, so not stamped.
+const PATH_SKILL_BANK = requireFunctions('../../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json').documents
+  .filter((item) => (item.alignmentKeys || []).includes('texas:A.2A'))
+  .map((item) => {
+    const compiled = compilePathRecordForStorage({ ...item, active: item.active !== false });
+    if (!compiled.ok) throw new Error(`The A.2A bank item ${item.id} does not compile: ${compiled.errors[0]?.message}`);
+    const { id, ...fields } = compiled.document;
+    return [`pathQuestionBank/${id}`, fields];
+  });
 
 const stampA = (data) => ({ ...data, district: DISTRICT_A });
 
@@ -199,7 +215,17 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
     publicationId: A.sectionLink, assignmentId: A.classroomAssignment, courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class,
     publicationKind: 'section', status: 'published', courseworkId: `${A.courseWork}-section`, teacherUid,
   })],
+  [`pathSessions/${A.pathSession}`, stampA({
+    studentId: A.student, sessionId: A.pathSession, status: 'completed', target: { alignmentKey: 'texas:A.2A' },
+    summary: { completedQuestions: 2, correctQuestions: 1, independentSuccesses: 1 }, startedAt: at(nowMs - 7200000), completedAt: at(nowMs - 3600000),
+  })],
+  [`modelingLabDefinitions/${A.lab}`, stampA({
+    assignmentId: A.assignment, title: 'District A Fractions lab', parameters: [{ id: 'm', label: 'm', min: 0, max: 10, step: 1 }],
+    evaluation: { targetParameters: { m: 2 } }, teksAlignments: ['A.2A'], rubric: {},
+  })],
+  [`weeklyPathClassroomConfig/${A.class}`, stampA({ classId: A.class, enabled: true, maxPoints: 50 })],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
+  ...PATH_SKILL_BANK,
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
   ['disciplineStatus/teamsNotices', { mode: 'on' }],
   // Messages to families through SchoolStatus in test mode, for district A's student only.

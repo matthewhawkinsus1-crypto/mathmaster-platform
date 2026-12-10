@@ -67,6 +67,18 @@ const game = (settings, stage) => async ({ call, callAsStudent, A }) => {
 };
 const round = (g) => ({ roomId: g?.roomId, roundIndex: g?.roundIndex ?? 0, roundVersion: g?.roundVersion, roundToken: g?.roundToken });
 
+// This week's Monday (UTC): a Weekly Path week.
+const thisMonday = () => {
+  const day = new Date();
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+};
+// A's student starts a Math Path session on the A.2A skill first; what comes back names its id.
+const pathSession = async ({ callAsStudent }) => {
+  const started = await callAsStudent('startMyMathPathSession', { targetAlignmentKey: 'A.2A', requiredQuestions: 2 });
+  return { sessionId: started?.session?.sessionId ?? started?.sessionId };
+};
+
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
   // ---- platformFunctions.js: the platform's own health reporting ----
@@ -276,20 +288,56 @@ export const CALLABLES = Object.freeze({
   previewInequalityRush: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
   previewSystemsRush: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
   previewLineGraph: { module: 'liveChallengeFunctions.js', ...noRecordId('Generates sample rounds from a preset; reads and writes no record.') },
+
+  // ---- mathPathFunctions.js: Math Path ----
+  getTeacherWeeklyPathCompletions: { module: 'mathPathFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, weekKey: thisMonday() }) }) },
+  getWeeklyPathClassroomSync: { module: 'mathPathFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+  setWeeklyPathClassroomSync: { module: 'mathPathFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, enabled: true, maxPoints: 40 }) }) },
+  runWeeklyPathClassroomSyncNow: { module: 'mathPathFunctions.js', ...drive({
+    takes: ['classId'], data: (A) => ({ classId: A.class, weekKey: thisMonday(), dryRun: true }),
+    note: 'District A\'s class is not linked to a Google Classroom course, so the owner\'s call answers "not linked" and posts nothing.',
+  }) },
+  setStudentPathIntervention: { module: 'mathPathFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, teksCode: 'A.2A', durationHours: 48 }) }) },
+  submitModelingLab: { module: 'mathPathFunctions.js', ...drive({
+    takes: ['assignmentId', 'labId'],
+    data: (A) => ({
+      assignmentId: A.assignment, labId: A.lab, submissionId: 'iso-lab-0001',
+      submission: { studentHypothesis: 'm is 2', trialHistory: [{ parameters: { m: 2 } }], finalParameterValues: { m: 2 }, studentJustification: 'The line rises 2 for each 1.' },
+    }),
+  }) },
+  issueNextQuestion: { module: 'mathPathFunctions.js', ...drive({ takes: ['sessionId'], prepare: pathSession, data: (A, p) => ({ sessionId: p?.sessionId }) }) },
+  submitPathResponse: { module: 'mathPathFunctions.js', ...drive({
+    takes: ['sessionId', 'questionInstanceId'],
+    prepare: async (context) => {
+      const started = await pathSession(context);
+      const issued = await context.callAsStudent('issueNextQuestion', { sessionId: started.sessionId });
+      return { sessionId: started.sessionId, questionInstanceId: issued?.questionInstance?.questionInstanceId };
+    },
+    data: (A, p) => ({ sessionId: p?.sessionId, questionInstanceId: p?.questionInstanceId, submissionId: 'iso-path-submission-1', responsePayload: { responses: { answer: '0' } } }),
+  }) },
+  getMyPathSessionRecap: { module: 'mathPathFunctions.js', ...drive({ takes: ['sessionId'], data: (A) => ({ sessionId: A.pathSession }) }) },
+  startMyMathPathSession: { module: 'mathPathFunctions.js', ...noRecordId('A student\'s own session, for a skill they name; the student is the caller (the id comes from the sign-in).') },
+  getMyMathPathSkillProgress: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own sessions; takes nothing.') },
+  getStudentWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own weekly goal for a week they name; takes no record id.') },
+  getMyWeeklyPathHistory: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own weekly goals and sessions; takes nothing.') },
+  getMyWeeklyPathCompletions: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own sessions of a week they name; takes no record id.') },
+  setMyCcmrPlan: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own college-and-career test plan; takes no record id.') },
+  resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
+  getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+  seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+  initializeStarterPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Fills the platform\'s empty question bank (the root administrator); takes nothing.') },
+  refreshBuiltInCoursePathBank: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s course banks (the root administrator); takes nothing.') },
+  refreshReleasedAsvabPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s ASVAB bank (the root administrator); takes nothing.') },
+  refreshReleasedCcmrPathBanks: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s SAT, ACT and TSIA2 banks (the root administrator); takes nothing.') },
+  rebuildPathCoverage: { module: 'mathPathFunctions.js', ...noRecordId('Rebuilds the platform\'s bank coverage (the root administrator); takes course names only.') },
+  diagnosePathSkill: { module: 'mathPathFunctions.js', ...noRecordId('Reports the platform bank\'s coverage of a skill (the root administrator); takes a skill key.') },
+  withdrawQuestionFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes a platform bank document\'s id (one bank for every district), not a district\'s record; any teacher may call it (no ownership check).') },
+  hydrateAssignmentCcmr: { module: 'mathPathFunctions.js', ...noRecordId('Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.') },
+  promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'mathPathFunctions.js': [
-    'diagnosePathSkill', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
-    'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot',
-    'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync', 'hydrateAssignmentCcmr',
-    'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'rebuildPathCoverage',
-    'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks',
-    'resolveWeeklyPathGoalSnapshot', 'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan',
-    'setStudentPathIntervention', 'setWeeklyPathClassroomSync', 'startMyMathPathSession', 'submitModelingLab',
-    'submitPathResponse', 'withdrawQuestionFromPathBank',
-  ],
   'accountsFunctions.js': [
     'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
     'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
