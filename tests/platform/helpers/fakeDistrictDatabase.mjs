@@ -226,6 +226,7 @@ export class FakeDistrictDatabase {
 //
 //   auth.listUsers(max, pageToken) -> { users, pageToken }   (paged, two at a time)
 //   auth.getUser(uid), auth.revokeRefreshTokens(uid), auth.deleteUser(uid)
+//   auth.setCustomUserClaims(uid, claims)   (the claims backfill, scripts/lib/districtClaimsBackfill.mjs)
 //   bucket.getFiles() -> [files];  file.name, file.metadata.metadata, file.delete()
 
 const notFoundError = (code, what) => Object.assign(new Error(`${what} was not found.`), { code });
@@ -252,7 +253,15 @@ export class FakeAuth {
   }
 
   writes() {
-    return this.calls.filter((call) => call.op === 'deleteUser' || call.op === 'revokeRefreshTokens');
+    return this.calls.filter((call) => call.op === 'deleteUser' || call.op === 'revokeRefreshTokens' || call.op === 'setCustomUserClaims');
+  }
+
+  /** Replaces the account's claims, as the Admin SDK does. A test can refuse one: auth.rejectClaims = { uid: message }. */
+  async setCustomUserClaims(uid, claims) {
+    this.calls.push({ op: 'setCustomUserClaims', uid });
+    if (!this.users.has(uid)) throw notFoundError('auth/user-not-found', uid);
+    if (this.rejectClaims?.[uid]) throw Object.assign(new Error(this.rejectClaims[uid]), { code: 'auth/claims-too-large' });
+    this.users.set(uid, { ...this.users.get(uid), customClaims: clone(claims) });
   }
 
   async listUsers(max = 1000, pageToken = undefined) {
