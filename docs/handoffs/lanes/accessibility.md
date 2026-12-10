@@ -4,6 +4,8 @@ Branch `claude/lane-accessibility`, cut from `claude/district-platform-phase2`. 
 `accessibility-brief.md` beside this file. This file is the state of the work, for a successor who has not seen the
 first session's conversation.
 
+Continued by a successor session (from 2026-12-10, 13:25 UTC).
+
 ## What was found on arrival (read this first)
 
 The brief said nothing was written and nothing was measured. That was out of date. Already in the repository:
@@ -177,5 +179,3 @@ staged); what each new-view screen opens next; emails and downloads; any browser
   page-level rules are not asked of a standalone test page.
 - **Two columns in the ACR** (Student, Teacher), and "Not Evaluated" used at A and AA wherever nobody tested.
 - **First load:** measured with the commit id pinned; a fix that grows any path is not made.
-
-HANDOVER READY
