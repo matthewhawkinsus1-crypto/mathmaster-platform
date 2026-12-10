@@ -13,7 +13,7 @@
 //     cached, with this copy as the value until they arrive (decision B1);
 //     only this module changes then.
 //   - the shared settings documents' accessor (settings design, step 1):
-//     sharedSettingRef, readSharedSetting, listenSharedSetting,
+//     sharedSettingRef, readSharedSetting, watchSharedSetting,
 //     writeSharedSetting, by name, over the path the server uses too
 //     (functions/shared/sharedSettingsDocs.mjs, decision B3). Today each name
 //     is exactly the document it was, settings/{name} or
@@ -70,7 +70,7 @@ export const sharedSettingRef = (db, name) => doc(db, ...sharedSettingsPath(name
 /** Its snapshot: getDoc of the reference. */
 export const readSharedSetting = (db, name) => getDoc(sharedSettingRef(db, name));
 /** A live listener on it, with the caller's own callbacks: onSnapshot of the reference. */
-export const listenSharedSetting = (db, name, ...observer) => onSnapshot(sharedSettingRef(db, name), ...observer);
+export const watchSharedSetting = (db, name, ...observer) => onSnapshot(sharedSettingRef(db, name), ...observer);
 /** A write of it: setDoc of the reference with the very value, and the options only when given. */
 export const writeSharedSetting = (db, name, value, options) => (options === undefined
   ? setDoc(sharedSettingRef(db, name), value)

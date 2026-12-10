@@ -127,7 +127,7 @@ test('a read is getDoc of the same document; a listener onSnapshot of it with th
     const where = SHARED_SETTINGS_DOCS[name].join('/');
     calls.length = 0;
     assert.equal(module.readSharedSetting(db, name), 'snapshot');
-    assert.equal(module.listenSharedSetting(db, name, next, error), 'unsubscribe');
+    assert.equal(module.watchSharedSetting(db, name, next, error), 'unsubscribe');
     assert.deepEqual(calls.map(([kind, ref]) => [kind, ref.path]), [['getDoc', where], ['onSnapshot', where]], name);
     assert.equal(calls[0].length, 2);
     assert.deepEqual(calls[1].slice(2), [next, error]);
