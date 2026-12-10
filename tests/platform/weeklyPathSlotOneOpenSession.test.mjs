@@ -97,6 +97,8 @@ const startCallable = (db, overrides = {}) => {
   const collaborators = {
     // The real district stamp: off as shipped, so what the callable writes is unchanged.
     districtStampFor: require('../../functions/lib/districtStamp.js').districtStampFor,
+    // The real shared settings accessor (settings design, step 1): settings/courseProfiles, on the fake database.
+    getSharedSetting: require('../../functions/lib/sharedSettings.js').getSharedSetting,
     onCall: (handler) => handler,
     withPathCallableDiagnostics: async (operation, handler) => handler(),
     HttpsError,

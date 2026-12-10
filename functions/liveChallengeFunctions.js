@@ -1019,6 +1019,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     answeredRound: -1,
   }));
 
+  // Asked for BEFORE its first use: the room and its private record, just below.
+  const districtStamp = await districtStampFor(request.auth);
   const rootBatch = db.batch();
   rootBatch.set(roomRef, districtStamp(roomRef, {
     schemaVersion: 2,
@@ -1127,7 +1129,6 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     updatedAt: FieldValue.serverTimestamp(),
   }));
   await rootBatch.commit();
-  const districtStamp = await districtStampFor(request.auth);
 
   // CLAIM THE TEACHER'S ONE ACTIVE ROOM BEFORE ANYONE IS INVITED. Two creates
   // racing — two tabs, or Play Again pressed on two screens — both pass the

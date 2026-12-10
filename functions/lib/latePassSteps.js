@@ -46,6 +46,7 @@
  *            card's own class reads (functions/lib/myTeamsGrades.js)
  */
 
+const { getSharedSetting } = require("./sharedSettings");
 const text = (value) => String(value ?? "").trim();
 const CLASS_FACTS_MS = 60 * 1000;
 const ASSIGNMENT_MS = 5 * 60 * 1000;
@@ -84,7 +85,7 @@ const cachedIn = async (cache, name, key, ttl, now, load) => {
 const classPassFacts = (db, m, cid, { cache, now, readOpenReviews }) => cachedIn(cache, "latePassClass", cid, CLASS_FACTS_MS, now, async () => {
   const [policy, periods, classRecord, reviews] = await Promise.all([
     db.collection(m.store.LATE_PASS_POLICIES_COLLECTION).doc(cid).get(),
-    db.collection("settings").doc("gradingPeriods").get(),
+    getSharedSetting(db, "gradingPeriods"),
     db.collection("classes").doc(cid).get(),
     readOpenReviews(cid),
   ]);

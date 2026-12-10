@@ -157,7 +157,8 @@ test('secure My Math Path applies class rigor separately from target-TEKS eviden
   assert.equal(selected.length, 1);
   assert.equal(selected[0].difficultyBand, 4);
   assert.match(functionsSource, /studentMasteryProfiles/);
-  assert.match(functionsSource, /settings"\)\.doc\("courseProfiles"\)/);
+  // Each period's course, read through the shared settings accessor (settings design, step 1).
+  assert.match(functionsSource, /getSharedSetting\(db, "courseProfiles"\)/);
 });
 
 test('demo seed is populated, imperfect, resettable by design, and isolated from production collection names', () => {

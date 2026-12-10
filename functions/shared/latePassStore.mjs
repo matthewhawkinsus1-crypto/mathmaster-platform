@@ -88,6 +88,7 @@ import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAss
 import { effectiveTeamsMakeupRules } from './teamsMakeupRules.mjs';
 import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption, practicePassRedemptionId } from './classPointRewards.mjs';
 import { districtStamper } from './districtTenancy.mjs';
+import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
 
 export const LATE_PASS_USES_COLLECTION = 'latePassUses';
 export const LATE_PASS_POLICIES_COLLECTION = 'latePassClassPolicies';
@@ -447,7 +448,7 @@ export async function spendLatePass(db, {
       transaction.get(db.collection('classes').doc(classId)),
       transaction.get(db.collection(LATE_PASS_POLICIES_COLLECTION).doc(classId)),
       transaction.get(db.collection('teamsSyncClasses').doc(classId)),
-      transaction.get(db.collection('settings').doc('gradingPeriods')),
+      transaction.get(sharedSettingsDocs(db).ref('gradingPeriods')),
       transaction.get(gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentKey.replace(/\//g, '_'))),
       transaction.get(db.collection('platformFlags').doc(OVERRIDE_STORAGE_FLAG)),
       transaction.get(db.collection(REWARD_GRANTS_COLLECTION)
@@ -834,7 +835,7 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
   const [classSnap, periodsSnap] = await Promise.all([
     db.collection('classes').doc(cls).get(),
-    db.collection('settings').doc('gradingPeriods').get(),
+    sharedSettingsDocs(db).get('gradingPeriods'),
   ]);
   authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail }, allowArchived: true });
   const settings = periodsSnap.exists ? periodsSnap.data() : null;

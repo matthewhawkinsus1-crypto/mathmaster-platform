@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const fs = require("fs");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const path = require("path");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
@@ -1964,7 +1965,7 @@ exports.startMyMathPathSession = onCall((request) => withPathCallableDiagnostics
   const studentData = studentSnapshot.data() || {};
   const [studentClass, legacyCourseSettings] = await Promise.all([
     loadStudentClass(db, studentData),
-    db.collection("settings").doc("courseProfiles").get(),
+    getSharedSetting(db, "courseProfiles"),
   ]);
   const legacyCourse = legacyCourseSettings.data()?.profiles?.[studentData.classPeriod] || {};
   const courseId = studentClass?.course || legacyCourse.course || coverageCourseIdFor(targetAlignmentKey);
@@ -2459,7 +2460,7 @@ exports.issueNextQuestion = onCall((request) => withPathCallableDiagnostics("iss
     db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey).limit(40).get(),
     db.collection("studentMasteryProfiles").doc(studentId).get(),
     db.collection("grades").doc(studentId).get(),
-    db.collection("settings").doc("courseProfiles").get(),
+    getSharedSetting(db, "courseProfiles"),
   ]);
   // Every candidate is screened by the Path Tool Contract before it can be
   // chosen. A question whose tool has no server grader is skipped here rather
