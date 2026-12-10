@@ -47,6 +47,8 @@ const DISTRICT_RECORD_SWITCHES = Object.freeze({ refuseInactiveDistrict: false }
 const CACHE_MS = 60 * 1000;
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Whether a value could be a district id at all (its shape only: a district is looked up, never tested for). */
+const couldBeAnId = (value) => typeof value === "string" && ID.test(value);
 
 let shared = null;
 async function recordRules() {
@@ -89,7 +91,7 @@ function districtRecordsFor(db, { now = () => Date.now(), ttlMs = CACHE_MS } = {
 
   async function readDistrictRecord(districtId) {
     // Not a district id at all: no read, and nothing to remember.
-    if (typeof districtId !== "string" || !ID.test(districtId)) return null;
+    if (!couldBeAnId(districtId)) return null;
     const key = `record:${districtId}`;
     const kept = remembered(key);
     if (kept !== undefined) return kept;
