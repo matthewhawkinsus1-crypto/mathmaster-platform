@@ -1,5 +1,12 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase';
+import { laterScreenOn } from '../platform/district/districtLaterScreens.js';
+
+// A district that has declined AI assistance is not offered MathMaster's own
+// build or repair (the server refuses them too). The screens that draw those
+// controls read the answer here, with the calls themselves.
+export const AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild');
+export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
 
 const authorAssignment = httpsCallable(functions, 'authorAssignmentWithAI', {
   timeout: 300000,

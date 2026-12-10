@@ -40,6 +40,11 @@ test('each tap says where it is with the district form', () => {
   assert.equal(formStateWords(tap({ form: { state: 'unknown' } })).tone, 'warning');
   assert.equal(formStateWords(tap({ form: { state: 'failed', reason: 'The form refused the response (400).' } })).label, 'Not sent: The form refused the response (400).');
   assert.equal(formStateWords(tap({ form: { state: 'testOnly' } })).label, 'Test student: not sent to the district form');
+  // A district with no form: a saved tap has nothing to say about one (it still says it is saving).
+  assert.equal(formStateWords(tap({ form: { state: 'none' } })), null);
+  assert.deepEqual(formStateWords(tap({ saving: true, form: { state: 'none' } })), { label: 'Saving…', tone: 'neutral' });
+  assert.deepEqual(daySummary([tap({ form: { state: 'none' } }), tap({ form: { state: 'none' } })]), { total: 2, students: 1, waiting: 0, sent: 0, needsYou: 0 });
+  assert.equal(needsFormRefresh([tap({ form: { state: 'none' }, dateKey: '2026-11-30' })], '2026-11-30'), false, 'and nothing to look again for');
 });
 
 test('Send now says why each student it held back is waiting, not only a missing district ID', () => {
@@ -260,4 +265,25 @@ test('Send to families queues through the server, only for the class\'s own teac
   const bridge = region(source, "import('../../platform/teacher/familyMessageBridge.js')", 'const activeClass', 'bridge');
   assert.match(bridge, /installFamilyMessageBridge\(createFamilyMessageBridge\(\{ onChange: \(\) => loadRef\.current\(\) \}\)\)/);
   assert.match(bridge, /return \(\) => \{ closed = true; undo\(\); \};/);
+});
+
+// A DISTRICT WITH NO FORM OF ITS OWN (priorities item 14, decision D5): the
+// tracker records and messages, and the screen says nothing about a form.
+test('the screen learns from the server whether the district has a form, and without one offers no send and speaks of no form', () => {
+  const source = screen();
+  // Until the server answers, and whenever it does not say, the district has a form: the current district sees what it always has.
+  assert.match(source, /const \[hasForm, setHasForm\] = useState\(true\);/);
+  assert.match(source, /setHasForm\(result\.hasDistrictForm !== false\);/);
+  // With a form, the words and the controls are the ones the screen has always had.
+  assert.match(source, /\{hasForm\s*\? <>Tap a violation as it happens\. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s\s+Campus Violation Tracker form after the class period ends\.<\/>\s*: <>Tap a violation as it happens\. MathMaster saves the time\.<\/>\}/);
+  assert.match(source, /\{summary\.total\} violation\{summary\.total === 1 \? '' : 's'\}\{hasForm && <> · \{summary\.sent\} sent to the form · \{summary\.waiting\} waiting<\/>\}/);
+  // Send now exists only with a form, and it is the one control that sends.
+  assert.match(source, /\{hasForm && <button type="button" className="tw-btn tw-btn--sm" disabled=\{busy \|\| !summary\.waiting\} onClick=\{sendNow\}>/);
+  assert.equal((source.match(/onClick=\{sendNow\}/g) || []).length, 1);
+  // A tap made here starts as the server will record it, and a tap with nothing to say about a form shows no pill.
+  assert.match(source, /form: \{ state: hasForm \? 'pending' : 'none' \}/);
+  assert.match(source, /\{state && <span className="tw-pill" data-tone=\{state\.tone\}>\{state\.label\}<\/span>\}/);
+  // The principal's report is given the form's name as the district's profile has it (none when there is no form).
+  assert.match(source, /setFormTitle\(result\.hasDistrictForm === false \? '' : \(result\.districtFormTitle \|\| 'district'\)\);/);
+  assert.match(region(source, 'principalReport({', '}),', 'the principal report call'), /\bformTitle,/);
 });

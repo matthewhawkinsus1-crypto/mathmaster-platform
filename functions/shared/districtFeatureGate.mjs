@@ -17,13 +17,20 @@
 //     is calling (an outsider learns nothing about a district's switches);
 //   - a scheduled job behind one does nothing and says nothing;
 //   - which function is behind which switch is the table below.
-// Still to come: the switch is the checked-in profile of the one current
-// district. When a caller carries a district (tenancy design, section 5.1),
-// the district comes from the caller and this is the one place that changes.
+// WHOSE SWITCHES: the caller's district's (priorities item 29). A callable
+// hands the check its `request.auth`, and the district is read from the
+// sign-in exactly as the stamp reads it (districtTenancy.mjs callerDistrictId):
+// the caller's `district` claim, or the one current district while no account
+// carries one. A sign-in that names a district the platform does not have is
+// refused; it is never answered with another district's switches. A scheduled
+// job has no caller and asks with none: it is the current district's job
+// until there is a second district, when it runs once per district.
 //
 // Pure and shared, like districtFeatures.mjs.
 
-import { DISTRICT_FEATURES, currentDistrictFeatures, featureOnIn } from './districtFeatures.mjs';
+import { DISTRICT_FEATURES, featureOnIn } from './districtFeatures.mjs';
+import { resolveDistrictProfile } from './districtProfile.mjs';
+import { callerDistrictId } from './districtTenancy.mjs';
 
 /**
  * Feature -> the deployed functions that exist only for it. A function listed
@@ -53,6 +60,22 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
     'resolveDisciplineFormState', 'saveDisciplineSettings', 'setDisciplineIncidentDetail', 'submitDisciplineFormsNow',
     'submitDisciplineFormsOnSchedule', 'voidDisciplineIncident',
   ]),
+  // The district's learning management system (the `lms` connector): a
+  // teacher's connection to it, course and roster matching, publishing, and
+  // grades returned to it. A district with no LMS cannot have the switch on.
+  lmsSync: Object.freeze([
+    'drainClassroomPushQueue', 'ensureClassroomTopics', 'forceRepublishAssignmentToClassrooms', 'getClassroomConnectionStatus',
+    'getGoogleAuthUrl', 'getGoogleClassroomDiagnostics', 'getWeeklyPathClassroomSync', 'inspectClassroomPublication',
+    'linkClassroomRosterBatch', 'linkStudentToClassroom', 'listClassroomCourseMappings', 'listClassroomGradeSyncs',
+    'listClassroomRosterLinks', 'listClassroomStudents', 'listGoogleCourses', 'listPublishedAssignments',
+    'publishAssignmentToClassroom', 'publishAssignmentToClassrooms', 'publishClassroomMaterial', 'publishWeeklyPathGrades',
+    'queueClassroomGradeCheckpoints', 'queueClassroomSectionGradeCheckpoints', 'reconcileClassroomSectionGrades',
+    'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications', 'retryAllClassroomGradeSyncs',
+    'retryClassroomGradeSync', 'runWeeklyPathClassroomSyncNow', 'saveClassroomCourseMapping', 'setWeeklyPathClassroomSync',
+    'storeLessonNotesPdf', 'updateAssignmentClassroomPublications',
+  ]),
+  // Each sends a teacher's request to an outside AI service.
+  aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
 });
 
 /**
@@ -60,6 +83,14 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
  * switch, each with why.
  */
 export const NOT_BEHIND_A_FEATURE_SWITCH = Object.freeze({
+  linkGoogleAccount: 'Sign-in, not the LMS: it ties a Google account to a person\'s MathMaster account. Which ways a district signs in is its identity connector\'s.',
+  oauthCallback: 'Where Google sends a teacher back after they allow access. It acts only on a request that getGoogleAuthUrl started, and that callable is behind lmsSync; with no LMS there is none, and it answers that the request is not known.',
+  getAssignmentByLaunchId: 'Opens the assignment a launch link names, for the sign-in screen and a signed-in student. A district with no LMS has no launch links; the assignment it would open is core.',
+  resolveLaunchToken: 'The address a published assignment\'s link opens. It only decodes a link MathMaster made when it published; with no LMS nothing was published.',
+  resolveClassroomSectionLaunchToken: 'The same, for a section\'s link.',
+  syncGradeToClassroom: 'A database trigger on every grade. It returns a grade only for a student matched to a published assignment, and a district with no LMS has neither: it ends at its first check.',
+  syncSectionGradeToClassroom: 'The same, for a section\'s grade.',
+  assignmentAiSelfTest: 'The platform administrator\'s check that the AI service\'s credential works. It is the platform\'s, not a district\'s, and it sends no teacher\'s or student\'s words: a fixed probe.',
   loadStudentConductEvidence: 'The case review\'s read of a student\'s conduct record. With the tracker off there is nothing recorded and it answers empty; the case review itself is core.',
   familyOutreach: '"Message a family" is core: an email leaves from the teacher\'s own mail and needs no district system. Only its text channel rides the district\'s messaging system, and that part is behind familyMessaging inside it (the sendTexts action refuses, and the district\'s channels leave texts out: functions/lib/familyOutreach.js).',
 });
@@ -80,21 +111,29 @@ let switchesForTest = null;
 
 /**
  * TESTS ONLY: answer as a district with these switches would, until the
- * returned function is called. There is one district today, so a test has no
- * other way to stand in a district whose switch is off; when the district
- * comes from the caller this goes away.
+ * returned function is called. There is one district's profile today, so a
+ * test has no other way to stand in a district whose switch is off; with a
+ * second profile a test signs in as that district instead.
  */
 export const standInDistrictFeaturesForTest = (features) => {
   switchesForTest = features && typeof features === 'object' ? { ...features } : null;
   return () => { switchesForTest = null; };
 };
 
-/** Whether a feature is on for the district being served. An unknown feature throws. */
-export const districtFeatureEnabled = (feature) => featureOnIn(feature, switchesForTest || currentDistrictFeatures());
+/**
+ * Whether a feature is on for the caller's district. `auth` is a callable's
+ * `request.auth`; left out (a scheduled job), the current district. An
+ * unknown feature throws; a sign-in that names no district the platform has
+ * throws DistrictTenancyError (permission-denied), stand-in or not.
+ */
+export const districtFeatureEnabled = (feature, auth = null) => {
+  const districtId = callerDistrictId(auth);
+  return featureOnIn(feature, switchesForTest || resolveDistrictProfile({ districtId }).features);
+};
 
-/** Passes when the feature is on; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
-export const assertDistrictFeatureOn = (feature) => {
-  if (!districtFeatureEnabled(feature)) throw new DistrictFeatureOffError(feature);
+/** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
+export const assertDistrictFeatureOn = (feature, auth = null) => {
+  if (!districtFeatureEnabled(feature, auth)) throw new DistrictFeatureOffError(feature);
 };
 
 /** The switch a deployed function is behind, or null. */

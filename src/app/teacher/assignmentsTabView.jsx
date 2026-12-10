@@ -27,6 +27,10 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import AssignmentCardMenu from '../../AssignmentCardMenu';
 import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
 import { EmptyState, SearchField } from '../../ui/primitives';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
+
+// Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
 
 export function renderAssignmentsTab(scope) {
   const {
@@ -273,7 +277,7 @@ export function renderAssignmentsTab(scope) {
                             label: `Upgrade to Content V${contentVersionOf(contentUpgradeTarget)}`,
                             onClick: () => setContentUpgradeRequest({ assignment, targetAssignment: contentUpgradeTarget }),
                           }] : []),
-                          ...(!isLibraryAssignment(assignment) ? [{
+                          ...(!isLibraryAssignment(assignment) && DISTRICT_HAS_LMS ? [{
                             key: 'repair-classroom-post',
                             label: 'Repair / Repost Classroom',
                             onClick: () => handleRepairClassroomAssignmentPost(assignment),

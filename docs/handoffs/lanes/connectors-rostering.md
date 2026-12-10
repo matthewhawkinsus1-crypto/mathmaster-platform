@@ -1,0 +1,190 @@
+# Lane: connectors and rostering
+
+**Branch:** `claude/lane-connectors-rostering`, stacked on `claude/district-platform-phase2` (merged in at `2ea8ec78`).
+**Goal:** make the platform sellable to a district without TEAMS, and design rostering once, in the standard's own terms.
+**Written for:** a successor who has not seen the conversation that produced this. Read this file, then the brief beside it (`connectors-rostering-brief.md`: the backlog, the hard rules, the gates), then the design (`docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`).
+
+**Continued by a successor session** from 2026-12-10, working the "Next" list's mechanical items in order.
+
+## Where it stands, in one paragraph
+
+**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough). Everything is pure code in `functions/shared` with tests. No screen, Cloud Function, collection, rule or browser file was added or changed, nothing is written to production, and nothing new is switched on for the current district. **Nothing is half done and nothing is uncommitted.** What remains is the list under "Next": each item says how to do it and whether any model can or the lead must decide first.
+
+## Done
+
+| # | What | Where | Tests (`tests/platform/`) |
+| --- | --- | --- | --- |
+| 1 | The design document | `docs/plans/2026-12-10-rostering-and-gradebook-connectors.md` | |
+| 2 | A second gradebook connector, `csv-export`: grade files for a district with no gradebook system. No write, no read-back, no attendance, no email, so every feature that needs one is refused for it. With the header off its file is the TEAMS import file byte for byte. | `functions/shared/gradeExportFile.mjs`, `csvText.mjs`, `districtConnectorCatalog.mjs` | `gradebookCsvExport.test.mjs` (12), `csvText.test.mjs` (7) |
+| 3 | The gradebook contract, version 2 | `functions/shared/districtConnectors.mjs` | `gradebookContract.test.mjs` (8), `districtConnectors.test.mjs` (17, re-anchored) |
+| 4 | The rostering contract, version 2, in OneRoster's terms; `manual` re-expressed against it; `roster-file`, which reads a OneRoster CSV bundle (1.1 or 1.2) or one simple spreadsheet and reports what would change. It writes nothing. | `functions/shared/rosterContract.mjs`, `rosterFile.mjs`, `rosterReport.mjs`, `rosterMembership.mjs` | `rosterContract.test.mjs` (14), `rosterFile.test.mjs` (13), `rosterReport.test.mjs` (33) |
+| 5 | The lookup for outside ids, as a pure module. No collection is written. | `functions/shared/outsideIds.mjs` | `outsideIds.test.mjs` (13) |
+| 6 | A walkthrough of the new teacher view for a made-up district on `csv-export` with no messaging | | `districtWithoutTeamsWalkthrough.test.mjs` (10) |
+
+110 new tests. **Every one was mutation-checked**: the code was broken on purpose, one behaviour at a time, and the tests had to go red. 209 mutations, all caught on the final code (24 file export, 17 gradebook contract, 21 outside ids, 134 rostering, 13 walkthrough). Fixtures: `tests/platform/helpers/rosterFixtures.mjs` (a made-up school, as files in the standard's layout and as MathMaster records).
+
+Item 5 was built before item 4 because the comparison in item 4 uses the lookup.
+
+## Half done
+
+Nothing.
+
+## Decisions made, and why
+
+The design document has the options weighed for each. This is the list, so nobody re-decides one by accident.
+
+**Gradebook**
+
+1. **Two questions where there was one: `gradeFiles` beside `gradePassback`.** "Grades reach the gradebook" is true of a file only if a person uploads it. TEAMS has both; the file export has the first.
+2. **`defaultCapabilities` is out of the gradebook contract; `gradeFile(rows, section)` is in.** The old operation's answer was TEAMS's own list, which only one vendor could give, and no core code called it. The TEAMS code still reads that list itself (`districtTeamsCapabilities`). `gradeFile` is the one thing every gradebook connector answers in the same shape: `{ text, extension, mediaType }`, or null with no gradebook.
+3. **Each feature that depends on a slot names the capability it rides on** (`CONNECTOR_SLOTS[slot].needs`), and a connector that claims a feature without it is refused at registration. With one connector that could do everything, the link was never written down.
+4. **`transport` is one of four words, and every slot's contract has a version.** Gradebook and rostering are at 2; the rest at 1. A change to a contract raises its version.
+5. **`csv-export` carries no feature.** Every gradebook feature today needs a write, a read-back, attendance or an email.
+6. **A district's file layout is its `gradebook.capabilities`**, with defaults (a header row, student number then grade, comma). That field already meant "what this district's gradebook accepts", and core never reads inside it. No new profile field.
+7. **A grade file holds the district's student number and the grade, never a name.** Today's rule for TEAMS files, kept. A name column is one entry in a list if the owner decides otherwise.
+8. **The platform default stays "no gradebook".** A new connector is off until a district's profile names it.
+9. **No browser file was changed.** See "Needs the lead", item 1.
+
+**Rostering**
+
+10. **A connector only reads; one comparison in core serves every connector.** So ClassLink, Clever and Edlink are each a translator into the same snapshot, with no matching logic of their own.
+11. **The snapshot is in the standard's field names, and a person's roles are a list** (version 1.2's shape; a 1.1 file is read into it). The newer shape holds the older; the reverse is not true.
+12. **What MathMaster does not read is not kept**: demographics, passwords, phones, guardians, login names. A privacy position; a field is added the day a feature needs it.
+13. **Membership exists only as enrollments.** No field on a snapshot's user names a class, none on a class names a teacher. MathMaster's side is read through `rosterMembership.mjs`, which answers with a list. This is how the contract avoids deepening "one class per student, one teacher per class".
+14. **Nobody is matched by name.** A student: a lookup entry, else the roster's `identifier` equals exactly one student's district number (leading zeros ignored). A teacher: a lookup entry, else email. A class: a lookup entry, else its students.
+15. **A class is matched by its students only if one of our teachers teaches it.** The first version matched any class that way, and a test showed an English class "matching" the Algebra class, because the same children sit in both. Level rivals are left undecided and their students held, never reported as moved.
+16. **By default only classes that are linked or taught by a MathMaster teacher are looked at** (`scope: 'teachers'`); `scope: 'all'` is for a small file a district prepared for MathMaster.
+17. **A list that was not sent is never read as "sent and empty".** A full list with a record absent means gone; a list of changes means unchanged; a list not sent says nothing. A file that is promised but unusable makes its list "not sent".
+18. **`roster-file` only reports.** It says it cannot apply (`canApply: false`), answers "people keep the roster", and a profile that asks it for `rostering.mode: apply` does not validate. The rule is the slot's, so it holds for every future connector.
+19. **A district names the system that issued its roster ids** (`rostering.system`; left out, the connector's id), so changing how a roster arrives keeps every link.
+
+**Outside ids**
+
+20. **Four parts: district, system, kind, id.** The kind is there because the standard promises an id is unique only among records of its own kind.
+21. **The entry's key is a fingerprint**: `o1-` and the SHA-256 of the four parts. The same id cannot get two entries, and no outside id is ever in a document's path or a log line.
+22. **An id is kept exactly as issued.** One that would need trimming is refused, not cleaned. Case is not folded.
+23. **An entry points at our record by kind and id, not by path, and is retired, never deleted.**
+24. **The district's student number (`sisStudentId`) stays an ordinary field** and is not in the lookup: it is the standard's `identifier`, not its `sourcedId`.
+
+## Next, in order
+
+Each says how, and is marked **Mechanical** (any model can do this from what is written here) or **Needs the lead** (a decision or a shared file first).
+
+1. **Room in the teacher's first load.** *Needs the lead* (it is the lead's own item 6; see "Needs the lead", item 1, for the measurements and a candidate). Nothing below that touches a browser file can be told from noise until this is done.
+
+2. **Grade Export's package takes the district's file writer.** *Mechanical, after item 1.*
+   - File: `src/platform/gradeTransfer/gradeTransferPackage.js`. Change `buildGradebookZip = (units) =>` to `(units, { fileText = teamsCsv } = {}) =>` and use `fileText(unit.rows)` for each file's body. That is the whole change; it was made, tested and taken back out only because of item 1.
+   - The test must prove: with no writer given, the zip is byte for byte what it is today; given `(rows) => districtConnector('gradebook').operations.gradeFile(rows, section).text` for a made-up `csv-export` district, the same folders, file names and manifest, with the header row in each file and no student's name in any. Copy the zip reader from `tests/platform/gradeTransferDistrictIdCorrection.test.mjs` (`zipEntries`).
+
+3. **The Grade Export screen and the manifest take their words from the connector.** *Mechanical but large and slow, after item 1.*
+   - Files: `src/components/teacher/GradeTransferCenter.jsx` (its own text says "TEAMS" throughout), `packageManifest` in `src/platform/gradeTransfer/gradeTransferModel.js` (three lines name TEAMS; that module is in the teacher's first load, so move `packageManifest`, `gradePackageFileName` and their helpers into the package module first, which also makes room).
+   - Pattern to copy: `src/platform/teacher/nextView/districtWords.js` (a district's words from its profile, fetched lazily, never in a first load).
+   - The test must prove: for the current district every string and the manifest are character for character what they are today; for a made-up `csv-export` district no "TEAMS" appears. The screen's text is pinned by many tests that read it as text: follow `docs/handoffs/SOURCE_CONTRACT_PLAYBOOK.md`, re-anchor to behaviour, mutation-check.
+
+4. **A script that reads a roster file and prints the report.** *The script is mechanical; running it on real records needs the owner's go-ahead (it reads student records) and the lead's item 29 (the caller's district).*
+   - Pattern to copy: `scripts/write-district-record.mjs` (dry-run by default). It reads a folder of files as text, calls `readRosterFiles`, reads students (`grades`), `classes` and `teacherDirectory`, calls `planRosterReport` and prints `describeRosterReport`.
+   - The test must prove it writes nothing: hand it a database stand-in that refuses every write (`tests/platform/helpers/readOnlyFirestore.mjs`).
+   - **Read the first real file a district sends in report mode and have a person look at it before building on it.** The standard says which columns exist, not that a given system fills them (design, section 6, point 7).
+
+5. **A OneRoster export of MathMaster's own roster.** *Mechanical.* `statedRoster` in `rosterReport.mjs` already states the records in the standard's terms; what is missing is writing the files with `csvLine` (`csvText.mjs`) and the standard's header rows (they are written out in `tests/platform/helpers/rosterFixtures.mjs`). The test must prove the reader reads back what was written.
+
+6. **Linking: a person links a roster class to one of ours, and maps a roster course to a MathMaster course.** *Needs the lead.* It is the first thing that writes lookup entries, so it brings a collection (suggested name `outsideIds`, a district's, server-only), its rules, its tenancy inventory entry and the stamp. `firestore.rules` is not this lane's to touch.
+
+7. **Schools as records** (decision log Q6). *Needs the lead.*
+
+8. **Applying a report.** *Needs the lead, and the owner's go-ahead: it writes student and class records.* The rule already decided: it acts only on classes a person has linked, and never drops an enrollment silently.
+
+9. **Memberships as records** (the end of "one class per student"). *Needs the lead.* Nothing built here has to be redone: `rosterMembership.mjs` is the one place that changes.
+
+10. **ClassLink, Clever or Edlink.** *Needs the owner first (partner agreements), then mechanical.* Each is one module beside `rosterFile.mjs` that ends in `buildRosterSnapshot(...)`, and one entry in `districtConnectorCatalog.mjs`. Clever nests a section's students and teachers inside the section and must be flattened into enrollments. The test must prove, on made-up payloads, that the snapshot it returns is what the file reader would return for the same school. Everything about ClassLink in the design is unverified.
+
+11. **A district student number that is not all digits.** *Needs the lead* (it is a profile setting: the inventory lists the ID format as one). Today a roster `identifier` with letters cannot be matched, and the report says so.
+
+## How to verify
+
+```
+node --test tests/platform/gradebookCsvExport.test.mjs tests/platform/gradebookContract.test.mjs \
+  tests/platform/csvText.test.mjs tests/platform/outsideIds.test.mjs tests/platform/rosterContract.test.mjs \
+  tests/platform/rosterFile.test.mjs tests/platform/rosterReport.test.mjs \
+  tests/platform/districtWithoutTeamsWalkthrough.test.mjs tests/platform/districtConnectors.test.mjs
+```
+
+A roster report in sentences, from a made-up school's files:
+
+```
+node -e "
+import('./tests/platform/helpers/rosterFixtures.mjs').then(async (f) => {
+  const { readRosterFiles } = await import('./functions/shared/rosterFile.mjs');
+  const { planRosterReport, describeRosterReport } = await import('./functions/shared/rosterReport.mjs');
+  const read = readRosterFiles({ files: f.oneRosterBundle(f.northMiddleSchool()), system: 'made-up-sis' });
+  const report = planRosterReport({ snapshot: read.snapshot, problems: read.problems, records: f.northMiddleSchoolRecords(), district: 'made-up-district', today: '2026-12-10' });
+  console.log(describeRosterReport(report).join('\n'));
+});"
+```
+
+That the browser's bundle is unchanged, exactly and not within noise: build this branch and the base with the build's stamp held fixed, and compare every built file.
+
+```
+export VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z
+npm run build && (cd dist && find . -type f | sort | xargs sha256sum) > /tmp/branch.sha
+# the same on claude/district-platform-phase2, into /tmp/base.sha
+cmp /tmp/branch.sha /tmp/base.sha
+```
+
+## Gate results
+
+On `71159138` (the last commit that changes code; the commits after it change documents only), 2026-12-10:
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| `npm run build:firebase` | exit 0 |
+| `npm run test:platform -- --test-shard=1/4` | 4,958 tests, 4,958 pass, 0 fail |
+| shard 2/4 | 5,348 tests, 5,346 pass, 0 fail, 2 skipped |
+| shard 3/4 | 4,866 tests, 4,866 pass, 0 fail |
+| shard 4/4 | 5,081 tests, 5,080 pass, 0 fail, 1 skipped |
+| `node scripts/functions-manifest.mjs --compare origin/main` | exit 0: 267 functions, every definition identical |
+| The tree after the builds and tests | clean |
+| `node scripts/check-first-load-budget.mjs` after `npm run build` | **exit 1**: `teacherHome` 828,683 bytes against a limit of 828,676 (7 over); `signIn` 136,816 and `studentHome` 705,710, both within. **Not this lane's bytes**: see below. |
+| The same build with the stamp held fixed, against the base built the same way | `signIn` 136,780, `studentHome` 705,634, `teacherHome` 828,586 on both; all 775 built files byte for byte the same |
+
+The three skipped tests are skipped on the base too (one needs a commit that is not in a shallow clone; two need the emulator). This lane skipped, disabled or loosened none.
+
+## Needs the lead
+
+1. **The first-load check fails on the base branch itself, by noise, and cannot tell a change from none.** A plain `npm run build` stamps the time of the build and the commit into the bundle. File names carry a fingerprint of their contents and the first load lists those names, so every build's first load differs by a few bytes from the last, and any change to any lazily loaded file moves it by tens of bytes.
+   - The limit for `teacherHome` is 828,676 bytes (baseline 820,484 plus the 8,192 allowance).
+   - `claude/district-platform-phase2` at `2ea8ec78`, built three times with no change: 828,689, 828,719, 828,683. All fail. Its previous head (`57734fe4`) measured 828,666 once, 10 bytes under.
+   - This branch, whose built files are byte for byte the base's when the stamp is fixed, built seven times across its commits: between 828,679 and 828,719.
+   - With the stamp held fixed, base and branch both measure 828,586, the same every time.
+   - A one-line change to a lazily loaded file (Next, item 2), adding nothing to any first load, measured 38 bytes "larger" with the stamp fixed, spread over 20 first-load files by 1 to 10 bytes each: all of it file names changing.
+   - The lead's brief records that `build:firebase` "reads 23 bytes over on the same tree". That is this, not that build.
+   - **Recommendation:** (a) make real room; one candidate is moving the Grade Export manifest and zip naming out of `gradeTransferModel.js`, which is in the teacher's first load and used only by a lazily loaded screen (Next, item 3); and (b) have the check build with a fixed stamp, so the same code always measures the same.
+   - **What this lane did:** changed no browser file, and proved it. It did not make room itself: two sessions moving code out of the first load at once would collide.
+2. **The gradebook contract changed shape.** `operations.defaultCapabilities` is gone from the slot. Code in flight that calls `districtConnector('gradebook').operations.defaultCapabilities()` should call `districtTeamsCapabilities(section)` (`teamsSyncServer.mjs`), which is what it did.
+3. **A feature that depends on a slot must now say which capability it rides on** (`CONNECTOR_SLOTS[slot].needs`). A new gradebook or messaging feature added on another lane stops the connector catalog loading until it is listed there. The message names the slot and the field.
+4. **Do not promise a district the file export yet.** A district on `csv-export` has a connector that writes its file and a Grade Export screen that still says "TEAMS" and does not ask it to (Next, items 2 and 3).
+5. **Open pull request #766 will turn the walkthrough test red when it merges, and the test will be right.** It adds a "Class settings" tab to Setup whose Find words include "teams section". The walkthrough holds that nothing a district without TEAMS is shown answers to a vendor's name. The fix belongs in that tab: its Find words, and the settings it lists, should leave out what the district's switches say it does not have.
+6. **One thing in the brief was met in substance, not to the letter.** The brief asked that `csv-export` reuse the existing grade package code. Its writer is proven equal, byte for byte, to the existing TEAMS writer with the header off, and refuses the same rows. Letting the package take another writer is Next, item 2.
+7. **The lead's earlier message** (hand over after the design and the contracts) reached this session two hours late, after the backlog was finished. Nothing in it conflicts with what was built.
+
+## Needs the owner
+
+Each has a recommendation; none blocks the work. The design document, section 7, has the reasoning.
+
+| | Question | Recommendation in one line |
+| --- | --- | --- |
+| 1 | **Privacy.** May a grade file ever carry a student's name? | No, as today: the district's student number and the grade only. |
+| 2 | **Commercial, and calendar time.** Partner conversations with ClassLink, Clever and Edlink. | Start all three now; build none until a district asks. Ask each what a district must approve, what it costs and how long certification takes. ClassLink's developer pages could not be read on 2026-12-10, so everything about ClassLink in the design is unverified. |
+| 3 | **Commercial.** Does a new district get the file export without asking? | Yes, once the Grade Export screen takes its words from the connector. The platform default is unchanged until then. |
+| 4 | **Go-ahead, later.** Turning a roster report into changes, and running a report against real student records. | Not yet. The first writes student and class records; the second reads them. |
+
+## Every existing file this lane edited
+
+- `functions/shared/districtConnectors.mjs`
+- `functions/shared/districtConnectorCatalog.mjs`
+- `docs/architecture/district-plugins.md`
+- `tests/platform/districtConnectors.test.mjs`
+
+Everything else is a new file. The merge of `claude/district-platform-phase2` brought the base's own changes and needed no fix.

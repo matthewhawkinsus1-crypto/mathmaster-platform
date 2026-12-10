@@ -43,8 +43,7 @@ export const PLAIN_VALUES = Object.freeze({
 /** The record of a made-up district: the real record shape, for a district that is not in the checked-in file. */
 export const testDistrictRecord = (district, { status = 'active', endedAt = null, purgeAfterEndDays = 60 } = {}) => {
   const profile = buildDistrictProfile(district, { name: `Test District ${district}`, shortName: district, state: 'TX' });
-  const { record, settings } = districtRecordFromProfile(profile, { status, purgeAfterEndDays });
-  return { record: endedAt ? { ...record, endedAt } : record, settings };
+  return districtRecordFromProfile(profile, { status, purgeAfterEndDays, endedAt });
 };
 
 /**

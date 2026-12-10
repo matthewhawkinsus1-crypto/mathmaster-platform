@@ -59,6 +59,9 @@ test('a tap is recorded once, for a student on that class\'s roster, at the serv
   assert.doesNotMatch(source, /request\.data\?\.(occurredAt|dateKey|teacherOfRecord)/, 'the browser does not choose the time or the owner');
   assert.match(source, /const ref = db\.collection\("disciplineIncidents"\)\.doc\(`\$\{authority\.classId\}_\$\{tapId\}`\);/);
   assert.match(source, /if \(existing\.exists\) return existing\.data\(\);/, 'a retried call records the tap once');
+  // Whether the tap waits for a form is the district's (disciplineFormBatch.test.mjs: `pending` with a form, `none` without).
+  assert.match(source, /\bform: newIncidentFormState\(await districtDisciplineForm\(\)\),/);
+  assert.doesNotMatch(source, /state: "pending"/, 'the callable does not decide that there is a form');
 });
 
 test('nothing is ever deleted: an undo marks the tap, and waits while it is being sent', () => {
@@ -75,6 +78,10 @@ test('listing reads the caller\'s own classes, and settings are the caller\'s ow
   const list = body('listDisciplineIncidents');
   assert.match(list, /const teacher = authority \? authority\.teacherOfRecord : callerEmail\(request\);/);
   assert.match(list, /\.where\("teacherOfRecord", "==", teacher\)/);
+  // The screen is told whether the district has a form, and the last check of a form is read only when there is one.
+  assert.match(list, /const districtForm = await districtDisciplineForm\(\);\s*const hasDistrictForm = Boolean\(districtForm\);/);
+  assert.match(list, /const formStatus = hasDistrictForm \? \(await db\.collection\("disciplineStatus"\)\.doc\("form"\)\.get\(\)\)\.data\(\) \|\| null : null;/);
+  assert.match(list, /return \{\s*incidents,\s*hasDistrictForm,\s*districtFormTitle: districtForm \? districtForm\.title : "",/);
   for (const name of ['getDisciplineSettings', 'saveDisciplineSettings']) {
     assert.match(body(name), /collection\("disciplineSettings"\)\.doc\(email\)/, name);
     assert.match(body(name), /const email = callerEmail\(request\);/, name);

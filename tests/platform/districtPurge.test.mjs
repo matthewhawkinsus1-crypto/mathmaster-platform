@@ -47,7 +47,7 @@ const newDirectory = (name = 'dir') => {
 test.after(() => temporary.forEach((directory) => fs.rmSync(directory, { recursive: true, force: true })));
 
 /** The district's real record shape, ended. */
-const endedRecord = (overrides = {}) => ({ ...districtRecordFromProfile(resolveDistrictProfile(), { status: 'ended' }).record, endedAt: ENDED_AT, ...overrides });
+const endedRecord = (overrides = {}) => ({ ...districtRecordFromProfile(resolveDistrictProfile(), { status: 'ended', endedAt: ENDED_AT }).record, ...overrides });
 
 const PLATFORM_PATHS = ['pathQuestionBank/q-1', 'pathReleaseJobs/j-1/chunks/k-1', 'platformFlags/flags', 'settings/serverGrading'];
 const KEPT_PATHS = [`districts/${CURRENT}`, `districts/${CURRENT}/settings/policy`];

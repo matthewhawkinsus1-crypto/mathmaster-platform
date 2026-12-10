@@ -9,8 +9,15 @@
 //   identity   google            Google sign-in (Firebase Auth popup/redirect)
 //              id-pin            student ID + PIN (studentSignIn)
 //   rostering  manual            the admin screens (no outside system)
+//              roster-file       a roster read from files (the rostering
+//                                standard's CSV layout, or one simple
+//                                spreadsheet). It reports what would change
+//                                and writes nothing.
 //   gradebook  frontline-teams   Frontline TEAMS, through the teacher's
 //                                browser extension
+//              csv-export        grade files a person carries, for a district
+//                                with no gradebook system (or one with no
+//                                connector yet)
 //   messaging  schoolstatus      SchoolStatus, through the browser extension
 //   lms        google-classroom  Google Classroom, per-teacher OAuth
 //   lockdown   (none yet)        secure tests use MathMaster's own secure
@@ -29,6 +36,10 @@ import { resolveDistrictProfile } from './districtProfile.mjs';
 import * as teamsEngine from './teamsSyncEngine.mjs';
 import * as teamsServer from './teamsSyncServer.mjs';
 import * as teamsAttendance from './teamsAttendance.mjs';
+import * as gradeExportFile from './gradeExportFile.mjs';
+import { teamsImportCsv } from './teamsImportFile.mjs';
+import * as rosterFile from './rosterFile.mjs';
+import { rosterSystemOf } from './rosterContract.mjs';
 
 const { PROVISIONAL_MODE } = teamsEngine;
 const { TEAMS_GRADEBOOK_ADAPTER, districtTeamsCapabilities } = teamsServer;
@@ -72,12 +83,48 @@ const MANUAL_ROSTERING = {
   slot: 'rostering',
   id: 'manual',
   label: 'Rosters kept in MathMaster',
-  capabilities: { automaticSync: false, externalIds: false },
+  capabilities: { automaticSync: false, externalIds: false, canApply: false },
   entryPoints: {
     callables: frozenList('createStudentAccount', 'saveClass', 'setStudentClass', 'setTeacherAccess', 'setStudentSisId'),
     modules: frozenList('functions/accountsFunctions.js'),
   },
-  operations: { rosterAuthority: () => 'manual' },
+  operations: {
+    // People keep the roster, in MathMaster's own screens.
+    rosterAuthority: () => 'manual',
+    // There is no outside source to read.
+    readRoster: () => null,
+  },
+};
+
+/*
+ * ROSTER FILES: a roster read from files a district exports or prepares. It
+ * REPORTS ONLY (canApply is false, and a profile that asks it to apply does
+ * not validate), so people in MathMaster's own screens still keep the roster.
+ * The ids in the files are an outside system's: they go to the one lookup
+ * (outsideIds.mjs) under the district's label for that system
+ * (`rostering.system`; left out, this connector's id).
+ */
+export const ROSTER_FILE_ROSTERING_SOURCE = 'roster-file';
+
+const ROSTER_FILE_ROSTERING = {
+  slot: 'rostering',
+  id: ROSTER_FILE_ROSTERING_SOURCE,
+  label: 'Roster files',
+  capabilities: { automaticSync: false, externalIds: true, canApply: false },
+  entryPoints: {
+    modules: frozenList(
+      'functions/shared/rosterFile.mjs', 'functions/shared/rosterContract.mjs', 'functions/shared/rosterReport.mjs',
+      'functions/shared/rosterMembership.mjs', 'functions/shared/outsideIds.mjs', 'functions/shared/csvText.mjs',
+    ),
+  },
+  operations: {
+    rosterAuthority: () => 'manual',
+    // input: { files: { 'manifest.csv': text, 'users.csv': text, … } } or { files: { '<one file>.csv': text } }.
+    readRoster: (input, section = resolveDistrictProfile().rostering) => {
+      if (section?.source !== ROSTER_FILE_ROSTERING_SOURCE) throw new Error('This district\'s rostering is not from files.');
+      return rosterFile.readRosterFiles({ files: input?.files, system: rosterSystemOf(section) });
+    },
+  },
 };
 
 /* --------------------------------------------------------------- gradebook */
@@ -107,7 +154,7 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
   slot: 'gradebook',
   id: TEAMS_GRADEBOOK_ADAPTER,
   label: 'Frontline TEAMS',
-  capabilities: { gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' },
+  capabilities: { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' },
   supports: frozenList('gradebookSync', 'studentGradebookView', 'attendanceMirror', 'failureNotices'),
   entryPoints: {
     callables: frozenList(
@@ -117,17 +164,66 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
     ),
     modules: frozenList(
       'functions/shared/teamsSyncEngine.mjs', 'functions/shared/teamsSyncServer.mjs', 'functions/shared/teamsAttendance.mjs',
-      'functions/shared/teamsNotices.mjs', 'functions/gradingFunctions.js', 'functions/parentNoticeFunctions.js',
+      'functions/shared/teamsNotices.mjs', 'functions/shared/teamsImportFile.mjs', 'functions/gradingFunctions.js', 'functions/parentNoticeFunctions.js',
       'src/platform/gradeTransfer/teamsSync.js', 'src/platform/attendance/teamsAttendanceMirror.js',
     ),
     extensions: frozenList('extensions/mathmaster', 'extensions/teams-sync'),
   },
   operations: {
-    defaultCapabilities: (section = resolveDistrictProfile().gradebook) => districtTeamsCapabilities(section),
+    // The TEAMS Import file: the district number and the grade, no header row.
+    // What a district's TEAMS accepts beyond that (provisional scores, cleared
+    // cells, extra credit, categories) is TEAMS's own and is read by the TEAMS
+    // code itself: load().server.districtTeamsCapabilities(section).
+    gradeFile: (rows) => Object.freeze({ text: teamsImportCsv(rows), extension: 'csv', mediaType: 'text/csv' }),
     attendanceCodes: (section = resolveDistrictProfile().gradebook) => normalizeTeamsAttendanceCodes(districtTeamsAttendanceCodes(section)),
     load: async () => ({ server: teamsServer, engine: teamsEngine, attendance: teamsAttendance, notices: await import('./teamsNotices.mjs') }),
   },
   sectionProblems: teamsSectionProblems,
+};
+
+/*
+ * GRADE FILES (CSV): the gradebook of a district that has no gradebook
+ * system, or has one MathMaster has no connector for yet. It makes files and
+ * a person carries them. It writes into nothing, reads nothing back, reads no
+ * attendance and emails nobody, so it carries none of the features that need
+ * one of those.
+ *
+ * The district's layout (header row, column order, delimiter, the header's
+ * words) is its `gradebook.capabilities`; null is the default layout
+ * (gradeExportFile.mjs).
+ */
+export const CSV_EXPORT_GRADEBOOK_ADAPTER = 'csv-export';
+
+/** The district's file layout, defaults filled in. Refused for a section that is not this connector's. */
+const csvExportLayout = (section) => {
+  if (section?.adapter !== CSV_EXPORT_GRADEBOOK_ADAPTER) throw new gradeExportFile.GradeFileError('This district\'s gradebook is not the file export.');
+  return gradeExportFile.gradeFileLayout(section.capabilities);
+};
+
+/** What is wrong with a district's gradebook section for the file export, as sentences. */
+const csvExportSectionProblems = (section) => {
+  const problems = gradeExportFile.gradeFileLayoutProblems(section.capabilities).map((problem) => `gradebook.capabilities: ${problem}`);
+  if (section.origin) problems.push('gradebook.origin must be empty for the csv-export connector: a file export has no address.');
+  if (Object.keys(section.attendanceCodes || {}).length) problems.push('gradebook.attendanceCodes must be empty for the csv-export connector: a file export reads no attendance.');
+  return problems;
+};
+
+const CSV_EXPORT_GRADEBOOK = {
+  slot: 'gradebook',
+  id: CSV_EXPORT_GRADEBOOK_ADAPTER,
+  label: 'Grade files (CSV)',
+  capabilities: { gradeFiles: true, gradePassback: false, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'file' },
+  // Every gradebook feature today needs a write, a read-back, attendance or an email: none is carried.
+  supports: frozenList(),
+  entryPoints: {
+    modules: frozenList('functions/shared/gradeExportFile.mjs', 'functions/shared/csvText.mjs'),
+  },
+  operations: {
+    gradeFile: (rows, section = resolveDistrictProfile().gradebook) => gradeExportFile.gradeFile(rows, csvExportLayout(section)),
+    attendanceCodes: () => Object.freeze({}),
+    load: async () => ({ file: gradeExportFile }),
+  },
+  sectionProblems: csvExportSectionProblems,
 };
 
 /* --------------------------------------------------------------- messaging */
@@ -156,6 +252,7 @@ const GOOGLE_CLASSROOM_LMS = {
   id: 'google-classroom',
   label: 'Google Classroom',
   capabilities: { assignmentPublish: true, gradePassback: true, rosterLink: true, perTeacherAuthorization: true },
+  supports: frozenList('lmsSync'),
   entryPoints: {
     callables: frozenList(
       'getGoogleAuthUrl', 'oauthCallback', 'getClassroomConnectionStatus', 'listGoogleCourses', 'saveClassroomCourseMapping',
@@ -172,7 +269,7 @@ const GOOGLE_CLASSROOM_LMS = {
 /* ----------------------------------------------------------- the registry */
 
 export const BUILT_IN_CONNECTORS = Object.freeze([
-  GOOGLE_IDENTITY, ID_PIN_IDENTITY, MANUAL_ROSTERING, FRONTLINE_TEAMS_GRADEBOOK, SCHOOLSTATUS_MESSAGING, GOOGLE_CLASSROOM_LMS,
+  GOOGLE_IDENTITY, ID_PIN_IDENTITY, MANUAL_ROSTERING, ROSTER_FILE_ROSTERING, FRONTLINE_TEAMS_GRADEBOOK, CSV_EXPORT_GRADEBOOK, SCHOOLSTATUS_MESSAGING, GOOGLE_CLASSROOM_LMS,
 ]);
 
 /** A registry holding every connector that exists today. */
