@@ -268,7 +268,8 @@ test('every writer of a question record passes the switch, read from settings/se
   // The scheduler, a teacher's sweep, the submission queue and a teacher's
   // draft recovery each read the switch once and hand it to every finalizer
   // and every ingestion they run.
-  assert.equal((grading.match(/const serverGradingSettings = \(await db\.collection\("settings"\)\.doc\("serverGrading"\)\.get\(\)\)\.data\(\) \|\| \{\};/g) || []).length, 4);
+  // Read through the shared settings accessor (settings design, step 1): settings/serverGrading.
+  assert.equal((grading.match(/const serverGradingSettings = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\};/g) || []).length, 4);
   const finalizerCalls = callsOf(grading, 'await finalizeOneResponseCheckpoint');
   assert.equal(finalizerCalls.length, 2);
   finalizerCalls.forEach((call) => assert.match(call, /serverGradingSettings/));

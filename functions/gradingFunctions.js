@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
@@ -443,10 +444,10 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       .get();
     if (due.empty && unhinted.empty) return;
 
-    const scheduleSnapshot = await db.collection("settings").doc("classSchedule").get();
+    const scheduleSnapshot = await getSharedSetting(db, "classSchedule");
     const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
     // Whether records are written split (splitGradeRecords), read once per run.
-    const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+    const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
     const classPeriodCache = new Map();
     const outcomes = {};
 
@@ -1061,7 +1062,7 @@ exports.ingestStudentSubmissions = onCall(async (request) => {
   // Platform switches for server grading (settings/serverGrading), read once
   // per call. `requireStepWork` retires the legacy Step Algebra step path once
   // queues from clients built before step work existed have drained.
-  const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const receipts = [];
   const hints = {};
   for (const raw of incoming) {
@@ -1225,7 +1226,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
   // Reads that do not need to be transactional: the schedule, the class
   // period and, when the decision needs it, that day's attendance.
   const [scheduleSnapshot, preGrade, preAssignment] = await Promise.all([
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     gradeRef.get(),
     assignmentRef.get(),
   ]);
@@ -1408,7 +1409,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
   const assignmentRef = db.collection("assignments").doc(assignmentId);
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
   const [scheduleSnapshot, preGrade] = await Promise.all([
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     gradeRef.get(),
   ]);
   const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
@@ -3021,10 +3022,10 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, async 
 
   const db = getFirestore();
   const now = Date.now();
-  const scheduleSnapshot = await db.collection("settings").doc("classSchedule").get();
+  const scheduleSnapshot = await getSharedSetting(db, "classSchedule");
   const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
   // Whether records are written split (splitGradeRecords), read once per sweep.
-  const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const classPeriodCache = new Map();
 
   const outcomes = {};
@@ -3403,7 +3404,7 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, as
   const db = getFirestore();
   const [assignmentSnapshot, scheduleSnapshot, roster] = await Promise.all([
     db.collection("assignments").doc(assignmentId).get(),
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     db.collection("grades").where("classId", "==", classId).limit(RECOVERY_REPORT_STUDENT_LIMIT).get(),
   ]);
   if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment no longer exists.");
@@ -3517,7 +3518,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (req
 
   const [assignmentSnapshot, scheduleSnapshot] = await Promise.all([
     db.collection("assignments").doc(assignmentId).get(),
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
   ]);
   if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment no longer exists.");
   const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
@@ -3645,7 +3646,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (req
 
   // Platform switches for server grading (settings/serverGrading), read once:
   // a recovered response is ingested as any submission is.
-  const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const applied = [];
   for (const proposal of proposals) {
     try {
