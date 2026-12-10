@@ -9,6 +9,10 @@
 //   identity   google            Google sign-in (Firebase Auth popup/redirect)
 //              id-pin            student ID + PIN (studentSignIn)
 //   rostering  manual            the admin screens (no outside system)
+//              roster-file       a roster read from files (the rostering
+//                                standard's CSV layout, or one simple
+//                                spreadsheet). It reports what would change
+//                                and writes nothing.
 //   gradebook  frontline-teams   Frontline TEAMS, through the teacher's
 //                                browser extension
 //              csv-export        grade files a person carries, for a district
@@ -34,6 +38,8 @@ import * as teamsServer from './teamsSyncServer.mjs';
 import * as teamsAttendance from './teamsAttendance.mjs';
 import * as gradeExportFile from './gradeExportFile.mjs';
 import { teamsImportCsv } from './teamsImportFile.mjs';
+import * as rosterFile from './rosterFile.mjs';
+import { rosterSystemOf } from './rosterContract.mjs';
 
 const { PROVISIONAL_MODE } = teamsEngine;
 const { TEAMS_GRADEBOOK_ADAPTER, districtTeamsCapabilities } = teamsServer;
@@ -77,12 +83,48 @@ const MANUAL_ROSTERING = {
   slot: 'rostering',
   id: 'manual',
   label: 'Rosters kept in MathMaster',
-  capabilities: { automaticSync: false, externalIds: false },
+  capabilities: { automaticSync: false, externalIds: false, canApply: false },
   entryPoints: {
     callables: frozenList('createStudentAccount', 'saveClass', 'setStudentClass', 'setTeacherAccess', 'setStudentSisId'),
     modules: frozenList('functions/accountsFunctions.js'),
   },
-  operations: { rosterAuthority: () => 'manual' },
+  operations: {
+    // People keep the roster, in MathMaster's own screens.
+    rosterAuthority: () => 'manual',
+    // There is no outside source to read.
+    readRoster: () => null,
+  },
+};
+
+/*
+ * ROSTER FILES: a roster read from files a district exports or prepares. It
+ * REPORTS ONLY (canApply is false, and a profile that asks it to apply does
+ * not validate), so people in MathMaster's own screens still keep the roster.
+ * The ids in the files are an outside system's: they go to the one lookup
+ * (outsideIds.mjs) under the district's label for that system
+ * (`rostering.system`; left out, this connector's id).
+ */
+export const ROSTER_FILE_ROSTERING_SOURCE = 'roster-file';
+
+const ROSTER_FILE_ROSTERING = {
+  slot: 'rostering',
+  id: ROSTER_FILE_ROSTERING_SOURCE,
+  label: 'Roster files',
+  capabilities: { automaticSync: false, externalIds: true, canApply: false },
+  entryPoints: {
+    modules: frozenList(
+      'functions/shared/rosterFile.mjs', 'functions/shared/rosterContract.mjs', 'functions/shared/rosterReport.mjs',
+      'functions/shared/rosterMembership.mjs', 'functions/shared/outsideIds.mjs', 'functions/shared/csvText.mjs',
+    ),
+  },
+  operations: {
+    rosterAuthority: () => 'manual',
+    // input: { files: { 'manifest.csv': text, 'users.csv': text, … } } or { files: { '<one file>.csv': text } }.
+    readRoster: (input, section = resolveDistrictProfile().rostering) => {
+      if (section?.source !== ROSTER_FILE_ROSTERING_SOURCE) throw new Error('This district\'s rostering is not from files.');
+      return rosterFile.readRosterFiles({ files: input?.files, system: rosterSystemOf(section) });
+    },
+  },
 };
 
 /* --------------------------------------------------------------- gradebook */
@@ -226,7 +268,7 @@ const GOOGLE_CLASSROOM_LMS = {
 /* ----------------------------------------------------------- the registry */
 
 export const BUILT_IN_CONNECTORS = Object.freeze([
-  GOOGLE_IDENTITY, ID_PIN_IDENTITY, MANUAL_ROSTERING, FRONTLINE_TEAMS_GRADEBOOK, CSV_EXPORT_GRADEBOOK, SCHOOLSTATUS_MESSAGING, GOOGLE_CLASSROOM_LMS,
+  GOOGLE_IDENTITY, ID_PIN_IDENTITY, MANUAL_ROSTERING, ROSTER_FILE_ROSTERING, FRONTLINE_TEAMS_GRADEBOOK, CSV_EXPORT_GRADEBOOK, SCHOOLSTATUS_MESSAGING, GOOGLE_CLASSROOM_LMS,
 ]);
 
 /** A registry holding every connector that exists today. */

@@ -36,7 +36,7 @@ that may only go down.
 | Slot | Profile field | Implementations today |
 | --- | --- | --- |
 | `identity` | `identity.provider` (+ `pinSignInEnabled`) | `google`, `id-pin`, `none` |
-| `rostering` | `rostering.source` | `manual`, `none` |
+| `rostering` | `rostering.source` | `manual`, `roster-file` (reads a roster from files and reports what would change; it writes nothing), `none` |
 | `gradebook` | `gradebook.adapter` | `frontline-teams`, `csv-export` (grade files a person carries), `none` |
 | `messaging` | `messaging.adapter` | `schoolstatus`, `none` |
 | `lms` | `lms.adapter` | `google-classroom`, `none` |
@@ -156,3 +156,4 @@ Not done: tenancy; server-side refusal when a feature is off; settings read from
 - **A district's record** (`functions/shared/districtRecord.mjs`) is the shape a profile takes in the database: the platform's part and the district's settings, two documents. Nothing reads or writes one yet.
 - Every open question and its answer: `docs/plans/2026-12-09-district-platform-decisions.md`. Where this is going: `docs/plans/2026-12-09-district-platform-strategy.md`.
 - **A second gradebook connector, and the contract it tightened** (2026-12-10). `csv-export` makes grade files for a district with no gradebook system; it is off for the current district. The gradebook contract is version 2: `gradeFiles` beside `gradePassback`, one operation every gradebook connector answers the same way (`gradeFile`), each feature tied to the capability it rides on, and `transport` one of four words. Design and what is not built: `docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`.
+- **Rostering in the standard's own terms** (2026-12-10). The rostering contract is version 2: a connector reads its source and hands core a roster snapshot in OneRoster's terms (`functions/shared/rosterContract.mjs`); one comparison, the same for every connector, says what would change (`rosterReport.mjs`). Membership exists there only as enrolments, and MathMaster's side is asked through `rosterMembership.mjs`, which answers with a list: new code that needs "which classes is this student in" or "who teaches this class" asks it, and never reads `classId` or `teacherOfRecord` as "the one". `roster-file` is the first filling beside `manual`; it only reports. Outside ids go to one lookup (`outsideIds.mjs`): an id another system issued is never a key of ours.

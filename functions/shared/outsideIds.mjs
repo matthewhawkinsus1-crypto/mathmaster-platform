@@ -83,17 +83,23 @@ const idProblem = (id, what, max) => {
   return '';
 };
 
+/** What is wrong with an outside id as text ('' when it can be kept): the rule every reader of outside ids shares. */
+export const outsideIdTextProblem = (id) => idProblem(id, 'The outside id', OUTSIDE_ID_MAX_LENGTH);
+
+/** Whether a text is one of our own labels (a district id, a system label): lowercase letters, digits and hyphens. */
+export const isOurLabel = (value) => typeof value === 'string' && LABEL.test(value) && value.length <= LABEL_MAX;
+
 /** Everything wrong with the four parts of an outside id, as sentences; [] when they can be used. */
 export const outsideIdProblems = (parts) => {
   if (!isRecord(parts)) return ['An outside id is { district, system, kind, id }.'];
   const problems = [];
   const label = (value, name) => {
-    if (typeof value !== 'string' || !LABEL.test(value) || value.length > LABEL_MAX) problems.push(`${name} must be one of our own labels: lowercase letters, digits and hyphens, at most ${LABEL_MAX} characters.`);
+    if (!isOurLabel(value)) problems.push(`${name} must be one of our own labels: lowercase letters, digits and hyphens, at most ${LABEL_MAX} characters.`);
   };
   label(parts.district, 'district');
   label(parts.system, 'system');
   if (!OUTSIDE_ID_KINDS.includes(parts.kind)) problems.push(`kind must be one of: ${OUTSIDE_ID_KINDS.join(', ')}.`);
-  const wrong = idProblem(parts.id, 'The outside id', OUTSIDE_ID_MAX_LENGTH);
+  const wrong = outsideIdTextProblem(parts.id);
   if (wrong) problems.push(`${wrong}.`);
   return problems;
 };

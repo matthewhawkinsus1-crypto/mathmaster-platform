@@ -68,6 +68,7 @@ test('"none" is registered for every slot, can do nothing, supports no feature, 
   assert.equal(registry.get('lms', NO_CONNECTOR).operations.launch(), null);
   assert.equal(registry.get('lockdown', NO_CONNECTOR).operations.requirement(), null);
   assert.equal(registry.get('rostering', NO_CONNECTOR).operations.rosterAuthority(), 'none');
+  assert.equal(registry.get('rostering', NO_CONNECTOR).operations.readRoster({ files: {} }), null, 'no rostering, no roster to read');
 });
 
 test('"none" cannot be replaced by a registration', () => {
@@ -177,9 +178,10 @@ test('with "none" in a slot, every feature that needs the slot is hidden', () =>
 
 /* ------------------------------------------------- the built-in connectors */
 
-test('the implementations that exist today are registered: TEAMS, grade files, SchoolStatus, Google Classroom, Google and ID + PIN sign-in, manual rosters', () => {
+test('the implementations that exist today are registered: TEAMS, grade files, SchoolStatus, Google Classroom, Google and ID + PIN sign-in, manual rosters, roster files', () => {
   assert.deepEqual(BUILT_IN_CONNECTORS.map((connector) => `${connector.slot}:${connector.id}`), [
-    'identity:google', 'identity:id-pin', 'rostering:manual', 'gradebook:frontline-teams', 'gradebook:csv-export', 'messaging:schoolstatus', 'lms:google-classroom',
+    'identity:google', 'identity:id-pin', 'rostering:manual', 'rostering:roster-file', 'gradebook:frontline-teams', 'gradebook:csv-export', 'messaging:schoolstatus',
+    'lms:google-classroom',
   ]);
   assert.deepEqual(districtConnectors.ids('lockdown'), [NO_CONNECTOR], 'no outside lockdown tool exists yet');
   assert.equal(districtConnector('gradebook').label, 'Frontline TEAMS');

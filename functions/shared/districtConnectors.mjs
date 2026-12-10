@@ -69,6 +69,9 @@ const transport = Object.freeze({ type: 'string', none: 'none', oneOf: CONNECTOR
  *                 feature the slot has not tied to a capability).
  *   also          further implementations the profile's section turns on
  *                 beside the one it names (identity: student ID + PIN).
+ *   sectionProblems  rules about a district's section of the profile that
+ *                 hold whichever connector fills the slot (rostering: only a
+ *                 connector that can apply changes may be asked to).
  *
  * KEEP A CONTRACT TO WHAT EVERY IMPLEMENTATION CAN ANSWER IN THE SAME SHAPE.
  * The gradebook contract once held "what this district's gradebook accepts",
@@ -94,17 +97,50 @@ export const CONNECTOR_SLOTS = Object.freeze({
     also: (section) => (section.pinSignInEnabled ? ['id-pin'] : []),
   }),
   rostering: Object.freeze({
-    version: 1,
+    // 2 (2026-12-10): the contract in the rostering standard's own terms
+    // (OneRoster). readRoster and canApply added. A connector does one job:
+    // read its source and hand back a roster snapshot (rosterContract.mjs).
+    // The comparison with MathMaster's records is core's, the same for every
+    // connector (rosterReport.mjs).
+    version: 2,
     capabilities: Object.freeze({
-      // Classes and enrolments arrive from an outside system on a schedule.
+      // Classes and enrolments arrive from an outside system on a schedule,
+      // with nobody pressing a button.
       automaticSync: flag,
       // Records carry the outside system's own ids (OneRoster sourcedId).
       externalIds: flag,
+      // What it reports can be turned into changes to MathMaster's records.
+      // False: it reports only.
+      canApply: flag,
     }),
     operations: Object.freeze({
-      /** Who keeps the roster: 'manual', 'sync', or 'none'. */
+      /**
+       * Who keeps the roster, (section) -> 'manual' (people, in MathMaster's
+       * own screens), 'sync' (an outside system, whose changes are applied)
+       * or 'none'.
+       */
       rosterAuthority: Object.freeze({ none: () => 'none' }),
+      /**
+       * The roster as the outside source states it: (input, section) ->
+       * { snapshot, problems }, the snapshot in the standard's terms
+       * (rosterContract.mjs buildRosterSnapshot). Null when there is no
+       * outside source to read. May answer with a promise: a connector that
+       * calls a web service does.
+       */
+      readRoster: Object.freeze({ none: () => null }),
     }),
+    /** What is wrong with a district's rostering section whatever connector fills the slot, as sentences. */
+    sectionProblems: (section, connector) => {
+      const problems = [];
+      if (section.mode === 'apply' && connector.capabilities.canApply !== true) {
+        problems.push(`rostering.mode is "apply", but the rostering connector "${connector.id}" can only report what would change.`);
+      }
+      // Our own label for whoever issued the roster's ids (outsideIds.mjs); left out, the connector's id.
+      if ('system' in section && section.system !== '' && !(typeof section.system === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(section.system) && section.system.length <= 40)) {
+        problems.push('rostering.system must be one of our own labels: lowercase letters, digits and hyphens, at most 40 characters.');
+      }
+      return problems;
+    },
   }),
   gradebook: Object.freeze({
     // 2 (2026-12-10): gradeFiles and gradeFile added; defaultCapabilities
@@ -318,6 +354,7 @@ export const createConnectorRegistry = () => {
         return;
       }
       problems.push(...list(chosen[0].sectionProblems(profile[slot])));
+      problems.push(...list(CONNECTOR_SLOTS[slot].sectionProblems?.(profile[slot], chosen[0])));
       Object.entries(DISTRICT_FEATURES).forEach(([feature, { requires }]) => {
         if (requires === slot && profile.features[feature] === true && !chosen[0].supports.includes(feature)) {
           problems.push(`features.${feature} is on, but the ${slot} connector "${chosen[0].id}" does not support it.`);

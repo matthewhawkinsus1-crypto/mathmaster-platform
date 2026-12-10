@@ -102,7 +102,7 @@ Also tightened: `transport` was any word; it is now one of four. And every slot'
 
 **Who it is for.** A district with no gradebook system, and a district whose gradebook MathMaster has no connector for yet (the inventory names Skyward, PowerSchool and Ascender). For the second kind it is a bridge: the teacher uploads the file by hand until a real connector exists.
 
-**What it makes.** One file per lesson section, exactly as Grade Export packages them today (one folder per lesson, a manifest). The same packaging code is used; only the writer of each file differs.
+**What it makes.** One file per lesson section: the same rows Grade Export already builds for a TEAMS file (the district's student number and the grade), written in the district's layout. The connector's writer and TEAMS's writer are the same kind of thing, so the day Grade Export asks the district's connector for its writer, the package around the files (one folder per lesson, a manifest) does not change. That last step is not done (2.4).
 
 **The file.** By default a header row and two columns, the district's student number and the grade:
 
@@ -118,7 +118,7 @@ A district's profile may change the layout in `gradebook.capabilities`, and noth
 | --- | --- | --- |
 | `header` | on | on or off |
 | `columns` | student number, then grade | the same two in either order |
-| `delimiter` | comma | comma, semicolon, tab |
+| `delimiter` | comma | comma or semicolon |
 | `labels` | `Student ID`, `Grade` | the district's own words for the header row |
 
 TEAMS's import file is the same writer with the header off. A test holds the two equal, byte for byte, for every valid list of grades, and holds that both refuse the same bad rows (a number that is not a district student number, a grade that is not a whole number from 0 to 100). That is what "proves the contract" means here: the old file is one setting of the new operation.
@@ -133,7 +133,8 @@ TEAMS's import file is the same writer with the header off. A test holds the two
 
 Said plainly, so nobody assumes it:
 
-- **The Grade Export screen still says "TEAMS" in its own text and in the manifest inside the zip**, and it still asks for the TEAMS file writer directly. The connector and the packaging accept another writer; the screen does not ask for one yet. The inventory already lists that screen's wording as a large, mechanical job pinned by many tests. It is the next step for this slot (section 8).
+- **The Grade Export screen still says "TEAMS" in its own text and in the manifest inside the zip**, and it and its packaging still call the TEAMS file writer directly. The connector can write the file; the screen does not ask it to yet. The inventory already lists that screen's wording as a large, mechanical job pinned by many tests. It is the next step for this slot (section 8).
+- **Why no browser file was changed in this work.** The teacher's first load is within a few bytes of its limit on the base branch, and the measurement moves by tens of bytes whenever any lazily loaded file changes, because file names carry a fingerprint of their contents and the first load lists those names. A one-line change to Grade Export's packaging measured 38 bytes "larger" with no code added to the first load. Until there is real room under the limit, a browser change cannot be told from noise, so this work changes none. The lane's status file has the numbers.
 - **A district is not usable on this deployment by adding a profile.** That is the tenancy work. What this makes possible today is the bridge the decision log describes (Q2): a district on its own copy of the platform, with its own profile naming `csv-export`.
 
 ---
@@ -228,11 +229,16 @@ The comparison is core code. It takes a snapshot, MathMaster's current students,
 | --- | --- | --- | --- |
 | A student | A lookup entry for the user's `sourcedId` | The user's `identifier` equals exactly one student's district number (leading zeros ignored, as everywhere else) | New |
 | A teacher | A lookup entry | The user's `email` equals a teacher directory entry | New |
-| A class | A lookup entry | Its students: more than half of the class's matched students, and at least two, are in one MathMaster class today | New |
+| A class | A lookup entry | For a class one of our teachers teaches, its students: more than half of the class's matched students, and at least two, are in one MathMaster class today | New |
 
 Matching a class by its students is evidence, and the report shows it as evidence ("matched by its students: 24 of 26"). It is good enough to report on. The later step that applies changes acts only on a class a person has linked.
 
-**Which classes are looked at.** A district's feed holds every class in the district, and almost none of them are math. So by default the report looks at classes that are already linked, classes that match one of ours by their students, and classes taught by a person who is a MathMaster teacher. Everything else is counted and left out, and the report says how many and why (not taught by a MathMaster teacher, a homeroom, a term that has ended). A small file a district prepares by hand for MathMaster can be read with every class in scope.
+**Who is in a class does not say which class it is.** The first version of the comparison matched any class by its students, and a test on a made-up school showed the flaw at once: the same children sit together in English and in Algebra, so an English class "matched" the Algebra class. Who teaches a class is what tells them apart. So the evidence of students is asked only of a class that one of our teachers teaches. Two consequences, both deliberate:
+
+- If two roster classes match one of ours, the one that holds more of our class's students is it. If they are level (a duplicated section), neither is matched, the report says so, and their students are **held**: not reported as moved, new or missing until a person links the right one.
+- A class handed to a teacher MathMaster does not know is not looked at unless it is linked. The report does not guess; it lists our class as "not in the roster", which is the prompt for a person to add the teacher or link the class.
+
+**Which classes are looked at.** A district's feed holds every class in the district, and almost none of them are math. So by default the report looks at classes that are already linked and classes taught by a person who is a MathMaster teacher. Everything else is counted and left out, and the report says how many and why (not taught by a MathMaster teacher, a homeroom, a term that has ended). A small file a district prepares by hand for MathMaster can be read with every class in scope.
 
 **What the report says.**
 
@@ -242,9 +248,15 @@ Matching a class by its students is evidence, and the report shows it as evidenc
 | Moved students | A student of ours whom the roster puts in a different class from the one MathMaster holds. |
 | Missing students | A student of ours in a matched class whom the roster no longer puts there. With why: enrolled nowhere in scope, not in the roster at all, or marked for deletion. |
 | New classes | In scope and matched to no class of ours. |
+| Undecided classes, and students held | Two roster classes match one of ours equally. Nothing is reported for their students until a person links one. |
+| Names that differ | A student of ours whose name the roster spells differently. Capitals and spacing are not a difference. |
 | Classes of ours the roster does not have | Listed, with no claim about their students. |
 | Teacher changes | The roster's primary teacher is not our teacher of record; or is not a MathMaster teacher; or there are several teachers. |
-| What could not be decided | Two students of ours with the same district number; two users in the roster with the same identifier; a student with no identifier and no lookup entry; an enrolment that points at a class or person the roster does not contain. |
+| What could not be decided | Two students of ours with the same district number; two people in the roster with the same identifier, or two who match one student of ours; a student with no identifier and no lookup entry; a student of ours with no district number and no link (who cannot be matched, and is told as that, never as missing); an enrolment that points at a class or person the roster does not contain. |
+
+A teacher's staff number is never read as a student's number, though the two may be the same digits: only a person the roster enrols or lists as a student is matched to a student.
+
+The report can also be read as sentences (counts only, with no student's name in them), and every report begins with its cautions: if rows of the source could not be read, or a list was sent as changes only, it says so before anything else, because a "missing" student may be one of the unread rows.
 
 **Full files and change files.** The standard has two kinds of file. A full ("bulk") file lists everything, and a record that is absent is gone. A change ("delta") file lists only what changed, and a record that is absent is unchanged; removal is said with `status: tobedeleted`. The comparison respects the difference: from a change file, "missing" is reported only for what the file marks.
 
@@ -254,7 +266,7 @@ Matching a class by its students is evidence, and the report shows it as evidenc
 
 It reads either of two things.
 
-1. **A bundle in the standard's layout** (version 1.1 or 1.2): `manifest.csv` and the files it names. `orgs.csv`, `users.csv`, `classes.csv`, `enrollments.csv`, `academicSessions.csv` and `courses.csv` are read; version 1.2's `roles.csv` is read when present; the rest are ignored. It checks what the standard requires (the header row, the required columns, the allowed values) and reports each row it cannot read with its file and row number, instead of stopping at the first.
+1. **A bundle in the standard's layout** (version 1.1 or 1.2): `manifest.csv` and the files it names. `orgs.csv`, `users.csv`, `classes.csv`, `enrollments.csv`, `academicSessions.csv` and `courses.csv` are read; version 1.2's `roles.csv` is read when present; the rest are never opened. It checks what the standard requires (the header row, the required columns, the allowed values) and reports each row it cannot read with its file and line, instead of stopping at the first. A file the manifest promises but that is missing, or that lacks a column it cannot be read without, makes that list "not sent" and never "sent and empty": an empty full list would say everyone is gone.
 2. **One simple spreadsheet**, for a district that has nothing else: one row per student per class, with columns for the student's number, last name, first name, class, teacher's email and, optionally, period and school. It is turned into the same snapshot. The class and the teacher have no ids of their own in such a file, so their ids are made from the file's own values; a bundle in the standard's layout is better whenever a district can produce one.
 
 It is given the text of the files. Unzipping and uploading are someone else's job (a script, a screen), which keeps the reader a pure function that can be tested on made-up files.
@@ -453,14 +465,16 @@ None of these blocks the work. Each has a recommendation, and the code is built 
 | | What | Where |
 | --- | --- | --- |
 | 1 | This document | here |
-| 2 | The `csv-export` gradebook connector and the grade file writer | `functions/shared/gradeExportFile.mjs`, `functions/shared/districtConnectorCatalog.mjs` |
+| 2 | The `csv-export` gradebook connector and the grade file writer | `functions/shared/gradeExportFile.mjs`, `csvText.mjs`, `districtConnectorCatalog.mjs` |
 | 3 | The gradebook contract, version 2 | `functions/shared/districtConnectors.mjs` |
-| 4 | The rostering contract, version 2; the snapshot; the comparison and its report; the `roster-file` connector | `functions/shared/rosterContract.mjs`, `rosterFile.mjs`, `rosterReport.mjs` |
+| 4 | The rostering contract, version 2; the snapshot; the reader of roster files; the comparison and its report; the two functions that answer "which classes" and "which teachers" with a list; the `roster-file` connector | `functions/shared/rosterContract.mjs`, `rosterFile.mjs`, `rosterReport.mjs`, `rosterMembership.mjs` |
 | 5 | The lookup for outside ids, as a pure module. No collection is written. | `functions/shared/outsideIds.mjs` |
+
+All of it is pure code in `functions/shared`: no screen, no Cloud Function, no collection, no rule and no browser file was added or changed, and nothing new is switched on for the current district.
 
 **Not built, in the order I would build it:**
 
-1. **The Grade Export screen reads its file writer and its words from the district's gradebook connector.** Makes `csv-export` whole for a teacher. The screen's text is pinned by many tests that read it as text, so it is slow, careful work.
+1. **The Grade Export screen reads its file writer and its words from the district's gradebook connector.** Makes `csv-export` whole for a teacher. The screen's text is pinned by many tests that read it as text, so it is slow, careful work. It needs real room in the teacher's first load first (2.4): moving the manifest and the zip's naming out of the first-load module they sit in would make some, and is the natural first half of this step.
 2. **A script that reads a real roster file and prints the report.** The reader and the comparison exist; what is missing is reading the district's current records, which needs the caller's district (priorities, item 29).
 3. **Linking screens.** A person links an outside class to one of ours, and maps an outside course to a MathMaster course. This is the first thing that would write lookup entries, so it brings the collection, its rules and its place in the tenancy inventory.
 4. **Schools as records** (decision log Q6), so a class and a student can carry their school.
