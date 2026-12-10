@@ -1,0 +1,334 @@
+// ADDING THE DISTRICT TO RECORDS THAT ALREADY EXIST (scripts/lib/districtBackfill.mjs,
+// scripts/backfill-district.mjs; priorities item 9; design decisions B1-B12 in
+// docs/plans/2026-12-10-district-backfill-design.md). On the fake database:
+// tests/integration/districtBackfill runs the real script in the emulator.
+//
+// Each decision has a test below that fails when its behaviour is broken.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DISTRICT_FIELD, DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import {
+  BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
+  DistrictBackfillRefused, EMULATOR_STAMPING_VARIABLE, TRIGGERED_COLLECTIONS, TRIGGERED_PACING,
+  backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
+} from '../../scripts/lib/districtBackfill.mjs';
+import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const CURRENT = resolveDistrictProfile().id;
+const PROJECT = 'demo-backfill-test';
+
+const temporary = [];
+const newDirectory = (name = 'out') => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'district-backfill-test-'));
+  temporary.push(directory);
+  return path.join(directory, name);
+};
+test.after(() => temporary.forEach((directory) => fs.rmSync(directory, { recursive: true, force: true })));
+
+const ACTIVE = { id: CURRENT, status: 'active' };
+/** A district with `n` unstamped classes and assignments, records under them, and records that are not the classes'. */
+const school = ({ classes = 5, record = ACTIVE } = {}) => {
+  const seed = {};
+  for (let index = 1; index <= classes; index += 1) {
+    seed[`classes/c-${String(index).padStart(2, '0')}`] = { name: `Period ${index}`, teacherEmail: 't@example.org' };
+    seed[`assignments/a-${String(index).padStart(2, '0')}`] = { title: `Lesson ${index}` };
+  }
+  seed['classes/c-01/classPointAnnouncements/n-1'] = { text: 'Well done' };
+  seed['settings/classSchedule'] = { bells: ['8:00'] };
+  seed['pathQuestionBank/q-1'] = { prompt: 'The platform\'s own' };
+  if (record) seed[`districts/${CURRENT}`] = record;
+  seed[`districts/${CURRENT}/settings/policy`] = { version: 1 };
+  return new FakeDistrictDatabase(seed);
+};
+const updates = (db) => db.calls.filter((call) => call.op === 'update');
+
+const run = (db, options = {}) => backfillCollection({
+  db, collection: 'classes', district: CURRENT, project: PROJECT, operator: 'Pat Operator', outDir: newDirectory(), confirmWrites: true, stampingOn: true,
+  sleep: async () => {}, ...options,
+});
+/** Refused for this reason, before anything is written. */
+const refused = async (db, options, expected) => {
+  const before = db.dump();
+  const writesBefore = updates(db).length;
+  const outDir = options.outDir ?? newDirectory();
+  const entriesBefore = fs.existsSync(outDir) ? fs.readdirSync(outDir).sort() : null;
+  await assert.rejects(run(db, { ...options, outDir }), (error) => {
+    assert.ok(error instanceof DistrictBackfillRefused, `${error.name}: ${error.message}`);
+    assert.match(error.reasons.join('\n'), expected);
+    return true;
+  });
+  assert.equal(updates(db).length, writesBefore, 'nothing was written');
+  assert.deepEqual(db.dump(), before);
+  assert.deepEqual(fs.existsSync(outDir) ? fs.readdirSync(outDir).sort() : null, entriesBefore, 'no journal and no report');
+};
+
+test('B1: one collection per run, by name; there is no "all"', async () => {
+  for (const name of ['', 'all', '*', undefined]) assert.match(collectionProblem(name), /one collection per run|not in the tenancy inventory/);
+  await refused(school(), { collection: 'all' }, /"all" is not in the tenancy inventory/);
+  await refused(school(), { collection: '' }, /one collection per run/);
+});
+
+test('B2: the plan opens no database; --count only reads; --execute needs every typed confirmation', async () => {
+  const plan = backfillPlan();
+  assert.ok(plan.length > 50 && plan.every((entry) => collectionProblem(entry.collection, { browserCarriesDistrict: true }) === null));
+  const db = school();
+  db.put('classes/c-03', { name: 'Period 3', [DISTRICT_FIELD]: CURRENT });
+  db.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'north-district' });
+  db.calls = [];
+  assert.deepEqual(await countCollection({ db, collection: 'classes', district: CURRENT, pageSize: 2 }), { collection: 'classes', records: 5, alreadyThisDistrict: 1, anotherDistrict: 1, none: 3 });
+  assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['query'], 'reads only: pages of the collection');
+  await refused(school(), { confirmWrites: false }, /--i-understand-this-writes/);
+  // A run missing a typed confirmation does not even read the database.
+  const untouched = school();
+  untouched.calls = [];
+  await refused(untouched, { confirmWrites: false, operator: '' }, /--i-understand-this-writes[\s\S]*name of the person/);
+  assert.deepEqual(untouched.calls, []);
+  await refused(school(), { project: '' }, /project id is needed/);
+  await refused(school(), { district: '' }, /district is needed/);
+  await refused(school(), { operator: '' }, /name of the person running it/);
+  await refused(school(), { outDir: '' }, /directory for the journal and the report/);
+  await refused(school(), { batchSize: 0 }, /batch size is a whole number from 1 to 500/);
+  await refused(school(), { pauseMs: -1 }, /pause between batches/);
+});
+
+test('B3: it refuses unless stamping of new records is on; the stand-in is for the emulator alone', async () => {
+  await refused(school(), { stampingOn: false }, /Stamping of new records is off/);
+  // As shipped, stamping is off, so the real script cannot write anywhere.
+  assert.equal(DISTRICT_TENANCY.stampNewWrites, false);
+  assert.deepEqual(stampingForRun({ shipped: false, env: {}, project: 'mathmaster-aleks' }), { on: false, problem: null });
+  assert.deepEqual(stampingForRun({ shipped: true, env: {}, project: 'mathmaster-aleks' }), { on: true, problem: null });
+  const emulator = { [EMULATOR_STAMPING_VARIABLE]: 'on', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8188' };
+  assert.deepEqual(stampingForRun({ shipped: false, env: emulator, project: 'demo-backfill' }), { on: true, problem: null });
+  for (const [env, project] of [
+    [{ [EMULATOR_STAMPING_VARIABLE]: 'on' }, 'demo-backfill'],
+    [emulator, 'mathmaster-aleks'],
+    [{ ...emulator, [EMULATOR_STAMPING_VARIABLE]: 'yes' }, 'demo-backfill'],
+  ]) {
+    const answer = stampingForRun({ shipped: false, env, project });
+    assert.equal(answer.on, false);
+    assert.match(answer.problem, new RegExp(EMULATOR_STAMPING_VARIABLE));
+  }
+});
+
+test('B3: the real script, as shipped, refuses every --execute before it opens a database', () => {
+  const out = newDirectory();
+  const full = ['--execute', '--project', PROJECT, '--district', CURRENT, '--collection', 'classes', '--operator', 'Pat', '--out', out, '--i-understand-this-writes'];
+  const env = { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: '/nonexistent' };
+  delete env.FIRESTORE_EMULATOR_HOST;
+  delete env[EMULATOR_STAMPING_VARIABLE];
+  const result = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...full], { cwd: repoRoot, encoding: 'utf8', env });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /REFUSED\. Nothing was read or written\.[\s\S]*Stamping of new records is off/);
+  assert.equal(fs.existsSync(out), false);
+  // The stand-in is refused outside the emulator, before anything is opened.
+  const standIn = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...full], { cwd: repoRoot, encoding: 'utf8', env: { ...env, [EMULATOR_STAMPING_VARIABLE]: 'on' } });
+  assert.equal(standIn.status, 2);
+  assert.match(standIn.stderr, /works only against the Firestore emulator with a demo- project/);
+  // The plan opens nothing; mistakes stop before anything.
+  const plan = spawnSync(process.execPath, ['scripts/backfill-district.mjs'], { cwd: repoRoot, encoding: 'utf8', env });
+  assert.equal(plan.status, 0);
+  assert.match(plan.stdout, /No database was opened[\s\S]*Stamping of new records is OFF/);
+  for (const [args, expected] of [
+    [['--execute', '--project', PROJECT], /--collection <name> is needed/],
+    [full.filter((arg) => arg !== '--i-understand-this-writes'), /--execute needs --i-understand-this-writes/],
+    [['--count', '--execute', '--project', PROJECT, '--collection', 'classes'], /give one of them/],
+    [['--resume'], /mean nothing without --execute/],
+    [['--execte'], /Unknown argument/],
+  ]) {
+    const result2 = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env });
+    assert.equal(result2.status, 2, args.join(' '));
+    assert.match(result2.stderr, expected);
+  }
+});
+
+test('B4: it refuses unless the district\'s record exists, is active, and is the only one', async () => {
+  await refused(school({ record: null }), {}, /There is no record for the district/);
+  await refused(school({ record: { id: CURRENT, status: 'ended' } }), {}, /status "ended"\. A backfill runs only for an active district/);
+  await refused(school({ record: { id: CURRENT, status: 'setup' } }), {}, /status "setup"/);
+  const two = school();
+  two.put('districts/north-district', { id: 'north-district', status: 'active' });
+  await refused(two, {}, /Other districts have records \(north-district\)/);
+});
+
+test('B5: a record already of this district is counted and left; one of another district stops the run with its path', async () => {
+  const db = school();
+  db.put('classes/c-02', { name: 'Period 2', [DISTRICT_FIELD]: CURRENT });
+  db.calls = [];
+  const report = await run(db, { batchSize: 2 });
+  assert.equal(report.counters.alreadyStamped, 1);
+  assert.ok(!updates(db).some((call) => call.path === 'classes/c-02'), 'an already stamped record is not written');
+
+  const mixed = school();
+  mixed.put('classes/c-03', { name: 'Period 3', [DISTRICT_FIELD]: 'north-district' });
+  const before = mixed.dump();
+  const outDir = newDirectory();
+  const stopped = await run(mixed, { batchSize: 2, outDir });
+  assert.equal(stopped.outcome, 'stopped');
+  assert.equal(stopped.stoppedAt, 'classes/c-03');
+  assert.deepEqual(mixed.dump()['classes/c-03'], before['classes/c-03'], 'another district\'s record is untouched');
+  assert.deepEqual([mixed.dump()['classes/c-04'], mixed.dump()['classes/c-05']], [before['classes/c-04'], before['classes/c-05']], 'nothing after it is written');
+  assert.match(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8'), /STOPPED\*\* at `classes\/c-03`/);
+});
+
+test('B6: each write is conditional on the record as read; changed is read again once, deleted is gone', async () => {
+  const db = school();
+  let changes = 0;
+  db.beforeUpdate = (documentPath, database) => {
+    if (documentPath === 'classes/c-02' && changes === 0) {
+      changes += 1;
+      database.put(documentPath, { name: 'Period 2 renamed', teacherEmail: 't@example.org' });
+    }
+    if (documentPath === 'classes/c-04') database.documents.delete(documentPath);
+  };
+  const report = await run(db);
+  assert.deepEqual(report.counters, { seen: 5, stamped: 4, alreadyStamped: 0, changedAndReread: 2, gone: 1, couldNotBeStamped: 0 });
+  // The changed record is stamped as it is now: the change survives.
+  assert.deepEqual(db.dump()['classes/c-02'], { name: 'Period 2 renamed', teacherEmail: 't@example.org', [DISTRICT_FIELD]: CURRENT });
+  assert.equal(db.dump()['classes/c-04'], undefined);
+  assert.equal(updates(db).filter((call) => call.path === 'classes/c-04').length, 1, 'a record found gone is not written again');
+  // Every write carried the precondition: one that ignored it would overwrite the change.
+  const twice = school();
+  twice.beforeUpdate = (documentPath, database) => {
+    if (documentPath === 'classes/c-01') database.put(documentPath, { name: `changed ${Math.random()}` });
+  };
+  const again = await run(twice);
+  assert.equal(again.counters.couldNotBeStamped, 1);
+  assert.deepEqual(again.couldNotBeStamped, [{ path: 'classes/c-01', reason: 'It changed again while being stamped. Run the collection again.' }]);
+  assert.equal(again.outcome, 'not-complete');
+});
+
+test('B6: only the field `district` is added; nothing else on any record changes', async () => {
+  const db = school();
+  const before = db.dump();
+  await run(db);
+  const after = db.dump();
+  Object.keys(before).forEach((documentPath) => {
+    const expected = /^classes\/c-\d+$/.test(documentPath) ? { ...before[documentPath], [DISTRICT_FIELD]: CURRENT } : before[documentPath];
+    assert.deepEqual(after[documentPath], expected, documentPath);
+  });
+  assert.deepEqual(Object.keys(after).sort(), Object.keys(before).sort());
+  assert.ok(updates(db).every((call) => call.fields.length === 1 && call.fields[0] === DISTRICT_FIELD));
+});
+
+test('B7: only top-level documents of a collection the writers stamp and the inventory gives to a district', async () => {
+  for (const [name, expected] of [
+    ['classes/c-01/classPointAnnouncements', /not a top-level collection/],
+    ['pathQuestionBank', /platform collection/],
+    ['settings', /fixed names/],
+    ['disciplineStatus', /fixed names/],
+    ['districts', /"districts" is not/],
+    ['unclassifiedThing', /not in the tenancy inventory/],
+  ]) {
+    assert.match(collectionProblem(name), expected, name);
+    // eslint-disable-next-line no-await-in-loop
+    await refused(school(), { collection: name }, expected);
+  }
+  // A subcollection's documents are never stamped, even under a stamped record.
+  const db = school();
+  await run(db);
+  assert.deepEqual(db.dump()['classes/c-01/classPointAnnouncements/n-1'], { text: 'Well done' });
+});
+
+test('B8: the four the browser writes whole only with --browser-carries-district; one list, shared with the stamping test', async () => {
+  assert.deepEqual([...BROWSER_WRITES_WHOLE].sort(), BROWSER_WRITES_WHOLE);
+  for (const name of BROWSER_WRITES_WHOLE) {
+    assert.match(collectionProblem(name), /--browser-carries-district/);
+    assert.equal(collectionProblem(name, { browserCarriesDistrict: true }), null);
+  }
+  const db = school();
+  db.put('presence/stu-1', { online: true });
+  await refused(db, { collection: 'presence' }, /written whole by the browser/);
+  const report = await run(db, { collection: 'presence', browserCarriesDistrict: true });
+  assert.equal(report.counters.stamped, 1);
+  const stampingTest = fs.readFileSync(path.join(repoRoot, 'tests/platform/districtStamping.test.mjs'), 'utf8');
+  assert.match(stampingTest, /assert\.deepEqual\(listed, \[\.\.\.BROWSER_WRITES_WHOLE\]\);/);
+});
+
+test('B9: grades and assignments come last in the plan, before the four of B8, slower, outside class hours', () => {
+  const plan = backfillPlan();
+  const names = plan.map((entry) => entry.collection);
+  const triggered = TRIGGERED_COLLECTIONS.map((name) => names.indexOf(name));
+  const whole = BROWSER_WRITES_WHOLE.map((name) => names.indexOf(name));
+  const rest = names.filter((name) => !TRIGGERED_COLLECTIONS.includes(name) && !BROWSER_WRITES_WHOLE.includes(name)).map((name) => names.indexOf(name));
+  assert.ok(Math.max(...rest) < Math.min(...triggered), 'after every other collection');
+  assert.ok(Math.max(...triggered) < Math.min(...whole), 'before the four the browser writes whole');
+  assert.deepEqual(names.slice(-6), [...TRIGGERED_COLLECTIONS, ...BROWSER_WRITES_WHOLE]);
+  TRIGGERED_COLLECTIONS.forEach((name) => {
+    const entry = plan.find((item) => item.collection === name);
+    assert.deepEqual([entry.batchSize, entry.pauseMs], [TRIGGERED_PACING.batchSize, TRIGGERED_PACING.pauseMs]);
+    assert.match(entry.note, /outside class hours/);
+  });
+  assert.ok(TRIGGERED_PACING.batchSize < DEFAULT_PACING.batchSize && TRIGGERED_PACING.pauseMs > DEFAULT_PACING.pauseMs);
+  assert.deepEqual(plan.find((item) => item.collection === 'classes'), { collection: 'classes', ...DEFAULT_PACING, note: '' });
+});
+
+test('B10: in id order, in batches with a pause between them, with a journal after each batch', async () => {
+  const db = school({ classes: 7 });
+  const pauses = [];
+  const outDir = newDirectory();
+  const journals = [];
+  const report = await run(db, {
+    batchSize: 3, pauseMs: 250, outDir,
+    sleep: async (ms) => { pauses.push(ms); journals.push(JSON.parse(fs.readFileSync(path.join(outDir, BACKFILL_JOURNAL_FILE), 'utf8')).lastId); },
+  });
+  assert.equal(report.counters.stamped, 7);
+  assert.deepEqual(updates(db).map((call) => call.path), ['01', '02', '03', '04', '05', '06', '07'].map((n) => `classes/c-${n}`));
+  assert.deepEqual(pauses, [250, 250], 'a pause between batches, none after the last');
+  assert.deepEqual(journals, ['c-03', 'c-06'], 'the journal holds the last id done when each pause begins');
+  assert.deepEqual(db.calls.filter((call) => call.op === 'query').map((call) => [call.after, call.limit]), [[null, 3], ['c-03', 3], ['c-06', 3]]);
+});
+
+test('B10: --resume continues from the journal; a finished collection run again changes nothing', async () => {
+  const db = school({ classes: 7 });
+  const outDir = newDirectory();
+  await assert.rejects(run(db, { batchSize: 3, outDir, sleep: async () => { throw new Error('The connection was lost.'); } }), /connection was lost/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(outDir, BACKFILL_JOURNAL_FILE), 'utf8')).lastId, 'c-03');
+  await refused(db, { batchSize: 3, outDir }, /journal of a run that did not finish/);
+  await refused(db, { batchSize: 3, outDir, resume: true, collection: 'assignments' }, /different project, district or collection/);
+  db.calls = [];
+  const resumed = await run(db, { batchSize: 3, outDir, resume: true });
+  assert.equal(resumed.resumed, true);
+  assert.deepEqual(updates(db).map((call) => call.path), ['04', '05', '06', '07'].map((n) => `classes/c-${n}`), 'continues after the last id done');
+  assert.deepEqual([resumed.counters.seen, resumed.counters.stamped], [7, 7], 'the counters carry over');
+  await refused(db, { outDir, resume: true }, /already holds a report/);
+  // Again, on a finished collection: nothing written, every record already stamped.
+  db.calls = [];
+  const again = await run(db);
+  assert.deepEqual(updates(db), []);
+  assert.deepEqual([again.counters.alreadyStamped, again.counters.stamped, again.outcome], [7, 0, 'complete']);
+});
+
+test('B11: a record that cannot be stamped is counted with its path and reason and left; the run is not complete', async () => {
+  const db = school();
+  db.rejectUpdate = { 'classes/c-03': { code: 3, message: 'Document exceeds the maximum size.' } };
+  const before = db.dump()['classes/c-03'];
+  const report = await run(db);
+  assert.equal(report.outcome, 'not-complete');
+  assert.deepEqual(report.couldNotBeStamped, [{ path: 'classes/c-03', reason: 'Document exceeds the maximum size.' }]);
+  assert.deepEqual([report.counters.couldNotBeStamped, report.counters.stamped], [1, 4], 'the rest are stamped');
+  assert.deepEqual(db.dump()['classes/c-03'], before);
+});
+
+test('B12: every run that writes ends with a report: who, what, when, the tool, and every counter', async () => {
+  const outDir = newDirectory();
+  const report = await run(school(), { outDir, tool: { name: 'scripts/backfill-district.mjs', gitSha: 'abc123' } });
+  const stored = JSON.parse(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_FILE), 'utf8'));
+  assert.deepEqual(stored, report);
+  assert.deepEqual([report.project, report.district, report.collection, report.operator], [PROJECT, CURRENT, 'classes', 'Pat Operator']);
+  assert.deepEqual(report.tool, { name: 'scripts/backfill-district.mjs', gitSha: 'abc123' });
+  assert.ok(!Number.isNaN(Date.parse(report.startedAt)) && !Number.isNaN(Date.parse(report.completedAt)));
+  assert.deepEqual(Object.keys(report.counters).sort(), [...COUNTERS].sort());
+  assert.deepEqual(report.counters, { seen: 5, stamped: 5, alreadyStamped: 0, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 });
+  const text = fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8');
+  COUNTERS.forEach((name) => assert.match(text, new RegExp(`\\| ${name} \\| ${report.counters[name]} \\|`)));
+  assert.match(text, /Carried out by: Pat Operator[\s\S]*Tool: scripts\/backfill-district\.mjs abc123/);
+});

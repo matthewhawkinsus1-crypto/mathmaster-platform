@@ -9,6 +9,13 @@
 //   ref.listCollections()
 //   db.batch().delete(ref) / commit()
 //
+// and, for the backfill (scripts/lib/districtBackfill.mjs):
+//
+//   db.collection(name).orderBy('__name__').startAfter(id).limit(n).get()
+//                                        one page of the collection's own documents, in id order
+//   ref.update(data, { lastUpdateTime }) refused (code 9) when the document changed since that
+//                                        time, (code 5) when it is gone
+//
 // Every call is written to `db.calls`, so a test can prove the export only
 // reads. tests/integration/districtExportPurge holds the same behaviour
 // against the Firestore emulator, so this fake cannot drift from the real one
@@ -47,6 +54,27 @@ class FakeDocRef {
     return (await this.firestore.getAll(this))[0];
   }
 
+  /**
+   * The Admin SDK's update: refused when the document is gone (5), or when
+   * `lastUpdateTime` is given and the document changed since then (9). A test
+   * can change a document first (db.beforeUpdate) or refuse a write
+   * (db.rejectUpdate: path -> { code, message }).
+   */
+  async update(data, precondition = {}) {
+    const db = this.firestore;
+    if (db.beforeUpdate) db.beforeUpdate(this.path, db);
+    db.calls.push({ op: 'update', path: this.path, fields: Object.keys(data).sort() });
+    const stored = db.documents.get(this.path);
+    const refusal = db.rejectUpdate?.[this.path];
+    if (refusal) throw Object.assign(new Error(refusal.message), { code: refusal.code });
+    if (!stored && !precondition.lastUpdateTime) throw Object.assign(new Error(`No document to update: ${this.path}`), { code: 5 });
+    const when = precondition.lastUpdateTime;
+    if (when && (!stored || stored.updateTime.seconds !== when.seconds || stored.updateTime.nanoseconds !== when.nanoseconds)) {
+      throw Object.assign(new Error(`The document has changed since it was read: ${this.path}`), { code: 9 });
+    }
+    db.put(this.path, { ...stored.data, ...clone(data) });
+  }
+
   async listCollections() {
     this.firestore.calls.push({ op: 'listCollections', path: this.path });
     const depth = segmentsOf(this.path).length;
@@ -66,12 +94,48 @@ class FakeCollectionRef {
     return new FakeDocRef(this.firestore, `${this.path}/${id}`);
   }
 
+  orderBy(field) {
+    if (field !== '__name__' && String(field) !== '__name__') throw new Error('The fake orders by document id only.');
+    return new FakeQuery(this, { cursor: null, limit: null });
+  }
+
   async listDocuments() {
     this.firestore.calls.push({ op: 'listDocuments', path: this.path });
     const depth = segmentsOf(this.path).length;
     const ids = new Set([...this.firestore.documents.keys()].filter((path) => path.startsWith(`${this.path}/`)).map((path) => segmentsOf(path)[depth]));
     // Deliberately not sorted: the walk must not depend on the order it is given.
     return [...ids].reverse().map((id) => new FakeDocRef(this.firestore, `${this.path}/${id}`));
+  }
+}
+
+/** A query over one collection's own documents, ordered by id. */
+class FakeQuery {
+  constructor(collection, { cursor, limit }) {
+    this.collection = collection;
+    this.cursor = cursor;
+    this.size = limit;
+  }
+
+  startAfter(id) {
+    return new FakeQuery(this.collection, { cursor: String(id), limit: this.size });
+  }
+
+  limit(size) {
+    return new FakeQuery(this.collection, { cursor: this.cursor, limit: size });
+  }
+
+  async get() {
+    const db = this.collection.firestore;
+    const prefix = `${this.collection.path}/`;
+    const depth = segmentsOf(this.collection.path).length + 1;
+    db.calls.push({ op: 'query', path: this.collection.path, after: this.cursor, limit: this.size });
+    const ids = [...db.documents.keys()].filter((key) => key.startsWith(prefix) && segmentsOf(key).length === depth).map((key) => segmentsOf(key).at(-1))
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+      .filter((id) => this.cursor === null || id > this.cursor);
+    const page = this.size === null ? ids : ids.slice(0, this.size);
+    const docs = await db.getAll(...page.map((id) => this.collection.doc(id)));
+    db.calls.pop();
+    return { docs, size: docs.length, empty: docs.length === 0 };
   }
 }
 
