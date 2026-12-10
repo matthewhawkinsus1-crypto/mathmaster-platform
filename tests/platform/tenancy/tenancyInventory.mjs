@@ -46,7 +46,7 @@ export const TENANCY_SCOPES = Object.freeze({
 
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
-  // district (138)
+  // district (141)
   activePathLocks: 'district',
   adminAuditLog: 'district',
   askTeacherQuestions: 'district',
@@ -65,7 +65,6 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   assignmentVersionEvents: 'district',
   assignments: 'district',
   authThrottle: 'district',
-  ccmrProgress: 'district',
   classJoinCodes: 'district',
   classPointAccounts: 'district',
   classPointIdempotencyKeys: 'district',
@@ -79,6 +78,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   classroomGradeCheckpointState: 'district',
   classroomGradeSyncs: 'district',
   classroomLinks: 'district',
+  classroomMaterialLinks: 'district',
   classroomPushQueue: 'district',
   classroomReconcileRuns: 'district',
   classroomRosterLinks: 'district',
@@ -102,6 +102,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'grades/assignmentOverrideEvents': 'district',
   'grades/attemptSignals': 'district',
   'grades/attendanceExtensionGrants': 'district',
+  'grades/ccmrProgress': 'district',
   'grades/engagementMinutes': 'district',
   'grades/evidenceEvents': 'district',
   'grades/gradeOverrideAudits': 'district',
@@ -110,6 +111,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'grades/misconceptionEvidence': 'district',
   'grades/responseDetail': 'district',
   'grades/responseInspectionEvidence': 'district',
+  'grades/reviewMyWorkOpens': 'district',
   'grades/scratchpads': 'district',
   'grades/sisGradebookSnapshots': 'district',
   'grades/supportEvidence': 'district',
@@ -126,6 +128,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   liveChallengeInvites: 'district',
   liveChallengeMatchResults: 'district',
   liveChallengePrivate: 'district',
+  'liveChallengePrivate/players': 'district',
+  'liveChallengePrivate/rounds': 'district',
   liveChallengeReports: 'district',
   liveChallengeRooms: 'district',
   'liveChallengeRooms/diagnostics': 'district',
@@ -147,7 +151,6 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   pathSessions: 'district',
   pathSubmissions: 'district',
   presence: 'district',
-  reviewMyWorkOpens: 'district',
   rewardGrants: 'district',
   secureTestManifests: 'district',
   studentAccountMerges: 'district',
@@ -192,7 +195,9 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   weeklyPathGoalSnapshots: 'district',
   // districtSettings (1)
   settings: 'districtSettings',
-  // platform (12)
+  // platform (14)
+  adminControl: 'platform',
+  classroomPushQueueState: 'platform',
   pathBankReleases: 'platform',
   pathContentReleases: 'platform',
   pathCoverage: 'platform',
@@ -209,6 +214,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
 
 /** Why no district owns each platform collection (top-level names). */
 export const PLATFORM_COLLECTION_REASONS = Object.freeze({
+  adminControl: 'The platform administrator\'s own control document for the whole deployment (the pre-production reset and its lock). Not in 2.5. Reached only by its whole path, which the scan did not read until 2026-12-10.',
+  classroomPushQueueState: 'The lease that keeps two runs of the one scheduled Classroom push from overlapping: one for the whole deployment, about no district\'s people. Not in 2.5. Reached only by its whole path.',
   pathBankReleases: 'Releases of the shared question bank. Not in 2.5: classified with the bank it describes.',
   pathContentReleases: 'Release manifests of the shared question bank. Not in 2.5: classified with the bank it describes.',
   pathCoverage: 'Derived from the shared question bank.',

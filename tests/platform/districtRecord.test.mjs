@@ -47,7 +47,8 @@ test('every checked-in district, and a made-up one, survives the trip to a recor
 
 test('the record is the platform\'s part and the settings are the district\'s; only what differs from the platform default is stored', () => {
   const { record, settings } = districtRecordFromProfile(current);
-  assert.deepEqual(Object.keys(record).sort(), ['aliases', 'connectors', 'features', 'id', 'name', 'retention', 'shortName', 'staffAccess', 'state', 'status', 'version']);
+  assert.deepEqual(Object.keys(record).sort(), ['aliases', 'connectors', 'endedAt', 'features', 'id', 'name', 'retention', 'shortName', 'staffAccess', 'state', 'status', 'version']);
+  assert.equal(record.endedAt, null, 'no end date until the contract has one');
   assert.deepEqual([record.version, record.id, record.status], [DISTRICT_RECORD_VERSION, current.id, 'active']);
   assert.deepEqual(Object.keys(record.connectors), DISTRICT_SLOT_IDS);
   // The current district overrides no identity, rostering or lockdown default, and one setting:
@@ -214,4 +215,23 @@ test('the script prints the current district\'s record and says it wrote nothing
   assert.deepEqual(JSON.parse(run('--alias', 'first', '--alias', 'second').split('\nDry run')[0]).writes[0].data.aliases, ['first', 'second']);
   assert.throws(() => run('--execute'), /--execute needs --project/);
   assert.throws(() => run('--district', 'no-such-district'), /No district profile for "no-such-district"/);
+});
+
+test('a record names the day its contract ended: null until there is one, required once the district is ended, and only ever a date', () => {
+  const profile = resolveDistrictProfile();
+  const build = (options) => districtRecordFromProfile(profile, options);
+  assert.equal(build({ status: 'active', endedAt: '2027-06-30' }).record.endedAt, '2027-06-30', 'an end date known in advance is kept while the district is active');
+  assert.equal(build({ status: 'ended', endedAt: '2026-09-01T00:00:00.000Z' }).record.endedAt, '2026-09-01T00:00:00.000Z');
+  assert.throws(() => build({ status: 'ended' }), /status is ended must say when its contract ended \(endedAt\)/);
+  const { record, settings } = build({});
+  const problemsWith = (endedAt, status = 'active') => districtRecordProblems({ record: { ...record, status, endedAt }, settings });
+  for (const wrong of ['soon', '', 0, 20260901, true, {}, 'not-a-date-2026-09-01']) assert.match(problemsWith(wrong).join('\n'), /endedAt must be a date/, JSON.stringify(wrong));
+  assert.match(problemsWith('2026-13-45').join('\n'), /endedAt must be a date/);
+  assert.deepEqual(problemsWith(null), []);
+  assert.deepEqual(problemsWith(new Date('2026-09-01')), []);
+  assert.deepEqual(problemsWith({ toDate: () => new Date('2026-09-01') }, 'ended'), [], 'the database\'s own timestamp');
+  // A record written before the field existed is still valid while the district is not ended.
+  const { endedAt: _gone, ...older } = record;
+  assert.deepEqual(districtRecordProblems({ record: older, settings }), []);
+  assert.match(districtRecordProblems({ record: { ...older, status: 'ended' }, settings }).join('\n'), /must say when its contract ended/);
 });

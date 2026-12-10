@@ -62,6 +62,11 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+// A date as a record may hold one: ISO text, a Date, or the database's own timestamp.
+const isDate = (value) => {
+  const date = typeof value?.toDate === 'function' ? value.toDate() : value instanceof Date ? value : typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? new Date(value) : null;
+  return Boolean(date) && !Number.isNaN(date.getTime());
+};
 
 /** A section's fields that differ from the platform default, whole values (as mergeDistrictProfile takes them). */
 const overridesOf = (section, defaults) => Object.fromEntries(
@@ -78,7 +83,7 @@ const overridesOf = (section, defaults) => Object.fromEntries(
  * change and there can be several; the id cannot and there is one.
  */
 export const districtRecordFromProfile = (profile, {
-  aliases = [], status = 'active', staffAccessMode = DEFAULT_STAFF_ACCESS_MODE, purgeAfterEndDays = DEFAULT_PURGE_AFTER_END_DAYS,
+  aliases = [], status = 'active', staffAccessMode = DEFAULT_STAFF_ACCESS_MODE, purgeAfterEndDays = DEFAULT_PURGE_AFTER_END_DAYS, endedAt = null,
 } = {}) => {
   if (!isRecord(profile) || typeof profile.id !== 'string') throw new Error('districtRecordFromProfile needs a resolved district profile.');
   const record = {
@@ -94,6 +99,10 @@ export const districtRecordFromProfile = (profile, {
     features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, profile.features[id] === true])),
     staffAccess: { mode: staffAccessMode },
     retention: { purgeAfterEndDays },
+    // The day the district's contract ended (or will): the retention period
+    // is counted from it, and nothing may be deleted without it
+    // (scripts/lib/districtPurge.mjs). null while there is no end date.
+    endedAt,
   };
   const settings = { version: DISTRICT_RECORD_VERSION, values: overridesOf(profile.settings, PLATFORM_DEFAULT_PROFILE.settings) };
   const problems = districtRecordProblems({ record, settings });
@@ -140,6 +149,8 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
   if (!STAFF_ACCESS_MODES.includes(record.staffAccess?.mode)) say(`staffAccess.mode must be one of ${STAFF_ACCESS_MODES.join(', ')}.`);
   const days = record.retention?.purgeAfterEndDays;
   if (!Number.isInteger(days) || days < 0 || days > 3650) say('retention.purgeAfterEndDays must be a whole number of days from 0 to 3650.');
+  if (record.endedAt !== undefined && record.endedAt !== null && !isDate(record.endedAt)) say('endedAt must be a date (the day the contract ended), or null.');
+  if (record.status === 'ended' && !isDate(record.endedAt)) say('A district whose status is ended must say when its contract ended (endedAt): the retention period is counted from that date.');
   if (!isRecord(settings.values)) say('settings.values must be an object.');
   [...secretPaths(record), ...secretPaths(settings).map((path) => `settings.${path}`)].forEach((path) => say(`${path} looks like a secret. A record holds the name of a secret in the secret store, never the secret.`));
   if (problems.length) return problems;
