@@ -25,6 +25,8 @@ Stamping (item 7) puts `district` on every record the server creates from the da
 | B11 | **A record that cannot be stamped is counted with its reason and left**, and the run ends "not complete". | The one known cause: a record so close to the database's size limit that one more field does not fit (a student with a very long gradebook). It must be seen, not retried. |
 | B12 | **Every run writes a report**: project, district, collection, who ran it, the tool's commit, start and end, and the counters (seen, stamped, already stamped, changed and re-read, gone, could not be stamped). A collection is "complete" when a `--count` afterwards shows none without the field. | The owner's go-ahead for the next collection is given on the last one's report. |
 
+**Correction, 2026-12-10 (found by the privacy lane): B8's list of four is incomplete.** It was derived from rules that list a record's keys. The browser also writes other top-level records whole, where no rule refuses the save and a stamp simply disappears at the next save: at least `walkthroughSessions`, `studentResponseCheckpoints`, `studentWorkspaceDrafts`, and possibly `assignmentReviewScreenshots`. The full list is being settled (the browser-carries-district design, section 4) and will be held by a test that reads the browser's code; the backfill tool's refusal list follows it. Until then, do not treat a backfill of those collections as lasting.
+
 ## The order of a real backfill (for the day it is approved)
 
 1. The owner approves turning stamping on; it is deployed; a day passes with new records arriving stamped.
