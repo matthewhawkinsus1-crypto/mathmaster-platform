@@ -1712,9 +1712,33 @@ exports.inspectStudentResponse = onCall(async (request) => {
 // Review My Work (student, read-only): the caller's OWN answers beside the
 // worked solutions once the assignment is closed for them and feedback is
 // released. Every gate and projection is in functions/lib/reviewMyWork.js.
+//
+// Before the solutions cost the student a Late Pass on this work, they choose
+// (reviewMyWork.js latePassChoiceBeforeSolutions): `latePassCheck` is the
+// confirm step's own decision (latePassStore.mjs spendLatePass, check: true),
+// read the way checkLatePassUse reads it. It writes nothing.
 exports.loadMyReviewWork = onCall((request) => require("./lib/reviewMyWork").loadMyReviewWorkHandler({
   db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
+  latePassCheck: reviewMyWorkLatePassCheck,
 }));
+// "Practice anyway" on closed work a Late Pass could still reopen: the same
+// record, written before the no-credit copy shows answers (reviewMyWork.js).
+exports.recordClosedPractice = onCall((request) => require("./lib/reviewMyWork").recordClosedPracticeHandler({
+  db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
+}));
+async function reviewMyWorkLatePassCheck({ db, studentId, assignmentId }) {
+  const facts = require("./lib/latePassFacts");
+  const { store } = await facts.latePassModules();
+  return store.spendLatePass(db, {
+    studentId,
+    assignmentId,
+    check: true,
+    assess: await facts.createLatePassAssessor({
+      studentMatchesAssignmentAudience, secureAssignmentMode, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment,
+    }),
+    readOpenReview: facts.createOpenReviewReader(db),
+  });
+}
 
 /*
  * Why a student's deadlines moved (student, read-only): the caller's OWN

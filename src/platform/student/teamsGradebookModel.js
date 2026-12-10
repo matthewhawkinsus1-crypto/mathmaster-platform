@@ -58,7 +58,12 @@ export const TEAMS_ACTION = Object.freeze({
   REOPENED: 'reopened',
   // The MathMaster work behind the grade.
   OPEN: 'open',
+  // A closed make-up the teacher allows a Late Pass on: opens the confirm step.
+  MAKEUP_LATE_PASS: 'makeupLatePass',
 });
+// The target kind StudentGradeCenter opens the Late Pass confirm step for
+// (teamsNextStepsModel.js TEAMS_LATE_PASS_KIND; asserted equal in the tests).
+export const TEAMS_LATE_PASS_TARGET = 'latePass';
 
 export const TEAMS_FILTER = Object.freeze({
   LOWERING: 'lowering',
@@ -151,8 +156,24 @@ const scoreWords = (item) => {
 export const actionsFor = (item, { now = new Date() } = {}) => {
   const actions = [];
   const reopened = describeReopenedWork(reopenedOfferFor(item), { now });
-  if (item.makeup) {
-    actions.push({
+  // A CLOSED MAKE-UP IS NOT A BUTTON TO THE WORK (owner, 2026-12-09): it
+  // opened a screen that said "practice here earns no credit". Where the
+  // teacher allows a Late Pass on it, the button opens the Late Pass confirm
+  // step (the server checks there, and nothing is spent before "Use my Late
+  // Pass"); otherwise there is no button and the line says it is closed.
+  const latePassAction = (work, id) => ({
+    id,
+    label: `Use a Late Pass on ${work.label || 'the make-up'}`,
+    target: { assignmentId: work.assignmentId, section: null, kind: TEAMS_LATE_PASS_TARGET, title: work.label || 'the make-up' },
+  });
+  if (item.makeup?.closed) {
+    if (item.makeup.latePass) actions.push(latePassAction({ ...item.makeup, label: makeupLabel(item.makeup) }, TEAMS_ACTION.MAKEUP_LATE_PASS));
+  } else if (item.makeup) {
+    // Several options: the make-up's own button is the first one still open;
+    // when that one has closed too, it is no button.
+    const firstClosed = (item.makeup.choices || [])
+      .some((choice) => choice.closed && choice.assignmentId === item.makeup.assignmentId && choice.section === item.makeup.section);
+    if (!firstClosed) actions.push({
       id: TEAMS_ACTION.MAKEUP,
       label: makeupLabel(item.makeup),
       target: { assignmentId: item.makeup.assignmentId, section: item.makeup.section, kind: item.makeup.kind },
@@ -166,6 +187,10 @@ export const actionsFor = (item, { now = new Date() } = {}) => {
         label: choice.label,
         target: { assignmentId: choice.assignmentId, section: choice.section, kind: item.makeup.kind },
       }));
+    // An option that closed, where the teacher allows a Late Pass on it.
+    (item.makeup.choices || [])
+      .filter((choice) => choice.closed && choice.latePass)
+      .forEach((choice, index) => actions.push(latePassAction(choice, `${TEAMS_ACTION.MAKEUP_LATE_PASS}-${index + 1}`)));
   }
   if (item.open) {
     const target = { assignmentId: item.open.assignmentId, section: item.open.section, kind: null };
@@ -183,12 +208,28 @@ export const actionsFor = (item, { now = new Date() } = {}) => {
  * neither.
  */
 const raiseWords = ({ item, reopened }) => {
+  const closed = closedMakeupWords(item.makeup);
+  if (closed) return reopened ? `${reopened.line}. ${closed}` : closed;
   const several = item.makeup?.choices ? makeupChoiceWords(item) : null;
   if (reopened && item.makeup) return `${reopened.line}. Or use the make-up: ${several || `${makeupLabel(item.makeup)}.`}`;
   if (reopened) return `${reopened.line}.`;
   if (several) return several;
   if (item.makeup) return `You can raise this grade: ${makeupLabel(item.makeup)}.`;
   return null;
+};
+
+/*
+ * A CLOSED MAKE-UP, IN PLAIN WORDS (owner, 2026-12-09). Never "You can raise
+ * this grade": the make-up can no longer be done. Where the teacher allows a
+ * Late Pass on it, the line says a Late Pass can reopen it; the confirm step
+ * then asks the server whether this student can use one now.
+ */
+export const closedMakeupWords = (makeup) => {
+  if (!makeup?.closed) return null;
+  const name = makeupLabel(makeup);
+  return makeup.latePass
+    ? `The make-up for this grade, ${name}, is closed. You can reopen it with a Late Pass.`
+    : `The make-up for this grade, ${name}, is closed.`;
 };
 
 const listWords = (names) => (names.length <= 2 ? names.join(' or ') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`);
@@ -207,6 +248,13 @@ export const makeupChoiceWords = (item) => {
   const doneWords = done.length ? ` Done: ${done.join(', ')}.` : '';
   if (more !== null && cap !== null && open.length) {
     return `Finish ${more} more of these to raise ${item.name} (up to ${whatIfNumber(cap)}): ${more === 1 ? listWords(open) : open.join(', ')}.${doneWords}`;
+  }
+  // Every option left has closed: said as closed, never as a list to do.
+  const closed = choices.filter((choice) => choice.closed);
+  if (!open.length && closed.length) {
+    const passable = closed.filter((choice) => choice.latePass).map((choice) => choice.label);
+    const passWords = passable.length ? ` You can reopen ${listWords(passable)} with a Late Pass.` : '';
+    return `${closed.length === 1 ? 'The make-up for this grade is closed' : 'The make-ups for this grade are closed'}: ${closed.map((choice) => choice.label).join(', ')}.${passWords}${doneWords}`;
   }
   return `Make-up for this grade: ${choices.map((choice) => choice.label).join(', ')}.${doneWords}`;
 };

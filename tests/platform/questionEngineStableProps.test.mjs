@@ -276,8 +276,17 @@ test('App hands QuestionEngine no function or object made in its render', () => 
 
 test('App mounts a memoised QuestionEngine, still its own chunk', () => {
   const screens = executableSource(read('src/app/lazyScreens.js'));
-  assert.match(screens, /export const QuestionEngine = memo\(lazy\(\(\) => import\('\.\.\/QuestionEngine\.jsx'\)\)\);/);
+  // Since 2026-12-09 the module it loads is QuestionEngineGate.jsx: the
+  // engine behind the Late Pass choice on a closed assignment's no-credit
+  // copy. What this protects still holds: the memo is on what App mounts, and
+  // for every other question the gate is the engine with the same props and
+  // no state or hook of its own, so the engine renders exactly when the
+  // memoised gate does.
+  assert.match(screens, /export const QuestionEngine = memo\(lazy\(\(\) => import\('\.\.\/QuestionEngineGate\.jsx'\)\)\);/);
   assert.match(screens, /import \{[^}]*\bmemo\b[^}]*\} from 'react';/);
+  const gate = executableSource(read('src/QuestionEngineGate.jsx'));
+  assert.match(gate, /export default function QuestionEngineGate\(props\) \{\s*if \(props\.executionScope !== 'postDuePractice' \|\| !props\.assignmentId\) return <QuestionEngine \{\.\.\.props\} \/>;/);
+  assert.doesNotMatch(gate, /\buse[A-Z][A-Za-z]*\(/, 'the gate holds no state: it never renders the engine on its own');
 });
 
 /*

@@ -66,18 +66,24 @@ const workTarget = (value) => {
   return assignmentId ? { assignmentId, section: clean(value?.section) || null } : null;
 };
 
+// A MAKE-UP THAT HAS CLOSED FOR THIS STUDENT (owner, 2026-12-09): the server
+// says so (`closed`), and whether the teacher allows a Late Pass on it
+// (`latePass`). Only ever true or absent, so a server from before the fields
+// reads exactly as it did.
+const closedOf = (value) => (value?.closed === true ? { closed: true, latePass: value.latePass === true } : {});
+
 // SEVERAL OPTIONS (make-up rules phase 3): the server names each option and
 // says how many more this student must finish and the most it can give.
 // Absent for a make-up with one option, which reads exactly as before.
 const choiceOf = (value) => {
   const target = workTarget(value);
-  return target ? { ...target, label: clean(value?.label) || 'Make-up assignment', done: value?.done === true, open: value?.open === true } : null;
+  return target ? { ...target, label: clean(value?.label) || 'Make-up assignment', done: value?.done === true, open: value?.open === true, ...closedOf(value) } : null;
 };
 const makeupOf = (value) => {
   const target = workTarget(value);
   const kind = clean(value?.kind);
   if (!target || !MAKEUP_KINDS.has(kind)) return null;
-  const made = { ...target, kind, label: clean(value?.label) || null };
+  const made = { ...target, kind, label: clean(value?.label) || null, ...(kind === TEAMS_MAKEUP_KIND.ASSIGNMENT ? closedOf(value) : {}) };
   const choices = Array.isArray(value?.choices) ? value.choices.map(choiceOf).filter(Boolean) : [];
   if (kind !== TEAMS_MAKEUP_KIND.ASSIGNMENT || choices.length < 2) return made;
   const more = finite(value.more);

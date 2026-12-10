@@ -7,7 +7,11 @@ import { functions } from '../firebase.js';
  * server reads the student from the sign-in token and decides whether the
  * assignment is closed and released; nothing sent here can widen that.
  */
-export const loadMyReviewWork = async (assignmentId) => {
-  const result = await httpsCallable(functions, 'loadMyReviewWork')({ assignmentId });
+// `choice`: `{ latePass }`, 'ask' (the page's first call: when a Late Pass
+// could still reopen the work, the server answers `{ latePassChoice }` and
+// shows nothing) or 'seeSolutions' (the student chose "See the solutions
+// anyway"). ReviewMyWork.jsx always sends one.
+export const loadMyReviewWork = async (assignmentId, choice) => {
+  const result = await httpsCallable(functions, 'loadMyReviewWork')({ assignmentId, ...choice });
   return result.data;
 };

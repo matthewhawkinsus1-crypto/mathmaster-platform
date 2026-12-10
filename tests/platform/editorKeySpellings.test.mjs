@@ -80,9 +80,13 @@ test('the recording covers both profiles, both ways of building, and every spell
       if (!has((entry) => entry.profile === profile && entry.variant === variant)) missing.push(`a ${variant} ${profile} spelling`);
     }
   }
+  // A log base typed after `log_`: the editor wrote \log_{_{}2} until the `_`
+  // typed in the base `log` opens stopped being drawn (typedSubscriptEntry.js);
+  // it now writes \log_2 as the logₐ key does. The grader still reads the old
+  // spelling, which answers saved before then hold (the spellings test below).
+  if (!has((entry) => entry.variant === 'literal' && /\\log_(?:\d|\{\d+\})\\left\(/.test(entry.serialized))) missing.push('a typed log base');
   for (const [what, pattern] of [
     ['a set-builder bar', /\\middle\{\\vert\}/],
-    ['a typed log base', /\\log_\{_\{\}\d+\}/],
     ['a cube root holding brackets', /\\sqrt\[3\]\{\\left\(/],
     ['a radicand with brackets inside its brackets', /\\sqrt\{\\left\([^}]*\\left\(/],
     ['a numerator with brackets inside its brackets', /\\frac\{\\left\([^}]*\\left\(/],
@@ -126,6 +130,15 @@ test('each spelling the editor writes now reads as the typed key, and the wrong 
     // subscript holding only a baseless subscript (secureAccessParity.mjs).
     ['\\log_{_2}\\left(32\\right)=5', 'log_2(32)=5', ['\\log_{_2}\\left(32\\right)=6', '\\log_{_3}\\left(32\\right)=5', '\\log_{_{2}}\\left(8\\right)=5'], { profile: 'equation' }],
     ['\\log_{_{10}}\\left(1000\\right)=3', 'log_10(1000)=3', ['\\log_{_{100}}\\left(1000\\right)=3'], { profile: 'equation' }],
+    // The common log with its base named, or left out against a key that
+    // names it (log_10 is log), and a base that is not 10 stays wrong.
+    ['\\log_{10}\\left(100\\right)=2', 'log(100)=2', ['\\log_{100}\\left(100\\right)=2', '\\log_{1}\\left(100\\right)=2', '\\log_{10}\\left(100\\right)=3'], { profile: 'equation' }],
+    ['\\log\\left(100\\right)=2', 'log_10(100)=2', ['\\log_2\\left(100\\right)=2', '\\log\\left(1000\\right)=2'], { profile: 'equation' }],
+    // The ⁿ√ key's root with its index left empty, or 2: the square root.
+    ['\\sqrt[]{x-2}', 'sqrt(x-2)', ['\\sqrt[3]{x-2}', '\\sqrt[]{x-3}']],
+    ['\\sqrt[\\placeholder{}]{x-2}+1', 'sqrt(x-2)+1', ['\\sqrt[\\placeholder{}]{x-2}+2', '\\sqrt[3]{x-2}+1']],
+    ['y=\\sqrt[2]{x}+1', 'y=sqrt(x)+1', ['y=\\sqrt[3]{x}+1', 'y=\\sqrt[20]{x}+1', 'y=\\sqrt[2]{x}+2'], { profile: 'equation' }],
+    ['3\\sqrt[2]{2}', '3sqrt(2)', ['3\\sqrt[3]{2}', '2\\sqrt[2]{3}']],
     // Brackets kept inside a root or a numerator.
     ['\\sqrt[3]{\\left(3x+2\\right)}=2', 'cbrt(3x+ 2)=2', ['\\sqrt{\\left(3x+2\\right)}=2', '\\sqrt[3]{\\left(3x+3\\right)}=2'], { profile: 'equation' }],
     ['\\sqrt{\\left(t-\\left(18\\right)\\right)}=2', 'sqrt(t-(18))=2', ['\\sqrt{\\left(t-\\left(19\\right)\\right)}=2', '\\sqrt{\\left(t\\right)}-\\left(18\\right)=2'], { profile: 'equation' }],
@@ -159,6 +172,9 @@ test('the other graders read the same spellings the same way (assignment matcher
     ['\\log_{_{}2}\\left(16\\right)=4', 'log_2(16)=4', 'equation'],
     ['3=\\sqrt{\\left(x+4\\right)}', 'sqrt(x+ 4)=3', 'equation'],
     ['P_{n}=1.25P_{n-1}', 'P_n=1.25P_(n-1)', 'equation'],
+    ['\\sqrt[]{x-2}', 'sqrt(x-2)', 'expression'],
+    ['y=\\sqrt[2]{x}+1', 'y=sqrt(x)+1', 'equation'],
+    ['\\log_{10}\\left(100\\right)=2', 'log(100)=2', 'equation'],
   ]) {
     if (sameValue(sent, key) !== true) refused.push(`sameValue: ${sent} for ${key}`);
     if (matchesFieldAnswer(sent, { answer: key, inputProfile }) !== true) refused.push(`assignment matcher: ${sent} for ${key}`);

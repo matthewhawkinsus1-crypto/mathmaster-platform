@@ -1545,9 +1545,10 @@ function translateStudentControlsError(error) {
 
 /**
  * A class's teacher of record (or the root administrator) grants extra DOL
- * attempts to, excuses, or reopens selected students on one assignment.
- * `{ assignmentId, classId, studentIds: [...], change: { kind: 'dolAttempts',
- * increment } | { kind: 'excused'|'reopened', value: boolean } }`.
+ * attempts or extra time to, excuses, or reopens selected students on one
+ * assignment. `{ assignmentId, classId, studentIds: [...], change: { kind:
+ * 'dolAttempts', increment } | { kind: 'excused'|'reopened', value: boolean }
+ * | { kind: 'teacherExtension', lateDueAtMs } }`.
  * Each student must currently belong to that class and the assignment must be
  * assigned to it; otherwise nothing is written.
  */

@@ -18,6 +18,7 @@ import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
 import { TEAMS_LATE_PASS_KIND, buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
 import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+import { LATE_PASS_OFFER, gradeRowOffersLatePass } from '../../platform/rewards/latePassCandidates.js';
 
 // The Late Pass confirm dialog (#694), loaded only when a "Use a Late Pass"
 // step is pressed: never with Grades, never with Home.
@@ -270,7 +271,7 @@ function WaysToRaise({ ways, onWayAction }) {
   );
 }
 
-function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = null, headingLevel = 3, spellExitTicket = false, extensionWords = null }) {
+function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = null, headingLevel = 3, spellExitTicket = false, extensionWords = null, onLatePass = null }) {
   const Title = `h${headingLevel}`;
   const titleId = `grade-row-${String(entry.assignmentId || '').replace(/[^A-Za-z0-9_-]/g, '_')}`;
   const tone = TONE[entry.status] || TONE[GRADE_STATUS.NOT_STARTED];
@@ -350,6 +351,13 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
             {SEE_RESULTS}
           </button>
         )}
+        {onLatePass && (
+          // Closed work a Late Pass might reopen (owner, 2026-12-09): opens
+          // the confirm step, where the server checks. Nothing is spent here.
+          <button type="button" data-row-late-pass="" style={actionButton(false)} onClick={() => onLatePass(entry)}>
+            <span aria-hidden="true">⏰ </span>{LATE_PASS_OFFER.useLabel}
+          </button>
+        )}
         {actions.practiceNoCredit && (
           // Voluntary work on a closed assignment. Never called "Practice":
           // in student copy that word means only the lesson's Practice section.
@@ -368,7 +376,7 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
  * counts presses of the summary's "N missing →": each opens the group and moves
  * focus to its first missing row (NAV-2).
  */
-function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayByAssignment = null, headingLevel = 2, revealMissing = 0, exitTicketSpelledOutOn = null, extensionWordsByAssignmentId = {} }) {
+function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayByAssignment = null, headingLevel = 2, revealMissing = 0, exitTicketSpelledOutOn = null, extensionWordsByAssignmentId = {}, latePassRow = null }) {
   const [open, setOpen] = useState(group.defaultOpen === true);
   const bodyRef = useRef(null);
   const focusMissing = useRef(false);
@@ -438,6 +446,7 @@ function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayBy
               extensionWords={extensionWordsByAssignmentId[entry.assignmentId] || null}
               headingLevel={Math.min(6, headingLevel + 1)}
               spellExitTicket={entry.assignmentId === exitTicketSpelledOutOn}
+              onLatePass={latePassRow && latePassRow.offers(entry) ? latePassRow.open : null}
             />
           ))}
         </div>
@@ -547,6 +556,9 @@ export default function StudentGradeCenter({
   // a "Use a Late Pass" step opens the confirm dialog for its lesson. A test
   // or a story passes its own.
   latePass = DEFAULT_LATE_PASS,
+  // How many usable Late Passes the student holds (App's reward wallet). A
+  // closed row offers "Use a Late Pass" only when this is above 0.
+  latePassesHeld = 0,
 }) {
   const [hidden, setHidden] = useState(false);
   const loadedTeamsGrades = useMyTeamsGrades({ studentId, enabled: teamsGrades === undefined });
@@ -571,6 +583,12 @@ export default function StudentGradeCenter({
     else if (go.destination === TEAMS_DESTINATION.ASSIGNMENT) onStart?.(go.assignmentId, undefined, { section: go.section });
     else onOpenResult?.(go.assignmentId);
   };
+  // A closed row of the CURRENT marking period, for a student who holds a
+  // pass: the button opens the same confirm step. Past periods never offer it.
+  const latePassRow = latePass?.onCheck && latePass?.onUse && latePassesHeld > 0 ? {
+    offers: (entry) => gradeRowOffersLatePass({ entry, passesHeld: latePassesHeld }),
+    open: (entry) => setLatePassFor({ assignmentId: entry.assignmentId, title: entry.title || 'this assignment' }),
+  } : null;
   const [missingRequest, setMissingRequest] = useState(0);
   const { periodGroups = [], currentPeriod, currentSummary, pastPeriodGroups = [], courseLabel } = gradeCenter || {};
   const currentGroup = periodGroups.find((group) => group.period.isCurrent) || null;
@@ -638,7 +656,7 @@ export default function StudentGradeCenter({
         <WaysToRaise ways={waysToRaise} onWayAction={onWayAction} />
 
         {currentGroup && (
-          <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} />
+          <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} latePassRow={latePassRow} />
         )}
 
         {pastPeriodGroups.length > 0 && (

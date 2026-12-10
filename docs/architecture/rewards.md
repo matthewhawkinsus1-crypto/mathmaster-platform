@@ -635,7 +635,37 @@ storage flag, the student's available Late Passes in the class, and the
 student's uses in the class. Before it: the class's open integrity reviews
 (the TEAMS sync's own read).
 
-**Rules.** `latePassUses`: the student and `authorizedTeacherEmails` read; no
+**The solutions lock, and the choice before it (2026-12-09).** The record
+`grades/{sid}/reviewMyWorkOpens/{assignmentId}` is written in two places, both
+on the server and both only after the student chose:
+
+- Review My Work (`loadMyReviewWork`). The page's first call sends
+  `latePass: 'ask'`; when the record does not exist and the confirm step's own
+  check says a Late Pass could reopen the work, the answer is
+  `{ latePassChoice }`: no solutions, nothing written. Only
+  `latePass: 'seeSolutions'` ("See the solutions anyway") shows them and
+  writes the record. A page from before this is refused in words. When no pass
+  could reopen the work, nothing is asked and the record is written as before.
+- The closed assignment's no-credit copy (`recordClosedPractice`). It shows
+  the same questions with answers, in the browser. `ClosedWorkLatePass.jsx`
+  (through `src/QuestionEngineGate.jsx`) asks the same check
+  first; "Practice anyway" records, then the questions are drawn.
+
+A teacher lifts the lock for one student and one assignment with
+`allowLatePassAfterSolutions` (the class's teacher of record or the root
+administrator; one transaction): it deletes the record and keeps who and when
+in `grades/{sid}/latePassSolutionUnlocks/{assignmentId}`. It lifts nothing
+else and spends nothing. `getStudentRewards` lists the locks and the unlocks
+(`latePassSolutionLocks`) for the teacher's Student rewards panel.
+
+A closed make-up on the TEAMS card carries `closed: true` and
+`latePass: true|false` (the teacher's "Yes, even as a make-up" switch,
+`functions/lib/myTeamsGrades.js` `capsOfAssignment`), and reads "is closed" or
+"is closed. You can reopen it with a Late Pass." Tests:
+`tests/platform/latePassWoven.test.mjs`.
+
+**Rules.** `latePassSolutionUnlocks`: no client reads or writes (not named).
+`latePassUses`: the student and `authorizedTeacherEmails` read; no
 client writes. `latePassClassPolicies`: the class's teacher and students read;
 no client writes. `reviewMyWorkOpens`: no client reads or writes.
 

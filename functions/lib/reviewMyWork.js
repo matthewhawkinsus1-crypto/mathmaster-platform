@@ -518,7 +518,122 @@ const latestAudienceFinalCloseAt = async ({ db, assignment, assignmentId, deps }
   return Math.max(...closes);
 };
 
-async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}) {
+/*
+ * BEFORE THE SOLUTIONS COST A LATE PASS, THE STUDENT CHOOSES (owner,
+ * 2026-12-09).
+ *
+ * Showing the worked solutions writes the record that refuses a Late Pass on
+ * this assignment (below). Students opened this page, which loaded by itself,
+ * and lost the pass without being told. So when the record does not exist yet
+ * and the server's own check says a Late Pass could reopen this work now
+ * (`latePassCheck`: checkLatePassUse's decision, which writes nothing), the
+ * solutions are not shown until the student says so:
+ *
+ *   data.latePass === 'ask'           the page's first call: answer
+ *                                     `{ latePassChoice }`, show and write nothing
+ *   data.latePass === 'seeSolutions'  "See the solutions anyway": go on, and
+ *                                     the record is written as before
+ *   neither (a page from before this) refuse, in words: never the silent lock
+ *
+ * When no pass could reopen the work (none held, a make-up, a test, the
+ * weekly limit, already used...), nothing is asked and nothing changes.
+ * If the check itself fails, a page that asked gets the choice (one more
+ * press, nothing lost), and an older page goes on as it always did.
+ */
+const LATE_PASS_CHOICE = Object.freeze({ ASK: "ask", SEE_SOLUTIONS: "seeSolutions" });
+const LATE_PASS_CHOICE_REFUSAL = "A Late Pass can still reopen this assignment. Seeing the solutions would end that. Reload this page to choose.";
+
+async function latePassChoiceBeforeSolutions({ db, gradeRef, studentId, assignmentId, assignment, data, latePassCheck }) {
+  if (typeof latePassCheck !== "function") return null;
+  const asked = clean(data?.latePass, 20);
+  if (asked === LATE_PASS_CHOICE.SEE_SOLUTIONS) return null;
+  const opened = await gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId).get();
+  if (opened?.exists) return null;
+  let answer = null;
+  let failed = false;
+  try {
+    answer = await latePassCheck({ db, studentId, assignmentId });
+  } catch {
+    failed = true;
+  }
+  if (failed && asked !== LATE_PASS_CHOICE.ASK) return null;
+  if (!failed && answer?.allowed !== true) return null;
+  if (asked !== LATE_PASS_CHOICE.ASK) throw new HttpsError("failed-precondition", LATE_PASS_CHOICE_REFUSAL);
+  return {
+    assignmentId: String(assignmentId),
+    title: clean(assignment?.title, 200) || null,
+    latePassChoice: {
+      // The server's own words for what the pass would do, when it answered.
+      sentence: clean(answer?.sentence, 300) || null,
+      windowEndsWords: clean(answer?.windowEndsWords, 60) || null,
+      passesHeld: Number.isInteger(answer?.passesHeld) ? answer.passesHeld : null,
+    },
+  };
+}
+
+/**
+ * The record that refuses a Late Pass on this assignment from now on, written
+ * the first time only (`create`), in ONE transaction that reads the student's
+ * own override, the document a Late Pass writes: a Late Pass and this record
+ * cannot both succeed. False (and nothing written) when a pass reopened the
+ * work since the caller's check.
+ */
+async function recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignment, assignmentId, studentId, profile, now }) {
+  // Only a stand-in database with no transactions (an older unit test) skips
+  // the record; any real failure fails the request, and the student retries.
+  if (typeof db.runTransaction !== "function") return true;
+  const openRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId);
+  const overrideRef = overrideId ? db.collection(deps.overrides.STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(overrideId) : null;
+  return db.runTransaction(async (transaction) => {
+    const [overrideNow, openNow] = await Promise.all([
+      overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
+      transaction.get(openRef),
+    ]);
+    const closeNow = deps.deadlines.assignmentFinalCloseAt(
+      assignment, null, studentId, profile,
+      { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
+    );
+    if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
+    if (!openNow.exists) transaction.create(openRef, { assignmentId, firstOpenedAtMs: Number(now) });
+    return true;
+  });
+}
+
+/*
+ * "PRACTICE ANYWAY" ON CLOSED WORK A LATE PASS COULD STILL REOPEN (owner,
+ * 2026-12-09; the integrity gap found with it).
+ *
+ * The closed assignment's no-credit copy ("Try it again") shows the same
+ * questions a Late Pass would reopen, marks each try right or wrong and shows
+ * the worked solution, all in the browser: until now it wrote no record, so a
+ * student could read the answers there and then reopen the work for credit.
+ * The workspace now asks first (ClosedWorkLatePass.jsx), and "Practice
+ * anyway" calls this: the same record Review My Work writes. It shows
+ * nothing and reads only the caller's own record; anything named in the
+ * request but the assignment is ignored.
+ */
+async function recordClosedPracticeHandler({ db, auth, data, now = Date.now() } = {}) {
+  const studentId = clean(auth?.studentId, 200);
+  if (!studentId) throw new HttpsError("permission-denied", "Sign in as a student.");
+  const assignmentId = clean(data?.assignmentId, 400);
+  if (!assignmentId || assignmentId.includes("/")) throw new HttpsError("invalid-argument", "Choose an assignment.");
+  const deps = await reviewMyWorkDeps();
+  const gradeRef = db.collection("grades").doc(studentId);
+  const overrideId = deps.overrides.studentAssignmentOverrideId(studentId, assignmentId);
+  const [gradeSnap, assignmentSnap] = await Promise.all([gradeRef.get(), db.collection("assignments").doc(assignmentId).get()]);
+  if (!assignmentSnap?.exists) throw new HttpsError("not-found", "That assignment is no longer available.");
+  if (!gradeSnap?.exists) throw new HttpsError("failed-precondition", "Your class record is not ready yet.", { retry: true });
+  const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
+  const gradeData = gradeSnap.data() || {};
+  if (!assignedToClass(assignment, clean(gradeData.classId, 200) || null)) {
+    throw new HttpsError("permission-denied", "This assignment is not assigned to your class.");
+  }
+  const recorded = await recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignment, assignmentId, studentId, profile: gradeData.profile || null, now });
+  // Open for this student (a Late Pass reopened it a moment ago): nothing to record.
+  return { assignmentId, recorded: recorded === true };
+}
+
+async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now(), latePassCheck = null } = {}) {
   const studentId = clean(auth?.studentId, 200);
   if (!studentId) throw new HttpsError("permission-denied", "Review My Work is available to signed-in students.");
   const assignmentId = clean(data?.assignmentId, 400);
@@ -587,6 +702,11 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
     throw new HttpsError("failed-precondition", "Your teacher has not released feedback for this assignment yet.");
   }
 
+  // Every gate above has passed: the solutions would be shown now. First the
+  // student's choice, when a Late Pass could still reopen this work.
+  const choice = await latePassChoiceBeforeSolutions({ db, gradeRef, studentId, assignmentId, assignment, data, latePassCheck });
+  if (choice) return choice;
+
   const resolvedOverride = deps.overrides.resolveStudentOverride({ assignment, studentId, privateOverride });
   const excused = deps.overrides.resolveStudentDeadlines({ assignment, override: resolvedOverride }).excused === true;
 
@@ -638,26 +758,7 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
   // Late Pass writes (latePassStore.mjs spendLatePass reads this record and
   // writes that one): a Late Pass and this open cannot both succeed. If a
   // pass reopened the work since the check above, nothing is shown.
-  const openRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId);
-  const overrideRef = overrideId ? db.collection(deps.overrides.STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(overrideId) : null;
-  let stillClosed = true;
-  // Only a stand-in database with no transactions (an older unit test) skips
-  // the record; any real failure fails the request, and the student retries.
-  if (typeof db.runTransaction === "function") {
-    stillClosed = await db.runTransaction(async (transaction) => {
-      const [overrideNow, openNow] = await Promise.all([
-        overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
-        transaction.get(openRef),
-      ]);
-      const closeNow = deps.deadlines.assignmentFinalCloseAt(
-        assignment, null, studentId, gradeData.profile || null,
-        { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
-      );
-      if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
-      if (!openNow.exists) transaction.create(openRef, { assignmentId, firstOpenedAtMs: Number(now) });
-      return true;
-    });
-  }
+  const stillClosed = await recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignment, assignmentId, studentId, profile: gradeData.profile || null, now });
   if (!stillClosed) {
     throw new HttpsError("failed-precondition", "Your answers and solutions appear here after this assignment closes.");
   }
@@ -670,6 +771,8 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now() } = {}
 module.exports = {
   INTEGRITY_REASON_LABELS,
   REVIEW_MY_WORK_OPENS_COLLECTION,
+  LATE_PASS_CHOICE,
+  LATE_PASS_CHOICE_REFUSAL,
   OUTCOME,
   PART_VERDICT,
   SOLUTION_SOURCE,
@@ -678,4 +781,5 @@ module.exports = {
   sanitizeSubmittedResponse,
   projectReviewMyWork,
   loadMyReviewWorkHandler,
+  recordClosedPracticeHandler,
 };

@@ -5,8 +5,9 @@
  * `applyStudentAttendanceExtension`, which uses the same planner), with Admin
  * SDK credentials, inside a transaction that also reads what it is changing:
  *
- *   applyStudentControlsChange   a teacher of record grants DOL attempts,
- *                                excuses or reopens selected students;
+ *   applyStudentControlsChange   a teacher of record grants DOL attempts or
+ *                                extra time, excuses or reopens selected
+ *                                students;
  *   runOverrideMigration         the root administrator's staged migration —
  *                                backfill, strip, restore — dry run first,
  *                                resumable from a cursor, bounded per call;
@@ -29,6 +30,7 @@ import {
   OVERRIDE_STORAGE_FLAG,
   PLATFORM_MIGRATIONS_COLLECTION,
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+  TEACHER_EXTENSION_CHANGE,
   buildAssignmentOverrideArchive,
   legacyStudentIds,
   legacyStudentOverride,
@@ -39,12 +41,14 @@ import {
   planStudentAbsorption,
   planStudentOverrideChange,
   resolveOverrideStorageMode,
+  resolveStudentDeadlines,
   resolveStudentOverride,
   sharedAssignmentFullyAbsorbed,
   sharedAssignmentIsClean,
   studentAssignmentOverrideId,
 } from './studentAssignmentOverrides.mjs';
 import { authorizeAttendanceExtensionActor } from './attendanceExtensionAuthorization.mjs';
+import { teacherExtensionProblem } from './teacherExtension.mjs';
 import {
   ATTENDANCE_EXTENSION_GRANTS_COLLECTION,
   legacyExtensionGrantId,
@@ -113,11 +117,25 @@ const ACTION_LABELS = Object.freeze({
   [OVERRIDE_CHANGE.DOL_ATTEMPTS]: 'an extra DOL attempt',
   [OVERRIDE_CHANGE.EXCUSED]: 'an excusal',
   [OVERRIDE_CHANGE.REOPENED]: 'a reopen',
+  [TEACHER_EXTENSION_CHANGE]: 'extra time',
 });
+
+/*
+ * Extra time a teacher gives: the date they chose, checked with the same rule
+ * the gradebook shows the teacher (teacherExtension.mjs) — in the future,
+ * within the limit, and later than each student's current final cutoff.
+ */
+const teacherExtensionMs = (change, nowMs) => {
+  const ms = Number(change?.lateDueAtMs);
+  const problem = teacherExtensionProblem({ proposedMs: ms, nowMs });
+  if (problem) fail('invalid-argument', problem.message, { problem: problem.code });
+  return Math.floor(ms);
+};
 
 /**
  * A teacher of record (or the root administrator) changes one control for
- * selected students in one class: extra DOL attempts, excused, reopened.
+ * selected students in one class: extra DOL attempts, excused, reopened, or
+ * extra time (`{ kind: 'teacherExtension', lateDueAtMs }`).
  * All-or-nothing: if any student is not theirs to change, nothing is written.
  */
 export const applyStudentControlsChange = async ({
@@ -141,6 +159,8 @@ export const applyStudentControlsChange = async ({
   if ((kind === OVERRIDE_CHANGE.EXCUSED || kind === OVERRIDE_CHANGE.REOPENED) && typeof change.value !== 'boolean') {
     fail('invalid-argument', 'Say whether the students should be excused/reopened (true) or not (false).');
   }
+  const extensionMs = kind === TEACHER_EXTENSION_CHANGE ? teacherExtensionMs(change, nowMs) : null;
+  const lateDueAt = extensionMs === null ? null : new Date(extensionMs).toISOString();
   const teacherEmail = clean(actor.email).toLowerCase();
   if (!teacherEmail && !isRootAdmin) fail('permission-denied', 'A verified teacher email is required.');
 
@@ -181,12 +201,28 @@ export const applyStudentControlsChange = async ({
     const sharedWrites = [];
     const results = ids.map((id, index) => {
       const existingPrivate = overrideSnaps[index].exists ? overrideSnaps[index].data() : null;
+      if (extensionMs !== null) {
+        const override = resolveStudentOverride({ assignment, studentId: id, privateOverride: existingPrivate });
+        const currentCutoffMs = resolveStudentDeadlines({ assignment, override }).finalCloseAtMs;
+        const problem = teacherExtensionProblem({ proposedMs: extensionMs, currentCutoffMs, nowMs });
+        if (problem) {
+          fail('failed-precondition', problem.message, {
+            studentId: id, problem: problem.code, currentCutoffAt: Number.isFinite(currentCutoffMs) ? new Date(currentCutoffMs).toISOString() : null,
+          });
+        }
+      }
       const plan = planStudentOverrideChange({
         assignmentId: aid,
         assignment,
         studentId: id,
         existingPrivate,
-        change: { kind, value: change.value, increment: change.increment, reason: change.reason },
+        change: {
+          kind,
+          value: change.value,
+          increment: change.increment,
+          reason: kind === TEACHER_EXTENSION_CHANGE ? 'teacher-extension' : change.reason,
+          lateDueAt,
+        },
         authorization: overrideAuthorizationContext({
           existing: existingPrivate,
           studentId: id,
@@ -219,6 +255,7 @@ export const applyStudentControlsChange = async ({
         excused: plan.after.excused,
         reopened: plan.after.reopened,
         dolExtraAttempts: plan.after.dolExtraAttempts,
+        lateDueAt: plan.after.lateDueAt,
       })),
     };
   });

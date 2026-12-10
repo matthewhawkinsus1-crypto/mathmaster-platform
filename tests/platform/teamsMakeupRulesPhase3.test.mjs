@@ -51,6 +51,27 @@ const withoutStepDue = (scenario) => ({
     })),
   },
 });
+// Two fields are NEW on a make-up that has closed for the student, with no
+// answer changed: `closed: true` and `latePass` (2026-12-09, so the card says
+// "is closed" and not "You can raise this grade"; myTeamsGrades.mjs,
+// tests/platform/latePassWoven.test.mjs). The golden file was made before
+// them, so a make-up is compared without them, after checking their shape:
+// `closed` only ever true, and `latePass` a boolean only beside it.
+const withoutClosedMakeup = (scenario) => ({
+  ...scenario,
+  answer: {
+    ...scenario.answer,
+    classes: (scenario.answer?.classes || []).map((entry) => ({
+      ...entry,
+      items: (entry.items || []).map((item) => {
+        if (!item.makeup) return item;
+        const { closed, latePass, ...makeup } = item.makeup;
+        assert.ok(closed === undefined ? latePass === undefined : (closed === true && typeof latePass === 'boolean'), `card: ${scenario.name}: ${item.name}: a closed make-up says so, and whether a Late Pass may reopen it`);
+        return { ...item, makeup };
+      }),
+    })),
+  },
+});
 test('every one-option rule gives exactly the answers it gave before phase 3', () => {
   const golden = JSON.parse(readFileSync(new URL('./fixtures/teamsMakeupOneOptionGolden.json', import.meta.url), 'utf8'));
   const now = answerAll({ rules, card });
@@ -64,7 +85,7 @@ test('every one-option rule gives exactly the answers it gave before phase 3', (
     assert.deepEqual(withRecordByLesson(scenario), withRecordByLesson(golden.publish[index]), `publish: ${scenario.name}`);
   });
   assert.equal(now.cards.length, golden.cards.length);
-  now.cards.forEach((scenario, index) => assert.deepEqual(withoutStepDue(scenario), golden.cards[index], `card: ${scenario.name}`));
+  now.cards.forEach((scenario, index) => assert.deepEqual(withoutClosedMakeup(withoutStepDue(scenario)), golden.cards[index], `card: ${scenario.name}`));
 });
 
 /* ───────────── a synthetic class ───────────── */
@@ -444,7 +465,9 @@ test('the card: "Finish 1 more of these to raise Quiz 3 (up to 70)", one step fo
     choices: [
       { assignmentId: 'muA', section: null, label: 'Practice A', done: false, open: true },
       { assignmentId: 'muB', section: null, label: 'Practice B', done: false, open: true },
-      { assignmentId: 'muC', section: null, label: 'Practice C', done: false, open: false },
+      // Closed for the student, nothing final on it: said as closed (2026-12-09),
+      // and no Late Pass on it (the teacher's switch is not set on this make-up).
+      { assignmentId: 'muC', section: null, label: 'Practice C', done: false, open: false, closed: true, latePass: false },
     ],
     need: 1, more: 1, cap: 70,
   });

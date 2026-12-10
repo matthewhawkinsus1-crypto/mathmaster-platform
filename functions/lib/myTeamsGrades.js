@@ -51,7 +51,7 @@ const cached = async (map, key, ttl, now, load) => {
 
 /** What an assignment's own rules let its make-ups record. Null: not offered. */
 function capsOfAssignment(assignment, { recoveryPolicy, testCyclePolicy }) {
-  if (!assignment) return { retest: null, recovery: { warmup: null, dol: null } };
+  if (!assignment) return { retest: null, recovery: { warmup: null, dol: null }, latePassOnMakeup: false };
   const cycle = testCyclePolicy.normalizeTestCyclePolicy(assignment.assessmentPolicy);
   const recovery = recoveryPolicy.normalizeRecoveryPolicy(assignment);
   const sectionCap = (section) => (recovery.enabled !== false && recovery[section]?.enabled !== false
@@ -62,6 +62,10 @@ function capsOfAssignment(assignment, { recoveryPolicy, testCyclePolicy }) {
       ? (cycle ? cycle.retest.maxRecordedGrade : testCyclePolicy.DEFAULT_MAX_RECORDED_RETEST_GRADE)
       : null,
     recovery: { warmup: sectionCap("warmup"), dol: sectionCap("dol") },
+    // The teacher chose "Yes, even as a make-up" on this assignment
+    // (latePass.mjs latePassAssignmentAllowed): read for a closed make-up, so
+    // the card can say a Late Pass may reopen it (myTeamsGrades.mjs).
+    latePassOnMakeup: assignment.rewardPolicy?.latePassEligible === true,
   };
 }
 

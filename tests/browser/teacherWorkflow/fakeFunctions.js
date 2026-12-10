@@ -86,6 +86,7 @@ import {
   OVERRIDE_STORAGE_FLAG,
   PLATFORM_MIGRATIONS_COLLECTION,
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+  TEACHER_EXTENSION_CHANGE,
   buildAssignmentOverrideArchive,
   legacyStudentIds,
   overrideAuthorizationContext,
@@ -94,9 +95,11 @@ import {
   planStudentAbsorption,
   planStudentOverrideChange,
   resolveOverrideStorageMode,
+  resolveStudentDeadlines,
   resolveStudentOverride,
   studentAssignmentOverrideId,
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+import { teacherExtensionProblem } from '../../../functions/shared/teacherExtension.mjs';
 import {
   RESTORE_CONFIRMATION,
   STRIP_CONFIRMATION,
@@ -431,8 +434,14 @@ const handlers = {
     const ids = [...new Set((studentIds || []).map((id) => String(id).trim()).filter(Boolean))];
     if (!ids.length) throw rejection('invalid-argument', 'Choose at least one student.');
     if (ids.length > 60) throw rejection('invalid-argument', 'At most 60 students can be changed at once.');
-    if (![OVERRIDE_CHANGE.DOL_ATTEMPTS, OVERRIDE_CHANGE.EXCUSED, OVERRIDE_CHANGE.REOPENED].includes(change.kind)) {
+    if (![OVERRIDE_CHANGE.DOL_ATTEMPTS, OVERRIDE_CHANGE.EXCUSED, OVERRIDE_CHANGE.REOPENED, TEACHER_EXTENSION_CHANGE].includes(change.kind)) {
       throw rejection('invalid-argument', 'Unknown change. Attendance extensions use applyStudentAttendanceExtension.');
+    }
+    // Extra time: the server's own date rule (studentAssignmentOverrideStore.mjs).
+    const extensionMs = change.kind === TEACHER_EXTENSION_CHANGE ? Number(change.lateDueAtMs) : null;
+    if (extensionMs !== null) {
+      const problem = teacherExtensionProblem({ proposedMs: extensionMs, nowMs: Date.now() });
+      if (problem) throw rejection('invalid-argument', problem.message);
     }
     if (!(assignment.assignedClassIds || []).includes(cls)) throw rejection('failed-precondition', 'That assignment is not assigned to this class.');
     ids.forEach((id) => {
@@ -442,6 +451,13 @@ const handlers = {
     // All-or-nothing: every student planned before anything is written.
     const plans = ids.map((id) => {
       const existing = harnessStore.get(recordPath(id, aid)) || null;
+      if (extensionMs !== null) {
+        const override = resolveStudentOverride({ assignment: { id: aid, ...assignment }, studentId: id, privateOverride: existing });
+        const problem = teacherExtensionProblem({
+          proposedMs: extensionMs, currentCutoffMs: resolveStudentDeadlines({ assignment, override }).finalCloseAtMs, nowMs: Date.now(),
+        });
+        if (problem) throw rejection('failed-precondition', problem.message);
+      }
       return {
         id,
         plan: planStudentOverrideChange({
@@ -449,7 +465,11 @@ const handlers = {
           assignment: { id: aid, ...assignment },
           studentId: id,
           existingPrivate: existing,
-          change: { kind: change.kind, value: change.value, increment: change.increment, reason: change.reason },
+          change: {
+            kind: change.kind, value: change.value, increment: change.increment,
+            reason: extensionMs !== null ? 'teacher-extension' : change.reason,
+            lateDueAt: extensionMs !== null ? new Date(extensionMs).toISOString() : null,
+          },
           authorization: authorizationFor(id, existing),
           actor: { email: TEACHER_EMAIL, uid: 'harness-teacher-uid', role: harness.rootAdmin === true ? 'rootAdmin' : 'teacher' },
           nowMs: Date.now(),
@@ -470,6 +490,7 @@ const handlers = {
       students: plans.map(({ id, plan }) => ({
         studentId: id, changed: plan.changed, revision: plan.revision,
         excused: plan.after.excused, reopened: plan.after.reopened, dolExtraAttempts: plan.after.dolExtraAttempts,
+        lateDueAt: plan.after.lateDueAt,
       })),
     };
   },

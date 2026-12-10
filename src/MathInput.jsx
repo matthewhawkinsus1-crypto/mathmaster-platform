@@ -25,6 +25,7 @@ import {
 } from './platform/math/typedFractionEntry.js';
 import { climbToDepth, typedRootCommandStep, typedRootKeyStep } from './platform/math/typedRootEntry.js';
 import { insertIntoPower, rejoinDigitExponent, typedExponentCommandStep, typedExponentKeyStep } from './platform/math/typedExponentEntry.js';
+import { replaceWithCommonLog, typedSubscriptCommandStep, typedSubscriptKeyStep } from './platform/math/typedSubscriptEntry.js';
 import { mathFieldAccessibleDescription, useMathFieldDescription } from './platform/math/mathFieldDescription.js';
 
 // π, e and logₐ are `constant` keys: inside a question they show only where
@@ -316,6 +317,9 @@ export default function MathInput({
   // (typedRootEntry.js, F-RADICAL-TYPING).
   const typedRootRef = useRef(null);
   const typedExponentRef = useRef(null);
+  // A log base or subscript the student opened by typing `log` or `_`
+  // (typedSubscriptEntry.js).
+  const typedSubscriptRef = useRef(null);
   const emit = useCallback((next) => {
     echoGuardRef.current.emitted(next);
     reportedRef.current = next;
@@ -570,6 +574,7 @@ export default function MathInput({
         event.stopPropagation();
         typedFractionRef.current = null;
         mixedNumberRef.current = null;
+        typedSubscriptRef.current = null;
         // A root typed as `sqrt(` stays watched: its `)` must still close it,
         // so sqrt(x^10)/2 is √(x¹⁰)/2, not √(x¹⁰/2). A digit put in the power
         // is a key inside the root's bracket like any other; the exponent's
@@ -621,6 +626,19 @@ export default function MathInput({
         event.stopPropagation();
         return;
       }
+      // A typed log base or subscript ends where the text says it does:
+      // log_2(32) is log₂(32), log(100) is the common log, P_0(1.05)^t is
+      // P₀(1.05)ᵗ (typedSubscriptEntry.js). Read after the root step, which
+      // may already have moved the caret.
+      const subscriptStep = typedSubscriptKeyStep(typedSubscriptRef.current, event, { value: mathField.value, depth: caretDepth() });
+      typedSubscriptRef.current = subscriptStep.state;
+      if (subscriptStep.swallow) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (subscriptStep.commonLog) replaceWithCommonLog(mathField);
+      if (subscriptStep.climbTo !== null) climbToDepth(mathField, subscriptStep.climbTo);
       if (event.key === 'Enter' && onSubmit && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
         event.stopPropagation();
@@ -676,6 +694,7 @@ export default function MathInput({
       typedExponentRef.current = null;
       mixedNumberRef.current = null;
       typedRootRef.current = null;
+      typedSubscriptRef.current = null;
     };
     const handleFocus = () => {
       forgetTypedFraction();
@@ -708,6 +727,7 @@ export default function MathInput({
       typedExponentRef.current = null;
       mixedNumberRef.current = null;
       typedRootRef.current = null;
+      typedSubscriptRef.current = null;
       // And so is the field's own undo history. MathLive keeps one per field,
       // and after a platform Undo cleared "[-3,5)" a Ctrl+Z in the field put
       // it straight back (tests/browser/undoTyping.mjs). The field's history
@@ -791,6 +811,7 @@ export default function MathInput({
       typedFractionRef.current = null;
       mixedNumberRef.current = null;
       typedRootRef.current = null;
+      typedSubscriptRef.current = null;
       mathField.executeCommand?.(action);
       emit(mathField.value);
       stabilizeMobileViewport();
@@ -811,6 +832,16 @@ export default function MathInput({
     typedRootRef.current = rootStep.state;
     if (rootStep.climbTo !== null) climbToDepth(mathField, rootStep.climbTo);
     if (rootStep.swallow) return;
+    // And for a typed log base or subscript: the keypad's `(` after log_2
+    // starts the argument as the key does; a template key ends the watch.
+    const subscriptStep = typedSubscriptCommandStep(typedSubscriptRef.current, command, {
+      value: mathField.value,
+      depth: mathField.getElementInfo?.(mathField.position)?.depth,
+    });
+    typedSubscriptRef.current = subscriptStep.state;
+    if (subscriptStep.swallow) return;
+    if (subscriptStep.commonLog) replaceWithCommonLog(mathField);
+    if (subscriptStep.climbTo !== null) climbToDepth(mathField, subscriptStep.climbTo);
     mathField.insert(command, {
       insertionMode: 'replaceSelection',
       selectionMode: /#0|#\?/.test(command) ? 'placeholder' : 'after',

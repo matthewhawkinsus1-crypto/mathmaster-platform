@@ -20,7 +20,9 @@ export const AssignmentQuestionEditor = lazy(() => import('../AssignmentQuestion
 // clock, and keeps each prop the same until what it means changes
 // (platform/performance/renderStability.js). Every other host imports the
 // module itself, unmemoised.
-export const QuestionEngine = memo(lazy(() => import('../QuestionEngine.jsx')));
+// (Through QuestionEngineGate.jsx since 2026-12-09: the same engine,
+// behind the Late Pass choice on a closed assignment's no-credit copy.)
+export const QuestionEngine = memo(lazy(() => import('../QuestionEngineGate.jsx')));
 export const AssignmentIntake = lazy(() => import('../AssignmentIntake.jsx'));
 // The STAAR test screen around a section shown in STAAR mode
 // (platform/staar/staarPresentation.js): its own chunk, fetched only when a
