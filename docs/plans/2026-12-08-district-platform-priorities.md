@@ -151,12 +151,13 @@ One commit per component, each with tests that were checked to fail when the beh
 | `functions/mathPathFunctions.js` (32) | My Math Path sessions, submissions, mastery and retention records |
 | `functions/platformFunctions.js` (1) | a student's session summary |
 | `functions/testCycleFunctions.js` (38) | secure exam sessions, test cycle records, class sittings, correction plans. Two writers there are not asynchronous and are handed the stamp; a test holds that every caller hands it |
+| `functions/authoringFunctions.js` (16) | assignments' version events, repair audits and history, AI usage and audit records, the deletion log |
+| `functions/liveChallengeFunctions.js` (47) | rooms, invitations, match results, reports, class memory. Nine writers are not asynchronous and are handed the stamp |
+| `functions/gradingFunctions.js` (39) | TEAMS sync classes and their mirrors, grade-transfer snapshots, checkpoints, the fields grading writes on student records |
 
-**Still to wire:** grading (two of its writes are inside helpers that are not asynchronous, so the stamp is handed in), authoring, rewards and Late Passes (after open PR #755), and Live Challenge.
+**Still to wire:** rewards and Late Passes only (`functions/rewardsFunctions.js` and the reward stores), after open PRs #755 and #771, which edit them.
 
-**Live Challenge is different.** Most of its writes are in about twenty synchronous helpers and are to documents under a room, which are never stamped. It is wired by hand where a top-level record (a room, an invitation, a match result) is created, not by wrapping every write.
-
-**What each module costs.** Wrapping a write moves its text, and many tests here locate a write by its text. Accounts needed 8 test changes; Classroom and My Math Path together 17; test cycles 7. Each was re-anchored to the write itself and mutation-checked. A module lands on its own, after the full suite has passed on it.
+**Tests that read the backend as text read it without the stamp.** Wrapping a write moves its text, and well over a hundred tests locate a write by its text (the first three modules needed 32 of them changed by hand). `tests/platform/helpers/functionsBackendSource.mjs` now hands those contracts the backend with the stamp taken out, so a write reads `transaction.set(ref, record)` as it always did, and a change to a wired file by anyone else does not trip on the wrapper. That every write goes through the stamp is held on the files as written by `districtStamping.test.mjs`, which also holds that taking the stamp out only removes characters and leaves no stamp behind. Checked once by hand as well: with the stamp taken out, every wired file is character for character what it was before stamping began, except the one class-sitting line changed on purpose.
 
 **Found on the way.** `disciplineStatus/form` and `disciplineStatus/familyMessaging` are single documents for the whole deployment, like the `settings/*` documents. They are a district's in the inventory, but a field cannot make one document mean two districts: they belong in item 21.
 

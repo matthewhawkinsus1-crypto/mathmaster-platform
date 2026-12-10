@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -192,6 +193,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
     gradePreread.exists ? gradePreread.data() : null,
     classPeriodCache,
   );
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const checkpointSnapshot = await transaction.get(ref);
@@ -363,7 +365,8 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       transaction.set(
         gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
           .doc(String(finalization.gradingEvidenceDocumentId)),
-        {
+        stamp(gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
+          .doc(String(finalization.gradingEvidenceDocumentId)), {
           schemaVersion: Number(finalization.gradingEvidence.schemaVersion) || 1,
           assignmentId,
           questionIndex: Number(checkpoint.questionIndex),
@@ -377,7 +380,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
           academicOccurredAt: new Date(finalization.academicAt),
           writtenAt: FieldValue.serverTimestamp(),
           source: "deadline-auto-submit",
-        },
+        }),
       );
     }
     if (finalization.evidenceEvent?.eventKey) {
@@ -386,7 +389,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       // evidence record.
       transaction.set(
         gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)),
-        finalization.evidenceEvent,
+        stamp(gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)), finalization.evidenceEvent),
       );
     }
     retire(decision.status, decision.reason, {
@@ -580,6 +583,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   // The AUTHENTICATED student's own controls on this assignment — the id comes
   // from the caller's token (`studentId`), never from the envelope.
   const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
@@ -696,7 +700,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
       }
-      transaction.set(receiptRef, {
+      transaction.set(receiptRef, stamp(receiptRef, {
         studentId,
         actionId: envelope.actionId,
         assignmentId: envelope.assignmentId,
@@ -705,7 +709,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      });
+      }));
       return {
         actionId: envelope.actionId,
         disposition: decision.disposition,
@@ -743,7 +747,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         // outbox may retire this action instead of retrying it forever. (A
         // teacher who later undoes the pass makes Practice required again;
         // the student answers it afresh.) No grade, no evidence, no attempt is ever written for it.
-        transaction.set(receiptRef, {
+        transaction.set(receiptRef, stamp(receiptRef, {
           studentId,
           actionId: envelope.actionId,
           assignmentId,
@@ -752,7 +756,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
-        });
+        }));
         return {
           actionId: envelope.actionId,
           disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
@@ -845,7 +849,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // so its record, response evidence, evidence events and checkpoint stay
       // exactly as they are. Only the receipt is written, so the device can
       // retire the delivery.
-      transaction.set(receiptRef, {
+      transaction.set(receiptRef, stamp(receiptRef, {
         studentId,
         actionId: envelope.actionId,
         assignmentId,
@@ -854,7 +858,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      });
+      }));
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
@@ -912,7 +916,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       transaction.set(
         gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
           .doc(String(built.gradingEvidenceDocumentId)),
-        {
+        stamp(gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
+          .doc(String(built.gradingEvidenceDocumentId)), {
           schemaVersion: Number(built.gradingEvidence.schemaVersion) || 1,
           assignmentId,
           questionIndex: Number(envelope.questionIndex),
@@ -924,7 +929,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           academicOccurredAt: new Date(built.academicAt),
           writtenAt: FieldValue.serverTimestamp(),
           source: "server-ingestion",
-        },
+        }),
       );
     }
 
@@ -933,7 +938,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // failure repeats the same write rather than appending a second record.
       transaction.set(
         gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)),
-        built.evidenceEvent,
+        stamp(gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)), built.evidenceEvent),
       );
     }
 
@@ -949,7 +954,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       });
     }
 
-    transaction.set(receiptRef, {
+    transaction.set(receiptRef, stamp(receiptRef, {
       studentId,
       actionId: envelope.actionId,
       assignmentId,
@@ -964,7 +969,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
-    });
+    }));
 
     return {
       actionId: envelope.actionId,
@@ -1253,6 +1258,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
   const misconceptionRecords = RECOVERY_ACTIONS_WITH_TARGETING.has(action)
     ? await readRecoveryMisconceptionRecords(gradeRef, assignmentId, service.MISCONCEPTION_EVIDENCE_COLLECTION)
     : null;
+  const stamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1333,7 +1339,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
           occurredAt: actedAt,
         }).forEach((evidenceRecord) => transaction.set(
           gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey),
-          evidenceRecord,
+          stamp(gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey), evidenceRecord),
         ));
       }
       return {
@@ -1409,6 +1415,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
   const preGradeData = preGrade.exists ? preGrade.data() || {} : {};
   const classPeriod = await resolveCheckpointClassPeriod(db, authoritativeStudentClassId(preGradeData), preGradeData, new Map());
   const nowIso = new Date().toISOString();
+  const stamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1529,7 +1536,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
         new FieldPath("classroomReleaseSignals", assignmentId),
         { requestedAt: nowIso, reason: "manual-retry", source: "teacher-recovery-resolution" },
       );
-      transaction.set(gradeRef.collection("gradeOverrideAudits").doc(), {
+      transaction.set(gradeRef.collection("gradeOverrideAudits").doc(), stamp(gradeRef.collection("gradeOverrideAudits").doc(), {
         scope: "sectionRecovery",
         sectionRole: section,
         assignmentId,
@@ -1547,7 +1554,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
         rawScoreAfter: applied.record.rawScore ?? null,
         recordedScoreAfter: applied.gradeState?.recordedScore ?? null,
         replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
-      });
+      }));
       return {
         status: applied.record.status,
         rawScore: applied.record.rawScore ?? null,
@@ -1854,6 +1861,7 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
   const inspectionEvidenceRef = gradeRef
     .collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
     .doc(inspector.responseInspectionEvidenceDocumentId({ assignmentId, questionIndex }));
+  const stamp = await districtStampFor(request.auth);
 
   const result = await db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap, inspectionEvidenceSnapshot] = await Promise.all([
@@ -2070,7 +2078,7 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
     transaction.update(gradeRef, ...updates);
 
     const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
-    transaction.set(auditRef, {
+    transaction.set(auditRef, stamp(auditRef, {
       ...correction.audit,
       assignmentId,
       questionIndex,
@@ -2078,7 +2086,7 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
       automaticStatus: record.status || null,
       automaticScore: inspector.automaticQuestionScore(record),
       overrideActiveAfter: Boolean(correction.override),
-    });
+    }));
 
     return {
       authoritativeScore: inspector.effectiveQuestionScore(record, correction.override),
@@ -2138,6 +2146,7 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
   const nowIso = new Date().toISOString();
   const identity = await studentIdentity();
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap] = await Promise.all([transaction.get(gradeRef), transaction.get(assignmentRef)]);
@@ -2196,10 +2205,10 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
       new FieldPath("teacherGradeOverridesByAssignment", assignmentId), assignmentOverrides,
       new FieldPath("classroomReleaseSignals", assignmentId), { requestedAt: nowIso, reason: "manual-retry", source: "teacher-assignment-grade-override" });
     const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
-    transaction.set(auditRef, { scope, sectionRole: scope === "section" ? sectionRole : null, assignmentId, questionIndex: null,
+    transaction.set(auditRef, stamp(auditRef, { scope, sectionRole: scope === "section" ? sectionRole : null, assignmentId, questionIndex: null,
       action, reasonCode, reason: action === "issueZero" ? ASSIGNMENT_ZERO_REASONS[reasonCode] : "Restore integrity consequence",
       participantRole, teacherConfirmed: true, note: note || null, actor, at: nowIso, previousOverride: previousOverride || null,
-      newOverride: nextOverride, overrideActiveAfter: action === "issueZero" });
+      newOverride: nextOverride, overrideActiveAfter: action === "issueZero" }));
 
     if (action === "issueZero") {
       // studentName is the real name or null — never the id. Teacher screens
@@ -2210,13 +2219,13 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
         createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
-      transaction.set(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
+      transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,
         actor: incidentDetails.actor,
-        evidence: { scope, sectionRole: scope === "section" ? sectionRole : null, incidentReason: reasonCode, participantRole: incidentDetails.participantRole } });
-      transaction.set(parentFollowUpRef, { ...commonEvent, kind: "parentFollowUp", stage: "teacherConfirmed",
+        evidence: { scope, sectionRole: scope === "section" ? sectionRole : null, incidentReason: reasonCode, participantRole: incidentDetails.participantRole } }));
+      transaction.set(parentFollowUpRef, stamp(parentFollowUpRef, { ...commonEvent, kind: "parentFollowUp", stage: "teacherConfirmed",
         signalKey: `parentFollowUp:${parentFollowUpRef.id}`, summary: "Parent follow-up for confirmed academic-integrity incident", note: "",
-        evidence: { incidentId: incidentRef.id, scope, sectionRole: scope === "section" ? sectionRole : null } });
+        evidence: { incidentId: incidentRef.id, scope, sectionRole: scope === "section" ? sectionRole : null } }));
     }
     return { override: nextOverride, incidentId: action === "issueZero" ? incidentRef.id : null };
   });
@@ -2329,6 +2338,7 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
   const { zonedDateKey } = await import("./shared/instructionalCalendar.mjs");
   const { SCHOOL_TIME_ZONE } = await import("./shared/sectionDeadline.mjs");
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, classSnap, assignmentSnap, overrideSnap, storageMode] = await Promise.all([
@@ -2428,10 +2438,10 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
       nowMs: grantedAtMs,
       storageMode,
     });
-    transaction.set(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() });
-    transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() });
+    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), stamp(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
-    transaction.set(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() });
+    transaction.set(grantsRef.doc(), stamp(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() }));
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });
@@ -2533,6 +2543,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
   const reportRef = db.collection(DEVICE_QUEUE_REPORT_COLLECTION).doc(`${encodeURIComponent(studentId)}__${deviceId}`);
   const nextByAssignment = assignmentCountMap(summary.queuedGradeBearingByAssignment);
   const gradeData = (await db.collection("grades").doc(studentId).get()).data() || {};
+  const stamp = await districtStampFor(request.auth);
 
   /*
    * THIS DOCUMENT IS A SNAPSHOT, SO IT IS WRITTEN AS ONE.
@@ -2599,7 +2610,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
         .forEach((doc) => transaction.delete(doc.ref));
     }
 
-    transaction.set(reportRef, {
+    transaction.set(reportRef, stamp(reportRef, {
       studentId,
       deviceId,
       summarySchemaVersion,
@@ -2626,7 +2637,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
       // Tuesday".
       firstReportedAt: previousData.firstReportedAt || FieldValue.serverTimestamp(),
       reportedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return {
       applied: true,
       reason: null,
@@ -2887,7 +2898,8 @@ exports.resolveStudentPersistenceHold = onCall(async (request) => {
 
   const resolutionRef = db.collection(PERSISTENCE_RESOLUTION_COLLECTION)
     .doc(persistenceResolutionDocumentId({ studentId, assignmentId }));
-  await resolutionRef.set({
+  const stamp = await districtStampFor(request.auth);
+  await resolutionRef.set(stamp(resolutionRef, {
     studentId,
     assignmentId,
     classId,
@@ -2902,7 +2914,7 @@ exports.resolveStudentPersistenceHold = onCall(async (request) => {
     acknowledgement: "The teacher of record acknowledged an unrecoverable discrepancy and permitted normal "
       + "finalization using the canonical evidence that exists. No grade, attempt or score was created.",
     revokedAt: null,
-  });
+  }));
   await writeAdminAudit(
     db,
     { uid: request.auth?.uid || null, email },
@@ -3783,6 +3795,7 @@ exports.persistGradeTransferSnapshot = onCall(async (request) => {
   };
 
   const ref = db.collection("gradeTransferSnapshots").doc(transferId);
+  const stamp = await districtStampFor(request.auth);
   await db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (existing.exists) {
@@ -3797,7 +3810,7 @@ exports.persistGradeTransferSnapshot = onCall(async (request) => {
       }
       return;
     }
-    transaction.set(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() });
+    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }));
   });
   return { transferId };
 });
@@ -3867,6 +3880,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
   // them (by hand, on the class document); this keeps what is stored.
   let capabilities = null;
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     capabilities = teamsSyncInput(module, () => module.normalizeTeamsCapabilities(existing.capabilities || null));
@@ -3882,7 +3896,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
         transaction.delete(teamsGradebookCopyDoc(ref, authority.classId, entry.sectionRef));
         transaction.delete(teamsReportCardDoc(ref, authority.classId, entry.sectionRef));
       });
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       classId: authority.classId,
       teacherOfRecord: authority.email,
       sections,
@@ -3892,7 +3906,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
       issued: null,
       updatedAt: FieldValue.serverTimestamp(),
       updatedByUid: request.auth.uid,
-    }, { merge: true });
+    }), { merge: true });
   });
   return { classId: authority.classId, sections, capabilities };
 });
@@ -4007,20 +4021,21 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const changed = targets.filter((target) => stored.get(teamsSyncDocId(classId, target.key)) !== JSON.stringify(teamsSyncPlain(target)));
   const removed = existing.docs.filter((entry) => !keep.has(entry.id));
   const anyChange = changed.length > 0 || removed.length > 0 || Number(classState.targetCount || 0) !== targets.length;
+  const stamp = await districtStampFor();
   const writes = [
     ...changed.map((target) => (batch) => batch.set(
       db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)),
-      { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy },
+      stamp("teamsSyncTargets", { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
     )),
     ...removed.map((entry) => (batch) => batch.delete(entry.ref)),
-    (batch) => batch.set(classRef, {
+    (batch) => batch.set(classRef, stamp(classRef, {
       classId,
       teacherOfRecord: email,
       targetCount: targets.length,
       targetsCheckedAt: FieldValue.serverTimestamp(),
       targetsCheckedBy: publishedBy === "schedule" ? "schedule" : "teacher",
       ...(anyChange ? { targetsPublishedAt: FieldValue.serverTimestamp() } : {}),
-    }, { merge: true }),
+    }), { merge: true }),
     // The record of raises given, so a grade a rule raised is never lowered
     // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
     // after the set above has made sure the class document exists.
@@ -4096,13 +4111,13 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
  * section keeps no grades and says so, rather than failing the sync.
  */
 const teamsSyncMirrorDoc = (classRef, classId, sectionRef) => classRef.collection("mirror").doc(teamsSyncDocId(classId, sectionRef));
-function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, preview }) {
+function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, preview, stamp }) {
   Object.entries(mirror || {}).forEach(([sectionRef, value]) => {
     const json = module.serializeTeamsMirror(value);
-    transaction.set(teamsSyncMirrorDoc(classRef, classId, sectionRef), {
+    transaction.set(teamsSyncMirrorDoc(classRef, classId, sectionRef), stamp(teamsSyncMirrorDoc(classRef, classId, sectionRef), {
       classId, sectionRef, readAt: value.readAt, preview: preview === true,
       mirror: json || "", tooLarge: !json, updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
   });
 }
 
@@ -4118,13 +4133,13 @@ const teamsGradebookCopyDoc = (classRef, classId, sectionRef) => classRef.collec
  * document per linked section, server-only like the gradebook copy.
  */
 const teamsReportCardDoc = (classRef, classId, sectionRef) => classRef.collection("reportCard").doc(teamsSyncDocId(classId, sectionRef));
-function writeTeamsGradebookCopies({ transaction, module, classRef, classId, copies, preview }) {
+function writeTeamsGradebookCopies({ transaction, module, classRef, classId, copies, preview, stamp }) {
   Object.entries(copies || {}).forEach(([sectionRef, value]) => {
     const json = module.serializeTeamsGradebookCopy(value);
-    transaction.set(teamsGradebookCopyDoc(classRef, classId, sectionRef), {
+    transaction.set(teamsGradebookCopyDoc(classRef, classId, sectionRef), stamp(teamsGradebookCopyDoc(classRef, classId, sectionRef), {
       classId, sectionRef, readAt: value.readAt, preview: preview === true,
       copy: json || "", tooLarge: !json, updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
   });
 }
 
@@ -4193,6 +4208,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   // "Send this one now": one lesson, the next sync only; the saved choice is
   // left as it is (teamsSyncServer.mjs normalizeTeamsSendOnceRequest).
   if (request.data && Object.prototype.hasOwnProperty.call(request.data, "sendOnce")) {
@@ -4204,7 +4220,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
     const selection = await db.runTransaction(async (transaction) => {
       const existing = (await transaction.get(ref)).data() || {};
       if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-      transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+      transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
       transaction.update(ref, { sendOnce: sendOnce ? teamsSyncPlain(sendOnce) : null });
       return existing.selection;
     });
@@ -4217,7 +4233,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
     transaction.update(ref, { selection: teamsSyncPlain(saved) });
   });
   logger.info("TEAMS sync selection", { classId: authority.classId, by: authority.email, mode: selection.mode, lessons: selection.targetKeys.length });
@@ -4246,6 +4262,7 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
       throw error;
     }
   };
+  const stamp = await districtStampFor(request.auth);
   const saved = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
@@ -4263,7 +4280,7 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
     const next = input(() => module.applyTeamsMakeupRuleRequest(existing, asked, {
       classId: authority.classId, titles, by: authority.email, at: new Date().toISOString(),
     }));
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
     // Both maps are replaced whole, so a cleared make-up is gone, not merged back.
     transaction.update(ref, { makeupRules: teamsSyncPlain(next.makeupRules), makeups: teamsSyncPlain(next.makeups) });
     return { state: { ...existing, makeupRules: next.makeupRules, makeups: next.makeups }, effect: asked.rule ? asked.rule.effect : "cleared" };
@@ -4296,6 +4313,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const asked = teamsSyncInput(module, () => module.normalizeTeamsRouteRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   const routes = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
@@ -4304,7 +4322,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
       // The class's own stored capability, never the request's.
       extraCreditWrites: module.teamsExtraCreditWritesOn(existing.capabilities),
     }));
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
     // The whole map is replaced, so a cleared route is gone, not merged back.
     transaction.update(ref, { routes: teamsSyncPlain(next) });
     // Answered as they are in force (teamsRoutesInForce), as Grade Export reads them.
@@ -4328,13 +4346,14 @@ exports.setTeamsSyncCategory = onCall(async (request) => {
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const asked = teamsSyncInput(module, () => module.normalizeTeamsCategoryRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   const categories = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
     const next = teamsSyncInput(module, () => module.applyTeamsCategoryRequest(existing.categories, asked, {
       by: authority.email, at: new Date().toISOString(),
     }));
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
     // The whole map is replaced, so a cleared choice is gone, not merged back.
     transaction.update(ref, { categories: teamsSyncPlain(next) });
     return next;
@@ -4366,12 +4385,13 @@ exports.setTeamsSyncPracticePass = onCall(async (request) => {
   }
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const at = new Date().toISOString();
+  const stamp = await districtStampFor(request.auth);
   const state = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       classId: authority.classId, ...asked, practicePassUpdatedAt: at, practicePassUpdatedBy: authority.email,
       updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
-    }, { merge: true });
+    }), { merge: true });
     return { ...existing, ...asked, practicePassUpdatedAt: at };
   });
   logger.info("TEAMS sync Practice Pass", { classId: authority.classId, by: authority.email, grade: asked.practicePassGrade || null, limit: asked.practicePassLimit ?? null });
@@ -4387,6 +4407,7 @@ exports.teamsSyncStep = onCall(async (request) => {
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
   const targetDocs = await db.collection("teamsSyncTargets").where("classId", "==", authority.classId).get();
   const targets = targetDocs.docs.map((entry) => entry.data()?.target).filter(Boolean);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const classState = (await transaction.get(classRef)).data() || {};
@@ -4410,14 +4431,14 @@ exports.teamsSyncStep = onCall(async (request) => {
     }));
     // What TEAMS showed, for Grade Export's gradebook mirror and the whole
     // gradebook copy (preview or step).
-    writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun });
-    writeTeamsGradebookCopies({ transaction, module, classRef, classId: authority.classId, copies: result.copies, preview: dryRun });
+    writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun, stamp });
+    writeTeamsGradebookCopies({ transaction, module, classRef, classId: authority.classId, copies: result.copies, preview: dryRun, stamp });
     if (!result.changed) {
       // Beside the mirror, a preview records only the TEAMS assignments it
       // read (names and dates), so Grade Export can match lessons to them
       // before any sync.
       if (result.teamsColumns) {
-        transaction.set(classRef, { updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        transaction.set(classRef, stamp(classRef, { updatedAt: FieldValue.serverTimestamp() }), { merge: true });
         transaction.update(classRef, { teamsColumns: teamsSyncPlain(result.teamsColumns) });
       }
       return result.response;
@@ -4425,17 +4446,17 @@ exports.teamsSyncStep = onCall(async (request) => {
 
     const changed = module.changedTeamsLedgerKeys(ledger, result.ledger);
     if (changed.length > 450) throw new HttpsError("resource-exhausted", "Too many lesson sections changed in one step. Publish fewer at once.");
-    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), {
+    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp("teamsSyncLedger", {
       classId: authority.classId, key, entry: teamsSyncPlain(result.ledger[key]), updatedAt: FieldValue.serverTimestamp(),
-    }));
-    transaction.set(classRef, {
+    })));
+    transaction.set(classRef, stamp(classRef, {
       ...teamsSyncPlain({
         stepCounter: result.classState.stepCounter,
         issued: result.classState.issued,
         capabilities: result.classState.capabilities,
       }),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
     // Replaced whole, not merged: a lesson section that no longer writes to a
     // TEAMS assignment must drop out of the map, and what one step recorded
     // (a choice of lessons) must not outlive it in the next one's.
@@ -4744,9 +4765,10 @@ exports.postTeamsReportCards = onCall(async (request) => {
     return { sectionRef, json, students: normalized.students.length, columns: normalized.columns, notes: normalized.notes };
   });
   const batch = db.batch();
-  copies.forEach(({ sectionRef, json }) => batch.set(teamsReportCardDoc(classRef, authority.classId, sectionRef), {
+  const stamp = await districtStampFor(request.auth);
+  copies.forEach(({ sectionRef, json }) => batch.set(teamsReportCardDoc(classRef, authority.classId, sectionRef), stamp(teamsReportCardDoc(classRef, authority.classId, sectionRef), {
     classId: authority.classId, sectionRef, readAt: at, copy: json, updatedAt: FieldValue.serverTimestamp(),
-  }));
+  })));
   await batch.commit();
   logger.info("TEAMS report cards read", { classId: authority.classId, sections: copies.map(({ sectionRef, students, columns }) => ({ sectionRef, students, columns })) });
   return { readAt: at, sections: copies.map(({ sectionRef, students, columns, notes }) => ({ sectionRef, students, columns, notes })) };
@@ -4763,7 +4785,8 @@ exports.setTeamsLongGameNotices = onCall(async (request) => {
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   if (typeof request.data?.on !== "boolean") throw new HttpsError("invalid-argument", "Say on (true) or off (false).");
-  await db.collection("teamsSyncClasses").doc(authority.classId).set({ longGameNotices: request.data.on }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await db.collection("teamsSyncClasses").doc(authority.classId).set(stamp("teamsSyncClasses", { longGameNotices: request.data.on }), { merge: true });
   return { classId: authority.classId, on: request.data.on };
 });
 
@@ -4779,6 +4802,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   // Several lessons at once (`targetKeys`): each is checked and applied on its
   // own, in one transaction, and the answer says what became of each.
   if (module.isTeamsRemovalBatch(request.data)) {
@@ -4790,7 +4814,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
       });
       // Nothing is written when no lesson could be taken.
       if (applied.results.some((result) => result.ok)) {
-        transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+        transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
         transaction.update(ref, { removals: teamsSyncPlain(applied.removals) });
       }
       return applied;
@@ -4809,7 +4833,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
       by: authority.email, at: new Date().toISOString(),
     }));
     // The whole map is replaced, so a restored lesson's entry is gone, not merged back.
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
     transaction.update(ref, { removals: teamsSyncPlain(next) });
     return next;
   });
@@ -4830,6 +4854,7 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
   const module = await teamsSyncServer();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   const saved = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
@@ -4839,9 +4864,9 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
       columnMap: existing.columnMap || {},
     }));
     const at = new Date().toISOString();
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       classId: authority.classId, matchesReviewedAt: at, matchesReviewedBy: authority.email, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
-    }, { merge: true });
+    }), { merge: true });
     // The whole map is replaced: a lesson set back to "a new TEAMS assignment" loses its match.
     transaction.update(ref, { matches: teamsSyncPlain(matches) });
     return { matches, matchesReviewedAt: at };

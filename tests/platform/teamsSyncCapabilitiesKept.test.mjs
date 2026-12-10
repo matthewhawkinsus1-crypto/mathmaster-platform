@@ -9,10 +9,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { topLevelDeclaration, withoutDistrictStamp } from './helpers/functionsBackendSource.mjs';
 import * as serverModule from '../../functions/shared/teamsSyncServer.mjs';
 
-const SOURCE = readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8');
+// As functionsBackendSource() reads it: without the district stamp, which is not what this is about.
+const SOURCE = withoutDistrictStamp(readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8'));
 const CLASS = 'alg1p1';
 const SECTION = '15001/05';
 

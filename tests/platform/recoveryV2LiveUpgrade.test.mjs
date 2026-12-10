@@ -389,8 +389,7 @@ test('the commit callable re-plans inside its transaction, refuses a moved plan,
   const writes = [...commit.matchAll(/transaction\.(update|set|delete|create)\(([^;]+)\);/g)].map((match) => `${match[1]}(${match[2]})`);
   assert.deepEqual(writes, [
     'update(ref, { [library.RECOVERY_CONTENT_FIELD]: applied.recoveryContent })',
-    // The audit event, through the district stamp like every create and set (districtStamping.test.mjs).
-    'set(eventRef, districtStamp(eventRef, { ...applied.auditEvent, createdAt: FieldValue.serverTimestamp() }))',
+    'set(eventRef, { ...applied.auditEvent, createdAt: FieldValue.serverTimestamp() })',
   ]);
   assert.doesNotMatch(commit, /collection\("grades"\)/, 'no student document is read into the write or written');
   assert.match(commit, /if \(!preview\.report\.changed\) \{\s*return \{\s*assignmentId,\s*alreadyCurrent: true,/, 'a repeat approval writes nothing');

@@ -176,6 +176,9 @@ const WIRED = Object.freeze({
   'functions/testCycleFunctions.js': ['examSessions', 'testCycleRecords'],
   // As test cycles: this file has a `stamp` of its own (a time), so the district stamp is `districtStamp`.
   'functions/authoringFunctions.js': ['assignments', 'assignmentAiAudit', 'assignmentDeletionLog', 'assignmentVersionEvents'],
+  // Nine of its writers are not asynchronous and are handed the stamp (the helper test below).
+  'functions/liveChallengeFunctions.js': ['liveChallengeRooms', 'liveChallengeInvites', 'liveChallengeMatchResults'],
+  'functions/gradingFunctions.js': ['grades', 'gradeTransferSnapshots', 'teamsSyncClasses'],
 });
 // Every call that creates or sets a document: through a transaction or batch, or on a reference.
 const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
@@ -439,4 +442,80 @@ test('a helper that takes the stamp as a parameter is given it by every one of i
   // The detector sees a call that forgot, across lines, and is not fooled by the definition.
   const sample = 'function save(transaction, { record, stamp }) {\n}\nsave(transaction, {\n  record,\n});\nsave(transaction, { record, stamp });';
   assert.deepEqual(callsOf(sample, 'save').map((call) => /\bstamp\b/.test(call)), [false, true]);
+});
+
+// THE STAMP TAKEN OUT (tests/platform/helpers/functionsBackendSource.mjs
+// withoutDistrictStamp). The contracts that read the backend as text read it
+// without the stamp, so a write still reads `transaction.set(ref, record)`.
+// That is safe only if taking the stamp out leaves exactly the rest: held here.
+const { withoutDistrictStamp, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
+
+test('with the stamp taken out a wired file names no stamp, and loses nothing else', () => {
+  const sample = [
+    'const { districtStampFor } = require("./lib/districtStamp");',
+    'exports.save = onCall(async (request) => {',
+    '  await requireTeacher(request);',
+    '  const stamp = await districtStampFor(request.auth);',
+    '  await db.runTransaction(async (transaction) => {',
+    '    transaction.set(ref, stamp(ref, { a: 1, note: "it\'s (fine), really" }), { merge: true });',
+    '    transaction.create(other.collection("parts").doc(String(index)), stamp(other.collection("parts").doc(String(index)), record));',
+    '    writeSent(db, transaction, { ref, stored, stamp });',
+    '    writeRecord(transaction, db, {',
+    '      districtStamp,',
+    '      record,',
+    '    });',
+    '    close(transaction, { districtStamp, roomRef, room });',
+    // A `stamp` of the file's own (test cycles and authoring have one) is not the district's, and stays.
+    '    if (staleDraftWrite(itemData?.draftResponse, stamp)) return;',
+    '    transaction.update(ref, { stampedAt: now, timestamp: stamp2(now) });',
+    '  });',
+    '});',
+    'function writeSent(db, transaction, { ref, stored, stamp }) {',
+    '  transaction.set(db.collection("logs").doc(id), stamp("logs", { ...stored, // a comment with a ) in it',
+    '    at: 1 }));',
+    '}',
+  ].join('\n');
+  assert.equal(withoutDistrictStamp(sample), [
+    'exports.save = onCall(async (request) => {',
+    '  await requireTeacher(request);',
+    '  await db.runTransaction(async (transaction) => {',
+    '    transaction.set(ref, { a: 1, note: "it\'s (fine), really" }, { merge: true });',
+    '    transaction.create(other.collection("parts").doc(String(index)), record);',
+    '    writeSent(db, transaction, { ref, stored });',
+    '    writeRecord(transaction, db, {',
+    '      record,',
+    '    });',
+    '    close(transaction, { roomRef, room });',
+    // A `stamp` of the file's own (test cycles and authoring have one) is not the district's, and stays.
+    '    if (staleDraftWrite(itemData?.draftResponse, stamp)) return;',
+    '    transaction.update(ref, { stampedAt: now, timestamp: stamp2(now) });',
+    '  });',
+    '});',
+    'function writeSent(db, transaction, { ref, stored }) {',
+    '  transaction.set(db.collection("logs").doc(id), { ...stored, // a comment with a ) in it',
+    '    at: 1 });',
+    '}',
+  ].join('\n'));
+  // Text with no stamp in it is returned as it is, and taking the stamp out twice changes nothing more.
+  const plain = 'const a = 1;\nfunction timestamp(value) { return value; }\nconst stampedAt = timestamp(2);\n';
+  assert.equal(withoutDistrictStamp(plain), plain);
+  assert.equal(withoutDistrictStamp(withoutDistrictStamp(sample)), withoutDistrictStamp(sample));
+
+  for (const file of Object.keys(WIRED)) {
+    const written = readFileSync(path.join(repoRoot, file), 'utf8');
+    const without = withoutDistrictStamp(written);
+    assert.match(written, /districtStampFor/, `${file} is wired`);
+    assert.doesNotMatch(without, /districtStampFor|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
+    assert.doesNotMatch(executableSource(without), /(?:\.set|\.create|\.add)\(\s*(?:[^,\n]+,\s*)?stamp\(/, `${file}: a write still goes through stamp( in the text contracts read`);
+    // Nothing was changed or added: what is left is the file with characters only REMOVED (it can be read
+    // off the written file in order).
+    let at = 0;
+    for (const char of written) if (at < without.length && char === without[at]) at += 1;
+    assert.equal(at, without.length, `${file}: the text without the stamp is not the written text with parts removed`);
+    assert.ok(without.length < written.length && without.length > written.length * 0.9, file);
+  }
+  // The helper hands contracts the text without the stamp, and keeps the text as written beside it.
+  assert.equal(functionsBackendSource(), withoutDistrictStamp(functionsBackendSourceAsWritten()));
+  assert.match(functionsBackendSourceAsWritten(), /districtStampFor/);
+  assert.doesNotMatch(functionsBackendSource(), /districtStampFor/);
 });

@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { region } from './sourceContract.mjs';
-import { functionsBackendSource } from './functionsBackendSource.mjs';
+import { functionsBackendSourceAsWritten } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
@@ -320,7 +320,8 @@ export class HttpsError extends Error {
   }
 }
 
-const SERVER = functionsBackendSource();
+// As written, district stamp and all: this harness RUNS the callable, so it runs what ships.
+const SERVER = functionsBackendSourceAsWritten();
 const constant = (name) => {
   const match = SERVER.match(new RegExp(`^const ${name} = "([^"]+)";`, 'm'));
   assert.ok(match, `functions/index.js no longer defines const ${name}; update serverCallableHarness.mjs`);

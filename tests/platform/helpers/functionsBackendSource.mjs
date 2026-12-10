@@ -33,12 +33,84 @@
  *
  * functions/entry.js, platformEntry.js and the Classroom section entries were
  * always separate files and are not included: read them by name.
+ *
+ * THE DISTRICT STAMP IS NOT PART OF WHAT THESE RETURN. Every create and set of
+ * the backend hands its record through `stamp(place, record)`
+ * (functions/lib/districtStamp.js), which returns the record itself while
+ * stamping is off and adds one field when it is on. A contract about what a
+ * function writes means the record, not the wrapper round it, and a hundred
+ * of them name a write by its text. So the text returned here is the
+ * backend's with the stamp taken out (withoutDistrictStamp): the write reads
+ * `transaction.set(ref, record)` as it always did. That every write DOES go
+ * through the stamp, and what the stamp does, is held on the files as they
+ * are written by tests/platform/districtStamping.test.mjs.
+ * functionsBackendSourceAsWritten() is the text with nothing taken out.
  */
 import { readFileSync } from 'node:fs';
 
 import { buildFunctionsImportGraph, fsSource } from '../../../scripts/lib/functionsImportGraph.mjs';
 
 const read = (repoPath) => readFileSync(new URL(`../../../${repoPath}`, import.meta.url), 'utf8');
+
+const STAMP_CALL = /\b(?:stamp|districtStamp)\(/g;
+/** The index of the bracket that closes the one opened at `open` (strings and templates are stepped over). */
+const closingOf = (text, open) => {
+  let depth = 0;
+  for (let at = open; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === '/' && text[at + 1] === '/') at = text.indexOf('\n', at);
+    else if (char === '/' && text[at + 1] === '*') at = text.indexOf('*/', at) + 1;
+    else if (char === '"' || char === "'" || char === '`') {
+      for (at += 1; at < text.length && text[at] !== char; at += 1) if (text[at] === '\\') at += 1;
+    } else if ('([{'.includes(char)) depth += 1;
+    else if (')]}'.includes(char)) {
+      depth -= 1;
+      if (depth === 0) return at;
+    }
+  }
+  return -1;
+};
+
+/**
+ * Backend text with the district stamp taken out: `stamp(place, record)`
+ * reads `record`, the line that fetches the stamp and the require of it are
+ * gone, and a helper is no longer handed it. What is left is the text as it
+ * was before the stamp, character for character.
+ */
+export const withoutDistrictStamp = (text) => {
+  let source = String(text ?? '')
+    .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
+    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = await districtStampFor\([^)\n]*\);\n/gm, '');
+  for (;;) {
+    STAMP_CALL.lastIndex = 0;
+    const match = STAMP_CALL.exec(source);
+    if (!match) break;
+    const open = match.index + match[0].length - 1;
+    const close = closingOf(source, open);
+    if (close === -1) break;
+    // The record is everything after the place: the first comma at the call's own depth.
+    let comma = -1;
+    for (let at = open + 1, depth = 0; at < close; at += 1) {
+      const char = source[at];
+      if (char === '/' && source[at + 1] === '/') at = source.indexOf('\n', at);
+      else if (char === '/' && source[at + 1] === '*') at = source.indexOf('*/', at) + 1;
+      else if (char === '"' || char === "'" || char === '`') {
+        for (at += 1; at < close && source[at] !== char; at += 1) if (source[at] === '\\') at += 1;
+      } else if ('([{'.includes(char)) depth += 1;
+      else if (')]}'.includes(char)) depth -= 1;
+      else if (char === ',' && depth === 0) { comma = at; break; }
+    }
+    if (comma === -1) break;
+    source = `${source.slice(0, match.index)}${source.slice(comma + 1, close).replace(/^\s/, '')}${source.slice(close + 1)}`;
+  }
+  // A helper that is not asynchronous is handed the stamp, first or last among what it is given.
+  return source
+    .replace(/\{ (?:stamp|districtStamp), /g, '{ ')
+    .replace(/\{ (?:stamp|districtStamp),\n/g, '{\n')
+    .replace(/^[ \t]*(?:stamp|districtStamp),\n/gm, '')
+    .replace(/, districtStamp(?=,?\n| \}|\))/g, '')
+    .replace(/, (?:stamp|districtStamp) \}/g, ' }');
+};
 
 export const FUNCTIONS_INDEX_PATH = 'functions/index.js';
 export const FUNCTIONS_COMMON_PATH = 'functions/functionsCommon.js';
@@ -56,14 +128,17 @@ export const functionsDomainPaths = () => {
 export const functionsBackendPaths = () => [FUNCTIONS_INDEX_PATH, FUNCTIONS_COMMON_PATH, ...functionsDomainPaths()];
 
 /** The text of all of them, joined. */
-export const functionsBackendSource = () => functionsBackendPaths().map(read).join('\n');
+export const functionsBackendSourceAsWritten = () => functionsBackendPaths().map(read).join('\n');
+
+/** The same, with the district stamp taken out (see the header). */
+export const functionsBackendSource = () => withoutDistrictStamp(functionsBackendSourceAsWritten());
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The one module that declares `name` at its top level. */
 export const functionsModuleDefining = (name) => {
   const declares = new RegExp(`^(?:exports\\.${escapeRegExp(name)} = |(?:async )?function ${escapeRegExp(name)}\\(|(?:const|let) ${escapeRegExp(name)} = )`, 'm');
-  const found = functionsBackendPaths().map((path) => ({ path, source: read(path) })).filter(({ source }) => declares.test(source));
+  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictStamp(read(path)) })).filter(({ source }) => declares.test(source));
   if (found.length !== 1) throw new Error(`${found.length} backend modules declare ${name} at their top level (${found.map(({ path }) => path).join(', ') || 'none'})`);
   return found[0];
 };
@@ -93,7 +168,7 @@ export const functionsDeclaration = (name) => {
     found.push({ path, text: analysis.text.slice(node.start, node.end) });
   }
   if (found.length !== 1) throw new Error(`${found.length} backend modules declare ${name} at their top level (${found.map(({ path }) => path).join(', ') || 'none'})`);
-  return found[0].text;
+  return withoutDistrictStamp(found[0].text);
 };
 
 /**
