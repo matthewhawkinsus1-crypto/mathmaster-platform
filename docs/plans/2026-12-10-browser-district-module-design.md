@@ -1,6 +1,21 @@
 # The one browser module the first load pays for once (draft design)
 
-**Status: draft, documents only.** Nothing here is built. Every file and line was read on this lane at `963055aa` (the spine `7c869348` merged), unless the line names another commit. Byte figures marked **measured** come from a build someone ran; every other figure is **an estimate reasoned from the files**, and says which trial build would measure it.
+**Status: design accepted by the lead (2026-12-10); the first-load spend waits for the owner (question 37). Documents only.** Nothing here is built. Every file and line was read on this lane at `963055aa` (the spine `7c869348` merged), unless the line names another commit. Byte figures marked **measured** come from a build someone ran; every other figure is **an estimate reasoned from the files**, and says which trial build would measure it.
+
+## Decided by the lead, 2026-12-10
+
+The design is accepted: (a) the district from the claim in `toSession`, no new file; (b) one module for the two Homes; item 16 stays off it, on the identity design's alias call; the release order as written below.
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| B1 | **A district's settings reach the browser from `districts/{id}/settings/policy`**, read once at start and cached. Until it arrives the value is the checked-in copy of the current district's settings | The current district's first paint never waits and never changes | A document under `settings`: the shared collection every signed-in person reads, which the move exists to leave |
+| B2 | **That makes the module the first browser reader of a district's record.** At stage B the `districts` rules block gains one permission: a signed-in person whose sign-in carries that district may GET that district's settings documents. No list, no write, nobody else. Its cases go into `tests/rules/districtRecordRules.test.mjs`, and the isolation matrix (`tests/rules/districtIsolationMatrix.test.mjs`, `districtIsolationMatrix.expected.json`) is regenerated | The narrowest read that works | Carrying the settings on the sign-in claim: claims are small and fixed at sign-in |
+| B3 | **The module imports `functions/shared/sharedSettingsDocs.mjs`**, which reaches the spine in the round now in the gates. No second copy | One list of names, as the server has | A test-held copy: two lists to keep equal |
+| B4 | **The class-period word joins the profile** in the same change that builds the module | 22 first-load readers; it belongs with the term word | |
+| B5 | **The student-ID format does not join it** | It has no first-load reader, and a setting with no reader is a guess | |
+| B6 | **The `functions/shared/` defaults stay for now**; the server's half of item 13 rides the request context later | Browser callers pass the module's value | |
+
+**Not the lead's to decide:** spending about 0.75 to 1.15 KB of the two Homes' first load. It is question 37 on the owner's page (`docs/commercial/owner-decisions.md`), with the lead's recommendation: yes. If no, the browser work waits and the server work continues.
 
 ## The question
 
@@ -41,8 +56,8 @@ Where the methods disagree, and why it matters here: text finds the bare `>= 70`
 
 ### 2. The district's first-load settings (item 13)
 
-- **What:** an import-free copy of the current district's `timeZone`, `passingScore`, `termName` and `periodsPerDay`, held equal to the profile by a test, as `CURRENT_DISTRICT_SWITCHES` is in `src/platform/district/districtProfile.js:22-30` (held by `tests/platform/districtProfile.test.mjs`). Callers read one function, `districtSetting(name)`, so the day the session carries its district's own settings only the module changes.
-- **Not in it:** the student-ID format (no first-load reader; its readers keep importing `studentDistrictId.mjs`) and a class-period word (the profile has no field; adding one is a profile change first).
+- **What:** an import-free copy of the current district's `timeZone`, `passingScore`, `termName` and `periodsPerDay`, held equal to the profile by a test, as `CURRENT_DISTRICT_SWITCHES` is in `src/platform/district/districtProfile.js:22-30` (held by `tests/platform/districtProfile.test.mjs`). Callers read one function, `districtSetting(name)`, so the day the session carries its district's own settings only the module changes. **Decided (B1, B4):** the class-period word joins the profile and this copy in the same change; at stage B the district's own values come from `districts/{id}/settings/policy`, read once and cached, with this copy as the value until they arrive.
+- **Not in it:** the student-ID format (no first-load reader; its readers keep importing `studentDistrictId.mjs`; decided B5).
 - **Bytes out (estimate): about zero.** Six of the seven time-zone copies and both passing-score constants are in `functions/shared/`, which the server also loads and which cannot import a `src/` module. They stay as defaults; browser callers pass the module's value in. Only `supportEvidenceStore.js:57` and `assignmentWorkspaceView.jsx:1060` lose a literal (a few bytes).
 - **Bytes in (estimate):** 150-250 B gzip: four values and one function, on whichever path first imports it. To be measured with the trial build below.
 
@@ -72,23 +87,20 @@ Where the methods disagree, and why it matters here: text finds the bare `>= 70`
 
 ## Recommendation: two, released in this order
 
-**One Home module, `src/platform/district/districtSettings.js`** (the name is a suggestion): the settings copy and `districtSetting`, the accessor's four functions, and the one path function. It imports Firestore's document helpers and nothing from the profile. **The district itself stays one property in `toSession`**, no file. **Item 16 is not in it**; it waits for the alias call.
+**One Home module, `src/platform/district/districtSettings.js`** (the name is a suggestion): the settings copy and `districtSetting`, the accessor's four functions, and the one path function. It imports Firestore's document helpers and `functions/shared/sharedSettingsDocs.mjs` (B3), and nothing from the profile. **The district itself stays one property in `toSession`**, no file. **Item 16 is not in it**; it waits for the alias call.
 
 1. **Step 0, rules (built, not released):** `districtKeyIsCallers` and the six key lists (`firestore.rules:39-42`). Released first and alone, through the coordinator. *Lets:* step 1 ship without any create being refused.
 2. **Stage A, inert:** `toSession` carries `district` (null today, since no claim is issued, `issueDistrictClaim: false`); the module ships with the accessor on today's paths and the settings copy; the 15 first-load references and the two literals move to it, one budget check for the lot. Nobody sees a change. *Lets:* the settings lane count references down (`tests/platform/settingsReachGuard.test.mjs` may only go down); item 13's next settings (the school-year calendar, the student-ID format if a first screen ever needs it) join the same module without a new chunk; the browser-design creates read the district from the session.
-3. **Stage B, district-aware, still inert for the current district:** the path function returns the per-district path when the session has a district, reads it first and falls back to the shared one, and writes both in one batch (settings design, step 4). With no claims, nothing changes. *Lets:* the server's export and purge see per-district copies once any exist.
+3. **Stage B, district-aware, still inert for the current district:** the rules release that lets a person GET their own district's settings documents (B2), with its rules cases and the regenerated isolation matrix; then the path function returns the per-district path when the session has a district, reads it first and falls back to the shared one, and writes both in one batch (settings design, step 4). With no claims, nothing changes. *Lets:* the server's export and purge see per-district copies once any exist.
 4. **Claims on (G4, G5)**, then the copies fill as teachers save; the fallback log (P5) shows when none is left; the shared copies retire.
 5. **Item 16** at identity step 10, on the sign-in files already there.
 
 ## Questions for the lead
 
-1. **Where does a second district's settings copy come from in the browser?** `districts/{id}` and `districts/{id}/settings/{doc}` are `if false` for browsers today. Options: a rules read of one's own district's settings document (a district check like `districtKeyIsCallers`), or a document under `settings` the accessor already reads. My lean: the first, at stage B, in the same rules release as the per-district settings paths.
-2. **The server half of the map** (`sharedSettingsDocs.mjs`) is on the connectors lane. Should the browser's path function import it (it is import-free, so it would add its 11 names, a few hundred bytes) or keep its own copy held equal by a test, as the switches do? My lean: a test-held copy of the 7 browser-written names only.
-3. **The class-period word and the student-ID format** have no profile field. Add them to the profile now (server only, no first-load cost) so the module can carry the word later, or leave both until a district asks?
-4. **The two `functions/shared/` defaults** for the time zone and passing score stay, with browser callers passing the module's value. Agree, or should the defaults read the profile on the server side, which is a separate change?
+All four were answered on 2026-12-10; see "Decided by the lead" (B1 to B6) at the top. As asked: (1) where a second district's settings come from: B1, B2; (2) the server's map: B3; (3) the two missing profile fields: B4, B5; (4) the `functions/shared/` defaults: B6.
 
 ## What stays the owner's
 
-- **Spending the room:** stage A spends about 0.8-1 KB of each Home's room, about a quarter of the student Home's 3.9 KB, once. Approving that is the owner's under the first-load rule.
+- **Spending the room (question 37 on the owner's page, open):** stage A spends about 0.75-1.15 KB of the Homes' room, about a quarter of the student Home's 3.9 KB, once. The lead recommends yes. If no, the browser work waits and the server work continues.
 - **Every go-ahead that touches production:** the rules release of step 0, claims on (G4, G5), and the retirement of the shared settings documents.
 - **Item 16's screen:** whether a district's sign-in page shows its name (decision I6 left it to the owner, with branding).
