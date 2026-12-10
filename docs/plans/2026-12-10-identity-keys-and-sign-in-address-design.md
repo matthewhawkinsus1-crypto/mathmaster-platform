@@ -1,9 +1,23 @@
 # Identity keys and the sign-in address (priorities item 15)
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built. **No step changes what the current district's students or teachers see, type or keep.**
+**Status:** design, **decided by the lead, 2026-12-10** (below). The smallest first step is built: `functions/shared/studentSignInKey.mjs`, pure, imported by nothing (`tests/platform/studentSignInKey.test.mjs`). Nothing else is built. **No step changes what the current district's students or teachers see, type or keep.**
 **Decided already, not reopened here** (decision log Q5, Q7, Q8): a new student account gets an opaque id (`s-` and 20 lowercase letters and digits) and the district's number is a field (`sisStudentId`); one person, one district; a district's sign-in address is `/d/{name}`, the name an alias in the district's record; a class code is the fallback; no public picker; the bare address keeps meaning the current district until a second district is live.
 **Reads with:** the tenancy design sections 4.2 and 4.3 (`studentSignInKeys`); the claims design (`2026-12-10-district-claims-design.md`: the PIN token carries the district); the outside-ids design (`2026-12-10-outside-ids-lookup-design.md`, its open question 5); `docs/STUDENT_DISTRICT_ID.md`; the export lane's finding on sign-in accounts (`docs/handoffs/lanes/export-purge.md`, item 7); the strategy, area 4 and area 11 (the whole-roster scans).
+
+## Decided by the lead, 2026-12-10
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| I1 | **The sign-in key's document id is a fingerprint**: `k1-` and the SHA-256 of `[district, studentIdKey(typed)]`; the district, key, record and sign-in account are fields of the entry | No student number in a path or log line; one id per district and number | The readable `{district}__{KEY}`: a student number in every path |
+| I2 | **New accounts: the sign-in account and the PIN hang off the opaque id** (`student:S-…`) | Unique across the platform by construction; closes the shared-account finding | Keyed by district and number: the number back in the account id |
+| I3 | **Opaque ids for the current district's new students only after a check** that no screen, export, gradebook file or family message shows the account id as if it were the district number, **and then the owner's go-ahead**. A new district gets opaque ids from its first student | A wrong number on a grade file or a family message is visible and serious | Opaque ids for the current district at once: an unknown number of places that show an id |
+| I4 | **The device remembers the district's id**, not its alias | An alias can change; the id never does | |
+| I5 | **A Google sign-in whose address names another district: the record wins, the mismatch is counted by fingerprint, never by email** | One person, one district (Q7); the record is the authority | Refusing: a student locked out by a stale bookmark |
+| I6 | **The alias call returns the sign-in methods only.** An unknown alias answers exactly as no district does. No display name | A name confirms a customer to anyone guessing aliases; Q8 says no public list. Whether a district's own sign-in page shows its name is the owner's, later, with branding | Returning a name: a guessable customer list |
+| I7 | **The key backfill and the claims backfill are separate runs, each with its own go-ahead** | Each is checked on its own report | One run: half the passes, one larger change to review |
+
+**A fingerprint here, random ids in a roster export: not a contradiction.** The outside-ids design (O9) rejected a fingerprint for the ids a roster export carries because those ids leave MathMaster: someone holding an export could fingerprint every possible student number and see which matches. The sign-in key's ids never leave: the collection is server-only, its ids are never exported as ids (an export of a district carries the entries' fields, and the district's own numbers are the district's), and nobody outside holds them to try numbers against. Inside MathMaster a fingerprint gives what a random id cannot: the same district and number always find the same entry in one read.
 
 ## The problem, in one paragraph
 
@@ -140,6 +154,8 @@ Item 16: the sign-in screen offers what the district has (PIN, Google), and the 
 
 ## 6. The smallest first step
 
+**Built (2026-12-10, the lead's go-ahead):** `functions/shared/studentSignInKey.mjs`. It imports `studentIdKey` from `functions/lib/auth.js` rather than copying it (the one module in `functions/shared` that imports a server file, and the header says why: it is the server's, and a second copy of the folding rule is how two lookups come to disagree). It has the fingerprint, the entry and its checks, and `signInDistrict`, the order of section 3 as a pure function of the address's alias, the districts' aliases, the class code's record, the device's memory, the known districts, the current district and whether a second district is live. Its tests (`tests/platform/studentSignInKey.test.mjs`) prove the key against `studentIdKey` itself on a table of real-shaped ids (each pair gives one key exactly when sign-in gives one account; each id sign-in refuses is refused with sign-in's words); the same number in two districts gives two ids; a district cannot run into a number; an unknown alias answers exactly as none across seven sets of other inputs; and nothing under `functions/` or `src/` imports the module, so no deployed function loads it (the functions manifest is identical). Mutation-checked: 20 breaks, each red.
+
 **Step 1: the key's pure module and its tests**, in `functions/shared`, like `outsideIds.mjs`: the fingerprint of `[district, studentIdKey(typed)]`, the entry and its checks, and one function that answers "which key does this typed id make in this district", which becomes the only place case folding happens. No collection, no rule, no read or write, nothing for any person to see. It is what steps 3 to 7 call, and it can be reviewed on its own.
 
 ## Costs
@@ -158,6 +174,8 @@ Item 16: the sign-in screen offers what the district has (PIN, Google), and the 
 
 ## Questions for the lead
 
+**Answered by the lead on 2026-12-10** (see "Decided by the lead" at the top): 1 yes; 2 yes; 3 the check, then the owner; 4 yes; 5 yes, counted by fingerprint; 6 methods only, no name; 7 separate runs.
+
 1. **(a) with a fingerprint document id** (`studentSignInKeys/k1-…`), not the tenancy design's readable `{district}__{KEY}`. Agree?
 2. **(i) for new accounts**: the sign-in account and the PIN hang off the opaque account id; the typed number reaches them only through the key. Agree?
 3. **New students in the current district after the switch:** opaque ids too (Q5 says new accounts get one), or numbers as today until a separate check proves no screen shows the account id where it shows a district number? `effectiveDistrictStudentId` already treats an all-digit account id as the district number and anything else through `sisStudentId`, but Grade Export, the roster screens and Classroom links have not been read for this. I recommend the check first, then opaque ids for the current district's new students, as its own small change.
@@ -170,5 +188,6 @@ Item 16: the sign-in screen offers what the district has (PIN, Google), and the 
 
 - **The switch and the backfill of step 4**, which write a key for every existing student. Recommendation: yes, after stamping is on and the district's record exists, outside class hours.
 - **Moving the sign-in to the new key (step 7)** after a clean shadow day. Recommendation: yes, on the day's numbers.
-- **Opaque ids for the current district's new students** (question 3). Recommendation: yes, after the check, as its own small change; nothing a teacher types changes (they still type the district number).
+- **Opaque ids for the current district's new students** (I3: after the check, the owner's go-ahead). Recommendation: yes, after the check, as its own small change; nothing a teacher types changes (they still type the district number).
+- **Whether a district's own sign-in page shows its name** (I6), later, with branding.
 - **Each district's sign-in addresses** (its aliases): a district's choice, kept in its record. Recommendation: one short alias per district, chosen with it at setup.
