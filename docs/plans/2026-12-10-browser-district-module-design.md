@@ -1,6 +1,6 @@
 # The one browser module the first load pays for once (draft design)
 
-**Status: design accepted by the lead (2026-12-10); the first-load spend waits for the owner (question 37). Documents only.** Nothing here is built. Every file and line was read on this lane at `963055aa` (the spine `7c869348` merged), unless the line names another commit. Byte figures marked **measured** come from a build someone ran; every other figure is **an estimate reasoned from the files**, and says which trial build would measure it.
+**Status: design accepted by the lead (2026-12-10); the first-load spend approved by the owner (question 37, about 22:31 UTC: about 1 KB once on each Home, baseline not raised, the work stops if the module comes out larger). Documents only.** Nothing here is built. Every file and line was read on this lane at `963055aa` (the spine `7c869348` merged), unless the line names another commit. Byte figures marked **measured** come from a build someone ran; every other figure is **an estimate reasoned from the files**, and says which trial build would measure it.
 
 ## Decided by the lead, 2026-12-10
 
@@ -15,7 +15,7 @@ The design is accepted: (a) the district from the claim in `toSession`, no new f
 | B5 | **The student-ID format does not join it** | It has no first-load reader, and a setting with no reader is a guess | |
 | B6 | **The `functions/shared/` defaults stay for now**; the server's half of item 13 rides the request context later | Browser callers pass the module's value | |
 
-**Not the lead's to decide:** spending about 0.75 to 1.15 KB of the two Homes' first load. It is question 37 on the owner's page (`docs/commercial/owner-decisions.md`), with the lead's recommendation: yes. If no, the browser work waits and the server work continues.
+**Not the lead's to decide:** spending about 0.75 to 1.15 KB of the two Homes' first load. It is question 37 on the owner's page (`docs/commercial/owner-decisions.md`). **Answered yes by the owner, 2026-12-10, about 22:31 UTC**: about 1 KB once on each Home, inside the existing room; the baseline is not raised, and the work stops if the module comes out larger.
 
 ## The question
 
@@ -101,6 +101,7 @@ All four were answered on 2026-12-10; see "Decided by the lead" (B1 to B6) at th
 
 ## What stays the owner's
 
-- **Spending the room (question 37 on the owner's page, open):** stage A spends about 0.75-1.15 KB of the Homes' room, about a quarter of the student Home's 3.9 KB, once. The lead recommends yes. If no, the browser work waits and the server work continues.
+- **Spending the room (question 37, answered yes, 2026-12-10):** stage A spends about 0.75-1.15 KB of the Homes' room, about a quarter of the student Home's 3.9 KB, once; the baseline is not raised.
+- **The platform administrator seeing one district at a time** once the checks are on (question 40, open; recommendation yes).
 - **Every go-ahead that touches production:** the rules release of step 0, claims on (G4, G5), and the retirement of the shared settings documents.
 - **Item 16's screen:** whether a district's sign-in page shows its name (decision I6 left it to the owner, with branding).
