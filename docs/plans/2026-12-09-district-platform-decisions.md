@@ -13,7 +13,9 @@
 
 ## 0. Summary
 
-### Needs the owner (section 1)
+### Decided by the owner on 2026-12-10 (section 1, and section 7 for the full list)
+
+The owner was shown every question on `docs/commercial/owner-decisions.md` with a recommendation for each and answered "accept all" (2026-12-10, in the previous lead's session; the second lead read that transcript before recording this). The five below are therefore **decided as recommended**, with one number changed: deletion is a 30-day wait, not 60.
 
 | # | Question | Recommendation, in one line |
 | --- | --- | --- |
@@ -356,3 +358,27 @@ See Q3.
 - `functions/shared/districtFeatureGate.mjs`: no longer provisional (D6, R5); `familyOutreach` excused with its reason.
 - `tests/platform/tenancy/tenancyInventory.mjs`: the two undecided collections are a district's (Q3); the classification is no longer provisional (R4).
 - `docs/plans/2026-12-08-district-platform-priorities.md`: provisional defaults removed; the data track (items 6 to 9) is back in the build queue; new items for export, purge and the outreach table.
+
+---
+
+## 7. Decided by the owner, 2026-12-10
+
+"Accept all", to the recommendations on `docs/commercial/owner-decisions.md` (numbers are that page's). What that means for the engineering work:
+
+| Page # | Decided | Where it lands |
+| --- | --- | --- |
+| 13 (Q1) | The platform's master account becomes company-owned, with a hardware key, before any second district. | The owner creates the account; the administrator allow-list gains it in a one-line change then. |
+| 14 (Q2) | No start date for a second district before separation is switched on and tested with a made-up district; sooner means a separate copy. | Unchanged plan. |
+| 15 (Q4) | No standing staff access: a logged, time-limited entry into one district, visible to its admin; a district may require approval per entry. | `staffAccess.mode` in the district's record (default `audited`); item 17. |
+| 9, 20 to 23 (Q11) | The standard Texas agreement; export on request; **a 30-day wait, deleted on day 30, backups gone by day 60**; counsel reviews the whole folder. | `DEFAULT_PURGE_AFTER_END_DAYS` is 30 from 2026-12-10. |
+| 19 (Q9, D2) | Core included for every district; every link to a district's outside system is a paid option; nothing is one-district-only. | Already how switches and connectors are built. |
+| 10 | Build the step that deletes a district's sign-in accounts and stored files. | Built dry-run on the export lane; never run. |
+| 5, 4 | An export is delivered as an encrypted archive to a place the district controls, password by phone. A deletion is run by the owner or one named person, a second person reading the dry run. | The operator's steps (export lane). |
+| 8, 2, 30 | A new district gets the grade file export by default once its screen takes its words from the connector; a grade file never carries a student's name; the roster link stays report-only. | Connectors lane. |
+| 1, 3, 6, 7 | The accessibility answers (dark-theme readouts lightened; the list beside the mastery wheel is its accessible version; three dialogs close on Escape when nothing is typed; the newer report is the buyer's after a human screen-reader test). | Accessibility lane. 1 and 6 change what is seen: each is its own small reviewed change. |
+| 28, 31 | Copy-only AI buttons stay; code names stay the default in Live Challenge and the family notice says a teacher may show names. | No code change. |
+| 29 | No price yet: measure what a district costs to run first. | A task for the lead to scope (strategy, area 11). |
+| **12, then 11** | **Write the current district's record; then turn on the district stamp for new records.** These are the first two steps that write to production. | The owner's yes covers exactly these two, in this order, and nothing after them (no backfill, no claims). Neither is done. Each is a runbook handed to the coordinator: `docs/plans/2026-12-10-district-go-ahead-runbooks.md`. |
+
+**Still needing the owner's own hands** (accepted, not done): a named person for deletions (4); the company account, domain and key (13); a contact email (16); what backups are on (17); where the database and files are located (18); both AI accounts on paid no-training terms (25); the ClassLink, Clever and Edlink conversations (26); the screen-reader reviewer (27); the lawyer (20 to 24, 31).
+
