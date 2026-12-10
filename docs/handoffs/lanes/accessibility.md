@@ -105,8 +105,18 @@ Nothing half done at the moment.
    pinned, studentHome +13 and teacherHome +14 bytes; with the build's file-name hashes and build time masked, every
    first-load file is byte-identical before and after. The bytes are the new names of the lazy chunks that changed,
    not code; the budget passes with about 8 KB of room. Recorded here so the lead can disagree.
-5. Fifteen advice-level landmark items (listed in the sweep's report): an `aside` with a dialog role in two drawers,
-   the administration tab strip outside `main`, and similar.
+5. ~~Fifteen advice-level landmark items.~~ **7 fixed, 8 left** (`a72db6f8`): `role="none"` on the drawers' own
+   `<header>` (`AssignmentHub.jsx`, `StudentProfileDrawer.jsx`; 3 places), the Response Inspector's table region named
+   "Field comparison table" apart from its "Field Comparison" section (`ResponseInspectorFieldView.jsx`; 2 places; the
+   two tests that find it by name, `responseInspectorScreen.test.mjs` and the browser journey
+   `teacherWorkflow/responseInspectorJourneys.mjs`, follow), the reference card a named region
+   (`ReferenceInfoCard.jsx`; 2 places). Sweep of those screens after: 3 advice places left, the drawers' `aside`. Not
+   fixed: the drawers are `<Dialog as="aside">` with a dialog role (3 places): a `div` would need two source-pinned
+   tests and the certification driver's locator `aside[aria-label^="Learning profile for"]` changed, for advice only;
+   the Administration tab strip outside every landmark (5 places) needs a new wrapper element. 3 new tests, 6
+   deliberate breaks all red. Also: `newAssignmentRulesPreflight.test.mjs` pinned the warning panels' heading level as
+   text; re-anchored to the behaviour it protects (the panels side by side, at one level), 3 breaks all red
+   (`e052271f`).
 6. Add the new teacher view's scenes to the large-text / 320 px / target-size runs
    (`tests/browser/studentShellLargeText.mjs --teacher` takes `TEACHER_SCREENS`; the new view's scenes are in
    `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
@@ -136,7 +146,7 @@ Nothing half done at the moment.
 
 These follow the mechanical list, as items 7 and 8 there.
 
-## Decided by the owner (2026-12-10, 14:15 UTC, "accept all" to `docs/commercial/owner-decisions.md`)
+## Decided by the owner (2026-12-10, 14:15 UTC, "accept all" to `docs/commercial/owner-decisions.md`; recorded in the lead's decision log, `docs/plans/2026-12-09-district-platform-decisions.md` section 7)
 
 Relayed by the lead and checked by this session in the previous lead session's transcript (the owner's own message).
 

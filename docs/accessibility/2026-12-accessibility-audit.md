@@ -116,7 +116,7 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 | 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Not fixed: changes the layout.** Needs the owner (item 6). The first count ("1 control under the rail") understated it; see below. |
 | 2.4.3 Focus order | The account menu stays open after Tab leaves it, covering what focus moved to | Hinders | 1 | New teacher view's account menu | Close it when focus leaves | **Fixed.** |
 | 2.4.3 Focus order | Focus is dropped when a pressed button is replaced | Hinders | 1 | Assignment hub: press "Show progress" and focus falls to the page behind the hub | Move focus to the progress section's heading | **Fixed.** |
-| 1.3.1 Landmarks (advice) | Small landmark details | Cosmetic | 15 places | A drawer is an `aside` with a dialog role; a tab strip sits outside the main region | See the sweep report | Not fixed: no effect a user would notice; listed. |
+| 1.3.1 Landmarks (advice) | Small landmark details | Cosmetic | 15 places | A drawer's own header read as a second page banner; two regions in the Response Inspector with one name; a question's reference card as a landmark inside the main content; a drawer is an `aside` with a dialog role; the Administration tab strip sits outside every landmark | Attributes only | **7 fixed** (the headers, the name, the card). 8 not fixed: the 3 drawers would have to change tag, which a check that runs on every change finds them by; the tab strip (5 screens) would need a new wrapper element. Listed. |
 
 2.4.11 is a WCAG 2.2 criterion. A district held to WCAG 2.1 AA is not held to it, but a keyboard user on a phone is
 affected all the same, so it was fixed.
@@ -157,6 +157,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
    account menu when focus leaves it. In the assignment hub: keep focus when "Show progress" is replaced by the grades.
 5. Correct the heading level on six teacher screens.
 6. Start the lesson review dialog's headings at level 2, and leave the Math Tools Lab one level-1 heading.
+7. Landmark details: a drawer's header is not a second banner; two regions named apart; the reference card a named region.
 
 **Next, in order of who is helped most:**
 
