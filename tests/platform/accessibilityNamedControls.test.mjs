@@ -246,6 +246,58 @@ test('the sections of a screen that sits under the page title are level 2, not l
   }
 });
 
+/** The level a screen reader is given for the heading whose text holds `words`, or null when there is none. */
+const headingHolding = (source, words) => {
+  const found = openingTags(source, 'h[1-6]').find(({ tag, end }) => {
+    const close = source.indexOf(`</${tag}>`, end);
+    return close > -1 && source.slice(end, close).includes(words);
+  });
+  if (!found) return null;
+  return headingLevels(source.slice(found.start, found.end))[0].level;
+};
+
+test('the heading finder reads the level of the heading that holds the words, and nothing else', () => {
+  const source = '<h2>Other</h2><h3 aria-level={2} style={a}>Review {x}</h3><h4>Step</h4>';
+  assert.equal(headingHolding(source, 'Review'), 2);
+  assert.equal(headingHolding(source, 'Step'), 4);
+  assert.equal(headingHolding(source, 'Missing'), null);
+});
+
+// The lesson review (Pre-Flight) opens as a dialog over a page whose title is level 1. Its own title was level 3,
+// its steps 4 and the warnings inside them 5: a screen reader's list went 1, 3, 4, 5. One level up, everywhere in it.
+test('the lesson review dialog starts at level 2 and goes down one level at a time', () => {
+  const modal = read('src/components/teacher/LessonPreflightModal.jsx');
+  assert.equal(headingHolding(modal, "'Review assignment'"), 2, 'the dialog\'s title is level 2 under the page\'s level 1');
+  assert.equal(headingHolding(modal, 'PREFLIGHT_STEPS[index]?.label'), 3, 'each step\'s heading is one below the title');
+  // The two warning panels draw their heading at the level they are given: one below the step's heading, which a
+  // phone does not draw, so one below the title there.
+  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel']) {
+    const tag = openingTags(modal, panel);
+    assert.equal(tag.length, 1, `${panel} is drawn once`);
+    const level = /headingLevel=\{isNarrow \? (\d) : (\d)\}/.exec(tag[0].attributes);
+    assert.ok(level, `${panel} is given its heading level`);
+    assert.deepEqual([Number(level[1]), Number(level[2])], [3, 4], `${panel}: level 3 on a phone (under the title), 4 on a laptop (under the step)`);
+  }
+  // Two parts of the steps, drawn by components of their own (each only inside this dialog).
+  for (const file of ['src/components/teacher/RepresentationAudit.jsx', 'src/components/teacher/AdaptivePreview.jsx']) {
+    const levels = headingLevels(read(file));
+    assert.ok(levels.length > 0, `${file} draws a heading`);
+    levels.forEach((entry) => assert.equal(entry.level, 3, `${file}:${entry.line}: a part of a step is level 3, not ${entry.level}`));
+  }
+});
+
+// The Math Tools Lab's bench opens inside the teacher's workspace, under its level-2 "Math Tools Lab", and drew a
+// level-1 title of its own: the page had two.
+test('the Math Tools Lab leaves the page one level-1 heading', () => {
+  const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
+  const lab = workspace.indexOf('<MathToolsLab />');
+  assert.ok(lab > -1, 'the workspace draws the bench');
+  assert.equal(headingHolding(workspace.slice(workspace.lastIndexOf('<h', lab)), 'Math Tools Lab'), 2, 'under the workspace\'s level-2 heading');
+  const bench = read('src/dev/MathToolsLab.jsx');
+  assert.equal(headingHolding(bench, 'Math Tools Preview Bench'), 3, 'the bench\'s title is one below it');
+  headingLevels(bench).forEach((entry) => assert.notEqual(entry.level, 1, `src/dev/MathToolsLab.jsx:${entry.line} is a second level-1 heading`));
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';
