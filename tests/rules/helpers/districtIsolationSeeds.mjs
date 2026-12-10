@@ -36,7 +36,8 @@
 // THE WORLD. A few documents other rules read (the student's roster row,
 // the class, the assignment, the presence a raised hand is on, the live
 // game and its invite, an accepted Spotlight) are seeded once per
-// collection, all district A's.
+// collection, all district A's; and the different person of district B's
+// own roster row and class, district B's.
 //
 // Times: `ctx.serverTime` is the browser's server timestamp (the rules
 // compare it to request.time), `ctx.timestamp(ms)` a stored time,
@@ -78,6 +79,12 @@ export const WORLD = (ctx) => [
   [`presence/${S_A}`, { studentId: S_A, assignmentId: ASSIGNMENT_A, helpRequestedAt: ctx.nowMs - MINUTE, updatedAt: ctx.nowMs }],
   [`liveChallengeInvites/${S_A}`, { studentId: S_A, roomId: ROOM_A, playerKey: PLAYER_A }],
   [`liveChallengeRooms/${ROOM_A}`, { teacherEmail: T_A, classId: CLASS_A, status: 'running' }],
+  // The different person of district B has a world of their own there: a roster row in their class, with their teacher.
+  ['grades/S_B', {
+    status: 'active', classId: 'class-b', classPeriod: '1', assignedTeacherEmail: 'teacher.b@example.test',
+    profile: { accommodations: [], modifications: [] }, gradesByAssignment: {}, assignmentActivity: {}, district: 'district-b',
+  }],
+  ['classes/class-b', { name: 'Algebra I', period: '1', teacherOfRecord: 'teacher.b@example.test', district: 'district-b' }],
   [`liveSpotlightRequests/${LIVE_SPOTLIGHT}`, {
     requestId: LIVE_SPOTLIGHT, studentId: S_A, classId: CLASS_A, teacherEmail: T_A, teacherUid: TEACHER_UID,
     assignmentId: ASSIGNMENT_A, status: 'accepted', requestedAt: ctx.timestamp(ctx.nowMs - MINUTE),

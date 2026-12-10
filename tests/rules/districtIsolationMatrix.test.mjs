@@ -70,18 +70,33 @@ test('today\'s rules decide every case exactly as the checked-in table says, in 
     + 'If a rule changed on purpose, regenerate the table in the same change (the command is at the top of this file) and say why in the commit.');
 });
 
-test('today the district on the sign-in changes nothing: each district B cell equals its district A cell', () => {
-  // The day the district check lands, this test is turned round: on a
-  // district's collection every district B "allowed" must be "refused".
+// The six rules that list a record's keys accept `district` only as the
+// caller's own (design point 6, released on its own before the switch). So
+// with the switch off the district on a sign-in changes exactly these: a
+// district A person's own save of their stamped record goes through, and the
+// same sign-in carrying district B is refused it.
+const KEY_LIST_CELLS = Object.freeze({
+  askTeacherQuestions: { create: ['student'] },
+  helpAcknowledgements: { create: ['teacher'], update: ['teacher'] },
+  liveSpotlightFrames: { create: ['student'], update: ['student'] },
+  parentContactLogs: { create: ['teacher'] },
+  presence: { create: ['student'], update: ['student'] },
+  teacherPreferences: { create: ['teacher'], update: ['teacher'] },
+});
+
+test('with the switch off the district on the sign-in changes nothing, except the key lists that ask for the caller\'s own district', () => {
+  // The day the switch is turned on, this is measured by districtIsolationMatrixEnforced.test.mjs instead.
   const disagree = [];
   for (const [path, ops] of Object.entries(measured.collections)) {
     for (const op of OPERATIONS) {
       for (const kind of PERSON_KINDS) {
-        if (ops[op][kind].districtA !== ops[op][kind].districtB) disagree.push(`${path} ${op} ${kind}`);
+        if (ops[op][kind].districtA !== ops[op][kind].districtB) disagree.push(`${path} ${op} ${kind}: A ${ops[op][kind].districtA}, B ${ops[op][kind].districtB}`);
       }
     }
   }
-  assert.deepEqual(disagree, []);
+  const expected = Object.entries(KEY_LIST_CELLS).flatMap(([path, ops]) => Object.entries(ops)
+    .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
+  assert.deepEqual(disagree.sort(), expected);
 });
 
 test('the summary: what a district B person could do to a district A record today', () => {
@@ -89,6 +104,6 @@ test('the summary: what a district B person could do to a district A record toda
   console.log(summaryLines(summary).join('\n'));
   assert.equal(summary.districtBAllowed, Object.values(measured.collections)
     .flatMap((ops) => OPERATIONS.flatMap((op) => PERSON_KINDS.map((kind) => ops[op][kind].districtB)))
-    .filter((outcome) => outcome === OUTCOMES.ALLOWED).length);
+    .filter((outcome) => outcome !== OUTCOMES.REFUSED).length);
   assert.ok(summary.refusedForEveryone > 0 && summary.districtBAllowed > 0);
 });
