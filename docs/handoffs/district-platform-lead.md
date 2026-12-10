@@ -35,6 +35,22 @@
 
 Items 5, 7 and 8 are design decisions that are expensive to get wrong: think them through before building, and write the options down.
 
+## State on 2026-12-10 (head `3c78deac9` and after)
+All five lanes are merged into this branch as of that head, with the first-load room, the caller's district on the switch check, and the inventory fixes. Gates on that tree: lint, both builds, first-load budget (teacherHome 801.3 KB, at its baseline), functions manifest identical to main, four shards 20,326 tests, 0 failed, 2 skipped. No rules file changed.
+
+Open for the lead, raised by the lanes (each lane's status file has the detail):
+- **Sign-in from the identity connectors (item 16).** The switches lane lays out options and recommends one; it spends first-load bytes on the sign-in path, so decide it with the budget in hand.
+- **Google sign-in refresh tokens are stored as plain fields** in `teacherIntegrations` (privacy lane). Decide: encrypt with a key from the secret store, or move to the secret store. A security questionnaire will ask.
+- **Deleting a district's sign-in accounts and stored files** is not built (export lane). Build it dry-run, like the purge. Also decide whether a purge refuses while the district's people can still sign in (recommended: yes).
+- **The first-load check still moves by tens of bytes between builds** because the build stamps its time and commit into the bundle (connectors lane measured it). There is 8 KB of room now, so it no longer fails by noise; building the check with a fixed stamp would make it exact.
+- **The new teacher view is not in the accessibility ratchet that CI runs** (accessibility lane).
+- **Open pull request #766** adds a Setup tab whose Find words include "teams section"; when it merges, `districtWithoutTeamsWalkthrough.test.mjs` turns red and is right. The fix belongs in that tab. Tell the coordinator.
+- **No App Check, no dependency or secret scanning, no functions region set** (privacy lane's findings). Each is a line in a security questionnaire.
+- **Live Challenge boards can show students' real names** under a name setting: wording for the privacy agreement, on the owner's page.
+- **One page of every decision waiting on the owner**: `docs/commercial/owner-decisions.md` (privacy lane; merge the lane to get its latest).
+
+The lanes keep running without the lead: a watchdog session on another model ("Lane watchdog") is woken every two hours, nudges idle lanes, checks the rules on their commits, and tells the lead only when something needs the lead. When this branch moves, tell each lane's successor to merge it (no rebase).
+
 ## The lanes (parallel work, each on its own branch, stacked on this one)
 `claude/lane-district-export-purge`, `claude/lane-connectors-rostering`, `claude/lane-accessibility`, `claude/lane-privacy-security-docs`, `claude/lane-district-switches`. Each has `docs/handoffs/lanes/<lane>.md` (status) and `<lane>-brief.md` on its branch. A first session builds each lane's skeleton and a successor on another model continues after the line `HANDOVER READY`. Items a successor marks "Needs the lead" are the lead's to answer. A scheduled check-in in the lead's chat reads the status files every three hours.
 
