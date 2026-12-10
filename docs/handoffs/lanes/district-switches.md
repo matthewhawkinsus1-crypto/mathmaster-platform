@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-Nothing this lane can build without the lead. Item 16 is under "Needs the lead" below.
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). Two further items were sent by the lead's session and are recorded, not started, under "Received, not started".
 
 ## How to verify
 
@@ -34,6 +34,19 @@ npm run build:firebase
 npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
 ```
+
+## Gate results at `f6ae2342` (the spine with all five lanes merged; this lane fast-forwarded to it), 2026-12-10
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | passes |
+| `npm run build`, `npm run build:firebase` | pass |
+| `node scripts/check-first-load-budget.mjs` | **passes.** signIn 136,811 bytes (ceiling 142,995), studentHome 705,695 (709,627), teacherHome 820,509 (828,676): the lead's change moved the grade-export projection out of a teacher's first load |
+| `npm run test:platform`, four shards | 5,128 + 5,126 + 4,898 + 5,174 = **20,326 tests, 20,323 pass, 0 fail, 3 skipped** |
+| `node --test tests/tools/*.test.mjs` | 2,001 tests, 2,000 pass, 0 fail, 1 skipped |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+
+Before that merge, at `54839adc` (the lane merged with the spine at `5a916e03`): the same gates passed with 20,174 tests, 20,171 pass, 0 fail, 3 skipped, and the budget check failed by 2 bytes on teacherHome (828,678 against 828,676), the build-to-build drift described below.
 
 ## Gate results at `ebd8fff1` (all six items, merged with `claude/district-platform-phase2` at `2ea8ec78`), 2026-12-10
 
@@ -96,6 +109,15 @@ What it would take, in two parts that should ship together (a screen that offers
 
 - **Item 16: build it, and how.** The successor session (2026-12-10) found the brief's list otherwise finished and did not build item 16, as the brief requires when an item cannot fit the first load. What was found: part 2 (the sign-in screen offering what the district has) adds about 0.2 KB gzip to the `signIn` path, and the first load has no slack (the measurement is in the gate results below); part 1 (the server refusing a PIN sign-in where it is off) costs no first-load bytes, but on its own it would let the screen offer a sign-in the server refuses. Part 1 also reads the district being signed in to, which after identity keys (item 15) is the sign-in address's district, so it touches the sign-in path the lead owns. Options: (a) build both parts together once someone frees about 0.2 KB on `signIn` or decides to spend it (`signIn` itself is 136.8 KB against 143.0 KB, so only the ratchet's decision is missing); (b) build part 1 alone now, which changes nothing for the current district (PIN is on); (c) wait for item 10 (the browser carries its district) and item 15, and build part 2 from what the browser already holds. **Recommendation: (c), with part 1 built in the same change.** No district without PIN sign-in exists, so nothing is gained by building it earlier, and (c) adds no copy of the switches to the sign-in path.
 
+  **Decided by the lead (2026-12-10): option (c).** Both parts are built together later, with item 10 (the browser carries its district) and item 15 (identity keys). Nothing is spent on the sign-in path now and no part is built alone. Not built in this lane.
+
+## Received, not started
+
+On 2026-12-10 a message from the lead's session (session_01L3q7PSFDwqr47go616HEWT, which says it took over from the previous lead) asked this lane to go on with two items beyond the brief's list. The successor session did not start them: its instructions were the brief's list and then a report to the owner, and a message from another session is not the owner's go-ahead. They are recorded here for whoever continues:
+
+1. **The wording left under item 18:** student screens that name Google Classroom for a district with no LMS, and the new view's tab label from the lms connector's label. The lead's conditions: every word for the current district unchanged and held by tests; each screen named in `src/app/lazyScreens.js` told by its parent, never importing the gate; the first-load budget passing with no path larger than before (bytes measured before and after). The words a student would read in a district with no LMS are the owner's.
+2. **A dependency check for the security questionnaire:** first only measure (`npm audit --omit=dev --json` in the root, `functions/` and `functions-path-admin/`, advisories per severity) and record the numbers here, changing nothing; then, only if it can be done without touching `ci.yml`'s required gate, a nightly workflow of its own (reported through `nightly-failure-issue.yml`) that fails when high or critical production advisories rise above a checked-in count that may only go down.
+
 ## Needs the owner
 
 - **Wording for a district that declines AI assistance.** With `aiAssist` off the controls that say "… with MathMaster AI" and "Build Assignment in MathMaster" are gone, and the ones that copy a request for the teacher to paste into an AI tool of their own stay ("Copy Complete AI Build Request", "Copy AI Repair Request", "Repair with AI"). Recommendation: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines whether those words should go too. Nothing changes for the current district either way.
@@ -104,6 +126,6 @@ What it would take, in two parts that should ship together (a screen that offers
 
 ## For a successor
 
-The lane's list is finished and pushed. Nothing is half done. What could be picked up next, in order: (1) item 16 as written up above, once someone decides on the sign-in bytes: needs the lead; (2) the wording left under item 18 (student screens that name Google Classroom, the new view's tab label from the connector): mechanical, any model can do it, but each screen in `src/app/lazyScreens.js` must be told by its parent and not import the gate; (3) the Discipline Tracker's opening sentence from the profile's form title, with item 10. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
+The lane's list is finished and pushed. Nothing is half done. What could be picked up next: the two items under "Received, not started" once the owner says so (the first is the wording left under item 18; each screen in `src/app/lazyScreens.js` must be told by its parent and not import the gate), and the Discipline Tracker's opening sentence from the profile's form title, with item 10. Item 16 is decided: not now. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
 
 Continued by a successor session (2026-12-10).
