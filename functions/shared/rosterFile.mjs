@@ -201,6 +201,7 @@ const readSimpleRoster = (name, source, system) => {
   const classes = new Map();
   const users = new Map();
   const enrollments = new Map();
+  const classesWithATeacher = new Set();
   rows.slice(1).forEach(({ line, cells }) => {
     const value = (field) => (field in columnOf ? String(cells[columnOf[field]] ?? '').trim() : '');
     if (cells.every((cell) => !cell.trim())) return;
@@ -236,7 +237,8 @@ const readSimpleRoster = (name, source, system) => {
     const teacherEnrollment = `${classSourcedId}|teacher|${teacherEmail}`;
     if (!enrollments.has(teacherEnrollment)) {
       // The first teacher a class is given is its teacher of record; a second, on a class with an id of its own, is not.
-      const first = ![...enrollments.values()].some((entry) => entry.classSourcedId === classSourcedId && entry.role === 'teacher');
+      const first = !classesWithATeacher.has(classSourcedId);
+      classesWithATeacher.add(classSourcedId);
       enrollments.set(teacherEnrollment, { row: line, sourcedId: teacherEnrollment, classSourcedId, schoolSourcedId, userSourcedId: teacherEmail, role: 'teacher', primary: first });
     }
   });

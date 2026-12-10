@@ -103,6 +103,8 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
   const studentById = new Map(students.map((student) => [student.id, student]));
   const studentsByNumber = new Map();
   students.filter((student) => student.number).forEach((student) => pushTo(studentsByNumber, student.number, student));
+  const studentsOfOurClass = new Map();
+  students.forEach((student) => student.classIds.forEach((classId) => pushTo(studentsOfOurClass, classId, student)));
 
   const classes = (Array.isArray(records.classes) ? records.classes : []).filter(isRecord).map((record) => ({
     classId: text(record.classId),
@@ -362,8 +364,8 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
   for (const [classId, rosterClasses] of rosterClassesOf) {
     const classSourcedIds = rosterClasses.map((rosterClass) => rosterClass.sourcedId).sort();
     const enrolled = new Set(rosterClasses.flatMap((rosterClass) => studentsOfClass.get(rosterClass.sourcedId) || []).map((user) => studentOf(user).student?.id).filter(Boolean));
-    for (const student of students) {
-      if (student.disabled || !student.classIds.includes(classId) || enrolled.has(student.id) || movedIds.has(student.id) || contested.has(student.id)) continue;
+    for (const student of studentsOfOurClass.get(classId) || []) {
+      if (student.disabled || enrolled.has(student.id) || movedIds.has(student.id) || contested.has(student.id)) continue;
       const people = rosterPeopleOf.get(student.id) || [];
       const marked = people.some((user) => classSourcedIds.some((classSourcedId) => markedForDeletion.has(`${classSourcedId}\n${user.sourcedId}`)));
       const line = { studentId: student.id, classId, classSourcedIds };

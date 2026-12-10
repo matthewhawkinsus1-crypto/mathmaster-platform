@@ -214,13 +214,14 @@ export const buildRosterSnapshot = ({ source = {}, ...lists } = {}) => {
 
   // A record that points at something a FULL list does not contain. (A list
   // sent as changes only, or not sent, may rightly lack what is pointed at.)
+  // The ids of each list are gathered once: a district's roster is tens of thousands of enrollments.
+  const idsOf = Object.fromEntries(ROSTER_LISTS.map((name) => [name, new Set(built[name].map((entry) => entry.sourcedId))]));
   for (const name of ROSTER_LISTS) {
+    const pointers = Object.entries(ROSTER_FIELDS[name]).filter(([, spec]) => (spec.kind === 'ref' || spec.kind === 'refs') && modes[spec.target] === 'bulk');
+    if (!pointers.length) continue;
     for (const record of built[name]) {
-      for (const [field, spec] of Object.entries(ROSTER_FIELDS[name])) {
-        if (spec.kind !== 'ref' && spec.kind !== 'refs') continue;
-        if (modes[spec.target] !== 'bulk') continue;
-        const known = new Set(built[spec.target].map((entry) => entry.sourcedId));
-        (spec.kind === 'ref' ? [record[field]] : record[field]).filter(Boolean).filter((id) => !known.has(id))
+      for (const [field, spec] of pointers) {
+        (spec.kind === 'ref' ? [record[field]] : record[field]).filter(Boolean).filter((id) => !idsOf[spec.target].has(id))
           .forEach((id) => problems.push({ ...placeOf.get(record), message: `${field} "${id}" is not in the roster's ${spec.target}.`, dropped: false }));
       }
     }
