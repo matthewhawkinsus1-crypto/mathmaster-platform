@@ -242,7 +242,11 @@ Gates at `d79bcbc6` (separate worktree): lint 0; build 0; build:firebase 0; firs
 studentHome 705,767, teacherHome 820,593; ceilings 142,995 / 709,627 / 828,676, the baseline not raised); shards
 20,589 tests, 20,586 pass, 0 fail, 3 skipped (5,188 / 5,064 / 5,265 / 5,072). The ratchet on the new teacher view (the
 CI job's `ONLY=` list, 33 screens × laptop and phone): passed, every screen 0 rules and 0 nodes, the mastery screen
-on a phone included, against the empty baseline.
+on a phone included, against the empty baseline. 200% text and target size on the new view's 33 screens at `d79bcbc6`
+(`studentShellLargeText.mjs --teacher --check=text,targetsize`, pointed at the new view by a local edit, not
+committed): 200% text passes on every screen, laptop and phone; target size passes on 65 of 66, the exception still
+Failure notices on a phone (two boxes measured 260 × 23 px, as before the fix; not understood, not fixed). The audit
+and the draft ACR now say items 6, 8 and 9 are done (ACR: 1.4.4 Teacher and 2.4.7 Teacher now Supports).
 
 What the prepared versions measured (before they were applied, at `a21bb125`):
 

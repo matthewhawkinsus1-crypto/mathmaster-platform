@@ -51,7 +51,7 @@ full run at `188ca25f`, with every fix committed (the owner-approved ones includ
 | Screen states opened | 172 of 172 | 172 of 172 |
 | Readings (state × size × theme) | 688 | 688 |
 | WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 0 / 0 (the dark-theme colour item fixed with the owner's yes) |
-| Keyboard problems found by the Tab walk (places / sightings) | 74 / 174 | 1 / 1 (the mastery table on a phone, for the owner) |
+| Keyboard problems found by the Tab walk (places / sightings) | 74 / 174 | 1 / 1 (the mastery table on a phone; since fixed with the owner's yes, item 6) |
 | Text fields with only a placeholder for a name (on the screens read) | 24 | 0 |
 | Advice items, not WCAG failures (places / sightings) | 75 / 216 | 9 / 34 |
 | Keyboard and screen-reader task checks passing | 25 of 27 | 27 of 28 (one check was added; the 28th is a note, not a failure) |
@@ -103,7 +103,7 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 
 | WCAG | What was wrong | Severity | Count | One example | Fix | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.4.3 Contrast | Coloured text too faint in the dark theme | Hinders | 1 place (2 readouts) | Complex Plane Lab: "z = 3 + 1i" in fixed blue is 3.7:1 on the dark background; 4.5:1 is required | Use a lighter blue and purple in the dark theme | **Fixed with the owner's yes** (7.9:1 and 6.7:1; the light theme unchanged). The same lab's red and green, in two modes not swept, compute to 3.5:1 and 2.8:1: Needs the owner (item 9). |
+| 1.4.3 Contrast | Coloured text too faint in the dark theme | Hinders | 1 place (2 readouts) | Complex Plane Lab: "z = 3 + 1i" in fixed blue is 3.7:1 on the dark background; 4.5:1 is required | Use a lighter blue and purple in the dark theme | **Fixed with the owner's yes** (7.9:1 and 6.7:1; the light theme unchanged). The same lab's red and green, in two modes not swept, computed to 3.5:1 and 2.8:1: **fixed with the owner's yes** (item 9, `650496a5`): the dark theme's own #f28b82 and #5bb974, 7.0:1 and 6.9:1; light unchanged. |
 | 1.3.1, 3.3.2 Labels | A text field's only name is its grey hint text, which disappears when you type | Hinders | 24 on the screens read; 15 in the code | Students screen: the search box is announced by its hint "Search student or class" only until a letter is typed. Attendance History: eight "Reason (optional)" boxes with nothing saying which student each is for | Give each field a name a screen reader always has | **Fixed.** Each attendance box is now "Reason for [student] (optional)". |
 | 1.3.1, 2.5.3 Labels | The sign-in PIN box is announced as "PIN Show" | Hinders | 1 | The label around the box also wraps the Show button, so its word joined the name | Name the box "PIN" | **Fixed.** |
 | 1.3.1 Tables | A column of buttons has an empty header | Cosmetic | 8 tables | Gradebook: the "Details" column is announced as a blank column | Give the header hidden words ("Actions") | **Fixed.** |
@@ -113,7 +113,7 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 | 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Tell screen readers the bench's title is level 3, under the workspace's "Math Tools Lab" | **Fixed** (it looks the same). |
 | 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Keep the side panel's heading for screen readers on a phone, not drawn | **Fixed** (it looks the same; 30 bytes in the first load, within its budget). |
 | 2.4.11 Focus not hidden (WCAG 2.2) | A control the keyboard reaches is hidden under a bar | Hinders | 74 places, 72 on a phone | New teacher view, Home on a phone: Tab moves to "Close in 5 min" and it is under the navigation rail at the foot of the screen | Make the page scroll a focused control clear of the bars | **Fixed: 73 of 74.** |
-| 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Not fixed: changes the layout.** Needs the owner (item 6). The first count ("1 control under the rail") understated it; see below. |
+| 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Fixed with the owner's yes** (item 6, `9884a778`): on a narrow screen the table and the card wrap, the table on its own row; laptops unchanged (screenshots identical). The certification of the new view then finds nothing on this screen. |
 | 2.4.3 Focus order | The account menu stays open after Tab leaves it, covering what focus moved to | Hinders | 1 | New teacher view's account menu | Close it when focus leaves | **Fixed.** |
 | 2.4.3 Focus order | Focus is dropped when a pressed button is replaced | Hinders | 1 | Assignment hub: press "Show progress" and focus falls to the page behind the hub | Move focus to the progress section's heading | **Fixed.** |
 | 1.3.1 Landmarks (advice) | Small landmark details | Cosmetic | 15 places | A drawer's own header read as a second page banner; two regions in the Response Inspector with one name; a question's reference card as a landmark inside the main content; a drawer is an `aside` with a dialog role; the Administration tab strip sits outside every landmark | Attributes only | **7 fixed** (the headers, the name, the card). 8 not fixed: the 3 drawers would have to change tag, which a check that runs on every change finds them by; the tab strip (5 screens) would need a new wrapper element. Listed. |
@@ -142,7 +142,7 @@ affected all the same, so it was fixed.
 | Lesson review dialog | Empty column header; first heading is level 3 | Both fixed. |
 | Assignment hub | Focus dropped after "Show progress" | Fixed |
 | Settings (Class & Bell Schedule, Student Access) | Nothing found | Nothing found |
-| New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. Mastery on a phone: the whole table is squeezed out of sight (needs the owner, item 6). |
+| New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. Mastery on a phone: the table was squeezed out of sight; fixed with the owner's yes (item 6). |
 
 The full list, with every element, is the sweep's own report (see [How to run it again](#how-to-run-it-again)).
 
@@ -164,12 +164,12 @@ The full list, with every element, is the sweep's own report (see [How to run it
 | # | What | Who it helps | Size | Why it is not done |
 | --- | --- | --- | --- | --- |
 | 1 | A screen-reader review by a person, then fix what it finds | Blind and low-vision students and teachers | Days, plus fixes | Cannot be scripted. |
-| 2 | ~~Dark-theme colours in the Complex Plane Lab~~ (blue and purple) | Low-vision students using dark mode | Done | Fixed with the owner's yes on 2026-12-10. Its red and green: item 9 under Needs the owner. |
+| 2 | ~~Dark-theme colours in the Complex Plane Lab~~ (blue and purple) | Low-vision students using dark mode | Done | Fixed with the owner's yes on 2026-12-10, and its red and green too (item 9). |
 | 3 | Mathematics that a screen reader can move around in (MathML) | Blind students doing algebra | Weeks | A design decision; today a formula is read once as a sentence. |
 | 4 | A check that an imported lesson's graph-reading questions have descriptions, enforced and not just warned | Blind students on tests | Days | Belongs with the authoring work. |
-| 5 | The new teacher view at 200% text and for target size (measured 2026-12-10: see Needs the owner, item 8) | Low-vision teachers; anyone on a phone | A day | Each fix changes the layout: the owner's decision. At 320 pixels it already passes. Not yet in their list. |
+| 5 | ~~The new teacher view at 200% text and for target size~~ | Low-vision teachers; anyone on a phone | Done, but one screen | Fixed with the owner's yes (item 8, `d79bcbc6`). Measured after, on all 33 screens: 200% text passes on laptop and phone; target size passes on all but Families → Failure notices on a phone, where two boxes still measure 23 pixels tall (not yet understood). |
 | 6 | Put the new teacher view into the check that runs on every change | Everyone | Half a day | It changes the CI's required checks, which this lane was told not to do. |
-| 7 | The mastery table on a phone: it is squeezed to 2 pixels wide, and the keyboard visits its ~28 hidden names | Every teacher on a phone; keyboard users most | An hour | Changes the layout: the owner's decision (item 6). |
+| 7 | ~~The mastery table on a phone~~ | Every teacher on a phone; keyboard users most | Done | Fixed with the owner's yes (item 6). |
 | 8 | ~~A main heading on the sign-in screen on a phone~~ | Screen-reader users | Done | Fixed on 2026-12-10, once the first load had room. |
 | 9 | Landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
 
@@ -191,7 +191,7 @@ Each is a decision an engineer should not make alone. A recommendation is given 
    teachers, written for a buyer). **Recommendation:** the new one becomes the document a district sees, after the
    screen-reader review; the old one is kept as its evidence file.
 5. **Who signs, and the contact address.** Both documents leave these blank.
-6. **The mastery table on a phone** (new teacher view, Grading → Mastery; the same component draws the classic view's
+6. ~~**The mastery table on a phone**~~ **Decided yes and done (2026-12-10, `9884a778`).** (new teacher view, Grading → Mastery; the same component draws the classic view's
    TEKS & Mastery screen, which was not measured on a phone). *Before:* at a phone's width the table and the selected
    student's card share one row; the card keeps its 280 pixels and the table is left 2 pixels wide, so a teacher sees
    only the card and a thin line, and Tab walks through about 28 student names nobody can see. *After:* on a narrow
@@ -200,14 +200,14 @@ Each is a decision an engineer should not make alone. A recommendation is given 
 7. ~~**A contrast-theme edge on the new view's "More"**~~ (the phone rail). **Decided yes on 2026-12-10, and done:** under a
    Windows contrast theme it now has the same edge as every other rail item; nothing changes in any other theme. The
    new view is now checked under contrast themes on every change.
-8. **The new teacher view at 200% text and for target size** (measured 2026-12-10, 33 screens). On a laptop at 200%
+8. ~~**The new teacher view at 200% text and for target size**~~ **Decided yes and done (2026-12-10, `d79bcbc6`);** one screen still measures short, see the fix list, item 5. (measured 2026-12-10, 33 screens). On a laptop at 200%
    text the side rail is 76 pixels wide and four of its labels are cut off on every screen; on a phone, Families →
    Failure notices runs past the right edge at 200%. Five screens have a control under 24 pixels with no room around
    it (Live Challenge's two boxes on a laptop; Attendance's "Show history", Mastery's two buttons and class selector,
    Failure notices' two boxes and a Library course button on a phone). *After:* a rail that grows with the text, and
    those controls at least 24 pixels tall. **Recommendation: approve,** as one small layout change each, after the
    mastery table (item 6), which overlaps.
-9. **The Complex Plane Lab's red and green in the dark theme.** Two of its modes draw a third and fourth value in red
+9. ~~**The Complex Plane Lab's red and green in the dark theme.**~~ **Decided yes and done (2026-12-10, `650496a5`).** Two of its modes draw a third and fourth value in red
    (#d93025) and green (#137333): on the dark background 3.5:1 and 2.8:1, under the 4.5:1 text needs. They were not
    part of question 1 (blue and purple), and the sweep does not stage those modes; found by calculation. *After:* the
    dark theme's own lighter red and green, as for the blue and purple; the light theme unchanged. **Recommendation:
