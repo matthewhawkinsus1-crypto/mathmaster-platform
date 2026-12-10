@@ -62,7 +62,7 @@ Authorization comes from four claims on the signed-in person's token: `role` (te
 Two layers enforce them:
 
 1. **Database rules** (`firestore.rules`, about 2,600 lines), which Google applies to every read and write from a browser.
-2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:487-566`), and then any narrower condition (for example that the teacher teaches this student).
+2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:487-583`), and then any narrower condition (for example that the teacher teaches this student).
 
 | Data | Student | Teacher | Administrator |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 7. What is logged and audited
 
-- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:616-626`). Server-only; a browser cannot read or alter it.
+- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:633-643`). Server-only; a browser cannot read or alter it.
 - **Other records kept:** each AI authoring call (who, when, size, outcome; never the text), assignment deletions and repairs, merged student accounts, contacts with families, and changes to a student's learning path.
 - **Server logs** go to Google Cloud Logging. The code avoids putting assignment content or AI prompts in logs. Some log lines carry a student id for diagnosis. Log retention is Google's default unless changed in the console (**not recorded in the repository**).
 - **Not there:** a log of every sign-in that a district can view; sign-in events are in Firebase's own records, not in a district-facing report. A district's own view of its audit log is planned with district administration.
@@ -116,7 +116,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 ## 9. Deleting and exporting
 
 - **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2619`).
-- **A whole district's export and deletion** are planned (priorities, items 25 and 26; decision Q11: export on request, deletion within 60 days of contract end). **Neither exists today.**
+- **A whole district's export and deletion:** Built on 2026-12-10 as tools an operator runs, **never yet used on the live system**: `scripts/export-district-data.mjs` (reads only; one file per collection, with a manifest of counts and checksums) and `scripts/purge-district-data.mjs` (deletes; writes a deletion certificate). Both are dry runs unless told otherwise, and both are tested against a local test database (`npm run test:district-export-purge:emulator`). With one district they treat every record as that district's and say so in the manifest (`scripts/lib/districtExport.mjs:21-26`); a second district needs the district label on every record first. **Deleting sign-in accounts and stored files is not built.** Decision Q11 (export on request, deletion after contract end) is the owner's; the waiting period is `owner-decisions.md` question 9.
 
 ## 10. Known gaps, in order of importance
 
@@ -128,7 +128,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 | 4 | Backups unstated | Recovery and deletion promises depend on it. | Owner to switch on and record. |
 | 5 | No incident plan in force, no security contact | Agreements require notice of a breach within 72 hours. | Draft policy written; owner to adopt. |
 | 6 | No outside security test | Larger districts ask. | Buy one before or with the second district. |
-| 7 | AI cannot be switched off per district; free text is not screened | See the data-flows document, section 3. | Switch planned. |
+| 7 | AI free text is not screened | See the data-flows document, section 3. A district can turn AI off (`aiAssist`, built 2026-12-10). | Acceptable use guidance for teachers; a screen for names is not planned. |
 | 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | For the lead to decide. |
 | 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Cheap to add; listed in the SOC 2 readiness map. |
 

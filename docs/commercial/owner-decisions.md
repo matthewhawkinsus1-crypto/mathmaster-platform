@@ -5,10 +5,10 @@
 
 ## The conclusions first
 
-- **There are 30 questions.** Most need only a yes or a no. Five can be answered in under a minute; they come first.
+- **There are 31 questions.** Most need only a yes or a no. Five can be answered in under a minute; they come first.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Every step that would write to it is a question on this page and waits for your yes.
-- **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24).
+- **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
 
 ---
 
@@ -74,9 +74,9 @@
 - Blocks: a complete deletion. Needs: yes or no only.
 
 **11. May the label that says which district each new record belongs to be switched on in the live system?**
-- Why: separating districts, exporting one district's data and deleting it all need every record to carry its district. This is the first step that writes that label in the live system. Its technical checks are done.
+- Why: separating districts needs every record to carry its district, and so do the export and deletion tools once there is more than one district (with one district they can assume every record is that district's). This is the first step that writes that label in the live system. Its technical checks are done.
 - Recommended by the lead: it is ready. It is a step that writes to the live system, so it waits for your go-ahead.
-- No: keeping districts apart, the export tool and the deletion tool cannot go further than tests.
+- No: keeping districts apart cannot go further than tests, and the export and deletion tools can serve only the current district.
 - Blocks: the rest of the work to separate districts. Needs: yes or no only.
 
 **12. May the current district's own record be written to the live system?**
@@ -144,7 +144,7 @@ None of these should be signed or sent to a district before a lawyer has read it
 
 **22. Which AI services must a district's agreement name?**
 - Today the platform uses two: OpenAI (building lessons and repairing questions) and Google Gemini (Honors-depth repair). Neither receives students' records from the program; a teacher's own typed note is passed on as typed.
-- Recommended: name both in the agreement. A district switch that turns both off together is built in work that has not yet been merged.
+- Recommended: name both in the agreement. A district can turn both off together with one switch (built on 2026-12-10); a new district starts with it off.
 - Blocks: the agreement's list of services. Needs: a lawyer to place it in the agreement, and a yes.
 
 **23. Should the company accept Google Cloud's data processing terms under its own account?**
@@ -156,6 +156,12 @@ None of these should be signed or sent to a district before a lawyer has read it
 - Why: districts' purchasing offices ask both. *For counsel:* the Texas agreement's breach section makes the provider pay the district's costs after a breach (read 2026-12-10).
 - Recommended: no recommendation is made in any document. Both are marked as yours.
 - Blocks: two questionnaire answers. Needs: a lawyer's view, and money for a policy.
+
+**31. What should the agreement and the family notice say about real names in class games?**
+- Today: in Live Challenge, each game shows made-up code names by default. For a game, the teacher can instead choose first name and last initial, first name only, or full name. Only that teacher and the students invited to the game can read the board, but a projector shows it to the whole room. The family page already says the teacher chooses.
+- Why: a privacy officer may ask whether students' names are shown to classmates.
+- Recommended: no document recommends an answer; the lead raises it as wording for the agreement.
+- Blocks: nothing. Needs: a lawyer's view on the wording.
 
 ---
 
@@ -213,4 +219,5 @@ All read on 2026-12-10, on the branch named.
 - 13, 14, 15, 19, 21: the decision log, section 1: Q1, Q2, Q4, Q9 and D2, Q11 (`claude/district-platform-phase2`, `docs/plans/2026-12-09-district-platform-decisions.md`).
 - 16, 24, 29: this lane's sales readiness checklist (`docs/commercial/sales-readiness-checklist.md`) and the strategy document, area 12.
 - 17, 18, 20, 23, 25: this lane's status, "Needs the owner" (`docs/handoffs/lanes/privacy-security-docs.md`).
+- 31: the lead's hand-off, "Open for the lead" (`claude/district-platform-phase2`, `docs/handoffs/district-platform-lead.md`), checked against `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374` and `firestore.rules:1616-1657`.
 - 22, 28, and the Discipline Tracker note: district switches lane status, "Needs the owner" (`claude/lane-district-switches`, `docs/handoffs/lanes/district-switches.md`).

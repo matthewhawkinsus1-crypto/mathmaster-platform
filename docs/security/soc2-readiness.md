@@ -105,7 +105,7 @@ Source: AICPA, *2017 Trust Services Criteria (with Revised Points of Focus, 2022
 | Category | Worth adding to a first audit? | Where things stand |
 | --- | --- | --- |
 | Availability (A1) | Later. | No uptime target, no public status page, backups unstated, no recovery test. |
-| Confidentiality (C1) | Yes, with Security: it is what districts care about. | Data inventory exists; one student can be deleted; whole-district deletion planned; retention policy is a draft. |
+| Confidentiality (C1) | Yes, with Security: it is what districts care about. | Data inventory exists; one student can be deleted; whole-district export and deletion tools built and tested, never used live; retention policy is a draft. |
 | Processing integrity (PI1) | No. | Though the platform's grading tests and audits would be strong evidence. |
 | Privacy (P1 to P8) | Not at first. The privacy agreement covers this ground for districts. | No published notice; no parent access route except through the district. |
 

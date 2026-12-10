@@ -45,7 +45,7 @@ Other students cannot see your child's grades or work. In class games a student 
 - messages to you, through the district's messaging system or the teacher's school email;
 - conduct reports, to the district's own reporting form.
 
-**Artificial intelligence.** Teachers can use an AI tool inside MathMaster to help write and fix math questions. MathMaster sends that tool the lesson and the question, not your child's name, work or grades. Your child does not chat with an AI in MathMaster, and an AI does not grade your child's work. *Owner: a teacher can type anything into the request box; the acceptable use guidance for teachers below is what stands behind this paragraph. Confirm the AI providers' terms before publishing.*
+**Artificial intelligence.** Where your district allows it, teachers can use an AI tool inside MathMaster to help write and fix math questions (your district can turn this off). MathMaster sends that tool the lesson and the question, not your child's name, work or grades. Your child does not chat with an AI in MathMaster, and an AI does not grade your child's work. *Owner: a teacher can type anything into the request box; the acceptable use guidance for teachers below is what stands behind this paragraph. Confirm the AI providers' terms before publishing.*
 
 **Read-aloud and translation.** Read-aloud uses the voice built into your child's device or browser. Translations are written in advance; MathMaster does not send your child's questions to a translation service.
 
@@ -92,7 +92,7 @@ For the reviewer, not for publication.
 | Who can see a student's record | `firestore.rules:54-57`, `:78-94`, `:856` |
 | PIN stored scrambled | `functions/lib/auth.js:135-149` |
 | Screen images deleted automatically | `functions/platformFunctions.js:182` |
-| Game names and the top-few board | `functions/liveChallengeFunctions.js:993-1012`; `functions/shared/liveChallengePrivacy.mjs:1-19` |
+| Game names and the top-few board | `functions/liveChallengeFunctions.js:993-1012`; `functions/shared/liveChallengePrivacy.mjs:1-19`; the teacher's name choice (code names by default; first name and last initial; first name; full name) `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374`; only the room's teacher and invited students can read the board (`firestore.rules:1616-1657`) |
 | No camera, microphone or location | no such browser permission is requested anywhere in `src/` (searched 2026-12-10) |
 | Where data goes | `docs/commercial/subprocessors-and-data-flows.md` |
 | AI receives lesson content only | same, section 3; `tests/platform/assignmentAiStudentDataBoundary.test.mjs` |
