@@ -10,6 +10,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const liveSpotlight = require("./lib/liveSpotlight");
 const studentSessionSummary = require("./lib/studentSessionSummary");
 const { deployProvenance } = require("./lib/deployProvenance");
@@ -27,13 +28,13 @@ const {
 // functions release and then calls it to prove the functions now serve the
 // commit it just deployed; `--whats-live` reads it too. Capped at two
 // instances so an anonymous caller cannot scale it into a bill.
-exports.platformBuildInfo = onCall({ maxInstances: 2 }, () => ({
+exports.platformBuildInfo = onCall({ maxInstances: 2 }, withCallerDistrict("platformBuildInfo", () => ({
   codebase: deployProvenance.codebase,
   gitSha: deployProvenance.gitSha,
   gitShaShort: deployProvenance.gitShaShort,
   treeClean: deployProvenance.treeClean,
   writtenAt: deployProvenance.writtenAt,
-}));
+})));
 
 // CRASH COUNTS THE OWNER CAN SEE (lib/platformHealth.js, shared/crashReport.mjs).
 // Off unless the root administrator turns it on. A device sends counts in
@@ -48,18 +49,18 @@ const platformHealth = () => {
 
 // Any signed-in account; rate-limited per account per day inside. Capped
 // instances: a crash storm must not become a bill.
-exports.reportClientCrashes = onCall({ maxInstances: 5 }, (request) => platformHealth().report(request));
+exports.reportClientCrashes = onCall({ maxInstances: 5 }, withCallerDistrict("reportClientCrashes", (request) => platformHealth().report(request)));
 
 // Root administrator: read or change the reporting mode, or turn it off and
 // delete everything collected.
-exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, async (request) => {
+exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDistrict("managePlatformHealthReporting", async (request) => {
   const actor = await requireRootAdmin(request);
   return platformHealth().manage({
     data: request.data,
     actor,
     audit: (who, action, target, details) => writeAdminAudit(getFirestore(), who, action, target, details),
   });
-});
+}));
 
 // Retention: daily counts are kept 30 days, rate-limit records 2.
 exports.prunePlatformHealth = onSchedule({
@@ -67,10 +68,10 @@ exports.prunePlatformHealth = onSchedule({
   timeZone: "America/Chicago",
   timeoutSeconds: 120,
   invoker: "private",
-}, async () => {
+}, withEachDistrict("prunePlatformHealth", undefined, async () => {
   const removed = await platformHealth().prune();
   console.log("Platform health retention sweep", removed);
-});
+}));
 const PRESENCE_STALE_AFTER_MS = 3 * 60 * 1000;
 
 async function archiveStudentPresenceSnapshot({
@@ -124,14 +125,14 @@ async function archiveStudentPresenceSnapshot({
 // Normal clean exit. The stable session id means an accidental duplicate delete
 // can only merge into the same compact record; it cannot manufacture another
 // class session.
-exports.archiveStudentPresenceSession = onDocumentDeleted("presence/{studentId}", async (event) => {
+exports.archiveStudentPresenceSession = onDocumentDeleted("presence/{studentId}", withRecordDistrict("archiveStudentPresenceSession", async (event) => {
   const live = event.data?.data() || {};
   await archiveStudentPresenceSnapshot({
     live,
     studentId: event.params.studentId,
     observedAt: Number(live.updatedAt) || Date.now(),
   });
-});
+}));
 
 // Browsers cannot guarantee a Firestore delete when a Chromebook tab is killed,
 // the device sleeps, or Wi-Fi disappears. Sweep only documents whose heartbeat
@@ -145,7 +146,7 @@ exports.expireStaleStudentPresence = onSchedule({
   // A scheduler job is server infrastructure, so override that global HTTPS
   // setting here rather than exposing the cleanup endpoint publicly.
   invoker: "private",
-}, async () => {
+}, withEachDistrict("expireStaleStudentPresence", undefined, async () => {
   const db = getFirestore();
   const cutoff = Date.now() - PRESENCE_STALE_AFTER_MS;
   const stale = await db.collection("presence")
@@ -174,7 +175,7 @@ exports.expireStaleStudentPresence = onSchedule({
       cutoff,
     });
   }
-});
+}));
 
 // Client stop paths erase frames immediately. This sweep is the backstop for
 // killed tabs, closed Chromebooks and lost networks: expired response-bearing
@@ -182,7 +183,7 @@ exports.expireStaleStudentPresence = onSchedule({
 exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("deleteExpiredStudentSpotlightFrames", undefined, async () => {
   const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore());
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
-});
+}));

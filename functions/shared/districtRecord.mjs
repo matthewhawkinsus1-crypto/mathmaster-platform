@@ -32,6 +32,10 @@
 import {
   DISTRICT_FEATURE_IDS, DISTRICT_SLOT_IDS, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile,
 } from './districtProfile.mjs';
+// The connectors: a switch that rides on a connector's capability is refused
+// when the district's connector cannot carry it. Scripts read this module, the
+// browser does not.
+import { districtConnectors } from './districtConnectorCatalog.mjs';
 
 export const DISTRICT_RECORD_VERSION = 1;
 
@@ -155,12 +159,18 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
   if (!isRecord(settings.values)) say('settings.values must be an object.');
   [...secretPaths(record), ...secretPaths(settings).map((path) => `settings.${path}`)].forEach((path) => say(`${path} looks like a secret. A record holds the name of a secret in the secret store, never the secret.`));
   if (problems.length) return problems;
-  // The profile these two documents make must itself be a valid profile.
+  // The profile these two documents make must itself be a valid profile, and
+  // fit the connectors: since a new district gets the grade file export
+  // (owner decision 8), "gradebook sync is on with no gradebook" is a
+  // connector's refusal ("csv-export does not support it"), not the profile's.
+  let profile;
   try {
-    buildDistrictProfile(record.id, profileOverridesFromRecord({ record, settings }));
+    profile = buildDistrictProfile(record.id, profileOverridesFromRecord({ record, settings }));
   } catch (error) {
     say(error.message);
+    return problems;
   }
+  districtConnectors.districtProblems(profile).forEach(say);
   return problems;
 };
 

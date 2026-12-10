@@ -17,11 +17,11 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 import { CRASH_REPORT_LIMITS, crashBucketId, normalizeCrashBucket } from '../../functions/shared/crashReport.mjs';
-import { componentSource, executableSource } from './helpers/sourceContract.mjs';
-import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
 const { createPlatformHealthService } = require('../../functions/lib/platformHealth.js');
+const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 
 class HttpsError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -252,12 +252,45 @@ test('deleting goes on until nothing is left, and a pass that ran out of time sa
   assert.deepEqual([...db.docs.keys()], ['platformFlags/crashReporting']);
 });
 
-test('the callables are wired: reporting needs a sign-in only, managing needs the root administrator, and a schedule prunes', () => {
-  const source = executableSource(functionsBackendSource());
-  // Each of the three is its own statement of the platform domain module.
-  assert.match(topLevelDeclaration(source, 'exports.reportClientCrashes'), /exports\.reportClientCrashes = onCall\(\{ maxInstances: \d+ \}, \(request\) => platformHealth\(\)\.report\(request\)\)/);
-  assert.match(topLevelDeclaration(source, 'exports.managePlatformHealthReporting'), /exports\.managePlatformHealthReporting = onCall\(\{[^}]*\}, async \(request\) => \{\s*const actor = await requireRootAdmin\(request\);/);
-  const prune = topLevelDeclaration(source, 'exports.prunePlatformHealth');
-  assert.match(prune, /exports\.prunePlatformHealth = onSchedule\(/);
-  assert.match(prune, /platformHealth\(\)\.prune\(\)/);
+// Run, not read (re-anchored when these were wrapped in the district request
+// wrapper): the platform module as written, through the real firebase-functions
+// providers, on a small database (tests/platform/helpers/wrappedFunctionsHarness.mjs).
+test('the callables are wired: reporting needs a sign-in only, managing needs the root administrator, and a schedule prunes', async () => {
+  // Loaded afresh for every run: the module keeps the service, and the database it was made with.
+  const nowMs = Date.parse('2026-12-04T15:00:00.000Z');
+  const seed = () => documentDb({
+    'platformFlags/crashReporting': { mode: 'family' },
+    'platformHealthDaily/2026-12-03': { day: '2026-12-03', total: 4, buckets: {} },
+    'platformHealthDaily/2026-11-01': { day: '2026-11-01', total: 9, buckets: {} },
+    'platformHealthReporters/2026-11-30_old': { day: '2026-11-30', calls: 1, seen: [] },
+  });
+  const run = (name, input) => runOnce(loadFunctionsModule('platformFunctions.js', { wrapped: true }), name, input, { makeDb: seed, dump: (db) => db.dump(), nowMs });
+  const signedIn = (uid, token = {}) => ({ uid, token: { email_verified: true, ...token } });
+  const before = seed().dump();
+  const paths = (after) => after.map(([path]) => path);
+  // Reporting: any signed-in account, whatever its role, and nothing else asked of it.
+  const report = { v: 1, buckets: [bucket()] };
+  assert.equal((await run('reportClientCrashes', { data: report })).outcome.failed.code, 'unauthenticated');
+  for (const auth of [signedIn('s-1', { role: 'student' }), signedIn('t-1', { role: 'teacher', email: 'teacher@desotoisd.org' }), signedIn('x-1')]) {
+    // eslint-disable-next-line no-await-in-loop
+    const reported = await run('reportClientCrashes', { data: report, auth });
+    assert.deepEqual(reported.outcome, { answered: { mode: 'family', accepted: 1 } }, auth.uid);
+    assert.ok(paths(reported.after).includes('platformHealthDaily/2026-12-04'), 'the report went to the service');
+  }
+  // Managing: the root administrator only, refused before anything is read or written.
+  for (const auth of [undefined, signedIn('t-1', { role: 'teacher', email: 'teacher@desotoisd.org' }), signedIn('t-2', { role: 'teacher', email: ROOT_ADMIN_EMAIL })]) {
+    // eslint-disable-next-line no-await-in-loop
+    const refused = await run('managePlatformHealthReporting', { data: { action: 'purge' }, ...(auth ? { auth } : {}) });
+    assert.match(refused.outcome.failed.code, /^(unauthenticated|permission-denied)$/);
+    assert.deepEqual(refused.after, before, 'nothing changed');
+    assert.deepEqual(refused.requests, [], 'the database not even opened');
+  }
+  const root = signedIn('root', { role: 'teacher', email: ROOT_ADMIN_EMAIL, admin: true, rootAdmin: true });
+  const purged = await run('managePlatformHealthReporting', { data: { action: 'purge' }, auth: root });
+  assert.equal(purged.outcome.answered.mode, 'off');
+  assert.deepEqual(paths(purged.after).filter((path) => path.startsWith('platformHealth')), [], 'purged');
+  // The schedule prunes: the old day and the old reporter go, yesterday stays.
+  const pruned = await run('prunePlatformHealth', { scheduleTime: '2026-12-04T09:41:00.000Z' });
+  assert.equal(pruned.outcome.answered, null);
+  assert.deepEqual(paths(pruned.after).filter((path) => path.startsWith('platformHealth')), ['platformHealthDaily/2026-12-03']);
 });
