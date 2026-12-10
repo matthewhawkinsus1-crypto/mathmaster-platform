@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 
 import { TENANCY_COLLECTIONS } from './tenancy/tenancyInventory.mjs';
 import {
-  OPERATIONS, OUTCOMES, PERSON_KINDS, buildIsolationMatrix, parseTable, rulesPathGrants, tableDifferences,
+  OPERATIONS, OUTCOMES, PERSON_KINDS, buildIsolationMatrix, columnsFor, parseTable, rulesPathGrants, tableDifferences,
 } from '../rules/helpers/districtIsolationMatrix.mjs';
 import { ISOLATION_SEEDS, WORLD, generic, notSeeded, record } from '../rules/helpers/districtIsolationSeeds.mjs';
 
@@ -41,9 +41,10 @@ const tableGaps = (table, paths) => {
   for (const [path, ops] of Object.entries(table.collections)) {
     for (const op of OPERATIONS) {
       for (const kind of PERSON_KINDS) {
-        for (const district of ['districtA', 'districtB']) {
+        for (const district of columnsFor(kind)) {
           const cell = ops?.[op]?.[kind]?.[district];
-          if (cell !== OUTCOMES.ALLOWED && cell !== OUTCOMES.REFUSED) gaps.push(`${path} ${op} ${kind} ${district} has no outcome in the table`);
+          const known = [OUTCOMES.ALLOWED, OUTCOMES.REFUSED, ...(op === 'list' ? [OUTCOMES.ALLOWED_WITHOUT_THE_RECORD] : [])];
+          if (!known.includes(cell)) gaps.push(`${path} ${op} ${kind} ${district} has no outcome in the table`);
         }
       }
     }
@@ -125,24 +126,35 @@ test('a district\'s top-level records are seeded with district A\'s stamp; subco
   assert.equal(byPath['grades/scratchpads'].docPath(ctx), 'grades/S_A/scratchpads/asg-a', 'a subcollection record sits under the seeded parent');
 });
 
+test('a student, a teacher and an administrator have a third column, a different person of district B; the root administrator and signed out do not', () => {
+  assert.deepEqual(columnsFor('student'), ['districtA', 'districtB', 'districtBOther']);
+  assert.deepEqual(columnsFor('administrator'), ['districtA', 'districtB', 'districtBOther']);
+  assert.deepEqual(columnsFor('rootAdministrator'), ['districtA', 'districtB']);
+  assert.deepEqual(columnsFor('signedOut'), ['districtA', 'districtB']);
+  assert.ok(Object.hasOwn(TABLE.collections.grades.get.teacher, 'districtBOther'));
+  assert.ok(!Object.hasOwn(TABLE.collections.grades.get.rootAdministrator, 'districtBOther'));
+});
+
 test('the checked-in table holds every collection path of the inventory and the rules, every case, and nothing stale', () => {
   assert.deepEqual(tableGaps(TABLE, requiredPaths(TENANCY_COLLECTIONS, RULES_TEXT)), []);
   // ... and the check fails on a table that has fallen behind.
   const behind = structuredClone(TABLE);
   delete behind.collections.assignments;
   delete behind.collections.teamsSyncLedger.update.student.districtB;
+  delete behind.collections.grades.get.teacher.districtBOther;
   const gaps = tableGaps(behind, [...requiredPaths(TENANCY_COLLECTIONS, RULES_TEXT), 'aNewCollection']);
   assert.match(gaps.join('\n'), /assignments is in the tenancy inventory or firestore.rules but not in the isolation matrix's table/);
   assert.match(gaps.join('\n'), /aNewCollection is in the tenancy inventory or firestore.rules but not in the isolation matrix's table/);
   assert.match(gaps.join('\n'), /teamsSyncLedger update student districtB has no outcome/);
+  assert.match(gaps.join('\n'), /grades get teacher districtBOther has no outcome/);
 });
 
 test('a difference between the table and the rules is found in both directions', () => {
   const opened = structuredClone(TABLE);
   opened.collections.teamsSyncLedger.get.teacher.districtB = OUTCOMES.ALLOWED;
-  assert.deepEqual(tableDifferences(TABLE, opened), ['teamsSyncLedger get by a teacher of district B: the table says refused, the rules say allowed']);
+  assert.deepEqual(tableDifferences(TABLE, opened), ['teamsSyncLedger get by a teacher (district B, the same sign-in): the table says refused, the rules say allowed']);
   const closed = structuredClone(TABLE);
   closed.collections.assignments.get.student.districtB = OUTCOMES.REFUSED;
-  assert.deepEqual(tableDifferences(TABLE, closed), ['assignments get by a student of district B: the table says allowed, the rules say refused']);
+  assert.deepEqual(tableDifferences(TABLE, closed), ['assignments get by a student (district B, the same sign-in): the table says allowed, the rules say refused']);
   assert.deepEqual(tableDifferences(TABLE, structuredClone(TABLE)), []);
 });

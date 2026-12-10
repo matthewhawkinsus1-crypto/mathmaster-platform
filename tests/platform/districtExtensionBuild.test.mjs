@@ -125,8 +125,11 @@ test('the build stops when something of the current district would be left, or t
 
   assert.throws(() => buildDistrictExtension({ extension: 'mathmaster', files, reference, target: other({ messaging: {}, features: { ...current.features, familyMessaging: false } }) }),
     refused(/drives the schoolstatus messaging connector, and zz-example has no messaging connector/));
-  const noGradebook = other({ gradebook: {}, features: { disciplineTracker: true } });
+  const noGradebook = other({ gradebook: { adapter: 'none' }, features: { disciplineTracker: true } });
   assert.throws(() => buildDistrictExtension({ extension: 'teams-sync', files: readExtensionFiles('teams-sync'), reference, target: noGradebook }), refused(/has no gradebook connector: there is nothing to build/));
+  // A district on the default gradebook, the file export (owner decision 8): no TEAMS extension either.
+  const fileExport = other({ gradebook: {}, features: { disciplineTracker: true } });
+  assert.throws(() => buildDistrictExtension({ extension: 'teams-sync', files: readExtensionFiles('teams-sync'), reference, target: fileExport }), refused(/has "csv-export": there is nothing to build/));
   assert.throws(() => buildDistrictExtension({ extension: 'nope', files, reference, target }), refused(/There is no extension "nope"/));
   assert.throws(() => buildDistrictExtension({ extension: 'mathmaster', files: new Map(), reference, target }), refused(/manifest\.json/));
   assert.throws(() => buildDistrictExtension({ extension: 'mathmaster', files, reference, target: null }), refused(/profile/));

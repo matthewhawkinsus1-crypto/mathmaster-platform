@@ -77,7 +77,16 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
   }),
   rostering: Object.freeze({ source: 'manual', mode: 'report' }),
   gradebook: Object.freeze({
-    adapter: NO_CONNECTOR,
+    // A new district gets the grade file export: MathMaster makes grade files a
+    // person carries to whatever gradebook the district has. It writes into
+    // nothing, reads nothing back and carries no gradebook feature, so every
+    // feature that needs a real gradebook stays off (districtConnectors.mjs,
+    // CONNECTOR_SLOTS.gradebook.needs). A district with a gradebook system
+    // names its connector, as the current district does. The owner's decision
+    // 8 (decision log, section 7; accepted 2026-12-10). The connector's id, as
+    // districtConnectorCatalog.mjs registers it (CSV_EXPORT_GRADEBOOK_ADAPTER),
+    // written out: the catalog imports this module.
+    adapter: 'csv-export',
     origin: '',
     // What the district's teachers call their gradebook, on the screens that name it.
     name: '',

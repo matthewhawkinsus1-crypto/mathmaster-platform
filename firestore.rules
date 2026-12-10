@@ -20,6 +20,27 @@ service cloud.firestore {
         && request.auth.token.get('rootAdmin', false) == true;
     }
 
+    /*
+     * KEEPING DISTRICTS APART (docs/plans/2026-12-10-district-rules-enforcement-design.md).
+     *
+     * The caller's district: the `district` claim on their sign-in
+     * (functions/shared/districtTenancy.mjs signInClaims). Empty when the
+     * sign-in carries none, and empty refuses wherever a district is asked
+     * for: no sign-in reaches a district by having no district.
+     */
+    function callerDistrict() {
+      return request.auth != null ? request.auth.token.get('district', '') : '';
+    }
+
+    // A record a browser writes whole, under a rule that lists its keys, may
+    // carry `district` only as the caller's own (design point 6; the browser
+    // design's step 0). A sign-in with no district claim, as every sign-in is
+    // today, still cannot write the field at all.
+    function districtKeyIsCallers(data) {
+      return !data.keys().hasAny(['district'])
+        || (callerDistrict() != '' && data.district == callerDistrict());
+    }
+
     function ownsStudent(studentId) {
       return signedIn()
         && request.auth.token.get('role', '') == 'student'
@@ -119,8 +140,9 @@ service cloud.firestore {
           'rapidCorrectCount', 'rapidDeepCorrectCount', 'timedIndependentCorrectCount',
           'attemptSignalCount',
           'sessionActiveSeconds', 'lastInteractionAt', 'startedAt', 'pageVisible', 'updatedAt',
-          'helpRequestedAt', 'helpQuestionIndex'
+          'helpRequestedAt', 'helpQuestionIndex', 'district'
         ])
+        && districtKeyIsCallers(data)
         && (!data.keys().hasAny(['activityRole']) || data.activityRole in [
           'warmup', 'classwork', 'dol', 'practice', 'quiz', 'test', 'review', 'corrections'
         ])
@@ -1089,8 +1111,9 @@ service cloud.firestore {
           'occurredAt', 'method', 'category', 'notes', 'outcome', 'followUpDate',
           'recordType', 'parentContactId', 'createdByEmail', 'originTeacherEmail',
           'originClassId', 'authorizedTeacherEmails',
-          'createdAt', 'createdAtServer'
+          'createdAt', 'createdAtServer', 'district'
         ])
+        && districtKeyIsCallers(request.resource.data)
         && request.resource.data.studentId is string
         && request.resource.data.recordType in ['contact', 'followUpResolution']
         && (request.resource.data.recordType == 'contact' || request.resource.data.parentContactId is string)
@@ -1302,8 +1325,9 @@ service cloud.firestore {
       allow read: if rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId);
       allow create, update: if teachesPresenceStudent(studentId)
         && request.resource.data.keys().hasOnly([
-          'studentId', 'assignmentId', 'helpRequestedAt', 'status', 'teacherEmail', 'acknowledgedAt'
+          'studentId', 'assignmentId', 'helpRequestedAt', 'status', 'teacherEmail', 'acknowledgedAt', 'district'
         ])
+        && districtKeyIsCallers(request.resource.data)
         && request.resource.data.studentId == studentId
         && request.resource.data.status in ['seen', 'onMyWay']
         && request.resource.data.teacherEmail == request.auth.token.email
@@ -1369,8 +1393,9 @@ service cloud.firestore {
       return ownsStudent(data.studentId)
         && data.keys().hasOnly([
           'schemaVersion', 'studentId', 'classId', 'teacherEmail', 'assignmentId', 'assignmentTitle',
-          'questionIndex', 'questionLabel', 'text', 'status', 'createdAt', 'updatedAt'
+          'questionIndex', 'questionLabel', 'text', 'status', 'createdAt', 'updatedAt', 'district'
         ])
+        && districtKeyIsCallers(data)
         && data.keys().hasAll([
           'schemaVersion', 'studentId', 'teacherEmail', 'assignmentId', 'questionIndex', 'text', 'status',
           'createdAt', 'updatedAt'
@@ -1576,8 +1601,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'schemaVersion', 'requestId', 'studentId', 'assignmentId',
           'assignmentTitle', 'questionIndex', 'studentLabel', 'question',
-          'work', 'truncated', 'updatedAtMs', 'updatedAt', 'expiresAt'
+          'work', 'truncated', 'updatedAtMs', 'updatedAt', 'expiresAt', 'district'
         ])
+        && districtKeyIsCallers(request.resource.data)
         && request.resource.data.keys().hasAll([
           'schemaVersion', 'requestId', 'studentId', 'assignmentId',
           'assignmentTitle', 'questionIndex', 'studentLabel', 'question',
@@ -2342,7 +2368,8 @@ service cloud.firestore {
       allow get: if teacher() && request.auth.uid == teacherUid;
       allow list: if false;
       allow create, update: if teacher() && request.auth.uid == teacherUid
-        && request.resource.data.keys().hasOnly(['classroomTopicStyle', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['classroomTopicStyle', 'updatedAt', 'district'])
+        && districtKeyIsCallers(request.resource.data)
         && request.resource.data.classroomTopicStyle in ['module', 'week', 'weekModule']
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
