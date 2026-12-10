@@ -1,6 +1,6 @@
 # Dependency advisories, 2026-12-10: what each one means for MathMaster
 
-**Status:** analysis for the lead and the owner. Written 2026-12-10 from the code on `claude/lane-district-switches` (the spine at `dea812ab` merged). Nothing was upgraded, and no lock file was changed.
+**Status:** analysis for the lead and the owner, written 2026-12-10 from the code on `claude/lane-district-switches`. **Updated the same day: the server-side fixes are made** (see "What was done, 2026-12-10"). The web app's are not, on purpose.
 **Who this is for:** whoever answers "do you scan dependencies, and what do you do about what you find?" on a district's security questionnaire, and whoever decides which upgrades to make.
 **Where the numbers come from:** `npm audit --omit=dev --json`, run in the three places the platform installs production packages from. The nightly check (`.github/workflows/dependency-advisories-nightly.yml`) fails if any of these counts goes up (`scripts/dependency-advisories-baseline.json`).
 
@@ -11,6 +11,29 @@
 | `functions-path-admin/` | the Path administration functions (a second codebase) | 2 | 3 |
 
 ---
+
+## What was done, 2026-12-10
+
+On the owner's go-ahead ("Lets take you recommendation on all open questions", 2026-12-10), the three server-side fixes were made in the order below, each as its own commit and **only in the lock files** of `functions/` and `functions-path-admin/`. No `package.json` changed, and the web app's lock file was not touched. Each commit passed every gate before it was pushed: lint, both builds, the first-load budget, the four test shards, the tools tests, both functions manifests identical to `origin/main`, and the four emulator suites that drive the real database library (rules 309, district guard 7, district backfill 2, district export and purge 3). `@google-cloud/firestore` stayed at 7.11.6 and `firebase-admin` at 12.7.0 throughout.
+
+| Order | Package | From | To | Advisories closed |
+| --- | --- | --- | --- | --- |
+| 1 | `@grpc/grpc-js` | 1.14.4 | 1.14.7 (the newest patch in range; fixed from 1.14.5) | GHSA-m9gg-hp2v-232j (high), GHSA-f596-whhp-79r4 (low) |
+| 2 | `body-parser` | 1.20.6 (`functions/`), 1.20.8 (`functions-path-admin/`) | 1.20.9 (brings its own `qs` 6.16.3 in `functions/`) | GHSA-27r3-jxmh-p828 (high) |
+| 2 | `proxy-addr` | 2.0.7 | 2.0.8 | GHSA-jqcg-44mw-7w3h (critical) |
+| 3 | `node-forge` | 1.4.0 | 1.4.4 | eight high, with their low and moderate ones |
+| 3 | `@fastify/busboy` | 3.2.0 (`functions/`), 3.2.2 (`functions-path-admin/`) | 3.2.7 | GHSA-xjh9-v7x6-24jw, GHSA-x8mw-p69m-v3mx (high), GHSA-gxm5-99cw-xjw9 (moderate) |
+| 3 | `websocket-driver` | 0.7.5 | 0.8.3 (needs `websocket-extensions` 0.3.0, up from 0.1.4) | GHSA-v36f-rjg3-3v46 (critical) and seven high |
+
+**Counts, before and after** (`npm audit --omit=dev`):
+
+| Where | Before (critical / high / moderate) | After |
+| --- | --- | --- |
+| `.` (the web app) | 1 / 5 / 1 | 1 / 5 / 1 (unchanged, on purpose) |
+| `functions/` | 2 / 4 / 14 | **0 / 0** / 14 |
+| `functions-path-admin/` | 2 / 3 / 11 | **0 / 0** / 11 |
+
+The nightly check's record (`scripts/dependency-advisories-baseline.json`) is lowered to these numbers, so a new high or critical advisory in either server codebase now fails the night. **What remains:** the web app's six, all in code a browser never receives, cleared only by the major `firebase` 13 upgrade (below); and moderate advisories, which the nightly check does not judge. The fixes reach production only through the normal merge and release.
 
 ## The conclusions first
 

@@ -35,7 +35,11 @@ npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
 ```
 
-## Gate results at `21643018` (the dependency check, merged with the spine at `b3a0b1ce`), 2026-12-10
+## Gate results at `b1ae4c41` (this lane merged with the spine at `c3d53962`), 2026-12-10
+
+Run in a separate worktree. Lint and both builds pass. First-load budget passes: signIn 136,815 bytes (ceiling 142,995), studentHome 705,704 (709,627), teacherHome 820,537 (828,676). Four shards: 5,260 + 5,030 + 5,213 + 4,997 = **20,500 tests, 20,497 pass, 0 fail, 3 skipped**. Tools: 2,001 tests, 0 fail, 1 skipped. Functions manifest against `origin/main`: 267 on both sides, every definition identical. Since `21643018` this lane added documents only.
+
+## Earlier: gate results at `21643018` (the dependency check, merged with the spine at `b3a0b1ce`), 2026-12-10
 
 Run in a separate worktree, nothing edited underneath it.
 
@@ -186,6 +190,10 @@ Options:
 - (c) **Scheduled jobs:** decide the per-district schedule (one per zone, or hourly with a local-time check) before any of them reads the profile.
 
 **Recommendation: (b), with item 10, and (c) decided before the second district; not (a).** (a) touches 76 lines and still leaves the zone inside the shared functions, which (b) would then redo. No district outside Texas's zone exists, so nothing is wrong today. Nothing was changed for this item.
+
+### 4b. The server-side advisories, fixed (lock files only)
+
+On the owner's go-ahead (read in the lead's transcript: "Lets take you recommendation on all open questions", 2026-12-10, 19:11 UTC), in the document's order, in `functions/` and `functions-path-admin/` only: `@grpc/grpc-js` 1.14.4 to 1.14.7 (`d7239e95`); `body-parser` to 1.20.9 and `proxy-addr` 2.0.7 to 2.0.8 (in `ebe4c418`); `node-forge` 1.4.4, `@fastify/busboy` 3.2.7, `websocket-driver` 0.8.3 (in `995e06a5`). Every group passed every gate and the four emulator suites (rules 309, district guard 6 then 7, backfill 2, export and purge 3) before it was pushed; `@google-cloud/firestore` 7.11.6 and `firebase-admin` 12.7.0 never moved. Critical/high before and after: `functions/` 2/4 to 0/0, `functions-path-admin/` 2/3 to 0/0, the web app 1/5 unchanged (needs the major `firebase` 13; not touched). The nightly record is lowered to match, and the advisories document says what is closed and what remains.
 
 ### 4. What each advisory means (written)
 
