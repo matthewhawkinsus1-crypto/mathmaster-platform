@@ -198,7 +198,7 @@ const setAt = (data, segments, value) => {
 
 /**
  * A small document database for the functions under proof: documents by path,
- * collection queries (==, <, <=, >, >=, in, array-contains(-any); orderBy a field; select; limit),
+ * collection queries (==, <, <=, >, >=, in, array-contains(-any); orderBy a field; select; limit; count),
  * add, batches and transactions (writes applied when the function returns),
  * update by field path, getAll (with or without options). Strict: anything
  * else is a TypeError, never a silent answer. `dump()` is the database after,
@@ -242,6 +242,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       return { docs, size: docs.length, empty: docs.length === 0 };
     },
     get: async () => query(name, filters, max, order).run(),
+    count: () => ({ get: async () => { const { size } = query(name, filters, max, order).run(); return { data: () => ({ count: size }) }; } }),
   });
   const write = (docPath, data, options) => {
     store.set(docPath, options?.merge ? { ...store.get(docPath), ...copyOf(data) } : copyOf(data));
@@ -268,7 +269,11 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   function collection(name) {
     return {
       ...query(name),
-      doc: (id) => ref(`${name}/${id}`),
+      // doc() with no id: a new id, as Firestore makes one (in order, so both sides agree).
+      doc: (id) => {
+        if (id === undefined) autoId += 1;
+        return ref(`${name}/${id === undefined ? `auto-${autoId}` : id}`);
+      },
       add: async (data) => {
         autoId += 1;
         const added = ref(`${name}/auto-${autoId}`);

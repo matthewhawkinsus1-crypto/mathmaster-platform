@@ -30,6 +30,8 @@ import { getSkillGraph, teksCodeFromSkillId } from '../../src/platform/path/skil
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
+// The callable runs through the district request wrapper, as deployed (functions/lib/districtRequest.js).
+const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 const mathPath = require('../../functions/lib/mathPath.js');
 const pathContentRelease = require('../../functions/lib/pathContentRelease.js');
 const pathSessionLock = require('../../functions/lib/pathSessionLock.js');
@@ -254,13 +256,14 @@ const unexpected = (name) => () => { throw new Error(`${name} is not reached her
 const sharedImport = (specifier) => import(new URL(`../../functions/${String(specifier).replace(/^\.\//, '')}`, import.meta.url));
 
 const startCallable = (db, collaborators = {}) => {
-  const callable = `${region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n}));\n', 'startMyMathPathSession')}\n}));`
+  const callable = `${region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n})));\n', 'startMyMathPathSession')}\n})));`
     .replaceAll('import("./shared/', 'sharedImport("./shared/');
   const tools = `${region(SERVER, 'const WEEKLY_SLOT_TEKS_TOOLS = ', '\n});\n', 'weekly slot TEKS tools')}\n});`;
   const supplied = {
     // The real district stamp: off as shipped, so what the callable writes is unchanged.
     districtStampFor: require('../../functions/lib/districtStamp.js').districtStampFor,
     onCall: (handler) => handler,
+    withCallerDistrict,
     withPathCallableDiagnostics: async (operation, handler) => handler(),
     HttpsError,
     mathPath,
@@ -401,7 +404,7 @@ test('an open check that a new content release supersedes is replaced even when 
   // content release changes is superseded and replaced in the same
   // transaction; refusing the replacement as "not due" aborted that
   // transaction, so the old check was neither resumed nor replaced.
-  const callable = region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n}));\n', 'startMyMathPathSession');
+  const callable = region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n})));\n', 'startMyMathPathSession');
   const supersede = region(callable, 'pathContentRelease.supersedeSessionForContentRelease(', 'if (assessmentReleaseState.tracked && assessmentReleaseState.available === false)', 'the supersede branch');
   assert.match(supersede, /replacingOpenCheck = existing\.data\(\)\?\.sessionKind === "retentionProbe";/);
   assert.match(callable, /&& !openRetentionCheckDue && !replacingOpenCheck\) \{/);

@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
-import { loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
+import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
 const { ROOT_ADMIN_EMAIL } = require('../../../functions/shared/rolePolicyIdentity.cjs');
@@ -134,3 +134,16 @@ export const LETTER = Object.freeze({
 });
 /** The outcomes as the pinned table: per input, one letter per caller, in the order of CALLERS then any extra callers ('?' for anything else). */
 export const tableOf = (inputs, outcomes, extraCallers = {}) => Object.fromEntries(Object.keys(inputs).map((label) => [label, Object.keys({ ...CALLERS, ...extraCallers }).map((caller) => LETTER[outcomes[`${label}, ${caller}`]] ?? '?').join(' ')]));
+
+/**
+ * A state the platform builds itself: run one function (as written, wrapped)
+ * on `seed`, a document database's contents by path, and give back what it
+ * answered and the database after, as the seed of the next case. The cases
+ * that start from it are then proven wrapped and unwrapped like any other.
+ */
+export const stateAfter = async (spec, name, request, seed) => {
+  const ran = await runOnce(modulesOf(spec).wrapped, name, request, {
+    makeDb: () => documentDb(seed), dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null,
+  });
+  return { outcome: ran.outcome, seed: Object.fromEntries(ran.after) };
+};

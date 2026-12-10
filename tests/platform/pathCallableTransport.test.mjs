@@ -18,5 +18,6 @@ test('HTTPS callable transport is source-controlled as public', () => {
 });
 
 test('submitPathResponse is inside the shared diagnostic boundary', () => {
-  assert.match(source, /exports\.submitPathResponse = onCall\(\(request\) => withPathCallableDiagnostics\("submitPathResponse", async \(\) => \{/);
+  // Under the district request wrapper (functions/lib/districtRequest.js), given its own name; the diagnostic boundary is unchanged inside it.
+  assert.match(source, /exports\.submitPathResponse = onCall\(withCallerDistrict\("submitPathResponse", \(request\) => withPathCallableDiagnostics\("submitPathResponse", async \(\) => \{/);
 });
