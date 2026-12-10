@@ -1082,6 +1082,8 @@ exports.saveClass = onCall(async (request) => {
   }
 
   const isNew = !existingSnapshot?.exists;
+  // Asked for BEFORE its first use: the class record's own save, just below.
+  const stamp = await districtStampFor(request.auth);
   await ref.set(stamp(ref, {
     ...record,
     ...(isNew ? { createdAt: FieldValue.serverTimestamp(), createdBy: actor.uid } : {}),
@@ -1100,7 +1102,6 @@ exports.saveClass = onCall(async (request) => {
   let storedTeachers = [];
   const periodChanged = !isNew && existing?.period !== record.period;
   const teacherChanged = !isNew && (existing?.teacherOfRecord || null) !== record.teacherOfRecord;
-  const stamp = await districtStampFor(request.auth);
   if (periodChanged || teacherChanged) {
     const members = await db.collection("grades").where("classId", "==", ref.id).get();
     storedTeachers = members.docs.map((member) => ({ studentId: member.id, assignedTeacherEmail: member.data()?.assignedTeacherEmail ?? null }));
