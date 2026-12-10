@@ -1,0 +1,272 @@
+// THE DISTRICT GUARD, COUNTING ONLY (functions/lib/districtGuard.js; the
+// server enforcement design, option C, step 1). The pure parts, on small fakes
+// of the four database classes it attaches to: what it counts, the summary's
+// shape, that the summary never names a record's id, that it never throws and
+// never changes a result, and that nothing under functions/ loads it yet.
+// tests/integration/districtGuard holds the same against the real library.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const require = createRequire(import.meta.url);
+const guard = require('../../functions/lib/districtGuard.js');
+const { currentRequestSummary, installDistrictGuard, loadDistrictClassify, outsideAnyRequest, runWithDistrictRequest, uninstallDistrictGuardForTest } = guard;
+
+// ---- Small fakes of the library's four classes: enough to be read through and written through. ----
+const snapshot = (documentPath, data) => ({ ref: { path: documentPath }, exists: data !== null, get: (field) => (data === null ? undefined : data[field]) });
+const makeLibrary = (documents) => {
+  const read = (documentPath) => snapshot(documentPath, Object.hasOwn(documents, documentPath) ? documents[documentPath] : null);
+  class WriteBatch {
+    constructor() { this.ops = []; }
+    set(ref) { this.ops.push(['set', ref.path]); return this; }
+    update(ref) { this.ops.push(['update', ref.path]); return this; }
+    create(ref) { this.ops.push(['create', ref.path]); return this; }
+    delete(ref) { this.ops.push(['delete', ref.path]); return this; }
+  }
+  class Query {
+    constructor(paths) { this.paths = paths; }
+    // As the real library: get() runs _get(); a transaction reads a query through _get(), not get().
+    async get() { return this._get(); }
+    async _get() { return { docs: this.paths.map(read), size: this.paths.length }; }
+  }
+  class Transaction {
+    async get(refOrQuery) { return refOrQuery instanceof Query ? refOrQuery._get() : read(refOrQuery.path); }
+    async getAll(...refs) { return refs.map((ref) => read(ref.path)); }
+  }
+  class Firestore {
+    async getAll(...refs) { return refs.map((ref) => read(ref.path)); }
+    async recursiveDelete(ref) {
+      const batch = new WriteBatch();
+      Object.keys(documents).filter((documentPath) => documentPath === ref.path || documentPath.startsWith(`${ref.path}/`)).forEach((documentPath) => batch.delete({ path: documentPath }));
+      await Promise.resolve();
+      return batch;
+    }
+  }
+  return { Firestore, Query, Transaction, WriteBatch };
+};
+const ref = (documentPath) => ({ path: documentPath });
+
+const DISTRICT = 'tx-desoto';
+// Ids that must never appear in a summary.
+const IDS = ['STU-SECRET-7731', 'STU-SECRET-8842', 'STU-SECRET-9953', 'CLS-SECRET-1', 'NOTE-SECRET-2'];
+const DOCUMENTS = {
+  [`grades/${IDS[0]}`]: { name: 'Ada', [DISTRICT_FIELD]: DISTRICT },
+  [`grades/${IDS[1]}`]: { name: 'Ben', [DISTRICT_FIELD]: 'north-district' },
+  [`grades/${IDS[2]}`]: { name: 'Cy' },
+  [`grades/${IDS[0]}/responseDetail/${IDS[4]}`]: { answer: '2' },
+  [`grades/${IDS[1]}/responseDetail/${IDS[4]}`]: { answer: '3' },
+  [`classes/${IDS[3]}`]: { name: 'Period 1', [DISTRICT_FIELD]: DISTRICT },
+  'pathQuestionBank/q-1': { prompt: 'The platform\'s own' },
+  'settings/classSchedule': { bells: [] },
+};
+let library;
+const classify = (collection) => placeIsStamped(collection);
+const fresh = () => {
+  uninstallDistrictGuardForTest();
+  library = makeLibrary(DOCUMENTS);
+  assert.equal(installDistrictGuard({ firestore: library, classify }), true);
+  return { db: new library.Firestore(), WriteBatch: library.WriteBatch, Query: library.Query, Transaction: library.Transaction };
+};
+test.after(() => uninstallDistrictGuardForTest());
+
+test('it counts each kind of read: this district, another, none, missing; under a parent, checked or not; the platform\'s apart', async () => {
+  const { db, Query } = fresh();
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'loadThing' }, async () => {
+    await db.getAll(ref(`grades/${IDS[1]}/responseDetail/${IDS[4]}`)); // parent not yet read
+    await db.getAll(ref(`grades/${IDS[0]}`), ref(`grades/${IDS[1]}`), ref(`grades/${IDS[2]}`), ref('grades/nobody'));
+    await new Query([`grades/${IDS[0]}/responseDetail/${IDS[4]}`, `classes/${IDS[3]}`]).get(); // parent read by now
+    await db.getAll(ref('pathQuestionBank/q-1'), ref('settings/classSchedule'), ref(`districts/${DISTRICT}`));
+    return currentRequestSummary();
+  });
+  assert.deepEqual(summary, {
+    name: 'loadThing', district: DISTRICT,
+    reads: { byCollection: { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1, missing: 1 }, classes: { sameDistrict: 1 } }, parentChecked: 1, parentUnchecked: 1 },
+    writes: { byCollection: {} }, notADistricts: 3, noDistrict: 0, recursiveDeletes: {}, guardErrors: 0,
+  });
+});
+
+test('it counts each kind of write: after a read, blind, created; a transaction\'s reads and a recursive delete\'s deletes', async () => {
+  const { db, WriteBatch, Transaction, Query } = fresh();
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'saveThing' }, async () => {
+    const transaction = new Transaction();
+    await transaction.get(ref(`grades/${IDS[0]}`));
+    await transaction.get(new Query([`classes/${IDS[3]}`]));
+    await transaction.getAll(ref(`grades/${IDS[2]}`));
+    new WriteBatch()
+      .update(ref(`grades/${IDS[0]}`)) // read in this request
+      .set(ref(`grades/${IDS[1]}`)) // not read: blind
+      .delete(ref(`grades/${IDS[0]}/responseDetail/${IDS[4]}`)) // under a parent that was read
+      .create(ref('grades/new-one'))
+      .set(ref('platformFlags/flags'));
+    await db.recursiveDelete(ref(`grades/${IDS[1]}`));
+    return currentRequestSummary();
+  });
+  assert.deepEqual(summary.reads.byCollection, { grades: { sameDistrict: 1, unstamped: 1 }, classes: { sameDistrict: 1 } });
+  assert.deepEqual(summary.writes.byCollection, {
+    grades: { writeAfterRead: 1, blindWrite: 1, created: 1, recursiveDeleted: 1 },
+    'grades/{id}/responseDetail': { writeAfterRead: 1, recursiveDeleted: 1 },
+  });
+  assert.deepEqual(summary.recursiveDeletes, { 'grades/{id}': 1 });
+  assert.equal(summary.notADistricts, 1);
+});
+
+test('THE SUMMARY NEVER NAMES A RECORD\'S ID, whatever was read or written', async () => {
+  const { db, WriteBatch, Query } = fresh();
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'everything' }, async () => {
+    await db.getAll(...Object.keys(DOCUMENTS).map(ref));
+    await new Query(Object.keys(DOCUMENTS)).get();
+    Object.keys(DOCUMENTS).forEach((documentPath) => new WriteBatch().set(ref(documentPath)).delete(ref(documentPath)));
+    await db.recursiveDelete(ref(`grades/${IDS[0]}`));
+    return currentRequestSummary();
+  });
+  const text = JSON.stringify(summary);
+  IDS.forEach((id) => assert.equal(text.includes(id), false, `${id} appears in the summary`));
+  assert.ok(summary.reads.byCollection.grades && summary.writes.byCollection.grades, 'it did count them');
+});
+
+test('a request with no district is counted under noDistrict; work outside any request is counted process-wide only', async () => {
+  const { db, WriteBatch } = fresh();
+  const summary = await runWithDistrictRequest({ district: null, name: 'scheduledJob' }, async () => {
+    await db.getAll(ref(`grades/${IDS[0]}`), ref('pathQuestionBank/q-1'));
+    new WriteBatch().set(ref(`grades/${IDS[0]}`));
+    return currentRequestSummary();
+  });
+  assert.deepEqual([summary.district, summary.noDistrict, summary.notADistricts, summary.reads.byCollection, summary.writes.byCollection], [null, 2, 1, {}, {}]);
+  assert.equal(currentRequestSummary(), null, 'outside a request there is no summary');
+  await db.getAll(ref(`grades/${IDS[0]}`), ref(`grades/${IDS[1]}`));
+  new WriteBatch().delete(ref(`grades/${IDS[2]}`));
+  assert.deepEqual(outsideAnyRequest(), { reads: 2, writes: 1, guardErrors: 0 });
+});
+
+test('a call inside a request keeps the outer request; two requests at once do not mix', async () => {
+  const { db } = fresh();
+  const tick = () => new Promise((resolve) => { setImmediate(resolve); });
+  const work = (district, paths) => runWithDistrictRequest({ district, name: district }, async () => {
+    for (const documentPath of paths) {
+      // eslint-disable-next-line no-await-in-loop
+      await tick();
+      // eslint-disable-next-line no-await-in-loop
+      await db.getAll(ref(documentPath));
+    }
+    const inner = await runWithDistrictRequest({ district: 'someone-else', name: 'inner' }, async () => currentRequestSummary());
+    assert.equal(inner.name, district, 'the nested call kept the outer request');
+    return currentRequestSummary();
+  });
+  const [one, two] = await Promise.all([work(DISTRICT, [`grades/${IDS[0]}`, `grades/${IDS[1]}`]), work('north-district', [`grades/${IDS[1]}`, `grades/${IDS[2]}`, 'grades/nobody'])]);
+  assert.deepEqual(one.reads.byCollection, { grades: { sameDistrict: 1, otherDistrict: 1 } });
+  assert.deepEqual(two.reads.byCollection, { grades: { sameDistrict: 1, unstamped: 1, missing: 1 } });
+});
+
+test('IT NEVER THROWS AND NEVER CHANGES A RESULT: the same objects come back; a failing classify breaks nothing', async () => {
+  const plainLibrary = makeLibrary(DOCUMENTS);
+  const plainDb = new plainLibrary.Firestore();
+  const expected = await plainDb.getAll(ref(`grades/${IDS[0]}`), ref('grades/nobody'));
+  const { db, WriteBatch } = fresh();
+  const result = await runWithDistrictRequest({ district: DISTRICT }, () => db.getAll(ref(`grades/${IDS[0]}`), ref('grades/nobody')));
+  assert.equal(JSON.stringify(result), JSON.stringify(expected));
+  const batch = new WriteBatch();
+  assert.equal(runWithDistrictRequest({ district: DISTRICT }, () => batch.set(ref(`grades/${IDS[0]}`))), batch, 'a write returns the very batch');
+  // The same snapshot object the library made comes back.
+  const made = snapshot('grades/x', { a: 1 });
+  library.Firestore.prototype.getAll = undefined;
+  uninstallDistrictGuardForTest();
+  const own = makeLibrary(DOCUMENTS);
+  const madeList = [made];
+  const madeQueryResult = { docs: [made], size: 1 };
+  own.Firestore.prototype.getAll = async () => madeList;
+  own.Query.prototype.get = async () => madeQueryResult;
+  installDistrictGuard({ firestore: own, classify });
+  const back = await runWithDistrictRequest({ district: DISTRICT }, () => new own.Firestore().getAll(ref('grades/x')));
+  assert.equal(back, madeList, 'the very array the library returned');
+  assert.equal(back[0], made, 'holding the very snapshot');
+  assert.equal(await runWithDistrictRequest({ district: DISTRICT }, () => new own.Query([]).get()), madeQueryResult, 'the very query result');
+  // A library error reaches the caller unchanged; the guard adds none.
+  own.Query.prototype.get = undefined;
+  uninstallDistrictGuardForTest();
+  const failing = makeLibrary(DOCUMENTS);
+  const failure = new Error('deadline exceeded');
+  failing.Query.prototype.get = async () => { throw failure; };
+  installDistrictGuard({ firestore: failing, classify });
+  await assert.rejects(runWithDistrictRequest({ district: DISTRICT }, () => new failing.Query([]).get()), (error) => error === failure);
+  // A classify that throws: every call still works; the failures are counted, never thrown.
+  uninstallDistrictGuardForTest();
+  const broken = makeLibrary(DOCUMENTS);
+  installDistrictGuard({ firestore: broken, classify: () => { throw new Error('classify broke'); } });
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'broken' }, async () => {
+    const read = await new broken.Firestore().getAll(ref(`grades/${IDS[0]}`), ref(`grades/${IDS[1]}`));
+    assert.equal(read.length, 2);
+    const written = new broken.WriteBatch().set(ref(`grades/${IDS[0]}`)).delete(ref(`grades/${IDS[0]}`));
+    assert.deepEqual(written.ops, [['set', `grades/${IDS[0]}`], ['delete', `grades/${IDS[0]}`]]);
+    await new broken.Transaction().get(ref(`grades/${IDS[0]}`));
+    return currentRequestSummary();
+  });
+  assert.equal(summary.guardErrors, 5);
+  // A snapshot the guard cannot read is counted as an error, and returned as it was.
+  uninstallDistrictGuardForTest();
+  const odd = makeLibrary(DOCUMENTS);
+  const strange = { ref: { path: `grades/${IDS[0]}` }, exists: true, get: () => { throw new Error('cannot read'); } };
+  odd.Firestore.prototype.getAll = async () => [strange];
+  installDistrictGuard({ firestore: odd, classify });
+  const [same] = await runWithDistrictRequest({ district: DISTRICT }, async () => {
+    const value = await new odd.Firestore().getAll(ref('x/y'));
+    assert.equal(currentRequestSummary().guardErrors, 1);
+    return value;
+  });
+  assert.equal(same, strange);
+});
+
+test('it attaches once, to exactly these methods, and comes off cleanly', () => {
+  uninstallDistrictGuardForTest();
+  const own = makeLibrary(DOCUMENTS);
+  const before = {
+    getAll: own.Firestore.prototype.getAll, recursiveDelete: own.Firestore.prototype.recursiveDelete, query: own.Query.prototype.get,
+    txGet: own.Transaction.prototype.get, txGetAll: own.Transaction.prototype.getAll,
+    set: own.WriteBatch.prototype.set, update: own.WriteBatch.prototype.update, create: own.WriteBatch.prototype.create, delete: own.WriteBatch.prototype.delete,
+  };
+  assert.equal(installDistrictGuard({ firestore: own, classify }), true);
+  const wrapped = own.Firestore.prototype.getAll;
+  assert.notEqual(wrapped, before.getAll);
+  assert.equal(installDistrictGuard({ firestore: own, classify }), false, 'a second call is a no-op');
+  assert.equal(own.Firestore.prototype.getAll, wrapped, 'not wrapped twice');
+  uninstallDistrictGuardForTest();
+  assert.deepEqual({
+    getAll: own.Firestore.prototype.getAll, recursiveDelete: own.Firestore.prototype.recursiveDelete, query: own.Query.prototype.get,
+    txGet: own.Transaction.prototype.get, txGetAll: own.Transaction.prototype.getAll,
+    set: own.WriteBatch.prototype.set, update: own.WriteBatch.prototype.update, create: own.WriteBatch.prototype.create, delete: own.WriteBatch.prototype.delete,
+  }, before);
+  // A library without one of the methods: it refuses to attach rather than attach in part.
+  const missing = makeLibrary(DOCUMENTS);
+  delete missing.Transaction.prototype.getAll;
+  assert.throws(() => installDistrictGuard({ firestore: missing, classify }), /no Transaction\.prototype\.getAll/);
+});
+
+test('its classify is the writers\' own rule, and its field is the district field', async () => {
+  const loaded = await loadDistrictClassify();
+  for (const name of ['grades', 'classes', 'assignments', 'pathQuestionBank', 'settings', 'disciplineStatus', 'districts', 'platformFlags']) {
+    assert.equal(loaded(name), placeIsStamped(name), name);
+  }
+  assert.equal(guard.DISTRICT_FIELD, DISTRICT_FIELD);
+});
+
+test('NOTHING LOADS IT YET: no file under functions/ requires the guard', () => {
+  const found = [];
+  const walk = (directory) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(c?js|mjs)$/.test(entry.name) && full !== path.join(repoRoot, 'functions/lib/districtGuard.js')) {
+        if (/districtGuard/.test(fs.readFileSync(full, 'utf8'))) found.push(path.relative(repoRoot, full));
+      }
+    }
+  };
+  walk(path.join(repoRoot, 'functions'));
+  assert.deepEqual(found, [], 'the guard is attached by a later step, the lead\'s decision');
+});

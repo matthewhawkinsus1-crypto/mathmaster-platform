@@ -145,6 +145,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-backfill:emulator
 
+      # The district guard (counting only) against the real database library:
+      # every kind of read and write counted exactly once, two requests at once
+      # kept apart, nothing outside a request counted inside one. It fails on a
+      # new library version on purpose: re-run and read it before upgrading.
+      - name: Certify the district guard against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-guard:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another
