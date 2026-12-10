@@ -30,6 +30,7 @@ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const authLib = require("./lib/auth");
 const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState } = require("./lib/disciplineFormBatch");
 const { districtStampFor } = require("./lib/districtStamp");
@@ -109,7 +110,7 @@ function disciplineInput(shared, fn) {
   }
 }
 
-exports.recordDisciplineIncident = onCall(async (request) => {
+exports.recordDisciplineIncident = onCall(withCallerDistrict("recordDisciplineIncident", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const db = getFirestore();
@@ -158,9 +159,9 @@ exports.recordDisciplineIncident = onCall(async (request) => {
     return record;
   });
   return disciplineIncidentView(ref.id, saved);
-});
+}));
 
-exports.voidDisciplineIncident = onCall(async (request) => {
+exports.voidDisciplineIncident = onCall(withCallerDistrict("voidDisciplineIncident", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const db = getFirestore();
@@ -191,9 +192,9 @@ exports.voidDisciplineIncident = onCall(async (request) => {
     alreadySubmitted: result.form?.state === "submitted",
     maybeSubmitted: result.form?.state === "unknown",
   };
-});
+}));
 
-exports.setDisciplineIncidentDetail = onCall(async (request) => {
+exports.setDisciplineIncidentDetail = onCall(withCallerDistrict("setDisciplineIncidentDetail", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const db = getFirestore();
@@ -204,10 +205,10 @@ exports.setDisciplineIncidentDetail = onCall(async (request) => {
   // it, so it can be refined after the form was filled in.
   await ref.update({ detail: violation.detail });
   return disciplineIncidentView(ref.id, { ...data, detail: violation.detail });
-});
+}));
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
-exports.listDisciplineIncidents = onCall(async (request) => {
+exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncidents", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const db = getFirestore();
@@ -257,7 +258,7 @@ exports.listDisciplineIncidents = onCall(async (request) => {
     familyMessages,
     familyMessaging,
   };
-});
+}));
 
 /*
  * The Student Case Review's conduct section: one student's recorded
@@ -269,7 +270,7 @@ exports.listDisciplineIncidents = onCall(async (request) => {
  * do. Family contacts are only those the caller may already read in Parent
  * Contacts (shared/conductEvidence.mjs).
  */
-exports.loadStudentConductEvidence = onCall(async (request) => {
+exports.loadStudentConductEvidence = onCall(withCallerDistrict("loadStudentConductEvidence", async (request) => {
   await requireTeacher(request);
   const conduct = await import("./shared/conductEvidence.mjs");
   let input;
@@ -318,12 +319,12 @@ exports.loadStudentConductEvidence = onCall(async (request) => {
     isRootAdmin,
     truncated: { incidents: incidentSnapshot.size >= limits.maxIncidents, contacts: contactSnapshot.size >= limits.maxContacts },
   });
-});
+}));
 
 // The principal reports kept per teacher (recordPrincipalReportSent).
 const PRINCIPAL_REPORTS_KEPT = 20;
 
-exports.getDisciplineSettings = onCall(async (request) => {
+exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const email = callerEmail(request);
@@ -335,7 +336,7 @@ exports.getDisciplineSettings = onCall(async (request) => {
     // The principal reports the teacher marked sent (recordPrincipalReportSent).
     principalReports: Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [],
   };
-});
+}));
 
 /*
  * The teacher says the principal report went out (they send it from Outlook;
@@ -345,7 +346,7 @@ exports.getDisciplineSettings = onCall(async (request) => {
  * asking about a student until they have a violation after that.
  * Only the newest few are kept.
  */
-exports.recordPrincipalReportSent = onCall(async (request) => {
+exports.recordPrincipalReportSent = onCall(withCallerDistrict("recordPrincipalReportSent", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const email = callerEmail(request);
@@ -363,9 +364,9 @@ exports.recordPrincipalReportSent = onCall(async (request) => {
     transaction.set(ref, stamp(ref, { principalReports: reports, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   });
   return report;
-});
+}));
 
-exports.saveDisciplineSettings = onCall(async (request) => {
+exports.saveDisciplineSettings = onCall(withCallerDistrict("saveDisciplineSettings", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const email = callerEmail(request);
@@ -381,10 +382,10 @@ exports.saveDisciplineSettings = onCall(async (request) => {
   const stamp = await districtStampFor(request.auth);
   await getFirestore().collection("disciplineSettings").doc(email).set(stamp("disciplineSettings", { ...settings, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
   return settings;
-});
+}));
 
 /** Send now: every pending violation in the caller's classes (or one class, one day). */
-exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, async (request) => {
+exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, withCallerDistrict("submitDisciplineFormsNow", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const db = getFirestore();
@@ -399,14 +400,14 @@ exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, async (reques
   });
   logger.info("Discipline forms sent now", { by: callerEmail(request), submitted: summary.submitted.length, unknown: summary.unknown.length, failed: summary.failed.length });
   return summary;
-});
+}));
 
 /**
  * A violation the form may or may not have received (no reply), or one it
  * refused: the teacher decides. `resubmit` sends it again on the next run;
  * `markSubmitted` records that it is on the district's record.
  */
-exports.resolveDisciplineFormState = onCall(async (request) => {
+exports.resolveDisciplineFormState = onCall(withCallerDistrict("resolveDisciplineFormState", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const db = getFirestore();
@@ -431,7 +432,7 @@ exports.resolveDisciplineFormState = onCall(async (request) => {
     });
   }
   return { changed };
-});
+}));
 
 /*
  * Every 10 minutes of the school day: each class's violations go to the
@@ -442,14 +443,14 @@ exports.submitDisciplineFormsOnSchedule = onSchedule({
   schedule: "every 10 minutes from 07:00 to 18:00",
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
-}, async () => {
+}, withEachDistrict("submitDisciplineFormsOnSchedule", undefined, async () => {
   if (!(await districtFeatureEnabled("disciplineTracker"))) return;
   const summary = await submitDisciplineForms({ db: getFirestore(), logger });
   logger.info("Discipline forms on schedule", {
     submitted: summary.submitted.length, waiting: summary.waiting.length, blocked: summary.blocked.length,
     retry: summary.retry.length, failed: summary.failed.length, unknown: summary.unknown.length, formProblems: summary.formProblems,
   });
-});
+}));
 
 /* ------------------------------------------------------------------------
  * MESSAGES TO FAMILIES, THROUGH SCHOOLSTATUS
@@ -474,7 +475,7 @@ async function familyMessageCall(fn) {
  * teacher of record: the message goes out from their SchoolStatus under
  * their name, so not even the root administrator queues for another class.
  */
-exports.queueFamilyMessages = onCall(async (request) => {
+exports.queueFamilyMessages = onCall(withCallerDistrict("queueFamilyMessages", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("familyMessaging", request.auth);
   const db = getFirestore();
@@ -502,10 +503,10 @@ exports.queueFamilyMessages = onCall(async (request) => {
     queued: result.results.filter((entry) => ["queued", "updated"].includes(entry.status)).length,
   });
   return result;
-});
+}));
 
 /** The teacher's decision on one message: cancel, queue again, or record that it was sent. */
-exports.resolveFamilyMessage = onCall(async (request) => {
+exports.resolveFamilyMessage = onCall(withCallerDistrict("resolveFamilyMessage", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("familyMessaging", request.auth);
   const db = getFirestore();
@@ -517,7 +518,7 @@ exports.resolveFamilyMessage = onCall(async (request) => {
     db, teacherEmail: email, messageId: disciplineText(request.data?.messageId, 80), action, nowMs: Date.now(),
     serverTimestamp: () => FieldValue.serverTimestamp(),
   }));
-});
+}));
 
 const RUNNER_ID = /^[A-Za-z0-9_-]{6,80}$/;
 const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -533,7 +534,7 @@ const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
  *   report   sent | failed | unknown, with SchoolStatus's confirmation
  *   release  give back a claim that was not used
  */
-exports.familyMessageOutbox = onCall(async (request) => {
+exports.familyMessageOutbox = onCall(withCallerDistrict("familyMessageOutbox", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("familyMessaging", request.auth);
   const db = getFirestore();
@@ -573,14 +574,14 @@ exports.familyMessageOutbox = onCall(async (request) => {
     return result;
   }
   throw new HttpsError("invalid-argument", "Choose status, claim, start, report or release.");
-});
+}));
 
 /**
  * The switch, for the root administrator only: off (nothing goes out), test
  * (only the listed test students' families: while the extension is being
  * built every send reaches a real phone), or live.
  */
-exports.setFamilyMessagingMode = onCall(async (request) => {
+exports.setFamilyMessagingMode = onCall(withCallerDistrict("setFamilyMessagingMode", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("familyMessaging", request.auth);
   await requireRootAdmin(request);
@@ -593,4 +594,4 @@ exports.setFamilyMessagingMode = onCall(async (request) => {
   }));
   logger.info("Family messaging switch changed", { by: callerEmail(request), mode: settings.mode, testStudents: settings.testDistrictIds.length });
   return settings;
-});
+}));

@@ -10,6 +10,7 @@
 //   nowMs     the clock both sides see
 //   load      { realFieldValue, standIns } for the harness
 //   pick      which object holds the functions (default: the exports)
+//   fetch     the network, stood in for (default: refused)
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -77,7 +78,7 @@ const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? o
  */
 export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
   const modules = modulesOf(spec);
-  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z') };
+  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null };
   const wrapped = await runOnce(modules.wrapped, name, input, options);
   const wrappedExtra = extra ? extra() : null;
   const unwrapped = await runOnce(modules.unwrapped, name, input, options);

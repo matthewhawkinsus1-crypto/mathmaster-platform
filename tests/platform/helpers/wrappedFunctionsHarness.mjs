@@ -127,11 +127,13 @@ const settle = async (run) => {
  * it failed with, the database after (via `dump`), the log, and whose
  * request was running each time it opened the database or logged.
  */
-export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs }) {
+export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null }) {
   // The same clock (Date.now and new Date()) and the same "random" ids on
   // both sides; console lines are kept with the log.
   const RealDate = Date;
-  const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, console: { ...console } };
+  const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, console: { ...console }, fetch: globalThis.fetch };
+  // Nothing leaves the test: the network is a stand-in the test gives (and records), or refused.
+  globalThis.fetch = fetchStandIn ?? (async (url) => { throw new Error(`no network in this proof (${String(url).slice(0, 80)})`); });
   let drawn = 0;
   globalThis.Date = class FixedDate extends RealDate {
     constructor(...args) {
@@ -156,6 +158,7 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs }) {
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
     Object.assign(console, real.console);
+    globalThis.fetch = real.fetch;
     globalThis.Date = RealDate;
   }
 }

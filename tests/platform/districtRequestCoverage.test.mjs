@@ -50,6 +50,11 @@ export const WRAPPED = Object.freeze([
   'commitRecoveryContentUpgrade', 'commitTeacherQuestionRepair', 'createAssignmentContentVersion', 'getAssignmentEvidenceSummary',
   'manageAssignmentLifecycle', 'previewAssignmentContentUpgrade', 'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair',
   'repairAssignmentQuestionWithAI',
+  // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
+  'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
+  'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+  'setDisciplineIncidentDetail', 'setFamilyMessagingMode', 'submitDisciplineFormsNow', 'voidDisciplineIncident',
+  'submitDisciplineFormsOnSchedule',
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
@@ -100,9 +105,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 27 },
+    callable: { functions: 242, wrapped: 41 },
     event: { functions: 8, wrapped: 3 },
-    schedule: { functions: 14, wrapped: 5 },
+    schedule: { functions: 14, wrapped: 6 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
