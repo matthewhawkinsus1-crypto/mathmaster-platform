@@ -8,7 +8,7 @@
 
 ## Where it stands, in one paragraph
 
-**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed at `119d1575`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
+**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed; item 12 (row 14) at `07ff62eb`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
 
 ## Done
 
@@ -141,26 +141,26 @@ cmp /tmp/branch.sha /tmp/base.sha
 
 ## Gate results
 
-On `119d1575` (the successor's last push: the lane's work merged with `claude/district-platform-phase2` at `0bb8e2cf`), 2026-12-10:
+On `07ff62eb` (item 12 and the release planner's loader, merged with `claude/district-platform-phase2` at `c3d53962`), 2026-12-10:
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run build` | exit 0 |
-| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,819, `studentHome` 705,711, `teacherHome` 820,554 bytes (limit 828,676) |
+| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,818, `studentHome` 705,710, `teacherHome` 820,542 bytes (limit 828,676) |
 | `npm run build:firebase` | exit 0 |
-| `npm run test:platform -- --test-shard=1/4` | 5,232 tests, 5,230 pass, 0 fail, 2 skipped |
-| shard 2/4 | 5,037 tests, 5,036 pass, 0 fail, 1 skipped |
-| shard 3/4 | 5,171 tests, 5,171 pass, 0 fail |
-| shard 4/4 | 5,022 tests, 5,022 pass, 0 fail |
+| `npm run test:platform -- --test-shard=1/4` | 5,242 tests, 5,241 pass, 0 fail, 1 skipped |
+| shard 2/4 | 5,006 tests, 5,006 pass, 0 fail |
+| shard 3/4 | 5,239 tests, 5,239 pass, 0 fail |
+| shard 4/4 | 5,009 tests, 5,007 pass, 0 fail, 2 skipped |
 | `node scripts/functions-manifest.mjs --compare origin/main` | exit 0: 267 functions, every definition identical |
 | The tree after the builds and tests | clean |
-| Grade Export (row 10) with the stamp held fixed, against the commit before it | `teacherHome` 820,476 against 820,497: no growth (the catalog version measured 820,743 and was taken out: "Needs the lead", item 12) |
-| `npm run budget:exact`, twice on one commit | identical output, file names included |
+| Item 12, the stamp held fixed, spine `b3a0b1ce` → this branch | `signIn` 136,798 → 136,796; `studentHome` 705,690 → 705,702; `teacherHome` 820,510 → 820,526; same chunks and preload lists (accepted by the lead as name churn) |
+| `npm run budget:exact`, before and after item 12 | identical: 133.6 / 689.2 / 801.3 KB |
 
-The three skipped tests are skipped on the base too (one needs a commit that is not in a shallow clone; two need the emulator). This lane skipped, disabled or loosened none.
+The three skipped tests are skipped on the base too (one needs a commit that is not in a shallow clone; two need the emulator). This lane skipped, disabled or loosened none. The run before it, on the spine at `dea812ab`, was green too.
 
-The first session's gate results, on `71159138`, are in this file's history.
+Earlier gate results (the first session's on `71159138`, the successor's on `119d1575`) are in this file's history.
 
 ## Item A: sealing teachers' Google tokens (assigned by the lead, 2026-12-10)
 
