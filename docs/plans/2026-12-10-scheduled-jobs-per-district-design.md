@@ -1,7 +1,7 @@
 # The scheduled jobs with more than one district: options and a recommendation
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built. Decide it before a second district is switched on; the current district needs none of it.
+**Status:** design, recommendation accepted by the lead on 2026-12-10 (see "Decided by the lead"). Nothing here is built. The current district needs none of it.
 **Reads with:** priorities item 13 (the time zone from the district profile; the server half chose a request context, not threading, on 2026-12-10); the server enforcement design (`2026-12-10-district-server-enforcement-design.md`), whose request context this design reuses; the inventory, section 3.1; `functions/shared/districtFeatureGate.mjs` ("a scheduled job has no caller and asks with none: it is the current district's job until there is a second district, when it runs once per district"); the cost measurement (`docs/commercial/cost-per-district-measurement.md`, section 2.4, on the privacy lane's branch on this date).
 
 ## The question
@@ -106,13 +106,17 @@ A run that finds no district due ends after reading the list of districts (one s
 - **Proof before release:** a test that expands each old schedule (cron in Central) and the new rule (UTC interval plus the due check) over a whole calendar year, including both daylight-saving changes. The two must give the same local run times for the current district, no more and no fewer. Each feature-switched job's pass must still do nothing for a district with the switch off.
 - **What the release changes:** four schedules move to UTC intervals, which changes their definitions in `node scripts/functions-manifest.mjs --compare origin/main`. That difference is expected and is the only one the release may show; nothing else may move. The new definitions of those four functions are deployed together, in one functions release.
 
-## Questions for the lead
+## Decided by the lead, 2026-12-10
 
-1. **Where does the list of districts come from in a scheduled run?** The `districts/` records written from the go-ahead runbooks, or the checked-in profiles until then? A scheduled job has no sign-in to read a district from.
-2. **Does a scheduled pass run inside the same request context as a callable** (the export lane's server guard)? If it does, the guard needs a way to enter a district's context without a caller.
-3. **Settings records** (`settings/classSchedule`, `settings/serverGrading`) are single records for the platform today. Which design moves them per district, and does it come before this one?
-4. **Order:** is A (per-district passes) done with server enforcement (item 11), and C with the browser carrying its district (item 10)? Or is all of it done in one change before the second district?
-5. **The TEAMS window** is acceptable for a Pacific district as it is (04:00 to 20:00 their time covers a school day). Should it move to C anyway, for consistency, or stay as it is until a district on TEAMS outside Central exists?
+1. **The recommendation is accepted:** A for all fourteen jobs, with C for the jobs that run on a district's local time; never B.
+2. **The list of districts in a scheduled run** comes from the `districts` collection: the records whose status is `active`, read through one function. That function is not built: it is the first server reader of a district's record, and it comes with the step that attaches the request context. Until a record exists, the list is the one current district from the checked-in profile, which is what keeps the change invisible today.
+3. **A scheduled pass runs inside the guard's request context.** The context is entered with a district and a name and needs no caller (`runWithDistrictRequest({ district, name }, fn)` in `functions/lib/districtGuard.js`). A scheduled job enters it once per district.
+4. **The settings records** (`settings/classSchedule`, `settings/serverGrading` and the other platform-wide settings records) are priorities item 21: they move to a path under the district's record, with the old record as the fallback. Item 21 is the precondition for every job here that reads them (`finalizeStudentResponseCheckpoints`, `submitDisciplineFormsOnSchedule`, and the TEAMS and Weekly Path passes through their builders). This design does not solve it.
+
+## Questions for the lead (still open)
+
+1. **Order:** is A (per-district passes) done with server enforcement (item 11), and C with the browser carrying its district (item 10)? Or is all of it done in one change before the second district?
+2. **The TEAMS window** is acceptable for a Pacific district as it is (04:00 to 20:00 their time covers a school day). Should it move to C anyway, for consistency, or stay as it is until a district on TEAMS outside Central exists?
 
 ## What stays the owner's
 
