@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { DEFAULT_PURGE_AFTER_END_DAYS } from '../../../functions/shared/districtRecord.mjs';
 import { encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
 import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE } from '../../../scripts/lib/districtPurge.mjs';
 import { readExportFile } from '../../../scripts/lib/districtExportVerify.mjs';
@@ -130,14 +131,14 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.match(active.stderr, /REFUSED\. Nothing was deleted\.[\s\S]*status is "active"/);
   assert.deepEqual(await everything(), seeded);
 
-  // ---- The contract ended 100 days ago; the waiting period is 60. The old export no longer matches the database. ----
+  // ---- The contract ended 100 days ago; the waiting period is the default (DEFAULT_PURGE_AFTER_END_DAYS). The old export no longer matches the database. ----
   await db.doc('districts/north-test').set(testDistrictRecord('north-test', { status: 'ended', endedAt: daysAgo(100) }).record);
   const stale = script('purge-district-data.mjs', purgeArgs(exportDir, newDirectory('certificate')));
   assert.equal(stale.status, 1);
   assert.match(stale.stderr, /REFUSED[\s\S]*districts: the same number of records as the export \(1\), but at least one has changed[\s\S]*Export the district again/);
 
   // Still inside the waiting period: refused.
-  await db.doc('districts/north-test').set(testDistrictRecord('north-test', { status: 'ended', endedAt: daysAgo(59) }).record);
+  await db.doc('districts/north-test').set(testDistrictRecord('north-test', { status: 'ended', endedAt: daysAgo(DEFAULT_PURGE_AFTER_END_DAYS - 1) }).record);
   const early = newDirectory('export');
   assert.equal(script('export-district-data.mjs', ['--district', 'north-test', '--execute', '--project', PROJECT, '--out', early]).status, 0);
   const waiting = script('purge-district-data.mjs', purgeArgs(early, newDirectory('certificate')));
@@ -176,7 +177,7 @@ test('two stamped districts: one is exported and purged; the other and the platf
 test('one district, records not yet stamped (as they are today): assumed, exported, purged; the platform is left as it was', async () => {
   await clearDatabase();
   const current = resolveDistrictProfile().id;
-  const district = testDistrictFixture({ district: current, students: 2, stamped: false, values, record: { status: 'ended', endedAt: daysAgo(61) } });
+  const district = testDistrictFixture({ district: current, students: 2, stamped: false, values, record: { status: 'ended', endedAt: daysAgo(DEFAULT_PURGE_AFTER_END_DAYS + 1) } });
   const platform = platformFixture({ values });
   await seedEmulator(db, { ...district, ...platform, 'settings/classSchedule': { bells: ['8:00'] }, 'disciplineStatus/current': { open: 1 } }, { project: PROJECT });
   const districtPaths = [...Object.keys(district), 'settings/classSchedule', 'disciplineStatus/current'];

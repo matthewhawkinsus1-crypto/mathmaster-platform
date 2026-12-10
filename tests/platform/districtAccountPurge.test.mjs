@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+import { DEFAULT_PURGE_AFTER_END_DAYS, districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { exportDistrictData } from '../../scripts/lib/districtExport.mjs';
 import {
   ACCOUNT_CERTIFICATE_FILE, ACCOUNT_CERTIFICATE_TEXT_FILE, ACCOUNT_DELETION_CERTIFICATE_KIND, ACCOUNT_PURGE_JOURNAL_FILE,
@@ -289,7 +289,9 @@ test('the certificate: counts, when, by whom, what was not proven and why, and w
   assert.equal(certificate.complete, true);
   assert.deepEqual([certificate.district, certificate.project, certificate.bucket, certificate.operator], [CURRENT, PROJECT, BUCKET, 'Pat Operator']);
   assert.deepEqual([certificate.deleted.studentAccounts, certificate.deleted.teacherAccounts, certificate.deleted.files], [2, 1, 1]);
-  assert.deepEqual(certificate.record, { status: 'ended', endedAt: ENDED_AT, purgeAfterEndDays: 60, purgeAllowedFrom: '2026-10-31T00:00:00.000Z' });
+  // The record's default waiting period, from the end date (30 days since the owner's decision of 2026-12-10).
+  assert.deepEqual(certificate.record, { status: 'ended', endedAt: ENDED_AT, purgeAfterEndDays: DEFAULT_PURGE_AFTER_END_DAYS, purgeAllowedFrom: new Date(Date.parse(ENDED_AT) + DEFAULT_PURGE_AFTER_END_DAYS * 86400000).toISOString() });
+  assert.equal(certificate.record.purgeAllowedFrom, '2026-10-01T00:00:00.000Z');
   assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.what).sort(), [
     'account google-uid-other', 'account legacy-uid-ada',
     `file classroomResources/${TEACHER.uid}/a-1/Moved.pdf`, `file classroomResources/${TEACHER.uid}/a-gone/Old notes.pdf`,
