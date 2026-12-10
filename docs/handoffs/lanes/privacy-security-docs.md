@@ -35,6 +35,8 @@ Nothing here was fixed; this lane does not change program code. Most serious fir
 
 All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner and counsel.
 
+- **Lead's request of 21:32 done: `docs/plans/2026-12-10-browser-district-module-design.md`**, the one browser module the first load pays for once. Every first-load reader of the time zone, passing score, period and term words and student-ID format, counted two ways (text and imports; the ID format has none). Recommends two parts: the district as one property in `toSession` (no file, nothing new on the sign-in path) and one Home module (settings copy plus the accessor, one path function for the later per-district path). Item 16 does not ride on it (it would pull about 0.8 KB onto the sign-in path); it belongs to the identity design's alias call. Estimates marked, with the trial build that would measure them. Gates at `963055aa`: four shards 20,574 tests, 0 failures.
+
 1. `subprocessors-and-data-flows.md`: every outside service and what it receives, with file and line. Its list of services comes from `scripts/list-outbound-services.mjs` (read-only; logic in `scripts/lib/outboundServices.mjs`; test `tests/platform/outboundServices.test.mjs`; output of the day in `generated/outbound-services.md`).
 2. `docs/security/security-overview.md`
 3. `security-questionnaire-answers-draft.md` (K-12CVAT Lite 4.1, plus HECVAT 4 accessibility, AI and privacy questions)
