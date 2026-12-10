@@ -64,8 +64,8 @@ const PINNED = Object.freeze({
   'src/platform/path/pathStore.js': 6,
 });
 
-/** The accessor's module(s), once built: they are where the references are meant to be. None yet. */
-const EXEMPT = Object.freeze([]);
+/** The accessor's module: where the references are meant to be (the design's step 1). */
+const EXEMPT = Object.freeze(['functions/shared/sharedSettingsDocs.mjs']);
 
 /** The sum of the counts above. May only go down. Was 48 in 22 files on 2026-12-10 (31 in 16 server files, 17 in 6 browser files). */
 const PINNED_TOTAL = 48;
