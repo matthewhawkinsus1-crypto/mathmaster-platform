@@ -17,12 +17,20 @@
  */
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase.js';
+import { nothingWhenDistrictHasNone } from './districtFeatureRefusal.js';
 
 export const MY_TEAMS_GRADES_WIRED = true;
 
+/*
+ * A DISTRICT WITH NO GRADEBOOK READ-BACK (its `studentGradebookView` switch
+ * is off): the server refuses and says it is the district's switch, and that
+ * is answered here exactly as the switch above being off is: "nothing to
+ * show". Grades is then MathMaster's own grades alone: no card, no "did not
+ * load", no gradebook's name. Any other failure is thrown on as before.
+ */
 const call = async (payload) => {
   if (!MY_TEAMS_GRADES_WIRED) return null;
-  const response = await httpsCallable(functions, 'getMyTeamsGrades')(payload);
+  const response = await httpsCallable(functions, 'getMyTeamsGrades')(payload).catch(nothingWhenDistrictHasNone(null));
   return response?.data || null;
 };
 

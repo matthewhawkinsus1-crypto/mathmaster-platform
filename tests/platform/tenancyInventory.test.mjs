@@ -110,6 +110,12 @@ test('the server scan reads literals, constants, constants of another module and
   assert.deepEqual([...names.keys()].sort(), ['grades', 'items', 'ledger', 'notes', 'things']);
   assert.deepEqual([...unresolved.keys()], ['UNKNOWN_ONE']);
   assert.deepEqual(collectionCalls('x.collection("grades")', stringConstants(sources)), [{ name: 'grades', literal: true, spelling: 'grades' }]);
+  // A document addressed by its whole path names its collections: a literal, a template with ids in it, and a path constant (its own file's, or reached through a module).
+  const byPath = serverCollectionNames([
+    { path: 'p.js', code: 'const LEASE_DOCUMENT = "queueState/drain"; db.doc(LEASE_DOCUMENT); db.doc(`grades/${id}/notes/${n}`); db.doc("adminThing/one").get(); db.doc(ref); ref.doc(id); db.doc(lib.LEASE_DOCUMENT);' },
+  ]);
+  assert.deepEqual([...byPath.names.keys()].sort(), ['adminThing', 'grades', 'notes', 'queueState']);
+  assert.deepEqual([...byPath.unresolved.keys()], []);
   // Two files may use one constant name for different collections: each file's own wins inside it.
   const clash = serverCollectionNames([
     { path: 'one.js', code: 'const SETTINGS = "firstSettings"; db.collection(SETTINGS);' },

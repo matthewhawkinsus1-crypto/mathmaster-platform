@@ -127,6 +127,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:account-merge:emulator
 
+      # Export, then purge, of a made-up district, by the real scripts against
+      # Firestore: only that district's records are exported and deleted, and a
+      # second district and the platform's records are left exactly as they
+      # were. Its own emulator run: it clears the database between its cases.
+      - name: Certify district export and purge against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-export-purge:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another

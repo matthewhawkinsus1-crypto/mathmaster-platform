@@ -15,6 +15,7 @@ Object.assign(exports, base);
 
 const { getFirestore } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { requireDistrictFeature } = require("./functionsCommon");
 const { GOOGLE_AND_LINK_SECRETS } = require("./lib/config");
 const {
   requestedSectionKeys,
@@ -88,9 +89,19 @@ function translateSectionHandlerError(error) {
   throw error;
 }
 
+// A district with no LMS (its lmsSync switch is off): a teacher is told so
+// here, before the assignment is read to choose a handler. This is the
+// switch's one check for the two callables below, whichever handler they
+// choose. Anyone who is not a teacher is refused by the handler's own check
+// of who is calling, as before.
+const refuseTeacherWithoutLms = async (request) => {
+  if (request.auth?.token?.role === "teacher") await requireDistrictFeature("lmsSync", request.auth);
+};
+
 exports.publishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
   async (request) => {
+    await refuseTeacherWithoutLms(request);
     let routedRequest;
     try {
       routedRequest = await withAutomaticV5SectionKeys(request);
@@ -116,6 +127,7 @@ exports.publishAssignmentToClassrooms = onCall(
 exports.forceRepublishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
   async (request) => {
+    await refuseTeacherWithoutLms(request);
     const { splitKeys } = requestedSplitSections(request);
     if (!splitKeys.length) {
       // Preserve the mature explicit duplicate-bypass behavior byte-for-byte for

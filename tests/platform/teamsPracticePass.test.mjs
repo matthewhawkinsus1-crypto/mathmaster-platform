@@ -41,7 +41,7 @@ import { teamsMakeupOptionScore } from '../../functions/shared/teamsMakeupRules.
 import { planMyTeamsGrades, MY_TEAMS_STATUS } from '../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
 import { createTeamsTestGradebook } from './helpers/teamsTestGradebook.mjs';
-import { functionsDeclaration, functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsDeclaration, functionsBackendSource, topLevelDeclaration, withoutDistrictStamp } from './helpers/functionsBackendSource.mjs';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 
@@ -927,7 +927,7 @@ test('the callable is the class teacher\'s, changes only the two settings, and b
   assert.doesNotMatch(write, /passRaised: teamsSyncPlain\(passes\.passRaised\)/, 'the map is never replaced whole');
   assert.match(write, /const passCopySections = module\.teamsPracticePassCopySections\(\{ classId, classState, targets: normalized, activeUses \}\);/);
   // The teacher's undo marks the class's TEAMS document, only when it exists.
-  const undo = executableSource(region(readFileSync('functions/shared/rewardActionStore.mjs', 'utf8'), 'export async function undoPracticePassRedemption(', 'export async function awardRewardGrant(', 'undo'));
+  const undo = executableSource(region(withoutDistrictStamp(readFileSync('functions/shared/rewardActionStore.mjs', 'utf8')), 'export async function undoPracticePassRedemption(', 'export async function awardRewardGrant(', 'undo'));
   assert.match(undo, /if \(teamsClassSnap\.exists && undoneAssignment && studentId\) \{\s*transaction\.set\(teamsClassRef, \{ passUndone: \{ \[`\$\{classId\}__\$\{undoneAssignment\}`\]: \{ \[studentId\]: at \} \} \}, \{ merge: true \}\);/);
   assert.ok(undo.indexOf('transaction.get(teamsClassRef)') < undo.indexOf('transaction.set('), 'read before any write');
   assert.equal(server.applyTeamsPracticePassGrades, applyTeamsPracticePassGrades);

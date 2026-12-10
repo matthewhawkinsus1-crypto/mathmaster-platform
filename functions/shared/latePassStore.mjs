@@ -87,6 +87,7 @@ import { zonedDateKey } from './instructionalCalendar.mjs';
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { effectiveTeamsMakeupRules } from './teamsMakeupRules.mjs';
 import { PRACTICE_PASS_REWARD_CODE, isActivePracticePassRedemption, practicePassRedemptionId } from './classPointRewards.mjs';
+import { districtStamper } from './districtTenancy.mjs';
 
 export const LATE_PASS_USES_COLLECTION = 'latePassUses';
 export const LATE_PASS_POLICIES_COLLECTION = 'latePassClassPolicies';
@@ -420,6 +421,7 @@ export async function spendLatePass(db, {
   const integrityReview = firstClassId
     ? Boolean(await readOpenReview({ classId: firstClassId, studentId: student, assignmentId: assignmentKey }))
     : false;
+  const districtStamp = districtStamper();
 
   return db.runTransaction(async (transaction) => {
     const assignmentRef = db.collection('assignments').doc(assignmentKey);
@@ -552,15 +554,15 @@ export async function spendLatePass(db, {
     };
 
     const stamp = FieldValue.serverTimestamp();
-    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), { ...grantPlan.next, updatedAt: stamp });
-    transaction.set(useRef, { ...use, updatedAt: stamp });
-    transaction.set(overrideRef, { ...overridePlan.record, updatedAt: stamp });
-    transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp });
+    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), districtStamp(REWARD_GRANTS_COLLECTION, { ...grantPlan.next, updatedAt: stamp }));
+    transaction.set(useRef, districtStamp(useRef, { ...use, updatedAt: stamp }));
+    transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }));
+    transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
     applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
     grantsDueToExpire(held, nowMs).forEach((stale) => {
       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
-      if (expiry.outcome === GRANT_OUTCOME.APPLY) transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), { ...expiry.next, updatedAt: stamp });
+      if (expiry.outcome === GRANT_OUTCOME.APPLY) transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), districtStamp(REWARD_GRANTS_COLLECTION, { ...expiry.next, updatedAt: stamp }));
     });
     return { outcome: 'used', replay: false, useId, use, grantId: chosen.grantId, ...answer };
   });
@@ -623,6 +625,7 @@ export async function undoLatePassUse(db, {
   const teacherEmail = text(teacher.email).toLowerCase();
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
   const useRef = db.collection(LATE_PASS_USES_COLLECTION).doc(id);
+  const districtStamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const useSnap = await transaction.get(useRef);
     if (!useSnap.exists) fail('not-found', 'That Late Pass use was not found.');
@@ -667,8 +670,8 @@ export async function undoLatePassUse(db, {
       reversal: { at, actorEmail: teacherEmail, reason: why, restoredGrantId: restoredId },
       updatedAt: FieldValue.serverTimestamp(),
     };
-    transaction.set(useRef, next);
-    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), { ...restored, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    transaction.set(useRef, districtStamp(useRef, next));
+    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), districtStamp(REWARD_GRANTS_COLLECTION, { ...restored, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'undone', replay: false, useId: id, restoredGrantId: restoredId };
   });
 }
@@ -735,6 +738,7 @@ export async function setLatePassClassPolicy(db, {
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
   const classRef = db.collection('classes').doc(cls);
   const policyRef = db.collection(LATE_PASS_POLICIES_COLLECTION).doc(cls);
+  const districtStamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const [classSnap, policySnap] = await Promise.all([transaction.get(classRef), transaction.get(policyRef)]);
     authorizeLatePassClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher: { ...teacher, email: teacherEmail } });
@@ -750,7 +754,7 @@ export async function setLatePassClassPolicy(db, {
       updatedAt: new Date(nowMs).toISOString(),
       updatedByEmail: teacherEmail,
     };
-    transaction.set(policyRef, policy);
+    transaction.set(policyRef, districtStamp(policyRef, policy));
     return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };
   });
 }
@@ -902,6 +906,7 @@ export async function allowLatePassAfterSolutions(db, {
   const gradeRef = db.collection('grades').doc(student);
   const lockRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(reviewOpenDocId(assignmentKey));
   const unlockRef = gradeRef.collection(LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).doc(reviewOpenDocId(assignmentKey));
+  const districtStamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const [classSnap, gradeSnap, lockSnap, unlockSnap] = await Promise.all([
       transaction.get(db.collection('classes').doc(cls)),
@@ -932,7 +937,7 @@ export async function allowLatePassAfterSolutions(db, {
       solutionsFirstOpenedAtMs: Number.isFinite(Number(lockSnap.data()?.firstOpenedAtMs)) ? Number(lockSnap.data().firstOpenedAtMs) : null,
     };
     transaction.delete(lockRef);
-    transaction.set(unlockRef, {
+    transaction.set(unlockRef, districtStamp(unlockRef, {
       schemaVersion: 1,
       studentId: student,
       classId: cls,
@@ -942,7 +947,7 @@ export async function allowLatePassAfterSolutions(db, {
       lastByEmail: teacherEmail,
       unlocks: [...history, entry].slice(-UNLOCK_HISTORY_KEPT),
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { outcome: 'allowed', replay: false, studentId: student, assignmentId: assignmentKey, at };
   });
 }

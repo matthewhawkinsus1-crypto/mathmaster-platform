@@ -106,6 +106,8 @@ export const callerDistrictId = (auth = null) => {
  */
 export const COLLECTIONS_NOT_STAMPED = Object.freeze({
   // The platform's own: the same for every district.
+  adminControl: 'platform',
+  classroomPushQueueState: 'platform',
   pathBankReleases: 'platform',
   pathContentReleases: 'platform',
   pathCoverage: 'platform',

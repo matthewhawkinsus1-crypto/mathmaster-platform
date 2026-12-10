@@ -13,6 +13,7 @@ import {
   assignmentAiDiagnostics,
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
+  AI_BUILD_OFFERED,
   buildAssignmentWithAI,
 } from './services/assignmentAiService.js';
 
@@ -578,14 +579,16 @@ export default function AssignmentIntake({
             </label>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-              <button
-                type="button"
-                onClick={handleBuildInsideMathMaster}
-                disabled={busy || aiBusy}
-                style={{ ...primaryButton, opacity: busy || aiBusy ? 0.6 : 1 }}
-              >
-                {aiBusy ? '✨ Building assignment…' : '✨ Build Assignment in MathMaster'}
-              </button>
+              {AI_BUILD_OFFERED && (
+                <button
+                  type="button"
+                  onClick={handleBuildInsideMathMaster}
+                  disabled={busy || aiBusy}
+                  style={{ ...primaryButton, opacity: busy || aiBusy ? 0.6 : 1 }}
+                >
+                  {aiBusy ? '✨ Building assignment…' : '✨ Build Assignment in MathMaster'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleCopyBuildRequest}

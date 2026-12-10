@@ -33,6 +33,10 @@ import { completedRecoverySections, heldRecoverySections, warmupChallengeCounts 
 import StudentPerformanceBadge from '../../components/common/StudentPerformanceBadge.jsx';
 // "Give extra time" (teacherExtraTimeModel.js): this view loads on demand, so the control comes with it.
 import StudentExtraTimeControl from '../../components/teacher/StudentExtraTimeControl.jsx';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
+
+// Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
 
 export function renderGradebookTab(scope) {
   const {
@@ -244,6 +248,7 @@ export function renderGradebookTab(scope) {
                       weekKey={weeklyPathWeekKey}
                       classId={activeClass.classId}
                       classroomLinked={Boolean(classesById[activeClass.classId]?.classroomCourseId)}
+                      hasLms={DISTRICT_HAS_LMS}
                       progressTruncated={weeklyPathTruncated}
                       weekComplete={weeklyPathWeekComplete}
                       onOpenStudent={setProfileDrawerStudentId}

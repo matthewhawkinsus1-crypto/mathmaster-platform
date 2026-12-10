@@ -1,0 +1,109 @@
+# Lane: district switches
+
+Branch `claude/lane-district-switches`, cut from `claude/district-platform-phase2`.
+The small, independent items that make what a district sees and has a matter of its profile
+(`docs/plans/2026-12-08-district-platform-priorities.md`, items 28, 27, 14, 19, 18, 5d, then 16).
+
+Nothing here is deployed, nothing writes to production data, and nothing the current district sees changes.
+
+## Done
+
+| Item | What | Where |
+| --- | --- | --- |
+| 28 | A count of the places the program **decides** something by TEKS, STAAR, CCMR or TSIA, pinned per file so it may only go down: 169 places in 66 files on 2026-12-10. No code changed. | `tests/platform/texasLogicGuard.test.mjs`, `tests/platform/helpers/texasLogicScan.mjs` |
+| 27 | AI assistance is a district switch, `aiAssist` (needs no slot), ON for the current district. Off: `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI` and `authorHonorsAssignmentWithGemini` refuse with `failed-precondition` after checking who is calling and before anything is read, reserved or sent; the five controls that call them are not drawn. | `functions/shared/districtFeatures.mjs`, `districtFeatureGate.mjs`, `districtProfileData.mjs`; `functions/authoringFunctions.js` (one line in the shared runner), `functions/entry.js` (one line); `src/platform/district/districtLaterScreens.js` (new), `src/services/assignmentAiService.js`, `src/AssignmentIntakeBase.jsx`, `src/AssignmentQuestionEditorBase.jsx`, `src/components/teacher/LessonPreflightModal.jsx`; tests `districtLaterScreens.test.mjs` (new), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs`, `newTeacherViewDistrict.test.mjs` |
+| 14 | The discipline tracker's Google Form (id, entry ids, checkboxes, period answers, which checkbox each violation is) is the setting `disciplineForm` of the district's profile. The platform default is no form: the tracker then records and messages families and posts nowhere (a run reads and writes nothing; a new tap gets form state `none`; the screen offers no Send now and the principal's report does not mention a form). The current district's form is in its profile data, pinned by a test to the values the program held; what it posts is unchanged. | `functions/shared/districtProfile.mjs` (`disciplineFormProblems`), `districtProfileData.mjs`, `disciplineTracker.mjs` (no form constant, no `formOption`; `formOptionsFor`), `functions/lib/disciplineFormBatch.js`, `functions/disciplineFunctions.js`; `src/components/teacher/DisciplineTracker.jsx`, `src/platform/teacher/disciplineTrackerModel.js`; tests `disciplineTracker`, `disciplineFormBatch`, `disciplineCallables`, `disciplineTrackerScreen`, `districtProfile`, `districtRecord` |
+| 19 | The student's Grades screen in a district with no gradebook read-back (`studentGradebookView` off) is MathMaster's own grades alone: no card, no "did not load" line, no gradebook's name. The server's refusal now says it is the district's switch (`details.districtFeatureOff`), and the student's gradebook service answers that as "nothing to show", the state every student screen already draws as nothing. On for the current district: its students see what they always have. | `functions/functionsCommon.js` (`requireDistrictFeature` adds the details), `src/services/districtFeatureRefusal.js` (new), `src/services/myTeamsGradesService.js`; tests `myTeamsGradesClient`, `districtFeatureGate`, `myTeamsGradeRender` |
+| 18 | Google Classroom is behind the switch `lmsSync` (needs the `lms` slot; ON for the current district; a profile with `lms: none` and the switch on is refused). **Server:** 28 callables refuse after checking who is calling and before the database is touched, and 4 scheduled jobs do nothing (`queueClassroomGradeCheckpoints`, `queueClassroomSectionGradeCheckpoints`, `drainClassroomPushQueue`, `publishWeeklyPathGrades`); 7 functions are excused with the reason (sign-in linking, the OAuth return address, the launch-link readers, the two grade triggers). **Screens:** no Setup tab in either teacher view, the workspace does not mount the Classroom screen, no "Repair / Repost Classroom" or "Force New Classroom Post" on an assignment, nothing is published or updated after a save, Preflight previews no posts, the weekly Path grades have no Classroom footer. | `functions/shared/districtFeatures.mjs`, `districtFeatureGate.mjs`, `districtConnectorCatalog.mjs`, `districtProfileData.mjs`; `functions/classroomFunctions.js`, `classroomSectionEntry.js`, `platformEntry.js`, `mathPathFunctions.js`; `src/platform/district/districtProfile.js`, `src/platform/teacher/nextView/teacherPlaces.js`, `src/app/teacher/TeacherWorkspace.jsx`, `assignmentsTabView.jsx`, `gradebookTabView.jsx`, `workspaceAssignmentActions.js`, `src/components/teacher/LessonPreflightModal.jsx`, `WeeklyPathGradePanel.jsx`, `src/TeacherSidebar.jsx` (a comment); tests `districtLmsGate` (new), `districtFeatureGate`, `districtProfile`, `newTeacherViewDistrict` |
+| 5d | "Message a family" takes the district's time zone, passing grade, the family's word for the gradebook (new setting `familyGradebookName`, default "the gradebook") and the text channel with its messaging system's name from the district profile and its messaging connector. The outreach table no longer names a messaging system. For the current district the screen is sent exactly what it was (a test pins it in full). | `functions/shared/familyOutreachDistrict.mjs` (`outreachChoicesFromDistrict`), `functions/lib/familyOutreach.js`, `functions/shared/districtProfile.mjs`; tests `familyOutreach`, `familyOutreachServer`, `districtProfile` |
+
+## In progress
+
+Nothing. The six items are built; item 16 is written up below, not built.
+
+## Next
+
+Nothing this lane can build without the lead. Item 16 is under "Needs the lead" below.
+
+## How to verify
+
+```
+npm run lint
+npm run build && node scripts/check-first-load-budget.mjs
+npm run build:firebase
+npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
+node scripts/functions-manifest.mjs --compare origin/main
+```
+
+## Gate results at `ebd8fff1` (all six items, merged with `claude/district-platform-phase2` at `2ea8ec78`), 2026-12-10
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | passes |
+| `npm run build`, `npm run build:firebase` | pass |
+| `npm run test:platform`, four shards | 5,181 + 5,074 + 4,917 + 5,002 = **20,174 tests, 20,171 pass, 0 fail, 3 skipped** (the same 3 as before this lane; with item 28 alone it was 20,146 tests, 0 fail) |
+| `node --test tests/tools/*.test.mjs` | 2,001 tests, 0 fail |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+| `node scripts/check-first-load-budget.mjs` | **fails by 3 bytes on teacherHome** (828,679 against 828,676). The lead's own head built at the same moment fails by 45 (828,721). See the next section: this lane makes a teacher's first load 3 bytes smaller and leaves a student's and the sign-in screen's unchanged. |
+
+Every new or re-anchored test was mutation-checked (the behaviour was broken and the test seen to fail); each of the 32 LMS gate lines was removed in turn and seen to fail a test, and three that no test could see were taken out as redundant.
+
+## For the lead: the first-load budget is at its ceiling before this lane adds anything
+
+Measured on `claude/district-platform-phase2` as this lane was cut from it (commit `57734fe4`), production builds of the same source:
+teacherHome 828,703 / 828,670 / 828,686 bytes against a ceiling of 828,676 (baseline 820,484 + 8,192). `origin/main` at `2b3f604c`: 828,656.
+So `node scripts/check-first-load-budget.mjs` passes or fails by a few bytes from one build to the next, before any lane's change.
+
+Why it moves: a first-load file names the later files by their content hash, and one small file carries the build's own stamp, so the gzip size of the same first load shifts by tens of bytes from build to build.
+
+What this lane does about it: it compares every first-load file of the build before and after **with the hashes blanked**, file by file. Across all six items:
+
+| Path | Files | What changed in length |
+| --- | --- | --- |
+| signIn | same 20 | nothing |
+| studentHome | same 192 | nothing |
+| teacherHome | same 236 | the district gate 680 → 657 bytes (gzip 370 → 352); the workspace 43,724 → 43,764 (gzip +13: it tells two later screens whether there is an LMS); the list of teacher panels +4 bytes (gzip +2). **Net: 3 bytes smaller, gzip.** |
+
+It has not raised the baseline. Someone still has to take a few hundred bytes out of a teacher's first load (or decide the ceiling) before the check means anything again; that is not this lane's to decide.
+
+How the lane stays out of the first load:
+
+- **AI assistance** (item 27): the switch is not in `src/platform/district/districtProfile.js`. It is in `districtLaterScreens.js`, which imports nothing and is imported only by the AI service module, a file that is already fetched later. Imported by the three screens directly it became a file of its own and a first load grew by about 15 bytes (the list of later files it carries); that version was not kept.
+- **The student's Grades screen** (item 19) asks nothing of the browser's copy of the switches: the server's refusal says it is the district's switch.
+- **Google Classroom** (item 18): the three later screens that `src/app/lazyScreens.js` names (a file in every student's first load) are told by the teacher's workspace; importing the gate from them changed that file by 2 to 6 bytes each.
+
+## Item 16 (sign-in from the identity connectors): not built, and what it would take
+
+The lane's instruction was to build it only if it fits the first-load budget. It does not: the sign-in screen is the sign-in first load itself, so any change to what it offers adds bytes to it, and this lane adds none. It is also the path every student signs in through, and the claims it mints are the lead's.
+
+What it would take, in two parts that should ship together (a screen that offers what the server refuses is worse than either alone):
+
+1. **The server refuses a PIN sign-in where it is off.** One check at the top of `studentSignIn` (`functions/accountsFunctions.js`), before the throttle is read: `identity.pinSignInEnabled` of the district being signed in to. Today that is the current district (`resolveDistrictProfile()`); after identity keys (item 15) it is the district of the sign-in address (`/d/{name}`, decision Q8). Refuse with `failed-precondition` and a sentence a student can act on. A test in the style of `districtFeatureGate.test.mjs`: a stand-in district with PIN off is refused before the database is touched; the current district (PIN on) goes on. No first-load cost. Size: half a day, tests included.
+2. **The screen offers what the district has.** `src/LoginScreen.jsx` is in the `signIn` path (136.8 KB against a ceiling of 143.0 KB, so there is room, but it is the first thing a student downloads). It needs a copy of two facts, held equal to the profile by a test as `CURRENT_DISTRICT_SWITCHES` is: whether the district signs in with Google, and whether student ID and PIN is offered (`districtConnectors.allForDistrict('identity')` on the server side). An import-free module of about 150 bytes and two conditions in the screen: about 0.2 KB gzip on the sign-in path. Someone has to decide to spend that, or cut as much elsewhere on that path.
+3. **The wording a student reads when PIN is off** ("Sign in with your school Google account") is the owner's.
+
+## Left as it is, on purpose
+
+- **The Discipline Tracker's opening sentence still says "Campus Violation Tracker form"** for a district that has a form (`src/components/teacher/DisciplineTracker.jsx`). The screen learns whether there is a form, and its name, from the server when it loads; drawing the name from that answer would change the sentence for a moment on every load for the current district. It becomes the profile's `title` when the browser carries its district (item 10). The principal's report already uses the profile's title.
+- `listDisciplineIncidents` now also answers `hasDistrictForm` and `districtFormTitle`. A browser newer than the functions (a release cut off between the two) treats a missing answer as "has a form" and words the report "the district form".
+- Item 14 writes nothing new for the current district. For a district with no form a new tap is stored with `form.state: "none"` instead of `"pending"`; no such district exists.
+- **Item 19 asks the server once per page load** in a district without the student gradebook view (one refused call, before anything is read), because a student's first load carries no copy of the switches and has no room for one. When the browser carries its district (item 10) the question is answered without a call.
+- **Item 18 is the server and the teacher's controls, not every word.** Left for a district with no LMS, each harmless (nothing calls the server) but still naming Classroom: wording on student screens that mentions Google Classroom (`StudentAssignmentResult.jsx`, `assignmentWorkspaceView.jsx`, `StudentDashboardView.jsx`, `MyMathPathApp.jsx`, `WeeklyPathGoalPanel.jsx`, `LoginScreen.jsx`, about 30 lines); the launch-link handling in `App.jsx` (a district with no LMS has no such links); the lesson contract's `classroomIntegration` block and the AI request wording that asks for it; the administrator's `PreproductionReset` and the `ClassroomSyncReview` panel (opened only from a Classroom action); the new view's tab label "Google Classroom" (it should be the connector's label). The `lms` connector's label and these words belong to the work that adds a second LMS.
+- **`teacherTabOn(tab)` now reads `teacher.<tab>` from `DISTRICT_SCREENS`** and the `TEACHER_TAB_SCREENS` table is gone: that is what paid for the LMS tab in a teacher's first load (the gate file went from 680 to 657 bytes).
+- **Item 5d leaves the email compose window in the outreach table** ("Email (Outlook)" and its address): which mail system a district's staff use is not in the district profile yet. It belongs with the identity connector's facts when a district that uses another one is added.
+
+## Needs the lead
+
+- **Item 16: build it, and how.** The successor session (2026-12-10) found the brief's list otherwise finished and did not build item 16, as the brief requires when an item cannot fit the first load. What was found: part 2 (the sign-in screen offering what the district has) adds about 0.2 KB gzip to the `signIn` path, and the first load has no slack (the measurement is in the gate results below); part 1 (the server refusing a PIN sign-in where it is off) costs no first-load bytes, but on its own it would let the screen offer a sign-in the server refuses. Part 1 also reads the district being signed in to, which after identity keys (item 15) is the sign-in address's district, so it touches the sign-in path the lead owns. Options: (a) build both parts together once someone frees about 0.2 KB on `signIn` or decides to spend it (`signIn` itself is 136.8 KB against 143.0 KB, so only the ratchet's decision is missing); (b) build part 1 alone now, which changes nothing for the current district (PIN is on); (c) wait for item 10 (the browser carries its district) and item 15, and build part 2 from what the browser already holds. **Recommendation: (c), with part 1 built in the same change.** No district without PIN sign-in exists, so nothing is gained by building it earlier, and (c) adds no copy of the switches to the sign-in path.
+
+## Needs the owner
+
+- **Wording for a district that declines AI assistance.** With `aiAssist` off the controls that say "… with MathMaster AI" and "Build Assignment in MathMaster" are gone, and the ones that copy a request for the teacher to paste into an AI tool of their own stay ("Copy Complete AI Build Request", "Copy AI Repair Request", "Repair with AI"). Recommendation: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines whether those words should go too. Nothing changes for the current district either way.
+- **What a teacher in a district with no conduct form sees on the Discipline Tracker.** Chosen: the opening line is "Tap a violation as it happens. MathMaster saves the time.", the day's line is the count of violations alone, there is no "Send now", and a tap shows no status pill. Recommendation: keep; reword with the first such district. Nothing changes for the current district.
+- **Which outside AI services a district's privacy agreement must list.** Today: OpenAI (lesson build and question repair) and Google Gemini (Honors-depth repair). Recommendation: name both in the agreement template; the switch turns both off together.
+
+## For a successor
+
+The lane's list is finished and pushed. Nothing is half done. What could be picked up next, in order: (1) item 16 as written up above, once someone decides on the sign-in bytes: needs the lead; (2) the wording left under item 18 (student screens that name Google Classroom, the new view's tab label from the connector): mechanical, any model can do it, but each screen in `src/app/lazyScreens.js` must be told by its parent and not import the gate; (3) the Discipline Tracker's opening sentence from the profile's form title, with item 10. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
+
+Continued by a successor session (2026-12-10).

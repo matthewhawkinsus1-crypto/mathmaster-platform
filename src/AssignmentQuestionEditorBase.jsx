@@ -9,6 +9,7 @@ import {
   assignmentAiDiagnostics,
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
+  AI_REPAIR_OFFERED,
   repairQuestionWithAI,
 } from './services/assignmentAiService.js';
 import { getStoredAssignmentQuestions, inferStoredAssignmentCourseId, storedAssignmentToV5 } from './platform/contract/storedAssignmentV5.js';
@@ -870,9 +871,11 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                           />
                         </label>
                         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-                          <button type="button" onClick={repairWithMathMasterAi} disabled={repairBusy} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#6f2da8', color: '#fff', fontWeight: 800 }}>
-                            {repairBusy ? 'Repairing…' : '✨ Repair with MathMaster AI'}
-                          </button>
+                          {AI_REPAIR_OFFERED && (
+                            <button type="button" onClick={repairWithMathMasterAi} disabled={repairBusy} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#6f2da8', color: '#fff', fontWeight: 800 }}>
+                              {repairBusy ? 'Repairing…' : '✨ Repair with MathMaster AI'}
+                            </button>
+                          )}
                           <button type="button" onClick={copyRepairRequest} disabled={repairBusy} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#1a73e8', color: '#fff', fontWeight: 800 }}>
                             Copy AI Repair Request
                           </button>

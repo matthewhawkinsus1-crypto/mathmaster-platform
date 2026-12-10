@@ -1,12 +1,20 @@
 "use strict";
+const { districtStampFor } = require("./districtStamp");
 
 /**
  * THE DISTRICT FORM, FILLED IN BY THE BACKEND.
  *
  * A teacher taps violations on a class roster; each tap is a
  * disciplineIncidents document in state `pending`. This module sends them to
- * DeSoto ISD's Campus Violation Tracker Google Form: one response per student
+ * the district's own conduct form (a Google Form): one response per student
  * per class per day, with every category that student had there.
+ *
+ * THE FORM IS THE DISTRICT'S, AND OPTIONAL. It is the `disciplineForm`
+ * setting of the district's profile (shared/districtProfile.mjs). A district
+ * with no form has none to post to: a run then reads nothing, writes nothing
+ * and posts nowhere (`noForm` in its summary), and a new tap is recorded with
+ * form state `none` (newIncidentFormState). The tracker still records and
+ * messages families.
  *
  * The form needs no sign-in, so the backend posts it itself. Every run:
  *
@@ -41,6 +49,19 @@ const loadShared = async () => {
   if (!sharedModule) sharedModule = await import("../shared/disciplineTracker.mjs");
   return sharedModule;
 };
+let profileModule = null;
+/** The district's conduct form from its profile, or null when it has none. */
+async function districtDisciplineForm() {
+  if (!profileModule) profileModule = await import("../shared/districtProfile.mjs");
+  return profileModule.districtSetting("disciplineForm") || null;
+}
+
+/**
+ * The form state a new tap starts in: waiting for the district's form, or
+ * `none` for a district that has no form (it will never be posted anywhere).
+ */
+const newIncidentFormState = (form) => (form ? { state: "pending", attempts: 0 } : { state: "none", attempts: 0 });
+
 let familyMessagesModule = null;
 const loadFamilyMessages = async () => {
   if (!familyMessagesModule) familyMessagesModule = await import("../shared/familyMessages.mjs");
@@ -73,11 +94,11 @@ async function classesFor(db, classIds) {
 }
 
 /** Read and check the live form. Returns { ok, entries } or { ok: false, problems }. */
-async function readLiveForm({ fetchImpl, shared }) {
+async function readLiveForm({ fetchImpl, shared, districtForm }) {
   try {
-    const response = await fetchImpl(shared.districtFormViewUrl(), { redirect: "follow", signal: AbortSignal.timeout(15000) });
+    const response = await fetchImpl(shared.districtFormViewUrl(districtForm), { redirect: "follow", signal: AbortSignal.timeout(15000) });
     const html = await response.text();
-    return shared.checkDistrictForm(response.ok ? shared.parseGoogleFormDefinition(html) : null);
+    return shared.checkDistrictForm(response.ok ? shared.parseGoogleFormDefinition(html) : null, districtForm);
   } catch (error) {
     return { ok: false, problems: [`The district form could not be read: ${String(error?.message || error).slice(0, 160)}`] };
   }
@@ -98,12 +119,16 @@ async function transition(db, incidentIds, { from, update }) {
 /**
  * One batch. `scope` narrows it ({ teacherEmail, classIds, dateKey }); `force`
  * sends every pending group in scope now (Send now) instead of only due ones.
+ * `districtForm` is the district's form; left out, its profile's. With no
+ * form (null) nothing is read, written or posted.
  */
 async function submitDisciplineForms({
-  db, now = Date.now(), scope = {}, force = false, fetchImpl = globalThis.fetch, delayMs = DEFAULT_DELAY_MS, logger = console,
+  db, now = Date.now(), scope = {}, force = false, fetchImpl = globalThis.fetch, delayMs = DEFAULT_DELAY_MS, logger = console, districtForm = undefined,
 }) {
-  const shared = await loadShared();
   const summary = { submitted: [], waiting: [], blocked: [], retry: [], failed: [], unknown: [], testOnly: [], formProblems: [] };
+  const theForm = districtForm === undefined ? await districtDisciplineForm() : districtForm;
+  if (!theForm) return { ...summary, noForm: true };
+  const shared = await loadShared();
 
   // A group stuck in `sending` (the function stopped mid-post) cannot be known
   // to have been recorded or not: it becomes `unknown`, for the teacher.
@@ -127,7 +152,7 @@ async function submitDisciplineForms({
     db.collection("settings").doc("classSchedule").get(),
   ]);
   const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
-  const { submissions: allSubmissions, blocked } = shared.pendingFormSubmissions({ incidents: pending, studentsById });
+  const { submissions: allSubmissions, blocked } = shared.pendingFormSubmissions({ incidents: pending, studentsById, form: theForm });
   summary.blocked = blocked.map((entry) => ({ key: entry.key, reason: entry.reason }));
 
   const testIds = await testStudentIds(db);
@@ -154,10 +179,11 @@ async function submitDisciplineForms({
   });
   if (!due.length) return summary;
 
-  const form = await readLiveForm({ fetchImpl, shared });
-  await db.collection("disciplineStatus").doc("form").set({
+  const form = await readLiveForm({ fetchImpl, shared, districtForm: theForm });
+  const stamp = await districtStampFor();
+  await db.collection("disciplineStatus").doc("form").set(stamp("disciplineStatus", {
     ok: form.ok, problems: form.ok ? [] : form.problems, checkedAtMs: now,
-  }, { merge: true });
+  }), { merge: true });
   if (!form.ok) {
     summary.formProblems = form.problems;
     logger.warn("Discipline: the district form changed or could not be read; nothing was sent.", { problems: form.problems });
@@ -172,11 +198,10 @@ async function submitDisciplineForms({
     if (!claimed.length) continue; // undone, or taken by another run
     // Only the incidents still claimed go into the response.
     const incidents = pending.filter((incident) => claimed.includes(incident.id));
-    const categories = new Set(incidents.map((incident) => shared.violationType(incident.type)?.formOption).filter(Boolean));
-    const options = shared.DISTRICT_VIOLATION_FORM.options.filter((option) => categories.has(option));
+    const options = shared.formOptionsFor(incidents.map((incident) => incident.type), theForm);
     let reply;
     try {
-      const response = await fetchImpl(shared.districtFormResponseUrl(), {
+      const response = await fetchImpl(shared.districtFormResponseUrl(theForm), {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: shared.formResponseBody({
@@ -212,4 +237,4 @@ async function submitDisciplineForms({
   return summary;
 }
 
-module.exports = { submitDisciplineForms, SENDING_STALE_MS, MAX_RETRIES };
+module.exports = { submitDisciplineForms, districtDisciplineForm, newIncidentFormState, SENDING_STALE_MS, MAX_RETRIES };

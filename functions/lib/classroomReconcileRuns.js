@@ -31,6 +31,7 @@
  */
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./districtStamp");
 const { FieldPath, FieldValue } = require("firebase-admin/firestore");
 
 const CLASSROOM_RECONCILE_RUNS = "classroomReconcileRuns";
@@ -99,7 +100,8 @@ function reconcileTally() {
 
 /** Starts the caller's run for this assignment, replacing their last one. */
 async function startReconcileRun(db, { assignmentId, teacherUid, runId, queuedStudents, publications, requestedAt }) {
-  await db.collection(CLASSROOM_RECONCILE_RUNS).doc(reconcileRunDocumentId(assignmentId, teacherUid)).set({
+  const stamp = await districtStampFor();
+  await db.collection(CLASSROOM_RECONCILE_RUNS).doc(reconcileRunDocumentId(assignmentId, teacherUid)).set(stamp(CLASSROOM_RECONCILE_RUNS, {
     schemaVersion: 1,
     runId,
     assignmentId: clean(assignmentId),
@@ -109,7 +111,7 @@ async function startReconcileRun(db, { assignmentId, teacherUid, runId, queuedSt
     publications: Number(publications) || 0,
     results: {},
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  }));
 }
 
 /**

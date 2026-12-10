@@ -120,7 +120,7 @@ test('the Action Center projects grade exports once: on full records, after the 
   const scope = region(hook, 'const actionGradeScope = useMemo(() => {', '\n  const actionReturnCheckIns', 'grade-transfer scope memo');
   assert.match(scope, /const historyAndRecordsReady = teacherStudentDataMode === 'full' && Array\.isArray\(actionGradeSnapshots\) && actionPracticePasses instanceof Set;/);
   const waiting = region(scope, 'if (!historyAndRecordsReady) {', '\n    }', 'not ready');
-  assert.match(waiting, /const scope = teacherKit\.projectGradeTransferUnits\(teacher\);/, 'only the classes, while it waits');
+  assert.match(waiting, /const scope = actionCenterModel\.projectGradeTransferUnits\(teacher\);/, 'only the classes, while it waits');
   assert.match(waiting, /return \{ \.\.\.scope, units: \[\], loading: true \};/, 'no rows of its own while it waits');
   assert.match(scope, /const teacher = \{ classes, teacherEmail: user\?\.email \|\| '', isRootAdmin: user\?\.isRootAdmin === true \};/, 'no assignment or student in that one');
   assert.match(scope, /teacherStudentDataMode\]\);$/m, 'the memo follows the roster\'s data mode');

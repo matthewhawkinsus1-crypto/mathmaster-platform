@@ -50,6 +50,7 @@ import {
 import { REWARD_GRANTS_COLLECTION, REWARD_GRANT_STATUS, REWARD_SOURCE, effectiveGrantStatus } from './rewardGrants.mjs';
 import { LATE_PASS_GRANT_DEFAULTS, LATE_PASS_REWARD_CODE, LATE_PASS_UNUSED_BONUS_POINTS } from './latePass.mjs';
 import { rosterAuthorizationFromRecords } from './liveChallengeClassPoints.mjs';
+import { districtStamper } from './districtTenancy.mjs';
 
 export const LATE_PASS_BONUS_RULE_ID = 'late-pass-unused';
 export const LATE_PASS_BONUS_RULE_VERSION = 1;
@@ -177,6 +178,7 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
   const ledgerRef = db.collection(LEDGER).doc(payment.id);
   const grantRef = db.collection(REWARD_GRANTS_COLLECTION).doc(payment.grantId);
   const gradeRef = db.collection('grades').doc(payment.studentId);
+  const stamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const [ledgerSnap, grantSnap, gradeSnap] = await Promise.all([transaction.get(ledgerRef), transaction.get(grantRef), transaction.get(gradeRef)]);
     if (ledgerSnap.exists) return { outcome: 'alreadyPaid' };
@@ -222,14 +224,14 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
       createdAt: at,
     };
     const nextAccount = applyTransaction(existingAccount || emptyAccount({ studentId: payment.studentId, classId: payment.classId }), entry);
-    transaction.set(accountRef, {
+    transaction.set(accountRef, stamp(accountRef, {
       ...nextAccount,
       originTeacherEmail: authContext.originTeacherEmail || nextAccount.originTeacherEmail || '',
       authorizedTeacherEmails: authContext.authorizedTeacherEmails || nextAccount.authorizedTeacherEmails || [],
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }, { merge: true });
-    transaction.set(ledgerRef, { ...entry, id: payment.id, awardedBy: 'system', awardedByType: 'server', updatedAt: FieldValue.serverTimestamp() });
+    }), { merge: true });
+    transaction.set(ledgerRef, stamp(ledgerRef, { ...entry, id: payment.id, awardedBy: 'system', awardedByType: 'server', updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'paid' };
   });
 }

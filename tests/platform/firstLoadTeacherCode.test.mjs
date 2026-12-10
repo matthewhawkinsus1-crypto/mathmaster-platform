@@ -4,10 +4,11 @@
 // student's Home, although no student path runs them before it:
 //   - the needs-attention queue, the Action Center's items, Assignment
 //     Review's publishing intent, teacher worksheets and Classroom publishing,
-//     which App imported for the teacher's screen, and the Action Center's
-//     grade-transfer units. They now load as the teacher kit
-//     (src/app/teacher/teacherKit.js) once a teacher is signed in, and the
-//     teacher's screen waits for it;
+//     which App imported for the teacher's screen. They now load as the
+//     teacher kit (src/app/teacher/teacherKit.js) once a teacher is signed
+//     in, and the teacher's screen waits for it. The Action Center's
+//     grade-transfer units are not the kit's: their projection loads with the
+//     Action Center's model, when it first opens, so it is in no first load;
 //   - the authoring and repair logic, reached by Home only for four state
 //     names (src/platform/preflight/authoringStates.js);
 //   - every assessment standard reference, reached by the question navigator
@@ -20,7 +21,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { register } from 'node:module';
-import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
+import { chainTo, firstLoadGraph, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { appFactorySource, appModulePaths, positionalHookSeam, positionalHookSource, teacherControlPaths, teacherControlsSeam, teacherControlsSource } from './helpers/appScreens.mjs';
 
@@ -189,11 +190,24 @@ test('the needs-attention queue and the Action Center wait for the kit (and the 
   assert.match(actionCenterCode, /const currentTeacherActionOpenCount = actionCenterModel \? actionCenterModel\.openTeacherActionCount\(teacherActionItems\) : 0;/);
   assert.doesNotMatch(executableSource(readFileSync(path.join(repo, 'src/app/teacher/teacherKit.js'), 'utf8')), /teacherActionCenter\.js/, 'the kit does not carry it');
   // The Action Center's grade-transfer units (their saved state loads with the
-  // first load's grade-transfer store, which rewards use too).
+  // first load's grade-transfer store, which rewards use too). The projection
+  // is not the kit's either: it rides with the model (next test), so the memo
+  // waits for the model, says grade exports are still being checked until it
+  // is here, and rebuilds when it arrives.
   const scope = region(actionCenterCode, 'const actionGradeScope = useMemo(() => {', '\n  const actionReturnCheckIns', 'grade-transfer scope memo');
-  assert.match(scope, /if \(!teacherKit \|\| teacherWorkspaceMode !== 'teacher' \|\| teacherTab !== 'actionCenter'\) \{\s*return \{ units: \[\], authorizedClassIds: \[\] \};/);
-  assert.match(scope, /return teacherKit\.projectGradeTransferUnits\(\{/);
-  assert.match(scope, /\}, \[teacherKit, /, 'the memo depends on the kit');
+  assert.match(scope, /if \(teacherWorkspaceMode !== 'teacher' \|\| teacherTab !== 'actionCenter'\) \{\s*return \{ units: \[\], authorizedClassIds: \[\] \};/);
+  assert.match(scope, /if \(!actionCenterModel\) return \{ units: \[\], authorizedClassIds: \[\], loading: true \};/, 'still being checked while the code loads');
+  assert.match(scope, /return actionCenterModel\.projectGradeTransferUnits\(\{/);
+  assert.doesNotMatch(scope, /teacherKit/, 'the kit no longer carries the projection');
+  assert.match(scope, /\}, \[actionCenterModel, /, 'the memo depends on the model');
+  // "No classes" is an answer only once the projection that names them has
+  // loaded: before that the export history stays not-loaded (null), so the
+  // rows are never projected without their history when the classes arrive.
+  const history = region(actionCenterCode, 'const classIds = actionGradeScope.authorizedClassIds;', 'loadTeacherGradeTransferState({ classIds })', 'history load');
+  const notLoaded = history.indexOf('if (!actionCenterModel) { setActionGradeSnapshots(null); setActionPracticePasses(null); return undefined; }');
+  const noClasses = history.indexOf('if (!classIds.length) { setActionGradeSnapshots([]); setActionPracticePasses(new Set()); return undefined; }');
+  assert.ok(notLoaded > 0 && noClasses > notLoaded, 'the history waits for the model before it reads "no classes" as an answer');
+  assert.match(actionCenterCode, /actionGradeScope\.authorizedClassIds\.join\('\|'\), teacherWorkspaceMode, teacherPreviewRuntimeActive, teacherTab, Boolean\(actionCenterModel\)\]\);/, 'and asks again when the model arrives');
   // Its return check-ins are the kit's too.
   const returns = region(actionCenterCode, 'const actionReturnCheckIns = useMemo(() => {', '\n  const teacherActionItems', 'return check-ins memo');
   assert.match(returns, /if \(!teacherKit \|\| teacherWorkspaceMode !== 'teacher' \|\| teacherTab !== 'actionCenter'\) return \[\];/);
@@ -209,6 +223,26 @@ test('the needs-attention queue and the Action Center wait for the kit (and the 
   assert.ok(load >= 0, 'the correction imports the helpers when it runs');
   assert.ok(load < reconcile.indexOf('reconcileAssignmentExtensionsForCorrection({') && load < reconcile.indexOf('buildStudentExtensionPatch({'), 'before either is called');
   assert.doesNotMatch(read('src/app/teacher/teacherKit.js'), /extensionReconciliation/, 'the kit no longer carries them');
+});
+
+test('the grade-export projection is not in a teacher\'s first load: it rides with the Action Center\'s model', async () => {
+  const teacherGraph = teacherFirstLoadGraph();
+  assert.ok(teacherGraph.has(path.join(repo, 'src/app/teacher/teacherKit.js')) && teacherGraph.has(path.join(repo, 'src/TeacherHome.jsx')), 'the walk reaches a teacher\'s Home (so an absence means something)');
+  for (const file of [
+    'src/platform/gradeTransfer/gradeTransferProjection.js',
+    'src/platform/gradeTransfer/gradeTransferModel.js',
+    'functions/shared/teamsImportFile.mjs',
+    'src/platform/teacher/teacherActionCenter.js',
+  ]) {
+    const full = path.join(repo, file);
+    assert.ok(!teacherGraph.has(full), `${file} is in a teacher's first load again: ${chainTo(teacherGraph, full)}`);
+  }
+  // The model hands on the one projection, not a copy.
+  const projection = await import('../../src/platform/gradeTransfer/gradeTransferProjection.js');
+  const model = await import('../../src/platform/teacher/teacherActionCenter.js');
+  assert.equal(model.projectGradeTransferUnits, projection.projectGradeTransferUnits);
+  const kit = await (await import('../../src/app/teacher/teacherKitLoader.js')).loadTeacherKit();
+  assert.equal(kit.projectGradeTransferUnits, undefined, 'the kit no longer carries it');
 });
 
 test('the authoring states and the exam-practice rule are the same values from their new homes', async () => {

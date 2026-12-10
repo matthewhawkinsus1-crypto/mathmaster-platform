@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const { getFirestore } = require("firebase-admin/firestore");
+const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const authLib = require("./lib/auth");
@@ -85,6 +86,7 @@ exports.awardClassPoints = onCall(async (request) => {
   const nowIso = new Date().toISOString();
   const isRootAdmin = authLib.isRootAdminEmail(teacherEmail);
   const payloadFingerprint = points.awardPayloadFingerprint(input);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const { classRef, classRecord, studentRecord } = await loadClassPointsActors(
@@ -163,13 +165,13 @@ exports.awardClassPoints = onCall(async (request) => {
       authorizedTeacherEmails: authorization.authorizedTeacherEmails,
     };
 
-    transaction.set(transactionRef, transactionData);
-    transaction.set(accountRef, nextAccount);
-    transaction.set(idempotencyRef, {
+    transaction.set(transactionRef, stamp(transactionRef, transactionData));
+    transaction.set(accountRef, stamp(accountRef, nextAccount));
+    transaction.set(idempotencyRef, stamp(idempotencyRef, {
       transactionId: transactionRef.id,
       payloadFingerprint,
       createdAt: nowIso,
-    });
+    }));
 
     let announcementId = null;
     if (announce) {
@@ -183,7 +185,7 @@ exports.awardClassPoints = onCall(async (request) => {
         awardTransactionId: transactionRef.id,
         at: nowIso,
       });
-      transaction.set(announcementRef, announcement);
+      transaction.set(announcementRef, stamp(announcementRef, announcement));
       announcementId = announcementRef.id;
     }
 
@@ -231,6 +233,7 @@ exports.reverseClassPointAward = onCall(async (request) => {
     .doc(points.reversalTransactionId(transactionId));
   const nowIso = new Date().toISOString();
   const isRootAdmin = authLib.isRootAdminEmail(teacherEmail);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const originalSnap = await transaction.get(originalRef);
@@ -311,8 +314,8 @@ exports.reverseClassPointAward = onCall(async (request) => {
       authorizedTeacherEmails: authorization.authorizedTeacherEmails,
     };
 
-    transaction.set(reversalRef, reversalData);
-    transaction.set(accountRef, nextAccount);
+    transaction.set(reversalRef, stamp(reversalRef, reversalData));
+    transaction.set(accountRef, stamp(accountRef, nextAccount));
 
     return {
       transactionId: reversalRef.id,

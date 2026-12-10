@@ -5,6 +5,7 @@
 // the new Live Challenge experience seam.
 
 const base = require('./index.js');
+const { districtStampFor } = require("./lib/districtStamp");
 Object.assign(exports, base);
 
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
@@ -88,16 +89,17 @@ exports.configureLiveChallengeExperience = onCall(async (request) => {
   const rules = await experienceRules();
   const speedInfluencePercent = rules.normalizeSpeedInfluencePercent(request.data?.speedInfluencePercent);
   const playerDisplayMode = rules.normalizePlayerDisplayMode(request.data?.playerDisplayMode);
+  const stamp = await districtStampFor(request.auth);
 
-  await db.collection(LIVE_CHALLENGE_EXPERIENCE).doc(roomId).set({
+  await db.collection(LIVE_CHALLENGE_EXPERIENCE).doc(roomId).set(stamp(LIVE_CHALLENGE_EXPERIENCE, {
     roomId, teacherEmail, speedInfluencePercent, playerDisplayMode, updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
   // The scoring strategy reads the speed setting from the room itself
   // (liveChallengeScoring.mjs applies it natively at submit time), so the
   // room and the experience record move together.
-  await db.collection(LIVE_CHALLENGE_ROOMS).doc(roomId).set({
+  await db.collection(LIVE_CHALLENGE_ROOMS).doc(roomId).set(stamp(LIVE_CHALLENGE_ROOMS, {
     speedInfluencePercent, playerDisplayMode, updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
 
   const privatePlayersSnapshot = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection('players').get();
   const records = await Promise.all(privatePlayersSnapshot.docs.map(async (playerDoc) => {
@@ -128,9 +130,9 @@ exports.configureLiveChallengeExperience = onCall(async (request) => {
   for (const chunk of chunksOf(records, 140)) {
     const batch = db.batch();
     chunk.forEach((record) => {
-      batch.set(record.privateRef, { alias: record.alias, codeAlias: record.codeAlias, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-      if (record.inviteRef) batch.set(record.inviteRef, { alias: record.alias, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-      if (record.publicRef) batch.set(record.publicRef, { alias: record.alias, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      batch.set(record.privateRef, stamp(record.privateRef, { alias: record.alias, codeAlias: record.codeAlias, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+      if (record.inviteRef) batch.set(record.inviteRef, stamp(record.inviteRef, { alias: record.alias, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+      if (record.publicRef) batch.set(record.publicRef, stamp(record.publicRef, { alias: record.alias, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
     });
     await batch.commit();
   }
@@ -179,6 +181,7 @@ const {
   DEFAULT_GEMINI_ASSIGNMENT_MODEL,
   callGeminiAssignmentAuthor,
 } = require('./lib/geminiAssignmentAi');
+const { requireDistrictFeature } = require('./functionsCommon');
 
 exports.authorHonorsAssignmentWithGemini = onCall({
   secrets: HONORS_ASSIGNMENT_AI_SECRETS,
@@ -200,6 +203,8 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   if (request.auth?.token?.role !== 'teacher') {
     throw new HttpsError('permission-denied', 'Teacher access is required to build Honors depth.');
   }
+  // A district that has declined AI assistance: nothing is read, reserved or sent.
+  await requireDistrictFeature('aiAssist', request.auth);
   const teacherEmail = String(request.auth?.token?.email || '').trim().toLowerCase() || null;
   const prompt = String(request.data?.prompt || '').trim();
   if (!prompt) throw new HttpsError('invalid-argument', 'Finish the Honors-depth repair request before building with AI.');
@@ -210,6 +215,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   const db = getFirestore();
   const usageRef = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(teacherUid);
   let reservation = null;
+  const stamp = await districtStampFor(request.auth);
 
   try {
     reservation = await db.runTransaction(async (transaction) => {
@@ -228,12 +234,12 @@ exports.authorHonorsAssignmentWithGemini = onCall({
       if (dayCount >= ASSIGNMENT_AI_DAILY_LIMIT) {
         throw new HttpsError('resource-exhausted', "This teacher account reached MathMaster's daily AI assignment-build limit. Use the copy/paste AI workflow or try again tomorrow.");
       }
-      transaction.set(usageRef, {
+      transaction.set(usageRef, stamp(usageRef, {
         dayKey,
         dayCount: dayCount + 1,
         lastStartedAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       return { dayKey, dayCount: dayCount + 1 };
     });
 
@@ -243,7 +249,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
       model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
     });
 
-    await db.collection('assignmentAiAudit').add({
+    await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
       teacherUid,
       teacherEmail,
       provider: 'gemini',
@@ -256,7 +262,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
       diagnostics: result.diagnostics || null,
       promptCharacters: prompt.length,
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return result;
   } catch (error) {
     let translated;
@@ -292,10 +298,10 @@ exports.authorHonorsAssignmentWithGemini = onCall({
           if (data.dayKey !== reservation.dayKey) return;
           const dayCount = Math.max(0, Number(data.dayCount) || 0);
           if (!dayCount) return;
-          transaction.set(usageRef, {
+          transaction.set(usageRef, stamp(usageRef, {
             dayCount: dayCount - 1,
             updatedAt: FieldValue.serverTimestamp(),
-          }, { merge: true });
+          }), { merge: true });
         });
       } catch (refundError) {
         console.warn('Could not refund a Gemini Honors AI usage reservation:', refundError?.message || String(refundError));
@@ -304,7 +310,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
 
     if (reservation) {
       try {
-        await db.collection('assignmentAiAudit').add({
+        await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
           teacherUid,
           teacherEmail,
           provider: 'gemini',
@@ -318,7 +324,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
           promptCharacters: prompt.length,
           refunded: refundable,
           createdAt: FieldValue.serverTimestamp(),
-        });
+        }));
       } catch (auditError) {
         console.warn('Could not write Gemini Honors AI failure audit:', auditError?.message || String(auditError));
       }
