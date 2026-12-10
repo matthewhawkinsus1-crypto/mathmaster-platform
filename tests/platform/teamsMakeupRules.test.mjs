@@ -26,7 +26,7 @@ import { planTeamsTarget, TEAMS_CELL_STATUS, TEAMS_EXCEPTION } from '../../funct
 import { planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
 import { TEAMS_COPY_VERSION } from '../../functions/shared/teamsGradebookCopy.mjs';
 import {
-  buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupRuleToSave, makeupSavedText, teamsMakeupParts, defaultMakeupPart,
+  buildTeamsMakeupRows, chooseMakeupWork, makeupCapOf, makeupCountsOnItsOwn, makeupPartOf, makeupRuleToSave, makeupSavedText, teamsMakeupParts, defaultMakeupPart,
   TEAMS_MAKEUP_EFFECT_CHOICES,
 } from '../../src/platform/gradeTransfer/teamsGradebookCopyView.js';
 import { buildTeamsMirrorView, describeMirrorCell } from '../../src/platform/gradeTransfer/teamsGradebookMirror.js';
@@ -1035,4 +1035,77 @@ test('one make-up raises two TEAMS assignments, from the publish through the syn
   sync.publish();
   await runSync(sync, gradebook);
   assert.deepEqual([BEN, CAL].map((student) => gradebook.cell(column2, student.sisStudentId)), [80, 80], 'Ben keeps 80; Cal (60 + 100) / 2 = 80');
+});
+
+/* ───────────── the whole of work sent in one part (2026-12-10) ───────────── */
+
+// The Thanksgiving packet goes to TEAMS only as its Classwork. A make-up the
+// teacher linked before make-up rules became a raise rule naming the WHOLE
+// assignment (''), a target that is never published, and raised nobody,
+// without a word, in two classes. The whole of work sent in one part is that part.
+const PACKET = `${CLASS}__packet`;
+const packetPart = (section, grades, extra = {}, flags = {}) => lesson(`${PACKET}__${section}`, `Packet - ${section}`, grades, extra, flags);
+const wholePacket = (extra = {}) => rule('packet', { options: [{ assignmentId: 'packet', section: '', title: 'Thanksgiving packet' }], ...extra });
+
+test('a make-up of the whole assignment raises from its one published part', () => {
+  const quiz = lesson(QUIZ, 'Quiz 1', { 'u-ada': 82, 'u-ben': 61, 'u-cal': 0, 'u-dee': 19 });
+  const classwork = packetPart('classwork', { 'u-ben': 79, 'u-cal': 79, 'u-dee': 50 });
+  const state = stateOf({ makeupRules: { [`${SECTION}|C1`]: wholePacket() } });
+  const result = apply([quiz, classwork], state);
+  assert.deepEqual(rowsOf(result, QUIZ), { 'u-ada': 82, 'u-ben': 70, 'u-cal': 70, 'u-dee': 50 });
+  assert.deepEqual(result.skipped, []);
+  // The part that gave the raise is the one recorded, so a confirmed zero on it takes the raise back.
+  assert.deepEqual(result.makeupRaisedBy[QUIZ]['u-ben'], [`${PACKET}__classwork`]);
+  const zeroed = packetPart('classwork', { 'u-ben': 0, 'u-cal': 79, 'u-dee': 50 }, {}, { 'u-ben': { verdict: true } });
+  const after = apply([quiz, zeroed], stateOf({ makeupRules: { [`${SECTION}|C1`]: wholePacket() }, makeupRaised: result.makeupRaised, makeupRaisedBy: result.makeupRaisedBy }));
+  assert.deepEqual(rowsOf(after, QUIZ), { 'u-ada': 82, 'u-ben': 61, 'u-cal': 70, 'u-dee': 50 });
+  // It is the same as naming the part.
+  const named = apply([quiz, classwork], stateOf({ makeupRules: { [`${SECTION}|C1`]: rule('packet', { options: [{ assignmentId: 'packet', section: 'classwork', title: '' }] }) } }));
+  assert.deepEqual(rowsOf(named, QUIZ), rowsOf(result, QUIZ));
+  // Only a closed part counts, as for any make-up.
+  assert.deepEqual(rowsOf(apply([quiz, packetPart('classwork', { 'u-ben': 79 }, { closed: false })], state), QUIZ), { 'u-ada': 82, 'u-ben': 61, 'u-cal': 0, 'u-dee': 19 });
+});
+
+test('a make-up of the whole assignment sent in two parts raises nobody until the teacher chooses one', () => {
+  const quiz = lesson(QUIZ, 'Quiz 1', { 'u-ben': 40 });
+  const parts = [packetPart('warmup', { 'u-ben': 100 }), packetPart('classwork', { 'u-ben': 95 })];
+  const state = stateOf({ makeupRules: { [`${SECTION}|C1`]: wholePacket() } });
+  assert.deepEqual(rowsOf(apply([quiz, ...parts], state), QUIZ), { 'u-ben': 40 });
+  // A whole target, when there is one, is the one read: what it always was.
+  assert.deepEqual(rowsOf(apply([quiz, ...parts, lesson(PACKET, 'Packet', { 'u-ben': 55 })], state), QUIZ), { 'u-ben': 55 });
+  // Another assignment's parts are not this one's.
+  assert.equal(rules.teamsMakeupOptionKeyIn(CLASS, { assignmentId: 'packet', section: '' }, new Map([[`${CLASS}__packet2__classwork`, {}]])), PACKET);
+  assert.equal(rules.teamsMakeupOptionKeyIn(CLASS, { assignmentId: 'packet', section: '' }, new Map([[`${PACKET}__classwork`, {}]])), `${PACKET}__classwork`);
+});
+
+test('the whole of an assignment cannot make up a part of it', () => {
+  const classworkKey = `${PACKET}__classwork`;
+  const state = stateOf({ columnMap: { [`${classworkKey}@${SECTION}`]: 'C9' }, makeupRules: { [`${SECTION}|C9`]: wholePacket() } });
+  const result = apply([packetPart('classwork', { 'u-ben': 40 })], state);
+  assert.deepEqual(result.skipped, [{ key: classworkKey, reason: TEAMS_MAKEUP_SKIPPED.ITSELF }]);
+  const asked = normalizeTeamsMakeupRuleRequest({ columns: [{ sectionRef: SECTION, columnId: 'C9' }], rule: { options: [{ assignmentId: 'packet', section: '' }] } }, { sections: state.sections });
+  assert.throws(() => applyTeamsMakeupRuleRequest(stateOf({ columnMap: state.columnMap, makeupRules: {} }), asked, { classId: CLASS }), /cannot be the make-up for its own TEAMS assignment/);
+  // Another part of it still can: its Warm-Up made up by its Classwork, named as a part.
+  const warmup = stateOf({ columnMap: { [`${PACKET}__warmup@${SECTION}`]: 'C8' }, makeupRules: { [`${SECTION}|C8`]: rule('packet', { options: [{ assignmentId: 'packet', section: 'classwork', title: '' }] }) } });
+  assert.deepEqual(rowsOf(apply([packetPart('warmup', { 'u-ben': 40 }), packetPart('classwork', { 'u-ben': 90 })], warmup), `${PACKET}__warmup`), { 'u-ben': 70 });
+});
+
+test('the student\'s card and the make-up list read the whole of work sent in one part the same way', () => {
+  const copy = cardCopy({ average: 64, grades: { HAND: 40, HW: 80 } }, [column('HAND', 'Paper test'), column('HW', 'Homework', { category: 'Daily' })]);
+  const classState = handState({ makeupRules: { [`${SECTION}|HAND`]: wholePacket() } });
+  // Ada's packet Classwork is 95, and counts on its own too (Daily: 80 and 95):
+  // 0.6 × 87.5 + 0.4 × 70 = 80.5, the Paper test raised to 70 as the sync will
+  // raise it. (Read as nothing made up, it was 0.6 × 87.5 + 0.4 × 40 = 68.5.)
+  const targets = [packetPart('classwork', { 'u-ada': 95 })];
+  const done = card({ classState, targets, copy });
+  assert.equal(done.projected.value, 81);
+  assert.equal(named(done, 'Paper test').makeup.closed, true);
+  const asPart = card({ classState: handState({ makeupRules: { [`${SECTION}|HAND`]: rule('packet', { options: [{ assignmentId: 'packet', section: 'classwork', title: '' }] }) } }), targets, copy });
+  assert.equal(asPart.projected.value, done.projected.value, 'the same as naming the part');
+  // The make-up list warns only when the sync will find no grades.
+  assert.equal(makeupPartOf([{ section: 'classwork', label: 'Classwork' }], ''), 'classwork');
+  assert.equal(makeupPartOf([{ section: '', label: 'Packet' }], ''), '');
+  assert.equal(makeupPartOf([{ section: 'warmup', label: 'Warm-Up' }, { section: 'classwork', label: 'Classwork' }], ''), '', 'two parts: the teacher chooses');
+  assert.equal(makeupPartOf([{ section: 'classwork', label: 'Classwork' }], 'dol'), 'dol', 'a part named is never changed');
+  assert.deepEqual(teamsMakeupParts([packetPart('classwork', {})], CLASS, 'packet'), [{ section: 'classwork', label: 'Classwork' }]);
 });

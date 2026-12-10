@@ -18,6 +18,9 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 7 | Start the conversations with ClassLink, Clever and Edlink. | 26 |
 | 8 | Book the screen-reader reviewer and the person who signs the accessibility report. | 27 |
 | 9 | A lawyer, for the documents, the agreement, the AI wording, Google's terms, insurance and staff checks, and the class-game names. | 20 to 24, 31 |
+| 10 | Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
+
+**What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1471`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
 Still to answer: questions 32 and 33 below.
 
