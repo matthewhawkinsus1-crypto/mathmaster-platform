@@ -113,10 +113,8 @@ A run that finds no district due ends after reading the list of districts (one s
 3. **A scheduled pass runs inside the guard's request context.** The context is entered with a district and a name and needs no caller (`runWithDistrictRequest({ district, name }, fn)` in `functions/lib/districtGuard.js`). A scheduled job enters it once per district.
 4. **The settings records** (`settings/classSchedule`, `settings/serverGrading` and the other platform-wide settings records) are priorities item 21: they move to a path under the district's record, with the old record as the fallback. Item 21 is the precondition for every job here that reads them (`finalizeStudentResponseCheckpoints` and `submitDisciplineFormsOnSchedule` read `settings/classSchedule`; the TEAMS pass reads `settings/gradingPeriods` through its builder, `functions/lib/teamsSyncScheduledTargets.js`). This design does not solve it.
 
-## Questions for the lead (still open)
-
-1. **Order:** is A (per-district passes) done with server enforcement (item 11), and C with the browser carrying its district (item 10)? Or is all of it done in one change before the second district?
-2. **The TEAMS window** is acceptable for a Pacific district as it is (04:00 to 20:00 their time covers a school day). Should it move to C anyway, for consistency, or stay as it is until a district on TEAMS outside Central exists?
+5. **Order.** A (per-district passes) is done with server enforcement (item 11), in the change that attaches the request context to the scheduled jobs; with one district it changes nothing anyone sees. C does **not** wait for the browser to carry its district (item 10 has nothing to do with the server's clock). It is done with item 21, when the settings the local-time jobs read become per-district, and in any case before a second district in another time zone. These are two changes, not one large one.
+6. **The TEAMS window stays as it is** (every 30 minutes, 06:00 to 22:00 Central) until a district on TEAMS outside Central time exists. **This is a known and accepted difference, not an oversight.** The window covers a school day in every mainland US time zone (07:00 to 23:00 Eastern, 05:00 to 21:00 Mountain, 04:00 to 20:00 Pacific), so moving it to C would change nothing a district sees. Do not "fix" it for consistency alone.
 
 ## What stays the owner's
 
