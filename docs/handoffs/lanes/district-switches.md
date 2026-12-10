@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). Two further items were sent by the lead's session and are recorded, not started, under "Received, not started".
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is in progress; item 3 (time zone, server half) is next.
 
 ## How to verify
 
