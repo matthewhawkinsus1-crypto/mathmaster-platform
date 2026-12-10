@@ -24,14 +24,14 @@ import { parseTable } from './helpers/districtIsolationMatrix.mjs';
 //
 //   walkthroughSessions  a teacher's own record (tied to their sign-in id)
 //   presence             a student's own record, whose rule lists its keys
-//                        (the stamp blocks the student's save today)
+//                        (`district` only as the caller's own)
 //   grades/scratchpads   a record under a student's roster row
 //   assignments          open to every teacher by role
 //   teamsSyncLedger      server only
 //
-// and each case says what today's rules decide, for a district A person and
-// for the same sign-in in district B, and then that the generated table says
-// the same. If the two disagree, one of them is wrong: find out which.
+// and each case says what today's rules decide, for a district A person, for
+// the same sign-in in district B and (the last test) for a different person
+// of district B, and then that the generated table says the same. If the two disagree, one of them is wrong: find out which.
 //
 // Synthetic identities only. Own projectId: rules suites run in parallel
 // against one emulator.
@@ -55,6 +55,16 @@ const signIn = (who, district) => {
   }[who];
   const uid = { student: 'uid-student', teacher: 'uid-teacher', administrator: 'uid-admin', rootAdministrator: 'uid-root' }[who];
   return env.authenticatedContext(uid, { ...claims, district: district === 'districtA' ? 'district-a' : 'district-b' }).firestore();
+};
+
+// A different person of district B: their own sign-in, district-b on the token.
+const signInOther = (who) => {
+  const claims = {
+    student: { role: 'student', studentId: 'S_B' },
+    teacher: { role: 'teacher', email: 'teacher.b@example.test' },
+    administrator: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin.b@example.test' },
+  }[who];
+  return env.authenticatedContext(`uid-${who}-other`, { ...claims, district: 'district-b' }).firestore();
 };
 
 const asServer = (work) => env.withSecurityRulesDisabled((context) => work(context.firestore()));
@@ -93,6 +103,13 @@ const check = async (path, op, who, wanted, request) => {
   }
 };
 
+const checkOther = async (path, op, who, wanted, request) => {
+  await seedWorld();
+  const got = await outcome(request(signInOther(who)));
+  assert.equal(got, wanted, `${path} ${op} by a different ${who} of district B: by hand the rules say ${got}, this case expects ${wanted}`);
+  assert.equal(table.collections[path][op][who].districtBOther, wanted, `${path} ${op} by a different ${who} of district B: the generated table says ${table.collections[path][op][who].districtBOther}, the hand-written case ${wanted}`);
+};
+
 before(async () => {
   setLogLevel('silent');
   env = await initializeTestEnvironment({
@@ -121,20 +138,25 @@ test('walkthroughSessions: the teacher who owns it and the root administrator, w
   });
 });
 
-test('presence: the student\'s teacher reads it; the student\'s own save of a stamped record is refused today', async () => {
+test('presence: the student\'s teacher reads it; the student\'s own save of a stamped record needs the record\'s district on the sign-in', async () => {
   const at = (db) => doc(db, 'presence/S_A');
   await check('presence', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
   await check('presence', 'get', 'student', 'refused', (db) => getDoc(at(db)));
   await check('presence', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
-  // The rule lists exactly the keys a heartbeat may have, and `district` is not one.
-  await check('presence', 'update', 'student', 'refused', (db) => updateDoc(at(db), { questionIndex: 1 }));
   await check('presence', 'delete', 'student', 'allowed', (db) => deleteDoc(at(db)));
   await check('presence', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
-  assert.deepEqual(table.refusedOnlyForTheStamp.presence?.update, ['student'], 'the table records that only the stamp refuses the student\'s save');
-  // ... and without the stamp the same save goes through: the refusal is the stamp's alone.
+  // The rule lists exactly the keys a heartbeat may have; `district` is one of them only as the caller's own.
   await seedWorld();
-  await asServer((server) => setDoc(doc(server, 'presence/S_A'), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 1 }));
   await assertSucceeds(updateDoc(at(signIn('student', 'districtA')), { questionIndex: 1 }));
+  await seedWorld();
+  await assertFails(updateDoc(at(signIn('student', 'districtB')), { questionIndex: 1 }));
+  assert.equal(table.collections.presence.update.student.districtA, 'allowed');
+  assert.equal(table.collections.presence.update.student.districtB, 'refused');
+  // A sign-in with no district claim, as every sign-in is today, saves the record as it is sent whole today, without the field.
+  await seedWorld();
+  const today = env.authenticatedContext('uid-student', { role: 'student', studentId: 'S_A' }).firestore();
+  await assertFails(updateDoc(at(today), { questionIndex: 1 }));
+  await assertSucceeds(setDoc(at(today), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 2 }));
 });
 
 test('grades/scratchpads: the student and their teacher, under the student\'s roster row', async () => {
@@ -172,4 +194,18 @@ test('teamsSyncLedger: nobody, from any district', async () => {
     await check('teamsSyncLedger', 'delete', who, 'refused', (db) => deleteDoc(at(db)));
     await check('teamsSyncLedger', 'create', who, 'refused', (db) => setDoc(doc(db, 'teamsSyncLedger/record-new'), { forged: true, createdAt: serverTimestamp() }));
   }
+});
+
+test('a different person of district B: refused where the record is tied to its owner, allowed where a rule opens it to a whole role', async () => {
+  await checkOther('walkthroughSessions', 'get', 'teacher', 'refused', (db) => getDoc(doc(db, 'walkthroughSessions/walk-a')));
+  await checkOther('walkthroughSessions', 'update', 'teacher', 'refused', (db) => updateDoc(doc(db, 'walkthroughSessions/walk-a'), { step: 2 }));
+  await checkOther('presence', 'get', 'teacher', 'refused', (db) => getDoc(doc(db, 'presence/S_A')));
+  await checkOther('presence', 'delete', 'student', 'refused', (db) => deleteDoc(doc(db, 'presence/S_A')));
+  await checkOther('grades/scratchpads', 'get', 'student', 'refused', (db) => getDoc(doc(db, 'grades/S_A/scratchpads/asg-a')));
+  await checkOther('grades/scratchpads', 'update', 'teacher', 'refused', (db) => updateDoc(doc(db, 'grades/S_A/scratchpads/asg-a'), { strokes: [{ x: 1 }] }));
+  // Open to every signed-in person and every teacher, whoever and wherever they are.
+  await checkOther('assignments', 'get', 'student', 'allowed', (db) => getDoc(doc(db, 'assignments/asg-a')));
+  await checkOther('assignments', 'update', 'teacher', 'allowed', (db) => updateDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions, edited' }));
+  await checkOther('assignments', 'delete', 'administrator', 'refused', (db) => deleteDoc(doc(db, 'assignments/asg-a')));
+  await checkOther('teamsSyncLedger', 'get', 'teacher', 'refused', (db) => getDoc(doc(db, 'teamsSyncLedger/record-a')));
 });
