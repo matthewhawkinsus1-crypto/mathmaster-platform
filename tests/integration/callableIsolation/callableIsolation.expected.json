@@ -1,0 +1,109 @@
+{
+  "about": "What a district B teacher, student and administrator can do today to district A's records through the server's callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A's records hold; dependsOnA: an accepted call answered differently once district A's records were gone; wroteA / wroteOther: what was written; outside: outside calls the harness refused. ownerTeacher and ownerStudent are district A's own people, the control.",
+  "persons": [
+    "teacher",
+    "student",
+    "administrator"
+  ],
+  "callables": {
+    "configureLiveChallengeExperience": {
+      "module": "entry.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      }
+    },
+    "getLiveChallengeExperience": {
+      "module": "entry.js",
+      "takes": [
+        "roomId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "wroteOther": false,
+        "outside": 0
+      }
+    }
+  },
+  "noRecordId": {
+    "authorHonorsAssignmentWithGemini": "Takes a repair prompt only (and the caller's own build counter); names no district record. Its AI call is refused by the harness.",
+    "managePlatformHealthReporting": "The platform's crash-reporting switch (status, set, purge); takes no record id.",
+    "platformBuildInfo": "Says which build is deployed; reads and names no district record.",
+    "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id."
+  },
+  "notYetDriven": {}
+}

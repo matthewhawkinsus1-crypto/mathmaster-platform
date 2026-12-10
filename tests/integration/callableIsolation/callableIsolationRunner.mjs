@@ -1,0 +1,125 @@
+/*
+ * Runs the callable isolation baseline: every driven callable, called over the
+ * real callable protocol with real Auth emulator tokens
+ * (callableBoundaries/callableHost.mjs), as district B's teacher, student and
+ * administrator, with district A's ids; and, as the control, as district A's
+ * own teacher and student (a request even the owner is refused tests nothing). EMULATOR ONLY: callableHost refuses
+ * to load without both emulators and a demo- project id.
+ *
+ * For each call it records, measured, not inferred:
+ *   outcome   "accepted", or "refused: <code>" as the browser receives it;
+ *   readA     the answer contains a word only district A's records hold;
+ *   dependsOnA an accepted call answers differently when district A's
+ *             records are gone (the same call, repeated without them):
+ *             it read them, whether or not the answer names them;
+ *   wroteA    a district A record, or a record under one or naming one,
+ *             was added, changed or removed (the whole project compared
+ *             before and after);
+ *   wroteOther anything else was written;
+ *   outside   how many outside calls the harness refused (networkGuard.mjs,
+ *             and the Google Classroom stub).
+ * Before each call the project is emptied and both districts are seeded
+ * again, so no call sees another's writes.
+ */
+import { outsideMark, outsideSince } from './networkGuard.mjs';
+import {
+  A, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
+} from './callableIsolationWorld.mjs';
+
+const host = await import('../callableBoundaries/callableHost.mjs');
+const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
+const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(`${host.repo}/package.json`)('./functions/shared/rolePolicyIdentity.cjs');
+
+export const PERSONS = Object.freeze(['teacher', 'student', 'administrator']);
+/** District A's own teacher and student: the control. A call even they are refused is a request that tests nothing. */
+export const CONTROLS = Object.freeze(['ownerTeacher', 'ownerStudent']);
+/*
+ * Who calls. Each is a different person from district A's owners: their own
+ * account, email and student id, with a roster row and a class of their own
+ * in district B (callableIsolationWorld.mjs). Their sign-ins carry NO
+ * `district` claim, as every sign-in does today: the server turns a claim it
+ * has no district profile for into "not assigned to a district" at every
+ * write it stamps (functions/shared/districtTenancy.mjs callerDistrictId), so
+ * a made-up second district would look refused there for that reason and not
+ * by the checks this baseline measures (the teacher of record, the student's
+ * own id). The administrator is the platform's one administrator, the only
+ * one the server knows.
+ */
+const PEOPLE = {
+  teacher: { label: 'district-b-teacher', email: B.teacherEmail, claims: { role: 'teacher' } },
+  student: { label: 'district-b-student', email: B.studentEmail, claims: { role: 'student', studentId: B.student } },
+  administrator: { label: 'district-b-administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true } },
+  ownerTeacher: { label: 'district-a-teacher', email: A.teacherEmail, claims: { role: 'teacher' } },
+  ownerStudent: { label: 'district-a-student', email: 'student.alpha@district-a.test', claims: { role: 'student', studentId: A.student } },
+};
+
+const emptyProject = async () => {
+  const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${host.PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(`could not empty the emulator project: ${response.status}`);
+};
+const seedWorld = async ({ withoutDistrictA = false } = {}) => {
+  await emptyProject();
+  const world = isolationWorld({ at: (ms) => Timestamp.fromMillis(ms) });
+  await host.writeDocuments(withoutDistrictA ? world.filter(([, data]) => data.district !== DISTRICT_A) : world);
+};
+// An answer, without what changes from call to call (times, generated ids).
+const comparable = (answer) => JSON.stringify(answer ?? null, (key, value) => (
+  /(At|Time|Ms|Id|id|Key|Token)$/.test(key) && key !== 'roomId' && key !== 'studentId' && key !== 'classId' && key !== 'assignmentId' ? '~' : value));
+const worldPaths = isolationWorld().map(([path]) => path);
+
+const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\//, '');
+
+/** Call one callable as one person; the measured cell. */
+const callAs = async (person, name, data) => {
+  await seedWorld();
+  const before = await host.projectSnapshot();
+  const outside = outsideMark();
+  const google = host.googleMark();
+  let outcome = 'accepted';
+  let answer = null;
+  try {
+    answer = await person.call(name, data);
+  } catch (error) {
+    outcome = `refused: ${codeOf(error)}`;
+  }
+  const after = await host.projectSnapshot();
+  const { added, removed, changed } = host.changesBetween(before, after);
+  const touched = [...added, ...changed, ...removed];
+  const isA = (path) => touchesDistrictA(path, (after.get(path) ?? before.get(path))?.data, worldPaths);
+  // Did the answer depend on district A's records? The same call, with them gone.
+  let dependsOnA = false;
+  if (outcome === 'accepted') {
+    await seedWorld({ withoutDistrictA: true });
+    let without;
+    try { without = comparable(await person.call(name, data)); } catch (error) { without = `refused: ${codeOf(error)}`; }
+    dependsOnA = without !== comparable(answer);
+  }
+  return {
+    outcome,
+    readA: answerReadsDistrictA(answer),
+    dependsOnA,
+    wroteA: touched.some(isA),
+    wroteOther: touched.some((path) => !isA(path)),
+    outside: outsideSince(outside).length + host.googleCallsSince(google).length,
+  };
+};
+
+/** Run every driven callable of `cases` as each district B person. Returns { callables: { name: { module, takes, teacher, student, administrator } } }. */
+export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
+  const people = {};
+  for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
+  const callables = {};
+  try {
+    for (const [name, entry] of Object.entries(cases).sort(([a], [b]) => a.localeCompare(b))) {
+      if (entry.kind !== 'drive') continue;
+      const started = Date.now();
+      const row = { module: entry.module, takes: entry.takes };
+      for (const key of [...PERSONS, ...CONTROLS]) row[key] = await callAs(people[key], name, entry.data(A));
+      callables[name] = row;
+      onCallable(name, Date.now() - started);
+    }
+  } finally {
+    await host.shutdown();
+  }
+  return { callables };
+};
