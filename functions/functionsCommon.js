@@ -511,7 +511,9 @@ async function requireDistrictFeature(feature) {
   try {
     gate.assertDistrictFeatureOn(feature);
   } catch (error) {
-    if (error instanceof gate.DistrictFeatureOffError) throw new HttpsError(error.code, error.message);
+    // The details say it is the district's switch (and which), so a screen can
+    // tell "your district does not have this" from a failure and draw nothing.
+    if (error instanceof gate.DistrictFeatureOffError) throw new HttpsError(error.code, error.message, { districtFeatureOff: error.feature });
     throw error;
   }
 }

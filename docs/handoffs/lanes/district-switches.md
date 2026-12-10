@@ -13,14 +13,15 @@ Nothing here is deployed, nothing writes to production data, and nothing the cur
 | 28 | A count of the places the program **decides** something by TEKS, STAAR, CCMR or TSIA, pinned per file so it may only go down: 169 places in 66 files on 2026-12-10. No code changed. | `tests/platform/texasLogicGuard.test.mjs`, `tests/platform/helpers/texasLogicScan.mjs` |
 | 27 | AI assistance is a district switch, `aiAssist` (needs no slot), ON for the current district. Off: `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI` and `authorHonorsAssignmentWithGemini` refuse with `failed-precondition` after checking who is calling and before anything is read, reserved or sent; the five controls that call them are not drawn. | `functions/shared/districtFeatures.mjs`, `districtFeatureGate.mjs`, `districtProfileData.mjs`; `functions/authoringFunctions.js` (one line in the shared runner), `functions/entry.js` (one line); `src/platform/district/districtLaterScreens.js` (new), `src/services/assignmentAiService.js`, `src/AssignmentIntakeBase.jsx`, `src/AssignmentQuestionEditorBase.jsx`, `src/components/teacher/LessonPreflightModal.jsx`; tests `districtLaterScreens.test.mjs` (new), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs`, `newTeacherViewDistrict.test.mjs` |
 | 14 | The discipline tracker's Google Form (id, entry ids, checkboxes, period answers, which checkbox each violation is) is the setting `disciplineForm` of the district's profile. The platform default is no form: the tracker then records and messages families and posts nowhere (a run reads and writes nothing; a new tap gets form state `none`; the screen offers no Send now and the principal's report does not mention a form). The current district's form is in its profile data, pinned by a test to the values the program held; what it posts is unchanged. | `functions/shared/districtProfile.mjs` (`disciplineFormProblems`), `districtProfileData.mjs`, `disciplineTracker.mjs` (no form constant, no `formOption`; `formOptionsFor`), `functions/lib/disciplineFormBatch.js`, `functions/disciplineFunctions.js`; `src/components/teacher/DisciplineTracker.jsx`, `src/platform/teacher/disciplineTrackerModel.js`; tests `disciplineTracker`, `disciplineFormBatch`, `disciplineCallables`, `disciplineTrackerScreen`, `districtProfile`, `districtRecord` |
+| 19 | The student's Grades screen in a district with no gradebook read-back (`studentGradebookView` off) is MathMaster's own grades alone: no card, no "did not load" line, no gradebook's name. The server's refusal now says it is the district's switch (`details.districtFeatureOff`), and the student's gradebook service answers that as "nothing to show", the state every student screen already draws as nothing. On for the current district: its students see what they always have. | `functions/functionsCommon.js` (`requireDistrictFeature` adds the details), `src/services/districtFeatureRefusal.js` (new), `src/services/myTeamsGradesService.js`; tests `myTeamsGradesClient`, `districtFeatureGate`, `myTeamsGradeRender` |
 
 ## In progress
 
-Item 19: the student's Grades screen without the district gradebook card.
+Item 18: Google Classroom behind the `lms` connector.
 
 ## Next
 
-18 (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
+5d (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
 
 ## How to verify
 
@@ -50,6 +51,7 @@ How item 27 stays out: the switch is not in `src/platform/district/districtProfi
 - **The Discipline Tracker's opening sentence still says "Campus Violation Tracker form"** for a district that has a form (`src/components/teacher/DisciplineTracker.jsx`). The screen learns whether there is a form, and its name, from the server when it loads; drawing the name from that answer would change the sentence for a moment on every load for the current district. It becomes the profile's `title` when the browser carries its district (item 10). The principal's report already uses the profile's title.
 - `listDisciplineIncidents` now also answers `hasDistrictForm` and `districtFormTitle`. A browser newer than the functions (a release cut off between the two) treats a missing answer as "has a form" and words the report "the district form".
 - Item 14 writes nothing new for the current district. For a district with no form a new tap is stored with `form.state: "none"` instead of `"pending"`; no such district exists.
+- **Item 19 asks the server once per page load** in a district without the student gradebook view (one refused call, before anything is read), because a student's first load carries no copy of the switches and has no room for one. When the browser carries its district (item 10) the question is answered without a call.
 
 ## Needs the owner
 

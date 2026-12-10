@@ -168,6 +168,8 @@ test('with its switch off, every callable refuses a signed-in caller before the 
     assert.equal(result.error?.code, 'failed-precondition', `${name} (${feature}): ${result.error?.message}`);
     assert.equal(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
     assert.equal(result.error.constructor.name, 'HttpsError', `${name} answers as a callable does`);
+    // The refusal says it is the district's switch, and which: a screen draws without the feature instead of reporting a failure.
+    assert.deepEqual(result.error.details, { districtFeatureOff: feature }, name);
     assert.equal(result.touches, 0, `${name} read or wrote before it checked its switch`);
   }
 });
