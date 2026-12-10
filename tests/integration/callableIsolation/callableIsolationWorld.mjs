@@ -20,6 +20,7 @@ import { compileTeacherImport } from '../../../scripts/check-teacher-import.mjs'
 import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../../functions/shared/recoveryMigrations.mjs';
 
 import { TEAMS_COPY_VERSION } from '../../../functions/shared/teamsGradebookCopy.mjs';
+import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
 
 export const DISTRICT_A = 'district-a';
 export const DISTRICT_B = 'district-b';
@@ -34,6 +35,13 @@ export const A = Object.freeze({
   // A live lesson whose Warm-Up and DOL a prepared Recovery V2 migration covers, so the Recovery
   // upgrade has something to write (the plain assignment above has none and answers "already current").
   recoveryLesson: 'iso-a-recovery-lesson',
+  // Two violations recorded today on A's class: one whose send to a district form went unanswered, one waiting.
+  unknownIncident: 'iso-a-class_iso-a-tap-unknown',
+  pendingIncident: 'iso-a-class_iso-a-tap-pending',
+  // Two of yesterday's messages to A's family through SchoolStatus: one queued, one claimed by the extension.
+  queuedFamilyMessage: `${'a3'.repeat(16)}_1`,
+  claimedFamilyMessage: `${'a4'.repeat(16)}_1`,
+  familyAttempt: 'iso-a-family-attempt-0001',
   room: 'iso-a-room',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
@@ -124,9 +132,18 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() }
       averagesRead: true, columns: [], students: [{ sis: '1234567', average: 52, grades: {} }],
     }),
   }],
+  [`disciplineIncidents/${A.unknownIncident}`, stampA(incident({ nowMs, type: 'idViolation', form: { state: 'unknown', attempts: 1 } }))],
+  [`disciplineIncidents/${A.pendingIncident}`, stampA(incident({ nowMs, type: 'tardy', form: { state: 'pending', attempts: 0 } }))],
+  [`familyMessages/${A.queuedFamilyMessage}`, stampA(familyMessage({ nowMs, sequence: 1, state: 'queued', attempt: null }))],
+  [`familyMessages/${A.claimedFamilyMessage}`, stampA(familyMessage({
+    nowMs, sequence: 1, state: 'claimed', key: 'claimed',
+    attempt: { attemptId: A.familyAttempt, runnerId: 'iso-a-runner', claimedAtMs: nowMs - 1000, leaseUntilMs: nowMs + 10 * 60000 },
+  }))],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
   ['disciplineStatus/teamsNotices', { mode: 'on' }],
+  // Messages to families through SchoolStatus in test mode, for district A's student only.
+  ['disciplineStatus/familyMessaging', { mode: 'test', testDistrictIds: ['1234567'] }],
   // ---- district B ----
   [`teacherDirectory/${B.teacherEmail}`, stampB({ email: B.teacherEmail, displayName: 'Mr Bravo', status: 'active', accessLevel: 'teacher' })],
   [`classes/${B.class}`, stampB({ name: 'Bravo class', period: '2', teacherOfRecord: B.teacherEmail, status: 'active' })],
@@ -160,6 +177,27 @@ function noticeJob({ state, attempt, batchId, nowMs }) {
     attachGrade: true, subject: 'District A notice', body: 'Your student is failing District A Algebra.', mode: 'on',
     state, reason: null, attempt, unknownFromLease: false, queuedAtMs: nowMs - 60000, queuedByEmail: A.teacherEmail,
     history: [{ state: 'queued', atMs: nowMs - 60000, by: A.teacherEmail }],
+  };
+}
+
+/** A violation on A's class today, in the shape recordDisciplineIncident writes. */
+function incident({ nowMs, type, form }) {
+  return {
+    classId: A.class, classPeriod: '1', classLabel: 'District A Algebra', studentId: A.student, type, detail: '',
+    occurredAtMs: nowMs - 3600000, occurredAt: new Date(nowMs - 3600000), dateKey: disciplineDateKey(nowMs - 3600000),
+    teacherOfRecord: A.teacherEmail, recordedByEmail: A.teacherEmail, recordedByUid: A.teacherUid, source: 'teacher', form,
+  };
+}
+
+/** Yesterday's message to A's student's family, in the shape queueFamilyMessages writes. */
+function familyMessage({ nowMs, sequence, state, attempt, key = 'queued' }) {
+  const dateKey = disciplineDateKey(nowMs - 86400000);
+  return {
+    schemaVersion: 1, messageKey: `${A.class}|${dateKey}|${A.student}|${key}`, sequence, teacherOfRecord: A.teacherEmail,
+    classId: A.class, classLabel: 'District A Algebra', classPeriod: '1', studentId: A.student, studentName: 'Aurelia Alphaworth', sisStudentId: '1234567',
+    dateKey, incidentIds: [A.unknownIncident], subject: 'District A notice', body: 'Aurelia arrived late to District A Algebra.', contactCategory: 'attendance',
+    mode: 'test', state, reason: null, attempt, unknownFromLease: false, queuedAtMs: nowMs - 86400000, queuedByEmail: A.teacherEmail,
+    history: [{ state: 'queued', atMs: nowMs - 86400000, by: A.teacherEmail }],
   };
 }
 

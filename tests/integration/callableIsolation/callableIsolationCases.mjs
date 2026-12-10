@@ -22,12 +22,18 @@
 // tests/platform/callableIsolationCoverage.test.mjs fails when a deployed
 // callable is in none of them, or in two. Pure: no Firebase here.
 
+import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
+
 export const drive = ({ takes, data, prepare = null, note = null }) => Object.freeze({ kind: 'drive', takes, data, prepare, note });
 export const noRecordId = (why) => Object.freeze({ kind: 'noRecordId', why });
 export const notYetDriven = (why) => Object.freeze({ kind: 'notYetDriven', why });
 
 // A clarified prompt for question w1 of district A's assignment: a valid teacher repair.
 const CLARIFIED_W1 = [{ questionId: 'w1', question: { questionId: 'w1', type: 'literal', prompt: 'Add 1/2 and 1/4. Write the sum as a fraction.', answer: '3/4', acceptedAnswers: ['3/4'] } }];
+
+// Discipline's days, in the district's time zone: today, and a window that holds today and yesterday.
+const today = () => disciplineDateKey(Date.now());
+const lastWeek = () => disciplineDateKey(Date.now() - 7 * 86400000);
 
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
@@ -78,16 +84,33 @@ export const CALLABLES = Object.freeze({
   assignmentAiSelfTest: { module: 'authoringFunctions.js', ...noRecordId('The platform administrator\'s check that the AI service answers; takes no record id.') },
   saveTeamsNoticeDefault: { module: 'parentNoticeFunctions.js', ...noRecordId('Saves the caller\'s own default text (teamsNoticeSettings/{the caller\'s email}); takes no other record\'s id.') },
   setTeamsNoticeSwitch: { module: 'parentNoticeFunctions.js', ...noRecordId('The platform administrator\'s switch for the whole feature; takes no record id.') },
+
+  // ---- disciplineFunctions.js: the Discipline Tracker, and messages to families through SchoolStatus ----
+  recordDisciplineIncident: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId', 'studentId'], data: (A) => ({ classId: A.class, studentId: A.student, tapId: 'isoTapRecord01', type: 'tardy' }) }) },
+  voidDisciplineIncident: { module: 'disciplineFunctions.js', ...drive({ takes: ['incidentId'], data: (A) => ({ incidentId: A.unknownIncident }) }) },
+  setDisciplineIncidentDetail: { module: 'disciplineFunctions.js', ...drive({ takes: ['incidentId'], data: (A) => ({ incidentId: A.unknownIncident, detail: 'noLanyard' }) }) },
+  listDisciplineIncidents: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, fromDateKey: lastWeek(), toDateKey: today() }) }) },
+  loadStudentConductEvidence: { module: 'disciplineFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, fromDateKey: lastWeek(), toDateKey: today() }) }) },
+  submitDisciplineFormsNow: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, dateKey: today() }) }) },
+  resolveDisciplineFormState: { module: 'disciplineFunctions.js', ...drive({ takes: ['incidentIds'], data: (A) => ({ action: 'markSubmitted', incidentIds: [A.unknownIncident] }) }) },
+  queueFamilyMessages: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId', 'studentIds'], data: (A) => ({ classId: A.class, dateKey: today(), studentIds: [A.student] }) }) },
+  resolveFamilyMessage: { module: 'disciplineFunctions.js', ...drive({ takes: ['messageId'], data: (A) => ({ messageId: A.queuedFamilyMessage, action: 'cancel' }) }) },
+  familyMessageOutbox: { module: 'disciplineFunctions.js', ...drive({
+    takes: ['messageId', 'attemptId'],
+    data: (A) => ({ action: 'release', messageId: A.claimedFamilyMessage, attemptId: A.familyAttempt, runnerId: 'iso-a-runner', reason: 'isolation check' }),
+  }) },
+  recordPrincipalReportSent: { module: 'disciplineFunctions.js', ...drive({
+    takes: ['students[].studentId'],
+    data: (A) => ({ students: [{ studentId: A.student, coveredThroughMs: Date.now() - 3600000 }] }),
+    note: 'Writes only to the caller\'s own settings (disciplineSettings/{the caller\'s email}), naming the student ids it was sent.',
+  }) },
+  getDisciplineSettings: { module: 'disciplineFunctions.js', ...noRecordId('Reads the caller\'s own settings (disciplineSettings/{the caller\'s email}); takes no record id.') },
+  saveDisciplineSettings: { module: 'disciplineFunctions.js', ...noRecordId('Saves the caller\'s own settings (the principal\'s address and names); takes no record id.') },
+  setFamilyMessagingMode: { module: 'disciplineFunctions.js', ...noRecordId('The platform administrator\'s switch for the whole feature (off, test, live, with test students\' district ids); takes no record\'s id.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'disciplineFunctions.js': [
-    'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence',
-    'queueFamilyMessages', 'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState',
-    'resolveFamilyMessage', 'saveDisciplineSettings', 'setDisciplineIncidentDetail', 'setFamilyMessagingMode',
-    'submitDisciplineFormsNow', 'voidDisciplineIncident',
-  ],
   'rewardsFunctions.js': [
     'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse',
     'getLatePassClassSummary', 'getStudentRewards', 'redeemClassReward', 'redeemPracticePass',
