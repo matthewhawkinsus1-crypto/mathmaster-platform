@@ -48,9 +48,24 @@ const RUSH = Object.freeze({ challengeMode: 'graphFeatureRush', graphFeatureRush
 // A teacher's own rehearsal of a Solver Race, made first by district A's teacher.
 const dryRun = ({ call }) => call('createChallengeDryRun', { challengeMode: 'solverRace', courseId: 'algebra1' });
 
-// Why the steps of a running game are not driven yet (sent to the lead, 2026-12-10).
-const NO_ROOM_CAN_BE_MADE = 'createLiveChallenge throws for its own teacher at the spine head (ReferenceError: districtStamp used at functions/liveChallengeFunctions.js:1023 before its const at :1130, from the district stamping commit a3c35dc1), so no room with a running game can be made for district A; reported to the lead, not changed here.';
-const needsRunningGame = (takes, steps) => `Takes ${takes}. Needs a running game of district A's class (${steps}). ${NO_ROOM_CAN_BE_MADE}`;
+// Live Challenge games of A's class, of three kinds (the rush and line games need no question bank).
+const LINE = Object.freeze({ challengeMode: 'lineGraphRush', lineGraph: {}, roundCount: 2 });
+const SOLVER = Object.freeze({ challengeMode: 'solverRace', roundCount: 2 });
+const STAGES = ['created', 'joined', 'started', 'go', 'closed', 'finished'];
+const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+/** District A's teacher makes a game of A's class and A's student plays it, up to `stage`; what the calls returned. */
+const game = (settings, stage) => async ({ call, callAsStudent, A }) => {
+  const upTo = (s) => STAGES.indexOf(stage) >= STAGES.indexOf(s);
+  const created = await call('createLiveChallenge', { classId: A.class, ...settings });
+  const g = { roomId: created.roomId };
+  if (upTo('joined')) Object.assign(g, { playerKey: (await callAsStudent('joinLiveChallenge', { roomId: g.roomId })).playerKey });
+  if (upTo('started')) Object.assign(g, await call('startLiveChallenge', { roomId: g.roomId }));
+  if (upTo('go')) await pause(3700); // a round opens 3.5 s after start (the countdown)
+  if (upTo('closed') && stage !== 'finished') await call('closeLiveChallengeRound', { roomId: g.roomId, force: true });
+  if (stage === 'finished') await call('finishLiveChallenge', { roomId: g.roomId });
+  return g;
+};
+const round = (g) => ({ roomId: g?.roomId, roundIndex: g?.roundIndex ?? 0, roundVersion: g?.roundVersion, roundToken: g?.roundToken });
 
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
@@ -237,16 +252,22 @@ export const CALLABLES = Object.freeze({
   }) },
   ensureLiveChallengeFinalStandings: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.finishedRoom }) }) },
   getLiveChallengeMatchRecap: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.finishedRoom }) }) },
-  startLiveChallenge: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a created room with a joined player')) },
-  closeLiveChallengeRound: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a started round')) },
-  advanceLiveChallenge: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a closed round')) },
-  finishLiveChallenge: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId', 'a started game with its private state')) },
-  getGraphFeatureRushRound: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Graph Feature Rush round')) },
-  submitGraphFeatureRushAttempts: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Graph Feature Rush round, after its countdown')) },
-  getLineGraphRound: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open line-graph round')) },
-  submitLineGraphAttempts: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open line-graph round, after its countdown')) },
-  reportLiveChallengeProgress: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Solver Race round, after its countdown')) },
-  submitLiveChallengeResponse: { module: 'liveChallengeFunctions.js', ...notYetDriven(needsRunningGame('roomId and the round\'s token', 'an open Solver Race round, and a response in the drawn question\'s tool format')) },
+  startLiveChallenge: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(RUSH, 'joined'), data: (A, g) => ({ roomId: g?.roomId }) }) },
+  closeLiveChallengeRound: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(RUSH, 'started'), data: (A, g) => ({ roomId: g?.roomId, force: true }) }) },
+  advanceLiveChallenge: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(RUSH, 'closed'), data: (A, g) => ({ roomId: g?.roomId }) }) },
+  finishLiveChallenge: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(RUSH, 'started'), data: (A, g) => ({ roomId: g?.roomId }) }) },
+  getGraphFeatureRushRound: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(RUSH, 'started'), data: (A, g) => ({ ...round(g), count: 6 }) }) },
+  submitGraphFeatureRushAttempts: { module: 'liveChallengeFunctions.js', ...drive({
+    takes: ['roomId'], prepare: game(RUSH, 'go'),
+    data: (A, g) => ({ ...round(g), attempts: [{ attemptId: 'iso-attempt-1', questionIndex: 0, kind: 'dne', clientElapsedMs: 2500 }] }),
+  }) },
+  getLineGraphRound: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(LINE, 'started'), data: (A, g) => ({ ...round(g), count: 6 }) }) },
+  submitLineGraphAttempts: { module: 'liveChallengeFunctions.js', ...drive({
+    takes: ['roomId'], prepare: game(LINE, 'go'),
+    data: (A, g) => ({ ...round(g), attempts: [{ attemptId: 'iso-line-1', questionIndex: 0, kind: 'skip', clientElapsedMs: 2500 }] }),
+  }) },
+  reportLiveChallengeProgress: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['roomId'], prepare: game(SOLVER, 'go'), data: (A, g) => ({ ...round(g), provisionalPoints: 500 }) }) },
+  submitLiveChallengeResponse: { module: 'liveChallengeFunctions.js', ...notYetDriven('Takes roomId and the round\'s token (an open Solver Race round of the caller\'s own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse).') },
   swapChallengeDryRunRound: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['dryRunId'], prepare: dryRun, data: (A, d) => ({ dryRunId: d?.dryRunId, roundIndex: 0 }) }) },
   gradeChallengeDryRunResponse: { module: 'liveChallengeFunctions.js', ...notYetDriven('Takes dryRunId (the caller\'s own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B\'s teacher and administrator\'s requests reach the ownership check (teacher refused permission-denied; the administrator, and district A\'s own teacher, get failed-precondition malformed_response for a placeholder response), district B\'s student is refused permission-denied.') },
   discardChallengeDryRun: { module: 'liveChallengeFunctions.js', ...drive({ takes: ['dryRunId'], prepare: dryRun, data: (A, d) => ({ dryRunId: d?.dryRunId }) }) },
