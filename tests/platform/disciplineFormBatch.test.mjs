@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { submitDisciplineForms, SENDING_STALE_MS, MAX_RETRIES } = require('../../functions/lib/disciplineFormBatch.js');
+const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState, SENDING_STALE_MS, MAX_RETRIES } = require('../../functions/lib/disciplineFormBatch.js');
 
 const FORM_PAGE = readFileSync(new URL('./fixtures/campusViolationTrackerForm.html', import.meta.url), 'utf8');
 const at = (hhmm, day = '2026-11-30') => Date.parse(`${day}T${hhmm}:00-06:00`);
@@ -259,4 +259,69 @@ test('in SchoolStatus test mode a test student\'s violations never reach the dis
   db.store.set('disciplineIncidents/t3', incident('t3', { occurredAtMs: at('10:31') }));
   await run(db, forms, at('10:40'), { force: true });
   assert.deepEqual(forms.posts.map((post) => new URLSearchParams(post.body).get('entry.53561676')), ['1500102', '1500101']);
+});
+
+// ---- THE FORM IS THE DISTRICT'S, AND OPTIONAL (priorities item 14, decision D5)
+
+test('the form a run posts to is the district profile\'s; handed another district\'s form, the same run posts there instead', async () => {
+  const { districtSetting } = await import('../../functions/shared/districtProfile.mjs');
+  assert.deepEqual(await districtDisciplineForm(), districtSetting('disciplineForm'), 'the current district has a form, and it is its profile\'s');
+  // Another district: its own address, its own entry ids (read from its live form), its own words.
+  const other = {
+    formId: 'OTHER_district_form_id_0123456789',
+    title: 'Conduct referral',
+    fields: {
+      studentId: { title: 'ID number', entry: '11' }, firstName: { title: 'Given name', entry: '12' }, lastName: { title: 'Family name', entry: '13' },
+      classPeriod: { title: 'Block', entry: '14' }, violations: { title: 'What happened', entry: '15' },
+    },
+    options: ['Late', 'Uniform', 'Phone'],
+    periodOptions: ['Block A', 'Block B'],
+    optionByViolation: { tardy: 'Late', dressCode: 'Uniform', deviceCollected: 'Phone' },
+  };
+  const question = (title, entry, options = []) => [1, title, null, options.length ? 4 : 0, [[entry, options.length ? options.map((option) => [option]) : null, 1]]];
+  const page = `<script>var FB_PUBLIC_LOAD_DATA_ = ${JSON.stringify([null, [null, [
+    question('ID number', 11), question('Given name', 12), question('Family name', 13), question('Block', 14, other.periodOptions), question('What happened', 15, other.options),
+  ], null, null, null, null, null, null, 'Conduct referral']])};</script>`;
+  const db = world({ t1: incident('t1'), t2: incident('t2', { type: 'deviceCollected', occurredAtMs: at('08:40') }) });
+  const forms = fakeForms({ page });
+  const gets = [];
+  const fetchImpl = (url, options = {}) => { if (options.method !== 'POST') gets.push(url); return forms.fetchImpl(url, options); };
+  const summary = await submitDisciplineForms({ db, fetchImpl, now: at('09:41'), delayMs: 0, logger: quiet, districtForm: other });
+  assert.deepEqual(summary.formProblems, []);
+  assert.deepEqual(gets, ['https://docs.google.com/forms/d/e/OTHER_district_form_id_0123456789/viewform']);
+  assert.deepEqual(forms.posts, [{
+    url: 'https://docs.google.com/forms/d/e/OTHER_district_form_id_0123456789/formResponse',
+    body: 'entry.11=1500101&entry.12=Ada&entry.13=Lovelace&entry.14=Block+A&entry.15=Late&entry.15=Phone&fvv=1&pageHistory=0',
+  }]);
+  assert.deepEqual(stateOf(db, 't1').options, ['Late', 'Phone']);
+});
+
+test('a district with no form: a run reads nothing, writes nothing and posts nowhere, even on Send now', async () => {
+  const touched = [];
+  const refuse = (what) => () => { touched.push(what); throw new Error(`the database was reached: ${what}`); };
+  const db = { collection: refuse('collection'), getAll: refuse('getAll'), runTransaction: refuse('runTransaction') };
+  const fetched = [];
+  const fetchImpl = async (url) => { fetched.push(url); throw new Error('something was fetched'); };
+  for (const force of [false, true]) {
+    const summary = await submitDisciplineForms({ db, fetchImpl, now: at('16:45'), delayMs: 0, logger: quiet, force, districtForm: null });
+    assert.deepEqual(summary, { submitted: [], waiting: [], blocked: [], retry: [], failed: [], unknown: [], testOnly: [], formProblems: [], noForm: true });
+  }
+  assert.deepEqual([touched, fetched], [[], []]);
+  // With a form, the same world is read (so the refusal above is the missing form's doing).
+  await assert.rejects(submitDisciplineForms({ db, fetchImpl, now: at('16:45'), delayMs: 0, logger: quiet }), /the database was reached/);
+  // And a run with a form does not say noForm.
+  const withForm = await run(world({}), fakeForms(), at('16:45'));
+  assert.equal('noForm' in withForm, false);
+});
+
+test('a new tap waits for the district\'s form; in a district with no form it is recorded as going nowhere', async () => {
+  assert.deepEqual(newIncidentFormState(await districtDisciplineForm()), { state: 'pending', attempts: 0 }, 'the current district: exactly what a tap has always started as');
+  assert.deepEqual(newIncidentFormState(null), { state: 'none', attempts: 0 });
+  // A tap in state `none` is never picked up by a run, whatever form the run is given.
+  const db = world({ t1: incident('t1', { form: newIncidentFormState(null) }) });
+  const forms = fakeForms();
+  const summary = await run(db, forms, at('16:45'), { force: true });
+  assert.equal(forms.posts.length, 0);
+  assert.deepEqual([summary.submitted, summary.waiting, summary.blocked], [[], [], []]);
+  assert.deepEqual(stateOf(db, 't1'), { state: 'none', attempts: 0 });
 });

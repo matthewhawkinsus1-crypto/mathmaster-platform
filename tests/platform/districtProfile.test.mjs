@@ -11,6 +11,8 @@ import {
 } from '../../functions/shared/districtProfile.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { ALL_TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
@@ -51,7 +53,21 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.termName, 'marking period');
   assert.deepEqual([PLATFORM_DEFAULT_PROFILE.shortName, PLATFORM_DEFAULT_PROFILE.gradebook.name], ['', '']);
   assert.deepEqual(problemsOf({ shortName: 'North', gradebook: { adapter: 'some-sis', name: 'Gradebook Plus' }, settings: { termName: 'six weeks' } }), []);
-  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district overrides no setting');
+  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district keeps the platform\'s time zone');
+  // A district's own conduct form: none by default (the tracker then posts
+  // nowhere). The current district has one, and it is the only setting it
+  // overrides (disciplineTracker.test.mjs pins it to what the program held).
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.disciplineForm, null);
+  assert.equal(buildDistrictProfile('plain-district', {}).settings.disciplineForm, null);
+  assert.deepEqual(Object.keys(DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings), ['disciplineForm']);
+  assert.equal(districtSetting('disciplineForm').title, 'Campus Violation Tracker');
+  assert.ok(Object.isFrozen(districtSetting('disciplineForm').fields.studentId), 'a setting that is an object cannot be changed by its reader');
+  // The form is a setting of the tracker: without the tracker it is refused; with it, accepted whole.
+  const form = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings.disciplineForm;
+  assert.match(problemsOf({ settings: { disciplineForm: form } }).join(' '), /disciplineForm is given but features\.disciplineTracker is off/);
+  assert.deepEqual(problemsOf({ settings: { disciplineForm: form }, features: { disciplineTracker: true } }), []);
+  assert.deepEqual(problemsOf({ features: { disciplineTracker: true } }), [], 'the tracker needs no form');
+  assert.match(problemsOf({ settings: { disciplineForm: { ...form, formId: '' } }, features: { disciplineTracker: true } }).join(' '), /settings\.disciplineForm: formId must be/);
   assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
 });
 
@@ -215,8 +231,27 @@ test('the light switch reader the teacher\'s first load uses answers exactly as 
     assert.equal(districtScreenOn(screen), districtFeatureOn(feature, profile), `${screen} with no profile given is the current district's`);
   }
   assert.throws(() => lightFeatures.featureOnIn('teamsSync'), /Unknown feature switch/);
-  // The browser's copy of the switches (its first load cannot import the profile) is the profile's, every switch.
-  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(Object.keys(DISTRICT_FEATURES).map((feature) => [feature, districtFeatureOn(feature, profile)])));
+  // The browser's copy of the switches (its first load cannot import the
+  // profile) is the profile's, for every switch it holds. A switch it leaves
+  // out is one that only a later-loaded screen asks about: it is in that
+  // screen's own copy (districtLaterScreens.js, held equal to the profile by
+  // districtLaterScreens.test.mjs), so the copy that is in a first load with
+  // no room left does not grow. Nothing that reads the
+  // copy may name a switch it does not hold.
+  const copied = Object.keys(CURRENT_DISTRICT_SWITCHES);
+  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(copied.map((feature) => [feature, districtFeatureOn(feature, profile)])));
+  const leftOut = Object.keys(DISTRICT_FEATURES).filter((feature) => !copied.includes(feature));
+  assert.deepEqual(leftOut, Object.keys(LATER_DISTRICT_SWITCHES), 'a switch the first-load copy leaves out is in the later screens\' copy');
+  const askedLater = new Set(Object.values(LATER_DISTRICT_SCREENS));
+  const askedOfTheCopy = new Set([
+    ...Object.values(DISTRICT_SCREENS),
+    ...ALL_TEACHER_PLACES.flatMap((place) => [place.feature, ...place.tabs.map((entry) => entry.feature)]).filter(Boolean),
+  ]);
+  leftOut.forEach((feature) => {
+    assert.ok(askedLater.has(feature), `${feature} is not in the first-load copy, so a later-loaded screen must be what asks about it`);
+    assert.ok(!askedOfTheCopy.has(feature), `${feature} is asked of the first-load copy, which does not hold it: it would read as off`);
+  });
+  askedOfTheCopy.forEach((feature) => assert.ok(copied.includes(feature), `${feature} is asked of the first-load copy`));
   assert.equal(lightFeatures.featureOnIn('disciplineTracker', {}), false, 'a switch left out is off');
 });
 

@@ -105,7 +105,12 @@ test('a district with no switch on still has every core screen, and only `true` 
 });
 
 test('districtSwitchOn answers for the district, and a misspelt switch is a programming error', () => {
-  DISTRICT_FEATURE_IDS.forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+  // The new view reads the first-load copy of the switches. A switch that only
+  // a later-loaded screen asks about is not in the copy (it is read through
+  // districtLaterScreens.js), and asking for it here is refused, not answered "off".
+  const laterOnly = ['aiAssist'];
+  DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+  laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
   assert.equal(districtSwitchOn('gradebookSync', { gradebookSync: 'yes' }), false);
   assert.throws(() => districtSwitchOn('gradbookSync'), /Unknown feature switch/);

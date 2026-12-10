@@ -181,6 +181,7 @@ const {
   DEFAULT_GEMINI_ASSIGNMENT_MODEL,
   callGeminiAssignmentAuthor,
 } = require('./lib/geminiAssignmentAi');
+const { requireDistrictFeature } = require('./functionsCommon');
 
 exports.authorHonorsAssignmentWithGemini = onCall({
   secrets: HONORS_ASSIGNMENT_AI_SECRETS,
@@ -202,6 +203,8 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   if (request.auth?.token?.role !== 'teacher') {
     throw new HttpsError('permission-denied', 'Teacher access is required to build Honors depth.');
   }
+  // A district that has declined AI assistance: nothing is read, reserved or sent.
+  await requireDistrictFeature('aiAssist');
   const teacherEmail = String(request.auth?.token?.email || '').trim().toLowerCase() || null;
   const prompt = String(request.data?.prompt || '').trim();
   if (!prompt) throw new HttpsError('invalid-argument', 'Finish the Honors-depth repair request before building with AI.');

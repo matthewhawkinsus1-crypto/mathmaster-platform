@@ -40,6 +40,8 @@ import {
   assignmentAiDiagnostics,
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
+  AI_BUILD_OFFERED,
+  AI_REPAIR_OFFERED,
   buildAssignmentWithAI,
   repairQuestionWithAI,
 } from '../../services/assignmentAiService.js';
@@ -1333,14 +1335,16 @@ export const LessonPreflightModal = ({
               MathMaster will not post a blank handout. Finish the two-page notes package here. All repair paths below are publishing-only: assignment questions are protected from the notes import.
             </div>
             <div style={{ marginTop: 9, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                disabled={publishingAiBusy}
-                onClick={buildMissingPublishingPackageWithAi}
-                style={{ minHeight: 42, padding: '8px 13px', border: '1px solid #b78103', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 900, cursor: publishingAiBusy ? 'wait' : 'pointer' }}
-              >
-                {publishingAiBusy ? 'Building notes…' : 'Build notes with MathMaster AI'}
-              </button>
+              {AI_BUILD_OFFERED && (
+                <button
+                  type="button"
+                  disabled={publishingAiBusy}
+                  onClick={buildMissingPublishingPackageWithAi}
+                  style={{ minHeight: 42, padding: '8px 13px', border: '1px solid #b78103', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 900, cursor: publishingAiBusy ? 'wait' : 'pointer' }}
+                >
+                  {publishingAiBusy ? 'Building notes…' : 'Build notes with MathMaster AI'}
+                </button>
+              )}
               <button type="button" disabled={publishingAiBusy} onClick={copyPublishingRepairRequest} style={{ minHeight: 42, padding: '8px 13px', border: '1px solid #b78103', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 900 }}>
                 Copy notes request
               </button>
@@ -1588,15 +1592,17 @@ export const LessonPreflightModal = ({
             )}
 
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={buildHonorsDepthWithAi}
-                disabled={honorsAiBusy || !allowQuestionRepair}
-                title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting Honors content because student records already exist.' : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
-                style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
-              >
-                {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
-              </button>
+              {AI_BUILD_OFFERED && (
+                <button
+                  type="button"
+                  onClick={buildHonorsDepthWithAi}
+                  disabled={honorsAiBusy || !allowQuestionRepair}
+                  title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting Honors content because student records already exist.' : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
+                  style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
+                >
+                  {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
+                </button>
+              )}
               <button type="button" onClick={copyHonorsDepthRepairRequest} disabled={honorsAiBusy || !allowQuestionRepair} style={{ minHeight: 44, padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>
                 Copy outside-AI repair request
               </button>
@@ -2026,9 +2032,11 @@ export const LessonPreflightModal = ({
         />
       </label>
       <div style={{ display: 'flex', gap: 8, marginTop: 9, flexWrap: 'wrap' }}>
-        <button type="button" onClick={repairQuestionWithMathMasterAi} disabled={repairBusy} style={{ minHeight: 40, padding: '8px 12px', border: 0, borderRadius: 7, background: '#6f2da8', color: '#fff', fontWeight: 800 }}>
-          {repairBusy ? 'Repairing…' : '✨ Repair with MathMaster AI'}
-        </button>
+        {AI_REPAIR_OFFERED && (
+          <button type="button" onClick={repairQuestionWithMathMasterAi} disabled={repairBusy} style={{ minHeight: 40, padding: '8px 12px', border: 0, borderRadius: 7, background: '#6f2da8', color: '#fff', fontWeight: 800 }}>
+            {repairBusy ? 'Repairing…' : '✨ Repair with MathMaster AI'}
+          </button>
+        )}
         <button type="button" onClick={copyQuestionRepairRequest} disabled={repairBusy} style={{ minHeight: 40, padding: '8px 12px', border: 0, borderRadius: 7, background: '#1a73e8', color: '#fff', fontWeight: 800 }}>
           Copy AI Repair Request
         </button>
