@@ -20,13 +20,13 @@
 
 **What is not there yet (stated plainly)**
 
-1. **District separation is not enforced.** The platform serves one district. The design for holding several is written and partly built, but until it is enforced and tested with a made-up second district, a second district must not share this database (decision Q2).
+1. **District separation is not enforced.** The platform serves one district. Keeping districts apart is designed in three layers, none switched on: (1) a district label on every record (built, switched off, `functions/shared/districtTenancy.mjs:53`) and on every sign-in (designed); (2) a server guard that first only counts records from the wrong district or with no district, then refuses them (designed); (3) a district check in the database rules behind a switch (designed). The record that describes each district is already locked to server code only (`firestore.rules:2593-2596`). Designs: `docs/plans/2026-12-10-district-*-design.md`. Until it is enforced and tested with a made-up second district, a second district must not share this database (decision Q2).
 2. **The one all-powerful administrator account belongs to a customer district's Google Workspace**, not to the company (decision Q1, with the owner).
 3. **No multi-factor requirement of the platform's own.** Sign-in with Google inherits whatever the district's Google Workspace enforces; the platform does not check it.
 4. **No independent security test** (penetration test) and no SOC 2 report.
 5. **Backups:** whether they are switched on, and for how long they are kept, is not recorded anywhere in the repository.
 6. **No written incident response plan in force**, no named security contact, no cyber insurance on record. Drafts are in `docs/security/policies/`.
-7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline.
+7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline. A nightly check is planned (being measured by the district switches lane); GitHub's secret scanning is a repository setting and is the owner's yes or no (`owner-decisions.md` question 32).
 8. **Platform staff access:** today the administrator can read every record. "One district at a time, logged where the district can see it" is the decided direction (Q4) and is planned, not built.
 
 ---
@@ -88,7 +88,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 - Five secrets exist, all in Google Cloud Secret Manager and bound only to the functions that need them (`functions/lib/config.js:3-7`): the Google sign-in client id and secret for Classroom, the key that encrypts launch links, and one API key for each AI provider.
 - No secret is in the repository. The web app's Firebase configuration is in the code; that is normal for Firebase and is an identifier, not a secret: access is decided by the rules above.
-- **Teachers' Classroom permissions** (Google OAuth tokens) are stored in the database, readable only by server code. They are protected by Google's at-rest encryption but not separately encrypted by the platform. Listed as a gap.
+- **Teachers' Classroom permissions** (Google OAuth tokens) are stored in the database, readable only by server code. They are protected by Google's at-rest encryption but not separately encrypted by the platform. **Planned:** sealing them in the application with a key from the secret store (decided by the lead 2026-12-10; being built with its switch off; not in the repository yet). Creating the key is the owner's go-ahead G8.
 - Rotation: no schedule is written down. Planned as part of the SOC 2 preparation list.
 
 ## 6. How changes are made and released
@@ -122,15 +122,15 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 | # | Gap | Why it matters | Status |
 | --- | --- | --- | --- |
-| 1 | District separation not enforced | With two districts in today's database, any teacher could read every district's assignments, answer keys, class list and settings (tenancy design, section 1.3 B). | Designed; data track in the build queue. No second district before it is enforced and tested (Q2). |
+| 1 | District separation not enforced | With two districts in today's database, any teacher could read every district's assignments, answer keys, class list and settings (tenancy design, section 1.3 B). | Designed in three layers (label, server guard counting first, rules behind a switch); the label is built and switched off; the rest is designed, not built. No second district before it is enforced and tested (Q2). |
 | 2 | Administrator is one account in a customer's Google Workspace | That district's IT can reset or suspend it; with two districts it is a path between customers. | Owner's decision Q1: a company-owned account with a hardware key. |
 | 3 | Standing staff access | The administrator can read all students. | Q4: one district at a time, logged, time-limited. Planned. |
 | 4 | Backups unstated | Recovery and deletion promises depend on it. | Owner to switch on and record. |
 | 5 | No incident plan in force, no security contact | Agreements require notice of a breach within 72 hours. | Draft policy written; owner to adopt. |
 | 6 | No outside security test | Larger districts ask. | Buy one before or with the second district. |
 | 7 | AI free text is not screened | See the data-flows document, section 3. A district can turn AI off (`aiAssist`, built 2026-12-10). | Acceptable use guidance for teachers; a screen for names is not planned. |
-| 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | For the lead to decide. |
-| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Cheap to add; listed in the SOC 2 readiness map. |
+| 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | Decided: seal them with a key from the secret store. Planned, being built switched off; key is go-ahead G8. |
+| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: planned (nightly). Secret scanning: owner's yes/no (question 32). App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
 
 ## 11. Legal notes (for counsel; sources read 2026-12-10)
 

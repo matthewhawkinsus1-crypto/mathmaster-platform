@@ -56,7 +56,7 @@
 | HLAP-04 | Is an audit log of access maintained? | **Partially.** Administrator actions and several kinds of change are logged. Ordinary reads (a teacher opening a student's record) are not logged by the application. | `writeAdminAudit`, `functions/functionsCommon.js:633` |
 | HLAP-05 | Willing to share system and data-flow diagrams? | **Yes.** | `docs/commercial/subprocessors-and-data-flows.md`; a drawn diagram is not made yet. |
 | HLAP-06 | Tested for input validation, with appropriate error messages? | **Yes.** Rules validate the shape of what a browser may write; server functions validate their inputs; errors shown to users carry no internal detail. | `firestore.rules`; `tests/rules/` |
-| HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed and partly built; it is not enforced. | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
+| HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed in three layers (a label on every record and sign-in, a server guard, a database-rules check behind a switch); only the record label is built, and it is switched off. It is not enforced. | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
 | HLAP-08 | A quality multi-tenant environment with good reporting? | **Planned.** | as above |
 
 ### Authentication, authorization and accounting
@@ -100,7 +100,7 @@
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| HLDB-01 | Does the database encrypt specified data elements in storage? | **Partially.** The whole database is encrypted at rest by Google. Individual elements are not separately encrypted, except that PINs are hashed. Teachers' Google Classroom permissions are stored unencrypted at the field level, readable only by server code. |
+| HLDB-01 | Does the database encrypt specified data elements in storage? | **Partially.** The whole database is encrypted at rest by Google. Individual elements are not separately encrypted, except that PINs are hashed. Teachers' Google Classroom permissions are stored in a server-only collection, encrypted at rest by the provider, not sealed by the application. Application-level sealing is planned (decided; being built with its switch off; not yet in the repository). |
 
 ### Datacenter
 
@@ -158,6 +158,7 @@
 | HLVU-01 | A third-party security assessment in the last year? | **No.** |
 | HLVU-02 | Applications scanned for vulnerabilities? | **No** security scanner. The automated suite tests access rules and behaviour, not vulnerabilities. |
 | HLVU-03 | Systems scanned? | Google's, by Google. Nothing of the company's own. |
+| (gap) | Dependency and secret scanning; App Check? | **No, all three.** A nightly dependency check is planned; GitHub secret scanning is a repository setting awaiting the owner (`owner-decisions.md` question 32); Firebase App Check is planned with its own design. Cloud Functions run in the provider's default region, `us-central1` (not set in code). |
 
 ---
 

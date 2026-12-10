@@ -5,10 +5,54 @@
 
 ## The conclusions first
 
-- **There are 31 questions.** Most need only a yes or a no. Five can be answered in under a minute; they come first.
+- **There are 33 questions, and eight go-aheads that will come later.** Most need only a yes or a no. Five can be answered in under a minute; they come first.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
-- **Nothing has been written to the live system.** Every step that would write to it is a question on this page and waits for your yes.
+- **Nothing has been written to the live system.** Every step that would write to it is a question on this page and waits for your yes. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
+
+## Go-aheads the engineering work will ask you for, in order
+
+**None of these is being asked for today, and nothing has been written to the live system.** Each will come to you on its own, when the step before it has been done and checked. Each is a yes or no. "The lead recommends" is the engineering lead's view in the design documents.
+
+**G1. Switch on the district label for new records.** (Also question 11.)
+- What it does: every new record gets a label saying which district it belongs to. Nobody sees a difference, and nothing reads the label yet.
+- The lead recommends: yes, when asked. It is built and its checks are done; it is switched off today.
+- If no: separating districts stops at tests.
+
+**G2. Write the current district's own record.** (Also question 12.)
+- What it does: writes the one record that says what the current district has switched on.
+- The lead recommends: yes, after G1.
+- If no: the same as G1.
+
+**G3. Label the older records, one collection at a time.**
+- What it does: adds the district label to records made before G1. Smallest collections first, one a day at the start; the two largest (assignments and grades) outside class hours. Each run is reported and checked before the next.
+- The lead recommends: yes to each run, after reading its report. A label can be removed again from the records a report lists, and nothing reads it until the server starts keeping districts apart.
+- If no: those records stay unlabelled, and districts cannot be kept apart.
+
+**G4. Switch on the district label on every sign-in.**
+- What it does: each new sign-in carries the person's district. Nobody is signed out; nothing visible changes.
+- The lead recommends: yes, when asked. Undo: switch it off; labels already given are then ignored.
+- If no: the server and the database rules cannot check a person's district.
+
+**G5. Run the one-time pass that labels existing accounts.**
+- What it does: gives every existing account its district label once, a few accounts a second. Nothing visible changes.
+- The lead recommends: yes, after G4.
+- If no: existing accounts get the label only at their next sign-in, and the later steps wait longer.
+
+**G6. Put the district check into the database rules, switched off.**
+- What it does: the rules learn the district check, but with the switch off they decide exactly as today.
+- In the design this is the lead's step; like every release, it still goes through the coordinator and you.
+- If no: G7 cannot happen.
+
+**G7. Switch the database rules' district check on.**
+- What it does: the database itself refuses any request for another district's records. **This is the only step that can lock someone out by mistake.** It would be done outside school hours, after rehearsals, and undone in seconds by the same switch.
+- The lead recommends: yes, only after the labels have been complete for five school days and the rehearsals pass.
+- If no: districts are kept apart by the server alone, not also by the database.
+
+**G8. Create the key that seals teachers' Google Classroom permissions, and say go.**
+- What it does: teachers' Classroom permissions would be stored sealed with a key kept in the secret store, instead of as plain fields. **The sealing is planned and not yet built** (the connectors lane is building it, switched off).
+- The lead recommends: yes, before the first security questionnaire is answered.
+- If no: the permissions stay protected by Google's own encryption only, and the questionnaire says so.
 
 ---
 
@@ -125,6 +169,11 @@
 - Cost: none in code. Every item is already a switch, so "included" or "paid" is just which switches a district has on.
 - Blocks: setting a price (question 29). Needs: yes or no only.
 
+**32. Should GitHub's secret scanning and push protection be turned on for the repository?**
+- Why: it warns when a password or key is written into the code, and blocks the push. A security questionnaire asks. It is a repository setting, not a program change.
+- The lead recommends: yes.
+- Blocks: one questionnaire answer. Needs: yes or no, and a few minutes in the repository's settings.
+
 ---
 
 ## Needs a lawyer
@@ -185,6 +234,8 @@ None of these should be signed or sent to a district before a lawyer has read it
 - Cost: a reviewer's fee; no document estimates it.
 - Blocks: handing the accessibility report to any buyer. Needs: money and a person.
 
+**33. Tell the person coordinating changes about pull request #766.** When it is merged, one test that checks a district's own words will fail, correctly; the fix belongs in that pull request's new Setup tab. Needs: one message.
+
 ---
 
 ## Can wait until the first new district
@@ -220,4 +271,5 @@ All read on 2026-12-10, on the branch named.
 - 16, 24, 29: this lane's sales readiness checklist (`docs/commercial/sales-readiness-checklist.md`) and the strategy document, area 12.
 - 17, 18, 20, 23, 25: this lane's status, "Needs the owner" (`docs/handoffs/lanes/privacy-security-docs.md`).
 - 31: the lead's hand-off, "Open for the lead" (`claude/district-platform-phase2`, `docs/handoffs/district-platform-lead.md`), checked against `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374` and `firestore.rules:1616-1657`.
+- G1 to G8: the four design documents of 2026-12-10 (`docs/plans/2026-12-10-district-backfill-design.md`, `-claims-design.md`, `-server-enforcement-design.md`, `-rules-enforcement-design.md`, each "Order") and the lead's hand-off; the stamping switch is off in `functions/shared/districtTenancy.mjs:53`; no sealing code is in the repository yet. G8, 32 and 33: the lead's answers to this lane, 2026-12-10.
 - 22, 28, and the Discipline Tracker note: district switches lane status, "Needs the owner" (`claude/lane-district-switches`, `docs/handoffs/lanes/district-switches.md`).

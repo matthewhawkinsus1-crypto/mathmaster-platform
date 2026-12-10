@@ -9,7 +9,7 @@
 - **The three things that stop a second district, in order:** (1) district separation is not enforced, (2) the administrator account belongs to the first district, (3) there is no signed privacy agreement, and two of its promises (export, deletion) have tools that are built but have never been used for real, with the sign-in and file step still missing.
 - **The cheap gaps that make a first impression:** no privacy notice, no security contact, no stated backups, no price. None is engineering.
 - **Do not answer "yes" to anything marked No or Planned below.** A district that finds one overstated answer stops believing the rest.
-- **Every "OWNER" or "the owner's decision" below is a numbered question in `owner-decisions.md`** (shown here as "decision 1" to "decision 31").
+- **Every "OWNER" or "the owner's decision" below is a numbered question in `owner-decisions.md`** (shown here as "decision 1" to "decision 33", and the later engineering go-aheads as "G1" to "G8").
 
 ## Privacy
 
@@ -29,13 +29,13 @@
 
 | They will ask | Today's honest answer | Backed by | Still missing |
 | --- | --- | --- | --- |
-| How is our data kept apart from other districts'? | **It is not yet; there is one district.** The design is written and partly built; no second district shares the database until it is enforced and tested. A separate copy of the platform is the bridge for a district that must start sooner. | Tenancy design; decision Q2; `../security/security-overview.md`, gap 1 | The data track, which waits on the owner's go-ahead to switch the district label on (decisions 11 and 12); the start-date promise (decision 14). |
+| How is our data kept apart from other districts'? | **It is not yet; there is one district.** Three layers are designed (a district label on records and sign-ins, a server guard, a database-rules check behind a switch); only the record label is built, and it is switched off. No second district shares the database until it is enforced and tested. A separate copy of the platform is the bridge for a district that must start sooner. | Tenancy design; decision Q2; `../security/security-overview.md`, gap 1 | The data track, which waits on the owner's go-aheads G1 to G7 (G1 and G2 are decisions 11 and 12); the start-date promise (decision 14). |
 | Can you fill in our security questionnaire? | **Yes, honestly, with many No answers on company-level items.** | `security-questionnaire-answers-draft.md` | The owner's items; counsel. |
 | SOC 2? | **No.** A readiness map exists; Google's own report covers the hosting layer. | `../security/soc2-readiness.md` | Year-3 purchase, or when a district makes it a condition. |
 | A penetration test? | **No.** | | Buy one before the second district. |
 | Cyber insurance? | **OWNER** (decision 24). None on record. | | A policy. *For counsel: the Texas agreement's Exhibit G makes the provider pay the district's breach costs.* |
 | How do people sign in? MFA? | Google sign-in (with whatever the district's Google enforces), or student ID and PIN with lockout. No MFA of the platform's own. | `../security/security-overview.md`, section 2 | Hardware key on a company-owned administrator account (decision 13). |
-| Encryption? | In transit: yes. At rest: Google's default. PINs hashed. | same, section 1 | |
+| Encryption? | In transit: yes. At rest: Google's default. PINs hashed. Teachers' Classroom permissions: sealing in the application is planned. | same, section 1 | The sealing, and its key (G8). |
 | Backups and disaster recovery? | **Not stated. No rehearsed restore.** | same, section 8 | Switch on, record, rehearse once (decision 17). |
 | How are changes controlled? | Every change passes an automated gate; only a tested commit is released; each release is traceable. | `AGENTS.md`; `docs/ci.md` | |
 
