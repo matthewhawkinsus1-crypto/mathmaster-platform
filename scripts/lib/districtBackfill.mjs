@@ -1,0 +1,348 @@
+// ADDING THE DISTRICT TO RECORDS THAT ALREADY EXIST (priorities item 9, first
+// half; design: docs/plans/2026-12-10-district-backfill-design.md).
+//
+// It adds one field, `district` (DISTRICT_FIELD), to records that have none.
+// Nothing else on a record changes. One collection per run (B1).
+//
+//   backfillPlan()                 the plan, from the inventory: no database (B2)
+//   countCollection({ ... })       reads only: how many, how many already carry the district (B2)
+//   backfillCollection({ ... })    writes; refuses unless every condition below holds
+//
+// IT REFUSES, before anything is written, unless:
+//   - the operator typed the project, the district, the collection, their
+//     name, a new directory for the report, and "I understand this writes" (B2);
+//   - stamping of NEW records is on (B3): a backfill with it off would leave
+//     every record written afterwards without a district;
+//   - the district's own record exists, says status "active", and is the ONLY
+//     document in `districts` (B4);
+//   - the collection is one whose top-level documents a writer stamps
+//     (placeIsStamped, the writers' own rule), the tenancy inventory lists it
+//     as a district's, and, for the four the browser writes whole, the
+//     operator typed --browser-carries-district (B7, B8).
+//
+// WHILE IT RUNS (B5, B6, B10, B11):
+//   - in order of document id, in batches, with a pause between batches;
+//   - a record already of this district is counted and left; a record of
+//     ANOTHER district stops the run, with its path;
+//   - each write is conditional on the record being exactly as read (its
+//     update time). A record that changed in between is read again once and
+//     tried again; one that was deleted is counted as gone;
+//   - a write that is rejected (a record at the database's size limit) is
+//     counted with its path and reason and left; the run is then NOT complete;
+//   - after each batch a journal records the last id done and the counters,
+//     so --resume continues from there. Running a finished collection again
+//     changes nothing: every record is already stamped.
+//
+// EVERY RUN THAT WRITES ends with a report (B12): JSON and a short text.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
+import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+
+export const DISTRICT_RECORDS_COLLECTION = 'districts';
+export const BACKFILL_JOURNAL_FILE = 'backfill-journal.json';
+export const BACKFILL_REPORT_FILE = 'backfill-report.json';
+export const BACKFILL_REPORT_TEXT_FILE = 'backfill-report.md';
+export const BACKFILL_REPORT_KIND = 'mathmaster-district-backfill-report';
+
+/**
+ * The four collections the browser writes whole (B8): a rule lists the keys
+ * such a document may have, so a stamped one would be refused on the
+ * browser's next save unless the browser writes it whole.
+ * tests/platform/districtStamping.test.mjs holds that this is exactly the
+ * list of such rules.
+ */
+export const BROWSER_WRITES_WHOLE = Object.freeze(['helpAcknowledgements', 'liveSpotlightFrames', 'presence', 'teacherPreferences']);
+
+/** The two collections with triggers that run on every write (B9). Planned last, run slower, outside class hours. */
+export const TRIGGERED_COLLECTIONS = Object.freeze(['assignments', 'grades']);
+
+export const DEFAULT_PACING = Object.freeze({ batchSize: 200, pauseMs: 1000 });
+export const TRIGGERED_PACING = Object.freeze({ batchSize: 25, pauseMs: 10000 });
+
+/** The counters every report carries (B12). */
+export const COUNTERS = Object.freeze(['seen', 'stamped', 'alreadyStamped', 'changedAndReread', 'gone', 'couldNotBeStamped']);
+
+/** A run that was refused before anything was written. `reasons` is every reason found. */
+export class DistrictBackfillRefused extends Error {
+  constructor(reasons) {
+    super(`The backfill was refused:\n${reasons.map((reason) => `  - ${reason}`).join('\n')}`);
+    this.name = 'DistrictBackfillRefused';
+    this.reasons = reasons;
+  }
+}
+
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+const NOT_STAMPED_WHY = {
+  platform: 'It is a platform collection: the same for every district.',
+  singleton: 'Its documents have fixed names, one for the whole deployment: each moves to a path of the district\'s own instead (priorities item 21).',
+  record: 'It is the districts\' own records, not a district\'s data.',
+};
+
+/**
+ * Why this collection may NOT be backfilled; null when it may (B7, B8).
+ * `placeIsStamped` is the writers' own rule; the inventory check makes a
+ * collection nobody has classified fail closed (a name it does not list is
+ * refused, never assumed to be a district's).
+ */
+export const collectionProblem = (collection, { browserCarriesDistrict = false, inventory = TENANCY_COLLECTIONS } = {}) => {
+  if (!isText(collection)) return 'A collection is needed, by name: one collection per run. There is no "all".';
+  if (collection.includes('/')) return `"${collection}" is not a top-level collection. A subcollection's documents are never stamped.`;
+  if (!placeIsStamped(collection)) return `"${collection}" is not stamped by any writer. ${NOT_STAMPED_WHY[COLLECTIONS_NOT_STAMPED[collection]] ?? ''}`.trim();
+  if (inventory[collection] !== TENANCY_SCOPES.DISTRICT) {
+    return Object.hasOwn(inventory, collection)
+      ? `"${collection}" is not listed as a district's in the tenancy inventory (it says "${inventory[collection]}").`
+      : `"${collection}" is not in the tenancy inventory. Nobody has said whose it is, so it is not stamped.`;
+  }
+  if (BROWSER_WRITES_WHOLE.includes(collection) && !browserCarriesDistrict) {
+    return `"${collection}" is written whole by the browser, and its rule lists the keys a document may have. Backfill it only once the browser carries the district on its saves, with --browser-carries-district typed out.`;
+  }
+  return null;
+};
+
+/** How a collection is paced by default (B9). */
+export const pacingFor = (collection) => (TRIGGERED_COLLECTIONS.includes(collection) ? TRIGGERED_PACING : DEFAULT_PACING);
+
+/** The plan (B2, B9): every collection that may be backfilled, in the order to run them, with no database. */
+export const backfillPlan = ({ inventory = TENANCY_COLLECTIONS } = {}) => {
+  const candidates = Object.keys(inventory).filter((name) => collectionProblem(name, { browserCarriesDistrict: true, inventory }) === null).sort();
+  const rank = (name) => (BROWSER_WRITES_WHOLE.includes(name) ? 2 : TRIGGERED_COLLECTIONS.includes(name) ? 1 : 0);
+  const ordered = [...candidates].sort((left, right) => rank(left) - rank(right) || (left < right ? -1 : left > right ? 1 : 0));
+  const notes = {
+    0: '',
+    1: 'Has triggers that run on every write: run it outside class hours, after every other collection.',
+    2: 'Written whole by the browser: only with --browser-carries-district, once the browser carries the district on its saves.',
+  };
+  return ordered.map((collection) => ({ collection, ...pacingFor(collection), note: notes[rank(collection)] }));
+};
+
+/** The listing the tool reads: one page of top-level documents in id order, after `cursor` (B10). */
+const pageOf = async (db, collection, { cursor, limit, documentId }) => {
+  let query = db.collection(collection).orderBy(documentId).limit(limit);
+  if (cursor !== null && cursor !== undefined) query = query.startAfter(cursor);
+  return (await query.get()).docs;
+};
+
+/** Reads only (B2): how many records, how many already carry this district, how many another. */
+export const countCollection = async ({ db, collection, district, browserCarriesDistrict = true, documentId = '__name__', pageSize = 500 } = {}) => {
+  const problem = collectionProblem(collection, { browserCarriesDistrict });
+  if (problem) throw new DistrictBackfillRefused([problem]);
+  const counts = { collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0 };
+  let cursor = null;
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop
+    const docs = await pageOf(db, collection, { cursor, limit: pageSize, documentId });
+    for (const doc of docs) {
+      const value = doc.data()?.[DISTRICT_FIELD];
+      counts.records += 1;
+      if (value === undefined) counts.none += 1;
+      else if (value === district) counts.alreadyThisDistrict += 1;
+      else counts.anotherDistrict += 1;
+    }
+    if (docs.length < pageSize) return counts;
+    cursor = docs.at(-1).id;
+  }
+};
+
+/** The district's record decides whether a backfill may write (B4). Answers the reasons it may not. */
+export const districtRecordReasons = async (db, district) => {
+  const reasons = [];
+  const ids = (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+  const others = ids.filter((id) => id !== district);
+  if (others.length) reasons.push(`Other districts have records (${others.join(', ')}). A backfill runs only while this district's record is the only one in "${DISTRICT_RECORDS_COLLECTION}".`);
+  const [snapshot] = await db.getAll(db.doc(`${DISTRICT_RECORDS_COLLECTION}/${district}`));
+  if (!snapshot.exists) reasons.push(`There is no record for the district "${district}" (${DISTRICT_RECORDS_COLLECTION}/${district}).`);
+  else if (snapshot.data()?.status !== 'active') reasons.push(`The district's record says status "${snapshot.data()?.status}". A backfill runs only for an active district.`);
+  return reasons;
+};
+
+const FAILED_PRECONDITION = new Set([9, 'failed-precondition', 'FAILED_PRECONDITION']);
+const NOT_FOUND = new Set([5, 'not-found', 'NOT_FOUND']);
+const zeroCounters = () => Object.fromEntries(COUNTERS.map((name) => [name, 0]));
+const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSync(directory) : []);
+
+/** A record of another district: the run stops (B5). */
+export class DistrictBackfillStopped extends Error {
+  constructor(documentPath, found) {
+    super(`Stopped: "${documentPath}" says it is the district "${found}". A backfill never touches another district's record, and one being here means the collection is not this district's alone.`);
+    this.name = 'DistrictBackfillStopped';
+    this.path = documentPath;
+  }
+}
+
+const reportText = (report) => [
+  `# District backfill: ${report.collection}`,
+  '',
+  report.outcome === 'complete'
+    ? `Every record of "${report.collection}" now carries the district "${report.district}" (project "${report.project}").`
+    : report.outcome === 'stopped'
+      ? `**STOPPED** at \`${report.stoppedAt}\`, a record of another district. Nothing after it was read.`
+      : '**NOT COMPLETE.** Some records could not be stamped; they are listed below.',
+  '',
+  `- Collection: ${report.collection}`,
+  `- District: ${report.district}`,
+  `- Project: ${report.project}`,
+  `- Carried out by: ${report.operator}`,
+  `- Tool: ${report.tool?.name ?? ''} ${report.tool?.gitSha ?? ''}`.trimEnd(),
+  `- Started: ${report.startedAt}${report.resumed ? ' (resumed)' : ''}`,
+  `- Finished: ${report.completedAt}`,
+  `- Batches of ${report.pacing.batchSize}, ${report.pacing.pauseMs} ms apart`,
+  '',
+  '| Counter | Records |',
+  '| --- | ---: |',
+  ...COUNTERS.map((name) => `| ${name} | ${report.counters[name]} |`),
+  '',
+  ...(report.couldNotBeStamped.length ? ['## Could not be stamped', '', ...report.couldNotBeStamped.map((entry) => `- \`${entry.path}\`: ${entry.reason}`), ''] : []),
+].join('\n');
+
+/**
+ * Stamp one collection (B2-B12). `stampingOn` is whether the writers stamp
+ * new records: the script passes the checkout's DISTRICT_TENANCY.stampNewWrites.
+ */
+export const backfillCollection = async ({
+  db = null, collection, district, project = '', operator = '', outDir = '', confirmWrites = false, stampingOn = false,
+  browserCarriesDistrict = false, batchSize = null, pauseMs = null, resume = false, documentId = '__name__',
+  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {},
+} = {}) => {
+  const reasons = [];
+  if (!confirmWrites) reasons.push('A backfill writes to records. It runs only with --i-understand-this-writes typed out.');
+  if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
+  if (!isText(district)) reasons.push('The district is needed, typed out (--district).');
+  if (!isText(operator)) reasons.push('The name of the person running it is needed (--operator): the report says by whom.');
+  if (!isText(outDir)) reasons.push('A directory for the journal and the report is needed (--out).');
+  if (!stampingOn) reasons.push('Stamping of new records is off (DISTRICT_TENANCY.stampNewWrites). Backfilling now would leave every record written afterwards without a district: turn stamping on first.');
+  if (!db) reasons.push('There is no database.');
+  const problem = collectionProblem(collection, { browserCarriesDistrict });
+  if (problem) reasons.push(problem);
+  const pacing = { ...pacingFor(collection) };
+  if (batchSize !== null) pacing.batchSize = batchSize;
+  if (pauseMs !== null) pacing.pauseMs = pauseMs;
+  if (!Number.isInteger(pacing.batchSize) || pacing.batchSize < 1 || pacing.batchSize > 500) reasons.push('The batch size is a whole number from 1 to 500.');
+  if (!Number.isInteger(pacing.pauseMs) || pacing.pauseMs < 0) reasons.push('The pause between batches is a whole number of milliseconds.');
+
+  const journalFile = isText(outDir) ? path.join(outDir, BACKFILL_JOURNAL_FILE) : '';
+  let journal = null;
+  if (isText(outDir)) {
+    const entries = directoryEntries(outDir);
+    if (entries.includes(BACKFILL_REPORT_FILE)) reasons.push(`"${outDir}" already holds a report. A finished run is never run over: use a new directory (a second run of a finished collection changes nothing).`);
+    else if (resume) {
+      try {
+        journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+      } catch {
+        journal = null;
+      }
+      if (!journal) reasons.push(`There is no journal in "${outDir}" to resume from.`);
+      else if (journal.project !== project || journal.district !== district || journal.collection !== collection) reasons.push('The journal is for a different project, district or collection.');
+    } else if (entries.length) {
+      reasons.push(entries.includes(BACKFILL_JOURNAL_FILE)
+        ? `"${outDir}" holds the journal of a run that did not finish. Finish it with --resume.`
+        : `"${outDir}" is not empty. The journal and report are written to a new directory.`);
+    }
+  }
+  if (reasons.length) throw new DistrictBackfillRefused(reasons);
+  reasons.push(...await districtRecordReasons(db, district));
+  if (reasons.length) throw new DistrictBackfillRefused(reasons);
+
+  // ---- The first write of any kind: the journal. ----
+  const startedAt = now();
+  fs.mkdirSync(outDir, { recursive: true });
+  const counters = journal ? { ...zeroCounters(), ...journal.counters } : zeroCounters();
+  const couldNotBeStamped = journal ? [...(journal.couldNotBeStamped ?? [])] : [];
+  let cursor = journal?.lastId ?? null;
+  const writeJournal = () => {
+    journal = { project, district, collection, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor, counters, couldNotBeStamped };
+    fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+  };
+  writeJournal();
+
+  /** One record: stamped, already, gone, or not stampable. Another district's stops the run. */
+  const stampOne = async (doc, reread = false) => {
+    const value = doc.data()?.[DISTRICT_FIELD];
+    if (value === district) {
+      counters.alreadyStamped += 1;
+      return;
+    }
+    if (value !== undefined) throw new DistrictBackfillStopped(doc.ref.path, value);
+    try {
+      await doc.ref.update({ [DISTRICT_FIELD]: district }, { lastUpdateTime: doc.updateTime });
+      counters.stamped += 1;
+    } catch (error) {
+      if (FAILED_PRECONDITION.has(error?.code)) {
+        if (reread) {
+          counters.couldNotBeStamped += 1;
+          couldNotBeStamped.push({ path: doc.ref.path, reason: 'It changed again while being stamped. Run the collection again.' });
+          return;
+        }
+        counters.changedAndReread += 1;
+        const again = await doc.ref.get();
+        if (!again.exists) {
+          counters.gone += 1;
+          return;
+        }
+        await stampOne(again, true);
+        return;
+      }
+      if (NOT_FOUND.has(error?.code)) {
+        counters.gone += 1;
+        return;
+      }
+      counters.couldNotBeStamped += 1;
+      couldNotBeStamped.push({ path: doc.ref.path, reason: String(error?.message ?? error) });
+    }
+  };
+
+  let outcome = 'complete';
+  let stoppedAt = null;
+  try {
+    for (;;) {
+      // eslint-disable-next-line no-await-in-loop
+      const docs = await pageOf(db, collection, { cursor, limit: pacing.batchSize, documentId });
+      for (const doc of docs) {
+        counters.seen += 1;
+        // eslint-disable-next-line no-await-in-loop
+        await stampOne(doc);
+      }
+      if (docs.length) cursor = docs.at(-1).id;
+      writeJournal();
+      if (docs.length < pacing.batchSize) break;
+      // eslint-disable-next-line no-await-in-loop
+      await sleep(pacing.pauseMs);
+    }
+    if (counters.couldNotBeStamped > 0) outcome = 'not-complete';
+  } catch (error) {
+    if (!(error instanceof DistrictBackfillStopped)) throw error;
+    outcome = 'stopped';
+    stoppedAt = error.path;
+    writeJournal();
+  }
+
+  const report = {
+    kind: BACKFILL_REPORT_KIND, schemaVersion: 1, outcome, stoppedAt,
+    project, district, collection, operator, tool, pacing,
+    startedAt: journal.startedAt, completedAt: now().toISOString(), resumed: resume === true,
+    counters: { ...counters }, couldNotBeStamped,
+  };
+  fs.writeFileSync(path.join(outDir, BACKFILL_REPORT_FILE), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
+  fs.writeFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), reportText(report), { flag: 'wx' });
+  return report;
+};
+
+/**
+ * Whether stamping counts as on for this run (B3). The checkout's switch
+ * decides. In the emulator only, a test may stand it in as on with
+ * MATHMASTER_BACKFILL_EMULATOR_STAMPING=on: that is refused anywhere else
+ * (no emulator, or a project that is not a demo- project).
+ */
+export const EMULATOR_STAMPING_VARIABLE = 'MATHMASTER_BACKFILL_EMULATOR_STAMPING';
+export const stampingForRun = ({ shipped, env = process.env, project = '' }) => {
+  const asked = env[EMULATOR_STAMPING_VARIABLE];
+  if (asked === undefined || asked === '') return { on: shipped === true, problem: null };
+  if (asked !== 'on') return { on: false, problem: `${EMULATOR_STAMPING_VARIABLE} may only be "on".` };
+  if (!env.FIRESTORE_EMULATOR_HOST || !String(project).startsWith('demo-')) {
+    return { on: false, problem: `${EMULATOR_STAMPING_VARIABLE} works only against the Firestore emulator with a demo- project. It is never a way to turn stamping on for a real project.` };
+  }
+  return { on: true, problem: null };
+};

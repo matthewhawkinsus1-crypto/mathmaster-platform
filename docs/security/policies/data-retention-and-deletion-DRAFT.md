@@ -6,7 +6,7 @@
 
 1. A district's data belongs to the district. The platform keeps it only to provide the service to that district.
 2. A district can have all of its data **exported on request**, at any time during the contract.
-3. When a contract ends, the district's data is **deleted within 60 days**, and the deletion is **confirmed in writing**.
+3. When a contract ends, the district's data is **deleted from live systems 30 days after the contract ends and from backups within 60**, and the deletion is **confirmed in writing**. (the owner's answer of 2026-12-10, `owner-decisions.md` question 9; the tool's default is still 60 days until changed, `functions/shared/districtRecord.mjs:59`; *the wording is for counsel*)
 4. A district can ask for one student's records to be deleted at any time; that is done within 60 days.
 5. Nothing is kept "just in case". No data is sold, and none is used for advertising.
 
@@ -16,13 +16,13 @@ Lines 2 and 3 are decision Q11 (the owner's, with counsel to review).
 
 | Promise | Today | Planned |
 | --- | --- | --- |
-| Delete one student | **Works.** The administrator can permanently delete a student: records across collections are removed, the sign-in is revoked, and the action is written to the audit log (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2619`). | A district's own admin doing this for its district. |
-| Export a whole district | **Does not exist.** A teacher can export grades; there is no complete export. | A per-district export driven by the list of collections that belong to a district (priorities, item 25). |
-| Delete a whole district | **Does not exist.** | A per-district purge, dry-run by default, driven by the same list (item 26). It depends on every record carrying its district, which is in the build queue. |
-| Written confirmation | No template. | A one-page certificate: district, date, what was deleted, who ran it. |
+| Delete one student | **Works.** The administrator can permanently delete a student: records across collections are removed, the sign-in is revoked, and the action is written to the audit log (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2634`). | A district's own admin doing this for its district. |
+| Export a whole district | **Built, not yet used.** `scripts/export-district-data.mjs` writes every record of one district to files with a manifest (counts, checksums); dry run unless told otherwise; tested against a local test database only. | Delivery to the district: owner's choice (`owner-decisions.md` question 5). |
+| Delete a whole district | **Built for the database, not yet used.** `scripts/purge-district-data.mjs`, the same walk, deleting; dry run unless told otherwise. **Sign-in accounts and stored files are not deleted by it** (not built). For a second district it needs every record to carry its district, which waits for the owner's go-ahead. | The sign-in and file step (question 10); who may run it (question 4). |
+| Written confirmation | **Built:** the purge writes a deletion certificate (JSON and a readable page). | It cannot vouch for sign-in accounts and files until that step is built. |
 | Backups | **Unknown.** Whether Google Cloud backups are on, and how long they are kept, is not recorded. | Backups on, with a stated lifetime. See below. |
 
-**Until export and purge exist, do not sign a promise to perform them by a date the tools cannot meet.** With one district, both can be done by hand by an engineer; say so if asked, and do not call it a product feature.
+**Until the tools have been used once for real, the sign-in and file step exists, and the waiting period fits the promise (question 9), do not sign a promise to perform them by a date the tools cannot meet.** With one district, both can be done by hand by an engineer; say so if asked, and do not call it a product feature.
 
 ## How long things are kept during a contract
 
