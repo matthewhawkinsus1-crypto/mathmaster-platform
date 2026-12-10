@@ -38,6 +38,13 @@ export const TENANCY_SCOPES = Object.freeze({
   DISTRICT: 'district',
   /** Singleton settings documents that become one per district (a new path, not a new field). */
   DISTRICT_SETTINGS: 'districtSettings',
+  /**
+   * A district's own record and what sits beneath it (`districts/{id}`). The
+   * district is the document's id, so nothing is stamped and nothing is
+   * filtered by a field: it is reached by its path. The platform writes the
+   * record; an export of a district takes its own and no other.
+   */
+  DISTRICT_RECORD: 'districtRecord',
   /** The same for every district; only the platform's own administrators write it. */
   PLATFORM: 'platform',
   /** Whose it is is an open question, named in UNDECIDED_COLLECTION_QUESTIONS. Handled as a district's until answered. */
@@ -195,6 +202,10 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   weeklyPathGoalSnapshots: 'district',
   // districtSettings (1)
   settings: 'districtSettings',
+  // a district's own record (2)
+  districts: 'districtRecord',
+  'districts/settings': 'districtRecord',
+
   // platform (14)
   adminControl: 'platform',
   classroomPushQueueState: 'platform',
