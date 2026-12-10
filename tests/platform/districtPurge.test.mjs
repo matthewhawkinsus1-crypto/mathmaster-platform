@@ -204,6 +204,11 @@ test('it refuses unless the district\'s record says ended, says when, and the re
   };
   await withRecord(endedRecord({ status: 'active' }), {}, /status is "active"/);
   await withRecord(endedRecord({ status: 'suspended' }), {}, /status is "suspended"/);
+  // Every status but ended is refused, the ones not yet invented included.
+  await withRecord(endedRecord({ status: 'setup' }), {}, /status is "setup"/);
+  await withRecord(endedRecord({ status: 'ENDED' }), {}, /status is "ENDED"/);
+  const { status: _noStatus, ...noStatus } = endedRecord();
+  await withRecord(noStatus, {}, /status is "undefined"/);
   const { endedAt: _noDate, ...noEndDate } = endedRecord();
   await withRecord(noEndDate, {}, /does not say when its contract ended/);
   await withRecord(endedRecord({ endedAt: 'soon' }), {}, /does not say when its contract ended/);

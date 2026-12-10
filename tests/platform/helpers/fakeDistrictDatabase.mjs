@@ -154,3 +154,113 @@ export class FakeDistrictDatabase {
     };
   }
 }
+
+// ---------------------------------------------------------------------------
+// The sign-in accounts and the stored files, for the account and file step
+// (scripts/lib/districtAccountPurge.mjs). Each models the Admin SDK calls that
+// step makes and nothing else, and writes every call to `calls`.
+//
+//   auth.listUsers(max, pageToken) -> { users, pageToken }   (paged, two at a time)
+//   auth.getUser(uid), auth.revokeRefreshTokens(uid), auth.deleteUser(uid)
+//   bucket.getFiles() -> [files];  file.name, file.metadata.metadata, file.delete()
+
+const notFoundError = (code, what) => Object.assign(new Error(`${what} was not found.`), { code });
+
+export class FakeAuth {
+  /** `users` is [{ uid, email?, customClaims? }]. */
+  constructor(users = []) {
+    this.users = new Map(users.map((user) => [user.uid, clone(user)]));
+    this.calls = [];
+    this.pageSize = 2;
+    // A test can make the next delete fail (a run cut off), or make deletes do nothing.
+    this.failDeleteAfter = null;
+    this.ignoreDeletes = false;
+    // A test can change an account between the listing and its delete.
+    this.onGetUser = null;
+  }
+
+  uids() {
+    return [...this.users.keys()].sort();
+  }
+
+  dump() {
+    return Object.fromEntries(this.uids().map((uid) => [uid, clone(this.users.get(uid))]));
+  }
+
+  writes() {
+    return this.calls.filter((call) => call.op === 'deleteUser' || call.op === 'revokeRefreshTokens');
+  }
+
+  async listUsers(max = 1000, pageToken = undefined) {
+    this.calls.push({ op: 'listUsers', pageToken: pageToken ?? null });
+    const uids = this.uids();
+    const start = pageToken ? Number(pageToken) : 0;
+    const page = uids.slice(start, start + Math.min(max, this.pageSize));
+    const next = start + page.length;
+    return { users: page.map((uid) => clone(this.users.get(uid))), pageToken: next < uids.length ? String(next) : undefined };
+  }
+
+  async getUser(uid) {
+    this.calls.push({ op: 'getUser', uid });
+    if (this.onGetUser) this.onGetUser(uid, this);
+    if (!this.users.has(uid)) throw notFoundError('auth/user-not-found', uid);
+    return clone(this.users.get(uid));
+  }
+
+  async revokeRefreshTokens(uid) {
+    this.calls.push({ op: 'revokeRefreshTokens', uid });
+    if (!this.users.has(uid)) throw notFoundError('auth/user-not-found', uid);
+  }
+
+  async deleteUser(uid) {
+    if (this.failDeleteAfter !== null) {
+      if (this.failDeleteAfter === 0) {
+        this.failDeleteAfter = null;
+        throw new Error('The connection was lost.');
+      }
+      this.failDeleteAfter -= 1;
+    }
+    this.calls.push({ op: 'deleteUser', uid });
+    if (!this.users.has(uid)) throw notFoundError('auth/user-not-found', uid);
+    if (!this.ignoreDeletes) this.users.delete(uid);
+  }
+}
+
+export class FakeBucket {
+  /** `files` is { name: { its own labels } }. */
+  constructor(files = {}) {
+    this.files = new Map(Object.entries(files).map(([name, labels]) => [name, clone(labels)]));
+    this.calls = [];
+  }
+
+  names() {
+    return [...this.files.keys()].sort();
+  }
+
+  dump() {
+    return Object.fromEntries(this.names().map((name) => [name, clone(this.files.get(name))]));
+  }
+
+  writes() {
+    return this.calls.filter((call) => call.op === 'delete');
+  }
+
+  file(name) {
+    const bucket = this;
+    return {
+      name,
+      metadata: { name, metadata: clone(bucket.files.get(name) ?? {}) },
+      async delete() {
+        bucket.calls.push({ op: 'delete', name });
+        if (!bucket.files.has(name)) throw notFoundError(404, name);
+        bucket.files.delete(name);
+      },
+    };
+  }
+
+  async getFiles() {
+    this.calls.push({ op: 'getFiles' });
+    // Deliberately not sorted: the step must not depend on the order it is given.
+    return [this.names().reverse().map((name) => this.file(name))];
+  }
+}

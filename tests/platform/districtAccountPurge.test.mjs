@@ -1,0 +1,387 @@
+// DELETING ONE DISTRICT'S SIGN-IN ACCOUNTS AND STORED FILES
+// (scripts/lib/districtAccountPurge.mjs, scripts/purge-district-accounts.mjs).
+// Whether it is ever run is the owner's decision 4, still open; it is built
+// dry-run and unexecuted, and tested only against fakes.
+//
+//   - a dry run reads the export's files and touches no project;
+//   - nothing is deleted unless the export is verified and of this district,
+//     the district's record says `ended` with its retention period over, and
+//     every flag was typed, its own flag included; every refusal comes before
+//     the first write, and says every reason;
+//   - only what the export PROVES is the district's is deleted; what looks
+//     like it but cannot be proven is named in the certificate and left; the
+//     platform administrator is never deleted;
+//   - a run that is cut off is finished with resume, and reaches nothing it
+//     did not plan at the start.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+import { exportDistrictData } from '../../scripts/lib/districtExport.mjs';
+import {
+  ACCOUNT_CERTIFICATE_FILE, ACCOUNT_CERTIFICATE_TEXT_FILE, ACCOUNT_DELETION_CERTIFICATE_KIND, ACCOUNT_PURGE_JOURNAL_FILE,
+  DistrictAccountPurgeRefused, PROOF_GAPS, accountCertificateChecksum, accountVerdict, districtIdentitiesFromExport, fileVerdict,
+  purgeDistrictAccounts,
+} from '../../scripts/lib/districtAccountPurge.mjs';
+import { verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
+import { FakeAuth, FakeBucket, FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const CURRENT = resolveDistrictProfile().id;
+const PROJECT = 'demo-account-purge-test';
+const BUCKET = 'demo-account-purge-test.appspot.com';
+const ENDED_AT = '2026-09-01T00:00:00.000Z';
+const AFTER_RETENTION = () => new Date('2026-12-10T12:00:00.000Z');
+
+const temporary = [];
+const newDirectory = (name = 'dir') => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'district-account-purge-test-'));
+  temporary.push(directory);
+  return path.join(directory, name);
+};
+test.after(() => temporary.forEach((directory) => fs.rmSync(directory, { recursive: true, force: true })));
+
+const endedRecord = (overrides = {}) => ({ ...districtRecordFromProfile(resolveDistrictProfile(), { status: 'ended', endedAt: ENDED_AT }).record, ...overrides });
+
+const TEACHER = { uid: 'google-uid-teacher-1', email: 'teacher.one@school.example.org' };
+const ADMIN_UID = 'google-uid-admin';
+
+/** The district's records: two students, a teacher, the administrator in the directory, one assignment. */
+const school = (record = endedRecord()) => new FakeDistrictDatabase({
+  'grades/stu-1': { name: 'Ada' },
+  'grades/Stu-2': { name: 'Ben' },
+  'grades/stu-1/attemptSignals/sig-1': { kind: 'pause' },
+  [`teacherDirectory/${TEACHER.email}`]: { email: TEACHER.email, uid: TEACHER.uid, accessLevel: 'teacher' },
+  [`teacherDirectory/${ROOT_ADMIN_EMAIL}`]: { email: ROOT_ADMIN_EMAIL, uid: ADMIN_UID, accessLevel: 'rootAdmin' },
+  'assignments/a-1': { title: 'Lines' },
+  ...(record ? { [`districts/${CURRENT}`]: record } : {}),
+  [`districts/${CURRENT}/settings/policy`]: { version: 1, values: {} },
+});
+
+/** Every account there is: the district's, ones that look like it and are not provable, others. */
+const accounts = () => new FakeAuth([
+  // The district's, provably.
+  { uid: 'student:STU-1', customClaims: { role: 'student', studentId: 'stu-1' } },
+  { uid: 'student:STU-2', customClaims: { role: 'student', studentId: 'Stu-2' } },
+  { uid: TEACHER.uid, email: TEACHER.email, customClaims: { role: 'teacher', assignmentRepairer: false } },
+  // Never: the platform administrator.
+  { uid: ADMIN_UID, email: ROOT_ADMIN_EMAIL, customClaims: { role: 'teacher', admin: true, rootAdmin: true } },
+  // Looks like the district's, cannot be proven.
+  { uid: 'student:STU-9', customClaims: { role: 'student', studentId: 'stu-1' } },
+  { uid: 'legacy-uid-ada', customClaims: { role: 'student', studentId: 'stu-1' } },
+  { uid: 'google-uid-other', email: TEACHER.email, customClaims: { role: 'teacher' } },
+  // Nothing to do with the district.
+  { uid: 'student:NORTH-7', customClaims: { role: 'student', studentId: 'NORTH-7' } },
+  { uid: 'google-uid-elsewhere', email: 'someone@elsewhere.example.org', customClaims: { role: 'teacher' } },
+]);
+const OURS = ['student:STU-1', 'student:STU-2', TEACHER.uid];
+
+const files = () => new FakeBucket({
+  [`classroomResources/${TEACHER.uid}/a-1/Lines notes.pdf`]: { mathMasterAssignmentId: 'a-1', mathMasterTeacherUid: TEACHER.uid },
+  // Its labels disagree with its place.
+  [`classroomResources/${TEACHER.uid}/a-1/Moved.pdf`]: { mathMasterAssignmentId: 'a-other', mathMasterTeacherUid: TEACHER.uid },
+  // A teacher of the district's, an assignment that is not in the export.
+  [`classroomResources/${TEACHER.uid}/a-gone/Old notes.pdf`]: { mathMasterAssignmentId: 'a-gone', mathMasterTeacherUid: TEACHER.uid },
+  // Another district's, and something stored elsewhere.
+  ['classroomResources/google-uid-elsewhere/b-1/Theirs.pdf']: { mathMasterAssignmentId: 'b-1', mathMasterTeacherUid: 'google-uid-elsewhere' },
+  'exports/report.csv': {},
+});
+const OUR_FILES = [`classroomResources/${TEACHER.uid}/a-1/Lines notes.pdf`];
+
+const exportOf = async (db, options = {}) => {
+  const outDir = newDirectory('export');
+  await exportDistrictData({ db, district: CURRENT, project: PROJECT, outDir, execute: true, assumeSingleDistrict: true, ...options });
+  return outDir;
+};
+const run = ({ db, auth, bucket }, exportDir, options = {}) => purgeDistrictAccounts({
+  db, auth, bucket, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, outDir: newDirectory('certificate'), execute: true,
+  confirmDeletes: true, confirmAccountsAndFiles: true, operator: 'Pat Operator', assumeSingleDistrict: true, now: AFTER_RETENTION,
+  currentDistrictId: CURRENT, ...options,
+});
+const world = (record) => ({ db: school(record), auth: accounts(), bucket: files() });
+
+/** Refused for this reason, before anything is deleted or written. */
+const refused = async (services, exportDir, options, expected) => {
+  const before = { auth: services.auth.dump(), files: services.bucket.dump() };
+  const writesBefore = [services.auth.writes().length, services.bucket.writes().length];
+  const outDir = options.outDir ?? newDirectory('certificate');
+  const entriesBefore = fs.existsSync(outDir) ? fs.readdirSync(outDir).sort() : null;
+  await assert.rejects(run(services, exportDir, { ...options, outDir }), (error) => {
+    assert.ok(error instanceof DistrictAccountPurgeRefused, `${error.name}: ${error.message}`);
+    assert.match(error.reasons.join('\n'), expected);
+    return true;
+  });
+  assert.deepEqual([services.auth.writes().length, services.bucket.writes().length], writesBefore, 'no account was revoked or deleted, and no file');
+  assert.deepEqual({ auth: services.auth.dump(), files: services.bucket.dump() }, before);
+  assert.deepEqual(fs.existsSync(outDir) ? fs.readdirSync(outDir).sort() : null, entriesBefore, 'no journal and no certificate were written');
+};
+
+test('a dry run reads only the export: it touches no database, no account and no file', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  services.db.calls = [];
+  const result = await purgeDistrictAccounts({ ...services, bucketName: BUCKET, district: CURRENT, exportDir, assumeSingleDistrict: true, currentDistrictId: CURRENT });
+  assert.equal(result.executed, false);
+  assert.deepEqual(result.candidates, { students: 2, teachers: 2, assignments: 1 });
+  assert.deepEqual(result.wouldRefuse, []);
+  assert.deepEqual([services.db.calls, services.auth.calls, services.bucket.calls], [[], [], []]);
+  // A dry run of an export that is not this district's says so.
+  const elsewhere = await purgeDistrictAccounts({ district: 'north-district', exportDir, assumeSingleDistrict: false });
+  assert.match(elsewhere.wouldRefuse.join('\n'), /The export is of the district/);
+});
+
+test('it refuses, before anything is deleted or written, unless every flag was typed, its own included', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  await refused(services, exportDir, { confirmDeletes: false }, /--i-understand-this-deletes/);
+  await refused(services, exportDir, { confirmAccountsAndFiles: false }, /separate from the record purge.*--delete-sign-in-accounts-and-files/);
+  await refused(services, exportDir, { project: '' }, /project id is needed/);
+  await refused(services, exportDir, { bucketName: '' }, /storage bucket is needed/);
+  await refused(services, exportDir, { operator: '' }, /name of the person running/);
+  await refused(services, exportDir, { outDir: '' }, /directory for the certificate/);
+  await refused({ ...services }, exportDir, { auth: null, bucket: null }, /no sign-in account service[\s\S]*no storage bucket/);
+});
+
+test('it refuses unless the district\'s status is ended and its retention period has passed', async () => {
+  for (const [record, expected] of [
+    [endedRecord({ status: 'active' }), /status is "active"/],
+    [endedRecord({ status: 'suspended' }), /status is "suspended"/],
+    [endedRecord({ status: 'setup' }), /status is "setup"/],
+    [endedRecord({ endedAt: null }), /does not say when its contract ended/],
+    [endedRecord({ endedAt: '2026-11-30T00:00:00.000Z' }), /retention period has not passed/],
+    [null, /There is no record for the district/],
+  ]) {
+    const services = world(endedRecord());
+    // eslint-disable-next-line no-await-in-loop
+    const exportDir = await exportOf(services.db);
+    if (record) services.db.put(`districts/${CURRENT}`, record);
+    else services.db.documents.delete(`districts/${CURRENT}`);
+    // eslint-disable-next-line no-await-in-loop
+    await refused(services, exportDir, {}, expected);
+  }
+});
+
+test('it refuses without a verified export of this district, from this project, matched the same way', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  await assert.rejects(run(services, ''), /completed export of the district is needed/);
+  await refused(services, path.join(exportDir, 'missing'), {}, /does not read back clean/);
+  await refused(services, exportDir, { project: 'demo-another-project' }, /made from the project "demo-account-purge-test"/);
+  await refused(services, exportDir, { assumeSingleDistrict: false }, /The export assumed a single district/);
+  // An export edited by hand no longer reads back clean.
+  const edited = await exportOf(services.db);
+  const gradesFile = path.join(edited, 'collections', 'grades.jsonl');
+  fs.writeFileSync(gradesFile, fs.readFileSync(gradesFile, 'utf8').replace('Ada', 'Eve'));
+  await refused(services, edited, {}, /does not read back clean/);
+  // With another district's record, "one district" is false.
+  services.db.put('districts/north-district', { id: 'north-district', status: 'active' });
+  await refused(services, exportDir, {}, /other districts have records \(north-district\)/);
+});
+
+test('an incomplete export is refused: it cannot prove who all of the district\'s people are', async () => {
+  const services = world();
+  services.db.put('unclassifiedThing/x-1', { anything: true });
+  const exportDir = await exportOf(services.db);
+  assert.equal(verifyDistrictExport(exportDir).manifest.complete, false);
+  await refused(services, exportDir, {}, /The export says it is not complete/);
+});
+
+test('whose an account is: only what the export proves; the administrator never', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const identities = districtIdentitiesFromExport(exportDir, verifyDistrictExport(exportDir).manifest);
+  const verdicts = Object.fromEntries(services.auth.uids().map((uid) => [uid, accountVerdict(services.auth.users.get(uid), identities).verdict]));
+  assert.deepEqual(verdicts, {
+    'google-uid-admin': 'protected',
+    'google-uid-elsewhere': 'other',
+    'google-uid-other': 'unproven',
+    'google-uid-teacher-1': 'district',
+    'legacy-uid-ada': 'unproven',
+    'student:NORTH-7': 'other',
+    'student:STU-1': 'district',
+    'student:STU-2': 'district',
+    'student:STU-9': 'other',
+  });
+  // Each condition of a student account's proof, broken one at a time.
+  const student = { uid: 'student:STU-1', customClaims: { role: 'student', studentId: 'stu-1' } };
+  assert.equal(accountVerdict(student, identities).verdict, 'district');
+  assert.equal(accountVerdict({ ...student, customClaims: { role: 'student', studentId: 'stu-2' } }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ ...student, customClaims: { role: 'teacher', studentId: 'stu-1' } }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ ...student, customClaims: undefined }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ ...student, email: 'ada@example.org' }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ ...student, customClaims: { ...student.customClaims, rootAdmin: true } }, identities).verdict, 'protected');
+  // Two of the district's students who sign in with the same key cannot be told apart.
+  const twins = { ...identities, studentsByKey: new Map([['STU-1', ['stu-1', 'STU-1']]]) };
+  assert.match(accountVerdict(student, twins).why, /More than one student/);
+  // Each condition of a teacher account's proof.
+  const teacher = { uid: TEACHER.uid, email: TEACHER.email, customClaims: { role: 'teacher' } };
+  assert.equal(accountVerdict(teacher, identities).verdict, 'district');
+  assert.equal(accountVerdict({ ...teacher, email: 'TEACHER.ONE@school.example.org ' }, identities).verdict, 'district');
+  assert.equal(accountVerdict({ ...teacher, email: 'someone.else@school.example.org' }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ ...teacher, customClaims: { role: 'student' } }, identities).verdict, 'unproven');
+  assert.equal(accountVerdict({ uid: ADMIN_UID, email: 'renamed@school.example.org', customClaims: { role: 'teacher' } }, identities).verdict, 'protected');
+  assert.equal(accountVerdict({ uid: 'any', email: ROOT_ADMIN_EMAIL.toUpperCase() }, identities).verdict, 'protected');
+});
+
+test('whose a stored file is: only one filed under an exported assignment whose labels agree', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const identities = districtIdentitiesFromExport(exportDir, verifyDistrictExport(exportDir).manifest);
+  const [listed] = await services.bucket.getFiles();
+  assert.deepEqual(Object.fromEntries(listed.map((file) => [file.name, fileVerdict(file, identities).verdict])), {
+    'exports/report.csv': 'other',
+    'classroomResources/google-uid-elsewhere/b-1/Theirs.pdf': 'other',
+    [`classroomResources/${TEACHER.uid}/a-gone/Old notes.pdf`]: 'unproven',
+    [`classroomResources/${TEACHER.uid}/a-1/Moved.pdf`]: 'unproven',
+    [`classroomResources/${TEACHER.uid}/a-1/Lines notes.pdf`]: 'district',
+  });
+  const good = services.bucket.file(OUR_FILES[0]);
+  assert.equal(fileVerdict({ ...good, metadata: { metadata: { ...good.metadata.metadata, mathMasterTeacherUid: 'someone' } } }, identities).verdict, 'unproven');
+  assert.equal(fileVerdict({ ...good, name: `classroomResources/${TEACHER.uid}/a-1/deeper/x.pdf` }, identities).verdict, 'other');
+  // The same place and labels in any other folder: no code writes there, so nothing proves it is the district's.
+  assert.equal(fileVerdict({ ...good, name: `elsewhere/${TEACHER.uid}/a-1/Lines notes.pdf` }, identities).verdict, 'other');
+});
+
+test('it deletes exactly what the export proves is the district\'s, revoking each account before deleting it, and nothing else', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const dbBefore = services.db.dump();
+  const authBefore = services.auth.dump();
+  const filesBefore = services.bucket.dump();
+  const result = await run(services, exportDir);
+  assert.equal(result.outcome, 'deleted');
+  const left = (before, ours) => Object.fromEntries(Object.entries(before).filter(([name]) => !ours.includes(name)));
+  assert.deepEqual(services.auth.dump(), left(authBefore, OURS));
+  assert.deepEqual(services.bucket.dump(), left(filesBefore, OUR_FILES));
+  assert.deepEqual(services.db.dump(), dbBefore, 'the database is not written at all');
+  assert.equal(services.db.writes().length, 0);
+  // Revoke, then delete, account by account; deleted are exactly the planned.
+  const order = services.auth.writes().map((call) => `${call.op} ${call.uid}`);
+  assert.deepEqual(order, OURS.slice().sort().flatMap((uid) => [`revokeRefreshTokens ${uid}`, `deleteUser ${uid}`]));
+  assert.deepEqual(services.bucket.writes().map((call) => call.name), OUR_FILES);
+});
+
+test('it stops before deleting an account that changed after it was listed and is no longer provably the district\'s', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  services.auth.onGetUser = (uid, auth) => {
+    if (uid === 'student:STU-2') auth.users.set(uid, { uid, customClaims: { role: 'student', studentId: 'NORTH-7' } });
+  };
+  await assert.rejects(run(services, exportDir), /Stopped before deleting the account student:STU-2/);
+  assert.ok(services.auth.users.has('student:STU-2'), 'the changed account was not deleted');
+  assert.ok(!services.auth.writes().some((call) => call.uid === 'student:STU-2'));
+});
+
+test('the certificate: counts, when, by whom, what was not proven and why, and what cannot be proven today', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  const { certificate } = await run(services, exportDir, { outDir });
+  assert.equal(certificate.kind, ACCOUNT_DELETION_CERTIFICATE_KIND);
+  assert.equal(certificate.complete, true);
+  assert.deepEqual([certificate.district, certificate.project, certificate.bucket, certificate.operator], [CURRENT, PROJECT, BUCKET, 'Pat Operator']);
+  assert.deepEqual([certificate.deleted.studentAccounts, certificate.deleted.teacherAccounts, certificate.deleted.files], [2, 1, 1]);
+  assert.deepEqual(certificate.record, { status: 'ended', endedAt: ENDED_AT, purgeAfterEndDays: 60, purgeAllowedFrom: '2026-10-31T00:00:00.000Z' });
+  assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.what).sort(), [
+    'account google-uid-other', 'account legacy-uid-ada',
+    `file classroomResources/${TEACHER.uid}/a-1/Moved.pdf`, `file classroomResources/${TEACHER.uid}/a-gone/Old notes.pdf`,
+  ]);
+  assert.deepEqual([certificate.notDeleted.protectedAccounts, certificate.notDeleted.otherAccounts, certificate.notDeleted.otherFiles], [1, 3, 2]);
+  assert.deepEqual(certificate.proofGaps, PROOF_GAPS);
+  assert.equal(certificate.certificateSha256, accountCertificateChecksum(certificate));
+  const journal = JSON.parse(fs.readFileSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE), 'utf8'));
+  assert.deepEqual([journal.accounts, journal.files], [OURS.slice().sort(), OUR_FILES]);
+  const text = fs.readFileSync(path.join(outDir, ACCOUNT_CERTIFICATE_TEXT_FILE), 'utf8');
+  assert.match(text, /2 student sign-in accounts, 1 teacher sign-in accounts, 1 stored files/);
+  assert.match(text, /account legacy-uid-ada: Its claims name the district's student "stu-1"/);
+  assert.match(text, /No sign-in account carries a district claim/);
+  // A finished run is never run over.
+  await refused(world(), exportDir, { outDir }, /already holds a certificate/);
+  assert.ok(fs.existsSync(path.join(outDir, ACCOUNT_CERTIFICATE_FILE)));
+});
+
+test('when something provably the district\'s is still there afterwards, the certificate says NOT COMPLETE', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  services.auth.ignoreDeletes = true;
+  const outDir = newDirectory('certificate');
+  const result = await run(services, exportDir, { outDir });
+  assert.equal(result.outcome, 'deleted-incomplete');
+  assert.deepEqual(result.certificate.remaining, OURS.slice().sort().map((uid) => `account ${uid}`));
+  assert.deepEqual([result.certificate.deleted.studentAccounts, result.certificate.deleted.teacherAccounts, result.certificate.deleted.files], [0, 0, 1]);
+  assert.match(fs.readFileSync(path.join(outDir, ACCOUNT_CERTIFICATE_TEXT_FILE), 'utf8'), /\*\*NOT COMPLETE\.\*\*/);
+});
+
+test('a run that is cut off is finished with resume, with the same export, and reaches nothing it did not plan', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  services.auth.failDeleteAfter = 1;
+  await assert.rejects(run(services, exportDir, { outDir }), /connection was lost/);
+  assert.deepEqual(fs.readdirSync(outDir), [ACCOUNT_PURGE_JOURNAL_FILE]);
+  assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser').length, 1);
+  // Without resume it is refused; with another export it is refused.
+  await refused(services, exportDir, { outDir }, /journal of a run that did not finish/);
+  const otherExport = await exportOf(school());
+  await refused(services, otherExport, { outDir, resume: true }, /different district, project, bucket or export/);
+  // Finished with resume.
+  const result = await run(services, exportDir, { outDir, resume: true });
+  assert.equal(result.outcome, 'deleted');
+  assert.equal(result.certificate.resumed, true);
+  assert.deepEqual([result.certificate.deleted.studentAccounts, result.certificate.deleted.teacherAccounts, result.certificate.deleted.files], [2, 1, 1]);
+  assert.ok(OURS.every((uid) => !services.auth.users.has(uid)));
+});
+
+test('a resume refuses an account the export now proves that the interrupted run did not plan', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  services.auth.failDeleteAfter = 0;
+  await assert.rejects(run(services, exportDir, { outDir }), /connection was lost/);
+  // The same export, but a sign-in account for one of its students appeared that was not there when the run began.
+  const planned = JSON.parse(fs.readFileSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE), 'utf8'));
+  fs.writeFileSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE), `${JSON.stringify({ ...planned, accounts: planned.accounts.filter((uid) => uid !== 'student:STU-2') }, null, 2)}\n`);
+  const authBefore = services.auth.dump();
+  await assert.rejects(run(services, exportDir, { outDir, resume: true }), (error) => {
+    assert.ok(error instanceof DistrictAccountPurgeRefused);
+    assert.match(error.reasons.join('\n'), /were not planned when the run began \(first: student:STU-2\)/);
+    return true;
+  });
+  assert.deepEqual(services.auth.dump(), authBefore);
+});
+
+test('the command: a dry run touches no project; --execute without every flag stops before anything is opened', () => {
+  const command = (args) => spawnSync(process.execPath, ['scripts/purge-district-accounts.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: '/nonexistent' } });
+  const base = ['--district', CURRENT, '--export', '/nonexistent-export'];
+  const full = [...base, '--execute', '--project', PROJECT, '--bucket', BUCKET, '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Pat', '--out', '/nonexistent-out'];
+  for (const [args, expected] of [
+    [[...base, '--exectue'], /Unknown argument "--exectue"/],
+    [full.filter((arg) => arg !== '--delete-sign-in-accounts-and-files'), /--execute needs --delete-sign-in-accounts-and-files/],
+    [full.filter((arg) => arg !== '--i-understand-this-deletes'), /--execute needs --i-understand-this-deletes/],
+    [full.filter((arg, index) => arg !== '--bucket' && full[index - 1] !== '--bucket'), /--execute needs --bucket/],
+    [[...base, '--delete-sign-in-accounts-and-files'], /mean nothing without --execute/],
+    [['--export', '/x'], /--district <id> is needed/],
+  ]) {
+    const result = command(args);
+    assert.equal(result.status, 2, `${args.join(' ')}\n${result.stderr}`);
+    assert.match(result.stderr, expected);
+    assert.match(result.stderr, /Nothing was read, written or deleted/);
+  }
+  const dry = command(base);
+  assert.equal(dry.status, 1);
+  assert.match(dry.stdout, /DRY RUN[\s\S]*does not read back clean[\s\S]*nothing was read from a project, written or deleted/);
+});
+
+test('the command opens the sign-in accounts and the bucket only for an execution', () => {
+  const source = fs.readFileSync(path.join(repoRoot, 'scripts/purge-district-accounts.mjs'), 'utf8');
+  assert.match(source, /const opened = execute \? openAdminServices\(project, bucketName\) : \{ db: null, auth: null, bucket: null \};/);
+  assert.equal(source.match(/openAdminServices\(/g).length, 1);
+});
