@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-Item 16, when someone decides to spend first-load bytes on the sign-in screen (see below). (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
+Nothing this lane can build without the lead. Item 16 is under "Needs the lead" below.
 
 ## How to verify
 
@@ -91,6 +91,10 @@ What it would take, in two parts that should ship together (a screen that offers
 - **Item 18 is the server and the teacher's controls, not every word.** Left for a district with no LMS, each harmless (nothing calls the server) but still naming Classroom: wording on student screens that mentions Google Classroom (`StudentAssignmentResult.jsx`, `assignmentWorkspaceView.jsx`, `StudentDashboardView.jsx`, `MyMathPathApp.jsx`, `WeeklyPathGoalPanel.jsx`, `LoginScreen.jsx`, about 30 lines); the launch-link handling in `App.jsx` (a district with no LMS has no such links); the lesson contract's `classroomIntegration` block and the AI request wording that asks for it; the administrator's `PreproductionReset` and the `ClassroomSyncReview` panel (opened only from a Classroom action); the new view's tab label "Google Classroom" (it should be the connector's label). The `lms` connector's label and these words belong to the work that adds a second LMS.
 - **`teacherTabOn(tab)` now reads `teacher.<tab>` from `DISTRICT_SCREENS`** and the `TEACHER_TAB_SCREENS` table is gone: that is what paid for the LMS tab in a teacher's first load (the gate file went from 680 to 657 bytes).
 - **Item 5d leaves the email compose window in the outreach table** ("Email (Outlook)" and its address): which mail system a district's staff use is not in the district profile yet. It belongs with the identity connector's facts when a district that uses another one is added.
+
+## Needs the lead
+
+- **Item 16: build it, and how.** The successor session (2026-12-10) found the brief's list otherwise finished and did not build item 16, as the brief requires when an item cannot fit the first load. What was found: part 2 (the sign-in screen offering what the district has) adds about 0.2 KB gzip to the `signIn` path, and the first load has no slack (the measurement is in the gate results below); part 1 (the server refusing a PIN sign-in where it is off) costs no first-load bytes, but on its own it would let the screen offer a sign-in the server refuses. Part 1 also reads the district being signed in to, which after identity keys (item 15) is the sign-in address's district, so it touches the sign-in path the lead owns. Options: (a) build both parts together once someone frees about 0.2 KB on `signIn` or decides to spend it (`signIn` itself is 136.8 KB against 143.0 KB, so only the ratchet's decision is missing); (b) build part 1 alone now, which changes nothing for the current district (PIN is on); (c) wait for item 10 (the browser carries its district) and item 15, and build part 2 from what the browser already holds. **Recommendation: (c), with part 1 built in the same change.** No district without PIN sign-in exists, so nothing is gained by building it earlier, and (c) adds no copy of the switches to the sign-in path.
 
 ## Needs the owner
 
