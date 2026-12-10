@@ -327,6 +327,24 @@ test('the reference card is a named region, which may sit inside the main conten
   assert.match(card.attributes, /aria-label="Information you need for this question"/, 'a region is a landmark only with a name');
 });
 
+// The sign-in screen's only level-1 heading is in its brand panel, which a phone or tablet does not draw. display: none
+// took the heading from screen readers too; the panel is clipped to nothing instead (the lead's decision 1, 2026-12-10).
+test('on a phone the sign-in screen keeps its level-1 heading for a screen reader', () => {
+  const NARROW = '(max-width: 900px)';
+  const rules = parseCss(read('src/LoginScreen.css'));
+  assert.notEqual(declared(rules, '.mm-login__brand', 'display', { media: NARROW })?.value, 'none', 'display: none hides the heading from a screen reader too');
+  assert.equal(declared(rules, '.mm-login__brand', 'visibility', { media: NARROW }), null);
+  assert.equal(declared(rules, '.mm-login__brand', 'position', { media: NARROW })?.value, 'absolute', 'out of the one-column grid, so nothing on screen moves');
+  assert.equal(declared(rules, '.mm-login__brand', 'width', { media: NARROW })?.value, '1px');
+  assert.equal(declared(rules, '.mm-login__brand', 'height', { media: NARROW })?.value, '1px');
+  assert.equal(declared(rules, '.mm-login__brand', 'overflow', { media: NARROW })?.value, 'hidden');
+  assert.match(declared(rules, '.mm-login__brand', 'clip', { media: NARROW })?.value || '', /^rect\(0/);
+  const login = read('src/LoginScreen.jsx');
+  const brand = region(login, '<aside className="mm-login__brand">', '</aside>', 'the brand panel');
+  assert.match(brand, /<h1 className="mm-login__headline">/, 'the panel holds the level-1 heading');
+  assert.doesNotMatch(brand, /<(button|a|input|select|textarea)\b|tabIndex/, 'and no control, so a panel nobody sees adds no Tab stop');
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';

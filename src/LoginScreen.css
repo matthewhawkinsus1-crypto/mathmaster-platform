@@ -556,8 +556,20 @@
     grid-template-columns: 1fr;
   }
 
+  /* Not drawn on a phone or tablet, but kept for a screen reader: display: none also took away the page's only
+     level-1 heading ("Sign in and pick up exactly where you left off."). Clipped to nothing and taken out of the
+     one-column grid, so nothing on screen moves; it holds no control, so Tab meets nothing new. */
   .mm-login__brand {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .mm-login__panel {
