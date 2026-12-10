@@ -81,7 +81,7 @@ The four jobs that run on a local time run instead on an interval in UTC, as fin
 **A for all fourteen, plus C for the four that run on a district's clock. Never B.**
 
 - **Every job** does one pass per district, inside that district's request context: the switch it checks, the zone it reads and the settings records it reads are that district's. The ten time-moment jobs need nothing more. They could also keep a single pass over every record, since a moment in time needs no district. But a per-district pass is what makes each one fit the server's district guard when that is switched on, so do it the same way for all fourteen.
-- **The weekly Path publish, the discipline form and the TEAMS publish** move to C: an interval in UTC (hourly; ten minutes; thirty minutes), with a "due in this district's local time" check that reproduces today's schedules exactly for Central.
+- **The weekly Path publish and the discipline form** move to C: an interval in UTC (hourly; ten minutes), with a "due in this district's local time" check that reproduces today's schedules exactly for Central. The TEAMS publish keeps its Central window (decided by the lead, 2026-12-10, decision 6).
 - **`finalizeStudentResponseCheckpoints`** keeps its every-minute schedule. Its period ends are worked out in the checkpoint's district's zone when the checkpoint is written, which is priorities item 13's request context, not a scheduling change.
 - **The two retention jobs** stay daily and become per-district passes (A). They need no local time.
 
@@ -93,8 +93,7 @@ The four jobs that run on a local time run instead on an interval in UTC, as fin
 | A: one pass per district inside the same runs | the same number of runs; each run does a little more work per district |
 | C for the weekly Path publish (hourly instead of weekly) | 720 instead of about 4 |
 | C for the discipline form (every 10 minutes all day instead of 07:00 to 18:00) | 4,320 instead of about 2,000 |
-| C for the TEAMS publish (every 30 minutes all day instead of 06:00 to 22:00) | 1,440 instead of about 990 |
-| **Recommended total** | **about 182,500, under 2% more, whatever the number of districts** |
+| **Recommended total** | **about 182,000, about 2% more, whatever the number of districts** |
 | B, for comparison | about 179,000 more for each district, plus 14 scheduler jobs each |
 
 A run that finds no district due ends after reading the list of districts (one small query). At this scale the runs are well inside the free monthly allowance of function calls. The cost that does grow with districts is the database reads each pass makes, which grows with use, not with the schedule.
