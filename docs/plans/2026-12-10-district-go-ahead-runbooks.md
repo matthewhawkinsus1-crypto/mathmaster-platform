@@ -49,7 +49,7 @@ It prints `"outcome": "written"`. It writes both records in one step or neither.
 - The preconditions are checked again on the day, on the tree that will ship.
 
 **Known and accepted.**
-- Four collections are written whole by the browser (`presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`). The server's first write of such a record is stamped; the browser's next save drops the stamp. Harmless (nothing reads it); they are stamped for good when the browser carries its district.
+- Some collections are written whole by the browser: the four whose rules list a record's keys (`presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`) and, found on 2026-12-10, at least `walkthroughSessions`, `studentResponseCheckpoints` and `studentWorkspaceDrafts` (the full list is being settled). The server's first write of such a record is stamped; the browser's next save drops the stamp. Harmless (nothing reads it); they are stamped for good when the browser carries its district.
 - A record created while the switch is on keeps its stamp if the switch is later turned off.
 - An assignment's answer-key copy made after the switch is on carries the stamp. Whether an old, unstamped copy is rewritten once when its assignment is next saved is being measured in the backfill tool's emulator run; either answer is harmless (the copy is server-only and nothing is woken by it).
 
