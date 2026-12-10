@@ -27,6 +27,7 @@ import {
   standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';
 import { TENANCY_COLLECTIONS, isDistrictCollection, tenancyScopeOf } from './tenancy/tenancyInventory.mjs';
+import { BROWSER_WRITES_WHOLE } from '../../scripts/lib/districtBackfill.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CURRENT = resolveDistrictProfile().id;
@@ -391,7 +392,8 @@ test('the rules that list a document\'s keys on update are these four, and the b
   // A NEW ENTRY HERE: a stamped (or backfilled) record of that collection would be refused on the browser's
   // next save unless the browser writes it whole. Either write it whole, or allow `district` in its list
   // (unchanged from the stored value), and add its save to tests/rules/districtStampRules.test.mjs.
-  assert.deepEqual(listed, ['helpAcknowledgements', 'liveSpotlightFrames', 'presence', 'teacherPreferences']);
+  // The same list the backfill refuses without --browser-carries-district (scripts/lib/districtBackfill.mjs, decision B8).
+  assert.deepEqual(listed, [...BROWSER_WRITES_WHOLE]);
   listed.forEach((name) => assert.equal(tenancyScopeOf(name), 'district', name));
   // The detector sees such a rule, and passes one that checks only what changed.
   assert.deepEqual(keyListedOnUpdate('\n    match /things/{id} {\n      allow update: if request.resource.data.keys().hasOnly([\'a\']);\n    }'), ['things']);

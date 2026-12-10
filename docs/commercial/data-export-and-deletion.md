@@ -23,7 +23,7 @@ Related: [data-map.md](data-map.md) lists every kind of record the platform stor
 
 It also contains the district's own account record (its name, settings and feature switches).
 
-**Not in an export, on purpose:** the 14 collections that belong to the platform and are the same for every district (the shared My Math Path question bank and the platform's own health counters). They hold no student's personal data. A test in the code fails if that ever stops being true.
+**Not in an export, on purpose:** the 14 collections that belong to the platform and are the same for every district (the shared My Math Path question bank, the platform's own health counters, switches and bookkeeping for the whole deployment). They hold no student's personal data. A test in the code fails if that ever stops being true.
 
 ### The format
 
@@ -89,8 +89,8 @@ These are not database records. Each needs its own step, listed in section 6.
 
 | What | Where it lives | Export | Deletion | What to do |
 | --- | --- | --- | --- | --- |
-| **Sign-in accounts** of students (ID and PIN) and of anyone who signs in with Google | The hosting provider's sign-in service | Not included. The records about each person are in the export; the sign-in entries are not. | **Not deleted by the tool.** | Delete the district's sign-in accounts as a separate step. A tool for this is not built yet (section 8, decision 4). |
-| **Stored files**: lesson-notes PDFs a teacher published to Google Classroom | The hosting provider's file storage, filed by teacher | Not included | **Not deleted by the tool.** | Teacher content, not student records. Delete the departing teachers' folders by hand, or leave to a later tool. |
+| **Sign-in accounts** of students (ID and PIN) and of anyone who signs in with Google | The hosting provider's sign-in service | Not included. The records about each person are in the export; the sign-in entries are not. | **Not deleted by the tool.** | Delete the district's sign-in accounts as a separate step. A tool for it is built but has never been run, because whether to use it is your decision (section 8, decision 4). |
+| **Stored files**: lesson-notes PDFs a teacher published to Google Classroom | The hosting provider's file storage, filed by teacher | Not included | **Not deleted by the tool.** | Teacher content, not student records. The same separate tool can delete them (section 8, decision 4); otherwise delete the departing teachers' folders by hand. |
 | **Database backups** | The hosting provider, by our settings | Not included | **Not deleted by the tool.** A backup still contains the district's data until the backup itself expires. | **Needs your decision** (section 8, decision 1). A deletion promise is only as good as the backup lifetime. |
 | **Data already in the district's own systems**: grades posted to the gradebook or Google Classroom, messages sent to families | The district's systems | Not included | Not ours to delete | Nothing. Say so in the agreement. |
 | **Unsent work on a student's device** | The browser on the device | Not included | Not reachable | Clears when the student signs out or the browser's data is cleared. |
@@ -121,7 +121,11 @@ Every command **does nothing** until `--execute` is added. Run it without first 
    ```
    node scripts/verify-district-export.mjs /secure/exports/DISTRICT-2027-06-30
    ```
-4. Hand the folder to the district's named contact by an agreed secure route (section 8, decision 3). Do not email it.
+4. Hand it to the district's named contact (decided 2026-12-10, section 8, decision 3):
+   - pack the folder as an **encrypted archive** with a strong password;
+   - upload it to a **place the district controls** (their own secure file transfer), never a place of ours they are given a link to;
+   - give the password **by phone**, to the named contact, never in writing alongside the archive;
+   - **never email** the archive or the password.
 5. Delete your own copy once the district confirms receipt, unless this export is the one a deletion will be run against (part B).
 
 (Leave out `--assume-single-district` once records carry their district.)
@@ -132,12 +136,12 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 2. **Export and verify**, as in part A, steps 1 to 3.
 3. **Hand the export to the district** and get their confirmation that they have it and can read it.
 4. **Wait** until the waiting period in the district's record has passed.
-5. **See what the deletion would do.** This reads only the export folder and touches no database.
+5. **See what the deletion would do.** This reads only the export folder and touches no database. A **second person reads this dry run** before step 6 (decided 2026-12-10, section 8, decision 5).
    ```
    node scripts/purge-district-data.mjs --district DISTRICT --assume-single-district \
      --export /secure/exports/DISTRICT-2027-06-30
    ```
-6. **Delete.** There is no undo.
+6. **Delete.** There is no undo. Only **you or the one person you have named** runs this step; `--operator` records who.
    ```
    node scripts/purge-district-data.mjs --district DISTRICT --assume-single-district \
      --export /secure/exports/DISTRICT-2027-06-30 \
@@ -147,7 +151,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
    - If it says **REFUSED**, nothing was deleted. It lists every reason. The usual one is that something changed since the export: export again (step 2) and use the new export.
    - If it stops part-way (a dropped connection), run the same command again with `--resume` added. It will only continue with the same export.
 7. **Read the certificate** (`deletion-certificate.md` in the `--out` folder). It must not say "NOT COMPLETE".
-8. **Do the steps the tool does not do** (section 5): delete the district's sign-in accounts and stored files, and note the date the last backup containing the district's data expires.
+8. **Do the steps the tool does not do** (section 5): delete the district's sign-in accounts and stored files, and note the date the last backup containing the district's data expires. If you decide to use the separate tool for accounts and files (section 8, decision 4), it is `scripts/purge-district-accounts.mjs`: it has the same safety checks as the record purge, plus its own flag, and it deletes only what the export proves belongs to the district.
 9. **Send the district the certificate**, with the backup expiry date, as written confirmation.
 10. **Delete your copy of the export** once the district has confirmed, and record that you did.
 
@@ -155,7 +159,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 
 - Never run `--execute` on the live database for practice. Use the emulator (`npm run test:district-export-purge:emulator` runs the whole sequence on made-up data).
 - An export folder is a complete copy of student records. Keep it only on an encrypted disk, never in a shared drive, a chat, or the project's code repository.
-- Two people for a deletion: one runs it, one reads the dry run and the certificate.
+- Two people for a deletion: you or your one named person runs it; a second person reads the dry run first and the certificate after.
 
 ---
 
@@ -177,7 +181,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 | --- | --- | --- | --- |
 | 1 | **How long do database backups live?** First find out what is on today: in the Google Cloud console, Firestore, "Disaster recovery" shows whether scheduled backups and point-in-time recovery are enabled and for how long. | A backup still holds a deleted district's data. With no stated lifetime, a deletion promise is quietly broken (strategy document, section 10). | Daily backups kept **14 days**, point-in-time recovery on (it keeps 7 days). State "backups expire within 30 days" in agreements. Also confirm server log retention is 30 days. |
 | 2 | **The waiting period, and what "within 60 days" means.** The decision log proposes "deleted within 60 days of contract end". The district record's default waiting period is also 60 days, and the tool will not delete before the waiting period has passed. Those two cannot both hold: a deletion that may not start before day 60 cannot finish by day 60, and backups add to it. | The promise must be one the tool allows us to keep. | Set the waiting period to **30 days** (time for the district to ask for anything back), delete on day 30, backups gone by day 60. The agreement then says: deleted from live systems within 30 days, from backups within 60. It is one number in the district's record; no rebuild either way. |
-| 3 | **How an export is delivered to a district.** | It is every student's records in one folder. | An encrypted archive, uploaded to a location the district controls (their own secure file transfer), with the password given by phone. Never email. |
-| 4 | **Build the sign-in account and stored-file deletion step?** | Without it, section 6 step B8 is done by hand in the Google console, and the certificate cannot vouch for it. | Yes, before the first contract can end. It is small: the export already lists every student, so the same list drives it. |
-| 5 | **Who may run a deletion.** | It is irreversible. | You, or one named person, with a second person reading the dry run first. The tool records the name. |
+| 3 | **How an export is delivered to a district.** **Decided 2026-12-10:** an encrypted archive to a place the district controls, password by phone, never email (section 6, part A, step 4). | It is every student's records in one folder. | As decided. |
+| 4 | **Use the sign-in account and stored-file deletion step?** Built dry-run and unexecuted, so that yes costs nothing more and no costs nothing. | Without it, section 6 step B8 is done by hand in the Google console, and the certificate cannot vouch for it. Today it can only match an account or a file to a district through the district's export: an account whose record is not in the export is left, and listed. | Yes, before the first contract can end, run by the same person as the record purge. |
+| 5 | **Who may run a deletion.** **Decided 2026-12-10:** you or one named person, with a second person reading the dry run (section 6, part B, steps 5 and 6). | It is irreversible. | As decided. The tool records the name. |
 | 6 | **Counsel's review** of section 7 and the periods (already listed as Q11). | The wording is a legal matter. | Before the first signature. |

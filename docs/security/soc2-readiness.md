@@ -68,7 +68,7 @@ Source: AICPA, *2017 Trust Services Criteria (with Revised Points of Focus, 2022
 
 | Criterion | In plain words | Evidence that exists | Missing | Cheapest next step |
 | --- | --- | --- | --- | --- |
-| CC6.1 | Access is protected by design; encryption | Claims set only by the server; rules tested in an emulator (`npm run test:rules`); HTTPS; Google's encryption at rest; PINs hashed with scrypt (`functions/lib/auth.js`) | **District separation not enforced.** No field-level encryption of teachers' Classroom tokens. No inventory of production access. | The data track already queued. Decide on the tokens. Write the access list. |
+| CC6.1 | Access is protected by design; encryption | Claims set only by the server; rules tested in an emulator (`npm run test:rules`); HTTPS; Google's encryption at rest; PINs hashed with scrypt (`functions/lib/auth.js`) | **District separation not enforced.** No field-level encryption of teachers' Classroom tokens. No inventory of production access. | The data track (three layers designed; the record and sign-in labels built and switched off). Tokens: sealing decided and planned (go-ahead G8). Write the access list. |
 | CC6.2 | People are registered and removed properly | Teachers are added and removed by the administrator, audited (`teacherDirectory`; `writeAdminAudit`) | A written joiner / leaver step for company staff and for Google Cloud and GitHub access | A five-line checklist. |
 | CC6.3 | Least privilege | Teacher sees only own classes; sensitive collections are server-only (`firestore.rules:2518-2600`) | The administrator sees everything, permanently; any teacher reads all assignments and answer keys | Decisions Q1 and Q4; the rules tightening in the data track. |
 | CC6.4 | Physical access | Google's data centres (Google's own SOC 2 report) | Nothing of the company's | Keep a copy of Google's current report (available to customers in Google's compliance reports manager). |
@@ -105,7 +105,7 @@ Source: AICPA, *2017 Trust Services Criteria (with Revised Points of Focus, 2022
 | Category | Worth adding to a first audit? | Where things stand |
 | --- | --- | --- |
 | Availability (A1) | Later. | No uptime target, no public status page, backups unstated, no recovery test. |
-| Confidentiality (C1) | Yes, with Security: it is what districts care about. | Data inventory exists; one student can be deleted; whole-district deletion planned; retention policy is a draft. |
+| Confidentiality (C1) | Yes, with Security: it is what districts care about. | Data inventory exists; one student can be deleted; whole-district export and deletion tools built and tested, never used live; retention policy is a draft. |
 | Processing integrity (PI1) | No. | Though the platform's grading tests and audits would be strong evidence. |
 | Privacy (P1 to P8) | Not at first. The privacy agreement covers this ground for districts. | No published notice; no parent access route except through the district. |
 
@@ -115,7 +115,7 @@ Source: AICPA, *2017 Trust Services Criteria (with Revised Points of Focus, 2022
 1. Name the security lead and the privacy contact; create the contact address.
 2. Write the access list: who can reach the Google Cloud and Firebase consoles, GitHub, and the administrator account. Confirm 2-step verification for each.
 3. Switch on database backups; record region, schedule and lifetime.
-4. Turn on GitHub dependency alerts and secret scanning.
+4. Turn on GitHub dependency alerts and secret scanning (secret scanning is `owner-decisions.md` question 32; a nightly dependency check is planned).
 5. Adopt the four draft policies after counsel's review.
 6. Start an evidence folder (outside the repository): dated screenshots of settings, the access list, each quarterly review.
 
