@@ -90,7 +90,11 @@ test('without execute nothing is read and nothing is written: the answer is the 
   const names = Object.keys(TENANCY_COLLECTIONS);
   const platform = names.filter((name) => TENANCY_COLLECTIONS[name] === 'platform' && !name.includes('/'));
   const districts = names.filter((name) => TENANCY_COLLECTIONS[name] !== 'platform' && !name.includes('/'));
-  assert.deepEqual(plan.read.map((entry) => entry.collection).sort(), [...districts, 'districts'].sort());
+  // The inventory lists the districts' own records too (scope `districtRecord`), and the plan reads them once:
+  // this district's record by its id, never the whole collection.
+  assert.ok(districts.includes('districts') && TENANCY_COLLECTIONS.districts === 'districtRecord');
+  assert.deepEqual(plan.read.map((entry) => entry.collection).sort(), [...districts].sort());
+  assert.deepEqual(plan.read.filter((entry) => entry.collection === 'districts').map((entry) => entry.documents), [[CURRENT]]);
   assert.deepEqual(plan.skipped.filter((entry) => entry.reason === SKIP_REASONS.PLATFORM).map((entry) => entry.collection).sort(), platform.sort());
   plan.skipped.filter((entry) => entry.reason === SKIP_REASONS.PLATFORM).forEach((entry) => assert.ok(entry.detail.length > 10, `${entry.collection} says why it is the platform's`));
   // Every subcollection the inventory lists is under the collection that will be read for it.
@@ -172,7 +176,8 @@ test('every collection of the inventory: a district\'s is exported, a platform\'
   const seed = {};
   Object.keys(TENANCY_COLLECTIONS).forEach((collectionPath) => {
     const [top, sub] = collectionPath.split('/');
-    const parentId = top === 'settings' ? DISTRICT_SETTINGS_DOCS[0] : 'p';
+    // A district's own record is found by its id: the one seeded is this district's.
+    const parentId = top === 'settings' ? DISTRICT_SETTINGS_DOCS[0] : top === 'districts' ? CURRENT : 'p';
     seed[`${top}/${parentId}`] = { of: top };
     if (sub) seed[`${top}/${parentId}/${sub}/s`] = { of: collectionPath };
   });

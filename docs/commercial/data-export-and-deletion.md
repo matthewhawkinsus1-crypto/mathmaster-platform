@@ -19,11 +19,11 @@ Related: [data-map.md](data-map.md) lists every kind of record the platform stor
 
 ## 2. What an export contains
 
-**Every record in every collection that belongs to a district.** Today that is 140 of the platform's 152 collections. They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
+**Every record in every collection that belongs to a district.** Today that is 145 of the platform's 159 collections (the full list is in [data-map.md](data-map.md)). They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
 
 It also contains the district's own account record (its name, settings and feature switches).
 
-**Not in an export, on purpose:** the 12 collections that belong to the platform and are the same for every district (the shared My Math Path question bank and the platform's own health counters). They hold no student's personal data. A test in the code fails if that ever stops being true.
+**Not in an export, on purpose:** the 14 collections that belong to the platform and are the same for every district (the shared My Math Path question bank and the platform's own health counters). They hold no student's personal data. A test in the code fails if that ever stops being true.
 
 ### The format
 

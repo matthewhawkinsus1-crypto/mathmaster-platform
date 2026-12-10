@@ -13,7 +13,7 @@
 - District profile, connectors, feature switches; the server refuses a switched-off feature; the new teacher view is built from the switches; district words come from the profile.
 - The tenancy inventory (every collection and function classified), with fail-closed tests.
 - **Stamping, switch OFF.** `functions/shared/districtTenancy.mjs` holds the switch, the caller's district and the stamp. Every create and set in the backend goes through `stamp(place, record)`; the stamp decides from the path. Every backend writer is wired or listed with why not (`tests/platform/districtStamping.test.mjs`).
-- Proof that a stamp wakes no trigger (`districtStampTriggers.test.mjs`) and that no rule refuses a stamped record (`tests/rules/districtStampRules.test.mjs`). `firestore.rules` is unchanged.
+- Proof that a stamp wakes no trigger (`districtStampTriggers.test.mjs`) and that no rule refuses a stamped record (`tests/rules/districtStampRules.test.mjs`). The only change to `firestore.rules` is the server-only block for `districts` (2026-12-10): it must be deployed with `firestore:rules` before anything depends on it, and until then the catch-all at the end of the rules refuses the same requests.
 - A district's record: shape, checks and a dry-run script (`functions/shared/districtRecord.mjs`). Not written anywhere.
 - Tests that read the backend as text read it without the stamp (`tests/platform/helpers/functionsBackendSource.mjs`); the harness that runs callables runs them as written.
 
@@ -24,7 +24,7 @@
 
 ## Next, in order (the spine: one owner, one step at a time)
 1. ~~The caller's district on the switch check (item 29).~~ **Done 2026-12-10.** `requireDistrictFeature(feature, request.auth)` and `districtFeatureEnabled(feature, auth)` read the caller's district as the stamp does. Owed to the synthetic second district (step 9): a test that a second district is answered with its own switches; with one profile there is nothing to tell apart.
-2. **The rules block for `districts`** with emulator cases, and the inventory entry (item 6, the rest).
+2. ~~The rules block for `districts` with emulator cases, and the inventory entry (item 6, the rest).~~ **Done 2026-12-10.** `firestore.rules` has a server-only block for `districts/{id}` and `districts/{id}/settings/{doc}`; `tests/rules/districtRecordRules.test.mjs` proves in the emulator that nobody reads, lists or changes a district's record from a browser, a sign-in that already carries the district included, and that a query across every `settings` collection does not reach it. The inventory has a fourth scope, `districtRecord` (reached by its id, never stamped, never filtered by a field); the stamp's list, the export, the purge guard and the data map know it. The first browser reader of a district's settings adds its own rule and cases there. Writing the record is still the owner's go-ahead.
 3. **An emulator run of a ten-record backfill**: the last check the trigger proof asks for (priorities section 8).
 4. **The backfill scripts** (item 9), dry-run by default, smallest collection first, with counters. Design decision to make first: the four collections the browser writes whole (`presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`) lose a stamp at their next save, so they are stamped by the browser (item 10), not by the backfill.
 5. **Sign-in claims**: `district` on every token from every sign-in path. Unverified point 1 of the tenancy design (how claims merge into a PIN session) must be checked in the emulator first.
