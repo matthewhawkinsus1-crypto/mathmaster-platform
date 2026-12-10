@@ -20,6 +20,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+  DISTRICT_CHECK_HELPERS,
   KINDS,
   browserQuerySites,
   parseRules,
@@ -120,6 +121,30 @@ test('the sort: nobody, owner-tied, role-wide, mixed, and both sides of a ternar
   assert.equal(by('/library/{itemId}', 'create').kind, KINDS.ROLE_WIDE);
   assert.deepEqual(by('/public/{id}', 'get').parts, ['open']);
   assert.ok(by('/public/{id}', 'get').borderline.length > 0, 'a permission that needs no sign-in is flagged');
+});
+
+test('a district check narrows a permission and is never read as another way in', () => {
+  // The shape of the rules-enforcement draft's checks: a switch, and a record
+  // not written yet that passes. Expanded, either would read as a way in.
+  const withChecks = RULES
+    .replace("function signedIn() {", `function districtEnforced() {
+      let flag = /databases/$(database)/documents/platformFlags/districtTenancy;
+      return exists(flag) && get(flag).data.get('enforced', false) == true;
+    }
+    function recordInCallerDistrict() {
+      return !districtEnforced() || resource == null || resource.data.district == request.auth.token.get('district', '');
+    }
+    function signedIn() {`)
+    .replace('allow read: if teacher();', 'allow read: if teacher() && recordInCallerDistrict();')
+    .replace('allow update: if rootAdmin() || ownsStudent(studentId);', 'allow update: if (rootAdmin() || ownsStudent(studentId)) && recordInCallerDistrict();');
+  assert.notEqual(withChecks, RULES);
+  const kinds = (text) => sortPermissions(text).map((row) => `${permissionKey(row)} ${row.kind} ${row.parts.join('+')}`);
+  assert.deepEqual(kinds(withChecks), kinds(RULES), 'the checks change no permission\'s kind or parts');
+  // Without the rule, the check's own branches would be counted.
+  const unaware = sortPermissions(withChecks.replace(/recordInCallerDistrict/g, 'inDistrictCheckUnderAnotherName'))
+    .find((row) => row.path === '/library/{itemId}' && row.operations.includes('get'));
+  assert.notEqual(unaware.kind, KINDS.ROLE_WIDE, 'an unrecognised check is expanded and changes the sort');
+  assert.ok(DISTRICT_CHECK_HELPERS.includes('recordInCallerDistrict'));
 });
 
 test('helpers are found inside the match block that defines them, and an allow on a match line is read', () => {
