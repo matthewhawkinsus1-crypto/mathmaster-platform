@@ -21,6 +21,8 @@ Nothing here was fixed; this lane does not change program code. Most serious fir
 
 ## Needs the owner
 
+**All of these, and every other lane's owner questions, are now on one page: `docs/commercial/owner-decisions.md` (30 questions, grouped, five quickest first).** The table below is this lane's own part of it.
+
 | What | Recommendation, in one line |
 | --- | --- |
 | Where is the database (Firestore) and the file bucket located? | Read it in the Firebase console and tell the lead; every questionnaire asks, and the repository cannot say. |
@@ -42,6 +44,14 @@ All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner an
 7. `sales-readiness-checklist.md`
 8. `teks-staar-alignment-summary.md` (counted from the repository's data)
 9. `texas-privacy-agreement-checklist.md`
+10. `owner-decisions.md`: every decision waiting on the owner across all lanes and the lead's log, in plain words, grouped "Yes or no today", "Needs a lawyer", "Needs a conversation with a company", "Can wait until the first new district". Asked for by the lead on 2026-12-10. `sales-readiness-checklist.md` now points each OWNER item to its numbered decision.
+
+### Done by the successor session (2026-12-10)
+
+- Merged `claude/district-platform-phase2` (merge 8c758df6). `outboundServices.test.mjs` passes (9 of 9).
+- Mechanical item 1: service list regenerated; every line reference into a file the merge changed was mapped by its text and updated (entry.js, lib/auth.js, lib/classroom.js, functionsCommon.js, accountsFunctions.js, lib/disciplineFormBatch.js; moved 1 to 4 lines). The merge added district stamps and built nothing the documents call planned.
+- Finding 2 (Gemini audit records not stamped) confirmed closed after the merge.
+- `owner-decisions.md` written; sales checklist brought into step.
 
 ## State at handover (2026-12-10)
 
@@ -85,6 +95,7 @@ All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner an
 
 ### Needs the lead
 
+0. **The AI switch (`aiAssist`) is built on `claude/lane-district-switches` and not yet on the lead branch.** This lane's documents still say "planned" for it, which is true of this branch. When it merges, finding 1's second half and every "AI switch (planned)" line change (mechanical item 2); `owner-decisions.md` question 22 already says it is built but not merged.
 1. Everything under "Found: needs the lead's attention" above, items 1 to 4 in particular.
 2. Whether the new fail-closed test for outside addresses (item 7 above) stays as a failing test or becomes a report.
 3. Correcting the strategy document's "accessibility statement: not written" (a draft exists).
