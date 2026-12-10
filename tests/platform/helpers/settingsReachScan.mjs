@@ -62,10 +62,13 @@ export const countSharedSettingsReach = (source) => {
   return [...code.matchAll(server)].length + [...code.matchAll(browser)].length;
 };
 
+/** Every program file under the roots, sorted: the files the scan reads. */
+export const settingsReachFiles = ({ roots = SETTINGS_REACH_SCANNED_ROOTS } = {}) => roots.flatMap((root) => walk(root)).sort();
+
 /** { [path]: count } for every program file under the roots that reaches a shared settings document. */
 export const sharedSettingsReach = ({ roots = SETTINGS_REACH_SCANNED_ROOTS } = {}) => {
   const counts = {};
-  roots.flatMap((root) => walk(root)).sort().forEach((path) => {
+  settingsReachFiles({ roots }).forEach((path) => {
     const count = countSharedSettingsReach(readFileSync(new URL(path, ROOT), 'utf8'));
     if (count) counts[path] = count;
   });

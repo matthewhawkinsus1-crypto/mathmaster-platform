@@ -185,3 +185,25 @@ test('it imports only Firestore\'s document helpers and the import-free path map
   ]);
   assert.doesNotMatch(read('functions/shared/sharedSettingsDocs.mjs'), /^\s*import\b/m);
 });
+
+// The settings design's browser half: each of the 17 references, in six files, now reaches its document through here.
+test('every browser file that reached a shared settings document reaches the same one through the accessor', () => {
+  const expected = {
+    'src/App.jsx': [/readSharedSetting\(db, 'classSchedule'\)/, /watchSharedSetting\(\s*db,\s*'classSchedule',/, /readSharedSetting\(db, 'courseProfiles'\)/, /readSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC\)/, /readSharedSetting\(db, 'assignmentFolders'\)/],
+    'src/app/teacher/controls/classSettingsControls.js': [/const scheduleRef = sharedSettingRef\(db, 'classSchedule'\);[\s\S]*?await getDoc\(scheduleRef\);[\s\S]*?await setDoc\(scheduleRef, normalized\);/, /await writeSharedSetting\(db, 'courseProfiles', \{ profiles: normalized, updatedAt: new Date\(\)\.toISOString\(\) \}\);/],
+    'src/app/teacher/controls/assignmentLibraryControls.js': [/await writeSharedSetting\(db, 'assignmentFolders', \{ paths: normalized \}\);/, /await writeSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC, \{/],
+    'src/components/teacher/next/PointsAndPasses.jsx': [/await readSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC\)/],
+    'src/platform/grades/responseDetailStore.js': [/splitSwitchOn\(\(await readSharedSetting\(db, 'serverGrading'\)\)\.data\(\)\)/],
+    'src/platform/path/pathStore.js': [/readSharedSetting\(db, PACING_DOC\)/, /writeSharedSetting\(db, PACING_DOC, \{/, /readSharedSetting\(db, WEEKLY_GOAL_DOC\)/, /writeSharedSetting\(db, WEEKLY_GOAL_DOC, \{/, /readSharedSetting\(db, OVERRIDES_DOC\)/, /writeSharedSetting\(db, OVERRIDES_DOC, \{/],
+  };
+  for (const [file, patterns] of Object.entries(expected)) {
+    const source = read(file);
+    patterns.forEach((pattern) => assert.match(source, pattern, `${file}: ${pattern}`));
+  }
+  // The names the constants hold are the documents they named before.
+  assert.match(read('src/platform/student/gradingPeriods.js'), /export const GRADING_PERIOD_SETTINGS_DOC = 'gradingPeriods';/);
+  const pathStore = read('src/platform/path/pathStore.js');
+  assert.match(pathStore, /export const PACING_DOC = 'classPacing';/);
+  assert.match(pathStore, /export const WEEKLY_GOAL_DOC = 'weeklyPathGoals';/);
+  assert.match(pathStore, /export const OVERRIDES_DOC = 'skillOverrides';/);
+});
