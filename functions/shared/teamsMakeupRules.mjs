@@ -124,6 +124,34 @@ export const teamsMakeupOptionTargetKey = (classId, option = {}) => {
 };
 
 /*
+ * THE WHOLE OF WORK SENT IN ONE PART (2026-12-10). An option saved as the
+ * whole assignment ('') names a target that is never published for work the
+ * sync sends in parts: the Thanksgiving packet goes to TEAMS only as its
+ * Classwork. A make-up linked before make-up rules became a raise rule with
+ * '' and so raised nobody, without a word. When the assignment has no whole
+ * target and exactly ONE part published, that part is the whole assignment.
+ * With two or more parts the teacher chooses one (the make-up list asks).
+ */
+const isPartOf = (key, other) => {
+  const section = text(other).startsWith(`${key}__`) ? text(other).slice(key.length + 2) : '';
+  return Boolean(section) && TEAMS_MAKEUP_SECTIONS.includes(section);
+};
+
+/** The published target an option's grades are in, read against the targets there are (`targetOf`, keyed by target key). */
+export const teamsMakeupOptionKeyIn = (classId, option = {}, targetOf = new Map()) => {
+  const key = teamsMakeupOptionTargetKey(classId, option);
+  if (!key || text(option?.section) || targetOf.has(key)) return key;
+  const parts = [...targetOf.keys()].filter((other) => isPartOf(key, other));
+  return parts.length === 1 ? parts[0] : key;
+};
+
+// The option is the lesson itself, or the whole of the assignment the lesson is a part of.
+const isOwnWork = (classId, option, targetKey) => {
+  const key = teamsMakeupOptionTargetKey(classId, option);
+  return Boolean(key) && (key === text(targetKey) || (!text(option?.section) && isPartOf(key, targetKey)));
+};
+
+/*
  * A HAND-MADE TEAMS ASSIGNMENT'S RAISES are published as a target of their
  * own, which the sync treats as "raise these cells and nothing else"
  * (teamsSyncEngine.mjs, `raiseOnly`). Its key holds a ":" which no assignment
@@ -290,7 +318,7 @@ export const applyTeamsMakeupRuleRequest = (classState = {}, request = {}, { cla
     if (!request.rule) { delete makeupRules[key]; delete makeups[key]; return; }
     // A make-up cannot make up itself.
     const own = new Set(teamsLessonKeysOfColumn(classState, sectionRef, columnId));
-    if (request.rule.options.some((option) => own.has(teamsMakeupOptionTargetKey(classId, option)))) fail('A make-up cannot be the make-up for its own TEAMS assignment. Choose other work.');
+    if (request.rule.options.some((option) => [...own].some((ownKey) => isOwnWork(classId, option, ownKey)))) fail('A make-up cannot be the make-up for its own TEAMS assignment. Choose other work.');
     makeupRules[key] = {
       options: request.rule.options.map((option) => ({ ...option, title: text(titles?.[option.assignmentId]).slice(0, 200) })),
       need: request.rule.need === undefined ? 1 : request.rule.need,
@@ -346,7 +374,7 @@ export const teamsLessonRaiseRule = ({ classId = '', classState = {}, targetKey 
   // A TEAMS assignment two lessons write to belongs to neither.
   if (raising.some((entry) => teamsLessonKeysOfColumn(classState, entry.sectionRef, entry.columnId).length !== 1)) return { skipped: TEAMS_MAKEUP_SKIPPED.SHARED_COLUMN };
   const rule = raising[0].rule;
-  if (rule.options.some((option) => teamsMakeupOptionTargetKey(classId, option) === text(targetKey))) return { skipped: TEAMS_MAKEUP_SKIPPED.ITSELF };
+  if (rule.options.some((option) => isOwnWork(classId, option, targetKey))) return { skipped: TEAMS_MAKEUP_SKIPPED.ITSELF };
   return { rule };
 };
 
@@ -372,7 +400,7 @@ export const teamsHandMadeRaiseRule = ({ classState = {}, sectionRef = '', colum
  * student. A confirmed integrity zero is a final 0.
  */
 export const teamsMakeupOneOptionScore = ({ classId = '', option = null, targetOf = new Map(), studentId = '' } = {}) => {
-  const target = option ? targetOf.get(teamsMakeupOptionTargetKey(classId, option)) || null : null;
+  const target = option ? targetOf.get(teamsMakeupOptionKeyIn(classId, option, targetOf)) || null : null;
   if (!target || target.closed !== true) return { final: false, score: null };
   const row = (Array.isArray(target.rows) ? target.rows : []).find((entry) => text(entry?.studentId) === text(studentId));
   // UNDER REVIEW (owner 2026-12-03): a make-up the teacher marked for
@@ -421,7 +449,7 @@ export const teamsMakeupOneOptionScore = ({ classId = '', option = null, targetO
  */
 export const teamsMakeupOptionScore = ({ classId = '', rule = null, targetOf = new Map(), studentId = '' } = {}) => {
   const options = (rule?.options || []).map((option, index) => ({
-    index, key: teamsMakeupOptionTargetKey(classId, option), ...teamsMakeupOneOptionScore({ classId, option, targetOf, studentId }),
+    index, key: teamsMakeupOptionKeyIn(classId, option, targetOf), ...teamsMakeupOneOptionScore({ classId, option, targetOf, studentId }),
   }));
   const need = rule ? teamsMakeupNeedCount(rule) : 1;
   const finals = options.filter((entry) => entry.final).sort((left, right) => right.score - left.score || left.index - right.index);
