@@ -7,6 +7,7 @@
  *   await getSharedSetting(db, "classSchedule")             the snapshot
  *   await setSharedSetting(db, "disciplineForm", value)      the write
  *   await setSharedSetting(db, name, value, { merge: true }) with its options
+ *   await sharedSettingRef(db, "teamsNotices")               the reference (a transaction's read)
  */
 let sharedSettingsModule = null;
 async function sharedSettings() {
@@ -22,4 +23,8 @@ async function setSharedSetting(db, name, value, options) {
   return (await sharedSettings()).sharedSettingsDocs(db).set(name, value, options);
 }
 
-module.exports = { getSharedSetting, setSharedSetting };
+async function sharedSettingRef(db, name) {
+  return (await sharedSettings()).sharedSettingsDocs(db).ref(name);
+}
+
+module.exports = { getSharedSetting, setSharedSetting, sharedSettingRef };

@@ -29,7 +29,7 @@ import {
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { getSharedSetting, setSharedSetting } = createRequire(path.join(root, 'functions/index.js'))('./lib/sharedSettings.js');
+const { getSharedSetting, setSharedSetting, sharedSettingRef } = createRequire(path.join(root, 'functions/index.js'))('./lib/sharedSettings.js');
 
 // Where each document lives today, written out from the design's table.
 const TODAY = {
@@ -120,6 +120,7 @@ test('the CommonJS wrapper reaches the same documents the same way', async () =>
   await setSharedSetting(db, 'familyMessaging', value, { merge: true });
   assert.deepEqual(db.calls.at(-1), ['set', 'disciplineStatus/familyMessaging', [value, { merge: true }]]);
   await assert.rejects(getSharedSetting(db, 'policy'), SharedSettingsError);
+  assert.equal((await sharedSettingRef(db, 'teamsNotices')).path, 'disciplineStatus/teamsNotices', 'the reference, for a transaction');
 });
 
 test('the new path, its fallback and the dual write are not built: one function is where they go', () => {
