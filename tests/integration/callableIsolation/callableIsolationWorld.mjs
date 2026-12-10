@@ -15,6 +15,7 @@
 
 import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 import { compileTeacherImport } from '../../../scripts/check-teacher-import.mjs';
 import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../../functions/shared/recoveryMigrations.mjs';
@@ -46,6 +47,11 @@ export const A = Object.freeze({
   lateAssignment: 'iso-a-late-assignment',
   // A Late Pass A's student used on it, its window closed yesterday (latePassStore.mjs's shape).
   latePassUse: 'iso-a-late-pass-use',
+  // A's class in Google Classroom, and an assignment of A's posted there (its publication, and a section grade column).
+  course: 'iso-a-course',
+  classroomAssignment: 'iso-a-classroom-assignment',
+  courseWork: 'iso-a-coursework',
+  sectionLink: 'iso-a-section-link',
   room: 'iso-a-room',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
@@ -70,20 +76,30 @@ export const A_MARKERS = Object.freeze([
   'Aurelia', 'Alphaworth', 'District A Fractions', 'District A Algebra', A.teacherEmail, 'Alpha Room', 'District A notice',
 ]);
 
+const { publicationDocumentId } = createRequire(import.meta.url)('../../../functions/lib/publication.js');
+
 const stampA = (data) => ({ ...data, district: DISTRICT_A });
 
 const RECOVERY_LESSON = compileTeacherImport(readFileSync(new URL(`../../../${RECOVERY_MIGRATION.lessonFile}`, import.meta.url), 'utf8')).model.assignmentV5;
 const stampB = (data) => ({ ...data, district: DISTRICT_B });
 
 /** Every document of the two districts, as [path, data]. `at(ms)` makes a stored time. */
-export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() } = {}) => [
+/** The publication of A's Classroom assignment in A's course (lib/publication.js). */
+export const A_PUBLICATION = publicationDocumentId(A.classroomAssignment, A.course);
+
+/**
+ * `teacherUid`: district A's teacher's sign-in uid (the harness's account), which
+ * the records keyed by a teacher's uid carry (a section grade column).
+ */
+export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), teacherUid = A.teacherUid } = {}) => [
   // ---- district A ----
   [`teacherDirectory/${A.teacherEmail}`, stampA({ email: A.teacherEmail, uid: A.teacherUid, displayName: 'Ms Alphaworth', status: 'active', accessLevel: 'teacher' })],
   [`classes/${A.class}`, stampA({ name: 'District A Algebra', period: '1', teacherOfRecord: A.teacherEmail, status: 'active' })],
   [`classes/${A.noticeClass}`, stampA({ name: 'District A Algebra, period 2', period: '2', teacherOfRecord: A.teacherEmail, status: 'active' })],
   [`grades/${A.student}`, stampA({
     firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active', sisStudentId: '1234567',
-    classId: A.class, classPeriod: '1', assignedTeacherEmail: A.teacherEmail, gradesByAssignment: {}, assignmentActivity: {}, profile: {},
+    classId: A.class, classPeriod: '1', assignedTeacherEmail: A.teacherEmail, assignmentActivity: {}, profile: {},
+    gradesByAssignment: { [A.classroomAssignment]: { percent: 80 } },
   })],
   // A version-5 lesson, as the platform stores one (the shape of tests/integration/districtBackfill).
   [`assignments/${A.assignment}`, stampA({
@@ -158,6 +174,22 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() }
   })],
   // A's student opened Review My Work on the assignment: a Late Pass is locked until the teacher allows it.
   [`grades/${A.student}/reviewMyWorkOpens/${A.assignment}`, { assignmentId: A.assignment, firstOpenedAtMs: nowMs - 3600000 }],
+  [`assignments/${A.classroomAssignment}`, stampA({
+    schemaVersion: 5, title: 'District A Fractions, posted to Classroom', assignment: { title: 'District A Fractions, posted to Classroom', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
+    dueAt: new Date(nowMs + 7 * 86400000).toISOString(),
+    sections: [{ id: 'practice', role: 'practice', title: 'Practice', questions: [{ questionId: 'q1', type: 'literal', prompt: 'Add 1/2 and 1/4', answer: '3/4', acceptedAnswers: ['3/4'] }] }],
+    createdAt: at(nowMs - 5 * 86400000), publishedAt: at(nowMs - 5 * 86400000),
+  })],
+  // Posted before the publications were keyed to a teacher's uid: it belongs to whoever manages the assignment.
+  [`classroomLinks/${A_PUBLICATION}`, stampA({
+    publicationId: A_PUBLICATION, assignmentId: A.classroomAssignment, courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class,
+    status: 'published', courseworkId: A.courseWork, lastForceRequestId: 'iso-force-0001',
+  })],
+  [`classroomLinks/${A.sectionLink}`, stampA({
+    publicationId: A.sectionLink, assignmentId: A.classroomAssignment, courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class,
+    publicationKind: 'section', status: 'published', courseworkId: `${A.courseWork}-section`, teacherUid,
+  })],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
   ['disciplineStatus/teamsNotices', { mode: 'on' }],

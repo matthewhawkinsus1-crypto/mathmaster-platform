@@ -46,7 +46,7 @@ test('every driven callable, as district B\'s teacher, student and administrator
 test('no callable reached an outside service', () => {
   const reached = Object.entries(measured.callables).flatMap(([name, row]) => ['teacher', 'student', 'administrator'].filter((p) => row[p].outside > 0).map((p) => `${name} (${p})`));
   // Recorded in the table too; printed here so a new outside call is seen.
-  console.log(reached.length ? `Outside calls refused: ${reached.join(', ')}` : 'No outside call was attempted.');
+  console.log(reached.length ? `Outside calls (refused, or answered by the Google Classroom stub): ${reached.join(', ')}` : 'No outside call was attempted.');
   assert.ok(Array.isArray(reached));
 });
 

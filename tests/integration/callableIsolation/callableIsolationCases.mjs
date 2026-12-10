@@ -23,6 +23,7 @@
 // callable is in none of them, or in two. Pure: no Firebase here.
 
 import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
+import { A_PUBLICATION } from './callableIsolationWorld.mjs';
 
 export const drive = ({ takes, data, prepare = null, note = null }) => Object.freeze({ kind: 'drive', takes, data, prepare, note });
 export const noRecordId = (why) => Object.freeze({ kind: 'noRecordId', why });
@@ -37,6 +38,9 @@ const lastWeek = () => disciplineDateKey(Date.now() - 7 * 86400000);
 
 // A class reward, as a teacher writes one into their class's catalog.
 const REWARD_ITEM = Object.freeze({ itemId: 'seat-day', label: 'Choose your seat for a day', description: '', cost: 50, active: true, weeklyLimitPerStudent: 1 });
+
+// District A's teacher maps A's class to its Google Classroom course first: a mapping is the caller's own (by uid).
+const mapCourse = ({ call, A }) => call('saveClassroomCourseMapping', { courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class });
 
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
@@ -160,23 +164,58 @@ export const CALLABLES = Object.freeze({
   }) },
   syncStudentGrowthRewards: { module: 'rewardsFunctions.js', ...noRecordId('Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.') },
   redeemClassReward: { module: 'rewardsFunctions.js', ...noRecordId('Names only an item of the caller\'s own class\'s catalog (the class comes from the caller\'s own record); takes no other record\'s id.') },
+
+  // ---- classroomFunctions.js (with platformEntry.js's two and classroomSectionEntry.js's one): Google Classroom ----
+  // Google Classroom is the harness's recording stub; its calls are counted as outside calls.
+  getAssignmentByLaunchId: { module: 'classroomFunctions.js', ...drive({
+    takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment }),
+    note: 'A Classroom launch link: open to anyone signed in or not, by design; the owner is whoever opens it.',
+  }) },
+  saveClassroomCourseMapping: { module: 'classroomFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class }) }) },
+  linkStudentToClassroom: { module: 'classroomFunctions.js', ...drive({
+    takes: ['studentId', 'classId'], prepare: mapCourse,
+    data: (A) => ({ courseId: A.course, classId: A.class, studentId: A.student, googleUserId: 'google-one', name: 'Aurelia Alphaworth', email: 'student.alpha@district-a.test' }),
+  }) },
+  linkClassroomRosterBatch: { module: 'classroomFunctions.js', ...drive({
+    takes: ['classId', 'links[].studentId'], prepare: mapCourse,
+    data: (A) => ({ courseId: A.course, classId: A.class, links: [{ studentId: A.student, googleUserId: 'google-one' }] }),
+  }) },
+  retryClassroomGradeSync: { module: 'classroomFunctions.js', ...drive({
+    takes: ['publicationId', 'studentId', 'assignmentId'], data: (A) => ({ publicationId: A_PUBLICATION, studentId: A.student, assignmentId: A.classroomAssignment }),
+  }) },
+  reconcileClassroomSectionGrades: { module: 'classroomSectionEntry.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.classroomAssignment }) }) },
+  inspectClassroomPublication: { module: 'classroomFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.classroomAssignment, repairAudience: false }) }) },
+  removeAssignmentClassroomPackage: { module: 'classroomFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.classroomAssignment }) }) },
+  updateAssignmentClassroomPublications: { module: 'classroomFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.classroomAssignment }) }) },
+  ensureClassroomTopics: { module: 'classroomFunctions.js', ...drive({ takes: ['courseIds'], prepare: mapCourse, data: (A) => ({ courseIds: [A.course], topicNames: ['Unit 1'] }) }) },
+  publishClassroomMaterial: { module: 'classroomFunctions.js', ...drive({
+    takes: ['courseIds'], prepare: mapCourse,
+    data: (A) => ({ title: 'District A notes', courseIds: [A.course], materialKey: 'iso-a-notes', materials: [{ title: 'Notes', url: 'https://example.invalid/notes' }] }),
+  }) },
+  repairClassroomAssignmentPublications: { module: 'classroomFunctions.js', ...drive({ takes: ['assignmentId'], prepare: mapCourse, data: (A) => ({ assignmentId: A.classroomAssignment }) }) },
+  publishAssignmentToClassroom: { module: 'classroomFunctions.js', ...drive({ takes: ['assignmentId', 'courseId'], prepare: mapCourse, data: (A) => ({ assignmentId: A.classroomAssignment, courseId: A.course }) }) },
+  publishAssignmentToClassrooms: { module: 'classroomFunctions.js', ...drive({
+    takes: ['assignmentId', 'courseIds'], prepare: mapCourse, data: (A) => ({ assignmentId: A.classroomAssignment, courseIds: [A.course], sectionKeys: ['whole'] }),
+  }) },
+  forceRepublishAssignmentToClassrooms: { module: 'classroomFunctions.js', ...drive({
+    takes: ['assignmentId', 'courseIds'], prepare: mapCourse, data: (A) => ({ assignmentId: A.classroomAssignment, courseIds: [A.course], forceRequestId: 'iso-force-0001' }),
+  }) },
+  linkGoogleAccount: { module: 'classroomFunctions.js', ...notYetDriven('Takes studentId and a class join code. It replaces the CALLER\'s own sign-in claims with a student\'s (role student, that studentId), so calling it as the harness\'s people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.') },
+  storeLessonNotesPdf: { module: 'classroomFunctions.js', ...notYetDriven('Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A\'s own teacher cannot succeed and is no control.') },
+  getGoogleClassroomDiagnostics: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own Google connection and the platform\'s configuration; takes nothing.') },
+  getClassroomConnectionStatus: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own Google connection; takes nothing.') },
+  getGoogleAuthUrl: { module: 'classroomFunctions.js', ...noRecordId('Starts the caller\'s own Google sign-in; takes nothing.') },
+  listGoogleCourses: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own Google courses, through the caller\'s own Google token; takes nothing.') },
+  listClassroomCourseMappings: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own course mappings (by the caller\'s uid); takes nothing.') },
+  listPublishedAssignments: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own publications (by the caller\'s uid); takes nothing.') },
+  listClassroomGradeSyncs: { module: 'classroomFunctions.js', ...noRecordId('The grade syncs of the caller\'s own publications; takes nothing.') },
+  retryAllClassroomGradeSyncs: { module: 'classroomFunctions.js', ...noRecordId('Queues the failed grade syncs of the caller\'s own publications; takes nothing.') },
+  listClassroomRosterLinks: { module: 'classroomFunctions.js', ...noRecordId('The caller\'s own roster links (by the caller\'s uid); the Google course id only filters them.') },
+  listClassroomStudents: { module: 'classroomFunctions.js', ...noRecordId('Takes a Google course id, not a MathMaster record\'s: it asks Google, through the caller\'s own Google token, for that course\'s students. No MathMaster record is checked; Google\'s own access is the only check.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'classroomFunctions.js': [
-    'ensureClassroomTopics', 'forceRepublishAssignmentToClassrooms', 'getAssignmentByLaunchId',
-    'getClassroomConnectionStatus', 'getGoogleAuthUrl', 'getGoogleClassroomDiagnostics',
-    'inspectClassroomPublication', 'linkClassroomRosterBatch', 'linkGoogleAccount', 'linkStudentToClassroom',
-    'listClassroomCourseMappings', 'listClassroomGradeSyncs', 'listClassroomRosterLinks', 'listClassroomStudents',
-    'listGoogleCourses', 'listPublishedAssignments', 'publishAssignmentToClassroom', 'publishAssignmentToClassrooms',
-    'publishClassroomMaterial', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
-    'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf',
-    'updateAssignmentClassroomPublications',
-  ],
-  'classroomSectionEntry.js': [
-    'reconcileClassroomSectionGrades',
-  ],
   'liveChallengeFunctions.js': [
     'advanceLiveChallenge', 'calibrateLiveChallengeClock', 'cancelLiveChallenge', 'closeLiveChallengeRound',
     'createChallengeDryRun', 'createLiveChallenge', 'discardChallengeDryRun', 'ensureLiveChallengeFinalStandings',

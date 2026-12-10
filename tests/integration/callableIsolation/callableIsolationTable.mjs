@@ -11,7 +11,7 @@ const WHO = Object.freeze({
 });
 const FIELDS = ['outcome', 'readA', 'dependsOnA', 'wroteA', 'wroteOther', 'outside'];
 
-export const TABLE_ABOUT = 'What a district B teacher, student and administrator can do today to district A\'s records through the server\'s callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A\'s records hold; dependsOnA: an accepted call answered differently once district A\'s records were gone; wroteA / wroteOther: what was written; outside: outside calls the harness refused. ownerTeacher and ownerStudent are district A\'s own people, the control.';
+export const TABLE_ABOUT = 'What a district B teacher, student and administrator can do today to district A\'s records through the server\'s callables, measured in the emulators by tests/integration/callableIsolation/callableIsolation.test.mjs. Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. outcome: accepted, or refused with the code the browser receives; readA: the answer held a word only district A\'s records hold; dependsOnA: an accepted call answered differently once district A\'s records were gone; wroteA / wroteOther: what was written; outside: calls to a service outside this machine, each refused by the harness or answered by its Google Classroom stub (none leaves the machine). ownerTeacher and ownerStudent are district A\'s own people, the control.';
 
 /** The table as it is checked in: the measured rows, and every callable that is not driven, with why. */
 export const tableOf = ({ measured, cases }) => ({
@@ -88,7 +88,7 @@ export const summarize = (table) => {
 
 export const summaryLines = (s) => [
   `Callable isolation baseline: ${s.driven} callables that take a district record's id, called ${s.calls} times (district B's teacher, student and administrator, with district A's ids).`,
-  `Refused to all three: ${s.driven ? s.refusedForAll : 0} callables. Accepted calls: ${s.acceptedCalls}; of them ${s.readCalls} read a district A record into the answer and ${s.wroteCalls} wrote to one. Outside calls refused by the harness: ${s.outside}.`,
+  `Refused to all three: ${s.driven ? s.refusedForAll : 0} callables. Accepted calls: ${s.acceptedCalls}; of them ${s.readCalls} read a district A record into the answer and ${s.wroteCalls} wrote to one. Outside calls (refused by the harness, or answered by its Google Classroom stub): ${s.outside}.`,
   'Accepted for a district B person, worst first (writes, then reads):',
   ...s.worst.map((r) => `  ${r.name} (${r.module}): accepted for ${r.accepted.join(', ')}${r.reads.length ? `; read A for ${r.reads.join(', ')}` : ''}${r.writes.length ? `; wrote A for ${r.writes.join(', ')}` : ''}`),
   `Refused even to district A's own teacher and student (the request may test nothing: check it): ${s.ownerRefused.length ? s.ownerRefused.join(', ') : 'none'}.`,

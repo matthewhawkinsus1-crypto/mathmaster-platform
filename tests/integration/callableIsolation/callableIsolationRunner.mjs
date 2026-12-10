@@ -23,12 +23,25 @@
  */
 import { outsideMark, outsideSince } from './networkGuard.mjs';
 import {
-  A, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
+  A, A_PUBLICATION, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
 } from './callableIsolationWorld.mjs';
 
+// What a deployment's environment holds, for the harness's own process: where the functions answer (a local
+// address no call reaches) and the key launch links are sealed with (a made-up test key).
+process.env.FUNCTIONS_BASE_URL ||= 'http://127.0.0.1:5999/demo-callable-isolation/us-central1';
+process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
 const host = await import('../callableBoundaries/callableHost.mjs');
 const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
 const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(`${host.repo}/package.json`)('./functions/shared/rolePolicyIdentity.cjs');
+
+// Google Classroom's answers for district A's course, beyond the recording stub's own (callableHost.mjs answerGoogle):
+// every Google call is still recorded and counted as an outside call, and nothing leaves this machine.
+host.answerGoogle('listCourses', async () => [{ id: A.course, name: 'District A Algebra (Classroom)', courseState: 'ACTIVE' }]);
+host.answerGoogle('patchCourseWork', async () => ({}));
+host.answerGoogle('deleteCourseWork', async () => ({}));
+host.answerGoogle('ensureTopic', async () => ({ topicId: 'iso-a-topic', name: 'Unit 1' }));
+host.answerGoogle('createCourseWorkMaterial', async () => ({ id: 'iso-a-material', alternateLink: 'https://classroom.invalid/iso-a-material' }));
+host.googleFixtures.publicationByCourseWork[A.courseWork] = A_PUBLICATION;
 
 export const PERSONS = Object.freeze(['teacher', 'student', 'administrator']);
 /** District A's own teacher and student: the control. A call even they are refused is a request that tests nothing. */
@@ -57,9 +70,11 @@ const emptyProject = async () => {
   const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${host.PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
   if (!response.ok) throw new Error(`could not empty the emulator project: ${response.status}`);
 };
+// District A's teacher's sign-in uid, once signed in: the records keyed by a teacher's uid carry it.
+let ownerTeacherUid;
 const seedWorld = async ({ withoutDistrictA = false } = {}) => {
   await emptyProject();
-  const world = isolationWorld({ at: (ms) => Timestamp.fromMillis(ms) });
+  const world = isolationWorld({ at: (ms) => Timestamp.fromMillis(ms), teacherUid: ownerTeacherUid });
   await host.writeDocuments(withoutDistrictA ? world.filter(([, data]) => data.district !== DISTRICT_A) : world);
 };
 // An answer, without what changes from call to call (times, generated ids).
@@ -130,6 +145,7 @@ const callAs = async (person, name, entry, owners) => {
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
   const people = {};
   for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
+  ownerTeacherUid = people.ownerTeacher.uid;
   const callables = {};
   try {
     for (const [name, entry] of Object.entries(cases).sort(([a], [b]) => a.localeCompare(b))) {
