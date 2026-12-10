@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
+import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE } from '../../../scripts/lib/districtPurge.mjs';
 import { readExportFile } from '../../../scripts/lib/districtExportVerify.mjs';
 import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
 
@@ -147,10 +148,10 @@ test('two stamped districts: one is exported and purged; the other and the platf
   const certificateDir = newDirectory('certificate');
   const purged = script('purge-district-data.mjs', purgeArgs(finalExport, certificateDir));
   assert.equal(purged.status, 0, purged.stdout + purged.stderr);
-  const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, 'deletion-certificate.json'), 'utf8'));
+  const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
   assert.deepEqual([certificate.district, certificate.complete, certificate.deleted.documents, certificate.remaining], ['north-test', true, Object.keys(north).length - 2, []]);
   assert.match(certificate.operator, /^Test Operator/);
-  assert.match(fs.readFileSync(path.join(certificateDir, 'deletion-certificate.md'), 'utf8'), /All database records of the district "north-test"/);
+  assert.match(fs.readFileSync(path.join(certificateDir, CERTIFICATE_TEXT_FILE), 'utf8'), /All database records of the district "north-test"/);
 
   // What is left: everything of the other district and the platform, untouched, and the two records a purge keeps.
   const after = await everything();
@@ -202,7 +203,7 @@ test('one district, records not yet stamped (as they are today): assumed, export
   const after = await everything();
   assert.deepEqual(Object.keys(after).sort(), [...Object.keys(platform), `districts/${current}`, `districts/${current}/settings/policy`].sort());
   Object.keys(platform).forEach((place) => assert.deepEqual(after[place], platformBefore[place], place));
-  const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, 'deletion-certificate.json'), 'utf8'));
+  const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
   assert.deepEqual([certificate.complete, certificate.deleted.documents, certificate.export.ownership], [true, districtPaths.length - 2, 'assumed-single-district']);
 });
 
