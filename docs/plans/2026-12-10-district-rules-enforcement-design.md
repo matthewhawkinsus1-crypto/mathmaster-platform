@@ -27,6 +27,14 @@ So this is about 81 permissions and about 50 browser queries, not "every rule".
 2. **A filtered query skips records with no stamp.** The day the browser asks for "my district's records", an unstamped record vanishes from a teacher's list. So the backfill must be complete, and the four collections the browser writes whole must be carrying the stamp, before the browser starts filtering.
 3. **It cannot be run in a counting mode.** The server guard can count for weeks before it refuses. Rules either allow or refuse. The evidence has to come from elsewhere (below).
 
+## A way to make the browser's part much smaller (to settle first when this is built)
+
+Point 1 bites only where a rule lets someone **list** records by role alone ("any teacher may list the shared library"). Many list permissions are already tied to an owner: a student lists their own records, a teacher lists records that name them or their class. For those, the query is already narrowed to records that belong to one person or one class, and a person and a class belong to one district, so the browser does not have to ask by district as well, and no new database index is needed for them. The district check is still added to every **single-record** read and every write, where it costs the browser nothing.
+
+So the first job of the build is to sort the 81 granting permissions into two piles: tied to an owner (the district follows from the owner) and open to a whole role (the district must be asked for and checked). Only the second pile changes a browser query, needs the browser to carry its district into the query, and can need an index. The browser already knows its district without any new download: it is on the sign-in (the claims design), which the app already reads. If the second pile is as small as it looks (the shared assignment library, the staff list, a few settings), item 10 shrinks from "every query" to a handful.
+
+The owner-tied pile is safe only if nobody can write another district's person into a record's owner fields. Those fields are written by the server, or by rules that already pin them; the server guard and the "district is not being changed" check cover the rest. The generated matrix tests both piles the same way and does not care which pile a collection is in.
+
 ## Options for turning it on
 
 | | A. A switch the rules read (**recommended**) | B. Two rules files, switched by a release | C. Lenient first: refuse a mismatch, allow a missing stamp |
