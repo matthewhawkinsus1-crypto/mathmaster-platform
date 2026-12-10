@@ -9,7 +9,6 @@ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import complexPlaneGrader from '../../../functions/shared/serverGrading/tools/complexPlaneLab.mjs';
-import { readMathMasterTheme } from '../../theme/mathMasterTheme.js';
 import {
   complexAdd,
   complexArgumentDegrees,
@@ -36,13 +35,15 @@ const hintProps = (onAction, hints) => ({ hints, onHintUsed: () => onAction?.('H
 // sets them as SVG attributes.
 export const DARK_PLANE_COLORS = Object.freeze({ '#1a73e8': '#8ab4f8', '#8a3ffc': '#c58af9' });
 export const planeColor = (color, theme) => (theme === 'dark' && DARK_PLANE_COLORS[color]) || color;
-// The page's theme, followed as it changes (installMathMasterTheme sets data-theme on <html>).
+// The page's theme, followed as it changes: theme/mathMasterTheme.js installMathMasterTheme sets data-theme on <html>.
+// Read here, not through that module, which would bring one more of its functions into the first load.
+const pageTheme = () => globalThis.document?.documentElement?.dataset.theme || 'light';
 function usePageTheme() {
-  const [theme, setTheme] = React.useState(() => readMathMasterTheme());
+  const [theme, setTheme] = React.useState(pageTheme);
   React.useEffect(() => {
     const root = globalThis.document?.documentElement;
     if (!root || typeof MutationObserver === 'undefined') return undefined;
-    const follow = () => setTheme(readMathMasterTheme(root));
+    const follow = () => setTheme(pageTheme());
     const observer = new MutationObserver(follow);
     observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     follow();
