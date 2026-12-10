@@ -167,7 +167,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
 | 2 | Dark-theme colours in the Complex Plane Lab | Low-vision students using dark mode | An hour | Changes a colour: the owner's decision. |
 | 3 | Mathematics that a screen reader can move around in (MathML) | Blind students doing algebra | Weeks | A design decision; today a formula is read once as a sentence. |
 | 4 | A check that an imported lesson's graph-reading questions have descriptions, enforced and not just warned | Blind students on tests | Days | Belongs with the authoring work. |
-| 5 | The new teacher view at 200% text, at 320 pixels and for target size, as the classic view already is | Low-vision teachers | A day | The measuring scripts exist; the new view is not yet in their list. |
+| 5 | The new teacher view at 200% text and for target size (measured 2026-12-10: see Needs the owner, item 8) | Low-vision teachers; anyone on a phone | A day | Each fix changes the layout: the owner's decision. At 320 pixels it already passes. Not yet in their list. |
 | 6 | Put the new teacher view into the check that runs on every change | Everyone | Half a day | It changes the CI's required checks, which this lane was told not to do. |
 | 7 | The mastery table on a phone: it is squeezed to 2 pixels wide, and the keyboard visits its ~28 hidden names | Every teacher on a phone; keyboard users most | An hour | Changes the layout: the owner's decision (item 6). |
 | 8 | ~~A main heading on the sign-in screen on a phone~~ | Screen-reader users | Done | Fixed on 2026-12-10, once the first load had room. |
@@ -199,6 +199,17 @@ Each is a decision an engineer should not make alone. A recommendation is given 
    only the card and a thin line, and Tab walks through about 28 student names nobody can see. *After:* on a narrow
    screen the table takes a full row of its own (above the card), scrolling sideways inside its box as it does on a
    laptop; on a laptop nothing changes. **Recommendation: approve.** It is a layout change, so it is yours.
+7. **A contrast-theme edge on the new view's "More"** (the phone rail). Under a Windows contrast theme every other rail
+   item keeps an edge (the system's rule for buttons); "More" is drawn differently and loses it. *After:* the same
+   one-pixel edge as its neighbours, only under a contrast theme; nothing changes otherwise. **Recommendation:
+   approve** (the lead recommends it too). Until then the new view is not walked under forced colours in CI.
+8. **The new teacher view at 200% text and for target size** (measured 2026-12-10, 33 screens). On a laptop at 200%
+   text the side rail is 76 pixels wide and four of its labels are cut off on every screen; on a phone, Families →
+   Failure notices runs past the right edge at 200%. Five screens have a control under 24 pixels with no room around
+   it (Live Challenge's two boxes on a laptop; Attendance's "Show history", Mastery's two buttons and class selector,
+   Failure notices' two boxes and a Library course button on a phone). *After:* a rail that grows with the text, and
+   those controls at least 24 pixels tall. **Recommendation: approve,** as one small layout change each, after the
+   mastery table (item 6), which overlaps.
 
 ## A blocker that is not about accessibility
 
@@ -253,7 +264,6 @@ would have added bytes to the first load was not made (fix list, item 8), and th
 - In the new teacher view, what each screen opens next (a student's page, a lesson's detail).
 - Emails and downloaded files.
 - Any browser but Chromium, and any screen reader.
-- The new teacher view at 200% text, at 320 pixels wide, and for target size.
 
 ## How to run it again
 

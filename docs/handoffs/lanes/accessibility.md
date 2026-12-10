@@ -117,9 +117,14 @@ Nothing half done at the moment.
    deliberate breaks all red. Also: `newAssignmentRulesPreflight.test.mjs` pinned the warning panels' heading level as
    text; re-anchored to the behaviour it protects (the panels side by side, at one level), 3 breaks all red
    (`e052271f`).
-6. Add the new teacher view's scenes to the large-text / 320 px / target-size runs
-   (`tests/browser/studentShellLargeText.mjs --teacher` takes `TEACHER_SCREENS`; the new view's scenes are in
-   `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
+6. ~~The new teacher view at 200% text, 320 px and target size, measure only.~~ **Measured** on 2026-12-10 with
+   `studentShellLargeText.mjs --teacher --check=text,targetsize`, pointed at `NEW_TEACHER_VIEW_SCREENS` by a local edit
+   that was not committed (no CI job added). 33 scenes: reflow at 320 px 33/33 pass; text spacing 66/66 pass; 200%
+   text on a phone 32/33 (Families → Failure notices runs past the edge, 21 text boxes); 200% text at the Chromebook
+   size 0/33 (the 76 px rail cuts "Grading", "TEAMS", "Families", "Students" on every screen); target size laptop 32/33
+   (Live Challenge: two 16 px boxes), phone 29/33 (Attendance "Show history" 22 px; Mastery "Item Analysis", "TEKS
+   Pathway" and the class selector; Failure notices two 23 px boxes; Library "Algebra II" 15 px). All are layout:
+   **Needs the owner, item 8.** Audit and ACR (1.4.4 Teacher now Partially Supports, 1.4.10, 1.4.12, 2.5.8) updated.
 7. ~~(Lead's decision 1) A level-1 heading on the sign-in screen on a phone.~~ **Done** (`d8944895`): at 900 px
    and below the brand panel, which holds the page's only `h1`, is clipped to nothing (`src/LoginScreen.css`) instead
    of `display: none`; it holds no control. Screenshots at 390, 768, 900, 901 and 1366 px, light and dark, student
@@ -127,25 +132,35 @@ Nothing half done at the moment.
    (`page-has-heading-one` 2 places → 0), keyboard 0. **First load**, commit id pinned: signIn +30, studentHome +11,
    teacherHome +17 bytes (the rule is in the shared stylesheet); the budget passes (signIn 136,848 of 142,995). The
    lead allowed this one fix to add bytes if it fits. Test: 1 new, 4 breaks red.
-8. ~~(Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.~~ **Done**
-   (`15f8a360`, `3e6b3589`). `NEW_TEACHER_VIEW_SCREENS` in `tests/browser/accessibilityTeacherScreens.mjs` (Home, every
-   screen of the 8 places, the chrome: 33 scenes) joins `CERTIFIED_SCREENS` with `ownJob`, run by a new CI job
-   `browser-accessibility-new-teacher-view` in `accessibility-certification.yml` (`ONLY=` its 9 screen ids), so the
-   ratchet's 25-minute job keeps its time. Not added to `TEACHER_SCREENS`: the large-text CI jobs read that list,
-   and the new view's large-text measurement (item 6) is not done. The hand-run sweep now imports these scenes, so
-   they cannot drift. Baseline: one key added, `teacher-new-grading/mastery|phone|mm-focus-obscured: 1` (the owner's
-   item 6, not yet decided), so it can only go down; nothing else in `scripts/accessibility-baseline.json` changed
-   (it listed nothing before). Found on the way: Families → Failure notices showed the harness's "no fake for the
-   callable" banner (`prepareTeamsNotices`), so the sweep had audited the banner there; a stand-in over invented
-   students now answers it (`tests/browser/teacherWorkflow/fakeAdminScreens.js`). Tests: the two contract tests that
-   pin the certified lists gained the new list with a comment (`accessibilityCertificationContract.test.mjs`,
-   `accessibilityCiShards.test.mjs`); a new test holds the job naming every screen of the view (5 breaks red; a scene
-   driver that does nothing is not caught by a node test, as for every certified scene).
+8. ~~(Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.~~ **Done**, the
+   lead's option B (`200d54cb`, over `15f8a360` and `3e6b3589`). `NEW_TEACHER_VIEW_SCREENS` in
+   `tests/browser/accessibilityTeacherScreens.mjs` (Home, every screen of the 8 places, the chrome: 33 scenes) is a
+   screen set of its own: the new CI job `browser-accessibility-new-teacher-view` runs `certify:accessibility` with
+   `ACCESSIBILITY_SCREEN_SET=new-teacher-view` (`screenPool` in `accessibilityCertification.mjs`), against the same
+   baseline; a set run judges and writes only its own keys. It is not in `CERTIFIED_SCREENS`: the contrast review and
+   the forced-colours walk read that list, and the forced-colours walk (no baseline) fails on one control, the phone
+   rail's "More" (a `<summary>`, which `forcedColors.css` gives no edge): **Needs the owner, item 7**; the lead puts it
+   to the owner. Not in `TEACHER_SCREENS` (the large-text CI jobs read it; item 6). The hand-run sweep imports the same
+   scenes. Baseline: one key added, `teacher-new-grading/mastery|phone|mm-focus-obscured: 1` (owner item 6); nothing
+   else changed (it listed nothing before). Set-mode run at `7dc3a7cd`: passes. Found on the way: Families → Failure
+   notices showed the harness's "no fake for the callable" banner (`prepareTeamsNotices`), so the sweep had audited the
+   banner; a stand-in over invented students answers it now (`tests/browser/teacherWorkflow/fakeAdminScreens.js`).
+   Tests: the two contract tests that pin the certified lists are as they were; two that read the run's screen choice
+   as text, and the CI test's step identity (`accessibilityCiShards.test.mjs` `stepRun`), read the set as well; a new
+   test holds the set and its job. 6 deliberate breaks, all red. No test loosened.
+   **Prepared, not pushed** (the lead's instruction): option A, the forced-colours-only edge on "More", its test, and
+   the new view in the forced-colours step, as one commit to push on the owner's yes. See "Waiting" below.
 9. Merge the lead branch whenever the watchdog says it moved; re-run the gates.
 10. (Owner's decision 1) The Complex Plane Lab's dark-theme readouts, its own commit.
 11. (Owner's decision 6) Escape on the three teacher dialogs, its own commit.
 
 ### For the lead: ready to merge
+
+(Updated for option B.) The branch merges the spine at `b3a0b1ce` (`7dc3a7cd`). One CI job is added
+(`browser-accessibility-new-teacher-view`, about 6 minutes here for 66 readings) and one baseline key; no threshold
+or test is loosened.
+
+### Earlier note
 
 `claude/lane-accessibility` merges cleanly onto the spine at `0bb8e2cff` (merged in at `286dc6b6`). One CI job is
 added (`browser-accessibility-new-teacher-view`, about 6 minutes here for 66 readings) and one baseline key; no
@@ -204,6 +219,12 @@ The lead asked for 1 and 6 after the ratchet work (item 8).
    classic TEKS & Mastery screen, not measured there on a phone). Before: a 2 px table beside the student's card, ~28
    invisible keyboard stops. After: on a narrow screen the table gets its own full row above the card; laptops
    unchanged. Recommendation: approve.
+7. **A contrast-theme edge on the new view's "More"** (phone rail). Under forced colours every other rail item gets
+   the system button edge (`src/theme/forcedColors.css`); "More" is a `<summary>` and gets none, so the forced-colours
+   walk fails it (28 readings, one control). After: `outline: 1px solid ButtonText; outline-offset: -1px` on it under
+   forced colours only. Recommendation: approve (the lead agrees and is asking the owner).
+8. **The new teacher view at 200% text and for target size** (item 6 above): a rail that grows with the text, and the
+   five small controls at least 24 px. Recommendation: approve, one small change each, after item 6.
 
 ## For the lead: the first-load budget already fails on the base branch
 
