@@ -44,6 +44,14 @@ no digital pass system. The owner wants a simple version:
    settings, in the shape the district-platform project already uses, so it can be built as one
    more lane under that project's lead.
 
+**Added by the owner on 2026-12-10: pass tiers (section 19).** Each student gets one pass per
+school week and holds at most 2. A pass is Bronze, Silver or Gold. A week without a pass moves
+the student's lowest pass up one tier. A higher pass goes ahead of a lower one in the line, and a
+Gold pass may be used as a second pass in a week. Weeks with no school, read from the district
+calendar the platform already has, give no passes. When a class turns tiers on, they replace the
+plain weekly limit. They wait for a campus administrator like the limit does (section 16,
+question 11).
+
 ### The seven firm rules
 
 These are fixed. Every later section follows them.
@@ -77,7 +85,7 @@ The owner asked for a simple version. This is the smallest one that is safe.
 | The teacher's alert: a chime and a count, on any teacher screen | Without it the line stalls |
 | Time out, and the 5-minute reminder to the teacher | The owner's request |
 | The "no limits apply" mark | R2 |
-| An optional weekly limit per class (off unless the teacher sets it) | Small, and asked for |
+| An optional weekly limit per class, or the pass tiers of section 19 (each off unless the teacher turns it on, and only after section 16) | Small, and asked for |
 | Deleting records: at the end of the year, with a deleted student, with a district's data | R4: no record without its deletion path |
 | The district switch and settings | So it fits the district project from day one |
 
@@ -136,7 +144,7 @@ All words are short and plain (about a grade 9 reading level or below). `12`, `2
 | S10 | Approved, out | **Go now.** Your pass started at 10:42. Come straight back. Press "I'm back" when you sit down. | I'm back |
 | S11 | Back | **Welcome back.** Your pass is closed. | (closes itself) |
 | S12 | Teacher pressed "Not now" | **Not right now.** Your teacher will tell you when. You are still in line. | Leave the line, Emergency |
-| S13 | Weekly limit reached | **You have used your 2 passes this week.** New passes start Monday. If you need to go, ask your teacher. | Emergency |
+| S13 | Weekly limit reached | **You have used your 2 passes this week.** New passes start Monday. If you need to go, ask your teacher. (With pass tiers on, section 19.7 has this state's words.) | Emergency |
 | S14 | Paused by the teacher | **Your teacher has paused your passes until Jan 29.** If you need to go, ask your teacher. | Emergency |
 | S15 | No limits apply | The same as S6. After "Ask to go" the student reads S10 at once. Nothing on the screen says why. | Ask to go, Emergency |
 | S16 | Emergency, asking | **Emergency?** You can go now. Your teacher will be told right away. | Go now, Cancel |
@@ -176,12 +184,12 @@ The names below are made up.
 | T4 | No-pass period | **No passes this period** (lunch period). | Give a pass |
 | T5 | Class too short today | **No passes this period.** Class is too short today for the district's no-pass minutes. | Give a pass |
 | T6 | Open, nobody waiting, nobody out | **Passes are open.** No one is waiting. No one is out. | Give a pass |
-| T7 | A request | **Waiting (2).** 1. Avery T. 2. Sam R. | Approve, Not now (on each row) |
+| T7 | A request | **Waiting (2).** 1. Avery T. 2. Sam R. (With pass tiers on, each row also shows its tier: "1. Avery T. (Gold)", section 19.5.) | Approve, Not now (on each row) |
 | T8 | Someone is out | **Out (1).** Avery T., out 3 min. | Back |
 | T9 | Out 5 minutes | **Out 5 minutes: Avery T.** | Back, Still out |
 | T10 | Out a longer time | **Out 12 minutes: Avery T.** If you are worried, follow your campus steps for a student who has not come back. | Back, Remind me in 5 min |
 | T11 | Student pressed "I'm back" | **Avery T. is back** (the student marked it). 6 min. | OK, Not back yet |
-| T12 | Weekly limit reached | On the roster row: **Used 2 of 2 this week.** The student cannot ask on MathMaster until Monday. | Give a pass |
+| T12 | Weekly limit reached | On the roster row: **Used 2 of 2 this week.** The student cannot ask on MathMaster until Monday. (With pass tiers on: **Holds: Gold, Bronze. Used 1 this week.**, section 19.7.) | Give a pass |
 | T13 | Paused | On the roster row: **Passes paused until Jan 29.** | Turn passes back on |
 | T14 | No limits apply | On the roster row, to the teacher only: **No limits apply.** | Remove the mark |
 | T15 | Emergency | **Emergency pass: Sam R. left at 10:47.** | Back |
@@ -601,7 +609,7 @@ changed day has been entered** on the Schedule screen.
 | Early release with 40-minute periods, entered | 20 + 20 leaves no open window: S5 and T5. Emergency and Give a pass still work. An administrator may want a different rule for short days (section 16). |
 | A period that does not meet that day | S1. |
 | A changed day that nobody entered | The timer uses the ordinary times and is wrong. The teacher sees the times in T2 and can fix them: Set today's times (10.3), or the Schedule screen. |
-| A day off in the school calendar | S1. |
+| A day off in the school calendar | S1. For pass tiers, a whole week with no school day gives no pass and no upgrade (section 19.6). |
 
 ### 10.3 "Today is different": the teacher's override
 
@@ -678,6 +686,7 @@ platform's defaults restrict nothing**; a district writes only what it overrides
 | `noPassPeriods` | none | `Period 3`, `Period 6` | District |
 | `weeklyLimitDefault` | none | none (decision 4) | District sets the default; the teacher sets the class's |
 | `weeklyLimitAllowed` | true | to be cleared (section 16) | District |
+| `passTiersAllowed` | **false** | to be cleared (section 16, question 11) | District; the teacher turns tiers on per class (section 19) |
 | `maxOutAtOnceDefault` | 1 | 1 | District default; teacher per class |
 | `reminderMinutes` | 5 | 5 | District default; teacher within 3 to 10 |
 | `longAbsenceMinutes` | 10 | 10 | District default; teacher within 8 to 20 |
@@ -911,6 +920,7 @@ that no restroom field reaches a narrative fact.
 - **Q3. One out at a time, or more?** Default 1, a class setting. Some campuses want one of each
   restroom. The owner's choice per class.
 - **Q4. Does the week start on Monday?** Assumed: Monday to Sunday in the district's time zone.
+  (For pass tiers, section 19.6 settles it and skips weeks with no school day.)
   On an A/B schedule a class meets two or three times a week, so "per week" is not the same
   number of chances each week.
 - **Q5. A student in two of the same teacher's classes, or a class with two teachers.** Limits,
@@ -956,6 +966,9 @@ Each has a recommended default. If you answer "accept all", the defaults are wha
    words. **No nudge at all** costs little: students raise a hand anyway.
 
 4. **The weekly limit.**
+   **The owner's direction (2026-12-10): 1 pass a week, with pass tiers (section 19).** Section
+   19.10 lists the tier choices that are still open. The text below is the earlier
+   recommendation, kept for a class that does not turn tiers on.
    **Recommended:** no limit set by the district. Each teacher may set one per class. For your
    pilot class: none for the first two weeks (decision 12), then 2 a week. Emergency passes, teacher-given passes and students marked "no limits
    apply" never count. Clear it with an administrator first (section 16).
@@ -1047,6 +1060,10 @@ below are turned on, the owner should ask a campus administrator:
    never does this by itself; the question is what the teacher may do with them.
 10. **Does a new kind of student record in the platform need the district's approval** under
     its agreement for the platform?
+11. **May the platform reward a student for weeks without a restroom pass?** The reward is a
+    better place in the line, and a second pass in a week. A reward for not going can lead a
+    student to wait when they should not. Tiers are also a limit of 1 pass a week, so question 2
+    applies too. (Blocks: pass tiers, section 19.)
 
 ---
 
@@ -1068,7 +1085,8 @@ administrator about section 16. The lead schedules the lane and grants the first
 - Off for every district. No collection, no function, no screen.
 - Tests: the profile and feature-table tests; the timer tests of 10.5 in two time zones; the
   resolver refuses a class setting outside the district's bounds; every student sentence is
-  checked for the in-person line; each test is broken once to see it fail.
+  checked for the in-person line; the pass-tier tests of section 19.9; each test is broken once
+  to see it fail.
 - Deploys: nothing visible. Shared code only.
 
 **Step 2. The records and the server.**
@@ -1080,12 +1098,14 @@ administrator about section 16. The lead schedules the lane and grants the first
   in every state; a paused student refused and an Emergency accepted; a marked student never
   refused; the weekly count; two requests at the same instant keep one order; a pass left open
   is closed as "not marked back" with no length; every write is stamped; every callable refuses
-  with the switch off; the nightly job deletes only what is past `deleteAfter`.
+  with the switch off; the nightly job deletes only what is past `deleteAfter`; with tiers on, a
+  pass is spent only on Approve and returned when the student leaves the line or the bell rings,
+  and a request for a tier the student does not hold is refused.
 - Deploys: indexes, then the named functions, then rules, in the release tool's order. The
   switch is still off, so nothing a person sees changes.
 
 **Step 3. The student's side.**
-- Adds: the entry file and the panel (S1 to S21), fetched later.
+- Adds: the entry file and the panel (S1 to S21, and S22 to S24 of section 19.7), fetched later.
 - Tests: the panel's model for every state; a browser journey in the test school at phone and
   Chromebook widths; the accessibility ratchet (keyboard, screen reader names, the countdown
   not announced every second); the first-load check, file by file with hashes blanked.
@@ -1093,7 +1113,8 @@ administrator about section 16. The lead schedules the lane and grants the first
 
 **Step 4. The teacher's side.**
 - Adds: the dock, the chime, the panel (T1 to T15, T18 to T20), the class's settings form, the
-  mark, Give a pass; the new view's entry points (after #766).
+  mark, Give a pass; the new view's entry points (after #766); with tiers on, the tier on each
+  row of the line and the passes held on the roster row (section 19.7).
 - Tests: the panel's model; a journey with a student and a teacher in the test school; no name
   in the banner or the tab title; the first-load check.
 - Deploys: Hosting. Then the district's profile turns the switch on and the owner turns one
@@ -1125,3 +1146,273 @@ administrator about section 16. The lead schedules the lane and grants the first
 
 One file: this document. No app code, functions, rules, indexes, tests or build configuration.
 No branch of the district project was changed, and none of its handoff or status files.
+
+The owner's pass tiers (section 19) were added on 2026-12-10, to this file only.
+
+---
+
+## 19. Pass tiers: the owner's addition (2026-12-10)
+
+The owner added this after reading the design. A class that turns tiers on uses them in place
+of the plain weekly limit (decision 4). Section 19.1 is the owner's rules. The rest of this
+section fits those rules into the design. Where the owner has not chosen yet, the text says
+**Recommended**, and section 19.10 lists those choices again.
+
+### 19.1 The owner's rules
+
+1. A student gets 1 pass a week.
+2. A student who used a pass the week before gets a less preferred pass.
+3. If a week ends with no pass used, one of the student's passes is upgraded, the lowest first.
+4. Passes have tier names. In the line, a higher pass always goes ahead of a lower one. An
+   upgraded pass puts the student at the top of the line.
+5. A student may use whichever pass they hold.
+6. The highest tier lets a student use 2 passes in a week.
+7. Breaks give no extra passes, so the district calendar decides what counts as a week.
+
+The owner asked: should a student be able to hold up to 2 passes? **Recommended: yes**
+(section 19.3).
+
+### 19.2 The tiers
+
+| Tier | Place in the line | Use in a week |
+| --- | --- | --- |
+| **Gold** | Ahead of every Silver and Bronze pass | Not limited: a Gold pass can be used even after the week's pass |
+| **Silver** | Ahead of every Bronze pass | 1 Bronze or Silver pass a week |
+| **Bronze** | Behind every Gold and Silver pass | 1 Bronze or Silver pass a week |
+
+- Within a tier, students go in the order they asked.
+- **Recommended names: Bronze, Silver, Gold.** Every student already knows the order, so no
+  screen has to explain it.
+- **Recommended: three tiers.** Because a student holds at most 2 passes, it already takes 4
+  weeks without a pass to reach two Gold passes. More tiers would take longer to earn and longer
+  to explain.
+- The most anyone can use on MathMaster in one week is 2: two Gold passes, or a Gold pass and
+  the week's other pass. Emergency, Give a pass and "no limits apply" are outside this count, as
+  before.
+
+### 19.3 Holding passes: at most 2
+
+**Recommended: a student holds at most 2 passes.**
+
+- Nobody can save up a stack and spend it in one week, for example before a break or at the end
+  of a term.
+- The reward stops. After 4 weeks without a pass there is nothing more to earn, so no student
+  has a reason to keep putting off a trip (see section 19.11).
+- The student's screen shows two pass slots and nothing more.
+
+**The other choice** (no cap): by spring a student could hold 8 Gold passes and use them all in
+one week.
+
+### 19.4 The weekly step
+
+At the start of each school week, the week before is settled, in this order:
+
+1. **If the student used no pass that week,** their lowest pass moves up one tier: Bronze to
+   Silver, or Silver to Gold. A student holding two Gold passes stays as they are.
+2. **The new week's pass:** a student holding fewer than 2 passes gets a Bronze pass.
+
+The owner's rule 2 (a student who used a pass gets a less preferred pass) follows from this.
+**Recommended:** every new pass starts at Bronze, and only a week without a pass moves a pass up.
+So a student who goes every week always holds a Bronze pass, while a student who has not gone
+holds Silver or Gold.
+
+The other way to write rule 2 makes a new pass Silver, or Bronze after a week with a pass. That
+reaches two Gold passes in 2 weeks instead of 4, so most of a class would hold Gold most of the
+time and Gold would stop meaning much. It is also one more rule to explain.
+
+An example, for one made-up student:
+
+| School week | Starts the week with | During the week | Ends the week with |
+| --- | --- | --- | --- |
+| 1 | Bronze (new) | No pass | Silver |
+| 2 | Silver, Bronze (new) | No pass | Silver, Silver |
+| 3 | Silver, Silver (full, so no new pass) | No pass | Gold, Silver |
+| 4 | Gold, Silver | No pass | Gold, Gold |
+| Thanksgiving break | No school: nothing changes | | Gold, Gold |
+| 5 | Gold, Gold | Uses both (Gold is not limited) | none |
+| 6 | Bronze (new) | Uses it | none |
+| 7 | Bronze (new) | No pass | Silver |
+
+**What spends a pass, and what counts as a week without one:**
+
+| What happened | Spends a pass? | Can the week still earn the upgrade? |
+| --- | --- | --- |
+| The teacher approved the student's request | Yes, the pass the student chose | No |
+| The student left the line, the teacher said Not now until the bell, or class ended while the student waited | No. The pass is given back | Yes |
+| Emergency | **No** (R1) | **Recommended: no.** Nothing is taken, but the week does not earn the upgrade; otherwise Emergency becomes the fastest way to Gold. |
+| Give a pass, with the teacher choosing "Use one of their passes" | Yes, the lowest | No |
+| Give a pass, the default | No | Yes |
+| A student marked "no limits apply" | Never. Tiers do not apply; the student goes at once (S15) | Not applicable |
+| A week with a pause in force (later, section 7.3) | Not applicable | No. A pause must never earn a reward. |
+
+**Where a student starts. Recommended:** with one Bronze pass, on their first school week in the
+class or the first week of the school year. Passes carry over a break without changing.
+
+### 19.5 Choosing a pass, and the line
+
+- **Choosing.** The student presses Ask to go. If they hold two passes of different tiers, the
+  panel asks which one to use (S22). With one pass, or two of the same tier, it does not ask.
+- **Spent on Approve, not on asking.** While the student waits, the pass is held, not spent.
+  Approve spends it. Leaving the line gives it back, so a student who wants to switch passes can
+  leave the line and ask again.
+- **A higher pass goes first, as the owner said.** A Gold pass that arrives goes ahead of every
+  Silver and Bronze pass in the line, including a student who has already read "You are next".
+  The student who is moved back sees the new number and one sentence: "Someone with a higher pass
+  is ahead of you." The sentence never says who.
+  **Risk:** in a busy period, a Bronze pass can wait until the bell. The pass is then given back
+  (S18). If the pilot shows this happening, one small guard fixes it: nobody moves ahead of a
+  student who is already next (decision 17).
+- **Classmates never see a tier.** The board (`restroomPassBoards`) stays a list of tokens and
+  holds no tiers; the server places each new token in tier order. If tiers were on the board, a
+  class could connect a "Bronze" with the student who just pressed the button, and a Bronze pass
+  held week after week means that student goes every week (R4, R5).
+- **The teacher sees each tier** on the rows of the line (T7): "1. Avery T. (Gold) 2. Sam R.
+  (Bronze)". The teacher can still approve in any order, as before.
+
+### 19.6 The school calendar
+
+**The district's 2026-27 calendar is already in the platform:**
+`functions/shared/schoolYearCalendar.mjs`, shared by the browser and the server. It lists
+breaks, holidays, staff days and early-release days, and the deadline code already reads it.
+Tiers read the same file, so this year needs no new calendar.
+
+- **A school week** runs Monday to Sunday in the district's time zone (Q4). It counts if it has
+  at least one day students attend: a day inside the school year's first and last day, not a
+  weekend, a break, a holiday or a staff day. Early-release days are school days.
+- **A week with no school day is skipped.** It gives no new pass and no upgrade. Passes are kept,
+  not lost. In 2026-27 these are:
+
+  | Week of | Why |
+  | --- | --- |
+  | Oct 12, 2026 | Fall break |
+  | Nov 23, 2026 | Thanksgiving break |
+  | Dec 21 and Dec 28, 2026 | Winter break (two weeks) |
+  | Mar 15, 2027 | Spring break |
+
+- **Short weeks need no rule of their own this year.** Every other week of 2026-27 has at least
+  3 school days. Checked against the file: the week of Jan 4, 2027 has 3 (Jan 4 and 5 are staff
+  days), and it counts. That is when the pilot would start.
+- **Outside the school year, no week counts** (before Aug 10, 2026 and after May 21, 2027). This
+  rule is needed: the file lists no closures outside its own year, so without it every summer
+  week would look like a school week and give passes.
+- **Next school year.** The 2027-28 dates must be added to the same file before August 2027.
+  Until then no week counts: the tiers stop giving passes rather than give them over the summer,
+  and the teacher's panel reads: "This year's school calendar is not in MathMaster yet, so no new
+  passes are given."
+- **Other districts.** The file holds one district's dates. The district project already plans
+  to move the school-year calendar into each district's settings (its priorities list, item 13,
+  and its decision D7). Tiers read the calendar through one function that takes the calendar as a
+  parameter, so that move changes one line, and tests can pass a made-up calendar.
+- **No nightly job.** The weekly step runs when the student's status is next read (by
+  `restroomPassState` or a request). It rolls forward over each week since `weekKey`, skipping
+  weeks with no school day. A student who never opens the panel costs nothing, and no request
+  needs an extra read.
+
+### 19.7 What the screens say
+
+The student's screens (section 4), with tiers on:
+
+| # | State | The student reads | Buttons |
+| --- | --- | --- | --- |
+| S6, S7 | Open | As before, and one more line: **Your passes: Gold, Bronze.** | Ask to go, Emergency |
+| S8 | Waiting, after a higher pass arrived | **You are number 2 in line.** Someone with a higher pass is ahead of you. | Leave the line, Emergency |
+| S22 | Choosing a pass | **Which pass?** Gold: you would be number 1. Bronze: you would be number 3. When nobody is waiting: **No one is waiting, so either pass puts you first.** | Use Gold, Use Bronze, Cancel |
+| S23 | Holds no pass | **You have no passes right now.** Your next pass comes Monday. If you need to go, ask your teacher. | Emergency |
+| S24 | Used this week's pass, holds no Gold (replaces S13) | **You have used your pass for this week.** You can use your Silver pass next week. If you need to go, ask your teacher. | Emergency |
+
+- "Monday" is the first school day of the next week that counts. After winter break it reads
+  "Jan 6".
+- No screen says a student "lost" a pass or "dropped" a tier. A Bronze pass is still a pass.
+- A student marked "no limits apply" sees S6 as everyone does. Their passes are never spent and
+  never move.
+
+The teacher's screens (section 5), with tiers on:
+
+| # | Change |
+| --- | --- |
+| T7 | Each waiting row shows its tier: "1. Avery T. (Gold)". |
+| T12 | The roster row reads **Holds: Gold, Bronze. Used 1 this week.** |
+| Give a pass | One extra choice: **Use one of their passes** (default off). |
+| Class settings | **Pass tiers** on or off. When on, the weekly limit number is not used. |
+
+### 19.8 What changes in the data
+
+| Where | Change |
+| --- | --- |
+| `restroomPassStudentStatus` | Adds `passes`, a list of at most 2 tiers (for example `['gold', 'bronze']`). `usedThisWeek` becomes `usedTiersThisWeek`, the tiers spent this week. Adds `noUpgradeThisWeek`, set by an Emergency or a pause. `weekKey` is the last week settled. Teachers only, as before: a tier shows how often a student goes. |
+| `restroomPassRequests` | Adds `tier`, the pass chosen. It is absent for an Emergency, and for a Give a pass that does not spend one. `countsTowardLimit` is true exactly when a pass was spent. |
+| `restroomPassBoards` | **Unchanged.** It holds no tiers. The server keeps the tokens in tier order, then in the order students asked. |
+| `restroomPassClassPolicies` | Adds `passTiers` (true or false). When it is true, `weeklyLimit` must be null. |
+| `settings.restroomPass` | Adds `passTiersAllowed`: false in the platform default, and "to be cleared" for the owner's district (section 11.2). |
+| `restroomPassState` | Also returns the passes held, where each would place the student in the line, and the date of the next pass. |
+| `requestRestroomPass` | Takes the chosen tier and refuses a tier the student does not hold. Settles the week first, in the same transaction. |
+| `decideRestroomPass` | Approve spends the pass in the same transaction. Give a pass takes `usePass`. |
+| `functions/shared/restroomPass.mjs` | Adds the pure functions `settlePassWeeks`, `passWeekCounts`, `passLineOrder` and `mayUsePass`. |
+
+Unchanged: no new collection, index or outside service, and no change to read costs (the status
+document is already read on every request). First-load cost is unchanged too: everything is in
+the later files and on the server. The data map's existing "restroom pass records" category
+covers tiers. Tiers never reach grades, Class Points, families or discipline (R4).
+
+### 19.9 Tests
+
+Pure tests (step 1), each broken once to see it fail:
+
+- A week without a pass moves the lowest pass up, Bronze before Silver. Two Gold passes stay.
+- A student holding 2 gets no new pass. A student holding none after a week with a pass gets a
+  Bronze.
+- Running the example in section 19.4 week by week gives exactly its rows.
+- Bronze and Silver: 1 a week. A Gold pass can be used after the week's pass. A request for a
+  tier the student does not hold is refused.
+- Emergency spends nothing and earns no upgrade. Give a pass spends one only when the teacher
+  chose it.
+- Leaving the line, Not now until the bell, and the class ending all give the pass back, and
+  the week can still earn the upgrade.
+- A marked student's passes never change.
+- The line goes Gold, Silver, Bronze, then the order students asked. Two requests at the same
+  instant keep one order.
+- **Against the real 2026-27 file:** the weeks of Oct 12, Nov 23, Dec 21, Dec 28 and Mar 15 give
+  nothing. The week of Jan 4 counts. A status last settled during finals week and read on Jan 6
+  gets exactly one step, for the week of Dec 14, and one new pass if it holds fewer than 2.
+- No week before Aug 10 or after May 21 counts, so the summer gives nothing. A date past the
+  file's last year gives nothing, and the teacher's panel says the calendar is missing.
+- In `TZ=UTC` and in the district's time zone, Sunday night to Monday morning settles exactly
+  once, including the week of a clock change.
+- No tier is ever on the board, and `restroomPassState` never returns another student's tier.
+
+### 19.10 Decisions for the owner (tiers)
+
+Numbered after section 15. "Accept all" builds the recommended choices.
+
+13. **Hold at most 2 passes.** Recommended: yes (section 19.3).
+    **The other choice:** no cap, and a stack spent in one week.
+14. **Tier names.** Recommended: Bronze, Silver, Gold.
+15. **The tier of a new pass.** Recommended: always Bronze (section 19.4).
+    **The other choice:** Silver, unless the student used a pass the week before. Two Gold
+    passes in 2 weeks instead of 4.
+16. **An Emergency week.** Recommended: no pass is spent, and that week earns no upgrade.
+    **The other choice:** the week still earns the upgrade, so Emergency becomes the fastest way
+    to Gold, and you see more Emergency passes.
+17. **A Gold pass may move ahead of a student who is already next.** Recommended: yes, as you
+    said. Add the guard (nobody moves ahead of the student who is next) only if the pilot shows
+    Bronze passes waiting until the bell.
+18. **When tiers start in the pilot.** Recommended: in week 3, after the two weeks with no limit
+    (decision 12), with everyone starting with one Bronze pass.
+    **The other choice:** from the first day, so you never see real use without a limit.
+19. **A fresh start.** Recommended: a student starts with one Bronze pass when they join the
+    class or at the start of the school year, and passes carry over breaks without changing.
+    **The other choice:** everyone starts over each semester. Simpler to explain, but a student
+    who saved all fall loses it in January.
+
+### 19.11 The risk, and what keeps it small
+
+A reward for not going can lead a student to wait when they should not. That is why tiers wait
+for a campus administrator (section 16, question 11), as the weekly limit does. What keeps the
+risk small:
+
+- Emergency and asking in person always work and never spend a pass (R1).
+- The "no limits apply" mark (R2) takes a student out of tiers entirely.
+- The reward stops at two Gold passes, after 4 weeks (section 19.3).
+- Tiers are never shown to classmates (section 19.5). They never reach grades, Class Points,
+  families or discipline (R4). A tier is not a score.
+- No screen says a student lost anything.
