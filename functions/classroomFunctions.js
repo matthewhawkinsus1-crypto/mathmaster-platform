@@ -387,7 +387,7 @@ exports.linkGoogleAccount = onCall(async (request) => {
     { merge: true },
   );
   await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }), { merge: true });
-  await assignClaims(request.auth.uid, { role: "student", studentId });
+  await assignClaims(request.auth.uid, { role: "student", studentId }, record);
   await authLib.clearThrottle(db, throttleKey);
 
   return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
