@@ -21,11 +21,13 @@
 
 | 7 | **The lead's decisions on the settings design** (P1 to P7, recorded in it), and **its step-1 ratchet, tests only**: 48 references in 22 files, per file, may only go down; finds `teamsNotices` through its constant path array; 17 mutations, each red. Identical on `origin/main` (`f1d410d1`); open pull request #755 adds one reference (`latePassStore.mjs`, 2 to 3) | `tests/platform/settingsReachGuard.test.mjs`, `tests/platform/helpers/settingsReachScan.mjs` |
 
+| 8 | **A fifth design, asked by the lead on 2026-12-10: identity keys and the sign-in address** (priorities item 15). Every place a typed id is looked up (34 references to the five identity collections in 4 files and 9 calls of `studentIdKey` in 3, both methods agreeing); the 11 whole-roster scans (text found 10), 4 of them identity lookups this removes; a sign-in key collection keyed by a fingerprint of district and typed id, against the outside-ids lookup (it refuses case folding) and the district inside every key; opaque ids for new accounts; the district before sign-in (address, class code, device, then the current district); the sign-in path's first-load room; a shadow migration; item 16 riding on the alias call; the smallest first step | `docs/plans/2026-12-10-identity-keys-and-sign-in-address-design.md` |
+
 **Gates before each push:** `npm ci`, `npm run lint`, `node --test tests/platform/ciPlan.test.mjs tests/platform/outboundServices.test.mjs tests/platform/districtDataMap.test.mjs`. Results are in the commit's push report to the lead.
 
 ## Next
 
-Nothing. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
+Nothing. The identity design waits for the lead's answers. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
 
 ## Needs the lead
 
