@@ -32,6 +32,8 @@ const {
   LIVE_CHALLENGE_TEACHER_ACTIVE,
   activeAssignmentGradeOverride,
   assignClaims,
+  mintSignInToken,
+  signInClaimsFor,
   authorizationContext,
   callerEmail,
   classModel,
@@ -258,9 +260,12 @@ function translateClassError(error) {
 async function readStudentRosterPresence(db, studentId) {
   const [snapshot] = await db.getAll(
     db.collection("grades").doc(String(studentId)),
-    { fieldMask: ["classPeriod", "status"] },
+    { fieldMask: ["classPeriod", "status", "district"] },
   );
-  return snapshot.exists ? { exists: true, classPeriod: snapshot.data()?.classPeriod || null } : { exists: false };
+  if (!snapshot.exists) return { exists: false };
+  // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor).
+  const district = snapshot.data()?.district;
+  return { exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }) };
 }
 
 const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no longer on a class roster. Ask your teacher.";
@@ -323,13 +328,18 @@ exports.resolveSignedInRole = onCall(async (request) => {
     const nextClaims = isRootAdmin
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
+    // The teacher's own staff record says whose they are. With the district
+    // claim switched off (as shipped) `wanted` is nextClaims and names none.
+    const staffRecord = teacherDirectory?.data() ?? null;
+    const wanted = await signInClaimsFor(nextClaims, staffRecord);
     if (
       token.role !== "teacher"
       || Boolean(token.admin) !== isRootAdmin
       || Boolean(token.rootAdmin) !== isRootAdmin
       || Boolean(token.assignmentRepairer) !== assignmentRepairer
+      || (wanted.district !== undefined && token.district !== wanted.district)
     ) {
-      await assignClaims(uid, nextClaims);
+      await assignClaims(uid, nextClaims, staffRecord);
     }
     await db.collection(authLib.TEACHER_COLLECTION).doc(email).set(
       stamp(authLib.TEACHER_COLLECTION, {
@@ -353,8 +363,13 @@ exports.resolveSignedInRole = onCall(async (request) => {
       // and creates nothing: the account goes back through linking, where
       // linkGoogleAccount accepts only an ID that is on the roster.
       if (!record.exists) return { role: null, needsLink: true, email };
-      if (token.role !== "student" || token.studentId !== studentId) {
-        await assignClaims(uid, { role: "student", studentId });
+      const wanted = await signInClaimsFor({ role: "student", studentId }, record);
+      if (
+        token.role !== "student"
+        || token.studentId !== studentId
+        || (wanted.district !== undefined && token.district !== wanted.district)
+      ) {
+        await assignClaims(uid, { role: "student", studentId }, record);
       }
       return { role: "student", studentId, classPeriod: record.classPeriod || "Unassigned" };
     }
@@ -487,16 +502,16 @@ exports.studentSignIn = onCall(async (request) => {
   const claims = { role: "student", studentId };
   try {
     await getAuth().getUser(uid);
-    await assignClaims(uid, claims);
+    await assignClaims(uid, claims, record);
   } catch (error) {
     if (error?.code !== "auth/user-not-found") throw error;
     // No displayName: the student ID is not a name, and an Auth profile that
     // calls the student '101410' is one more place for the ID to surface as one.
     await getAuth().createUser({ uid });
-    await assignClaims(uid, claims);
+    await assignClaims(uid, claims, record);
   }
 
-  const customToken = await getAuth().createCustomToken(uid, claims);
+  const customToken = await mintSignInToken(uid, claims, record);
   return {
     token: customToken,
     studentId,
@@ -2028,7 +2043,7 @@ exports.setTeacherAccess = onCall(async (request) => {
     if (active) {
       await getAuth().updateUser(uid, { disabled: false });
       const userRecord = await getAuth().getUser(uid);
-      await assignClaims(uid, { ...userRecord.customClaims, role: "teacher" });
+      await assignClaims(uid, { ...userRecord.customClaims, role: "teacher" }, existing.data() ?? null);
     } else {
       // Disabling the Firebase user closes the gap in which an already-issued
       // teacher token could otherwise retain access until its normal expiry.
@@ -2068,7 +2083,7 @@ exports.setAssignmentRepairerAccess = onCall(async (request) => {
   const uid = snapshot.data()?.uid || null;
   if (uid) {
     const userRecord = await getAuth().getUser(uid);
-    await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled });
+    await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled }, snapshot.data() ?? null);
     await getAuth().revokeRefreshTokens(uid);
   }
   const stamp = await districtStampFor(request.auth);

@@ -1,7 +1,7 @@
 # The district on every sign-in (priorities item 9, second half): options and a recommendation
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built yet. Building it changes no account until a switch is turned on, and turning it on is the owner's go-ahead (it writes to every sign-in account).
+**Status:** design, with step a built on 2026-12-10 (the one function, every sign-in path through it, the switch `issueDistrictClaim` off; `tests/platform/districtSignInClaims.test.mjs`). The account-list script and the counter (step b) are not built. No account changes until the switch is turned on, and turning it on is the owner's go-ahead (it writes to every sign-in account).
 **Reads with:** the tenancy design, sections 2.2, 5.1 and step 3 of section 6; `functions/shared/districtTenancy.mjs` (`callerDistrictId` already reads the claim).
 
 ## What this is for
@@ -39,16 +39,16 @@ The emulator is not the production service. The first row is the one the plan re
 3. **A switch, off.** `issueDistrictClaim` in `DISTRICT_TENANCY`. Off: every label is exactly what it is today, byte for byte, and tests hold that. On: new and renewed sign-ins carry `district`.
 4. **People who do not sign in again.**
    - A teacher's labels are checked at every start of the app, so teachers get it at their next visit (the check gains "and the district is right").
-   - A student signed in with Google, or with a PIN and "Keep me signed in", is not re-checked today when their token already has a role. Two things cover them: the same start-of-app check adds the label when it is missing, and a one-time, dry-run-by-default script goes through the account list and adds `district` to every account that has a role and no district (merging, never replacing; an account whose labels were cleared stays cleared).
-5. **Knowing it worked.** The one function that reads the caller's district counts requests whose sign-in has none, by function name, in the server log. Enforcement (item 11's "claim required", and the rules) waits until that count has been zero for a full school day.
+   - A student signed in with Google, or with a PIN and "Keep me signed in", is not re-checked today when their token already has a role. A one-time, dry-run-by-default script covers them: it goes through the account list and adds `district` to every account that has a role and no district (merging, never replacing; an account whose labels were cleared stays cleared). The start-of-app check is deliberately **not** taught to add the label for these students: it would have to trust a token that may be up to an hour stale, and could hand labels back to a Google account a teacher has just unlinked. The script reads the account itself, so it cannot.
+5. **Knowing it worked.** Requests whose sign-in has no district are counted by function name in the server log. The count is part of the server guard's one summary line per request (the server-enforcement design, step 1), which is the one place that knows which function is running; it is not built separately. Enforcement (item 11's "claim required", and the rules) waits until that count has been zero for a full school day.
 6. **The PIN token carries it.** Because the token wins over the account for the life of a session, the PIN sign-in puts the district in both.
 
 ## Order, and who says go
 
 | Step | Changes for users | Writes to production | Go-ahead |
 | --- | --- | --- | --- |
-| a. Build 1 to 3 and 6 with the switch off; tests | Nothing | Nothing | None needed (the lead's) |
-| b. Build the account-list script (dry run by default) and the counter | Nothing | Nothing | None needed |
+| a. Build 1 to 3 and 6 with the switch off; tests. **Built 2026-12-10** | Nothing | Nothing | None needed (the lead's) |
+| b. Build the account-list script (dry run by default; handed to the export and purge lane with the backfill tool). The counter comes with the server guard | Nothing | Nothing | None needed |
 | c. Turn the switch on | Nothing visible. New sign-ins carry one more label. | Account labels, as people sign in | **The owner's** |
 | d. Run the script for existing accounts | Nothing visible | Every account's labels, once | **The owner's** |
 | e. Watch the counter reach zero | Nothing | Nothing | None |

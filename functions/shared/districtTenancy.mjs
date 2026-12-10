@@ -47,10 +47,17 @@ import { DISTRICT_FIELD } from './districtScope.mjs';
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. Both off: nothing is stamped, and a caller needs no claim. */
+/** The tenancy switches as shipped. All off: nothing is stamped, no sign-in is given a district, and a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: false,
+  /**
+   * Put `district` on the claims every sign-in path writes (signInClaims,
+   * below). Off: an account's claims are exactly what they were. Turning it
+   * on writes to sign-in accounts as people sign in: the owner's go-ahead
+   * (docs/plans/2026-12-10-district-claims-design.md).
+   */
+  issueDistrictClaim: false,
   /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
   claimRequired: false,
 });
@@ -96,6 +103,52 @@ export const callerDistrictId = (auth = null) => {
   } catch {
     throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   }
+};
+
+/**
+ * The district of an account, from the account's own record (a teacher's
+ * staff record or a student's roster record: the document's data), never
+ * from anything a browser sent. A record that carries no district yet belongs
+ * to the one current district, until `claimRequired` ends that. A record
+ * naming a district the platform does not have is refused.
+ */
+export const accountDistrictId = (record = null) => {
+  const found = record?.[DISTRICT_FIELD];
+  if (found === undefined || found === null) {
+    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+    return resolveDistrictProfile().id;
+  }
+  try {
+    if (typeof found !== 'string') throw new Error('not text');
+    return resolveDistrictProfile({ districtId: found }).id;
+  } catch {
+    throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  }
+};
+
+/**
+ * THE CLAIMS A SIGN-IN PATH WRITES. Every place that sets an account's
+ * claims, or mints a sign-in token, hands what it would write through here
+ * (functions/functionsCommon.js assignClaims and mintSignInToken are the only
+ * two that reach the sign-in service; a test holds that).
+ *
+ * Switch off: the very object it was given. Switch on: a copy with the
+ * account's `district`, from the account's own record. Claims that are being
+ * CLEARED (an empty object: an unlinked Google account, a teacher switched
+ * off) stay empty: an account with no role gets no district. Claims that
+ * already name another district are refused: a sign-in never moves an
+ * account between districts.
+ */
+export const signInClaims = (claims, record = null) => {
+  if (!districtTenancy().issueDistrictClaim) return claims;
+  if (!claims || typeof claims !== 'object' || Array.isArray(claims)) throw new DistrictTenancyError('internal', 'Sign-in claims are an object.');
+  if (Object.keys(claims).length === 0) return claims;
+  const districtId = accountDistrictId(record);
+  const already = claims[DISTRICT_FIELD];
+  if (already !== undefined && already !== districtId) {
+    throw new DistrictTenancyError('permission-denied', 'That account belongs to another district.');
+  }
+  return { ...claims, [DISTRICT_FIELD]: districtId };
 };
 
 /**
