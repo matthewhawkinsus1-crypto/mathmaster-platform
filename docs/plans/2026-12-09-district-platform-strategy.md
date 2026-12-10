@@ -119,7 +119,7 @@ Each area says what the current design already allows, what a decision made **no
 | Does it work with our LMS and our gradebook? | Google Classroom and TEAMS today; a file export next; LTI later. |
 | Who at your company can see our students? | Q4. |
 | Security questionnaire, SOC 2, insurance? | Not yet. Start the evidence list now. |
-| Accessibility statement (VPAT)? | Not written. Public schools are now held to an accessibility standard for the software they buy, so this will be asked early. An accessibility review is worth scheduling (queued as a recommendation; not engineering I can do from here). |
+| Accessibility statement (VPAT)? | A draft exists (`docs/accessibility/VPAT_2.5_WCAG_MathMaster.md`, with a keyboard sweep beside it); it has not been checked against the product as it is today and is not ready to hand to a district. Public schools are now held to an accessibility standard for the software they buy, so this will be asked early. The accessibility lane is building a repeatable sweep so the statement can be brought up to date from evidence; an outside review is still worth scheduling before it is signed. |
 | Spanish for families and students? | English only today. Family-facing messages first; the message module already has a `languages` field. |
 | Alignment to TEKS and STAAR? | Content exists; a one-page alignment document is a sales asset, not code. |
 | Uptime, support hours, a status page? | Platform health is recorded internally; nothing public yet. |
