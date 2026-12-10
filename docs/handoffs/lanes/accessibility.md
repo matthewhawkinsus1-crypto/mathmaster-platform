@@ -77,14 +77,15 @@ Run on 2026-12-10 on the tree that is committed (`functions/` and `functions-pat
   advice items that belong to the keyboard-sweep test page). The hub fix was verified alone
   (`--only=teacher-assignment-hub`: 4 of 4 readings hold focus). Expected on a fresh run: keyboard 1 place, advice
   22 places.
-- **Branch not merged with the lead branch since it was cut** (`57734fe4`). Do the merge-only refresh first.
 
 ## Next, in order
 
 ### Mechanical: any model can do this
 
-1. `git fetch origin claude/district-platform-phase2 main && git merge --no-edit origin/claude/district-platform-phase2`,
-   then `npm ci` in the root, `functions/` and `functions-path-admin/`.
+1. ~~Merge the lead branch; `npm ci` in the root, `functions/` and `functions-path-admin/`.~~ **Done** by the successor:
+   merged `f6ae2342` (merge commit `da484ff3`, no conflicts). Gates on the merged tree: lint exit 0; `npm run build`
+   exit 0; `npm run build:firebase` exit 0; first-load budget **exit 0** (see below); shards 1/4 5,188 tests (5,186
+   pass, 0 fail, 2 skipped), 2/4 5,114 (all pass), 3/4 5,125 (5,124 pass, 0 fail, 1 skipped), 4/4 4,912 (all pass).
 2. Re-run the full sweep and the keyboard checks; replace the "After" numbers in the audit and in
    `2026-12-sweep-before-and-after.md`; delete the audit's last section ("A note on the After column").
 3. The one remaining hidden control: new view, Grading → Mastery on a phone, a student's name button inside the
@@ -97,14 +98,19 @@ Run on 2026-12-10 on the tree that is committed (`functions/` and `functions-pat
 6. Add the new teacher view's scenes to the large-text / 320 px / target-size runs
    (`tests/browser/studentShellLargeText.mjs --teacher` takes `TEACHER_SCREENS`; the new view's scenes are in
    `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
+7. (Lead's decision 1) A level-1 heading on the sign-in screen on a phone, invisible, budget measured before and after.
+8. (Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.
 
-### Needs the lead
+### Decided by the lead (13:42 UTC, after the handover)
 
-1. **The first-load budget fails on the base branch itself** (below). Until room is made, no fix can touch a
-   first-load file with confidence. One fix waits on it: a level-1 heading on the sign-in screen on a phone.
-2. **Putting the new teacher view into the CI ratchet** (`accessibilityCertification.mjs` `TEACHER_SCREENS`): it
-   changes a required check, which this lane was told not to do.
-3. **The stale line in the strategy document** (area 12: "Accessibility statement: not written").
+1. **First-load budget:** there is room again (measured on the merged tree after `npm run build`: signIn 136,824 of
+   142,995, studentHome 705,710 of 709,627, teacherHome 820,536 of 828,676 bytes). The waiting fix (a level-1
+   heading on the sign-in screen on a phone) may go ahead if nothing visible changes and the budget still passes.
+2. **The new teacher view goes into the CI ratchet** (`TEACHER_SCREENS`): fix what changes nothing visible, record
+   the rest at today's count, never loosen a threshold, keep `ciWorkflow.test.mjs` and `ciPlan.test.mjs` green.
+3. **The strategy document's stale line** is already corrected on the lead branch.
+
+These follow the mechanical list, as items 7 and 8 there.
 
 ## Needs the owner
 
