@@ -616,6 +616,42 @@ test('a name the roster spells differently is told, and capitals and spacing are
   assert.equal(report.counts.studentsUnchanged, 6, 'a different spelling is not a different student');
 });
 
+/* ---------------------------------------------------------------- at size */
+
+test('a district-sized roster is read and compared in seconds, not minutes', () => {
+  // 40 schools' worth: 400 classes of 30, each student also in five classes that are not ours. 12,000 students,
+  // 72,000 student enrollments. Work that grows with the square of that would not finish in this test's lifetime.
+  const classes = [];
+  const users = [];
+  const enrollments = [];
+  const records = { teachers: [], classes: [], students: [] };
+  for (let c = 0; c < 400; c += 1) {
+    const teacherId = `t-${c}`;
+    users.push(teacher(teacherId, `teacher${c}@example.test`));
+    classes.push(rosterClass(`math-${c}`, `Algebra I - ${c}`, String(c % 8)));
+    enrollments.push(teaches(teacherId, `math-${c}`));
+    records.teachers.push({ email: `teacher${c}@example.test` });
+    records.classes.push({ classId: `mm-${c}`, name: `Algebra I ${c}`, period: `Period ${c % 8}`, teacherOfRecord: `teacher${c}@example.test`, status: 'active' });
+    for (let other = 0; other < 5; other += 1) classes.push(rosterClass(`other-${c}-${other}`, `Not ours ${c}-${other}`, String(other)));
+    for (let n = 0; n < 30; n += 1) {
+      const number = String(100000 + c * 30 + n);
+      users.push(student(`u-${number}`, number, 'Given', `Family${number}`));
+      enrollments.push(enrolled(`u-${number}`, `math-${c}`));
+      for (let other = 0; other < 5; other += 1) enrollments.push(enrolled(`u-${number}`, `other-${c}-${other}`));
+      records.students.push({ id: number, firstName: 'Given', lastName: `Family${number}`, sisStudentId: number, classId: `mm-${c}`, status: 'active' });
+    }
+  }
+  const started = Date.now();
+  const read = readRosterFiles({ files: oneRosterBundle({ ...northMiddleSchool(), classes, users, enrollments }), system: SYSTEM });
+  const report = planRosterReport({ snapshot: read.snapshot, problems: read.problems, records, district: DISTRICT, today: TODAY });
+  const took = Date.now() - started;
+  assert.deepEqual(read.problems, []);
+  assert.deepEqual([report.counts.roster.users, report.counts.roster.enrollments, report.counts.classesLookedAt], [12400, 72400, 400]);
+  assert.deepEqual([report.counts.studentsUnchanged, report.newStudents.length, report.movedStudents.length, report.missingStudents.length, report.findings.length], [12000, 0, 0, 0, 0]);
+  assert.equal(report.counts.leftOut.classesWithNoMathMasterTeacher, 2000);
+  assert.ok(took < 20000, `reading and comparing took ${took} ms`);
+});
+
 /* ------------------------------------------- through the connector, end to end */
 
 test('end to end through the connector: a made-up district on `roster-file` hands over one simple spreadsheet and gets a report', () => {
