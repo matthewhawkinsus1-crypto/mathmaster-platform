@@ -23,11 +23,13 @@ const problemsOf = (overrides) => districtProfileProblems(mergeDistrictProfile(o
 
 /* ---------------------------------------------------------------- defaults */
 
-test('a district with an empty profile is valid and gets the platform defaults: no outside system, every optional feature off', () => {
+test('a district with an empty profile is valid and gets the platform defaults: grade files for a gradebook, no other outside system, every optional feature off', () => {
   const profile = buildDistrictProfile('empty-district', {});
   assert.equal(profile.id, 'empty-district');
   assert.deepEqual(problemsOf({}), []);
-  for (const slot of ['gradebook', 'messaging', 'lms', 'lockdown']) assert.equal(districtConnectorId(slot, profile), NO_CONNECTOR, `${slot} has no connector by default`);
+  for (const slot of ['messaging', 'lms', 'lockdown']) assert.equal(districtConnectorId(slot, profile), NO_CONNECTOR, `${slot} has no connector by default`);
+  // The owner's decision 8 (2026-12-10): a new district gets the grade file export.
+  assert.equal(districtConnectorId('gradebook', profile), 'csv-export');
   assert.equal(districtConnectorId('identity', profile), 'google');
   assert.equal(profile.identity.pinSignInEnabled, true);
   assert.equal(districtConnectorId('rostering', profile), 'manual');
@@ -142,7 +144,7 @@ test('each field is checked for what it is', () => {
     [{ gradebook: { adapter: 'some-sis', name: 9 } }, /gradebook\.name must be text/],
     [{ gradebook: { adapter: 'some-sis', name: 'x'.repeat(41) } }, /gradebook\.name must be text of at most 40/],
     // A district with no gradebook system has no name for one.
-    [{ gradebook: { name: 'Gradebook Plus' } }, /gradebook\.name must be empty while gradebook\.adapter is "none"/],
+    [{ gradebook: { adapter: NO_CONNECTOR, name: 'Gradebook Plus' } }, /gradebook\.name must be empty while gradebook\.adapter is "none"/],
     [{ features: { disciplineTracker: 'on' } }, /features\.disciplineTracker must be true or false/],
     [{ version: 2 }, /version must be 1/],
   ];
@@ -159,7 +161,8 @@ test('each field is checked for what it is', () => {
 
 test('a feature that needs an outside system cannot be on while that slot is "none"', () => {
   for (const [feature, { requires }] of Object.entries(DISTRICT_FEATURES)) {
-    const problems = problemsOf({ features: { [feature]: true } }).join(' ');
+    // The slot set to "none" by name: the gradebook's default is a connector (the file export), the others' none.
+    const problems = problemsOf({ ...(requires ? { [requires]: { [DISTRICT_SLOTS[requires].key]: NO_CONNECTOR } } : {}), features: { [feature]: true } }).join(' ');
     if (requires) assert.match(problems, new RegExp(`features\\.${feature} is on but ${requires}\\.`), `${feature} needs ${requires}`);
     else assert.equal(problems, '', `${feature} needs no connector`);
   }
@@ -167,8 +170,8 @@ test('a feature that needs an outside system cannot be on while that slot is "no
 });
 
 test('"none" in the gradebook slot carries no capabilities and no codes', () => {
-  assert.match(problemsOf({ gradebook: { capabilities: { extraCreditWrites: true } } }).join(' '), /capabilities must be null while gradebook\.adapter is "none"/);
-  assert.match(problemsOf({ gradebook: { attendanceCodes: { ABS: { kind: 'absent', label: 'Absent' } } } }).join(' '), /attendanceCodes must be empty while gradebook\.adapter is "none"/);
+  assert.match(problemsOf({ gradebook: { adapter: NO_CONNECTOR, capabilities: { extraCreditWrites: true } } }).join(' '), /capabilities must be null while gradebook\.adapter is "none"/);
+  assert.match(problemsOf({ gradebook: { adapter: NO_CONNECTOR, attendanceCodes: { ABS: { kind: 'absent', label: 'Absent' } } } }).join(' '), /attendanceCodes must be empty while gradebook\.adapter is "none"/);
 });
 
 test('an invalid profile is never built: the error lists every problem', () => {
