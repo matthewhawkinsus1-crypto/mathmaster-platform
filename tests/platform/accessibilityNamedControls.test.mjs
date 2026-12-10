@@ -388,6 +388,22 @@ test('in the dark theme the Complex Plane Lab draws its blue and purple values l
   assert.match(visual, /const theme = usePageTheme\(\);/, 'and the theme followed as it changes');
 });
 
+// On a phone the mastery matrix shared a grid row with the selected student's card, which kept its 280px: the matrix
+// was left about 2px wide, out of sight, with each of its ~28 names still a Tab stop. The two now wrap: side by side
+// where the matrix keeps 200px or more (every laptop, exactly as the grid laid them out), the card under it otherwise.
+test('the mastery matrix is never squeezed out of sight beside the student card', () => {
+  const source = read('src/TexasStandardsDashboard.jsx');
+  const matrix = openingTags(source, 'div').find(({ attributes }) => attributes.includes('aria-label="Student mastery matrix"'));
+  assert.ok(matrix, 'the matrix region');
+  const row = source.slice(source.lastIndexOf('<div style={{', matrix.start), matrix.start);
+  assert.match(row, /display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start'/, 'a row that wraps, not a grid with a fixed column');
+  assert.doesNotMatch(row, /gridTemplateColumns/);
+  assert.match(matrix.attributes, /flex: '1 1 200px', minWidth: 0/, 'the matrix takes what is left, and wraps rather than go under 200px');
+  const card = openingTags(source, 'aside').find(({ start }) => start > matrix.start);
+  assert.ok(card, 'the student card after it');
+  assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';

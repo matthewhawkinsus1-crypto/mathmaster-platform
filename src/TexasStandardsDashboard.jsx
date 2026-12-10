@@ -342,8 +342,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
       </div>
 
       {view === 'matrix' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(min(100%, 280px), 370px)', gap: '14px', alignItems: 'start' }}>
-          <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
+        // The matrix and the selected student's card side by side, and on a screen too narrow for both, the card under
+        // the matrix: as a grid, the card kept its 280px and the matrix was left about 2px wide on a phone, out of sight
+        // with every name in it still a Tab stop (owner review 2026-12-10, item 6). Wide screens are as they were.
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start' }}>
+          <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${650 + visibleCodes.length * 90}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
               <thead>
                 <tr style={{ background: 'var(--mm-surface-sunken)' }}>
@@ -380,7 +383,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
             </table>
           </div>
 
-          <aside style={{ padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+          <aside style={{ flex: '0 1 370px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
             {selectedStudent ? (
               <>
                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
