@@ -34,7 +34,7 @@ node --test tests/platform/texasLogicGuard.test.mjs tests/platform/districtLater
 
 ## For the lead: the first-load budget is at its ceiling before this lane adds anything
 
-Measured on `claude/district-platform-phase2` as this lane was cut from it (commit `57734fe4`), four production builds of the same source:
+Measured on `claude/district-platform-phase2` as this lane was cut from it (commit `57734fe4`), three production builds of the same source:
 teacherHome 828,703 / 828,670 / 828,686 bytes against a ceiling of 828,676 (baseline 820,484 + 8,192). `origin/main` at `2b3f604c`: 828,656.
 So `node scripts/check-first-load-budget.mjs` passes or fails by a few bytes from one build to the next, before any lane's change.
 
