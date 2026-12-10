@@ -8,7 +8,7 @@
 
 ## Where it stands, in one paragraph
 
-**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed at `119d1575`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
+**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed; item 12 (row 14) at `07ff62eb`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
 
 ## Done
 
@@ -27,6 +27,7 @@
 | 11 | *(successor, assigned by the lead)* Teachers' Google tokens sealed in the application (AES-256-GCM, key from the secret store), **switch off** (`SEAL_TEACHER_TOKENS = false`). Off: every write is byte for byte what it was and no key is asked for. On: writes are sealed. Either way a read accepts both forms. A dry-run-by-default script re-seals stored records (never run). Details under "Item A" below. | `functions/shared/tokenSealing.mjs`, `functions/lib/classroom.js`, `scripts/seal-teacher-tokens.mjs`, `scripts/lib/teacherTokenReseal.mjs` | `tokenSealing.test.mjs` (12), `teacherTokenSealing.test.mjs` (9), `teacherTokenReseal.test.mjs` (8); 43 mutations, 42 caught, 1 equivalent (below) |
 | 12 | *(successor, assigned by the lead)* `npm run budget:exact`: the first-load budget measured with the build's stamp held fixed, in a temporary directory that is deleted afterwards. The same code measures the same (run twice on one commit: identical file names and numbers). CI's check, its baseline and what CI runs are unchanged; the check gained an optional `--dist <dir>`, which refuses `--write-baseline`. Two lines in `docs/ci.md`. | `scripts/first-load-exact.mjs` (new), `scripts/check-first-load-budget.mjs`, `package.json`, `docs/ci.md` | `firstLoadExact.test.mjs` (5; 12 mutations, all caught) |
 | 13 | *(successor; owner decision 2, 2026-12-10)* A grade file never carries a student's name: held for every gradebook connector that writes files, under every layout its district may choose, with rows that also carry names, an email and the account key. A connector added later is covered without a new test. | | `gradeFileNeverNamesAStudent.test.mjs` (4; 3 mutations, all caught) |
+| 14 | *(successor; "Needs the lead" item 12, decided by the lead)* Grade Export writes the district's own files. The connector catalog loads a vendor's own modules only through `load()`, by a loader the browser's bundler does not follow (no screen calls `load()`); the catalog checks a TEAMS profile with small copies of three facts, held equal to their definitions by a test (`teamsGradebookProfile.mjs`); the screen fetches the district's writer when a file is made, before anything is recorded. The current district's zip is byte for byte what it was; a district on `csv-export` gets its own format. First loads: see "Needs the lead", item 12. | `functions/shared/districtConnectorCatalog.mjs`, `functions/shared/teamsGradebookProfile.mjs` (new), `src/platform/gradeTransfer/gradeExportDistrict.js`, `src/components/teacher/GradeTransferCenter.jsx` | `connectorCatalogVendorLoading.test.mjs` (4), `gradeExportDistrict.test.mjs` (10); 24 mutations, 23 caught, 1 equivalent |
 
 110 new tests. **Every one was mutation-checked**: the code was broken on purpose, one behaviour at a time, and the tests had to go red. 209 mutations, all caught on the final code (24 file export, 17 gradebook contract, 21 outside ids, 134 rostering, 13 walkthrough). Fixtures: `tests/platform/helpers/rosterFixtures.mjs` (a made-up school, as files in the standard's layout and as MathMaster records).
 
@@ -140,26 +141,26 @@ cmp /tmp/branch.sha /tmp/base.sha
 
 ## Gate results
 
-On `119d1575` (the successor's last push: the lane's work merged with `claude/district-platform-phase2` at `0bb8e2cf`), 2026-12-10:
+On `07ff62eb` (item 12 and the release planner's loader, merged with `claude/district-platform-phase2` at `c3d53962`), 2026-12-10:
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run build` | exit 0 |
-| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,819, `studentHome` 705,711, `teacherHome` 820,554 bytes (limit 828,676) |
+| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,818, `studentHome` 705,710, `teacherHome` 820,542 bytes (limit 828,676) |
 | `npm run build:firebase` | exit 0 |
-| `npm run test:platform -- --test-shard=1/4` | 5,232 tests, 5,230 pass, 0 fail, 2 skipped |
-| shard 2/4 | 5,037 tests, 5,036 pass, 0 fail, 1 skipped |
-| shard 3/4 | 5,171 tests, 5,171 pass, 0 fail |
-| shard 4/4 | 5,022 tests, 5,022 pass, 0 fail |
+| `npm run test:platform -- --test-shard=1/4` | 5,242 tests, 5,241 pass, 0 fail, 1 skipped |
+| shard 2/4 | 5,006 tests, 5,006 pass, 0 fail |
+| shard 3/4 | 5,239 tests, 5,239 pass, 0 fail |
+| shard 4/4 | 5,009 tests, 5,007 pass, 0 fail, 2 skipped |
 | `node scripts/functions-manifest.mjs --compare origin/main` | exit 0: 267 functions, every definition identical |
 | The tree after the builds and tests | clean |
-| Grade Export (row 10) with the stamp held fixed, against the commit before it | `teacherHome` 820,476 against 820,497: no growth (the catalog version measured 820,743 and was taken out: "Needs the lead", item 12) |
-| `npm run budget:exact`, twice on one commit | identical output, file names included |
+| Item 12, the stamp held fixed, spine `b3a0b1ce` → this branch | `signIn` 136,798 → 136,796; `studentHome` 705,690 → 705,702; `teacherHome` 820,510 → 820,526; same chunks and preload lists (accepted by the lead as name churn) |
+| `npm run budget:exact`, before and after item 12 | identical: 133.6 / 689.2 / 801.3 KB |
 
-The three skipped tests are skipped on the base too (one needs a commit that is not in a shallow clone; two need the emulator). This lane skipped, disabled or loosened none.
+The three skipped tests are skipped on the base too (one needs a commit that is not in a shallow clone; two need the emulator). This lane skipped, disabled or loosened none. The run before it, on the spine at `dea812ab`, was green too.
 
-The first session's gate results, on `71159138`, are in this file's history.
+Earlier gate results (the first session's on `71159138`, the successor's on `119d1575`) are in this file's history.
 
 ## Item A: sealing teachers' Google tokens (assigned by the lead, 2026-12-10)
 
@@ -201,6 +202,8 @@ The first session's gate results, on `71159138`, are in this file's history.
 11. **(successor) Two things Grade Export says have no place in a contract, so a district on `csv-export` still sees them.** (i) The full product name: the screen's header and its "How this works" say "Final grades as Frontline TEAMS files … A class that syncs to TEAMS does not need these files." `gradebook.name` is the short word ("TEAMS"); the connector's `label` is a role label ("Grade files (CSV)" for the file export), which does not read in that sentence. (ii) TEAMS's import question: the review dialog says "Answer YES/NO to “Overwrite existing grades?”", and the manifest says "<gradebook> “Overwrite existing grades?”: YES/NO". That is TEAMS's own upload dialog; another gradebook asks something else or nothing. Options: (a) a gradebook contract version 3 with one operation every connector answers the same way, for example `fileGuide(section)` → `{ filesName, uploadQuestion }` (TEAMS: "Frontline TEAMS files", "Overwrite existing grades?"; the file export: "grade files", null), and the screen shows the overwrite advice only when there is a question; (b) two profile fields on `gradebook` (a district fact), with today's words as the current district's values; (c) leave them until a district on the file export is real. **Recommendation: (a)**: both are facts of the gradebook, not of the district, and a contract change is the lead's.
     - **The lead's answer (2026-12-10):** they stay as they are for the TEAMS connector: they are that vendor's words, for a district on that connector. Still open, for whenever a district on another gradebook is real: today the screen shows them to every district, because nothing says which district is on which connector's words (options above).
 12. **(successor) Grade Export cannot yet write a district's own files: the connector catalog in the browser grows the teacher's first load.** Built and measured, then taken back out. With the Grade Export screen importing the connector catalog (to call the district's `gradeFile`), a build with the stamp held fixed measured the teacher's first load **246 bytes larger** (820,497 → 820,743), same file count. Cause: `functions/shared/integrityReviewHolds.mjs` is in the first load for one export (`openIntegrityReviews`, the new teacher view); the catalog reaches it through `teamsSyncServer.mjs`, which uses its two other exports; Rollup keeps one chunk per shared module, so the first-load chunk now carried code only the TEAMS sync uses (662 → 898 bytes). The words alone (from the profile, no catalog) measured 820,476: no growth. So the screen takes the words and not the writer. Options: (a) split `integrityReviewHolds.mjs` so `openIntegrityReviews` is its own module (small, but a shared module other lanes read, and the next shared module may do the same); (b) have the catalog load each vendor's modules only when an operation needs them (the TEAMS entry's `load()` already does this for notices), so the catalog itself pulls no vendor code into any chunk; (c) a server callable that writes the file. **Recommendation: (b)**: it fixes the cause for every connector, and keeps the catalog cheap to import wherever a screen needs a district's connector. Until then, a district on `csv-export` downloads TEAMS-format files (no header row): do not promise it the file export (item 4 above still holds).
+    - **Decided by the lead (2026-12-10) as recommended, (b), and built (Done, row 14).** Measured with the build's stamp held fixed, bytes per path, the spine at `b3a0b1ce` → this branch: `signIn` 136,798 → 136,796; `studentHome` 705,690 → 705,702; `teacherHome` 820,510 → 820,526. The same chunks and the same lists of preloaded files on every path; the +12 and +16 are the content-hashed names of the chunks that changed (the Grade Export screen's and the catalog's), which every first-load file that names them carries: a change to any lazily loaded file moves these numbers by tens of bytes either way. `npm run budget:exact` reads the same before and after: `signIn` 133.6 KB, `studentHome` 689.2 KB, `teacherHome` 801.3 KB. On the way: importing the catalog with the TEAMS modules in its graph measured +246 (a shared chunk took the sync's exports), a dynamic `import()` of them +68 (their chunk names joined the preload lists), and the shared `teamsGradebookProfile.mjs` +32 (its name did too). A split of `integrityReviewHolds.mjs` measured 5 bytes under, but changed no chunk and no list: it was the names again, so it was left out. **The release planner reads the loader** (`scripts/lib/functionsImportGraph.mjs` `COMPUTED_LOADERS`): its paths are one map of literal paths (`VENDOR_MODULES`), so a change to a vendor's module still deploys the functions that load it. The first version of the loader took a path as an argument, the planner could not follow it, and `releasePlan.test.mjs` went red (it would have deployed every function): fixed, not loosened.
+    - **Owner decision 8's precondition is met once this is merged:** a district on `csv-export` downloads its own files and reads its own word. The platform default for new districts is unchanged here; the lead makes that one-line change on the spine.
 
 **Owner decisions of 2026-12-10 that touch this lane** (relayed by the lead; the decision log's section 7 on the spine): (2) a grade file never carries a student's name: held by a test on every gradebook writer (Done, row 13); (8) a new district gets the file export (`csv-export`) by default once the Grade Export screen takes its words, and its files, from the connector: the platform default is **not** changed until the lead says so after items 2 and 3 and "Needs the lead" item 12 are merged; (30) the roster link stays report-only: nothing applies a roster report.
 
@@ -233,6 +236,8 @@ By the successor:
 - `scripts/check-first-load-budget.mjs` (an optional `--dist`)
 - `package.json` (`budget:exact`)
 - `docs/ci.md` (two lines)
+- `scripts/lib/functionsImportGraph.mjs` (the catalog's loader in `COMPUTED_LOADERS`)
+- `tests/platform/studentDistrictIdUiWiring.test.mjs` (one region re-anchored on the handler's name; mutation-checked)
 - `docs/handoffs/lanes/connectors-rostering.md` (this file)
 
 Everything else is a new file. Every merge of `claude/district-platform-phase2` brought the base's own changes and needed no fix.
