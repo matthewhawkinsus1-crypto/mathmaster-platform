@@ -55,6 +55,18 @@ export const modulesOf = (spec) => {
   spec.modules ??= { wrapped: load(spec, true), unwrapped: load(spec, false) };
   return spec.modules;
 };
+/**
+ * Log lines with an error's stack name the test's own call site, which
+ * differs between the two runs: those frames (the ones in tests/) are dropped.
+ * Every frame in functions/ stays, and is compared (the wrapper adds none).
+ */
+const TEST_FRAME = /\n\s+at [^\n]*\/tests\/[^\n]*/g;
+const withoutTestFrames = (value) => {
+  if (typeof value === 'string') return value.replace(TEST_FRAME, '');
+  if (Array.isArray(value)) return value.map(withoutTestFrames);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, withoutTestFrames(entry)]));
+  return value;
+};
 const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? outcome.failed.message}` : 'answered');
 
 /**
@@ -73,7 +85,7 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
-  assert.deepEqual(wrapped.logged, unwrapped.logged, `${where}: the same log lines`);
+  assert.deepEqual(withoutTestFrames(wrapped.logged), withoutTestFrames(unwrapped.logged), `${where}: the same log lines`);
   assert.deepEqual(wrappedExtra, unwrappedExtra, `${where}: the same calls outside the database`);
   // The wrapper really ran: whatever the function did, it did as this request.
   wrapped.requests.forEach((seen) => assert.deepEqual(seen, expected, `${where}: as a request of ${name}`));
@@ -109,6 +121,7 @@ export const LETTER = Object.freeze({
   'not-found': 'N',
   'resource-exhausted': 'R',
   internal: 'X',
+  unavailable: 'V',
 });
 /** The outcomes as the pinned table: per input, one letter per caller, in the order of CALLERS ('?' for anything else). */
 export const tableOf = (inputs, outcomes) => Object.fromEntries(Object.keys(inputs).map((label) => [label, Object.keys(CALLERS).map((caller) => LETTER[outcomes[`${label}, ${caller}`]] ?? '?').join(' ')]));

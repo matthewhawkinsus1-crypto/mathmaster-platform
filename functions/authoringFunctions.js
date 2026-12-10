@@ -9,6 +9,7 @@ const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
+const { withCallerDistrict } = require("./lib/districtRequest");
 const { ASSIGNMENT_AI_SECRETS, readOpenAiApiKey, readPublicEnv } = require("./lib/config");
 const authLib = require("./lib/auth");
 const secureExam = require("./lib/secureExam");
@@ -323,13 +324,13 @@ exports.authorAssignmentWithAI = onCall({
   secrets: ASSIGNMENT_AI_SECRETS,
   timeoutSeconds: 300,
   memory: "1GiB",
-}, async (request) => runAssignmentAiRequest(request, {
+}, withCallerDistrict("authorAssignmentWithAI", async (request) => runAssignmentAiRequest(request, {
   prompt: String(request.data?.prompt || "").trim(),
   mode: "assignment",
   reasoningEffort: "medium",
   surface: "assignmentBuild",
   ccmrEnrichment: request.data?.ccmrEnrichment === true,
-}));
+})));
 
 // Preflight's per-question repair. It asks for one replacement question rather
 // than a whole assignment, so it fits comfortably inside the output budget and
@@ -338,18 +339,18 @@ exports.repairAssignmentQuestionWithAI = onCall({
   secrets: ASSIGNMENT_AI_SECRETS,
   timeoutSeconds: 120,
   memory: "512MiB",
-}, async (request) => runAssignmentAiRequest(request, {
+}, withCallerDistrict("repairAssignmentQuestionWithAI", async (request) => runAssignmentAiRequest(request, {
   prompt: String(request.data?.prompt || "").trim(),
   mode: "question",
   reasoningEffort: "low",
   surface: "questionRepair",
-}));
+})));
 
 /**
  * The only write path for elevated full-assignment repairs. Authorization and
  * revision are read from trusted server state again inside one transaction.
  */
-exports.commitFullAssignmentRepair = onCall(async (request) => {
+exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssignmentRepair", async (request) => {
   let authorizationType;
   try { authorizationType = fullAssignmentRepair.requireRepairAuthority(request.auth); } catch (error) {
     throw new HttpsError(error.code || "permission-denied", error.message);
@@ -421,7 +422,7 @@ exports.commitFullAssignmentRepair = onCall(async (request) => {
     if (error instanceof HttpsError) throw error;
     throw new HttpsError("failed-precondition", error.message || "The full assignment repair was refused.");
   }
-});
+}));
 
 function contentUpgradeAudience(assignment = {}) {
   const classIds = [...new Set(
@@ -585,7 +586,7 @@ function contentUpgradePreviewPayload(plan, affectedStudentCount, recovery = nul
   };
 }
 
-exports.previewAssignmentContentUpgrade = onCall(async (request) => {
+exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssignmentContentUpgrade", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const targetAssignmentId = String(request.data?.targetAssignmentId || "").trim();
 
@@ -667,9 +668,9 @@ exports.previewAssignmentContentUpgrade = onCall(async (request) => {
       { reason: "content-upgrade-preview-failed" }
     );
   }
-});
+}));
 
-exports.commitAssignmentContentUpgrade = onCall(async (request) => {
+exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssignmentContentUpgrade", async (request) => {
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const targetAssignmentId = String(request.data?.targetAssignmentId || "").trim();
@@ -944,7 +945,7 @@ exports.commitAssignmentContentUpgrade = onCall(async (request) => {
       error.message || "MathMaster refused the live content upgrade."
     );
   }
-});
+}));
 
 /*
  * RECOVERY V2 — A LIVE ASSIGNMENT GAINS WARM-UP AND DOL RECOVERY, UNCHANGED.
@@ -1028,7 +1029,7 @@ function requireRecoveryUpgradeAssignment(snapshot) {
   return assignment;
 }
 
-exports.previewRecoveryContentUpgrade = onCall(async (request) => {
+exports.previewRecoveryContentUpgrade = onCall(withCallerDistrict("previewRecoveryContentUpgrade", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "Choose the assignment to prepare Recovery for.");
   try {
@@ -1055,9 +1056,9 @@ exports.previewRecoveryContentUpgrade = onCall(async (request) => {
     });
     throw new HttpsError("unavailable", "MathMaster could not prepare this Recovery preview. Nothing was changed.", { reason: "recovery-upgrade-preview-failed" });
   }
-});
+}));
 
-exports.commitRecoveryContentUpgrade = onCall(async (request) => {
+exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecoveryContentUpgrade", async (request) => {
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const expectedPlanHash = String(request.data?.expectedPlanHash || "").trim();
@@ -1155,7 +1156,7 @@ exports.commitRecoveryContentUpgrade = onCall(async (request) => {
     });
     throw new HttpsError("failed-precondition", error.message || "MathMaster refused the Recovery upgrade. Nothing was changed.");
   }
-});
+}));
 
 /*
  * AUTHORITATIVE TEACHER QUESTION REPAIR.
@@ -1228,7 +1229,7 @@ function teacherQuestionRepairPreviewPayload(plan, affectedStudentCount) {
   };
 }
 
-exports.previewTeacherQuestionRepair = onCall(async (request) => {
+exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacherQuestionRepair", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const baseRevision = Number(request.data?.baseRevision);
   const replacements = Array.isArray(request.data?.replacements) ? request.data.replacements : [];
@@ -1282,9 +1283,9 @@ exports.previewTeacherQuestionRepair = onCall(async (request) => {
       { reason: "teacher-question-repair-preview-failed" }
     );
   }
-});
+}));
 
-exports.commitTeacherQuestionRepair = onCall(async (request) => {
+exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQuestionRepair", async (request) => {
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const baseRevision = Number(request.data?.baseRevision);
@@ -1524,13 +1525,13 @@ exports.commitTeacherQuestionRepair = onCall(async (request) => {
       error.message || "MathMaster refused this question repair."
     );
   }
-});
+}));
 
 /**
  * Create the next human-facing Content V# release from one reviewed Full Assignment Audit.
  * This never edits the source question content and never assigns the successor to students.
  */
-exports.createAssignmentContentVersion = onCall(async (request) => {
+exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssignmentContentVersion", async (request) => {
   let authorizationType;
   try {
     authorizationType = fullAssignmentRepair.requireRepairAuthority(request.auth);
@@ -1729,7 +1730,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
       error.message || "MathMaster could not create the corrected content release."
     );
   }
-});
+}));
 
 // Administrator connectivity check. Deliberately tiny: it proves the credential,
 // the model entitlement, the billing quota and the egress path in one call, and
@@ -1737,7 +1738,7 @@ exports.createAssignmentContentVersion = onCall(async (request) => {
 exports.assignmentAiSelfTest = onCall({
   secrets: ASSIGNMENT_AI_SECRETS,
   timeoutSeconds: 90,
-}, async (request) => {
+}, withCallerDistrict("assignmentAiSelfTest", async (request) => {
   await requireRootAdmin(request);
   const requestedModel = assignmentAiModel();
 
@@ -1787,7 +1788,7 @@ exports.assignmentAiSelfTest = onCall({
       message: String(error?.message || error).slice(0, 500),
     };
   }
-});
+}));
 
 /*
  * ARCHIVE, PAUSE, OR DELETE — AND WHICH ONE IS SAFE.
@@ -1897,7 +1898,7 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
   };
 }
 
-exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, async (request) => {
+exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getAssignmentEvidenceSummary", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
@@ -1907,7 +1908,7 @@ exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, async (r
     ...publicSummary
   } = summary;
   return { success: true, assignmentId: snapshot.id, ...publicSummary };
-});
+}));
 
 /*
  * A PAUSED OR ARCHIVED TEST CYCLE STOPS THE CLOCK OF EVERY TEST UNDER WAY.
@@ -1948,7 +1949,7 @@ async function holdCourseTestClocks(db, assignmentId) {
     })));
 }
 
-exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, async (request) => {
+exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("manageAssignmentLifecycle", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
   const ref = snapshot.ref;
@@ -2072,4 +2073,4 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, async (requ
     removedClassSittings: sittingRefs.length,
   }));
   return { success: true, assignmentId: ref.id, action, deleted: true };
-});
+}));
