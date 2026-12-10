@@ -37,6 +37,7 @@
  */
 
 const { FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { districtStampFor } = require("./districtStamp");
 const { HttpsError } = require("firebase-functions/v2/https");
 
 const TEST_CYCLE_RECORDS = "testCycleRecords";
@@ -116,6 +117,7 @@ async function deliverGrowthPoints(db, modules, award, nowMs) {
   const { classId, studentId } = award;
   const ledgerRef = db.collection(LEDGER).doc(award.id);
   const accountRef = db.collection(ACCOUNTS).doc(classPoints.accountId(studentId, classId));
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ledgerRef);
@@ -156,20 +158,20 @@ async function deliverGrowthPoints(db, modules, award, nowMs) {
       createdAt: new Date(nowMs).toISOString(),
     };
     const nextAccount = classPoints.applyTransaction(baseAccount, transactionData);
-    transaction.set(accountRef, {
+    transaction.set(accountRef, stamp(accountRef, {
       ...nextAccount,
       originTeacherEmail: authContext.originTeacherEmail || nextAccount.originTeacherEmail || "",
       authorizedTeacherEmails: authContext.authorizedTeacherEmails || nextAccount.authorizedTeacherEmails || [],
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }, { merge: true });
-    transaction.set(ledgerRef, {
+    }), { merge: true });
+    transaction.set(ledgerRef, stamp(ledgerRef, {
       ...transactionData,
       id: award.id,
       awardedBy: "system",
       awardedByType: "server",
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { outcome: "delivered" };
   });
 }
@@ -179,6 +181,7 @@ async function deliverGrowthBadge(db, modules, award, nowMs) {
   const { rewardGrants, classPoints } = modules;
   const { classId, studentId } = award;
   const grantRef = db.collection(rewardGrants.REWARD_GRANTS_COLLECTION).doc(award.id);
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const existing = await transaction.get(grantRef);
@@ -188,7 +191,7 @@ async function deliverGrowthBadge(db, modules, award, nowMs) {
     if (!roster.valid) return { outcome: "skipped", reason: roster.reason };
 
     const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null });
-    transaction.set(grantRef, {
+    transaction.set(grantRef, stamp(grantRef, {
       ...rewardGrants.buildRewardGrant({
         grantId: award.id,
         rewardCode: "badge",
@@ -211,7 +214,7 @@ async function deliverGrowthBadge(db, modules, award, nowMs) {
       // ISO, the same instant as awardedAt (the wallet orders grants by it).
       createdAt: new Date(nowMs).toISOString(),
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { outcome: "delivered" };
   });
 }
@@ -361,6 +364,7 @@ async function loadMastery(db, modules, studentId, nowMs) {
   const profileRef = db.collection(MASTERY_PROFILES).doc(studentId);
   const historyRef = db.collection(MASTERY_HISTORY).doc(studentId);
   const stateRef = db.collection(GROWTH_STATE).doc(studentId);
+  const stamp = await districtStampFor();
   const loaded = await db.runTransaction(async (transaction) => {
     const [profileSnap, historySnap, stateSnap] = await Promise.all([
       transaction.get(profileRef), transaction.get(historyRef), transaction.get(stateRef),
@@ -370,7 +374,7 @@ async function loadMastery(db, modules, studentId, nowMs) {
     const stored = stateSnap.exists ? stateSnap.data()?.masteryBaseline : null;
     if (stored && Array.isArray(stored.skills)) return { masteryProfile, masteryHistory, masteryBaseline: stored };
     const masteryBaseline = rules.masteryBaselineFor(masteryProfile || {}, nowMs);
-    transaction.set(stateRef, { studentId, masteryBaseline, updatedAt: nowMs }, { merge: true });
+    transaction.set(stateRef, stamp(stateRef, { studentId, masteryBaseline, updatedAt: nowMs }), { merge: true });
     return { masteryProfile, masteryHistory, masteryBaseline };
   });
 
@@ -494,13 +498,14 @@ async function syncStudentGrowthRewardsHandler(request, { db = null, nowMs = Dat
   }
 
   const firestore = db || require("firebase-admin/firestore").getFirestore();
+  const stamp = await districtStampFor(request.auth);
   if (throttleMs > 0) {
     const stateRef = firestore.collection(GROWTH_STATE).doc(studentId);
     const recent = await firestore.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(stateRef);
       const last = Number(snapshot.exists ? snapshot.data()?.lastSyncAtMs : 0) || 0;
       if (nowMs - last < throttleMs) return true;
-      transaction.set(stateRef, { studentId, lastSyncAtMs: nowMs }, { merge: true });
+      transaction.set(stateRef, stamp(stateRef, { studentId, lastSyncAtMs: nowMs }), { merge: true });
       return false;
     });
     if (recent) return { success: true, throttled: true, delivered: [], alreadyDelivered: 0, skipped: [] };

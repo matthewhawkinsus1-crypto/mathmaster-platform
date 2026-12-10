@@ -22,6 +22,7 @@
  */
 
 const { FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { districtStampFor } = require("./districtStamp");
 
 const PENDING_FIELD = Object.freeze({ due: "pendingStudentDueAt", final: "pendingStudentFinalAt" });
 
@@ -71,10 +72,11 @@ async function studentClassroomDeadlinesFor({ db, assignmentId, assignment, stud
 async function recordDeferredStudentCheckpoint({ stateRef, assignmentId, studentId, deferred }) {
   const field = deferred ? PENDING_FIELD[deferred.kind] : null;
   if (!stateRef || !field || !studentId || !Number.isFinite(deferred.atMs)) return false;
-  await stateRef.set({
+  const stamp = await districtStampFor();
+  await stateRef.set(stamp(stateRef, {
     assignmentId,
     [field]: { [String(studentId)]: new Date(deferred.atMs).toISOString() },
-  }, { merge: true });
+  }), { merge: true });
   return true;
 }
 
