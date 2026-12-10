@@ -33,19 +33,43 @@
 
 import { createConnectorRegistry } from './districtConnectors.mjs';
 import { resolveDistrictProfile } from './districtProfile.mjs';
-import * as teamsEngine from './teamsSyncEngine.mjs';
-import * as teamsServer from './teamsSyncServer.mjs';
+// What a TEAMS district's profile says, and its attendance codes: small, and
+// read at once (a profile is validated, attendanceCodes answers). The TEAMS
+// sync itself is loaded only by the TEAMS connector's load() (below).
+import { PROVISIONAL_MODE, TEAMS_GRADEBOOK_ADAPTER, districtTeamsCapabilities } from './teamsGradebookProfile.mjs';
 import * as teamsAttendance from './teamsAttendance.mjs';
 import * as gradeExportFile from './gradeExportFile.mjs';
 import { teamsImportCsv } from './teamsImportFile.mjs';
 import * as rosterFile from './rosterFile.mjs';
 import { rosterSystemOf } from './rosterContract.mjs';
 
-const { PROVISIONAL_MODE } = teamsEngine;
-const { TEAMS_GRADEBOOK_ADAPTER, districtTeamsCapabilities } = teamsServer;
 const { TeamsAttendanceInputError, districtTeamsAttendanceCodes, normalizeTeamsAttendanceCodes } = teamsAttendance;
 
 const frozenList = (...items) => Object.freeze(items);
+
+/*
+ * A VENDOR'S OWN MODULES ARE LOADED ONLY WHEN load() IS CALLED, and the
+ * browser's bundler does not follow them. load() is for the server and the
+ * scripts; no screen calls it (the TEAMS screens import the TEAMS modules
+ * they use themselves). So a screen that asks a district's connector for
+ * something (Grade Export asks for its file writer) carries none of a
+ * vendor's sync code, and no first load grows. Each was measured with the
+ * build's stamp held fixed: importing this catalog with the TEAMS modules in
+ * its graph grew the teacher's first load, first through a shared chunk and
+ * then through the names in its preload lists
+ * (docs/handoffs/lanes/connectors-rostering.md, "Needs the lead", item 12).
+ * Node resolves each path relative to this file, as any import does. The
+ * paths are literal values of one map, which the release planner's import
+ * graph reads (scripts/lib/functionsImportGraph.mjs COMPUTED_LOADERS), so a
+ * change to a vendor's module still deploys the functions that load it.
+ */
+const VENDOR_MODULES = Object.freeze({
+  teamsServer: './teamsSyncServer.mjs',
+  teamsEngine: './teamsSyncEngine.mjs',
+  teamsNotices: './teamsNotices.mjs',
+  familyMessages: './familyMessages.mjs',
+});
+const loadVendorModule = (name) => import(/* @vite-ignore */ VENDOR_MODULES[name]);
 
 /* ---------------------------------------------------------------- identity */
 
@@ -176,7 +200,10 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
     // code itself: load().server.districtTeamsCapabilities(section).
     gradeFile: (rows) => Object.freeze({ text: teamsImportCsv(rows), extension: 'csv', mediaType: 'text/csv' }),
     attendanceCodes: (section = resolveDistrictProfile().gradebook) => normalizeTeamsAttendanceCodes(districtTeamsAttendanceCodes(section)),
-    load: async () => ({ server: teamsServer, engine: teamsEngine, attendance: teamsAttendance, notices: await import('./teamsNotices.mjs') }),
+    load: async () => {
+      const [server, engine, notices] = await Promise.all(['teamsServer', 'teamsEngine', 'teamsNotices'].map(loadVendorModule));
+      return { server, engine, attendance: teamsAttendance, notices };
+    },
   },
   sectionProblems: teamsSectionProblems,
 };
@@ -240,7 +267,7 @@ const SCHOOLSTATUS_MESSAGING = {
     extensions: frozenList('extensions/mathmaster', 'extensions/schoolstatus-messages'),
   },
   operations: {
-    load: async () => ({ messages: await import('./familyMessages.mjs') }),
+    load: async () => ({ messages: await loadVendorModule('familyMessages') }),
   },
   sectionProblems: (section) => (section.origin ? [] : ['messaging.origin (the SchoolStatus address) is required for the schoolstatus connector.']),
 };

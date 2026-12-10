@@ -1,29 +1,43 @@
 /*
- * GRADE EXPORT, IN THE DISTRICT'S WORDS
- * (docs/handoffs/lanes/connectors-rostering.md, "Next", item 3).
+ * GRADE EXPORT, AS THE DISTRICT SAYS IT
+ * (docs/handoffs/lanes/connectors-rostering.md, "Next", items 2 and 3, and
+ * "Needs the lead", item 12).
  *
- *   words.gradebook  what teachers call their gradebook, from the district's
- *                    profile (`gradebook.name`); a district with no name for it
- *                    gets a plain word. The same rule as the new teacher view
- *                    (src/platform/teacher/nextView/districtWords.js).
+ * Grade Export makes one file per lesson section and zips them. What it calls
+ * the gradebook the files go to, and which file it writes, are the district's:
  *
- * For the current district it is "TEAMS", the word Grade Export always used.
+ *   gradeExportWords()   { gradebook }: what teachers call their gradebook,
+ *                        from the district's profile (`gradebook.name`); a
+ *                        district with no name for it gets a plain word. The
+ *                        same rule as the new teacher view
+ *                        (src/platform/teacher/nextView/districtWords.js).
+ *   gradeExportWriter()  (async) the body of one grade file, from the
+ *                        district's gradebook connector
+ *                        (`gradeFile(rows, section).text`): TEAMS's import file
+ *                        for a TEAMS district, the district's layout for one on
+ *                        the file export. Undefined for a connector that makes
+ *                        no grade files: the package then writes what it
+ *                        always has.
  *
- * NOT IN HERE YET: the district's FILE WRITER. The grade package takes one
- * (gradeTransferPackage.js buildGradebookZip, `fileText`), and the district's
- * gradebook connector has one (`gradeFile`), but importing the connector
- * catalog into the browser grows the teacher's first load: a module the first
- * load already shares with the TEAMS code (integrityReviewHolds.mjs) then
- * carries the TEAMS code's exports too. "Needs the lead", in the status file.
- * Without a writer the package writes the TEAMS import file, as it always has.
+ * For the current district both are what Grade Export always did: the word
+ * "TEAMS", and the TEAMS import file, byte for byte.
  *
- * Imported only by the Grade Export screen, which is loaded lazily; it reads
- * the district profile, which is never in a first load
- * (scripts/check-first-load-budget.mjs).
+ * WHY THE WRITER IS FETCHED WHEN A FILE IS MADE. The connector catalog is
+ * fetched with a dynamic import, so the Grade Export screen's chunk and every
+ * list of files a first load preloads are as they were. Measured with the
+ * build's stamp held fixed: importing the catalog with the screen grew the
+ * teacher's first load (the status file has the numbers). Imported only by
+ * the Grade Export screen, which is itself loaded lazily.
  */
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 /** The district's words for Grade Export; left out, the current district's. */
-export const gradeExportDistrict = (profile = resolveDistrictProfile()) => Object.freeze({
-  words: Object.freeze({ gradebook: profile.gradebook.name || 'Gradebook' }),
-});
+export const gradeExportWords = (profile = resolveDistrictProfile()) => Object.freeze({ gradebook: profile.gradebook.name || 'Gradebook' });
+
+/** The district's grade file writer, (rows) => text; undefined when its gradebook makes no files. Left out, the current district's. */
+export const gradeExportWriter = async (profile = resolveDistrictProfile()) => {
+  const { districtConnector } = await import('../../../functions/shared/districtConnectorCatalog.mjs');
+  const connector = districtConnector('gradebook', profile);
+  if (connector.capabilities.gradeFiles !== true) return undefined;
+  return (rows) => connector.operations.gradeFile(rows, profile.gradebook).text;
+};

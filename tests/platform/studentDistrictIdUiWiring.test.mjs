@@ -149,7 +149,8 @@ test('Grade Export lists EVERY student in scope for correction — not only inva
   assert.match(region(source, 'const sisProblems = useMemo(', '}, [authorizedClassIds', 'SIS problem list'), /sisStudentIdIsShared\(sharedDistrictIds, authoritativeSisStudentId\(student\)\)/);
   // The review step names corrected IDs; "Download last file" warns about them.
   assert.match(region(source, '{plan && (', '\n    )}', 'review dialog'), /plan\.reidentified\.map\(/);
-  assert.match(region(source, 'const downloadAgain = (unit) => {', '\n  };', 'downloadAgain'), /lastFileRowsWithOutdatedDistrictId\(\{ unit, snapshots \}\)/);
+  // Anchored on the handler's name, not its signature: it became async when it began fetching the district's file writer.
+  assert.match(region(source, 'const downloadAgain = ', '\n  };', 'downloadAgain'), /lastFileRowsWithOutdatedDistrictId\(\{ unit, snapshots \}\)/);
 
   assert.ok(importsFrom(source, 'setStudentSisId', '\\.\\./\\.\\./platform/gradeTransfer/gradeTransferStore\\.js'));
   assert.ok(importsDefault(source, 'DistrictIdEditor', '\\./DistrictIdEditor\\.jsx'));
