@@ -38,6 +38,7 @@
  */
 
 const { HttpsError } = require("firebase-functions/v2/https");
+const { districtStampFor } = require("./districtStamp");
 const { runtimeQuestionsFromAssignment } = require("./assignmentRuntime");
 const { assignmentFeedbackIsHeld, assignmentFeedbackWasReleased } = require("./activityFeedback");
 const studentWorkloadIndices = require("./studentWorkloadIndices");
@@ -584,6 +585,7 @@ async function recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignmen
   if (typeof db.runTransaction !== "function") return true;
   const openRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId);
   const overrideRef = overrideId ? db.collection(deps.overrides.STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(overrideId) : null;
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const [overrideNow, openNow] = await Promise.all([
       overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
@@ -594,7 +596,7 @@ async function recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignmen
       { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
     );
     if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
-    if (!openNow.exists) transaction.create(openRef, { assignmentId, firstOpenedAtMs: Number(now) });
+    if (!openNow.exists) transaction.create(openRef, stamp(openRef, { assignmentId, firstOpenedAtMs: Number(now) }));
     return true;
   });
 }

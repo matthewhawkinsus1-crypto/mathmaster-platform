@@ -1,4 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
+import { districtStamper } from './districtTenancy.mjs';
 import {
   GRANT_OUTCOME,
   REWARD_GRANTS_COLLECTION,
@@ -27,11 +28,12 @@ export async function transitionRewardGrant(db, grantId, transition = {}, { nowM
   const id = String(grantId || '').trim();
   if (!id) return Object.freeze({ outcome: GRANT_OUTCOME.REJECT, code: 'not_found', message: 'That reward was not found.' });
   const ref = db.collection(REWARD_GRANTS_COLLECTION).doc(id);
+  const stamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const plan = planGrantTransition(snapshot.exists ? snapshot.data() : null, transition, nowMs);
     if (plan.outcome === GRANT_OUTCOME.APPLY) {
-      transaction.set(ref, { ...plan.next, updatedAt: FieldValue.serverTimestamp() });
+      transaction.set(ref, stamp(ref, { ...plan.next, updatedAt: FieldValue.serverTimestamp() }));
     }
     return plan;
   });

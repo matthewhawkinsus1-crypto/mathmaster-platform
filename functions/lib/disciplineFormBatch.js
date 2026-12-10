@@ -1,4 +1,5 @@
 "use strict";
+const { districtStampFor } = require("./districtStamp");
 
 /**
  * THE DISTRICT FORM, FILLED IN BY THE BACKEND.
@@ -179,9 +180,10 @@ async function submitDisciplineForms({
   if (!due.length) return summary;
 
   const form = await readLiveForm({ fetchImpl, shared, districtForm: theForm });
-  await db.collection("disciplineStatus").doc("form").set({
+  const stamp = await districtStampFor();
+  await db.collection("disciplineStatus").doc("form").set(stamp("disciplineStatus", {
     ok: form.ok, problems: form.ok ? [] : form.problems, checkedAtMs: now,
-  }, { merge: true });
+  }), { merge: true });
   if (!form.ok) {
     summary.formProblems = form.problems;
     logger.warn("Discipline: the district form changed or could not be read; nothing was sent.", { problems: form.problems });

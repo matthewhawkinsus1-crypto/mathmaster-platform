@@ -1234,6 +1234,7 @@ exports.publishClassroomMaterial = onCall(
         materials = preferDriveNotesMaterial(materials, resourceAssignment.data());
       }
     }
+    const stamp = await districtStampFor(request.auth);
 
     for (const courseId of courseIds) {
       const mapping = await getTeacherClassroomMapping(db, teacherUid, courseId);
@@ -1274,7 +1275,7 @@ exports.publishClassroomMaterial = onCall(
         });
         // eslint-disable-next-line no-await-in-loop
         await ref.set(
-          {
+          stamp(ref, {
             materialPublicationId: id,
             teacherUid,
             courseId,
@@ -1286,7 +1287,7 @@ exports.publishClassroomMaterial = onCall(
             alternateLink: item.alternateLink || null,
             status: "published",
             publishedAt: FieldValue.serverTimestamp(),
-          },
+          }),
           { merge: true }
         );
         results.push({
@@ -1770,6 +1771,7 @@ async function updateAssignmentClassroomPublications(request) {
 
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   const results = [];
+  const stamp = await districtStampFor(request.auth);
 
   for (const { ref, data } of publications) {
     const courseId = String(data.courseId);
@@ -1799,13 +1801,13 @@ async function updateAssignmentClassroomPublications(request) {
       // Written only after Google confirmed, so a failed patch leaves the
       // record honestly stale rather than claiming a sync that never happened.
       await ref.set(
-        {
+        stamp(ref, {
           syncedDueAt: serializableDate(dueAtValue),
           lastSyncedAt: FieldValue.serverTimestamp(),
           syncStatus: "in-sync",
           syncError: FieldValue.delete(),
           updatedAt: FieldValue.serverTimestamp(),
-        },
+        }),
         { merge: true }
       );
 
@@ -1822,11 +1824,11 @@ async function updateAssignmentClassroomPublications(request) {
         err
       );
       await ref.set(
-        {
+        stamp(ref, {
           syncStatus: "stale",
           syncError: String(err.message || err),
           updatedAt: FieldValue.serverTimestamp(),
-        },
+        }),
         { merge: true }
       );
       results.push({
@@ -2207,26 +2209,26 @@ exports.repairClassroomAssignmentPublications = onCall(
       if (publication && priorCourseworkId) {
         // eslint-disable-next-line no-await-in-loop
         await publication.ref.set(
-          {
+          stamp(publication.ref, {
             repostedAt: FieldValue.serverTimestamp(),
             repostedBy: teacherUid,
             repostedFromCourseworkId: priorCourseworkId,
             missingCourseworkId: FieldValue.delete(),
             missingReason: FieldValue.delete(),
             missingDetectedAt: FieldValue.delete(),
-          },
+          }),
           { merge: true }
         );
       } else {
         const resolved = await resolvePublicationRef(db, assignmentId, courseId);
         // eslint-disable-next-line no-await-in-loop
         await resolved.ref.set(
-          {
+          stamp(resolved.ref, {
             repostedAt: FieldValue.serverTimestamp(),
             repostedBy: teacherUid,
             repostedFromCourseworkId: null,
             repostReason: publication ? "publication-had-no-coursework-id" : "missing-publication-record",
-          },
+          }),
           { merge: true }
         );
       }
@@ -2778,14 +2780,14 @@ exports.removeAssignmentClassroomPackage = onCall(
       const failed = assignmentFailed || result.material === "failed";
 
       await ref.set(
-        {
+        stamp(ref, {
           status: failed ? "remove-failed" : "removed",
           courseworkId: assignmentFailed ? data.courseworkId : FieldValue.delete(),
           classroomUrl: assignmentFailed ? data.classroomUrl || null : FieldValue.delete(),
           launchUrl: assignmentFailed ? data.launchUrl || null : FieldValue.delete(),
           removedAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
-        },
+        }),
         { merge: true }
       );
 

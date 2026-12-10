@@ -1138,7 +1138,8 @@ async function loadCcmrProgress(db, studentId, alignmentKey, framework) {
     bootstrappedFromEvidence: true,
     updatedAt: Date.now(),
   };
-  if (directItemsAttempted > 0) await ref.set(progress, { merge: true });
+  const stamp = await districtStampFor();
+  if (directItemsAttempted > 0) await ref.set(stamp(ref, progress), { merge: true });
   return progress;
 }
 

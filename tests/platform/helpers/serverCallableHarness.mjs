@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { region } from './sourceContract.mjs';
-import { functionsBackendSourceAsWritten } from './functionsBackendSource.mjs';
+import { functionsBackendSourceAsWritten, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
@@ -328,15 +328,23 @@ const constant = (name) => {
   return match[1];
 };
 
-/** One top-level `function name(` / `async function name(` declaration, verbatim. */
-export const topLevelFunction = (name) => {
+// One top-level `function name(` / `async function name(` declaration, as written (district stamp and all):
+// what runServerCallable runs.
+const topLevelFunctionAsWritten = (name) => {
   const start = SERVER.search(new RegExp(`^(?:async )?function ${name}\\(`, 'm'));
   assert.notEqual(start, -1, `functions/index.js no longer defines ${name}(); update serverCallableHarness.mjs`);
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
-/** The source of `exports.<name> = onCall(...)`, verbatim. */
-export const callableSource = (name) => `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
+const callableSourceAsWritten = (name) => `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
+
+/**
+ * One top-level function declaration, and the source of `exports.<name> = onCall(...)`, for a test that
+ * reads or evaluates them itself: WITHOUT the district stamp, like everything functionsBackendSource()
+ * returns. (runServerCallable, below, runs them as written and supplies the real stamp.)
+ */
+export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionAsWritten(name));
+export const callableSource = (name) => withoutDistrictStamp(callableSourceAsWritten(name));
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
@@ -377,7 +385,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
   };
   const factory = new Function(
     ...Object.keys(collaborators),
-    `"use strict";\n${HELPERS.map(topLevelFunction).join('\n')}\nconst exports = {};\n${callableSource(name)}\nreturn exports.${name};`,
+    `"use strict";\n${HELPERS.map(topLevelFunctionAsWritten).join('\n')}\nconst exports = {};\n${callableSourceAsWritten(name)}\nreturn exports.${name};`,
   );
   try {
     return await factory(...Object.values(collaborators))(request);

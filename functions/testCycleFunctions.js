@@ -205,7 +205,8 @@ exports.createSecureExamSession = onCall(async (request) => {
     createdAt: now,
     updatedAt: now,
   };
-  await ref.set(session);
+  const districtStamp = await districtStampFor(request.auth);
+  await ref.set(districtStamp(ref, session));
   return { success: true, session: secureExam.publicSession(session, { teacher: true }) };
 });
 
