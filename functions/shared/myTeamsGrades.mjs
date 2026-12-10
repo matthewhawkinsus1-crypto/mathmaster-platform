@@ -37,7 +37,7 @@ import { teamsDay } from './teamsSyncEngine.mjs';
 import { applyTeamsCategories, chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
 import {
   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
-  TEAMS_NO_GRADE_REASON, teamsMakeupOptionTargetKey, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
+  TEAMS_NO_GRADE_REASON, teamsMakeupOptionKeyIn, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
 } from './teamsMakeupRules.mjs';
 import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
 import { planTeamsMoves, planTeamsPassUses, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
@@ -426,7 +426,7 @@ export const planMyTeamsGrades = ({
     // done (final), or shut. Worked out for a "Link only" rule too, so its
     // open options can be offered as links (review of #727).
     const statesOf = (rule) => (rule ? rule.options.map((option, index) => {
-      const target = everyTarget.get(teamsMakeupOptionTargetKey(classId, option)) || null;
+      const target = everyTarget.get(teamsMakeupOptionKeyIn(classId, option, everyTarget)) || null;
       const optionState = target ? lessonStateOf(target, studentId, today) : null;
       // Shut: anything but open or extended. A closed make-up under integrity
       // review is shut too: there is no more work to do on it, and only the

@@ -4,7 +4,7 @@ import {
   practicePassSavedText, practicePassSetting, routeSavedText, selectionToSave, TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_EXTRA_CREDIT_OFF_NOTE, teamsRouteChoices,
 } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import {
-  addMakeupOption, buildTeamsCopyView, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupCapOf, makeupChoiceOptions,
+  addMakeupOption, buildTeamsCopyView, buildTeamsMakeupRows, changeMakeupOption, changeMakeupOptionPart, makeupAlsoFor, makeupCapOf, makeupChoiceOptions, makeupPartOf,
   makeupCountsOnItsOwn, makeupMixedRefusal, makeupNeedChoices, makeupNeedOf, makeupRuleSummary, makeupRuleToSave, makeupSavedText, setMakeupNeed,
   TEAMS_MAKEUP_DEFAULT_CAP, TEAMS_MAKEUP_EFFECT_CHOICES, TEAMS_MAKEUP_MAX_OPTIONS, TEAMS_MAKEUP_NEED_ALL, teamsMakeupParts,
 } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
@@ -215,8 +215,9 @@ const MakeupRow = memo(function MakeupRow({ row, assignments, disabled, pending,
         )}
     </>
   );
-  const noGrades = raising ? options.filter((option) => !partsFor(option.assignmentId).some((part) => part.section === option.section)) : [];
-  const twice = raising ? options.filter((option) => countsOnItsOwn(option.assignmentId, option.section)) : [];
+  const partOf = (option) => makeupPartOf(partsFor(option.assignmentId), option.section);
+  const noGrades = raising ? options.filter((option) => !partsFor(option.assignmentId).some((part) => part.section === partOf(option))) : [];
+  const twice = raising ? options.filter((option) => countsOnItsOwn(option.assignmentId, partOf(option))) : [];
   return (
     <li className="tw-small tw-stack" style={{ gap: 4, minWidth: 0 }} data-teams-makeup-effect={assignmentId ? effect : undefined} data-teams-makeup-need={several ? String(need) : undefined}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
