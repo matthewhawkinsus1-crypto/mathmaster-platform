@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is in progress.
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is written up for the lead.
 
 ## How to verify
 
@@ -164,6 +164,26 @@ The high and critical ones, by package: root: `websocket-driver` (critical), `fi
 The check: `scripts/dependency-advisories-baseline.json` holds the six numbers; `scripts/check-dependency-advisories.mjs` runs the audit in the three roots and fails when a root has more high or critical than recorded (a lower count passes and says the record can come down; a night when npm cannot reach the registry fails too). `.github/workflows/dependency-advisories-nightly.yml` runs it at 09:41 UTC and by hand, read-only, with the shared setup, not called by `ci.yml`; `nightly-failure-issue.yml` lists it, so a failed night opens an issue. The first night is green (checked here: the same numbers). Tests: `tests/platform/dependencyAdvisories.test.mjs` (9 tests; each of nine behaviours broken in turn and seen to fail one).
 
 For the questionnaire: "Production dependencies are audited every night against the public advisory database; a new high or critical advisory opens an issue." The wording in the questionnaire documents is the privacy lane's.
+
+### 3. Priorities item 13, server half (the time zone from the profile): needs the lead (the places are not where the count puts them)
+
+Found with two methods, at the spine `2f46d89d`:
+
+- **Method 1, the text:** `'America/Chicago'` in the backend (`functions/**/*.js|mjs`, not `node_modules`): 21 places outside the profile itself. Ten module constants in shared modules (`sectionDeadline.mjs` `SCHOOL_TIME_ZONE`, `weeklyPathGrade.mjs` `WEEK_TIME_ZONE`, `latePass.mjs` `LATE_PASS_TIME_ZONE`, `supportDeadline.mjs`, `supportProfileModel.mjs`, `reducedWorkload.mjs`, `ccmrPlan.mjs`, `classRewardCatalog.mjs`, `overrideRetirementGate.mjs`, `disciplineTracker.mjs` `DISCIPLINE_TIME_ZONE`); four defaults in shared functions (`teamsSyncEngine.mjs` `teamsDay`, `myTeamsGrades.mjs` `planMyTeamsGrades`, `classTeamsOutlook.mjs` `planClassTeamsOutlook`, `teamsNotices.mjs` `shortTime`); six scheduled functions' `timeZone` (`gradingFunctions.js` 411 and 4119, `platformFunctions.js` 67, `disciplineFunctions.js` 443, `mathPathFunctions.js` 1774 and 1807); one comment (`latePassBonus.mjs`).
+- **Method 2, what runs:** every shared module loaded, every export whose value is the zone (the ten constants above) and every exported function with a `timeZone` parameter (62), then every backend file searched for them. The backend reads a constant itself in **7** places (`gradingFunctions.js` 2081, 2088, 2363/2421; `lib/latePassSteps.js` 225; `lib/reviewMyWork.js` 172; `lib/testCycle.js` 50) and, on 68 further lines, makes 74 calls to a function that falls back to a module's zone: `testCycleFunctions.js` (41 lines, 42 calls: 1501, 1514, 1552, 2805, 3543 to 3767, 5137 to 5314), `gradingFunctions.js` (245, 305, 674, 822, 1242, 1243, 2393, 3213, 3562), `lib/reviewMyWork.js` (177, 495, 514, 594, 674, 713), `accountsFunctions.js` (1739, 1795, 1813), `mathPathFunctions.js` (1407, 1826, 3324), `lib/growthRewards.js` (272, 273), `lib/latePassSteps.js` 243, `lib/classRewardStore.js` 158, `lib/classTeamsOutlook.js` 64, `functionsCommon.js` 1332. Method 1 also found `lib/myTeamsGrades.js` 184 (`planMyTeamsGrades`), which method 2's parameter reading missed: the two lists were reconciled by hand.
+
+Why the written approach does not work:
+
+- **All fourteen shared modules that hold a zone are imported by the browser** (between 1 and 19 browser files each; `sectionDeadline.mjs`, `reducedWorkload.mjs` and `supportProfileModel.mjs` among them). A constant that reads the district profile pulls the profile into those bundles, some of them first loads. The item says not to touch the browser; these are the browser's code as much as the server's.
+- **The six scheduled functions' zones are fixed when the functions deploy**, read at module load, and no backend file loads a shared `.mjs` synchronously. A per-district zone there is a design (the inventory, section 3.1: one schedule per zone, or an hourly job that checks each district's local time).
+- **What is left is the backend's own 76 lines (7 reads, 69 lines of calls),** each of which would have to be handed the caller's zone (`districtTimeZone(request.auth)`). That is roughly twice the count, nothing in the item describes it, and most of the zone still lives inside shared functions that call each other with their own default (for example `submissionIngestion.mjs` → `sectionDeadline.mjs`), so threading it from the backend reaches only the outer call.
+
+Options:
+- (a) **Thread it from the backend:** one helper `districtTimeZone(auth)` beside `requireDistrictFeature` in `functionsCommon.js`; every one of the 76 backend lines passes it; the shared modules keep their constants as the browser's and the fallback. Shared-to-shared calls still use the module's zone. Behaviour identical for the current district; a large mechanical change across five domain modules.
+- (b) **A request context:** the backend sets the caller's district once per request (Node's `AsyncLocalStorage`), and the shared modules ask one zone function that reads it on the server and the browser's own district in the browser. Reaches the shared-to-shared calls too; needs a light settings module the browser can afford (priorities item 13's own note: "do it with #10").
+- (c) **Scheduled jobs:** decide the per-district schedule (one per zone, or hourly with a local-time check) before any of them reads the profile.
+
+**Recommendation: (b), with item 10, and (c) decided before the second district; not (a).** (a) touches 76 lines and still leaves the zone inside the shared functions, which (b) would then redo. No district outside Texas's zone exists, so nothing is wrong today. Nothing was changed for this item.
 
 ## Needs the owner
 
