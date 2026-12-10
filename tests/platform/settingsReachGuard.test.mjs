@@ -40,7 +40,6 @@ const MOVE_INSTEAD = 'Read and write the settings through the accessor of docs/p
 
 /** path -> references to a document of `settings` or `disciplineStatus`. May only shrink. */
 const PINNED = Object.freeze({
-  'functions/shared/rewardActionStore.mjs': 1,
   'src/App.jsx': 5,
   'src/app/teacher/controls/assignmentLibraryControls.js': 2,
   'src/app/teacher/controls/classSettingsControls.js': 2,
@@ -53,7 +52,7 @@ const PINNED = Object.freeze({
 const EXEMPT = Object.freeze(['functions/shared/sharedSettingsDocs.mjs']);
 
 /** The sum of the counts above. May only go down. Was 48 in 22 files on 2026-12-10 (31 in 16 server files, 17 in 6 browser files). */
-const PINNED_TOTAL = 18;
+const PINNED_TOTAL = 17;
 const STARTED_AT = 48;
 
 const found = Object.fromEntries(Object.entries(sharedSettingsReach()).filter(([path]) => !EXEMPT.includes(path)));
