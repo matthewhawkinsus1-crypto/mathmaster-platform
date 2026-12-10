@@ -52,7 +52,7 @@ type under axe) and wrote the two documents a buyer can read.
 | WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 1 / 2 (dark-theme colour, needs the owner) |
 | Keyboard problems, Tab walk (places / sightings) | 74 / 174 | 1 / 1 |
 | Placeholder-only fields on the screens read | 24 | 0 |
-| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 25 / 90 |
+| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 22 / 78 |
 | Keyboard task checks | 25 of 27 pass, 1 fail, 1 note | 27 of 28 pass, 0 fail, 1 note |
 
 ## Gate results for the `src/` change
@@ -73,10 +73,7 @@ Run on 2026-12-10 on the tree that is committed (`functions/` and `functions-pat
 
 ## Half done, or not done, and exactly where
 
-- **A final full sweep was not re-run after the last two edits** (the assignment hub's focus fix, and excluding three
-  advice items that belong to the keyboard-sweep test page). The hub fix was verified alone
-  (`--only=teacher-assignment-hub`: 4 of 4 readings hold focus). Expected on a fresh run: keyboard 1 place, advice
-  22 places.
+Nothing half done at the moment.
 
 ## Next, in order
 
@@ -86,8 +83,10 @@ Run on 2026-12-10 on the tree that is committed (`functions/` and `functions-pat
    merged `f6ae2342` (merge commit `da484ff3`, no conflicts). Gates on the merged tree: lint exit 0; `npm run build`
    exit 0; `npm run build:firebase` exit 0; first-load budget **exit 0** (see below); shards 1/4 5,188 tests (5,186
    pass, 0 fail, 2 skipped), 2/4 5,114 (all pass), 3/4 5,125 (5,124 pass, 0 fail, 1 skipped), 4/4 4,912 (all pass).
-2. Re-run the full sweep and the keyboard checks; replace the "After" numbers in the audit and in
-   `2026-12-sweep-before-and-after.md`; delete the audit's last section ("A note on the After column").
+2. ~~Re-run the full sweep and the keyboard checks; replace the "After" numbers.~~ **Done** at `7366e4c7` (fixes
+   committed, lead branch merged): 172 of 172 scenes, 688 readings; WCAG 1 place / 2 sightings; keyboard 1 / 1;
+   advice 22 / 78; keyboard checks 28: 27 pass, 0 fail, 1 note. The audit and `2026-12-sweep-before-and-after.md`
+   carry these; the audit's note on the old "After" column is deleted, and its first-load section marked resolved.
 3. The one remaining hidden control: new view, Grading → Mastery on a phone, a student's name button inside the
    "Student mastery matrix" scrolling region sits under the rail. The region scrolls by itself, so the page's
    scroll-padding does not reach it.

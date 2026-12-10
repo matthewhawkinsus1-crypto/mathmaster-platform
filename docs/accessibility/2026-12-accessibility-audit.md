@@ -38,12 +38,13 @@ is WCAG 2.1 AA compliant." Nothing measured contradicts it, and nothing yet prov
 1. Commission a screen-reader review (about two to four days of a specialist's time for a first pass on the student
    side). It is the one item that turns the draft into a report.
 2. Decide the four items under [Needs the owner](#needs-the-owner).
-3. Have the lead engineer make room in the teacher's first load, which currently blocks even one-line fixes there
-   (see [A blocker that is not about accessibility](#a-blocker-that-is-not-about-accessibility)).
+3. ~~Have the lead engineer make room in the teacher's first load.~~ Done on 2026-12-10: the check passes again
+   (see [A blocker that is not about accessibility](#a-blocker-that-is-not-about-accessibility), now resolved).
 
 ## The numbers
 
-Measured on 2026-12-10 on the district-platform branch, with synthetic students and teachers only.
+Measured on 2026-12-10 on the district-platform branch, with synthetic students and teachers only. "After" is a fresh
+full run at `7366e4c7`, with every fix committed and the lead branch merged in.
 
 | | Before this audit's fixes | After |
 | --- | --- | --- |
@@ -52,7 +53,7 @@ Measured on 2026-12-10 on the district-platform branch, with synthetic students 
 | WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 1 / 2 (the dark-theme colour item, for the owner) |
 | Keyboard problems found by the Tab walk (places / sightings) | 74 / 174 | 1 / 1 |
 | Text fields with only a placeholder for a name (on the screens read) | 24 | 0 |
-| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 25 / 90 |
+| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 22 / 78 |
 | Keyboard and screen-reader task checks passing | 25 of 27 | 27 of 28 (one check was added; the 28th is a note, not a failure) |
 
 "Places" counts a broken thing once per screen. "Sightings" counts it every time a reading saw it (up to four times:
@@ -193,6 +194,10 @@ Each is a decision an engineer should not make alone. A recommendation is given 
 
 ## A blocker that is not about accessibility
 
+**Resolved on 2026-12-10.** After the lead branch was merged in (`f6ae2342`), the check passes: measured after
+`npm run build`, sign-in 136,824 of 142,995 bytes, student Home 705,710 of 709,627, teacher Home 820,536 of 828,676
+(8,140 bytes of room). The ceiling was not raised; the lead made the room. What follows is the state this audit found.
+
 The project has a rule that a fix must not add to what the browser downloads first, and a check that enforces it
 (`scripts/check-first-load-budget.mjs`). **That check already fails on the district-platform branch before any change
 of this audit's**: the teacher's first load is 54 bytes over its ceiling at commit `57734fe4`.
@@ -253,10 +258,3 @@ run by hand and are not one of the checks a change must pass. `tests/browser/acc
 options. The summary of this audit's two runs is kept beside this file: `2026-12-sweep-before-and-after.md`.
 
 What keeps the fixes fixed on every change: `tests/platform/accessibilityNamedControls.test.mjs`.
-
-## A note on the "After" column
-
-The "After" sweep was run before the last fix (the assignment hub's focus) and before three advice items that
-belonged to the test page, not the product, were excluded. The hub's fix was checked on its own afterwards (4 of 4
-readings hold focus). A fresh full run should read: keyboard 1 place, advice 22 places. The platform's full test
-suite result for these fixes is recorded in `docs/handoffs/lanes/accessibility.md`.
