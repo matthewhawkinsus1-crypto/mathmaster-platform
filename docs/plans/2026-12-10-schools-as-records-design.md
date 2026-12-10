@@ -1,7 +1,15 @@
 # Schools as records
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built, no collection exists, no record carries a school. **Nothing in it changes what the current district sees.**
+**Status:** design, **decided by the lead, 2026-12-10** (S1, S2, S4 and S6 as below; the rest stands as recommended). Nothing here is built, no collection exists, no record carries a school. **Nothing in it changes what the current district sees.**
+
+## Decided by the lead, 2026-12-10
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| S1 | `schools` is a **top-level collection of scope `district`**, stamped like any other; not under `districts/{id}` | The purge keeps `districts/{id}` and everything under it; a district's data should not need an exception to its deletion | Under the district's record: export and purge taught the new subcollection, and the purge's promise re-argued (about a day) |
+| S2, S4 | **Field names `school` (class, student) and `schools` (teacher); ids opaque, `sch-` and 12 lowercase letters and digits** | Pairs with `district` (R9); an id that means nothing never has to change | The state's campus number as the id (an outside id as our key, one state's numbering in our data); `schoolId` (a name unlike its partner `district`) |
+| S6 | **The stamping switch is not held for schools.** The decision log's "from the day stamping starts" is met in substance: every existing record needs a school pass anyway. **The school pass is its own run, after the district backfill, never folded into it, with its own go-ahead** | Holding stamping delays the owner's accepted step for a field nothing reads; folding the pass into the backfill changes a reviewed tool for a field nothing reads | Holding stamping: about four working days' delay to the first production step. Folding: half the trigger starts on `grades`, at the price of re-reviewing the backfill |
 **Reads with:** the decision log Q6 ("no campus admin in version 1, but every class and student carries its school from the day stamping starts") and Q10, Q12 (ids are labels; no state in logic); the tenancy design section 2.1 (which first proposed schools under the district's record); the outside-ids design of the same date (`2026-12-10-outside-ids-lookup-design.md`), whose O1 argument applies here too; the connectors design section 3.3 (a roster's `orgs` of type `school`).
 
 ## The question
@@ -108,7 +116,7 @@ Every existing class and student has no `school`. Today that is every record.
 | b | **Stamp first; give every class and student its school in one pass afterwards** (recommended) | **Every record that exists today needs that pass whatever is chosen**, so records created between "stamping on" and "school wired in" add a few hundred records to a pass that already covers tens of thousands. No new kind of work. Stamping is not held up. | Q6's wording ("from the day stamping starts") is met in substance, not to the letter. |
 | c | Never write it on old records; read "no school" as "the district's only school" | No pass at all. | A rule that is true only while a district has one campus, and silently wrong the day it has two. Code would have to remember the fallback forever. |
 
-**Recommendation: (b),** in this order:
+**Recommendation: (b),** in this order. **Decided by the lead, 2026-12-10:** (b), and the pass of step 4 is its own run after the district backfill of `classes` and `grades`, never folded into it, with its own go-ahead.
 
 1. The `schools` collection, its rules, the inventory entry and the script, built and tested (no production write).
 2. **The owner's go-ahead:** write the current district's school records (one per campus in use).
@@ -116,7 +124,7 @@ Every existing class and student has no `school`. Today that is every record.
 4. **The owner's go-ahead:** one pass over `classes`, then `grades`, giving each its school. It is the backfill tool's shape (decisions B1 to B12: one collection per run, dry run first, a record that already has a different value stops the run), with one difference: the value comes from a mapping a person supplies (each class's school, from its teacher), not from "the one district". A class whose teacher teaches at two campuses is listed for a person, never guessed. A student takes their class's school; a student with no class is left without one and counted.
 5. Until a record has it, **no `school` means "not yet known"**. Nothing may read it as "no school" or as "the main school".
 
-**Cost of the pass:** one write per class and per student, the same order as the district backfill (a few dollars). The `grades` writes wake the same two triggers the district backfill measured; a field nothing reads changes nothing they do, and the same proof (the trigger test on a write that changes one inert field) is repeated for `school` before the pass. **It could be the same run as the district backfill** of `classes` and `grades` (both fields in one write, halving the trigger starts) if the school mapping is ready by then; that is a question for the lead below.
+**Cost of the pass:** one write per class and per student, the same order as the district backfill (a few dollars). The `grades` writes wake the same two triggers the district backfill measured; a field nothing reads changes nothing they do, and the same proof (the trigger test on a write that changes one inert field) is repeated for `school` before the pass. It could have been the same run as the district backfill of `classes` and `grades` (both fields in one write, halving the trigger starts); **the lead decided against that on 2026-12-10**, so the reviewed backfill is not changed for a field nothing reads.
 
 ## S7. What must NOT be built yet
 
@@ -144,6 +152,8 @@ Every existing class and student has no `school`. Today that is every record.
 ---
 
 ## Questions for the lead
+
+**Answered by the lead on 2026-12-10** (see "Decided by the lead" at the top): 1 yes; 2 `school` / `schools`; 3 the reading is accepted, stamping is not held; 4 its own pass, after the district backfill, with its own go-ahead. Questions 5 and 6 were not answered and stay open, with the recommendations below.
 
 1. **S1:** a top-level `schools` collection of scope `district`, not under `districts/{id}`, for the purge's reason. Agree?
 2. **S4:** the field is `school` (a class's and a student's), `schools` (a teacher's), to pair with `district`. Agree, or keep the tenancy design's `schoolId`?

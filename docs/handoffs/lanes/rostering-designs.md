@@ -2,7 +2,7 @@
 
 **Branch:** `claude/lane-rostering-designs`, cut from `claude/district-platform-phase2` at `2f46d89d`.
 **Started:** 2026-12-10, on the owner's approval of the lane. **Lead:** the district platform lead ("District platform lead (2): the spine").
-**Work:** three designs, documents only. No program code, rules, tests or collections. The lead decides; each design lays out the options, recommends one, and ends with "Questions for the lead" and "What stays the owner's".
+**Work:** three designs, documents only, then (on the lead's word of 2026-12-10) the memberships design's step-0 guard as **tests only**. No program code, rules or collections. The lead decides; each design lays out the options, recommends one, and ends with "Questions for the lead" and "What stays the owner's".
 
 ## Done
 
@@ -14,23 +14,18 @@
 
 **The count of readers** (design 3), measured at `2f46d89d` by plain text and by a syntax tree of 2,242 files: the methods agree exactly on files mentioning each field; reads of `assignedTeacherEmail` 64 in 31 files (tree; text 63 in 30); `classPeriod` 394 in 133 files (tree; text 320 in 109); `classId` 1,900 in 321 files (tree; text 1,590 in 251), of which roughly one in five is a student's class. 30 queries of the student records filter by one of the fields (29 server, 1 browser), the same by both methods. The scripts were run from a scratch folder and are described in the design so they can be repeated.
 
+| 4 | **The lead's decisions of 2026-12-10**, recorded in each design under "Decided by the lead" with the reason and the option not taken | the three designs |
+| 5 | **The step-0 guard, tests only** (memberships design M3): two ratchets, (a) 171 files naming `assignedTeacherEmail` or `classPeriod`, (b) 30 grades queries by the three fields in 16 files. 19 mutations, each red. Against `origin/main`: queries identical; files 169 (the spine moved the discipline form's field list into the profile). No open pull request changes either count; #766 edits three listed files | `tests/platform/singleClassGuard.test.mjs`, `tests/platform/helpers/singleClassScan.mjs` |
+
 **Gates before each push:** `npm ci`, `npm run lint`, `node --test tests/platform/ciPlan.test.mjs tests/platform/outboundServices.test.mjs tests/platform/districtDataMap.test.mjs`. Results are in the commit's push report to the lead.
 
 ## Next
 
-Nothing, until the lead answers. When the lead decides, each design's "Order of work" says what is built first; none of it is this lane's to build unless handed over.
+Nothing. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
 
 ## Needs the lead
 
-The questions at the end of each design. The ones that block building anything:
-
-1. **Outside ids O1 / schools S1:** top-level collections of scope `district` (`outsideIds`, `schools`), not under `districts/{id}`, because the purge keeps that subtree as "no student or teacher data".
-2. **Outside ids O9:** a roster export carries random `mm-` ids issued at first export and kept in the lookup under system `mathmaster`; not a fingerprint (a fingerprint of a student number can be reversed by trying every number).
-3. **Schools S6:** the decision log says every class and student carries its school "from the day stamping starts". Recommended: do not hold the stamping switch for it, since every existing record needs a school pass anyway.
-4. **Memberships:** C (single fields kept as primary, lists beside) as the way, B (lists on the record) as the shape, D (enrolment records) deferred.
-5. **Memberships, one grade and two sections:** which section a grade goes to when a student is in two classes given the same assignment.
-6. **Memberships, step 0's guard** will stop in-flight work on other lanes that reads `assignedTeacherEmail` or `classPeriod` in a new file: now, or after telling them?
-7. **Outside ids question 4:** teachers are found by email today, so a teacher's outside-id entry points at an email until teachers get opaque ids.
+All ten questions of the first push were answered on 2026-12-10 (recorded in the designs). Still open, none blocking: outside ids 5 (PIN sign-in keys not in this lookup) and 7 (one system label per LMS issuer); schools 5 (a student's school is one value) and 6 (a field on `teacherDirectory` is not a new email key); memberships 2 (`teacherEmails` holds emails until teachers have ids), 3 (keep or retire the single fields at the end), 6 (order of the passes over `grades`) and 7 (`m-` membership ids). Step 0's third part, a line in `AGENTS.md`, is not written: `AGENTS.md` is shared, so it is the lead's to add when the guard merges.
 
 ## Needs the owner
 
@@ -43,7 +38,8 @@ Each has a recommendation; none blocks the designs.
 | 3 | The pass writing membership lists onto existing records | Yes, after the district backfill of the same collections, outside class hours |
 | 4 | Putting any student in a second class | Not for the current district unless a teacher asks; for a new district only through an applied roster |
 | 5 | Linking a real district's roster, and shipping a roster export | Only for a district on a roster connector that asks; an export only after schools exist |
+| 6 | One grade, two sections (decided provisionally by the lead): the primary class's section unless the assignment was given only to the other class | Confirm it before the first district with a student in two math sections (none today) |
 
 ## Rules kept
 
-Documents only. Nothing written to production, no script run against a real project. Pushed only to this branch; no pull request; main not touched; no force-push or rebase.
+Documents, and tests only for the guard. Nothing written to production, no script run against a real project. Pushed only to this branch; no pull request; main not touched; no force-push or rebase.

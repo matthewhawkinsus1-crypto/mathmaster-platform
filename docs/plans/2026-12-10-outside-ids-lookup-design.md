@@ -1,7 +1,19 @@
 # The outside-ids lookup (`outsideIds`): the collection, its rules and its life
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built, no collection exists, no rule is changed. The pure module it stands on is built and tested: `functions/shared/outsideIds.mjs` (the key, the entry's shape, the checks).
+**Status:** design, **decided by the lead, 2026-12-10** (O1 to O9 as recommended, with the changes recorded in "Decided by the lead" below). Nothing here is built, no collection exists, no rule is changed. The pure module it stands on is built and tested: `functions/shared/outsideIds.mjs` (the key, the entry's shape, the checks).
+
+## Decided by the lead, 2026-12-10
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| O1 | `outsideIds` is a **top-level collection of scope `district`**, stamped like any other; not under `districts/{id}` | The purge keeps `districts/{id}` and everything under it as "no student or teacher data", so student-linked outside ids stored there would outlive day 30 | Under the district's record: the purge and the export both changed to walk it, and the purge's promise re-argued (about a day, and a promise harder to check) |
+| O5 | **Re-pointing a link is done in place and audited; the audit line names the key, never the outside id. The audit is enough: no second person** | A re-point moves no data and is undone by re-pointing back | A second person for each re-point: slower support for no data protection gained |
+| O8 | **The permanent delete and the account combine learn about entries with the first roster district, not now.** No live function changes for a collection with no entries. A fail-closed test lands in the same change that first writes an entry (O8, "The test that must land with the first entry") | No change to live functions before it does anything | Changing them now: two live functions changed, the four test shards, for code that does nothing until a district has a roster |
+| O9 | **A roster export carries random `mm-` ids issued at first export, kept in this lookup under system `mathmaster`. Never a fingerprint of a student number** | A fingerprint of a short number is reversed by trying every number | A keyed fingerprint: a secret per district that can never be rotated |
+| Q4 | **A teacher's entry points at an email until teachers get opaque ids: accepted** (O3, "The one place an email is a target") | Teachers are found by email today; the key is never an email, so Q7 holds | Opaque teacher ids first: the identity work moved ahead of the first teacher link |
+
+O2, O3, O4, O6 and O7 stand as recommended.
 **Reads with:** `docs/plans/2026-12-10-rostering-and-gradebook-connectors.md` section 4 (why there is one lookup, why its key is a fingerprint: decided there, not re-decided here); the decision log Q5 and Q7; the strategy, areas 2, 3 and 4 (habit b: "outside ids are things we look up"); `docs/handoffs/lanes/connectors-rostering.md` "Needs the lead" item 10 (the ids a roster export carries).
 **Written for:** the lead to decide, and the owner to read. The file names are for whoever builds it.
 
@@ -78,7 +90,9 @@ outsideIds/o1-3f9c…            (the key)
 
 - **No names, no email, no student number.** An entry is about ids only. If a link needs explaining, the audit line explains it.
 - **No history field.** The module refuses fields it does not know. History is the audit log's job (O5), which keeps the entry small and its checks exact.
-- **`linkedBy` is a uid, not an email**, as the claims design's journals do. (A teacher's record is still found by email today; see question 4 at the end.)
+- **`linkedBy` is a uid, not an email**, as the claims design's journals do.
+
+**The one place an email is a target (decided by the lead, 2026-12-10).** A teacher's record is found by email today (`teacherDirectory/{email}`), so an entry for a teacher points at `{ kind: 'teacher', id: <the teacher's email> }`. This is the only place in the lookup where an email appears, and it is a **target, never a key**: the entry's key is the fingerprint of the four parts, and nothing is found by email through this collection. When teachers get opaque ids (with the identity work, priorities item 15), every teacher entry is re-pointed to the new id in the same migration that gives teachers their ids, one audited re-point per entry (O5), and from then on no entry points at an email.
 
 ## O4. Who writes, and when
 
@@ -139,8 +153,17 @@ An entry is born carrying `district`, because the district is one of its four pa
 
 - **Export.** Taken by the existing walk, unchanged: a top-level district collection whose documents carry `district`. A district receives its own outside ids back. That is correct: they are the district's data, and they are what a district needs to load its export into another system.
 - **Purge.** Deleted by the same walk, unchanged.
-- **Permanent deletion of one student** (`permanentlyDeleteStudent`) deletes every entry whose `record` is that student, in the same run. Without this, an entry would keep the student's id from the district's system after the student is gone. This is the one change to an existing function the collection brings, and it is small (one query, a delete per entry).
+- **Permanent deletion of one student** (`permanentlyDeleteStudent`) deletes every entry whose `record` is that student, in the same run. Without this, an entry would keep the student's id from the district's system after the student is gone. Small: one query, a delete per entry.
 - **Combining two student accounts** (`combineStudentAccounts`) re-points the absorbed account's entries to the surviving one (O5).
+- **When (decided by the lead, 2026-12-10):** both changes are made **with the first roster district**, in the change that first writes an entry, not before. No live function is changed for a collection with no entries.
+
+**The test that must land with the first entry.** So that this cannot be forgotten, the change that first writes an `outsideIds` entry (whichever it is: the linking callable, the apply step, the export) carries a fail-closed test, `tests/platform/outsideIdsLifecycle.test.mjs`, that is red until both functions handle entries:
+
+1. It finds every writer of the collection: every backend file that names `outsideIds` (read with comments left out, through `tests/platform/helpers/functionsBackendSource.mjs`). If there is at least one writer, the two checks below must pass; if there is none, it passes and says so.
+2. `permanentlyDeleteStudent`, run through the harness that runs callables as written, on a stand-in database holding a student and two entries pointing at them (and one pointing at another student): afterwards the student's two entries are gone and the other is untouched.
+3. `combineStudentAccounts`, the same way: afterwards the absorbed account's entries point at the surviving account, each with one audit line naming the key, and no entry points at the absorbed account.
+
+Because step 1 turns the test on by itself the day a writer appears, a change that adds a writer without teaching the two functions fails the suite. The test is written now as part of this design and built in that change; it is mutation-checked there (break either function's handling: red).
 - **Backups** follow the owner's decision of 2026-12-10 (gone by day 60) like everything else.
 
 ## O9. Which ids a roster export carries
@@ -176,11 +199,10 @@ What the export's other fields carry, so nothing personal rides in an id:
 | --- | --- | --- | --- |
 | 1. The rules block, its emulator cases, the inventory entry and the data-map note | No | No (a rules deploy that changes no behaviour) | The lead |
 | 2. The store module, with tests on the stand-in database: link, retire, re-activate, re-point, the collision check, the district check, the audit line, no outside id in any message | No | No | The lead |
-| 3. The permanent delete and the account combine learn about entries | No (there are no entries) | No | The lead; the four test shards, since these are live functions |
-| 4. The linking screen and its callable (connectors lane item 6) | Only to whoever links, and only for a district on a roster connector: **not the current district**, whose profile names `manual` | Yes, the first entries, for a district that has a roster | The owner's go-ahead for a district that has one |
-| 5. The export's ids (O9) | No | Entries under `mathmaster`, on the first export | A district asking for an export |
+| 3. The linking screen and its callable (connectors lane item 6), **with** the permanent delete and the account combine taught about entries and the lifecycle test (O8), all in one change | Only to whoever links, and only for a district on a roster connector: **not the current district**, whose profile names `manual` | Yes, the first entries, for a district that has a roster | The owner's go-ahead for a district that has one; the four test shards, since two live functions change |
+| 4. The export's ids (O9) | No | Entries under `mathmaster`, on the first export | A district asking for an export |
 
-**Build cost:** steps 1 to 3 about three days, most of it tests. **Running cost:** one read per lookup; a roster comparison is one query per district and system; writes only when a link is made. For a district of 10,000 students the collection holds a few tens of thousands of small entries.
+**Build cost:** steps 1 and 2 about two days, most of it tests; step 3's share for the two functions and the lifecycle test about a day more. **Running cost:** one read per lookup; a roster comparison is one query per district and system; writes only when a link is made. For a district of 10,000 students the collection holds a few tens of thousands of small entries.
 
 ## If this is declined
 
@@ -190,6 +212,8 @@ What the export's other fields carry, so nothing personal rides in an id:
 ---
 
 ## Questions for the lead
+
+**Answered by the lead on 2026-12-10** (see "Decided by the lead" at the top): 1 yes; 2 the audit line is enough; 3 with the first roster district, with the fail-closed test; 4 accepted, with the email named as a target only; 6 decided. Questions 5 and 7 were not answered and stay open, with the recommendations below.
 
 1. **O1:** a top-level `outsideIds` collection of scope `district`, not under `districts/{id}`, because the purge keeps that subtree. Agree?
 2. **O5, re-pointing:** in place, audited, never by a sync. Should a re-point of a student's link need a second person, as a deletion does (owner decision 4), or is the audit line enough? I recommend the audit line: a re-point moves no data, and it is reversible by re-pointing back.

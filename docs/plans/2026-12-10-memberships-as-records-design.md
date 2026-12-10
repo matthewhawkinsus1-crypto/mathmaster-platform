@@ -1,7 +1,17 @@
 # Memberships as records: the end of "one class per student, one teacher per class"
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built. **Nothing in it changes what the current district sees**, at any step, until a step says so and the owner has said go.
+**Status:** design, **decided by the lead, 2026-12-10** (below). Step 0's guard is built as tests only (`tests/platform/singleClassGuard.test.mjs`); nothing else is built. **Nothing in it changes what the current district sees**, at any step, until a step says so and the owner has said go.
+
+## Decided by the lead, 2026-12-10
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| M1 | **C is the way** (`classId` and `assignedTeacherEmail` stay as the student's primary class and its teacher, with the lists beside them), **B is the shape** (lists on the record, checked with `hasAny`), **enrolment records (D) are deferred** | The only path on which the current district sees nothing at any step; the rules keep reading the record being listed | A alone cannot be authorized by the rules (ten-lookup cap); B in one change touches about a hundred files and the rules at once; D is a collection nothing needs until a roster is applied |
+| M2 | **One grade, two sections: the grade goes to the primary class's section, unless the assignment was given only to the other class. Decided provisionally**; on the owner's list to confirm before the first district with a student in two math sections (none exists today) | It is what a teacher sees in the gradebook, so the owner confirms it; until a student is in two classes nothing depends on it | Both sections: one grade counted twice in the district's gradebook |
+| M3 | **Step 0's guard is built now, in this lane, as tests only**: two counts that may only go down. It is merged only after the lead has told the lanes | It fails closed for every lane and every open pull request | Waiting: new code keeps deepening the single-class shape meanwhile |
+
+Questions 2, 3, 6 and 7 below were not answered and stay open, with the recommendations given.
 **Reads with:** the strategy, area 2 ("the largest gap between the current shape and what a roster feed delivers … new code should stop deepening it"); the connectors design section 3.4 (the gap, and how the roster contract fences it); `functions/shared/rosterMembership.mjs` (the two functions that already answer with a list); `functions/shared/classModel.mjs` (`membershipFieldsFor`, `studentsInClass`); `functions/shared/authorizationContext.mjs` (why authorization must be readable from the record queried); the schools design of the same date (a student's `school` is one value, not a list).
 
 ## The question
@@ -90,7 +100,7 @@ The full answer for a district that applies a roster feed: an `enrolments` colle
 | **B** | `teachesStudent()` becomes `hasAny` on `teacherEmails`; the 19 lookups compare with `classIds`; `rosterAuthorizationUnchanged` pins the lists too | `grades where classId ==` becomes `grades where classIds array-contains`; the "students the teacher holds" check (for district numbers two students share) becomes `teacherEmails array-contains` | The roster query becomes `teacherEmails array-contains`; a student in two of a teacher's classes appears once in "all classes" and once in each class |
 | **C** | Each check keeps its single-field branch and gains a list branch (`… == email \|\| teacherEmails.hasAny([email])`); nothing is refused that was allowed, and for a one-class student both branches give the same answer | Unchanged until it is moved; moved, as B | Unchanged until moved; moved, as B |
 
-**One question for the gradebook that no option answers by itself.** Grades are kept per student and per assignment (`gradesByAssignment`), not per class. If a student is in two classes and one assignment is given to both, today's sync would send that one grade to both sections. Whether that is right depends on the two sections (a class and its lab: probably not; two separate courses: the assignment would not be shared). The recommendation: a grade goes to the section of the student's **primary** class unless the assignment was given to only the other class. It is a question for the lead below, because it decides what Grade Export prints.
+**One question for the gradebook that no option answers by itself.** Grades are kept per student and per assignment (`gradesByAssignment`), not per class. If a student is in two classes and one assignment is given to both, today's sync would send that one grade to both sections. Whether that is right depends on the two sections (a class and its lab: probably not; two separate courses: the assignment would not be shared). The recommendation: a grade goes to the section of the student's **primary** class unless the assignment was given to only the other class. **Decided provisionally by the lead, 2026-12-10 (M2)**, and on the owner's list to confirm before the first district with a student in two math sections.
 
 ## The migration that changes nothing visible for the current district
 
@@ -112,7 +122,12 @@ The current district never reaches step 6 unless it asks for students in two cla
 
 Before any data changes, three things, each small:
 
-1. **A guard test that may only go down.** It lists today's files that read `assignedTeacherEmail` (31 files) or read `classPeriod` off a student (counted by the syntax-tree method, saved as the allowed list) and fails when a **new** file reads either, with the message "ask `functions/shared/rosterMembership.mjs`, which answers with a list". `classId` is too common a name to guard by name; the guard for it is the count of queries of the `grades` collection filtered by any of the three fields: 30 today (29 on the server, 1 in the browser), may only go down. Same idea as the district-name guard and the "may only go down" counts the platform already keeps.
+1. **A guard test that may only go down. Built (2026-12-10, decided by the lead, M3): `tests/platform/singleClassGuard.test.mjs`, with its scan in `tests/platform/helpers/singleClassScan.mjs`,** in the style of the Texas-logic guard. Two ratchets, both read with comments left out (`executableSource`):
+   - **(a)** the program files under `src/` and `functions/` whose code names `assignedTeacherEmail` or `classPeriod`: **171** on the spine at `2f46d89d`, a checked-in list. A new file naming either fails, with a message naming `functions/shared/rosterMembership.mjs` and this design. A listed file that stops naming both must leave the list, so the list cannot sit above the truth. The list counts every mention, write or read, because a file that builds the single-class shape depends on it as much as one that reads it. `classId` is not guarded by name: it is too common (it is every class record's id).
+   - **(b)** queries of the `grades` collection filtered by `classId`, `classPeriod` or `assignedTeacherEmail`: **30 in 16 files** (29 on the server, 1 in the browser), per file, may only go down. This is the same number the text and syntax-tree methods above found.
+   - **Mutation-checked:** 19 deliberate breaks, each red (a new file naming either field; a new grades query in a new file and in a listed one; a file dropped from or added to the list; a count above the truth; the total not the sum or above where it started; comments read as code, in each of the three places; the word boundary on either side, which needed a test sample added after the first run let it through; the browser's `query(collection(db, 'grades'), where(…))` form; a filter after another filter; the browser not scanned).
+   - **Against `origin/main`** (`2b3f604c`): the query table is identical; the file list is 169, two fewer, because the spine moved the discipline form's field list (which names `classPeriod`) into `districtProfile.mjs` and `districtProfileData.mjs` (decision D5). The list belongs to the spine and travels with it.
+   - **Open pull requests on 2026-12-10:** none of #755, #761, #766, #773, #775, #776 changes either count. #766 (a draft) edits three listed files (`TeacherWorkspace.jsx`, `newViewScreens.jsx`, `teacherPlaces.js`) without changing whether they name the fields.
 2. **The three missing helpers** in `rosterMembership.mjs` (step 1 above), so that the guard's message has somewhere to send people.
 3. **A line in `AGENTS.md`** under the existing guidance: a student may be in more than one class and a class may have more than one teacher; ask `rosterMembership.mjs`, write for a list.
 
@@ -137,6 +152,8 @@ This costs about a day, changes no behaviour, and is the step the strategy asked
 
 ## Questions for the lead
 
+**Answered by the lead on 2026-12-10** (see "Decided by the lead" at the top): 1 yes (M1); 4 provisionally, and the owner confirms (M2); 5 the guard is built as tests and merged after the lanes are told (M3). Questions 2, 3, 6 and 7 stay open.
+
 1. **C as the way, B as the shape, D deferred.** Agree?
 2. **The field names:** `classIds`, `teacherEmails` (student and class), `memberships` (a map by class id). `teacherEmails` is a list of emails because the rules compare with the sign-in's email; it is not a key, so decision Q7 is kept. When teachers get opaque ids, it changes with them. Agree, or should the list hold teacher ids from the start (and the rules read an id claim)?
 3. **The meaning of the single fields after the migration:** keep `classId` / `assignedTeacherEmail` as "the primary class and its teacher" for good (Grade Export needs one section per student), or retire them once no reader is left?
@@ -150,3 +167,4 @@ This costs about a day, changes no behaviour, and is the step the strategy asked
 - **The pass over existing records (step 4)**, which writes to every student and class. Recommendation: yes, after the district backfill of the same collections, outside class hours, as for the backfill.
 - **Putting any student in a second class (step 6)**, for any district. Recommendation: not for the current district unless a teacher asks for it; for a new district, only through an applied roster, which is itself the owner's go-ahead (report-only for now).
 - **Whether a teacher should see a student who is in two of their classes in both class views.** Recommendation: yes; that is what the student's timetable says.
+- **One grade, two sections (M2, decided provisionally by the lead):** a student's grade goes to their primary class's section, unless the assignment was given only to the other class. The owner should confirm this before the first district with a student in two math sections; none exists today. Recommendation: confirm it.
