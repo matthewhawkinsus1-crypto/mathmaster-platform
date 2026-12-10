@@ -1,9 +1,20 @@
 # Roles, and how platform staff enter a district (priorities item 17)
 
 **Date:** 2026-12-10
-**Status:** design. Nothing here is built. **Nothing changes for the current district's one administrator until the company-owned account exists** (decision log section 7, page item 13).
+**Status:** design, **decided by the lead, 2026-12-10**: the order (0) to (6) and the six decisions below. Nothing here is built. **Nothing changes for the current district's one administrator until the company-owned account exists** (decision log section 7, page item 13).
 **Decided already, not reopened here:** the owner's answers of 2026-12-10: the platform's master account becomes company-owned with a hardware key before any second district (Q1); no standing staff access: a logged, time-limited entry into one district, visible to that district's admin, and a district may require its approval for each entry (`staffAccess.mode`: `audited` or `approvalRequired`, in the district's record) (Q4); several admins per district, who may appoint others in their own district, no campus admin in version 1 (Q6); the platform edits connectors, capabilities and switches, a district's admin edits its policy settings and nothing else (D7). From the rules work: no identity in the rules reads every district; the administrator is checked like anyone else, with the entered district on the sign-in.
 **Reads with:** `functions/shared/rolePolicy.mjs`, `functions/functionsCommon.js` (`requireRootAdmin`), the claims design (`2026-12-10-district-claims-design.md`, `signInClaims`), the rules change worklist (`2026-12-10-rules-change-worklist.md`), the privacy lane's sorted permissions (`2026-12-10-rules-permissions-sorted.md`), the server-enforcement design and `functions/lib/districtRequest.js` (the request context), `functions/shared/districtRecord.mjs` (`staffAccess`).
+
+## Decided by the lead, 2026-12-10
+
+| # | Decision | Reason | The option not taken, and its cost |
+| --- | --- | --- | --- |
+| R1 | **Option B: a short-lived sign-in for the tab that asked**, carrying `district`, `districtEntryUntil` and `districtAdmin`, **not** `platformAdmin`; the expiry read in the rules' `callerDistrict()` and the server's `callerDistrictId`, so an entry ends by itself. **The rules draft on `claude/lane-rules-matrix` must then read the expiry inside `callerDistrict()` (one line), and its 25 administrator-only district checks fall away.** The lead tells that lane when this is built, not before | One district, one tab; the account's own labels never carry a district | A: every session of the account enters, and `resolveSignedInRole` must know about entries. C: the rules cannot read it without a lookup per request |
+| R2 | **An entry's length (2 hours) and an approval's window (1 hour) are platform settings.** A district may later set **shorter** ones in its record, never longer | The platform guarantees an upper bound; a district can only tighten it | Per district from the start: a district could lengthen staff access |
+| R3 | **`setFamilyMessagingMode` and `setTeamsNoticeSwitch` are the platform's tier**, done inside an entry | Switches are the platform's (D7) | The district admin's: a district could start sending through an outside system without the platform |
+| R4 | **`permanentlyDeleteStudent` stays as today through this work.** Whether a second admin must approve a permanent deletion is the owner's (a rule about deleting a student's records) | | |
+| R5 | **Step 0 adds the two switch callables to `ADMIN_ONLY_OPERATIONS`, with a test that every callable that calls `requireRootAdmin` is on the list**, found by reading the code, so the list cannot fall behind again | Today two such callables are missing from it | |
+| R6 | **`staffEntries` is a district's collection**: stamped, server-only, in that district's export, deleted with it. The record of who entered a district belongs to that district; the platform's own trace is the server log | The district is the party with the right to see who entered | The platform's: a district's export would not say who entered it |
 
 ## The question
 
@@ -59,7 +70,7 @@ The claims are issued in one place: `resolveSignedInRole` gives the administrato
 
 1. **Checks:** the caller is a platform administrator (claims and the allow-listed email); a hardware-key sign-in is the owner's account setting, not something a callable can check, so it is not claimed here; the district exists and is `active` or `suspended` (support for a district whose contract has ended is the export and purge runbook, not an entry); a reason is given (free text, shown to the district).
 2. **`approvalRequired`:** the callable does not enter. It writes a request to the district (a pending entry in its audit log and a notice to its admins) and answers "waiting". A district admin approves or refuses in their own screen (a callable of the district admin's); approval is good for one entry, starting within a set time (an hour), and the administrator calls `enterDistrict` again.
-3. **Writes, before anything else:** one line in **that district's** audit log (`adminAuditLog`, stamped with the district): who, when, the reason, until when, and, under `approvalRequired`, which admin approved. And one record of the entry (`staffEntries/{id}`, server-only, the platform's), so the platform can list who is in which district now and end an entry early.
+3. **Writes, before anything else:** one line in **that district's** audit log (`adminAuditLog`, stamped with the district): who, when, the reason, until when, and, under `approvalRequired`, which admin approved. And one record of the entry (`staffEntries/{id}`), so who is in which district now can be listed and an entry ended early. **`staffEntries` is the district's collection** (R6): stamped, server-only (`if false`), in the district's export and deleted with it; its inventory note: "Each time platform staff entered this district: who, when, why, until when, and who approved. The platform's own trace is its server log." The platform administrator lists open entries across districts through a platform callable, as the server-only reader of each district's entries.
 4. **Answers with a sign-in for this entry** (the mechanism is the choice below): the administrator's claims with `district` set to the entered district and `districtEntryUntil` set to the end (two hours, a platform setting), and without `platformAdmin` (inside a district the administrator is checked like anyone else, as a district admin of that district).
 5. **Ends by itself:** after `districtEntryUntil`, the rules and the server both read the sign-in as having **no district** (one line each: the rules' `callerDistrict()` returns empty when the entry has ended; the server's `callerDistrictId` the same). Nothing has to run for it to end. Ending early: "leave district" in the screen, or the district admin's "end this entry", which revokes the administrator's sessions (the existing `revokeRefreshTokens`) and writes the end to the audit log.
 6. **A district admin sees:** in their administration screen, a list of entries into their district, from their own audit log: who, when, why, until when, and who approved; and a notice while an entry is open.
@@ -82,7 +93,7 @@ A platform administrator's ordinary sign-in carries `platformAdmin` and **no** `
 
 - use the platform's own screens and the 8 platform callables (the question bank, coverage, health, releases, the build information);
 - list the districts and their records (the platform's tier of D7: connectors, capabilities, switches), and edit them;
-- list open staff entries and their audit lines;
+- list open staff entries (each in its district's `staffEntries`, read by the server for the platform screen);
 - call `enterDistrict`.
 
 It cannot read or change any district's people, classes, grades or settings: the rules' district check refuses a sign-in with no district everywhere a district is asked for (`callerDistrict()` is empty), and the server's guard refuses a request with no district on a district's records. The pre-production reset and the one-time migrations run inside an entry, because they act on a district's data.
@@ -91,7 +102,7 @@ It cannot read or change any district's people, classes, grades or settings: the
 
 | Step | What | Visible | Writes to production | Needs |
 | --- | --- | --- | --- | --- |
-| 0 | **The smallest first step:** the allow-list beside the constant, holding the one current address; `isPlatformAdmin` and `isDistrictAdmin` as pure predicates with tests; the two-copy test extended | No | No | The lead |
+| 0 | **The smallest first step:** the allow-list beside the constant, holding the one current address; `isPlatformAdmin` and `isDistrictAdmin` as pure predicates with tests; the two-copy test extended; the two switch callables added to `ADMIN_ONLY_OPERATIONS` with a test, found by reading the code, that every callable calling `requireRootAdmin` is on the list (R5) | No | No | The lead |
 | 1 | `signInClaims` issues `platformAdmin` (from the allow-list) and `districtAdmin` (from a staff record's `roles`) **beside** `admin`/`rootAdmin`, behind the claims switch | No: the same account, more labels | Account labels, at sign-in, once the switch is on | The owner (the claims switch) |
 | 2 | The server's gates accept either: `requireRootAdmin` becomes "platform administrator, or the district's admin for a district operation", each callable named by the table in section 1. For the current administrator every gate answers as today | No | No | The lead; the four shards |
 | 3 | `enterDistrict` and its audit line, the entry's expiry in `callerDistrict()` (rules) and `callerDistrictId` (server), the district admin's list of entries. **Not used by anyone yet**: the current administrator still holds `rootAdmin` | No | A rules deploy | The lead |
@@ -108,8 +119,8 @@ Steps 0 to 3 change nothing anyone sees. Step 5 is the first visible change, and
 | | Callables |
 | --- | --- |
 | **Yes, in their own district** (Q6) | `createStudentAccount`, `setStudentClass`, `setStudentAccountStatus`, `combineStudentAccounts`, `assignStudentToTeacher`, `saveClass`, `setClassStatus`, `setTeacherAccess` (appointing teachers **and other admins**, each written to the audit log, Q6), `setAssignmentRepairerAccess`, `listAdminAuditLog` (their own district's), and the policy settings of D7 (the settings design: `districts/{id}/settings/policy`) |
-| **Yes, with a second person** | `permanentlyDeleteStudent`: it destroys a student's history. Recommendation: allowed to a district admin, with the dry run and confirmation it has today; a second admin's approval is a later option (a question below) |
-| **No: the platform's tier (D7)** | `setFamilyMessagingMode`, `setTeamsNoticeSwitch` (switches over outside systems), the one-time migrations and storage switches (`migrateClassesFromPeriods`, `backfillRecordAuthorization`, `migrateAssignmentPrivacy`, `migrateStudentAssignmentOverrides`, `setAssignmentOverrideStorage`, `setAssignmentReadScope`), the support tools (`diagnosePathSkill`, `assignmentAiSelfTest`), and the pre-production reset: platform staff do these inside an entry |
+| **Yes, as today** (R4) | `permanentlyDeleteStudent`: it destroys a student's history. It keeps today's dry run and confirmation through this work; whether a second admin must approve is the owner's (below) |
+| **No: the platform's tier (D7, R3)** | `setFamilyMessagingMode`, `setTeamsNoticeSwitch` (switches over outside systems), the one-time migrations and storage switches (`migrateClassesFromPeriods`, `backfillRecordAuthorization`, `migrateAssignmentPrivacy`, `migrateStudentAssignmentOverrides`, `setAssignmentOverrideStorage`, `setAssignmentReadScope`), the support tools (`diagnosePathSkill`, `assignmentAiSelfTest`), and the pre-production reset: platform staff do these inside an entry |
 
 **Screens that need splitting:**
 
@@ -134,6 +145,8 @@ Steps 0 to 3 change nothing anyone sees. Step 5 is the first visible change, and
 
 ## Questions for the lead
 
+**Answered by the lead on 2026-12-10** (see "Decided by the lead" at the top): 1 B; 2 platform settings, a district may only shorten them; 3 the platform's; 4 as today, the second approval is the owner's; 5 yes, with a test; 6 a district's collection.
+
 1. **B, a short-lived sign-in per entry**, with the expiry checked inside `callerDistrict()` and `callerDistrictId`, so the 25 administrator-only district checks are not needed. Agree?
 2. **The length of an entry** (two hours suggested) and of an approval's window (an hour): a platform setting, or per district in its record beside `staffAccess.mode`?
 3. **`setFamilyMessagingMode` and `setTeamsNoticeSwitch`**: the platform's tier (they turn on sending through an outside system) or the district admin's (the district decides when its families start getting texts)? I recommend the platform's for version 1, as D7 puts switches there.
@@ -146,4 +159,5 @@ Steps 0 to 3 change nothing anyone sees. Step 5 is the first visible change, and
 - **Creating the company account with a hardware key** (Q1, step 4), and choosing its domain. Recommendation: before any second district signs, as decided.
 - **Step 5**: moving the platform's tabs to the company account and making the current account its district's admin. Recommendation: the day after the company account has entered the current district once and done one support task end to end.
 - **The claims switch** (step 1), already the owner's under the claims design.
+- **Whether a second admin must approve a permanent deletion of a student** (R4). Recommendation: yes for a district with more than one admin, once district admins exist: it destroys a child's history, and a second pair of eyes costs a minute; a district with one admin keeps today's dry run and confirmation.
 - **Who the current district's other admins are**, once district admins exist (Q6 lets the district appoint them; the first is the owner's account).
