@@ -72,7 +72,7 @@ Every one was decided on 2026-12-09. The decision log has the options weighed an
 
 ## 4. What is still the owner's
 
-None of these blocks the build queue. Each has a one-line recommendation in the decision log, section 1.
+**All of these were decided by the owner on 2026-12-10 ("accept all"; decision log, section 7).** What remains with the owner is actions, not decisions (the company account, counsel, the vendor conversations), and the go-ahead for each backfill run and for sign-in claims, which have not been asked.
 
 1. **Q1, the platform administrator's account.** Before a second district signs.
 2. **Q2, timing.** No start date for a second district before isolation is enforced.
