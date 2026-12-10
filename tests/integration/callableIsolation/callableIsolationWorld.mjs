@@ -42,6 +42,10 @@ export const A = Object.freeze({
   queuedFamilyMessage: `${'a3'.repeat(16)}_1`,
   claimedFamilyMessage: `${'a4'.repeat(16)}_1`,
   familyAttempt: 'iso-a-family-attempt-0001',
+  // A classwork assignment of A's class, due two days ago: what a Late Pass reopens.
+  lateAssignment: 'iso-a-late-assignment',
+  // A Late Pass A's student used on it, its window closed yesterday (latePassStore.mjs's shape).
+  latePassUse: 'iso-a-late-pass-use',
   room: 'iso-a-room',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
@@ -139,6 +143,21 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() }
     nowMs, sequence: 1, state: 'claimed', key: 'claimed',
     attempt: { attemptId: A.familyAttempt, runnerId: 'iso-a-runner', claimedAtMs: nowMs - 1000, leaseUntilMs: nowMs + 10 * 60000 },
   }))],
+  [`assignments/${A.lateAssignment}`, stampA({
+    schemaVersion: 5, title: 'District A Fractions, classwork', assignment: { title: 'District A Fractions, classwork', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
+    dueAt: new Date(nowMs - 2 * 86400000).toISOString(),
+    sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{ questionId: 'c1', type: 'literal', prompt: 'Add 1/2 and 1/4', answer: '3/4', acceptedAnswers: ['3/4'] }] }],
+    createdAt: at(nowMs - 5 * 86400000), publishedAt: at(nowMs - 5 * 86400000),
+  })],
+  // A's student's Class Points: enough for a Practice Pass (100).
+  [`classPointAccounts/${A.student.length}:${A.student}:${A.class}`, stampA({ studentId: A.student, classId: A.class, balance: 150, lifetimeEarned: 150, lifetimeSpent: 0 })],
+  [`latePassUses/${A.latePassUse}`, stampA({
+    studentId: A.student, classId: A.class, assignmentId: A.lateAssignment, status: 'redeemed', grantId: null, previousUses: [],
+    usedAt: at(nowMs - 3 * 86400000), windowEndsAt: at(nowMs - 86400000), creditBefore: {},
+  })],
+  // A's student opened Review My Work on the assignment: a Late Pass is locked until the teacher allows it.
+  [`grades/${A.student}/reviewMyWorkOpens/${A.assignment}`, { assignmentId: A.assignment, firstOpenedAtMs: nowMs - 3600000 }],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
   ['disciplineStatus/teamsNotices', { mode: 'on' }],

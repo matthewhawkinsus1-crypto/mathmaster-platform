@@ -35,6 +35,9 @@ const CLARIFIED_W1 = [{ questionId: 'w1', question: { questionId: 'w1', type: 'l
 const today = () => disciplineDateKey(Date.now());
 const lastWeek = () => disciplineDateKey(Date.now() - 7 * 86400000);
 
+// A class reward, as a teacher writes one into their class's catalog.
+const REWARD_ITEM = Object.freeze({ itemId: 'seat-day', label: 'Choose your seat for a day', description: '', cost: 50, active: true, weeklyLimitPerStudent: 1 });
+
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
   // ---- platformFunctions.js: the platform's own health reporting ----
@@ -107,17 +110,60 @@ export const CALLABLES = Object.freeze({
   getDisciplineSettings: { module: 'disciplineFunctions.js', ...noRecordId('Reads the caller\'s own settings (disciplineSettings/{the caller\'s email}); takes no record id.') },
   saveDisciplineSettings: { module: 'disciplineFunctions.js', ...noRecordId('Saves the caller\'s own settings (the principal\'s address and names); takes no record id.') },
   setFamilyMessagingMode: { module: 'disciplineFunctions.js', ...noRecordId('The platform administrator\'s switch for the whole feature (off, test, live, with test students\' district ids); takes no record\'s id.') },
+
+  // ---- rewardsFunctions.js: Class Points, reward grants, Practice and Late Passes, class rewards ----
+  getLatePassClassSummary: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+  getStudentRewards: { module: 'rewardsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.class }) }) },
+  setLatePassClassPolicy: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, enabled: true, openAtOnce: 1, perWeek: 4 }) }) },
+  saveClassRewardCatalog: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, items: [REWARD_ITEM], baseRevision: null }) }) },
+  awardClassPoints: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['studentId', 'classId'],
+    data: (A) => ({ studentId: A.student, classId: A.class, amount: 20, reasonCode: 'participation', requestId: 'iso-award-0001', announce: false }),
+  }) },
+  awardRewardGrant: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['studentId', 'classId'],
+    data: (A) => ({ studentId: A.student, classId: A.class, rewardCode: 'badge', label: 'Great explainer', requestId: 'iso-grant-0001' }),
+  }) },
+  revokeRewardGrant: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['grantId'],
+    prepare: ({ call, A }) => call('awardRewardGrant', { studentId: A.student, classId: A.class, rewardCode: 'practicePass', requestId: 'iso-grant-0002', expiresInDays: 30 }),
+    data: (A, awarded) => ({ grantId: awarded?.grantId, reason: 'Given by mistake' }),
+  }) },
+  reverseClassPointAward: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['transactionId'],
+    prepare: ({ call, A }) => call('awardClassPoints', { studentId: A.student, classId: A.class, amount: 10, reasonCode: 'participation', requestId: 'iso-award-0002', announce: false }),
+    data: (A, awarded) => ({ transactionId: awarded?.transactionId, requestId: 'iso-reverse-0001', reason: 'Given by mistake' }),
+  }) },
+  allowLatePassAfterSolutions: { module: 'rewardsFunctions.js', ...drive({ takes: ['studentId', 'classId', 'assignmentId'], data: (A) => ({ studentId: A.student, classId: A.class, assignmentId: A.assignment }) }) },
+  undoPracticePassRedemption: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['redemptionId'],
+    prepare: ({ callAsStudent, A }) => callAsStudent('redeemPracticePass', { assignmentId: A.assignment, payWith: 'classPoints' }),
+    data: (A, redeemed) => ({ redemptionId: redeemed?.redemptionId, reason: 'Undone by the teacher' }),
+  }) },
+  resolveClassRewardRequest: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['requestDocId'],
+    prepare: async ({ call, callAsStudent, A }) => {
+      await call('saveClassRewardCatalog', { classId: A.class, items: [REWARD_ITEM], baseRevision: null });
+      return callAsStudent('redeemClassReward', { itemId: REWARD_ITEM.itemId, requestId: 'iso-reward-0001', expectedCost: REWARD_ITEM.cost });
+    },
+    data: (A, requested) => ({ requestDocId: requested?.requestDocId, resolution: 'fulfilled' }),
+  }) },
+  undoLatePassUse: { module: 'rewardsFunctions.js', ...drive({ takes: ['useId'], data: (A) => ({ useId: A.latePassUse, reason: 'Undone by the teacher' }) }) },
+  checkPracticePassUse: { module: 'rewardsFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment, payWith: 'classPoints' }) }) },
+  redeemPracticePass: { module: 'rewardsFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment, payWith: 'classPoints' }) }) },
+  checkLatePassUse: { module: 'rewardsFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.lateAssignment }) }) },
+  useLatePass: { module: 'rewardsFunctions.js', ...drive({
+    takes: ['assignmentId'],
+    prepare: ({ call, A }) => call('awardRewardGrant', { studentId: A.student, classId: A.class, rewardCode: 'latePass', requestId: 'iso-grant-0003', expiresInDays: 30 }),
+    data: (A) => ({ assignmentId: A.lateAssignment }),
+    note: 'District A\'s teacher first gives A\'s student a Late Pass.',
+  }) },
+  syncStudentGrowthRewards: { module: 'rewardsFunctions.js', ...noRecordId('Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.') },
+  redeemClassReward: { module: 'rewardsFunctions.js', ...noRecordId('Names only an item of the caller\'s own class\'s catalog (the class comes from the caller\'s own record); takes no other record\'s id.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'rewardsFunctions.js': [
-    'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse',
-    'getLatePassClassSummary', 'getStudentRewards', 'redeemClassReward', 'redeemPracticePass',
-    'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant', 'saveClassRewardCatalog',
-    'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption',
-    'useLatePass',
-  ],
   'classroomFunctions.js': [
     'ensureClassroomTopics', 'forceRepublishAssignmentToClassrooms', 'getAssignmentByLaunchId',
     'getClassroomConnectionStatus', 'getGoogleAuthUrl', 'getGoogleClassroomDiagnostics',
