@@ -52,6 +52,8 @@ All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner an
 - Mechanical item 1: service list regenerated; every line reference into a file the merge changed was mapped by its text and updated (entry.js, lib/auth.js, lib/classroom.js, functionsCommon.js, accountsFunctions.js, lib/disciplineFormBatch.js; moved 1 to 4 lines). The merge added district stamps and built nothing the documents call planned.
 - Finding 2 (Gemini audit records not stamped) confirmed closed after the merge.
 - `owner-decisions.md` written; sales checklist brought into step.
+- Mechanical item 6: research re-checked (see "Research used").
+- Mechanical item 4: a drawn data-flow diagram (Mermaid) added to `subprocessors-and-data-flows.md`, "A picture of the flows", from facts already in that document. Not rendered here (no renderer could be fetched); GitHub draws it.
 
 ## State at handover (2026-12-10)
 

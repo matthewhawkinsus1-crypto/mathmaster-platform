@@ -24,6 +24,33 @@ Line numbers are those of the day of writing and will drift; the function named 
 
 ---
 
+## A picture of the flows
+
+Drawn from the conclusions above and the tables below; it adds nothing they do not say. Solid arrows carry student data; dotted arrows carry none. Every arrow leaving the platform is started by a teacher, and each except the email draft is a switch or a connector a district's profile can leave off.
+
+```mermaid
+flowchart LR
+  subgraph People["People"]
+    S["Students"]
+    T["Teachers"]
+  end
+  subgraph Google["Google Firebase / Google Cloud: the only place records are stored"]
+    P["MathMaster: sign-in, database, server code, lesson-notes files"]
+  end
+  S -->|"sign-in, work, answers"| P
+  T -->|"classes, assignments, grades"| P
+  GS["Google sign-in"] -->|"email, name, account id"| P
+  P -->|"assignments and each student's grade (teacher's own Google account)"| GC["Google Classroom and Drive"]
+  GC -->|"course list and class roster"| P
+  P -->|"student ID, name, period, violation"| GF["The district's own Google Form"]
+  P -->|"scores and family messages, typed by the extension in the teacher's own signed-in tab; the servers never contact these systems"| DG["District gradebook and messaging system"]
+  DG -->|"attendance and gradebook averages, read the same way"| P
+  P -->|"a filled-in email draft"| OL["The teacher's own school mailbox"]
+  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers: OpenAI and Google Gemini"]
+```
+
+Two limits the picture cannot show (conclusion 3): the AI text is not screened, so a teacher's own note goes as typed, and a district cannot yet turn AI off (planned).
+
 ## 1. The one place records are stored
 
 | Scanner id | Service | What it is for | Student data? | Where processed | Can a district turn it off? |
