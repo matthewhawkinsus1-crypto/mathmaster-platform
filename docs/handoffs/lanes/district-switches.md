@@ -35,7 +35,11 @@ npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
 ```
 
-## Gate results at `21643018` (the dependency check, merged with the spine at `b3a0b1ce`), 2026-12-10
+## Gate results at `b1ae4c41` (this lane merged with the spine at `c3d53962`), 2026-12-10
+
+Run in a separate worktree. Lint and both builds pass. First-load budget passes: signIn 136,815 bytes (ceiling 142,995), studentHome 705,704 (709,627), teacherHome 820,537 (828,676). Four shards: 5,260 + 5,030 + 5,213 + 4,997 = **20,500 tests, 20,497 pass, 0 fail, 3 skipped**. Tools: 2,001 tests, 0 fail, 1 skipped. Functions manifest against `origin/main`: 267 on both sides, every definition identical. Since `21643018` this lane added documents only.
+
+## Earlier: gate results at `21643018` (the dependency check, merged with the spine at `b3a0b1ce`), 2026-12-10
 
 Run in a separate worktree, nothing edited underneath it.
 
