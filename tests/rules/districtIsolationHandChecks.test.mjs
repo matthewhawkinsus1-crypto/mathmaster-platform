@@ -1,0 +1,175 @@
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {
+  assertFails, assertSucceeds, initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, setLogLevel, updateDoc, where,
+} from 'firebase/firestore';
+
+import { parseTable } from './helpers/districtIsolationMatrix.mjs';
+
+// THE ISOLATION MATRIX, CHECKED A SECOND WAY, through the real Security Rules
+// in the Firestore emulator (`npm run test:rules`).
+//
+// The matrix (districtIsolationMatrix.test.mjs) is generated: its records, its
+// queries and its people come from helpers/districtIsolationMatrix.mjs and
+// helpers/districtIsolationSeeds.mjs, so a mistake there (a record seeded at
+// the wrong path, a stamp left off, a query that asks for the wrong thing, a
+// district A person who is not who they should be) would be measured, written
+// into the table and then faithfully held. These cases do not use the
+// generator, its seeds or its runner. They are written by hand, from the
+// rules, for five collections of five different kinds:
+//
+//   walkthroughSessions  a teacher's own record (tied to their sign-in id)
+//   presence             a student's own record, whose rule lists its keys
+//                        (the stamp blocks the student's save today)
+//   grades/scratchpads   a record under a student's roster row
+//   assignments          open to every teacher by role
+//   teamsSyncLedger      server only
+//
+// and each case says what today's rules decide, for a district A person and
+// for the same sign-in in district B, and then that the generated table says
+// the same. If the two disagree, one of them is wrong: find out which.
+//
+// Synthetic identities only. Own projectId: rules suites run in parallel
+// against one emulator.
+
+const PROJECT = 'mathmaster-district-isolation-hand-checks';
+const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
+const TEACHER = 'teacher.a@example.test';
+const ADMIN = 'district.admin@example.test';
+const ROOT = 'root.admin@example.test';
+
+let env;
+let table;
+
+const signIn = (who, district) => {
+  if (who === 'signedOut') return env.unauthenticatedContext().firestore();
+  const claims = {
+    student: { role: 'student', studentId: 'S_A' },
+    teacher: { role: 'teacher', email: TEACHER },
+    administrator: { role: 'teacher', admin: true, districtAdmin: true, email: ADMIN },
+    rootAdministrator: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT },
+  }[who];
+  const uid = { student: 'uid-student', teacher: 'uid-teacher', administrator: 'uid-admin', rootAdministrator: 'uid-root' }[who];
+  return env.authenticatedContext(uid, { ...claims, district: district === 'districtA' ? 'district-a' : 'district-b' }).firestore();
+};
+
+const asServer = (work) => env.withSecurityRulesDisabled((context) => work(context.firestore()));
+
+const seedWorld = () => asServer(async (db) => {
+  await setDoc(doc(db, 'grades/S_A'), {
+    status: 'active', classId: 'class-a', classPeriod: '1', assignedTeacherEmail: TEACHER, district: 'district-a',
+  });
+  await setDoc(doc(db, 'walkthroughSessions/walk-a'), {
+    sessionId: 'walk-a', ownerUid: 'uid-teacher', teacherEmail: TEACHER, classId: 'class-a', assignmentId: 'asg-a', step: 1, district: 'district-a',
+  });
+  await setDoc(doc(db, 'presence/S_A'), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 1, district: 'district-a' });
+  await setDoc(doc(db, 'grades/S_A/scratchpads/asg-a'), { studentId: 'S_A', authorizedTeacherEmails: [TEACHER], strokes: [] });
+  await setDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions', teacherEmail: TEACHER, assignedClassIds: ['class-a'], district: 'district-a' });
+  await setDoc(doc(db, 'teamsSyncLedger/record-a'), { studentId: 'S_A', teacherEmail: TEACHER, district: 'district-a' });
+});
+
+const outcome = async (request) => {
+  try {
+    await assertSucceeds(request);
+    return 'allowed';
+  } catch {
+    await assertFails(request).catch((error) => { throw new Error(`neither allowed nor refused: ${error.message}`); });
+    return 'refused';
+  }
+};
+
+// Each request runs on a freshly seeded world, so a write that went through
+// does not change what the next one meets.
+const check = async (path, op, who, wanted, request) => {
+  for (const district of ['districtA', 'districtB']) {
+    await seedWorld();
+    const got = await outcome(request(signIn(who, district)));
+    assert.equal(got, wanted, `${path} ${op} by a ${who} of ${district}: by hand the rules say ${got}, this case expects ${wanted}`);
+    assert.equal(table.collections[path][op][who][district], wanted, `${path} ${op} by a ${who} of ${district}: the generated table says ${table.collections[path][op][who][district]}, the hand-written case ${wanted}`);
+  }
+};
+
+before(async () => {
+  setLogLevel('silent');
+  env = await initializeTestEnvironment({
+    projectId: PROJECT,
+    firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: HOST, port: Number(PORT) },
+  });
+  await env.clearFirestore();
+  table = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
+});
+
+after(async () => { await env?.cleanup(); });
+
+test('walkthroughSessions: the teacher who owns it and the root administrator, whatever district the sign-in says', async () => {
+  const at = (db) => doc(db, 'walkthroughSessions/walk-a');
+  await check('walkthroughSessions', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
+  await check('walkthroughSessions', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
+  await check('walkthroughSessions', 'get', 'student', 'refused', (db) => getDoc(at(db)));
+  await check('walkthroughSessions', 'list', 'teacher', 'allowed', (db) => getDocs(query(collection(db, 'walkthroughSessions'), where('ownerUid', '==', 'uid-teacher'))));
+  await check('walkthroughSessions', 'update', 'teacher', 'allowed', (db) => updateDoc(at(db), { step: 2 }));
+  await check('walkthroughSessions', 'update', 'administrator', 'refused', (db) => updateDoc(at(db), { step: 2 }));
+  await check('walkthroughSessions', 'delete', 'rootAdministrator', 'allowed', (db) => deleteDoc(at(db)));
+  await check('walkthroughSessions', 'delete', 'signedOut', 'refused', (db) => deleteDoc(at(db)));
+  await check('walkthroughSessions', 'create', 'teacher', 'allowed', async (db) => {
+    await asServer((server) => deleteDoc(doc(server, 'walkthroughSessions/walk-a')));
+    return setDoc(at(db), { sessionId: 'walk-a', ownerUid: 'uid-teacher', teacherEmail: TEACHER, classId: 'class-a', assignmentId: 'asg-a', step: 1, district: 'district-a' });
+  });
+});
+
+test('presence: the student\'s teacher reads it; the student\'s own save of a stamped record is refused today', async () => {
+  const at = (db) => doc(db, 'presence/S_A');
+  await check('presence', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
+  await check('presence', 'get', 'student', 'refused', (db) => getDoc(at(db)));
+  await check('presence', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
+  // The rule lists exactly the keys a heartbeat may have, and `district` is not one.
+  await check('presence', 'update', 'student', 'refused', (db) => updateDoc(at(db), { questionIndex: 1 }));
+  await check('presence', 'delete', 'student', 'allowed', (db) => deleteDoc(at(db)));
+  await check('presence', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
+  assert.deepEqual(table.refusedOnlyForTheStamp.presence?.update, ['student'], 'the table records that only the stamp refuses the student\'s save');
+  // ... and without the stamp the same save goes through: the refusal is the stamp's alone.
+  await seedWorld();
+  await asServer((server) => setDoc(doc(server, 'presence/S_A'), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 1 }));
+  await assertSucceeds(updateDoc(at(signIn('student', 'districtA')), { questionIndex: 1 }));
+});
+
+test('grades/scratchpads: the student and their teacher, under the student\'s roster row', async () => {
+  const at = (db) => doc(db, 'grades/S_A/scratchpads/asg-a');
+  await check('grades/scratchpads', 'get', 'student', 'allowed', (db) => getDoc(at(db)));
+  await check('grades/scratchpads', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
+  await check('grades/scratchpads', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
+  await check('grades/scratchpads', 'update', 'student', 'allowed', (db) => updateDoc(at(db), { strokes: [{ x: 1 }] }));
+  await check('grades/scratchpads', 'delete', 'teacher', 'allowed', (db) => deleteDoc(at(db)));
+  await check('grades/scratchpads', 'delete', 'student', 'refused', (db) => deleteDoc(at(db)));
+  // The teacher's create is refused: the rule reads the stored record's teacher list, and there is none yet.
+  await check('grades/scratchpads', 'create', 'teacher', 'refused', async (db) => {
+    await asServer((server) => deleteDoc(doc(server, 'grades/S_A/scratchpads/asg-a')));
+    return setDoc(at(db), { studentId: 'S_A', authorizedTeacherEmails: [TEACHER], strokes: [] });
+  });
+});
+
+test('assignments: every signed-in person reads it, every teacher writes it, only the root administrator deletes it', async () => {
+  const at = (db) => doc(db, 'assignments/asg-a');
+  await check('assignments', 'get', 'student', 'allowed', (db) => getDoc(at(db)));
+  await check('assignments', 'get', 'signedOut', 'refused', (db) => getDoc(at(db)));
+  await check('assignments', 'list', 'student', 'allowed', (db) => getDocs(query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', 'class-a'))));
+  await check('assignments', 'update', 'administrator', 'allowed', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
+  await check('assignments', 'update', 'student', 'refused', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
+  await check('assignments', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
+  await check('assignments', 'delete', 'rootAdministrator', 'allowed', (db) => deleteDoc(at(db)));
+});
+
+test('teamsSyncLedger: nobody, from any district', async () => {
+  const at = (db) => doc(db, 'teamsSyncLedger/record-a');
+  for (const who of ['student', 'teacher', 'administrator', 'rootAdministrator', 'signedOut']) {
+    await check('teamsSyncLedger', 'get', who, 'refused', (db) => getDoc(at(db)));
+    await check('teamsSyncLedger', 'list', who, 'refused', (db) => getDocs(collection(db, 'teamsSyncLedger')));
+    await check('teamsSyncLedger', 'update', who, 'refused', (db) => updateDoc(at(db), { forged: true }));
+    await check('teamsSyncLedger', 'delete', who, 'refused', (db) => deleteDoc(at(db)));
+    await check('teamsSyncLedger', 'create', who, 'refused', (db) => setDoc(doc(db, 'teamsSyncLedger/record-new'), { forged: true, createdAt: serverTimestamp() }));
+  }
+});
