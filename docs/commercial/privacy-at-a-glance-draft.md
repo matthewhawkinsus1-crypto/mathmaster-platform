@@ -45,11 +45,11 @@ Other students cannot see your child's grades or work. In class games a student 
 - messages to you, through the district's messaging system or the teacher's school email;
 - conduct reports, to the district's own reporting form.
 
-**Artificial intelligence.** Teachers can use an AI tool inside MathMaster to help write and fix math questions. MathMaster sends that tool the lesson and the question, not your child's name, work or grades. Your child does not chat with an AI in MathMaster, and an AI does not grade your child's work. *Owner: a teacher can type anything into the request box; the acceptable use guidance for teachers below is what stands behind this paragraph. Confirm the AI providers' terms before publishing.*
+**Artificial intelligence.** Where your district allows it, teachers can use an AI tool inside MathMaster to help write and fix math questions (your district can turn this off). MathMaster sends that tool the lesson and the question, not your child's name, work or grades. Your child does not chat with an AI in MathMaster, and an AI does not grade your child's work. *Owner: a teacher can type anything into the request box; the acceptable use guidance for teachers below is what stands behind this paragraph. Confirm the AI providers' terms before publishing.*
 
 **Read-aloud and translation.** Read-aloud uses the voice built into your child's device or browser. Translations are written in advance; MathMaster does not send your child's questions to a translation service.
 
-**How long we keep it.** For as long as the school district uses MathMaster. The district can ask us to delete a student's records. *Owner: the 60-day promises (decision Q11) go here once the agreement is signed and the tools exist. Do not publish them before.*
+**How long we keep it.** For as long as the school district uses MathMaster. The district can ask us to delete a student's records. *Owner: the deletion promise (30 days after the contract ends, backups gone by day 60; accepted 2026-12-10) goes here once the agreement is signed, counsel has worded it and the tools have been used for real. Do not publish it before.*
 
 **Your rights.** Your child's records in MathMaster are school records. To see them, to ask for a correction, or to ask for deletion, contact your child's school; the school can do all three, and we help the school do it.
 
@@ -92,12 +92,12 @@ For the reviewer, not for publication.
 | Who can see a student's record | `firestore.rules:54-57`, `:78-94`, `:856` |
 | PIN stored scrambled | `functions/lib/auth.js:135-149` |
 | Screen images deleted automatically | `functions/platformFunctions.js:182` |
-| Game names and the top-few board | `functions/liveChallengeFunctions.js:993-1012`; `functions/shared/liveChallengePrivacy.mjs:1-19` |
+| Game names and the top-few board | `functions/liveChallengeFunctions.js:993-1012`; `functions/shared/liveChallengePrivacy.mjs:1-19`; the teacher's name choice (code names by default; first name and last initial; first name; full name) `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374`; only the room's teacher and invited students can read the board (`firestore.rules:1616-1657`) |
 | No camera, microphone or location | no such browser permission is requested anywhere in `src/` (searched 2026-12-10) |
 | Where data goes | `docs/commercial/subprocessors-and-data-flows.md` |
 | AI receives lesson content only | same, section 3; `tests/platform/assignmentAiStudentDataBoundary.test.mjs` |
 | Read-aloud and translation | `src/platform/language/speechText.js:2393-2399`; `src/platform/language/translationProviders.js:26-29` |
 | Any teacher can read all assignments and keys | tenancy design, section 1.3 B |
-| One student can be deleted | `functions/accountsFunctions.js:2619` |
+| One student can be deleted | `functions/accountsFunctions.js:2634` |
 
 *For counsel (sources read 2026-12-10):* the rights paragraph follows FERPA's structure, in which a parent's right to inspect and seek amendment of education records is exercised through the school (34 CFR 99.10, 99.20). Texas Education Code §32.1021 directs the Texas Education Agency to adopt standards that include parental consent for a student's use of software applications; the agency issued them by letter on 2023-11-30. Whether and how that reaches this product is for counsel and the district. The federal children's privacy rule's notice requirements (16 CFR 312.4, and the retention notice in 312.10) should be checked against the final wording of this page if students under 13 use the platform.

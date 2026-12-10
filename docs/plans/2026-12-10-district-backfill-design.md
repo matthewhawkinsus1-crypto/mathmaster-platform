@@ -44,7 +44,7 @@ Stamping (item 7) puts `district` on every record the server creates from the da
 ## Costs to plan for
 
 - **Writes:** one per record. For the current district this is in the tens of thousands, a few dollars at most.
-- **Function starts:** two per `grades` record and four per `assignments` record (each starts and returns), plus one read per assignment.
+- **Function starts:** two per `grades` record and four per `assignments` record (each starts and returns), plus one read per assignment. Measured in the emulator run on 2026-12-10: for a version-5 assignment that one read is all, and nothing is written even when its old answer-key copy has no stamp. For an older assignment the answer-key trigger opens a transaction (two reads) and rewrites the copy if the copy was already out of date. `--count` on `assignments` tallies the older ones, read-only, so the number is known before that collection is run.
 - **Time:** minutes per small collection; `grades` and `assignments` are paced on purpose and may take an evening.
 - **Screens:** an open teacher or student screen that listens to a record is told it changed. The record's visible content did not, so nothing moves; this is the reason for "outside class hours".
 
