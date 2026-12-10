@@ -81,6 +81,8 @@ const callAs = async (person, name, data) => {
     answer = await person.call(name, data);
   } catch (error) {
     outcome = `refused: ${codeOf(error)}`;
+    // CALLABLE_ISOLATION_DEBUG=1 prints why each call was refused (never into the table: wording changes).
+    if (process.env.CALLABLE_ISOLATION_DEBUG) console.error(`  ${name} refused (${codeOf(error)}): ${error?.message}`);
   }
   const after = await host.projectSnapshot();
   const { added, removed, changed } = host.changesBetween(before, after);

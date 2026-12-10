@@ -43,6 +43,23 @@ export const tableDifferences = (expected, measured) => {
 };
 
 const opened = (cell) => cell.outcome === 'accepted';
+// The control, per module: did district A's own teacher or student reach a
+// real success (accepted, and the answer read A's record or the call wrote
+// to it)? One that did not is a finding (a callable that throws, or refuses
+// its owner), not a case to adjust until it passes (the lead, 2026-12-10).
+const reached = (cell) => cell.outcome === 'accepted' && (cell.readA || cell.dependsOnA || cell.wroteA);
+const controlsByModule = (rows) => {
+  const modules = {};
+  for (const [name, row] of rows) {
+    const entry = modules[row.module] ?? (modules[row.module] = { driven: 0, reached: 0, acceptedNoEffect: [], refused: [] });
+    entry.driven += 1;
+    if (CONTROLS.some((p) => reached(row[p]))) entry.reached += 1;
+    else if (CONTROLS.some((p) => row[p].outcome === 'accepted')) entry.acceptedNoEffect.push(name);
+    else entry.refused.push(`${name} (${CONTROLS.map((p) => row[p].outcome).join(' / ')})`);
+  }
+  return modules;
+};
+
 /** Plain-words summary. */
 export const summarize = (table) => {
   const rows = Object.entries(table.callables);
@@ -64,6 +81,7 @@ export const summarize = (table) => {
     outside: cells.reduce((n, c) => n + c.outside, 0),
     worst,
     noRecordId: Object.keys(table.noRecordId ?? {}).length,
+    controls: controlsByModule(rows),
     notYetDriven: Object.entries(table.notYetDriven ?? {}),
   };
 };
@@ -74,6 +92,8 @@ export const summaryLines = (s) => [
   'Accepted for a district B person, worst first (writes, then reads):',
   ...s.worst.map((r) => `  ${r.name} (${r.module}): accepted for ${r.accepted.join(', ')}${r.reads.length ? `; read A for ${r.reads.join(', ')}` : ''}${r.writes.length ? `; wrote A for ${r.writes.join(', ')}` : ''}`),
   `Refused even to district A's own teacher and student (the request may test nothing: check it): ${s.ownerRefused.length ? s.ownerRefused.join(', ') : 'none'}.`,
+  'The control, per module (district A\'s own teacher or student reaching a real read or write):',
+  ...Object.entries(s.controls).sort(([a], [b]) => a.localeCompare(b)).map(([module, c]) => `  ${module}: ${c.reached} of ${c.driven}${c.acceptedNoEffect.length ? `; accepted with no read or write seen: ${c.acceptedNoEffect.join(', ')}` : ''}${c.refused.length ? `; refused to the owner: ${c.refused.join(', ')}` : ''}`),
   `Take no district record id: ${s.noRecordId}. NOT YET DRIVEN: ${s.notYetDriven.length ? s.notYetDriven.map(([n, why]) => `${n} (${why})`).join('; ') : 'none'}.`,
 ];
 

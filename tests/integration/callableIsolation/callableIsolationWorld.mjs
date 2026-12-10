@@ -11,7 +11,11 @@
 // A's records carry MARKERS, words no other record has (a name, a title, an
 // email). An answer that contains one has read a district A record into it.
 //
-// Synthetic people only, on a reserved domain. Pure: no Firebase here.
+// Synthetic people only, on a reserved domain. No Firebase here.
+
+import crypto from 'node:crypto';
+
+import { TEAMS_COPY_VERSION } from '../../../functions/shared/teamsGradebookCopy.mjs';
 
 export const DISTRICT_A = 'district-a';
 export const DISTRICT_B = 'district-b';
@@ -24,6 +28,12 @@ export const A = Object.freeze({
   room: 'iso-a-room',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
+  // TEAMS notice jobs (functions/lib/teamsNoticeOutbox.js): one queued, one claimed by the extension,
+  // in a second class of the same teacher (a class may have one message on its way at a time).
+  noticeClass: 'iso-a-notice-class',
+  queuedNoticeJob: 'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1',
+  claimedNoticeJob: 'a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2',
+  noticeAttempt: 'iso-a-attempt-0001',
 });
 
 /** District B's own people. */
@@ -36,7 +46,7 @@ export const B = Object.freeze({
 
 /** Words found only in district A's records. */
 export const A_MARKERS = Object.freeze([
-  'Aurelia', 'Alphaworth', 'District A Fractions', 'District A Algebra', A.teacherEmail, 'Alpha Room',
+  'Aurelia', 'Alphaworth', 'District A Fractions', 'District A Algebra', A.teacherEmail, 'Alpha Room', 'District A notice',
 ]);
 
 const stampA = (data) => ({ ...data, district: DISTRICT_A });
@@ -47,8 +57,9 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() }
   // ---- district A ----
   [`teacherDirectory/${A.teacherEmail}`, stampA({ email: A.teacherEmail, uid: A.teacherUid, displayName: 'Ms Alphaworth', status: 'active', accessLevel: 'teacher' })],
   [`classes/${A.class}`, stampA({ name: 'District A Algebra', period: '1', teacherOfRecord: A.teacherEmail, status: 'active' })],
+  [`classes/${A.noticeClass}`, stampA({ name: 'District A Algebra, period 2', period: '2', teacherOfRecord: A.teacherEmail, status: 'active' })],
   [`grades/${A.student}`, stampA({
-    firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active',
+    firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active', sisStudentId: '1234567',
     classId: A.class, classPeriod: '1', assignedTeacherEmail: A.teacherEmail, gradesByAssignment: {}, assignmentActivity: {}, profile: {},
   })],
   [`assignments/${A.assignment}`, stampA({
@@ -58,6 +69,23 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() }
   [`liveChallengeRooms/${A.room}`, stampA({ title: 'Alpha Room', teacherEmail: A.teacherEmail, classId: A.class, status: 'lobby', createdAt: at(nowMs - 60000) })],
   [`liveChallengeExperience/${A.room}`, stampA({ roomId: A.room, teacherEmail: A.teacherEmail, speedInfluencePercent: 20, playerDisplayMode: 'codeName' })],
   [`liveChallengeInvites/${A.student}`, stampA({ studentId: A.student, roomId: A.room, playerKey: 'alpha-player' })],
+  [`teamsNoticeJobs/${A.queuedNoticeJob}`, stampA(noticeJob({ state: 'queued', attempt: null, batchId: 'iso-a-batch-1', nowMs }))],
+  [`teamsNoticeJobs/${A.claimedNoticeJob}`, stampA(noticeJob({
+    state: 'claimed', batchId: 'iso-a-batch-2', nowMs,
+    attempt: { attemptId: A.noticeAttempt, runnerId: 'iso-a-runner', claimedAtMs: nowMs - 1000, leaseUntilMs: nowMs + 10 * 60000 },
+  }))],
+  // The class's TEAMS section and the copy of its gradebook the extension read
+  // (the shape and the document id gradingFunctions.js writes): the student is below 70.
+  [`teamsSyncClasses/${A.class}`, stampA({ classId: A.class, teacherEmail: A.teacherEmail, sections: [{ sectionRef: 'iso-a-section' }] })],
+  [`teamsSyncClasses/${A.class}/gradebook/${teamsSyncDocId(A.class, 'iso-a-section')}`, {
+    copy: JSON.stringify({
+      version: TEAMS_COPY_VERSION, sectionRef: 'iso-a-section', readAt: new Date(nowMs - 3600000).toISOString(), markingPeriod: 'MP2',
+      averagesRead: true, columns: [], students: [{ sis: '1234567', average: 52, grades: {} }],
+    }),
+  }],
+  // ---- the platform's own (one for the whole deployment, so not stamped) ----
+  // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
+  ['disciplineStatus/teamsNotices', { mode: 'on' }],
   // ---- district B ----
   [`teacherDirectory/${B.teacherEmail}`, stampB({ email: B.teacherEmail, displayName: 'Mr Bravo', status: 'active', accessLevel: 'teacher' })],
   [`classes/${B.class}`, stampB({ name: 'Bravo class', period: '2', teacherOfRecord: B.teacherEmail, status: 'active' })],
@@ -82,3 +110,19 @@ export const answerReadsDistrictA = (answer) => {
   const text = JSON.stringify(answer ?? null);
   return A_MARKERS.some((word) => text.includes(word));
 };
+
+/** A district A TEAMS notice job, in the shape queueTeamsNotices writes. */
+function noticeJob({ state, attempt, batchId, nowMs }) {
+  return {
+    teacherOfRecord: A.teacherEmail, classId: A.noticeClass, classLabel: 'District A Algebra, period 2', classPeriod: '2', sectionRef: 'iso-a-section', batchId,
+    students: [{ studentId: A.student, name: 'Aurelia Alphaworth', sis: '1234567', average: 52, readAt: nowMs - 60000 }],
+    attachGrade: true, subject: 'District A notice', body: 'Your student is failing District A Algebra.', mode: 'on',
+    state, reason: null, attempt, unknownFromLease: false, queuedAtMs: nowMs - 60000, queuedByEmail: A.teacherEmail,
+    history: [{ state: 'queued', atMs: nowMs - 60000, by: A.teacherEmail }],
+  };
+}
+
+/** gradingFunctions.js teamsSyncDocId: a class's TEAMS documents, one per section. */
+function teamsSyncDocId(classId, key) {
+  return `${classId}~${crypto.createHash('sha256').update(`${classId}|${key}`).digest('hex').slice(0, 40)}`;
+}

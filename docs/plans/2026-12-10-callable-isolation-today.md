@@ -1,6 +1,6 @@
 # What another district can do through the server today: the callable isolation baseline
 
-**Date:** 2026-12-10. **Status:** being measured, a domain module at a time, smallest first. **Done so far: `platformFunctions.js`, `entry.js`** (6 of 242 callables); 236 are in modules not reached yet, listed by name in `tests/integration/callableIsolation/callableIsolationCases.mjs`. Tests and measurement only: nothing under `functions/`, `src/` or `firestore.rules` changes.
+**Date:** 2026-12-10. **Status:** being measured, a domain module at a time, smallest first. **Done so far: `platformFunctions.js`, `entry.js`, `parentNoticeFunctions.js`** (13 of 242 callables); 229 are in modules not reached yet, listed by name in `tests/integration/callableIsolation/callableIsolationCases.mjs`. Tests and measurement only: nothing under `functions/`, `src/` or `firestore.rules` changes.
 **Reads with:** `docs/plans/2026-12-10-district-server-enforcement-design.md` (the guard this is the "before" for); `docs/plans/2026-12-10-rules-isolation-today.md` (the browser's side, measured the same way).
 
 ## Why
@@ -17,17 +17,17 @@ The database rules do not apply to the server. A callable reaches the database w
 
 ## So far
 
-| | |
-| --- | ---: |
-| Callables measured or classified | 6 of 242 |
-| Take a district record's id (driven) | 2 (`getLiveChallengeExperience`, `configureLiveChallengeExperience`, both `{ roomId }`) |
-| ... refused to district B's teacher, student and administrator | **2 of 2** (permission-denied: the room's teacher is checked) |
-| ... accepted for a district B person | 0 |
-| Take no district record id | 4 (`platformBuildInfo`, `reportClientCrashes`, `managePlatformHealthReporting`, `authorHonorsAssignmentWithGemini`) |
-| NOT YET DRIVEN | none |
+| Module | Callables | Take a record id (driven) | Refused to all three district B people | Accepted for one | ... reading or writing district A's record | The control reached a real read or write |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `platformFunctions.js` | 3 | 0 | | | | |
+| `entry.js` | 3 | 2 | 2 | 0 | 0 | 2 of 2 |
+| `parentNoticeFunctions.js` | 7 | 5 | 4 | 1 | 0 | 5 of 5 |
+| **Total** | **13** | **7** | **6** | **1** | **0** | **7 of 7** |
 
-The control: district A's own teacher is accepted on both (and the harness sees the read and, for `configure`, the write), so the refusals are real. The platform's administrator is refused on both too: the room's owner check makes no exception for them.
+- `entry.js`: both take `roomId`; refused (permission-denied: the room's own teacher is checked, the platform's administrator included).
+- `parentNoticeFunctions.js` (failure notices to families through TEAMS): `prepareTeamsNotices`, `queueTeamsNotices` (`classId`), `resolveTeamsNotice` and `teamsNoticeOutbox` (`jobId`) are refused to all three: the class's teacher of record, and the job's, is checked, "not even the root administrator". `listTeamsNotices` (`classId`) is **accepted** for district B's teacher and administrator and returns **only their own** emails: it lists by the caller's own email and filters by class after (no read of district A's). Take no record id: `saveTeamsNoticeDefault` (the caller's own text), `setTeamsNoticeSwitch` (the administrator's switch).
+- **The control reached its success on every driven callable** (district A's own teacher: the read seen, and the write on `configure`, `queue`, `resolve` and the outbox's release). Getting there needed a world like a real one, not changes to the requests: the platform's switch for these emails turned on, a district student id on the student, a second class of the same teacher (a class may have only one message on its way), and a TEAMS gradebook copy with the student below 70. No control answered `internal`.
 
 ## Next
 
-The remaining modules, smallest first: `parentNoticeFunctions.js` (7), `authoringFunctions.js` (13), `disciplineFunctions.js` (14), `rewardsFunctions.js` (18), `classroomFunctions.js` (26, with `platformEntry.js` and `classroomSectionEntry.js`), `liveChallengeFunctions.js` (27), `mathPathFunctions.js` (27), `accountsFunctions.js` (30), `testCycleFunctions.js` (32), `gradingFunctions.js` (41).
+The remaining modules, smallest first: `authoringFunctions.js` (13), `disciplineFunctions.js` (14), `rewardsFunctions.js` (18), `classroomFunctions.js` (26, with `platformEntry.js` and `classroomSectionEntry.js`), `liveChallengeFunctions.js` (27), `mathPathFunctions.js` (27), `accountsFunctions.js` (30), `testCycleFunctions.js` (32), `gradingFunctions.js` (41).

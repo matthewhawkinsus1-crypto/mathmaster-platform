@@ -33,14 +33,19 @@ export const CALLABLES = Object.freeze({
   getLiveChallengeExperience: { module: 'entry.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room }) }) },
   configureLiveChallengeExperience: { module: 'entry.js', ...drive({ takes: ['roomId'], data: (A) => ({ roomId: A.room, speedInfluencePercent: 40, playerDisplayMode: 'realName' }) }) },
   authorHonorsAssignmentWithGemini: { module: 'entry.js', ...noRecordId('Takes a repair prompt only (and the caller\'s own build counter); names no district record. Its AI call is refused by the harness.') },
+
+  // ---- parentNoticeFunctions.js: failure notices sent to families through TEAMS ----
+  prepareTeamsNotices: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, kind: 'failure' }) }) },
+  queueTeamsNotices: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['classId', 'studentIds'], data: (A) => ({ classId: A.class, kind: 'failure', studentIds: [A.student], subject: '', body: 'Your student is failing.', familyCount: 1 }) }) },
+  listTeamsNotices: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.noticeClass }) }) },
+  resolveTeamsNotice: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['jobId'], data: (A) => ({ jobId: A.queuedNoticeJob, action: 'cancel' }) }) },
+  teamsNoticeOutbox: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['jobId'], data: (A) => ({ action: 'release', jobId: A.claimedNoticeJob, attemptId: A.noticeAttempt, runnerId: 'iso-b-runner', reason: 'not used' }) }) },
+  saveTeamsNoticeDefault: { module: 'parentNoticeFunctions.js', ...noRecordId('Saves the caller\'s own default text (teamsNoticeSettings/{the caller\'s email}); takes no other record\'s id.') },
+  setTeamsNoticeSwitch: { module: 'parentNoticeFunctions.js', ...noRecordId('The platform administrator\'s switch for the whole feature; takes no record id.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'parentNoticeFunctions.js': [
-    'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault',
-    'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
-  ],
   'authoringFunctions.js': [
     'assignmentAiSelfTest', 'authorAssignmentWithAI', 'commitAssignmentContentUpgrade', 'commitFullAssignmentRepair',
     'commitRecoveryContentUpgrade', 'commitTeacherQuestionRepair', 'createAssignmentContentVersion',
