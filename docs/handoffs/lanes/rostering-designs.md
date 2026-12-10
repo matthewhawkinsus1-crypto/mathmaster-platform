@@ -1,0 +1,49 @@
+# Lane: rostering designs (outside ids, schools, memberships)
+
+**Branch:** `claude/lane-rostering-designs`, cut from `claude/district-platform-phase2` at `2f46d89d`.
+**Started:** 2026-12-10, on the owner's approval of the lane. **Lead:** the district platform lead ("District platform lead (2): the spine").
+**Work:** three designs, documents only. No program code, rules, tests or collections. The lead decides; each design lays out the options, recommends one, and ends with "Questions for the lead" and "What stays the owner's".
+
+## Done
+
+| # | Design | File |
+| --- | --- | --- |
+| 1 | The outside-ids lookup (`outsideIds`): where it lives, its key, what it holds, who writes it and when, link / retire / re-activate / re-point and the audit line, rules block and inventory, the stamp, export and purge, and the ids a roster export carries | `docs/plans/2026-12-10-outside-ids-lookup-design.md` |
+| 2 | Schools as records: a `schools` collection, opaque `sch-` ids, the `school` field on class and student (`schools` on a teacher), where the current district's list comes from, existing records, and what must not be built yet | `docs/plans/2026-12-10-schools-as-records-design.md` |
+| 3 | Memberships as records: four options (an enrolments collection; lists on the student; single fields kept as "primary" beside lists; records plus lists), their effect on the rules, the gradebook sync and the roster screens, a migration that changes nothing visible, the count of readers by two methods, and the smallest first step | `docs/plans/2026-12-10-memberships-as-records-design.md` |
+
+**The count of readers** (design 3), measured at `2f46d89d` by plain text and by a syntax tree of 2,242 files: the methods agree exactly on files mentioning each field; reads of `assignedTeacherEmail` 64 in 31 files (tree; text 63 in 30); `classPeriod` 394 in 133 files (tree; text 320 in 109); `classId` 1,900 in 321 files (tree; text 1,590 in 251), of which roughly one in five is a student's class. 30 queries of the student records filter by one of the fields (29 server, 1 browser), the same by both methods. The scripts were run from a scratch folder and are described in the design so they can be repeated.
+
+**Gates before each push:** `npm ci`, `npm run lint`, `node --test tests/platform/ciPlan.test.mjs tests/platform/outboundServices.test.mjs tests/platform/districtDataMap.test.mjs`. Results are in the commit's push report to the lead.
+
+## Next
+
+Nothing, until the lead answers. When the lead decides, each design's "Order of work" says what is built first; none of it is this lane's to build unless handed over.
+
+## Needs the lead
+
+The questions at the end of each design. The ones that block building anything:
+
+1. **Outside ids O1 / schools S1:** top-level collections of scope `district` (`outsideIds`, `schools`), not under `districts/{id}`, because the purge keeps that subtree as "no student or teacher data".
+2. **Outside ids O9:** a roster export carries random `mm-` ids issued at first export and kept in the lookup under system `mathmaster`; not a fingerprint (a fingerprint of a student number can be reversed by trying every number).
+3. **Schools S6:** the decision log says every class and student carries its school "from the day stamping starts". Recommended: do not hold the stamping switch for it, since every existing record needs a school pass anyway.
+4. **Memberships:** C (single fields kept as primary, lists beside) as the way, B (lists on the record) as the shape, D (enrolment records) deferred.
+5. **Memberships, one grade and two sections:** which section a grade goes to when a student is in two classes given the same assignment.
+6. **Memberships, step 0's guard** will stop in-flight work on other lanes that reads `assignedTeacherEmail` or `classPeriod` in a new file: now, or after telling them?
+7. **Outside ids question 4:** teachers are found by email today, so a teacher's outside-id entry points at an email until teachers get opaque ids.
+
+## Needs the owner
+
+Each has a recommendation; none blocks the designs.
+
+| | Question | Recommendation in one line |
+| --- | --- | --- |
+| 1 | Which campuses have MathMaster teachers today, and which teacher is at which | A short list from the owner, checked against the state's campus directory by whoever writes the records |
+| 2 | Writing the school records, then the pass giving existing classes and students their school | Yes, after the district's record and stamping, each on its own day |
+| 3 | The pass writing membership lists onto existing records | Yes, after the district backfill of the same collections, outside class hours |
+| 4 | Putting any student in a second class | Not for the current district unless a teacher asks; for a new district only through an applied roster |
+| 5 | Linking a real district's roster, and shipping a roster export | Only for a district on a roster connector that asks; an export only after schools exist |
+
+## Rules kept
+
+Documents only. Nothing written to production, no script run against a real project. Pushed only to this branch; no pull request; main not touched; no force-push or rebase.
