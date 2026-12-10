@@ -8,7 +8,7 @@
 
 ## Where it stands, in one paragraph
 
-**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed; item 12 (row 14) at `07ff62eb`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
+**The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough, by the first session). **The successor then worked the "Next" list's mechanical items** (4, 5, 2 and 3: Done, rows 7 to 10) **and the lead's items A and B** (rows 11 and 12), and held owner decision 2 with a test (row 13). All gated and pushed; the last, owner decision 8 (row 16), at `50b00543`. Nothing new is switched on and nothing is written to production: the token sealing ships with its switch off, the two scripts are dry-run or read-only and were never run against a database, and for the current district Grade Export's zip, manifest and words are byte for byte what they were. **Nothing is half done and nothing is uncommitted.** What remains needs the lead or the owner: "Needs the lead" items 8 to 12 are this session's findings.
 
 ## Done
 
@@ -143,18 +143,18 @@ cmp /tmp/branch.sha /tmp/base.sha
 
 ## Gate results
 
-On `07ff62eb` (item 12 and the release planner's loader, merged with `claude/district-platform-phase2` at `c3d53962`), 2026-12-10:
+On `50b00543` (the export ids and owner decision 8, merged with `claude/district-platform-phase2` at `0cae7639`), 2026-12-10:
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run build` | exit 0 |
-| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,818, `studentHome` 705,710, `teacherHome` 820,542 bytes (limit 828,676) |
+| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,815, `studentHome` 705,719, `teacherHome` 820,549 bytes (limit 828,676) |
 | `npm run build:firebase` | exit 0 |
-| `npm run test:platform -- --test-shard=1/4` | 5,242 tests, 5,241 pass, 0 fail, 1 skipped |
-| shard 2/4 | 5,006 tests, 5,006 pass, 0 fail |
-| shard 3/4 | 5,239 tests, 5,239 pass, 0 fail |
-| shard 4/4 | 5,009 tests, 5,007 pass, 0 fail, 2 skipped |
+| `npm run test:platform -- --test-shard=1/4` | 5,191 tests, 5,189 pass, 0 fail, 2 skipped |
+| shard 2/4 | 5,176 tests, 5,175 pass, 0 fail, 1 skipped |
+| shard 3/4 | 5,255 tests, 5,255 pass, 0 fail |
+| shard 4/4 | 4,918 tests, 4,918 pass, 0 fail |
 | `node scripts/functions-manifest.mjs --compare origin/main` | exit 0: 267 functions, every definition identical |
 | The tree after the builds and tests | clean |
 | Item 12, the stamp held fixed, spine `b3a0b1ce` → this branch | `signIn` 136,798 → 136,796; `studentHome` 705,690 → 705,702; `teacherHome` 820,510 → 820,526; same chunks and preload lists (accepted by the lead as name churn) |
