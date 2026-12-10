@@ -194,6 +194,8 @@ push, or with **Re-run all jobs**.
 `scripts/check-deploy-provenance.mjs` is unchanged: it deploys only a commit
 whose run of `ci.yml` for its push to main passed.
 
+The first-load budget in CI moves by tens of bytes between builds of the same code (the build stamps its time and commit). To compare two versions exactly, `npm run budget:exact` builds with the stamp held fixed into a temporary directory and runs the same check; it never touches `dist/` or the baseline.
+
 ## Where the rules are
 
 | | File |
