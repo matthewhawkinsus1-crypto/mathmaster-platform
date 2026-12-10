@@ -896,8 +896,11 @@ test('requestMyTeamsSend follows the same rules, and reads no ledger', async () 
 
 test('an assignment\'s own rules decide what its make-up can record', () => {
   const caps = (assignment) => lib.capsOfAssignment(assignment, modules);
-  assert.deepEqual(caps({ title: 'Lesson' }), { retest: null, recovery: { warmup: 85, dol: 90 } });
-  assert.deepEqual(caps(null), { retest: null, recovery: { warmup: null, dol: null } });
+  // (`latePassOnMakeup`, 2026-12-09: the teacher's "Yes, even as a make-up"
+  // switch, read here for a closed make-up; false unless it is set.)
+  assert.deepEqual(caps({ title: 'Lesson' }), { retest: null, recovery: { warmup: 85, dol: 90 }, latePassOnMakeup: false });
+  assert.deepEqual(caps(null), { retest: null, recovery: { warmup: null, dol: null }, latePassOnMakeup: false });
+  assert.equal(caps({ rewardPolicy: { latePassEligible: true } }).latePassOnMakeup, true);
   assert.deepEqual(caps({ gradingPolicy: { recovery: { warmup: { maxRecordedScore: 80 }, dol: { enabled: false } } } }).recovery, { warmup: 80, dol: null });
   assert.deepEqual(caps({ gradingPolicy: { recovery: { enabled: false } } }).recovery, { warmup: null, dol: null });
   assert.equal(caps({ assessmentPolicy: { mode: 'testCycle' } }).retest, testCyclePolicy.DEFAULT_MAX_RECORDED_RETEST_GRADE);

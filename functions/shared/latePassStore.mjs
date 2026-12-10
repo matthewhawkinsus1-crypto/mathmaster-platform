@@ -852,3 +852,140 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
   };
 }
 
+
+/* =========================================================================
+ * THE TEACHER ALLOWS A LATE PASS AFTER THE SOLUTIONS WERE SEEN (owner,
+ * 2026-12-09).
+ *
+ * Review My Work records the first time it shows a student the worked
+ * solutions of a closed assignment (grades/{sid}/reviewMyWorkOpens/{aid},
+ * functions/lib/reviewMyWork.js), and a Late Pass is refused on that work
+ * from then on (latePass.mjs SOLUTIONS_VIEWED). Students opened the solutions
+ * without knowing it cost them the pass, and nothing let their teacher say
+ * "use it anyway".
+ *
+ * `allowLatePassAfterSolutions` is that decision, for one student and one
+ * assignment. It removes the record, so every reader of it (the use, the
+ * confirm step's check, the TEAMS card's step, "With your passes") answers as
+ * if the solutions had not been opened, and it keeps who allowed it and when
+ * in grades/{sid}/latePassSolutionUnlocks/{aid} (server-only: firestore.rules
+ * denies what it does not name).
+ *
+ * IT LIFTS ONLY THIS ONE LOCK. A test, an integrity zero or review, a grade
+ * the teacher set, the weekly limit and "one open at a time" are decided as
+ * before, by the same rules. It spends nothing and reopens nothing: the
+ * student still uses their own pass. If the student opens the solutions
+ * again, the lock is written again.
+ * ========================================================================= */
+
+export const LATE_PASS_SOLUTION_UNLOCKS_COLLECTION = 'latePassSolutionUnlocks';
+/** How many locks and unlocks a teacher is shown for one student (most recent first). */
+export const LATE_PASS_SOLUTION_LOCKS_SHOWN = 30;
+const UNLOCK_HISTORY_KEPT = 20;
+/** The id Review My Work's record has for an assignment (spendLatePass reads it the same way). */
+const reviewOpenDocId = (assignmentId) => text(assignmentId).replace(/\//g, '_');
+
+export async function allowLatePassAfterSolutions(db, {
+  studentId,
+  classId,
+  assignmentId,
+  teacher = {},
+  nowMs = Date.now(),
+} = {}) {
+  const student = text(studentId, 64);
+  const cls = text(classId, 120);
+  const assignmentKey = text(assignmentId);
+  if (!student || !cls) fail('invalid-argument', 'Choose a student and a class.');
+  if (!assignmentKey || assignmentKey.includes('/')) fail('invalid-argument', 'Choose an assignment.');
+  const teacherEmail = text(teacher.email).toLowerCase();
+  if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
+  const gradeRef = db.collection('grades').doc(student);
+  const lockRef = gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(reviewOpenDocId(assignmentKey));
+  const unlockRef = gradeRef.collection(LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).doc(reviewOpenDocId(assignmentKey));
+  return db.runTransaction(async (transaction) => {
+    const [classSnap, gradeSnap, lockSnap, unlockSnap] = await Promise.all([
+      transaction.get(db.collection('classes').doc(cls)),
+      transaction.get(gradeRef),
+      transaction.get(lockRef),
+      transaction.get(unlockRef),
+    ]);
+    // Before anything is said about the student: the class's teacher of
+    // record (or the root administrator), and the student in that class.
+    const decision = authorizeClassPointsActor({
+      isRootAdmin: teacher.isRootAdmin === true,
+      teacherEmail,
+      classRecord: classSnap.exists ? { classId: classSnap.id, ...classSnap.data() } : null,
+      studentRecord: gradeSnap.exists ? gradeSnap.data() : null,
+      requestedClassId: cls,
+    });
+    if (!decision.authorized) fail(decision.reason, decision.message);
+    // Nothing to lift (never opened, or lifted already: a double click).
+    if (!lockSnap.exists) return { outcome: 'notLocked', replay: true, studentId: student, assignmentId: assignmentKey };
+
+    const at = new Date(nowMs).toISOString();
+    const previous = unlockSnap.exists ? unlockSnap.data() || {} : {};
+    const history = Array.isArray(previous.unlocks) ? previous.unlocks : [];
+    const entry = {
+      at,
+      byEmail: teacherEmail,
+      byRootAdmin: teacher.isRootAdmin === true,
+      solutionsFirstOpenedAtMs: Number.isFinite(Number(lockSnap.data()?.firstOpenedAtMs)) ? Number(lockSnap.data().firstOpenedAtMs) : null,
+    };
+    transaction.delete(lockRef);
+    transaction.set(unlockRef, {
+      schemaVersion: 1,
+      studentId: student,
+      classId: cls,
+      assignmentId: assignmentKey,
+      count: (Number(previous.count) || 0) + 1,
+      lastAt: at,
+      lastByEmail: teacherEmail,
+      unlocks: [...history, entry].slice(-UNLOCK_HISTORY_KEPT),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    return { outcome: 'allowed', replay: false, studentId: student, assignmentId: assignmentKey, at };
+  });
+}
+
+/**
+ * For the teacher's view of one student (rewardActionStore.mjs
+ * loadStudentRewardsForTeacher, which has already checked the teacher): the
+ * assignments of this class whose solutions the student has opened, so a Late
+ * Pass is refused there now (`locks`), and the ones a teacher allowed again
+ * (`unlocks`). Most recent first, at most LATE_PASS_SOLUTION_LOCKS_SHOWN each.
+ *
+ * Reads: the student's two small subcollections, and one read per assignment
+ * named (for its title and its class). Nothing is written.
+ */
+export async function loadLatePassSolutionLocks(db, { studentId, classId } = {}) {
+  const student = text(studentId, 64);
+  const cls = text(classId, 120);
+  if (!student || !cls) return { locks: [], unlocks: [] };
+  const gradeRef = db.collection('grades').doc(student);
+  const [lockSnap, unlockSnap] = await Promise.all([
+    gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).get(),
+    gradeRef.collection(LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).get(),
+  ]);
+  const locks = lockSnap.docs
+    .map((entry) => ({ assignmentId: text(entry.data()?.assignmentId) || entry.id, openedAtMs: Number(entry.data()?.firstOpenedAtMs) || null }))
+    .sort((a, b) => (b.openedAtMs || 0) - (a.openedAtMs || 0))
+    .slice(0, LATE_PASS_SOLUTION_LOCKS_SHOWN);
+  const unlocks = unlockSnap.docs
+    .map((entry) => entry.data() || {})
+    .filter((entry) => text(entry.classId) === cls)
+    .map((entry) => ({ assignmentId: text(entry.assignmentId), at: entry.lastAt || null, byEmail: text(entry.lastByEmail) || null, count: Number(entry.count) || 1 }))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
+    .slice(0, LATE_PASS_SOLUTION_LOCKS_SHOWN);
+  const ids = [...new Set([...locks, ...unlocks].map((entry) => entry.assignmentId).filter(Boolean))];
+  const assignmentSnaps = await Promise.all(ids.map((id) => db.collection('assignments').doc(id).get()));
+  const assignmentOf = new Map(ids.map((id, index) => [id, assignmentSnaps[index].exists ? assignmentSnaps[index].data() || {} : null]));
+  const titleOf = (id) => text(assignmentOf.get(id)?.title, 140) || 'Assignment';
+  const inClass = (id) => (Array.isArray(assignmentOf.get(id)?.assignedClassIds) ? assignmentOf.get(id).assignedClassIds : []).map(String).includes(cls);
+  const unlockedIds = new Set(unlocks.map((entry) => entry.assignmentId));
+  return {
+    // Only this class's work: a lock on another class's assignment is not this teacher's to lift.
+    locks: locks.filter((entry) => inClass(entry.assignmentId))
+      .map((entry) => ({ ...entry, title: titleOf(entry.assignmentId), unlockedBefore: unlockedIds.has(entry.assignmentId) })),
+    unlocks: unlocks.map((entry) => ({ ...entry, title: titleOf(entry.assignmentId) })),
+  };
+}

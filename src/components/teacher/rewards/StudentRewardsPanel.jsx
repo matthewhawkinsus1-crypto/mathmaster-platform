@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '../../../firebase.js';
 import {
   awardRewardGrant,
   getStudentRewards,
@@ -7,7 +9,7 @@ import {
   undoPracticePassRedemption,
 } from '../../../platform/rewards/rewardsClient.js';
 import { createRequestIdController, describeClassPointTransaction } from '../../../platform/classPointsClient.js';
-import { buildTeacherRewardsView, latePassUndoExplanation, rewardGuide, teacherRewardErrorMessage } from '../../../platform/rewards/teacherRewardsModel.js';
+import { LATE_PASS_ALLOW_EXPLANATION, buildTeacherRewardsView, latePassUndoExplanation, rewardGuide, teacherRewardErrorMessage } from '../../../platform/rewards/teacherRewardsModel.js';
 import { formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
 import '../../rewards/rewards.css';
 
@@ -204,6 +206,98 @@ function GiveRewardForm({ studentId, classId, onDone }) {
   );
 }
 
+// A teacher allows a Late Pass although the student opened the solutions
+// (latePassStore.mjs allowLatePassAfterSolutions): it lifts only that lock.
+// Here, not in rewardsClient.js, so it joins no first load.
+const allowLatePassAfterSolutions = async (payload) => (await httpsCallable(functions, 'allowLatePassAfterSolutions')(payload)).data || {};
+
+/** A confirm step with no reason to type: the action, what it does, then confirm. */
+function ConfirmAction({ label, confirmLabel, explanation, onConfirm }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const inFlight = useRef(false);
+  if (!open) return <button type="button" className="rw-button rw-button--small rw-button--quiet" onClick={() => setOpen(true)}>{label}</button>;
+  const submit = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await onConfirm();
+      setOpen(false);
+    } catch (actionError) {
+      setError(teacherRewardErrorMessage(actionError));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ width: '100%', display: 'grid', gap: 8, padding: 10, borderRadius: 10, background: 'var(--mm-surface-control)' }}>
+      <p className="rw-text" style={{ margin: 0 }}>{explanation}</p>
+      {error && <p className="rw-feedback rw-feedback--bad" role="alert" style={{ margin: 0 }}>{error}</p>}
+      <div className="rw-actions" style={{ marginTop: 0 }}>
+        <button type="button" className="rw-button rw-button--small" disabled={busy} onClick={submit}>{busy ? 'Working…' : confirmLabel}</button>
+        <button type="button" className="rw-button rw-button--small rw-button--quiet" disabled={busy} onClick={() => { setOpen(false); setError(''); }}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+/*
+ * LATE PASS LOCKED: THE STUDENT SAW THE SOLUTIONS (owner, 2026-12-09). Each
+ * closed assignment of this class where a Late Pass is refused for that
+ * reason, with "Allow a Late Pass": the server checks the teacher, lifts only
+ * that lock and records who and when (allowLatePassAfterSolutions).
+ */
+function LatePassLocks({ found, studentName, onAllow }) {
+  if (!found || (found.locks.length === 0 && found.unlocks.length === 0)) return null;
+  return (
+    <details className="rw-disclosure" data-qa="teacher-late-pass-locks">
+      <summary>Late Pass locked: solutions seen ({found.locks.length})</summary>
+      <p className="rw-muted">
+        {studentName} opened the solutions for these closed assignments, or practiced on them after they closed, so a Late Pass cannot reopen them. You can allow it for one assignment.
+      </p>
+      {found.locks.length === 0 ? <p className="rw-muted">Nothing is locked now.</p> : (
+        <ul className="rw-list">
+          {found.locks.map((lock) => (
+            <li key={lock.assignmentId} className="rw-row" style={{ flexWrap: 'wrap' }}>
+              <span className="rw-row__main">
+                <span className="rw-row__title">{lock.title}</span>
+                <span className="rw-muted" style={{ display: 'block' }}>
+                  Solutions seen{lock.openedLabel ? ` ${lock.openedLabel}` : ''}{lock.unlockedBefore ? ' · allowed before, then seen again' : ''}
+                </span>
+              </span>
+              <ConfirmAction
+                label="Allow a Late Pass"
+                confirmLabel="Allow a Late Pass here"
+                explanation={LATE_PASS_ALLOW_EXPLANATION}
+                onConfirm={() => onAllow(lock.assignmentId)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {found.unlocks.length > 0 && (
+        <ul className="rw-list" aria-label="Late Pass allowed after solutions">
+          {found.unlocks.map((unlock) => (
+            <li key={unlock.assignmentId} className="rw-row">
+              <span className="rw-row__main">
+                <span className="rw-row__title">{unlock.title}</span>
+                <span className="rw-muted" style={{ display: 'block' }}>
+                  Late Pass allowed{unlock.atLabel ? ` ${unlock.atLabel}` : ''}{unlock.byEmail ? ` by ${unlock.byEmail}` : ''}{unlock.count > 1 ? ` · ${unlock.count} times` : ''}
+                </span>
+              </span>
+              <span className="rw-chip">Allowed</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 function ChallengeDiagnostics({ challenges }) {
   if (!challenges.length) return <p className="rw-muted">No Live Challenges for this student in this class yet.</p>;
   return (
@@ -345,6 +439,12 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
               )}
             </section>
           )}
+
+          <LatePassLocks
+            found={view.latePassLocks}
+            studentName={studentName}
+            onAllow={(assignmentId) => act(() => allowLatePassAfterSolutions({ studentId, classId, assignmentId }))}
+          />
 
           <details className="rw-disclosure">
             <summary>Give {studentName} a reward</summary>

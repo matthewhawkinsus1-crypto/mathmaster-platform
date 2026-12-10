@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { legacySolutionReviewContent } from '../../SolutionReview.jsx';
 import SolutionReviewPanel from '../../SolutionReviewPanel.jsx';
 import { QuestionLifecycleProvider } from '../../platform/question/QuestionLifecycleContext.jsx';
@@ -21,6 +21,12 @@ import {
   describeReviewLoadError,
 } from '../../platform/student/reviewMyWorkModel.js';
 
+import { LATE_PASS_OFFER, latePassHeldWords } from '../../platform/rewards/latePassCandidates.js';
+import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+
+// The Late Pass confirm step (#694), loaded only when the student presses "Use a Late Pass instead".
+const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
+
 /*
  * REVIEW MY WORK — the student's own answer beside the worked solution, for
  * every question of an assignment that is over for them.
@@ -39,6 +45,15 @@ import {
  * 95 of 180 non-tool items lost their worked steps here). Each sits inside
  * its own QuestionSupplementBoundary so one question whose review cannot
  * render leaves every other question on the page.
+ *
+ * BEFORE THE SOLUTIONS END A LATE PASS, THE STUDENT CHOOSES (owner,
+ * 2026-12-09). Seeing the solutions is recorded, and a Late Pass cannot
+ * reopen the work after that. This page loads by itself, so students lost the
+ * pass without being told. The first call now only asks (`latePass: 'ask'`):
+ * when the server says a Late Pass could still reopen this work it sends no
+ * solutions and records nothing, and the student sees the choice. Only "See
+ * the solutions anyway" asks for them (`latePass: 'seeSolutions'`), and only
+ * then is it recorded. The server decides both; nothing here works it out.
  *
  * A Classwork or Practice row the student did not get right also offers
  * "Try one like this": the same unscored sibling as the closed card
@@ -200,22 +215,39 @@ function ReviewQuestion({ item, studentProfile = null, speechReady = false }) {
 // `teacherAnswers`: the student's questions for their teacher on this
 // assignment and the answers (TeacherAnswers.jsx), shown whatever the
 // solution rows below do.
-export default function ReviewMyWork({ assignment, load, onClose = null, studentProfile = null, teacherAnswers = null }) {
+// The Late Pass callables My Rewards uses (rewardsClient.js), for "Use a Late Pass instead".
+const DEFAULT_LATE_PASS = Object.freeze({
+  onCheck: ({ assignmentId }) => checkLatePassUse({ assignmentId }),
+  onUse: ({ assignmentId }) => spendLatePass({ assignmentId }),
+});
+
+// `latePass`: OPTIONAL { onCheck, onUse }; a test or a story passes its own.
+// `onReopened`: called after a pass was used from here.
+export default function ReviewMyWork({ assignment, load, onClose = null, studentProfile = null, teacherAnswers = null, latePass = DEFAULT_LATE_PASS, onReopened = null }) {
   const [state, setState] = useState({ status: 'loading', result: null });
+  const [latePassOpen, setLatePassOpen] = useState(false);
+  const [reopened, setReopened] = useState(false);
+  const latePassUsed = useRef(false);
   const [speechReady] = useState(() => {
     try { return speechAvailable(); } catch { return false; }
   });
   const attempt = useRef(0);
   const assignmentId = assignment?.id || null;
 
-  const fetchRows = useCallback(() => {
+  // `choice`: 'ask' on every load this page starts by itself, and on "Try
+  // again" (whose press passes its event: anything but 'seeSolutions' asks);
+  // 'seeSolutions' only from the student's own press of that button.
+  const fetchRows = useCallback((choice = 'ask') => {
     const ticket = attempt.current + 1;
     attempt.current = ticket;
     setState({ status: 'loading', result: null });
     Promise.resolve()
-      .then(() => load(assignmentId))
+      .then(() => load(assignmentId, { latePass: choice === 'seeSolutions' ? 'seeSolutions' : 'ask' }))
       .then((result) => {
-        if (attempt.current === ticket) setState({ status: 'ready', result });
+        if (attempt.current !== ticket) return;
+        // The server sent the choice, not the solutions: nothing was recorded.
+        if (result?.latePassChoice) setState({ status: 'choice', result: null, choice: result.latePassChoice });
+        else setState({ status: 'ready', result });
       })
       .catch((error) => {
         if (attempt.current === ticket) setState({ status: 'error', result: null, error: describeReviewLoadError(error) });
@@ -223,7 +255,7 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
   }, [assignmentId, load]);
 
   useEffect(() => {
-    fetchRows();
+    fetchRows('ask');
     return () => { attempt.current += 1; };
   }, [fetchRows]);
 
@@ -251,6 +283,42 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
           <p style={{ margin: state.error?.retry === false ? 0 : '0 0 10px', color: 'var(--mm-text)' }}>{state.error?.text || LOAD_ERROR_TEXT}</p>
           {state.error?.retry !== false && <button type="button" style={buttonStyle} onClick={fetchRows}>Try again</button>}
         </div>
+      )}
+
+      {/* The choice, before any solution is shown or recorded. */}
+      {state.status === 'choice' && !reopened && (
+        <div data-review-late-pass-choice="" role="group" aria-labelledby="review-late-pass-choice-title" style={{ marginTop: 12, padding: '14px 16px', borderRadius: 12, background: 'var(--mm-primary-soft)', border: '2px solid var(--mm-primary-text)', color: 'var(--mm-text)' }}>
+          <h3 id="review-late-pass-choice-title" style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+            <span aria-hidden="true">⏰ </span>{LATE_PASS_OFFER.solutionsTitle}
+          </h3>
+          <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>
+            {state.choice?.windowEndsWords ? `Use a Late Pass and you can finish it for full credit until ${state.choice.windowEndsWords}. ` : ''}
+            {latePassHeldWords(state.choice?.passesHeld)}
+          </p>
+          <p data-late-pass-warning="" style={{ margin: '8px 0 0', lineHeight: 1.5, fontWeight: 800 }}>{LATE_PASS_OFFER.solutionsWarning}</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+            {latePass?.onCheck && latePass?.onUse && (
+              <button type="button" data-late-pass-use="" style={{ ...buttonStyle, border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' }} onClick={() => setLatePassOpen(true)}>
+                {LATE_PASS_OFFER.useInsteadLabel}
+              </button>
+            )}
+            <button type="button" data-see-solutions-anyway="" style={buttonStyle} onClick={() => fetchRows('seeSolutions')}>{LATE_PASS_OFFER.solutionsAnywayLabel}</button>
+          </div>
+        </div>
+      )}
+      {reopened && <p role="status" data-review-reopened="" style={{ marginTop: 12, fontWeight: 800, color: 'var(--mm-text-strong)' }}>{LATE_PASS_OFFER.reopened}</p>}
+      {latePassOpen && latePass && assignmentId && (
+        <Suspense fallback={null}>
+          <UseLatePassDialog
+            start={{ assignmentId, title: assignment?.title || 'this assignment' }}
+            onCheck={latePass.onCheck}
+            onUse={async (input) => { const result = await latePass.onUse(input); latePassUsed.current = true; return result; }}
+            onClose={() => {
+              setLatePassOpen(false);
+              if (latePassUsed.current) { latePassUsed.current = false; setReopened(true); onReopened?.(); }
+            }}
+          />
+        </Suspense>
       )}
 
       {model && (
