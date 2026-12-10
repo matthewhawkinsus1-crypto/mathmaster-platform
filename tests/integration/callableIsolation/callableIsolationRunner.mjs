@@ -69,9 +69,25 @@ const worldPaths = isolationWorld().map(([path]) => path);
 
 const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\//, '');
 
-/** Call one callable as one person; the measured cell. */
-const callAs = async (person, name, data) => {
+/**
+ * Call one callable as one person; the measured cell. A case with `prepare`
+ * first has district A's own teacher make the call that yields what the
+ * request needs (a preview's plan hash, a revision), on the freshly seeded
+ * world, so every caller sends a fully valid request.
+ */
+const callAs = async (person, name, entry, owner) => {
   await seedWorld();
+  // A prepare that fails leaves the request without what it needed: the call is then refused, for the owner
+  // too, and the summary lists it as a control that did not reach its success. It never stops the run.
+  let extras = null;
+  if (entry.prepare) {
+    try {
+      extras = await entry.prepare({ call: (callable, payload) => owner.call(callable, payload), A });
+    } catch (error) {
+      if (process.env.CALLABLE_ISOLATION_DEBUG) console.error(`  ${name}: prepare failed (${codeOf(error)}): ${error?.message}`);
+    }
+  }
+  const data = entry.data(A, extras);
   const before = await host.projectSnapshot();
   const outside = outsideMark();
   const google = host.googleMark();
@@ -116,7 +132,7 @@ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => 
       if (entry.kind !== 'drive') continue;
       const started = Date.now();
       const row = { module: entry.module, takes: entry.takes };
-      for (const key of [...PERSONS, ...CONTROLS]) row[key] = await callAs(people[key], name, entry.data(A));
+      for (const key of [...PERSONS, ...CONTROLS]) row[key] = await callAs(people[key], name, entry, people.ownerTeacher);
       callables[name] = row;
       onCallable(name, Date.now() - started);
     }

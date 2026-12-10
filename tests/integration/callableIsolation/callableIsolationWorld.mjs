@@ -14,6 +14,10 @@
 // Synthetic people only, on a reserved domain. No Firebase here.
 
 import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+import { compileTeacherImport } from '../../../scripts/check-teacher-import.mjs';
+import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../../functions/shared/recoveryMigrations.mjs';
 
 import { TEAMS_COPY_VERSION } from '../../../functions/shared/teamsGradebookCopy.mjs';
 
@@ -25,6 +29,11 @@ export const A = Object.freeze({
   student: 'iso-a-student',
   class: 'iso-a-class',
   assignment: 'iso-a-assignment',
+  // The newer content release of the assignment's family: an unassigned Library copy.
+  release: 'iso-a-release-v2',
+  // A live lesson whose Warm-Up and DOL a prepared Recovery V2 migration covers, so the Recovery
+  // upgrade has something to write (the plain assignment above has none and answers "already current").
+  recoveryLesson: 'iso-a-recovery-lesson',
   room: 'iso-a-room',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
@@ -50,6 +59,8 @@ export const A_MARKERS = Object.freeze([
 ]);
 
 const stampA = (data) => ({ ...data, district: DISTRICT_A });
+
+const RECOVERY_LESSON = compileTeacherImport(readFileSync(new URL(`../../../${RECOVERY_MIGRATION.lessonFile}`, import.meta.url), 'utf8')).model.assignmentV5;
 const stampB = (data) => ({ ...data, district: DISTRICT_B });
 
 /** Every document of the two districts, as [path, data]. `at(ms)` makes a stored time. */
@@ -62,9 +73,39 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now() }
     firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active', sisStudentId: '1234567',
     classId: A.class, classPeriod: '1', assignedTeacherEmail: A.teacherEmail, gradesByAssignment: {}, assignmentActivity: {}, profile: {},
   })],
+  // A version-5 lesson, as the platform stores one (the shape of tests/integration/districtBackfill).
   [`assignments/${A.assignment}`, stampA({
-    title: 'District A Fractions', teacherEmail: A.teacherEmail, assignedClassIds: [A.class], schemaVersion: 3,
-    questions: [{ prompt: 'Add 1/2 and 1/4', answer: '3/4' }], createdAt: at(nowMs - 86400000),
+    schemaVersion: 5, title: 'District A Fractions', assignment: { title: 'District A Fractions', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
+    contentLineage: { familyId: 'iso-a-family', version: 1, releaseStatus: 'superseded' },
+    sections: [
+      { id: 'warmup', role: 'warmup', title: 'Warm-up', questions: [{ questionId: 'w1', type: 'literal', prompt: 'Add 1/2 and 1/4', answer: '3/4', acceptedAnswers: ['3/4'] }] },
+      { id: 'practice', role: 'practice', title: 'Practice', questions: [
+        { questionId: 'p1', type: 'multiAnswer', prompt: 'Find the slope through (0, 1) and (3, 3).', answerFields: [{ id: 'm', label: 'Slope', answer: '2/3', answerFormat: 'fraction' }] },
+      ] },
+    ],
+    createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
+  })],
+  [`assignments/${A.release}`, stampA({
+    schemaVersion: 5, title: 'District A Fractions', assignment: { title: 'District A Fractions', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [], status: 'draft', activityRole: 'lesson',
+    contentLineage: { familyId: 'iso-a-family', version: 2, releaseStatus: 'current' },
+    sections: [
+      { id: 'warmup', role: 'warmup', title: 'Warm-up', questions: [{ questionId: 'w1', type: 'literal', prompt: 'Add 1/2 and 1/4. Write the sum as a fraction.', answer: '3/4', acceptedAnswers: ['3/4'] }] },
+      { id: 'practice', role: 'practice', title: 'Practice', questions: [
+        { questionId: 'p1', type: 'multiAnswer', prompt: 'Find the slope through (0, 1) and (3, 3).', answerFields: [{ id: 'm', label: 'Slope', answer: '2/3', answerFormat: 'fraction' }] },
+      ] },
+    ],
+    createdAt: at(nowMs - 3600000),
+  })],
+  [`assignments/${A.recoveryLesson}`, stampA({
+    ...structuredClone(RECOVERY_LESSON),
+    id: A.recoveryLesson,
+    title: RECOVERY_LESSON.assignment.title,
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail,
+    courseProfile: { course: 'algebra1', courseLevel: 'standard' }, rigorVariant: 'standard',
+    assignedClassIds: [A.class], assignmentRevision: 1,
+    createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
   })],
   [`liveChallengeRooms/${A.room}`, stampA({ title: 'Alpha Room', teacherEmail: A.teacherEmail, classId: A.class, status: 'lobby', createdAt: at(nowMs - 60000) })],
   [`liveChallengeExperience/${A.room}`, stampA({ roomId: A.room, teacherEmail: A.teacherEmail, speedInfluencePercent: 20, playerDisplayMode: 'codeName' })],

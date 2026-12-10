@@ -7,6 +7,10 @@
 //                           names the fields of request.data that carry one;
 //                           `data(A)` is the request a district B person
 //                           sends with district A's ids (callableIsolationWorld.mjs).
+//                           `prepare({ call, A })`, when the request needs
+//                           what another call returns (a preview's plan
+//                           hash), makes that call as district A's own
+//                           teacher first; `data(A, prepared)` then uses it.
 //   noRecordId(why)         it takes no id of a district's record (it works on
 //                           the caller's own records only, or the platform's).
 //   notYetDriven(why)       it takes one, but the harness cannot call it yet;
@@ -18,9 +22,12 @@
 // tests/platform/callableIsolationCoverage.test.mjs fails when a deployed
 // callable is in none of them, or in two. Pure: no Firebase here.
 
-export const drive = ({ takes, data, note = null }) => Object.freeze({ kind: 'drive', takes, data, note });
+export const drive = ({ takes, data, prepare = null, note = null }) => Object.freeze({ kind: 'drive', takes, data, prepare, note });
 export const noRecordId = (why) => Object.freeze({ kind: 'noRecordId', why });
 export const notYetDriven = (why) => Object.freeze({ kind: 'notYetDriven', why });
+
+// A clarified prompt for question w1 of district A's assignment: a valid teacher repair.
+const CLARIFIED_W1 = [{ questionId: 'w1', question: { questionId: 'w1', type: 'literal', prompt: 'Add 1/2 and 1/4. Write the sum as a fraction.', answer: '3/4', acceptedAnswers: ['3/4'] } }];
 
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
@@ -40,18 +47,41 @@ export const CALLABLES = Object.freeze({
   listTeamsNotices: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.noticeClass }) }) },
   resolveTeamsNotice: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['jobId'], data: (A) => ({ jobId: A.queuedNoticeJob, action: 'cancel' }) }) },
   teamsNoticeOutbox: { module: 'parentNoticeFunctions.js', ...drive({ takes: ['jobId'], data: (A) => ({ action: 'release', jobId: A.claimedNoticeJob, attemptId: A.noticeAttempt, runnerId: 'iso-b-runner', reason: 'not used' }) }) },
+  // ---- authoringFunctions.js: authoring, repair and content upgrades of an assignment ----
+  getAssignmentEvidenceSummary: { module: 'authoringFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment }) }) },
+  manageAssignmentLifecycle: { module: 'authoringFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment, action: 'archive' }) }) },
+  previewAssignmentContentUpgrade: { module: 'authoringFunctions.js', ...drive({ takes: ['assignmentId', 'targetAssignmentId'], data: (A) => ({ assignmentId: A.assignment, targetAssignmentId: A.release }) }) },
+  commitAssignmentContentUpgrade: { module: 'authoringFunctions.js', ...drive({
+    takes: ['assignmentId', 'targetAssignmentId'],
+    prepare: ({ call, A }) => call('previewAssignmentContentUpgrade', { assignmentId: A.assignment, targetAssignmentId: A.release }),
+    data: (A, preview) => ({
+      assignmentId: A.assignment, targetAssignmentId: A.release, expectedPlanHash: preview?.planHash,
+      expectedAssignmentRevision: preview?.liveAssignmentRevision, expectedTargetRevision: preview?.targetAssignmentRevision, fundamentalChoices: {},
+    }),
+  }) },
+  previewRecoveryContentUpgrade: { module: 'authoringFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.recoveryLesson }) }) },
+  commitRecoveryContentUpgrade: { module: 'authoringFunctions.js', ...drive({
+    takes: ['assignmentId'],
+    prepare: ({ call, A }) => call('previewRecoveryContentUpgrade', { assignmentId: A.recoveryLesson }),
+    data: (A, preview) => ({ assignmentId: A.recoveryLesson, expectedPlanHash: preview?.planHash }),
+  }) },
+  previewTeacherQuestionRepair: { module: 'authoringFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment, baseRevision: 1, replacements: CLARIFIED_W1 }) }) },
+  commitTeacherQuestionRepair: { module: 'authoringFunctions.js', ...drive({
+    takes: ['assignmentId'],
+    prepare: ({ call, A }) => call('previewTeacherQuestionRepair', { assignmentId: A.assignment, baseRevision: 1, replacements: CLARIFIED_W1 }),
+    data: (A, preview) => ({ assignmentId: A.assignment, baseRevision: 1, replacements: CLARIFIED_W1, expectedPlanHash: preview?.planHash }),
+  }) },
+  commitFullAssignmentRepair: { module: 'authoringFunctions.js', ...notYetDriven('Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B\'s teacher and student are refused (permission-denied).') },
+  createAssignmentContentVersion: { module: 'authoringFunctions.js', ...notYetDriven('As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B\'s teacher and student are refused (permission-denied).') },
+  authorAssignmentWithAI: { module: 'authoringFunctions.js', ...noRecordId('Takes a prompt (and an optional enrichment request); writes a new draft of the caller\'s own. Its AI call is refused by the harness.') },
+  repairAssignmentQuestionWithAI: { module: 'authoringFunctions.js', ...noRecordId('Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.') },
+  assignmentAiSelfTest: { module: 'authoringFunctions.js', ...noRecordId('The platform administrator\'s check that the AI service answers; takes no record id.') },
   saveTeamsNoticeDefault: { module: 'parentNoticeFunctions.js', ...noRecordId('Saves the caller\'s own default text (teamsNoticeSettings/{the caller\'s email}); takes no other record\'s id.') },
   setTeamsNoticeSwitch: { module: 'parentNoticeFunctions.js', ...noRecordId('The platform administrator\'s switch for the whole feature; takes no record id.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'authoringFunctions.js': [
-    'assignmentAiSelfTest', 'authorAssignmentWithAI', 'commitAssignmentContentUpgrade', 'commitFullAssignmentRepair',
-    'commitRecoveryContentUpgrade', 'commitTeacherQuestionRepair', 'createAssignmentContentVersion',
-    'getAssignmentEvidenceSummary', 'manageAssignmentLifecycle', 'previewAssignmentContentUpgrade',
-    'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair', 'repairAssignmentQuestionWithAI',
-  ],
   'disciplineFunctions.js': [
     'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence',
     'queueFamilyMessages', 'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState',
