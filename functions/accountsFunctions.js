@@ -235,7 +235,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const change = auth.reauthorizeContext(snapshot.data() || {}, { classRecord });
     if (change) {
       // eslint-disable-next-line no-await-in-loop
-      await ref.set(change, { merge: true });
+      await ref.set(stamp(ref, change), { merge: true });
     }
     counts[collectionName] = change ? 1 : 0;
   }
@@ -1067,12 +1067,12 @@ exports.saveClass = onCall(async (request) => {
   }
 
   const isNew = !existingSnapshot?.exists;
-  await ref.set({
+  await ref.set(stamp(ref, {
     ...record,
     ...(isNew ? { createdAt: FieldValue.serverTimestamp(), createdBy: actor.uid } : {}),
     updatedAt: FieldValue.serverTimestamp(),
     updatedBy: actor.uid,
-  }, { merge: true });
+  }), { merge: true });
 
   // A class stamps its period and its teacher onto every student in it. Those
   // copies are what the roster query and the security rule read, so a change
@@ -1152,7 +1152,8 @@ exports.setClassStatus = onCall(async (request) => {
   }
 
   const status = action === "restore" ? model.CLASS_STATUS.ACTIVE : model.CLASS_STATUS.ARCHIVED;
-  await ref.set({ status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await ref.set(stamp(ref, { status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }), { merge: true });
   await writeAdminAudit(db, actor, status === model.CLASS_STATUS.ARCHIVED ? "class_archived" : "class_restored", classId, { memberCount: members.size });
   return { classId, status, memberCount: members.size };
 });
@@ -1306,7 +1307,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
       if (!dryRun && plan.updates.length) {
         const { authorizationBackfilledAt, ...fields } = plan.updates[0].fields;
         // eslint-disable-next-line no-await-in-loop
-        await ref.set({ ...fields, authorizationBackfilledAt: FieldValue.serverTimestamp() }, { merge: true });
+        await ref.set(stamp(ref, { ...fields, authorizationBackfilledAt: FieldValue.serverTimestamp() }), { merge: true });
       }
     }
   }
@@ -2036,14 +2037,15 @@ exports.setTeacherAccess = onCall(async (request) => {
       await getAuth().revokeRefreshTokens(uid).catch(() => {});
     }
   }
+  const stamp = await districtStampFor(request.auth);
 
-  await ref.set({
+  await ref.set(stamp(ref, {
     email,
     active,
     accessLevel: "teacher",
     updatedAt: FieldValue.serverTimestamp(),
     updatedBy: actor.uid,
-  }, { merge: true });
+  }), { merge: true });
   await writeAdminAudit(db, actor, active ? "teacher_access_granted" : "teacher_access_revoked", email, {
     existingAccount: existing.exists,
     hasSignedIn: Boolean(uid),
@@ -2069,7 +2071,8 @@ exports.setAssignmentRepairerAccess = onCall(async (request) => {
     await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled });
     await getAuth().revokeRefreshTokens(uid);
   }
-  await ref.set({ assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await ref.set(stamp(ref, { assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }), { merge: true });
   await writeAdminAudit(db, actor, enabled ? "assignment_repairer_granted" : "assignment_repairer_revoked", email, { hasSignedIn: Boolean(uid) });
   return { email, assignmentRepairer: enabled, tokenRefreshRequired: Boolean(uid) };
 });
@@ -2119,10 +2122,11 @@ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, dele
   const overrides = await studentOverrides();
   const archives = await db.collection(overrides.ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION)
     .where("studentIds", "array-contains", studentId).get();
+  const stamp = await districtStampFor();
   for (const archiveDoc of archives.docs) {
     const scrubbed = overrides.scrubStudentFromArchive(archiveDoc.data() || {}, studentId, `deleted-student:${receipt}`);
     // eslint-disable-next-line no-await-in-loop
-    await archiveDoc.ref.set(scrubbed);
+    await archiveDoc.ref.set(stamp(archiveDoc.ref, scrubbed));
   }
   if (archives.size) deleted.assignmentOverrideArchiveEntries = Number(deleted.assignmentOverrideArchiveEntries || 0) + archives.size;
   return updated;
@@ -2378,13 +2382,14 @@ exports.lockPreproductionResetForProduction = onCall(async (request) => {
       lockedAt: serializableDate(existing.data()?.lockedAt),
     };
   }
+  const stamp = await districtStampFor(request.auth);
 
-  await ref.set({
+  await ref.set(stamp(ref, {
     locked: true,
     lockedAt: FieldValue.serverTimestamp(),
     lockedByUid: actor.uid,
     lockedByEmail: actor.email || null,
-  });
+  }));
 
   await writeAdminAudit(db, actor, "preproduction_reset_locked_for_production", "preproduction-test-data", {
     irreversibleInApp: true,
@@ -2568,6 +2573,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   // the transaction above: no round closed later can name them again.
   const roomIds = new Set([membership?.roomId, ...playedSnapshot.docs.map((resultDoc) => resultDoc.id)].filter(Boolean));
   let roundsScrubbed = 0;
+  const stamp = await districtStampFor();
   for (const roomId of roomIds) {
     // eslint-disable-next-line no-await-in-loop
     const rounds = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("rounds").get();
@@ -2575,7 +2581,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
       const standings = Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : [];
       if (!standings.some((row) => row?.studentId === studentId)) continue;
       // eslint-disable-next-line no-await-in-loop
-      await roundDoc.ref.set({ standings: standings.filter((row) => row?.studentId !== studentId) }, { merge: true });
+      await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }), { merge: true });
       roundsScrubbed += 1;
     }
   }
@@ -2583,9 +2589,10 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
 
   const scrub = async (collectionName, patchOf) => {
     const snapshot = await db.collection(collectionName).where("studentIds", "array-contains", studentId).get();
+    const stamp = await districtStampFor();
     for (const recordDoc of snapshot.docs) {
       // eslint-disable-next-line no-await-in-loop
-      await recordDoc.ref.set(patchOf(recordDoc.data() || {}), { merge: true });
+      await recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {})), { merge: true });
     }
     return snapshot.size;
   };

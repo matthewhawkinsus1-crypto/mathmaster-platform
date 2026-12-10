@@ -14,12 +14,13 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { executableSource } from './helpers/sourceContract.mjs';
+import { closingOf } from './helpers/functionsBackendSource.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import {
   COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, callerDistrictId, districtStamper, districtTenancy, placeIsStamped, stampDistrict,
@@ -179,18 +180,63 @@ const WIRED = Object.freeze({
   // Nine of its writers are not asynchronous and are handed the stamp (the helper test below).
   'functions/liveChallengeFunctions.js': ['liveChallengeRooms', 'liveChallengeInvites', 'liveChallengeMatchResults'],
   'functions/gradingFunctions.js': ['grades', 'gradeTransferSnapshots', 'teamsSyncClasses'],
+  // Rewards and Late Passes. The three shared modules are not asynchronous to load, so they import the
+  // stamp (districtStamper) where the others fetch it.
+  'functions/rewardsFunctions.js': ['classPointAccounts', 'classPointTransactions'],
+  'functions/lib/classRewardStore.js': ['classRewardCatalogs', 'classRewardRequests'],
+  'functions/lib/growthRewards.js': ['rewardGrants'],
+  'functions/shared/rewardActionStore.mjs': ['rewardGrants'],
+  'functions/shared/liveChallengeClassPoints.mjs': ['classPointAccounts', 'classPointTransactions'],
+  'functions/shared/latePassStore.mjs': ['latePassUses', 'latePassClassPolicies'],
+  'functions/shared/latePassBonus.mjs': ['classPointAccounts'],
+  'functions/shared/rewardGrantStore.mjs': ['rewardGrants'],
+  // The smaller writers: entry points, libraries and stores.
+  'functions/entry.js': ['liveChallengeRooms', 'assignmentAiAudit'],
+  'functions/functionsCommon.js': ['adminAuditLog'],
+  'functions/classroomSectionForceEntry.js': [],
+  'functions/shared/studentAssignmentOverrideStore.mjs': ['studentAssignmentOverrides', 'assignmentOverrideArchives'],
+  'functions/lib/auth.js': ['authThrottle'],
+  'functions/lib/assignmentKeyShadow.js': ['assignmentKeys'],
+  'functions/lib/classroom.js': ['teacherIntegrations'],
+  'functions/lib/classroomPushQueue.js': ['classroomPushQueue'],
+  'functions/lib/classroomReconcileRuns.js': ['classroomReconcileRuns'],
+  'functions/lib/classroomStudentCheckpoints.js': [],
+  'functions/lib/disciplineFormBatch.js': [],
+  'functions/lib/retroactiveAccommodation.js': [],
+  'functions/lib/reviewMyWork.js': [],
 });
-// Every call that creates or sets a document: through a transaction or batch, or on a reference.
-const WRITE = /\b(?:transaction|batch|writer)\.(?:create|set)\(\s*[^,\n]+,\s*([^\n]*)|\)\.(?:create|set|add)\(\s*([^\n]*)/;
-// One per line that writes: `call` is the whole line (an exception names its reference), `data` is what is written.
+// Every call that creates or sets a document: through a transaction, a batch or a writer (the record is
+// its second argument), or on a document or collection reference (its first). The call is read whole,
+// across lines, to the bracket that closes it.
+const WRITE = /(\b(?:\w*(?:[tT]ransaction|[bB]atch|[wW]riter)|tx)|\)|\b\w*[rR]ef)\.(create|set|add)\(/g;
+const topLevelArguments = (text) => {
+  const parts = [];
+  let depth = 0;
+  let from = 0;
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === '"' || char === "'" || char === '`') {
+      for (at += 1; at < text.length && text[at] !== char; at += 1) if (text[at] === '\\') at += 1;
+    } else if ('([{'.includes(char)) depth += 1;
+    else if (')]}'.includes(char)) depth -= 1;
+    else if (char === ',' && depth === 0) { parts.push(text.slice(from, at)); from = at + 1; }
+  }
+  parts.push(text.slice(from));
+  return parts.map((part) => part.trim());
+};
 const writesOf = (source) => {
-  const lines = String(source).split('\n');
-  return lines.flatMap((line, index) => {
-    const match = WRITE.exec(line);
-    if (!match) return [];
-    // What is written may start on the next line: `.set(` and then the record.
-    const data = (match[1] ?? match[2]).trim() || (lines.slice(index + 1).find((next) => next.trim()) || '').trim();
-    return [{ call: line.trim(), data }];
+  const text = String(source);
+  return [...text.matchAll(WRITE)].flatMap((match) => {
+    const open = match.index + match[0].length - 1;
+    const close = closingOf(text, open);
+    if (close === -1) return [];
+    const given = topLevelArguments(text.slice(open + 1, close));
+    const throughWriter = !/^\)$|[rR]ef$/.test(match[1]);
+    // `add` on a batch or a writer is not a Firestore write; a Set's or a Map's is not either.
+    if (throughWriter && match[2] === 'add') return [];
+    const data = (throughWriter ? given[1] : given[0]) || '';
+    const lineStart = text.lastIndexOf('\n', match.index) + 1;
+    return [{ call: text.slice(lineStart, text.indexOf('\n', match.index)).trim(), data }];
   });
 };
 
@@ -203,7 +249,7 @@ test('in a wired file every create and set goes through the stamp, and an update
     assert.deepEqual(writes.filter((write) => !/(?:^|[\s,(])(?:stamp|districtStamp)\(\s*\S/.test(write.data)).map((write) => write.call), [], `${file}: a create or set that does not go through stamp(place, record)`);
     assert.doesNotMatch(source, /\.update\(\s*[^,\n]+,\s*(?:stamp|districtStamp)\(|\)\.update\(\s*(?:stamp|districtStamp)\(/, `${file}: an update is not stamped (the backfill stamps what exists)`);
     // The stamp is the caller's or the current district's, asked for once, outside the transaction.
-    assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);/, file);
+    assert.match(source, /const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);|import \{ districtStamper \} from '\.\/districtTenancy\.mjs';/, file);
     assert.doesNotMatch(source, /runTransaction\(async \(transaction\) => \{[^}]*await districtStampFor/, `${file}: the stamp is not fetched inside a transaction`);
     collections.forEach((name) => assert.ok(placeIsStamped(name), `${file}: ${name}`));
   }
@@ -504,8 +550,8 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
   for (const file of Object.keys(WIRED)) {
     const written = readFileSync(path.join(repoRoot, file), 'utf8');
     const without = withoutDistrictStamp(written);
-    assert.match(written, /districtStampFor/, `${file} is wired`);
-    assert.doesNotMatch(without, /districtStampFor|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
+    assert.match(written, /districtStampFor|districtStamper/, `${file} is wired`);
+    assert.doesNotMatch(without, /districtStampFor|districtStamper|\bdistrictStamp\b/, `${file}: something of the district stamp is left`);
     assert.doesNotMatch(executableSource(without), /(?:\.set|\.create|\.add)\(\s*(?:[^,\n]+,\s*)?stamp\(/, `${file}: a write still goes through stamp( in the text contracts read`);
     // Nothing was changed or added: what is left is the file with characters only REMOVED (it can be read
     // off the written file in order).
@@ -518,4 +564,34 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
   assert.equal(functionsBackendSource(), withoutDistrictStamp(functionsBackendSourceAsWritten()));
   assert.match(functionsBackendSourceAsWritten(), /districtStampFor/);
   assert.doesNotMatch(functionsBackendSource(), /districtStampFor/);
+});
+
+// EVERY WRITER OF THE BACKEND IS WIRED, OR SAYS WHY NOT. A file with a create or
+// set that is in neither list fails here: a new writer cannot arrive unstamped.
+const NOT_WIRED = Object.freeze({
+  'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
+  'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
+  'functions/shared/pathBankRelease.mjs': 'Writes only the platform\'s shared question bank and its releases.',
+});
+
+test('every backend file that creates or sets a document is wired to the stamp, or is listed with why it is not', () => {
+  const backendFiles = ['functions', 'functions/lib', 'functions/shared'].flatMap((directory) => readdirSync(path.join(repoRoot, directory))
+    .filter((name) => /\.(?:js|mjs|cjs)$/.test(name)).map((name) => `${directory}/${name}`));
+  assert.ok(backendFiles.length > 300, `the backend was read (${backendFiles.length} files)`);
+  const writers = backendFiles.filter((file) => {
+    const source = executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
+    // A write through a transaction, a batch or a bulk writer, or on a document or collection reference.
+    return /\b(?:\w*(?:[tT]ransaction|[bB]atch|[wW]riter)|tx)\.(?:create|set)\(|\b\w*[rR]ef\.(?:set|create|add)\(|\.(?:doc|collection)\([^()\n]*(?:\([^()\n]*\))?[^()\n]*\)\s*\.(?:set|create|add)\(/.test(source);
+  });
+  assert.ok(writers.length >= 30, `the writers were found (${writers.length})`);
+  const unaccounted = writers.filter((file) => !Object.hasOwn(WIRED, file) && !Object.hasOwn(NOT_WIRED, file));
+  assert.deepEqual(unaccounted, [], 'wire the file (every create and set through stamp(place, record)) and add it to WIRED, or add it to NOT_WIRED with the reason');
+  // Nothing is in both lists, every excuse has a reason and is for a file that does write, and a file that is not wired names no stamp.
+  Object.entries(NOT_WIRED).forEach(([file, why]) => {
+    assert.ok(String(why).trim().length > 20, `${file}: why it is not wired`);
+    assert.equal(Object.hasOwn(WIRED, file), false, `${file} is listed as wired and as not`);
+    assert.ok(writers.includes(file), `${file} is excused but no longer writes: remove it`);
+    assert.doesNotMatch(readFileSync(path.join(repoRoot, file), 'utf8'), /districtStampFor|districtStamper/, file);
+  });
+  Object.keys(WIRED).forEach((file) => assert.ok(backendFiles.includes(file), `${file} is listed as wired and is not a backend file`));
 });

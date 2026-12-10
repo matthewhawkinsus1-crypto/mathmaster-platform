@@ -7,6 +7,7 @@
 // the changed helper, and no others. This file loads no domain module.
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
 const fs = require("fs");
 const path = require("path");
 const { getAuth } = require("firebase-admin/auth");
@@ -613,14 +614,15 @@ async function loadClasses(db) {
 }
 
 async function writeAdminAudit(db, actor, action, target, details = {}) {
-  await db.collection(authLib.ADMIN_AUDIT_COLLECTION).add({
+  const stamp = await districtStampFor();
+  await db.collection(authLib.ADMIN_AUDIT_COLLECTION).add(stamp(authLib.ADMIN_AUDIT_COLLECTION, {
     actorUid: actor.uid,
     actorEmail: actor.email,
     action,
     target,
     details,
     createdAt: FieldValue.serverTimestamp(),
-  });
+  }));
 }
 
 async function resolveJoinCodeMembership(db, joinCode = {}) {
