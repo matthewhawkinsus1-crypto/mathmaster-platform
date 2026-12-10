@@ -50,6 +50,8 @@ on). No real student or teacher appears in them.
   screen passes the button-size check but one (below).
 - **Not solved yet:** on a phone, the three tick boxes in Failure notices still measure under 24 pixels in the
   automated check, and why is not yet clear. It needs a closer look before it can be fixed properly.
+  *(Later on 10 December: looked into. The check was measuring the boxes while the phone's bottom bar covered them;
+  with the list scrolled into view they pass. Nothing needs changing on screen.)*
 - **Who it helps:** teachers with low vision who use larger text; anyone tapping on a phone or tablet.
 - **Recommendation: yes.**
 
