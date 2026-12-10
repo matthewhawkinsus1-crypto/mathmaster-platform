@@ -19,7 +19,17 @@ Tests and test helpers only. `firestore.rules`, `functions/` and `src/` are unch
 
 ## Gate results
 
-Filled in at the pushed head; see the commit and the message to the lead.
+Run in a separate worktree at `edfb52ed` (the lane merged with the spine at `b3a0b1ce`); the commit after it changes only this file.
+
+| Gate | Result |
+| --- | --- |
+| `npm ci` (root and `functions/`) | passes |
+| `npm run lint` | no errors (warnings only, none in this lane's files) |
+| `npm run build`, `npm run build:firebase` | pass |
+| First-load budget (after `npm run build`) | within baseline: signIn 133.6 KB, studentHome 689.2 KB, teacherHome 801.3 KB; baseline not touched |
+| `npm run test:platform`, shards 1-4 (two at a time) | 5,153 / 5,150 / 5,238 / 4,938 passed, 0 failed (3 skipped, all existing, none this lane's) |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions, every definition identical |
+| `npm run test:rules` | 309 tests, 0 failed. **Run time 59 s before this lane (300 tests), 74 s after** (wall clock, emulator start included). The matrix adds about 30 s to one file; rules files run in parallel, so the suite grows by about 15 s. No split needed. |
 
 ## Next
 
