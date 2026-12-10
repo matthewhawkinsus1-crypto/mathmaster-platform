@@ -20,7 +20,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { region } from './sourceContract.mjs';
 import { functionsBackendSourceAsWritten, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
@@ -28,6 +27,8 @@ export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+// The district request wrapper, as deployed: a wrapped callable runs through it here too.
+const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -337,7 +338,16 @@ const topLevelFunctionAsWritten = (name) => {
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
-const callableSourceAsWritten = (name) => `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
+// A callable under the district request wrapper (functions/lib/districtRequest.js)
+// closes with "}));" rather than "});": its statement ends at whichever comes first.
+const callableSourceAsWritten = (name) => {
+  const start = SERVER.indexOf(`exports.${name} = onCall(`);
+  assert.notEqual(start, -1, `could not find ${name}`);
+  const ends = ['\n});\n', '\n}));\n'].map((end) => [SERVER.indexOf(end, start), end]).filter(([at]) => at !== -1).sort(([a], [b]) => a - b);
+  assert.ok(ends.length, `could not find the end of ${name}`);
+  const [at, end] = ends[0];
+  return SERVER.slice(start, at + end.length - 1);
+};
 
 /**
  * One top-level function declaration, and the source of `exports.<name> = onCall(...)`, for a test that
@@ -361,6 +371,7 @@ const HELPERS = [
 export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth() }) => {
   const collaborators = {
     onCall: (handler) => handler,
+    withCallerDistrict,
     HttpsError,
     authLib,
     districtStampFor,

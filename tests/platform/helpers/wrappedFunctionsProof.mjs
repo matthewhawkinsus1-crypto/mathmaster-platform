@@ -11,6 +11,7 @@
 //   load      { realFieldValue, standIns } for the harness
 //   pick      which object holds the functions (default: the exports)
 //   fetch     the network, stood in for (default: refused)
+//   users     the sign-in accounts Firebase Auth starts with (a stand-in that records every call)
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -82,7 +83,7 @@ const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? o
 export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
   dump ??= dumpStore;
   const modules = modulesOf(spec);
-  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null };
+  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {} };
   const wrapped = await runOnce(modules.wrapped, name, input, options);
   const wrappedExtra = extra ? extra() : null;
   const unwrapped = await runOnce(modules.unwrapped, name, input, options);
@@ -92,6 +93,8 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
   assert.deepEqual(withoutTestFrames(wrapped.logged), withoutTestFrames(unwrapped.logged), `${where}: the same log lines`);
   assert.deepEqual(wrappedExtra, unwrappedExtra, `${where}: the same calls outside the database`);
+  // Sign-in accounts: every call (tokens minted, claims written), byte for byte, and the accounts after.
+  assert.deepEqual(wrapped.auth, unwrapped.auth, `${where}: the same sign-in accounts, tokens and claims`);
   // The wrapper really ran: whatever the function did, it did as this request.
   wrapped.requests.forEach((seen) => assert.deepEqual(seen, expected, `${where}: as a request of ${name}`));
   unwrapped.requests.forEach((seen) => assert.equal(seen, null, `${where}: unwrapped, no request`));

@@ -186,7 +186,8 @@ test('reset writes one aggregate admin audit receipt without copying student ide
   // The reset callable itself, not the student-deletion helpers that follow
   // it: those exist to find one student's rows by id, which is their job.
   const start = functionsSource.indexOf('exports.resetPreproductionTestData');
-  const end = functionsSource.indexOf('\n});', start) + 4;
+  // Each runs under the district request wrapper (functions/lib/districtRequest.js), so its statement closes with "}));".
+  const end = functionsSource.indexOf('\n}));', start) + 5;
   assert.ok(start >= 0 && end > start);
   const block = functionsSource.slice(start, end);
 
@@ -307,7 +308,8 @@ test('permanent student deletion erases the complete Class Points footprint, gat
 
 test('account disable never touches Class Points -- history survives deactivation', () => {
   const start = functionsSource.indexOf('exports.setStudentAccountStatus');
-  const end = functionsSource.indexOf('\n});', start) + 4;
+  // Each runs under the district request wrapper (functions/lib/districtRequest.js), so its statement closes with "}));".
+  const end = functionsSource.indexOf('\n}));', start) + 5;
   assert.ok(start >= 0 && end > start);
   const block = functionsSource.slice(start, end);
   assert.doesNotMatch(block, /classPoint|ClassPoints/i);
@@ -315,7 +317,8 @@ test('account disable never touches Class Points -- history survives deactivatio
 
 test('a roster class change (move or remove) never calls the permanent Class Points erasure path', () => {
   const start = functionsSource.indexOf('exports.setStudentClass');
-  const end = functionsSource.indexOf('\n});', start) + 4;
+  // Each runs under the district request wrapper (functions/lib/districtRequest.js), so its statement closes with "}));".
+  const end = functionsSource.indexOf('\n}));', start) + 5;
   assert.ok(start >= 0 && end > start);
   const block = functionsSource.slice(start, end);
   assert.doesNotMatch(block, /deleteStudentClassPointsFootprint/);

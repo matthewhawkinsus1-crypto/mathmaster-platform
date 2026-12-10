@@ -29,6 +29,7 @@ const functionsRoot = path.join(repoRoot, 'functions');
 const functionsRequire = createRequire(path.join(functionsRoot, 'index.js'));
 const realFirestore = functionsRequire('firebase-admin/firestore');
 const realApp = functionsRequire('firebase-admin/app');
+const realAuth = functionsRequire('firebase-admin/auth');
 // functions/index.js initialises the app as it loads; each side loads it again.
 const APP = { ...realApp, initializeApp: (...args) => (realApp.getApps().length ? realApp.getApp() : realApp.initializeApp(...args)) };
 
@@ -47,8 +48,46 @@ const IDENTITY_WRAPPERS = Object.freeze({
   withEachDistrict: (name, list, handler) => handler,
 });
 
-/** The state a run sees: its database and its log. Swapped per run. */
-const state = { db: null, logs: [] };
+/** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
+const state = { db: null, logs: [], auth: null };
+
+/**
+ * Firebase Auth, stood in for: accounts by uid, and every call recorded with
+ * its arguments, so the two sides' tokens minted and claims written can be
+ * compared byte for byte. A minted token is the uid and claims it was made
+ * from (no key signs anything here).
+ */
+export function fakeAdminAuth(users = {}) {
+  const accounts = new Map(Object.entries(users).map(([uid, user]) => [uid, { uid, customClaims: {}, disabled: false, ...structuredClone(user) }]));
+  const calls = [];
+  const record = (method, ...args) => { calls.push([method, ...JSON.parse(JSON.stringify(args))]); };
+  const notFound = (what) => Object.assign(new Error(`There is no user record corresponding to the provided identifier (${what}).`), { code: 'auth/user-not-found' });
+  const userOf = (uid) => { if (!accounts.has(uid)) throw notFound(uid); return structuredClone(accounts.get(uid)); };
+  return {
+    calls,
+    accounts,
+    getUser: async (uid) => { record('getUser', uid); return userOf(uid); },
+    getUserByEmail: async (email) => {
+      record('getUserByEmail', email);
+      const found = [...accounts.values()].find((user) => user.email === email);
+      if (!found) throw notFound(email);
+      return structuredClone(found);
+    },
+    createUser: async (properties = {}) => {
+      record('createUser', properties);
+      const uid = properties.uid ?? `user-${accounts.size + 1}`;
+      if (accounts.has(uid)) throw Object.assign(new Error('The user with the provided uid already exists.'), { code: 'auth/uid-already-exists' });
+      accounts.set(uid, { uid, customClaims: {}, disabled: false, ...properties });
+      return structuredClone(accounts.get(uid));
+    },
+    updateUser: async (uid, properties = {}) => { record('updateUser', uid, properties); const user = userOf(uid); accounts.set(uid, { ...user, ...properties }); return structuredClone(accounts.get(uid)); },
+    setCustomUserClaims: async (uid, claims) => { record('setCustomUserClaims', uid, claims); const user = userOf(uid); accounts.set(uid, { ...user, customClaims: claims ?? {} }); },
+    createCustomToken: async (uid, claims) => { record('createCustomToken', uid, claims ?? null); return `custom-token:${uid}:${JSON.stringify(claims ?? null)}`; },
+    revokeRefreshTokens: async (uid) => { record('revokeRefreshTokens', uid); userOf(uid); },
+    deleteUser: async (uid) => { record('deleteUser', uid); userOf(uid); accounts.delete(uid); },
+    listUsers: async (max = 1000, pageToken = undefined) => { record('listUsers', max, pageToken ?? null); return { users: [...accounts.values()].map((user) => structuredClone(user)), pageToken: undefined }; },
+  };
+}
 /** Whose request was running each time the function opened the database or logged (null outside one). */
 const seen = [];
 // eslint-disable-next-line no-use-before-define
@@ -79,6 +118,7 @@ const installStandIns = (options) => {
     if (request === 'firebase-admin/firestore') return { ...realFirestore, getFirestore: () => { note(); return state.db; }, ...(!realFieldValue && { FieldValue: FIELD_VALUE }) };
     if (request === 'firebase-functions/logger') return LOGGER;
     if (request === 'firebase-admin/app') return APP;
+    if (request === 'firebase-admin/auth') return { ...realAuth, getAuth: () => state.auth };
     if (!wrapped && parent && ownModule(parent.filename) && /(^|\/)districtRequest(\.js)?$/.test(request)) return IDENTITY_WRAPPERS;
     const standIn = parent && ownModule(parent.filename) ? standInFor(request) : undefined;
     if (standIn) return standIns[standIn](originalLoad.call(this, request, parent, isMain));
@@ -140,7 +180,7 @@ const settle = async (run) => {
  * it failed with, the database after (via `dump`), the log, and whose
  * request was running each time it opened the database or logged.
  */
-export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null }) {
+export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null, users = {} }) {
   // The same clock (Date.now and new Date()) and the same "random" ids on
   // both sides; console lines are kept with the log.
   const RealDate = Date;
@@ -162,6 +202,7 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
   for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => { state.logs.push([`console.${level}`, ...JSON.parse(JSON.stringify(args))]); };
   try {
     state.db = await makeDb();
+    state.auth = fakeAdminAuth(typeof users === 'function' ? users() : users);
     state.logs = [];
     seen.length = 0;
     // An input may be made from this run's own database (an event whose snapshot has a reference into it).
@@ -173,7 +214,7 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     } finally {
       restore();
     }
-    return { outcome, after: dump(state.db), logged: state.logs.slice(), requests: seen.slice() };
+    return { outcome, after: dump(state.db), logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
     Object.assign(console, real.console);
@@ -222,6 +263,10 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     'array-contains': (left, right) => Array.isArray(left) && left.includes(right),
     'array-contains-any': (left, right) => Array.isArray(left) && right.some((value) => left.includes(value)),
   };
+  // A collection's own documents, or (a collection group, `name` prefixed "group:") every collection of that name.
+  const inCollection = (name, docPath) => (name.startsWith('group:')
+    ? docPath.split('/').at(-2) === name.slice('group:'.length)
+    : docPath.startsWith(`${name}/`) && !docPath.slice(name.length + 1).includes('/'));
   const query = (name, filters = [], max = Infinity, order = null) => ({
     isQuery: true,
     where: (field, op, value) => {
@@ -235,7 +280,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     run: () => {
       fail();
       const paths = [...store.keys()].sort()
-        .filter((docPath) => docPath.startsWith(`${name}/`) && !docPath.slice(name.length + 1).includes('/'))
+        .filter((docPath) => inCollection(name, docPath))
         .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)));
       if (order && order !== '__name__') paths.sort((left, right) => (store.get(left)[order] < store.get(right)[order] ? -1 : store.get(left)[order] > store.get(right)[order] ? 1 : 0));
       const docs = paths.slice(0, max).map(snapshotOf);
@@ -296,6 +341,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   });
   return {
     collection,
+    collectionGroup: (name) => query(`group:${name}`),
     doc: (docPath) => ref(docPath),
     getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
     batch: () => {

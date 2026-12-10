@@ -66,6 +66,14 @@ export const WRAPPED = Object.freeze([
   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
   'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
   'startMyMathPathSession', 'submitModelingLab', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
+  // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
+  'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
+  'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
+  'lockPreproductionResetForProduction', 'migrateAssignmentPrivacy', 'migrateClassesFromPeriods', 'migrateStudentAssignmentOverrides', 'permanentlyDeleteStudent',
+  'resetPreproductionTestData', 'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
+  'setAssignmentReadScope', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setStudentAssignmentControls',
+  'setStudentClass', 'setStudentName', 'setStudentSisId', 'setTeacherAccess', 'studentSignIn',
+  'unlinkStudentAccount',
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
@@ -116,8 +124,8 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 86 },
-    event: { functions: 8, wrapped: 4 },
+    callable: { functions: 242, wrapped: 116 },
+    event: { functions: 8, wrapped: 5 },
     schedule: { functions: 14, wrapped: 8 },
     https: { functions: 3, wrapped: 0 },
   });
