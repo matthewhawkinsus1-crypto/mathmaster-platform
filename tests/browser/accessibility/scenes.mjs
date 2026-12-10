@@ -20,15 +20,11 @@
  * NOT COVERED lists what the sweep cannot open with synthetic data, and why.
  */
 import { SCREENS } from '../accessibilityCertification.mjs';
-import { openTeacherApp, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
-import { TEACHER_PLACES } from '../../../src/platform/teacher/nextView/teacherPlaces.js';
+import { NEW_TEACHER_VIEW_SCREENS, openTeacherApp, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
 import { TOOL_CATALOG } from '../../../src/tools/toolCatalog.js';
 
 const STUDENT_ID = '910002';
-const NEW_VIEW_SWITCH = 'mathmaster:newTeacherView:harness-teacher-uid';
 const appPage = (origins, query) => `${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1${query}`;
-
-const slug = (text) => String(text).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------------------------------------------------------------- sign-in
 const signIn = {
@@ -148,59 +144,9 @@ const mathKeypad = {
 };
 
 // ------------------------------------------------------ the new teacher view
-const openNewTeacherView = async (page, origins) => {
-  // The switch is remembered per teacher on the device (teacherViewPreference.js): set it, then open the app.
-  await page.goto(appPage(origins, ''), { timeout: 180_000 });
-  await page.evaluate((key) => window.localStorage.setItem(key, 'on'), NEW_VIEW_SWITCH);
-  await page.goto(appPage(origins, ''), { timeout: 180_000 });
-  await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 180_000 });
-  await page.waitForTimeout(1500);
-};
-const newViewScene = (place, entry) => ({
-  id: place.tabs.length > 1 ? slug(entry.label) : null,
-  run: async (page) => {
-    await page.locator(`nav[aria-label="Teacher places"] [data-place="${place.id}"]`).first().evaluate((button) => button.click());
-    await page.waitForTimeout(900);
-    if (place.tabs.length > 1) {
-      await page.locator(`nav[aria-label="${place.label} screens"] button`).filter({ hasText: new RegExp(`^${entry.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().evaluate((button) => button.click());
-    }
-    await page.waitForTimeout(2200);
-    // A screen loaded on demand shows the app's "Loading…" page in place of the whole workspace for a moment.
-    await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 60_000 });
-    await page.locator('.mm-dashboard-content, main').first().waitFor({ timeout: 60_000 });
-    await page.waitForTimeout(400);
-  },
-});
-const NEW_VIEW_CORE = new Set(['home', 'grading', 'plan', 'setup']);
-const newTeacherView = TEACHER_PLACES.map((place) => ({
-  id: `teacher-new-${place.id}`,
-  group: 'teacher-new',
-  core: NEW_VIEW_CORE.has(place.id),
-  harness: 'app',
-  schoolClock: true,
-  open: openNewTeacherView,
-  scenes: place.tabs.map((entry) => newViewScene(place, entry)),
-}));
-const newTeacherViewChrome = {
-  id: 'teacher-new-chrome',
-  group: 'teacher-new',
-  core: true,
-  harness: 'app',
-  schoolClock: true,
-  open: openNewTeacherView,
-  scenes: [
-    { id: 'account-menu', run: async (page) => {
-      await page.locator('summary[aria-label="Account menu"]').first().click();
-      await page.waitForTimeout(700);
-    } },
-    { id: 'find', include: '[role="dialog"]', run: async (page) => {
-      await page.keyboard.press('Escape');
-      await page.locator('button.tn-find').first().evaluate((button) => button.click());
-      await page.locator('[role="dialog"]').first().waitFor({ timeout: 30_000 });
-      await page.waitForTimeout(700);
-    } },
-  ],
-};
+// The certification's own scenes (accessibilityTeacherScreens.mjs NEW_TEACHER_VIEW_SCREENS), so the two cannot drift.
+const NEW_VIEW_CORE = new Set(['teacher-new-home', 'teacher-new-grading', 'teacher-new-plan', 'teacher-new-setup', 'teacher-new-chrome']);
+const newTeacherView = NEW_TEACHER_VIEW_SCREENS.map(({ ownJob, keyboard, ...screen }) => ({ ...screen, group: 'teacher-new', core: NEW_VIEW_CORE.has(screen.id) }));
 
 // ------------------------------------------------------------- the list
 const CORE_STUDENT = new Set(['student-home', 'student-assignments', 'student-grades', 'assignment-tools', 'secure-exam']);
@@ -225,7 +171,6 @@ export const SWEEP_SCREENS = [
   mathKeypad,
   ...classicTeacher,
   ...newTeacherView,
-  newTeacherViewChrome,
 ];
 
 export const sceneLabel = (screen, scene) => (scene.id ? `${screen.id}/${scene.id}` : screen.id);

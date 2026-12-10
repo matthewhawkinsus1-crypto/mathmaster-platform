@@ -169,7 +169,9 @@ export default function ResponseInspectorFieldView({ model }) {
     <div data-inspector-field-view={asText(view.kind)}>
       <p style={mutedStyle}>Keystrokes are not recorded. The submitted response is the closest record of what the student typed.</p>
       {rows.length > 0 ? (
-        <div role="region" aria-label="Field comparison" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 8 }}>
+        // Named apart from the section around it ("Field Comparison", ResponseInspector): two landmarks with one name
+        // cannot be told apart in a screen reader's list of them.
+        <div role="region" aria-label="Field comparison table" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 8 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             {/* The table's name for a screen reader; the paragraph above the
                 table says the same to the eye, and a visible caption would

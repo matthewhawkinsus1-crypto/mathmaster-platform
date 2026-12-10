@@ -1,13 +1,14 @@
 # Accessibility sweep: before and after
 
-Before: 2026-12-10 at `03cf4b9f`. After: 2026-12-10 at `288d78eb` (with uncommitted changes under src/).
+Before: 2026-12-10 at `03cf4b9f`. After: 2026-12-10 at `7366e4c7` (every fix committed, and the lead branch merged in at `f6ae2342`), a fresh full run.
+An earlier "After" run at `288d78eb` was taken before the last fix; this one replaces it.
 
 |  | Before: places / sightings | After: places / sightings |
 | --- | --- | --- |
 | Scenes read | 172 of 172 | 172 of 172 |
 | WCAG (axe) | 1 / 2 | 1 / 2 |
 | Keyboard (Tab walk) | 74 / 174 | 1 / 1 |
-| Advice | 75 / 216 | 25 / 90 |
+| Advice | 75 / 216 | 22 / 78 |
 
 ## WCAG rules
 
@@ -29,10 +30,10 @@ Before: 2026-12-10 at `03cf4b9f`. After: 2026-12-10 at `288d78eb` (with uncommit
 | `empty-table-header` | 9 | 0 | -9 |
 | `heading-order` | 14 | 4 | -10 |
 | `landmark-complementary-is-top-level` | 2 | 2 | same |
-| `landmark-main-is-top-level` | 1 | 1 | same |
+| `landmark-main-is-top-level` | 1 | 0 | -1 (the keyboard-sweep test page's own wrapper, now excluded by name) |
 | `landmark-no-duplicate-banner` | 3 | 3 | same |
-| `landmark-no-duplicate-main` | 1 | 1 | same |
-| `landmark-unique` | 3 | 3 | same |
+| `landmark-no-duplicate-main` | 1 | 0 | -1 (the same test page) |
+| `landmark-unique` | 3 | 2 | -1 (the same test page) |
 | `page-has-heading-one` | 34 | 3 | -31 |
 | `region` | 5 | 5 | same |
 
@@ -43,7 +44,7 @@ Nothing new.
 
 ## Keyboard and screen-reader checks after the fixes
 
-Run on 2026-12-10 in Chromium. 25 checks: 23 pass, 0 fail, 1 recorded for a person to judge, 1 could not run.
+Run on 2026-12-10 in Chromium. 28 checks: 27 pass, 0 fail, 1 recorded for a person to judge, 0 could not run.
 
 No screen reader was used. "Given to a screen reader" means Chromium's accessibility tree.
 
@@ -57,10 +58,14 @@ No screen reader was used. "Given to a screen reader" means Chromium's accessibi
 | K2 | 2.4.1 | teacher, classic view: the first Tab stop is a "skip to main content" link, and the next Tab after it is inside the main content | pass | first stop "Skip to main content"; after the link, Tab lands on "All classes ▾" (in main) |
 | K2 | 2.4.1 | teacher, new view: the first Tab stop is a "skip to main content" link, and the next Tab after it is inside the main content | pass | first stop "Skip to main content"; after the link, Tab lands on "Algebra I — Period 1 7:00 AM" (in main) |
 | K3 | 2.1.1 / 2.4.2 / 2.4.3 | a student moves between pages by keyboard; each page has its own title; the current page is marked; focus is not dropped | pass | Assignments: 4 Tab(s), Enter; title "Assignments – MathMaster"; aria-current on "Assignments"; focus on "My Assignments" \|\| Grades: 11 Tab(s), Enter; title "Grades – MathMaster"; aria-current on "Grades"; focus on "My Grades" \|\| My Math Path: 17 Tab(s), Enter; title "My Math Path – MathMaster"; aria-current on "My Math Path"; focus on "My Math Path" |
+| K4 | 2.1.1 / 4.1.2 | the math answer box is reached by Tab and has a name | pass | 23 Tab(s); named "Slope" |
+| K4 | 2.1.1 | type an answer and press Submit with the keyboard | pass | typed -4, 9 Tab(s) to "Submit — uses 1 of 3 tries", Enter |
+| K4 | 4.1.3 | the result is announced without moving focus (a live region changed) | pass | status: "Not quite. You have 3 tries left.Focus on: Slope.See a similar problem worked" |
+| K4 | 2.4.3 | focus is not lost when the answer is checked | pass | focus on "Submit — uses 1 of 3 tries" (button) |
 | K5 | 2.1.2 / 2.4.3 / 4.1.2 | teacher, classic view: Find: named, takes focus, holds Tab and Shift+Tab, closes on Escape, returns focus | pass | name "Find a student, class, assignment or sta"; aria-modal=true; focus on open: inside; 25 Tabs: stay inside; 25 Shift+Tabs: stay inside; Escape: closes; focus after closing: back on the opener |
 | K5 | 2.1.2 / 2.4.3 / 4.1.2 | teacher, new view: Find: named, takes focus, holds Tab and Shift+Tab, closes on Escape, returns focus | pass | name "Find a student, class, assignment or sta"; aria-modal=true; focus on open: inside; 25 Tabs: stay inside; 25 Shift+Tabs: stay inside; Escape: closes; focus after closing: back on the opener |
 | K5 | 2.1.1 / 2.4.3 | teacher, new view: the account menu opens with Enter, Tab enters it, Escape closes it and returns focus to its button | pass | opened true; first item "Classic view"; after Escape open=false, focus back on the button=true |
-| K5 | 2.4.3 / 2.4.11 | teacher, new view: the account menu closes when Tab leaves it | pass | 3 Tab(s) to leave the menu; menu still open=false; focus now on "Algebra I — Period 1 7:04 AM" |
+| K5 | 2.4.3 / 2.4.11 | teacher, new view: the account menu closes when Tab leaves it | pass | 3 Tab(s) to leave the menu; menu still open=false; focus now on "Algebra I — Period 1 7:01 AM" |
 | K5 | 2.1.2 / 2.4.3 / 4.1.2 | teacher, classic view: a student's drawer: named, takes focus, holds Tab and Shift+Tab, closes on Escape, returns focus | pass | name "Learning profile for Adler, Parker"; aria-modal=true; focus on open: inside; 25 Tabs: stay inside; 25 Shift+Tabs: stay inside; Escape: closes; focus after closing: back on the opener |
 | K5 | 2.1.2 / 2.4.3 / 4.1.2 | student: Work View (the full-screen view of a graph question): named, takes focus, holds Tab and Shift+Tab, closes on Escape, returns focus | pass | name "Question Work View"; aria-modal=true; focus on open: inside; 25 Tabs: stay inside; 25 Shift+Tabs: stay inside; Escape: closes; focus after closing: back on the opener |
 | K5 | 2.1.2 / 2.4.3 / 4.1.2 | student: the Scratchpad: named, takes focus, holds Tab and Shift+Tab, closes on Escape, returns focus | pass | name "Full-screen scratchpad"; aria-modal=true; focus on open: inside; 25 Tabs: stay inside; 25 Shift+Tabs: stay inside; Escape: closes; focus after closing: back on the opener |
@@ -73,14 +78,3 @@ No screen reader was used. "Given to a screen reader" means Chromium's accessibi
 | K9 | 4.1.2 | the math keypad is a named toolbar and every key has a name | pass | 12 key(s), 0 unnamed; e.g. "Insert pi", "Insert e", "Insert logarithm with a base", "Insert square root", "Insert nth root", "Insert square exponent" |
 | K9 | 2.1.1 | the keypad works from the keyboard: Tab enters it, an arrow key moves, Enter types the key into the math box and gives the box its focus back | pass | in the toolbar after 2 Tab(s)=true; pressed "Insert e"; box went from "" to "e"; focus back in the box=true |
 | K9 | 2.1.2 | the keypad is one Tab stop and not a trap | pass | one Tab after entering the keypad left it |
-
-
-K4 timed out in that run (the machine was also running the test suite) and was run again by itself:
-
-| Check | WCAG | What was done | Result | What happened |
-| --- | --- | --- | --- | --- |
-| K4 | 2.1.1 / 4.1.2 | the math answer box is reached by Tab and has a name | pass | 23 Tab(s); named "Slope" |
-| K4 | 2.1.1 | type an answer and press Submit with the keyboard | pass | typed -4, 8 Tab(s) to "Submit — uses 1 of 3 tries", Enter |
-| K4 | 4.1.3 | the result is announced without moving focus (a live region changed) | pass | status: "Not quite. You have 3 tries left.Focus on: Slope.See a similar problem worked" |
-| K4 | 2.4.3 | focus is not lost when the answer is checked | pass | focus on "Submit — uses 1 of 3 tries" (button) |
-

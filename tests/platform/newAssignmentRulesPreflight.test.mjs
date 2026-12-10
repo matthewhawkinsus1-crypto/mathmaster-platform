@@ -280,9 +280,11 @@ test('Pre-Flight\'s review asks for the rules only for an assignment authored no
   // WE-B's coverage panel keeps its own rule, untouched: any review that is not a setup edit.
   assert.equal((modal.match(/const isUpdateMode = /g) || []).length, 1);
   assert.match(modal, /const isUpdateMode = reviewMode === 'update';/);
-  // Drawn right after the coverage panel (comments are stripped to { }).
+  // Drawn right after the coverage panel (comments are stripped to { }), at the same heading level as it: the two
+  // warnings sit side by side under one step. Which level that is belongs to the dialog's outline, and is held by
+  // accessibilityNamedControls.test.mjs ("the lesson review dialog starts at level 2 ...").
   const check = region(modal, 'const renderCheck = () => (', '\n  );\n', 'the Check step');
-  assert.match(check, /<ClassworkExampleCoveragePanel coverage=\{classworkExamples\} isNew=\{!isUpdateMode\} headingLevel=\{isNarrow \? 4 : 5\} \/>[\s{}]*<NewAssignmentRulesPanel rules=\{preflightModel\.newAssignmentRules\} headingLevel=\{isNarrow \? 4 : 5\} \/>/);
+  assert.match(check, /<ClassworkExampleCoveragePanel coverage=\{classworkExamples\} isNew=\{!isUpdateMode\} headingLevel=\{([^{}]+)\} \/>[\s{}]*<NewAssignmentRulesPanel rules=\{preflightModel\.newAssignmentRules\} headingLevel=\{\1\} \/>/);
   // Readiness never reads them.
   for (const file of ['src/platform/preflight/preflightDiagnostics.js', 'src/platform/preflight/assignmentAuthoringState.js', 'src/components/teacher/preflightSteps.js']) {
     assert.doesNotMatch(executableSource(readFileSync(path.join(repo, file), 'utf8')), /newAssignmentRules|NewAssignmentRules/, file);

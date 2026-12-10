@@ -246,6 +246,148 @@ test('the sections of a screen that sits under the page title are level 2, not l
   }
 });
 
+/** The level a screen reader is given for the heading whose text holds `words`, or null when there is none. */
+const headingHolding = (source, words) => {
+  const found = openingTags(source, 'h[1-6]').find(({ tag, end }) => {
+    const close = source.indexOf(`</${tag}>`, end);
+    return close > -1 && source.slice(end, close).includes(words);
+  });
+  if (!found) return null;
+  return headingLevels(source.slice(found.start, found.end))[0].level;
+};
+
+test('the heading finder reads the level of the heading that holds the words, and nothing else', () => {
+  const source = '<h2>Other</h2><h3 aria-level={2} style={a}>Review {x}</h3><h4>Step</h4>';
+  assert.equal(headingHolding(source, 'Review'), 2);
+  assert.equal(headingHolding(source, 'Step'), 4);
+  assert.equal(headingHolding(source, 'Missing'), null);
+});
+
+// The lesson review (Pre-Flight) opens as a dialog over a page whose title is level 1. Its own title was level 3,
+// its steps 4 and the warnings inside them 5: a screen reader's list went 1, 3, 4, 5. One level up, everywhere in it.
+test('the lesson review dialog starts at level 2 and goes down one level at a time', () => {
+  const modal = read('src/components/teacher/LessonPreflightModal.jsx');
+  assert.equal(headingHolding(modal, "'Review assignment'"), 2, 'the dialog\'s title is level 2 under the page\'s level 1');
+  assert.equal(headingHolding(modal, 'PREFLIGHT_STEPS[index]?.label'), 3, 'each step\'s heading is one below the title');
+  // The two warning panels draw their heading at the level they are given: one below the step's heading, which a
+  // phone does not draw, so one below the title there.
+  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel']) {
+    const tag = openingTags(modal, panel);
+    assert.equal(tag.length, 1, `${panel} is drawn once`);
+    const level = /headingLevel=\{isNarrow \? (\d) : (\d)\}/.exec(tag[0].attributes);
+    assert.ok(level, `${panel} is given its heading level`);
+    assert.deepEqual([Number(level[1]), Number(level[2])], [3, 4], `${panel}: level 3 on a phone (under the title), 4 on a laptop (under the step)`);
+  }
+  // Two parts of the steps, drawn by components of their own (each only inside this dialog).
+  for (const file of ['src/components/teacher/RepresentationAudit.jsx', 'src/components/teacher/AdaptivePreview.jsx']) {
+    const levels = headingLevels(read(file));
+    assert.ok(levels.length > 0, `${file} draws a heading`);
+    levels.forEach((entry) => assert.equal(entry.level, 3, `${file}:${entry.line}: a part of a step is level 3, not ${entry.level}`));
+  }
+});
+
+// The Math Tools Lab's bench opens inside the teacher's workspace, under its level-2 "Math Tools Lab", and drew a
+// level-1 title of its own: the page had two.
+test('the Math Tools Lab leaves the page one level-1 heading', () => {
+  const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
+  const lab = workspace.indexOf('<MathToolsLab />');
+  assert.ok(lab > -1, 'the workspace draws the bench');
+  assert.equal(headingHolding(workspace.slice(workspace.lastIndexOf('<h', lab)), 'Math Tools Lab'), 2, 'under the workspace\'s level-2 heading');
+  const bench = read('src/dev/MathToolsLab.jsx');
+  assert.equal(headingHolding(bench, 'Math Tools Preview Bench'), 3, 'the bench\'s title is one below it');
+  headingLevels(bench).forEach((entry) => assert.notEqual(entry.level, 1, `src/dev/MathToolsLab.jsx:${entry.line} is a second level-1 heading`));
+});
+
+// Landmarks (axe's advice, not WCAG failures, all fixed with attributes only): a dialog's own header is not a second
+// banner; two landmarks in the Response Inspector had one name; the question's reference card was a complementary
+// landmark inside the main content on a phone.
+test('a drawer\'s header is not read as a second banner of the page', () => {
+  for (const [file, marker] of [['src/components/teacher/AssignmentHub.jsx', 'tw-drawer__header'], ['src/components/teacher/StudentProfileDrawer.jsx', "padding: '18px 22px 14px'"]]) {
+    const source = read(file);
+    const header = openingTags(source, 'header').find(({ attributes }) => attributes.includes(marker));
+    assert.ok(header, `${file} draws the dialog's header`);
+    assert.match(header.attributes, /\brole="(none|presentation)"/, `${file}:${header.line}: a <header> inside a dialog is announced as the page's banner unless it is given no role`);
+  }
+});
+
+test('the Response Inspector\'s table region is named apart from the section around it', () => {
+  const section = /<section aria-labelledby="inspector-fields"><h3 id="inspector-fields">([^<]+)<\/h3>/.exec(read('src/components/teacher/StudentResponseInspector.jsx'));
+  assert.ok(section, 'the Field Comparison section is named by its heading');
+  const region = openingTags(read('src/components/teacher/ResponseInspectorFieldView.jsx'), 'div').find(({ attributes }) => /role="region"/.test(attributes));
+  assert.ok(region, 'the table scrolls in a region of its own');
+  const name = /aria-label="([^"]+)"/.exec(region.attributes)?.[1] || '';
+  assert.ok(name, 'and the region is named');
+  assert.notEqual(name.trim().toLowerCase(), section[1].trim().toLowerCase(), 'two landmarks with one name cannot be told apart in a screen reader\'s list');
+});
+
+test('the reference card is a named region, which may sit inside the main content', () => {
+  const card = openingTags(read('src/ReferenceInfoCard.jsx'), 'aside|section|div').find(({ attributes }) => attributes.includes('mathmaster-reference-info-card'));
+  assert.ok(card, 'the card is drawn');
+  if (card.tag === 'aside') assert.match(card.attributes, /\brole="region"/, 'an <aside> inside <main> cannot be a complementary landmark of its own');
+  assert.match(card.attributes, /aria-label="Information you need for this question"/, 'a region is a landmark only with a name');
+});
+
+// The sign-in screen's only level-1 heading is in its brand panel, which a phone or tablet does not draw. display: none
+// took the heading from screen readers too; the panel is clipped to nothing instead (the lead's decision 1, 2026-12-10).
+test('on a phone the sign-in screen keeps its level-1 heading for a screen reader', () => {
+  const NARROW = '(max-width: 900px)';
+  const rules = parseCss(read('src/LoginScreen.css'));
+  assert.notEqual(declared(rules, '.mm-login__brand', 'display', { media: NARROW })?.value, 'none', 'display: none hides the heading from a screen reader too');
+  assert.equal(declared(rules, '.mm-login__brand', 'visibility', { media: NARROW }), null);
+  assert.equal(declared(rules, '.mm-login__brand', 'position', { media: NARROW })?.value, 'absolute', 'out of the one-column grid, so nothing on screen moves');
+  assert.equal(declared(rules, '.mm-login__brand', 'width', { media: NARROW })?.value, '1px');
+  assert.equal(declared(rules, '.mm-login__brand', 'height', { media: NARROW })?.value, '1px');
+  assert.equal(declared(rules, '.mm-login__brand', 'overflow', { media: NARROW })?.value, 'hidden');
+  assert.match(declared(rules, '.mm-login__brand', 'clip', { media: NARROW })?.value || '', /^rect\(0/);
+  const login = read('src/LoginScreen.jsx');
+  const brand = region(login, '<aside className="mm-login__brand">', '</aside>', 'the brand panel');
+  assert.match(brand, /<h1 className="mm-login__headline">/, 'the panel holds the level-1 heading');
+  assert.doesNotMatch(brand, /<(button|a|input|select|textarea)\b|tabIndex/, 'and no control, so a panel nobody sees adds no Tab stop');
+});
+
+// The Complex Plane Lab's readouts were the only WCAG failure the sweep still found: in the dark theme its blue (3.7:1)
+// and purple (3.3:1) value labels were under the 4.5:1 text needs. The owner said yes (2026-12-10) to the theme's own
+// lighter blue and purple in the dark theme only, arrows and points with them.
+const contrast = (a, b) => {
+  const lum = (hex) => {
+    const [r, g, b2] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b2;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('the contrast reader gives the ratios WCAG gives', () => {
+  assert.equal(Math.round(contrast('#000000', '#ffffff') * 10) / 10, 21);
+  assert.equal(Math.round(contrast('#1a73e8', '#ffffff') * 100) / 100, 4.51);
+});
+
+test('in the dark theme the Complex Plane Lab draws its blue and purple values light enough to read', () => {
+  const source = read('src/tools/complexPlane/ComplexPlaneLab.jsx');
+  const map = /export const DARK_PLANE_COLORS = Object\.freeze\(\{ '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})' \}\);/.exec(source);
+  assert.ok(map, 'the two colours and what the dark theme draws them as');
+  assert.deepEqual([map[1], map[3]], ['#1a73e8', '#8a3ffc'], 'the blue and the purple, and no other');
+  // Against every dark surface the readout can sit on (tokens.css, the dark theme's block).
+  const tokens = readFileSync(path.join(repo, 'src/theme/tokens.css'), 'utf8');
+  const dark = tokens.slice(tokens.indexOf(":root[data-theme='dark']"));
+  const surfaces = ['--mm-page-bg', '--mm-surface', '--mm-surface-sunken', '--mm-surface-muted'].map((name) => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(dark)?.[1]);
+  assert.ok(surfaces.every(Boolean), 'the dark surfaces are read');
+  for (const [from, to] of [[map[1], map[2]], [map[3], map[4]]]) {
+    for (const surface of surfaces) {
+      assert.ok(contrast(to, surface) >= 4.5, `${to} (for ${from}) on ${surface}: ${contrast(to, surface).toFixed(2)}:1, under 4.5:1`);
+    }
+  }
+  // Only the dark theme changes them; the light theme keeps its own.
+  assert.match(source, /export const planeColor = \(color, theme\) => \(theme === 'dark' && DARK_PLANE_COLORS\[color\]\) \|\| color;/);
+  // One colour for a value's readout, its point and its arrow, so they still match.
+  const visual = region(source, 'function ComplexVisual(', '\n}\n', 'the plane and its readouts');
+  assert.match(visual, /color: planeColor\(item\.color \|\| \[[^\]]+\]\[index % 4\], theme\),/);
+  assert.match(visual, /fill: item\.color/, 'the point');
+  assert.match(visual, /stroke=\{item\.color\}/, 'the arrow');
+  assert.match(visual, /style=\{\{ color: item\.color, fontWeight: 800 \}\}/, 'the readout');
+  assert.match(visual, /const theme = usePageTheme\(\);/, 'and the theme followed as it changes');
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';
@@ -279,6 +421,21 @@ test('the new teacher view scrolls a focused control clear of its top bar, and o
   assert.ok(px(bottom) >= railItem + 8, `scroll-padding-bottom (${bottom}) clears the rail (its items are ${railItem}px, with its padding)`);
   assert.match(bottom, /env\(safe-area-inset-bottom\)/, 'and the phone\'s own inset, which the rail adds to its height');
   assert.ok(px(declared(rules, view, 'scroll-padding-top', { media: PHONE })?.value) >= top, 'the phone\'s top bar wraps to two rows: at least the laptop\'s room');
+});
+
+// Under a contrast theme the system's button edge (src/theme/forcedColors.css) reaches every rail item but "More", a
+// <summary>; the forced-colours walk found it with no edge on every phone screen of the view. The owner said yes to the
+// same edge for it (2026-12-10). Only under forced colours: nothing is drawn differently in any other theme.
+test('under a contrast theme the new view\'s rail "More" keeps an edge, as every other rail item does', () => {
+  const rules = parseCss(read(NEW_VIEW_SHEET));
+  const forced = '(forced-colors: active)';
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline', { media: forced })?.value, '1px solid ButtonText', 'the system button edge');
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline-offset', { media: forced })?.value, '-1px', 'inset by its own width, so nothing moves');
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline', { media: null }), null, 'and no edge outside a contrast theme');
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline', { media: PHONE }), null);
+  // The focus ring still wins when "More" has focus: it is the more specific rule.
+  assert.match(declared(rules, '.tn-rail__item:focus-visible', 'outline')?.value || '', /^3px solid/);
+  assert.match(read('src/components/teacher/next/TeacherRail.jsx'), /<details[^>]*className="tn-rail__more"[^>]*>\s*<summary className="tn-rail__item"/, '"More" is a summary of the rail\'s details');
 });
 
 test('the new teacher view\'s account menu closes when focus leaves it', () => {
