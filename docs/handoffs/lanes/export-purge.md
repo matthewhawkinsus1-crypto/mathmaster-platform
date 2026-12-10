@@ -8,22 +8,23 @@ Priorities items 25 and 26; decision log Q11. This file is updated after every s
 1. **Export** (`scripts/lib/districtExport.mjs`, `scripts/export-district-data.mjs`). Walks the tenancy inventory and writes every record of one district to files: one JSONL per collection, subcollections under their parent, and a manifest (counts, checksums, schema version, district, what was skipped and why, what no export of this kind holds). Reads only. Dry run by default; `--execute --project <id> --out <dir>` typed out. `--assume-single-district` until records are stamped, recorded in the manifest.
 3. **Export readback** (`scripts/lib/districtExportVerify.mjs`, `scripts/verify-district-export.mjs`). Given an export directory, checks the manifest's checksums and counts and every record line.
 
-Tests: `tests/platform/districtExport.test.mjs` (13 tests, fake database `tests/platform/helpers/fakeDistrictDatabase.mjs`). Mutation-checked: 24 deliberate breaks of the code, each turned the file red.
+2. **Purge** (`scripts/lib/districtPurge.mjs`, `scripts/purge-district-data.mjs`). The same walk, deleting. Dry run by default (reads the export's files only, touches no database). Refuses, before the first delete and naming every reason, unless: the district's record says `ended`, says when (`endedAt`), and `retention.purgeAfterEndDays` has passed; a complete export of that district and project reads back clean; the database still holds exactly what the export holds (counts and checksums per collection); and `--execute --project --i-understand-this-deletes --operator --out` are typed. Deletes only the paths listed in the export, each checked against the inventory (never a platform collection, never another district's record). Keeps `districts/{id}` and `districts/{id}/settings/policy`. Writes a journal before the first delete (`--resume` finishes a cut-off run, only with the same export), reads the database again afterwards, and writes a deletion certificate (JSON and a readable page).
+
+Tests: `tests/platform/districtExport.test.mjs` (13 tests) and `tests/platform/districtPurge.test.mjs` (13 tests), on a fake database (`tests/platform/helpers/fakeDistrictDatabase.mjs`). Mutation-checked: 24 deliberate breaks of the export and readback and 34 of the purge; every one turned its test file red.
 
 ## In progress
 
-2. Purge (`scripts/lib/districtPurge.mjs`, `scripts/purge-district-data.mjs`).
+4. `docs/commercial/data-export-and-deletion.md`.
 
 ## Next
 
-4. `docs/commercial/data-export-and-deletion.md` (plain language, for the owner and a privacy agreement).
 5. `docs/commercial/data-map.md`, generated from the inventory, with a test that fails when a collection is missing.
 6. Emulator end-to-end test of export then purge, with a made-up district.
 
 ## How to verify
 
 ```
-node --test tests/platform/districtExport.test.mjs
+node --test tests/platform/districtExport.test.mjs tests/platform/districtPurge.test.mjs
 node scripts/export-district-data.mjs --district tx-desoto --assume-single-district   # dry run: reads nothing
 ```
 
