@@ -144,7 +144,7 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - Recommended: a 30-day wait (time for the district to ask for anything back), delete on day 30, backups gone by day 60. The agreement would then say "deleted from live systems within 30 days, and from backups within 60".
 - Cost: one number in the district's record; nothing is rebuilt either way. *For counsel:* the wording of the promise (question 21).
 - Blocks: an honest deletion promise in any agreement. Needs: yes or no, then the lawyer reads the wording.
-- **Answer (accepted by the owner, 2026-12-10):** yes: a 30-day wait, delete on day 30, backups gone by day 60. The tool's default is now 30 days (`functions/shared/districtRecord.mjs:60`). The wording of the promise is for counsel.
+- **Answer (accepted by the owner, 2026-12-10):** yes: a 30-day wait, delete on day 30, backups gone by day 60. The tool's default is now 30 days (`functions/shared/districtRecord.mjs:64`). The wording of the promise is for counsel.
 
 **10. Should the step that deletes students' sign-in accounts and stored files be built?**
 - Why: without it, that part of a deletion is done by hand in the Google console, and the written confirmation sent to the district cannot vouch for it.
@@ -223,7 +223,7 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - The lead recommends: yes for the server patches, in this order: the gRPC library first, then the web-request libraries (body-parser, proxy-addr), then the rest. Not the web app's major upgrade for now.
 - If yes: a tested change is prepared; it reaches the live system only through an ordinary release. If no: the advisories stay open, and the security questionnaire says so.
 - Needs: yes or no. Source: `docs/security/dependency-advisories-2026-12-10.md`.
-- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** yes, the server patches, in that order, as a tested change. Being prepared by the switches lane; nothing deployed.
+- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** yes, the server patches, in that order, as a tested change. **Done on the lead branch on 2026-12-10, in the lock files only** (for example `proxy-addr` 2.0.8, `@grpc/grpc-js` 1.14.7, `node-forge` 1.4.4 in `functions/package-lock.json` and `functions-path-admin/package-lock.json`): the server code now has no high or critical advisory. **Not yet live**: it reaches the live system only through an ordinary release. The web app's advisories remain, on purpose (they need a major Firebase upgrade).
 
 **35. On a phone, may the "Student mastery" table move to its own row?**
 - Why: on a phone the table is squeezed to nothing (2 pixels wide), so a teacher sees only one student's card, and a keyboard user's focus goes off the screen. It is not fixed yet because the fix changes what teachers see. Laptops are not affected.
@@ -347,6 +347,6 @@ All read on 2026-12-10, on the branch named.
 - 13, 14, 15, 19, 21: the decision log, section 1: Q1, Q2, Q4, Q9 and D2, Q11 (`claude/district-platform-phase2`, `docs/plans/2026-12-09-district-platform-decisions.md`).
 - 16, 24, 29: this lane's sales readiness checklist (`docs/commercial/sales-readiness-checklist.md`) and the strategy document, area 12.
 - 17, 18, 20, 23, 25: this lane's status, "Needs the owner" (`docs/handoffs/lanes/privacy-security-docs.md`).
-- 31: the lead's hand-off, "Open for the lead" (`claude/district-platform-phase2`, `docs/handoffs/district-platform-lead.md`), checked against `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374` and `firestore.rules:1616-1657`.
+- 31: the lead's hand-off, "Open for the lead" (`claude/district-platform-phase2`, `docs/handoffs/district-platform-lead.md`), checked against `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374` and `firestore.rules:1642-1683`.
 - G1 to G8: the four design documents of 2026-12-10 (`docs/plans/2026-12-10-district-backfill-design.md`, `-claims-design.md`, `-server-enforcement-design.md`, `-rules-enforcement-design.md`, each "Order") and the lead's hand-off; the stamping switch is off in `functions/shared/districtTenancy.mjs:53`; no sealing code is in the repository yet. G8, 32 and 33: the lead's answers to this lane, 2026-12-10.
 - 22, 28, and the Discipline Tracker note: district switches lane status, "Needs the owner" (`claude/lane-district-switches`, `docs/handoffs/lanes/district-switches.md`).
