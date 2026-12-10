@@ -35,7 +35,7 @@
 | A penetration test? | **No.** | | Buy one before the second district. |
 | Cyber insurance? | **None yet.** A quote is to be got before a second district (decision 24, accepted 2026-12-10). | | A policy. *For counsel: the Texas agreement's Exhibit G makes the provider pay the district's breach costs.* |
 | How do people sign in? MFA? | Google sign-in (with whatever the district's Google enforces), or student ID and PIN with lockout. No MFA of the platform's own. | `../security/security-overview.md`, section 2 | Hardware key on a company-owned administrator account (decision 13). |
-| Encryption? | In transit: yes. At rest: Google's default. PINs hashed. Teachers' Classroom permissions: sealing in the application is planned. | same, section 1 | The sealing, and its key (G8). |
+| Encryption? | In transit: yes. At rest: Google's default. PINs hashed. Teachers' Classroom permissions: sealing in the application is built and switched off. | same, section 1 | The sealing, and its key (G8). |
 | Backups and disaster recovery? | **Not stated. No rehearsed restore.** | same, section 8 | Switch on, record, rehearse once (decision 17). |
 | How are changes controlled? | Every change passes an automated gate; only a tested commit is released; each release is traceable. | `AGENTS.md`; `docs/ci.md` | |
 
@@ -63,7 +63,7 @@
 
 | They will ask | Today's honest answer | Backed by | Still missing |
 | --- | --- | --- | --- |
-| Price per student? A pilot? | **Not set.** No price until the cost of running a district is measured (decision 29, accepted 2026-12-10). | Strategy, area 11; decision Q9 (which features are included or paid) | Cost per district measured; then a price. The included and paid split is accepted (decision 19). |
+| Price per student? A pilot? | **Not set.** No price until the cost of running a district is measured (decision 29, accepted 2026-12-10). | Strategy, area 11; decision Q9 (which features are included or paid) | Cost per district measured (method: `cost-per-district-measurement.md`); then a price. The included and paid split is accepted (decision 19). |
 | Uptime, support hours, a status page? | **None stated.** Health is recorded internally; nothing is public. | `docs/architecture/platform-health-crash-reporting.md` | A support address (decision 16) and hours; a status page; an uptime target only once it has been measured. |
 | References? | One district. | | |
 | Who are you? How long in business? Are you registered as a Texas vendor? | **OWNER.** | | Company facts; W-9; any purchasing cooperative or vendor registration the district uses. *For counsel:* Texas government contracts carry required vendor certifications; purchasing will send them. |

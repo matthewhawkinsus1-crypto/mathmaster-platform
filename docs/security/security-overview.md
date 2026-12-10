@@ -88,7 +88,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 - Five secrets exist, all in Google Cloud Secret Manager and bound only to the functions that need them (`functions/lib/config.js:3-7`): the Google sign-in client id and secret for Classroom, the key that encrypts launch links, and one API key for each AI provider.
 - No secret is in the repository. The web app's Firebase configuration is in the code; that is normal for Firebase and is an identifier, not a secret: access is decided by the rules above.
-- **Teachers' Classroom permissions** (Google OAuth tokens) are stored in the database, readable only by server code. They are protected by Google's at-rest encryption but not separately encrypted by the platform. **Planned:** sealing them in the application with a key from the secret store (decided by the lead 2026-12-10; being built with its switch off; not in the repository yet). Creating the key is the owner's go-ahead G8.
+- **Teachers' Classroom permissions** (Google OAuth tokens) are stored in the database, readable only by server code. They are protected by Google's at-rest encryption but not separately encrypted by the platform. **Sealing them in the application is built and switched off (`SEAL_TEACHER_TOKENS = false`, `functions/lib/classroom.js:73`; AES-256-GCM with a key from the secret store, `functions/shared/tokenSealing.mjs`); the key does not exist yet; records already stored are re-sealed by `scripts/seal-teacher-tokens.mjs` (a dry run unless told otherwise), never run.** Creating the key and switching it on is the owner's go-ahead G8.
 - Rotation: no schedule is written down. Planned as part of the SOC 2 preparation list.
 
 ## 6. How changes are made and released
@@ -129,7 +129,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 | 5 | No incident plan in force, no security contact | Agreements require notice of a breach within 72 hours. | Draft policy written; owner to adopt. |
 | 6 | No outside security test | Larger districts ask. | Buy one before or with the second district. |
 | 7 | AI free text is not screened | See the data-flows document, section 3. A district can turn AI off (`aiAssist`, built 2026-12-10). | Acceptable use guidance for teachers; a screen for names is not planned. |
-| 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | Decided: seal them with a key from the secret store. Planned, being built switched off; key is go-ahead G8. |
+| 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | Sealing built, switched off; the key and the switch are go-ahead G8. |
 | 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: planned (nightly). Secret scanning: owner's yes/no (question 32). App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
 
 ## 11. Legal notes (for counsel; sources read 2026-12-10)
