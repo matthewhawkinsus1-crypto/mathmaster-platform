@@ -53,7 +53,7 @@ Still to answer: questions 32 and 33 below.
 - If no: the server and the database rules cannot check a person's district.
 
 **G5. Run the one-time pass that labels existing accounts.**
-- What it does: gives every existing account its district label once, a few accounts a second. Nothing visible changes.
+- What it does: gives every existing account its district label once, a few accounts a second. Nothing visible changes. The tool is built (`scripts/backfill-district-claims.mjs`, a dry run unless told otherwise) and never run.
 - The lead recommends: yes, after G4.
 - If no: existing accounts get the label only at their next sign-in, and the later steps wait longer.
 
