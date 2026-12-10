@@ -79,7 +79,7 @@ function FolderRow({
           type="button"
           onClick={() => children.length && onToggleExpanded(path)}
           aria-label={children.length ? `${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}` : undefined}
-          style={{ width: 22, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
+          style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
         >
           {children.length ? (expanded ? '⌄' : '›') : '·'}
         </button>
@@ -88,6 +88,7 @@ function FolderRow({
           onClick={() => onSelect(path)}
           style={{
             flex: 1,
+            minHeight: 24,
             textAlign: 'left',
             border: 'none',
             background: 'transparent',
