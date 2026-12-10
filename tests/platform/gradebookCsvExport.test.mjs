@@ -56,7 +56,9 @@ test('the file export is registered in the gradebook slot, and in no other', () 
 test('it says honestly what it is: files a person carries, with no write, no read-back, no attendance and no email', () => {
   const { capabilities, supports, label } = connector();
   assert.equal(capabilities.transport, 'file');
+  assert.equal(capabilities.gradeFiles, true, 'the one thing it does');
   for (const name of ['gradePassback', 'gradeReadback', 'attendanceRead', 'familyEmail']) assert.equal(capabilities[name], false, name);
+  assert.deepEqual(Object.keys(capabilities).sort(), Object.keys(CONNECTOR_SLOTS.gradebook.capabilities).sort(), 'it answers every question the slot asks, and no other');
   assert.deepEqual(supports, [], 'it carries none of the features that need one of those');
   assert.doesNotMatch(label, /TEAMS|Frontline/i, 'it is not one vendor\'s');
 });
@@ -132,15 +134,17 @@ test('each operation the slot\'s contract lists is there and answers as the cont
   assert.equal(loaded.file.gradeFileLayout, gradeFileLayout);
 });
 
-test('it reads a district\'s layout from that district\'s section, and refuses a section that is not its own', () => {
+test('its grade file is written in the layout of the district it is asked about, and a section that is not its own is refused', () => {
   const { operations } = connector();
-  assert.deepEqual(operations.defaultCapabilities(csvDistrict().gradebook), DEFAULT_GRADE_FILE_LAYOUT);
-  const own = operations.defaultCapabilities(csvDistrict({ capabilities: { header: false, labels: { grade: 'Score' } } }).gradebook);
-  assert.deepEqual(own, { ...DEFAULT_GRADE_FILE_LAYOUT, header: false, labels: { studentId: 'Student ID', grade: 'Score' } });
-  assert.ok(Object.isFrozen(own) && Object.isFrozen(own.columns) && Object.isFrozen(own.labels));
+  assert.deepEqual(operations.gradeFile(ROWS, csvDistrict().gradebook), gradeFile(ROWS, DEFAULT_GRADE_FILE_LAYOUT));
+  assert.equal(operations.gradeFile(ROWS, csvDistrict().gradebook).text, 'Student ID,Grade\r\n1500123,92\r\n0042,0\r\n7,100\r\n');
+  const own = csvDistrict({ capabilities: { header: false, columns: ['grade', 'studentId'], delimiter: 'semicolon' } }).gradebook;
+  assert.deepEqual(operations.gradeFile(ROWS.slice(0, 2), own), { text: '92;1500123\r\n0;0042\r\n', extension: 'csv', mediaType: 'text/csv' }, 'another district, its own layout');
+  assert.throws(() => operations.gradeFile([{ sisStudentId: 'S1', grade: 90 }], csvDistrict().gradebook), GradeFileError, 'a bad row is refused through the connector too');
   // The current district's gradebook is another connector: its facts are never read as a file layout.
-  assert.throws(() => operations.defaultCapabilities(), (error) => error instanceof GradeFileError && /not the file export/.test(error.message));
-  assert.throws(() => operations.defaultCapabilities(PLATFORM_DEFAULT_PROFILE.gradebook), GradeFileError, 'nor "none"');
+  assert.throws(() => operations.gradeFile(ROWS), (error) => error instanceof GradeFileError && /not the file export/.test(error.message));
+  assert.throws(() => operations.gradeFile(ROWS, resolveDistrictProfile().gradebook), GradeFileError);
+  assert.throws(() => operations.gradeFile(ROWS, PLATFORM_DEFAULT_PROFILE.gradebook), GradeFileError, 'nor "none"');
 });
 
 /* ---------------------------------------------------------------- the file */

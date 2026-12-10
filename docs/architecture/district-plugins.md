@@ -37,7 +37,7 @@ that may only go down.
 | --- | --- | --- |
 | `identity` | `identity.provider` (+ `pinSignInEnabled`) | `google`, `id-pin`, `none` |
 | `rostering` | `rostering.source` | `manual`, `none` |
-| `gradebook` | `gradebook.adapter` | `frontline-teams`, `none` |
+| `gradebook` | `gradebook.adapter` | `frontline-teams`, `csv-export` (grade files a person carries), `none` |
 | `messaging` | `messaging.adapter` | `schoolstatus`, `none` |
 | `lms` | `lms.adapter` | `google-classroom`, `none` |
 | `lockdown` | `lockdown.adapter` | `none` (secure tests use MathMaster's own secure session, which is core) |
@@ -61,7 +61,9 @@ import { resolveDistrictProfile, districtFeatureOn, districtSetting } from '…/
 import { districtConnector, districtFeatureAvailable } from '…/functions/shared/districtConnectorCatalog.mjs';
 
 districtConnector('gradebook').operations.attendanceCodes();   // this district's code table; {} with none
-districtConnector('gradebook').capabilities.gradePassback;     // false with none
+districtConnector('gradebook').operations.gradeFile(rows);     // one file of final grades; null with none
+districtConnector('gradebook').capabilities.gradePassback;     // MathMaster writes the grades in itself; false with none
+districtConnector('gradebook').capabilities.gradeFiles;        // MathMaster makes grade files for a person to carry
 districtFeatureAvailable('gradebookSync');                      // switch on AND the connector can carry it
 districtSetting('timeZone');
 
@@ -101,13 +103,13 @@ No secrets in a profile. An API key or client secret goes in Secret Manager and 
 ### …a connector (a new vendor for an existing slot)
 
 1. Write the vendor's code in its own modules (as `teamsSync*.mjs` are for TEAMS). A vendor's name belongs there; a district's never does.
-2. In `districtConnectorCatalog.mjs`, add an object with `slot`, `id`, `label`, every capability the slot's contract lists, every operation it lists, `supports` (the feature switches it can carry), `entryPoints` (the callables, modules and extensions it wraps) and, if its profile section has rules, `sectionProblems(section)`. Add it to `BUILT_IN_CONNECTORS`.
-3. Whatever differs between two districts on the same vendor goes in the district's profile section and reaches the connector as its `section` argument. If you are about to write `if (district …)` inside a connector, that value belongs in the section.
+2. In `districtConnectorCatalog.mjs`, add an object with `slot`, `id`, `label`, every capability the slot's contract lists, every operation it lists, `supports` (the feature switches it can carry), `entryPoints` (the callables, modules and extensions it wraps) and, if its profile section has rules, `sectionProblems(section)`. Add it to `BUILT_IN_CONNECTORS`. A feature may be listed in `supports` only if the connector has the capability the slot ties it to (the slot's `needs`): a connector that reads nothing back cannot carry "students see their gradebook average".
+3. Whatever differs between two districts on the same vendor goes in the district's profile section and reaches the connector as its `section` argument. If you are about to write `if (district …)` inside a connector, that value belongs in the section. For a gradebook, "what this district's gradebook accepts" is `gradebook.capabilities`: core never reads inside it, and each connector says what may be there (TEAMS: provisional scores, cleared cells, extra credit; the file export: the file's layout).
 4. Tests: registration succeeds, `districtProblems` is empty for a profile that uses it, and each operation does what the contract says. `tests/platform/districtConnectors.test.mjs` already checks that every callable and module a connector names exists.
 
 ### …a slot (a new kind of outside system)
 
-Rare. Add it to `DISTRICT_SLOTS` and `PLATFORM_DEFAULT_PROFILE` (default `none`) in `districtProfile.mjs`, and its contract to `CONNECTOR_SLOTS` in `districtConnectors.mjs`: the capability flags, and each operation with what `none` answers. Keep the contract to what core code actually calls; it grows when a second implementation shows what is common.
+Rare. Add it to `DISTRICT_SLOTS` and `PLATFORM_DEFAULT_PROFILE` (default `none`) in `districtProfile.mjs`, and its contract to `CONNECTOR_SLOTS` in `districtConnectors.mjs`: its version, the capability flags, each operation with what `none` answers, and for each feature that depends on the slot the capability it rides on (`needs`). Keep the contract to what core code actually calls, and to what every implementation can answer in the same shape; it changes when a second implementation shows what is common. The gradebook contract is at version 2 for that reason: the second connector showed that one operation was a single vendor's (`docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`, section 2). A change to a contract raises its version.
 
 ### …a setting
 
@@ -121,7 +123,7 @@ A setting is a value. If districts need different *behaviour*, not a different n
 ### …a feature switch
 
 1. Add it to `DISTRICT_FEATURES` in `districtProfile.mjs` with `requires` (the slot it needs, or `null`) and a label. It is off for every district until one turns it on.
-2. If it needs a slot, add it to `supports` on each connector that can carry it.
+2. If it needs a slot, say in that slot's `needs` (`districtConnectors.mjs`) which capability it rides on, and add it to `supports` on each connector that can carry it. Registration refuses a feature the slot has not tied to a capability.
 3. For each screen, tab or bridge that exists only with the feature: add an id to `DISTRICT_SCREENS` in `src/platform/district/districtProfile.js` and gate the draw or install on `districtScreenOn('that.id')`. Gate at the single place the screen is mounted.
 4. Gate the server too: a callable for a feature a district does not have should refuse. (Phase 1 gates screens only; see the inventory, section 9.)
 5. Turn it on in the profiles of the districts that have it.
@@ -153,3 +155,4 @@ Not done: tenancy; server-side refusal when a feature is off; settings read from
 - **A district id is a label.** Nothing reads meaning out of one; the name guard fails on code that takes one apart.
 - **A district's record** (`functions/shared/districtRecord.mjs`) is the shape a profile takes in the database: the platform's part and the district's settings, two documents. Nothing reads or writes one yet.
 - Every open question and its answer: `docs/plans/2026-12-09-district-platform-decisions.md`. Where this is going: `docs/plans/2026-12-09-district-platform-strategy.md`.
+- **A second gradebook connector, and the contract it tightened** (2026-12-10). `csv-export` makes grade files for a district with no gradebook system; it is off for the current district. The gradebook contract is version 2: `gradeFiles` beside `gradePassback`, one operation every gradebook connector answers the same way (`gradeFile`), each feature tied to the capability it rides on, and `transport` one of four words. Design and what is not built: `docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`.

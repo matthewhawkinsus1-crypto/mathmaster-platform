@@ -33,6 +33,7 @@ import * as teamsEngine from './teamsSyncEngine.mjs';
 import * as teamsServer from './teamsSyncServer.mjs';
 import * as teamsAttendance from './teamsAttendance.mjs';
 import * as gradeExportFile from './gradeExportFile.mjs';
+import { teamsImportCsv } from './teamsImportFile.mjs';
 
 const { PROVISIONAL_MODE } = teamsEngine;
 const { TEAMS_GRADEBOOK_ADAPTER, districtTeamsCapabilities } = teamsServer;
@@ -111,7 +112,7 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
   slot: 'gradebook',
   id: TEAMS_GRADEBOOK_ADAPTER,
   label: 'Frontline TEAMS',
-  capabilities: { gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' },
+  capabilities: { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' },
   supports: frozenList('gradebookSync', 'studentGradebookView', 'attendanceMirror', 'failureNotices'),
   entryPoints: {
     callables: frozenList(
@@ -121,13 +122,17 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
     ),
     modules: frozenList(
       'functions/shared/teamsSyncEngine.mjs', 'functions/shared/teamsSyncServer.mjs', 'functions/shared/teamsAttendance.mjs',
-      'functions/shared/teamsNotices.mjs', 'functions/gradingFunctions.js', 'functions/parentNoticeFunctions.js',
+      'functions/shared/teamsNotices.mjs', 'functions/shared/teamsImportFile.mjs', 'functions/gradingFunctions.js', 'functions/parentNoticeFunctions.js',
       'src/platform/gradeTransfer/teamsSync.js', 'src/platform/attendance/teamsAttendanceMirror.js',
     ),
     extensions: frozenList('extensions/mathmaster', 'extensions/teams-sync'),
   },
   operations: {
-    defaultCapabilities: (section = resolveDistrictProfile().gradebook) => districtTeamsCapabilities(section),
+    // The TEAMS Import file: the district number and the grade, no header row.
+    // What a district's TEAMS accepts beyond that (provisional scores, cleared
+    // cells, extra credit, categories) is TEAMS's own and is read by the TEAMS
+    // code itself: load().server.districtTeamsCapabilities(section).
+    gradeFile: (rows) => Object.freeze({ text: teamsImportCsv(rows), extension: 'csv', mediaType: 'text/csv' }),
     attendanceCodes: (section = resolveDistrictProfile().gradebook) => normalizeTeamsAttendanceCodes(districtTeamsAttendanceCodes(section)),
     load: async () => ({ server: teamsServer, engine: teamsEngine, attendance: teamsAttendance, notices: await import('./teamsNotices.mjs') }),
   },
@@ -165,14 +170,14 @@ const CSV_EXPORT_GRADEBOOK = {
   slot: 'gradebook',
   id: CSV_EXPORT_GRADEBOOK_ADAPTER,
   label: 'Grade files (CSV)',
-  capabilities: { gradePassback: false, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'file' },
+  capabilities: { gradeFiles: true, gradePassback: false, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'file' },
   // Every gradebook feature today needs a write, a read-back, attendance or an email: none is carried.
   supports: frozenList(),
   entryPoints: {
     modules: frozenList('functions/shared/gradeExportFile.mjs', 'functions/shared/csvText.mjs'),
   },
   operations: {
-    defaultCapabilities: (section = resolveDistrictProfile().gradebook) => csvExportLayout(section),
+    gradeFile: (rows, section = resolveDistrictProfile().gradebook) => gradeExportFile.gradeFile(rows, csvExportLayout(section)),
     attendanceCodes: () => Object.freeze({}),
     load: async () => ({ file: gradeExportFile }),
   },

@@ -26,9 +26,9 @@ const madeUpGradebook = (overrides = {}) => ({
   slot: 'gradebook',
   id: 'made-up-sis',
   label: 'Made-up SIS',
-  capabilities: { gradePassback: true, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'file' },
+  capabilities: { gradeFiles: true, gradePassback: true, gradeReadback: false, attendanceRead: false, familyEmail: false, transport: 'api' },
   supports: ['gradebookSync'],
-  operations: { defaultCapabilities: () => ({ delimiter: ',' }), attendanceCodes: () => ({}), load: async () => ({}) },
+  operations: { gradeFile: () => ({ text: '', extension: 'csv', mediaType: 'text/csv' }), attendanceCodes: () => ({}), load: async () => ({}) },
   ...overrides,
 });
 const districtWith = (overrides) => buildDistrictProfile('test-district', overrides);
@@ -38,6 +38,7 @@ const districtWith = (overrides) => buildDistrictProfile('test-district', overri
 test('every profile slot has a contract, and the contract says what "none" answers for each operation', () => {
   assert.deepEqual(Object.keys(CONNECTOR_SLOTS), DISTRICT_SLOT_IDS);
   for (const [slot, contract] of Object.entries(CONNECTOR_SLOTS)) {
+    assert.ok(Number.isInteger(contract.version) && contract.version >= 1, `${slot} says which version of its contract this is`);
     assert.ok(Object.keys(contract.capabilities).length > 0, `${slot} declares capabilities`);
     for (const [name, spec] of Object.entries(contract.capabilities)) assert.equal(typeof spec.none, spec.type, `${slot}.${name} has a "none" value of its own type`);
     assert.ok(Object.keys(contract.operations).length > 0, `${slot} declares operations`);
@@ -58,7 +59,8 @@ test('"none" is registered for every slot, can do nothing, supports no feature, 
     assert.deepEqual(none.entryPoints, { callables: [], modules: [], extensions: [] });
   }
   const gradebook = registry.get('gradebook', NO_CONNECTOR);
-  assert.equal(gradebook.operations.defaultCapabilities(), null);
+  assert.equal(gradebook.operations.gradeFile([{ sisStudentId: '1001', grade: 90 }]), null, 'no gradebook, no grade file');
+  assert.equal(gradebook.capabilities.gradeFiles, false);
   assert.deepEqual(gradebook.operations.attendanceCodes(), {});
   assert.equal(await gradebook.operations.load(), null);
   assert.equal(await registry.get('messaging', NO_CONNECTOR).operations.load(), null);
@@ -90,10 +92,10 @@ test('registration fails closed on anything outside the contract', () => {
   const refused = (connector, expected) => assert.throws(() => createConnectorRegistry().register(connector), (error) => error instanceof ConnectorError && expected.test(error.message), String(expected));
   refused(madeUpGradebook({ slot: 'sis' }), /Unknown connector slot "sis"/);
   refused(madeUpGradebook({ id: 'CSV Export' }), /needs an id/);
-  refused(madeUpGradebook({ capabilities: { gradePassback: true } }), /must declare capability "gradeReadback"/);
+  refused(madeUpGradebook({ capabilities: { gradeFiles: true, gradePassback: true } }), /must declare capability "gradeReadback"/);
   refused(madeUpGradebook({ capabilities: { ...madeUpGradebook().capabilities, transport: true } }), /must declare capability "transport" \(string\)/);
   refused(madeUpGradebook({ capabilities: { ...madeUpGradebook().capabilities, magic: true } }), /declares capability "magic", which the gradebook slot does not define/);
-  refused(madeUpGradebook({ operations: { defaultCapabilities: () => null, attendanceCodes: () => ({}) } }), /must provide operation "load"/);
+  refused(madeUpGradebook({ operations: { gradeFile: () => null, attendanceCodes: () => ({}) } }), /must provide operation "load"/);
   refused(madeUpGradebook({ operations: { ...madeUpGradebook().operations, sendEverything: () => {} } }), /provides operation "sendEverything", which the gradebook slot does not define/);
   refused(madeUpGradebook({ supports: ['gradebookSink'] }), /is not a feature switch/);
   refused(madeUpGradebook({ supports: ['familyMessaging'] }), /does not depend on the gradebook slot/);
@@ -225,14 +227,25 @@ test('each connector wraps code that exists: every callable it names is a deploy
 test('the TEAMS connector\'s operations are the existing TEAMS code, and answer from the district\'s own section', async () => {
   const teams = districtConnector('gradebook');
   const gradebook = resolveDistrictProfile().gradebook;
-  assert.deepEqual(teams.operations.defaultCapabilities(), gradebook.capabilities);
   assert.deepEqual(teams.operations.attendanceCodes(), gradebook.attendanceCodes);
   const other = { adapter: 'frontline-teams', capabilities: { provisional: 'none', canClearCells: true, extraCreditWrites: false }, attendanceCodes: { 'abs-x': { kind: 'absent', label: '' } } };
-  assert.deepEqual(teams.operations.defaultCapabilities(other), other.capabilities, 'another district\'s section, not the current one');
   assert.deepEqual(teams.operations.attendanceCodes(other), { 'ABS-X': { kind: 'absent', label: 'ABS-X' } }, 'normalised by the TEAMS module itself');
   const loaded = await teams.operations.load();
   const server = await import('../../functions/shared/teamsSyncServer.mjs');
   assert.equal(loaded.server.normalizeTeamsCapabilities, server.normalizeTeamsCapabilities, 'the same module the callables use, not a copy');
+  // What a district's TEAMS accepts (provisional scores, cleared cells, extra credit) is TEAMS's own. It is
+  // not an operation of the slot (gradebook contract, version 2): the TEAMS code reads it, from the district's
+  // own section, through the module the connector loads.
+  assert.equal(teams.operations.defaultCapabilities, undefined);
+  assert.equal(loaded.server.districtTeamsCapabilities, server.districtTeamsCapabilities);
+  assert.deepEqual(loaded.server.districtTeamsCapabilities(), gradebook.capabilities);
+  assert.deepEqual(loaded.server.districtTeamsCapabilities(other), other.capabilities, 'another district\'s section, not the current one');
+  // Its grade file is the TEAMS Import file, from the one definition Grade Export and the sync share.
+  const { teamsImportCsv } = await import('../../functions/shared/teamsImportFile.mjs');
+  const rows = [{ sisStudentId: '1500123', grade: 92 }, { sisStudentId: '1500456', grade: 100 }];
+  assert.deepEqual(teams.operations.gradeFile(rows), { text: teamsImportCsv(rows), extension: 'csv', mediaType: 'text/csv' });
+  assert.equal(teams.operations.gradeFile(rows).text, '1500123,92\r\n1500456,100\r\n');
+  assert.throws(() => teams.operations.gradeFile([{ sisStudentId: 'S1', grade: 92 }]), /Invalid TEAMS export row/);
   assert.equal(typeof loaded.engine.planTeamsSync, 'function');
   assert.equal(typeof loaded.attendance.planTeamsAttendanceMirror, 'function');
   assert.equal(typeof (await districtConnector('messaging').operations.load()).messages.normalizeMessagingSettings, 'function');
