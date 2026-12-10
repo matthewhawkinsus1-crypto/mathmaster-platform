@@ -14,7 +14,9 @@
 //   - after any write that was allowed, and after every create, the record is
 //     written again, so the next person meets the same record.
 // A request the rules refuse is "refused"; any other error is a broken case
-// and stops the run with the collection, the person and the error.
+// and stops the run with the collection, the person and the error. A list
+// the rules accept is "allowed" when it returned district A's record and
+// "allowedWithoutTheRecord" when it did not.
 //
 // The stamp-only probe. Where a district A person's create or update of a
 // stamped record is refused, the same request is tried once more on an
@@ -29,7 +31,7 @@ import {
 } from 'firebase/firestore';
 
 import {
-  DISTRICTS, OPERATIONS, OUTCOMES, PERSONS, TABLE_ABOUT, claimsFor, stampedWorld, whoIs,
+  ASKERS, OPERATIONS, OUTCOMES, TABLE_ABOUT, claimsFor, stampedWorld, whoIs,
 } from './districtIsolationMatrix.mjs';
 
 const MINUTE = 60 * 1000;
@@ -87,12 +89,10 @@ export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, 
   try {
     await env.clearFirestore();
     const people = [];
-    for (const person of PERSONS) {
-      for (const [district, districtId] of Object.entries(DISTRICTS)) {
-        const claims = claimsFor(person, districtId);
-        const db = claims ? env.authenticatedContext(person.uid, claims).firestore() : env.unauthenticatedContext().firestore();
-        people.push({ person, district, who: whoIs(person, districtId), db });
-      }
+    for (const { column, district: districtId, person } of ASKERS) {
+      const claims = claimsFor(person, districtId);
+      const db = claims ? env.authenticatedContext(person.uid, claims).firestore() : env.unauthenticatedContext().firestore();
+      people.push({ person, district: column, who: whoIs(person, districtId), db });
     }
     await env.withSecurityRulesDisabled(async (context) => {
       const admin = context.firestore();
@@ -112,7 +112,12 @@ export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, 
             cells[op][person.kind] = { ...cells[op][person.kind], [district]: outcome };
           };
           record('get', await outcomeOf(() => getDoc(ref), label('get')));
-          record('list', await outcomeOf(() => getDocs(listQuery(db, entry.collectionPath(ctx), entry.list(ctx, who))), label('list')));
+          let returned = false;
+          const listed = await outcomeOf(async () => {
+            const snapshot = await getDocs(listQuery(db, entry.collectionPath(ctx), entry.list(ctx, who)));
+            returned = snapshot.docs.some((found) => found.ref.path === target);
+          }, label('list'));
+          record('list', listed === OUTCOMES.ALLOWED && !returned ? OUTCOMES.ALLOWED_WITHOUT_THE_RECORD : listed);
 
           const update = await outcomeOf(() => updateDoc(ref, entry.update(ctx, who)), label('update'));
           record('update', update);

@@ -6,7 +6,15 @@
 // cases: each kind of person, once belonging to district A and once to
 // district B, trying get, list, create, update and delete on it.
 //
-// THE TWO DISTRICTS DIFFER BY ONE THING. The district B person is the SAME
+// THREE COLUMNS PER PERSON. district A's own person; the same sign-in
+// carrying district B; and, for a student, a teacher and an administrator, a
+// DIFFERENT person of district B (another uid, email and student id, with a
+// roster row and a class of their own in district B). The second column
+// measures what only a district check can close; the third what the
+// owner-tie already refuses today. The root administrator is one account and
+// a signed-out visitor no account, so they have no third column.
+//
+// THE FIRST TWO COLUMNS DIFFER BY ONE THING. The district B person is the SAME
 // sign-in (same uid, email, student id) with `district: district-b` on the
 // token instead of `district: district-a`. So the matrix measures exactly
 // whether a rule looks at the district, and nothing else: a district B
@@ -24,17 +32,47 @@ export const DISTRICT_A = 'district-a';
 export const DISTRICT_B = 'district-b';
 export const DISTRICTS = Object.freeze({ districtA: DISTRICT_A, districtB: DISTRICT_B });
 export const OPERATIONS = Object.freeze(['get', 'list', 'create', 'update', 'delete']);
-export const OUTCOMES = Object.freeze({ ALLOWED: 'allowed', REFUSED: 'refused' });
+/**
+ * What the rules decided. A list the rules accept is `allowed` when district
+ * A's record came back, and `allowedWithoutTheRecord` when the query (one that
+ * names the person asking) is accepted but returns none of it: open to that
+ * person, but not a way to district A's record.
+ */
+export const OUTCOMES = Object.freeze({ ALLOWED: 'allowed', ALLOWED_WITHOUT_THE_RECORD: 'allowedWithoutTheRecord', REFUSED: 'refused' });
+/** Any outcome but a refusal: a cell the district check must close when it is district B's. */
+export const isOpen = (outcome) => outcome === OUTCOMES.ALLOWED || outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD;
 
 /** The kinds of person, as today's rules can tell them apart. `admin` without `rootAdmin` is a teacher to today's rules. */
 export const PERSONS = Object.freeze([
-  Object.freeze({ kind: 'student', uid: 'uid-student', claims: { role: 'student', studentId: 'S_A' } }),
-  Object.freeze({ kind: 'teacher', uid: 'uid-teacher', claims: { role: 'teacher', email: 'teacher.a@example.test' } }),
-  Object.freeze({ kind: 'administrator', uid: 'uid-admin', claims: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test' } }),
+  Object.freeze({
+    kind: 'student', uid: 'uid-student', claims: { role: 'student', studentId: 'S_A' },
+    other: { uid: 'uid-student-b', claims: { role: 'student', studentId: 'S_B' } },
+  }),
+  Object.freeze({
+    kind: 'teacher', uid: 'uid-teacher', claims: { role: 'teacher', email: 'teacher.a@example.test' },
+    other: { uid: 'uid-teacher-b', claims: { role: 'teacher', email: 'teacher.b@example.test' } },
+  }),
+  Object.freeze({
+    kind: 'administrator', uid: 'uid-admin', claims: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test' },
+    other: { uid: 'uid-admin-b', claims: { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin.b@example.test' } },
+  }),
   Object.freeze({ kind: 'rootAdministrator', uid: 'uid-root', claims: { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test' } }),
   Object.freeze({ kind: 'signedOut', uid: null, claims: null }),
 ]);
 export const PERSON_KINDS = Object.freeze(PERSONS.map(({ kind }) => kind));
+
+/** The columns of the table. */
+export const COLUMNS = Object.freeze({ districtA: 'district A', districtB: 'district B, the same sign-in', districtBOther: 'district B, a different person' });
+/** The columns a kind of person has: the third only where there can be a different person. */
+export const columnsFor = (kind) => (PERSONS.find((person) => person.kind === kind)?.other
+  ? ['districtA', 'districtB', 'districtBOther'] : ['districtA', 'districtB']);
+
+/** Everyone who asks, one entry per column: { kind, column, district, person } with person = { kind, uid, claims }. */
+export const ASKERS = Object.freeze(PERSONS.flatMap((person) => [
+  { kind: person.kind, column: 'districtA', district: DISTRICT_A, person },
+  { kind: person.kind, column: 'districtB', district: DISTRICT_B, person },
+  ...(person.other ? [{ kind: person.kind, column: 'districtBOther', district: DISTRICT_B, person: { kind: person.kind, ...person.other } }] : []),
+]));
 
 /** What a seed's functions are told about the person asking. Signed out has no district: its two columns are the same request. */
 export const whoIs = (person, district) => Object.freeze({
@@ -219,14 +257,15 @@ export const buildIsolationMatrix = ({ collections, rulesText, seeds, world }) =
 export const stampedWorld = (world, ctx) => world(ctx).map(([path, data]) => {
   const segments = path.split('/');
   const stamped = segments.length === 2 && placeIsStamped(segments[0]);
-  return [path, stamped ? { ...data, [DISTRICT_FIELD]: DISTRICT_A } : data];
+  // A world document of district B's says so itself.
+  return [path, stamped ? { [DISTRICT_FIELD]: DISTRICT_A, ...data } : data];
 });
 
 // ---------------------------------------------------------------------------
-// The expectation table: { collections: { path: { op: { kind: { districtA, districtB } } } }, ... }
+// The expectation table: { collections: { path: { op: { kind: { districtA, districtB[, districtBOther] } } } }, ... }
 
 /** Every (path, op, kind, district) cell the table must hold, for the paths given. */
-export const tableCells = (paths) => paths.flatMap((path) => OPERATIONS.flatMap((op) => PERSON_KINDS.flatMap((kind) => Object.keys(DISTRICTS).map((district) => ({ path, op, kind, district })))));
+export const tableCells = (paths) => paths.flatMap((path) => OPERATIONS.flatMap((op) => PERSON_KINDS.flatMap((kind) => columnsFor(kind).map((district) => ({ path, op, kind, district })))));
 
 /** Differences between two tables, as sentences, both directions. */
 export const tableDifferences = (expected, measured) => {
@@ -235,7 +274,7 @@ export const tableDifferences = (expected, measured) => {
   for (const { path, op, kind, district } of tableCells(paths)) {
     const want = expected.collections?.[path]?.[op]?.[kind]?.[district];
     const got = measured.collections?.[path]?.[op]?.[kind]?.[district];
-    if (want !== got) lines.push(`${path} ${op} by a ${kind} of ${district === 'districtA' ? 'district A' : 'district B'}: the table says ${want ?? 'nothing'}, the rules say ${got ?? 'nothing'}`);
+    if (want !== got) lines.push(`${path} ${op} by a ${kind} (${COLUMNS[district]}): the table says ${want ?? 'nothing'}, the rules say ${got ?? 'nothing'}`);
   }
   for (const key of ['notYetSeeded', 'refusedOnlyForTheStamp']) {
     const want = JSON.stringify(sortedKeys(expected[key] ?? {}));
@@ -260,8 +299,19 @@ export const summarizeTable = (table) => {
   const outcome = ({ path, op, kind, district }) => table.collections[path][op][kind][district];
   const caseCount = paths.length * OPERATIONS.length * PERSON_KINDS.length;
   const refusedForEveryone = paths.filter((path) => cells.filter((cell) => cell.path === path).every((cell) => outcome(cell) === OUTCOMES.REFUSED));
-  const districtBAllowed = cells.filter((cell) => cell.district === 'districtB' && outcome(cell) === OUTCOMES.ALLOWED);
-  const districtAAllowed = cells.filter((cell) => cell.district === 'districtA' && outcome(cell) === OUTCOMES.ALLOWED);
+  const districtBAllowed = cells.filter((cell) => cell.district === 'districtB' && isOpen(outcome(cell)));
+  const otherAllowed = cells.filter((cell) => cell.district === 'districtBOther' && isOpen(outcome(cell)));
+  const otherReaches = otherAllowed.filter((cell) => outcome(cell) === OUTCOMES.ALLOWED);
+  const otherOnDistrict = otherReaches.filter(({ path }) => groupOf(table.scopes?.[path] ?? null) === GROUPS.district);
+  // Side by side, for the kinds that have all three columns.
+  const threeColumnKinds = PERSON_KINDS.filter((kind) => columnsFor(kind).length === 3);
+  const onDistrict = (column, accept) => cells.filter((cell) => cell.district === column && threeColumnKinds.includes(cell.kind)
+    && accept(outcome(cell)) && groupOf(table.scopes?.[cell.path] ?? null) === GROUPS.district).length;
+  const sideBySide = Object.fromEntries(['districtA', 'districtB', 'districtBOther'].map((column) => [column, {
+    open: onDistrict(column, isOpen),
+    reachesTheRecord: onDistrict(column, (value) => value === OUTCOMES.ALLOWED),
+  }]));
+  const districtAAllowed = cells.filter((cell) => cell.district === 'districtA' && isOpen(outcome(cell)));
   const byCollection = new Map();
   districtBAllowed.forEach(({ path, op, kind }) => {
     if (!byCollection.has(path)) byCollection.set(path, []);
@@ -288,6 +338,11 @@ export const summarizeTable = (table) => {
     districtBAllowedToClose: count(worstFirst),
     districtBAllowedSettings: count(settingsOpen),
     districtBAllowedPlatform: count(platformOpen),
+    differentPersonAllowed: otherAllowed.length,
+    differentPersonReaches: otherReaches.length,
+    differentPersonAllowedOnDistrict: otherOnDistrict.length,
+    differentPersonOnDistrictByCollection: countBy(otherOnDistrict.map(({ path }) => path)),
+    sideBySide,
     worstFirst,
     settingsOpen,
     platformOpen,
@@ -296,15 +351,23 @@ export const summarizeTable = (table) => {
   };
 };
 
+function countBy(values) {
+  const counts = {};
+  values.forEach((value) => { counts[value] = (counts[value] ?? 0) + 1; });
+  return counts;
+}
+
 const rowLines = (rows) => rows.map(({ path, count, opens }) => `  ${String(count).padStart(2)}  ${path}  (${opens.join(', ')})`);
 
 /** The summary as the lines the test prints. */
 export const summaryLines = (summary) => [
-  `District isolation matrix: ${summary.collections} collection paths (${summary.districtCollections} of them a district's or a district's own record), ${summary.cases} collection-operation-person cases, ${summary.requests} requests (each case once as district A, once as district B).`,
+  `District isolation matrix: ${summary.collections} collection paths (${summary.districtCollections} of them a district's or a district's own record), ${summary.cases} collection-operation-person cases, ${summary.requests} requests (each case as district A's own person and as the same sign-in in district B; for a student, a teacher and an administrator also as a different person of district B).`,
   `Refused for everyone today (server only): ${summary.refusedForEveryone} collection paths, ${summary.refusedForEveryoneCases} cases.`,
   `District A people allowed today: ${summary.districtAAllowed}. The same people signed in to district B, on district A's records, allowed today: ${summary.districtBAllowed}:`,
   `  ${summary.districtBAllowedToClose} on a district's records (the rules change must close every one), ${summary.districtBAllowedSettings} on the shared settings documents (closed by moving them to a district's own path), ${summary.districtBAllowedPlatform} on the platform's own (open to every district by design).`,
-  'What a district B person can do to a district A record today, by collection, worst first:',
+  `A student, a teacher and an administrator, side by side, on a district's records (requests the rules accept / of them reaching district A's record): district A's own people ${summary.sideBySide.districtA.open} / ${summary.sideBySide.districtA.reachesTheRecord}; the same sign-in carrying district B ${summary.sideBySide.districtB.open} / ${summary.sideBySide.districtB.reachesTheRecord}; a different person of district B ${summary.sideBySide.districtBOther.open} / ${summary.sideBySide.districtBOther.reachesTheRecord}.`,
+  `A different person of district B: ${summary.differentPersonAllowed} requests accepted, ${summary.differentPersonReaches} of them reaching district A's record, ${summary.differentPersonAllowedOnDistrict} on a district's records: ${Object.entries(summary.differentPersonOnDistrictByCollection).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([path, n]) => `${path} ${n}`).join(', ') || 'none'}.`,
+  'What the same sign-in carrying district B can do to a district A record today, by collection, worst first:',
   ...rowLines(summary.worstFirst),
   'The shared settings documents:',
   ...rowLines(summary.settingsOpen),
@@ -321,6 +384,7 @@ export const renderTable = (table) => {
   lines.push(`  "persons": ${JSON.stringify(PERSON_KINDS)},`);
   lines.push(`  "operations": ${JSON.stringify(OPERATIONS)},`);
   lines.push(`  "districts": ${JSON.stringify(DISTRICTS)},`);
+  lines.push(`  "columns": ${JSON.stringify(COLUMNS)},`);
   lines.push(`  "notYetSeeded": ${JSON.stringify(table.notYetSeeded ?? {}, null, 2).replace(/\n/g, '\n  ')},`);
   lines.push(`  "refusedOnlyForTheStamp": ${JSON.stringify(sortedKeys(table.refusedOnlyForTheStamp ?? {}))},`);
   lines.push('  "collections": {');
@@ -332,7 +396,8 @@ export const renderTable = (table) => {
       lines.push(`      ${JSON.stringify(op)}: {`);
       PERSON_KINDS.forEach((kind, k) => {
         const cell = table.collections[path][op][kind];
-        lines.push(`        ${JSON.stringify(kind)}: { "districtA": ${JSON.stringify(cell.districtA)}, "districtB": ${JSON.stringify(cell.districtB)} }${k < PERSON_KINDS.length - 1 ? ',' : ''}`);
+        const columns = columnsFor(kind).map((column) => `${JSON.stringify(column)}: ${JSON.stringify(cell[column])}`).join(', ');
+        lines.push(`        ${JSON.stringify(kind)}: { ${columns} }${k < PERSON_KINDS.length - 1 ? ',' : ''}`);
       });
       lines.push(`      }${o < OPERATIONS.length - 1 ? ',' : ''}`);
     });
@@ -360,4 +425,4 @@ function sortedKeys(value) {
   return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortedKeys(value[key])]));
 }
 
-export const TABLE_ABOUT = 'What today\'s firestore.rules allow, measured in the Firestore emulator by tests/rules/districtIsolationMatrix.test.mjs. Generated: node scripts/generate-district-isolation-matrix.mjs --write (inside the emulator). Do not edit by hand. A district B person is the same sign-in with district-b on the token. The day the rules check the district, every districtB "allowed" on a district collection must become "refused" and no districtA cell may change, except the creates and updates listed in refusedOnlyForTheStamp, which must become "allowed".';
+export const TABLE_ABOUT = 'What today\'s firestore.rules allow, measured in the Firestore emulator by tests/rules/districtIsolationMatrix.test.mjs. Generated: node scripts/generate-district-isolation-matrix.mjs --write (inside the emulator). Do not edit by hand. Columns: districtA, the own person of district A; districtB, the same sign-in with district-b on the token; districtBOther (a student, a teacher and an administrator only), a different person of district B. The day the rules check the district, every districtB "allowed" on a district collection must become "refused", districtBOther may only become stricter, and no districtA cell may change, except the creates and updates listed in refusedOnlyForTheStamp, which must become "allowed".';
