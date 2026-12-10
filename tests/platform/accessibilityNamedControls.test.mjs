@@ -404,6 +404,36 @@ test('the mastery matrix is never squeezed out of sight beside the student card'
   assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
 });
 
+// The new view at 200% text: the rail was 76px whatever the text size, and cut "Grading", "TEAMS", "Families" and
+// "Students" on every screen of a laptop. It is 76 CSS px at the default size (--mm-px), and grows with the text.
+test('the new view\'s rail grows with the text, and is 76px at the default size', () => {
+  const rules = parseCss(read('src/components/teacher/next/teacherNext.css'));
+  assert.equal(declared(rules, '.tn-rail', 'width', { media: null })?.value, 'calc(76 * var(--mm-px))');
+  assert.equal(declared(rules, '.tn-rail', 'flex', { media: null })?.value, '0 0 calc(76 * var(--mm-px))');
+  assert.match(read('src/index.css'), /--mm-px: calc\(1rem \/ 18\);/, '--mm-px is one CSS pixel at the default text size, and grows with it');
+});
+
+// Pointer targets under 24px with no room around them (WCAG 2.2 2.5.8), on five screens of the new view, measured
+// 2026-12-10: each is at least 24px tall now. The classic view draws the same components and gains the same.
+test('the small controls the target-size run found are at least 24px tall', () => {
+  const live = read('src/components/liveChallenge/LiveChallengeTeacher.jsx');
+  assert.match(live, /<input type="range" min="0" max="1" step="0\.01"[\s\S]{0,240}?style=\{\{ display: 'block', width: '100%', minHeight: 24 \}\} \/>/, 'Live Challenge\'s mix sliders');
+  const library = read('src/AssignmentLibraryBase.jsx');
+  assert.match(library, /style=\{\{ width: 22, minHeight: 24, border: 0,/, 'the folder tree\'s expand button');
+  assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
+  assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
+  const teks = read('src/TexasStandardsDashboard.jsx');
+  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
+  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
+  assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+  const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+  assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
+  // And at 200% text on a phone Failure notices ran past the screen's edge: its two kind buttons did not wrap, and the
+  // grid's one column grew to hold them. The column may shrink and the buttons wrap; at 100% nothing moves.
+  assert.equal(declared(notices, '.mm-notices', 'grid-template-columns')?.value, 'minmax(0, 1fr)');
+  assert.equal(declared(notices, '.mm-notices__kinds', 'flex-wrap')?.value, 'wrap');
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';
