@@ -4,6 +4,8 @@
 **Goal:** make the platform sellable to a district without TEAMS, and design rostering once, in the standard's own terms.
 **Written for:** a successor who has not seen the conversation that produced this. Read this file, then the brief beside it (`connectors-rostering-brief.md`: the backlog, the hard rules, the gates), then the design (`docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`).
 
+**Continued by a successor session** from 2026-12-10, working the "Next" list's mechanical items in order.
+
 ## Where it stands, in one paragraph
 
 **The brief's whole backlog is done, gated and pushed** (items 1 to 5 and the optional walkthrough). Everything is pure code in `functions/shared` with tests. No screen, Cloud Function, collection, rule or browser file was added or changed, nothing is written to production, and nothing new is switched on for the current district. **Nothing is half done and nothing is uncommitted.** What remains is the list under "Next": each item says how to do it and whether any model can or the lead must decide first.
@@ -186,5 +188,3 @@ Each has a recommendation; none blocks the work. The design document, section 7,
 - `tests/platform/districtConnectors.test.mjs`
 
 Everything else is a new file. The merge of `claude/district-platform-phase2` brought the base's own changes and needed no fix.
-
-HANDOVER READY
