@@ -45,7 +45,6 @@ const PINNED = Object.freeze({
   'functions/disciplineFunctions.js': 1,
   'functions/functionsCommon.js': 1,
   'functions/gradingFunctions.js': 10,
-  'functions/lib/teamsNoticeOutbox.js': 1,
   'functions/mathPathFunctions.js': 2,
   'functions/shared/latePassStore.mjs': 2,
   'functions/shared/rewardActionStore.mjs': 1,
@@ -62,7 +61,7 @@ const PINNED = Object.freeze({
 const EXEMPT = Object.freeze(['functions/shared/sharedSettingsDocs.mjs']);
 
 /** The sum of the counts above. May only go down. Was 48 in 22 files on 2026-12-10 (31 in 16 server files, 17 in 6 browser files). */
-const PINNED_TOTAL = 39;
+const PINNED_TOTAL = 38;
 const STARTED_AT = 48;
 
 const found = Object.fromEntries(Object.entries(sharedSettingsReach()).filter(([path]) => !EXEMPT.includes(path)));
@@ -88,7 +87,8 @@ test('the scan counts every shape the code uses to reach a shared settings docum
 test('the scan reads the program under src/ and functions/, and finds the shared documents reached there today', () => {
   assert.deepEqual(SETTINGS_REACH_SCANNED_ROOTS, ['src', 'functions']);
   assert.ok((found['src/App.jsx'] || 0) > 0, "the browser's app is read and found (otherwise an empty table would pass)");
-  assert.equal(found['functions/lib/teamsNoticeOutbox.js'], 1, 'the reference through a constant path array is found');
+  // The reference through a constant path array is found (the sample above); in the program it was
+  // functions/lib/teamsNoticeOutbox.js, which since step 1 reaches its document through the accessor.
 });
 
 test('no file outside the table reaches settings or disciplineStatus directly', () => {
