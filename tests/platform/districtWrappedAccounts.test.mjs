@@ -133,9 +133,11 @@ test('accountsFunctions: the other twenty-eight callables, wrapped, behave exact
     ['combineStudentAccounts', { 'a dry run': { dryRun: true, keepStudentId: STUDENT_ID, retireStudentId: '1500102' }, 'nothing named': {} }],
   ];
   // Letters as above; F failed-precondition; N not-found; ? an error with no
-  // code. saveClass's '?' is a defect on the spine, not the wrapper's (the
-  // same on both sides): it calls its stamp before declaring it (a
-  // ReferenceError; reported to the lead). The fix must change these cells.
+  // code. saveClass called its stamp before declaring it until the spine's
+  // fix (0097d4808): its cells read '? ?' (a ReferenceError, the same on both
+  // sides). Fixed, the root administrator saves the class; the root
+  // administrator of an unknown district is refused by the function's own
+  // check, as before.
   const expected = {
     resetStudentPasscode: { 'the student': 'U P P A P A P A P P P', 'no student': 'U P P I I I I I I P P' },
     unlinkStudentAccount: { 'the student': 'U P P A A A P A A P P', 'no student': 'U P P I I I I I I P P' },
@@ -145,7 +147,7 @@ test('accountsFunctions: the other twenty-eight callables, wrapped, behave exact
     createStudentAccount: { 'a new student': 'U P P P P P P A P P P', 'no student': 'U P P P P P P I I P P' },
     assignStudentToTeacher: { 'the student': 'U P P P P P P A P P P', 'no student': 'U P P P P P P I I P P' },
     listClasses: { all: 'U P P A A A A A A P P', 'one class': 'U P P A A A A A A P P' },
-    saveClass: { 'the class renamed': 'U P P P P P P ? ? P P', 'no class': 'U P P P P P P I I P P' },
+    saveClass: { 'the class renamed': 'U P P P P P P A P P P', 'no class': 'U P P P P P P I I P P' },
     setClassStatus: { archive: 'U P P P P P P A P P P', 'an unknown action': 'U P P P P P P A P P P' },
     migrateClassesFromPeriods: { 'a dry run': 'U P P P P P P A P P P' },
     backfillRecordAuthorization: { 'a dry run': 'U P P P P P P A P P P' },
@@ -261,9 +263,8 @@ test('accountsFunctions: every writer, driven to a write, wrapped, behaves exact
 
 test('accountsFunctions: which functions reached a write in this proof, and why the others do not write', () => {
   // Reads by design: their success path is an answer, which their tables show.
-  // saveClass calls its stamp before declaring it on this tree (a defect on the
-  // spine, fixed there by the lead): it reaches no write until that fix is merged.
+  // (saveClass, which threw before the spine's fix 0097d4808, now writes.)
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
-    'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess', 'saveClass',
+    'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
   ]);
 });
