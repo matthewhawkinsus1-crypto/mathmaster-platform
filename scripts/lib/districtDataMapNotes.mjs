@@ -32,6 +32,8 @@ export const STUDENT_DATA_KINDS = Object.freeze(['name', 'ids', 'work', 'grades'
 /** How long a collection's documents are kept, where the code says something other than "until the district's data is deleted". */
 export const RETENTION_NOTES = Object.freeze({
   askTeacherQuestions: 'Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions).',
+  districts: 'Kept after the district\'s data is deleted: it is the platform\'s record that the district existed and that its contract ended.',
+  'districts/settings': 'The policy settings are kept with the district\'s record; anything else here is deleted with the district\'s data.',
   liveSpotlightFrames: 'Deleted automatically when they expire; a scheduled job checks every five minutes (deleteExpiredStudentSpotlightFrames).',
   platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
@@ -352,6 +354,22 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     studentData: [],
     other: 'teacher email and name; principal name and email',
     readFrom: 'functions/disciplineFunctions.js',
+    confirmed: true,
+  },
+  districts: {
+    holds: 'A district\'s own record: its name, state, status, the outside systems it is connected to and what it has switched on. Written by the platform. No record has been written yet.',
+    keyedBy: 'the district\'s permanent id',
+    studentData: [],
+    other: 'The names of the district\'s outside systems; no person\'s data.',
+    readFrom: 'functions/shared/districtRecord.mjs',
+    confirmed: true,
+  },
+  'districts/settings': {
+    holds: 'A district\'s policy settings: its time zone, passing score, the names it uses for a term and its gradebook.',
+    keyedBy: 'fixed names (policy)',
+    studentData: [],
+    other: '',
+    readFrom: 'functions/shared/districtRecord.mjs',
     confirmed: true,
   },
   disciplineStatus: {

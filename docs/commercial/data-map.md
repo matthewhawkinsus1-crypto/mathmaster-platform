@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **157 collections** in all: **143 belong to a district** and **14 belong to the platform**.
+- **159 collections** in all: **145 belong to a district** and **14 belong to the platform**.
 - **103 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 100; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (143)
+## A district's collections (145)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -61,6 +61,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `disciplineIncidents` | One classroom behaviour violation a teacher recorded for a student: type, detail, time, and whether the district form was sent. Record id: classId_tapId. | ID, messages | discipline record; teacher email and uid; principal report status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `disciplineSettings` | One teacher's discipline tracker settings: the principal's name and email and the teacher's display name. Record id: teacher email. | none | teacher email and name; principal name and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `disciplineStatus` | A platform status record for the discipline tracker: whether the district form could be read, and the family messaging mode. Record id: fixed names (form, familyMessaging). | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `districts` | A district's own record: its name, state, status, the outside systems it is connected to and what it has switched on. Written by the platform. No record has been written yet. Record id: the district's permanent id. | none | The names of the district's outside systems; no person's data. | Kept after the district's data is deleted: it is the platform's record that the district existed and that its contract ended. |
+| `districts/settings` | A district's policy settings: its time zone, passing score, the names it uses for a term and its gradebook. Record id: fixed names (policy). | none | none | The policy settings are kept with the district's record; anything else here is deleted with the district's data. |
 | `examIntegrityEvents` | One integrity event during a secure exam (for example leaving the test window) for one student session. Record id: hash of exam session id + event id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `examQuestionBank` (to confirm) | A teacher-authored exam question with its answer key. A legacy collection: no code in functions/ or src/ writes it; only the rules (which let a teacher write it directly) and the reset screen name it. Record id: question id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `examSessions` | One student's secure exam or practice test sitting: status, timing, responses, violation count and score summary. Record id: random id. | ID, work, grades | accommodations-confirmed flag and added time; class period | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
