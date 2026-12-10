@@ -100,7 +100,7 @@
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| HLDB-01 | Does the database encrypt specified data elements in storage? | **Partially.** The whole database is encrypted at rest by Google. Individual elements are not separately encrypted, except that PINs are hashed. Teachers' Google Classroom permissions are stored in a server-only collection, encrypted at rest by the provider, not sealed by the application. Application-level sealing is planned (decided; being built with its switch off; not yet in the repository). |
+| HLDB-01 | Does the database encrypt specified data elements in storage? | **Partially.** The whole database is encrypted at rest by Google. Individual elements are not separately encrypted, except that PINs are hashed. Teachers' Google Classroom permissions are stored in a server-only collection, encrypted at rest by the provider, not sealed by the application. Application-level sealing is built and switched off (`SEAL_TEACHER_TOKENS = false`, `functions/lib/classroom.js:73`; AES-256-GCM with a key from the secret store, `functions/shared/tokenSealing.mjs`); the key does not exist yet; records already stored are re-sealed by `scripts/seal-teacher-tokens.mjs` (a dry run unless told otherwise), never run. |
 
 ### Datacenter
 
