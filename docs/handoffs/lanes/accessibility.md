@@ -177,3 +177,5 @@ staged); what each new-view screen opens next; emails and downloads; any browser
   page-level rules are not asked of a standalone test page.
 - **Two columns in the ACR** (Student, Teacher), and "Not Evaluated" used at A and AA wherever nobody tested.
 - **First load:** measured with the commit id pinned; a fix that grows any path is not made.
+
+HANDOVER READY
