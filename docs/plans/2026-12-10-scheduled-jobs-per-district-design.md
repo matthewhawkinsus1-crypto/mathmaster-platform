@@ -39,7 +39,7 @@ Take a second district on Pacific time, two hours behind Central, with no TEAMS,
 
 The two retention jobs run at 03:17 and 03:41 Central because that is quiet for the current district. For a Pacific district it is 01:17, which is just as quiet. Their cutoffs are lengths of time (a school year, 30 days), not local dates.
 
-**Right only with the districts' switches asked per record: five.** `drainClassroomPushQueue`, the two Classroom checkpoint queues, `submitDisciplineFormsOnSchedule`, `publishTeamsSyncTargetsOnSchedule` and `publishWeeklyPathGrades` each ask `districtFeatureEnabled(feature)` with no caller, which answers for the current district. Once a second district exists, one answer for all of them is wrong either way:
+**Six also need the districts' switches asked per district** (three of them are among the nine above, which are right in time but not in whose switch they ask): `drainClassroomPushQueue`, the two Classroom checkpoint queues, `submitDisciplineFormsOnSchedule`, `publishTeamsSyncTargetsOnSchedule` and `publishWeeklyPathGrades` each ask `districtFeatureEnabled(feature)` with no caller, which answers for the current district. Once a second district exists, one answer for all of them is wrong either way:
 
 - With the current district's switch **on**, the job also acts on the second district's records, which that district has not turned on. Today such a district has no such records (no Classroom links, no TEAMS classes, no form), so nothing would be sent; but the job is right by accident, not by design.
 - With the current district's switch **off**, the job would skip a second district that has it on.
