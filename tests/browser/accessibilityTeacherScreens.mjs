@@ -93,6 +93,7 @@ import { fileURLToPath } from 'node:url';
 import { TEACHER_EMAIL } from './teacherWorkflow/fixture.js';
 import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
 import { WORK_VIEW_INVENTORY } from '../../src/tools/workViewInventory.js';
+import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -1026,3 +1027,52 @@ export const MATH_TOOLS_LAB_WORK_VIEW_SCREEN = {
   exclude: ['svg.mathmaster-responsive-canvas text'],
   scenes: MATH_TOOLS_LAB_WORK_VIEW_TOOLS.map(({ toolId, label }) => ({ id: toolId, run: openLabWorkView(label) })),
 };
+
+// THE NEW TEACHER VIEW (the teacher's switch "Try the new view"; src/components/teacher/next/, places in
+// src/platform/teacher/nextView/teacherPlaces.js). Its Home, every screen of each of its places, and its own chrome (the
+// account menu and Find), at both sizes: axe and the Tab walk, held by the same baseline as every screen above. In a CI
+// job of its own (accessibility-certification.yml browser-accessibility-new-teacher-view: `ownJob`, so the ratchet's
+// job keeps its time). Not one of TEACHER_SCREENS, which the teacher's large-text runs take too: the new view at 200%
+// text, at 320 px and for target size was measured by hand on 2026-12-10 (docs/handoffs/lanes/accessibility.md).
+// The accessibility sweep (accessibility/scenes.mjs) opens these same scenes, so the two cannot drift.
+const NEW_VIEW_SWITCH = 'mathmaster:newTeacherView:harness-teacher-uid';
+const slug = (text) => String(text).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const openNewTeacherView = async (page, origins) => {
+  // The switch is remembered per teacher on the device (teacherViewPreference.js): set it, then open the app.
+  await page.goto(teacherUrl(origins), { timeout: 180_000 });
+  await page.evaluate((key) => window.localStorage.setItem(key, 'on'), NEW_VIEW_SWITCH);
+  await page.goto(teacherUrl(origins), { timeout: 180_000 });
+  await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 180_000 });
+  await page.waitForTimeout(1500);
+};
+const newViewScene = (place, entry) => ({
+  id: place.tabs.length > 1 ? slug(entry.label) : null,
+  run: async (page) => {
+    await page.locator(`nav[aria-label="Teacher places"] [data-place="${place.id}"]`).first().evaluate((button) => button.click());
+    await page.waitForTimeout(900);
+    if (place.tabs.length > 1) {
+      await page.locator(`nav[aria-label="${place.label} screens"] button`).filter({ hasText: new RegExp(`^${entry.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().evaluate((button) => button.click());
+    }
+    await page.waitForTimeout(2200);
+    // A screen loaded on demand shows the app's "Loading…" page in place of the whole workspace for a moment.
+    await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 60_000 });
+    await page.locator('.mm-dashboard-content, main').first().waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(400);
+  },
+});
+const newViewScreen = (id, scenes) => ({ id, harness: 'app', schoolClock: true, keyboard: true, ownJob: true, open: openNewTeacherView, scenes });
+export const NEW_TEACHER_VIEW_SCREENS = [
+  ...TEACHER_PLACES.map((place) => newViewScreen(`teacher-new-${place.id}`, place.tabs.map((entry) => newViewScene(place, entry)))),
+  newViewScreen('teacher-new-chrome', [
+    { id: 'account-menu', run: async (page) => {
+      await page.locator('summary[aria-label="Account menu"]').first().click();
+      await page.waitForTimeout(700);
+    } },
+    { id: 'find', include: '[role="dialog"]', run: async (page) => {
+      await page.keyboard.press('Escape');
+      await page.locator('button.tn-find').first().evaluate((button) => button.click());
+      await page.locator('[role="dialog"]').first().waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(700);
+    } },
+  ]),
+];
