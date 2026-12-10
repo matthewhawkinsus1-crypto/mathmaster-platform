@@ -138,7 +138,7 @@ None of these should be signed or sent to a district before a lawyer has read it
 
 **21. Should districts be offered the standard student data privacy agreement in its Texas version, with export on request and deletion after the contract ends?**
 - Recommended: use the standard agreement through the Texas Student Privacy Alliance instead of a new contract per district. Promise that a district can have all of its data exported at any time on request, and that its data is deleted after the contract ends and the deletion is confirmed in writing (the number of days is question 9). Offer separate storage only as a priced option.
-- Why: districts in Texas increasingly ask for the standard agreement by name. *For counsel:* this is the lead's reading (decision log, 2026-12-09); the agreement version in use was checked on 2026-12-10, and whether a newer Texas version has replaced it could not be confirmed.
+- Why: districts in Texas increasingly ask for the standard agreement by name. *For counsel:* this is the lead's reading (decision log, 2026-12-09); two Texas versions are in use (an older one seen in agreements signed in 2026, and a version 2.0 approved in September 2023); which one a district asks for is its choice, and the lawyer should read that text (checked 2026-12-10).
 - Cost: the export and deletion tools must exist before the promise is honest. They are being built and do not exist today.
 - Blocks: signing with a second district. Needs: a lawyer, then your yes.
 

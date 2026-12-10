@@ -103,4 +103,4 @@ All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner an
 
 ## Research used (collected 2026-12-10)
 
-Sources are cited in each document. Two things could not be confirmed and are marked where used: whether Texas has moved to a version-2 standard agreement (signed agreements seen in 2026 are TX-NDPA v1r6), and the status of the Department of Justice's web accessibility rule after June 2026.
+Sources are cited in each document. Re-checked by the successor session on 2026-12-10 (mechanical item 6, done): **a Texas version 2.0 agreement exists** (approved September 2023, drafted by the Texas Student Privacy Alliance) beside v1r6, which the 2026 signed agreements use; the Texas checklist now says so and that its clauses were not read from the v2.0 text. The Department of Justice's accessibility dates (2027-04-26 and 2028-04-26) remain the latest found; nothing newer was found. Notes in `docs/commercial/sources/`.
