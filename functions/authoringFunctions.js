@@ -68,6 +68,7 @@ const {
   assignmentForTeacherCall,
   callerEmail,
   loadClasses,
+  requireDistrictFeature,
   requireRootAdmin,
   requireTeacher,
   toDate,
@@ -250,6 +251,8 @@ async function runAssignmentAiRequest(request, {
   ccmrEnrichment = false,
 }) {
   const teacherUid = await requireTeacher(request);
+  // A district that has declined AI assistance: nothing is read, reserved or sent.
+  await requireDistrictFeature("aiAssist", request.auth);
   const db = getFirestore();
   const requestedModel = assignmentAiModel();
   const context = {

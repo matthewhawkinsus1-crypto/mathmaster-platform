@@ -1074,6 +1074,7 @@ export default function TeacherWorkspace({
         <main id={MAIN_CONTENT_ID} tabIndex={-1}>
         {assignmentPreflight && (
           <LessonPreflightModal
+            hasLms={teacherTabOn('classroom')}
             key={`${assignmentPreflight.assignmentV5.assignment?.title || 'assignment-v5'}-${assignmentPreflight.sourceLabel}`}
             assignmentV5={assignmentPreflight.assignmentV5}
             initialDraft={assignmentPreflight.initialDraft}
@@ -1658,7 +1659,7 @@ export default function TeacherWorkspace({
             </div>
           )}
 
-          {teacherTab === 'classroom' && (
+          {teacherTab === 'classroom' && teacherTabOn('classroom') && (
             <ClassroomManagerV2
               assignments={assignments}
               classes={classes}

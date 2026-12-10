@@ -106,7 +106,7 @@ export const ALL_TEACHER_PLACES = Object.freeze([
   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
     tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
     tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
-    tab('classroom', 'Google Classroom', 'google classroom publish passback'),
+    needs('lmsSync', tab('classroom', 'Google Classroom', 'google classroom publish passback')),
     tab('mathTools', 'Math Tools', 'math tools lab try a tool'),
     tab('simulator', 'Path Simulator', 'path simulator simulated student'),
     tab('demo', 'Demo', 'demo experience demo classroom'),

@@ -69,6 +69,9 @@ const WIRING_LINES = {
   'src/components/student/rewards/StudentRewardsCenter.jsx': /ClassRewardsShelf|[Cc]lassReward|useStudentClassRewards/,
   // The admin reset screen names the two collections it clears.
   'src/components/admin/PreproductionReset.jsx': /^\s*classReward(?:Catalogs|Requests): '[^']+',$/,
+  // The district data map's notes describe the two collections (their keys and
+  // the files they were read from); the notes decide nothing.
+  'scripts/lib/districtDataMapNotes.mjs': /^ {2}classReward(?:Catalogs|Requests): \{$|^ {4}readFrom: '(?:functions\/lib\/classRewardStore\.js|functions\/shared\/classRewardCatalog\.mjs), firestore\.rules',$/,
   // Access rules for the two collections and the helpers they use.
   'firestore.rules': /^\s*match \/classReward(?:Catalogs|Requests)\/\{\w+\} \{$|function classRewardClass(?:Teacher|Student)\(|classRewardClass(?:Teacher|Student)\(/,
 };

@@ -494,7 +494,8 @@ test('asking the server is behind one switch, and every call obeys it', () => {
   const service = executableSource(read('src/services/myTeamsGradesService.js'));
   // One switch, a plain true or false (which, is the change that turns the card on).
   assert.equal([...service.matchAll(/^export const MY_TEAMS_GRADES_WIRED = (true|false);$/gm)].length, 1);
-  assert.match(service, /if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*const response = await httpsCallable\(functions, 'getMyTeamsGrades'\)\(payload\);/);
+  // (Off, nothing is asked: the return comes before the call. The call's own `.catch` is the district's answer, tested below.)
+  assert.match(service, /if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*const response = await httpsCallable\(functions, 'getMyTeamsGrades'\)\(payload\)/);
   // One callable for the grades and for a what-if, and one for "lock it in": behind the same switch.
   assert.equal([...service.matchAll(/httpsCallable\(/g)].length, 2);
   assert.match(service, /export const requestMyTeamsSend = async \(\{ classId, key \}\) => \{\s*if \(!MY_TEAMS_GRADES_WIRED\) return null;\s*const response = await httpsCallable\(functions, 'requestMyTeamsSend'\)\(\{ classId, key \}\);\s*return response\?\.data \|\| null;\s*\};/);
@@ -509,4 +510,48 @@ test('asking the server is behind one switch, and every call obeys it', () => {
   assert.doesNotMatch(hook, /^import [^;]*myTeamsGradesService[^;]*;$/m);
   assert.match(hook, /useSyncExternalStore\(subscribeMyTeamsGrades, snapshot, snapshot\)/);
   assert.match(hook, /if \(owner\) requestMyTeamsGrades\(owner, \{ service \}\);/);
+});
+
+// A DISTRICT WITH NO GRADEBOOK READ-BACK (priorities item 19): its
+// `studentGradebookView` switch is off, the server refuses and says the
+// refusal is the district's switch, and the student's screens draw exactly
+// what they draw when there is nothing to show: MathMaster's own grades, no
+// card, no "did not load", no gradebook's name
+// (myTeamsGradeRender.test.mjs renders that state and finds no "TEAMS" in it).
+test('a district without the student gradebook view: the server\'s refusal is "nothing to show", not a failure', async () => {
+  const { districtFeatureOffIn, nothingWhenDistrictHasNone } = await import('../../src/services/districtFeatureRefusal.js');
+  // What a callable's refusal looks like in the browser (functions/functionsCommon.js requireDistrictFeature).
+  const refusal = Object.assign(new Error('This is not turned on for your district.'), { code: 'functions/failed-precondition', details: { districtFeatureOff: 'studentGradebookView' } });
+  assert.equal(districtFeatureOffIn(refusal), 'studentGradebookView');
+  for (const other of [null, new Error('x'), { code: 'functions/failed-precondition' }, { details: null }, { details: { districtFeatureOff: '' } }, { details: { districtFeatureOff: true } }]) {
+    assert.equal(districtFeatureOffIn(other), null);
+  }
+  assert.equal(nothingWhenDistrictHasNone(null)(refusal), null);
+  assert.deepEqual(nothingWhenDistrictHasNone({ classes: [] })(refusal), { classes: [] });
+  const failure = Object.assign(new Error('internal'), { code: 'functions/internal' });
+  assert.throws(() => nothingWhenDistrictHasNone(null)(failure), (error) => error === failure, 'any other failure is thrown on, unchanged');
+  // A refusal that is the server's sentence about a student's own class is not the district's switch.
+  const sentence = Object.assign(new Error('Ask your teacher.'), { code: 'functions/failed-precondition' });
+  assert.throws(() => nothingWhenDistrictHasNone(null)(sentence), (error) => error === sentence);
+
+  // The service answers the grades call through it…
+  const service = executableSource(read('src/services/myTeamsGradesService.js'));
+  assert.match(service, /import \{ nothingWhenDistrictHasNone \} from '\.\/districtFeatureRefusal\.js';/);
+  assert.match(service, /const response = await httpsCallable\(functions, 'getMyTeamsGrades'\)\(payload\)\.catch\(nothingWhenDistrictHasNone\(null\)\);\s*return response\?\.data \|\| null;/);
+  // …so through the screens' one boundary a refusing district is `none` with no sentence, which every screen draws as nothing…
+  const asService = (outcome) => async () => ({ loadMyTeamsGrades: () => Promise.reject(outcome).catch(nothingWhenDistrictHasNone(null)).then((response) => response?.data || null) });
+  resetMyTeamsGrades();
+  await requestMyTeamsGrades('s1', { service: asService(refusal) });
+  assert.deepEqual(myTeamsGradesState('s1'), { status: 'none', grades: null, reason: null });
+  // …and a real failure is still the one quiet "did not load" line with Try again.
+  resetMyTeamsGrades();
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    await requestMyTeamsGrades('s1', { service: asService(failure) });
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(myTeamsGradesState('s1').status, 'error');
+  resetMyTeamsGrades();
 });

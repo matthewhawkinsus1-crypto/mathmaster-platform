@@ -48,7 +48,7 @@ const { districtStampFor } = require("./districtStamp");
 let sharedModules = null;
 const loadShared = async () => {
   if (!sharedModules) {
-    const [outreach, district, identity, tracker, messages, card, gate] = await Promise.all([
+    const [outreach, district, identity, tracker, messages, card, gate, connectors, districtProfiles, tenancy] = await Promise.all([
       import("../shared/familyOutreach.mjs"),
       import("../shared/familyOutreachDistrict.mjs"),
       import("../shared/studentIdentity.mjs"),
@@ -56,8 +56,13 @@ const loadShared = async () => {
       import("../shared/familyMessages.mjs"),
       import("../shared/myTeamsGrades.mjs"),
       import("../shared/districtFeatureGate.mjs"),
+      // The district's own profile, and what its messaging system is called.
+      import("../shared/districtConnectorCatalog.mjs"),
+      import("../shared/districtProfile.mjs"),
+      // Whose district a caller is.
+      import("../shared/districtTenancy.mjs"),
     ]);
-    sharedModules = { outreach, district, identity, tracker, messages, card, gate };
+    sharedModules = { outreach, district, identity, tracker, messages, card, gate, connectors, districtProfiles, tenancy };
   }
   return sharedModules;
 };
@@ -69,15 +74,33 @@ const lower = (value) => text(value).toLowerCase();
 const validStudentId = (id) => Boolean(id) && id.length <= 180 && !id.includes("/") && id !== "." && id !== ".." && !/^__.*__$/.test(id);
 
 /**
- * The district's profile. One today; a district's own choices would be read
- * here. A text rides the district's family messaging system, so a district
+ * The district's outreach profile, from its district profile: its time zone,
+ * its passing grade, what a family is told the gradebook is, and its family
+ * messaging system (shared/familyOutreachDistrict.mjs
+ * outreachChoicesFromDistrict). A text rides that system, so a district
  * without it (the familyMessaging switch off) has no text channel: the screen
  * is not offered it, a draft has no text, and a send is refused. Email, which
  * leaves from the teacher's own mail, needs no district system and stays.
+ * `auth` is the caller's sign-in: the switch asked is their district's.
  */
-async function districtProfile() {
-  const { district, gate } = await loadShared();
-  return district.districtOutreachProfile(gate.districtFeatureEnabled("familyMessaging") ? {} : { channels: { text: { enabled: false } } });
+let districtForTest = null;
+/**
+ * TESTS ONLY: answer as this district (a resolved district profile) would,
+ * until the returned function is called. There is one district today; when
+ * the district comes from the caller this goes away.
+ */
+const standInDistrictProfileForTest = (profile) => {
+  districtForTest = profile || null;
+  return () => { districtForTest = null; };
+};
+
+async function districtProfile(auth = null) {
+  const { district, gate, connectors, districtProfiles, tenancy } = await loadShared();
+  const profile = districtForTest || districtProfiles.resolveDistrictProfile({ districtId: tenancy.callerDistrictId(auth) });
+  return district.districtOutreachProfile(district.outreachChoicesFromDistrict(profile, {
+    textChannel: gate.districtFeatureEnabled("familyMessaging", auth),
+    messagingLabel: connectors.districtConnector("messaging", profile).label,
+  }));
 }
 
 async function readSettings(db, teacherEmail, fallbackName = "") {
@@ -122,11 +145,11 @@ async function outreachMessageStates({ db, teacherEmail, messageIds = [], nowMs 
   return { textMode: messaging.mode, messages: messages.filter((message) => message.kind === "outreach") };
 }
 
-async function openOutreach({ db, teacherEmail, fallbackName = "", nowMs }) {
+async function openOutreach({ auth = null, db, teacherEmail, fallbackName = "", nowMs }) {
   const { district, messages: queueRules } = await loadShared();
   const [settings, profile, messaging, messages] = await Promise.all([
     readSettings(db, teacherEmail, fallbackName),
-    districtProfile(),
+    districtProfile(auth),
     familyOutbox.readMessagingSettings(db),
     recentOutreachMessages({ db, teacherEmail, nowMs }),
   ]);
@@ -157,9 +180,9 @@ async function studentRecords(db, studentIds, fields) {
  * `loadPlan(studentId)` answers what the student's own card is answered
  * (`{ classes: [one] }`, `{ classes: [], reason }` or `{ notInClass: true }`).
  */
-async function draftOutreach({ db, teacherEmail, classId, classData = {}, studentIds = [], purpose, includePlan = null, fallbackName = "", loadPlan, now = Date.now() }) {
+async function draftOutreach({ auth = null, db, teacherEmail, classId, classData = {}, studentIds = [], purpose, includePlan = null, fallbackName = "", loadPlan, now = Date.now() }) {
   const { outreach, district, identity, card } = await loadShared();
-  const profile = await districtProfile();
+  const profile = await districtProfile(auth);
   if (!outreach.outreachPurpose(purpose) || !profile.purposes.includes(text(purpose))) {
     throw new outreach.FamilyOutreachError("Choose what the message is for.", "invalid-argument");
   }
@@ -247,9 +270,9 @@ async function classRoster(db, classId) {
  * SchoolStatus queue. A message that fails its check is not queued and says
  * why; the others still are.
  */
-async function sendOutreachTexts({ db, teacherEmail, classId, classData = {}, messages = [], fallbackName = "", nowMs }) {
+async function sendOutreachTexts({ auth = null, db, teacherEmail, classId, classData = {}, messages = [], fallbackName = "", nowMs }) {
   const { outreach, district } = await loadShared();
-  const profile = await districtProfile();
+  const profile = await districtProfile(auth);
   const channel = district.OUTREACH_CHANNELS.TEXT;
   if (!profile.channels[channel].enabled) throw new outreach.FamilyOutreachError("Texts are not available.", "failed-precondition");
   const list = (Array.isArray(messages) ? messages : []).filter((entry) => entry && typeof entry === "object");
@@ -291,9 +314,9 @@ const emailContactId = (key) => `familyEmail_${crypto.createHash("sha256").updat
  * The teacher sent an email from their own mail and pressed "I sent it".
  * One Parent Contacts record; pressing it twice for the same draft writes one.
  */
-async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, studentId, draftId, purpose, contactCategory, subject, body, fallbackName = "", nowMs, serverTimestamp }) {
+async function logOutreachEmail({ auth = null, db, teacherEmail, classId, classData = {}, studentId, draftId, purpose, contactCategory, subject, body, fallbackName = "", nowMs, serverTimestamp }) {
   const { outreach, district, identity } = await loadShared();
-  const profile = await districtProfile();
+  const profile = await districtProfile(auth);
   const channel = district.OUTREACH_CHANNELS.EMAIL;
   const id = text(studentId);
   if (!validStudentId(id)) throw new outreach.FamilyOutreachError("Choose a student.", "invalid-argument");
@@ -331,4 +354,4 @@ async function logOutreachEmail({ db, teacherEmail, classId, classData = {}, stu
   };
 }
 
-module.exports = { draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts };
+module.exports = { draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts, standInDistrictProfileForTest };

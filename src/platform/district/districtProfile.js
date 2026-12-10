@@ -27,6 +27,7 @@ export const CURRENT_DISTRICT_SWITCHES = Object.freeze({
   failureNotices: true,
   familyMessaging: true,
   disciplineTracker: true,
+  lmsSync: true,
 });
 
 /**
@@ -36,6 +37,8 @@ export const CURRENT_DISTRICT_SWITCHES = Object.freeze({
 export const DISTRICT_SCREENS = Object.freeze({
   // Teacher sidebar tab and screen: the Discipline Tracker.
   'teacher.discipline': 'disciplineTracker',
+  // Setup's tab and screen for the district's learning management system.
+  'teacher.classroom': 'lmsSync',
   // Grade Export's gradebook sync panel.
   'teacher.gradeTransfer.sync': 'gradebookSync',
   // Parent Contact Center's "Failure notices" view.
@@ -54,14 +57,16 @@ export const DISTRICT_SCREENS = Object.freeze({
  */
 export const districtScreenOn = (screen, profile = null) => {
   const feature = DISTRICT_SCREENS[screen];
-  if (!feature) throw new Error(`Unknown district screen "${screen}". Add it to DISTRICT_SCREENS first.`);
+  if (!feature) throw new Error(`Unknown district screen "${screen}".`);
   return (profile ? profile.features : CURRENT_DISTRICT_SWITCHES)[feature] === true;
 };
 
-/** The teacher sidebar's tab ids that depend on a feature switch: tab -> screen id. */
-export const TEACHER_TAB_SCREENS = Object.freeze({ discipline: 'teacher.discipline' });
-
-/** Whether a teacher tab exists for the district. A tab with no switch always does. */
-export const teacherTabOn = (tab, profile = null) => (
-  TEACHER_TAB_SCREENS[tab] ? districtScreenOn(TEACHER_TAB_SCREENS[tab], profile) : true
-);
+/**
+ * Whether a teacher tab exists for the district. A tab that depends on a
+ * feature switch is the screen `teacher.<tab id>` in DISTRICT_SCREENS
+ * (teacherTabScreens lists them); a tab with no such screen always exists.
+ */
+export const teacherTabOn = (tab, profile = null) => {
+  const screen = `teacher.${tab}`;
+  return DISTRICT_SCREENS[screen] ? districtScreenOn(screen, profile) : true;
+};

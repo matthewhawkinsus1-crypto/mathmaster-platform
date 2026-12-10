@@ -3873,8 +3873,15 @@ exports.confirmGradeTransferUploaded = onCall(async (request) => {
  *   teamsSyncLedger/{docId}      what MathMaster wrote to TEAMS, per lesson section and TEAMS section
  */
 let teamsSyncServerModule = null;
-const teamsSyncServer = async () => {
-  await requireDistrictFeature("gradebookSync");
+// The gradebook connector's module is behind gradebookSync whoever loads it:
+// a callable hands over its caller, whose district's switch it is.
+const teamsSyncServer = async (auth) => {
+  await requireDistrictFeature("gradebookSync", auth);
+  return loadTeamsSyncServer();
+};
+// For the scheduled job alone, which has no caller and has asked
+// districtFeatureEnabled itself.
+const loadTeamsSyncServer = async () => {
   if (!teamsSyncServerModule) teamsSyncServerModule = await import("./shared/teamsSyncServer.mjs");
   return teamsSyncServerModule;
 };
@@ -3894,7 +3901,7 @@ const teamsSyncPlain = (value) => JSON.parse(JSON.stringify(value ?? null));
 exports.setTeamsSyncSections = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const sections = teamsSyncInput(module, () => module.normalizeTeamsSections(request.data?.sections));
   // THE CAPABILITIES ARE THE CLASS'S OWN, never the request's (review round 2
@@ -4093,7 +4100,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
 exports.publishTeamsSyncTargets = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   return writeTeamsSyncTargets({
     db, module, classId: authority.classId, email: authority.email, teacherOfRecord: authority.classData.teacherOfRecord,
@@ -4114,7 +4121,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
 }, async () => {
   if (!(await districtFeatureEnabled("gradebookSync"))) return;
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await loadTeamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
   const result = await publishScheduledTeamsSyncTargets({
     db,
@@ -4175,7 +4182,7 @@ function writeTeamsGradebookCopies({ transaction, module, classRef, classId, cop
 exports.getTeamsSyncMirror = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
   const classState = (await classRef.get()).data() || {};
@@ -4229,7 +4236,7 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
 exports.setTeamsSyncSelection = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const stamp = await districtStampFor(request.auth);
@@ -4275,7 +4282,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
 async function saveTeamsSyncMakeupRule(request, ruleInput) {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const input = (fn) => {
@@ -4333,7 +4340,7 @@ exports.setTeamsSyncMakeup = onCall(async (request) => {
 exports.setTeamsSyncRoute = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const asked = teamsSyncInput(module, () => module.normalizeTeamsRouteRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
@@ -4366,7 +4373,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
 exports.setTeamsSyncCategory = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const asked = teamsSyncInput(module, () => module.normalizeTeamsCategoryRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
@@ -4398,7 +4405,7 @@ exports.setTeamsSyncCategory = onCall(async (request) => {
 exports.setTeamsSyncPracticePass = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   let asked;
   try {
@@ -4425,7 +4432,7 @@ exports.setTeamsSyncPracticePass = onCall(async (request) => {
 exports.teamsSyncStep = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const dryRun = request.data?.dryRun === true;
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
@@ -4514,12 +4521,16 @@ const myTeamsGradesCache = myTeamsGradesLib.createMyTeamsGradesCache();
 let myTeamsGradesModules = null;
 // The pure modules behind a student's card, loaded once per instance. The
 // teacher's views (below) use the same ones, and the class outlook's own.
-const myTeamsGradesModulesLoaded = async () => {
+// The gradebook connector's module is among them, so every caller's district
+// is asked for gradebookSync each time: the modules are kept for the whole
+// instance, and one district's answer is never another's.
+const myTeamsGradesModulesLoaded = async (auth) => {
+  await requireDistrictFeature("gradebookSync", auth);
   if (!myTeamsGradesModules) {
     const [model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity, longGame, reportCard] = await Promise.all([
       import("./shared/myTeamsGrades.mjs"),
       import("./shared/studentDistrictId.mjs"),
-      teamsSyncServer(),
+      loadTeamsSyncServer(),
       import("./shared/recoveryPolicy.mjs"),
       import("./shared/testCyclePolicy.mjs"),
       import("./shared/classTeamsOutlook.mjs"),
@@ -4536,11 +4547,11 @@ const myTeamsGradesContext = async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to see your TEAMS grades.");
   const token = request.auth.token || {};
   if (token.role !== "student" || !token.studentId) throw new HttpsError("permission-denied", "TEAMS grades are shown to signed-in students.");
-  await requireDistrictFeature("studentGradebookView");
+  await requireDistrictFeature("studentGradebookView", request.auth);
   const studentId = String(token.studentId);
   return {
     db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(request.auth), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
   };
 };
 
@@ -4618,12 +4629,12 @@ const classTeamsOutlookLib = require("./lib/classTeamsOutlook");
  */
 exports.getClassTeamsOutlook = onCall(async (request) => {
   await requireTeacher(request);
-  await requireDistrictFeature("gradebookSync");
+  await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   return classTeamsOutlookLib.getClassTeamsOutlook({
     db, classId: authority.classId, teacherOfRecord: authority.classData.teacherOfRecord, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(request.auth), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
     // "With your passes", decided as each student's own card decides it.
     passes: await myTeamsClassPasses(db),
   });
@@ -4636,12 +4647,12 @@ exports.getClassTeamsOutlook = onCall(async (request) => {
  */
 exports.getStudentTeamsGrades = onCall(async (request) => {
   await requireTeacher(request);
-  await requireDistrictFeature("gradebookSync");
+  await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const answer = await classTeamsOutlookLib.getStudentTeamsGrades({
     db, classId: authority.classId, studentId: request.data?.studentId, data: { whatIf: request.data?.whatIf }, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(request.auth), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
     // Exactly what the student sees, "With your passes", the Late Pass step
     // and the long game included (owner 2026-12-05). It reads; it never spends.
     latePassSteps: await myTeamsLatePassSteps(db),
@@ -4673,6 +4684,8 @@ const familyOutreachCall = async (fn) => {
     return await fn();
   } catch (error) {
     if (error?.name === "FamilyOutreachError" || error?.name === "FamilyMessageError") throw new HttpsError(error.code || "failed-precondition", error.message);
+    // A sign-in that names no district the platform has (the text channel asks whose district it is).
+    if (error?.name === "DistrictTenancyError") throw new HttpsError(error.code, error.message);
     throw error;
   }
 };
@@ -4686,7 +4699,7 @@ exports.familyOutreach = onCall(async (request) => {
   const action = String(data.action || "").slice(0, 20);
   const nowMs = Date.now();
   const fallbackName = String(request.auth?.token?.name || "").slice(0, 120);
-  if (action === "open") return familyOutreachCall(() => familyOutreachLib.openOutreach({ db, teacherEmail: email, fallbackName, nowMs }));
+  if (action === "open") return familyOutreachCall(() => familyOutreachLib.openOutreach({ auth: request.auth, db, teacherEmail: email, fallbackName, nowMs }));
   // The screen's look at the texts it is waiting on: only the caller's own.
   if (action === "messages") {
     return familyOutreachCall(() => familyOutreachLib.outreachMessageStates({
@@ -4705,7 +4718,7 @@ exports.familyOutreach = onCall(async (request) => {
   // A text rides the district's family messaging system. A district without
   // it is refused here, before anything is read; an email needs no district
   // system, so the rest of this door is for every district.
-  if (action === "sendTexts") await requireDistrictFeature("familyMessaging");
+  if (action === "sendTexts") await requireDistrictFeature("familyMessaging", request.auth);
 
   // The class, and that the caller is its teacher of record, before anything
   // about a student is read.
@@ -4719,13 +4732,14 @@ exports.familyOutreach = onCall(async (request) => {
   }
 
   if (action === "draft") {
-    const modules = await myTeamsGradesModulesLoaded();
+    const modules = await myTeamsGradesModulesLoaded(request.auth);
     const latePassSteps = await myTeamsLatePassSteps(db);
     // Exactly what the student's own card is answered ("View as student").
     const loadPlan = (studentId) => classTeamsOutlookLib.getStudentTeamsGrades({
       db, classId, studentId, data: {}, now: nowMs, cache: myTeamsGradesCache, modules, copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc, latePassSteps,
     });
     return familyOutreachCall(() => familyOutreachLib.draftOutreach({
+      auth: request.auth,
       db, teacherEmail: email, classId, classData, fallbackName, loadPlan, now: nowMs,
       studentIds: Array.isArray(data.studentIds) ? data.studentIds.slice(0, 200).map((id) => String(id ?? "").slice(0, 320)) : [],
       purpose: String(data.purpose || "").slice(0, 40),
@@ -4742,6 +4756,7 @@ exports.familyOutreach = onCall(async (request) => {
   });
   if (action === "sendTexts") {
     const result = await familyOutreachCall(() => familyOutreachLib.sendOutreachTexts({
+      auth: request.auth,
       db, teacherEmail: email, classId, classData, fallbackName, nowMs,
       messages: (Array.isArray(data.messages) ? data.messages : []).slice(0, 200).map(messageOf),
     }));
@@ -4749,6 +4764,7 @@ exports.familyOutreach = onCall(async (request) => {
     return result;
   }
   const result = await familyOutreachCall(() => familyOutreachLib.logOutreachEmail({
+    auth: request.auth,
     db, teacherEmail: email, classId, classData, fallbackName, nowMs, ...messageOf(data.message), serverTimestamp: () => FieldValue.serverTimestamp(),
   }));
   logger.info("Family outreach email logged", { by: email, classId, logged: result.logged });
@@ -4765,10 +4781,10 @@ exports.familyOutreach = onCall(async (request) => {
  */
 exports.postTeamsReportCards = onCall(async (request) => {
   await requireTeacher(request);
-  await requireDistrictFeature("gradebookSync");
+  await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
-  const { reportCard } = await myTeamsGradesModulesLoaded();
+  const { reportCard } = await myTeamsGradesModulesLoaded(request.auth);
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
   const classState = (await classRef.get()).data() || {};
   const linked = new Set((classState.sections || []).map((entry) => String(entry?.sectionRef || "")));
@@ -4805,7 +4821,7 @@ exports.postTeamsReportCards = onCall(async (request) => {
  */
 exports.setTeamsLongGameNotices = onCall(async (request) => {
   await requireTeacher(request);
-  await requireDistrictFeature("studentGradebookView");
+  await requireDistrictFeature("studentGradebookView", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   if (typeof request.data?.on !== "boolean") throw new HttpsError("invalid-argument", "Say on (true) or off (false).");
@@ -4823,7 +4839,7 @@ exports.setTeamsLongGameNotices = onCall(async (request) => {
 exports.setTeamsSyncRemoval = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const stamp = await districtStampFor(request.auth);
@@ -4875,7 +4891,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
 exports.setTeamsSyncMatches = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const stamp = await districtStampFor(request.auth);
@@ -4902,7 +4918,7 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
 exports.getTeamsSyncState = onCall(async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const classState = (await db.collection("teamsSyncClasses").doc(authority.classId).get()).data() || {};
   return {
