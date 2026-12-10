@@ -7,6 +7,7 @@
 // the changed helper, and no others. This file loads no domain module.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { signInClaimsFor } = require("./lib/districtClaims");
 const fs = require("fs");
@@ -1314,7 +1315,7 @@ async function countRecoverableWorkspaceDrafts({
   const classId = String(gradeData?.classId || "").trim() || null;
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
   const [scheduleSnapshot, classSnapshot, overrideSnapshot] = await Promise.all([
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     classId ? db.collection(CLASS_COLLECTION).doc(classId).get() : Promise.resolve(null),
     overrideRef ? overrideRef.get() : Promise.resolve(null),
   ]);

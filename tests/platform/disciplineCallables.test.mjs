@@ -80,7 +80,8 @@ test('listing reads the caller\'s own classes, and settings are the caller\'s ow
   assert.match(list, /\.where\("teacherOfRecord", "==", teacher\)/);
   // The screen is told whether the district has a form, and the last check of a form is read only when there is one.
   assert.match(list, /const districtForm = await districtDisciplineForm\(\);\s*const hasDistrictForm = Boolean\(districtForm\);/);
-  assert.match(list, /const formStatus = hasDistrictForm \? \(await db\.collection\("disciplineStatus"\)\.doc\("form"\)\.get\(\)\)\.data\(\) \|\| null : null;/);
+  // The form's status, read through the shared settings accessor (settings design, step 1): disciplineStatus/form.
+  assert.match(list, /const formStatus = hasDistrictForm \? \(await getSharedSetting\(db, "disciplineForm"\)\)\.data\(\) \|\| null : null;/);
   assert.match(list, /return \{\s*incidents,\s*hasDistrictForm,\s*districtFormTitle: districtForm \? districtForm\.title : "",/);
   for (const name of ['getDisciplineSettings', 'saveDisciplineSettings']) {
     assert.match(body(name), /collection\("disciplineSettings"\)\.doc\(email\)/, name);

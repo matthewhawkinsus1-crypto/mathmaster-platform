@@ -729,7 +729,8 @@ test('the finalizer is a scheduled function, driven by a Firestore query', () =>
     'the scheduled finalizer must select only active checkpoints',
   );
   assert.match(block, /where\("candidateFinalizeAt", "<=", new Date\(now\)\)/);
-  assert.match(block, /settings"\)\.doc\("classSchedule"\)/);
+  // The bell schedule, read through the shared settings accessor (settings design, step 1).
+  assert.match(block, /getSharedSetting\(db, "classSchedule"\)/);
 });
 
 /*

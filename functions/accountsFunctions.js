@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
@@ -1083,6 +1084,8 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
   }
 
   const isNew = !existingSnapshot?.exists;
+  // Asked for BEFORE its first use: the class record's own save, just below.
+  const stamp = await districtStampFor(request.auth);
   await ref.set(stamp(ref, {
     ...record,
     ...(isNew ? { createdAt: FieldValue.serverTimestamp(), createdBy: actor.uid } : {}),
@@ -1101,7 +1104,6 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
   let storedTeachers = [];
   const periodChanged = !isNew && existing?.period !== record.period;
   const teacherChanged = !isNew && (existing?.teacherOfRecord || null) !== record.teacherOfRecord;
-  const stamp = await districtStampFor(request.auth);
   if (periodChanged || teacherChanged) {
     const members = await db.collection("grades").where("classId", "==", ref.id).get();
     storedTeachers = members.docs.map((member) => ({ studentId: member.id, assignedTeacherEmail: member.data()?.assignedTeacherEmail ?? null }));
@@ -1192,7 +1194,7 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
 
   const [existingClasses, profileSnapshot, roster] = await Promise.all([
     loadClasses(db),
-    db.collection("settings").doc("courseProfiles").get(),
+    getSharedSetting(db, "courseProfiles"),
     db.collection("grades").select("classPeriod", "classId", "assignedTeacherEmail", "status").get(),
   ]);
 

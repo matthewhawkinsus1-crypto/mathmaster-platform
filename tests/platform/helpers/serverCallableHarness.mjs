@@ -391,6 +391,11 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
       (db.liveChallengeLateInvites ||= []).push(studentId);
       return { invited: false, reason: 'harness' };
     },
+    // The same for several students at once (saveClass, when a class changes teacher).
+    inviteStudentsToClassLiveChallengeSafely: async (_db, studentIds) => {
+      (db.liveChallengeLateInvites ||= []).push(...(Array.isArray(studentIds) ? studentIds : []));
+      return { invited: 0, reason: 'harness' };
+    },
   };
   const factory = new Function(
     ...Object.keys(collaborators),

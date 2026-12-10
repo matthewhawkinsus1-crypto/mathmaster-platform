@@ -28,6 +28,7 @@ import {
   tenancyFunctionScope,
   tenancyScopeOf,
 } from './tenancy/tenancyInventory.mjs';
+import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { rulesCollections } from './firestoreRulesCollectionCoverage.test.mjs';
 import { withoutComments } from './helpers/districtNameScan.mjs';
@@ -180,12 +181,21 @@ test('the settings documents are split the way the rules and the server use them
   assert.deepEqual([...DISTRICT_SETTINGS_DOCS].sort(), inRules, 'the settings a teacher manages are the district\'s own');
   assert.deepEqual(DISTRICT_SETTINGS_DOCS.filter((name) => PLATFORM_SETTINGS_DOCS.includes(name)), []);
 
-  // Every settings document the server reads by a literal id is one or the other.
+  // Every settings document the server reads by a literal id is one or the other. Since the settings design's step 1
+  // the server reaches them only through the shared settings accessor, by name; the accessor's map says which
+  // name is a document of `settings`. A literal `.collection("settings").doc("…")` is still read too.
   const known = new Set([...DISTRICT_SETTINGS_DOCS, ...PLATFORM_SETTINGS_DOCS]);
   const used = new Set();
+  const settingsIdOf = (name) => (SHARED_SETTINGS_DOCS[name]?.[0] === 'settings' ? SHARED_SETTINGS_DOCS[name][1] : null);
   serverSources().forEach(({ code }) => {
     for (const [, , id] of code.matchAll(/\.collection\(\s*["']settings["']\s*\)\s*\.doc\(\s*(["'])([A-Za-z]+)\1\s*\)/g)) used.add(id);
+    for (const match of code.matchAll(/(?:(?:get|set)SharedSetting|sharedSettingRef)\(\s*db\s*,\s*["']([A-Za-z]+)["']|sharedSettingsDocs\(db\)\.(?:get|set|ref)\(\s*["']([A-Za-z]+)["']/g)) {
+      const id = settingsIdOf(match[1] || match[2]);
+      if (id) used.add(id);
+    }
   });
+  // And every document the accessor can reach under `settings` is classified, whether or not a reader names it yet.
+  Object.keys(SHARED_SETTINGS_DOCS).map(settingsIdOf).filter(Boolean).forEach((id) => assert.ok(known.has(id), `settings/${id} is in DISTRICT_SETTINGS_DOCS or PLATFORM_SETTINGS_DOCS`));
   assert.ok(used.has('serverGrading') && used.has('classSchedule'), 'the scan found the settings the server reads');
   assert.deepEqual([...used].filter((id) => !known.has(id)), [], 'a settings document the server reads is in neither list: add it to DISTRICT_SETTINGS_DOCS or PLATFORM_SETTINGS_DOCS');
 });

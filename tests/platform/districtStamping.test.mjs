@@ -215,6 +215,7 @@ const WIRED = Object.freeze({
 // Every call that creates or sets a document: through a transaction, a batch or a writer (the record is
 // its second argument), or on a document or collection reference (its first). The call is read whole,
 // across lines, to the bracket that closes it.
+const SHARED_SETTINGS_WRITE = /\bsetSharedSetting\(/g;
 const WRITE = /(\b(?:\w*(?:[tT]ransaction|[bB]atch|[wW]riter)|tx)|\)|\b\w*[rR]ef)\.(create|set|add)\(/g;
 const topLevelArguments = (text) => {
   const parts = [];
@@ -244,7 +245,14 @@ const writesOf = (source) => {
     const data = (throughWriter ? given[1] : given[0]) || '';
     const lineStart = text.lastIndexOf('\n', match.index) + 1;
     return [{ call: text.slice(lineStart, text.indexOf('\n', match.index)).trim(), data }];
-  });
+  }).concat([...text.matchAll(SHARED_SETTINGS_WRITE)].flatMap((match) => {
+    // A write through the shared settings accessor (functions/lib/sharedSettings.js): setSharedSetting(db, name, data, options).
+    const open = match.index + match[0].length - 1;
+    const close = closingOf(text, open);
+    if (close === -1) return [];
+    const lineStart = text.lastIndexOf('\n', match.index) + 1;
+    return [{ call: text.slice(lineStart, text.indexOf('\n', match.index)).trim(), data: topLevelArguments(text.slice(open + 1, close))[2] || '' }];
+  }));
 };
 
 test('in a wired file every create and set goes through the stamp, and an update never does', () => {
@@ -265,6 +273,8 @@ test('in a wired file every create and set goes through the stamp, and an update
   assert.deepEqual(writesOf('transaction.set(ref, { a: 1 }, { merge: true });\nawait db.collection("x").doc(id).set({ ...settings });\nawait db.collection("x").add(record);').length, 3);
   assert.deepEqual(writesOf('transaction.create(ref, stamp(ref, record));\nawait ref(db).set(stamp("things", { a: 1 }), { merge: true });').map((write) => write.data.startsWith('stamp(')), [true, true]);
   assert.deepEqual(writesOf('byStudent.set(id, []);\nseen.add(id);\ntransaction.update(ref, { a: 1 });'), [], 'a Map, a Set and an update are not creates');
+  // A write through the shared settings accessor is a write: its data is its third argument.
+  assert.deepEqual(writesOf('await setSharedSetting(db, "disciplineForm", { ok: true }, { merge: true });\nawait setSharedSetting(db, "teamsNotices", stamp("disciplineStatus", record));').map((write) => write.data.startsWith('stamp(')), [false, true]);
 });
 
 // A database that keeps what is written to it. Every document is missing; every query is empty.

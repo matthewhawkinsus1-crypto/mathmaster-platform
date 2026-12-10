@@ -27,6 +27,7 @@
  */
 
 const { loadServerPlannedSessions } = require("./weeklyPathServerPlan");
+const { getSharedSetting } = require("./sharedSettings");
 const { retentionDueByOneRule } = require("./favourableMastery");
 const mathPath = require("./mathPath");
 
@@ -43,7 +44,7 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
     import("../shared/pathRetentionCheck.mjs"),
   ]);
   const [settingsSnapshot, profilesSnapshot, schedulesSnapshot] = await Promise.all([
-    db.collection("settings").doc(WEEKLY_GOAL_SETTINGS_DOC).get(),
+    getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC),
     db.collection("studentMasteryProfiles").doc(studentId).get(),
     db.collection("studentRetentionSchedules").doc(studentId).get(),
   ]);

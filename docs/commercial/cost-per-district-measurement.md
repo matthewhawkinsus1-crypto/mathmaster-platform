@@ -74,14 +74,14 @@ Fourteen scheduled jobs. Each run is one function run and usually a few database
 | `drainClassroomPushQueue` | every minute | `functions/classroomSectionEntry.js:1535` |
 | `queueClassroomGradeCheckpoints` | every 5 minutes | `functions/classroomFunctions.js:4025` |
 | `queueClassroomSectionGradeCheckpoints` | every 5 minutes | `functions/classroomSectionEntry.js:1402` |
-| `expireStaleStudentPresence` | every 5 minutes | `functions/platformFunctions.js:142` |
-| `deleteExpiredStudentSpotlightFrames` | every 5 minutes | `functions/platformFunctions.js:182` |
+| `expireStaleStudentPresence` | every 5 minutes | `functions/platformFunctions.js:143` |
+| `deleteExpiredStudentSpotlightFrames` | every 5 minutes | `functions/platformFunctions.js:183` |
 | `finalizeAbandonedSecureExams` | every 5 minutes | `functions/testCycleFunctions.js:1251` |
 | `submitDisciplineFormsOnSchedule` | every 10 minutes, 07:00 to 18:00 Central | `functions/disciplineFunctions.js:441` |
 | `retryLiveChallengeAchievementJobs` | every 15 minutes | `functions/liveChallengeFunctions.js:4923` |
 | `publishTeamsSyncTargetsOnSchedule` | every 30 minutes, 06:00 to 22:00 Central | `functions/gradingFunctions.js:4117` |
 | `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1772` |
-| `prunePlatformHealth` | daily, 03:41 Central | `functions/platformFunctions.js:65` |
+| `prunePlatformHealth` | daily, 03:41 Central | `functions/platformFunctions.js:66` |
 | `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1805` |
 
 In a 30-day month: the three every-minute jobs run 3 × 60 × 24 × 30 = 129,600 times; the five every-5-minute jobs 5 × 12 × 24 × 30 = 43,200 times; the others about 6,000 together. **Total: about 179,000 scheduled runs a month**, most of which find nothing to do. These jobs run once for the whole platform, not once per district, so with more districts they become a smaller share of each district's cost.

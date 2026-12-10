@@ -27,6 +27,7 @@
  */
 
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -238,7 +239,7 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
   // The last check of the district's live form. A district with no form has none to check.
   const districtForm = await districtDisciplineForm();
   const hasDistrictForm = Boolean(districtForm);
-  const formStatus = hasDistrictForm ? (await db.collection("disciplineStatus").doc("form").get()).data() || null : null;
+  const formStatus = hasDistrictForm ? (await getSharedSetting(db, "disciplineForm")).data() || null : null;
   const nowMs = Date.now();
   const [familyMessages, familyMessaging] = await Promise.all([
     familyOutbox.listFamilyMessages({ db, teacherEmail: teacher, fromDateKey, toDateKey, classId: authority ? authority.classId : "", nowMs }),

@@ -16,7 +16,7 @@ This is decision Q4 written as a policy. The owner has not yet accepted or decli
 
 ## What is true today (plainly)
 
-- **None of points 1 to 5 is built.** Today there is one administrator account. It can read every student's record at any time, with no time limit and no reason recorded. Its changes are written to an audit log (`adminAuditLog`), which only server code can read or write (`firestore.rules:2579`); its reads are not logged.
+- **None of points 1 to 5 is built.** Today there is one administrator account. It can read every student's record at any time, with no time limit and no reason recorded. Its changes are written to an audit log (`adminAuditLog`), which only server code can read or write (`firestore.rules:2606`); its reads are not logged.
 - That account belongs to the current district's Google Workspace, not to the company (decision Q1).
 - People with access to the project in the Google Cloud console can read the database directly, outside the application and outside its audit log. **OWNER:** list who they are; this list should be as short as possible, each with 2-step verification.
 - With one district, whose own employee is the administrator, this is the district looking at its own data. **It must change before a second district's data is in the same database.**
