@@ -60,9 +60,12 @@ test('the two documents come back exactly as the writer wrote them', async () =>
   assert.equal(await reader.readDistrictRecord('records-nobody'), null);
 });
 
-test('only the active districts are listed, sorted; a malformed one marked active is listed too, and refused at sign-in', async () => {
+test('only the active, valid districts are listed, sorted; a malformed one marked active is left out, reported with why, and refused at sign-in', async () => {
   const reader = records.districtRecordsFor(db);
-  assert.deepEqual([...await reader.listActiveDistrictIds()], ['records-active-a', 'records-active-b', 'records-malformed']);
+  assert.deepEqual([...await reader.listActiveDistrictIds()], ['records-active-a', 'records-active-b']);
+  const problems = await reader.listDistrictRecordProblems();
+  assert.deepEqual(problems.map(({ id, code }) => [id, code]), [['records-malformed', 'malformed']]);
+  assert.ok(problems[0].problems.length > 0, 'it says why');
   assert.equal((await reader.districtAllowsSignIn('records-malformed')).code, 'malformed');
 });
 

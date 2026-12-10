@@ -118,6 +118,44 @@ test('listActiveDistrictIds: the active records only, sorted', async () => {
   assert.deepEqual([...await records.districtRecordsFor(db).listActiveDistrictIds()], ['alpha-isd', 'mid-isd', 'zeta-isd']);
 });
 
+test('a record marked active that is not valid is never listed; listDistrictRecordProblems reports it, with why', async () => {
+  const valid = (id) => { const d = documentsFor({ status: 'active' }); return districtAt(id, { ...d, record: { ...d.record, id } }); };
+  const unknownSwitch = (() => { const d = documentsFor({ status: 'active' }); return districtAt('broken-isd', { ...d, record: { ...d.record, id: 'broken-isd', features: { ...d.record.features, noSuchSwitch: true } } }); })();
+  const filedElsewhere = (() => { const d = documentsFor({ status: 'active' }); return districtAt('stray-isd', { ...d, record: { ...d.record, id: 'someone-else' } }); })();
+  const reader = records.districtRecordsFor(fakeDb({ ...valid('good-isd'), ...unknownSwitch, ...filedElsewhere }));
+  assert.deepEqual([...await reader.listActiveDistrictIds()], ['good-isd']);
+  const problems = await reader.listDistrictRecordProblems();
+  assert.deepEqual(problems.map(({ id, code }) => [id, code]), [['broken-isd', 'malformed'], ['stray-isd', 'malformed']]);
+  for (const entry of problems) {
+    assert.equal(entry.reason, records.SIGN_IN_ANSWERS.malformed);
+    assert.ok(entry.problems.length > 0 && entry.problems.every((sentence) => typeof sentence === 'string'), `${entry.id} says why`);
+  }
+  assert.match(problems[0].problems.join(' '), /noSuchSwitch/);
+  assert.match(problems[1].problems.join(' '), /different district/);
+  assert.equal((await reader.districtAllowsSignIn('broken-isd')).code, 'malformed', 'the list and sign-in judge alike');
+});
+
+test('the list: a district whose record stopped being active between the query and its read is not listed', async () => {
+  const db = fakeDb(districtAt(ID, documentsFor({ status: 'suspended' })));
+  // The query answers from before the change: it still names the district.
+  db.collection = () => ({ where: () => ({ get: async () => ({ docs: [{ id: ID, exists: true, data: () => ({ status: 'active' }) }] }) }) });
+  const reader = records.districtRecordsFor(db);
+  assert.deepEqual([...await reader.listActiveDistrictIds()], []);
+  assert.deepEqual([...await reader.listDistrictRecordProblems()], [], 'a valid record that is no longer active is not a problem');
+});
+
+test('the list: a read that fails part-way through is never kept; the next call reads again', async () => {
+  const db = fakeDb(districtAt(ID, documentsFor()));
+  const reader = records.districtRecordsFor(db);
+  // The query succeeds; the record read after it fails.
+  const original = db.doc;
+  let failRecordRead = true;
+  db.doc = (documentPath) => (failRecordRead && documentPath === `districts/${ID}` ? { get: async () => { failRecordRead = false; throw new Error('the database could not be reached'); } } : original(documentPath));
+  await assert.rejects(reader.listActiveDistrictIds(), /could not be reached/);
+  assert.deepEqual([...await reader.listActiveDistrictIds()], [ID]);
+  assert.deepEqual([...await reader.listDistrictRecordProblems()], []);
+});
+
 test('the cache: an answer is kept for its lifetime, then read again; clearing reads again at once', async () => {
   const c = clock();
   const db = fakeDb(districtAt(ID, documentsFor()));

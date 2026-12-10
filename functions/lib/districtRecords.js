@@ -12,9 +12,11 @@
  * This module reads them back for the server:
  *
  *   readDistrictRecord(id)       { id, record, settings } or null
- *   listActiveDistrictIds()      the ids whose status is `active`, sorted
- *                                (what a scheduled job loops over:
+ *   listActiveDistrictIds()      the ids whose status is `active` AND whose record
+ *                                is valid, sorted (what a scheduled job loops over:
  *                                docs/plans/2026-12-10-scheduled-jobs-per-district-design.md)
+ *   listDistrictRecordProblems() the records marked active but left out of that
+ *                                list, each with why: to log, never to act on
  *   districtAllowsSignIn(id)     { allowed, code, reason }
  *
  * LOADED BY NOTHING. No function, trigger or job requires this file today
@@ -106,27 +108,60 @@ function districtRecordsFor(db, { now = () => Date.now(), ttlMs = CACHE_MS } = {
     });
   }
 
-  async function listActiveDistrictIds() {
+  // The one check every answer relies on: the record names the district it is
+  // filed under, and passes its own checks. [] when it is valid.
+  async function problemsOf(found) {
+    if (found.record?.id !== found.id) return ["The record names a different district from the one it is filed under."];
+    const { districtRecordProblems } = await recordRules();
+    return districtRecordProblems({ record: found.record, settings: found.settings });
+  }
+
+  // The records marked active, each read whole and checked: the valid ones,
+  // and the ones left out with why. One query, then each district's two
+  // documents (through readDistrictRecord, and so its cache). A failed read
+  // throws before anything is remembered.
+  async function activeScan() {
     const key = "active";
     const kept = remembered(key);
     if (kept !== undefined) return kept;
     const snapshot = await db.collection(DISTRICT_RECORDS_COLLECTION).where("status", "==", "active").get();
-    return remember(key, Object.freeze(snapshot.docs.map((document) => document.id).sort()));
+    const ids = [];
+    const leftOut = [];
+    for (const id of snapshot.docs.map((document) => document.id).sort()) {
+      const found = await readDistrictRecord(id);
+      if (!found) {
+        leftOut.push(Object.freeze({ id, code: "no-record", reason: SIGN_IN_ANSWERS["no-record"], problems: Object.freeze([]) }));
+        continue;
+      }
+      const problems = await problemsOf(found);
+      if (problems.length) leftOut.push(Object.freeze({ id, code: "malformed", reason: SIGN_IN_ANSWERS.malformed, problems: Object.freeze([...problems]) }));
+      else if (found.record.status === "active") ids.push(id);
+    }
+    return remember(key, Object.freeze({ ids: Object.freeze(ids), leftOut: Object.freeze(leftOut) }));
+  }
+
+  /** The districts a per-district pass may run on: marked active and valid, sorted. */
+  async function listActiveDistrictIds() {
+    return (await activeScan()).ids;
+  }
+
+  /** The districts marked active that are left out of that list, each with why: for a scheduled job to log, never to act on. */
+  async function listDistrictRecordProblems() {
+    return (await activeScan()).leftOut;
   }
 
   async function districtAllowsSignIn(districtId) {
     const found = await readDistrictRecord(districtId);
     if (!found) return answer("no-record");
-    const { districtRecordProblems } = await recordRules();
     // The record must name the district it is filed under, and be valid whole.
-    if (found.record?.id !== districtId || districtRecordProblems({ record: found.record, settings: found.settings }).length) return answer("malformed");
+    if ((await problemsOf(found)).length) return answer("malformed");
     const { status } = found.record;
     if (status === "active") return answer("active");
     if (status === "setup" || status === "suspended" || status === "ended") return answer(status);
     return answer("malformed");
   }
 
-  return { readDistrictRecord, listActiveDistrictIds, districtAllowsSignIn, clearDistrictRecordCache: () => cache.clear() };
+  return { readDistrictRecord, listActiveDistrictIds, listDistrictRecordProblems, districtAllowsSignIn, clearDistrictRecordCache: () => cache.clear() };
 }
 
 // The reader over the functions' own database, made the first time it is asked for.
@@ -149,6 +184,7 @@ module.exports = {
   districtRecordsFor,
   readDistrictRecord: (districtId) => reader().readDistrictRecord(districtId),
   listActiveDistrictIds: () => reader().listActiveDistrictIds(),
+  listDistrictRecordProblems: () => reader().listDistrictRecordProblems(),
   districtAllowsSignIn: (districtId) => reader().districtAllowsSignIn(districtId),
   clearDistrictRecordCache: () => { if (defaultReader) defaultReader.clearDistrictRecordCache(); },
 };
