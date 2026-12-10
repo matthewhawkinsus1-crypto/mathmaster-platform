@@ -160,7 +160,7 @@ On six collections a district A person's own save of a **stamped** record is ref
 
 Four of them (`presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`) are the key-list rules the priorities (section 9) already found on updates: the browser writes them whole, so today's browser, which does not send the district, is not refused. **Two are new: `askTeacherQuestions` and `parentContactLogs` list their keys on create.** They do not break anything today (the browser does not stamp its creates), but the day the browser sends its district on a create (item 10), these two creates are refused until their key lists gain `district`, exactly as design point 6 does for the other four. The design's "four key-list rules" should be six.
 
-The table holds these cells apart (`refusedOnlyForTheStamp`) so the measurement after the change is exact: **every district B "allowed" on a district's collection becomes "refused"; no district A cell changes, except these eleven, which become "allowed".**
+The table holds these cells apart (`refusedOnlyForTheStamp`) so the measurement after the change is exact: **every district B "allowed" on a district's collection becomes "refused"; no district A cell changes, except these ten, which become "allowed".**
 
 ## NOT YET SEEDED
 

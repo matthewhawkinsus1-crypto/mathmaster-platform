@@ -24,7 +24,7 @@ import { parseTable } from './helpers/districtIsolationMatrix.mjs';
 //
 //   walkthroughSessions  a teacher's own record (tied to their sign-in id)
 //   presence             a student's own record, whose rule lists its keys
-//                        (the stamp blocks the student's save today)
+//                        (`district` only as the caller's own)
 //   grades/scratchpads   a record under a student's roster row
 //   assignments          open to every teacher by role
 //   teamsSyncLedger      server only
@@ -138,20 +138,25 @@ test('walkthroughSessions: the teacher who owns it and the root administrator, w
   });
 });
 
-test('presence: the student\'s teacher reads it; the student\'s own save of a stamped record is refused today', async () => {
+test('presence: the student\'s teacher reads it; the student\'s own save of a stamped record needs the record\'s district on the sign-in', async () => {
   const at = (db) => doc(db, 'presence/S_A');
   await check('presence', 'get', 'teacher', 'allowed', (db) => getDoc(at(db)));
   await check('presence', 'get', 'student', 'refused', (db) => getDoc(at(db)));
   await check('presence', 'get', 'administrator', 'refused', (db) => getDoc(at(db)));
-  // The rule lists exactly the keys a heartbeat may have, and `district` is not one.
-  await check('presence', 'update', 'student', 'refused', (db) => updateDoc(at(db), { questionIndex: 1 }));
   await check('presence', 'delete', 'student', 'allowed', (db) => deleteDoc(at(db)));
   await check('presence', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
-  assert.deepEqual(table.refusedOnlyForTheStamp.presence?.update, ['student'], 'the table records that only the stamp refuses the student\'s save');
-  // ... and without the stamp the same save goes through: the refusal is the stamp's alone.
+  // The rule lists exactly the keys a heartbeat may have; `district` is one of them only as the caller's own.
   await seedWorld();
-  await asServer((server) => setDoc(doc(server, 'presence/S_A'), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 1 }));
   await assertSucceeds(updateDoc(at(signIn('student', 'districtA')), { questionIndex: 1 }));
+  await seedWorld();
+  await assertFails(updateDoc(at(signIn('student', 'districtB')), { questionIndex: 1 }));
+  assert.equal(table.collections.presence.update.student.districtA, 'allowed');
+  assert.equal(table.collections.presence.update.student.districtB, 'refused');
+  // A sign-in with no district claim, as every sign-in is today, saves the record as it is sent whole today, without the field.
+  await seedWorld();
+  const today = env.authenticatedContext('uid-student', { role: 'student', studentId: 'S_A' }).firestore();
+  await assertFails(updateDoc(at(today), { questionIndex: 1 }));
+  await assertSucceeds(setDoc(at(today), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 2 }));
 });
 
 test('grades/scratchpads: the student and their teacher, under the student\'s roster row', async () => {

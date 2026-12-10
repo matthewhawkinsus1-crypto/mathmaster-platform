@@ -41,7 +41,7 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
 - When the privacy lane's sort reaches the spine, regenerate the work list against it with the default path (it was made from the copy on `claude/lane-privacy-security-docs`, generated at commit f4893f1d).
 - The work list's step 9 holds 25 allow statements whose check is needed only for the root administrator's branch: settled by how the administrator enters a district (decision Q4).
 
-- When the rules change is built: regenerate the table in the same change; every district B "allowed" on a district collection must become "refused", and no district A cell may change except the eleven in `refusedOnlyForTheStamp`, which must become "allowed". Then turn round the test "today the district on the sign-in changes nothing".
+- When the rules change is built: regenerate the table in the same change; every district B "allowed" on a district collection must become "refused", and no district A cell may change except the ten in `refusedOnlyForTheStamp`, which must become "allowed". Then turn round the test "today the district on the sign-in changes nothing".
 
 ## Needs the lead
 
