@@ -35,16 +35,18 @@ npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
 ```
 
-## Gate results at `d9a77783` (this lane merged with the spine at `f3585185`), 2026-12-10
+## Gate results at `4b1ce9d0` (this lane merged with the spine at `0bb8e2cf`), 2026-12-10
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | passes |
 | `npm run build`, `npm run build:firebase` | pass |
-| `node scripts/check-first-load-budget.mjs` | **passes.** signIn 136,824 bytes (ceiling 142,995), studentHome 705,726 (709,627), teacherHome 820,550 (828,676) |
-| `npm run test:platform`, four shards | 5,147 + 5,042 + 5,141 + 5,028 = **20,358 tests, 20,355 pass, 0 fail, 3 skipped** |
+| `node scripts/check-first-load-budget.mjs` | **passes.** signIn 136,824 bytes (ceiling 142,995), studentHome 705,737 (709,627), teacherHome 820,573 (828,676) |
+| `npm run test:platform`, four shards | 5,132 + 5,157 + 5,171 + 4,928 = **20,388 tests, 20,385 pass, 0 fail, 3 skipped** |
 | `node --test tests/tools/*.test.mjs` | 2,001 tests, 2,000 pass, 0 fail, 1 skipped |
 | `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+
+Earlier the same gates passed at `d9a77783` (spine `f3585185`): 20,358 tests, 0 fail, 3 skipped; budget within its ceiling.
 
 This lane adds no code after `55cc9f70`; everything since is merges of the spine and this status file.
 
