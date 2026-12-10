@@ -121,10 +121,30 @@ Nothing half done at the moment.
    (`tests/browser/studentShellLargeText.mjs --teacher` takes `TEACHER_SCREENS`; the new view's scenes are in
    `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
 7. (Lead's decision 1) A level-1 heading on the sign-in screen on a phone, invisible, budget measured before and after.
-8. (Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.
+8. ~~(Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.~~ **Done**
+   (`15f8a360`, `3e6b3589`). `NEW_TEACHER_VIEW_SCREENS` in `tests/browser/accessibilityTeacherScreens.mjs` (Home, every
+   screen of the 8 places, the chrome: 33 scenes) joins `CERTIFIED_SCREENS` with `ownJob`, run by a new CI job
+   `browser-accessibility-new-teacher-view` in `accessibility-certification.yml` (`ONLY=` its 9 screen ids), so the
+   ratchet's 25-minute job keeps its time. Not added to `TEACHER_SCREENS`: the large-text CI jobs read that list,
+   and the new view's large-text measurement (item 6) is not done. The hand-run sweep now imports these scenes, so
+   they cannot drift. Baseline: one key added, `teacher-new-grading/mastery|phone|mm-focus-obscured: 1` (the owner's
+   item 6, not yet decided), so it can only go down; nothing else in `scripts/accessibility-baseline.json` changed
+   (it listed nothing before). Found on the way: Families → Failure notices showed the harness's "no fake for the
+   callable" banner (`prepareTeamsNotices`), so the sweep had audited the banner there; a stand-in over invented
+   students now answers it (`tests/browser/teacherWorkflow/fakeAdminScreens.js`). Tests: the two contract tests that
+   pin the certified lists gained the new list with a comment (`accessibilityCertificationContract.test.mjs`,
+   `accessibilityCiShards.test.mjs`); a new test holds the job naming every screen of the view (5 breaks red; a scene
+   driver that does nothing is not caught by a node test, as for every certified scene).
 9. Merge the lead branch whenever the watchdog says it moved; re-run the gates.
 10. (Owner's decision 1) The Complex Plane Lab's dark-theme readouts, its own commit.
 11. (Owner's decision 6) Escape on the three teacher dialogs, its own commit.
+
+### For the lead: ready to merge
+
+`claude/lane-accessibility` merges cleanly onto the spine at `0bb8e2cff` (merged in at `286dc6b6`). One CI job is
+added (`browser-accessibility-new-teacher-view`, about 6 minutes here for 66 readings) and one baseline key; no
+threshold is loosened. Two source-pinned tests were re-anchored to the behaviour they protect (item 4 and 5 above),
+each mutation-checked.
 
 ### For the lead (new)
 
